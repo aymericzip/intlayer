@@ -56,6 +56,7 @@ A self-hosted instance has no plan, so this section only shows AI credits.
 
 - [/organization#plan](https://studio.intlayer.org/organization#plan) shows the credits used this month and the storage of the organization.
 - [/ai-usage](https://studio.intlayer.org/ai-usage) shows the credits used per day and per feature.
+- **Personal usage** shows the AI provider, model and key of the current project, once it has its own key. A project admin can click the pencil next to **Model** to change it.
 - The ring in the top bar shows what is left.
 
 When all credits are used, AI features stop until the monthly reset. To keep going, upgrade your plan or [use your own AI key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#set-up-ai-and-auto-fill).

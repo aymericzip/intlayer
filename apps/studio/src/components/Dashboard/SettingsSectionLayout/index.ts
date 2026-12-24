@@ -1,6 +1,7 @@
 export { DangerZoneCard, SettingsCard } from './SettingsCard';
 export {
   SettingsActions,
+  SettingsCollapse,
   SettingsDetail,
   SettingsHeader,
   SettingsRow,

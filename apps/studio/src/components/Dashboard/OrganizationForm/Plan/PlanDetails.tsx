@@ -81,8 +81,7 @@ export const PlanDetails: FC<PlanDetailsProps> = () => {
       <div className="flex w-full flex-col gap-2">
         <SettingsHeader
           title={title}
-          className="mb-3"
-          actions={
+          tag={
             <>
               <Tag color={getTypeTagColor(plan)} size="xs" border="none">
                 {plan?.type ?? 'FREE'}
@@ -99,42 +98,49 @@ export const PlanDetails: FC<PlanDetailsProps> = () => {
               )}
             </>
           }
+          actions={
+            <>
+              {(!plan ||
+                (plan?.type !== 'ENTERPRISE' && plan?.status === 'active')) && (
+                <Button
+                  label={upgradeButton.label.value}
+                  color="text"
+                  size="sm"
+                  Icon={ChevronsUp}
+                  onClick={() => navigate({ to: App_Pricing_Path })}
+                  disabled={!isOrganizationAdmin}
+                >
+                  {upgradeButton.text}
+                </Button>
+              )}
+              {plan && plan?.status !== 'active' && (
+                <Button
+                  label={renewButton.label.value}
+                  color="text"
+                  size="sm"
+                  Icon={RotateCcw}
+                  onClick={() => navigate({ to: App_Pricing_Path })}
+                  disabled={!isOrganizationAdmin}
+                >
+                  {renewButton.text}
+                </Button>
+              )}
+              {plan?.customerId && (
+                <Button
+                  label={billingButton.label.value}
+                  color="text"
+                  size="sm"
+                  variant="outline"
+                  Icon={CreditCard}
+                  onClick={() => setIsBillingModalOpen(true)}
+                  disabled={!isOrganizationAdmin}
+                >
+                  {billingButton.text}
+                </Button>
+              )}
+            </>
+          }
         />
-        {(!plan ||
-          (plan?.type !== 'ENTERPRISE' && plan?.status === 'active')) && (
-          <Button
-            label={upgradeButton.label.value}
-            color="text"
-            Icon={ChevronsUp}
-            onClick={() => navigate({ to: App_Pricing_Path })}
-            disabled={!isOrganizationAdmin}
-          >
-            {upgradeButton.text}
-          </Button>
-        )}
-        {plan && plan?.status !== 'active' && (
-          <Button
-            label={renewButton.label.value}
-            color="text"
-            Icon={RotateCcw}
-            onClick={() => navigate({ to: App_Pricing_Path })}
-            disabled={!isOrganizationAdmin}
-          >
-            {renewButton.text}
-          </Button>
-        )}
-        {plan?.customerId && (
-          <Button
-            label={billingButton.label.value}
-            color="text"
-            variant="outline"
-            Icon={CreditCard}
-            onClick={() => setIsBillingModalOpen(true)}
-            disabled={!isOrganizationAdmin}
-          >
-            {billingButton.text}
-          </Button>
-        )}
         {!getIsFreePlan(plan) && plan?.status === 'active' && (
           // Kept away from the main actions: cancelling is rare and destructive.
           <div className="mt-4 flex justify-end border-t border-neutral/20 pt-3">

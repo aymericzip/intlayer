@@ -12,7 +12,6 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { AiProviders } from '@intlayer/types/config';
 import { Save } from 'lucide-react';
 import { type FC, useEffect } from 'react';
@@ -20,6 +19,7 @@ import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import {
   SettingsActions,
+  SettingsCollapse,
   SettingsHeader,
   SettingsRow,
   SettingsRows,
@@ -178,41 +178,39 @@ export const OpenRouterSettings: FC = () => {
             />
           }
         >
-          <MaxHeightSmoother isHidden={!isEnabled}>
-            <div className="flex flex-col gap-4 px-1 pt-4">
-              <div>
-                <FormInputPassword
-                  name="apiKey"
-                  toolParamDescription="Leave empty: the user pastes this secret themselves."
-                  label={apiKeyContent.label.value}
-                  placeholder={apiKeyContent.placeholder.value}
-                  autoComplete="new-password"
-                  disabled={!isProjectAdmin}
-                />
-                {hasConfiguredKey && (
-                  <p className="mt-1 text-xs text-neutral">
-                    {apiKeyContent.configuredHint}
-                  </p>
-                )}
-              </div>
-
-              <FormInput
-                name="model"
-                toolParamDescription="OpenRouter model identifier."
-                label={modelContent.label.value}
-                placeholder={modelContent.placeholder.value}
+          <SettingsCollapse isOpen={isEnabled}>
+            <div>
+              <FormInputPassword
+                name="apiKey"
+                toolParamDescription="Leave empty: the user pastes this secret themselves."
+                label={apiKeyContent.label.value}
+                placeholder={apiKeyContent.placeholder.value}
+                autoComplete="new-password"
                 disabled={!isProjectAdmin}
               />
-
-              <FormInput
-                name="baseURL"
-                toolParamDescription="Base URL of the OpenRouter-compatible API."
-                label={baseURLContent.label.value}
-                placeholder={baseURLContent.placeholder.value}
-                disabled={!isProjectAdmin}
-              />
+              {hasConfiguredKey && (
+                <p className="mt-1 text-xs text-neutral">
+                  {apiKeyContent.configuredHint}
+                </p>
+              )}
             </div>
-          </MaxHeightSmoother>
+
+            <FormInput
+              name="model"
+              toolParamDescription="OpenRouter model identifier."
+              label={modelContent.label.value}
+              placeholder={modelContent.placeholder.value}
+              disabled={!isProjectAdmin}
+            />
+
+            <FormInput
+              name="baseURL"
+              toolParamDescription="Base URL of the OpenRouter-compatible API."
+              label={baseURLContent.label.value}
+              placeholder={baseURLContent.placeholder.value}
+              disabled={!isProjectAdmin}
+            />
+          </SettingsCollapse>
         </SettingsRow>
       </SettingsRows>
 

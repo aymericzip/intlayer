@@ -8,11 +8,7 @@ import { BarChart3, ChevronsUp, Sparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-import {
-  AICreditGauge,
-  getUsageRatio,
-  WARNING_USAGE_RATIO,
-} from './AICreditGauge';
+import { AICreditGauge } from './AICreditGauge';
 import { AIModelUsageList } from './AIModelUsageList';
 import {
   AIUsageSection,
@@ -53,13 +49,13 @@ export const AICreditsQuotaSection: FC = () => {
 
           <AIModelUsageList balance={balance} keyFilter="intlayer" />
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-2">
             {!isTopPlan && (
               <Button
                 label={upgradeButton.label.value}
                 color="text"
                 Icon={ChevronsUp}
-                isFullWidth
+                size="sm"
                 onClick={() => navigate({ to: App_Pricing_Path })}
               >
                 {upgradeButton.text}
@@ -70,7 +66,7 @@ export const AICreditsQuotaSection: FC = () => {
               color="text"
               variant="outline"
               Icon={BarChart3}
-              isFullWidth
+              size="sm"
               onClick={() => navigate({ to: App_Dashboard_AI_Usage_Path })}
             >
               {usageDetailsButton.text}

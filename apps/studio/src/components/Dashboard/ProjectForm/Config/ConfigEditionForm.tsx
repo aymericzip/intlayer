@@ -107,6 +107,10 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 
   const onSubmitSuccess = (data: ConfigFormData) => {
     const aiConfig: Partial<ProjectConfiguration['ai']> = {
+      // Keeps the options without a field here: base URL, switch of the own key
+      ...projectConfig.ai,
+      // The session only has a masked key, the backend keeps the stored one
+      apiKey: undefined,
       provider: data.aiProvider as any,
       model: data.aiModel as any,
       applicationContext: data.aiApplicationContext as any,

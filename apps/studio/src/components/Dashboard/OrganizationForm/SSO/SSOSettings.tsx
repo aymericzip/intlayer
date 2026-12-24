@@ -6,28 +6,31 @@ import {
   useRegisterSSO,
   useSession,
 } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
-  FormCheckbox,
   FormInput,
   FormSwitchSelector,
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import { Skeleton } from '#components/Skeleton';
-import { SettingsActions, SettingsHeader } from '../../SettingsSectionLayout';
+import {
+  SettingsActions,
+  SettingsCollapse,
+  SettingsHeader,
+  SettingsRow,
+  SettingsRows,
+} from '../../SettingsSectionLayout';
 import { CurrentProviderInfo } from './CurrentProviderInfo';
 import { OIDCConfigForm } from './OIDCConfigForm';
 import { SAMLConfigForm } from './SAMLConfigForm';
 
 // SSO Provider type from better-auth
-type SSOProvider = {
+export type SSOProvider = {
   id: string;
   providerId: string;
   issuer: string;
@@ -194,7 +197,7 @@ export const SSOSettings: FC = () => {
 
   // Derive state from form values instead of using effects
   const formValues = useWatch({ form });
-  const [isSsoEnabled, setIsSsoEnabled] = useState(Boolean(formValues.enabled));
+  const isSsoEnabled = Boolean(formValues.enabled);
 
   const providerType = (formValues.providerType as 'saml' | 'oidc') ?? 'oidc';
 
@@ -202,7 +205,6 @@ export const SSOSettings: FC = () => {
   useEffect(() => {
     if (existingProvider && !formValues.enabled) {
       form.reset({ ...formValues, enabled: true });
-      setIsSsoEnabled(true);
     }
   }, [existingProvider?.id]); // Only depend on the provider ID, not the whole object
 
@@ -218,7 +220,6 @@ export const SSOSettings: FC = () => {
             {
               onSuccess: () => {
                 form.reset(defaultSSOValues);
-                setIsSsoEnabled(false);
                 resolve();
               },
               onError: (e: Error) => reject(e),
@@ -281,7 +282,6 @@ export const SSOSettings: FC = () => {
       {
         onSuccess: () => {
           form.reset(defaultSSOValues);
-          setIsSsoEnabled(false);
         },
       }
     );
@@ -292,30 +292,25 @@ export const SSOSettings: FC = () => {
       <SettingsHeader title={title} description={description} />
 
       <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
-        {/* Enable SSO Checkbox */}
-        {isLoadingProviders ? (
-          <Skeleton className="h-13 w-full rounded-2xl" />
-        ) : (
-          <>
-            <Container
-              border
-              borderColor="neutral"
-              className="p-4"
-              roundedSize="2xl"
-            >
-              <FormCheckbox
-                name="enabled"
-                color="text"
-                inputLabel={enabledLabel}
-                disabled={!isOrganizationAdmin}
-                onChange={() => {
-                  setIsSsoEnabled((prev) => !prev);
-                }}
-              />
-            </Container>
-            <MaxHeightSmoother isHidden={!isSsoEnabled}>
-              {/* Show existing provider info */}
-              {existingProvider && (
+        <SettingsRows>
+          <SettingsRow
+            title={enabledLabel}
+            control={
+              isLoadingProviders ? (
+                <Skeleton className="h-7 w-16 rounded-full" />
+              ) : (
+                <FormSwitchSelector
+                  name="enabled"
+                  aria-label={enabledLabel.value}
+                  color="text"
+                  size="sm"
+                  disabled={!isOrganizationAdmin}
+                />
+              )
+            }
+          >
+            <SettingsCollapse isOpen={isSsoEnabled && !isLoadingProviders}>
+              {existingProvider ? (
                 <CurrentProviderInfo
                   existingProvider={existingProvider}
                   existingProviderType={providerType}
@@ -323,68 +318,52 @@ export const SSOSettings: FC = () => {
                   handleDeleteProvider={handleDeleteProvider}
                   isPendingDelete={isPendingDelete}
                 />
-              )}
-
-              {/* Show registration form only if no existing provider */}
-              {!existingProvider && (
+              ) : (
                 <>
-                  {/* Provider Type */}
-                  <div className="mt-4">
-                    <span className="text-sm font-medium">
-                      {providerTypeLabel}
-                    </span>
-                    <FormSwitchSelector
-                      name="providerType"
-                      className="mt-2"
-                      size="sm"
-                      color="text"
-                      disabled={!isOrganizationAdmin}
-                      choices={[
-                        { value: 'oidc', content: providerTypeOptions.oidc },
-                        { value: 'saml', content: providerTypeOptions.saml },
-                      ]}
-                    />
-                  </div>
-
-                  {/* Domain */}
-                  <div className="mt-4">
-                    <FormInput
-                      name="domain"
-                      label={domainsLabel}
-                      placeholder={domainsPlaceholder.value}
-                      disabled={!isOrganizationAdmin}
-                    />
-                    <p className="dark:text-neutral-dark mt-1 text-xs text-neutral">
-                      {domainsDescription}
-                    </p>
-                  </div>
-
-                  {/* SAML Configuration */}
-                  {providerType === 'saml' && (
+                  <FormSwitchSelector
+                    name="providerType"
+                    label={providerTypeLabel}
+                    size="sm"
+                    color="text"
+                    disabled={!isOrganizationAdmin}
+                    choices={[
+                      { value: 'oidc', content: providerTypeOptions.oidc },
+                      { value: 'saml', content: providerTypeOptions.saml },
+                    ]}
+                  />
+                  <FormInput
+                    name="domain"
+                    label={domainsLabel}
+                    description={domainsDescription}
+                    placeholder={domainsPlaceholder.value}
+                    autoComplete="off"
+                    disabled={!isOrganizationAdmin}
+                  />
+                  {providerType === 'saml' ? (
                     <SAMLConfigForm isOrganizationAdmin={isOrganizationAdmin} />
-                  )}
-
-                  {/* OIDC Configuration */}
-                  {providerType === 'oidc' && (
+                  ) : (
                     <OIDCConfigForm isOrganizationAdmin={isOrganizationAdmin} />
                   )}
                 </>
               )}
-            </MaxHeightSmoother>
-          </>
-        )}
+            </SettingsCollapse>
+          </SettingsRow>
+        </SettingsRows>
 
-        <SettingsActions>
-          <FormButton
-            type="submit"
-            color="text"
-            disabled={!isOrganizationAdmin || isLoadingProviders}
-            isLoading={isPendingRegisterSSO}
-            label={saveButton.ariaLabel.value}
-          >
-            {saveButton.text}
-          </FormButton>
-        </SettingsActions>
+        {/* A registered provider can only be removed */}
+        {!(existingProvider && isSsoEnabled) && (
+          <SettingsActions>
+            <FormButton
+              type="submit"
+              color="text"
+              disabled={!isOrganizationAdmin || isLoadingProviders}
+              isLoading={isPendingRegisterSSO}
+              label={saveButton.ariaLabel.value}
+            >
+              {saveButton.text}
+            </FormButton>
+          </SettingsActions>
+        )}
       </Form>
     </div>
   );

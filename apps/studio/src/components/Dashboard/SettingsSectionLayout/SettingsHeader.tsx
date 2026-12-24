@@ -1,3 +1,4 @@
+import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
@@ -6,6 +7,8 @@ type SettingsHeaderProps = {
   description?: ReactNode;
   /** Quiet number next to the title, e.g. the members. */
   count?: number;
+  /** Short marks next to the title, e.g. the plan. */
+  tag?: ReactNode;
   /** Buttons at the end of the row. */
   actions?: ReactNode;
   className?: string;
@@ -16,6 +19,7 @@ export const SettingsHeader: FC<SettingsHeaderProps> = ({
   title,
   description,
   count,
+  tag,
   actions,
   className,
 }) => (
@@ -33,6 +37,7 @@ export const SettingsHeader: FC<SettingsHeaderProps> = ({
             {count}
           </span>
         )}
+        {tag}
       </h3>
       {description && (
         <p className="max-w-prose text-sm text-neutral">{description}</p>
@@ -88,6 +93,23 @@ export const SettingsRow: FC<SettingsRowProps> = ({
       <div className="shrink-0">{control}</div>
     </div>
     {children}
+  </div>
+);
+
+type SettingsCollapseProps = PropsWithChildren<{ isOpen: boolean }>;
+
+/**
+ * Fields revealed by a switch. The animation clips its content: the fields are
+ * inset by the width of their focus ring, which stays visible.
+ */
+export const SettingsCollapse: FC<SettingsCollapseProps> = ({
+  isOpen,
+  children,
+}) => (
+  <div className="-mx-2" inert={!isOpen}>
+    <MaxHeightSmoother isHidden={!isOpen}>
+      <div className="flex flex-col gap-4 px-2 pt-4 pb-2">{children}</div>
+    </MaxHeightSmoother>
   </div>
 );
 

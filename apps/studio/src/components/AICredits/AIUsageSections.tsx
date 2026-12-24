@@ -25,8 +25,8 @@ export const AIUsageSection: FC<AIUsageSectionProps> = ({
   children,
 }) => (
   <section className="flex flex-col gap-5">
-    <div className="flex items-center justify-between gap-3 border-b border-neutral/10 pb-2">
-      <h3 className="text-sm font-medium text-neutral">{title}</h3>
+    <div className="flex items-center justify-between gap-3 border-b border-neutral/20 pb-2">
+      <h4 className="text-sm font-medium text-text">{title}</h4>
       {action}
     </div>
     {children}
@@ -43,11 +43,13 @@ export type ProjectOwnAIKeyState = {
   canToggleOwnKey: boolean;
   isUpdating: boolean;
   setOwnKeyEnabled: (isEnabled: boolean) => void;
+  /** An empty model falls back on the default one of the provider. */
+  setModel: (model: string, onSaved: () => void) => void;
 };
 
 /**
- * Reads and toggles `configuration.ai.isOwnAPIKeyEnabled` of the session
- * project. The stored key is preserved: the masked one is never sent back.
+ * Reads and updates the own AI key of the session project: its switch
+ * (`configuration.ai.isOwnAPIKeyEnabled`) and its model. The stored key is preserved: the masked one is never sent back.
  */
 export const useProjectOwnAIKey = (): ProjectOwnAIKeyState => {
   const { session } = useSession();
@@ -59,17 +61,19 @@ export const useProjectOwnAIKey = (): ProjectOwnAIKeyState => {
     | undefined;
   const aiConfiguration = projectConfiguration?.ai;
 
-  const setOwnKeyEnabled = (isEnabled: boolean) => {
+  const updateAIConfiguration = (
+    changes: Partial<NonNullable<ProjectConfiguration['ai']>>,
+    onSuccess?: () => void
+  ) => {
     if (!projectConfiguration) return;
 
-    pushProjectConfiguration({
-      ...projectConfiguration,
-      ai: {
-        ...aiConfiguration,
-        apiKey: undefined,
-        isOwnAPIKeyEnabled: isEnabled,
+    pushProjectConfiguration(
+      {
+        ...projectConfiguration,
+        ai: { ...aiConfiguration, ...changes, apiKey: undefined },
       },
-    });
+      { onSuccess }
+    );
   };
 
   return {
@@ -82,7 +86,10 @@ export const useProjectOwnAIKey = (): ProjectOwnAIKeyState => {
       session?.roles?.includes('admin')
     ),
     isUpdating,
-    setOwnKeyEnabled,
+    setOwnKeyEnabled: (isEnabled) =>
+      updateAIConfiguration({ isOwnAPIKeyEnabled: isEnabled }),
+    setModel: (model, onSaved) =>
+      updateAIConfiguration({ model: model.trim() || undefined }, onSaved),
   };
 };
 
@@ -132,7 +139,7 @@ export const PersonalAIUsageSection: FC<PersonalAIUsageSectionProps> = ({
       }
     >
       {isToggleVisible && (
-        <p className="text-xs text-neutral">
+        <p className="text-sm text-neutral">
           {ownAIKey.isOwnKeyEnabled
             ? personalUsageEnabledDescription
             : personalUsageDisabledDescription}
@@ -145,7 +152,7 @@ export const PersonalAIUsageSection: FC<PersonalAIUsageSectionProps> = ({
           !isOwnKeyActive && 'opacity-50'
         )}
       >
-        <AIConfigurationDetails />
+        <AIConfigurationDetails ownAIKey={ownAIKey} />
 
         <AIModelUsageList balance={balance} keyFilter="own" />
       </div>

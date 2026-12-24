@@ -4,21 +4,17 @@ import type {
 } from '@intlayer/backend-contract/ai';
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { H3 } from '@intlayer/design-system/headers';
 import { App_Dashboard_AI_Usage_Path } from '@intlayer/design-system/routes';
 import { BarChart3 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
+import { SettingsHeader } from '#components/Dashboard/SettingsSectionLayout/SettingsHeader';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { AICreditGauge } from './AICreditGauge';
 import { AICreditsSkeleton } from './AICreditSkeletons';
 import { AIModelUsageList } from './AIModelUsageList';
-import {
-  AIUsageSection,
-  PersonalAIUsageSection,
-  useProjectOwnAIKey,
-} from './AIUsageSections';
+import { PersonalAIUsageSection, useProjectOwnAIKey } from './AIUsageSections';
 
 type FeatureUsageListProps = {
   balance: AICreditBalance;
@@ -90,7 +86,6 @@ export const AICredits: FC<AICreditsProps> = ({
   const { title, ownKeyNote, usageDetailsButton } = useIntlayer(
     'organization-ai-credits'
   );
-  const { planTitle } = useIntlayer('ai-usage-sections');
   const { data: aiCreditsResponse, isPending } = useGetAICredits();
   const ownAIKey = useProjectOwnAIKey();
   const formatNumber = useNumber();
@@ -100,12 +95,29 @@ export const AICredits: FC<AICreditsProps> = ({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <H3 className="mb-0">{title}</H3>
+      <SettingsHeader
+        title={title}
+        actions={
+          isUsageDetailsLinkVisible &&
+          balance?.hasCreditAllowance && (
+            <Button
+              label={usageDetailsButton.label.value}
+              color="text"
+              variant="outline"
+              size="sm"
+              Icon={BarChart3}
+              onClick={() => navigate({ to: App_Dashboard_AI_Usage_Path })}
+            >
+              {usageDetailsButton.text}
+            </Button>
+          )
+        }
+      />
 
       {isPending && <AICreditsSkeleton />}
 
       {balance?.hasCreditAllowance && (
-        <AIUsageSection title={planTitle}>
+        <div className="flex flex-col gap-5">
           <AICreditGauge balance={balance} />
 
           <FeatureUsageList balance={balance} />
@@ -115,19 +127,7 @@ export const AICredits: FC<AICreditsProps> = ({
           <p className="text-xs text-neutral">
             {ownKeyNote({ tokens: formatNumber(balance.tokensPerCredit) })}
           </p>
-
-          {isUsageDetailsLinkVisible && (
-            <Button
-              label={usageDetailsButton.label.value}
-              color="text"
-              variant="outline"
-              Icon={BarChart3}
-              onClick={() => navigate({ to: App_Dashboard_AI_Usage_Path })}
-            >
-              {usageDetailsButton.text}
-            </Button>
-          )}
-        </AIUsageSection>
+        </div>
       )}
 
       {balance && (ownAIKey.hasOwnKey || !balance.hasCreditAllowance) && (

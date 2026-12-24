@@ -1,13 +1,13 @@
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
-import { Container } from '@intlayer/design-system/container';
-import { H4 } from '@intlayer/design-system/headers';
 import { Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SettingsActions, SettingsDetail } from '../../SettingsSectionLayout';
+import type { SSOProvider } from './SSOSettings';
 
 interface CurrentProviderInfoProps {
-  existingProvider: any;
+  existingProvider: SSOProvider;
   existingProviderType: string;
   isOrganizationAdmin: boolean;
   handleDeleteProvider: () => void;
@@ -21,28 +21,31 @@ export const CurrentProviderInfo: FC<CurrentProviderInfoProps> = ({
   handleDeleteProvider,
   isPendingDelete,
 }) => {
-  const { removeSSOProvider } = useIntlayer('sso-settings');
+  const {
+    removeSSOProvider,
+    providerTypeLabel,
+    providerTypeOptions,
+    providerIdLabel,
+    domainsLabel,
+  } = useIntlayer('sso-settings');
   const [isRemovalModalOpen, setIsRemovalModalOpen] = useState(false);
 
   return (
-    <Container
-      border
-      borderColor="text"
-      className="mt-4 bg-card p-4"
-      roundedSize="2xl"
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <H4 className="mb-1">Current SSO Provider</H4>
-          <p className="dark:text-neutral-dark text-sm text-neutral">
-            <strong>Type:</strong>{' '}
-            {existingProviderType === 'saml' ? 'SAML 2.0' : 'OIDC'}
-            <br />
-            <strong>Domain:</strong> {existingProvider.domain}
-            <br />
-            <strong>Provider ID:</strong> {existingProvider.providerId}
-          </p>
-        </div>
+    <div className="flex flex-col gap-4">
+      <dl className="divide-y divide-neutral/20">
+        <SettingsDetail label={providerTypeLabel}>
+          {existingProviderType === 'saml'
+            ? providerTypeOptions.saml
+            : providerTypeOptions.oidc}
+        </SettingsDetail>
+        <SettingsDetail label={domainsLabel}>
+          <bdi dir="ltr">{existingProvider.domain}</bdi>
+        </SettingsDetail>
+        <SettingsDetail label={providerIdLabel}>
+          <bdi dir="ltr">{existingProvider.providerId}</bdi>
+        </SettingsDetail>
+      </dl>
+      <SettingsActions>
         <Button
           variant="outline"
           color="error"
@@ -53,7 +56,7 @@ export const CurrentProviderInfo: FC<CurrentProviderInfoProps> = ({
         >
           {removeSSOProvider.text}
         </Button>
-      </div>
+      </SettingsActions>
       <ConfirmModal
         isOpen={isRemovalModalOpen}
         onClose={() => setIsRemovalModalOpen(false)}
@@ -65,6 +68,6 @@ export const CurrentProviderInfo: FC<CurrentProviderInfoProps> = ({
         isSensitive
         isLoading={isPendingDelete}
       />
-    </Container>
+    </div>
   );
 };

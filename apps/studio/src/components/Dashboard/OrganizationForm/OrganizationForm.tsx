@@ -1,7 +1,6 @@
 import { useGetOrganizations, useSession } from '@intlayer/design-system/api';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
-import { cn } from '@intlayer/design-system/utils';
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AICredits } from '#components/AICredits/AICredits';
@@ -61,18 +60,11 @@ const OrganizationFormContent: FC = () => {
               <PlanDetails />
             </SettingsCard>
           )}
-          <div
-            className={cn(
-              'grid items-start gap-5',
-              !IS_SELF_HOSTED && 'xl:grid-cols-2'
-            )}
-          >
-            <SettingsCard>
-              <AICredits />
-            </SettingsCard>
-            {/* Self-hosted instances have no storage limit */}
-            {!IS_SELF_HOSTED && <OrganizationStorage />}
-          </div>
+          <SettingsCard>
+            <AICredits />
+          </SettingsCard>
+          {/* Self-hosted instances have no storage limit */}
+          {!IS_SELF_HOSTED && <OrganizationStorage />}
         </>
       ),
       security: (

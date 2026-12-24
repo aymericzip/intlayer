@@ -4,6 +4,7 @@ import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
+import { SettingsHeader } from '#components/Dashboard/SettingsSectionLayout/SettingsHeader';
 import { DatabaseTable } from '../DatabaseTable';
 import { formatBytes } from '../utils/storage';
 import { StorageGauge } from './StorageGauge';
@@ -29,10 +30,10 @@ export const OrganizationStorage: FC = () => {
   return (
     <SettingsCard>
       <section
-        className="flex flex-col gap-4"
+        className="flex w-full flex-col gap-4"
         aria-label={organizationStorage.title.value}
       >
-        <h3 className="text-lg font-semibold">{organizationStorage.title}</h3>
+        <SettingsHeader title={organizationStorage.title} />
         <StorageGauge storage={storage} />
         {breakdown.length > 0 && (
           <div className="overflow-x-auto">

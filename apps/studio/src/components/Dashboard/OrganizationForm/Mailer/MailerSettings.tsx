@@ -2,7 +2,6 @@ import {
   useSession,
   useUpdateOrganizationMailerConfig,
 } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
@@ -13,12 +12,16 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { H4 } from '@intlayer/design-system/headers';
-import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
-import { type FC, useState } from 'react';
+import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
-import { SettingsActions, SettingsHeader } from '../../SettingsSectionLayout';
+import {
+  SettingsActions,
+  SettingsCollapse,
+  SettingsHeader,
+  SettingsRow,
+  SettingsRows,
+} from '../../SettingsSectionLayout';
 
 /**
  * Builds the mailer configuration form schema.
@@ -130,7 +133,7 @@ export const MailerSettings: FC = () => {
   });
 
   const formValues = useWatch({ form });
-  const [isActive, setIsActive] = useState(Boolean(formValues.isActive));
+  const isActive = Boolean(formValues.isActive);
   const provider = (formValues.provider as 'resend' | 'smtp') ?? 'resend';
 
   const onSubmitSuccess = async (data: MailerConfigFormData) => {
@@ -167,29 +170,23 @@ export const MailerSettings: FC = () => {
         className="w-full"
         form={form}
       >
-        <Container
-          border
-          borderColor="neutral"
-          className="p-4"
-          roundedSize="2xl"
-        >
-          <FormCheckbox
-            name="isActive"
-            toolParamDescription="Whether the organization sends emails through its own provider."
-            color="text"
-            inputLabel={enabledLabel}
-            disabled={!isOrganizationAdmin}
-            onChange={() => setIsActive((prev) => !prev)}
-          />
-        </Container>
-
-        <MaxHeightSmoother isHidden={!isActive}>
-          <div className="mt-4 flex flex-col gap-4">
-            <div>
-              <span className="text-sm font-medium">{providerTypeLabel}</span>
+        <SettingsRows>
+          <SettingsRow
+            title={enabledLabel}
+            control={
+              <FormSwitchSelector
+                name="isActive"
+                aria-label={enabledLabel.value}
+                color="text"
+                size="sm"
+                disabled={!isOrganizationAdmin}
+              />
+            }
+          >
+            <SettingsCollapse isOpen={isActive}>
               <FormSwitchSelector
                 name="provider"
-                className="mt-2"
+                label={providerTypeLabel}
                 size="sm"
                 color="text"
                 disabled={!isOrganizationAdmin}
@@ -198,32 +195,24 @@ export const MailerSettings: FC = () => {
                   { value: 'smtp', content: providerTypeOptions.smtp },
                 ]}
               />
-            </div>
 
-            <FormInput
-              name="fromName"
-              toolParamDescription="Sender name shown to recipients."
-              label={fromNameLabel}
-              placeholder={fromNamePlaceholder.value}
-              disabled={!isOrganizationAdmin}
-            />
-            <FormInput
-              name="fromEmail"
-              toolParamDescription="Sender email address."
-              type="email"
-              label={fromEmailLabel}
-              placeholder={fromEmailPlaceholder.value}
-              disabled={!isOrganizationAdmin}
-            />
+              <FormInput
+                name="fromName"
+                toolParamDescription="Sender name shown to recipients."
+                label={fromNameLabel}
+                placeholder={fromNamePlaceholder.value}
+                disabled={!isOrganizationAdmin}
+              />
+              <FormInput
+                name="fromEmail"
+                toolParamDescription="Sender email address."
+                type="email"
+                label={fromEmailLabel}
+                placeholder={fromEmailPlaceholder.value}
+                disabled={!isOrganizationAdmin}
+              />
 
-            {provider === 'resend' && (
-              <Container
-                border
-                borderColor="neutral"
-                className="p-4"
-                roundedSize="2xl"
-              >
-                <H4 className="mb-4">{resendConfig.title}</H4>
+              {provider === 'resend' && (
                 <FormInputPassword
                   name="resendApiKey"
                   toolParamDescription="Leave empty: the user pastes this secret themselves."
@@ -236,61 +225,57 @@ export const MailerSettings: FC = () => {
                   autoComplete="new-password"
                   disabled={!isOrganizationAdmin}
                 />
-              </Container>
-            )}
+              )}
 
-            {provider === 'smtp' && (
-              <Container
-                border
-                borderColor="neutral"
-                className="flex flex-col gap-4 p-4"
-                roundedSize="2xl"
-              >
-                <H4 className="mb-0">{smtpConfig.title}</H4>
-                <FormInput
-                  name="smtpHost"
-                  toolParamDescription="SMTP server host, e.g. smtp.example.com."
-                  label={smtpConfig.hostLabel}
-                  placeholder={smtpConfig.hostPlaceholder.value}
-                  disabled={!isOrganizationAdmin}
-                />
-                <FormInput
-                  name="smtpPort"
-                  toolParamDescription="SMTP server port, e.g. 587."
-                  type="number"
-                  label={smtpConfig.portLabel}
-                  placeholder="587"
-                  disabled={!isOrganizationAdmin}
-                />
-                <FormInput
-                  name="smtpUser"
-                  toolParamDescription="SMTP user name."
-                  label={smtpConfig.userLabel}
-                  placeholder={smtpConfig.userPlaceholder.value}
-                  autoComplete="off"
-                  disabled={!isOrganizationAdmin}
-                />
-                <FormInputPassword
-                  name="smtpPassword"
-                  toolParamDescription="Leave empty: the user pastes this secret themselves."
-                  label={smtpConfig.passwordLabel}
-                  placeholder={
-                    hasPassword ? secretConfiguredPlaceholder.value : undefined
-                  }
-                  autoComplete="new-password"
-                  disabled={!isOrganizationAdmin}
-                />
-                <FormCheckbox
-                  name="smtpSecure"
-                  toolParamDescription="Whether to connect to the SMTP server over TLS."
-                  color="text"
-                  inputLabel={smtpConfig.secureLabel}
-                  disabled={!isOrganizationAdmin}
-                />
-              </Container>
-            )}
-          </div>
-        </MaxHeightSmoother>
+              {provider === 'smtp' && (
+                <>
+                  <FormInput
+                    name="smtpHost"
+                    toolParamDescription="SMTP server host, e.g. smtp.example.com."
+                    label={smtpConfig.hostLabel}
+                    placeholder={smtpConfig.hostPlaceholder.value}
+                    disabled={!isOrganizationAdmin}
+                  />
+                  <FormInput
+                    name="smtpPort"
+                    toolParamDescription="SMTP server port, e.g. 587."
+                    type="number"
+                    label={smtpConfig.portLabel}
+                    placeholder="587"
+                    disabled={!isOrganizationAdmin}
+                  />
+                  <FormInput
+                    name="smtpUser"
+                    toolParamDescription="SMTP user name."
+                    label={smtpConfig.userLabel}
+                    placeholder={smtpConfig.userPlaceholder.value}
+                    autoComplete="off"
+                    disabled={!isOrganizationAdmin}
+                  />
+                  <FormInputPassword
+                    name="smtpPassword"
+                    toolParamDescription="Leave empty: the user pastes this secret themselves."
+                    label={smtpConfig.passwordLabel}
+                    placeholder={
+                      hasPassword
+                        ? secretConfiguredPlaceholder.value
+                        : undefined
+                    }
+                    autoComplete="new-password"
+                    disabled={!isOrganizationAdmin}
+                  />
+                  <FormCheckbox
+                    name="smtpSecure"
+                    toolParamDescription="Whether to connect to the SMTP server over TLS."
+                    color="text"
+                    inputLabel={smtpConfig.secureLabel}
+                    disabled={!isOrganizationAdmin}
+                  />
+                </>
+              )}
+            </SettingsCollapse>
+          </SettingsRow>
+        </SettingsRows>
 
         <SettingsActions>
           <FormButton
