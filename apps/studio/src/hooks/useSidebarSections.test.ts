@@ -21,6 +21,10 @@ vi.mock('@intlayer/design-system/api', () => ({
   useSession: () => ({ session }),
 }));
 
+const usage = { analytics: false, assets: false };
+
+vi.mock('./useSectionUsage', () => ({ useSectionUsage: () => usage }));
+
 const renderSections = () => {
   const root = createRoot(document.createElement('div'));
   onTestFinished(() => root.unmount());
@@ -40,7 +44,14 @@ const renderSections = () => {
 };
 
 const hidden = { database: false, variants: false, flags: false };
-const allHidden = { ...hidden, editor: false, ide: false };
+const allHidden = {
+  ...hidden,
+  editor: false,
+  ide: false,
+  scanner: false,
+  analytics: false,
+  assets: false,
+};
 
 describe('useSidebarSections', () => {
   beforeEach(() => {
@@ -126,8 +137,36 @@ describe('useSidebarSections', () => {
       ...allHidden,
       editor: true,
       ide: true,
+      scanner: true,
     });
     flushSync(() => result.current.setSection('editor', false));
     expect(result.current.sections.editor).toBe(false);
+  });
+
+  it('hides the scanner for a local application URL', () => {
+    session.project = {
+      id: 'local',
+      configuration: {
+        editor: { applicationURL: 'http://localhost:3000' },
+      } as ProjectAPI['configuration'],
+    };
+    const result = renderSections();
+    expect(result.current.sections.editor).toBe(true);
+    expect(result.current.sections.scanner).toBe(false);
+  });
+
+  it('shows the analytics and the assets once the project has some', () => {
+    session.project = { id: 'used' };
+    Object.assign(usage, { analytics: true, assets: true });
+    onTestFinished(() => {
+      Object.assign(usage, { analytics: false, assets: false });
+    });
+    const result = renderSections();
+    expect(result.current.sections).toMatchObject({
+      analytics: true,
+      assets: true,
+    });
+    flushSync(() => result.current.setSection('assets', false));
+    expect(result.current.sections.assets).toBe(false);
   });
 });

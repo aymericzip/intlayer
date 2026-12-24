@@ -164,6 +164,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Image,
         href: App_Dashboard_Assets_Path,
         requires: ['project'],
+        isOptional: true,
       },
       {
         id: 'database',
@@ -214,6 +215,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: ScanLine,
         href: App_Dashboard_Scanner_Path,
         requires: ['project'],
+        isOptional: true,
       },
       {
         id: 'analytics',
@@ -221,6 +223,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: BarChart3,
         href: App_Dashboard_Analytics_Path,
         requires: ['project'],
+        isOptional: true,
       },
     ],
   },

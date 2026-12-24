@@ -27,6 +27,7 @@ import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+import { useSidebarSections } from '#hooks/useSidebarSections';
 import {
   INSIGHTS_COLUMN_CLASS_NAME,
   INSIGHTS_COLUMNS_CLASS_NAME,
@@ -108,6 +109,7 @@ export const DashboardOverview: FC = () => {
   const content = useIntlayer('dashboard-overview');
   const { locale } = useLocale();
   const { session } = useSession();
+  const { sections } = useSidebarSections();
   const hasProject = Boolean(session?.project);
 
   const { data, isLoading } = useGetProjectInsights({ enabled: hasProject });
@@ -399,17 +401,19 @@ export const DashboardOverview: FC = () => {
               label={content.repository}
               value={insights.repositoryProvider ?? content.notConnected}
             />
-            <ConfigRow
-              to={App_Dashboard_Scanner_Path}
-              isActive={Boolean(insights.applicationURL)}
-              icon={<ScanLine className="size-4" />}
-              label={content.scanner}
-              value={
-                insights.applicationURL
-                  ? content.enabled
-                  : content.notConfigured
-              }
-            />
+            {sections.scanner && (
+              <ConfigRow
+                to={App_Dashboard_Scanner_Path}
+                isActive={Boolean(insights.applicationURL)}
+                icon={<ScanLine className="size-4" />}
+                label={content.scanner}
+                value={
+                  insights.applicationURL
+                    ? content.enabled
+                    : content.notConfigured
+                }
+              />
+            )}
           </ul>
         </InsightsSection>
       </div>

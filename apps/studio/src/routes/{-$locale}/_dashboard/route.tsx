@@ -350,30 +350,42 @@ function DashboardLayout() {
           },
         ]
       : []),
-    {
-      key: 'assets',
-      href: App_Dashboard_Assets_Path,
-      icon: 'Image',
-      label: navigation.assets.label.value,
-      title: navigation.assets.title.value,
-      description: navigation.assets.description.value,
-    },
-    {
-      key: 'scanner',
-      href: App_Dashboard_Scanner_Path,
-      icon: 'ScanLine',
-      label: navigation.scanner.label.value,
-      title: navigation.scanner.title.value,
-      description: navigation.scanner.description.value,
-    },
-    {
-      key: 'analytics',
-      href: App_Dashboard_Analytics_Path,
-      icon: 'BarChart3',
-      label: navigation.analytics.label.value,
-      title: navigation.analytics.title.value,
-      description: navigation.analytics.description.value,
-    },
+    ...(sections.assets
+      ? [
+          {
+            key: 'assets',
+            href: App_Dashboard_Assets_Path,
+            icon: 'Image',
+            label: navigation.assets.label.value,
+            title: navigation.assets.title.value,
+            description: navigation.assets.description.value,
+          },
+        ]
+      : []),
+    ...(sections.scanner
+      ? [
+          {
+            key: 'scanner',
+            href: App_Dashboard_Scanner_Path,
+            icon: 'ScanLine',
+            label: navigation.scanner.label.value,
+            title: navigation.scanner.title.value,
+            description: navigation.scanner.description.value,
+          },
+        ]
+      : []),
+    ...(sections.analytics
+      ? [
+          {
+            key: 'analytics',
+            href: App_Dashboard_Analytics_Path,
+            icon: 'BarChart3',
+            label: navigation.analytics.label.value,
+            title: navigation.analytics.title.value,
+            description: navigation.analytics.description.value,
+          },
+        ]
+      : []),
     ...(sections.ide
       ? [
           {

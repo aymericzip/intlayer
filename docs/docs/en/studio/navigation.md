@@ -155,6 +155,9 @@ Some pages are not in the sidebar by default:
 | Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, open [/dictionary](https://studio.intlayer.org/dictionary), then **Columns** > **Dictionary sections**.      |
 | Editor                                         | Shown once the project has an application URL. To show it earlier, use **Visible sections**.                                                                          |
 | IDE                                            | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
+| Assets                                         | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |
+| Scanner                                        | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
+| Analytics                                      | Shown once visits are collected with `@intlayer/analytics`. To show it earlier, use **Visible sections**.                                                             |
 
 `npx intlayer config push` also shows Database and Feature flags when your `intlayer.config.ts` declares tables or flags.
 
