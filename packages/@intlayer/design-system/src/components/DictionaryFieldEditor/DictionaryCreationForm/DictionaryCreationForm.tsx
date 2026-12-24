@@ -4,8 +4,9 @@ import { useAddDictionary } from '@api/index';
 import { useSession } from '@api/useAuth';
 import {
   Form,
-  FormButton,
+  FormCreateButton,
   FormInput,
+  FormInputSubmit,
   FormSelect,
   useForm,
   useWatch,
@@ -13,6 +14,7 @@ import {
 import { ModalActions } from '@components/Modal';
 import { Select } from '@components/Select';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
+import { replaceSpacesOnInput } from '@utils/replaceSpaces';
 import { AnimatePresence, m } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -45,15 +47,31 @@ const DictionaryCreationFormFields: FC<{
   const qualifierType = (useWatch({ name: 'qualifierType' }) ??
     'none') as QualifierType;
 
+  const keyInputProps = {
+    name: 'key',
+    toolParamDescription: 'Unique key of the dictionary, e.g. home-page.',
+    label: keyInput.label.value,
+    placeholder: keyInput.placeholder.value,
+    onInput: replaceSpacesOnInput,
+    isRequired: true,
+    // The form can load after the modal opened, which then has no field to focus
+    autoFocus: true,
+  };
+
+  // The key is the only field: the button sits next to it
+  if (!hasTypeSelect && qualifierType === 'none') {
+    return (
+      <FormInputSubmit
+        {...keyInputProps}
+        submitLabel={createDictionaryButton.ariaLabel.value}
+        isLoading={isPending}
+      />
+    );
+  }
+
   return (
     <>
-      <FormInput
-        name="key"
-        toolParamDescription="Unique key of the dictionary, e.g. home-page."
-        label={keyInput.label.value}
-        placeholder={keyInput.placeholder.value}
-        isRequired
-      />
+      <FormInput {...keyInputProps} />
 
       {hasTypeSelect && (
         <FormSelect
@@ -110,21 +128,18 @@ const DictionaryCreationFormFields: FC<{
               label={variantInput.label.value}
               placeholder={variantInput.placeholder.value}
               description={variantInput.description.value}
+              onInput={replaceSpacesOnInput}
               isRequired
             />
           </m.div>
         )}
       </AnimatePresence>
 
-      <ModalActions>
-        <FormButton
-          type="submit"
-          color="text"
+      <ModalActions hasCancelButton={false}>
+        <FormCreateButton
           isLoading={isPending}
           label={createDictionaryButton.ariaLabel.value}
-        >
-          {createDictionaryButton.text}
-        </FormButton>
+        />
       </ModalActions>
     </>
   );
@@ -165,6 +180,8 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
       },
       {
         onSuccess: () => {
+          // The modal keeps the form mounted for the next creation
+          form.reset();
           onDictionaryCreated?.();
         },
       }
@@ -176,7 +193,7 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
       toolName="createDictionary"
       toolDescription="Fill the form creating a content dictionary. The user reviews it, then creates it in the current project."
       onSubmitSuccess={onSubmitSuccess}
-      className="m-auto w-full max-w-100"
+      className="w-full"
       form={form}
     >
       <DictionaryCreationFormFields

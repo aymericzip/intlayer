@@ -7,6 +7,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Input } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { Select } from '@intlayer/design-system/select';
+import { replaceSpacesOnInput } from '@intlayer/design-system/utils';
 import { Plus, X } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -92,8 +93,39 @@ export const NewVariantForm: FC<NewVariantFormProps> = ({
     onAdd({ variant: objectVariant, variantKey });
   };
 
+  const addButton = (
+    <PopoverHint
+      className="shrink-0"
+      hint={
+        isDuplicate
+          ? content.nameIssues.exists
+          : kind === 'named' && nameIssue && name
+            ? content.nameIssues[nameIssue]
+            : undefined
+      }
+    >
+      <Button
+        type="submit"
+        label={content.add.value}
+        color="text"
+        size="custom"
+        className="h-10 px-5 text-sm"
+        disabled={!canAdd}
+      >
+        {content.add}
+      </Button>
+    </PopoverHint>
+  );
+
   return (
-    <div className="flex flex-col gap-3">
+    <form
+      className="flex flex-col gap-3"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canAdd) void add();
+      }}
+    >
       {kinds.length > 1 && (
         <DatabaseTabs
           label={content.kind.value}
@@ -110,28 +142,39 @@ export const NewVariantForm: FC<NewVariantFormProps> = ({
           ))}
         />
       )}
-      {kind === 'named' &&
-        (names ? (
-          <Select value={name} onValueChange={setName}>
-            <Select.Trigger aria-label={content.newName.value} className="w-48">
-              <Select.Value placeholder={content.newName.value} />
-            </Select.Trigger>
-            <Select.Content>
-              {allowedNewNames.map((allowedName) => (
-                <Select.Item key={allowedName} value={allowedName}>
-                  {allowedName}
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select>
-        ) : (
-          <Input
-            aria-label={content.newName.value}
-            placeholder={content.newName.value}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        ))}
+      {kind === 'named' && (
+        <div className="flex items-start gap-2">
+          {names ? (
+            <Select value={name} onValueChange={setName}>
+              <Select.Trigger
+                aria-label={content.newName.value}
+                className="h-10 w-48"
+              >
+                <Select.Value placeholder={content.newName.value} />
+              </Select.Trigger>
+              <Select.Content>
+                {allowedNewNames.map((allowedName) => (
+                  <Select.Item key={allowedName} value={allowedName}>
+                    {allowedName}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select>
+          ) : (
+            <Input
+              aria-label={content.newName.value}
+              placeholder={content.newName.value}
+              className="h-10 min-w-0 flex-1 py-0 text-sm md:py-0"
+              value={name}
+              onInput={replaceSpacesOnInput}
+              onChange={(event) => setName(event.target.value)}
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user just asked to add a variant
+              autoFocus
+            />
+          )}
+          {addButton}
+        </div>
+      )}
       {kind === 'composed' && (
         <div className="flex flex-col gap-2">
           {dimensions.map((dimension, index) => (
@@ -143,6 +186,9 @@ export const NewVariantForm: FC<NewVariantFormProps> = ({
                 aria-label={content.dimensionKey.value}
                 placeholder={content.dimensionKey.value}
                 value={dimension.key}
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user just asked to add a variant
+                autoFocus={index === dimensions.length - 1}
+                onInput={replaceSpacesOnInput}
                 onChange={(event) =>
                   updateDimension(index, { key: event.target.value })
                 }
@@ -173,48 +219,28 @@ export const NewVariantForm: FC<NewVariantFormProps> = ({
               />
             </div>
           ))}
-          <Button
-            label={content.addDimension.value}
-            variant="hoverable"
-            color="text"
-            size="sm"
-            Icon={Plus}
-            className="self-start"
-            onClick={() =>
-              setDimensions((previous) => [...previous, EMPTY_DIMENSION])
-            }
-          >
-            {content.addDimension}
-          </Button>
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              label={content.addDimension.value}
+              variant="hoverable"
+              color="text"
+              size="sm"
+              Icon={Plus}
+              onClick={() =>
+                setDimensions((previous) => [...previous, EMPTY_DIMENSION])
+              }
+            >
+              {content.addDimension}
+            </Button>
+            {addButton}
+          </div>
         </div>
       )}
-      <PopoverHint
-        className="self-start"
-        hint={
-          isDuplicate
-            ? content.nameIssues.exists
-            : kind === 'named' && nameIssue && name
-              ? content.nameIssues[nameIssue]
-              : undefined
-        }
-      >
-        <Button
-          label={content.add.value}
-          variant="outline"
-          color="text"
-          size="sm"
-          Icon={Plus}
-          disabled={!canAdd}
-          onClick={() => void add()}
-        >
-          {content.add}
-        </Button>
-      </PopoverHint>
       {isDuplicate && (
         <p role="alert" className="text-sm text-error">
           {content.nameIssues.exists}
         </p>
       )}
-    </div>
+    </form>
   );
 };

@@ -93,6 +93,12 @@ type RecordFormPageProps = {
   recordId: string;
 };
 
+/** Fields that receive typed text, unlike pickers and switches. */
+const TEXT_FIELD_SELECTOR = [
+  'textarea:not(:disabled)',
+  'input:not(:disabled):is([type="text"], [type="number"], [type="url"], [type="email"], :not([type]))',
+].join(',');
+
 /**
  * Form of a record, generated from the JSON Schema (UI-30 to UI-43): browser
  * validation, locale tabs and statuses, conflict detection, unsaved changes,
@@ -127,6 +133,13 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
     invalidField?.focus();
     invalidField?.scrollIntoView?.({ block: 'center' });
   }, [issues, params.field]);
+  // A new record is ready to be typed
+  useEffect(() => {
+    if (!isNew) return;
+    formRef.current
+      ?.querySelector<HTMLElement>(TEXT_FIELD_SELECTOR)
+      ?.focus({ preventScroll: true });
+  }, [isNew]);
   const [isConflict, setIsConflict] = useState(false);
   const [isStaleConfirmOpen, setIsStaleConfirmOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -542,7 +555,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
                 {canAddVariant && (
                   <Button
                     color="text"
-                    size="sm"
+                    size={addingVariant ? 'icon-sm' : 'sm'}
                     variant="hoverable"
                     Icon={addingVariant ? X : Plus}
                     label={
@@ -553,7 +566,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
                     aria-expanded={addingVariant}
                     onClick={() => setAddingVariant((open) => !open)}
                   >
-                    {addingVariant ? actions.cancel : content.variants.add}
+                    {!addingVariant && content.variants.add}
                   </Button>
                 )}
               </div>

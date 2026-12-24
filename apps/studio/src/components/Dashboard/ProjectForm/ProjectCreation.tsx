@@ -68,7 +68,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <Suspense>
         <GitImportOptions
-          hasTitle={inline}
+          hasTitle={Boolean(inline)}
           selectedProvider={isImportReady ? null : provider}
           onSelectProvider={setProvider}
         />
@@ -80,7 +80,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
       </div>
       <div className="flex w-full flex-col gap-3">
         <p className="text-sm font-medium">{startEmptyProject}</p>
-        <ProjectCreationForm onProjectCreated={onClose} layout="inline" />
+        <ProjectCreationForm onProjectCreated={onClose} />
       </div>
     </div>
   );

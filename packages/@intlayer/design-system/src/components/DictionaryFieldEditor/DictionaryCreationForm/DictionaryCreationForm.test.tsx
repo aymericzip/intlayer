@@ -72,6 +72,22 @@ describe('DictionaryCreationForm', () => {
     });
   });
 
+  it('focuses the key and turns its spaces into dashes', async () => {
+    render(<DictionaryCreationForm qualifierType="none" />);
+
+    const keyInput = screen.getByPlaceholderText<HTMLInputElement>(
+      'keyInput.placeholder'
+    );
+
+    expect(document.activeElement).toBe(keyInput);
+    fireEvent.input(keyInput, { target: { value: 'my home page' } });
+    expect(keyInput.value).toBe('my-home-page');
+    submit();
+
+    await waitFor(() => expect(addDictionary).toHaveBeenCalledTimes(1));
+    expect(getCreatedDictionary()).toMatchObject({ key: 'my-home-page' });
+  });
+
   it('requires the item of a collection', async () => {
     render(<DictionaryCreationForm qualifierType="item" />);
 

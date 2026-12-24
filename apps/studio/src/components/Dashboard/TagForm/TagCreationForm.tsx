@@ -1,11 +1,6 @@
 import { useAddTag } from '@intlayer/design-system/api';
-import {
-  Form,
-  FormButton,
-  FormInput,
-  useForm,
-} from '@intlayer/design-system/form';
-import { ModalActions } from '@intlayer/design-system/modal';
+import { Form, FormInputSubmit, useForm } from '@intlayer/design-system/form';
+import { replaceSpacesOnInput } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { type TagFormData, useTagSchema } from './useTagFormSchema';
@@ -24,6 +19,8 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
     addTag(data, {
       onSuccess: (response: any) => {
         if (response.data) {
+          // The modal keeps the form mounted for the next creation
+          form.reset();
           onTagCreated?.();
         }
       },
@@ -37,7 +34,7 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
       className="w-full"
       form={form}
     >
-      <FormInput
+      <FormInputSubmit
         name="key"
         toolParamDescription="Unique key of the tag."
         id="tag-key-input"
@@ -45,18 +42,10 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
         description={keyInput.description}
         placeholder={keyInput.placeholder.value}
         isRequired
+        onInput={replaceSpacesOnInput}
+        submitLabel={createTagButton.ariaLabel.value}
+        isLoading={isPending}
       />
-
-      <ModalActions>
-        <FormButton
-          type="submit"
-          color="text"
-          isLoading={isPending}
-          label={createTagButton.ariaLabel.value}
-        >
-          {createTagButton.text}
-        </FormButton>
-      </ModalActions>
     </Form>
   );
 };

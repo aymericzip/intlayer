@@ -101,12 +101,17 @@ vi.mock('../ProjectForm/ProjectCreationForm', () => ({
 vi.mock('../ProjectForm/GitImportPrompt', () => ({
   GitImportOptions: ({
     onSelectProvider,
+    hasTitle = true,
   }: {
     onSelectProvider: (provider: string) => void;
+    hasTitle?: boolean;
   }) => (
-    <button type="button" onClick={() => onSelectProvider('github')}>
-      GitHub
-    </button>
+    <>
+      {hasTitle && <h2>First project</h2>}
+      <button type="button" onClick={() => onSelectProvider('github')}>
+        GitHub
+      </button>
+    </>
   ),
 }));
 
@@ -201,6 +206,7 @@ it('offers Git import before manual creation without a dialog for the first proj
   expect(github.compareDocumentPosition(name)).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING
   );
+  screen.getByText('First project');
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
@@ -208,7 +214,9 @@ it('opens project creation from the navbar and closes it after importing', async
   renderComponent(<ProjectDropdown />);
   fireEvent.click(screen.getByText('New project'));
   await screen.findByLabelText('Project name');
-  fireEvent.click(await screen.findByText('GitHub'));
+  const github = await screen.findByText('GitHub');
+  expect(screen.queryByText('First project')).toBeNull();
+  fireEvent.click(github);
   const importButton = await screen.findByText('Import');
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   flushSync(() => fireEvent.click(importButton));

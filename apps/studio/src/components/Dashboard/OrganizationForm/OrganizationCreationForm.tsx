@@ -1,13 +1,6 @@
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
 import { useAddOrganization } from '@intlayer/design-system/api';
-import {
-  Form,
-  FormButton,
-  FormInput,
-  useForm,
-} from '@intlayer/design-system/form';
-import { ModalActions } from '@intlayer/design-system/modal';
-import { Plus } from 'lucide-react';
+import { Form, FormInputSubmit, useForm } from '@intlayer/design-system/form';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -34,6 +27,8 @@ export const OrganizationCreationForm: FC<OrganizationCreationFormProps> = ({
       onSuccess: (result) => {
         if (!result.data) return;
 
+        // The modal keeps the form mounted for the next creation
+        form.reset();
         // The backend already made it the active organization.
         onOrganizationCreated?.(result.data);
       },
@@ -46,26 +41,16 @@ export const OrganizationCreationForm: FC<OrganizationCreationFormProps> = ({
       onSubmitSuccess={onSubmitSuccess}
       form={form}
     >
-      <FormInput
+      <FormInputSubmit
         name="name"
         toolParamDescription="Name of the new organization."
         id="organization-name-input"
         label={nameInput.label.value}
         placeholder={nameInput.placeholder.value}
         isRequired
+        submitLabel={createOrganizationButton.ariaLabel.value}
+        isLoading={isAddingOrganization}
       />
-
-      <ModalActions>
-        <FormButton
-          type="submit"
-          color="text"
-          isLoading={isAddingOrganization}
-          label={createOrganizationButton.ariaLabel.value}
-          Icon={Plus}
-        >
-          {createOrganizationButton.text}
-        </FormButton>
-      </ModalActions>
     </Form>
   );
 };
