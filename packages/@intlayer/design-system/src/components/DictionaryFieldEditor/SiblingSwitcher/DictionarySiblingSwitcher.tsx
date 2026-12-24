@@ -2,8 +2,9 @@
 
 import { Button } from '@components/Button';
 import { Container } from '@components/Container';
-import { CopyToClipboard } from '@components/CopyToClipboard';
+import { CopyButton } from '@components/CopyButton';
 import { DropDown } from '@components/DropDown';
+import { CodeBlock } from '@components/IDE/CodeBlockClient';
 import { Checkbox } from '@components/Input/Checkbox';
 import { SearchInput } from '@components/Input/SearchInput';
 import { Tag } from '@components/Tag';
@@ -458,11 +459,12 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-neutral">{content.codeSnippetLabel}</span>
-        <CopyToClipboard text={snippet} className="text-xs" size={12}>
-          <code className="font-mono text-xs" dir="ltr">
+        <div className="flex max-w-full min-w-0 items-center gap-1">
+          <CodeBlock lang="typescript" dir="ltr" className="w-auto text-xs">
             {snippet}
-          </code>
-        </CopyToClipboard>
+          </CodeBlock>
+          <CopyButton content={snippet} />
+        </div>
       </div>
     </div>
   );
