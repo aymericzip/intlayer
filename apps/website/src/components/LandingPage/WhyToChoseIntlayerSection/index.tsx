@@ -16,29 +16,32 @@ export const WhyToChoseIntlayerSection: FC = () => {
   const { title, content } = useIntlayer('why-to-chose-intlayer-section');
 
   return (
-    <section className="flex w-full flex-col items-center justify-center gap-10 border-b border-neutral px-6 py-10">
-      <h2 className="text-4xl">{title}</h2>
+    <section className="flex w-full flex-col items-center justify-center gap-6 border-b border-neutral px-4 py-12 sm:px-6 md:gap-10 md:py-10">
+      <h2 className="text-3xl leading-tight font-medium text-balance max-md:w-full md:text-4xl md:font-normal">
+        {title}
+      </h2>
 
-      <div className="m-auto mt-3 grid w-full grid-cols-[auto_auto] place-items-center justify-evenly gap-x-2 gap-y-10 px-3 py-2 md:grid-cols-[1fr_1fr_1fr]">
+      <div className="m-auto grid w-full divide-neutral max-md:divide-y md:mt-3 md:grid-cols-[1fr_1fr_1fr] md:place-items-center md:justify-evenly md:gap-x-2 md:gap-y-10 md:px-3 md:py-2">
         {content.map((asset) => {
           const Icon =
             iconKeyMap[asset.iconKey.value as keyof typeof iconKeyMap];
 
           return (
             <AnimatedDiv
-              className="flex max-w-45 flex-col items-center gap-5 self-start text-center md:max-w-100 md:p-6"
+              // Phones list the reasons over the whole width, the icon beside the text
+              className="self-start max-md:grid max-md:grid-cols-[auto_1fr] max-md:gap-x-4 max-md:gap-y-1 max-md:py-5 md:flex md:max-w-100 md:flex-col md:items-center md:gap-5 md:p-6"
               key={asset.title.value}
             >
-              <div className="flex w-full flex-col items-center gap-4 md:flex-row">
-                <span className="flex aspect-square size-12 items-center justify-center rounded-full border text-2xl">
+              <div className="max-md:contents md:flex md:w-full md:items-center md:gap-4">
+                <span className="flex aspect-square size-10 items-center justify-center rounded-full border text-2xl max-md:row-span-2 md:size-12">
                   <Icon className="size-5 text-foreground" />
                 </span>
-                <h3 className="text-md w-full leading-6 md:text-start">
+                <h3 className="w-full text-base leading-6 max-md:font-medium">
                   {asset.title}
                 </h3>
               </div>
               <AnimatedDiv>
-                <p className="text-sm leading-5 text-muted-foreground md:text-start">
+                <p className="text-sm leading-relaxed text-muted-foreground md:leading-5">
                   {asset.description}
                 </p>
               </AnimatedDiv>

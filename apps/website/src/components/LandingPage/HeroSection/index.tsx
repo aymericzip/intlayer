@@ -48,7 +48,7 @@ export const HeroSection: FC = () => {
     <section className="relative flex min-h-[calc(100dvh-60px)] flex-col">
       <section className="relative flex w-full flex-1 flex-col px-4 sm:px-6 md:px-8 lg:px-12">
         <BackgroundLayout />
-        <div className="flex flex-1 flex-col items-center justify-evenly gap-4 py-3 sm:gap-3">
+        <div className="flex flex-1 flex-col items-center justify-evenly gap-4 py-8 sm:gap-3 sm:py-3">
           {SHOW_WHATS_NEW && (
             <div className="hero-enter flex items-center justify-center gap-2">
               <Link
@@ -81,7 +81,7 @@ export const HeroSection: FC = () => {
               words={(titleWords as IntlayerNode<string>[]).map(
                 (word) => word.value
               )}
-              className="mb-3 px-2 text-center text-3xl leading-tight font-bold sm:text-4xl md:text-5xl lg:text-6xl"
+              className="mb-3 px-2 text-center text-3xl leading-tight font-bold min-[390px]:text-[2.125rem] sm:text-4xl md:text-5xl lg:text-6xl"
             />
             {/* Subtitle */}
             <h2 className="px-2 text-center text-lg leading-snug font-semibold sm:text-2xl md:text-3xl lg:text-4xl">
@@ -116,7 +116,7 @@ export const HeroSection: FC = () => {
           </Container>
           {/* Largest element on mobile: rises without fading (see globals.css) */}
           <p
-            className="hero-enter-rise mx-auto max-w-xl px-2 text-center text-sm leading-relaxed text-muted-foreground sm:text-lg"
+            className="hero-enter-rise mx-auto max-w-xl px-2 text-center text-base leading-relaxed text-muted-foreground sm:text-lg"
             style={{ animationDelay: '0.6s' }}
           >
             {description}
@@ -135,7 +135,8 @@ export const HeroSection: FC = () => {
               isExternalLink={false}
               size="lg"
               roundedSize="full"
-              className="w-full sm:w-auto"
+              // The menu of the phones already links to GitHub
+              className="w-full max-sm:hidden sm:w-auto"
             >
               <span className="block text-sm sm:text-lg">{supportButton}</span>
             </Link>
@@ -149,7 +150,7 @@ export const HeroSection: FC = () => {
               roundedSize="full"
               className="flex w-full flex-row items-center justify-center gap-2 sm:w-auto"
             >
-              <span className="block text-sm sm:text-lg">
+              <span className="block text-base sm:text-lg">
                 {getStartedButton}
               </span>
 
@@ -159,7 +160,8 @@ export const HeroSection: FC = () => {
         </div>
       </section>
 
-      <section className="relative w-full overflow-x-auto border-t border-neutral">
+      {/* One moving strip is enough on a phone: the products have their section */}
+      <section className="relative w-full overflow-x-auto border-t border-neutral max-sm:hidden">
         <LandingList />
       </section>
       <div className="flex items-center justify-between gap-4 border-y border-neutral px-4 py-2 sm:py-3">

@@ -1,4 +1,5 @@
 import { Input } from '@intlayer/design-system/input';
+import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
 import { BrowserFrame } from '~/components/ProductStory/studio/BrowserFrame';
 import {
@@ -28,7 +29,7 @@ export const CheckoutTextsVisual: FC = () => {
   return (
     <div dir="ltr" lang="en" className="flex min-w-0 flex-col gap-4 text-left">
       <BrowserFrame url="storefront.example/checkout" className="flex-none">
-        <div className="flex h-32 flex-col justify-center gap-1 px-5">
+        <div className="flex h-26 flex-col justify-center gap-1 px-5 md:h-32">
           <span className="truncate text-xl font-medium text-foreground">
             {texts.title}
           </span>
@@ -42,7 +43,14 @@ export const CheckoutTextsVisual: FC = () => {
       </BrowserFrame>
       <div className="flex flex-col gap-2">
         {EDITED_FIELD_KEYS.map((fieldKey) => (
-          <label key={fieldKey} className="flex items-center gap-3">
+          <label
+            key={fieldKey}
+            className={cn(
+              'flex items-center gap-3',
+              // No room for a third field on phones
+              fieldKey === 'payment.submit' && 'max-md:hidden'
+            )}
+          >
             <span className="w-28 shrink-0 truncate font-mono text-xs text-muted-foreground">
               {fieldKey}
             </span>

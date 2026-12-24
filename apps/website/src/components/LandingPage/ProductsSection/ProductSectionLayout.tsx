@@ -22,7 +22,8 @@ export type ProductSectionLayoutProps = {
 };
 
 /**
- * Card of a product: its text beside a sample of it. The card stays opaque
+ * Card of a product: its text beside a sample of it, or above it on phones,
+ * where every card has the same height. The card stays opaque
  * behind the others, only its content fades.
  */
 export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
@@ -37,10 +38,10 @@ export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
     roundedSize="4xl"
     transparency="none"
     border
-    className="w-[min(52rem,86vw)] border-text/10 p-2.5 shadow-lg shadow-black/5"
+    className="w-[min(52rem,90vw)] border-text/10 p-2.5 shadow-lg shadow-black/5"
   >
-    <div className="grid min-h-168 grid-rows-[auto_1fr] gap-2.5 transition-opacity duration-300 group-data-[distance=1]/slide:opacity-50 group-data-[distance=2]/slide:opacity-25 motion-reduce:transition-none md:min-h-96 md:grid-cols-2 md:grid-rows-1">
-      <div className="flex min-w-0 flex-col items-start gap-4 p-4 md:p-6">
+    <div className="grid grid-rows-[auto_1fr] gap-2.5 transition-opacity duration-300 group-data-[distance=1]/slide:opacity-50 group-data-[distance=2]/slide:opacity-25 motion-reduce:transition-none max-md:h-148 md:min-h-96 md:grid-cols-2 md:grid-rows-1">
+      <div className="flex min-w-0 flex-col items-start gap-3 p-3 md:gap-4 md:p-6">
         <p className="flex items-center gap-2 text-base text-muted-foreground">
           <Icon aria-hidden className="size-4 shrink-0 stroke-[1.5]" />
           {name}
@@ -48,7 +49,7 @@ export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
         <h2 className="text-2xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-[1.75rem]">
           {title}
         </h2>
-        <div className="text-sm leading-relaxed text-muted-foreground md:text-[0.9375rem]">
+        <div className="text-sm leading-relaxed text-muted-foreground max-md:line-clamp-4 md:text-[0.9375rem]">
           {description}
         </div>
         <ProductAction to={cta.href} label={cta.label} className="mt-auto">
@@ -60,7 +61,7 @@ export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
         roundedSize="3xl"
         transparency="none"
         border
-        className="min-h-60 min-w-0 justify-center overflow-hidden border-text/10 bg-background p-4 md:p-6"
+        className="min-w-0 justify-center overflow-hidden border-text/10 bg-background p-4 max-md:min-h-0 md:min-h-60 md:p-6"
       >
         {visual}
       </Container>

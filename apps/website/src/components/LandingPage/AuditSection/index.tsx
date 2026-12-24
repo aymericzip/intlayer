@@ -17,15 +17,18 @@ export const AuditSection: FC = () => {
   };
 
   return (
-    <section className="flex w-full flex-col gap-8 overflow-hidden border-b border-neutral px-4 py-20 md:gap-16 md:px-20">
-      <h2 className="mx-auto max-w-3xl text-center text-3xl leading-tight font-bold text-foreground sm:text-5xl md:text-5xl lg:text-5xl">
+    <section className="flex w-full flex-col gap-4 overflow-hidden border-b border-neutral px-4 py-14 md:gap-16 md:px-20 md:py-20">
+      <h2 className="mx-auto max-w-3xl text-center text-[1.75rem] leading-tight font-bold text-foreground sm:text-5xl md:text-5xl lg:text-5xl">
         {title}
       </h2>
-      <p className="m-auto max-w-2xl text-center text-lg leading-relaxed text-muted-foreground">
+      <p className="m-auto max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg">
         {description}
       </p>
       <div className="m-auto flex w-full max-w-lg flex-col justify-end gap-2">
-        <AnalyzerForm onAnalyze={handleAnalyze} className="m-auto mt-10" />
+        <AnalyzerForm
+          onAnalyze={handleAnalyze}
+          className="m-auto mt-4 md:mt-10"
+        />
         <Link
           to={Website_Scanner_Path}
           className="flex w-full items-center justify-end gap-2 px-2 text-sm"

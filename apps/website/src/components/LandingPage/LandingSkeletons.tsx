@@ -27,7 +27,7 @@ export const FeaturesSkeleton: FC = () => (
       {Array.from({ length: FEATURE_STEPS }, (_, stepIndex) => (
         <SkeletonGroup
           key={stepIndex}
-          className="flex flex-col justify-center gap-4 py-12 md:py-16 lg:min-h-[90svh] lg:py-10"
+          className="flex flex-col justify-center gap-3 py-10 md:gap-4 md:py-16 lg:min-h-[90svh] lg:py-10"
         >
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-9 w-4/5" />
@@ -42,20 +42,20 @@ export const FeaturesSkeleton: FC = () => (
 const REASONS = 6;
 
 export const WhyToChoseIntlayerSkeleton: FC = () => (
-  <div className="border-b border-neutral px-6 py-10">
-    <SkeletonGroup className="flex flex-col items-center gap-10">
+  <div className="border-b border-neutral px-4 py-12 sm:px-6 md:py-10">
+    <SkeletonGroup className="flex flex-col gap-6 md:items-center md:gap-10">
       <Skeleton className="h-10 w-80 max-w-full" />
-      <div className="mt-3 grid w-full grid-cols-2 justify-items-center gap-x-2 gap-y-10 px-3 py-2 md:grid-cols-3">
+      <div className="grid w-full divide-neutral max-md:divide-y md:mt-3 md:grid-cols-3 md:justify-items-center md:gap-x-2 md:gap-y-10 md:px-3 md:py-2">
         {Array.from({ length: REASONS }, (_, reasonIndex) => (
           <div
             key={reasonIndex}
-            className="flex w-full max-w-45 flex-col gap-5 md:max-w-100 md:p-6"
+            className="flex w-full flex-col gap-1 max-md:py-5 md:max-w-100 md:gap-5 md:p-6"
           >
-            <div className="flex flex-col items-center gap-4 md:flex-row">
-              <Skeleton className="size-12 shrink-0 rounded-full" />
-              <Skeleton className="h-4 w-full md:w-1/2" />
+            <div className="flex items-center gap-4">
+              <Skeleton className="size-10 shrink-0 rounded-full md:size-12" />
+              <Skeleton className="h-4 w-1/2" />
             </div>
-            <SkeletonText className="md:hidden" lines={7} />
+            <SkeletonText className="ms-14 md:hidden" lines={2} />
             <SkeletonText className="max-md:hidden" />
           </div>
         ))}
@@ -125,8 +125,8 @@ export const LanguageSkeleton: FC = () => (
 );
 
 export const AuditSkeleton: FC = () => (
-  <div className="border-b border-neutral px-4 py-20 md:px-20">
-    <SkeletonGroup className="flex flex-col items-center gap-16">
+  <div className="border-b border-neutral px-4 py-14 md:px-20 md:py-20">
+    <SkeletonGroup className="flex flex-col items-center gap-4 md:gap-16">
       <div className="flex w-full flex-col items-center gap-3 py-1 sm:gap-4">
         <Skeleton className="h-8 w-full max-w-lg sm:h-11" />
         <Skeleton className="h-8 w-full max-w-xl sm:h-11" />
@@ -136,14 +136,14 @@ export const AuditSkeleton: FC = () => (
       </div>
       <SkeletonText
         className="max-w-2xl items-center md:hidden"
-        lines={9}
+        lines={7}
         lineClassName="my-1.5 h-4"
       />
       <SkeletonText
         className="max-w-2xl items-center max-md:hidden"
         lineClassName="my-1.5 h-4"
       />
-      <div className="flex w-full max-w-lg flex-col items-end gap-3 pt-10">
+      <div className="flex w-full max-w-lg flex-col items-end gap-3 pt-4 md:pt-10">
         <Skeleton className="h-28 w-full rounded-2xl md:h-18" />
         <Skeleton className="h-3.5 w-28" />
       </div>
@@ -159,7 +159,7 @@ export const ProductsSkeleton: FC = () => (
     <SkeletonGroup className="flex w-full flex-col items-center gap-6">
       <div className="flex w-full items-center justify-center">
         <Skeleton className="-me-4 h-90 flex-1 rounded-4xl opacity-40 max-md:hidden" />
-        <div className="relative grid min-h-174 w-[min(52rem,86vw)] shrink-0 grid-rows-[auto_1fr] gap-2.5 rounded-4xl border border-text/10 bg-card p-2.5 md:min-h-101 md:grid-cols-2 md:grid-rows-1">
+        <div className="relative grid min-h-153 w-[min(52rem,90vw)] shrink-0 grid-rows-[auto_1fr] gap-2.5 rounded-4xl border border-text/10 bg-card p-2.5 md:min-h-101 md:grid-cols-2 md:grid-rows-1">
           <div className="flex flex-col items-start gap-4 p-4 md:p-6">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-8 w-4/5" />

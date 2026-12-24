@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { useDevice } from '@intlayer/design-system/hooks';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { RotateCcw } from 'lucide-react';
 import { type FC, type ReactNode, useMemo, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ import {
   type TargetLocale,
 } from './bookingSample';
 import { CommandLine } from './CommandLine';
+import { getCompactOutput } from './compactOutput';
 import { FileLines } from './FileLines';
 import { getOutputLocale, getRunTimeline } from './runTimeline';
 import { TerminalOutput } from './TerminalOutput';
@@ -45,6 +47,7 @@ const ControlRow: FC<ControlRowProps> = ({ label, children }) => (
 /** Terminal the visitor sets up, with the files it writes beside it. */
 export const RunSection: FC = () => {
   const { run: content, hero } = useIntlayer('translate-story');
+  const { isMobile } = useDevice();
   const [subject, setSubject] = useState<RunSubject>('content');
   const [locales, setLocales] = useState<readonly TargetLocale[]>([
     'fr',
@@ -53,10 +56,13 @@ export const RunSection: FC = () => {
   ]);
   const [provider, setProvider] = useState<RunProvider>('openai');
   const { command, output, file, timeline } = useMemo(() => {
-    const run = getTranslationRun({ subject, locales, provider });
+    const fullRun = getTranslationRun({ subject, locales, provider });
+    const run = isMobile
+      ? { ...fullRun, output: getCompactOutput(fullRun.output) }
+      : fullRun;
 
     return { ...run, timeline: getRunTimeline(run) };
-  }, [subject, locales, provider]);
+  }, [subject, locales, provider, isMobile]);
   const [pointedLocale, setPointedLocale] = useState<TargetLocale>();
 
   const terminalRef = useRef<HTMLDivElement>(null);

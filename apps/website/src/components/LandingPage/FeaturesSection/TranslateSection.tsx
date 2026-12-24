@@ -1,3 +1,4 @@
+import { useDevice } from '@intlayer/design-system/hooks';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
 import { type FC, useMemo, useState } from 'react';
@@ -8,6 +9,7 @@ import {
   getAIProvider,
 } from '~/components/TranslationLandingPage/aiProviders';
 import { TARGET_LOCALES } from '~/components/TranslationLandingPage/bookingSample';
+import { getCompactOutput } from '~/components/TranslationLandingPage/compactOutput';
 import { getTranslationRun } from '~/components/TranslationLandingPage/translationRun';
 import type { MotionValue } from '~/motion';
 import { TerminalWindow } from './TerminalWindow';
@@ -26,16 +28,23 @@ type TranslateSectionProps = { position: MotionValue<number> };
 /** `intlayer fill` on the developer's machine, with the AI they choose. */
 export const TranslateSection: FC<TranslateSectionProps> = ({ position }) => {
   const { providerLabel } = useIntlayer('features-story');
+  const { isMobile } = useDevice();
   const [provider, setProvider] = useState<Provider>('openai');
-  const { command, output } = useMemo(
-    () =>
-      getTranslationRun({
-        subject: 'content',
-        locales: TARGET_LOCALES,
-        provider,
-      }),
-    [provider]
-  );
+  const { command, output } = useMemo(() => {
+    const run = getTranslationRun({
+      subject: 'content',
+      locales: TARGET_LOCALES,
+      provider,
+    });
+
+    return isMobile
+      ? {
+          // The other flags can also come from the configuration
+          command: `npx intlayer fill --provider ${provider}`,
+          output: getCompactOutput(run.output),
+        }
+      : run;
+  }, [provider, isMobile]);
   const printedCount = useStoryCount(position, [2.55, 2.95], output.length);
 
   return (

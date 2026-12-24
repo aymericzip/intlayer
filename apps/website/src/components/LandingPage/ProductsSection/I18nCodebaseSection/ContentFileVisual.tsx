@@ -21,7 +21,10 @@ export const ContentFileVisual: FC = () => (
   <div dir="ltr" className="flex min-w-0 flex-col gap-3 text-left">
     <span className="font-mono text-xs text-muted-foreground">{FILE_NAME}</span>
     <div className="overflow-x-auto">
-      <CodeBlock lang="ts" className="text-xs md:text-[13px]">
+      <CodeBlock
+        lang="ts"
+        className="text-[11px] md:text-[13px] max-md:[&_code]:leading-4! max-md:[&_pre]:leading-4!"
+      >
         {CONTENT_FILE}
       </CodeBlock>
     </div>

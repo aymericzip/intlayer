@@ -37,11 +37,15 @@ export const TerminalWindow: FC<TerminalWindowProps> = ({
         <div className="ms-auto">{selector}</div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-3 md:gap-3 md:p-5">
-        <CommandLine command={command} copyLabel={copyLabel.value} />
+        <CommandLine
+          command={command}
+          copyLabel={copyLabel.value}
+          className="max-md:text-xs"
+        />
         <TerminalOutput
           lines={lines}
           shownCount={shownCount}
-          className="leading-5"
+          className="leading-5 max-md:text-[11px]"
         />
       </div>
     </Container>
