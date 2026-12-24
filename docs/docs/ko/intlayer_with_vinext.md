@@ -983,9 +983,18 @@ bun run build # Or bun run dev
 
 Intlayer는 모듈 확장(module augmentation)을 사용해 콘텐츠 키와 값에 타입을 지정합니다.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 생성된 타입을 TypeScript 설정에 포함하세요.
 

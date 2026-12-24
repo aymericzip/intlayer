@@ -1107,9 +1107,18 @@ Hạn chế này xảy ra vì Turbopack không thể chạy các plugin webpack 
 
 Intlayer sử dụng tăng cường mô-đun (module augmentation) để nhận được các lợi ích của TypeScript và làm cho cơ sở mã của bạn mạnh mẽ hơn.
 
+<Columns>
+  <Column>
+
 ![Tự động hoàn thành](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Lỗi dịch](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Đảm bảo cấu hình TypeScript của bạn bao gồm các kiểu được tạo tự động.
 

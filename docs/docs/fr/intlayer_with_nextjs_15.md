@@ -1080,9 +1080,18 @@ Cette limitation se produit car Turbopack ne peut pas exécuter de plug-ins webp
 
 Intlayer utilise l'augmentation de module pour bénéficier de TypeScript et renforcer votre base de code.
 
+<Columns>
+  <Column>
+
 ![texte alternatif](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg)
 
+  </Column>
+  <Column>
+
 ![texte alternatif](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg)
+
+  </Column>
+</Columns>
 
 Assurez-vous que votre configuration TypeScript inclut les types générés automatiquement.
 

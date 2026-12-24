@@ -1080,9 +1080,18 @@ Adatta i comandi se usi pnpm o yarn. Puoi anche richiamare lo script dalla CI o 
 
 Intlayer utilizza module augmentation per sfruttare i vantaggi di TypeScript e rendere il tuo codebase più robusto.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Assicurati che la tua configurazione TypeScript includa i tipi generati automaticamente.
 

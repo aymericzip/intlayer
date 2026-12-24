@@ -1151,9 +1151,18 @@ bun add @intlayer/swc --dev
 
 Intlayer використовує module augmentation, щоб скористатися перевагами TypeScript і зробити вашу codebase надійнішою.
 
+<Columns>
+  <Column>
+
 ![Автозаповнення](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Помилка перекладу](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Переконайтеся, що ваша конфігурація TypeScript включає автогенеровані типи.
 

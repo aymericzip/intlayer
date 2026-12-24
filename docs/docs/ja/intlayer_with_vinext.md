@@ -983,9 +983,18 @@ bun run build # Or bun run dev
 
 Intlayerはモジュール拡張（module augmentation）を使って、コンテンツのキーと値に型を付けます。
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 生成された型をTypeScript設定に含めます。
 

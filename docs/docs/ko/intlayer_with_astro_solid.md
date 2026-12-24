@@ -747,9 +747,18 @@ bun run build # 또는 bun run dev
 
 Intlayer는 모듈 증강(module augmentation)을 사용하여 TypeScript의 이점을 활용함으로써 코드베이스를 더 견고하게 만듭니다.
 
+<Columns>
+  <Column>
+
 ![자동 완성](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![번역 오류](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 TypeScript 설정에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 

@@ -243,9 +243,18 @@ export default config;
 
 `express-intlayer` ממנף את היכולות החזקות של TypeScript כדי להעצים את תהליך הבינאום. מערכת הטיפוסים הסטטית של TypeScript מבטיחה שכל מפתח תרגום נלקח בחשבון, מפחיתה את הסיכון לתרגומים חסרים ומשפרת את יכולת התחזוקה.
 
+<Columns>
+  <Column>
+
 ![השלמה אוטומטית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![שגיאת תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 ודאו שהטיפוסים שנוצרו אוטומטית (כברירת מחדל ב-`./types/intlayer.d.ts`) כלולים בקובץ ה-`tsconfig.json` שלכם.
 

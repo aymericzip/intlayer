@@ -1141,9 +1141,18 @@ Adaptez les commandes si vous utilisez pnpm ou yarn. Vous pouvez aussi appeler c
 
 Intlayer utilise l’augmentation de module pour tirer parti de TypeScript et renforcer votre base de code.
 
+<Columns>
+  <Column>
+
 ![Autocomplétion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Erreur de traduction](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Assurez-vous que votre configuration TypeScript inclut les types générés automatiquement.
 

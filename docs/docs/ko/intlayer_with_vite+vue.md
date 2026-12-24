@@ -1159,9 +1159,18 @@ pnpm이나 yarn을 쓰면 명령을 맞게 바꾸세요. CI에서 호출해도 �
 
 Intlayer는 TypeScript의 이점을 활용하고 codebase를 더욱 강력하게 만들기 위해 module augmentation을 사용합니다.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 TypeScript 설정에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 

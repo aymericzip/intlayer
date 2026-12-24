@@ -1155,9 +1155,18 @@ Dostosuj polecenia dla pnpm lub yarn. Możesz też wywołać skrypt z CI.
 
 Intlayer używa module augmentation, aby uzyskać korzyści z TypeScript i wzmocnić swoją bazę kodu.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Upewnij się, że konfiguracja TypeScript zawiera typy autogenerowane.
 

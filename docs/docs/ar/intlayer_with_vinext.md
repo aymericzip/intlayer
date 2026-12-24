@@ -983,9 +983,18 @@ bun run build # Or bun run dev
 
 يستخدم Intlayer توسيع الوحدات (module augmentation) لتحديد أنواع مفاتيح المحتوى وقيمه.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 أضف الأنواع المولّدة إلى إعدادات TypeScript:
 

@@ -983,9 +983,18 @@ bun run build # Or bun run dev
 
 Intlayer использует расширение модулей (module augmentation), чтобы типизировать ключи и значения контента.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Добавьте сгенерированные типы в конфигурацию TypeScript:
 

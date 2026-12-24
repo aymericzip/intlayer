@@ -586,9 +586,18 @@ export const injectLocalizedRouter = () => localize(inject(Router));
 
 Intlayer는 TypeScript의 이점을 활용하고 코드베이스를 더욱 강력하게 만들기 위해 모듈 보강(module augmentation)을 사용합니다.
 
+<Columns>
+  <Column>
+
 ![자동 완성](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![번역 오류](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 

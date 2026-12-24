@@ -1014,9 +1014,18 @@ pnpm や yarn を使う場合はコマンドを読み替えてください。CI 
 
 Intlayerはモジュール拡張（module augmentation）を使用してTypeScriptの利点を活用し、コードベースをより強固にします。
 
+<Columns>
+  <Column>
+
 ![オートコンプリート](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![翻訳エラー](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 TypeScriptの設定に、自動生成された型が含まれていることを確認してください。
 

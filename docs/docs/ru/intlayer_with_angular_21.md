@@ -630,9 +630,18 @@ export const injectLocalizedRouter = () => localize(inject(Router));
 
 Intlayer использует расширение модулей (Module Augmentation) для использования преимуществ TypeScript и создания более надежной кодовой базы.
 
+<Columns>
+  <Column>
+
 ![Автодополнение](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Ошибка перевода](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Убедитесь, что ваша конфигурация TypeScript включает автосгенерированные типы.
 

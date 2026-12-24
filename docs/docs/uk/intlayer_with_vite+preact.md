@@ -1081,9 +1081,18 @@ console.log("SEO files generated successfully.");
 
 Intlayer використовує module augmentation для отримання переваг TypeScript та зміцнення вашого codebase.
 
+<Columns>
+  <Column>
+
 ![Автодоповнення](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Помилка перекладу](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Переконайтеся, що ваша конфігурація TypeScript включає автозгенеровані типи.
 

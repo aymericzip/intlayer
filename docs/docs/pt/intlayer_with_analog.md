@@ -406,9 +406,18 @@ export default class HomeComponent {
 
 O Intlayer usa o aumento de módulo (module augmentation) para obter benefícios do TypeScript e tornar sua base de código mais robusta.
 
+<Columns>
+  <Column>
+
 ![Autocompletar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Erro de tradução](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Certifique-se de que sua configuração do TypeScript inclua os tipos autogerados.
 

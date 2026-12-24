@@ -285,9 +285,18 @@ export default config;
 
 `hono-intlayer` מנצל את היכולות החזקות של TypeScript כדי לשפר את תהליך הבינאום. הטיפוסיות הסטטית של TypeScript מבטיחה שכל מפתח תרגום נלקח בחשבון, מה שמפחית את הסיכון לתרגומים חסרים ומשפר את התחזוקתיות.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 וודאו שהטיפוסים שנוצרו אוטומטית (כברירת מחדל ב-`./types/intlayer.d.ts`) נכללים בקובץ ה-`tsconfig.json` שלכם.
 

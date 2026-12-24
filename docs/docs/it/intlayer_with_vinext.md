@@ -983,9 +983,18 @@ bun run build # Or bun run dev
 
 Intlayer usa il module augmentation per tipizzare le chiavi e i valori dei contenuti.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Includi i tipi generati nella configurazione di TypeScript:
 
