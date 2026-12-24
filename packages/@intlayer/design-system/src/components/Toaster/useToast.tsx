@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useState } from 'react';
 import type { ToastActionElement, ToastProps } from './Toast';
+import { playToastSound } from './toastSound';
 import { VISIBLE_TOAST_COUNT } from './toastStack';
 
 /**
@@ -238,6 +239,7 @@ type Toast = Omit<ToasterToast, 'id'>;
  * - **State Management**: Integrates with global toast state
  * - **Lifecycle Control**: Returns functions to update or dismiss the toast
  * - **Auto-dismiss**: Automatically closes when user dismisses
+ * - **Sound**: Success and error toasts play a short, quiet sound
  *
  * ## Return Value
  * Returns an object with control functions:
@@ -279,11 +281,13 @@ type Toast = Omit<ToasterToast, 'id'>;
 const toast = ({ ...props }: Toast) => {
   const id = genId();
 
-  const update = (props: ToasterToast) =>
+  const update = (props: ToasterToast) => {
     dispatch({
       type: ActionTypes.UPDATE_TOAST,
       toast: { ...props, id },
     });
+    void playToastSound(props.variant);
+  };
   const dismiss = () =>
     dispatch({ type: ActionTypes.DISMISS_TOAST, toastId: id });
 
@@ -298,6 +302,7 @@ const toast = ({ ...props }: Toast) => {
       },
     },
   });
+  void playToastSound(props.variant);
 
   return {
     id: id,
