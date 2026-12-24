@@ -68,6 +68,28 @@ const profileFormContent = {
       zh: '连接',
     }),
 
+    connectMoreButton: t({
+      en: 'Connect more',
+      ar: 'ربط المزيد',
+      de: 'Weitere verbinden',
+      'en-GB': 'Connect more',
+      es: 'Conectar más',
+      fr: "Connecter d'autres comptes",
+      'he-IL': 'חיבור חשבונות נוספים',
+      hi: 'और खाते जोड़ें',
+      id: 'Hubungkan lainnya',
+      it: 'Connetti altri account',
+      ja: '他のアカウントを接続',
+      ko: '다른 계정 연결',
+      pl: 'Połącz więcej',
+      pt: 'Conectar mais',
+      ru: 'Подключить другие',
+      tr: 'Daha fazla bağla',
+      uk: "Під'єднати інші",
+      vi: 'Kết nối thêm',
+      zh: '连接更多',
+    }),
+
     connectedAccountsTitle: t({
       en: 'Connected accounts',
       ar: 'الحسابات المرتبطة',
