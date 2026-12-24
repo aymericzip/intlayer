@@ -1,7 +1,6 @@
 import {
   type BundleChunkInput,
   extractScriptUrls,
-  getTechnologyGlobalNames,
   runScanChecks,
   type ScanEvent,
 } from '@intlayer/engine/scan';
@@ -9,6 +8,10 @@ import { logger } from '@logger';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
 import { guardPageRequests } from '@utils/puppeteer/guardPageRequests';
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
+import {
+  readRuntimeSignals,
+  trackPageResponses,
+} from '@utils/puppeteer/pageSignals';
 import type { Browser, HTTPRequest, Page } from 'puppeteer';
 import type { AuditData, AuditEvent } from './types';
 
@@ -73,34 +76,6 @@ const toAuditEvent = ({ type, status, details }: ScanEvent): AuditEvent => ({
     errorsDetails: details?.error,
   } as AuditData,
 });
-
-/**
- * Read, in the page context, which technology globals exist and the version
- * paths they expose. Serialized by puppeteer: must stay self-contained.
- */
-const readRuntimeGlobals = (
-  globalNames: string[],
-  versionPaths: string[]
-): { globals: string[]; globalVersions: Record<string, string> } => {
-  const pageWindow = window as unknown as Record<string, unknown>;
-  const globalVersions: Record<string, string> = {};
-  for (const versionPath of versionPaths) {
-    const value = versionPath
-      .split('.')
-      .reduce<unknown>(
-        (current, key) =>
-          current && typeof current === 'object'
-            ? (current as Record<string, unknown>)[key]
-            : undefined,
-        pageWindow
-      );
-    if (typeof value === 'string') globalVersions[versionPath] = value;
-  }
-  return {
-    globals: globalNames.filter((name) => pageWindow[name] !== undefined),
-    globalVersions,
-  };
-};
 
 /** Heavy resources the audit does not need, and non-http(s) schemes. */
 const isSkippedRequest = (request: HTTPRequest): boolean =>
@@ -187,36 +162,9 @@ export const runSingleAudit = async (
       onScreenshot ? isNonHttpRequest : isSkippedRequest
     );
 
-    const jsResponseMap = new Map<string, string>();
-    const requestUrls: string[] = [];
-    let totalPageSize = 0;
-    const pendingResponses: Promise<void>[] = [];
-
-    page.on('response', (response) => {
-      const responsePromise = (async () => {
-        const responseUrl = response.url();
-        requestUrls.push(responseUrl);
-        if (response.status() !== 200) return;
-        const contentType = response.headers()['content-type'] ?? '';
-        const isJavaScript =
-          contentType.includes('javascript') ||
-          /\.(js|mjs|cjs)(\?|$)/.test(responseUrl);
-        // Only scan same-origin scripts — third-party analytics/CDN scripts
-        // (GTM, Intercom, etc.) contain locale-like keys that cause false positives.
-        const isSameOrigin = responseUrl.startsWith(origin);
-
-        try {
-          const bodyBuffer = await response.buffer();
-          totalPageSize += bodyBuffer.length;
-
-          if (!isJavaScript || !isSameOrigin) return;
-          jsResponseMap.set(responseUrl, bodyBuffer.toString('utf-8'));
-        } catch {
-          /* response already consumed or aborted */
-        }
-      })();
-      pendingResponses.push(responsePromise);
-    });
+    // Only same-origin scripts are scanned: third-party ones contain locale-like
+    // keys that cause false positives.
+    const getPageResponses = trackPageResponses(page, origin);
 
     page.on('requestfailed', (request) =>
       logger.warn(
@@ -226,13 +174,13 @@ export const runSingleAudit = async (
     page.on('pageerror', (error) => logger.error(`[pageerror] ${error}`));
 
     await gotoWithRetries(page, targetUrl, signal);
-    await Promise.allSettled(pendingResponses);
+    const { scripts, requestUrls, totalSize } = await getPageResponses();
 
     const html = await page.content();
     logger.info(`[runSingleAudit] Page loaded. Content length: ${html.length}`);
 
     const mainBundleUrls = new Set(extractScriptUrls(html, targetUrl));
-    const chunks: BundleChunkInput[] = Array.from(jsResponseMap.entries()).map(
+    const chunks: BundleChunkInput[] = Array.from(scripts.entries()).map(
       ([url, content]) => ({
         url,
         isMainBundle: mainBundleUrls.has(url),
@@ -240,11 +188,7 @@ export const runSingleAudit = async (
       })
     );
 
-    const { globals: globalNames, versionGlobals } = getTechnologyGlobalNames();
-    const { globals, globalVersions } = await page
-      .evaluate(readRuntimeGlobals, globalNames, versionGlobals)
-      .catch(() => ({ globals: [], globalVersions: {} }));
-    const cookies = await page.cookies().catch(() => []);
+    const runtimeSignals = await readRuntimeSignals(page);
 
     if (onScreenshot) {
       const screenshot = await page
@@ -264,13 +208,9 @@ export const runSingleAudit = async (
         targetUrl,
         html,
         chunks,
-        totalPageSize,
+        totalPageSize: totalSize,
         requestUrls,
-        runtimeSignals: {
-          globals,
-          globalVersions,
-          storageKeys: cookies.map(({ name }) => name),
-        },
+        runtimeSignals,
       },
       (event) => handleEvent(toAuditEvent(event)),
       {

@@ -11,7 +11,8 @@ import {
 import { getOrganizationById } from '@services/organization.service';
 import * as projectService from '@services/project.service';
 import {
-  refreshProjectScreenshotIfChanged,
+  hasNewApplicationUrl,
+  refreshApplicationCapture,
   regenerateProjectScreenshot as regenerateProjectScreenshotService,
 } from '@services/project/projectScreenshot.service';
 import { setActiveSessionContext } from '@services/session.service';
@@ -330,22 +331,13 @@ export const addProject = async (
       // Skip if fail
     }
 
-    // Project imported with its configuration: take the application
-    // screenshot after replying, so creation is not held by it.
-    try {
-      const imageUrl = await refreshProjectScreenshotIfChanged({
-        newApplicationUrl: newProject.configuration?.editor?.applicationURL,
-        projectId: formattedProject.id,
-      });
-
-      if (imageUrl) {
-        await projectService.updateProjectById(formattedProject.id, {
-          imageUrl,
-        });
-      }
-    } catch {
-      // Skip if fail
-    }
+    // Project imported with its configuration: capture the application after
+    // replying, so creation is not held by it.
+    await refreshApplicationCapture({
+      projectId: formattedProject.id,
+      applicationUrl: newProject.configuration?.editor?.applicationURL,
+      previousProject: { framework: newProject.framework },
+    });
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
@@ -397,9 +389,13 @@ export const updateProject = async (
 
     const existingProject = await projectService.getProjectById(project.id);
 
-    const previousApplicationUrl =
-      existingProject.configuration?.editor?.applicationURL;
-    const newApplicationUrl = projectData.configuration?.editor?.applicationURL;
+    const captureOptions = {
+      projectId: String(project.id),
+      applicationUrl: projectData.configuration?.editor?.applicationURL,
+      previousProject: existingProject,
+      declaredFramework: projectData.framework,
+    };
+    const isNewApplication = hasNewApplicationUrl(captureOptions);
 
     const updatedProject = await projectService.updateProjectById(
       project.id,
@@ -432,23 +428,11 @@ export const updateProject = async (
       });
     }
 
-    if (newApplicationUrl !== previousApplicationUrl) {
-      const generatedImageUrl = await refreshProjectScreenshotIfChanged({
-        newApplicationUrl,
-        previousApplicationUrl,
-        existingImageUrl: existingProject.imageUrl,
-        projectId: project.id.toString(),
-      });
-
-      if (
-        generatedImageUrl !== undefined &&
-        generatedImageUrl !== existingProject.imageUrl
-      ) {
-        await projectService.updateProjectById(project.id, {
-          imageUrl: generatedImageUrl,
-        });
-        updatedProject.imageUrl = generatedImageUrl;
-      }
+    if (isNewApplication) {
+      Object.assign(
+        updatedProject,
+        await refreshApplicationCapture(captureOptions)
+      );
     }
 
     const formattedProject = mapProjectToAPI(updatedProject);
@@ -499,7 +483,11 @@ export const updateProject = async (
       data: formattedProject,
     });
 
-    return reply.send(responseData);
+    reply.send(responseData);
+
+    // Same URL: only a missing screenshot or framework is captured, without
+    // holding the response
+    if (!isNewApplication) await refreshApplicationCapture(captureOptions);
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
@@ -723,9 +711,13 @@ export const pushProjectConfiguration = async (
 
     const projectObject = await projectService.getProjectById(project.id);
 
-    const previousApplicationUrl =
-      projectObject.configuration?.editor?.applicationURL;
-    const newApplicationUrl = projectConfiguration.editor?.applicationURL;
+    const captureOptions = {
+      projectId: String(project.id),
+      applicationUrl: projectConfiguration.editor?.applicationURL,
+      previousProject: projectObject,
+      declaredFramework: framework,
+    };
+    const isNewApplication = hasNewApplicationUrl(captureOptions);
 
     const updatedProject = await projectService.updateProjectById(project.id, {
       configuration: keepStoredAPIKey(
@@ -738,23 +730,11 @@ export const pushProjectConfiguration = async (
       ...(framework && { framework }),
     });
 
-    if (newApplicationUrl !== previousApplicationUrl) {
-      const generatedImageUrl = await refreshProjectScreenshotIfChanged({
-        newApplicationUrl,
-        previousApplicationUrl,
-        existingImageUrl: projectObject.imageUrl,
-        projectId: project.id.toString(),
-      });
-
-      if (
-        generatedImageUrl !== undefined &&
-        generatedImageUrl !== projectObject.imageUrl
-      ) {
-        await projectService.updateProjectById(project.id, {
-          imageUrl: generatedImageUrl,
-        });
-        updatedProject.imageUrl = generatedImageUrl;
-      }
+    if (isNewApplication) {
+      Object.assign(
+        updatedProject,
+        await refreshApplicationCapture(captureOptions)
+      );
     }
 
     if (!updatedProject.configuration) {
@@ -813,7 +793,11 @@ export const pushProjectConfiguration = async (
       data: mapProjectToAPI(updatedProject),
     });
 
-    return reply.send(responseData);
+    reply.send(responseData);
+
+    // Same URL: only a missing screenshot or framework is captured, without
+    // holding the response
+    if (!isNewApplication) await refreshApplicationCapture(captureOptions);
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
@@ -850,12 +834,12 @@ export const regenerateProjectScreenshot = async (
       );
     }
 
-    const imageUrl = await regenerateProjectScreenshotService(
+    const capture = await regenerateProjectScreenshotService(
       applicationUrl,
       String(project.id)
     );
 
-    if (!imageUrl) {
+    if (!capture) {
       return ErrorHandler.handleGenericErrorResponse(
         reply,
         'PROJECT_SCREENSHOT_FAILED'
@@ -863,7 +847,9 @@ export const regenerateProjectScreenshot = async (
     }
 
     const updatedProject = await projectService.updateProjectById(project.id, {
-      imageUrl,
+      ...capture,
+      // The CLI reads the framework from `package.json`: keep a known one
+      ...(projectObject.framework && { framework: projectObject.framework }),
     });
 
     const responseData = formatResponse<ProjectAPI>({

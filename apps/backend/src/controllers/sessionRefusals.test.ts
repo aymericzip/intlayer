@@ -93,7 +93,8 @@ vi.doMock('@services/project.service', () => ({
 }));
 vi.doMock('@services/project/projectScreenshot.service', () =>
   createServiceModule(
-    'refreshProjectScreenshotIfChanged',
+    'hasNewApplicationUrl',
+    'refreshApplicationCapture',
     'regenerateProjectScreenshot'
   )
 );

@@ -21,7 +21,14 @@ vi.mock('@services/project.service', () => ({
 vi.mock('@utils/permissions', () => ({ hasPermission: () => () => true }));
 vi.mock('@services/ci.service', () => ({}));
 vi.mock('@services/dictionary.service', () => ({}));
-vi.mock('@services/project/projectScreenshot.service', () => ({}));
+const { hasNewApplicationUrl, refreshApplicationCapture } = vi.hoisted(() => ({
+  hasNewApplicationUrl: vi.fn(() => false),
+  refreshApplicationCapture: vi.fn(async () => ({})),
+}));
+vi.mock('@services/project/projectScreenshot.service', () => ({
+  hasNewApplicationUrl,
+  refreshApplicationCapture,
+}));
 vi.mock('@services/session.service', () => ({}));
 vi.mock('@services/user.service', () => ({
   getUsersByIds: async (userIds: string[]) => userIds.map((id) => ({ id })),
@@ -74,6 +81,21 @@ describe('pushProjectConfiguration', () => {
       configuration,
       framework: 'nextjs',
     });
+  });
+
+  it('returns the screenshot and the framework of a new application URL', async () => {
+    const capture = { imageUrl: 'https://cdn/app.jpg', framework: 'nuxt' };
+    hasNewApplicationUrl.mockReturnValueOnce(true);
+    refreshApplicationCapture.mockResolvedValueOnce(capture);
+
+    const send = await push({
+      ...configuration,
+      editor: { applicationURL: 'https://example.com' },
+    });
+
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining(capture) })
+    );
   });
 
   it('does not reset visibility when editing other project settings', async () => {

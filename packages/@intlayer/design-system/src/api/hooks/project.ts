@@ -102,6 +102,10 @@ export const usePushProjectConfiguration = () => {
     mutationKey: ['project', 'push-configuration'],
     mutationFn: (args: PushProjectConfigurationBody) =>
       projectAPI.pushProjectConfiguration(args),
+    meta: {
+      // The application URL sets the framework logo shown in the lists
+      invalidateQueries: [['projects']],
+    },
     onSuccess: (data) => {
       const session = queryClient.getQueryData<SessionAPI>(['session']);
 

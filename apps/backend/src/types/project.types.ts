@@ -139,7 +139,7 @@ export type ProjectData = {
     flags: boolean;
     pushId: string;
   };
-  /** Framework detected by the last CLI push, e.g. `nextjs`. */
+  /** Framework read by the last CLI push, or detected on the application URL. */
   framework?: string;
   configuration?: ProjectConfiguration;
   repository?: RepositoryConnection;
