@@ -2,7 +2,13 @@
 
 import { cn } from '@utils/cn';
 import { Braces, File } from 'lucide-react';
-import { type FC, type HTMLAttributes, useEffect, useState } from 'react';
+import {
+  type FC,
+  type HTMLAttributes,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Container } from '../Container';
 import { ScrollFade } from '../ScrollFade';
 import { TechLogo, type TechLogoName } from '../TechLogo';
@@ -14,6 +20,11 @@ import {
 } from './definitionLink';
 import { FileTree } from './FileTree';
 import { getFileLogo } from './getFileLogo';
+import {
+  INLINE_VALUE_CLASS_NAME,
+  type InlineValue,
+  markInlineValues,
+} from './inlineValues';
 import { MarkdownRenderer } from './MarkDownRender';
 
 export type IDEProps = {
@@ -25,6 +36,8 @@ export type IDEProps = {
     logo?: TechLogoName;
     /** Keys of the code that open the file declaring them on click. */
     definitions?: readonly Definition[];
+    /** Content shown after the lines of code reading it. */
+    inlineValues?: readonly InlineValue[];
   }[];
   activeTab?: number;
 } & HTMLAttributes<HTMLDivElement>;
@@ -51,6 +64,8 @@ const FileIcon: FC<FileIconProps> = ({ path, logo }) => {
   return <Icon className={className} aria-hidden />;
 };
 
+const NO_INLINE_VALUES: readonly InlineValue[] = [];
+
 export const IDE: FC<IDEProps> = ({
   pages: initialPages,
   className,
@@ -66,7 +81,28 @@ export const IDE: FC<IDEProps> = ({
     setActiveTab(defaultActiveTab ?? firstTabIndex);
   }, [initialPages, defaultActiveTab]);
 
-  const { content, path, definitions } = pages[activeTab] ?? {};
+  const {
+    content,
+    path,
+    definitions,
+    inlineValues = NO_INLINE_VALUES,
+  } = pages[activeTab] ?? {};
+  const codeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const codeElement = codeRef.current;
+    if (!codeElement) return;
+
+    const markLines = () => markInlineValues(codeElement, inlineValues);
+    markLines();
+
+    // Shiki replaces the lines once it has loaded
+    const observer = new MutationObserver(markLines);
+    observer.observe(codeElement, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, [inlineValues, path]);
+
   const filePaths = initialPages.map(({ path: title }) => title);
 
   const handleClickFile = (title: string) => {
@@ -154,7 +190,11 @@ export const IDE: FC<IDEProps> = ({
 
             {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- shortcut for the pointer: the tabs open the same files */}
             <div
-              className="size-full flex-1 overflow-auto bg-background text-xs"
+              ref={codeRef}
+              className={cn(
+                'size-full flex-1 overflow-auto bg-background text-xs',
+                INLINE_VALUE_CLASS_NAME
+              )}
               onPointerOver={({ target }) => {
                 if (definitions) linkDefinitions(target, definitions);
               }}

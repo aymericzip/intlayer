@@ -14,6 +14,20 @@ const BUNDLER_TAB = 2;
 /** Namespace of the messages in every sample. */
 const MESSAGES_KEY = 'booking';
 
+/** Texts of the message files, after the lines reading them. */
+const INLINE_VALUES = Object.entries({
+  title: 'Dinner for two',
+  policy: 'Free cancellation until noon.',
+  submit: 'Book',
+}).map(([key, value]) => ({
+  expressions: [
+    `("${key}")`,
+    `"${MESSAGES_KEY}.${key}"`,
+    `"${MESSAGES_KEY}:${key}"`,
+  ],
+  value,
+}));
+
 /** Project already translated: its own files, and the change to make. */
 export const CompatSection: FC = () => {
   const { framework, library } = useCompatSelection();
@@ -28,6 +42,7 @@ export const CompatSection: FC = () => {
         path,
         content: toCodeFence(lang, code),
         isOpen: true,
+        inlineValues: path === component.path ? INLINE_VALUES : undefined,
         definitions:
           path === component.path
             ? [{ key: MESSAGES_KEY, path: messages.path }]

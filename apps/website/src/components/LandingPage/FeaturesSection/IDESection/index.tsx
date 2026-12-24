@@ -36,6 +36,18 @@ const frameworkComponent: Record<
   vanilla: { path: 'src/components/component.js', content: componentVanilla },
 };
 
+/** Texts of the content files, after the lines reading them. */
+const INLINE_VALUES = [
+  {
+    expressions: ['{title}', 'content.title', '= title;'],
+    value: 'Title of my component',
+  },
+  {
+    expressions: ['{content}', 'content.content', '= content;'],
+    value: 'Lorem ipsum dolor sit amet…',
+  },
+];
+
 const getTabs = (framework: Framework) => {
   if (framework === 'next') {
     return [
@@ -48,6 +60,7 @@ const getTabs = (framework: Framework) => {
         path: 'src/components/server/Component.tsx',
         content: componentNextServer,
         isOpen: true,
+        inlineValues: INLINE_VALUES,
         definitions: [
           {
             key: 'server-component',
@@ -64,6 +77,7 @@ const getTabs = (framework: Framework) => {
         path: 'src/components/client/Component.tsx',
         content: componentNextClient,
         isOpen: false,
+        inlineValues: INLINE_VALUES,
         definitions: [
           {
             key: 'client-component',
@@ -89,6 +103,7 @@ const getTabs = (framework: Framework) => {
       path: frameworkComponent[framework].path,
       content: frameworkComponent[framework].content,
       isOpen: true,
+      inlineValues: INLINE_VALUES,
       definitions: [
         { key: 'component', path: 'src/components/component.content.ts' },
       ],

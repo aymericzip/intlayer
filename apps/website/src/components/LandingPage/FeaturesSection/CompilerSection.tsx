@@ -21,6 +21,16 @@ const CONFIGURATION_DIFF = ` import { Locales, type IntlayerConfig } from "intla
 
  export default config;`;
 
+/** Texts of the extracted content file, after the lines reading them. */
+const INLINE_VALUES = [
+  { expressions: ['.dinnerForTwo'], value: 'Dinner for two' },
+  {
+    expressions: ['.freeCancellationUntilNoon'],
+    value: 'Free cancellation until noon.',
+  },
+  { expressions: ['.book'], value: 'Book' },
+];
+
 const toCodeFence = (lang: string, code: string): string =>
   `\`\`\`${lang}\n${code}\n\`\`\``;
 
@@ -41,6 +51,7 @@ export const CompilerSection: FC = () => {
             ? framework
             : undefined,
         isOpen: true,
+        inlineValues: INLINE_VALUES,
         definitions: [{ key: sample.dictionaryKey, path: sample.contentPath }],
       },
       {
