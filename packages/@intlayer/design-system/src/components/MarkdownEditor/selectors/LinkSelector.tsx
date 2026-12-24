@@ -5,7 +5,7 @@ import { cn } from '@utils/cn';
 import { Check, Link2, Trash } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { getUrlFromString, useEditor } from '../novel';
+import { getUrlFromString, useToolbarEditor } from '../novel';
 
 /**
  * Bubble-menu selector for adding / editing / removing a link on the current
@@ -16,7 +16,7 @@ import { getUrlFromString, useEditor } from '../novel';
  * (the user needs to type a URL) — the editor re-focuses on submit/remove.
  */
 export const LinkSelector: FC = () => {
-  const { editor } = useEditor();
+  const { editor } = useToolbarEditor();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,14 +51,12 @@ export const LinkSelector: FC = () => {
           setIsOpen((prev) => !prev);
         }}
         className={cn(
-          'flex items-center gap-1 rounded-none px-3 py-1.5 text-sm whitespace-nowrap hover:bg-accent',
+          'flex items-center gap-1 rounded-none px-3 py-2 text-sm whitespace-nowrap hover:bg-accent',
           editor.isActive('link') && 'text-blue-500'
         )}
       >
         <Link2 className="size-4" />
-        <span className="underline decoration-stone-400 underline-offset-4">
-          {content.link.value}
-        </span>
+        <span>{content.link.value}</span>
       </button>
 
       {isOpen && (

@@ -9,6 +9,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  List,
   ListOrdered,
   type LucideIcon,
   TextIcon,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { type EditorInstance, useEditor } from '../novel';
+import { type EditorInstance, useToolbarEditor } from '../novel';
 
 export type SelectorItem = {
   name: string;
@@ -65,7 +66,7 @@ const items: SelectorItem[] = [
   },
   {
     name: 'Bullet List',
-    icon: ListOrdered,
+    icon: List,
     command: (editor) =>
       editor.chain().focus().clearNodes().toggleBulletList().run(),
     isActive: (editor) => editor.isActive('bulletList'),
@@ -101,7 +102,7 @@ const items: SelectorItem[] = [
  * editor's selection is never cleared while the panel is open.
  */
 export const NodeSelector: FC = () => {
-  const { editor } = useEditor();
+  const { editor } = useToolbarEditor();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const content = useIntlayer('markdown-editor');
@@ -159,7 +160,7 @@ export const NodeSelector: FC = () => {
           e.preventDefault();
           setIsOpen((prev) => !prev);
         }}
-        className="flex items-center gap-1 rounded-none px-3 py-1.5 text-sm whitespace-nowrap hover:bg-accent"
+        className="flex items-center gap-1 rounded-none px-3 py-2 text-sm whitespace-nowrap hover:bg-accent"
       >
         <span>{getItemName(activeItem.name)}</span>
         <ChevronDown

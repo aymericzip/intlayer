@@ -5,7 +5,7 @@ import {
   CodeBlockShiki,
   Color,
   CustomKeymap,
-  GlobalDragHandle,
+  DragHandle,
   HighlightExtension,
   HorizontalRule,
   MarkdownExtension,
@@ -53,16 +53,7 @@ const updatedImage = UpdatedImage.configure({
   },
 });
 
-const taskList = TaskList.configure({
-  HTMLAttributes: {
-    class: cx('not-prose ps-2'),
-  },
-});
-
 const taskItem = TaskItem.configure({
-  HTMLAttributes: {
-    class: cx('flex gap-2 items-start my-4'),
-  },
   nested: true,
 });
 
@@ -73,26 +64,7 @@ const horizontalRule = HorizontalRule.configure({
 });
 
 const starterKit = StarterKit.configure({
-  bulletList: {
-    HTMLAttributes: {
-      class: cx('list-disc list-outside leading-3 -mt-2'),
-    },
-  },
-  orderedList: {
-    HTMLAttributes: {
-      class: cx('list-decimal list-outside leading-3 -mt-2'),
-    },
-  },
-  listItem: {
-    HTMLAttributes: {
-      class: cx('leading-normal -mb-2'),
-    },
-  },
-  blockquote: {
-    HTMLAttributes: {
-      class: cx('border-s-4 border-primary'),
-    },
-  },
+  // Lists and quotes are styled in `markdown-editor.css`.
   // Disabled in favor of the shiki-powered `codeBlock` extension below.
   codeBlock: false,
   code: {
@@ -162,7 +134,7 @@ export const defaultExtensions = [
   tiptapLink,
   tiptapImage,
   updatedImage,
-  taskList,
+  TaskList,
   taskItem,
   horizontalRule,
   aiHighlight,
@@ -175,5 +147,5 @@ export const defaultExtensions = [
   TextStyle,
   Color,
   CustomKeymap,
-  GlobalDragHandle,
+  DragHandle,
 ];

@@ -43,6 +43,7 @@ const config: StorybookConfig = {
           '@libs': resolve(configDirectory, '../src/libs'),
           '@hooks': resolve(configDirectory, '../src/hooks'),
           '@api': resolve(configDirectory, '../src/api'),
+          '@editor': resolve(configDirectory, '../src/editor'),
           '@providers': resolve(configDirectory, '../src/providers'),
           '@': resolve(configDirectory, '../src'),
         },

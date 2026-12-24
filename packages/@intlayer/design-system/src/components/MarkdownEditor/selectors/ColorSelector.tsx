@@ -3,7 +3,7 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useEditor } from '../novel';
+import { useToolbarEditor } from '../novel';
 
 export type ColorMenuItem = {
   name: string;
@@ -37,7 +37,7 @@ const HIGHLIGHT_COLORS: ColorMenuItem[] = [
  * editor's selection is never cleared while the panel is open.
  */
 export const ColorSelector: FC = () => {
-  const { editor } = useEditor();
+  const { editor } = useToolbarEditor();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const content = useIntlayer('markdown-editor');
@@ -92,7 +92,7 @@ export const ColorSelector: FC = () => {
           e.preventDefault();
           setIsOpen((prev) => !prev);
         }}
-        className="flex items-center gap-1 rounded-none px-3 py-1.5 text-sm whitespace-nowrap hover:bg-accent"
+        className="flex items-center gap-1 rounded-none px-3 py-2 text-sm whitespace-nowrap hover:bg-accent"
       >
         <span
           className="rounded-sm px-1 font-medium"

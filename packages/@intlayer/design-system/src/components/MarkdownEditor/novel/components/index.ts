@@ -7,3 +7,4 @@ export { EditorBubble } from './editor-bubble';
 export { EditorBubbleItem } from './editor-bubble-item';
 export { EditorCommand, EditorCommandList } from './editor-command';
 export { EditorCommandEmpty, EditorCommandItem } from './editor-command-item';
+export { useToolbarEditor } from './useToolbarEditor';

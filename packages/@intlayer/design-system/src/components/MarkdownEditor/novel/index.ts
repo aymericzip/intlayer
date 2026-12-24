@@ -12,6 +12,7 @@ export {
   EditorRoot,
   type JSONContent,
   useEditor,
+  useToolbarEditor,
 } from './components';
 
 // Extensions
@@ -25,7 +26,7 @@ export {
   Command,
   CustomKeymap,
   createSuggestionItems,
-  GlobalDragHandle,
+  DragHandle,
   HighlightExtension,
   HorizontalRule,
   handleCommandNavigation,

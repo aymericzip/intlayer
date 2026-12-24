@@ -13,9 +13,9 @@ import TiptapUnderline from '@tiptap/extension-underline';
 import Youtube from '@tiptap/extension-youtube';
 import type { Fragment, Node as ProseMirrorNode } from '@tiptap/pm/model';
 import StarterKit from '@tiptap/starter-kit';
-import GlobalDragHandle from 'tiptap-extension-global-drag-handle';
 import { Markdown, type MarkdownStorage } from 'tiptap-markdown';
 import CustomKeymap from './custom-keymap';
+import { DragHandle } from './drag-handle';
 import { ImageResizer } from './image-resizer';
 import UpdatedImage from './updated-image';
 
@@ -67,7 +67,7 @@ export {
   CharacterCount,
   Color,
   CustomKeymap,
-  GlobalDragHandle,
+  DragHandle,
   HighlightExtension,
   Horizontal as HorizontalRule,
   ImageResizer,

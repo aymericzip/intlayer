@@ -10,7 +10,7 @@ import {
   UnderlineIcon,
 } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
-import { EditorBubbleItem, useEditor } from '../novel';
+import { EditorBubbleItem, useToolbarEditor } from '../novel';
 import type { SelectorItem } from './NodeSelector';
 
 /**
@@ -18,7 +18,7 @@ import type { SelectorItem } from './NodeSelector';
  * bubble menu.
  */
 export const TextButtons = () => {
-  const { editor } = useEditor();
+  const { editor } = useToolbarEditor();
   const content = useIntlayer('markdown-editor');
 
   if (!editor) return null;
@@ -79,7 +79,7 @@ export const TextButtons = () => {
   };
 
   return (
-    <div className="flex">
+    <div className="flex items-center px-1">
       {items.map((item) => (
         <EditorBubbleItem
           key={item.name}

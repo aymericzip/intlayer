@@ -32,7 +32,7 @@ import { NodeSelector } from './selectors/NodeSelector';
 import { TextButtons } from './selectors/TextButtons';
 import { createSlashCommand } from './slashCommand';
 
-const Divider = () => <div className="h-full w-px shrink-0 bg-border" />;
+const Divider = () => <div className="w-px shrink-0 self-stretch bg-border" />;
 
 export type MarkdownEditorProps = {
   /** Initial markdown value. */
