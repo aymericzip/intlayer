@@ -109,9 +109,11 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             to={github.url.value}
             variant="button-outlined"
             color="text"
-            className="group/github rounded-2xl! leading-6"
+            size="lg"
+            roundedSize="full"
+            className="group/github"
           >
-            <TechLogos.GITHUB width={25} />
+            <TechLogos.GITHUB width={20} />
             GitHub
             <StarIcon
               width={18}
@@ -124,7 +126,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
               type="button"
               aria-label={logoutContent.label.value}
               onClick={handleLogOut}
-              className="rounded-2xl! border border-text/10 bg-background px-4 py-2 text-center leading-6 font-medium text-text"
+              className="min-h-10 rounded-full border-[1.3px] border-text px-8 text-center text-lg font-medium text-text"
             >
               {logoutContent.title}
             </button>
@@ -134,6 +136,8 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
               to={login.url.value}
               variant="button"
               color="text"
+              size="lg"
+              roundedSize="full"
             >
               {login.title}
             </Link>

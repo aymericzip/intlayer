@@ -42,7 +42,6 @@ export const SwitchThemeSwitcher: FC = () => {
       onChange={setTheme}
       color="text"
       size="sm"
-      className="border-text/20"
     />
   );
 };

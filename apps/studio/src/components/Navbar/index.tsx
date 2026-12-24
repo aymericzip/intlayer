@@ -100,9 +100,11 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             to={github.url.value}
             variant="button-outlined"
             color="text"
-            className="group/github rounded-2xl! leading-6"
+            size="lg"
+            roundedSize="full"
+            className="group/github"
           >
-            <TechLogos.GITHUB width={25} />
+            <TechLogos.GITHUB width={20} />
             GitHub
             <StarIcon
               width={18}
@@ -116,8 +118,8 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
               color="text"
               label={logoutContent.label.value}
               onClick={handleLogOut}
-              className="rounded-2xl! text-center leading-6 font-medium"
-              size="md"
+              roundedSize="full"
+              size="lg"
             >
               {logoutContent.title}
             </Button>
@@ -127,6 +129,8 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
               to={login.url.value}
               variant="button"
               color="text"
+              size="lg"
+              roundedSize="full"
             >
               {login.title}
             </Link>
@@ -162,7 +166,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             variant="button-outlined"
             roundedSize="full"
             rel="noopener noreferrer nofollow"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full border-[1.3px] border-text/20 p-0 hover:border-text/40"
+            className="flex cursor-pointer items-center gap-2 rounded-full border-[1.3px] p-1.5"
           >
             <DiscordLogo width={20} className="aspect-square h-auto" />
           </Link>
@@ -170,12 +174,15 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             label={github.label.value}
             to={github.url.value}
             color="text"
-            variant="button-outlined"
+            variant="button"
             roundedSize="full"
-            className="group/github flex h-8 cursor-pointer items-center gap-1 rounded-full border-[1.3px] border-text/20 px-1.5 py-0 hover:border-text/40"
+            className="group/github flex cursor-pointer items-center gap-1 p-0.5"
           >
             <TechLogos.GITHUB width={25} />
-            <StarIcon width={18} className="group-hover/github:fill-text" />
+            <StarIcon
+              width={18}
+              className="me-1 group-hover/github:fill-text-opposite"
+            />
           </Link>
           <div className="-m-1.5">
             <ProfileDropDown />
