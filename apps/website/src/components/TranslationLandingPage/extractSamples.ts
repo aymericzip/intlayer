@@ -30,13 +30,15 @@ const getJSXSample = (packagePath: string): ExtractSample => ({
   contentPath: 'src/bookingCard.content.ts',
   lang: 'tsx',
   dictionaryKey: 'booking-card',
-  before: `export const BookingCard = () => (
-  <section>
-    <h2>Dinner for two</h2>
-    <p>Free cancellation until noon.</p>
-    <button type="submit">Book</button>
-  </section>
-);`,
+  before: `export const BookingCard = () => {
+  return (
+    <section>
+      <h2>Dinner for two</h2>
+      <p>Free cancellation until noon.</p>
+      <button type="submit">Book</button>
+    </section>
+  );
+};`,
   after: `import { useIntlayer } from "${packagePath}";
 
 export const BookingCard = () => {

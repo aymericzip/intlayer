@@ -7,9 +7,9 @@ import {
 
 describe('getFeatureSection', () => {
   it('changes halfway between two sections', () => {
-    expect(getFeatureSection(1.4)).toBe('compiler');
-    expect(getFeatureSection(1.6)).toBe('visual-editor');
-    expect(getFeatureSection(5)).toBe('studio');
+    expect(getFeatureSection(0.4)).toBe('start');
+    expect(getFeatureSection(0.6)).toBe('visual-editor');
+    expect(getFeatureSection(4)).toBe('studio');
   });
 });
 

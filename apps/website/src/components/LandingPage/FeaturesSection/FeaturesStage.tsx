@@ -10,16 +10,11 @@ import {
 import { useIntlayer } from 'react-intlayer';
 import { WindowSkeleton } from '~/components/Skeleton/Skeleton';
 import { type MotionValue, useInView, useMotionValueEvent } from '~/motion';
-import { FrameworkProvider } from './FrameworkContext';
 import { getFeatureSection } from './studioPlayback';
 import { useStudioPlayback } from './useStudioPlayback';
 
-const IDESection = lazy(() =>
-  import('./IDESection').then((mod) => ({ default: mod.IDESection }))
-);
-
-const CompilerSection = lazy(() =>
-  import('./CompilerSection').then((mod) => ({ default: mod.CompilerSection }))
+const StartSection = lazy(() =>
+  import('./StartSection').then((mod) => ({ default: mod.StartSection }))
 );
 
 const CMSStudio = lazy(() =>
@@ -65,7 +60,7 @@ const ForegroundWindow: FC<ForegroundWindowProps> = ({
 );
 
 type FeaturesStageProps = {
-  /** Position in the steps of the section, from 0 to 5. */
+  /** Position in the steps of the section, from 0 to 4. */
   position: MotionValue<number>;
   /** Goes through every section. Otherwise, it only shows one of them. */
   isPinned: boolean;
@@ -132,24 +127,11 @@ export const FeaturesStage: FC<FeaturesStageProps> = ({
         {invitation}
       </p>
 
-      <FrameworkProvider>
-        {(isPinned || section === 'codebase') && (
-          <ForegroundWindow
-            isVisible={section === 'codebase'}
-            isLayered={isPinned}
-          >
-            <IDESection position={position} />
-          </ForegroundWindow>
-        )}
-        {(isPinned || section === 'compiler') && (
-          <ForegroundWindow
-            isVisible={section === 'compiler'}
-            isLayered={isPinned}
-          >
-            <CompilerSection position={position} />
-          </ForegroundWindow>
-        )}
-      </FrameworkProvider>
+      {(isPinned || section === 'start') && (
+        <ForegroundWindow isVisible={section === 'start'} isLayered={isPinned}>
+          <StartSection />
+        </ForegroundWindow>
+      )}
       {(isPinned || section === 'translate') && (
         <ForegroundWindow
           isVisible={section === 'translate'}

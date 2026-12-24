@@ -1,7 +1,6 @@
 /** Sections of the home page, in order. The names are the ones of their steps. */
 export const FEATURE_SECTIONS = [
-  'codebase',
-  'compiler',
+  'start',
   'visual-editor',
   'translate',
   'test',
@@ -11,15 +10,14 @@ export const FEATURE_SECTIONS = [
 export type FeatureSection = (typeof FEATURE_SECTIONS)[number];
 
 export const getFeatureSection = (position: number): FeatureSection =>
-  FEATURE_SECTIONS[Math.round(position)] ?? 'codebase';
+  FEATURE_SECTIONS[Math.round(position)] ?? 'start';
 
 /** Scenes of `CMSStudio`: a text rewritten on the page, then translated. */
 const EDITOR_SCENE = 2;
 const TRANSLATE_SCENE = 3;
 
 const STUDIO_SCENES: Record<FeatureSection, number> = {
-  codebase: 0,
-  compiler: 0,
+  start: 0,
   'visual-editor': EDITOR_SCENE,
   translate: EDITOR_SCENE,
   test: EDITOR_SCENE,

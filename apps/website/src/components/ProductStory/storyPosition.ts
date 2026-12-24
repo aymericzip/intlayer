@@ -40,3 +40,37 @@ export const getStoryPosition = (
     smoothStep(clamp((share - REST_SHARE) / (1 - 2 * REST_SHARE)))
   );
 };
+
+/** Share of a part already scrolled when a click opens it. */
+const OPENED_SHARE = 0.1;
+
+const getTotal = (heights: readonly number[]): number =>
+  heights.reduce((total, height) => total + height, 0);
+
+/**
+ * Part of a step reached by the scroll.
+ *
+ * @param progress - Progress through the step, from 0 to 1.
+ * @param partHeights - Scroll taken by each part, in any unit.
+ */
+export const getPartIndex = (
+  progress: number,
+  partHeights: readonly number[]
+): number => {
+  const scrolledHeight = clamp(progress) * getTotal(partHeights);
+  const partIndex = partHeights.findIndex(
+    (_height, index) =>
+      scrolledHeight < getTotal(partHeights.slice(0, index + 1))
+  );
+
+  return partIndex === -1 ? partHeights.length - 1 : partIndex;
+};
+
+/** Progress shortly after the start of a part: the reverse of `getPartIndex`. */
+export const getPartProgress = (
+  partIndex: number,
+  partHeights: readonly number[]
+): number =>
+  (getTotal(partHeights.slice(0, partIndex)) +
+    (partHeights[partIndex] ?? 0) * OPENED_SHARE) /
+  getTotal(partHeights);

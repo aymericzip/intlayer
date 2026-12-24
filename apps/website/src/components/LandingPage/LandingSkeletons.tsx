@@ -13,7 +13,7 @@ import {
  * paddings and the grid of its section, so that nothing moves once it loads.
  */
 
-const FEATURE_STEPS = 6;
+const FEATURE_STEPS = 5;
 
 /** Pinned window beside the texts, or one window under each on small screens. */
 export const FeaturesSkeleton: FC = () => (
@@ -27,7 +27,8 @@ export const FeaturesSkeleton: FC = () => (
       {Array.from({ length: FEATURE_STEPS }, (_, stepIndex) => (
         <SkeletonGroup
           key={stepIndex}
-          className="flex flex-col justify-center gap-3 py-10 md:gap-4 md:py-16 lg:min-h-[90svh] lg:py-10"
+          // The first step is longer: the scroll goes through its parts
+          className="flex flex-col justify-center gap-3 py-10 md:gap-4 md:py-16 lg:min-h-[90svh] lg:py-10 lg:first:min-h-[200svh] lg:first:justify-start lg:first:pt-[calc(3.5rem+16svh)]"
         >
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-9 w-4/5" />
@@ -55,7 +56,7 @@ export const WhyToChoseIntlayerSkeleton: FC = () => (
               <Skeleton className="size-10 shrink-0 rounded-full md:size-12" />
               <Skeleton className="h-4 w-1/2" />
             </div>
-            <SkeletonText className="ms-14 md:hidden" lines={2} />
+            <SkeletonText className="ps-14 md:hidden" lines={2} />
             <SkeletonText className="max-md:hidden" />
           </div>
         ))}

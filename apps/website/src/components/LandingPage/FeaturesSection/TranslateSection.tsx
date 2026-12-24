@@ -45,7 +45,7 @@ export const TranslateSection: FC<TranslateSectionProps> = ({ position }) => {
         }
       : run;
   }, [provider, isMobile]);
-  const printedCount = useStoryCount(position, [2.55, 2.95], output.length);
+  const printedCount = useStoryCount(position, [1.55, 1.95], output.length);
 
   return (
     <TerminalWindow

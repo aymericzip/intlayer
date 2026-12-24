@@ -10,6 +10,8 @@ type FrameworkChoice = {
 
 type FrameworkSelectorProps = {
   frameworks?: Framework[];
+  /** Framework shown as picked, when it is not the one of the context. */
+  value?: Framework;
   /** Called when the visitor picks a framework. */
   onSelect?: (framework: Framework) => void;
 };
@@ -28,9 +30,11 @@ const allFrameworks: { value: Framework; logo: TechLogoName }[] = [
 
 export const FrameworkSelector = ({
   frameworks,
+  value: shownFramework,
   onSelect,
 }: FrameworkSelectorProps) => {
-  const { framework, setFramework } = useFramework();
+  const { framework: pickedFramework, setFramework } = useFramework();
+  const framework = shownFramework ?? pickedFramework;
 
   const filtered = frameworks
     ? allFrameworks.filter((f) => frameworks.includes(f.value))

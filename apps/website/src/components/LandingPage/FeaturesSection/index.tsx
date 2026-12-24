@@ -3,14 +3,41 @@ import {
   Website_Playground_Path,
   Website_Studio_Path,
 } from '@intlayer/design-system/routes';
-import type { FC, ReactNode } from 'react';
+import {
+  CodeXml,
+  Languages,
+  LayoutDashboard,
+  ListChecks,
+  MousePointerClick,
+} from 'lucide-react';
+import type { ComponentProps, FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductStory } from '~/components/ProductStory/ProductStory';
 import { FeaturesStage } from './FeaturesStage';
+import { FeatureTag } from './FeatureTag';
+import { FrameworkProvider } from './FrameworkContext';
+import {
+  STARTING_POINTS,
+  StartingPointProvider,
+  useStartingPoint,
+} from './StartSection/StartingPointContext';
+import { StartingPointSelector } from './StartSection/StartingPointSelector';
+import { FEATURE_SECTIONS, type FeatureSection } from './studioPlayback';
 
-/** Features of the home page: the code, Studio, then the terminal. */
-export const FeaturesSection: FC = () => {
+const SECTION_ICONS: Record<
+  FeatureSection,
+  ComponentProps<typeof FeatureTag>['Icon']
+> = {
+  start: CodeXml,
+  'visual-editor': MousePointerClick,
+  translate: Languages,
+  test: ListChecks,
+  studio: LayoutDashboard,
+};
+
+const FeaturesStory: FC = () => {
+  const { setStartingPoint } = useStartingPoint();
   const { steps, editorLink, studioLink, selfHostingLink } =
     useIntlayer('features-story');
 
@@ -46,14 +73,38 @@ export const FeaturesSection: FC = () => {
         renderStage={(position, isPinned) => (
           <FeaturesStage position={position} isPinned={isPinned} />
         )}
-        steps={steps.map(({ key, name, title, description }) => ({
+        steps={steps.map(({ key, name, title, description }, stepIndex) => ({
           key: key.value,
-          name,
+          name: (
+            <FeatureTag Icon={SECTION_ICONS[FEATURE_SECTIONS[stepIndex]!]}>
+              {name}
+            </FeatureTag>
+          ),
           title,
-          description,
+          description: key.value === 'start' ? undefined : description,
+          parts:
+            key.value === 'start'
+              ? {
+                  count: STARTING_POINTS.length,
+                  onReached: (partIndex) =>
+                    setStartingPoint(STARTING_POINTS[partIndex]!),
+                  render: (scrollToPart) => (
+                    <StartingPointSelector onSelect={scrollToPart} />
+                  ),
+                }
+              : undefined,
           action: actions[key.value],
         }))}
       />
     </div>
   );
 };
+
+/** Features of the home page: the code, Studio, then the terminal. */
+export const FeaturesSection: FC = () => (
+  <FrameworkProvider>
+    <StartingPointProvider>
+      <FeaturesStory />
+    </StartingPointProvider>
+  </FrameworkProvider>
+);

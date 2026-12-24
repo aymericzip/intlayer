@@ -27,7 +27,7 @@ export const TestSection: FC<TestSectionProps> = ({ position }) => {
 
     return isMobile ? getCompactOutput(output) : output;
   }, [command, isFilled, isMobile]);
-  const printedCount = useStoryCount(position, [3.55, 3.95], lines.length);
+  const printedCount = useStoryCount(position, [2.55, 2.95], lines.length);
   const isPicked = command === 'fill' || isFilled;
 
   const runCommand = (nextCommand: CheckCommand) => {

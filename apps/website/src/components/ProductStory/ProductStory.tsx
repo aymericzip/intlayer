@@ -4,6 +4,7 @@ import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { ScrollProgress } from '~/components/ProductLanding/ScrollProgress';
 import { type MotionValue, useReducedMotion, useScroll } from '~/motion';
 import { InlineStage } from './InlineStage';
+import { ScrolledStep } from './ScrolledStep';
 import { useStoryPosition } from './useStoryPosition';
 
 export type ProductStoryStep = {
@@ -11,7 +12,13 @@ export type ProductStoryStep = {
   /** Short name, shown above the title. */
   name?: ReactNode;
   title: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
+  /** Parts opened one by one by the scroll, under the title. */
+  parts?: {
+    count: number;
+    onReached: (partIndex: number) => void;
+    render: (scrollToPart: (partIndex: number) => void) => ReactNode;
+  };
   /** Link to go further. */
   action?: ReactNode;
 };
@@ -65,37 +72,73 @@ export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
             className="sticky top-[24vh] h-[18vh]"
           />
         </div>
-        {steps.map(({ key, name, title, description, action }, stepIndex) => (
-          <section
-            key={key}
-            data-story-step
-            className="flex flex-col justify-center gap-3 py-10 md:gap-4 md:py-16 lg:min-h-[90svh] lg:py-10"
-          >
-            {name && (
-              <p className="text-sm text-muted-foreground lg:text-base">
-                {name}
-              </p>
-            )}
-            <h2 className="text-[1.75rem] leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-3xl lg:text-4xl lg:leading-[1.1]">
-              {title}
-            </h2>
-            <p className="max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
-              <InlineCommands>{description}</InlineCommands>
-            </p>
-            {/* Kept empty until the width is known: the space is reserved */}
-            <div className="mt-4 aspect-5/4 w-full md:aspect-1440/860 lg:hidden">
-              {isStacked && (
-                <InlineStage
-                  stepIndex={stepIndex}
-                  renderStage={(stepPosition) =>
-                    renderStage(stepPosition, false)
-                  }
-                />
-              )}
-            </div>
-            {action && <div className="max-lg:mt-2">{action}</div>}
-          </section>
-        ))}
+        {steps.map(
+          ({ key, name, title, description, parts, action }, stepIndex) => {
+            const heading = (
+              <>
+                {name && (
+                  <p className="text-sm text-muted-foreground lg:text-base">
+                    {name}
+                  </p>
+                )}
+                <h2 className="text-[1.75rem] leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-3xl lg:text-4xl lg:leading-[1.1]">
+                  {title}
+                </h2>
+                {description && (
+                  <p className="max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
+                    <InlineCommands>{description}</InlineCommands>
+                  </p>
+                )}
+              </>
+            );
+            const visual = (
+              <>
+                {/* Kept empty until the width is known: the space is reserved */}
+                <div className="mt-4 aspect-5/4 w-full md:aspect-1440/860 lg:hidden">
+                  {isStacked && (
+                    <InlineStage
+                      stepIndex={stepIndex}
+                      renderStage={(stepPosition) =>
+                        renderStage(stepPosition, false)
+                      }
+                    />
+                  )}
+                </div>
+                {action && <div className="max-lg:mt-2">{action}</div>}
+              </>
+            );
+
+            if (parts) {
+              return (
+                <ScrolledStep
+                  key={key}
+                  partCount={parts.count}
+                  isStacked={isStacked}
+                  onPartReached={parts.onReached}
+                >
+                  {(scrollToPart) => (
+                    <>
+                      {heading}
+                      {parts.render(scrollToPart)}
+                      {visual}
+                    </>
+                  )}
+                </ScrolledStep>
+              );
+            }
+
+            return (
+              <section
+                key={key}
+                data-story-step
+                className="flex flex-col justify-center gap-3 py-10 md:gap-4 md:py-16 lg:min-h-[90svh] lg:py-10"
+              >
+                {heading}
+                {visual}
+              </section>
+            );
+          }
+        )}
       </div>
     </div>
   );
