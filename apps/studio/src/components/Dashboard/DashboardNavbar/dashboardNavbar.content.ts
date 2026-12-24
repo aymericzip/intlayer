@@ -3,27 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const dashboardNavbar1Content = {
   key: 'dashboard-navbar1',
   content: {
-    studioTitle: t({
-      en: 'Studio',
-      ar: 'Studio',
-      de: 'Studio',
-      'en-GB': 'Studio',
-      es: 'Studio',
-      fr: 'Studio',
-      'he-IL': 'Studio',
-      hi: 'Studio',
-      id: 'Studio',
-      it: 'Studio',
-      ja: 'Studio',
-      ko: 'Studio',
-      pl: 'Studio',
-      pt: 'Studio',
-      ru: 'Studio',
-      tr: 'Studio',
-      uk: 'Studio',
-      vi: 'Studio',
-      zh: 'Studio',
-    }),
+    studioTitle: 'Studio',
 
     dashboard: t({
       en: 'Dashboard',
