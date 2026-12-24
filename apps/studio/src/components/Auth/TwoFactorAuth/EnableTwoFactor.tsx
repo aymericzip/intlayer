@@ -219,6 +219,7 @@ const QRCodeVerification: FC<{
           placeholder={qrCode.codePlaceholder.value}
           maxLength={6}
           onComplete={onVerify}
+          autoFocus
         />
       </div>
 
@@ -260,6 +261,7 @@ const BackupCodesDisplay: FC<{
       <ModalActions hasCancelButton={false}>
         <CopyButton
           content={codes.join('\n')}
+          size="md"
           color="text"
           variant="outline"
           label={backupCodes.copyButton.value}
