@@ -47,6 +47,8 @@ vi.mock('react-intlayer', () => ({
 
     createNewOrganization: { label: { value: 'Create' }, text: 'Create' },
     searchPlaceholder: { value: 'Search' },
+    searchEnvironment: { value: 'Search' },
+    noEnvironmentFound: 'No environment found',
     noProjectFound: 'No project found',
     noOrganizationFound: 'No organization found',
   }),
@@ -197,6 +199,28 @@ it('marks the current project and searches the others by name', () => {
     })
   );
   screen.getByText('No project found');
+});
+
+it.each([
+  ['organization', 'Organizations', OrganizationDropdown],
+  ['project', 'Projects', ProjectDropdown],
+  ['environment', 'Environments', EnvironmentDropdown],
+] as const)('focuses the search on %s click', (_, label, Dropdown) => {
+  const initialOptions = [...options];
+  onTestFinished(() => {
+    options.splice(0, options.length, ...initialOptions);
+  });
+  options.push(...['third', 'fourth', 'fifth'].map((id) => ({ id, name: id })));
+  renderComponent(<Dropdown />);
+
+  fireEvent.click(screen.getByRole('button', { name: label }));
+  expect(document.activeElement).toBe(screen.getByLabelText('Search'));
+});
+
+it('hides the search below five items', () => {
+  projects = ['a', 'b', 'c'].map((id) => ({ id, name: id }));
+  renderComponent(<ProjectDropdown />);
+  expect(screen.queryByLabelText('Search')).toBeNull();
 });
 
 it('offers Git import before manual creation without a dialog for the first project', async () => {

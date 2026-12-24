@@ -13,6 +13,7 @@ import { useIntlayer } from 'react-intlayer';
 import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { OrganizationCreationForm } from '../OrganizationForm/OrganizationCreationForm';
+import { focusSelectorSearch } from './focusSelectorSearch';
 import { SelectorMenu } from './SelectorMenu';
 
 export const OrganizationDropdown: FC = () => {
@@ -64,6 +65,7 @@ export const OrganizationDropdown: FC = () => {
       <DropDown identifier="organization-dropdown">
         <DropDown.Trigger
           identifier="organization-dropdown"
+          onClick={focusSelectorSearch}
           label={organizationTrigger.label.value}
           variant="hoverable"
           color="neutral"

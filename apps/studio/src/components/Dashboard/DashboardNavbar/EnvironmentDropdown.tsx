@@ -3,6 +3,7 @@ import { DropDown } from '@intlayer/design-system/drop-down';
 import { ChevronsUpDown } from 'lucide-react';
 import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { focusSelectorSearch } from './focusSelectorSearch';
 import { SelectorMenu } from './SelectorMenu';
 
 type EnvironmentDropdownProps = Partial<
@@ -18,8 +19,14 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
     isPending: isSelectingEnvironment,
     variables: selectedEnvironmentId,
   } = useSelectEnvironment();
-  const { environmentTrigger, switchEnvironment, defaultEnv, productionEnv } =
-    useIntlayer('dashboard-navbar');
+  const {
+    environmentTrigger,
+    switchEnvironment,
+    defaultEnv,
+    productionEnv,
+    searchEnvironment,
+    noEnvironmentFound,
+  } = useIntlayer('dashboard-navbar');
 
   const { project, environment } = session ?? {};
 
@@ -34,6 +41,7 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
     <DropDown identifier="environment-dropdown">
       <DropDown.Trigger
         identifier="environment-dropdown"
+        onClick={focusSelectorSearch}
         label={environmentTrigger.label.value}
         variant="hoverable"
         color="text"
@@ -67,6 +75,10 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
             isSelectingEnvironment ? String(selectedEnvironmentId) : undefined
           }
           onSelect={selectEnvironment}
+          search={{
+            placeholder: searchEnvironment.value,
+            emptyMessage: noEnvironmentFound,
+          }}
         />
       </DropDown.Panel>
     </DropDown>

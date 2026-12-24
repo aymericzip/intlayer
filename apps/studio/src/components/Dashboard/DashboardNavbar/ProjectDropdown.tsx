@@ -10,6 +10,7 @@ import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';
 import { ProjectLogo } from '../ProjectForm/ProjectLogo';
+import { focusSelectorSearch } from './focusSelectorSearch';
 import { SelectorMenu } from './SelectorMenu';
 
 type ProjectDropdownProps = Partial<ComponentProps<typeof DropDown.Panel>> & {
@@ -51,6 +52,7 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
       <DropDown identifier="project-dropdown">
         <DropDown.Trigger
           identifier="project-dropdown"
+          onClick={focusSelectorSearch}
           label={projectTrigger.label.value}
           variant="hoverable"
           color="text"

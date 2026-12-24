@@ -5,8 +5,8 @@ import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Check, Plus } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 
-/** The search field appears above this number of items. */
-const MAX_ITEMS_WITHOUT_SEARCH = 7;
+/** The search field appears from this number of items. */
+const MIN_ITEMS_WITH_SEARCH = 5;
 
 const ROW_CLASS_NAME =
   'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-sm font-medium text-text transition-colors hover:bg-text/5 focus-visible:bg-text/10 focus-visible:outline-none';
@@ -42,7 +42,7 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
   const [query, setQuery] = useState('');
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const hasSearch = search && items.length > MAX_ITEMS_WITHOUT_SEARCH;
+  const hasSearch = search && items.length >= MIN_ITEMS_WITH_SEARCH;
   const displayedItems = hasSearch
     ? items.filter(({ name }) =>
         name.toLocaleLowerCase().includes(normalizedQuery)
@@ -63,13 +63,15 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
       className="w-72 max-w-[calc(100vw-1rem)] gap-1 border border-neutral/15 p-1.5 shadow-lg"
     >
       {hasSearch ? (
-        <SearchInput
-          aria-label={search.placeholder}
-          placeholder={search.placeholder}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          shortcutEnabled={false}
-        />
+        <div className="mb-3">
+          <SearchInput
+            aria-label={search.placeholder}
+            placeholder={search.placeholder}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            shortcutEnabled={false}
+          />
+        </div>
       ) : (
         <span className="px-2 pt-1.5 pb-0.5 text-xs text-neutral">{title}</span>
       )}
