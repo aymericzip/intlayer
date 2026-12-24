@@ -11,10 +11,12 @@ export {
   isWebMCPAllowedByPolicy,
   isWebMCPAvailable,
 } from './getModelContext';
+export { getOriginTrialMeta, type OriginTrialMeta } from './getOriginTrialMeta';
 export { formatToolResult, registerWebMCPTools } from './registerWebMCPTools';
 export type {
   ModelContext,
   ModelContextHost,
+  ToolManagerHost,
   WebMCPJsonSchema,
   WebMCPRegisterToolOptions,
   WebMCPTool,

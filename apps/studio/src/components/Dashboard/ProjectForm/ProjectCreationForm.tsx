@@ -35,6 +35,8 @@ export const ProjectCreationForm: FC<ProjectCreationFormProps> = ({
 
   return (
     <Form
+      toolName="createProject"
+      toolDescription="Fill the form creating a project in the current organization. The user reviews and submits it."
       onSubmitSuccess={onSubmitSuccess}
       form={form}
       className={
@@ -45,6 +47,7 @@ export const ProjectCreationForm: FC<ProjectCreationFormProps> = ({
     >
       <FormInput
         name="name"
+        toolParamDescription="Name of the new project."
         id="project-name-input"
         label={nameInput.label.value}
         placeholder={

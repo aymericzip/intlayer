@@ -30,9 +30,16 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
     });
 
   return (
-    <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
+    <Form
+      toolName="createTag"
+      toolDescription="Fill the form creating a tag that groups dictionaries. The user reviews and submits it."
+      onSubmitSuccess={onSubmitSuccess}
+      className="w-full"
+      form={form}
+    >
       <FormInput
         name="key"
+        toolParamDescription="Unique key of the tag."
         id="tag-key-input"
         label={keyInput.label.value}
         description={keyInput.description}

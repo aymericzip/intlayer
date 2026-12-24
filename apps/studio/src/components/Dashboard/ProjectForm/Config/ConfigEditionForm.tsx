@@ -129,6 +129,8 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       className="max-w-2xl"
     >
       <Form
+        toolName="updateProjectConfiguration"
+        toolDescription="Fill the configuration of the current project: application URL and AI settings. The user picks the locales and the AI provider, then saves."
         onSubmitSuccess={onSubmitSuccess}
         className="flex flex-col gap-6"
         form={form}
@@ -211,6 +213,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 
           <FormInput
             name="applicationURL"
+            toolParamDescription="URL of the application, used by the visual editor."
             label={editorSection.applicationURLInput.label.value}
             placeholder={editorSection.applicationURLInput.placeholder.value}
             description={editorSection.applicationURLInput.description.value}
@@ -244,6 +247,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 
           <FormInput
             name="aiModel"
+            toolParamDescription="AI model used for translations."
             label={aiSection.modelInput.label.value}
             placeholder={aiSection.modelInput.placeholder.value}
             description={aiSection.modelInput.description.value}
@@ -252,6 +256,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 
           <FormInputPassword
             name="aiApiKey"
+            toolParamDescription="Leave empty: the user pastes this secret themselves."
             autoComplete="off"
             className="w-auto"
             label={aiSection.apiKeyInput.label.value}
@@ -280,6 +285,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 
           <FormAutoSizedTextArea
             name="aiApplicationContext"
+            toolParamDescription="Description of the application, sent to the AI as translation context."
             label={aiSection.applicationContextInput.label.value}
             placeholder={aiSection.applicationContextInput.placeholder.value}
             description={aiSection.applicationContextInput.description.value}

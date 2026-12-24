@@ -1,12 +1,13 @@
 /**
  * Minimal typings for the WebMCP browser API.
  *
- * The API is still evolving: Chrome's early preview exposes
+ * The API is still evolving: Chrome's early preview exposed
  * `navigator.modelContext` (with `registerTool` / `unregisterTool` /
  * `provideContext` / `clearContext`), the `chrome://flags/#enable-webmcp-testing`
- * flag adds `navigator.modelContextTesting`, and the W3C draft moves the entry
- * point to `document.modelContext` with an `AbortSignal` based unregistration.
- * Every member is optional so a single adapter can drive all three shapes.
+ * flag adds `navigator.modelContextTesting`, Chrome 150 moved the entry point to
+ * `document.modelContext` with an `AbortSignal` based unregistration, and the
+ * W3C draft now names it `window.toolManager`. Every member is optional so a
+ * single adapter can drive all these shapes.
  *
  * @see https://webmachinelearning.github.io/webmcp/
  */
@@ -80,4 +81,9 @@ export type ModelContext = {
 export type ModelContextHost = {
   modelContextTesting?: ModelContext;
   modelContext?: ModelContext;
+};
+
+/** `Window` as extended by the current W3C draft. */
+export type ToolManagerHost = {
+  toolManager?: ModelContext;
 };

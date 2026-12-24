@@ -180,6 +180,8 @@ export const MembersForm: FC = () => {
               <p className="text-xs text-neutral">{inviteDescription}</p>
             </div>
             <Form
+              toolName="createMemberInvitation"
+              toolDescription="Fill the email of a person to invite to the current organization. The user picks the role and sends the invitation."
               form={newMemberForm}
               onSubmitSuccess={handleInvite}
               autoComplete={false}
@@ -188,6 +190,7 @@ export const MembersForm: FC = () => {
               <div className="min-w-60 flex-1">
                 <FormInput
                   name="userEmail"
+                  toolParamDescription="Email address of the person to invite."
                   type="email"
                   label={emailLabel.value}
                   placeholder={emailPlaceholder.value}

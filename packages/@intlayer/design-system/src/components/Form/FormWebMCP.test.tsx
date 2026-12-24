@@ -2,9 +2,15 @@ import { describe, expect, it } from 'bun:test';
 import { render } from '@testing-library/react';
 import type { FC } from 'react';
 import { z } from 'zod';
-import { Form, FormInput, getFormWebMCPAttributes, useForm } from './index';
+import {
+  Form,
+  FormCheckbox,
+  FormInput,
+  getFormWebMCPAttributes,
+  useForm,
+} from './index';
 
-const schema = z.object({ email: z.string() });
+const schema = z.object({ email: z.string(), isWeekly: z.boolean() });
 
 const NewsletterForm: FC<{ autoSubmit?: boolean }> = ({ autoSubmit }) => {
   const form = useForm(schema);
@@ -20,6 +26,11 @@ const NewsletterForm: FC<{ autoSubmit?: boolean }> = ({ autoSubmit }) => {
         name="email"
         label="Email"
         toolParamDescription="Address to subscribe"
+      />
+      <FormCheckbox
+        name="isWeekly"
+        inputLabel="Weekly digest"
+        toolParamDescription="Whether to receive the weekly digest"
       />
     </Form>
   );
@@ -53,6 +64,16 @@ describe('Form declarative WebMCP attributes', () => {
     expect(form?.hasAttribute('toolautosubmit')).toBe(false);
     expect(input?.getAttribute('toolparamdescription')).toBe(
       'Address to subscribe'
+    );
+  });
+
+  it('names the checkbox, so the browser adds it to the input schema', () => {
+    const { container } = render(<NewsletterForm />);
+    const checkbox = container.querySelector('input[type="checkbox"]');
+
+    expect(checkbox?.getAttribute('name')).toBe('isWeekly');
+    expect(checkbox?.getAttribute('toolparamdescription')).toBe(
+      'Whether to receive the weekly digest'
     );
   });
 

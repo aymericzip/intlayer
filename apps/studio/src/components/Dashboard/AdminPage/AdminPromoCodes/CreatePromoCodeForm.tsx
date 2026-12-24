@@ -98,12 +98,15 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
 
   return (
     <Form
+      toolName="createPromoCode"
+      toolDescription="Fill the promo code form. The user picks the discount type and expiration, then creates it."
       onSubmitSuccess={handleSubmit}
       className="flex flex-col gap-6"
       form={form}
     >
       <FormInput
         name="code"
+        toolParamDescription="Promo code customers enter at checkout."
         label={content.codeLabel.value}
         placeholder={content.codePlaceholder.value}
         isRequired
@@ -127,6 +130,7 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
 
       <FormInput
         name="discountValue"
+        toolParamDescription="Discount value: a percentage or an amount, depending on the discount type."
         type="number"
         label={content.discountValueLabel.value}
         isRequired
@@ -153,6 +157,7 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
       {expirationPreset === 'custom' && (
         <FormInput
           name="expiresAt"
+          toolParamDescription="Expiration date of the promo code."
           type="date"
           min={new Date().toISOString().slice(0, 10)}
         />

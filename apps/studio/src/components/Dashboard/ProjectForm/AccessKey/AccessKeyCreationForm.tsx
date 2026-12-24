@@ -186,6 +186,8 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
 
   return (
     <Form
+      toolName="createAccessKey"
+      toolDescription="Fill the form creating an access key for the current project. The user reviews the permissions and scope, then creates it."
       form={form}
       className="flex min-w-64 flex-col"
       autoComplete={false}
@@ -193,6 +195,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
     >
       <FormInput
         name="name"
+        toolParamDescription="Name that identifies the access key."
         id="access-key-name-input"
         label={nameInput.label.value}
         placeholder={nameInput.placeholder.value}
@@ -224,6 +227,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
       {expirationPreset === 'custom' && (
         <FormInput
           name="expiresAt"
+          toolParamDescription="Expiration date and time of the access key."
           id="access-key-expires-at-input"
           placeholder={expiresAtInput.placeholder.value}
           type="datetime-local"

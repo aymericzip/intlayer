@@ -153,6 +153,8 @@ export const OpenRouterSettings: FC = () => {
 
   return (
     <Form
+      toolName="updateOpenRouterSettings"
+      toolDescription="Fill the OpenRouter settings of the current project. The user reviews and saves them."
       onSubmitSuccess={handleSave}
       className="flex w-full flex-col gap-8"
       form={form}
@@ -195,6 +197,7 @@ export const OpenRouterSettings: FC = () => {
             <div>
               <FormInputPassword
                 name="apiKey"
+                toolParamDescription="Leave empty: the user pastes this secret themselves."
                 label={apiKeyContent.label.value}
                 placeholder={apiKeyContent.placeholder.value}
                 autoComplete="new-password"
@@ -209,6 +212,7 @@ export const OpenRouterSettings: FC = () => {
 
             <FormInput
               name="model"
+              toolParamDescription="OpenRouter model identifier."
               label={modelContent.label.value}
               placeholder={modelContent.placeholder.value}
               disabled={!isProjectAdmin}
@@ -216,6 +220,7 @@ export const OpenRouterSettings: FC = () => {
 
             <FormInput
               name="baseURL"
+              toolParamDescription="Base URL of the OpenRouter-compatible API."
               label={baseURLContent.label.value}
               placeholder={baseURLContent.placeholder.value}
               disabled={!isProjectAdmin}

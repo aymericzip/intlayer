@@ -4,11 +4,18 @@ import {
   formatRemoteMcpResult,
 } from './createRemoteMcpTools';
 import { getModelContext, isWebMCPAllowedByPolicy } from './getModelContext';
+import { getOriginTrialMeta } from './getOriginTrialMeta';
 import { registerWebMCPTools } from './registerWebMCPTools';
-import type { ModelContext, ModelContextHost, WebMCPTool } from './types';
+import type {
+  ModelContext,
+  ModelContextHost,
+  ToolManagerHost,
+  WebMCPTool,
+} from './types';
 
 const navigatorHost = navigator as Navigator & ModelContextHost;
 const documentHost = document as Document & ModelContextHost;
+const windowHost = window as Window & ToolManagerHost;
 
 const createModelContext = (
   overrides: Partial<ModelContext> = {}
@@ -29,6 +36,7 @@ afterEach(() => {
   navigatorHost.modelContextTesting = undefined;
   navigatorHost.modelContext = undefined;
   documentHost.modelContext = undefined;
+  windowHost.toolManager = undefined;
   vi.restoreAllMocks();
 });
 
@@ -37,19 +45,23 @@ describe('getModelContext', () => {
     expect(getModelContext()).toBeNull();
   });
 
-  it('prefers the testing entry point, then navigator, then document', () => {
-    const testing = createModelContext();
-    const production = createModelContext();
-    const draft = createModelContext();
+  it('prefers the newest entry point over the deprecated ones', () => {
+    const testingContext = createModelContext();
+    const navigatorContext = createModelContext();
+    const documentContext = createModelContext();
+    const toolManager = createModelContext();
 
-    documentHost.modelContext = draft;
-    expect(getModelContext()).toBe(draft);
+    navigatorHost.modelContextTesting = testingContext;
+    expect(getModelContext()).toBe(testingContext);
 
-    navigatorHost.modelContext = production;
-    expect(getModelContext()).toBe(production);
+    navigatorHost.modelContext = navigatorContext;
+    expect(getModelContext()).toBe(navigatorContext);
 
-    navigatorHost.modelContextTesting = testing;
-    expect(getModelContext()).toBe(testing);
+    documentHost.modelContext = documentContext;
+    expect(getModelContext()).toBe(documentContext);
+
+    windowHost.toolManager = toolManager;
+    expect(getModelContext()).toBe(toolManager);
   });
 
   it('skips an entry point that cannot register tools', () => {
@@ -60,6 +72,16 @@ describe('getModelContext', () => {
     navigatorHost.modelContext = production;
 
     expect(getModelContext()).toBe(production);
+  });
+});
+
+describe('getOriginTrialMeta', () => {
+  it('returns a meta entry only when a token is set', () => {
+    expect(getOriginTrialMeta('token')).toEqual([
+      { httpEquiv: 'origin-trial', content: 'token' },
+    ]);
+    expect(getOriginTrialMeta('')).toEqual([]);
+    expect(getOriginTrialMeta()).toEqual([]);
   });
 });
 

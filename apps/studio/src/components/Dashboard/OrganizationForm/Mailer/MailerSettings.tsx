@@ -168,10 +168,17 @@ export const MailerSettings: FC = () => {
         </p>
       </div>
 
-      <Form onSubmitSuccess={onSubmitSuccess} className="size-full" form={form}>
+      <Form
+        toolName="updateOrganizationMailer"
+        toolDescription="Fill the settings of the email provider (Resend or SMTP) that sends the emails of the organization. The user reviews and saves them."
+        onSubmitSuccess={onSubmitSuccess}
+        className="size-full"
+        form={form}
+      >
         <Container border borderColor="text" className="p-4" roundedSize="2xl">
           <FormCheckbox
             name="isActive"
+            toolParamDescription="Whether the organization sends emails through its own provider."
             color="text"
             inputLabel={enabledLabel}
             disabled={!isOrganizationAdmin}
@@ -198,12 +205,14 @@ export const MailerSettings: FC = () => {
 
             <FormInput
               name="fromName"
+              toolParamDescription="Sender name shown to recipients."
               label={fromNameLabel}
               placeholder={fromNamePlaceholder.value}
               disabled={!isOrganizationAdmin}
             />
             <FormInput
               name="fromEmail"
+              toolParamDescription="Sender email address."
               type="email"
               label={fromEmailLabel}
               placeholder={fromEmailPlaceholder.value}
@@ -220,6 +229,7 @@ export const MailerSettings: FC = () => {
                 <H4 className="mb-4">{resendConfig.title}</H4>
                 <FormInputPassword
                   name="resendApiKey"
+                  toolParamDescription="Leave empty: the user pastes this secret themselves."
                   label={resendConfig.apiKeyLabel}
                   placeholder={
                     hasApiKey
@@ -242,12 +252,14 @@ export const MailerSettings: FC = () => {
                 <H4 className="mb-0">{smtpConfig.title}</H4>
                 <FormInput
                   name="smtpHost"
+                  toolParamDescription="SMTP server host, e.g. smtp.example.com."
                   label={smtpConfig.hostLabel}
                   placeholder={smtpConfig.hostPlaceholder.value}
                   disabled={!isOrganizationAdmin}
                 />
                 <FormInput
                   name="smtpPort"
+                  toolParamDescription="SMTP server port, e.g. 587."
                   type="number"
                   label={smtpConfig.portLabel}
                   placeholder="587"
@@ -255,6 +267,7 @@ export const MailerSettings: FC = () => {
                 />
                 <FormInput
                   name="smtpUser"
+                  toolParamDescription="SMTP user name."
                   label={smtpConfig.userLabel}
                   placeholder={smtpConfig.userPlaceholder.value}
                   autoComplete="off"
@@ -262,6 +275,7 @@ export const MailerSettings: FC = () => {
                 />
                 <FormInputPassword
                   name="smtpPassword"
+                  toolParamDescription="Leave empty: the user pastes this secret themselves."
                   label={smtpConfig.passwordLabel}
                   placeholder={
                     hasPassword ? secretConfiguredPlaceholder.value : undefined
@@ -271,6 +285,7 @@ export const MailerSettings: FC = () => {
                 />
                 <FormCheckbox
                   name="smtpSecure"
+                  toolParamDescription="Whether to connect to the SMTP server over TLS."
                   color="text"
                   inputLabel={smtpConfig.secureLabel}
                   disabled={!isOrganizationAdmin}

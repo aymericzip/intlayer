@@ -44,6 +44,8 @@ export const SignUpForm: FC<SignUpFormProps> = ({
 
   return (
     <Form
+      toolName="submitSignUpForm"
+      toolDescription="Fill the Intlayer Studio registration form. Never choose a password or accept the terms: the user does both and submits the form themselves."
       onSubmitSuccess={onSubmitSuccess}
       onSubmitError={onSubmitError}
       autoComplete
@@ -52,6 +54,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
       <div className="flex flex-col gap-y-6">
         <FormInput
           name="email"
+          toolParamDescription="Email address of the new account."
           type="email"
           label={emailInput.label.value}
           placeholder={emailInput.placeholder.value}
@@ -64,6 +67,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
 
         <FormInputPassword
           name="password"
+          toolParamDescription="Leave empty: the user types their password themselves."
           label={passwordInput.label.value}
           placeholder={passwordInput.placeholder.value}
           autoComplete="new-password"
@@ -72,6 +76,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
 
         <FormInputPassword
           name="passwordConfirmation"
+          toolParamDescription="Leave empty: the user types their password themselves."
           label={passwordConfirmationInput.label.value}
           placeholder={passwordConfirmationInput.placeholder.value}
           autoComplete="new-password"
@@ -80,6 +85,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
 
         <FormCheckbox
           name="termsAndConditions"
+          toolParamDescription="Leave unchecked: only the user can accept the terms and conditions."
           size="md"
           color="text"
           inputLabel={termsAndConditionsCheckbox.description}

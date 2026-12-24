@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { Toaster } from '@intlayer/design-system/toaster';
 import { getGoogleAnalyticsHeadScripts } from '@intlayer/design-system/utils';
+import { getOriginTrialMeta } from '@intlayer/design-system/webmcp';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
@@ -65,6 +66,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         title: 'i18n Solution & CMS for React, Next.js, Vue, Svelte | Intlayer',
       },
       { charSet: 'utf-8' },
+      ...getOriginTrialMeta(import.meta.env.VITE_WEBMCP_ORIGIN_TRIAL_TOKEN),
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       {
         name: 'description',

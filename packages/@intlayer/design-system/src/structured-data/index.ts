@@ -1,3 +1,10 @@
+export {
+  type AiCatalogEntry,
+  type BuildAiCatalogParams,
+  buildAiCatalog,
+  createAiCatalogResponse,
+  INTLAYER_AI_CATALOG_ENTRIES,
+} from './buildAiCatalog';
 export { buildAuthorJsonLd } from './buildAuthorJsonLd';
 export {
   type BreadcrumbItem,

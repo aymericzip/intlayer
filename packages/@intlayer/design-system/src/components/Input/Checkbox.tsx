@@ -113,6 +113,7 @@ const Input: FC<CheckboxProps> = ({
 }) => (
   <input
     type="checkbox"
+    name={name}
     className={cn(
       checkboxVariants({
         variant,

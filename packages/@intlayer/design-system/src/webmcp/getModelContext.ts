@@ -1,4 +1,4 @@
-import type { ModelContext, ModelContextHost } from './types';
+import type { ModelContext, ModelContextHost, ToolManagerHost } from './types';
 
 /** The permissions-policy feature gating tool registration. */
 const WEBMCP_POLICY_FEATURE = 'tools';
@@ -31,10 +31,11 @@ export const isWebMCPAllowedByPolicy = (): boolean => {
 /**
  * Resolves the WebMCP entry point exposed by the current browser, if any.
  *
- * Candidates are probed in order: `navigator.modelContextTesting` (Chrome with
- * the `#enable-webmcp-testing` flag), `navigator.modelContext` (Chrome early
- * preview / origin trial) and `document.modelContext` (W3C draft). Only an
- * object able to register tools is returned, so callers can rely on
+ * Candidates are probed from the newest location to the oldest, so a deprecated
+ * getter is never touched when its replacement exists: `window.toolManager`
+ * (Chrome 161+), `document.modelContext` (Chrome 150+), `navigator.modelContext`
+ * (removed in Chrome 152) and `navigator.modelContextTesting` (testing flag).
+ * Only an object able to register tools is returned, so callers can rely on
  * `registerTool` being present. Returns `null` when the permissions policy
  * denies the `tools` feature (e.g. the page is framed without `allow="tools"`).
  *
@@ -49,16 +50,29 @@ export const getModelContext = (): ModelContext | null => {
       ? undefined
       : (document as Document & ModelContextHost);
 
-  const candidates: (ModelContext | undefined)[] = [
-    navigatorHost.modelContextTesting,
-    navigatorHost.modelContext,
-    documentHost?.modelContext,
+  const windowHost =
+    typeof window === 'undefined'
+      ? undefined
+      : (window as Window & ToolManagerHost);
+
+  // Getters, so that reading a candidate stops at the first usable one
+  const candidateGetters: (() => ModelContext | undefined)[] = [
+    () => windowHost?.toolManager,
+    () => documentHost?.modelContext,
+    () => navigatorHost.modelContext,
+    () => navigatorHost.modelContextTesting,
   ];
 
-  const modelContext =
-    candidates.find(
-      (candidate) => typeof candidate?.registerTool === 'function'
-    ) ?? null;
+  let modelContext: ModelContext | null = null;
+
+  for (const getCandidate of candidateGetters) {
+    const candidate = getCandidate();
+
+    if (typeof candidate?.registerTool === 'function') {
+      modelContext = candidate;
+      break;
+    }
+  }
 
   if (!modelContext || !isWebMCPAllowedByPolicy()) return null;
 

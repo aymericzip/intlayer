@@ -93,6 +93,8 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
         onClose={() => setIsDeleteModalOpen(false)}
       />
       <Form
+        toolName="updateTag"
+        toolDescription="Fill the details of the tag being viewed. The user reviews and saves them."
         onSubmitSuccess={onSubmitSuccess}
         className="flex w-full flex-col gap-8"
         form={form}
@@ -166,6 +168,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
         <div className="flex size-full gap-8 px-10 max-md:flex-col">
           <FormEditableFieldInput
             name="key"
+            toolParamDescription="Unique key of the tag."
             id="tag-key-input"
             label={keyInput.label.value}
             placeholder={keyInput.placeholder.value}
@@ -175,6 +178,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
 
           <FormEditableFieldInput
             name="name"
+            toolParamDescription="Display name of the tag."
             id="tag-name-input"
             label={nameInput.label}
             placeholder={nameInput.placeholder.value}
@@ -185,6 +189,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
         <div className="flex size-full flex-1 gap-8 px-10 max-md:flex-col">
           <FormEditableFieldTextArea
             name="description"
+            toolParamDescription="What the tag groups."
             label={descriptionInput.label}
             placeholder={descriptionInput.placeholder.value}
             description={descriptionInput.description}
@@ -192,6 +197,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
 
           <FormEditableFieldTextArea
             name="instructions"
+            toolParamDescription="Instructions given to the AI when it translates dictionaries with this tag."
             label={instructionsInput.label}
             placeholder={instructionsInput.placeholder.value}
             description={instructionsInput.description}

@@ -81,6 +81,8 @@ export const AskResetPasswordForm: FC<AskResetPasswordFormProps> = ({
 
   return (
     <Form
+      toolName="submitPasswordResetRequest"
+      toolDescription="Fill the password recovery form with an account email. Once the user submits it, Intlayer emails them a reset link."
       onSubmitSuccess={onSubmitSuccess}
       onSubmitError={onSubmitError}
       className="gap-y-0"
@@ -89,6 +91,7 @@ export const AskResetPasswordForm: FC<AskResetPasswordFormProps> = ({
       <div className="flex flex-col gap-y-6">
         <FormInput
           name="email"
+          toolParamDescription="Email address of the Intlayer account."
           label={emailInput.label.value}
           placeholder={emailInput.placeholder.value}
           isRequired

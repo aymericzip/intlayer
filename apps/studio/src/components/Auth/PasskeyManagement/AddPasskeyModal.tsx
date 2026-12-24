@@ -50,9 +50,15 @@ export const AddPasskeyModal: FC<AddPasskeyModalProps> = ({
       description={modalDescription}
       padding="md"
     >
-      <Form onSubmitSuccess={handleSubmit} form={form}>
+      <Form
+        toolName="createPasskey"
+        toolDescription="Fill the name of a new passkey. The user submits the form and confirms on their device."
+        onSubmitSuccess={handleSubmit}
+        form={form}
+      >
         <FormInput
           name="name"
+          toolParamDescription="Name that identifies the passkey, e.g. the device it lives on."
           id="add-passkey-name-input"
           label={nameInput.label.value}
           placeholder={nameInput.placeholder.value}

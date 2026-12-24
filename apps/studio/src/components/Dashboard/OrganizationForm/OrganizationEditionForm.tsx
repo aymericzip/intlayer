@@ -41,9 +41,16 @@ export const OrganizationEditionForm: FC = () => {
         <Building2 className="size-5" />
         <H3 className="mb-0">{title}</H3>
       </div>
-      <Form onSubmitSuccess={onSubmitSuccess} className="size-full" form={form}>
+      <Form
+        toolName="updateOrganization"
+        toolDescription="Fill the new name of the current organization. The user reviews and saves it."
+        onSubmitSuccess={onSubmitSuccess}
+        className="size-full"
+        form={form}
+      >
         <FormInput
           name="name"
+          toolParamDescription="New name of the organization."
           id="organization-edit-name"
           label={nameInput.label.value}
           placeholder={nameInput.placeholder.value}

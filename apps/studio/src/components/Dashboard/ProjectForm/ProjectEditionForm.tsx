@@ -42,9 +42,16 @@ export const ProjectEditionForm: FC = () => {
         <H3 className="mb-0">{title}</H3>
       </div>
 
-      <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
+      <Form
+        toolName="updateProject"
+        toolDescription="Fill the new name of the current project. The user reviews and saves it."
+        onSubmitSuccess={onSubmitSuccess}
+        className="w-full"
+        form={form}
+      >
         <FormInput
           name="name"
+          toolParamDescription="New name of the project."
           id="project-edit-name"
           label={nameInput.label}
           placeholder={nameInput.placeholder.value}

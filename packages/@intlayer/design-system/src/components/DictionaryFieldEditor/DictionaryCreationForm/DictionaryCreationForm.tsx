@@ -49,6 +49,7 @@ const DictionaryCreationFormFields: FC<{
     <>
       <FormInput
         name="key"
+        toolParamDescription="Unique key of the dictionary, e.g. home-page."
         label={keyInput.label.value}
         placeholder={keyInput.placeholder.value}
         isRequired
@@ -106,6 +107,7 @@ const DictionaryCreationFormFields: FC<{
           >
             <FormInput
               name="item"
+              toolParamDescription="Index of the item in its collection."
               label={itemInput.label.value}
               placeholder={itemInput.placeholder.value}
               description={itemInput.description.value}
@@ -124,6 +126,7 @@ const DictionaryCreationFormFields: FC<{
           >
             <FormInput
               name="variant"
+              toolParamDescription="Name of the variant this dictionary holds."
               label={variantInput.label.value}
               placeholder={variantInput.placeholder.value}
               description={variantInput.description.value}
@@ -188,6 +191,8 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
 
   return (
     <Form
+      toolName="createDictionary"
+      toolDescription="Fill the form creating a content dictionary. The user picks the projects and the dictionary type, then creates it."
       onSubmitSuccess={onSubmitSuccess}
       className="m-auto w-full max-w-100"
       form={form}

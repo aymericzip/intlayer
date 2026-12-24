@@ -74,6 +74,8 @@ export const SignInForm: FC<SignInFormProps> = ({
   return (
     <>
       <Form
+        toolName="submitSignInForm"
+        toolDescription="Fill the Intlayer Studio sign-in form. Never ask for the password: the user types it and submits the form themselves."
         onSubmitSuccess={onSubmitSuccess}
         onSubmitError={onSubmitError}
         autoComplete
@@ -84,6 +86,7 @@ export const SignInForm: FC<SignInFormProps> = ({
         <div className="flex flex-col gap-y-6">
           <FormInput
             name="email"
+            toolParamDescription="Email address of the Intlayer account."
             type="email"
             autoComplete="email"
             label={emailInput.label.value}
@@ -94,6 +97,7 @@ export const SignInForm: FC<SignInFormProps> = ({
 
           <FormInputPassword
             name="password"
+            toolParamDescription="Leave empty: the user types their password themselves."
             autoComplete="current-password"
             label={passwordInput.label.value}
             placeholder={passwordInput.placeholder.value}
@@ -114,6 +118,7 @@ export const SignInForm: FC<SignInFormProps> = ({
 
         <FormCheckbox
           name="rememberMe"
+          toolParamDescription="Whether to keep the user signed in on this device."
           size="md"
           color="text"
           inputLabel={rememberMeCheckbox.description}

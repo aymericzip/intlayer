@@ -140,12 +140,15 @@ export const FormSection: FC<FormSectionProps> = ({
 
   return (
     <Form
+      toolName="submitAssistantQuestion"
+      toolDescription="Ask the Intlayer Studio assistant a question or a task about the current project. The user reviews and sends it; the answer is displayed in the chat."
       className="item-end flex h-auto flex-col items-end justify-center gap-3 px-4 py-3"
       onSubmitSuccess={handleSubmit}
       form={form}
     >
       <FormAutoSizedTextArea
         name="question"
+        toolParamDescription="The question to ask, in any language."
         rows={2}
         ref={inputRef}
         maxRows={10}

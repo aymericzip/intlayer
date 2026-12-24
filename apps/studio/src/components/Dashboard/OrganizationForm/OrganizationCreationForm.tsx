@@ -40,9 +40,15 @@ export const OrganizationCreationForm: FC<OrganizationCreationFormProps> = ({
     });
 
   return (
-    <Form onSubmitSuccess={onSubmitSuccess} form={form}>
+    <Form
+      toolName="createOrganization"
+      toolDescription="Fill the form creating an Intlayer organization. The user reviews and submits it."
+      onSubmitSuccess={onSubmitSuccess}
+      form={form}
+    >
       <FormInput
         name="name"
+        toolParamDescription="Name of the new organization."
         id="organization-name-input"
         label={nameInput.label.value}
         placeholder={nameInput.placeholder.value}

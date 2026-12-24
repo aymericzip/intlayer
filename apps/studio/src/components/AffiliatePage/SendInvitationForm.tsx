@@ -40,12 +40,15 @@ export const SendInvitationForm: FC<SendInvitationFormProps> = ({
 
   return (
     <Form
+      toolName="createAffiliateInvitation"
+      toolDescription="Fill the affiliate invitation form with a partner email and a commission rate. The user reviews and sends it."
       onSubmitSuccess={handleSubmit}
       className="flex flex-col gap-6"
       form={form}
     >
       <FormInput
         name="email"
+        toolParamDescription="Email address of the partner to invite."
         type="email"
         label={content.emailAddress.value}
         placeholder={content.partnerEmailPlaceholder.value}
@@ -54,6 +57,7 @@ export const SendInvitationForm: FC<SendInvitationFormProps> = ({
 
       <FormInput
         name="commissionRate"
+        toolParamDescription="Commission rate granted to the partner, in percent."
         type="number"
         label={content.commissionRate.value}
         isRequired

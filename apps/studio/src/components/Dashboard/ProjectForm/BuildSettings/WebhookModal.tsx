@@ -65,7 +65,12 @@ export const WebhookModal: FC<WebhookModalProps> = ({
       title={initialValues ? modal.titleEdit : modal.titleAdd}
       padding="md"
     >
-      <Form onSubmitSuccess={onSubmit} form={form}>
+      <Form
+        toolName="submitWebhookForm"
+        toolDescription="Fill a webhook that the current project calls to trigger a build. The user reviews and confirms it."
+        onSubmitSuccess={onSubmit}
+        form={form}
+      >
         <div className="flex flex-col gap-6">
           {/* Name Field */}
           <div className="flex flex-col gap-2">
@@ -75,6 +80,7 @@ export const WebhookModal: FC<WebhookModalProps> = ({
             </p>
             <FormInput
               name="name"
+              toolParamDescription="Name of the webhook, e.g. Production Vercel."
               placeholder="e.g. Production Vercel"
               isRequired
             />
@@ -86,6 +92,7 @@ export const WebhookModal: FC<WebhookModalProps> = ({
             <p className="text-xs text-neutral">{modal.urlDescription.value}</p>
             <FormInput
               name="url"
+              toolParamDescription="HTTPS URL called to trigger the build."
               placeholder="https://api.vercel.com/..."
               isRequired
             />
@@ -99,6 +106,7 @@ export const WebhookModal: FC<WebhookModalProps> = ({
             </p>
             <FormInput
               name="secret"
+              toolParamDescription="Leave empty: the user pastes this secret themselves."
               type="password"
               placeholder="••••••••••••••••"
               autoComplete="off"

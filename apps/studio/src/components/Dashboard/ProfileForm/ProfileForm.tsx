@@ -186,12 +186,15 @@ const ProfileFormContent: FC = () => {
       >
         {isEditProfileOpen && (
           <Form
+            toolName="updateProfile"
+            toolDescription="Fill the display name of the signed-in user. The user reviews and saves it."
             onSubmitSuccess={onSubmitSuccess}
             className="w-full"
             form={form}
           >
             <FormInput
               name="name"
+              toolParamDescription="New display name of the user."
               id="profile-name-input"
               label={nameInput.label}
               placeholder={nameInput.placeholder.value}

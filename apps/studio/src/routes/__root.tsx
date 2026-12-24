@@ -1,7 +1,9 @@
 import { Loader } from '@intlayer/design-system/loader';
 import { ReactQueryProvider } from '@intlayer/design-system/providers';
+import { WellKnown_AiCatalog_Path } from '@intlayer/design-system/routes';
 import { Toaster } from '@intlayer/design-system/toaster';
 import { getGoogleAnalyticsHeadScripts } from '@intlayer/design-system/utils';
+import { getOriginTrialMeta } from '@intlayer/design-system/webmcp';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
@@ -20,6 +22,7 @@ import { ErrorComponent } from '#components/ErrorComponent';
 import { ServiceWorkerSubscriber } from '#components/ServiceWorker/ServiceWorkerSubscriber';
 import { WebMCPTools } from '#components/WebMCP';
 import { sessionQueryOptions } from '#utils/auth.tsx';
+import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import { getRootStructuredDataScripts } from '#utils/structuredData';
 import appCss from '#/styles.css?url';
 
@@ -54,6 +57,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       title: 'Intlayer Studio',
       meta: [
         { charSet: 'utf-8' },
+        ...getOriginTrialMeta(import.meta.env.VITE_WEBMCP_ORIGIN_TRIAL_TOKEN),
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         {
           name: 'description',
@@ -95,6 +99,15 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       ],
       links: [
         { rel: 'stylesheet', href: appCss },
+        ...(IS_SELF_HOSTED
+          ? []
+          : [
+              {
+                rel: 'ai-catalog',
+                type: 'application/ai-catalog+json',
+                href: WellKnown_AiCatalog_Path,
+              },
+            ]),
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         {
           rel: 'icon',
