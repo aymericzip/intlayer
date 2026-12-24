@@ -4,6 +4,7 @@ import {
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
 import type { ContentNode } from '@intlayer/types/dictionary';
+import type { KeyPath } from '@intlayer/types/keyPath';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { getTypedContent } from './flattenContentRows';
@@ -62,6 +63,58 @@ const castPrimitive = (
   return undefined;
 };
 
+/** True when a translation sits above the key path: it cannot hold another. */
+export const getIsInTranslation = (keyPath: KeyPath[]): boolean =>
+  keyPath.some(({ type }) => type === NodeTypes.TRANSLATION);
+
+const getHasTranslation = (node: ContentNode): boolean => {
+  if (!node || typeof node !== 'object') return false;
+  if (getNodeType(node) === NodeTypes.TRANSLATION) return true;
+
+  return Object.values(node).some((child) =>
+    getHasTranslation(child as ContentNode)
+  );
+};
+
+/**
+ * Node as read in one locale, its inner translations resolved. A missing
+ * value stays empty instead of repeating the source locale.
+ */
+const getNodeInLocale = (
+  node: ContentNode,
+  locale: string,
+  sourceLocale: string
+): ContentNode => {
+  if (!node || typeof node !== 'object') return node;
+
+  if (getNodeType(node) === NodeTypes.TRANSLATION) {
+    const translations = (getTypedContent(node) ?? {}) as Record<
+      string,
+      ContentNode
+    >;
+    const value =
+      translations[locale] ??
+      getEmptyNode(
+        translations[sourceLocale] ?? Object.values(translations)[0] ?? ''
+      );
+
+    return getNodeInLocale(value, locale, sourceLocale);
+  }
+
+  if (Array.isArray(node)) {
+    return (node as ContentNode[]).map((item) =>
+      getNodeInLocale(item, locale, sourceLocale)
+    ) as unknown as ContentNode;
+  }
+
+  return Object.fromEntries(
+    Object.entries(node).map(([key, child]) => [
+      key,
+      getNodeInLocale(child as ContentNode, locale, sourceLocale),
+    ])
+  ) as ContentNode;
+};
+
 /**
  * Changes the type of a node while keeping as much of its value as possible.
  * Most real type changes are wraps (`text` → `t(text)`, `t()` → `md(t())`)
@@ -89,16 +142,21 @@ export const convertNodeType = (
 
   // Wrap: the current node becomes the content of the new one
   if (targetType === NodeTypes.TRANSLATION) {
+    // Translations cannot be nested: the inner ones move up to the new node
+    const hasTranslation = getHasTranslation(node);
+
+    const getLocaleNode = (locale: string): ContentNode => {
+      if (hasTranslation) return getNodeInLocale(node, locale, sourceLocale);
+      return locale === sourceLocale
+        ? structuredClone(node)
+        : getEmptyNode(node);
+    };
+
     return {
       node: NodeTypes.formatNodeType(
         NodeTypes.TRANSLATION,
         Object.fromEntries(
-          locales.map((locale) => [
-            locale,
-            locale === sourceLocale
-              ? structuredClone(node)
-              : getEmptyNode(node),
-          ])
+          locales.map((locale) => [locale, getLocaleNode(locale)])
         )
       ) as ContentNode,
       isLossless: true,

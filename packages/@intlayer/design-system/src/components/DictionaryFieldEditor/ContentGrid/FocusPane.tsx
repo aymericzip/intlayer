@@ -3,7 +3,7 @@
 import { Button } from '@components/Button';
 import { LocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import { cn } from '@utils/cn';
-import { ArrowLeft, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Maximize2, Minimize2, Sparkles, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { TextEditor } from '../ContentEditorView/TextEditor';
@@ -23,6 +23,9 @@ export type FocusPaneProps = {
   /** Narrow layouts replace the list with the pane and show a back button. */
   isNarrow: boolean;
   onClose: () => void;
+  isFullWidth?: boolean;
+  /** Shows the full width button when set. */
+  onToggleFullWidth?: () => void;
 };
 
 /**
@@ -34,10 +37,16 @@ export const FocusPane: FC<FocusPaneProps> = ({
   cellKey,
   isNarrow,
   onClose,
+  isFullWidth = false,
+  onToggleFullWidth,
 }) => {
   const { dictionary, aiCellIds, acceptAICell, revertAICell } =
     useContentGrid();
   const content = useIntlayer('content-grid');
+
+  const fullWidthLabel = (
+    isFullWidth ? content.exitFullWidth : content.fullWidth
+  ).value;
 
   const focusedCell = row.cells[cellKey] ?? Object.values(row.cells)[0];
   const section = row.rootKeyPath ? row.rootNode : focusedCell?.value;
@@ -83,15 +92,28 @@ export const FocusPane: FC<FocusPaneProps> = ({
           </div>
         )}
         {!isNarrow && (
-          <Button
-            label={content.close.value}
-            variant="hoverable"
-            color="text"
-            size="icon-md"
-            Icon={X}
-            className="ms-auto"
-            onClick={onClose}
-          />
+          <div className="ms-auto flex shrink-0 items-center gap-1">
+            {onToggleFullWidth && (
+              <Button
+                label={fullWidthLabel}
+                title={fullWidthLabel}
+                variant="hoverable"
+                color="text"
+                size="icon-md"
+                Icon={isFullWidth ? Minimize2 : Maximize2}
+                aria-pressed={isFullWidth}
+                onClick={onToggleFullWidth}
+              />
+            )}
+            <Button
+              label={content.close.value}
+              variant="hoverable"
+              color="text"
+              size="icon-md"
+              Icon={X}
+              onClick={onClose}
+            />
+          </div>
         )}
       </header>
 

@@ -105,6 +105,23 @@ describe('ContentGrid', () => {
     ]);
   });
 
+  it('keeps the line breaks of a text', () => {
+    render(
+      <ContentGridProvider
+        dictionary={
+          { ...dictionary, content: { title: 'a\n\nb' } } as Dictionary
+        }
+      >
+        <ContentGrid dictionary={dictionary} />
+      </ContentGridProvider>
+    );
+
+    const cellTexts = screen
+      .getAllByRole('gridcell')
+      .map((cell) => cell.textContent);
+    expect(cellTexts).toContain('statusDonea\n\nb');
+  });
+
   it('escapes a new field starting with $', () => {
     renderGrid();
     fireEvent.click(screen.getByRole('button', { name: 'addField' }));

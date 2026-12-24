@@ -206,6 +206,28 @@ describe('convertNodeType', () => {
     expect(node).toEqual(translation({ en: 'Hello', fr: '', pl: '' }));
   });
 
+  it('moves inner translations up instead of nesting them', () => {
+    const { node, isLossless } = convertNodeType(
+      {
+        $plural: {
+          one: translation({ en: 'an item', fr: 'un article' }),
+          other: 'n',
+        },
+      } as ContentNode,
+      'translation',
+      options
+    );
+
+    expect(isLossless).toBe(true);
+    expect(node).toEqual(
+      translation({
+        en: { $plural: { one: 'an item', other: 'n' } },
+        fr: { $plural: { one: 'un article', other: 'n' } },
+        pl: { $plural: { one: '', other: 'n' } },
+      })
+    );
+  });
+
   it('wraps a translation into markdown without losing locales', () => {
     const source = translation({ en: 'a', fr: 'b' });
     const { node } = convertNodeType(source, 'markdown', options);

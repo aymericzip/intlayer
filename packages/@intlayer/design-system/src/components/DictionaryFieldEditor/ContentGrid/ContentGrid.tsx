@@ -47,6 +47,7 @@ import {
   parseGridPosition,
 } from './gridRows';
 import { GridToolbar } from './GridToolbar';
+import { ResizableFocusPane } from './ResizableFocusPane';
 import { AI_HOVER_CLASS_NAME, AI_TEXT_CLASS_NAME } from './StatusDot';
 import { TypeBadge } from './TypeBadge';
 import { useFocusedCell } from './useFocusedCell';
@@ -346,7 +347,8 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
   };
 
   const focusedRow = focusedCell ? rowsById.get(focusedCell.rowId) : undefined;
-  const gridTemplateColumns = `minmax(14rem, 20rem) repeat(${localeKeys.length}, minmax(14rem, 1fr))`;
+  // Capped, so a long text never pushes the next locales out of sight
+  const gridTemplateColumns = `minmax(14rem, 20rem) repeat(${localeKeys.length}, minmax(14rem, 28rem))`;
 
   const renderLocaleHeader = (locale: string) => {
     const columnTargets = getMissingTargets([locale]);
@@ -540,7 +542,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
           </>
         )
       ) : (
-        <div className="flex min-h-0 flex-1 gap-3">
+        <div className="flex min-h-0 flex-1">
           {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- spreadsheet grid with inline editors */}
           <div
             ref={gridRef}
@@ -552,7 +554,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
             onFocus={handleGridFocus}
             className="min-h-0 min-w-0 flex-1 overflow-auto"
           >
-            <div className="w-max min-w-full">
+            <div className="w-full min-w-min">
               {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells */}
               <div
                 role="row"
@@ -612,14 +614,11 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
           </div>
 
           {focusedRow && focusedCell && (
-            <div className="flex min-h-0 w-md max-w-[45%] shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral/20">
-              <FocusPane
-                row={focusedRow}
-                cellKey={focusedCell.cellKey}
-                isNarrow={false}
-                onClose={closeEditor}
-              />
-            </div>
+            <ResizableFocusPane
+              row={focusedRow}
+              cellKey={focusedCell.cellKey}
+              onClose={closeEditor}
+            />
           )}
         </div>
       )}

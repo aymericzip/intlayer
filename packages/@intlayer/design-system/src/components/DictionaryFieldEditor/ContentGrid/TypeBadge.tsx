@@ -10,8 +10,10 @@ import { TriangleAlert } from 'lucide-react';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useContentGrid } from './ContentGridContext';
+import { getIsInTranslation } from './convertNodeType';
 import type { ContentRow } from './flattenContentRows';
 import { formatTypeChain } from './gridRows';
+import { TYPE_CHIP_CLASS_NAME } from './typeChipClassName';
 
 /** Node types offered by the picker, grouped by purpose. */
 const TYPE_GROUPS = [
@@ -70,6 +72,13 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
   const isReadonly = row.leafKind === 'readonly';
   const currentType = row.typeChain[0];
 
+  // Translations cannot be nested
+  const canBeTranslation =
+    currentType === NodeTypes.TRANSLATION ||
+    !getIsInTranslation(
+      row.rootKeyPath ?? Object.values(row.cells)[0]?.keyPath ?? []
+    );
+
   const getTypeLabel = (nodeType: NodeType): string => {
     const labels: Partial<Record<NodeType, string>> = {
       [NodeTypes.TEXT]: nodeTypeLabels.text.value,
@@ -114,10 +123,7 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
     setPendingType(nodeType);
   };
 
-  const chipClassName = cn(
-    'inline-flex shrink-0 items-center rounded-md border border-neutral/30 px-1.5 py-0.5 font-mono text-[10px] leading-none text-neutral',
-    className
-  );
+  const chipClassName = cn(TYPE_CHIP_CLASS_NAME, className);
 
   if (isReadonly) {
     return (
@@ -194,11 +200,12 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
               {TYPE_GROUPS.map(({ groupKey, nodeTypes }) => {
                 const matchingTypes = nodeTypes.filter(
                   (nodeType) =>
-                    normalizedQuery === '' ||
-                    nodeType.toLowerCase().includes(normalizedQuery) ||
-                    getTypeLabel(nodeType)
-                      .toLowerCase()
-                      .includes(normalizedQuery)
+                    (canBeTranslation || nodeType !== NodeTypes.TRANSLATION) &&
+                    (normalizedQuery === '' ||
+                      nodeType.toLowerCase().includes(normalizedQuery) ||
+                      getTypeLabel(nodeType)
+                        .toLowerCase()
+                        .includes(normalizedQuery))
                 );
 
                 if (matchingTypes.length === 0) return null;

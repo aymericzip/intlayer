@@ -31,6 +31,7 @@ import { getAvailableKey } from '../ContentEditorView/object';
 import {
   convertNodeBranches,
   convertNodeType,
+  getIsInTranslation,
 } from '../ContentGrid/convertNodeType';
 import { NodeTypeSelector } from '../NodeTypeSelector';
 import { reorderChildNodes } from '../reorderChildNodes';
@@ -73,6 +74,9 @@ const NodeTypeView: FC<NodeTypeViewProps> = ({
   const typeSelector = (
     <NodeTypeSelector
       section={section}
+      excludedNodeTypes={
+        getIsInTranslation(keyPath) ? [NodeTypes.TRANSLATION] : []
+      }
       onValueChange={(nextNodeType) =>
         onConvertNode(
           (node) =>

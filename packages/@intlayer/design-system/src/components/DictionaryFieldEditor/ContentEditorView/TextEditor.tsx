@@ -54,6 +54,10 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { EnumKeyInput } from '../EnumKeyInput';
 import { parseNumberInput } from '../parseNumberInput';
 import { SafeHtmlRenderer } from './SafeHtmlRenderer';
+import {
+  TranslationColumns,
+  useTranslationColumns,
+} from './TranslationColumns';
 
 // Renders children only after the accordion is first opened (mount-once pattern).
 // Prevents deeply nested sub-trees from mounting on initial render.
@@ -249,6 +253,7 @@ const TranslationTextEditor: FC<TextEditorProps> = ({
   dictionary,
   renderSection,
 }: TextEditorProps) => {
+  const columnsLayout = useTranslationColumns();
   const { locale, defaultLocale } = useLocale();
   const { selectedLocales } = useLocaleSwitcherContent();
 
@@ -256,6 +261,28 @@ const TranslationTextEditor: FC<TextEditorProps> = ({
     section as TranslationContent<string>,
     NodeTypes.TRANSLATION
   );
+
+  const renderLocale = (translationKey: string) => (
+    <TextEditorContainer
+      section={content[translationKey] ?? getEmptyNode(content[defaultLocale])}
+      keyPath={[
+        ...keyPath,
+        { type: NodeTypes.TRANSLATION, key: translationKey } as KeyPath,
+      ]}
+      dictionary={dictionary}
+      renderSection={renderSection}
+    />
+  );
+
+  if (columnsLayout) {
+    return (
+      <TranslationColumns
+        {...columnsLayout}
+        locales={selectedLocales.map(String)}
+        renderLocale={renderLocale}
+      />
+    );
+  }
 
   return (
     <table className="w-full">
@@ -271,18 +298,7 @@ const TranslationTextEditor: FC<TextEditorProps> = ({
               </tr>
               <tr className="flex">
                 <td className="flex w-full">
-                  <TextEditorContainer
-                    section={
-                      content[translationKey] ??
-                      getEmptyNode(content[defaultLocale])
-                    }
-                    keyPath={[
-                      ...keyPath,
-                      { type: NodeTypes.TRANSLATION, key: translationKey },
-                    ]}
-                    dictionary={dictionary}
-                    renderSection={renderSection}
-                  />
+                  {renderLocale(String(translationKey))}
                 </td>
               </tr>
             </Fragment>
