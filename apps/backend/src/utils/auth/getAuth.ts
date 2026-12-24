@@ -12,7 +12,7 @@ import {
   clearZombieSessionContext,
   restoreSessionContext,
 } from '@services/session.service';
-import { getUserById } from '@services/user.service';
+import { getUserByEmail, getUserById } from '@services/user.service';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapSessionToAPI } from '@utils/mapper/session';
@@ -45,6 +45,7 @@ import type {
   SessionDataApi,
 } from '@/types/session.types';
 import type { UserAPI } from '@/types/user.types';
+import { grantDemoProjectAdmin } from './demoProjectAccess';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
 import { assertMailerConfiguredForAuthPath } from './mailerGuard';
 import { normalizeSessionId } from './normalizeSessionId';
@@ -74,6 +75,17 @@ const isDemoUserEmail = (email: string | null | undefined): boolean => {
   const demoUserEmail = process.env.DEMO_USER_EMAIL;
 
   return Boolean(demoUserEmail) && email === demoUserEmail;
+};
+
+/** Id of the user owning the demo organization, `null` without a demo. */
+const getDemoAdminId = async (): Promise<string | null> => {
+  const demoAdminEmail = process.env.DEMO_ADMIN_EMAIL;
+
+  if (!demoAdminEmail) return null;
+
+  const demoAdmin = await getUserByEmail(demoAdminEmail);
+
+  return demoAdmin ? String(demoAdmin.id) : null;
 };
 
 export const formatSession = (session: SessionContext): Session => {
@@ -340,6 +352,16 @@ export const getAuth = (dbClient: MongoClient): Auth => {
             projectAPI = null;
             environmentAPI = null;
           }
+        }
+
+        // Super admins edit the demo projects; customer ones stay read-only
+        if (userAPI?.role === 'admin') {
+          projectAPI = grantDemoProjectAdmin({
+            user: userAPI,
+            organization: organizationAPI,
+            project: projectAPI,
+            demoAdminId: await getDemoAdminId(),
+          });
         }
 
         // Resolve granular access constraints for this user in this project
