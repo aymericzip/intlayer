@@ -49,6 +49,40 @@ describe('useDictionaryDynamic', () => {
     intlayerStore.reset();
   });
 
+  it('preserves a callable Markdown root and its metadata across locale changes', async () => {
+    const createMarkdown = (text: string) =>
+      Object.assign(() => text, { value: text, metadata: { readingTime: 1 } });
+    const english = createMarkdown('Guide');
+    const french = createMarkdown('Guide pratique');
+    const loaders = {
+      en: async () => ({ key: 'guide', content: english }),
+      fr: async () => ({ key: 'guide', content: french }),
+    };
+    const content = useDictionaryDynamic(loaders, 'guide');
+    const unsubscribe = content.subscribe(() => {});
+
+    await flushPromises();
+    const initial = get(content);
+    expect(initial).toHaveProperty('metadata.readingTime', 1);
+    expect(initial).toHaveProperty('value', 'Guide');
+    expect(initial).toBeFunction();
+    expect(initial.error).toBeNull();
+
+    intlayerStore.setLocale('fr');
+    const pending = get(content);
+    expect(pending.isLoading).toBe(true);
+    expect(pending).toHaveProperty('value', 'Guide');
+    expect(initial.isLoading).toBe(false);
+    expect(english).not.toHaveProperty('isLoading');
+
+    await flushPromises();
+    const translated = get(content);
+    expect(translated.isLoading).toBe(false);
+    expect(translated).toHaveProperty('value', 'Guide pratique');
+    expect(translated).toBeFunction();
+    unsubscribe();
+  });
+
   it('keeps the resolved content, flagged as loading, while the next locale loads', async () => {
     const { loaders, resolve } = createDeferredLoaders();
     const content = useDictionaryDynamic(loaders as never, 'message' as never);

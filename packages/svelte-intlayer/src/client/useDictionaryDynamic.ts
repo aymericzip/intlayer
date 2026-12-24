@@ -45,7 +45,18 @@ const loadingProxy = (): any =>
   );
 
 /** Merges the resolved content with the loading/error state. */
-const withState = (value: unknown, isLoading = false): any => {
+const withState = (value: unknown, isLoading = false) => {
+  // A root node (e.g. a Markdown file) is a Svelte component. Keep it
+  // callable and its metadata lazy without mutating the cached component.
+  if (typeof value === 'function') {
+    return new Proxy(value, {
+      get: (target, property) => {
+        if (property === 'isLoading') return isLoading;
+        if (property === 'error') return null;
+        return Reflect.get(target, property);
+      },
+    });
+  }
   if (Array.isArray(value)) {
     return Object.assign(value.slice(), { isLoading, error: null });
   }
