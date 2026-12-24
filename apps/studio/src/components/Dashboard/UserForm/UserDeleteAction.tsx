@@ -50,9 +50,7 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
   };
 
   if (error) {
-    return (
-      <PageError title={errorMessages.loadingError} onRetry={() => refetch()} />
-    );
+    return <PageError size="sm" onRetry={() => refetch()} />;
   }
 
   if (isLoading) return <Skeleton className="h-36 w-full rounded-3xl" />;

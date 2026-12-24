@@ -3,29 +3,6 @@ import { type Dictionary, insert, t } from 'intlayer';
 const databaseCommonContent = {
   key: 'database-common',
   content: {
-    states: {
-      tablesErrorTitle: t({
-        en: 'Could not load the tables',
-        ar: 'تعذّر تحميل الجداول',
-        de: 'Tabellen konnten nicht geladen werden',
-        'en-GB': 'Could not load the tables',
-        es: 'No se pudieron cargar las tablas',
-        fr: 'Impossible de charger les tables',
-        'he-IL': 'לא ניתן היה לטעון את הטבלאות',
-        hi: 'टेबल लोड नहीं हो सकीं',
-        id: 'Tabel tidak dapat dimuat',
-        it: 'Impossibile caricare le tabelle',
-        ja: 'テーブルを読み込めませんでした',
-        ko: '테이블을 불러오지 못했습니다',
-        pl: 'Nie udało się wczytać tabel',
-        pt: 'Não foi possível carregar as tabelas',
-        ru: 'Не удалось загрузить таблицы',
-        tr: 'Tablolar yüklenemedi',
-        uk: 'Не вдалося завантажити таблиці',
-        vi: 'Không thể tải bảng',
-        zh: '无法加载数据表',
-      }),
-    },
     actions: {
       close: t({
         en: 'Close',

@@ -46,7 +46,6 @@ export const ProjectsAdminPageContent: FC = () => {
   const {
     tableHeaders,
     noData,
-    errorMessages,
     searchPlaceholder,
     noProjects,
     deleteSelectedConfirm,
@@ -172,7 +171,6 @@ export const ProjectsAdminPageContent: FC = () => {
           isPending={isPending}
           isError={isError}
           onRetry={() => refetch()}
-          errorTitle={errorMessages.loadingError}
           glyph="folder"
           emptyTitle={noProjects}
           onReset={

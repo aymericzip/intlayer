@@ -107,7 +107,7 @@ export const ReviewStep: FC<ReviewStepProps> = ({
       <section className="flex flex-col gap-3" aria-live="polite">
         <h3 className="text-base font-medium">{review.checks}</h3>
         {hasPreflightFailed ? (
-          <PageError onRetry={onRetryPreflight} />
+          <PageError size="sm" onRetry={onRetryPreflight} />
         ) : !preflight ? (
           <p className="text-sm text-neutral">{review.running}</p>
         ) : (

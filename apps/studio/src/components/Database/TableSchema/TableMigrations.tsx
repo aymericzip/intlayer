@@ -204,7 +204,7 @@ export const TableMigrations: FC<TableMigrationsProps> = ({ table }) => {
       {migrationsQuery.isPending ? (
         <SchemaHistorySkeleton />
       ) : migrationsQuery.isError ? (
-        <PageError onRetry={() => migrationsQuery.refetch()} />
+        <PageError size="sm" onRetry={() => migrationsQuery.refetch()} />
       ) : migrations.length === 0 ? (
         <EmptyState size="sm" glyph="clock" title={content.empty} />
       ) : (

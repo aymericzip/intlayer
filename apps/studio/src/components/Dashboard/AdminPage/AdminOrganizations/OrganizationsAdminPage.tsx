@@ -41,7 +41,6 @@ export const OrganizationsAdminPageContent: FC = () => {
   const {
     tableHeaders,
     noData,
-    errorMessages,
     searchPlaceholder,
     noOrganizations,
     deleteSelectedConfirm,
@@ -171,7 +170,6 @@ export const OrganizationsAdminPageContent: FC = () => {
           isPending={isPending}
           isError={isError}
           onRetry={() => refetch()}
-          errorTitle={errorMessages.loadingError}
           glyph="building"
           emptyTitle={noOrganizations}
           onReset={

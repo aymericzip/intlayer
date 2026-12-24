@@ -484,6 +484,19 @@ export const SQUARE_GLYPHS = {
     '#.#########.#',
     '#############',
   ],
+  warning: [
+    '......#......',
+    '.....#.#.....',
+    '.....#.#.....',
+    '....#...#....',
+    '....#.#.#....',
+    '...#..#..#...',
+    '..#...#...#..',
+    '..#.......#..',
+    '.#....#....#.',
+    '#...........#',
+    '#############',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type SquareGlyphName = keyof typeof SQUARE_GLYPHS;

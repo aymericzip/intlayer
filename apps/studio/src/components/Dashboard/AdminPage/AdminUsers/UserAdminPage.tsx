@@ -59,7 +59,6 @@ export const UsersAdminPageContent: FC = () => {
     statusLabels,
     actions,
     noUsersMessage,
-    errorMessages,
     searchPlaceholder,
     filterPlaceholder,
     allStatuses,
@@ -295,7 +294,6 @@ export const UsersAdminPageContent: FC = () => {
           isPending={isPending}
           isError={isError}
           onRetry={() => refetch()}
-          errorTitle={errorMessages.loadingError}
           glyph="users"
           emptyTitle={noUsersMessage}
           onReset={

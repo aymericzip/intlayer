@@ -5,20 +5,20 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { PageError } from '#components/PageStates/PageStates';
 import { DataTableSkeleton } from '../../DictionaryListDashboard/DataTableSkeleton';
 import { TechnologyTags } from './TechnologyTags';
 
 /** Scan history of a host: one row per stored scan, newest first. */
 export const ScannedHostDetail: FC<{ host: string }> = ({ host }) => {
   const formatDate = useDate();
-  const { scanHeaders, sources, noData, loadingError } =
-    useIntlayer('scans-admin-page');
-  const { data, error, isFetching } = useGetScannedHost({ host });
+  const { scanHeaders, sources, noData } = useIntlayer('scans-admin-page');
+  const { data, error, isFetching, refetch } = useGetScannedHost({ host });
 
   const scannedHost = (data as GetScannedHostResult | undefined)?.data;
 
   if (error) {
-    return <p className="p-4 text-error">{loadingError}</p>;
+    return <PageError size="sm" onRetry={() => refetch()} />;
   }
 
   if (!scannedHost) {

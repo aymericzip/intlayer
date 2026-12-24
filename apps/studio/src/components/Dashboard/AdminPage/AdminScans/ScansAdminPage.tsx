@@ -72,7 +72,6 @@ export const ScansAdminPageContent: FC = () => {
     tableHeaders,
     modalTitle,
     noData,
-    loadingError,
   } = useIntlayer('scans-admin-page');
 
   const { params, setParam, setParams } = useSearchParamState({
@@ -108,7 +107,6 @@ export const ScansAdminPageContent: FC = () => {
   if (technologyUsageQuery.isError || scannedHostsQuery.isError) {
     return (
       <PageError
-        title={loadingError}
         onRetry={() => {
           technologyUsageQuery.refetch();
           scannedHostsQuery.refetch();

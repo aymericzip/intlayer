@@ -59,7 +59,6 @@ export const DiscussionsAdminPageContent: FC = () => {
     tableHeaders,
     noData,
     noDiscussions,
-    errorMessages,
     searchPlaceholder,
     modalTitle,
     previousDiscussion,
@@ -319,7 +318,6 @@ export const DiscussionsAdminPageContent: FC = () => {
           isPending={isPending}
           isError={isError}
           onRetry={() => refetch()}
-          errorTitle={errorMessages.loadingError}
           glyph="message"
           emptyTitle={noDiscussions}
           onReset={

@@ -21,8 +21,6 @@ type AdminDataTableProps<TData extends RowData> = {
   isPending: boolean;
   isError: boolean;
   onRetry: () => void;
-  /** Title of the error state. */
-  errorTitle?: ReactNode;
   /** Icon of the empty state. */
   glyph: SquareGlyphName;
   emptyTitle: ReactNode;
@@ -37,13 +35,12 @@ export const AdminDataTable = <TData extends RowData>({
   isPending,
   isError,
   onRetry,
-  errorTitle,
   glyph,
   emptyTitle,
   onReset,
   onRowClick,
 }: AdminDataTableProps<TData>) => {
-  if (isError) return <PageError title={errorTitle} onRetry={onRetry} />;
+  if (isError) return <PageError onRetry={onRetry} />;
 
   return (
     <DictionaryTable

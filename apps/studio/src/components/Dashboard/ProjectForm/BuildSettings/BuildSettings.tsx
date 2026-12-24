@@ -386,6 +386,7 @@ export const BuildSettings: FC = () => {
         onClose={() => setIsCIModalOpen(false)}
         provider={provider}
         isLoading={isLoadingCI}
+        onRetry={() => void checkCI()}
         ciStatus={ciStatus?.data}
       />
     </>

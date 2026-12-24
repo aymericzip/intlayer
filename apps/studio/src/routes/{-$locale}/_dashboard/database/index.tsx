@@ -7,7 +7,6 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { useIntlayer } from 'react-intlayer';
 import { DatabaseLayout } from '#components/Database/DatabaseLayout';
 import { TableListSkeleton } from '#components/Database/DatabaseSkeletons';
 import { EmptyTables } from '#components/Database/TableList/EmptyTables';
@@ -61,7 +60,6 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/database/')({
 });
 
 function DatabaseTablesPage() {
-  const { states } = useIntlayer('database-common');
   const tablesQuery = useGetDatabaseTables();
   const tables = tablesQuery.data?.data?.tables ?? [];
 
@@ -70,10 +68,7 @@ function DatabaseTablesPage() {
     if (tablesQuery.isError) {
       return (
         <div className="flex flex-1 flex-col px-10">
-          <PageError
-            title={states.tablesErrorTitle}
-            onRetry={() => tablesQuery.refetch()}
-          />
+          <PageError onRetry={() => tablesQuery.refetch()} />
         </div>
       );
     }

@@ -18,6 +18,8 @@ type EmptyStateProps = {
    * sits a third of the way down the height left by its flex parent.
    */
   size?: 'sm' | 'md';
+  /** `alert` announces the state to screen readers, for an error. */
+  role?: 'alert';
   className?: string;
 };
 
@@ -31,9 +33,11 @@ export const EmptyState: FC<EmptyStateProps> = ({
   description,
   children,
   size = 'md',
+  role,
   className,
 }) => (
   <div
+    role={role}
     className={cn(
       'flex w-full min-w-0 flex-col items-center px-4 text-center',
       size === 'sm'

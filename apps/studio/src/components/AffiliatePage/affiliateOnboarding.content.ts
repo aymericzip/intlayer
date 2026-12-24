@@ -47,28 +47,6 @@ const affiliateOnboardingContent = {
       zh: '完成您的付款设置',
     }),
 
-    failedToLoadOnboardingPlease: t({
-      en: 'Failed to load onboarding. Please try again.',
-      ar: 'فشل تحميل الإعداد. يرجى المحاولة مرة أخرى.',
-      de: 'Fehler beim Laden des Onboardings. Bitte versuchen Sie es erneut.',
-      'en-GB': 'Failed to load onboarding. Please try again.',
-      es: 'Error al cargar la integración. Por favor, inténtelo de nuevo.',
-      fr: "Échec du chargement de l'intégration. Veuillez réessayer.",
-      'he-IL': 'טעינת תהליך ההצטרפות נכשלה. אנא נסו שוב.',
-      hi: 'ऑनबोर्डिंग लोड करने में विफल। कृपया पुनः प्रयास करें।',
-      id: 'Gagal memuat orientasi. Silakan coba lagi.',
-      it: "Impossibile caricare l'onboarding. Riprova.",
-      ja: 'オンボーディングの読み込みに失敗しました。もう一度お試しください。',
-      ko: '온보딩을 로드하지 못했습니다. 다시 시도해 주세요.',
-      pl: 'Nie udało się załadować onboardingu. Spróbuj ponownie.',
-      pt: 'Falha ao carregar a integração. Por favor, tente novamente.',
-      ru: 'Не удалось загрузить онбординг. Пожалуйста, попробуйте еще раз.',
-      tr: 'Katılım yüklenemedi. Lütfen tekrar deneyin.',
-      uk: 'Не вдалося завантажити онбординг. Будь ласка, спробуйте ще раз.',
-      vi: 'Không thể tải hướng dẫn. Vui lòng thử lại.',
-      zh: '加载入职培训失败。请重试。',
-    }),
-
     onceCompletedReturnHereAnd: t({
       en: 'Once completed, return here and refresh the page.',
       ar: 'بمجرد الانتهاء، عد إلى هنا وقم بتحديث الصفحة.',

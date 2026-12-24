@@ -10,12 +10,15 @@ import { Copy, CopyCheck, GitCommit, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import { PageError } from '#components/PageStates/PageStates';
 import { SkeletonCode } from '#components/Skeleton';
 
 type CIWorkflowModalProps = {
   isOpen: boolean;
   onClose: () => void;
   isLoading: boolean;
+  /** Loads the CI configuration again. */
+  onRetry: () => void;
   provider?: RepositoryProvider;
   ciStatus?: {
     exists: boolean;
@@ -30,6 +33,7 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
   isOpen,
   onClose,
   isLoading,
+  onRetry,
   ciStatus,
   provider,
 }) => {
@@ -76,10 +80,7 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
             ) : hasContent ? (
               <CodeBlock lang="yaml">{displayContent}</CodeBlock>
             ) : (
-              <div className="flex items-center justify-center gap-2 py-8 text-error">
-                <XCircle className="size-5" />
-                <p>{ciModal.failedToLoad}</p>
-              </div>
+              <PageError size="sm" onRetry={onRetry} />
             )}
           </ScrollFade>
         </div>

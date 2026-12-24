@@ -12,6 +12,7 @@ import { toast } from '@intlayer/design-system/toaster';
 import { type FC, useEffect, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { PageError } from '#components/PageStates/PageStates';
 import { useUserEditSchema } from '../../AdminPage/AdminUsers/useUserEditSchema';
 import { UserEditSkeleton } from '../UserEditSkeleton';
 import { UserDates } from './UserDates';
@@ -21,7 +22,12 @@ import { UserHeader } from './UserHeader';
 export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
   const initialOrganizationIds = useRef<string[]>([]);
 
-  const { data: userResponse, isLoading, error } = useGetUserById(userId);
+  const {
+    data: userResponse,
+    isLoading,
+    error,
+    refetch,
+  } = useGetUserById(userId);
 
   const { data: organizationsResponse } = useGetOrganizations();
   const organizations = organizationsResponse?.data ?? [];
@@ -38,7 +44,6 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
     errorMessages,
     successMessages,
     updateError,
-    unknownError,
     userNotFound,
   } = useIntlayer('user-edit-form');
 
@@ -169,12 +174,7 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
   };
 
   if (error) {
-    return (
-      <div className="p-6 text-error">
-        {errorMessages.loadingError}:{' '}
-        {(error as Error)?.message ?? unknownError.value}
-      </div>
-    );
+    return <PageError onRetry={() => refetch()} />;
   }
 
   if (isLoading) return <UserEditSkeleton />;

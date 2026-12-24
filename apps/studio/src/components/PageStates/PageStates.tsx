@@ -1,42 +1,43 @@
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { RotateCcw } from 'lucide-react';
-import type { FC, ReactNode } from 'react';
+import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { UPPER_THIRD_CLASS_NAME } from '#components/EmptyState/upperThird';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 type PageErrorProps = {
-  title?: ReactNode;
-  /** Retries the failed request. */
-  onRetry: () => void;
+  /** Retries the failed request. Without it, no button is shown. */
+  onRetry?: () => void;
+  /** `sm` fits a section, `md` fills a page or a list. */
+  size?: ComponentProps<typeof EmptyState>['size'];
 };
 
-/** Error state of a dashboard page, with a retry button. The backend message is toasted. */
-export const PageError: FC<PageErrorProps> = ({ onRetry, title }) => {
+/**
+ * Error state of a dashboard page, with a retry button. The
+ * same message everywhere: the backend message is toasted.
+ */
+export const PageError: FC<PageErrorProps> = ({ onRetry, size }) => {
   const { errorTitle, errorDescription, retry } = useIntlayer('page-states');
 
   return (
-    <div className={UPPER_THIRD_CLASS_NAME}>
-      <Container
-        roundedSize="xl"
-        border
-        borderColor="error"
-        padding="lg"
-        className="items-center gap-4 text-center"
-        role="alert"
-      >
-        <p className="font-medium">{title ?? errorTitle}</p>
-        <p className="text-sm text-neutral">{errorDescription}</p>
+    <EmptyState
+      role="alert"
+      glyph="warning"
+      size={size}
+      title={errorTitle}
+      description={errorDescription}
+    >
+      {onRetry && (
         <Button
           label={retry.value}
           variant="outline"
           color="text"
+          size="sm"
           Icon={RotateCcw}
           onClick={onRetry}
         >
           {retry}
         </Button>
-      </Container>
-    </div>
+      )}
+    </EmptyState>
   );
 };

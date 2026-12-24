@@ -2,9 +2,10 @@ import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { Check, RefreshCcw, XCircle } from 'lucide-react';
+import { Check, RefreshCcw } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { PageError } from '#components/PageStates/PageStates';
 import { SkeletonCode } from '#components/Skeleton';
 import { ConfigCodePreview } from '../Config/ConfigCodePreview';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
@@ -164,10 +165,7 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
               )}
             </div>
           ) : (
-            <div className="flex h-64 items-center justify-center text-error">
-              <XCircle className="me-2 size-6" />
-              <p>{content.modal?.failedToLoad}</p>
-            </div>
+            <PageError size="sm" />
           )}
         </ScrollFade>
 

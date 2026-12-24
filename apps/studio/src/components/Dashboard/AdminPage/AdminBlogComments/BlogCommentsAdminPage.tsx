@@ -320,7 +320,6 @@ export const BlogCommentsAdminPageContent: FC = () => {
     filteredByPost,
     clearPostFilter,
     noComments,
-    loadingError,
   } = useIntlayer('blog-comments-admin-page');
 
   const { params, setParam, setParams } = useSearchParamState({
@@ -346,9 +345,7 @@ export const BlogCommentsAdminPageContent: FC = () => {
   const comments = commentsResponse?.data ?? [];
 
   if (commentsQuery.isError) {
-    return (
-      <PageError title={loadingError} onRetry={() => commentsQuery.refetch()} />
-    );
+    return <PageError onRetry={() => commentsQuery.refetch()} />;
   }
 
   return (

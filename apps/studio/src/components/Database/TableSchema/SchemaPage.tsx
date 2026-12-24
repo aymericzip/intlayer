@@ -443,7 +443,7 @@ export const SchemaPage: FC<SchemaPageProps> = ({ definition }) => {
       {versionsQuery.isPending ? (
         <SchemaHistorySkeleton />
       ) : versionsQuery.isError ? (
-        <PageError onRetry={() => versionsQuery.refetch()} />
+        <PageError size="sm" onRetry={() => versionsQuery.refetch()} />
       ) : (
         <SchemaVersions
           definition={definition}
