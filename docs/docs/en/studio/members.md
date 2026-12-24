@@ -43,10 +43,14 @@ Open [Organization > Members](https://studio.intlayer.org/organization#members),
 
 Only organization admins can invite. The number of members depends on your [plan](https://studio.intlayer.org/pricing).
 
+<StudioView page="organization#members" highlight="invite" />
+
 </Step>
 <Step number={2} title="Add them to the project">
 
 Select the project, open [Projects > Members](https://studio.intlayer.org/projects#members), pick the person under **Add a member**, choose a role and click **Add**.
+
+<StudioView page="projects#members" highlight="add" />
 
 </Step>
 </Steps>
@@ -73,6 +77,8 @@ Select the project, open [Projects > Members](https://studio.intlayer.org/projec
 Open the members list of the organization or the project and pick another role in the **Role** column. The change is saved right away.
 
 An organization and a project always keep at least one admin. To step down as the last admin, promote someone else first.
+
+<StudioView page="projects#members" highlight="role" />
 
 ## Limit a member to some environments or locales
 

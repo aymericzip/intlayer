@@ -45,6 +45,8 @@ All of them show the environment selected in the top bar. Check it before you ed
 - **From your code**: run [`npx intlayer dictionary push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/push.md).
 - **From Studio**: open [/dictionary](https://studio.intlayer.org/dictionary), click **Create** and enter a key. Your application reads the dictionary with this key.
 
+<StudioView page="dictionary" highlight="create" />
+
 ## Edit a dictionary
 
 Click a dictionary in [the list](https://studio.intlayer.org/dictionary), or open `/dictionary/<dictionary-key>`. The page has these tabs:
@@ -65,11 +67,15 @@ Your site shows the new content at the next build, or right away with [Live Cont
 
 AI translation uses the [AI credits](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md#follow-ai-credits-and-storage) of your organization, unless the project has its own AI key.
 
+<StudioView page="translate" />
+
 ## Edit content on your site
 
 Open [/editor](https://studio.intlayer.org/editor). Studio displays your application: long press a text, or `Ctrl`/`⌘` + click it, to edit its dictionary.
 
 The page needs the application URL in the [project configuration](https://studio.intlayer.org/projects#configuration), and the `@intlayer/editor` package in your application. See the [setup guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md#install-the-editor-and-analytics-packages).
+
+<StudioView page="editor" />
 
 ## Delete dictionaries
 

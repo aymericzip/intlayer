@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -444,6 +444,8 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 - An **evolution graph** of daily distinct visitors.
 - **Locales** and **Location** breakdown tabs, ranking your audience by locale and by country.
 - **Signals**: each goal sent with `track()`, per day, and the experiments that counted it.
+
+<StudioView page="analytics" />
 
 ## Useful links
 

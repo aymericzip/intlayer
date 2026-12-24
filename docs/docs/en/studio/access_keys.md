@@ -41,6 +41,8 @@ To create one by hand:
 
 Select your project, then open [Projects > Access keys](https://studio.intlayer.org/projects#access-keys) and click **Create access key**.
 
+<StudioView page="projects#access-keys" highlight="create" />
+
 </Step>
 <Step number={2} title="Name it and set its limits">
 
@@ -101,6 +103,8 @@ A key acts as the member who created it. Only that member can see its client sec
 ## Refresh a key
 
 Click **Refresh** on the key to generate a new client secret. The old secret and the sessions opened with it stop working right away, so update every place that uses it. The client ID does not change.
+
+<StudioView page="projects#access-keys" highlight="refresh" />
 
 ## Delete a key
 

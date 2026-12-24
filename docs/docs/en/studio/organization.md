@@ -38,6 +38,8 @@ Open the organization menu in the top bar. Select another organization, or click
 
 To rename the current one, open [/organization#general](https://studio.intlayer.org/organization#general).
 
+<StudioView page="organization#general" highlight="rename" />
+
 ## Change plan and find invoices
 
 **Where:** [/organization#plan](https://studio.intlayer.org/organization#plan)
@@ -47,6 +49,8 @@ To rename the current one, open [/organization#general](https://studio.intlayer.
 - **Cancel plan**: ends the subscription.
 
 A self-hosted instance has no plan, so this section only shows AI credits.
+
+<StudioView page="organization#plan" highlight="upgrade" />
 
 ## Follow AI credits and storage
 
@@ -78,6 +82,8 @@ Turn on **Use a custom mailer** to send invitations and notifications through SM
 
 1. [Delete every project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#delete-a-project) of the organization first. An organization that still has projects cannot be deleted.
 2. Open [/organization#danger-zone](https://studio.intlayer.org/organization#danger-zone), click **Delete Organization**, then hold the button to confirm.
+
+<StudioView page="organization#danger-zone" highlight="delete" />
 
 ## Useful links
 

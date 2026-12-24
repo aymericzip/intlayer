@@ -41,6 +41,8 @@ Studio has three levels:
 
 Studio URLs do not contain the project name. **Each page shows the organization, project and environment selected in the top bar**, so check them first if a link opens the wrong content.
 
+<StudioView page="overview" highlight="projects" />
+
 ## Find a page by task
 
 ### Account
@@ -130,6 +132,8 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 The language and theme of Studio are at the bottom of the page.
 
+<StudioView page="assistant" />
+
 ### Sidebar
 
 The sidebar groups pages into **Content**, **Development**, **Insights** and **Settings**.
@@ -138,6 +142,8 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 - Click your email at the bottom to open your profile, add another account, or log out.
 - Hover a dictionary, tag, table or editor page and open **More actions** to pin or rename it. Drag items to reorder them.
 - Press `Alt + ←` to collapse the sidebar.
+
+<StudioView page="dictionary" />
 
 ### Show a hidden section
 

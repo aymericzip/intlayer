@@ -21,6 +21,7 @@ For both:
 - Update `history` in front-matter only if the package API change
 - Add <TOC> for long posts
 - <Tabs>, <Step>, <Accordion>, <FAQ> where pertinent
+- `<StudioView page="projects#access-keys" highlight="create" />` shows an interactive Studio page. Prefer it to a screenshot of Studio. Pages and highlights are listed in `apps/website/src/components/DocPage/StudioView/studioPages.ts`
 - Links between docs should be like (`https://github.com/aymericzip/intlayer/blob/main/docs/.../.md`, no `./.../.md`, no `https://intlayer.org/...`)
 - Avoid '---' to separate sections
 - Add links to other benchmarks docs and links to other docs, compat adapters etc where possible

@@ -35,6 +35,8 @@ Your personal settings are all on one page.
 - **Name**: click **Edit profile**.
 - **Avatar**: click the current picture and choose a JPEG, PNG, WebP or GIF file.
 
+<StudioView page="profile" highlight="rename" />
+
 ## Change or reset your password
 
 - **You know your password**: click **Change password** on your profile, or open [/auth/password/change](https://studio.intlayer.org/auth/password/change). Check **Sign out of my other devices** to close your other sessions.
@@ -46,6 +48,8 @@ Your personal settings are all on one page.
 1. Under **Two-factor authentication**, click **Enable two-factor authentication** and enter your password.
 2. Scan the QR code with your authenticator app, or copy the key into it, and enter the 6-digit code.
 3. Save the backup codes in a safe place. If you lose your device, click **Use a backup code** when you sign in.
+
+<StudioView page="profile" highlight="two-factor" />
 
 ## Add a passkey
 
@@ -71,6 +75,8 @@ Your organizations and projects are not deleted with your account. If you are th
 1. Open [your profile](https://studio.intlayer.org/profile) and scroll to the danger zone at the bottom.
 2. Click **Delete account**.
 3. Type your email address, then hold the button to confirm.
+
+<StudioView page="profile" highlight="delete" />
 
 ## Useful links
 

@@ -92,6 +92,7 @@ When you add, move, rename or remove a page, a settings section, a visible actio
 - Quote the English label of the `.content.ts` file, exactly as displayed.
 - Check who can do the action in `apps/backend/src/utils/permissions.ts`, not only in the UI text.
 - Renamed URL or hash: search the old one in `docs/docs/en` (other docs link to Studio too).
+- Changed label, section or layout: update the interactive views of the docs too (`<StudioView>`, in `apps/website/src/components/DocPage/StudioView`). Their labels are copied from Studio into `studioGuide.content.ts`, in every locale.
 - Edit the English version only, unless translations are requested. Follow `docs/AGENTS.md`.
 
 ## Tauri

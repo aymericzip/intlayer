@@ -54,6 +54,8 @@ This section shows the locales, the application URL and the AI settings of the p
 - Push them from your code with [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md).
 - As a project admin, use the buttons of the section: **Edit configuration**, **Upload configuration file** or **Import from repository**. They appear once the project has a configuration.
 
+<StudioView page="projects#configuration" highlight="locales" />
+
 The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md#edit-content-on-your-site) needs the application URL.
 
 ## Use environments
@@ -73,12 +75,16 @@ In the CLI, `--env staging` loads `.env.staging`:
 npx intlayer dictionary push --env staging
 ```
 
+<StudioView page="projects#configuration" highlight="environments" />
+
 ## Set up AI and auto-fill
 
 **Where:** [/projects#ai](https://studio.intlayer.org/projects#ai)
 
 - **Use OpenRouter**: run the AI features on your own OpenRouter key and model. They stop using the AI credits of your plan.
 - **Auto-fill on push**: translate missing content automatically when a dictionary changes.
+
+<StudioView page="projects#ai" highlight="auto-fill" />
 
 See [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) to translate from your codebase.
 
@@ -93,6 +99,8 @@ Studio supports GitHub, GitLab (self-hosted included), Bitbucket, Codeberg and G
 - **Configure CI**: check whether the repository has a CI workflow, and add one that builds your application when content changes.
 - **Add Webhook**: call Vercel, Netlify or your own pipeline when content changes.
 
+<StudioView page="projects#repository" highlight="provider" />
+
 See [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md).
 
 ## Delete a project
@@ -101,6 +109,8 @@ See [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.
 > This cannot be undone. The configuration, the access keys and the data of the project are lost.
 
 Open [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone), click **Delete Project**, then hold the button to confirm. Only project admins see this section.
+
+<StudioView page="projects#danger-zone" highlight="delete" />
 
 ## Useful links
 

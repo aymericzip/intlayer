@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -255,6 +255,8 @@ export const Cta = () => {
 ```
 
 Results count visitors, not page views: a visitor who sees five pages or clicks twice counts once. A goal counts for every experiment the visitor entered before reaching it, on any page. Forced arms and visitors outside the experiment are left out. Results appear on the experiment page of the dashboard.
+
+<StudioView page="experiments" />
 
 To use another analytics tool, read the arm with `getFlagDecision` and send it with your events:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: Multilingual Tables Translated by AI"
 description: "Store products, articles and user content in typed tables declared in zod. Multilingual fields are translated by Auto Fill, and each user can edit their own records from the browser or a React Native app."
@@ -34,6 +34,8 @@ Intlayer Database stores your app data (products, articles, restaurant pages) in
 ## Table of Contents
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Why use Intlayer Database?
 

@@ -16,6 +16,7 @@ import {
   type FC,
   isValidElement,
   lazy,
+  Suspense,
   type ReactNode,
   useContext,
   useMemo,
@@ -44,6 +45,7 @@ import {
 } from './RepositoryComparison';
 import { SectionScroller } from './SectionScroller';
 import { Sponsor } from './Sponsor';
+import type { StudioViewProps } from './StudioView';
 import { TechGrid, TechLink } from './TechLink';
 import { ZoomableImage } from './ZoomableImage';
 
@@ -53,6 +55,11 @@ const I18nBenchmark = lazy(() =>
   preloadI18nBenchmark().then((mod) => ({
     default: mod.I18nBenchmark,
   }))
+);
+
+/** Loaded only by the articles holding a `<StudioView>` tag. */
+const StudioView = lazy(() =>
+  import('./StudioView').then((mod) => ({ default: mod.StudioView }))
 );
 
 /**
@@ -509,6 +516,16 @@ const SubsectionTitle = ({ className, ...props }: ComponentProps<'h3'>) => (
   />
 );
 
+const StudioViewRenderer: FC<StudioViewProps> = (props) => (
+  <Suspense
+    fallback={
+      <div aria-hidden className="my-4 aspect-4/5 w-full md:aspect-880/690" />
+    }
+  >
+    <StudioView {...props} />
+  </Suspense>
+);
+
 const documentationComponents = {
   h1: ArticleTitle,
   h2: SectionTitle,
@@ -523,6 +540,7 @@ const documentationComponents = {
   GithubStars: GithubStarsRenderer,
   NpmDownloads: NpmDownloadsRenderer,
   Sponsor,
+  StudioView: StudioViewRenderer,
   img: ImageRenderer,
   iframe: IframeRenderer,
   ClickToOpenIframe: ClickToOpenIframeRenderer,

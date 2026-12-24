@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature Flags: Typed Flags You Switch from Studio, No Rebuild"
 description: "Declare boolean and typed string feature flags in intlayer.config.ts, read them with useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, and switch them from Intlayer Studio without a rebuild."
@@ -547,6 +547,8 @@ The **Feature flags** page of Studio lists the flags of the selected environment
 - A flag removed from `intlayer.config.ts` moves to **No longer declared**. Your app ignores it. Delete it once no branch uses it anymore.
 
 Project admins and members can switch flags. Reviewers can only see them.
+
+<StudioView page="flags" />
 
 ## FAQ
 

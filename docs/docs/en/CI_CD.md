@@ -38,6 +38,8 @@ Intlayer allows the automatic generation of translations for your content declar
 
 With Intlayer, you can adopt a workflow where only a single locale is declared locally, while all translations are managed remotely through Studio. This allows content and translations to be completely detached from the codebase, offering more flexibility for content editors and enabling Live Content (no need to rebuild the application to apply changes).
 
+<StudioView page="translate" />
+
 ### Example Configuration
 
 ```ts fileName="intlayer.config.ts"

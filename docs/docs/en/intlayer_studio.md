@@ -59,6 +59,8 @@ Edit translations in the multilingual CMS, manage database records and track sit
 | [Organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | Plan, invoices, AI credits, SSO, deletion                          |
 | [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
 
+<StudioView page="overview" />
+
 ## Understanding distant dictionaries
 
 Intlayer make a difference between 'local' and 'remote' dictionaries.
@@ -303,6 +305,8 @@ This command uploads your initial content dictionaries, making them available fo
 ### Edit the dictionary
 
 Then you will be able to see and manage your dictionary in [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Programmatic access with the `@intlayer/api` SDK
 
