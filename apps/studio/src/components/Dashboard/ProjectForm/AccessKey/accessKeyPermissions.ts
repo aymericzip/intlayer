@@ -25,7 +25,11 @@ const PERMISSION_CATEGORIES = [
     resources: ['flag', 'experiment'],
     sidebarSection: 'flags',
   },
-  { id: 'insights', resources: ['analytics'] },
+  {
+    id: 'insights',
+    resources: ['analytics'],
+    sidebarSection: 'analytics',
+  },
   { id: 'settings', resources: ['project', 'organization', 'user'] },
 ] as const satisfies readonly PermissionCategoryDefinition[];
 

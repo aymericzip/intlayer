@@ -96,7 +96,7 @@ You can only give a key the rights you have yourself.
 | Insights    | **Analytics**     | No                     | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example     |
 | Settings    | **Project**       | Yes                    | Push your configuration                                                                                                            |
 
-The **Database** and **Development** categories follow the sidebar: if the section is hidden there, click **See more options** to display its rights. The rights already checked in a hidden category are listed under the button.
+The **Database**, **Development** and **Insights** categories follow the sidebar: if the section is hidden there, click **See more options** to display its rights. The rights already checked in a hidden category are listed under the button.
 
 ## Who can use a key
 
