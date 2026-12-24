@@ -91,7 +91,7 @@ describe('refreshApplicationCapture', () => {
       refreshApplicationCapture({
         projectId,
         applicationUrl,
-        declaredFramework: 'tanstack-start',
+        declaredFramework: 'vue',
       })
     ).resolves.toEqual({ imageUrl: IMAGE_URL });
   });
@@ -130,6 +130,17 @@ describe('refreshApplicationCapture', () => {
     await expect(
       refreshApplicationCapture({ projectId, applicationUrl })
     ).resolves.toEqual({});
+  });
+
+  it.each([
+    ['react', '<script>self.$_TSR={}</script>'],
+    ['solid', '<script>self.$_TSR={};self._$HY={}</script>'],
+  ])('shows %s for a TanStack Start app', async (framework, html) => {
+    page.content.mockResolvedValueOnce(html);
+
+    await expect(
+      refreshApplicationCapture({ projectId, applicationUrl })
+    ).resolves.toMatchObject({ framework });
   });
 
   it('shows React for a client app using TanStack Router', async () => {

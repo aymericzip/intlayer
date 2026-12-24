@@ -28,7 +28,8 @@ const FRAMEWORK_DISPLAYS: Readonly<Record<string, FrameworkDisplay>> = {
   'solid-start': { name: 'SolidStart', logo: 'solid' },
   svelte: { name: 'Svelte', logo: 'svelte' },
   sveltekit: { name: 'SvelteKit', logo: 'svelte' },
-  'tanstack-start': { name: 'TanStack Start', logo: 'tanstack' },
+  // Stored by older CLI versions, which did not report the UI library
+  'tanstack-start': { name: 'React', logo: 'react' },
   vanilla: { name: 'JavaScript', logo: 'vanilla' },
   vue: { name: 'Vue.js', logo: 'vue' },
 };

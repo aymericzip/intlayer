@@ -22,11 +22,12 @@ export type ApplicationCapture = Partial<
 
 /**
  * Detected technologies stored under the id the CLI uses for them. TanStack
- * Router hides React, the only UI library it is detected without.
+ * Start and Router hide React, the only UI library they are detected without.
  */
 const FRAMEWORK_ALIASES: Readonly<Record<string, string>> = {
   'remix-3': 'remix',
   'tanstack-router': 'react',
+  'tanstack-start': 'react',
 };
 
 /**
@@ -51,9 +52,9 @@ const detectPageFramework = async (
     .filter(({ category }) => category === 'framework')
     .map(({ id }) => id);
 
-  // A router says less than the UI library detected next to it
+  // TanStack says less than the UI library detected next to it
   const frameworkId =
-    frameworkIds.find((id) => id !== 'tanstack-router') ?? frameworkIds[0];
+    frameworkIds.find((id) => !id.startsWith('tanstack-')) ?? frameworkIds[0];
 
   return frameworkId && (FRAMEWORK_ALIASES[frameworkId] ?? frameworkId);
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 priority: 6
 title: "Manage Intlayer Studio Projects: Environments, Git and Settings"
 description: "Create an Intlayer Studio project, change its locales and application URL, add environments, connect a Git repository, set up AI and delete the project."
@@ -34,7 +34,7 @@ A project holds the content, access keys and configuration of one application.
 
 Search the list by name, then click a project to open it. To switch from another page, open the project menu in the top bar.
 
-The logo next to a name is the framework of the project. Studio detects it, and takes the screenshot of the project, when the application URL is set or changed. [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md) reads it from your `package.json` instead. Until then, Studio shows the first letter of the name.
+The logo next to a name is the framework of the project. For TanStack Start, it is the UI library: React or Solid. Studio detects it, and takes the screenshot of the project, when the application URL is set or changed. [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md) reads it from your `package.json` instead. Until then, Studio shows the first letter of the name.
 
 ## Create a project
 
