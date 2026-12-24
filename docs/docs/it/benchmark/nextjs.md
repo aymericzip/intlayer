@@ -37,87 +37,165 @@ history:
 
 # Librerie i18n per Next.js - Rapporto Benchmark 2027
 
-Questa pagina è un rapporto benchmark per le soluzioni i18n su Next.js.
+Ho creato la stessa app Next.js (10 pagine, 10 lingue) con ogni libreria i18n e ho misurato cosa scarica il browser.
+
+## TL;DR
+
+- **Pagine più leggere**: `next-intlayer` e `next-translate` aggiungono da 1 a 2 KB all'app senza i18n.
+- **La più di tendenza**: `next-intl`. È pesante (~2.6× la dimensione di `next-intlayer`) e complessa da ottimizzare in un'app grande.
+- **Popolare, con molti plugin**: `next-i18next`. Anche questa libreria è pesante (~4.1× `next-intlayer`).
+- **Da evitare**: `gt-next` e `lingo.dev`, per gravi problemi di prestazioni, vendor lock-in e bug che rompono la build.
+
+![JavaScript scaricato per pagina con 13 setup i18n per Next.js, static e scoped dynamic: da 145.2 KB con next-intlayer a 281.4 KB con tolgee, contro 144.3 KB senza i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_nextjs.svg?raw=true)
 
 ## Sommario
 
 <Toc/>
 
-## Benchmark Interattivo
+## Benchmark interattivo
 
 <I18nBenchmark framework="nextjs" vertical/>
 
-## Riferimento risultati:
+Dati del rapporto del 5 dicembre 2026: [dati completi](https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md), [codice sorgente](https://github.com/intlayer-org/benchmark-i18n).
 
-<ClickToOpenIframe
-src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md"
-width="100%"
-height="600px"
-style="border:none;"
-/>
+## Perché l'i18n appesantisce le pagine
 
-- [Visualizza i dati completi del benchmark](https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md)
-- [Vedi il repository completo del benchmark](https://github.com/intlayer-org/benchmark-i18n)
+Una pagina ha bisogno solo del proprio testo, nella lingua del visitatore. Altri due tipi di testo finiscono spesso nel suo bundle:
 
-## Introduzione
+- **Altre lingue**: il contenuto di `/fr/about` quando apri `/en/about`.
+- **Altre pagine**: il contenuto di `/en/contact` quando apri `/en/about`.
 
-Le librerie di internazionalizzazione hanno un impatto pesante sulla tua applicazione. Il rischio principale è caricare contenuti per ogni pagina e ogni lingua quando l'utente visita solo una pagina.
+Nel peggiore dei casi, la pagina diventa quasi 2× più grande. La quantità di contenuto superfluo dipende dalla strategia di caricamento:
 
-Man mano che l'app cresce, le dimensioni del bundle possono aumentare esponenzialmente, il che può compromettere notevolmente le prestazioni.
+| Strategia          | Contenuto scaricato              | Compromesso                                             |
+| :----------------- | :------------------------------- | :------------------------------------------------------ |
+| **Static**         | Tutte le pagine, tutte le lingue | Semplice, nessuna richiesta extra, bundle più grande    |
+| **Dynamic**        | Tutte le pagine, lingua corrente | Una richiesta extra, adatto a molte lingue              |
+| **Scoped static**  | Pagina corrente, tutte le lingue | Contenuto diviso per namespace, nessuna richiesta extra |
+| **Scoped dynamic** | Pagina corrente, lingua corrente | Download più piccolo, una richiesta extra               |
 
-Ad esempio, nei casi peggiori, una volta internazionalizzata, la tua pagina può finire per essere quasi 2 volte più grande.
+![Leakage teorico dei contenuti per 10 pagine in 10 lingue: 30 KB quando il contenuto è scoped e dinamico, 300 KB con solo uno dei due, 3000 KB con nessuno](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-Un altro impatto delle librerie i18n è il rallentamento dello sviluppo. Trasformare i componenti in contenuti multilingue in diverse lingue richiede tempo.
+### Dividere per lingua
 
-Poiché il problema è difficile, esistono molte soluzioni, alcune focalizzate sulla DX (Developer Experience), altre sulle prestazioni o sulla scalabilità, e così via.
+Next.js non tratta `locale` come una costante durante la build, nemmeno con `[locale]/page.tsx` e `generateStaticParams`. Webpack e Turbopack possono quindi inserire tutte le lingue in ogni pagina. Un import dinamico lo evita:
 
-Intlayer cerca di ottimizzare tutte queste dimensioni.
+```ts
+const messages = await import(`./locales/${locale}.json`);
+```
 
-> Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
+Next.js genera allora un file JS per lingua, che il browser scarica con una richiesta HTTP extra. Anche `Tolgee` (`fetch()` su file JSON in `/public`) e `next-translate` (`getStaticProps`) costano una richiesta in più.
 
-- [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
+### Dividere per pagina
 
-## TL;DR
+Con `t('my-object.my-key')`, la libreria di solito ha bisogno dell'intero JSON per trovare la chiave, quindi viene spedito anche contenuto inutilizzato. Le librerie risolvono il problema in tre modi:
 
-- **Intlayer** e **next-translate**: Le migliori scelte per le prestazioni di Next.js, con l'impronta minima e il miglior supporto al rendering statico.
-- **next-intl**: L'opzione più di tendenza, ma pesante e complessa da ottimizzare per grandi applicazioni.
-- **next-i18next**: Popolare e ricca di plugin, ma comporta un peso del bundle significativo (~3.8× Intlayer).
-- **Da evitare**: **gt-next** e **lingo.dev** a causa di gravi problemi di prestazioni, vendor lock-in ed errori che bloccano la build.
+| Approccio                                                                                             | Librerie                                                                      |
+| :---------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| Dichiari i namespace che ogni pagina carica                                                           | `next-i18next`, `next-intl`, `lingui`, `next-translate`, `next-international` |
+| Ogni chiave diventa una funzione prima della build, così il bundler può eliminare quelle inutilizzate | `Paraglide`                                                                   |
+| La build sostituisce `useIntlayer('my-key')` con il suo contenuto                                     | `Intlayer`                                                                    |
 
-## Testa la tua app
+## Recensioni delle librerie
 
-Per far emergere questi problemi, puoi provare lo [scanner SEO i18n gratuito](https://intlayer.org/i18n-seo-scanner).
+Queste sono le mie opinioni dopo aver integrato ogni libreria, nella versione indicata nel titolo. Le dimensioni vengono dall'ultimo rapporto.
 
-<ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
+### Soluzioni da evitare
 
-## Il problema
+Entrambe uniscono il vendor lock-in all'inquinamento della tua codebase. Dopo molte ore, non sono mai riuscito a farle funzionare su Next.js o TanStack Start.
 
-Esistono due modi principali per limitare l'impatto di un'app multilingue sul bundle:
+#### gt-next (11.1.24)
 
-- Dividere i JSON (o contenuti) tra file / variabili / namespace in modo che il bundler possa scartare (tree-shake) i contenuti inutilizzati per una data pagina
-- Caricare dinamicamente i contenuti della pagina solo nella lingua dell'utente
+- Aggiunge circa 55 KB a una pagina di 144 KB.
+- `Quota Exceeded, please upgrade your plan` già alla primissima build.
+- Le traduzioni non vengono renderizzate: `Error: <T> used on the client-side outside of <GTProvider>`, che sembra un bug della libreria.
+- L'app si rompeva con `does not provide an export named 'printAST' - @formatjs/icu-messageformat-parser`. Il maintainer ha corretto il problema entro 24 ore dalla [mia segnalazione](https://github.com/generaltranslation/gt/issues/1210#event-24510646961).
+- Blocca il rendering statico delle pagine Next.js.
 
-Limitazioni tecniche di questi approcci:
+#### @lingo.dev/compiler (0.4.12)
 
-**Caricamento dinamico**
+- Superare la quota AI blocca la build, quindi non puoi andare in produzione senza pagare.
+- Il compilatore saltava quasi il 40% del contenuto. Ho dovuto riscrivere ogni `.map` in blocchi di componenti piatti.
+- La CLI è piena di bug e resettava il file di configurazione senza motivo.
+- Aggiungere contenuto cancellava i file JSON generati durante la build: una manciata di nuove chiavi poteva eliminarne oltre 300 esistenti.
 
-Anche quando dichiari percorsi come `[locale]/page.tsx`, con Webpack o Turbopack, e anche se `generateStaticParams` è definito, il bundler non tratta `locale` come una costante statica. Ciò significa che potrebbe includere contenuti per tutte le lingue in ogni pagina. Il modo principale per limitare questo è caricare i contenuti tramite un import dinamico (es. `import('./locales/${locale}.json')`).
+### Soluzioni sperimentali
 
-Ciò che accade al build time è che Next.js emette un bundle JS per lingua (es. `./locales_it_12345.js`). Dopo che il sito è stato inviato al client, quando la pagina viene eseguita, il browser effettua una richiesta HTTP aggiuntiva per il file JS necessario (es. `./locales_it_12345.js`).
+#### wuchale (0.26.6)
 
-> Un altro modo per affrontare lo stesso problema è usare `fetch()` per caricare dinamicamente i JSON. È così che funziona `Tolgee` quando i JSON risiedono sotto `/public`, o `next-translate`, che si affida a `getStaticProps` per caricare i contenuti. Il flusso è lo stesso: il browser effettua una richiesta HTTP aggiuntiva per caricare l'asset.
+L'idea è interessante ma non ancora praticabile. Ho avuto problemi di reattività e ho dovuto forzare il rerender del provider. La documentazione è piuttosto poco chiara, il che rende più difficile iniziare.
 
-**Suddivisione dei contenuti (Content splitting)**
+#### @inlang/paraglide-js (2.15.1)
 
-Se usi una sintassi come `const t = useTranslation()` + `t('my-object.my-sub-object.my-key')`, l'intero JSON deve solitamente essere presente nel bundle in modo che la libreria possa analizzarlo e risolvere la chiave. Gran parte di quel contenuto viene spedito anche quando è inutilizzato nella pagina.
+L'approccio è innovativo e ben pensato, ma il tree-shaking pubblicizzato non ha funzionato nei miei setup Next.js e TanStack Start. Anche il workflow è più complesso rispetto alle altre opzioni, e lo strumento sembra più orientato a Vite che a Next.js.
 
-Per mitigare questo, alcune librerie chiedono di dichiarare per pagina quali namespace caricare - es. `next-i18next`, `next-intl`, `lingui`, `next-translate`, `next-international`.
+- Tutte le lingue restano nel bundle, senza modo di caricarle in lazy loading, quindi le pagine crescono a ogni lingua aggiunta.
+- Non c'è uno store (come un contesto React) per il locale corrente. Ogni nodo lo legge dal cookie o dal localStorage, un lavoro inutile che danneggia la reattività dei componenti.
+- Non mi piace dover rigenerare i file JS prima di ogni push: è un rischio costante di conflitti di merge.
 
-Al contrario, `Paraglide` aggiunge un passaggio extra prima della build per trasformare i JSON in simboli piatti come `const en_my_var = () => 'my value'`. In teoria questo abilita il tree-shaking dei contenuti inutilizzati nella pagina. Come vedremo, questo metodo presenta comunque dei compromessi.
+La dimensione della sua libreria è vicina allo zero perché il codice viene generato nella tua codebase, con la sola logica che usi. Intlayer ottiene un risultato simile con variabili d'ambiente iniettate durante la build. Entrambe risultano da 2.6 a 9 volte più leggere di `next-intl` e `next-i18next`. Leggi [Intlayer è più leggero di Paraglide?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/is_intlayer_lighter_than_paraglide.md)
 
-Infine, `Intlayer` applica un'ottimizzazione build-time in modo che `useIntlayer('my-key')` venga sostituito direttamente con il contenuto corrispondente.
+### Soluzioni accettabili
+
+#### @tolgee/react (7.2.0)
+
+Risolve molti dei problemi visti sopra, ma l'ho trovata più difficile da adottare rispetto a strumenti simili. Non c'è type safety: ho dovuto creare dei wrapper per rilevare le chiavi mancanti. La libreria è relativamente pesante (14.3 KB, ~2.8× `next-intlayer`).
+
+#### next-intl (4.14.2)
+
+L'opzione più di tendenza e quella che gli agenti AI spingono di più, a mio parere a torto. Iniziare è facile, ma limitare il leakage è complesso: combinare caricamento dinamico, namespace e tipi TypeScript rallenta molto lo sviluppo. `NextIntlClientProvider` e `useTranslations` pesano 13.2 KB (~2.6× `next-intlayer`).
+
+In passato bloccava il rendering statico. L'helper `setRequestLocale()` sembra risolvere il problema per file centralizzati come `en.json`, ma il rendering statico si rompe ancora quando il contenuto è diviso in namespace come `en/shared.json`.
+
+#### next-i18next (16.3.0)
+
+Probabilmente l'opzione più popolare, perché è stata tra le prime, con molti plugin della community. Ha gli stessi svantaggi principali di `next-intl`, e `I18nProvider` con `useTranslation` pesa 21.3 KB (~4.1× `next-intlayer`). Usa un proprio formato dei messaggi, mentre `next-intl` usa ICU MessageFormat.
+
+#### next-international (1.3.1)
+
+Non è molto diversa da `next-intl` o `next-i18next`. La sua funzione `scopedT()`, per le traduzioni di un namespace, non ha praticamente alcun impatto sulla dimensione del bundle.
+
+#### @lingui/core (6.6.0)
+
+È spesso elogiata. Ho trovato il workflow `lingui extract` / `lingui compile` più complesso delle alternative, senza un chiaro vantaggio. Anche le sue sintassi incoerenti (`t()`, `t''`, `i18n.t()`, `<Trans>`) confondono le AI.
+
+### Raccomandazioni
+
+#### next-translate (3.2.0)
+
+La mia raccomandazione principale se ti piace un'API in stile `t()`, e una delle librerie più leggere (3.2 KB). `next-translate-plugin` carica i namespace tramite `getStaticProps`. Dichiararli per pagina nella configurazione è più facile da mantenere rispetto a `next-intl` o `next-i18next`.
+
+Nella versione `3.1.2` il rendering statico non funzionava: Next.js ripiegava sul rendering dinamico.
+
+#### next-intlayer (9.5.10)
+
+È la mia soluzione, quindi non la recensisco.
+
+### Nota personale su t()
+
+La maggior parte delle librerie i18n concorda su `const t = useTranslation('xx')` e `<>{t('xx.xx')}</>`. In React, iniettare una funzione come `ReactNode` è, a mio avviso, un anti-pattern. Aggiunge una complessità evitabile e un po' di esecuzione JavaScript, anche se appena percettibile.
+
+## Popolarità e attività
+
+### Stelle GitHub
+
+<GithubStars repositories="i18next/next-i18next,amannn/next-intl,lingui/js-lingui,aralroca/next-translate,QuiiBz/next-international,opral/paraglide-js,tolgee/tolgee-js,generaltranslation/gt,lingodotdev/lingo.dev,wuchalejs/wuchale,aymericzip/intlayer" />
+
+### Commit
+
+<GithubCommits repositories="i18next/next-i18next,amannn/next-intl,lingui/js-lingui,aralroca/next-translate,QuiiBz/next-international,opral/paraglide-js,tolgee/tolgee-js,generaltranslation/gt,lingodotdev/lingo.dev,wuchalejs/wuchale,aymericzip/intlayer" />
+
+Intlayer è un monorepo: il suo conteggio include i package di tutti i framework, la CLI e la documentazione.
+
+### Download npm
+
+<NpmDownloads packages="next-i18next,next-intl,@lingui/react,next-translate,next-international,@inlang/paraglide-js,@tolgee/react,gt-next,lingo.dev,wuchale,next-intlayer" period="last-6-months" />
+
+I download favoriscono le librerie più vecchie, ancora installate da ogni progetto che le ha scelte anni fa e da ogni esecuzione di CI. Gli assistenti AI amplificano l'effetto: suggeriscono `next-intl` o `i18next` di default perché sono quelle che hanno visto di più durante l'addestramento. Confronta sul benchmark e non sui download.
 
 ## Metodologia
+
+L'app usa Next.js `16.5.0` con l'App Router. Ogni pagina è stata aperta in un browser reale e le dimensioni sono in gzip. La dimensione della libreria è il costo del provider e degli hook in un componente vuoto, prima di qualsiasi traduzione.
 
 Per questo benchmark, abbiamo confrontato le seguenti librerie:
 
@@ -136,141 +214,14 @@ Per questo benchmark, abbiamo confrontato le seguenti librerie:
 - [`wuchale`](https://github.com/wuchalejs/wuchale) (v0.26.6)
 - [`gt-next`](https://github.com/generaltranslation/gt) (v11.1.24)
 
-Ho utilizzato `Next.js` versione `16.3.4` con App Router.
+Sono le versioni che ho recensito. Il rapporto di dicembre ne ha misurate di più recenti.
 
-Ho costruito un'app multilingue con **10 pagine** e **10 lingue**.
+`wuchale` è recensita sopra ma non ha dati per Next.js nel rapporto. Se manca il tempo di hydration, la libreria non ha fornito un valore affidabile.
 
-Ho confrontato **quattro strategie di caricamento**:
+## Testa la tua app
 
-| Strategia                | Senza namespace (globale)                      | Con namespace (scoped)                                             |
-| :----------------------- | :--------------------------------------------- | :----------------------------------------------------------------- |
-| **Caricamento statico**  | **Static**: Tutto in memoria all'avvio.        | **Scoped static**: Diviso per namespace; tutto caricato all'avvio. |
-| **Caricamento dinamico** | **Dynamic**: Caricamento on-demand per lingua. | **Scoped dynamic**: Caricamento granulare per namespace e lingua.  |
+Lo [scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuito controlla questi problemi sulle tue pagine.
 
-## Sintesi delle strategie
+<ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
-- **Static**: Semplice; nessuna latenza di rete dopo il caricamento iniziale. Svantaggio: grandi dimensioni del bundle.
-- **Dynamic**: Riduce il peso iniziale (lazy-loading). Ideale quando si hanno molte localizzazioni.
-- **Scoped static**: Mantiene il codice organizzato (separazione logica) senza requisiti di rete complessi.
-- **Scoped dynamic**: Il miglior approccio per il _code splitting_ e le prestazioni. Riduce al minimo la memoria caricando solo ciò di cui la vista corrente e la lingua attiva hanno bisogno.
-
-### Cosa ho misurato:
-
-Ho eseguito la stessa applicazione multilingue in un browser reale per ogni stack, quindi ho annotato cosa è apparso effettivamente sulla rete e quanto tempo hanno impiegato le operazioni. Le dimensioni sono riportate **dopo la normale compressione web**, poiché è più vicina a ciò che le persone scaricano realmente rispetto al conteggio dei sorgenti grezzi.
-
-- **Dimensioni della libreria di internazionalizzazione**: Dopo bundling, tree-shaking e minificazione, la dimensione della libreria i18n è la dimensione dei provider (es. `NextIntlClientProvider`) + il codice degli hook (es. `useTranslations`) in un componente vuoto. Non include il caricamento dei file di traduzione. Risponde a quanto sia "costosa" la libreria prima che entrino in gioco i tuoi contenuti.
-
-- **JavaScript per pagina**: Per ogni percorso del benchmark, quanto script il browser scarica per quella visita, mediato su tutte le pagine della suite (e su tutte le lingue dove il rapporto le raggruppa). Le pagine pesanti sono pagine lente.
-
-- **Leakage da altre lingue**: È il contenuto della stessa pagina ma in un'altra lingua che verrebbe caricato per errore nella pagina esaminata. Questo contenuto è superfluo e dovrebbe essere evitato (es. contenuto della pagina `/fr/about` nel bundle della pagina `/en/about`).
-
-- **Leakage da altri percorsi**: La stessa idea per le **altre schermate** nell'app: se i loro testi sono inclusi nel bundle quando hai aperto solo una pagina (es. contenuto della pagina `/en/about` nel bundle della pagina `/en/contact`). Un punteggio elevato suggerisce uno splitting debole o bundle eccessivamente ampi.
-
-- **Dimensione media del bundle per componente**: I pezzi comuni della UI vengono misurati **uno alla volta** invece di nascondersi all'interno di un unico numero gigante dell'app. Mostra se l'internazionalizzazione gonfia silenziosamente i componenti quotidiani. Ad esempio, se il tuo componente esegue un re-rendering, caricherà tutti quei dati dalla memoria. Allegare un JSON gigante a qualsiasi componente è come collegare un grande magazzino di dati inutilizzati che rallenterà le prestazioni dei tuoi componenti.
-
-- **Reattività al cambio di lingua**: Cambio la lingua usando il controllo dell'app e cronometro quanto tempo ci vuole finché la pagina non è chiaramente cambiata - ciò che un visitatore noterebbe, non un micro-passaggio di laboratorio.
-
-- **Lavoro di rendering dopo un cambio di lingua**: Un approfondimento: quanto sforzo ha impiegato l'interfaccia per ridisegnarsi per la nuova lingua una volta avviato il cambio. Utile quando il tempo "percepito" e il costo del framework divergono.
-
-- **Tempo di caricamento iniziale della pagina**: Dalla navigazione fino a quando il browser considera la pagina completamente caricata per gli scenari che ho testato. Ottimo per confrontare i caricamenti a freddo (cold start).
-
-- **Tempo di idratazione (Hydration)**: Quando l'app lo espone, quanto tempo impiega il client per trasformare l'HTML del server in qualcosa su cui si può effettivamente cliccare. Un trattino nelle tabelle significa che quell'implementazione non ha fornito un dato di idratazione affidabile in questo benchmark.
-
-## Stelle di GitHub
-
-Le stelle di GitHub sono un forte indicatore della popolarità di un progetto, della fiducia della comunità e della pertinenza a lungo termine. Sebbene non siano una misura diretta della qualità tecnica, riflettono quanti sviluppatori trovano il progetto utile, ne seguono i progressi e sono propensi ad adottarlo. Per stimare il valore di un progetto, le stelle aiutano a confrontare la trazione tra le alternative e forniscono approfondimenti sulla crescita dell'ecosistema.
-
-<GithubStars repositories="i18next/next-i18next,amannn/next-intl,lingui/js-lingui,aralroca/next-translate,QuiiBz/next-international,opral/paraglide-js,tolgee/tolgee-js,generaltranslation/gt,lingodotdev/lingo.dev,wuchalejs/wuchale,aymericzip/intlayer" />
-
-## Attività dei commit
-
-Le stelle indicano la popolarità. I commit indicano quanto lavoro viene investito in un progetto. Al momento della scrittura, Intlayer conta circa 7.500 commit, più della maggior parte delle librerie confrontate qui e circa 5 volte più di `next-intl` o `next-i18next`.
-
-<GithubCommits repositories="i18next/next-i18next,amannn/next-intl,lingui/js-lingui,aralroca/next-translate,QuiiBz/next-international,opral/paraglide-js,tolgee/tolgee-js,generaltranslation/gt,lingodotdev/lingo.dev,wuchalejs/wuchale,aymericzip/intlayer" />
-
-> Intlayer è un monorepo, quindi il totale include ogni pacchetto framework, la CLI e la documentazione. Leggi i commit come un segnale di attività, non di qualità.
-
-## Download npm
-
-<NpmDownloads packages="next-i18next,next-intl,@lingui/react,next-translate,next-international,@inlang/paraglide-js,@tolgee/react,gt-next,lingo.dev,wuchale,next-intlayer" period="last-6-months" />
-
-I download premiano le soluzioni più vecchie, non le migliori. Una libreria pubblicata anni fa viene ancora installata da ogni progetto che l'ha scelta allora, da ogni esecuzione della CI e da ogni pacchetto che ne dipende. Il numero misura l'inerzia più che una scelta attuale.
-
-Gli assistenti IA amplificano l'effetto. `next-intl`, `i18next` e `vue-i18n` sono ovunque nel codice su cui sono stati addestrati, quindi li suggeriscono di default, senza confrontare le alternative. Ogni suggerimento aggiunge download, che alimentano il suggerimento successivo. Confronta sul benchmark, non sul numero di download.
-
-## Risultati nel dettaglio
-
-### 1 - Soluzioni da evitare
-
-Alcune soluzioni, come `gt-next` o `lingo.dev`, sono chiaramente da evitare. Combinano il vendor lock-in con l'inquinamento della base di codice. Nonostante molte ore trascorse cercando di implementarle, non sono mai riuscito a farle funzionare, né su TanStack Start né su Next.js.
-
-Problemi riscontrati:
-
-**(General Translation)** (`gt-next@11.1.24`):
-
-- Per un'app da 141kb, `gt-next` aggiunge più di 50kb extra.
-- `Quota Exceeded, please upgrade your plan` al primissimo build con General Translation.
-- Le traduzioni non vengono renderizzate; ottengo l'errore `Error: <T> used on the client-side outside of <GTProvider>`, che sembra essere un bug nella libreria.
-- Durante l'implementazione di **gt-next**, ho riscontrato anche un [problema](https://github.com/generaltranslation/gt/issues/1210#event-24510646961) con la libreria: `does not provide an export named 'printAST' - @formatjs/icu-messageformat-parser`, che faceva fallire l'applicazione. Dopo aver segnalato questo problema, il manutentore lo ha risolto entro 24 ore.
-- La libreria blocca il rendering statico delle pagine Next.js.
-
-**(Lingo.dev)** (`@lingo.dev/compiler@0.4.12`):
-
-- Quota AI superata, bloccando interamente la build - quindi non puoi andare in produzione senza pagare.
-- Il compilatore perdeva quasi il 40% del contenuto tradotto. Ho dovuto riscrivere tutti i `.map` in blocchi di componenti piatti per farlo funzionare.
-- La loro CLI è buggata e tendeva a resettare il file di configurazione senza motivo.
-- Alla build, cancellava totalmente i JSON generati quando veniva aggiunto nuovo contenuto. Di conseguenza, una manciata di chiavi poteva cancellare più di 300 chiavi esistenti.
-
-### 2 - Soluzioni sperimentali
-
-**(Wuchale)** (`wuchale@0.26.6`):
-
-L'idea alla base di `Wuchale` è interessante ma non ancora praticabile. Ho riscontrato problemi di reattività e ho dovuto forzare il re-rendering del provider per far funzionare l'app. La documentazione è inoltre piuttosto oscura, il che rende difficile l'onboarding.
-
-**(Paraglide)** (`@inlang/paraglide-js@2.15.1`):
-
-`Paraglide` offre un approccio innovativo e ben ponderato. Tuttavia, in questo benchmark il tree-shaking pubblicizzato non ha funzionato per le mie configurazioni Next.js o TanStack Start. Il workflow e la DX sono più complessi rispetto ad altre opzioni.
-Personalmente non mi piace dover rigenerare file JS prima di ogni push, il che crea un rischio costante di conflitti di merge tramite PR. Lo strumento sembra inoltre più focalizzato su Vite che su Next.js.
-Infine, rispetto ad altre soluzioni, Paraglide non usa uno store (es. contesto React) per recuperare la lingua corrente per renderizzare il contenuto. Per ogni nodo analizzato, richiederà la lingua da localStorage / cookie ecc. Ciò porta all'esecuzione di logica non necessaria che impatta sulla reattività del componente.
-
-> Nota su paraglide: la soluzione inietta codice nella tua codebase per l'importazione, di conseguenza la metrica 'dimensione della lib' nel report benchmark è quasi 0. La generazione del codice è un aspetto positivo, poiché la funzione utilizzata includerà solo la lógica necessaria (prefisso totale vs nessun prefisso, cookie vs storage, ecc.). In confronto, Intlayer esegue questo filtraggio tramite iniezioni di variabili d'ambiente nella build per forzare il bundler a scartare i contenuti in base alla logica. Grazie a ciò, paraglide e intlayer risultano soluzioni da 3 a 8 volte più leggere rispetto a i18next o next-intl.
-
-### 3 - Soluzioni accettabili
-
-**(Tolgee)** (`@tolgee/react@7.2.0`):
-
-`Tolgee` affronta molti dei problemi menzionati in precedenza. L'ho trovato più difficile da adottare rispetto a strumenti simili. Non fornisce type safety, il che rende anche più difficile individuare le chiavi mancanti a compile time. Ho dovuto avvolgere le funzioni di Tolgee con le mie per aggiungere il rilevamento delle chiavi mancanti. Il pacchetto è anche relativamente pesante (~14.3kb, ovvero circa 2.8× `next-intlayer`).
-
-**(Next Intl)** (`next-intl@4.14.2`):
-
-`next-intl` è l'opzione più di tendenza e quella che gli assistenti AI spingono di più, ma a mio avviso a torto. Iniziare è facile. In pratica, ottimizzare per limitare i leakage è complesso. Combinare caricamento dinamico + namespace + tipi TypeScript rallenta molto lo sviluppo. Il pacchetto è anche piuttosto pesante (~14.7kb per `NextIntlClientProvider` + `useTranslations`, che è più di 2.5 volte `next-intlayer`). **next-intl** tendeva a bloccare il rendering statico delle pagine Next.js. Fornisce un helper chiamato `setRequestLocale()`. Sembra che ciò sia stato parzialmente risolto per file centralizzati come `en.json` / `fr.json`, ma il rendering statico si interrompe ancora quando il contenuto è diviso in namespace come `en/shared.json` / `fr/shared.json` / `es/shared.json`.
-
-**(Next I18next)** (`next-i18next@16.3.0`):
-
-`next-i18next` è probabilmente l'opzione più popolare perché è stata tra le prime soluzioni i18n per app JavaScript. Ha molti plugin della community. Condivide gli stessi svantaggi principali di `next-intl`. Il pacchetto è particolarmente pesante (~19.7kb per `I18nProvider` + `useTranslation`, circa 3.5 volte `next-intlayer`).
-
-I formati dei messaggi differiscono inoltre: `next-intl` usa ICU MessageFormat, mentre `i18next` usa il proprio formato.
-
-**(Next International)** (`next-international@1.3.1`):
-
-`next-international` affronta anch'esso i problemi di cui sopra ma non differisce molto da `next-intl` o `next-i18next`. Include `scopedT()` per traduzioni specifiche di un namespace, ma usarlo non ha praticamente alcun impatto sulle dimensioni del bundle.
-
-**(Lingui)** (`@lingui/core@6.6.0`):
-
-`Lingui` è spesso elogiato. Personalmente ho trovato il workflow `lingui extract` / `lingui compile` più complesso delle alternative, senza un chiaro vantaggio. Ho anche notato sintassi inconsistenti che confondono le AI (es. `t()`, `t''`, `i18n.t()`, `<Trans>`).
-
-### 4 - Raccomandazioni
-
-**(Next Translate)** (`next-translate@3.2.0`):
-
-`next-translate` è la mia raccomandazione principale se ti piace un'API in stile `t()`. È elegante grazie a `next-translate-plugin`, caricando i namespace attraverso `getStaticProps` con un caricatore Webpack / Turbopack. È anche una delle opzioni più leggere qui (~3.5kb). Per il namespacing, la definizione dei namespace per pagina o percorso nella config è ben pensata e più facile da mantenere rispetto alle principali alternative come **next-intl** o **next-i18next**. Nella versione `3.1.2`, ho notato che il rendering statico non funzionava; Next.js ripiegava sul rendering dinamico.
-
-**(Intlayer)** (`next-intlayer@9.5.10`):
-
-Non giudicherò personalmente `next-intlayer` per motivi di obiettività, essendo la mia propria soluzione.
-
-### Nota personale
-
-Questa nota è personale e non influisce sui risultati del benchmark. Nel mondo i18n si vede spesso un consenso attorno a `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>`.
-
-Nelle app React, iniettare una funzione come `ReactNode` è, a mio avviso, un anti-pattern. Inoltre aggiunge una complessità evitabile e un sovraccarico di esecuzione JavaScript (anche se appena percettibile).
+Altri benchmark: [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/tanstack.md), [Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/vue.md), [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/solid.md), [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/svelte.md). Per scoprire da dove vengono queste librerie, leggi [la storia dell'i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md).
