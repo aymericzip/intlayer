@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Next.js 16 i18n, מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Next.js 16 App Router: ניתוב שפות באמצעות proxy,‏ Server ו-Client Components, מטא-דאטה מקומית, sitemap ודפים סטטיים."
@@ -54,7 +54,7 @@ author: aymericzip
 <iframe title="The best i18n solution for Next.js? Discover Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/e_PPG7PTqGU?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
   </Tab>
-  <Tab label="קוד (נתיבי שפה)" value="code-locale-path">
+  <Tab label="קוד" value="code">
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-next-16-template?file=intlayer.config.ts"
@@ -65,18 +65,7 @@ author: aymericzip
 />
 
   </Tab>
-  <Tab label="קוד (ללא נתיבי שפה)" value="code-no-locale-path">
-
-<iframe
-  src="https://ide.intlayer.org/aymericzip/intlayer-next-16-no-locale-path-template?file=intlayer.config.ts"
-  className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - כיצד לבצע בינאום באפליקציה שלכם באמצעות Intlayer"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-  loading="lazy"
-/>
-
-  </Tab>
-  <Tab label="דמו (נתיבי שפה)" value="demo">
+  <Tab label="דמו" value="demo">
 
 <iframe
   src="https://next-16.intlayer.org"
@@ -1384,9 +1373,18 @@ bun run build # או bun run dev
 
 Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת מ-TypeScript ולהפוך את בסיס הקוד שלכם לחזק יותר.
 
+<Columns>
+  <Column>
+
 ![השלמה אוטומטית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![שגיאת תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 ודאו שתצורת ה-TypeScript שלכם כוללת את הטיפוסים שנוצרו אוטומטית.
 

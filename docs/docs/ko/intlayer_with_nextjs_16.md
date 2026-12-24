@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Next.js 16 i18n - 앱을 번역하는 완전 가이드"
 description: "Next.js 16 App Router에 Intlayer 설정: 프록시 기반 로케일 라우팅, Server 및 Client Components, 현지화된 메타데이터, 사이트맵, 정적 페이지."
@@ -51,7 +51,7 @@ author: aymericzip
 <iframe title="Next.js를 위한 최고의 i18n 솔루션? Intlayer를 발견하세요" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/e_PPG7PTqGU?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
   </Tab>
-  <Tab label="코드 (로케일 경로 있음)" value="code-locale-path">
+  <Tab label="코드" value="code">
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-next-16-template?file=intlayer.config.ts"
@@ -62,18 +62,7 @@ author: aymericzip
 />
 
   </Tab>
-  <Tab label="코드 (로케일 경로 없음)" value="code-no-locale-path">
-
-<iframe
-  src="https://ide.intlayer.org/aymericzip/intlayer-next-16-no-locale-path-template?file=intlayer.config.ts"
-  className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="데모 CodeSandbox - Intlayer를 사용하여 애플리케이션을 국제화하는 방법"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-  loading="lazy"
-/>
-
-  </Tab>
-  <Tab label="데모 (로케일 경로 있음)" value="demo">
+  <Tab label="데모" value="demo">
 
 <iframe
   src="https://next-16.intlayer.org"
@@ -1372,9 +1361,18 @@ Intlayer v9.5부터 `withIntlayer`가 content watcher를 자체적으로 시작�
 
 Intlayer는 모듈 증강(module augmentation)을 사용하여 TypeScript의 이점을 활용하고 코드베이스를 더욱 견고하게 만듭니다.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하세요.
 

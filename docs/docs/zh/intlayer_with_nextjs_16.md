@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Next.js 16 i18n - 翻译你的应用的完整指南"
 description: "在 Next.js 16 App Router 中配置 Intlayer：通过代理实现语言路由、Server 与 Client Components、本地化元数据、站点地图和静态页面。"
@@ -51,7 +51,7 @@ author: aymericzip
 <iframe title="Next.js 最佳 i18n 解决方案？探索 Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/e_PPG7PTqGU?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
   </Tab>
-  <Tab label="代码 (带语言路径)" value="code-locale-path">
+  <Tab label="代码" value="code">
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-next-16-template?file=intlayer.config.ts"
@@ -62,18 +62,7 @@ author: aymericzip
 />
 
   </Tab>
-  <Tab label="代码 (无语言路径)" value="code-no-locale-path">
-
-<iframe
-  src="https://ide.intlayer.org/aymericzip/intlayer-next-16-no-locale-path-template?file=intlayer.config.ts"
-  className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - 如何使用 Intlayer 国际化您的应用程序"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-  loading="lazy"
-/>
-
-  </Tab>
-  <Tab label="演示 (带语言路径)" value="demo">
+  <Tab label="演示" value="demo">
 
 <iframe
   src="https://next-16.intlayer.org"
@@ -1369,9 +1358,18 @@ bun run build # Or bun run dev
 
 Intlayer 使用模块扩充来利用 TypeScript 的优势，并使您的代码库更强大。
 
+<Columns>
+  <Column>
+
 ![自动补全](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![翻译错误](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 确保您的 TypeScript 配置包含自动生成的类型。
 
