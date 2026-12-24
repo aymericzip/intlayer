@@ -8,11 +8,11 @@ import {
   type MouseEvent,
   type ReactNode,
   useEffect,
-  useRef,
 } from 'react';
 import { usePathname } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { useLocalizedNavigate } from '~/hooks/useLocalizedNavigate';
+import { ACTIVE_NAV_ITEM_ATTRIBUTE } from '~/hooks/useRevealActiveNavItem';
 import {
   type FrameworkLogoKey,
   FrameworkLogoReference,
@@ -100,9 +100,10 @@ export const OptionalLink: FC<OptionalLinkProps> = ({
       className={cn(
         'block w-full truncate px-2.5 py-1.5 text-start text-sm text-nowrap',
         isLevel1 ? 'font-medium text-text' : 'text-muted-foreground',
-        isActive && 'font-medium text-text',
+        isActive && 'font-medium text-text aria-[current]:bg-current/10',
         className
       )}
+      {...(isActive && { [ACTIVE_NAV_ITEM_ATTRIBUTE]: '' })}
       {...props}
     >
       {content}
@@ -118,6 +119,8 @@ type NavAccordionProps = {
   isActive: boolean;
   isSelfActive: boolean;
   isSubSectionActive: boolean;
+  /** Path of the displayed page: a new one reopens the active sections. */
+  activePath?: string;
   defaultIsOpen?: boolean;
   frameworks?: string[];
   children: ReactNode;
@@ -134,6 +137,7 @@ export const NavAccordion: FC<NavAccordionProps> = ({
   isActive,
   isSelfActive: isSelfActiveProp,
   isSubSectionActive,
+  activePath,
   defaultIsOpen = false,
   frameworks,
   children,
@@ -151,17 +155,12 @@ export const NavAccordion: FC<NavAccordionProps> = ({
     defaultIsOpen || isActive
   );
 
-  const isFirstRender = useRef(true);
-
+  // Runs on load too: a section persisted as closed would hide the page.
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
     if (isActive) {
       setIsOpen(true);
     }
-  }, [isActive, setIsOpen]);
+  }, [isActive, activePath, setIsOpen]);
 
   const handleToggle = (nextIsOpen: boolean) => {
     if (hasDefaultSection) {
@@ -240,7 +239,8 @@ export type NavItemData = {
   deployed?: boolean;
 };
 
-const isSectionSelfActive = (
+/** Whether a section is the displayed page itself. */
+export const isSectionSelfActive = (
   section: NavItemData,
   activeSlugs: string[]
 ): boolean => {
@@ -324,6 +324,7 @@ export const NavSectionItem: FC<NavSectionItemProps> = ({
       isActive={isActive}
       isSelfActive={isSelfActive}
       isSubSectionActive={isSubSectionActive}
+      activePath={activeSlugs.join('/')}
       defaultIsOpen={level === 1 ? isDefaultDeployed : false}
       frameworks={sectionData.frameworks}
       isLevel1={level === 1}

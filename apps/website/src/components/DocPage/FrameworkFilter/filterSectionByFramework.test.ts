@@ -333,4 +333,24 @@ describe('filterSectionByFramework', () => {
       'fastify',
     ]);
   });
+
+  it('keeps the always visible node when the filter excludes it', () => {
+    const tree: Record<string, Node> = {
+      environment: {
+        title: 'Environment',
+        subSections: {
+          react: { title: 'React', default: {}, frameworks: ['react'] },
+          vue: { title: 'Vue', default: {}, frameworks: ['vue'] },
+          svelte: { title: 'Svelte', default: {}, frameworks: ['svelte'] },
+        },
+      },
+    };
+
+    const filtered = filterSectionByFramework(
+      tree,
+      ['react'],
+      (node) => node.title === 'Vue'
+    );
+    expect(keysOf(filtered.environment.subSections!)).toEqual(['react', 'vue']);
+  });
 });

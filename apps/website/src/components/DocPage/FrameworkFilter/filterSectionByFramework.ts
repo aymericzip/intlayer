@@ -41,12 +41,14 @@ const getPromotedEntries = <Node>(
  *
  * @param section - Section map to filter.
  * @param filter - Selected framework ids, or `null` meaning "All".
+ * @param isAlwaysVisible - Nodes kept whatever the filter (the displayed page).
  */
 export const filterSectionByFramework = <
   Node extends FrameworkFilterableNode<Node>,
 >(
   section: Record<string, Node>,
   filter: string[] | null,
+  isAlwaysVisible: (node: Node) => boolean = () => false,
   parentMatches = true,
   depth = 0,
   inheritedFrameworks?: string[]
@@ -59,9 +61,9 @@ export const filterSectionByFramework = <
       const matchesAll = data.frameworks?.includes('all') ?? false;
       const matchesExplicitly =
         filter?.every((f) => data.frameworks?.includes(f)) ?? false;
-      const matches = sectionHasTags
-        ? matchesExplicitly || matchesAll
-        : parentMatches;
+      const matches =
+        isAlwaysVisible(data) ||
+        (sectionHasTags ? matchesExplicitly || matchesAll : parentMatches);
 
       // Determine the framework tags to use (original or inherited)
       const currentFrameworks = sectionHasTags
@@ -76,6 +78,7 @@ export const filterSectionByFramework = <
               filterSectionByFramework(
                 data.subSections,
                 filter,
+                isAlwaysVisible,
                 false,
                 depth + 1,
                 currentFrameworks
@@ -89,6 +92,7 @@ export const filterSectionByFramework = <
         ? filterSectionByFramework(
             data.subSections,
             filter,
+            isAlwaysVisible,
             true,
             depth + 1,
             currentFrameworks

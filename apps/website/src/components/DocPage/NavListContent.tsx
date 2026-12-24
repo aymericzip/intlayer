@@ -1,5 +1,6 @@
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import type { ReactNode } from 'react';
+import { useRevealActiveNavItem } from '~/hooks/useRevealActiveNavItem';
 import { useScrollPositionPersistence } from '~/hooks/useScrollPositionPersistence';
 import {
   collectFrameworkLogoKeys,
@@ -9,7 +10,11 @@ import {
   type FrameworkFilterableNode,
   filterSectionByFramework,
 } from './FrameworkFilter/filterSectionByFramework';
-import { type NavItemData, NavSectionItem } from './NavSectionItem';
+import {
+  isSectionSelfActive,
+  type NavItemData,
+  NavSectionItem,
+} from './NavSectionItem';
 
 export type NavListContentProps<
   T extends FrameworkFilterableNode<T> = NavItemData,
@@ -38,8 +43,14 @@ export const NavListContent = <
 }: NavListContentProps<T>) => {
   const navRef =
     useScrollPositionPersistence<HTMLDivElement>(scrollPersistenceKey);
+  useRevealActiveNavItem(navRef, activeSlugs.join('/'));
 
-  const filteredData = filterSectionByFramework(data, selectedFramework);
+  const filteredData = filterSectionByFramework(
+    data,
+    selectedFramework,
+    (section) =>
+      isSectionSelfActive(section as unknown as NavItemData, activeSlugs)
+  );
 
   return (
     <ScrollFade
