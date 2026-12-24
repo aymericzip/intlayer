@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { WandSparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { PermissionButton } from './PermissionButton';
 
@@ -13,7 +13,7 @@ type AIFillButtonProps = {
 };
 
 /**
- * Sparkles button filling missing values with AI, as in the dictionary
+ * AI button filling missing values with AI, as in the dictionary
  * grid: per locale column, per record and per field.
  */
 export const AIFillButton: FC<AIFillButtonProps> = ({
@@ -28,13 +28,13 @@ export const AIFillButton: FC<AIFillButtonProps> = ({
     isTranslationAction
     label={label}
     hint={hint}
-    Icon={Sparkles}
-    iconClassName="size-3.5"
+    Icon={WandSparkles}
+    iconClassName="size-4"
     variant="none"
     color="custom"
     size="custom"
     roundedSize="sm"
-    className="p-0.5 text-text hover:bg-text/10"
+    className="p-1 text-text hover:bg-text/10"
     disabled={disabled}
     isLoading={isLoading}
     onClick={onClick}

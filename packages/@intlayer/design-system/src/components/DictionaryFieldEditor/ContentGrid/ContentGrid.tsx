@@ -11,7 +11,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import { ChevronRight, Lock, Sparkles } from 'lucide-react';
+import { ChevronRight, Lock, WandSparkles } from 'lucide-react';
 import {
   type FC,
   type FocusEvent,
@@ -381,8 +381,8 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
           <Button
             label={`${content.translateColumn.value} (${locale.toUpperCase()})`}
             title={content.translateColumn.value}
-            Icon={Sparkles}
-            iconClassName="size-3.5"
+            Icon={WandSparkles}
+            iconClassName="size-4"
             variant="none"
             color="custom"
             size="custom"
@@ -390,7 +390,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
             disabled={isTranslating}
             onClick={() => translateCells(columnTargets)}
             className={cn(
-              'ms-auto p-0.5',
+              'ms-auto p-1',
               AI_HOVER_CLASS_NAME,
               AI_TEXT_CLASS_NAME
             )}

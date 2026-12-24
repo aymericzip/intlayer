@@ -22,7 +22,7 @@ import { getAppDatabaseTableRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { useBlocker } from '@tanstack/react-router';
-import { Plus, Save, Sparkles, Trash2, ArrowLeft, X } from 'lucide-react';
+import { Plus, Save, WandSparkles, Trash2, ArrowLeft, X } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
@@ -665,7 +665,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
                       label={content.translateMissing.value}
                       variant="outline"
                       color="text"
-                      Icon={Sparkles}
+                      Icon={WandSparkles}
                       disabled={isReadOnly || isDirty}
                       isLoading={translateRecords.isPending}
                       onClick={() => void fillWithAI({})}

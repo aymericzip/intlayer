@@ -9,7 +9,7 @@ import { Command, CommandRoot } from '@components/Command';
 import { Loader } from '@components/Loader';
 import { MarkdownRenderer } from '@components/MarkDownRender';
 import { toast } from '@components/Toaster';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { ArrowUp, WandSparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { addAIHighlight, useEditor } from '../novel';
@@ -72,7 +72,7 @@ export const AISelector = ({
 
       {isLoading && (
         <div className="flex h-12 w-full items-center px-4 text-sm font-medium text-foreground">
-          <Sparkles className="me-2 size-4 shrink-0" />
+          <WandSparkles className="me-2 size-4 shrink-0" />
           {content.aiThinking}
           <div className="ms-2 mt-1">
             <Loader />

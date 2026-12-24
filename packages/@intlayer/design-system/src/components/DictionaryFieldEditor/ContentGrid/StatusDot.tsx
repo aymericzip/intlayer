@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@utils/cn';
-import { Check, Lock, Sparkles } from 'lucide-react';
+import { Check, Lock, WandSparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { CellStatus } from './cellStatus';
@@ -13,7 +13,7 @@ export type StatusDotProps = {
 
 /**
  * AI accent, built from palette tokens only (no off-palette hue): AI states
- * are told apart by the Sparkles icon, not by colour.
+ * are told apart by the WandSparkles icon, not by colour.
  */
 export const AI_TEXT_CLASS_NAME = 'text-text';
 /** Hover background of AI actions. */
@@ -59,7 +59,7 @@ export const StatusDot: FC<StatusDotProps> = ({ status, className }) => {
           <span className="block size-2.5 rounded-full border-2 border-warning bg-text-opposite" />
         );
       case 'ai':
-        return <Sparkles className={cn('size-3.5', AI_TEXT_CLASS_NAME)} />;
+        return <WandSparkles className={cn('size-3.5', AI_TEXT_CLASS_NAME)} />;
       case 'done':
         return <Check className="size-3.5 text-text" />;
       case 'identical':

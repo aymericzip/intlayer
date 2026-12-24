@@ -21,7 +21,7 @@ import {
   GripVertical,
   Languages,
   Plus,
-  Sparkles,
+  WandSparkles,
 } from 'lucide-react';
 import { type FC, memo, type SubmitEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -259,8 +259,8 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
             <Button
               label={content.translateRow.value}
               title={content.translateRow.value}
-              Icon={Sparkles}
-              iconClassName="size-3.5"
+              Icon={WandSparkles}
+              iconClassName="size-4"
               variant="none"
               color="custom"
               size="custom"
@@ -268,7 +268,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
               disabled={isTranslating}
               onClick={() => translateCells(missingTargets)}
               className={cn(
-                'mt-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100',
+                'p-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100',
                 AI_TEXT_CLASS_NAME
               )}
             />

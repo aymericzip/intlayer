@@ -7,7 +7,7 @@ import { KeyboardShortcut } from '@components/KeyboardShortcut';
 import { LocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import { Popover } from '@components/Popover';
 import { TabSelector } from '@components/TabSelector';
-import { Check, CornerDownRight, Sparkles } from 'lucide-react';
+import { Check, CornerDownRight, WandSparkles } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { CellStatus, CellStatusFilter } from './cellStatus';
@@ -72,7 +72,7 @@ const TranslateMissingButton: FC<TranslateMissingButtonProps> = ({
           color="neutral"
           size="sm"
           roundedSize="md"
-          Icon={Sparkles}
+          Icon={WandSparkles}
           isLoading={isTranslating}
           disabled={isDisabled || isTranslating}
           onClick={() => setIsConfirmOpen((isOpen) => !isOpen)}

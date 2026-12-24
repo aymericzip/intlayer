@@ -45,7 +45,7 @@ import type {
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { ArrowRight, ArrowUp, Plus, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUp, Plus, WandSparkles } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { type Components, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
@@ -725,8 +725,8 @@ const TranslateDashboardList: FC = () => {
               label={translateDictionary.value}
               variant="hoverable"
               color="text"
-              size="icon-md"
-              Icon={Zap}
+              size="icon-lg"
+              Icon={WandSparkles}
               onClick={handleTranslateCurrentDictionary}
             />
             <PopoverStatic.Detail identifier="translate-dictionary">

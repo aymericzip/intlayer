@@ -21,12 +21,12 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
-  Languages,
   type LucideIcon,
   Pause,
   Play,
   RefreshCw,
   Settings,
+  WandSparkles,
   X,
   XCircle,
   Zap,
@@ -925,7 +925,7 @@ export const TranslationStatusAside: FC = () => {
                     targetLocales.length === 0 ||
                     (selectSpecific && selectedDictionaryIds.size === 0)
                   }
-                  Icon={Play}
+                  Icon={WandSparkles}
                   label={content.runTranslationNow.value}
                   variant="default"
                   size="md"
@@ -945,7 +945,7 @@ export const TranslationStatusAside: FC = () => {
                 </Link>
               </div>
               <p className="flex items-center justify-center gap-1.5 text-center text-xs text-neutral">
-                <Languages className="size-3.5" />
+                <WandSparkles className="size-3.5" />
                 {content.fillAllTranslationsDescription}
               </p>
             </section>

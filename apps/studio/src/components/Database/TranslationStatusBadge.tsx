@@ -10,7 +10,7 @@ import {
   CircleAlert,
   PenLine,
   Languages,
-  Sparkles,
+  WandSparkles,
   Clock3,
   RefreshCw,
 } from 'lucide-react';
@@ -72,7 +72,7 @@ export const TranslationStatusBadge: FC<TranslationStatusBadgeProps> = ({
     const Icon = {
       source: Languages,
       manual: PenLine,
-      auto: Sparkles,
+      auto: WandSparkles,
       pending: Clock3,
       stale: RefreshCw,
       failed: CircleAlert,

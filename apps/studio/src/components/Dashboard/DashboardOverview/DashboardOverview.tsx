@@ -20,6 +20,7 @@ import {
   MessageSquare,
   ScanLine,
   Users,
+  WandSparkles,
 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -195,6 +196,7 @@ export const DashboardOverview: FC = () => {
               color="text"
               label={content.fillMissingAction.value}
             >
+              <WandSparkles className="size-4 shrink-0" aria-hidden />
               {content.fillMissingAction}
             </Link>
           )

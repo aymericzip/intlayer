@@ -5,7 +5,7 @@ import {
   type ButtonColor,
   type ButtonVariant,
 } from '@components/Button';
-import { Sparkles } from 'lucide-react';
+import { WandSparkles } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EditorBubble, removeAIHighlight, useEditor } from '../novel';
@@ -60,7 +60,7 @@ export const GenerativeMenuSwitch = ({
             size="sm"
             roundedSize="none"
             className="gap-1 text-foreground"
-            Icon={Sparkles}
+            Icon={WandSparkles}
             onClick={() => onOpenChange(true)}
           >
             {content.askAI}

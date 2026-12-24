@@ -3,7 +3,7 @@
 import { Button } from '@components/Button';
 import { LocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import { cn } from '@utils/cn';
-import { ArrowLeft, Maximize2, Minimize2, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Maximize2, Minimize2, WandSparkles, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { TextEditor } from '../ContentEditorView/TextEditor';
@@ -126,7 +126,7 @@ export const FocusPane: FC<FocusPaneProps> = ({
             AI_TEXT_CLASS_NAME
           )}
         >
-          <Sparkles className="size-4 shrink-0" />
+          <WandSparkles className="size-4 shrink-0" />
           <span className="flex-1">{content.aiBanner}</span>
           <Button
             label={content.revert.value}

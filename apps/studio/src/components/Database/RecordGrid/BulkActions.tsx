@@ -12,7 +12,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import type { Locale } from '@intlayer/types/allLocales';
-import { Download, Languages, Trash2 } from 'lucide-react';
+import { Download, Trash2, WandSparkles } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { PermissionButton } from '../PermissionButton';
@@ -147,7 +147,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
           variant="outline"
           color="text"
           size="sm"
-          Icon={Languages}
+          Icon={WandSparkles}
           disabled={isStorageFull}
           isLoading={translateRecords.isPending && !estimate}
           onClick={requestEstimate}
