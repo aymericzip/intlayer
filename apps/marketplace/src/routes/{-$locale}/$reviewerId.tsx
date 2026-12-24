@@ -1,5 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import { getIntlayer, locales } from 'intlayer';
+import { getIsReviewerVisible } from '#/serverFunctions/reviewer';
+import { NotFoundComponent } from '#components/NotFoundComponent';
 import { ReviewerProfilePage } from '#components/ReviewerProfilePage';
 import { getOgImageUrl } from '#utils/ogImage';
 
@@ -17,8 +19,17 @@ export const Route = createFileRoute('/{-$locale}/$reviewerId')({
       localeSegments.has(params.reviewerId.toLowerCase()) ? false : params,
   },
   component: ReviewerPage,
+  notFoundComponent: NotFoundComponent,
   loader: async ({ params }) => {
-    const { locale } = params;
+    const { locale, reviewerId } = params;
+
+    // Any unknown single segment (`/foo`) matches this route: answer 404. An
+    // unreachable database says nothing about the profile: the page retries.
+    const isVisible = await getIsReviewerVisible({
+      data: { reviewerId },
+    }).catch(() => true);
+    if (!isVisible) throw notFound();
+
     const content = await getIntlayer('reviewer-profile-page', locale);
 
     return {
@@ -27,7 +38,12 @@ export const Route = createFileRoute('/{-$locale}/$reviewerId')({
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const title = `${loaderData?.title ?? 'Reviewer Profile'} | Intlayer`;
+    // No data for a profile that is not found: it must not be indexed.
+    if (!loaderData) {
+      return { meta: [{ name: 'robots', content: 'noindex, nofollow' }] };
+    }
+
+    const title = `${loaderData.title} | Intlayer`;
     const ogImage = getOgImageUrl({
       title,
       locale: params.locale,

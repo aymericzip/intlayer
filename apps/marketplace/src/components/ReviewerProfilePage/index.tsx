@@ -4,6 +4,7 @@ import { Loader } from '@intlayer/design-system/loader';
 import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { NotFoundComponent } from '#components/NotFoundComponent';
 import { ReviewerProfileCard } from '#components/ReviewerDashboardPage/ReviewerProfileCard';
 import { useGetReviewerById } from '#hooks/useReviewerAPI';
 import { BookingModal } from './BookingModal';
@@ -30,13 +31,8 @@ export const ReviewerProfilePage: FC<ReviewerProfilePageProps> = ({
     );
   }
 
-  if (!reviewer) {
-    return (
-      <div className="py-24 text-center text-neutral">
-        {content.reviewerNotFound}
-      </div>
-    );
-  }
+  // Any unknown single segment (`/foo`) reaches this page as a reviewer id.
+  if (!reviewer) return <NotFoundComponent />;
 
   return (
     <>
