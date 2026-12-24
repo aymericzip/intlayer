@@ -1,71 +1,41 @@
-import { useSession, useVerifyTotp } from '@intlayer/design-system/api';
-import {
-  Form,
-  FormButton,
-  FormOTP,
-  useForm,
-} from '@intlayer/design-system/form';
-import { useSearch } from '@tanstack/react-router';
-import type { FC } from 'react';
+import { Button } from '@intlayer/design-system/button';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { z } from 'zod/mini';
-import { useNavigateToRedirectUrl } from '#hooks/useNavigateToRedirectUrl.ts';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
+import { AuthPanel } from '../AuthPanel';
+import { AuthenticatorForm } from './AuthenticatorForm';
+import { BackupCodeForm } from './BackupCodeForm';
 
-const totpSchema = z.object({
-  code: z.string().check(z.length(6)),
-});
-
-type TotpFormData = z.infer<typeof totpSchema>;
-
+/** Second step of the sign-in, with the authenticator app or a backup code. */
 export const TotpForm: FC = () => {
-  const { codeLabel, codePlaceholder, verifyButton } = useIntlayer('totp-form');
-  const navigateToRedirectUrl = useNavigateToRedirectUrl();
-  const search = useSearch({ strict: false }) as any;
-
-  const { revalidateSession } = useSession();
-  const { mutate: verifyTotp } = useVerifyTotp();
-
-  const form = useForm(totpSchema, {
-    defaultValues: {
-      code: '',
-    },
-  });
-
-  const handleTotpVerification = async (data: TotpFormData) => {
-    verifyTotp(data, {
-      onSuccess: () => {
-        revalidateSession();
-
-        // Redirect to the original destination or home
-        const redirectUrl =
-          typeof search.redirect_url === 'string' ? search.redirect_url : '/';
-        navigateToRedirectUrl(redirectUrl, { replace: true });
-      },
-    });
-  };
+  const { title, description } = useIntlayer('2fa-page');
+  const { useBackupCode } = useIntlayer('totp-form');
+  const { useAuthenticatorApp } = useIntlayer('backup-code-tab');
+  const { completeSignIn } = useAuthNavigation();
+  const [isBackupCode, setIsBackupCode] = useState(false);
+  const switchLabel = isBackupCode ? useAuthenticatorApp : useBackupCode;
 
   return (
-    <Form
-      form={form}
-      onSubmitSuccess={handleTotpVerification}
-      className="space-y-4"
+    <AuthPanel
+      glyph="shield"
+      title={title}
+      description={description}
+      footer={
+        <Button
+          variant="link"
+          color="text"
+          label={switchLabel.value}
+          onClick={() => setIsBackupCode(!isBackupCode)}
+        >
+          {switchLabel}
+        </Button>
+      }
     >
-      <FormOTP
-        name="code"
-        maxLength={6}
-        label={codeLabel.value}
-        placeholder={codePlaceholder.value}
-        autoFocus
-      />
-
-      <FormButton
-        type="submit"
-        color="text"
-        label={verifyButton.value}
-        className="w-full"
-      >
-        {verifyButton}
-      </FormButton>
-    </Form>
+      {isBackupCode ? (
+        <BackupCodeForm onVerified={completeSignIn} />
+      ) : (
+        <AuthenticatorForm onVerified={completeSignIn} />
+      )}
+    </AuthPanel>
   );
 };

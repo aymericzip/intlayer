@@ -24,5 +24,9 @@ function DemoPage() {
 
   // First-time visitors land straight in the demo workspace; returning users
   // (or anyone who just signed out) get the sign-in / demo choice instead.
-  return <DemoPageUI autoBootstrap={!hasSignedInBefore()} />;
+  return (
+    <main className="flex min-h-dvh flex-col">
+      <DemoPageUI autoBootstrap={!hasSignedInBefore()} />
+    </main>
+  );
 }

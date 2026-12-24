@@ -37,14 +37,15 @@ Your personal settings are all on one page.
 
 ## Change or reset your password
 
-- **You know your password**: click **Change password** on your profile. The button appears if you last signed in with an email or a passkey. You can also open [/auth/password/change](https://studio.intlayer.org/auth/password/change).
-- **You forgot it**: open [/auth/password/ask-reset](https://studio.intlayer.org/auth/password/ask-reset) and enter your email.
+- **You know your password**: click **Change password** on your profile, or open [/auth/password/change](https://studio.intlayer.org/auth/password/change). Check **Sign out of my other devices** to close your other sessions.
+- **You have no password yet**, because you signed up with GitHub, Google or another provider: the same page emails you a link to set one.
+- **You forgot it**: open [/auth/password/ask-reset](https://studio.intlayer.org/auth/password/ask-reset) and enter your email. If the link has expired, the page offers a new one.
 
 ## Turn on two-factor authentication
 
 1. Under **Two-factor authentication**, click **Enable two-factor authentication** and enter your password.
-2. Scan the QR code with your authenticator app and enter the 6-digit code.
-3. Save the backup codes in a safe place. They let you sign in if you lose your device.
+2. Scan the QR code with your authenticator app, or copy the key into it, and enter the 6-digit code.
+3. Save the backup codes in a safe place. If you lose your device, click **Use a backup code** when you sign in.
 
 ## Add a passkey
 

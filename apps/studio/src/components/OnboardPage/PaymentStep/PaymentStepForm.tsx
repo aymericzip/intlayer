@@ -5,7 +5,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { H2, H3 } from '@intlayer/design-system/headers';
+import { H3 } from '@intlayer/design-system/headers';
 import { Label } from '@intlayer/design-system/label';
 import { Link } from '@intlayer/design-system/link';
 import { Loader } from '@intlayer/design-system/loader';
@@ -18,11 +18,12 @@ import {
 } from '@stripe/react-stripe-js';
 import { type Appearance, loadStripe } from '@stripe/stripe-js';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Check, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { type FC, type SubmitEvent, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type Stripe from 'stripe';
 import { useTheme } from '#/providers/ThemeProvider';
+import { AuthPanel } from '#components/Auth/AuthPanel';
 import type { Period, Plans } from '#components/PricingPage/data.content';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { retrievePriceId } from '../retrievePriceId';
@@ -114,9 +115,7 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
   invoice,
   paymentIntent,
 }) => {
-  const { goNextStep, goPreviousStep, setState, nextUrl } = useStep(
-    Steps.Payment
-  );
+  const { goNextStep, goToStep, nextUrl } = useStep();
   const {
     youReOrganizationIsAlreadySubscribed,
     pickANewProductButton,
@@ -182,7 +181,6 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
       return;
     }
 
-    setState({ isPaymentSuccessful: true });
     goNextStep();
   };
 
@@ -197,7 +195,7 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
       method="post"
     >
       <StepLayout
-        onGoToPreviousStep={goPreviousStep}
+        onGoToPreviousStep={() => goToStep(Steps.SetupOrganization)}
         isLoading={isLoading}
         disabled={isSubmitDisabled}
       >
@@ -219,9 +217,6 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
 
         {isPlanValid ? (
           <>
-            <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
-              <Check className="text-success" size={50} />
-            </div>
             <span className="text-center text-base">
               {youReOrganizationIsAlreadySubscribed.title}
             </span>
@@ -282,7 +277,6 @@ export const PaymentStepForm: FC<PaymentStepContentProps> = ({
     incorrectProductMessage,
     invalidPaymentRequestMessage,
     pickANewProductButton,
-    error,
   } = useIntlayer('payment-step');
 
   const { resolvedTheme } = useTheme();
@@ -329,7 +323,22 @@ export const PaymentStepForm: FC<PaymentStepContentProps> = ({
   const isLoading = isSubscriptionLoading || isWaitingForAffiliatePromo;
 
   if (!priceId) {
-    return <>{error}</>;
+    return (
+      <AuthPanel
+        glyph="card"
+        title={title}
+        description={incorrectProductMessage}
+      >
+        <Button
+          label={pickANewProductButton.label.value}
+          color="text"
+          isFullWidth
+          onClick={() => navigate({ to: App_Pricing_Path })}
+        >
+          {pickANewProductButton.text}
+        </Button>
+      </AuthPanel>
+    );
   }
 
   const invoice = data?.data?.subscription?.latest_invoice as
@@ -346,10 +355,8 @@ export const PaymentStepForm: FC<PaymentStepContentProps> = ({
   const appearance = isDarkMode ? appearanceDark : appearanceLight;
 
   return (
-    <>
-      <H2 className="mt-0 mb-4">{title}</H2>
+    <AuthPanel glyph="card" title={title} size="lg">
       <Loader isLoading={isLoading}>
-        {!priceId && <span>{incorrectProductMessage}</span>}
         {clientSecret ? (
           <Elements
             // `clientSecret` is immutable once mounted: remount on change
@@ -391,7 +398,7 @@ export const PaymentStepForm: FC<PaymentStepContentProps> = ({
           </Container>
         )}
       </Loader>
-    </>
+    </AuthPanel>
   );
 };
 

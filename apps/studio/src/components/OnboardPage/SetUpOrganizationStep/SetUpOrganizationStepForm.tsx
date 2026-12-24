@@ -1,146 +1,48 @@
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
-import {
-  useGetOrganizations,
-  useSelectOrganization,
-  useSession,
-} from '@intlayer/design-system/api';
-import { Form, useForm, useFormState } from '@intlayer/design-system/form';
-import { H2 } from '@intlayer/design-system/headers';
-import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
+import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { useSearch } from '@tanstack/react-router';
-import { type FC, useState } from 'react';
+import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { NoOrganizationView } from '#components/Dashboard/OrganizationForm/NoOrganizationView';
-import { OrganizationCreationForm } from '#components/Dashboard/OrganizationForm/OrganizationCreationForm';
+import { AuthPanel } from '#components/Auth/AuthPanel';
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { StepLayout } from '../StepLayout';
-import { Steps } from '../steps';
 import { useStep } from '../useStep';
-import {
-  type SetUpOrganization,
-  useSetUpOrganizationSchema,
-} from './useSetUpOrganizationSchema';
 
+/** Picks the organization the plan is for: a click on it moves on. */
 export const SetupOrganizationStepForm: FC = () => {
-  const SetUpOrganizationSchema = useSetUpOrganizationSchema();
   const { session } = useSession();
   const navigate = useLocalizedNavigate();
   const search = useSearch({ strict: false });
-
-  const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
-  const { data: organizations, isSuccess: isOrganizationsSuccess } =
-    useGetOrganizations();
-  const { mutate: selectOrganization, isPending: isSelectOrganizationPending } =
-    useSelectOrganization();
-
-  const { formData, goNextStep, goPreviousStep, setFormData } = useStep(
-    Steps.SetupOrganization
-  );
-
-  const form = useForm(SetUpOrganizationSchema, {
-    defaultValues: {
-      ...formData,
-      organizationId: session?.organization?.id
-        ? String(session?.organization?.id)
-        : formData?.organizationId,
-    },
-  });
-  const { isSubmitting } = useFormState(form);
-
+  const { mutate: selectOrganization, isPending } = useSelectOrganization();
+  const { goNextStep } = useStep();
   const { title } = useIntlayer('set-up-organization-step');
+  const selectedOrganizationId = session?.organization?.id;
 
-  const onSubmitSuccess = (data: SetUpOrganization) => {
-    setFormData(data);
-
-    if (String(data.organizationId) === String(session?.organization?.id)) {
+  const handleSelectOrganization = ({ id }: OrganizationAPI) => {
+    if (String(id) === String(selectedOrganizationId)) {
       goNextStep();
+      return;
     }
 
-    // Fixed: Use 'data' from the submission, not the stale 'formData' state
-    if (data.organizationId) {
-      selectOrganization(data.organizationId, {
-        onSuccess: () => {
-          goNextStep();
-        },
-      });
-    }
-  };
-
-  const handleSelectOrganization = (organization: OrganizationAPI) => {
-    selectOrganization(organization.id, {
-      onSuccess: () => {
-        setFormData({
-          organizationId: String(organization.id),
-        });
-
-        setTimeout(() => {
-          goNextStep();
-        }, 2000);
-      },
-    });
-  };
-
-  const renderContent = () => {
-    if ((organizations?.data ?? []).length > 0) {
-      return (
-        <OrganizationList
-          isPending={isSelectOrganizationPending}
-          onSelectOrganization={handleSelectOrganization}
-          selectedOrganizationId={session?.organization?.id}
-        />
-      );
-    }
-
-    if (isOrganizationsSuccess) {
-      return (
-        <>
-          <Modal
-            aria-label={title.value}
-            isOpen={isCreationModalOpen}
-            onClose={() => setIsCreationModalOpen(false)}
-            hasCloseButton
-            padding="md"
-            border
-            borderColor="neutral"
-            roundedSize="2xl"
-          >
-            <OrganizationCreationForm />
-          </Modal>
-
-          <NoOrganizationView
-            onClickCreateOrganization={() => setIsCreationModalOpen(true)}
-          />
-        </>
-      );
-    }
-
-    return <Loader />;
+    selectOrganization(id, { onSuccess: () => goNextStep() });
   };
 
   return (
-    <Form onSubmitSuccess={onSubmitSuccess} form={form}>
+    <AuthPanel glyph="building" title={title} size="lg">
       <StepLayout
-        onGoToPreviousStep={() => {
-          if (session?.user) {
-            navigate({
-              to: App_Pricing_Path as any,
-              search: search as any,
-            });
-          } else {
-            goPreviousStep();
-          }
-        }}
-        isLoading={isSubmitting}
-        isSkippable={Boolean(session?.organization?.id)}
-        onSkipStep={goNextStep}
+        // The account exists: going back means choosing another plan
+        onGoToPreviousStep={() => navigate({ to: App_Pricing_Path, search })}
+        onGoToNextStep={() => goNextStep()}
+        disabled={!selectedOrganizationId || isPending}
       >
-        <H2>{title}</H2>
-
-        {renderContent()}
+        <OrganizationList
+          isPending={isPending}
+          onSelectOrganization={handleSelectOrganization}
+          selectedOrganizationId={selectedOrganizationId}
+        />
       </StepLayout>
-    </Form>
+    </AuthPanel>
   );
 };

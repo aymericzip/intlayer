@@ -1,62 +1,70 @@
 import { useAskResetPassword } from '@intlayer/design-system/api';
-import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
-import { useSearch } from '@tanstack/react-router';
-import { type FC, useRef } from 'react';
-import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { Button } from '@intlayer/design-system/button';
+import {
+  App_Auth_ResetPassword_Path,
+  App_Auth_SignIn_Path,
+} from '@intlayer/design-system/routes';
+import { type FC, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
+import { getAuthCallbackUrl } from '#utils/getAuthCallbackUrl';
+import { AuthPanel } from '../AuthPanel';
+import { CheckInbox } from '../CheckInbox';
 import {
   type AskResetPassword,
-  AskResetPasswordForm as ResetPasswordFormUI,
+  AskResetPasswordForm as AskResetPasswordFormUI,
 } from './AskResetPasswordForm';
 
-type AskResetPasswordFormProps = {
-  email?: string;
-  callbackUrl?: string;
-};
+/** Sends a reset link, then tells where to find it. */
+export const AskResetPasswordForm: FC = () => {
+  const { email: defaultEmail, goToAuthPage } = useAuthNavigation();
+  const { mutateAsync: askResetPassword, isPending } = useAskResetPassword();
+  const { title, description } = useIntlayer('ask-reset-password-page');
+  const { backToLoginButton } = useIntlayer('ask-reset-password');
+  const [sentToEmail, setSentToEmail] = useState<string | null>(null);
 
-export const AskResetPasswordForm: FC<AskResetPasswordFormProps> = ({
-  email,
-  callbackUrl = App_Auth_SignIn_Path,
-}) => {
-  const navigate = useLocalizedNavigate();
-  const { mutate: askResetPassword } = useAskResetPassword();
-  const search = useSearch({ strict: false }) as any;
-  const emailFromParams = search.email;
-  const emailInputRef = useRef<HTMLInputElement>(null);
-
-  const onSubmitSuccess = ({ email }: AskResetPassword) => {
-    askResetPassword({
+  const sendLink = async ({ email }: AskResetPassword) => {
+    const result = await askResetPassword({
       email,
-      redirectTo: `${import.meta.env.VITE_STUDIO_URL}${callbackUrl}`,
+      redirectTo: getAuthCallbackUrl(App_Auth_ResetPassword_Path),
     });
+
+    if (!result.error) setSentToEmail(email);
   };
 
-  const getEmailContext = () => {
-    const email = search.email;
+  const backButton = (
+    <Button
+      variant="link"
+      color="text"
+      label={backToLoginButton.text.value}
+      onClick={() =>
+        goToAuthPage(App_Auth_SignIn_Path, sentToEmail ?? defaultEmail)
+      }
+    >
+      {backToLoginButton.text}
+    </Button>
+  );
 
-    if (email) {
-      return email;
-    } else {
-      const emailFromInput = emailInputRef.current;
-      return emailFromInput?.value;
-    }
-  };
-
-  const onClickBackToLogin = () => {
-    const email = getEmailContext();
-
-    if (email) {
-      navigate({ to: `${callbackUrl}?email=${email}` as any });
-    } else {
-      navigate({ to: callbackUrl as any });
-    }
-  };
+  if (sentToEmail) {
+    return (
+      <CheckInbox
+        email={sentToEmail}
+        purpose="resetPassword"
+        onResend={() => sendLink({ email: sentToEmail })}
+        isResending={isPending}
+        footer={backButton}
+      />
+    );
+  }
 
   return (
-    <ResetPasswordFormUI
-      onSubmitSuccess={onSubmitSuccess}
-      email={email ?? emailFromParams ?? undefined}
-      onClickBackToLogin={onClickBackToLogin}
-      emailInputRef={emailInputRef}
-    />
+    <AuthPanel
+      glyph="lock"
+      title={title}
+      description={description}
+      footer={backButton}
+    >
+      <AskResetPasswordFormUI email={defaultEmail} onSubmitSuccess={sendLink} />
+    </AuthPanel>
   );
 };

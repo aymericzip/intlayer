@@ -1,6 +1,5 @@
-import { LanguageBackground } from '@intlayer/design-system/language-background';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
-import { BackgroundLayout } from '#components/BackgroundLayout';
+import { AuthLayout } from '#components/Auth/AuthPanel';
 
 export const Route = createFileRoute('/{-$locale}/_other/auth/_authentication')(
   {
@@ -10,10 +9,8 @@ export const Route = createFileRoute('/{-$locale}/_other/auth/_authentication')(
 
 function NotAuthenticatedLayout() {
   return (
-    <BackgroundLayout>
-      <LanguageBackground>
-        <Outlet />
-      </LanguageBackground>
-    </BackgroundLayout>
+    <AuthLayout>
+      <Outlet />
+    </AuthLayout>
   );
 }

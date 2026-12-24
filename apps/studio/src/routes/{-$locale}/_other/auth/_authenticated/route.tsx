@@ -1,7 +1,7 @@
-import { LanguageBackground } from '@intlayer/design-system/language-background';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 import { useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { AuthLayout } from '#components/Auth/AuthPanel';
 
 export const Route = createFileRoute('/{-$locale}/_other/auth/_authenticated')({
   component: AuthenticatedLayout,
@@ -12,9 +12,9 @@ function AuthenticatedLayout() {
 
   return (
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <LanguageBackground>
+      <AuthLayout>
         <Outlet />
-      </LanguageBackground>
+      </AuthLayout>
     </AuthenticationBarrier>
   );
 }

@@ -1,103 +1,171 @@
 import { useLogin } from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
+import { useForm } from '@intlayer/design-system/form';
 import {
   App_Auth_AskResetPassword_Path,
   App_Auth_SignUp_Path,
-  App_Home_Path,
 } from '@intlayer/design-system/routes';
-import { useRouter, useSearch } from '@tanstack/react-router';
-import { type FC, useEffect, useRef } from 'react';
-import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-import { useNavigateToRedirectUrl } from '#hooks/useNavigateToRedirectUrl.ts';
-import { type SignIn, SignInForm as SignInFormUI } from './SignInForm/index';
+import { type FC, type ReactNode, useEffect, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
+import { IS_SELF_HOSTED } from '#utils/selfHosted.ts';
+import { AlternativeLoginMethods } from '../AlternativeLoginMethods';
+import { AuthPanel } from '../AuthPanel';
+import {
+  ExternalsLoginButtons,
+  MAIN_PROVIDERS,
+} from '../ExternalsLoginButtons';
+import { MagicLinkPanel } from '../MagicLink';
+import { Separator } from '../Separator';
+import { SSOPanel } from '../SSO';
+import { VerifyEmail } from '../VerifyEmail';
+import {
+  type SignIn,
+  SignInForm as SignInFormUI,
+  useSignInSchema,
+} from './SignInForm/index';
 
-export const SignInForm: FC<{
+type SignInView = 'credentials' | 'magicLink' | 'sso' | 'verifyEmail';
+
+type SignInFormProps = {
+  /** Page to open once signed in, instead of the `redirect_url` parameter. */
   callbackUrl?: string;
-}> = ({ callbackUrl }) => {
-  const navigate = useLocalizedNavigate();
-  const navigateToRedirectUrl = useNavigateToRedirectUrl();
-  const router = useRouter();
-  const { mutateAsync: login, isPending } = useLogin();
-  const search = useSearch({ strict: false }) as any;
-  const email = search.email;
-  const emailInputRef = useRef<HTMLInputElement>(null);
+  title?: ReactNode;
+};
 
-  // If callbackUrl is provided but redirect_url is not in the URL,
-  // add it to the current URL so 2FA redirect can preserve it
+/** Every way to sign in, one panel at a time. */
+export const SignInForm: FC<SignInFormProps> = ({ callbackUrl, title }) => {
+  const {
+    email: defaultEmail,
+    targetUrl,
+    goToAuthPage,
+    completeSignIn,
+  } = useAuthNavigation(callbackUrl);
+  const { mutateAsync: login } = useLogin();
+  const [view, setView] = useState<SignInView>('credentials');
+  const page = useIntlayer('sign-in-page');
+  const { signUpLink } = useIntlayer('sign-in');
+  const { backToLoginButton } = useIntlayer('ask-reset-password');
+  const form = useForm(useSignInSchema(), {
+    defaultValues: { email: defaultEmail },
+  });
+
+  // The two-factor step reads where to go next from the address bar
   useEffect(() => {
-    if (callbackUrl && !search.redirect_url) {
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set('redirect_url', callbackUrl);
-      window.history.replaceState({}, '', currentUrl.toString());
+    if (!callbackUrl) return;
+
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has('redirect_url')) return;
+
+    currentUrl.searchParams.set('redirect_url', callbackUrl);
+    window.history.replaceState(window.history.state, '', currentUrl);
+  }, [callbackUrl]);
+
+  const handleSubmit = async (credentials: SignIn) => {
+    // No `callbackURL` here: better-auth would hard-navigate the browser,
+    // racing the session cache and bouncing back to the sign-in page.
+    const result = await login(credentials);
+
+    // better-auth resolves on failure, and the mutation cache toasts the error
+    if (result.error?.code === 'EMAIL_NOT_VERIFIED') {
+      setView('verifyEmail');
+      return;
     }
-  }, [callbackUrl, search]);
 
-  const getTarget = () =>
-    callbackUrl ??
-    (typeof search.redirect_url === 'string'
-      ? (search.redirect_url as string)
-      : App_Home_Path);
-
-  const onSubmitSuccess = async ({ email, password, rememberMe }: SignIn) => {
-    // No `callbackURL` here — better-auth would otherwise hard-navigate the
-    // browser back to /login, racing the session cache and triggering a
-    // login → / → /organization → /login bounce. Instead we let useLogin
-    // refresh the session cache, then SPA-navigate ourselves.
-    const result = await login({ email, password, rememberMe });
-
-    // Failed sign-in (e.g. 401): better-auth resolves with `data: null` and
-    // the error is already toasted by the mutation cache — stay on the form.
+    // Without a user, the account has a second factor: better-auth opens it
     if (result.error || !result.data?.user) return;
 
-    await router.invalidate();
-
-    await navigateToRedirectUrl(getTarget(), { replace: true });
+    await completeSignIn();
   };
 
-  const getEmailContext = () => {
-    const email = search.email;
+  const email = form.getValues('email');
 
-    if (email) {
-      return email;
-    } else {
-      const emailFromInput = emailInputRef.current;
-      return emailFromInput?.value;
-    }
-  };
+  const backButton = (
+    <Button
+      variant="link"
+      color="text"
+      label={backToLoginButton.text.value}
+      onClick={() => setView('credentials')}
+    >
+      {backToLoginButton.text}
+    </Button>
+  );
 
-  const onClickForgotPassword = () => {
-    const email = getEmailContext();
+  if (view === 'magicLink') {
+    return (
+      <MagicLinkPanel
+        email={email}
+        callbackUrl={targetUrl}
+        footer={backButton}
+      />
+    );
+  }
 
-    if (email) {
-      navigate({
-        to: App_Auth_AskResetPassword_Path,
-        search: {
-          email,
-        },
-      });
-    } else {
-      navigate({ to: App_Auth_AskResetPassword_Path });
-    }
-  };
+  if (view === 'sso') {
+    return (
+      <SSOPanel
+        domain={email?.split('@')[1]}
+        callbackUrl={targetUrl}
+        footer={backButton}
+      />
+    );
+  }
 
-  const onClickSignUp = () => {
-    const email = getEmailContext();
-
-    if (email) {
-      navigate({ to: App_Auth_SignUp_Path, search: { email } });
-    } else {
-      navigate({ to: App_Auth_SignUp_Path });
-    }
-  };
+  if (view === 'verifyEmail') {
+    return (
+      <VerifyEmail
+        email={email}
+        onVerified={(isSignedIn) =>
+          isSignedIn ? completeSignIn() : setView('credentials')
+        }
+        footer={backButton}
+      />
+    );
+  }
 
   return (
-    <SignInFormUI
-      onSubmitSuccess={onSubmitSuccess}
-      onClickForgotPassword={onClickForgotPassword}
-      onClickSignUp={onClickSignUp}
-      defaultEmail={email ?? undefined}
-      emailInputRef={emailInputRef}
-      isLoading={isPending}
-      callbackUrl={getTarget()}
-    />
+    <AuthPanel
+      glyph="key"
+      title={title ?? page.title}
+      footer={
+        <>
+          {signUpLink.message}
+          <Button
+            variant="link"
+            label={signUpLink.ariaLabel.value}
+            color="text"
+            onClick={() =>
+              goToAuthPage(App_Auth_SignUp_Path, form.getValues('email'))
+            }
+          >
+            {signUpLink.text}
+          </Button>
+        </>
+      }
+    >
+      {!IS_SELF_HOSTED && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <ExternalsLoginButtons
+              providers={MAIN_PROVIDERS}
+              callbackUrl={targetUrl}
+            />
+          </div>
+          <Separator />
+        </>
+      )}
+      <SignInFormUI
+        form={form}
+        onSubmitSuccess={handleSubmit}
+        onClickForgotPassword={() =>
+          goToAuthPage(App_Auth_AskResetPassword_Path, form.getValues('email'))
+        }
+      />
+      <AlternativeLoginMethods
+        callbackUrl={targetUrl}
+        onSelectSSO={() => setView('sso')}
+        onSelectMagicLink={() => setView('magicLink')}
+      />
+    </AuthPanel>
   );
 };

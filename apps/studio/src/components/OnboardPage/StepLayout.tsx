@@ -6,70 +6,47 @@ import { useIntlayer } from 'react-intlayer';
 
 type StepLayoutProps = {
   children?: ReactNode;
-  isSkippable?: boolean;
+  onGoToPreviousStep: () => void;
+  /** Without it, the next button submits the form around it. */
   onGoToNextStep?: () => void;
-  onGoToPreviousStep?: () => void;
-  onSkipStep?: () => void;
-  hideNextButton?: boolean;
 } & Pick<ButtonProps, 'disabled' | 'isLoading'>;
 
+/** Content of an onboarding step, then the buttons to move from it. */
 export const StepLayout: FC<StepLayoutProps> = ({
   children,
-  onGoToNextStep,
   onGoToPreviousStep,
-  isSkippable = false,
-  onSkipStep,
-  hideNextButton = false,
+  onGoToNextStep,
   ...props
 }) => {
-  const { nextStepButton, previousStepButton, skipButton } =
-    useIntlayer('step-layout');
+  const { nextStepButton, previousStepButton } = useIntlayer('step-layout');
 
   return (
     <>
       {children}
-      <div className="flex w-full flex-col gap-2 pt-10 pb-3">
-        <div className="flex w-full gap-4">
-          {onGoToPreviousStep && (
-            <FormButton
-              label={previousStepButton.label.value}
-              onClick={onGoToPreviousStep}
-              color="text"
-              variant="outline"
-              isFullWidth
-              Icon={ChevronLeft}
-            >
-              {previousStepButton.text}
-            </FormButton>
-          )}
-          {!hideNextButton && (
-            <FormButton
-              {...props}
-              label={nextStepButton.label.value}
-              onClick={onGoToNextStep}
-              type="submit"
-              color="text"
-              textAlign="center"
-              isFullWidth
-              IconRight={ChevronRight}
-            >
-              {nextStepButton.text}
-            </FormButton>
-          )}
-        </div>
-        {isSkippable && onSkipStep && (
-          <FormButton
-            label={skipButton.label.value}
-            onClick={onSkipStep}
-            color="text"
-            textAlign="center"
-            className="ms-auto"
-            variant="link"
-            IconRight={ChevronRight}
-          >
-            {skipButton.text}
-          </FormButton>
-        )}
+      <div className="flex w-full gap-3 pt-4">
+        <FormButton
+          label={previousStepButton.label.value}
+          onClick={onGoToPreviousStep}
+          color="text"
+          variant="outline"
+          isFullWidth
+          Icon={ChevronLeft}
+          textAlign="center"
+        >
+          {previousStepButton.text}
+        </FormButton>
+        <FormButton
+          {...props}
+          label={nextStepButton.label.value}
+          onClick={onGoToNextStep}
+          type={onGoToNextStep ? 'button' : 'submit'}
+          color="text"
+          textAlign="center"
+          isFullWidth
+          IconRight={ChevronRight}
+        >
+          {nextStepButton.text}
+        </FormButton>
       </div>
     </>
   );

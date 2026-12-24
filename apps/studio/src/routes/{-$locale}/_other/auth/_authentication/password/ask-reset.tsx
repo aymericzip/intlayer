@@ -1,4 +1,3 @@
-import { Container } from '@intlayer/design-system/container';
 import { App_Auth_AskResetPassword } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
@@ -7,13 +6,12 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { useIntlayer } from 'react-intlayer';
 import { AskResetPasswordForm } from '#components/Auth/AskResetPassword';
 
 export const Route = createFileRoute(
   '/{-$locale}/_other/auth/_authentication/password/ask-reset'
 )({
-  component: AskResetPasswordPage,
+  component: AskResetPasswordForm,
   loader: async ({ params }) => {
     const { locale } = params;
 
@@ -58,29 +56,3 @@ export const Route = createFileRoute(
     };
   },
 });
-
-function AskResetPasswordPage() {
-  const { title, title2, description } = useIntlayer('ask-reset-password-page');
-
-  return (
-    <>
-      <h1 className="hidden">{title}</h1>
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 p-5 md:p-10">
-        <Container
-          className="w-full max-w-md justify-center gap-16"
-          padding="xl"
-          roundedSize="3xl"
-          transparency="xs"
-          border={true}
-          borderColor="neutral"
-        >
-          <div className="flex flex-col gap-3 text-center">
-            <h2 className="text-2xl font-extrabold">{title2}</h2>
-            <span className="text-md text-neutral">{description}</span>
-          </div>
-          <AskResetPasswordForm />
-        </Container>
-      </div>
-    </>
-  );
-}

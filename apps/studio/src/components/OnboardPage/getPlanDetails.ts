@@ -1,25 +1,32 @@
 import { Period, Plans } from '#components/PricingPage/data.content';
-import { Steps } from './steps';
+import { getOnboardingSteps, Steps } from './steps';
+
+type RawPlanDetails = { step?: string; plan?: string; period?: string };
+
+export type PlanDetails = { step: Steps; plan: Plans; period: Period };
+
+/** Returns `value` when it is one of `values`, `fallback` otherwise. */
+const toKnownValue = <Value extends string>(
+  values: Value[],
+  value: string | undefined,
+  fallback: Value
+): Value => values.find((knownValue) => knownValue === value) ?? fallback;
 
 /**
- * Returns `value` when it is one of the enum's values, `fallback` otherwise,
- * so an unknown URL segment never leaves the onboarding flow empty.
+ * Reads the onboarding URL. An unknown or removed step, such as the former
+ * `password` one, starts again from the registration, which skips itself for
+ * a signed-in user.
  */
-const toEnumValue = <EnumValue extends string>(
-  enumObject: Record<string, EnumValue>,
-  value: string | undefined,
-  fallback: EnumValue
-): EnumValue =>
-  (Object.values(enumObject) as string[]).includes(value ?? '')
-    ? (value as EnumValue)
-    : fallback;
-
-export const getPlanDetails = (details: string[]) => {
-  const [step, plan, period] = details ?? [];
+export const getPlanDetails = (details: RawPlanDetails): PlanDetails => {
+  const plan = toKnownValue(Object.values(Plans), details.plan, Plans.Free);
 
   return {
-    step: toEnumValue(Steps, step, Steps.Registration),
-    plan: toEnumValue(Plans, plan, Plans.Free),
-    period: toEnumValue(Period, period, Period.Monthly),
+    step: toKnownValue(
+      getOnboardingSteps(plan),
+      details.step,
+      Steps.Registration
+    ),
+    plan,
+    period: toKnownValue(Object.values(Period), details.period, Period.Monthly),
   };
 };

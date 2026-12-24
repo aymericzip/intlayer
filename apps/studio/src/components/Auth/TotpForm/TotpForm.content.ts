@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const totpFormContent = {
   key: 'totp-form',
   content: {
+    useBackupCode: t({
+      en: 'Use a backup code',
+      ar: 'استخدام رمز احتياطي',
+      de: 'Backup-Code verwenden',
+      'en-GB': 'Use a backup code',
+      es: 'Usar un código de respaldo',
+      fr: 'Utiliser un code de secours',
+      'he-IL': 'שימוש בקוד גיבוי',
+      hi: 'बैकअप कोड इस्तेमाल करें',
+      id: 'Gunakan kode cadangan',
+      it: 'Usa un codice di backup',
+      ja: 'バックアップコードを使う',
+      ko: '백업 코드 사용',
+      pl: 'Użyj kodu zapasowego',
+      pt: 'Usar um código de backup',
+      ru: 'Использовать резервный код',
+      tr: 'Yedek kod kullan',
+      uk: 'Використати резервний код',
+      vi: 'Dùng mã dự phòng',
+      zh: '使用备用代码',
+    }),
     codeLabel: t({
       en: 'Code',
       ar: 'رمز',

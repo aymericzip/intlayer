@@ -1,0 +1,80 @@
+import { type Dictionary, insert, t } from 'intlayer';
+
+const setPasswordByEmailContent = {
+  key: 'set-password-by-email',
+  content: {
+    title: t({
+      en: 'Set a password',
+      ar: 'تعيين كلمة مرور',
+      de: 'Passwort festlegen',
+      'en-GB': 'Set a password',
+      es: 'Definir una contraseña',
+      fr: 'Définir un mot de passe',
+      'he-IL': 'הגדרת סיסמה',
+      hi: 'पासवर्ड सेट करें',
+      id: 'Atur kata sandi',
+      it: 'Imposta una password',
+      ja: 'パスワードを設定',
+      ko: '비밀번호 설정',
+      pl: 'Ustaw hasło',
+      pt: 'Definir uma senha',
+      ru: 'Задать пароль',
+      tr: 'Şifre belirle',
+      uk: 'Встановити пароль',
+      vi: 'Đặt mật khẩu',
+      zh: '设置密码',
+    }),
+    description: insert(
+      t({
+        en: 'Your account has no password yet. We can send {{email}} a link to set one.',
+        ar: 'ليس لحسابك كلمة مرور بعد. يمكننا إرسال رابط لتعيينها إلى {{email}}.',
+        de: 'Ihr Konto hat noch kein Passwort. Wir können einen Link zum Festlegen an {{email}} senden.',
+        'en-GB':
+          'Your account has no password yet. We can send {{email}} a link to set one.',
+        es: 'Tu cuenta aún no tiene contraseña. Podemos enviar a {{email}} un enlace para definirla.',
+        fr: 'Votre compte n’a pas encore de mot de passe. Nous pouvons envoyer à {{email}} un lien pour en définir un.',
+        'he-IL':
+          'לחשבון שלכם אין עדיין סיסמה. נוכל לשלוח אל {{email}} קישור להגדרתה.',
+        hi: 'आपके खाते का अभी कोई पासवर्ड नहीं है। हम {{email}} पर इसे सेट करने का लिंक भेज सकते हैं।',
+        id: 'Akun Anda belum memiliki kata sandi. Kami dapat mengirim tautan untuk mengaturnya ke {{email}}.',
+        it: 'Il tuo account non ha ancora una password. Possiamo inviare a {{email}} un link per impostarla.',
+        ja: 'アカウントにはまだパスワードがありません。{{email}} に設定用リンクを送信できます。',
+        ko: '계정에 아직 비밀번호가 없습니다. {{email}}(으)로 설정 링크를 보내드릴 수 있습니다.',
+        pl: 'Twoje konto nie ma jeszcze hasła. Możemy wysłać na {{email}} link do jego ustawienia.',
+        pt: 'Sua conta ainda não tem senha. Podemos enviar para {{email}} um link para defini-la.',
+        ru: 'У вашего аккаунта ещё нет пароля. Мы можем отправить на {{email}} ссылку, чтобы его задать.',
+        tr: 'Hesabınızın henüz şifresi yok. {{email}} adresine şifre belirleme bağlantısı gönderebiliriz.',
+        uk: 'Ваш обліковий запис ще не має пароля. Ми можемо надіслати на {{email}} посилання, щоб його встановити.',
+        vi: 'Tài khoản của bạn chưa có mật khẩu. Chúng tôi có thể gửi liên kết đặt mật khẩu đến {{email}}.',
+        zh: '您的账户还没有密码。我们可以向 {{email}} 发送设置链接。',
+      })
+    ),
+    sendLink: t({
+      en: 'Email me a link',
+      ar: 'أرسل لي رابطًا',
+      de: 'Link per E-Mail senden',
+      'en-GB': 'Email me a link',
+      es: 'Enviarme un enlace',
+      fr: 'M’envoyer un lien',
+      'he-IL': 'שלחו לי קישור',
+      hi: 'मुझे लिंक ईमेल करें',
+      id: 'Kirimi saya tautan',
+      it: 'Inviami un link',
+      ja: 'リンクをメールで受け取る',
+      ko: '이메일로 링크 받기',
+      pl: 'Wyślij mi link',
+      pt: 'Enviar-me um link',
+      ru: 'Отправить мне ссылку',
+      tr: 'Bana bağlantı gönder',
+      uk: 'Надіслати мені посилання',
+      vi: 'Gửi cho tôi liên kết',
+      zh: '给我发送链接',
+    }),
+  },
+  title: 'Set a password by email',
+  description:
+    'Shown to accounts created with a provider such as GitHub, which have no password yet.',
+  tags: ['authentication', 'password'],
+} satisfies Dictionary;
+
+export default setPasswordByEmailContent;

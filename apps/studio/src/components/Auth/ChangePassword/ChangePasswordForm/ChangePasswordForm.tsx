@@ -1,14 +1,17 @@
 import { useUser } from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
 import {
   Form,
   FormButton,
-  FormInput,
+  FormCheckbox,
   FormInputPassword,
   useForm,
-  useFormState,
 } from '@intlayer/design-system/form';
+import { ModalActions } from '@intlayer/design-system/modal';
+import { App_Auth_AskResetPassword_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
 import {
   type ChangePassword,
   useChangePasswordSchema,
@@ -16,85 +19,87 @@ import {
 
 type ChangePasswordFormProps = {
   onSubmitSuccess: (data: ChangePassword) => Promise<void> | void;
-  onSubmitError?: (error: Error) => void;
 };
 
 export const ChangePasswordForm: FC<ChangePasswordFormProps> = ({
   onSubmitSuccess,
-  onSubmitError,
 }) => {
   const {
     currentPasswordInput,
     newPasswordInput,
-    confirmPasswordInput,
+    signOutOtherDevices,
     changePasswordButton,
   } = useIntlayer('change-password-schema');
+  const { minimumLength } = useIntlayer('password-rule');
+  const { forgotPasswordLink } = useIntlayer('sign-in');
   const { user } = useUser();
-  const ChangePasswordSchema = useChangePasswordSchema();
-
-  const form = useForm(ChangePasswordSchema);
-  const { isValid } = useFormState(form);
+  const { goToAuthPage } = useAuthNavigation();
+  const form = useForm(useChangePasswordSchema());
 
   return (
     <Form
+      isSubmittedOnEnter
       onSubmitSuccess={onSubmitSuccess}
-      onSubmitError={onSubmitError}
       autoComplete
-      className="gap-y-0"
+      method="post"
+      className="gap-y-3"
       form={form}
     >
-      <div className="flex flex-col gap-y-6">
-        <FormInput
-          id="change-password-email"
-          name="email"
-          value={user?.email ?? ''}
-          autoComplete="email"
-          disabled
-          hidden
-          layoutClassName="hidden"
-        />
-        <FormInputPassword
-          name="currentPassword"
-          label={currentPasswordInput.label.value}
-          placeholder={currentPasswordInput.placeholder.value}
-          autoComplete="current-password"
-          isRequired
-        />
-        <FormInputPassword
-          name="newPassword"
-          label={newPasswordInput.label.value}
-          placeholder={newPasswordInput.placeholder.value}
-          autoComplete="new-password"
-          isRequired
-        />
-        <FormInputPassword
-          name="newPasswordConfirmation"
-          label={confirmPasswordInput.label.value}
-          placeholder={confirmPasswordInput.placeholder.value}
-          autoComplete="new-password"
-          isRequired
-        />
-        <FormInput
-          type="text"
-          name="email"
-          id="change-password-email"
-          value={user?.email ?? ''}
-          autoComplete="username email"
-          disabled
-          hidden
-          className="hidden"
-        />
-      </div>
-
-      <FormButton
-        className="w-full"
-        type="submit"
+      {/* Tells password managers which account the new password is for */}
+      <input
+        type="text"
+        name="username"
+        autoComplete="username"
+        value={user?.email ?? ''}
+        readOnly
+        hidden
+      />
+      <FormInputPassword
+        name="currentPassword"
+        layoutClassName="px-0"
+        label={currentPasswordInput.label}
+        placeholder={currentPasswordInput.placeholder.value}
+        autoComplete="current-password"
+        minLength={1}
+        isRequired
+      />
+      <Button
+        variant="link"
         color="text"
-        disabled={!isValid}
-        label={changePasswordButton.ariaLabel.value}
+        size="sm"
+        className="ms-auto"
+        label={forgotPasswordLink.ariaLabel.value}
+        onClick={() =>
+          goToAuthPage(App_Auth_AskResetPassword_Path, user?.email)
+        }
       >
-        {changePasswordButton.text.value}
-      </FormButton>
+        {forgotPasswordLink.text}
+      </Button>
+      <FormInputPassword
+        name="newPassword"
+        layoutClassName="px-0"
+        label={newPasswordInput.label}
+        description={minimumLength}
+        placeholder={newPasswordInput.placeholder.value}
+        autoComplete="new-password"
+        isRequired
+      />
+      <FormCheckbox
+        name="revokeOtherSessions"
+        layoutClassName="px-0"
+        color="text"
+        size="sm"
+        inputLabel={signOutOtherDevices}
+      />
+      <ModalActions>
+        <FormButton
+          type="submit"
+          color="text"
+          label={changePasswordButton.ariaLabel.value}
+        >
+          {changePasswordButton.text}
+        </FormButton>
+      </ModalActions>
     </Form>
   );
 };

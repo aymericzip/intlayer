@@ -4,6 +4,7 @@ import {
   useVerifyTotp,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { CopyButton } from '@intlayer/design-system/copy-button';
 import {
   Form,
   FormButton,
@@ -12,7 +13,7 @@ import {
   useForm,
   useFormState,
 } from '@intlayer/design-system/form';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -35,9 +36,10 @@ export const EnableTwoFactor: FC = () => {
   const { enableButton, modal, qrCode, backupCodes } =
     useIntlayer('two-factor-auth');
   const { revalidateSession } = useSession();
-  const { mutate: enableTwoFactor, isPending: isEnablingTwoFactor } =
+  const { mutateAsync: enableTwoFactor, isPending: isEnablingTwoFactor } =
     useEnableTwoFactor();
-  const { mutate: verifyTotp, isPending: isVerifyingTotp } = useVerifyTotp();
+  const { mutateAsync: verifyTotp, isPending: isVerifyingTotp } =
+    useVerifyTotp();
   const [modalType, setModalType] = useState<ModalType>(null);
   const [twoFactorData, setTwoFactorData] = useState<TwoFactorData | null>(
     null
@@ -63,41 +65,24 @@ export const EnableTwoFactor: FC = () => {
     form.reset();
   };
 
-  const handleSubmit = async (data: TwoFactorAuthForm) => {
-    return new Promise<void>((resolve, reject) => {
-      enableTwoFactor(
-        { password: data.password },
-        {
-          onSuccess: (result: any) => {
-            if (result.data) {
-              setTwoFactorData({
-                totpURI: result.data.totpURI,
-                backupCodes: result.data.backupCodes,
-              });
-              setModalType('qrcode');
-              form.reset();
-              resolve();
-            } else {
-              reject();
-            }
-          },
-          onError: () => {
-            reject();
-          },
-        }
-      );
-    });
+  const handleSubmit = async ({ password }: TwoFactorAuthForm) => {
+    const { data } = await enableTwoFactor({ password });
+
+    // better-auth resolves on a wrong password, without `data`
+    if (!data || !('totpURI' in data)) return;
+
+    setTwoFactorData({ totpURI: data.totpURI, backupCodes: data.backupCodes });
+    setModalType('qrcode');
+    form.reset();
   };
 
-  const handleVerifyCode = (code: string) => {
-    verifyTotp(
-      { code },
-      {
-        onSuccess: () => {
-          setModalType('backupCodes');
-        },
-      }
-    );
+  const handleVerifyCode = async (code: string) => {
+    if (isVerifyingTotp) return;
+
+    const result = await verifyTotp({ code });
+
+    // The backup codes only work once a code proved that the app is set up
+    if (!result.error) setModalType('backupCodes');
   };
 
   const handleBackupCodesDone = () => {
@@ -128,59 +113,43 @@ export const EnableTwoFactor: FC = () => {
 
     if (modalType === 'enable') {
       return (
-        <div className="mt-6 flex w-full flex-col gap-6">
-          <p className="text-sm text-neutral">{modal.enable.description}</p>
+        <Form
+          onSubmitSuccess={handleSubmit}
+          className="flex w-full flex-col"
+          form={form}
+        >
+          <FormInputPassword
+            name="password"
+            id="enable-two-factor-password"
+            autoComplete="current-password"
+            placeholder={modal.passwordPlaceholder.value}
+            isRequired
+            autoFocus
+          />
 
-          <Form
-            onSubmitSuccess={handleSubmit}
-            className="mt-4 flex flex-col gap-4"
-            form={form}
-          >
-            <FormInputPassword
-              name="password"
-              id="enable-two-factor-password"
-              autoComplete="current-password"
-              placeholder={modal.passwordPlaceholder.value}
-              isRequired
-              autoFocus
-            />
-
-            <div className="flex gap-3">
-              <Button
-                onClick={handleCloseModal}
-                color="text"
-                variant="outline"
-                disabled={isEnablingTwoFactor || isSubmitting}
-                label={modal.cancelButton.value}
-                className="flex-1"
-              >
-                {modal.cancelButton}
-              </Button>
-              <FormButton
-                type="submit"
-                color="text"
-                isLoading={isEnablingTwoFactor}
-                disabled={isEnablingTwoFactor}
-                label={modal.confirmButton.value}
-                className="flex-1"
-              >
-                {modal.confirmButton}
-              </FormButton>
-            </div>
-          </Form>
-        </div>
+          <ModalActions isCancelDisabled={isEnablingTwoFactor || isSubmitting}>
+            <FormButton
+              type="submit"
+              color="text"
+              isLoading={isEnablingTwoFactor}
+              label={modal.confirmButton.value}
+            >
+              {modal.confirmButton}
+            </FormButton>
+          </ModalActions>
+        </Form>
       );
     }
 
     return null;
   };
 
-  const getModalTitle = () => {
-    if (modalType === 'qrcode') return qrCode.title.value;
-    if (modalType === 'backupCodes') return backupCodes.title.value;
-    if (modalType === 'enable') return modal.enable.title.value;
-    return '';
-  };
+  const { title, description } =
+    modalType === 'qrcode'
+      ? qrCode
+      : modalType === 'backupCodes'
+        ? backupCodes
+        : modal.enable;
 
   return (
     <>
@@ -195,13 +164,10 @@ export const EnableTwoFactor: FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        title={getModalTitle()}
+        title={title}
+        description={description}
         hasCloseButton={modalType !== 'backupCodes'}
-        padding="lg"
-        className="max-h-[80vh]"
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
+        padding="md"
       >
         {renderModalContent()}
       </Modal>
@@ -212,57 +178,61 @@ export const EnableTwoFactor: FC = () => {
 // QR Code Verification Component
 const QRCodeVerification: FC<{
   data: TwoFactorData;
-  onVerify: (code: string) => void;
+  onVerify: (code: string) => Promise<void>;
   isVerifying: boolean;
 }> = ({ data, onVerify, isVerifying }) => {
   const { qrCode } = useIntlayer('two-factor-auth');
   const TwoFactorAuthOTPSchema = useTwoFactorAuthOTPSchema();
   const form = useForm(TwoFactorAuthOTPSchema);
 
-  const handleSubmit = (data: TwoFactorAuthOTPSchema) => {
-    onVerify(data.code);
-  };
+  const handleSubmit = ({ code }: TwoFactorAuthOTPSchema) => onVerify(code);
+  const manualKey = new URL(data.totpURI).searchParams.get('secret');
 
   return (
-    <div className="mt-6 flex w-full flex-col gap-6">
-      <p className="m-auto max-w-sm text-sm text-neutral">
-        {qrCode.description}
-      </p>
+    <Form
+      form={form}
+      onSubmitSuccess={handleSubmit}
+      autoComplete
+      className="flex flex-col gap-4"
+    >
+      <div className="mx-auto w-fit items-center justify-center rounded-lg bg-white p-4">
+        <QRCode size={200} value={data.totpURI} />
+      </div>
 
-      <Form
-        form={form}
-        onSubmitSuccess={handleSubmit}
-        autoComplete
-        className="flex flex-col gap-4"
-      >
-        <div className="mx-auto w-fit items-center justify-center rounded-lg bg-white p-4">
-          <QRCode size={256} value={data.totpURI} />
+      {manualKey && (
+        <div className="flex flex-col gap-1 text-center text-sm text-neutral">
+          {qrCode.manualKey}
+          <code className="wrap-anywhere text-text select-all" dir="ltr">
+            {manualKey}
+          </code>
         </div>
+      )}
 
-        <div className="m-auto my-6 flex max-w-sm flex-col gap-2">
-          <label htmlFor="verification-code" className="text-sm font-medium">
-            {qrCode.codeLabel}
-          </label>
-          <FormOTP
-            id="verification-code"
-            name="code"
-            type="text"
-            placeholder={qrCode.codePlaceholder.value}
-            maxLength={6}
-          />
-        </div>
+      <div className="m-auto my-2 flex max-w-sm flex-col gap-2">
+        <label htmlFor="verification-code" className="text-sm font-medium">
+          {qrCode.codeLabel}
+        </label>
+        <FormOTP
+          id="verification-code"
+          name="code"
+          type="text"
+          placeholder={qrCode.codePlaceholder.value}
+          maxLength={6}
+          onComplete={onVerify}
+        />
+      </div>
 
+      <ModalActions className="mt-0">
         <FormButton
           type="submit"
           color="text"
           isLoading={isVerifying}
           label={qrCode.submitButton.value}
-          className="w-full"
         >
           {qrCode.submitButton}
         </FormButton>
-      </Form>
-    </div>
+      </ModalActions>
+    </Form>
   );
 };
 
@@ -274,28 +244,37 @@ const BackupCodesDisplay: FC<{
   const { backupCodes } = useIntlayer('two-factor-auth');
 
   return (
-    <div className="mt-6 flex w-full flex-col gap-6">
-      <p className="text-sm text-neutral">{backupCodes.description}</p>
-
-      <div className="m-auto grid max-w-sm grid-cols-2 gap-3 rounded-lg p-4">
+    <div className="flex w-full flex-col">
+      <div className="m-auto grid max-w-sm grid-cols-2 gap-2">
         {codes.map((code) => (
           <div
             key={code}
-            className="rounded-md bg-neutral/20 px-3 py-2 font-mono text-sm"
+            dir="ltr"
+            className="bg-neutral/10 px-3 py-2 font-mono text-sm"
           >
             {code}
           </div>
         ))}
       </div>
 
-      <Button
-        onClick={onDone}
-        color="text"
-        label={backupCodes.doneButton.value}
-        className="w-full"
-      >
-        {backupCodes.doneButton}
-      </Button>
+      <ModalActions hasCancelButton={false}>
+        <CopyButton
+          content={codes.join('\n')}
+          color="text"
+          variant="outline"
+          label={backupCodes.copyButton.value}
+        >
+          {backupCodes.copyButton}
+        </CopyButton>
+        <FormButton
+          type="submit"
+          onClick={onDone}
+          color="text"
+          label={backupCodes.doneButton.value}
+        >
+          {backupCodes.doneButton}
+        </FormButton>
+      </ModalActions>
     </div>
   );
 };

@@ -3,7 +3,6 @@ import {
   FormButton,
   FormInputPassword,
   useForm,
-  useFormState,
 } from '@intlayer/design-system/form';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -14,53 +13,43 @@ import {
 
 type DefinePasswordFormProps = {
   onSubmitSuccess: (data: DefinePassword) => Promise<void> | void;
-  onSubmitError?: (error: Error) => void;
 };
 
 export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({
   onSubmitSuccess,
-  onSubmitError,
 }) => {
-  const { newPasswordInput, confirmPasswordInput, definePasswordButton } =
-    useIntlayer('define-password-schema');
-  const DefinePasswordSchema = useDefinePasswordSchema();
-
-  const form = useForm(DefinePasswordSchema);
-  const { isValid } = useFormState(form);
+  const { newPasswordInput, definePasswordButton } = useIntlayer(
+    'define-password-schema'
+  );
+  const { minimumLength } = useIntlayer('password-rule');
+  const form = useForm(useDefinePasswordSchema());
 
   return (
     <Form
+      isSubmittedOnEnter
       onSubmitSuccess={onSubmitSuccess}
-      onSubmitError={onSubmitError}
       autoComplete
-      className="gap-y-0"
+      method="post"
+      className="gap-y-3"
       form={form}
     >
-      <div className="flex flex-col gap-y-6">
-        <FormInputPassword
-          name="newPassword"
-          label={newPasswordInput.label.value}
-          placeholder={newPasswordInput.placeholder.value}
-          autoComplete="new-password"
-          isRequired
-        />
-        <FormInputPassword
-          name="newPasswordConfirmation"
-          label={confirmPasswordInput.label.value}
-          placeholder={confirmPasswordInput.placeholder.value}
-          autoComplete="new-password"
-          isRequired
-        />
-      </div>
-
+      <FormInputPassword
+        name="newPassword"
+        layoutClassName="px-0"
+        label={newPasswordInput.label}
+        description={minimumLength}
+        placeholder={newPasswordInput.placeholder.value}
+        autoComplete="new-password"
+        isRequired
+        autoFocus
+      />
       <FormButton
-        className="mt-4 w-full"
+        isFullWidth
         type="submit"
         color="text"
-        disabled={!isValid}
         label={definePasswordButton.ariaLabel.value}
       >
-        {definePasswordButton.text.value}
+        {definePasswordButton.text}
       </FormButton>
     </Form>
   );

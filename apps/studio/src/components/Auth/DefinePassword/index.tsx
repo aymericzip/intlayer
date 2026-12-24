@@ -1,63 +1,101 @@
-import { useResetPassword } from '@intlayer/design-system/api';
+import { useResetPassword, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { App_Home_Path } from '@intlayer/design-system/routes';
-import { useToast } from '@intlayer/design-system/toaster';
-import { useSearch } from '@tanstack/react-router';
-import { Check } from 'lucide-react';
-import type { FC } from 'react';
+import {
+  App_Auth_AskResetPassword_Path,
+  App_Auth_SignIn_Path,
+  App_Home_Path,
+} from '@intlayer/design-system/routes';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
+import { AuthPanel } from '../AuthPanel';
 import { DefinePasswordForm as DefinePasswordFormUI } from './DefinePasswordForm';
 import type { DefinePassword } from './DefinePasswordForm/useDefinePasswordSchema';
 
 type DefinePasswordFormProps = {
-  callbackUrl?: string;
+  /** Token of the reset link, missing when the backend refused the link. */
+  token?: string;
 };
 
-export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({
-  callbackUrl = App_Home_Path,
-}) => {
-  const navigate = useLocalizedNavigate();
-  const { toast } = useToast();
-  const { mutate: resetPassword, isSuccess } = useResetPassword();
-  const { goToLoginButton } = useIntlayer('define-password-form');
-  const search = useSearch({ strict: false }) as any;
-  const token = search.token;
+type DefinePasswordStatus = 'editing' | 'expired' | 'done';
 
-  const onSubmitSuccess = ({ newPassword }: DefinePassword) => {
-    if (!token) {
-      toast({
-        title: 'Error',
-        description: 'Token is required',
-        variant: 'error',
-      });
-      return;
+/** Chooses a new password from a reset link. */
+export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({ token }) => {
+  const { goToAuthPage } = useAuthNavigation();
+  const { session } = useSession();
+  const { mutateAsync: resetPassword } = useResetPassword();
+  const { title, description } = useIntlayer('reset-password-page');
+  const { loginButton } = useIntlayer('sign-in');
+  const {
+    doneTitle,
+    doneDescription,
+    expiredTitle,
+    expiredDescription,
+    requestNewLink,
+    goToLoginButton,
+  } = useIntlayer('define-password-form');
+  const [status, setStatus] = useState<DefinePasswordStatus>(
+    token ? 'editing' : 'expired'
+  );
+
+  const handleSubmit = async ({ newPassword }: DefinePassword) => {
+    const result = await resetPassword({ newPassword, token });
+
+    if (!result.error) {
+      setStatus('done');
+    } else if (result.error.code === 'INVALID_TOKEN') {
+      setStatus('expired');
     }
-
-    resetPassword({
-      newPassword,
-      token: token,
-    });
   };
 
-  if (isSuccess) {
+  if (status === 'expired') {
     return (
-      <>
-        <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
-          <Check className="text-success" size={50} />
-        </div>
+      <AuthPanel
+        glyph="clock"
+        title={expiredTitle}
+        description={expiredDescription}
+        isTitleFocused
+      >
         <Button
-          label={goToLoginButton.text.value}
           color="text"
-          Icon={Check}
-          onClick={() => navigate({ to: callbackUrl as any })}
           isFullWidth
+          label={requestNewLink.value}
+          onClick={() => goToAuthPage(App_Auth_AskResetPassword_Path)}
         >
-          {goToLoginButton.text}
+          {requestNewLink}
         </Button>
-      </>
+      </AuthPanel>
     );
   }
 
-  return <DefinePasswordFormUI onSubmitSuccess={onSubmitSuccess} />;
+  if (status === 'done') {
+    // Already signed in when the link was asked for from the profile
+    const action = session?.user ? goToLoginButton : loginButton;
+
+    return (
+      <AuthPanel
+        glyph="check"
+        title={doneTitle}
+        description={doneDescription}
+        isTitleFocused
+      >
+        <Button
+          label={action.ariaLabel.value}
+          color="text"
+          isFullWidth
+          onClick={() =>
+            goToAuthPage(session?.user ? App_Home_Path : App_Auth_SignIn_Path)
+          }
+        >
+          {action.text}
+        </Button>
+      </AuthPanel>
+    );
+  }
+
+  return (
+    <AuthPanel glyph="lock" title={title} description={description}>
+      <DefinePasswordFormUI onSubmitSuccess={handleSubmit} />
+    </AuthPanel>
+  );
 };

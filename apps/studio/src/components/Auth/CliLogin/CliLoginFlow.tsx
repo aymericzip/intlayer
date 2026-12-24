@@ -8,7 +8,6 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { H2, H3 } from '@intlayer/design-system/headers';
 import { HideShow } from '@intlayer/design-system/hide-show';
-import { LanguageBackground } from '@intlayer/design-system/language-background';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { ArrowLeft, Check, Clock, KeyRound, Plus } from 'lucide-react';
@@ -19,6 +18,7 @@ import { ProjectDropdown } from '#components/Dashboard/DashboardNavbar/ProjectDr
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
 import { AccessKeyCreationForm } from '#components/Dashboard/ProjectForm/AccessKey/AccessKeyCreationForm';
 import { ProjectList } from '#components/Dashboard/ProjectForm/ProjectList';
+import { AuthLayout } from '../AuthPanel';
 import { SignInForm } from '../SignIn';
 import { CliAccountSelector } from './CliAccountSelector';
 import { CliProjectQuickCreate } from './CliProjectQuickCreate';
@@ -91,13 +91,8 @@ const AccessKeySelector: FC<{
       <Modal
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
-        hasCloseButton
         padding="md"
-        roundedSize="2xl"
-        isScrollable
-        border
-        borderColor="neutral"
-        title={createAccessKey.label.value}
+        title={createAccessKey.label}
       >
         <AccessKeyCreationForm
           onAccessKeyCreated={(response) => {
@@ -416,8 +411,25 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
 
   return (
     <Loader isLoading={isLoading}>
-      <LanguageBackground>
-        <div className="mt-10 flex flex-1 flex-col items-center justify-center">
+      <AuthLayout>
+        {currentStep === 'login' ? (
+          <>
+            <SignInForm title={loginTitle} callbackUrl={callbackUrl} />
+            {isSigningInAnotherAccount && (
+              <Button
+                className="mt-4"
+                color="text"
+                variant="link"
+                size="sm"
+                Icon={ArrowLeft}
+                label={accountSelector.backToAccounts.value}
+                onClick={() => setSignInFromSessionId(null)}
+              >
+                {accountSelector.backToAccounts}
+              </Button>
+            )}
+          </>
+        ) : (
           <Container
             className="w-full max-w-2xl"
             roundedSize="4xl"
@@ -425,8 +437,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
             border
             borderColor="neutral"
           >
-            {currentStep !== 'login' &&
-              currentStep !== 'account' &&
+            {currentStep !== 'account' &&
               (session?.organization || session?.project) && (
                 <div className="z-10 mb-6 border-b border-dotted border-neutral/20 p-2 pb-6">
                   <H2 className="mb-5">{context}</H2>
@@ -446,24 +457,6 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
                   </Container>
                 </div>
               )}
-            {currentStep === 'login' && (
-              <>
-                <H2 className="mb-5">{loginTitle}</H2>
-                <SignInForm callbackUrl={callbackUrl} />
-                {isSigningInAnotherAccount && (
-                  <Button
-                    className="mt-4 w-full"
-                    color="text"
-                    variant="link"
-                    Icon={ArrowLeft}
-                    label={accountSelector.backToAccounts.value}
-                    onClick={() => setSignInFromSessionId(null)}
-                  >
-                    {accountSelector.backToAccounts}
-                  </Button>
-                )}
-              </>
-            )}
             {currentStep === 'account' && userId && sessionId && (
               <CliAccountSelector
                 onConfirm={() => setConfirmedUserId(userId)}
@@ -508,8 +501,8 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
               </div>
             )}
           </Container>
-        </div>
-      </LanguageBackground>
+        )}
+      </AuthLayout>
     </Loader>
   );
 };

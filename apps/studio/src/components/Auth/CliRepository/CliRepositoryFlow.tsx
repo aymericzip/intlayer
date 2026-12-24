@@ -3,7 +3,6 @@ import type { RepositoryConnection } from '@intlayer/backend-contract/project';
 import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { H2 } from '@intlayer/design-system/headers';
-import { LanguageBackground } from '@intlayer/design-system/language-background';
 import { Loader } from '@intlayer/design-system/loader';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -12,6 +11,7 @@ import { ProjectDropdown } from '#components/Dashboard/DashboardNavbar/ProjectDr
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
 import { ProjectList } from '#components/Dashboard/ProjectForm/ProjectList';
 import type { DetectedRepository } from '#components/Dashboard/ProjectForm/RepositoryLink/types';
+import { AuthLayout } from '../AuthPanel';
 import { SignInForm } from '../SignIn';
 import { CliRepositorySetup } from './CliRepositorySetup';
 
@@ -99,8 +99,10 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
 
   return (
     <Loader isLoading={session === undefined}>
-      <LanguageBackground>
-        <div className="mt-10 flex flex-1 flex-col items-center justify-center">
+      <AuthLayout>
+        {currentStep === 'login' ? (
+          <SignInForm title={signInTitle} callbackUrl={callbackUrl} />
+        ) : (
           <Container
             className="w-full max-w-2xl"
             roundedSize="4xl"
@@ -108,31 +110,24 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
             border
             borderColor="neutral"
           >
-            {currentStep !== 'login' &&
-              (session?.organization || session?.project) && (
-                <div className="z-10 mb-6 border-b border-dotted border-neutral/20 p-2 pb-6">
-                  <H2 className="mb-5">{context}</H2>
-                  <Container
-                    className="z-10 me-auto w-fit flex-row items-center gap-2 p-2"
-                    border
-                    borderColor="text"
-                    roundedSize="2xl"
-                  >
-                    {session?.organization && <OrganizationDropdown />}
-                    {session?.project && (
-                      <>
-                        <span className="text-neutral">/</span>
-                        <ProjectDropdown />
-                      </>
-                    )}
-                  </Container>
-                </div>
-              )}
-            {currentStep === 'login' && (
-              <>
-                <H2 className="mb-5">{signInTitle}</H2>
-                <SignInForm callbackUrl={callbackUrl} />
-              </>
+            {(session?.organization || session?.project) && (
+              <div className="z-10 mb-6 border-b border-dotted border-neutral/20 p-2 pb-6">
+                <H2 className="mb-5">{context}</H2>
+                <Container
+                  className="z-10 me-auto w-fit flex-row items-center gap-2 p-2"
+                  border
+                  borderColor="text"
+                  roundedSize="2xl"
+                >
+                  {session?.organization && <OrganizationDropdown />}
+                  {session?.project && (
+                    <>
+                      <span className="text-neutral">/</span>
+                      <ProjectDropdown />
+                    </>
+                  )}
+                </Container>
+              </div>
             )}
             {currentStep === 'org' && (
               <div className="flex flex-col gap-5">
@@ -157,8 +152,8 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
               />
             )}
           </Container>
-        </div>
-      </LanguageBackground>
+        )}
+      </AuthLayout>
     </Loader>
   );
 };

@@ -1,130 +1,111 @@
 import { useChangePassword, useUser } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Home_Path } from '@intlayer/design-system/routes';
-import { Check } from 'lucide-react';
-import type { FC } from 'react';
-import { useState } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { AuthPanel } from '../AuthPanel';
+import { SetPasswordByEmail } from '../SetPasswordByEmail';
 import { ChangePasswordForm as ChangePasswordFormUI } from './ChangePasswordForm';
 import type { ChangePassword } from './ChangePasswordForm/useChangePasswordSchema';
+import { useHasPassword } from './useHasPassword';
 
-/** Drops the form-only confirmation field before calling better-auth. */
-const toChangePasswordBody = ({
-  currentPassword,
-  newPassword,
-}: ChangePassword) => ({ currentPassword, newPassword });
-
-type ChangePasswordFormProps = {
-  callbackUrl?: string;
-};
-
-export const ChangePasswordForm: FC<ChangePasswordFormProps> = ({
-  callbackUrl = App_Home_Path,
-}) => {
+/** Changes the password of the signed-in user, on its own page. */
+export const ChangePasswordForm: FC = () => {
   const navigate = useLocalizedNavigate();
   const { user } = useUser();
-  const { mutate: changePassword, data: changePasswordResult } =
-    useChangePassword();
-  // better-auth resolves (never throws) on failure, with `error` set
-  const isSuccess = Boolean(
-    changePasswordResult && !changePasswordResult.error
-  );
+  const hasPassword = useHasPassword();
+  const { mutateAsync: changePassword } = useChangePassword();
+  const [isDone, setIsDone] = useState(false);
+  const { title } = useIntlayer('change-password-page');
+  const { title: setPasswordTitle } = useIntlayer('set-password-by-email');
   const { goToLoginButton } = useIntlayer('change-password-form');
+  const { doneTitle, doneDescription } = useIntlayer('define-password-form');
 
   if (!user) return null;
 
-  if (isSuccess) {
+  if (hasPassword === undefined) return <Loader />;
+
+  if (!hasPassword) {
     return (
-      <>
-        <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
-          <Check className="text-success" size={50} />
-        </div>
-        <Button
-          label={goToLoginButton.text.value}
-          color="text"
-          Icon={Check}
-          onClick={() => navigate({ to: callbackUrl as any })}
-          isFullWidth
-        >
-          {goToLoginButton.text}
-        </Button>
-      </>
+      <AuthPanel glyph="lock" title={setPasswordTitle}>
+        <SetPasswordByEmail />
+      </AuthPanel>
     );
   }
 
+  if (isDone) {
+    return (
+      <AuthPanel
+        glyph="check"
+        title={doneTitle}
+        description={doneDescription}
+        isTitleFocused
+      >
+        <Button
+          label={goToLoginButton.ariaLabel.value}
+          color="text"
+          isFullWidth
+          onClick={() => navigate({ to: App_Home_Path })}
+        >
+          {goToLoginButton.text}
+        </Button>
+      </AuthPanel>
+    );
+  }
+
+  const handleSubmit = async (data: ChangePassword) => {
+    // better-auth resolves on failure, with `error` set
+    const result = await changePassword(data);
+
+    if (!result.error) setIsDone(true);
+  };
+
   return (
-    <ChangePasswordFormUI
-      onSubmitSuccess={(data) => changePassword(toChangePasswordBody(data))}
-    />
+    <AuthPanel glyph="lock" title={title}>
+      <ChangePasswordFormUI onSubmitSuccess={handleSubmit} />
+    </AuthPanel>
   );
 };
 
 type ChangePasswordModalProps = {
-  isOpen?: boolean;
-  onClose?: () => void;
+  isOpen: boolean;
+  onClose: () => void;
 };
 
+/** Changes the password, or sets a first one, without leaving the page. */
 export const ChangePasswordModal: FC<ChangePasswordModalProps> = ({
-  isOpen: isOpenProp,
-  onClose: onCloseProp,
+  isOpen,
+  onClose,
 }) => {
-  const [isOpenInternal, setIsOpenInternal] = useState(false);
-  const isControlled = isOpenProp !== undefined;
-  const isOpen = isControlled ? isOpenProp : isOpenInternal;
-
-  const { user } = useUser();
-  const { mutate: changePassword } = useChangePassword();
+  const hasPassword = useHasPassword();
+  const { mutateAsync: changePassword } = useChangePassword();
   const { openButton } = useIntlayer('change-password-form');
+  const { title: setPasswordTitle } = useIntlayer('set-password-by-email');
 
-  if (!user) return null;
+  const handleSubmit = async (data: ChangePassword) => {
+    const result = await changePassword(data);
 
-  const handleOpenModal = () => {
-    if (!isControlled) setIsOpenInternal(true);
+    if (!result.error) onClose();
   };
-
-  const handleCloseModal = () => {
-    if (!isControlled) setIsOpenInternal(false);
-    onCloseProp?.();
-  };
-
-  const handleSubmit = (data: ChangePassword) =>
-    new Promise<void>((resolve, reject) => {
-      changePassword(toChangePasswordBody(data), {
-        onSuccess: (result) => {
-          if (result.error) return reject();
-          handleCloseModal();
-          resolve();
-        },
-        onError: () => reject(),
-      });
-    });
 
   return (
-    <>
-      {!isControlled && (
-        <Button
-          onClick={handleOpenModal}
-          color="text"
-          label={openButton.ariaLabel.value}
-        >
-          {openButton.text}
-        </Button>
-      )}
-
-      <Modal
-        isOpen={isOpen ?? false}
-        onClose={handleCloseModal}
-        title={openButton.text.value}
-        padding="lg"
-        className="max-h-[80vh]"
-        border
-        roundedSize="2xl"
-        borderColor="neutral"
-      >
-        {isOpen && <ChangePasswordFormUI onSubmitSuccess={handleSubmit} />}
-      </Modal>
-    </>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={hasPassword === false ? setPasswordTitle : openButton.text}
+      padding="md"
+    >
+      {isOpen &&
+        (hasPassword === undefined ? (
+          <Loader />
+        ) : hasPassword ? (
+          <ChangePasswordFormUI onSubmitSuccess={handleSubmit} />
+        ) : (
+          <SetPasswordByEmail />
+        ))}
+    </Modal>
   );
 };

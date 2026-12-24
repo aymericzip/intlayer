@@ -7,7 +7,7 @@ import {
   useForm,
   useFormState,
 } from '@intlayer/design-system/form';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -19,7 +19,7 @@ import {
 export const DisableTwoFactor: FC = () => {
   const { disableButton, modal } = useIntlayer('two-factor-auth');
   const { revalidateSession } = useSession();
-  const { mutate: disableTwoFactor, isPending: isDisablingTwoFactor } =
+  const { mutateAsync: disableTwoFactor, isPending: isDisablingTwoFactor } =
     useDisableTwoFactor();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -37,22 +37,14 @@ export const DisableTwoFactor: FC = () => {
     form.reset();
   };
 
-  const handleSubmit = async (data: TwoFactorAuthForm) => {
-    return new Promise<void>((resolve, reject) => {
-      disableTwoFactor(
-        { password: data.password },
-        {
-          onSuccess: () => {
-            handleCloseModal();
-            revalidateSession();
-            resolve();
-          },
-          onError: () => {
-            reject();
-          },
-        }
-      );
-    });
+  const handleSubmit = async ({ password }: TwoFactorAuthForm) => {
+    const result = await disableTwoFactor({ password });
+
+    // better-auth resolves on a wrong password, with `error` set
+    if (result.error) return;
+
+    handleCloseModal();
+    await revalidateSession();
   };
 
   return (
@@ -68,56 +60,39 @@ export const DisableTwoFactor: FC = () => {
       <Modal
         isOpen={isOpen}
         onClose={handleCloseModal}
-        title={modal.disable.title.value}
-        padding="lg"
-        className="max-h-[80vh]"
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
+        title={modal.disable.title}
+        description={modal.disable.description}
+        padding="md"
       >
         {isOpen && (
-          <div className="mt-6 flex w-full flex-col gap-6">
-            <p className="text-sm text-neutral">{modal.disable.description}</p>
+          <Form
+            onSubmitSuccess={handleSubmit}
+            className="flex w-full flex-col"
+            autoComplete
+            form={form}
+          >
+            <FormInputPassword
+              name="password"
+              id="disable-two-factor-password"
+              autoComplete="current-password"
+              placeholder={modal.passwordPlaceholder.value}
+              isRequired
+              autoFocus
+            />
 
-            <Form
-              onSubmitSuccess={handleSubmit}
-              className="mt-4 flex flex-col gap-4"
-              autoComplete
-              form={form}
+            <ModalActions
+              isCancelDisabled={isDisablingTwoFactor || isSubmitting}
             >
-              <FormInputPassword
-                name="password"
-                id="disable-two-factor-password"
-                autoComplete="current-password"
-                placeholder={modal.passwordPlaceholder.value}
-                isRequired
-                autoFocus
-              />
-
-              <div className="flex gap-3">
-                <Button
-                  onClick={handleCloseModal}
-                  color="text"
-                  variant="outline"
-                  disabled={isDisablingTwoFactor || isSubmitting}
-                  label={modal.cancelButton.value}
-                  className="flex-1"
-                >
-                  {modal.cancelButton}
-                </Button>
-                <FormButton
-                  type="submit"
-                  color="text"
-                  isLoading={isDisablingTwoFactor}
-                  disabled={isDisablingTwoFactor}
-                  label={modal.confirmButton.value}
-                  className="flex-1"
-                >
-                  {modal.confirmButton}
-                </FormButton>
-              </div>
-            </Form>
-          </div>
+              <FormButton
+                type="submit"
+                color="text"
+                isLoading={isDisablingTwoFactor}
+                label={modal.confirmButton.value}
+              >
+                {modal.confirmButton}
+              </FormButton>
+            </ModalActions>
+          </Form>
         )}
       </Modal>
     </>

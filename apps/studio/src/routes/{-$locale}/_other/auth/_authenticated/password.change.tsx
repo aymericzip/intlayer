@@ -1,4 +1,3 @@
-import { Container } from '@intlayer/design-system/container';
 import { App_Auth_ChangePassword } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
@@ -7,13 +6,12 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { useIntlayer } from 'react-intlayer';
 import { ChangePasswordForm } from '#components/Auth/ChangePassword';
 
 export const Route = createFileRoute(
   '/{-$locale}/_other/auth/_authenticated/password/change'
 )({
-  component: ChangePasswordPage,
+  component: ChangePasswordForm,
   loader: async ({ params }) => {
     const { locale } = params;
 
@@ -58,27 +56,3 @@ export const Route = createFileRoute(
     };
   },
 });
-
-function ChangePasswordPage() {
-  const { title, title2, description } = useIntlayer('change-password-page');
-
-  return (
-    <>
-      <h1 className="hidden">{title}</h1>
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 p-5 md:p-10">
-        <Container
-          className="w-full max-w-md justify-center gap-16 p-10 text-2xl"
-          padding="xl"
-          roundedSize="xl"
-          transparency="xs"
-        >
-          <div className="flex flex-col gap-3 text-center">
-            <h2 className="font-extrabold">{title2}</h2>
-            <span className="text-xs text-neutral">{description}</span>
-          </div>
-          <ChangePasswordForm />
-        </Container>
-      </div>
-    </>
-  );
-}

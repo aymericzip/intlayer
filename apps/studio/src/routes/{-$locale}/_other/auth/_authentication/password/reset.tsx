@@ -1,4 +1,3 @@
-import { Container } from '@intlayer/design-system/container';
 import { App_Auth_ResetPassword } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
@@ -7,12 +6,14 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { useIntlayer } from 'react-intlayer';
 import { DefinePasswordForm } from '#components/Auth/DefinePassword';
 
 export const Route = createFileRoute(
   '/{-$locale}/_other/auth/_authentication/password/reset'
 )({
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    token: search.token ? String(search.token) : undefined,
+  }),
   component: ResetPasswordPage,
   loader: async ({ params }) => {
     const { locale } = params;
@@ -60,27 +61,8 @@ export const Route = createFileRoute(
 });
 
 function ResetPasswordPage() {
-  const { title, title2, description } = useIntlayer('reset-password-page');
+  const { token } = Route.useSearch();
 
-  return (
-    <>
-      <h1 className="hidden">{title}</h1>
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 p-5 md:p-10">
-        <Container
-          className="w-full max-w-md justify-center gap-16"
-          padding="xl"
-          roundedSize="3xl"
-          transparency="xs"
-          border={true}
-          borderColor="neutral"
-        >
-          <div className="flex flex-col gap-3 text-center">
-            <h2 className="text-2xl font-extrabold">{title2}</h2>
-            <span className="text-md text-neutral">{description}</span>
-          </div>
-          <DefinePasswordForm />
-        </Container>
-      </div>
-    </>
-  );
+  // A new link opened in the same tab starts over
+  return <DefinePasswordForm key={token} token={token} />;
 }

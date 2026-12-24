@@ -1,5 +1,3 @@
-import { Container } from '@intlayer/design-system/container';
-import { LanguageBackground } from '@intlayer/design-system/language-background';
 import {
   App_Auth_SignIn_Path,
   App_Init_Path,
@@ -12,8 +10,8 @@ import {
   localeMap,
 } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
-import { SetupForm } from '#components/Auth/Setup';
-import { BackgroundLayout } from '#components/BackgroundLayout';
+import { AuthLayout } from '#components/Auth/AuthPanel';
+import { SignUpForm } from '#components/Auth/SignUp';
 import { setupStatusQueryOptions } from '#utils/setupStatus';
 
 export const Route = createFileRoute('/{-$locale}/init')({
@@ -72,28 +70,15 @@ export const Route = createFileRoute('/{-$locale}/init')({
   },
 });
 
+/** The very first account of an instance becomes its super admin. */
 function SetupPage() {
-  const { title, title2, description } = useIntlayer('setup-page');
+  const { title, description } = useIntlayer('setup-page');
 
   return (
-    <BackgroundLayout>
-      <LanguageBackground>
-        <h1 className="hidden">{title}</h1>
-        <div className="flex flex-1 flex-col items-center justify-center gap-5 p-5 md:p-10">
-          <Container
-            className="w-full max-w-md justify-center gap-16 p-10 text-2xl"
-            padding="xl"
-            roundedSize="3xl"
-            transparency="xs"
-          >
-            <div className="flex flex-col gap-3 text-center">
-              <h2 className="font-extrabold">{title2}</h2>
-              <span className="text-xs text-neutral">{description}</span>
-            </div>
-            <SetupForm />
-          </Container>
-        </div>
-      </LanguageBackground>
-    </BackgroundLayout>
+    <main className="flex min-h-dvh flex-col">
+      <AuthLayout>
+        <SignUpForm title={title} description={description} />
+      </AuthLayout>
+    </main>
   );
 }

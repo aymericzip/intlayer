@@ -1,8 +1,9 @@
-import { useSession, useSignInPasskey } from '@intlayer/design-system/api';
+import { useSignInPasskey } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Key } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
 import { LastUsedIndicator } from '../LastUsedIndicator';
 
 type PassKeyButtonProps = {
@@ -10,33 +11,24 @@ type PassKeyButtonProps = {
 };
 
 export const PasskeyButton: FC<PassKeyButtonProps> = ({ callbackUrl }) => {
-  const { revalidateSession } = useSession();
-  const { mutate: signInPasskey, isPending } = useSignInPasskey();
+  const { completeSignIn } = useAuthNavigation(callbackUrl);
+  const { mutateAsync: signInPasskey, isPending } = useSignInPasskey();
   const { text, ariaLabel } = useIntlayer('passkey-button');
 
-  const handleSignIn = () => {
-    signInPasskey(
-      { autoFill: false },
-      {
-        onSuccess: () => {
-          revalidateSession();
-          if (callbackUrl) {
-            window.location.href = new URL(
-              callbackUrl,
-              window.location.origin
-            ).toString();
-          }
-        },
-      }
-    );
+  const handleSignIn = async () => {
+    const result = await signInPasskey({ autoFill: false });
+
+    // better-auth resolves on failure: a cancelled prompt must stay here
+    if (!result?.error) await completeSignIn();
   };
 
   return (
     <LastUsedIndicator method="passkey">
       <Button
-        variant="outline"
+        variant="fade"
         color="text"
-        className="w-full"
+        isFullWidth
+        textAlign="center"
         Icon={Key}
         label={ariaLabel.value}
         onClick={handleSignIn}

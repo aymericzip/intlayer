@@ -66,9 +66,6 @@ const ProfileFormContent: FC = () => {
     e.target.value = '';
   };
 
-  const hasPasswordColumn =
-    user?.lastLoginMethod === 'email' || user?.lastLoginMethod === 'passkey';
-
   const onSubmitSuccess = (data: ProfileFormData) => {
     if (!user) return;
     updateUser(
@@ -117,19 +114,15 @@ const ProfileFormContent: FC = () => {
           <span className="text-sm text-neutral">{user?.email}</span>
         </div>
         <div className="ms-auto mt-auto flex flex-row gap-2">
-          {hasPasswordColumn ? (
-            <Button
-              onClick={() => setIsChangePasswordOpen(true)}
-              color="text"
-              variant="outline"
-              Icon={LockIcon}
-              label={changePasswordTitle.value}
-            >
-              {changePasswordTitle}
-            </Button>
-          ) : (
-            <span className="h-full"></span>
-          )}
+          <Button
+            onClick={() => setIsChangePasswordOpen(true)}
+            color="text"
+            variant="outline"
+            Icon={LockIcon}
+            label={changePasswordTitle.value}
+          >
+            {changePasswordTitle}
+          </Button>
           <Button
             onClick={() => setIsEditProfileOpen(true)}
             color="text"

@@ -1,85 +1,133 @@
-import type { UserAPI } from '@intlayer/backend-contract/user';
 import { useRegister } from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
+import { useForm } from '@intlayer/design-system/form';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
-import { useSearch } from '@tanstack/react-router';
-import { type FC, useRef, useState } from 'react';
-import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-import { VerifyEmailForm as VerifyEmailFormUI } from '../VerifyEmail';
-import type { SignUp } from './SignUpForm';
-import { SignUpForm as SignUpFormUI } from './SignUpForm/SignUpForm';
+import { type FC, type ReactNode, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useAuthNavigation } from '#hooks/useAuthNavigation';
+import { IS_SELF_HOSTED } from '#utils/selfHosted.ts';
+import { AuthPanel } from '../AuthPanel';
+import {
+  ExternalsLoginButtons,
+  MAIN_PROVIDERS,
+} from '../ExternalsLoginButtons';
+import { Separator } from '../Separator';
+import { VerifyEmail } from '../VerifyEmail';
+import {
+  type SignUp,
+  SignUpForm as SignUpFormUI,
+  useSignUpSchema,
+} from './SignUpForm';
 
-export const SignUpForm: FC = () => {
-  const navigate = useLocalizedNavigate();
-  const search = useSearch({ strict: false }) as any;
-  const userId = search[''] as string | undefined;
-  // Account awaiting email verification. Kept in memory only: persisting it
-  // made every later visit skip the sign-up form for a stale registration.
-  const [user, setUser] = useState<UserAPI | null>(null);
-  const emailInputRef = useRef<HTMLInputElement>(null);
-  const email = search.email ?? undefined;
+type PendingAccount = { id: string; email: string };
 
-  const { mutate: register, isPending } = useRegister();
+type SignUpFormProps = {
+  /** Page to open once signed in, instead of the `redirect_url` parameter. */
+  callbackUrl?: string;
+  title?: ReactNode;
+  description?: ReactNode;
+};
 
-  const handleRegistration = ({ email, password }: SignUp) => {
-    register(
-      {
-        name: email.split('@')[0],
-        email,
-        password,
-      },
-      {
-        onSuccess: (response) => {
-          if (response?.data?.user) {
-            setUser(response.data.user);
-          }
-        },
-      }
+/** Creates an account, then waits for its email address to be verified. */
+export const SignUpForm: FC<SignUpFormProps> = ({
+  callbackUrl,
+  title,
+  description,
+}) => {
+  const {
+    email: defaultEmail,
+    targetUrl,
+    goToAuthPage,
+    completeSignIn,
+  } = useAuthNavigation(callbackUrl);
+  const page = useIntlayer('sign-up-page');
+  const { loginLink } = useIntlayer('sign-up-form');
+  const { changeEmail } = useIntlayer('verify-email-form');
+  const { mutateAsync: register } = useRegister();
+  // Kept in memory only: persisting it made every later visit skip the
+  // sign-up form for a stale registration.
+  const [pendingAccount, setPendingAccount] = useState<PendingAccount | null>(
+    null
+  );
+  const form = useForm(useSignUpSchema(), {
+    defaultValues: { email: defaultEmail },
+  });
+
+  const handleRegistration = async ({ email, password }: SignUp) => {
+    const result = await register({
+      name: email.split('@')[0],
+      email,
+      password,
+    });
+
+    if (result.error || !result.data?.user) return;
+
+    // A token means that no verification is needed
+    if (result.data.token) {
+      await completeSignIn();
+      return;
+    }
+
+    setPendingAccount({ id: String(result.data.user.id), email });
+  };
+
+  if (pendingAccount) {
+    return (
+      <VerifyEmail
+        email={pendingAccount.email}
+        userId={pendingAccount.id}
+        onVerified={(isSignedIn) =>
+          isSignedIn
+            ? completeSignIn()
+            : goToAuthPage(App_Auth_SignIn_Path, pendingAccount.email)
+        }
+        footer={
+          <Button
+            variant="link"
+            color="text"
+            label={changeEmail.value}
+            onClick={() => setPendingAccount(null)}
+          >
+            {changeEmail}
+          </Button>
+        }
+      />
     );
-  };
+  }
 
-  const getEmailContext = () => {
-    const email = search.email;
-    if (email) {
-      return email;
-    } else {
-      const emailFromInput = emailInputRef.current;
-      return emailFromInput?.value;
-    }
-  };
-
-  const onClickBackToSignIn = () => {
-    const email = getEmailContext();
-
-    if (email) {
-      navigate({ to: App_Auth_SignIn_Path, search: { email } });
-    } else {
-      navigate({ to: App_Auth_SignIn_Path });
-    }
-  };
-
-  const handleEmailValidated = async () => {
-    setUser(null);
-    onClickBackToSignIn();
-  };
-
-  const handleCancel = () => {
-    setUser(null);
-  };
-
-  return user ? (
-    <VerifyEmailFormUI
-      onSubmitSuccess={handleEmailValidated}
-      onCancel={handleCancel}
-      userId={(user?.id ? String(user.id) : undefined) ?? userId}
-      email={user.email}
-    />
-  ) : (
-    <SignUpFormUI
-      onSubmitSuccess={handleRegistration}
-      onClickBackToSignIn={onClickBackToSignIn}
-      emailInputRef={emailInputRef}
-      defaultEmail={email}
-      isLoading={isPending}
-    />
+  return (
+    <AuthPanel
+      glyph="user"
+      title={title ?? page.title}
+      description={description}
+      footer={
+        <>
+          {loginLink.message}
+          <Button
+            variant="link"
+            label={loginLink.ariaLabel.value}
+            color="text"
+            onClick={() =>
+              goToAuthPage(App_Auth_SignIn_Path, form.getValues('email'))
+            }
+          >
+            {loginLink.text}
+          </Button>
+        </>
+      }
+    >
+      {!IS_SELF_HOSTED && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <ExternalsLoginButtons
+              providers={MAIN_PROVIDERS}
+              callbackUrl={targetUrl}
+            />
+          </div>
+          <Separator />
+        </>
+      )}
+      <SignUpFormUI form={form} onSubmitSuccess={handleRegistration} />
+    </AuthPanel>
   );
 };

@@ -1,1 +1,1 @@
-export * from './VerifyEmailForm';
+export * from './VerifyEmail';

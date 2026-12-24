@@ -1,54 +1,80 @@
 import { Button } from '@intlayer/design-system/button';
-import type { FC } from 'react';
+import { Building2, Mail } from 'lucide-react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { IS_SELF_HOSTED } from '#utils/selfHosted.ts';
-import { ExternalsLoginButtons } from './ExternalsLoginButtons';
-import { MagicLinkButton } from './MagicLinkButton';
+import {
+  ExternalsLoginButtons,
+  OTHER_PROVIDERS,
+} from './ExternalsLoginButtons';
 import { PasskeyButton } from './PassKeyButton';
-import { SSOButton } from './SSOButton';
 
 type AlternativeLoginMethodsProps = {
-  showAll: boolean;
-  setShowAll: (showAll: boolean) => void;
-  email?: string;
   callbackUrl?: string;
+  onSelectSSO: () => void;
+  onSelectMagicLink: () => void;
 };
 
+/** Less common ways to sign in, folded until asked for. */
 export const AlternativeLoginMethods: FC<AlternativeLoginMethodsProps> = ({
-  showAll,
-  setShowAll,
-  email,
   callbackUrl,
+  onSelectSSO,
+  onSelectMagicLink,
 }) => {
-  const externalsLoginButtons = useIntlayer('externals-login-buttons');
+  const { showMore } = useIntlayer('externals-login-buttons');
+  const sso = useIntlayer('sso-button');
+  const magicLink = useIntlayer('magic-link-button');
+  // Self-hosted instances have no social provider: nothing to fold
+  const [isUnfolded, setIsUnfolded] = useState(IS_SELF_HOSTED);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative flex flex-col justify-center gap-y-3">
-        <PasskeyButton callbackUrl={callbackUrl} />
-
-        <SSOButton
-          domain={email?.split('@')[1]}
-          className={showAll ? '' : 'hidden!'}
-        />
-        <MagicLinkButton email={email} className={showAll ? '' : 'hidden!'} />
-      </div>
-
-      {!IS_SELF_HOSTED && (
-        <ExternalsLoginButtons showAll={showAll} callbackUrl={callbackUrl} />
+      {isUnfolded && (
+        <div className="grid grid-cols-2 gap-3">
+          <PasskeyButton callbackUrl={callbackUrl} />
+          <Button
+            variant="fade"
+            color="text"
+            isFullWidth
+            textAlign="center"
+            Icon={Mail}
+            label={magicLink.ariaLabel.value}
+            onClick={onSelectMagicLink}
+          >
+            {magicLink.text}
+          </Button>
+          <Button
+            variant="fade"
+            color="text"
+            isFullWidth
+            textAlign="center"
+            Icon={Building2}
+            label={sso.ariaLabel.value}
+            onClick={onSelectSSO}
+          >
+            {sso.text}
+          </Button>
+          {!IS_SELF_HOSTED && (
+            <ExternalsLoginButtons
+              providers={OTHER_PROVIDERS}
+              callbackUrl={callbackUrl}
+            />
+          )}
+        </div>
       )}
-
-      <Button
-        variant="link"
-        label={externalsLoginButtons.showMore(!showAll).value}
-        color="text"
-        size="sm"
-        onClick={() => setShowAll(!showAll)}
-        className="mx-auto"
-        isFullWidth
-      >
-        {externalsLoginButtons.showMore(!showAll)}
-      </Button>
+      {!IS_SELF_HOSTED && (
+        <Button
+          variant="link"
+          label={showMore(!isUnfolded).value}
+          color="neutral"
+          size="sm"
+          aria-expanded={isUnfolded}
+          onClick={() => setIsUnfolded(!isUnfolded)}
+          className="mx-auto"
+        >
+          {showMore(!isUnfolded)}
+        </Button>
+      )}
     </div>
   );
 };
