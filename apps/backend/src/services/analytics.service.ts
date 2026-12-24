@@ -885,6 +885,25 @@ export const bucketDailySeries = (
 };
 
 /**
+ * Picks the points of a day-by-day chart: the complete days only, since the
+ * running UTC day is still being collected and always reads as a fall to zero.
+ * It is kept when no earlier day has visitors, so a project's first day of
+ * data stays visible.
+ *
+ * @param daily - One day more than the window, oldest first, ending today.
+ * @returns The window's points, always one fewer than `daily`.
+ */
+export const selectCompleteDays = (
+  daily: AudienceSeriesPoint[]
+): AudienceSeriesPoint[] => {
+  const completeDays = daily.slice(0, -1);
+
+  return completeDays.some((point) => point.users > 0)
+    ? completeDays
+    : daily.slice(1);
+};
+
+/**
  * Audience report for a sub-day window (`1h`, `24h`), read from the short-term
  * page-view counters (which carry the page dimension) and the anonymous
  * visitor markers.
@@ -1021,7 +1040,8 @@ const getSubDayAudience = async (
 /**
  * Audience report for a window of a day or more, read from the permanent daily
  * rollups and visitor markers. The daily series is collapsed to weekly or
- * monthly points for the longer windows.
+ * monthly points for the longer windows; a day-by-day series stops at the last
+ * complete day, while the totals include the running one.
  */
 const getDailyAudience = async (
   projectId: Types.ObjectId,
@@ -1033,6 +1053,8 @@ const getDailyAudience = async (
 > => {
   const days = hours / 24;
   const sinceDay = dayOffset(days - 1);
+  // One more day is read for the series, to replace the running one
+  const seriesSinceDay = dayOffset(days);
 
   const [
     usersInRange,
@@ -1045,11 +1067,13 @@ const getDailyAudience = async (
   ] = await Promise.all([
     countDistinctVisitors(projectId, sinceDay),
     AnalyticsVisitorModel.aggregate<{ _id: string; users: number }>([
-      { $match: { projectId, day: { $gte: sinceDay } } },
+      { $match: { projectId, day: { $gte: seriesSinceDay } } },
       { $group: { _id: '$day', users: { $sum: 1 } } },
     ]),
     AnalyticsRollupModel.aggregate<{ _id: string; views: number }>([
-      { $match: { projectId, type: 'page_view', day: { $gte: sinceDay } } },
+      {
+        $match: { projectId, type: 'page_view', day: { $gte: seriesSinceDay } },
+      },
       { $group: { _id: '$day', views: { $sum: '$count' } } },
     ]),
     AnalyticsVisitorModel.aggregate<{ _id: string; users: number }>([
@@ -1076,7 +1100,7 @@ const getDailyAudience = async (
   const usersByDay = new Map(visitorsByDay.map((row) => [row._id, row.users]));
   const viewsByDayMap = new Map(viewsByDay.map((row) => [row._id, row.views]));
   const daily: AudienceSeriesPoint[] = [];
-  for (let offset = days - 1; offset >= 0; offset--) {
+  for (let offset = days; offset >= 0; offset--) {
     const day = dayOffset(offset);
     daily.push({
       bucket: day,
@@ -1084,6 +1108,8 @@ const getDailyAudience = async (
       views: viewsByDayMap.get(day) ?? 0,
     });
   }
+
+  const daysInRange = daily.slice(1);
 
   // Merge locale users + views into a single ranked breakdown.
   const byLocale = buildBreakdownRows(
@@ -1105,11 +1131,14 @@ const getDailyAudience = async (
 
   return {
     usersInRange,
-    viewsInRange: daily.reduce((sum, point) => sum + point.views, 0),
+    viewsInRange: daysInRange.reduce((sum, point) => sum + point.views, 0),
     range,
     rangeHours: hours,
     granularity,
-    series: bucketDailySeries(daily, granularity),
+    series:
+      granularity === 'day'
+        ? selectCompleteDays(daily)
+        : bucketDailySeries(daysInRange, granularity),
     byLocale,
     byCountry,
     byPage,

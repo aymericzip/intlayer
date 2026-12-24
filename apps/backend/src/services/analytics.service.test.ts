@@ -29,6 +29,7 @@ import {
   LIVE_WINDOW_MINUTES,
   PAGE_FLOW_ENTRANCE,
   type PageFlowLoaders,
+  selectCompleteDays,
   toActiveMinutes,
   toMapCoordinates,
 } from './analytics.service';
@@ -137,6 +138,28 @@ describe('bucketDailySeries', () => {
 
   it('handles an empty series', () => {
     expect(bucketDailySeries([], 'month')).toEqual([]);
+  });
+});
+
+describe('selectCompleteDays', () => {
+  it('drops the running day', () => {
+    const daily = [
+      point('2026-12-22', 18, 30),
+      point('2026-12-23', 20, 40),
+      point('2026-12-24', 0, 0),
+    ];
+
+    expect(selectCompleteDays(daily)).toEqual(daily.slice(0, 2));
+  });
+
+  it('keeps the running day when it holds the only visitors', () => {
+    const daily = [
+      point('2026-12-22', 0, 0),
+      point('2026-12-23', 0, 0),
+      point('2026-12-24', 3, 5),
+    ];
+
+    expect(selectCompleteDays(daily)).toEqual(daily.slice(1));
   });
 });
 

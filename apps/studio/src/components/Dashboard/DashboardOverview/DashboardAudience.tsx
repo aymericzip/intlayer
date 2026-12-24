@@ -134,7 +134,7 @@ type EvolutionChartProps = {
 /**
  * Formats a series bucket for the axis ends. Sub-day buckets carry a time and
  * read as a clock value; day and week buckets as a date; month buckets as a
- * month and year.
+ * month and year. Day and wider buckets are UTC days, so they are read in UTC.
  */
 const formatBucket = (
   bucket: string | undefined,
@@ -159,10 +159,15 @@ const formatBucket = (
     return date.toLocaleDateString(locale, {
       month: 'short',
       year: 'numeric',
+      timeZone: 'UTC',
     });
   }
 
-  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 };
 
 /**
@@ -187,10 +192,17 @@ const formatBucketDetail = (
   }
 
   if (granularity === 'month') {
-    return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+    return date.toLocaleDateString(locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
   }
 
-  return date.toLocaleDateString(locale, { dateStyle: 'short' });
+  return date.toLocaleDateString(locale, {
+    dateStyle: 'short',
+    timeZone: 'UTC',
+  });
 };
 
 /** Area fill under the curve: text color fading out toward the baseline. */
