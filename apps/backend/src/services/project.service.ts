@@ -2,6 +2,7 @@ import { ProjectModel } from '@schemas/project.schema';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { GenericError } from '@utils/errors';
 import type { ProjectFilters } from '@utils/filtersAndPagination/getProjectFiltersAndPagination';
+import { formatSlugName } from '@utils/formatSlugName';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
 import {
   type ProjectFields,
@@ -72,7 +73,8 @@ export const countProjects = async (
 };
 
 /**
- * Creates a new project in the database.
+ * Creates a new project in the database. A slug name (e.g. a repository name)
+ * is stored as a display name; later renames are kept as typed.
  * @param  project - The project data to create.
  * @returns The created project.
  */
@@ -92,6 +94,7 @@ export const createProject = async (
   // Ensure a default production environment always exists
   const projectWithDefaultEnvironment: ProjectData = {
     ...project,
+    name: formatSlugName(project.name),
     environments:
       project.environments && project.environments.length > 0
         ? project.environments

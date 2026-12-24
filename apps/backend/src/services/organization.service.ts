@@ -3,6 +3,7 @@ import { encryptSecret } from '@utils/crypto/encryption';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { GenericError } from '@utils/errors';
 import type { OrganizationFilters } from '@utils/filtersAndPagination/getOrganizationFiltersAndPagination';
+import { formatSlugName } from '@utils/formatSlugName';
 import {
   type OrganizationFields,
   validateOrganization,
@@ -75,7 +76,8 @@ export const countOrganizations = async (
 };
 
 /**
- * Creates a new organization in the database.
+ * Creates a new organization in the database. A slug name is stored as a
+ * display name; later renames are kept as typed.
  * @param organization - The organization data to create.
  * @returns The created organization.
  */
@@ -93,6 +95,7 @@ export const createOrganization = async (
     // Client fields first: ownership is server-controlled
     const result = await OrganizationModel.create({
       ...organization,
+      name: formatSlugName(organization.name),
       creatorId: userId,
       membersIds: [userId],
       adminsIds: [userId],
