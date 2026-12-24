@@ -273,6 +273,34 @@ export const useUpdateAffiliateStatus = () => {
   });
 };
 
+export const useGetAffiliatePayouts = (
+  id: string,
+  options?: AppQueryOptions
+) => {
+  const stripeAPI = useStripeAPI();
+
+  return useAppQuery({
+    queryKey: ['affiliates', id, 'payouts'],
+    queryFn: ({ signal }) => stripeAPI.getAffiliatePayouts({ id }, { signal }),
+    requireUser: true,
+    enabled: Boolean(id),
+    ...options,
+  });
+};
+
+export const useRetryAffiliatePayouts = () => {
+  const stripeAPI = useStripeAPI();
+
+  return useMutation({
+    mutationKey: ['affiliates', 'payouts', 'retry'],
+    mutationFn: ({ id }: { id: string }) =>
+      stripeAPI.retryAffiliatePayouts({ id }),
+    meta: {
+      invalidateQueries: [['affiliates']],
+    },
+  });
+};
+
 export const useGetPromoCodeById = (
   promoCodeId?: string,
   options?: AppQueryOptions

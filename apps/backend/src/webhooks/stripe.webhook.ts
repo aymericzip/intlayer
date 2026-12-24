@@ -1,11 +1,14 @@
 import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
+import { markAffiliateActive } from '@services/affiliate.service';
 import {
-  convertReferral,
-  getAffiliateById,
-  markAffiliateActive,
-  payAffiliateCommission,
-} from '@services/affiliate.service';
+  payCommission,
+  payOutstandingCommissions,
+  type RefundedPayment,
+  type ReferredPayment,
+  recordCommission,
+  refundCommission,
+} from '@services/affiliateCommission.service';
 import * as emailService from '@services/email.service';
 import { getOrganizationById } from '@services/organization.service';
 import {
@@ -89,6 +92,72 @@ export const stripeWebhook = async (
     const metadata = (customer as Stripe.Customer)
       .metadata as SubscriptionMetadata; // Return the metadata object
     return metadata;
+  };
+
+  // Records and pays the commission of a payment, whichever events report it
+  const handleReferredPayment = async (
+    organizationName: string,
+    referredPayment: ReferredPayment
+  ) => {
+    const commission = await recordCommission(referredPayment);
+    if (!commission) return;
+
+    await payCommission(commission);
+
+    // The email announces a new customer: renewals do not send it
+    if (!commission.isConversion) return;
+
+    const { affiliate, payment } = commission;
+    const affiliateUser = await getUserById(String(affiliate.userId));
+    if (!affiliateUser) return;
+
+    await emailService.sendEmail({
+      type: 'affiliateConversion',
+      to: affiliateUser.email,
+      commissionRate: payment.commissionRate,
+      commissionAmount: payment.commissionAmount,
+      commissionCurrency: payment.currency,
+      organizationName,
+      dashboardLink: `${process.env.STUDIO_URL}/affiliation`,
+    });
+  };
+
+  // Deducts a refund or a lost dispute from the commission of the payment
+  const handleRefundedPayment = async (
+    paymentIntent: string | Stripe.PaymentIntent | null,
+    amounts: Pick<RefundedPayment, 'refundedAmount' | 'disputedAmount'>
+  ) => {
+    const paymentIntentId =
+      typeof paymentIntent === 'string' ? paymentIntent : paymentIntent?.id;
+    if (!paymentIntentId) return;
+
+    const { data: invoicePayments } = await stripe.invoicePayments.list({
+      payment: { type: 'payment_intent', payment_intent: paymentIntentId },
+      expand: ['data.invoice'],
+      limit: 1,
+    });
+    const invoice = invoicePayments[0]?.invoice as Stripe.Invoice | undefined;
+
+    // One-time purchases have no invoice
+    if (!invoice?.id) {
+      await refundCommission({
+        paymentId: paymentIntentId,
+        subscriptionId: paymentIntentId,
+        isFirstPayment: true,
+        ...amounts,
+      });
+      return;
+    }
+
+    const subscription = invoice.parent?.subscription_details?.subscription;
+
+    await refundCommission({
+      paymentId: invoice.id,
+      subscriptionId:
+        typeof subscription === 'string' ? subscription : subscription?.id,
+      isFirstPayment: invoice.billing_reason === 'subscription_create',
+      ...amounts,
+    });
   };
 
   // Handles subscription-related events (creation, update, deletion)
@@ -263,46 +332,16 @@ export const stripeWebhook = async (
       organizationId
     );
 
-    // 4. Convert affiliate referral and notify affiliate
-    if (status === 'active') {
-      const amountPaid =
-        typeof invoice.amount_paid === 'number'
-          ? invoice.amount_paid
-          : undefined;
-      const currency = invoice.currency ?? 'usd';
-
-      const referral = await convertReferral(
+    // 4. Pay the commission of the affiliate who referred the organization
+    if (status === 'active' && invoice.id) {
+      await handleReferredPayment(organization.name, {
+        organizationId,
+        paymentId: invoice.id,
         subscriptionId,
-        amountPaid,
-        currency,
-        organizationId
-      );
-
-      if (referral) {
-        const affiliate = await getAffiliateById(String(referral.affiliateId));
-        if (affiliate) {
-          const affiliateUser = await getUserById(String(affiliate.userId));
-          if (affiliateUser) {
-            const studioUrl = process.env.STUDIO_URL;
-            // referral.commissionAmount holds the gross amount paid; the
-            // affiliate earns commissionRate% of it.
-            const earnedCommission = Math.round(
-              (referral.commissionAmount ?? 0) *
-                (affiliate.commissionRate / 100)
-            );
-            await emailService.sendEmail({
-              type: 'affiliateConversion',
-              to: affiliateUser.email,
-              commissionRate: affiliate.commissionRate,
-              commissionAmount: earnedCommission,
-              commissionCurrency: referral.commissionCurrency ?? currency,
-              organizationName: organization.name,
-              dashboardLink: `${studioUrl}/affiliation`,
-            });
-          }
-        }
-        await payAffiliateCommission(referral);
-      }
+        isFirstPayment: invoice.billing_reason === 'subscription_create',
+        amount: invoice.amount_paid ?? 0,
+        currency: invoice.currency ?? 'usd',
+      });
     }
   };
 
@@ -352,14 +391,6 @@ export const stripeWebhook = async (
         'active'
       );
 
-      // Convert any pending referral — use payment_intent ID (matches what was stored in trackReferral)
-      const referralKey = (charge.payment_intent as string) ?? charge.id;
-      const referral = await convertReferral(
-        referralKey,
-        charge.amount,
-        charge.currency
-      );
-
       const studioUrl = process.env.STUDIO_URL;
 
       if (!alreadyProcessed) {
@@ -389,31 +420,17 @@ export const stripeWebhook = async (
         });
       }
 
-      if (referral) {
-        const affiliate = await getAffiliateById(String(referral.affiliateId));
-        if (affiliate) {
-          const affiliateUser = await getUserById(String(affiliate.userId));
-          if (affiliateUser) {
-            // referral.commissionAmount holds the gross amount paid; the
-            // affiliate earns commissionRate% of it.
-            const earnedCommission = Math.round(
-              (referral.commissionAmount ?? 0) *
-                (affiliate.commissionRate / 100)
-            );
-            await emailService.sendEmail({
-              type: 'affiliateConversion',
-              to: affiliateUser.email,
-              commissionRate: affiliate.commissionRate,
-              commissionAmount: earnedCommission,
-              commissionCurrency:
-                referral.commissionCurrency ?? charge.currency,
-              organizationName: organization.name,
-              dashboardLink: `${studioUrl}/affiliation`,
-            });
-          }
-        }
-        await payAffiliateCommission(referral);
-      }
+      // Matches the payment intent stored when the checkout started
+      const paymentId = (charge.payment_intent as string | null) ?? charge.id;
+
+      await handleReferredPayment(organization.name, {
+        organizationId,
+        paymentId,
+        subscriptionId: paymentId,
+        isFirstPayment: true,
+        amount: charge.amount,
+        currency: charge.currency,
+      });
     }
   };
 
@@ -490,6 +507,23 @@ export const stripeWebhook = async (
         await handleChargeEvent(event.data.object as Stripe.Charge);
         break;
       }
+      case 'charge.refunded': {
+        const charge = event.data.object as Stripe.Charge;
+        await handleRefundedPayment(charge.payment_intent, {
+          refundedAmount: charge.amount_refunded,
+        });
+        break;
+      }
+      case 'charge.dispute.closed': {
+        // The commission is kept while the dispute is open, or once it is won
+        const dispute = event.data.object as Stripe.Dispute;
+        if (dispute.status === 'lost') {
+          await handleRefundedPayment(dispute.payment_intent, {
+            disputedAmount: dispute.amount,
+          });
+        }
+        break;
+      }
       case 'account.updated': {
         const account = event.data.object as Stripe.Account;
         if (
@@ -503,6 +537,9 @@ export const stripeWebhook = async (
           });
 
           if (affiliate) {
+            // Commissions earned during the onboarding
+            await payOutstandingCommissions(affiliate);
+
             const user = await getUserById(String(affiliate.userId));
             if (user) {
               const studioUrl =

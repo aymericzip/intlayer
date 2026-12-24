@@ -7,6 +7,7 @@ import type { Organization } from '@/types/organization.types';
 import type { Plan } from '@/types/plan.types';
 import { sendEmail } from './email.service';
 import { getOrganizationById, updatePlan } from './organization.service';
+import { isPromoCodeUsable } from './promoCode.service';
 import { getUserById } from './user.service';
 
 export const addOrUpdateSubscription = async (
@@ -351,10 +352,12 @@ export const getCouponId = async (
   try {
     // 1. Check our DB first
     const dbCode = await PromoCodeModel.findOne({
-      code: promoCode.toUpperCase(),
-      active: true,
+      code: promoCode.trim().toUpperCase(),
     });
     if (dbCode) {
+      // Must not reach the Stripe lookup: the coupon has the name of the code
+      if (!isPromoCodeUsable(dbCode)) return { couponId: null };
+
       return {
         couponId: dbCode.stripeCouponId,
         affiliateId: dbCode.affiliateId
@@ -423,12 +426,6 @@ export const getPricing = async (
       })
       .filter((price): price is NonNullable<typeof price> => price !== null);
 
-    // Calculate the total amount before discount (to help with proportional distribution if needed)
-    const totalAmount = prices.reduce(
-      (sum, price) => sum + (price?.unit_amount ?? 0),
-      0
-    );
-
     // Retrieve the discount (if promo code is provided)
     let discountAmount = 0;
     let discountType: 'amount' | 'percentage' | null = null;
@@ -468,14 +465,9 @@ export const getPricing = async (
         // percentage-based discount
         appliedDiscount = (originalTotal * discountAmount) / 100;
         finalTotal = originalTotal - appliedDiscount;
-      } else if (
-        discountType === 'amount' &&
-        totalAmount > 0 &&
-        discountAmount > 0
-      ) {
-        // fixed amount discount - distribute proportionally
-        const proportion = originalTotal / totalAmount;
-        appliedDiscount = discountAmount * proportion;
+      } else if (discountType === 'amount' && discountAmount > 0) {
+        // The prices are alternatives: each one gets the whole discount
+        appliedDiscount = Math.min(discountAmount, originalTotal);
         finalTotal = originalTotal - appliedDiscount;
       }
 

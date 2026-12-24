@@ -1,11 +1,31 @@
 import { PromoCodeModel } from '@schemas/promoCode.schema';
 import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import Stripe from 'stripe';
-import type { PromoCodeDocument } from '@/types/promoCode.types';
+import type { PromoCodeData, PromoCodeDocument } from '@/types/promoCode.types';
+
+/** Converts an amount to the smallest unit of its currency, as Stripe expects. */
+export const toSmallestCurrencyUnit = (
+  amount: number,
+  currency: string
+): number => {
+  const { maximumFractionDigits = 2 } = new Intl.NumberFormat('en', {
+    style: 'currency',
+    currency,
+  }).resolvedOptions();
+
+  return Math.round(amount * 10 ** maximumFractionDigits);
+};
+
+/** Whether a promo code can be used: enabled and not expired. */
+export const isPromoCodeUsable = (
+  { active, expiresAt }: Pick<PromoCodeData, 'active' | 'expiresAt'>,
+  now = new Date()
+): boolean => active && (!expiresAt || expiresAt > now);
 
 export const createPromoCode = async (body: {
   code: string;
   discountType: 'percentage' | 'amount';
+  /** Percentage, or amount in the main unit of the currency (10 = $10). */
   discountValue: number;
   currency?: string;
   affiliateId?: string;
@@ -16,7 +36,7 @@ export const createPromoCode = async (body: {
     code,
     discountType,
     discountValue,
-    currency,
+    currency = 'usd',
     affiliateId,
     maxRedemptions,
     expiresAt,
@@ -28,7 +48,10 @@ export const createPromoCode = async (body: {
     name: code.toUpperCase(),
     ...(discountType === 'percentage'
       ? { percent_off: discountValue }
-      : { amount_off: discountValue, currency: currency ?? 'usd' }),
+      : {
+          amount_off: toSmallestCurrencyUnit(discountValue, currency),
+          currency,
+        }),
     duration: 'once',
   };
   if (maxRedemptions) couponPayload.max_redemptions = maxRedemptions;
@@ -53,7 +76,7 @@ export const createPromoCode = async (body: {
     affiliateId: affiliateId ?? undefined,
     discountType,
     discountValue,
-    currency: discountType === 'amount' ? (currency ?? 'usd') : undefined,
+    currency: discountType === 'amount' ? currency : undefined,
     maxRedemptions,
     timesRedeemed: 0,
     active: true,
@@ -98,6 +121,15 @@ export const countPromoCodes = async (
 export const getPromoCodeById = async (
   id: string
 ): Promise<PromoCodeDocument | null> => PromoCodeModel.findById(id);
+
+/** Promo code applied to the visitors of an affiliate's referral link. */
+export const getUsablePromoCodeOfAffiliate = async (
+  affiliateId: string
+): Promise<PromoCodeDocument | null> => {
+  const promoCodes = await PromoCodeModel.find({ affiliateId, active: true });
+
+  return promoCodes.find((promoCode) => isPromoCodeUsable(promoCode)) ?? null;
+};
 
 export const updatePromoCode = async (
   id: string,

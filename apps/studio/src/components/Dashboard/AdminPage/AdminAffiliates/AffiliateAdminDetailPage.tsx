@@ -24,6 +24,7 @@ import { Link } from '#components/Link/Link';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { useFormatDiscount } from '../AdminPromoCodes/useFormatDiscount';
+import { AffiliatePayoutList } from './AffiliatePayoutList';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   pending: 'neutral',
@@ -280,6 +281,11 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
           )}
         </div>
       </Container>
+
+      <AffiliatePayoutList
+        affiliateId={affiliateId}
+        canPay={affiliate.status === 'active'}
+      />
     </div>
   );
 };

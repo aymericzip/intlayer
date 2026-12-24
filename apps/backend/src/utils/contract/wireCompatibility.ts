@@ -54,6 +54,7 @@ import type {
 import type {
   AffiliateAPI as ContractAffiliateAPI,
   AffiliateInvitationAPI as ContractAffiliateInvitationAPI,
+  AffiliatePayout as ContractAffiliatePayout,
   AffiliateStats as ContractAffiliateStats,
   PricingResult as ContractPricingResult,
   PromoCodeAPI as ContractPromoCodeAPI,
@@ -74,7 +75,11 @@ import type { ExperimentPreflightData } from '@services/experiment/experimentPre
 import type { GitHubRepository } from '@services/github.service';
 import type { GitLabProject } from '@services/gitlab.service';
 import type { PricingResult } from '@services/subscription.service';
-import type { AffiliateAPI, AffiliateStats } from '@/types/affiliate.types';
+import type {
+  AffiliateAPI,
+  AffiliatePayout,
+  AffiliateStats,
+} from '@/types/affiliate.types';
 import type { AffiliateInvitationAPI } from '@/types/affiliateInvitation.types';
 import type {
   AICreditBalance,
@@ -168,6 +173,7 @@ export type WireCompatibility = [
   AssertWire<ContractBitbucketRepository, Serialized<BitbucketRepository>>,
   AssertWire<ContractAffiliateAPI, Serialized<AffiliateAPI>>,
   AssertWire<ContractAffiliateStats, Serialized<AffiliateStats>>,
+  AssertWire<ContractAffiliatePayout, Serialized<AffiliatePayout>>,
   AssertWire<
     ContractAffiliateInvitationAPI,
     Serialized<AffiliateInvitationAPI>

@@ -1,6 +1,6 @@
 import type { Locale } from '@intlayer/types/allLocales';
-import { PromoCodeModel } from '@schemas/promoCode.schema';
 import * as affiliateService from '@services/affiliate.service';
+import * as affiliateCommissionService from '@services/affiliateCommission.service';
 import * as emailService from '@services/email.service';
 import { updatePlan } from '@services/organization.service';
 import * as promoCodeService from '@services/promoCode.service';
@@ -22,7 +22,11 @@ import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import Stripe from 'stripe';
-import type { AffiliateAPI, AffiliateStats } from '@/types/affiliate.types';
+import type {
+  AffiliateAPI,
+  AffiliatePayout,
+  AffiliateStats,
+} from '@/types/affiliate.types';
 import type { AffiliateInvitationAPI } from '@/types/affiliateInvitation.types';
 import type { Organization } from '@/types/organization.types';
 import type { PromoCodeAPI } from '@/types/promoCode.types';
@@ -1009,6 +1013,85 @@ export const updateAffiliateStatus = async (
   }
 };
 
+export type GetAffiliatePayoutsResult = ResponseData<AffiliatePayout[]>;
+
+/**
+ * Admin-only: lists the commissions of an affiliate and their payout status.
+ */
+export const getAffiliatePayouts = async (
+  request: FastifyRequest<{ Params: { id: string } }>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { user } = request.session || {};
+
+    if (user?.role !== 'admin') {
+      return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_FOUND');
+    }
+
+    const affiliate = await affiliateService.getAffiliateById(
+      request.params.id
+    );
+
+    if (!affiliate) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'AFFILIATE_NOT_FOUND'
+      );
+    }
+
+    return reply.send(
+      formatResponse<AffiliatePayout[]>({
+        data: await affiliateCommissionService.getAffiliatePayouts(affiliate),
+      })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+export type RetryAffiliatePayoutsResult = ResponseData<{
+  paid: number;
+  failed: number;
+}>;
+
+/**
+ * Admin-only: pays the pending and failed commissions of an active affiliate.
+ */
+export const retryAffiliatePayouts = async (
+  request: FastifyRequest<{ Params: { id: string } }>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { user } = request.session || {};
+
+    if (user?.role !== 'admin') {
+      return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_FOUND');
+    }
+
+    const affiliate = await affiliateService.getAffiliateById(
+      request.params.id
+    );
+
+    if (!affiliate) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'AFFILIATE_NOT_FOUND'
+      );
+    }
+
+    return reply.send(
+      formatResponse<RetryAffiliatePayoutsResult['data']>({
+        data: await affiliateCommissionService.payOutstandingCommissions(
+          affiliate
+        ),
+      })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
 export type AcceptAffiliateInvitationResult = ResponseData<AffiliateAPI>;
 
 /**
@@ -1278,14 +1361,13 @@ export const getAffiliatePromoCode = async (
     const { referralCode } = request.params;
     const affiliate = await affiliateService.getAffiliateByCode(referralCode);
 
-    if (!affiliate) {
+    if (!affiliate || affiliate.status === 'suspended') {
       return reply.send(formatResponse<any>({ data: null }));
     }
 
-    const promoCode = await PromoCodeModel.findOne({
-      affiliateId: affiliate._id,
-      active: true,
-    });
+    const promoCode = await promoCodeService.getUsablePromoCodeOfAffiliate(
+      String(affiliate.id)
+    );
 
     return reply.send(
       formatResponse<any>({

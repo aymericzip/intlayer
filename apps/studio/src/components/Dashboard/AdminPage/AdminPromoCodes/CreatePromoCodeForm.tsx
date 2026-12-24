@@ -89,7 +89,8 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
       discountType: data.discountType as 'amount' | 'percentage',
       discountValue: data.discountValue,
       affiliateId,
-      expiresAt: data.expiresAt || undefined,
+      // The code stays valid until the end of the chosen day
+      expiresAt: data.expiresAt ? `${data.expiresAt}T23:59:59.999Z` : undefined,
     });
     form.reset();
     setExpirationPreset('none');

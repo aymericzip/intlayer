@@ -1,6 +1,7 @@
 import { model, Schema } from 'mongoose';
 import type {
   AffiliateModelType,
+  AffiliatePayment,
   AffiliateReferralModelType,
   AffiliateReferralSchema,
   AffiliateSchema,
@@ -78,6 +79,28 @@ export const AffiliateModel = model<AffiliateSchema, AffiliateModelType>(
   affiliateSchema
 );
 
+const affiliatePaymentSchema = new Schema<AffiliatePayment>(
+  {
+    paymentId: { type: String, required: true },
+    grossAmount: { type: Number, required: true },
+    commissionRate: { type: Number, required: true },
+    commissionAmount: { type: Number, required: true },
+    currency: { type: String, required: true },
+    refundedAmount: { type: Number, required: false },
+    disputedAmount: { type: Number, required: false },
+    payoutStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'failed', 'canceled', 'reversal_failed'],
+      default: 'pending',
+    },
+    payoutId: { type: String, required: false },
+    payoutAttempts: { type: Number, default: 0 },
+    failureReason: { type: String, required: false },
+    createdAt: { type: Date, required: true },
+  },
+  { _id: false }
+);
+
 export const affiliateReferralSchema = new Schema<AffiliateReferralSchema>(
   {
     affiliateId: {
@@ -116,6 +139,7 @@ export const affiliateReferralSchema = new Schema<AffiliateReferralSchema>(
       type: String,
       required: false,
     },
+    payments: { type: [affiliatePaymentSchema], default: [] },
   },
   schemaOptions
 );

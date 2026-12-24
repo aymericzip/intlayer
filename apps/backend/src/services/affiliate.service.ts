@@ -5,6 +5,10 @@ import {
 } from '@schemas/affiliate.schema';
 import { AffiliateInvitationModel } from '@schemas/affiliateInvitation.schema';
 import { getOrganizationById } from '@services/organization.service';
+import {
+  getDueCommission,
+  getReferralPayments,
+} from '@utils/affiliatePayments';
 import { GenericError } from '@utils/errors';
 import Stripe from 'stripe';
 import type {
@@ -42,6 +46,11 @@ export const createAffiliate = async (
     email?: string;
   } = {}
 ): Promise<AffiliateDocument> => {
+  // A user has a single affiliate account
+  if (await getAffiliateByUserId(userId)) {
+    throw new GenericError('AFFILIATE_ALREADY_EXISTS');
+  }
+
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
   const accountType = options.stripeAccountType ?? 'express';
 
@@ -150,69 +159,60 @@ export const createOnboardingLink = async (
   return accountLink.url;
 };
 
+/**
+ * Activates an affiliate whose Stripe account is ready. A suspended affiliate
+ * stays suspended: only the state of their Stripe account is saved.
+ */
 export const markAffiliateActive = async (
   stripeAccountId: string,
   capabilities: { chargesEnabled: boolean; payoutsEnabled: boolean }
-): Promise<AffiliateDocument | null> =>
-  AffiliateModel.findOneAndUpdate(
-    { stripeAccountId, status: { $ne: 'active' } },
+): Promise<AffiliateDocument | null> => {
+  const { chargesEnabled, payoutsEnabled } = capabilities;
+
+  await AffiliateModel.updateOne(
+    { stripeAccountId, status: 'suspended' },
+    { chargesEnabled, payoutsEnabled }
+  );
+
+  return AffiliateModel.findOneAndUpdate(
+    { stripeAccountId, status: { $nin: ['active', 'suspended'] } },
     {
       status: 'active',
-      chargesEnabled: capabilities.chargesEnabled,
-      payoutsEnabled: capabilities.payoutsEnabled,
+      chargesEnabled,
+      payoutsEnabled,
       activatedAt: new Date(),
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
-
-export const payAffiliateCommission = async (
-  referral: AffiliateReferralDocument
-): Promise<void> => {
-  const affiliate = await getAffiliateById(String(referral.affiliateId));
-  if (!affiliate?.stripeAccountId) return;
-
-  const fullAmount = referral.commissionAmount ?? 0;
-  if (fullAmount <= 0) return;
-
-  const commissionAmount = Math.round(
-    fullAmount * (affiliate.commissionRate / 100)
-  );
-  if (commissionAmount <= 0) return;
-
-  const currency = (referral.commissionCurrency ?? 'usd').toLowerCase();
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-
-  try {
-    const transfer = await stripe.transfers.create({
-      amount: commissionAmount,
-      currency,
-      destination: affiliate.stripeAccountId,
-      metadata: {
-        affiliateId: String(affiliate.id),
-        referralId: String((referral as any)._id ?? referral.id),
-      },
-    });
-
-    await AffiliateReferralModel.findByIdAndUpdate(
-      (referral as any)._id ?? referral.id,
-      { payoutStatus: 'paid', payoutId: transfer.id }
-    );
-  } catch (err) {
-    // Mark payout as failed so it can be retried manually; do not throw
-    // so the webhook returns 200 and Stripe does not keep retrying.
-    await AffiliateReferralModel.findByIdAndUpdate(
-      (referral as any)._id ?? referral.id,
-      { payoutStatus: 'failed' }
-    );
-  }
 };
 
+/**
+ * Suspends or restores an affiliate. One who never completed the Stripe
+ * onboarding goes back to it instead of becoming active.
+ */
 export const setAffiliateStatus = async (
   affiliateId: string,
-  update: { status?: 'active' | 'suspended' }
-): Promise<AffiliateDocument | null> =>
-  AffiliateModel.findByIdAndUpdate(affiliateId, update, { new: true });
+  { status }: { status?: 'active' | 'suspended' }
+): Promise<AffiliateDocument | null> => {
+  const affiliate = await getAffiliateById(affiliateId);
+  if (!affiliate || !status) return affiliate;
 
+  const isStripeReady = Boolean(
+    affiliate.chargesEnabled || affiliate.activatedAt
+  );
+
+  return AffiliateModel.findByIdAndUpdate(
+    affiliateId,
+    { status: status === 'active' && !isStripeReady ? 'onboarding' : status },
+    { returnDocument: 'after' }
+  );
+};
+
+/**
+ * Attributes an organization to an affiliate. An organization has a single
+ * referral: the last code used replaces the previous one until the first
+ * payment, then the referral is final.
+ */
 export const trackReferral = async (
   referralCode: string,
   organizationId: Organization['id'] | string,
@@ -221,7 +221,7 @@ export const trackReferral = async (
   commissionCurrency?: string
 ): Promise<AffiliateReferralDocument | null> => {
   const affiliate = await getAffiliateByCode(referralCode);
-  if (!affiliate) return null;
+  if (!affiliate || affiliate.status === 'suspended') return null;
 
   // Prevent self-referral: an affiliate must not earn commission on a purchase
   // made by an organization they belong to (creator, admin or member).
@@ -240,62 +240,31 @@ export const trackReferral = async (
     }
   }
 
-  const existing = await AffiliateReferralModel.findOne({
-    affiliateId: affiliate.id,
-    referredOrganizationId: String(organizationId),
+  const referredOrganizationId = String(organizationId);
+
+  const convertedReferral = await AffiliateReferralModel.findOne({
+    referredOrganizationId,
+    conversionStatus: 'converted',
   });
+  if (convertedReferral) return convertedReferral;
 
-  if (existing) {
-    // Keep the subscriptionId in sync with the latest attempt so the webhook
-    // can match the referral when invoice.payment_succeeded fires.
-    if (
-      subscriptionId &&
-      existing.subscriptionId !== subscriptionId &&
-      existing.conversionStatus === 'pending'
-    ) {
-      existing.subscriptionId = subscriptionId;
-      await existing.save();
-    }
-    return existing;
-  }
-
-  return AffiliateReferralModel.create({
-    affiliateId: affiliate.id,
-    referredOrganizationId: String(organizationId),
-    subscriptionId,
-    commissionAmount,
-    commissionCurrency,
-    conversionStatus: 'pending',
-    payoutStatus: 'pending',
-  });
-};
-
-export const convertReferral = async (
-  subscriptionId: string,
-  commissionAmount?: number,
-  commissionCurrency?: string,
-  organizationId?: string
-): Promise<AffiliateReferralDocument | null> => {
-  // Primary lookup: match by the exact subscription ID stored at tracking time.
-  const bySubscription = await AffiliateReferralModel.findOneAndUpdate(
-    { subscriptionId, conversionStatus: 'pending' },
-    { conversionStatus: 'converted', commissionAmount, commissionCurrency },
-    { returnDocument: 'after' }
-  );
-  if (bySubscription) return bySubscription;
-
-  // Fallback: the referral was created during a previous payment attempt and still
-  // holds an old subscriptionId. Match by organization and update to the current one.
-  if (!organizationId) return null;
   return AffiliateReferralModel.findOneAndUpdate(
-    { referredOrganizationId: organizationId, conversionStatus: 'pending' },
+    { referredOrganizationId, conversionStatus: 'pending' },
     {
-      conversionStatus: 'converted',
-      subscriptionId,
-      commissionAmount,
-      commissionCurrency,
+      $set: {
+        affiliateId: affiliate.id,
+        ...(subscriptionId && { subscriptionId }),
+        ...(commissionAmount !== undefined && {
+          commissionAmount,
+          commissionCurrency,
+        }),
+      },
+      // Amount of an abandoned one-time purchase
+      ...(commissionAmount === undefined && {
+        $unset: { commissionAmount: '', commissionCurrency: '' },
+      }),
     },
-    { returnDocument: 'after' }
+    { upsert: true, sort: { updatedAt: -1 }, returnDocument: 'after' }
   );
 };
 
@@ -315,15 +284,14 @@ export const getAffiliateStats = async (
   const pending = referrals.filter(
     (referral) => referral.conversionStatus === 'pending'
   );
-  // referral.commissionAmount holds the gross amount paid; the affiliate earns
-  // commissionRate% of it.
+  const totalEarned = converted
+    .flatMap((referral) =>
+      getReferralPayments(referral, affiliate.commissionRate)
+    )
+    .reduce((sum, payment) => sum + getDueCommission(payment), 0);
+  // Before the payment, referral.commissionAmount holds the gross amount; the
+  // affiliate earns commissionRate% of it.
   const commissionShare = affiliate.commissionRate / 100;
-  const totalEarned = Math.round(
-    converted.reduce(
-      (sum, referral) => sum + (referral.commissionAmount ?? 0),
-      0
-    ) * commissionShare
-  );
   const pendingAmount = Math.round(
     pending.reduce(
       (sum, referral) => sum + (referral.commissionAmount ?? 0),
@@ -429,16 +397,26 @@ export const acceptAffiliateInvitation = async (
     throw new GenericError('AFFILIATE_INVITATION_EMAIL_MISMATCH');
   }
 
-  const affiliate = await createAffiliate(userId, {
-    commissionRate: invitation.commissionRate,
-    commissionType: invitation.commissionType,
-    country: options.country ?? invitation.country,
-    stripeAccountType: options.stripeAccountType ?? 'express',
-    email: options.email,
-  });
+  // Claimed before the Stripe account is created: a double click must not
+  // create two of them
+  const claimedInvitation = await AffiliateInvitationModel.findOneAndUpdate(
+    { token, status: 'pending' },
+    { status: 'accepted' }
+  );
+  if (!claimedInvitation) {
+    throw new GenericError('AFFILIATE_INVITATION_ALREADY_USED');
+  }
 
-  invitation.status = 'accepted';
-  await invitation.save();
-
-  return affiliate;
+  try {
+    return await createAffiliate(userId, {
+      commissionRate: invitation.commissionRate,
+      commissionType: invitation.commissionType,
+      country: options.country ?? invitation.country,
+      stripeAccountType: options.stripeAccountType ?? 'express',
+      email: options.email,
+    });
+  } catch (error) {
+    await AffiliateInvitationModel.updateOne({ token }, { status: 'pending' });
+    throw error;
+  }
 };

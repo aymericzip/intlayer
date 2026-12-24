@@ -11,6 +11,7 @@ import type {
   GetAffiliateInvitationResult,
   GetAffiliateInvitationsResult,
   GetAffiliateOnboardingLinkResult,
+  GetAffiliatePayoutsResult,
   GetAffiliateResult,
   GetAffiliateStatsResult,
   GetAffiliatesParams,
@@ -26,6 +27,7 @@ import type {
   GetPromoCodesResult,
   GrantAffiliateAccessBody,
   GrantAffiliateAccessResult,
+  RetryAffiliatePayoutsResult,
   SendAffiliateInvitationBody,
   SendAffiliateInvitationResult,
   StripeRoutes,
@@ -80,6 +82,11 @@ const stripeEndpoints = {
     path: '/affiliate/invitation/:token/accept',
   },
   updateAffiliateStatus: { method: 'PATCH', path: '/affiliates/:id/status' },
+  getAffiliatePayouts: { method: 'GET', path: '/affiliates/:id/payouts' },
+  retryAffiliatePayouts: {
+    method: 'POST',
+    path: '/affiliates/:id/payouts/retry',
+  },
   getPromoCodes: { method: 'GET', path: '/promo-codes' },
   getPromoCodeById: { method: 'GET', path: '/promo-codes/:id' },
   createPromoCode: { method: 'POST', path: '/promo-codes' },
@@ -379,6 +386,44 @@ export const getStripeAPI = (
     );
 
   /**
+   * Admin-only: lists the commissions of an affiliate.
+   */
+  const getAffiliatePayouts = async (
+    { id }: { id: string },
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetAffiliatePayoutsResult>(
+      buildRouteURL(
+        backendURL,
+        stripeGroup,
+        stripeEndpoints.getAffiliatePayouts,
+        { id }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: stripeEndpoints.getAffiliatePayouts.method }
+    );
+
+  /**
+   * Admin-only: pays the pending and failed commissions of an affiliate.
+   */
+  const retryAffiliatePayouts = async (
+    { id }: { id: string },
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<RetryAffiliatePayoutsResult>(
+      buildRouteURL(
+        backendURL,
+        stripeGroup,
+        stripeEndpoints.retryAffiliatePayouts,
+        { id }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: stripeEndpoints.retryAffiliatePayouts.method }
+    );
+
+  /**
    * Accepts an affiliate invitation and creates the affiliate account.
    */
   const acceptAffiliateInvitation = async (
@@ -522,6 +567,8 @@ export const getStripeAPI = (
     getAffiliateInvitation,
     acceptAffiliateInvitation,
     updateAffiliateStatus,
+    getAffiliatePayouts,
+    retryAffiliatePayouts,
     getPromoCodeById,
     getPromoCodes,
     createPromoCode,

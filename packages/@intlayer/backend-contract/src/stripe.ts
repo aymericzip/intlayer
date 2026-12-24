@@ -93,6 +93,26 @@ export const affiliateStatsSchema = z.object({
   referralLink: z.string(),
 });
 
+/** Commission of a payment made by a referred organization. */
+export const affiliatePayoutSchema = z.object({
+  /** Stripe invoice or payment intent. */
+  paymentId: z.string(),
+  organizationId: z.string(),
+  /** In cents. */
+  commissionAmount: z.number(),
+  currency: z.string(),
+  /** `canceled`: refunded. `reversal_failed`: refunded, but not taken back. */
+  payoutStatus: z.enum([
+    'pending',
+    'paid',
+    'failed',
+    'canceled',
+    'reversal_failed',
+  ]),
+  failureReason: z.optional(z.string()),
+  createdAt: dateTimeSchema,
+});
+
 export const affiliateInvitationSchema = z.looseObject({
   id: z.string(),
   email: z.string(),
@@ -116,6 +136,7 @@ export const promoCodeSchema = z.looseObject({
   stripePromotionCodeId: z.optional(z.string()),
   affiliateId: z.optional(z.string()),
   discountType: z.enum(['percentage', 'amount']),
+  /** Percentage, or amount in the main unit of the currency (10 = $10). */
   discountValue: z.number(),
   currency: z.optional(z.string()),
   maxRedemptions: z.optional(z.number()),
@@ -332,6 +353,28 @@ export const stripeContract = defineRouteGroup({
         response: { 200: affiliateResponseSchema },
       },
     }),
+    getAffiliatePayouts: defineRoute({
+      method: 'GET',
+      path: '/affiliates/:id/payouts',
+      summary: 'Admin only: commissions of an affiliate',
+      schemas: {
+        params: idParamsSchema,
+        response: { 200: responseDataSchema(z.array(affiliatePayoutSchema)) },
+      },
+    }),
+    retryAffiliatePayouts: defineRoute({
+      method: 'POST',
+      path: '/affiliates/:id/payouts/retry',
+      summary: 'Admin only: pay the outstanding commissions of an affiliate',
+      schemas: {
+        params: idParamsSchema,
+        response: {
+          200: responseDataSchema(
+            z.object({ paid: z.number(), failed: z.number() })
+          ),
+        },
+      },
+    }),
     getPromoCodes: defineRoute({
       method: 'GET',
       path: '/promo-codes',
@@ -419,6 +462,7 @@ export type PricingResult = z.output<typeof pricingResultSchema>;
 export type CommissionType = z.output<typeof commissionTypeSchema>;
 export type AffiliateAPI = z.output<typeof affiliateSchema>;
 export type AffiliateStats = z.output<typeof affiliateStatsSchema>;
+export type AffiliatePayout = z.output<typeof affiliatePayoutSchema>;
 export type AffiliateInvitationAPI = z.output<typeof affiliateInvitationSchema>;
 export type PromoCodeAPI = z.output<typeof promoCodeSchema>;
 
@@ -463,6 +507,11 @@ export type UpdateAffiliateStatusBody = RouteBodyInput<
   StripeRoutes['updateAffiliateStatus']
 >;
 export type UpdateAffiliateStatusResult = ResponseData<AffiliateAPI>;
+export type GetAffiliatePayoutsResult = ResponseData<AffiliatePayout[]>;
+export type RetryAffiliatePayoutsResult = ResponseData<{
+  paid: number;
+  failed: number;
+}>;
 export type AcceptAffiliateInvitationBody = NonNullable<
   RouteBodyInput<StripeRoutes['acceptAffiliateInvitation']>
 >;
