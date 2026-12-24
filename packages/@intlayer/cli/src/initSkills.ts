@@ -25,6 +25,55 @@ import {
 /** Command that runs the skills step on its own, suggested when it is skipped. */
 const INIT_SKILLS_COMMAND = 'intlayer init skills';
 
+/** Build checkbox entries using the descriptions from the skill catalog. */
+const getSkillOptions = (skills: Skill[]) =>
+  skills.map((skill) => ({
+    value: skill,
+    label:
+      skill === 'NextJS'
+        ? 'Next.js'
+        : skill.replace(/([a-z])([A-Z])/g, '$1 $2'),
+    hint: SKILLS_METADATA[skill],
+  })) as Option<Skill>[];
+
+/** Selectable categories in the order shown by both init flows. */
+const SKILL_GROUPS = {
+  Core: getSkillOptions([
+    'Usage',
+    'Config',
+    'Content',
+    'Markdown',
+    'DynamicDictionaries',
+  ]),
+  'Tooling & migration': getSkillOptions([
+    'CLI',
+    'DevTools',
+    'Compiler',
+    'BundleOptimization',
+    'Compat',
+  ]),
+  Studio: getSkillOptions([
+    'RemoteContent',
+    'Database',
+    'Analytics',
+    'FeatureFlags',
+  ]),
+  'Frameworks & runtimes': getSkillOptions([
+    'NextJS',
+    'React',
+    'Vue',
+    'Svelte',
+    'Angular',
+    'Preact',
+    'Solid',
+    'Astro',
+    'Lit',
+    'Vanilla',
+    'Remix',
+    'Backend',
+  ]),
+};
+
 export const PLATFORM_OPTIONS: Array<{
   value: Platform;
   label: string;
@@ -142,16 +191,11 @@ export const initSkills = async (
   const selectedSkills =
     options.skills ??
     (isInteractive
-      ? await p.multiselect<Skill>({
+      ? await p.groupMultiselect<Skill>({
           message:
             'Select the documentation skills to provide to your AI (none to skip):',
           initialValues: initialSkills,
-          options: SKILLS.map((skill) => ({
-            value: skill,
-            label: skill,
-            hint: SKILLS_METADATA[skill],
-            // `Option` is one type per skill, which a mapped union cannot match
-          })) as Option<Skill>[],
+          options: SKILL_GROUPS,
           required: false,
         })
       : initialSkills);

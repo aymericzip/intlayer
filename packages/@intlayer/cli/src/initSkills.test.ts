@@ -2,13 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { GroupMultiSelectOptions } from '@clack/prompts';
+import { SKILLS, type Skill } from '@intlayer/engine/cli';
 import { initMCP } from './initMCP';
 import { initSkills, parsePlatform, parseSkills } from './initSkills';
 import { SKIP_VALUE } from './utils/skipStep';
 
 const installSkillsMock = vi.hoisted(() => vi.fn(async () => 'installed'));
 const installMCPMock = vi.hoisted(() => vi.fn(async () => 'configured'));
-const multiselectMock = vi.hoisted(() => vi.fn());
+const groupMultiselectMock = vi.hoisted(() =>
+  vi.fn<(options: GroupMultiSelectOptions<Skill>) => Promise<Skill[]>>()
+);
 const selectMock = vi.hoisted(() => vi.fn());
 const logErrorMock = vi.hoisted(() => vi.fn());
 
@@ -24,7 +28,7 @@ vi.mock('./loadPrompts', () => ({
     outro: outroMock,
     note: vi.fn(),
     cancel: vi.fn(),
-    multiselect: multiselectMock,
+    groupMultiselect: groupMultiselectMock,
     select: selectMock,
     isCancel: (value: unknown) => typeof value === 'symbol',
     spinner: () => ({ start: vi.fn(), stop: vi.fn() }),
@@ -79,7 +83,7 @@ describe('init skills and MCP without a terminal', () => {
     const platform = await initSkills(projectRoot, { platform: 'Cursor' });
 
     expect(platform).toBe('Cursor');
-    expect(multiselectMock).not.toHaveBeenCalled();
+    expect(groupMultiselectMock).not.toHaveBeenCalled();
     expect(installSkillsMock).toHaveBeenCalledWith(
       projectRoot,
       'Cursor',
@@ -155,8 +159,61 @@ describe('init skills and MCP in a terminal', () => {
     vi.clearAllMocks();
   });
 
+  it('groups every skill once and preselects skills for the project', async () => {
+    writeFileSync(
+      join(projectRoot, 'package.json'),
+      JSON.stringify({ dependencies: { react: '^19.0.0' } })
+    );
+    groupMultiselectMock.mockResolvedValueOnce(['Usage', 'React']);
+
+    await initSkills(projectRoot, { platform: 'Cursor' });
+
+    const { options, initialValues } = groupMultiselectMock.mock.calls[0][0];
+    expect(Object.keys(options)).toEqual([
+      'Core',
+      'Tooling & migration',
+      'Studio',
+      'Frameworks & runtimes',
+    ]);
+    const skills = Object.values(options)
+      .flat()
+      .map((option) => option.value);
+    expect(skills.sort()).toEqual([...SKILLS].sort());
+    expect(initialValues).toContain('React');
+    expect(initialValues).not.toContain('Vue');
+    expect(installSkillsMock).toHaveBeenCalledWith(projectRoot, 'Cursor', [
+      'Usage',
+      'React',
+    ]);
+  });
+
+  it('shows readable labels while keeping the original skill identifiers', async () => {
+    groupMultiselectMock.mockResolvedValueOnce(['FeatureFlags']);
+
+    await initSkills(projectRoot, { platform: 'Cursor' });
+
+    const { options } = groupMultiselectMock.mock.calls[0][0];
+    const labels = Object.values(options)
+      .flat()
+      .map((option) => option.label);
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        'Feature Flags',
+        'Dynamic Dictionaries',
+        'Dev Tools',
+        'Bundle Optimization',
+        'Remote Content',
+        'Next.js',
+        'CLI',
+      ])
+    );
+    expect(installSkillsMock).toHaveBeenCalledWith(projectRoot, 'Cursor', [
+      'FeatureFlags',
+    ]);
+  });
+
   it('skips the skills step when no skill is picked', async () => {
-    multiselectMock.mockResolvedValueOnce([]);
+    groupMultiselectMock.mockResolvedValueOnce([]);
 
     const platform = await initSkills(projectRoot);
 
