@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { mergeDefaults } from '@intlayer/config/utils';
 import { fileContent } from '@intlayer/core/file';
 import {
   cond,
@@ -19,7 +20,6 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import * as Locales from '@intlayer/types/locales';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { defu } from 'defu';
 import { transformJSFile } from './transformJSFile';
 
 // Compute absolute path to the test content file
@@ -55,7 +55,7 @@ const { default: initialFileContent } = await import('./_test.content');
 
 describe('transformJSFile', () => {
   it('add new string entries', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           title: 'Hello',
@@ -71,7 +71,7 @@ describe('transformJSFile', () => {
   });
 
   it('add new translation entries', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           title: t({
@@ -93,7 +93,7 @@ describe('transformJSFile', () => {
   });
 
   it('update existing translation entries', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           welcomeMessage: t({
@@ -115,7 +115,7 @@ describe('transformJSFile', () => {
   });
 
   it('add new translation entries in an array', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           arrayOfTranslations: [
@@ -145,7 +145,7 @@ describe('transformJSFile', () => {
   });
 
   it('add new primitive entries (number, boolean, null)', async () => {
-    // Note: defu skips null values by design, so we construct the dictionary directly
+    // Note: mergeDefaults skips null values by design, so we construct the dictionary directly
     const dictionary: Dictionary = {
       ...initialFileContent,
       content: {
@@ -164,7 +164,7 @@ describe('transformJSFile', () => {
   });
 
   it('supports hyphenated locale keys and keeps proper quoting', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           hyphenTrans: t({
@@ -184,7 +184,7 @@ describe('transformJSFile', () => {
   });
 
   it('skips translation updates when values are not plain strings', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           // Simulate non-string translation values; implementation should skip
@@ -203,7 +203,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries locale in an array or translation', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           contentMultilingual: t({
@@ -238,7 +238,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries locale in an markdown', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           markdownMultilingual2: md(t({ en: 'Hello 3', fr: 'Bonjour 3' })),
@@ -287,7 +287,7 @@ describe('transformJSFile', () => {
   });
 
   it('adds enum node', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           enumTest: enu({ '0': 'none', '1': 'one', '>1': 'many' }),
@@ -303,7 +303,7 @@ describe('transformJSFile', () => {
   });
 
   it('adds markdown nodes (inline and from file)', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           mdInline: md('# Title'),
@@ -318,7 +318,7 @@ describe('transformJSFile', () => {
   });
 
   it('adds cond, gender, insert, and nest nodes', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           condNode: cond({ true: 'y', false: 'n', fallback: 'f' }),
@@ -343,7 +343,7 @@ describe('transformJSFile', () => {
   });
 
   it('adds a new string element to an existing array', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           arrayContent: [
@@ -366,7 +366,7 @@ describe('transformJSFile', () => {
   });
 
   it('creates a new array property with a t() node element', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           arrayWithTranslations: [
@@ -389,7 +389,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries with fallback locale', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           welcomeMessage: 'Hello',
@@ -612,7 +612,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries with fallback locale', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           welcomeMessage: 'Hello',
@@ -628,7 +628,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries with fallback locale in an array', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           arrayOfTranslations: ['Hello 3', 'Hello 2'],
@@ -644,7 +644,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries with fallback locale in an array or translation', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           arrayOfTranslations: ['Hello 3', 'Hello 2'],
@@ -660,7 +660,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries locale in an array of translations', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           translationOfArray: ['Hello 3', 'Hello 2'],
@@ -700,7 +700,7 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries locale in an markdown with fallback locale', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           markdownMultilingual2: md('Hello 3'),
@@ -721,7 +721,7 @@ describe('transformJSFile', () => {
   });
 
   it('updates nested translations within conditional nodes', async () => {
-    const dictionary: Dictionary = defu(
+    const dictionary: Dictionary = mergeDefaults(
       {
         content: {
           expandCollapseToggle: cond({

@@ -188,7 +188,6 @@
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@parcel/watcher": "2.6.0",
-    "defu": "6.1.7",
     "fast-glob": "3.3.3",
     "recast": "0.24.4",
     "simple-git": "4.3.0"

@@ -37,6 +37,7 @@ import {
   normalizePath,
   resolveCompatCallers,
 } from '@intlayer/config/utils';
+import { mergeDefaults } from '@intlayer/config/utils';
 import { getNestedDictionaryGraph } from '@intlayer/core/dictionaryManipulator';
 import {
   formatProxyEnabledMessage,
@@ -53,7 +54,6 @@ import {
 import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { defu } from 'defu';
 import type { NextConfig } from 'next';
 import type { NextJsWebpackConfig } from 'next/dist/server/config-shared';
 import nextPackageJSON from 'next/package.json' with { type: 'json' };
@@ -1238,13 +1238,14 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     fieldRenameMap: configOptions?.fieldRenameMap,
   });
 
-  const intlayerNextConfig: Partial<NextConfig> = defu(
+  const intlayerNextConfig: Partial<NextConfig> = mergeDefaults(
     getNewConfig(),
     pruneConfig
   );
 
   // Merge the new config with the user's config
-  const result = defu(intlayerNextConfig, nextConfig) as NextConfig & T;
+  const result = mergeDefaults(intlayerNextConfig, nextConfig) as NextConfig &
+    T;
 
   return result;
 };

@@ -20,6 +20,7 @@ export * from './getUsedNodeTypes';
 export * from './isPackageInstalled';
 export * from './logStack';
 export * from './memoryOutput';
+export * from './mergeDefaults';
 export * from './normalizePath';
 export * from './parallelize';
 export * from './parseFilePathPattern';

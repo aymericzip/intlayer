@@ -1,10 +1,10 @@
 import { auth, studio } from '@intlayer/config/built';
+import { mergeDefaults } from '@intlayer/config/client';
 import { getClientSecret } from '@intlayer/config/secrets';
 import type {
   CustomIntlayerConfig,
   IntlayerConfig,
 } from '@intlayer/types/config';
-import { defu } from 'defu';
 import type { FetcherOptions } from '../fetcher';
 import { getOAuthAPI } from '../getIntlayerAPI/oAuth';
 
@@ -244,7 +244,7 @@ export const createAuthManager = (
   // Only consulted when the configuration declares a `clientId`, so a project
   // that comments its credentials out stays uncredentialed even with the
   // environment variables still defined.
-  const resolvedConfig = defu(intlayerConfig ?? {}, {
+  const resolvedConfig = mergeDefaults(intlayerConfig ?? {}, {
     auth: {
       ...auth,
       clientSecret: auth?.clientId ? getClientSecret() : undefined,

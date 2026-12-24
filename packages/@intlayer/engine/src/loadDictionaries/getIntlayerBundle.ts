@@ -33,7 +33,7 @@ const localResolvePlugin = (
         // package is not installed there, and pick up an unrelated
         // `node_modules` in a parent directory — which silently mixes two
         // different Intlayer installations into the same bundle.
-        if (args.path === 'defu' || args.path.startsWith('@intlayer/')) {
+        if (args.path.startsWith('@intlayer/')) {
           const importerRequire = args.importer
             ? createRequire(args.importer)
             : undefined;

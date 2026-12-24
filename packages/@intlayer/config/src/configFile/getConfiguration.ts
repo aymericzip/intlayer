@@ -5,11 +5,11 @@ import type {
   IntlayerConfig,
   LogFunctions,
 } from '@intlayer/types/config';
-import { defu } from 'defu';
 import type { LoadExternalFileOptions } from '../loadExternalFile/loadExternalFile';
 import type { SandBoxContextOptions } from '../loadExternalFile/parseFileContent';
 import { cacheMemory } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
+import { mergeDefaults } from '../utils/mergeDefaults';
 import {
   buildConfigurationFields,
   buildSystemFields,
@@ -146,14 +146,14 @@ export const getConfigurationAndFilePath = (
       }
     : {};
 
-  const configWithProjectRequire = defu(
+  const configWithProjectRequire = mergeDefaults(
     projectRequireConfig,
     storedConfiguration
   ) as IntlayerConfig;
 
   const { content: overriddenContent, ...override } = options?.override ?? {};
 
-  const configuration = defu(
+  const configuration = mergeDefaults(
     override,
     configWithProjectRequire
   ) as IntlayerConfig;
@@ -167,7 +167,7 @@ export const getConfigurationAndFilePath = (
     );
   }
 
-  // `defu` concatenates arrays, while overridden rules replace the others
+  // `mergeDefaults` concatenates arrays, while overridden rules replace the others
   if (overriddenContent) {
     configuration.content = resolveContentConfig(
       overriddenContent,

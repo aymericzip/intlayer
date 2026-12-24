@@ -299,8 +299,7 @@
   "dependencies": {
     "@intlayer/backend-contract": "workspace:*",
     "@intlayer/config": "workspace:*",
-    "@intlayer/types": "workspace:*",
-    "defu": "6.1.7"
+    "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26",

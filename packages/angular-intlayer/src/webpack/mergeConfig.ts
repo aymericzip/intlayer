@@ -2,8 +2,8 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
+import { mergeDefaults } from '@intlayer/config/utils';
 import { IntlayerPlugin } from '@intlayer/webpack'; // adjust path if needed
-import { defu } from 'defu';
 
 // `import.meta.url` is shimmed to `__filename` in the CommonJS build, while a
 // `typeof require` guard would pick up the ESM build's `require` proxy.
@@ -64,5 +64,5 @@ export const mergeConfig = (
     plugins: [new IntlayerPlugin(intlayerConfig)],
   };
 
-  return defu(config, baseConfig) as import('webpack').Configuration;
+  return mergeDefaults(config, baseConfig) as import('webpack').Configuration;
 };

@@ -2,13 +2,13 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
-import { createDefu } from 'defu';
 import {
   type LoadExternalFileOptions,
   loadExternalFileSync,
 } from '../loadExternalFile/loadExternalFile';
 import { colorizePath, logger } from '../logger';
 import { configESMxCJSRequire } from '../utils/ESMxCJSHelpers';
+import { mergeDefaultsReplacingArrays } from '../utils/mergeDefaults';
 import { withNormalizedContentRules } from './normalizeContentRules';
 
 type LoadConfigurationFileOptions = Omit<
@@ -35,19 +35,6 @@ const getAliases = (options?: LoadConfigurationFileOptions) => {
     return options?.aliases;
   }
 };
-
-/**
- * Deep merges configurations, the first argument taking precedence. Arrays are
- * replaced rather than concatenated, so a project's `locales` override its
- * preset's instead of adding to them.
- */
-const mergeConfigurations = createDefu((target, key, value) => {
-  if (!Array.isArray(value)) return false;
-
-  target[key as keyof typeof target] = value;
-
-  return true;
-});
 
 /**
  * Resolves a preset from the file declaring it: a path, or a package
@@ -114,11 +101,12 @@ const loadConfigurationWithPresets = (
       );
 
       return presetConfiguration
-        ? mergeConfigurations(presetConfiguration, mergedConfiguration)
+        ? mergeDefaultsReplacingArrays(presetConfiguration, mergedConfiguration)
         : mergedConfiguration;
     }, {});
 
-  return mergeConfigurations(ownConfiguration, presetsConfiguration);
+  // Arrays are replaced: the project's `locales` override its preset's
+  return mergeDefaultsReplacingArrays(ownConfiguration, presetsConfiguration);
 };
 
 /**

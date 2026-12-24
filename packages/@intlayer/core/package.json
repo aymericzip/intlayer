@@ -203,8 +203,7 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/entry": "workspace:*",
-    "@intlayer/types": "workspace:*",
-    "defu": "6.1.7"
+    "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26",

@@ -1,4 +1,5 @@
 import type { RepositoryConnection } from '@intlayer/backend-contract/project';
+import { mergeDefaultsReplacingArrays } from '@intlayer/config/client';
 import {
   useAddProject,
   usePushProjectConfiguration,
@@ -7,7 +8,6 @@ import {
 } from '@intlayer/design-system/api';
 import { useToast } from '@intlayer/design-system/toaster';
 import { useMutation } from '@tanstack/react-query';
-import { createDefu } from 'defu';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { suggestAccessKey } from '../../AccessKey/accessKeySuggestionStore';
@@ -15,14 +15,6 @@ import { getRepositoryFileTarget } from '../getRepositoryFileTarget';
 import { parseConfigContent } from '../parseConfigContent';
 import type { ConfigPreviewState, RepoData } from '../types';
 import { useRepositoryConfigFile } from './useRepositoryConfigFile';
-
-// Arrays in the config (e.g. locales) should be replaced, not concatenated.
-const defu = createDefu((obj, key, value) => {
-  if (Array.isArray(value)) {
-    obj[key] = value;
-    return true;
-  }
-});
 
 type ImportConfigCallbacks = {
   /** When creating, saves the file directly on the new project. */
@@ -190,7 +182,7 @@ export const useProjectConfigActions = () => {
         }
 
         await pushProjectConfiguration(
-          defu(parsedConfig, project.configuration)
+          mergeDefaultsReplacingArrays(parsedConfig, project.configuration)
         );
         setViewOnlyConfigContent(fileContent);
 
@@ -235,7 +227,9 @@ export const useProjectConfigActions = () => {
     const repositoryData = getRepositoryConnection(configPreview);
     await updateProjectAsync({ repository: repositoryData });
 
-    await pushProjectConfiguration(defu(parsedConfig, project.configuration));
+    await pushProjectConfiguration(
+      mergeDefaultsReplacingArrays(parsedConfig, project.configuration)
+    );
 
     onSuccess?.();
     // Not when refreshing the configuration of the connected repository

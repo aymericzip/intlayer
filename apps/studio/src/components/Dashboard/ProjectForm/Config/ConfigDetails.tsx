@@ -1,4 +1,5 @@
 import type { ProjectConfiguration } from '@intlayer/backend-contract/project';
+import { mergeDefaultsReplacingArrays } from '@intlayer/config/client';
 import {
   usePushProjectConfiguration,
   useSession,
@@ -10,7 +11,6 @@ import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { useToast } from '@intlayer/design-system/toaster';
 import { useMutation } from '@tanstack/react-query';
-import { createDefu } from 'defu';
 import { getLocaleName, type Locale } from 'intlayer';
 import { GitBranch, Info, Pencil, Upload } from 'lucide-react';
 import {
@@ -32,13 +32,6 @@ import { parseConfigContent } from '../RepositoryLink/parseConfigContent';
 import { ConfigEditionForm } from './ConfigEditionForm';
 import { ConfigFilePreviewModal } from './ConfigFilePreviewModal';
 import { ConfigImportFlow } from './ConfigImportFlow';
-
-const defu = createDefu((obj, key, value) => {
-  if (Array.isArray(value)) {
-    obj[key] = value;
-    return true;
-  }
-});
 
 type ConfigSectionProps = PropsWithChildren<{ title: ReactNode }>;
 
@@ -112,7 +105,10 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
 
   const handleConfirmUpload = () => {
     if (!filePreview) return;
-    const merged = defu(filePreview.parsedConfig, project?.configuration ?? {});
+    const merged = mergeDefaultsReplacingArrays(
+      filePreview.parsedConfig,
+      project?.configuration ?? {}
+    );
     pushProjectConfiguration(merged as ProjectConfiguration, {
       onSuccess: () => {
         setFilePreview(null);

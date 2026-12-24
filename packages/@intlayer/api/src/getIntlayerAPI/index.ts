@@ -1,9 +1,9 @@
 import { auth, studio, editor } from '@intlayer/config/built';
+import { mergeDefaults } from '@intlayer/config/client';
 import type {
   CustomIntlayerConfig,
   IntlayerConfig,
 } from '@intlayer/types/config';
-import { defu } from 'defu';
 import type { FetcherOptions } from '../fetcher';
 import { getAiAPI } from './ai';
 import { getAnalyticsAPI } from './analytics';
@@ -65,7 +65,7 @@ export const getIntlayerAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio' | 'editor'>
 ): IntlayerAPIReturn => {
-  const resolvedConfig = defu(intlayerConfig ?? {}, {
+  const resolvedConfig = mergeDefaults(intlayerConfig ?? {}, {
     auth,
     studio,
     editor,

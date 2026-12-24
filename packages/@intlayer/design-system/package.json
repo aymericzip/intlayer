@@ -579,7 +579,6 @@
     "better-auth": "1.7.32",
     "class-variance-authority": "0.7.1",
     "cnfast": "0.2.0",
-    "defu": "6.1.7",
     "dompurify": "3.5.2",
     "react-intlayer": "workspace:*",
     "tiptap-extension-global-drag-handle": "0.1.18",

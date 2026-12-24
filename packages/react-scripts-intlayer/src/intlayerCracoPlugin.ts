@@ -8,8 +8,8 @@ import type {
 import { type NavigationAlias } from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
+import { mergeDefaults } from '@intlayer/config/utils';
 import { IntlayerPlugin } from '@intlayer/webpack';
-import { defu } from 'defu';
 
 /**
  * The webpack `Configuration` type exactly as CRACO hands it to us.
@@ -110,11 +110,11 @@ export const overrideCracoConfig = ({
 }: CracoConfigOverride): CracoConfig => {
   const { navigation }: IntlayerCracoPluginOptions = pluginOptions ?? {};
 
-  return defu(
+  return mergeDefaults(
     {
       webpack: {
         plugins: {
-          // defu overwrites arrays by default, so we manually preserve existing plugins
+          // mergeDefaults concatenates arrays, so we manually preserve existing plugins
           add: [
             ...(cracoConfig.webpack?.plugins?.add ?? []),
             new IntlayerPlugin(intlayerConfig, { navigation }),

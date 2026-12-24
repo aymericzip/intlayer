@@ -152,8 +152,7 @@
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@intlayer/webpack": "workspace:*",
-    "babel-loader": "10.1.1",
-    "defu": "6.1.7"
+    "babel-loader": "10.1.1"
   },
   "devDependencies": {
     "@angular-devkit/architect": "^0.2203.2",
