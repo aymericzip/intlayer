@@ -7,6 +7,7 @@ import {
 } from '@components/SwitchSelector';
 import { AutoSizedTextArea } from '@components/TextArea';
 import { cn } from '@utils/cn';
+import { Code, Eye, type LucideIcon, Pencil } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -34,6 +35,19 @@ const LazyMarkdownRenderer = lazy(() =>
 /** How a markdown value is shown: rich editor, raw text or rendered. */
 export type MarkdownViewMode = 'edit' | 'raw' | 'preview';
 
+type ViewModeLabelProps = {
+  Icon: LucideIcon;
+  label: string;
+};
+
+/** Icon and name of a view mode. */
+const ViewModeLabel: FC<ViewModeLabelProps> = ({ Icon, label }) => (
+  <span className="flex items-center justify-center gap-1.5">
+    <Icon className="size-3.5 shrink-0" aria-hidden />
+    {label}
+  </span>
+);
+
 type MarkdownViewModeSelectorProps = {
   value: MarkdownViewMode;
   onChange: (mode: MarkdownViewMode) => void;
@@ -49,9 +63,18 @@ export const MarkdownViewModeSelector: FC<MarkdownViewModeSelectorProps> = ({
   const { editMode, rawMode, previewMode } = useIntlayer('markdown-field');
 
   const choices: SwitchSelectorChoices<MarkdownViewMode> = [
-    { content: editMode.value, value: 'edit' },
-    { content: rawMode.value, value: 'raw' },
-    { content: previewMode.value, value: 'preview' },
+    {
+      content: <ViewModeLabel Icon={Pencil} label={editMode.value} />,
+      value: 'edit',
+    },
+    {
+      content: <ViewModeLabel Icon={Code} label={rawMode.value} />,
+      value: 'raw',
+    },
+    {
+      content: <ViewModeLabel Icon={Eye} label={previewMode.value} />,
+      value: 'preview',
+    },
   ];
 
   return (
