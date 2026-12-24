@@ -9,12 +9,9 @@ interface BurgerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   isActive?: boolean;
 }
 
-/**
- * Shared styles for burger menu lines
- * Creates the classic hamburger menu appearance with smooth transitions
- */
+/** Line of the burger: centered, then moved by the state. */
 const lineStyle =
-  'bg-text  absolute top-1/2 block h-0.5 w-8 transition duration-300';
+  'absolute start-1/2 top-1/2 -ms-2.5 -mt-px block h-0.5 w-5 rounded-full bg-text transition duration-300 motion-reduce:transition-none';
 
 /**
  * Burger Menu Component
@@ -28,11 +25,11 @@ const lineStyle =
  * - Screen reader support with descriptive labels
  * - Native button, usable with the keyboard
  * - Responsive sizing (40px × 40px clickable area)
- * - Classic three-line hamburger design
+ * - Two thin lines, as light as the outlined icons beside it
  *
  * Animation States:
- * - Closed: Three horizontal parallel lines
- * - Open: Top and bottom lines rotate to form an X, middle line fades out
+ * - Closed: Two horizontal parallel lines
+ * - Open: Both lines meet and rotate to form an X
  *
  * Accessibility Features:
  * - `aria-expanded` reflects current menu state
@@ -71,34 +68,20 @@ export const Burger = ({
 }: BurgerProps) => (
   <button
     type="button"
-    className={cn('relative me-3 size-10 shrink-0 cursor-pointer', className)}
+    className={cn(
+      'relative -me-2.5 size-10 shrink-0 cursor-pointer',
+      className
+    )}
     aria-expanded={isActive}
     aria-controls="mobile-menu"
     aria-label={isActive ? 'Close menu' : 'Open menu'}
     {...props}
   >
-    <span>
-      <span className={cn(lineStyle, isActive ? '-rotate-45' : 'rotate-0')} />
-      <span
-        className={cn(
-          lineStyle,
-          isActive ? '-translate-y-3 opacity-0' : '-translate-y-2 opacity-100'
-        )}
-      />
-    </span>
-
-    <span>
-      <span className={cn(lineStyle, isActive ? 'opacity-0' : 'opacity-100')} />
-    </span>
-
-    <span>
-      <span className={cn(lineStyle, isActive ? 'rotate-45' : 'rotate-0')} />
-      <span
-        className={cn(
-          lineStyle,
-          isActive ? 'translate-y-3 opacity-0' : 'translate-y-2 opacity-100'
-        )}
-      />
-    </span>
+    <span
+      className={cn(lineStyle, isActive ? 'rotate-45' : '-translate-y-[3.5px]')}
+    />
+    <span
+      className={cn(lineStyle, isActive ? '-rotate-45' : 'translate-y-[3.5px]')}
+    />
   </button>
 );

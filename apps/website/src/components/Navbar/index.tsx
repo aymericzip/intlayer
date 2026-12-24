@@ -115,7 +115,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             aria-haspopup="true"
             aria-controls="dropdown-panel-navbar-logo"
           >
-            <LogoWithText className="max-h-6 w-auto flex-auto text-foreground" />
+            <LogoWithText className="max-h-5 w-auto flex-auto text-foreground lg:max-h-6" />
           </Link>
 
           {!isMobile && (
@@ -236,7 +236,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             label={label.value}
             color="text"
             variant="invisible-link"
-            className="w-full p-3 text-center leading-10 text-nowrap transition hover:font-bold aria-selected:font-bold"
+            className="flex w-full items-center rounded-none border-b border-neutral/40 py-4 text-start text-2xl font-medium text-nowrap"
             onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
           >
             {title}
@@ -245,7 +245,18 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
       )}
       mobileBottomChildren={
         <div className="flex w-full flex-col gap-4">
-          <div className="flex justify-center min-[360px]:hidden">
+          <div className="flex h-10 items-center justify-between gap-4">
+            <Link
+              label={discord.label.value}
+              to={discord.url.value}
+              target="_blank"
+              color="text"
+              rel="noopener noreferrer nofollow"
+              className="flex items-center gap-2.5 text-base"
+            >
+              <DiscordLogo width={20} className="aspect-square h-auto" />
+              Discord
+            </Link>
             <SwitchThemeSwitcher />
           </div>
           <Link
@@ -253,9 +264,11 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             to={github.url.value}
             variant="button-outlined"
             color="text"
-            className="group/github rounded-2xl! leading-6"
+            size="lg"
+            roundedSize="full"
+            className="group/github"
           >
-            <TechLogos.GITHUB width={25} />
+            <TechLogos.GITHUB width={20} />
             GitHub
             <GithubStarCount />
             <StarIcon
@@ -270,8 +283,8 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
               color="text"
               label={logoutContent.label.value}
               onClick={handleLogOut}
-              className="rounded-2xl! text-center leading-6 font-medium"
-              size="md"
+              roundedSize="full"
+              size="lg"
             >
               {logoutContent.title}
             </Button>
@@ -281,6 +294,8 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
               to={login.url.value}
               variant="button"
               color="text"
+              size="lg"
+              roundedSize="full"
             >
               {login.title}
             </Link>
@@ -290,10 +305,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
       rightItemsMobile={
         <div className="flex items-center gap-2">
           <LocaleSwitcher />
-          {/* Smallest screens, or a 400% zoom: moved into the menu */}
-          <div className="max-[359px]:hidden">
-            <SwitchThemeSwitcher />
-          </div>
           {isAuthenticated && (
             <Avatar
               isLoggedIn={isAuthenticated}

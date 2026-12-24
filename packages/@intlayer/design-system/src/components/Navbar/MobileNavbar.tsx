@@ -43,13 +43,6 @@ type MobileNavbarProps<T extends TabSelectorItemProps> = {
 };
 
 /**
- * Shared background styling for mobile navbar components
- * Provides glass-morphism effect with blur and transparency
- */
-const bgStyle =
-  'bg-card/95 shadow-[0_0_10px_-15px_rgba(0,0,0,0.3)] backdrop-blur';
-
-/**
  * Mobile Navigation Bar Component
  *
  * A sophisticated mobile-first navigation component with rollable full-screen menu,
@@ -62,7 +55,8 @@ const bgStyle =
  * - Background scroll prevention when menu is open
  * - Flexible content areas (top/bottom children and sections)
  * - Responsive layout with viewport-aware sizing
- * - Backdrop blur effects for modern glass-morphism design
+ * - Same hairline and blurred page background as the desktop navbar
+ * - Opaque menu, above the floating buttons of the page
  *
  * Layout Structure:
  * ```
@@ -203,19 +197,22 @@ export const MobileNavbar = <T extends TabSelectorItemProps>({
   return (
     <nav
       className={cn(
-        bgStyle,
-        'sticky top-0 z-50 flex w-screen flex-col transition',
+        'sticky top-0 flex w-screen flex-col border-b border-neutral transition',
+        // Opaque once open: a blur nested in the blurred header has no effect
+        isUnrolled
+          ? 'z-60 bg-background'
+          : 'z-50 bg-background/80 backdrop-blur-2xl',
         isHidden ? '-translate-y-full' : 'translate-y-0'
       )}
       id="mobile-menu"
     >
       <div
-        className="flex w-full items-center justify-between gap-1 px-4 py-3 md:gap-[10vw]"
+        className="flex w-full items-center justify-between gap-1 px-4 py-2 sm:px-6 md:gap-[10vw] md:px-12"
         ref={navRef}
       >
         {logo}
 
-        <div className="flex w-full flex-1 items-center justify-end gap-6">
+        <div className="flex w-full flex-1 items-center justify-end gap-2">
           <div className="flex w-full items-center justify-end gap-1">
             {rightItems}
           </div>
@@ -229,28 +226,23 @@ export const MobileNavbar = <T extends TabSelectorItemProps>({
         </div>
       </div>
 
-      <div
-        className={cn(
-          bgStyle,
-          'absolute inset-s-0 bottom-0 w-full translate-y-full'
-        )}
-      >
+      <div className="absolute inset-s-0 bottom-0 w-full translate-y-full bg-background">
         <MaxHeightSmoother isHidden={!isUnrolled}>
           {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Catches the clicks of the links it holds */}
           <div
-            className="flex w-full flex-col pt-10 pb-[20%] text-lg tracking-wide text-foreground"
+            className="flex w-full flex-col overflow-y-auto px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-foreground sm:px-6 md:px-12"
             onClick={() => setIsUnrolled(false)}
             style={{
-              height: `calc(100vh - ${backDivHeight}px)`,
+              height: `calc(100dvh - ${backDivHeight}px)`,
             }}
           >
             {topChildren}
-            <div className="flex h-full flex-col justify-center">
+            <div className="flex flex-col">
               {topSections}
               {bottomSections}
             </div>
 
-            <div className="m-auto flex w-full max-w-100 items-center justify-center gap-1 px-5 py-3">
+            <div className="mt-auto flex w-full items-center justify-center gap-1 pt-8">
               {bottomChildren}
             </div>
           </div>
