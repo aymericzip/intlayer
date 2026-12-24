@@ -5,7 +5,7 @@ import { getFrameworkDisplay } from './projectFrameworks';
 
 type ProjectLogoProps = Pick<
   ComponentProps<typeof EntityLogo>,
-  'size' | 'className'
+  'size' | 'isColored' | 'className'
 > & {
   project: Pick<ProjectAPI, 'name' | 'framework'>;
 };
