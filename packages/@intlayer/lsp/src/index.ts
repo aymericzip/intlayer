@@ -61,6 +61,7 @@ import {
   findContentFieldAtOffset,
   findKeyInContentFile,
 } from './findKeyInContentFile';
+import { isV9Project } from './isV9Project';
 import {
   createProjectState,
   findEnclosingFolder,
@@ -392,10 +393,10 @@ const computeDocumentDiagnostics = async (
   if (!config) return [];
 
   if (isContentFile(uri, config)) {
-    const syntaxDiagnostics = computeContentSyntaxDiagnostics(
-      text,
-      absolutePath
-    );
+    // v9 projects write the `nodeType` syntax, which v10 refuses
+    const syntaxDiagnostics = isV9Project(config)
+      ? []
+      : computeContentSyntaxDiagnostics(text, absolutePath);
 
     if (clientFeatures.unusedFields) return syntaxDiagnostics;
 

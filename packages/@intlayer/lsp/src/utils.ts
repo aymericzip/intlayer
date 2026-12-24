@@ -130,3 +130,4 @@ export {
   type NamespaceReference,
 } from './usageAnalyzer';
 export { parseBuiltDictionaries } from './parseBuiltDictionaries';
+export { getInstalledIntlayerVersion } from './getInstalledIntlayerVersion';
