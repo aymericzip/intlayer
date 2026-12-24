@@ -1,17 +1,18 @@
-import { Button, buttonVariants } from '@intlayer/design-system/button';
+import { Button } from '@intlayer/design-system/button';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ProviderButton } from './ProviderButton';
 import {
   DEFAULT_REPOSITORY_PROVIDERS,
   OTHER_REPOSITORY_PROVIDERS,
   PROVIDER_NAMES,
-  ProviderLogo,
   REPOSITORY_PROVIDERS,
 } from './providers';
 import type { RepositoryProvider } from './types';
 
 type ProviderTabsProps = {
+  /** Provider being opened: its tile shows a loader. */
   selectedProvider: RepositoryProvider | null;
   onSelectProvider: (provider: RepositoryProvider) => void;
   /** Rendered below the provider buttons, inside the card. */
@@ -40,45 +41,27 @@ export const ProviderTabs: FC<ProviderTabsProps> = ({
   const providers = isShowingAllProviders
     ? REPOSITORY_PROVIDERS
     : DEFAULT_REPOSITORY_PROVIDERS;
-  const activeProvider = selectedProvider ?? DEFAULT_REPOSITORY_PROVIDERS[0];
   const hasOtherProviders = OTHER_REPOSITORY_PROVIDERS.length > 0;
 
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="overflow-hidden rounded-2xl border border-neutral/20 bg-card/30">
-        <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-3">
-          {providers.map((provider) => {
-            const isSelected = selectedProvider === provider;
-            const isPrimary = activeProvider === provider;
-
-            return (
-              <button
-                key={provider}
-                type="button"
-                onClick={() => onSelectProvider(provider)}
-                aria-pressed={isSelected}
-                aria-label={
-                  content.importFromProvider({
-                    provider: PROVIDER_NAMES[provider],
-                  }).value
-                }
-                className={buttonVariants({
-                  variant: isPrimary ? 'default' : 'fade',
-                  color: 'text',
-                  size: 'custom',
-                  roundedSize: 'sm',
-                  textAlign: 'left',
-                  className: 'min-h-10 w-full gap-2 px-3 text-sm',
-                })}
-              >
-                <ProviderLogo
-                  provider={provider}
-                  className="size-4 flex-none [&_path]:fill-current!"
-                />
-                <span className="truncate">{PROVIDER_NAMES[provider]}</span>
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-3 gap-2 p-4">
+          {providers.map((provider) => (
+            <ProviderButton
+              key={provider}
+              provider={provider}
+              onSelect={onSelectProvider}
+              isSelected={selectedProvider === provider}
+              isLoading={selectedProvider === provider}
+              disabled={selectedProvider !== null}
+              label={
+                content.importFromProvider({
+                  provider: PROVIDER_NAMES[provider],
+                }).value
+              }
+            />
+          ))}
         </div>
 
         {footer && (

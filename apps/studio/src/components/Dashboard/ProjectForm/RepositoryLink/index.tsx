@@ -27,6 +27,7 @@ import { useProjectConfigActions } from './hooks/useProjectConfigActions';
 import { useProviderLink } from './hooks/useProviderLink';
 import { PROVIDER_LOGOS, PROVIDER_NAMES, ProviderLogo } from './providers';
 import { ProviderSelector } from './ProviderSelector';
+import { RepositoryBranchForm } from './RepositoryBranchForm';
 import { RepositoryList } from './RepositoryList';
 import type { ConfigPreviewState, DetectedRepository, RepoData } from './types';
 
@@ -69,6 +70,9 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
   } = useProviderLink({
     initialProvider: detectedRepository?.provider,
     initialGitlabInstanceUrl: detectedRepository?.instanceUrl,
+    onProviderResolved: (isLinked) => {
+      if (isLinked) setIsRepoListOpen(true);
+    },
   });
 
   const {
@@ -77,9 +81,25 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
     handleDisconnect,
     handleViewCurrentConfig,
     handleRefreshConfig,
+    importConfig,
+    updateBranch,
     viewOnlyConfigContent,
     isFetchingConfig,
   } = useProjectConfigActions();
+
+  const handleSelectConfig = (repo: RepoData, configPath: string) =>
+    importConfig(repo, configPath, {
+      onConfigFetched: (preview) => {
+        setConfigPreview(preview);
+        setIsRepoListOpen(false);
+        setIsConfigSelectionOpen(false);
+        setIsConfigPreviewOpen(true);
+      },
+      onConfigSaved: () => {
+        setIsRepoListOpen(false);
+        setIsConfigSelectionOpen(false);
+      },
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -126,6 +146,14 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               </div>
             </div>
           </div>
+
+          <RepositoryBranchForm
+            // Starts over from the saved branch
+            key={connectedRepository.branch}
+            branch={connectedRepository.branch}
+            onSave={updateBranch}
+            disabled={!hasProjectWritePermission}
+          />
 
           <ConfirmModal
             isOpen={isDisconnectModalOpen}
@@ -194,7 +222,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
           <ProviderSelector
             selectedProvider={selectedProvider}
             onSelectProvider={handleProviderSelect}
-            isCheckingProvider={isCheckingProvider}
+            isCheckingProvider={isCheckingProvider || isLinking}
             disabled={!hasProjectWritePermission}
             preferredProvider={detectedRepository?.provider}
           />
@@ -319,7 +347,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               ? detectedRepository?.repository
               : undefined
           }
-          onConfigDetected={(repo, configPaths) => {
+          onConfigDetected={async (repo, configPaths) => {
             const detectedConfigPath = detectedRepository?.configFilePath;
 
             setSelectedRepo(repo);
@@ -334,6 +362,13 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
                   ]
                 : configPaths
             );
+
+            // Nothing to choose from
+            if (configPaths.length === 1) {
+              await handleSelectConfig(repo, configPaths[0]);
+              return;
+            }
+
             setIsRepoListOpen(false);
             setIsConfigSelectionOpen(true);
           }}
@@ -346,12 +381,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
         onClose={() => setIsConfigSelectionOpen(false)}
         selectedRepo={selectedRepo}
         detectedConfigs={detectedConfigs}
-        handleViewCurrentConfig={handleViewCurrentConfig}
-        onConfigFetched={(preview) => {
-          setConfigPreview(preview);
-          setIsConfigSelectionOpen(false);
-          setIsConfigPreviewOpen(true);
-        }}
+        onSelectConfig={handleSelectConfig}
         onBack={() => {
           setIsConfigSelectionOpen(false);
           setIsRepoListOpen(true);

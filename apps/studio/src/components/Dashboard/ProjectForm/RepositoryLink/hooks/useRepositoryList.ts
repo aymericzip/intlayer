@@ -38,7 +38,11 @@ type UseRepositoryListProps = {
   selectedProvider: RepositoryProvider | null;
   isProviderLinked: boolean | null;
   gitlabInstanceUrl?: string;
-  onConfigDetected: (repo: RepoData, configPaths: string[]) => void;
+  /** The repository stays marked as processing until this settles. */
+  onConfigDetected: (
+    repo: RepoData,
+    configPaths: string[]
+  ) => void | Promise<void>;
 };
 
 export const useRepositoryList = ({
@@ -217,13 +221,9 @@ export const useRepositoryList = ({
         return;
       }
 
-      onConfigDetected(repo, configPaths);
-    } catch (error) {
-      toast({
-        title: content.modal?.failedToLoad?.value,
-        description: (error as Error).message,
-        variant: 'error',
-      });
+      await onConfigDetected(repo, configPaths);
+    } catch {
+      // Every request is a mutation: ReactQueryProvider displays its error
     } finally {
       setProcessingRepoId(null);
     }

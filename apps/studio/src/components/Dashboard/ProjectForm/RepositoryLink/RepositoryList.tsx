@@ -15,7 +15,10 @@ type RepositoryListProps = {
   selectedProvider: RepositoryProvider | null;
   isProviderLinked: boolean | null;
   gitlabInstanceUrl?: string;
-  onConfigDetected: (repo: RepoData, configPaths: string[]) => void;
+  onConfigDetected: (
+    repo: RepoData,
+    configPaths: string[]
+  ) => void | Promise<void>;
   /** Search pre-filled on mount (ex: the detected repository name) */
   initialSearch?: string;
 };

@@ -1,13 +1,11 @@
-import { Button, buttonVariants } from '@intlayer/design-system/button';
-import { Loader } from '@intlayer/design-system/loader';
+import { Button } from '@intlayer/design-system/button';
 import { ChevronDown, ChevronUp, GitBranch } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ProviderButton } from './ProviderButton';
 import {
   DEFAULT_REPOSITORY_PROVIDERS,
   OTHER_REPOSITORY_PROVIDERS,
-  PROVIDER_NAMES,
-  ProviderLogo,
 } from './providers';
 import type { RepositoryProvider } from './types';
 
@@ -45,41 +43,17 @@ export const ProviderSelector: FC<ProviderSelectorProps> = ({
       ? [preferredProvider]
       : DEFAULT_REPOSITORY_PROVIDERS;
 
-  /**
-   * Stacked logo + name tile. A native button styled with `buttonVariants`:
-   * `Button` wraps its children in a single-line truncated span.
-   */
-  const renderProviderButton = (provider: RepositoryProvider) => {
-    const name = PROVIDER_NAMES[provider];
-    const isSelected = selectedProvider === provider;
-    const isLoading = isCheckingProvider && isSelected;
-
-    return (
-      <button
-        key={provider}
-        type="button"
-        onClick={() => onSelectProvider(provider)}
+  const renderProviderButton = (provider: RepositoryProvider) => (
+    <div key={provider} className="w-28">
+      <ProviderButton
+        provider={provider}
+        onSelect={onSelectProvider}
+        isSelected={selectedProvider === provider}
+        isLoading={isCheckingProvider && selectedProvider === provider}
         disabled={isCheckingProvider || disabled}
-        aria-pressed={isSelected}
-        aria-busy={isLoading}
-        className={buttonVariants({
-          variant: isSelected ? 'default' : 'fade',
-          color: 'text',
-          size: 'custom',
-          roundedSize: 'xl',
-          className: 'w-28 flex-col gap-2.5 px-3 pt-5 pb-4',
-        })}
-      >
-        <Loader className="size-8 flex-none" isLoading={isLoading}>
-          <ProviderLogo
-            provider={provider}
-            className="size-8 [&_path]:fill-current!"
-          />
-        </Loader>
-        <span className="text-sm">{name}</span>
-      </button>
-    );
-  };
+      />
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-4">

@@ -92,8 +92,13 @@ See [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/au
 
 **Where:** [/projects#repository](https://studio.intlayer.org/projects#repository)
 
-Studio supports GitHub, GitLab (self-hosted included), Bitbucket, Codeberg and Gitee. Choose a provider, connect your account and select the repository. You can then:
+Studio supports GitHub, GitLab (self-hosted included), Bitbucket, Codeberg and Gitee. Click a provider: if your account is not connected yet, its authorization page opens right away. Then select the repository. If it contains a single Intlayer configuration file, Studio uses it without asking.
 
+Once the repository is connected, Studio suggests creating an [access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) if the project has none.
+
+You can also:
+
+- **Change the branch**: edit **Branch** in the connected repository, then click **Save**. The branch must contain the configuration file.
 - **Commit Studio edits to the repository**: when a dictionary with the `hybrid` location is edited in Studio, its `.content` file is updated and committed.
 - **Use component code as translation context**: when Studio translates a dictionary extracted by the [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md), the source of its component is read from the repository and sent to the AI, so it knows where each text is displayed. CSS classes are removed and detected secrets are redacted. On by default.
 - **Configure CI**: check whether the repository has a CI workflow, and add one that builds your application when content changes.

@@ -11,6 +11,7 @@ import {
   SettingsSectionLayout,
 } from '../SettingsSectionLayout';
 import { AccessKeyForm } from './AccessKey/AccessKeyForm';
+import { AccessKeySuggestion } from './AccessKey/AccessKeySuggestion';
 import { AutoFillSettings } from './AutoFillSettings/AutoFillSettings';
 import { BuildSettings } from './BuildSettings/BuildSettings';
 import { ConfigDetails } from './Config/ConfigDetails';
@@ -185,6 +186,8 @@ export const ProjectFormContent: FC = () => {
             </div>
           )}
         </Container>
+
+        <AccessKeySuggestion />
 
         <SettingsSectionLayout scope="project" contents={contents} />
       </div>

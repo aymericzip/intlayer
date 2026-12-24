@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
-import { fireEvent, screen } from '@testing-library/dom';
-import type { ReactNode } from 'react';
+import { fireEvent, screen, waitFor } from '@testing-library/dom';
+import { type ReactNode, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';
@@ -112,14 +112,22 @@ vi.mock('../ProjectForm/GitImportPrompt', () => ({
 
 vi.mock('../ProjectForm/Config/ConfigImportFlow', () => ({
   ConfigImportFlow: ({
+    isBackFromProvider,
+    onProviderResolved,
     onProjectCreated,
   }: {
+    isBackFromProvider: boolean;
+    onProviderResolved: () => void;
     onProjectCreated: () => void;
-  }) => (
-    <button type="button" onClick={onProjectCreated}>
-      Import
-    </button>
-  ),
+  }) => {
+    useEffect(onProviderResolved, []);
+
+    return (
+      <button type="button" onClick={onProjectCreated}>
+        {isBackFromProvider ? 'Resume import' : 'Import'}
+      </button>
+    );
+  },
 }));
 
 beforeEach(() => {
@@ -202,9 +210,10 @@ it('opens project creation from the navbar and closes it after importing', async
   await screen.findByLabelText('Project name');
   fireEvent.click(await screen.findByText('GitHub'));
   const importButton = await screen.findByText('Import');
-  expect(screen.queryByRole('dialog')).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   flushSync(() => fireEvent.click(importButton));
   expect(screen.queryByText('Import')).toBeNull();
+  expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: '/projects' });
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
@@ -219,7 +228,7 @@ it('resumes creation after GitHub consent and preserves other URL parameters', a
 
   renderComponent(<ProjectDropdown />);
 
-  await screen.findByText('Import');
+  await screen.findByText('Resume import');
   expect(window.location.search).toBe('?tab=general');
   expect(screen.queryByRole('dialog')).toBeNull();
 });

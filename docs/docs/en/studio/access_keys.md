@@ -87,14 +87,16 @@ export default config;
 
 You can only give a key the rights you have yourself.
 
-| Right                         | Checked by default | Needed to                                                                                                                          |
-| ----------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `PROJECT`                     | Yes                | Push your configuration                                                                                                            |
-| `DICTIONARY`                  | Yes                | Push and pull dictionaries                                                                                                         |
-| `FLAG : READ`, `FLAG : WRITE` | Yes                | Read and push [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)                      |
-| `DATABASE SCHEMA`             | No                 | Read or push the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md) |
-| `DATABASE RECORD`             | No                 | Read or write records                                                                                                              |
-| `ANALYTICS : READ`            | No                 | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example     |
+| Category    | Right             | Checked by default     | Needed to                                                                                                                          |
+| ----------- | ----------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Content     | **Dictionaries**  | Yes                    | Push and pull dictionaries                                                                                                         |
+| Database    | **Tables**        | No                     | Read or push the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md) |
+| Database    | **Records**       | No                     | Read or write records                                                                                                              |
+| Development | **Feature flags** | **Read** and **Write** | Read and push [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)                      |
+| Insights    | **Analytics**     | No                     | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example     |
+| Settings    | **Project**       | Yes                    | Push your configuration                                                                                                            |
+
+The **Database** and **Development** categories follow the sidebar: if the section is hidden there, click **See more options** to display its rights. The rights already checked in a hidden category are listed under the button.
 
 ## Who can use a key
 

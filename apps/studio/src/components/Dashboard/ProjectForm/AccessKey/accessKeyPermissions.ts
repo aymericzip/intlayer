@@ -1,0 +1,87 @@
+import type { SidebarSection } from '#hooks/useSidebarSections';
+
+/** Actions of a permission, from the weakest to the strongest. */
+export const PERMISSION_ACTIONS = ['read', 'write', 'admin'] as const;
+
+export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
+
+type PermissionCategoryDefinition = {
+  id: string;
+  resources: readonly string[];
+  /** Sidebar section that hides the category when the user turned it off. */
+  sidebarSection?: SidebarSection;
+};
+
+/** Resources an access key gives rights to, grouped like the sidebar. */
+const PERMISSION_CATEGORIES = [
+  { id: 'content', resources: ['dictionary', 'tag'] },
+  {
+    id: 'database',
+    resources: ['databaseSchema', 'databaseRecord'],
+    sidebarSection: 'database',
+  },
+  {
+    id: 'development',
+    resources: ['flag', 'experiment'],
+    sidebarSection: 'flags',
+  },
+  { id: 'insights', resources: ['analytics'] },
+  { id: 'settings', resources: ['project', 'organization', 'user'] },
+] as const satisfies readonly PermissionCategoryDefinition[];
+
+export type PermissionCategoryId = (typeof PERMISSION_CATEGORIES)[number]['id'];
+
+export type PermissionResource = {
+  resource: string;
+  /** Permission of each available action, ex: `{ read: 'flag:read' }`. */
+  permissions: Partial<Record<PermissionAction, string>>;
+};
+
+export type PermissionCategory = {
+  id: PermissionCategoryId;
+  resources: PermissionResource[];
+  sidebarSection?: SidebarSection;
+};
+
+/**
+ * Groups permissions by category, then by resource. Empty categories are left
+ * out, and a resource without category goes to the settings: a right is never
+ * silently dropped.
+ *
+ * @param permissions - Permissions, ex: `['dictionary:read', 'flag:write']`.
+ */
+export const groupPermissions = (
+  permissions: readonly string[]
+): PermissionCategory[] => {
+  const resources = new Map<string, PermissionResource>();
+
+  for (const permission of permissions) {
+    const [resource, action] = permission.split(':');
+    const group = resources.get(resource) ?? { resource, permissions: {} };
+
+    group.permissions[action as PermissionAction] = permission;
+    resources.set(resource, group);
+  }
+
+  const knownResources: readonly string[] = PERMISSION_CATEGORIES.flatMap(
+    (category) => category.resources
+  );
+  const otherResources = [...resources.values()].filter(
+    ({ resource }) => !knownResources.includes(resource)
+  );
+
+  return PERMISSION_CATEGORIES.map(
+    (
+      category: PermissionCategoryDefinition & { id: PermissionCategoryId }
+    ) => ({
+      id: category.id,
+      sidebarSection: category.sidebarSection,
+      resources: [
+        ...category.resources.flatMap(
+          (resource) => resources.get(resource) ?? []
+        ),
+        ...(category.id === 'settings' ? otherResources : []),
+      ],
+    })
+  ).filter((category) => category.resources.length > 0);
+};

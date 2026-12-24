@@ -224,6 +224,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
           />
           <ConfigImportFlow
             isOpen={isImportFlowOpen}
+            onOpen={() => setIsImportFlowOpen(true)}
             onClose={() => setIsImportFlowOpen(false)}
           />
           <ConfigFilePreviewModal

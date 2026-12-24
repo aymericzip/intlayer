@@ -4,22 +4,16 @@ import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { FileJson, FolderOpen } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { getRepositoryFileTarget } from './getRepositoryFileTarget';
-import { useProjectConfigActions } from './hooks/useProjectConfigActions';
-import { useRepositoryConfigFile } from './hooks/useRepositoryConfigFile';
 import { getRepoDisplayName } from './RepositoryItem';
-import type { ConfigPreviewState, RepoData } from './types';
+import type { RepoData } from './types';
 
 type ConfigSelectionModalProps = {
   isOpen: boolean;
   onClose: () => void;
   selectedRepo: RepoData | null;
   detectedConfigs: string[];
-  onConfigFetched: (configPreview: ConfigPreviewState) => void;
+  onSelectConfig: (repo: RepoData, configPath: string) => Promise<void>;
   onBack: () => void;
-  /** When creating, save the selected file directly on the new project. */
-  onProjectCreated?: () => void;
-  handleViewCurrentConfig?: (onLoadStart: () => void) => Promise<void>;
 };
 
 export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
@@ -27,53 +21,19 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
   onClose,
   selectedRepo,
   detectedConfigs,
-  onConfigFetched,
+  onSelectConfig,
   onBack,
-  onProjectCreated,
-  handleViewCurrentConfig: handleViewCurrentConfigProp,
 }) => {
-  const {
-    createProjectFromConfig,
-    handlePushConfig,
-    hasExistingConfig,
-    handleViewCurrentConfig: handleViewCurrentConfigHook,
-  } = useProjectConfigActions();
-
-  const handleViewCurrentConfig =
-    handleViewCurrentConfigProp ?? handleViewCurrentConfigHook;
-
   const content = useIntlayer('repository-link');
 
   const [processingConfigPath, setProcessingConfigPath] = useState<
     string | null
   >(null);
 
-  const { fetchConfigFile } = useRepositoryConfigFile();
-
   const handleSelectConfig = async (repo: RepoData, configPath: string) => {
     try {
       setProcessingConfigPath(configPath);
-      const fileContent = await fetchConfigFile(
-        getRepositoryFileTarget(repo),
-        configPath
-      );
-
-      const configPreview = { repo, configPath, content: fileContent };
-
-      if (onProjectCreated) {
-        const createdProject = await createProjectFromConfig(configPreview);
-        if (createdProject) onProjectCreated();
-        return;
-      }
-
-      if (hasExistingConfig) {
-        await handleViewCurrentConfig(() => {});
-        onConfigFetched(configPreview);
-      } else {
-        await handlePushConfig(configPreview, () => {
-          onConfigFetched(configPreview);
-        });
-      }
+      await onSelectConfig(repo, configPath);
     } finally {
       setProcessingConfigPath(null);
     }

@@ -3,7 +3,6 @@ import { useAddNewAccessKey, useSession } from '@intlayer/design-system/api';
 import {
   Form,
   FormButton,
-  FormCheckbox,
   FormInput,
   FormLabel,
   useForm,
@@ -15,6 +14,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
+import { AccessKeyPermissionTable } from './AccessKeyPermissionTable';
 import {
   type AccessKeyFormCreationData,
   useAccessKeyCreationSchema,
@@ -30,18 +30,6 @@ const isDefaultGrant = (permission: string) =>
   permission.startsWith('project:') ||
   permission === 'flag:read' ||
   permission === 'flag:write';
-
-/**
- * Label of a permission: `databaseSchema:read` → `DATABASE SCHEMA : READ`.
- *
- * @param permission - Permission as the session lists it.
- */
-const formatPermissionLabel = (permission: string): string =>
-  permission
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .split(':')
-    .join(' : ')
-    .toUpperCase();
 
 const getDefaultGrants = (permissions: string[]) =>
   Object.fromEntries(
@@ -189,7 +177,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
       toolName="createAccessKey"
       toolDescription="Fill the form creating an access key for the current project. The user reviews the permissions and scope, then creates it."
       form={form}
-      className="flex min-w-64 flex-col"
+      className="flex min-w-64 flex-col gap-5"
       autoComplete={false}
       onSubmitSuccess={onSubmitSuccess}
     >
@@ -202,7 +190,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
         required
       />
       {/* Expiration preset */}
-      <div className="flex w-full flex-col flex-wrap gap-2 px-1 py-2">
+      <div className="flex w-full flex-col flex-wrap gap-2 px-1">
         <div className="flex max-w-full flex-col gap-1 p-1 leading-none">
           <label
             htmlFor="access-key-expires-at-preset"
@@ -234,24 +222,15 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           min={new Date().toISOString().slice(0, 16)}
         />
       )}
-      {/* Permissions */}
-      <div className="flex flex-col justify-center p-3">
+      <div className="flex flex-col gap-3 px-2">
         <FormLabel className="w-full" isRequired>
           {rights.label}
         </FormLabel>
-        {permissions.map((permission) => (
-          <FormCheckbox
-            key={permission}
-            name={`grants.${permission}`}
-            inputLabel={formatPermissionLabel(permission)}
-            color="text"
-            defaultChecked={isDefaultGrant(permission)}
-          />
-        ))}
+        <AccessKeyPermissionTable permissions={permissions} />
       </div>
       {/* Environment scope */}
       {hasMultipleEnvs && (
-        <div className="flex flex-col gap-3 p-3">
+        <div className="flex flex-col gap-3 px-2">
           <FormLabel className="w-full">{environmentScope}</FormLabel>
           <Radio
             id="env-scope-all"
@@ -296,7 +275,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
       )}
       {/* Locale scope */}
       {hasMultipleLocales && (
-        <div className="flex flex-col gap-3 p-3">
+        <div className="flex flex-col gap-3 px-2">
           <FormLabel className="w-full">{localeScope}</FormLabel>
           <Radio
             id="locale-scope-all"

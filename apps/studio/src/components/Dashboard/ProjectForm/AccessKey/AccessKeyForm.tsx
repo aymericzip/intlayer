@@ -18,6 +18,7 @@ import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { getAccessKeySchema } from './AccessKeyFormSchema';
+import { AccessKeyGrants } from './AccessKeyGrants';
 
 const AccessKeyItem: FC<{
   value: OAuth2AccessAPI;
@@ -128,81 +129,10 @@ const AccessKeyItem: FC<{
               <span className="text-sm font-bold text-wrap">
                 {rights.title}
               </span>
-
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.organization}</span>
-                {accessKey?.grants?.includes('organization:read')
-                  ? rights.read
-                  : '- '}
-                {accessKey?.grants?.includes('organization:write')
-                  ? rights.write
-                  : '- '}
-                {accessKey?.grants?.includes('organization:admin')
-                  ? rights.admin
-                  : '-'}
-              </span>
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.project}</span>
-                {accessKey?.grants?.includes('project:read')
-                  ? rights.read
-                  : '- '}
-                {accessKey?.grants?.includes('project:write')
-                  ? rights.write
-                  : '- '}
-                {accessKey?.grants?.includes('project:admin')
-                  ? rights.admin
-                  : '-'}
-              </span>
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.dictionary}</span>
-                {accessKey?.grants?.includes('dictionary:read')
-                  ? rights.read
-                  : '- '}
-                {accessKey?.grants?.includes('dictionary:write')
-                  ? rights.write
-                  : '- '}
-                {accessKey?.grants?.includes('dictionary:admin')
-                  ? rights.admin
-                  : '-'}
-              </span>
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.analytics}</span>
-                {accessKey?.grants?.includes('analytics:read')
-                  ? rights.read
-                  : '-'}
-              </span>
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.databaseSchema}</span>
-                {accessKey?.grants?.includes('databaseSchema:read')
-                  ? rights.read
-                  : '- '}
-                {accessKey?.grants?.includes('databaseSchema:write')
-                  ? rights.write
-                  : '- '}
-                {accessKey?.grants?.includes('databaseSchema:admin')
-                  ? rights.admin
-                  : '-'}
-              </span>
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.databaseRecord}</span>
-                {accessKey?.grants?.includes('databaseRecord:read')
-                  ? rights.read
-                  : '- '}
-                {accessKey?.grants?.includes('databaseRecord:write')
-                  ? rights.write
-                  : '- '}
-                {accessKey?.grants?.includes('databaseRecord:admin')
-                  ? rights.admin
-                  : '-'}
-              </span>
-              <span className="block text-xs text-wrap break-all text-neutral">
-                <span className="ms-1 font-bold">{rights.flag}</span>
-                {accessKey?.grants?.includes('flag:read') ? rights.read : '- '}
-                {accessKey?.grants?.includes('flag:write')
-                  ? rights.write
-                  : '- '}
-                {accessKey?.grants?.includes('flag:admin') ? rights.admin : '-'}
-              </span>
+              <AccessKeyGrants
+                grants={accessKey.grants}
+                className="ms-1 text-xs text-neutral"
+              />
             </div>
             <div className="flex gap-3">
               <div className="flex flex-1 flex-col gap-1">

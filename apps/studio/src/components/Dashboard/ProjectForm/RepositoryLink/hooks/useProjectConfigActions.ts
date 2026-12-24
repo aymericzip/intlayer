@@ -10,8 +10,9 @@ import { useMutation } from '@tanstack/react-query';
 import { createDefu } from 'defu';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { getRepositoryFileTarget } from '../getRepositoryFileTarget';
 import { parseConfigContent } from '../parseConfigContent';
-import type { ConfigPreviewState } from '../types';
+import type { ConfigPreviewState, RepoData } from '../types';
 import { useRepositoryConfigFile } from './useRepositoryConfigFile';
 
 // Arrays in the config (e.g. locales) should be replaced, not concatenated.
@@ -21,6 +22,15 @@ const defu = createDefu((obj, key, value) => {
     return true;
   }
 });
+
+type ImportConfigCallbacks = {
+  /** When creating, saves the file directly on the new project. */
+  onProjectCreated?: () => void;
+  /** The project already has a configuration to compare with. */
+  onConfigFetched: (configPreview: ConfigPreviewState) => void;
+  /** The project had no configuration: the file is already saved. */
+  onConfigSaved: () => void;
+};
 
 /** Repository details saved with an imported configuration. */
 const getRepositoryConnection = ({
@@ -92,8 +102,10 @@ export const useProjectConfigActions = () => {
     }
   };
 
-  const fetchCurrentConfigFileContent = async () => {
-    if (!connectedRepository) return null;
+  const fetchCurrentConfigFileContent = async (
+    branch = connectedRepository?.branch
+  ) => {
+    if (!connectedRepository || !branch) return null;
 
     return fetchConfigFile(
       {
@@ -103,7 +115,7 @@ export const useProjectConfigActions = () => {
             ? connectedRepository.workspace
             : connectedRepository.owner,
         repository: connectedRepository.repository,
-        branch: connectedRepository.branch,
+        branch,
         projectId:
           connectedRepository.provider === 'gitlab'
             ? connectedRepository.projectId
@@ -115,6 +127,25 @@ export const useProjectConfigActions = () => {
       },
       connectedRepository.configFilePath
     );
+  };
+
+  /**
+   * Changes the branch of the connected repository, only if it holds the
+   * configuration file.
+   *
+   * @returns Whether the branch was saved.
+   */
+  const updateBranch = async (branch: string): Promise<boolean> => {
+    if (!connectedRepository) return false;
+
+    const configContent = await fetchCurrentConfigFileContent(branch);
+    if (!configContent) return false;
+
+    await updateProjectAsync({
+      repository: { ...connectedRepository, branch },
+    });
+
+    return true;
   };
 
   const handleViewCurrentConfig = async (onLoadStart: () => void) => {
@@ -208,6 +239,37 @@ export const useProjectConfigActions = () => {
     onSuccess?.();
   };
 
+  /**
+   * Reads the configuration file of a repository, then creates a project from
+   * it, or saves it on the active project. An existing configuration is only
+   * replaced once the user has compared both.
+   */
+  const importConfig = async (
+    repo: RepoData,
+    configPath: string,
+    { onProjectCreated, onConfigFetched, onConfigSaved }: ImportConfigCallbacks
+  ): Promise<void> => {
+    const configPreview = {
+      repo,
+      configPath,
+      content: await fetchConfigFile(getRepositoryFileTarget(repo), configPath),
+    };
+
+    if (onProjectCreated) {
+      const createdProject = await createProjectFromConfig(configPreview);
+      if (createdProject) onProjectCreated();
+      return;
+    }
+
+    if (hasExistingConfig) {
+      await handleViewCurrentConfig(() => {});
+      onConfigFetched(configPreview);
+      return;
+    }
+
+    await handlePushConfig(configPreview, onConfigSaved);
+  };
+
   return {
     project,
     connectedRepository,
@@ -218,6 +280,8 @@ export const useProjectConfigActions = () => {
     handleRefreshConfig,
     createProjectFromConfig,
     handlePushConfig,
+    importConfig,
+    updateBranch,
     viewOnlyConfigContent,
     setViewOnlyConfigContent,
     isFetchingConfig,
