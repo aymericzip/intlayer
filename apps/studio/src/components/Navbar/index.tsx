@@ -1,7 +1,6 @@
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { Logo } from '@intlayer/design-system/logo';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
@@ -11,6 +10,7 @@ import { StarIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { lazy, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { AppBrand } from '#components/AppBrand/AppBrand';
 import { Link } from '#components/Link/Link';
 import { LocaleSwitcher } from '#components/LocaleSwitcher/LocaleSwitcher';
 import { ProfileDropDown } from '#components/ProfileDropdown/ProfileDropdown';
@@ -70,14 +70,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   const isAuthPage =
     getPathWithoutLocale(pathWithoutLocale).startsWith('/auth/');
 
-  const brand = (
-    <span className="flex items-center gap-2">
-      <Logo className="size-6 shrink-0" />
-      <span className="truncate text-base font-semibold text-text">
-        {isAuthPage ? appName.auth : appName.studio}
-      </span>
-    </span>
-  );
+  const brand = <AppBrand name={isAuthPage ? appName.auth : appName.studio} />;
 
   return (
     <UINavBar

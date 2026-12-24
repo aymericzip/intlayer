@@ -1,7 +1,6 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { Logo } from '@intlayer/design-system/logo';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
 import {
@@ -17,6 +16,7 @@ import { getPathWithoutLocale } from 'intlayer';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { AppBrand } from '#components/AppBrand/AppBrand';
 import { GlobalSearch } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
@@ -123,14 +123,9 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
             color="text"
             className="shrink-0"
           >
-            <span className="flex items-center gap-2">
-              <Logo className="size-6 shrink-0" />
-              {!isCollapsed && (
-                <span className="truncate text-base font-semibold text-text">
-                  {content.studioTitle.value}
-                </span>
-              )}
-            </span>
+            <AppBrand
+              name={isCollapsed ? undefined : content.studioTitle.value}
+            />
           </Link>
         </div>
 
