@@ -1,11 +1,12 @@
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { LogoWithText } from '@intlayer/design-system/logo';
+import { Logo } from '@intlayer/design-system/logo';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
-import { useLocation } from '@tanstack/react-router';
+import { useLocation, useSearch } from '@tanstack/react-router';
+import { getPathWithoutLocale } from 'intlayer';
 import { StarIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { lazy, Suspense } from 'react';
@@ -13,6 +14,7 @@ import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import { LocaleSwitcher } from '#components/LocaleSwitcher/LocaleSwitcher';
 import { ProfileDropDown } from '#components/ProfileDropdown/ProfileDropdown';
+import { getExternalAppUrl } from '#utils/getExternalAppUrl';
 
 const SwitchThemeSwitcher = lazy(() =>
   import('#components/ThemeSwitcherDropDown/SwitchThemeSwitcher').then(
@@ -39,6 +41,7 @@ type NavbarProps = {
 export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   const {
     logo,
+    appName,
     github,
     login,
     logout: logoutContent,
@@ -55,12 +58,40 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
 
   const selectedChoice = getCleanChoice(pathWithoutLocale);
 
+  const search = useSearch({ strict: false }) as { redirect_url?: unknown };
+  // The server has no `window`: the configured Studio URL gives the same origin
+  const externalAppUrl = getExternalAppUrl(
+    search.redirect_url,
+    typeof window === 'undefined'
+      ? (import.meta.env.VITE_STUDIO_URL ?? '')
+      : window.location.origin
+  );
+
+  const isAuthPage =
+    getPathWithoutLocale(pathWithoutLocale).startsWith('/auth/');
+
+  const brand = (
+    <span className="flex items-center gap-2">
+      <Logo className="size-6 shrink-0" />
+      <span className="truncate text-base font-semibold text-text">
+        {isAuthPage ? appName.auth : appName.studio}
+      </span>
+    </span>
+  );
+
   return (
     <UINavBar
       logo={
-        <Link to={logo.url.value} label={logo.label.value} color="text">
-          <LogoWithText className="max-h-6 w-auto flex-auto sm:max-h-6" />
-        </Link>
+        externalAppUrl ? (
+          // Plain anchor: `Link` opens external targets in a new tab
+          <a href={externalAppUrl} aria-label={logo.label.value}>
+            {brand}
+          </a>
+        ) : (
+          <Link to={logo.url.value} label={logo.label.value} color="text">
+            {brand}
+          </Link>
+        )
       }
       selectedChoice={selectedChoice}
       mobileRollable={mobileRollable}
@@ -133,7 +164,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             variant="button-outlined"
             roundedSize="full"
             rel="noopener noreferrer nofollow"
-            className="flex cursor-pointer items-center gap-2 rounded-full border-[1.3px] p-1.5"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full border-[1.3px] border-text/20 p-0 hover:border-text/40"
           >
             <DiscordLogo width={20} className="aspect-square h-auto" />
           </Link>
@@ -141,15 +172,12 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             label={github.label.value}
             to={github.url.value}
             color="text"
-            variant="button"
+            variant="button-outlined"
             roundedSize="full"
-            className="group/github flex cursor-pointer items-center gap-1 p-0.5"
+            className="group/github flex h-8 cursor-pointer items-center gap-1 rounded-full border-[1.3px] border-text/20 px-1.5 py-0 hover:border-text/40"
           >
             <TechLogos.GITHUB width={25} />
-            <StarIcon
-              width={18}
-              className="me-1 group-hover/github:fill-text-opposite"
-            />
+            <StarIcon width={18} className="group-hover/github:fill-text" />
           </Link>
           <div className="-m-1.5">
             <ProfileDropDown />

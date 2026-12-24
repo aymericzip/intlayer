@@ -3,6 +3,7 @@ import { getAuthAPI } from '@intlayer/design-system/libs';
 import { Loader } from '@intlayer/design-system/loader';
 import { createFileRoute } from '@tanstack/react-router';
 import { DemoPageUI } from '#components/Demo/DemoPageUI';
+import { Navbar } from '#components/Navbar';
 import { redirectIfSelfHosted } from '#utils/selfHosted';
 
 export const Route = createFileRoute('/{-$locale}/demo')({
@@ -25,8 +26,11 @@ function DemoPage() {
   // First-time visitors land straight in the demo workspace; returning users
   // (or anyone who just signed out) get the sign-in / demo choice instead.
   return (
-    <main className="flex min-h-dvh flex-col">
-      <DemoPageUI autoBootstrap={!hasSignedInBefore()} />
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <Navbar />
+      <main className="flex flex-1 flex-col">
+        <DemoPageUI autoBootstrap={!hasSignedInBefore()} />
+      </main>
+    </div>
   );
 }

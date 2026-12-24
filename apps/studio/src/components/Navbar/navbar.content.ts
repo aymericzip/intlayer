@@ -19,6 +19,10 @@ type SectionsContent = {
     label: string;
     url: string;
   };
+  appName: {
+    auth: string;
+    studio: string;
+  };
   logout: {
     title: string;
     label: string;
@@ -33,6 +37,11 @@ type SectionsContent = {
 export const navbarContent = {
   key: 'navbar',
   content: {
+    // Product names, identical in every locale
+    appName: {
+      auth: 'Auth',
+      studio: 'Studio',
+    },
     discord: {
       label: t({
         en: 'Go to the discord server',
