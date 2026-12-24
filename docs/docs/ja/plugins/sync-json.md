@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sync JSON（i18nブリッジ）- ICU / i18nextサポート付きSync JSON
 
-> **v10 で非推奨、v11 で削除。** プラグインは Intlayer を外部システムに接続する手段として残りますが、メッセージファイルにはもう必要ありません。代わりに JSON ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください：追加パッケージは不要で、ファイルも同じです。`npx intlayer config migrate` がプラグインを変換します。
+> **v10 で非推奨、今後のバージョンで削除。** プラグインは Intlayer を外部システムに接続する手段として残りますが、メッセージファイルにはもう必要ありません。代わりに JSON ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください：追加パッケージは不要で、ファイルも同じです。`npx intlayer config migrate` がプラグインを変換します。
 >
 > ```ts
 > // v9

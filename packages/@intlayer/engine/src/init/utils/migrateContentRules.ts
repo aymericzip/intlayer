@@ -575,7 +575,7 @@ const isJSONPluginName = (functionName: string): boolean =>
 /** Why a rule cannot read the files of a plugin, which still does. */
 const getUnsupportedSourceReason = (sourcePath: string): string | undefined => {
   if (/\.[cm]?[jt]s$/.test(sourcePath)) {
-    return 'it reads JS or TS files, which a rule cannot: the plugin still works in v10, export these messages to JSON before v11';
+    return 'it reads JS or TS files, which a rule cannot: the deprecated plugin still works, export these messages to JSON before it is removed';
   }
 
   // `/` is the root of the project in a rule

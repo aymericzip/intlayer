@@ -164,6 +164,56 @@ export const frameConnectionErrorContent = {
       vi: 'trang có hiển thị provider Intlayer của framework bạn dùng',
       zh: '页面渲染了您框架的 Intlayer provider',
     }),
+    outdatedDescription: insert(
+      t({
+        en: '{{applicationUrl}} uses a version of Intlayer older than v10. The visual editor and Studio now only support v10 and later.',
+        ar: 'يستخدم {{applicationUrl}} إصدارًا من Intlayer أقدم من v10. لم يعد المحرر المرئي وStudio يدعمان سوى الإصدار v10 وما بعده.',
+        de: '{{applicationUrl}} verwendet eine Intlayer-Version vor v10. Der visuelle Editor und Studio unterstützen nur noch v10 und neuer.',
+        'en-GB':
+          '{{applicationUrl}} uses a version of Intlayer older than v10. The visual editor and Studio now only support v10 and later.',
+        es: '{{applicationUrl}} usa una versión de Intlayer anterior a la v10. El editor visual y Studio ahora solo admiten la v10 y posteriores.',
+        fr: "{{applicationUrl}} utilise une version d'Intlayer antérieure à la v10. L'éditeur visuel et Studio ne prennent désormais en charge que la v10 et les versions suivantes.",
+        'he-IL':
+          '{{applicationUrl}} משתמשת בגרסת Intlayer ישנה מ-v10. העורך הוויזואלי ו-Studio תומכים כעת רק ב-v10 ומעלה.',
+        hi: '{{applicationUrl}} Intlayer का v10 से पुराना संस्करण उपयोग कर रहा है। विज़ुअल एडिटर और Studio अब केवल v10 और उसके बाद के संस्करणों का समर्थन करते हैं।',
+        id: '{{applicationUrl}} menggunakan versi Intlayer yang lebih lama dari v10. Editor visual dan Studio kini hanya mendukung v10 dan yang lebih baru.',
+        it: "{{applicationUrl}} usa una versione di Intlayer precedente alla v10. L'editor visuale e Studio ora supportano solo la v10 e le versioni successive.",
+        ja: '{{applicationUrl}} は v10 より前の Intlayer を使用しています。ビジュアルエディターと Studio は、v10 以降のみに対応しています。',
+        ko: '{{applicationUrl}}은(는) v10 이전 버전의 Intlayer를 사용합니다. 비주얼 에디터와 Studio는 이제 v10 이상만 지원합니다.',
+        pl: '{{applicationUrl}} używa wersji Intlayer starszej niż v10. Edytor wizualny i Studio obsługują teraz tylko v10 i nowsze wersje.',
+        pt: '{{applicationUrl}} usa uma versão do Intlayer anterior à v10. O editor visual e o Studio agora só oferecem suporte à v10 e posteriores.',
+        ru: '{{applicationUrl}} использует версию Intlayer старше v10. Визуальный редактор и Studio теперь поддерживают только v10 и новее.',
+        tr: "{{applicationUrl}}, v10'dan eski bir Intlayer sürümü kullanıyor. Görsel düzenleyici ve Studio artık yalnızca v10 ve sonrasını destekliyor.",
+        uk: '{{applicationUrl}} використовує версію Intlayer, старішу за v10. Візуальний редактор і Studio тепер підтримують лише v10 і новіші версії.',
+        vi: '{{applicationUrl}} đang dùng phiên bản Intlayer cũ hơn v10. Trình chỉnh sửa trực quan và Studio hiện chỉ hỗ trợ v10 trở lên.',
+        zh: '{{applicationUrl}} 使用的 Intlayer 版本低于 v10。可视化编辑器和 Studio 现在仅支持 v10 及更高版本。',
+      })
+    ),
+    outdatedHint: insert(
+      t({
+        en: 'Run {{command}} in the project, then restart or redeploy the application.',
+        ar: 'شغّل {{command}} في المشروع، ثم أعد تشغيل التطبيق أو نشره.',
+        de: 'Führen Sie {{command}} im Projekt aus und starten oder deployen Sie die Anwendung anschließend neu.',
+        'en-GB':
+          'Run {{command}} in the project, then restart or redeploy the application.',
+        es: 'Ejecute {{command}} en el proyecto y luego reinicie o vuelva a desplegar la aplicación.',
+        fr: "Exécutez {{command}} dans le projet, puis redémarrez ou redéployez l'application.",
+        'he-IL':
+          'הריצו {{command}} בפרויקט, ואז הפעילו מחדש את האפליקציה או פרסו אותה שוב.',
+        hi: 'प्रोजेक्ट में {{command}} चलाएँ, फिर एप्लिकेशन को रीस्टार्ट या दोबारा डिप्लॉय करें।',
+        id: 'Jalankan {{command}} di proyek, lalu mulai ulang atau deploy ulang aplikasi.',
+        it: "Esegui {{command}} nel progetto, poi riavvia o ridistribuisci l'applicazione.",
+        ja: 'プロジェクトで {{command}} を実行し、アプリケーションを再起動または再デプロイしてください。',
+        ko: '프로젝트에서 {{command}}을(를) 실행한 다음 애플리케이션을 다시 시작하거나 다시 배포하세요.',
+        pl: 'Uruchom {{command}} w projekcie, a następnie zrestartuj lub ponownie wdróż aplikację.',
+        pt: 'Execute {{command}} no projeto e reinicie ou reimplante a aplicação.',
+        ru: 'Выполните {{command}} в проекте, затем перезапустите или заново разверните приложение.',
+        tr: 'Projede {{command}} komutunu çalıştırın, ardından uygulamayı yeniden başlatın veya yeniden dağıtın.',
+        uk: 'Виконайте {{command}} у проєкті, потім перезапустіть або повторно розгорніть застосунок.',
+        vi: 'Chạy {{command}} trong dự án, sau đó khởi động lại hoặc triển khai lại ứng dụng.',
+        zh: '在项目中运行 {{command}}，然后重启或重新部署应用。',
+      })
+    ),
     retry: t({
       en: 'Retry',
       ar: 'إعادة المحاولة',

@@ -355,7 +355,7 @@ AI 助手放大了这一效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 </Question>
 <Question title="我可以保留现有的 JSON 翻译文件吗？">
 
-可以。用 [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 指向它们，例如 `content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`。你的文件仍是唯一数据源，翻译会写回其中。gettext `.po` 目录同样适用，[按语言分文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md) 则让你按语言拆分内容，而不是把所有语言放在一个文件里。[sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 和 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 在 v10 中仍可用，但已弃用，将在 v11 中移除。
+可以。用 [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 指向它们，例如 `content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`。你的文件仍是唯一数据源，翻译会写回其中。gettext `.po` 目录同样适用，[按语言分文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md) 则让你按语言拆分内容，而不是把所有语言放在一个文件里。[sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 和 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 在 v10 中仍可用，但已弃用，将在未来版本中移除。
 
 - [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)

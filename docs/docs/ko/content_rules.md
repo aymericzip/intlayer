@@ -343,7 +343,7 @@ npx intlayer@latest upgrade
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                      |
 | 플러그인의 `location`            | `name`                                             |
 
-sync 플러그인은 v10에서도 경고와 함께 동작하며, v11에서 제거됩니다. [v10 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md)를 참고하세요.
+sync 플러그인은 v10에서도 경고와 함께 동작하며, 향후 버전에서 제거됩니다. [v10 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md)를 참고하세요.
 
 ## 관련 문서
 

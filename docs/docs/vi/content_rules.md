@@ -343,7 +343,7 @@ Nếu các package của bạn đã ở v10, `npx intlayer config migrate` chỉ
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                      |
 | `location` của plugin            | `name`                                             |
 
-Các plugin sync vẫn hoạt động trong v10, kèm cảnh báo, và sẽ bị xóa trong v11. Xem [ghi chú phát hành v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md).
+Các plugin sync vẫn hoạt động trong v10, kèm cảnh báo, và sẽ bị xóa trong một phiên bản sau. Xem [ghi chú phát hành v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md).
 
 ## Liên quan
 

@@ -357,7 +357,7 @@ export const ComponentExample = () => {
 </Question>
 <Question title="هل يمكنني الاحتفاظ بملفات الترجمة JSON الموجودة لدي؟">
 
-نعم. وجّه إليها [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)، مثل `content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`. تبقى ملفاتك مصدر الحقيقة، وتُكتب الترجمات فيها. تعمل فهارس gettext من نوع `.po` بالطريقة نفسها، وتتيح [ملفات كل لغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) فصل المحتوى حسب اللغة بدل جمع اللغات في ملف واحد. ما زالت [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) و[إضافة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md) تعملان في v10، لكنهما مهملتان وستُزالان في v11.
+نعم. وجّه إليها [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)، مثل `content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`. تبقى ملفاتك مصدر الحقيقة، وتُكتب الترجمات فيها. تعمل فهارس gettext من نوع `.po` بالطريقة نفسها، وتتيح [ملفات كل لغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) فصل المحتوى حسب اللغة بدل جمع اللغات في ملف واحد. ما زالت [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) و[إضافة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md) تعملان في v10، لكنهما مهملتان وستُزالان في إصدار لاحق.
 
 - [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [مكونة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)

@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sinkronisasi JSON (jembatan i18n) - Sinkronisasi JSON dengan dukungan ICU / i18next
 
-> **Deprecated di v10, akan dihapus di v11.** Plugin tetap menjadi cara menghubungkan Intlayer ke sistem eksternal, tetapi file pesan tidak lagi membutuhkannya. Deklarasikan file JSON Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
+> **Deprecated di v10, akan dihapus di versi mendatang.** Plugin tetap menjadi cara menghubungkan Intlayer ke sistem eksternal, tetapi file pesan tidak lagi membutuhkannya. Deklarasikan file JSON Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
 >
 > ```ts
 > // v9

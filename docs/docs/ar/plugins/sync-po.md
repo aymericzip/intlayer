@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (جسور i18n) - مزامنة PO مع دعم ICU / i18next
 
-> **مهملة في v10، وستُزال في v11.** تظل المكونات الإضافية هي الطريقة لربط Intlayer بنظام خارجي، لكن ملفات الرسائل لم تعد تحتاج إلى مكون إضافي. صرّح بملفات PO عبر [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) بدلًا من ذلك: بدون حزمة إضافية، وبالملفات نفسها. يحوّل `npx intlayer config migrate` إضافاتك.
+> **مهملة في v10، وستُزال في إصدار لاحق.** تظل المكونات الإضافية هي الطريقة لربط Intlayer بنظام خارجي، لكن ملفات الرسائل لم تعد تحتاج إلى مكون إضافي. صرّح بملفات PO عبر [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) بدلًا من ذلك: بدون حزمة إضافية، وبالملفات نفسها. يحوّل `npx intlayer config migrate` إضافاتك.
 >
 > ```ts
 > // v9

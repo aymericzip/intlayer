@@ -1,3 +1,4 @@
+export { isOutdatedProjectError } from './assertV10Project';
 export * from './buildIntlayerDictionary/index';
 export * from './cleanOutputDir';
 export * from './createDictionaryEntryPoint/index';

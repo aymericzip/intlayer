@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (pontes i18n) - Sync PO com suporte a ICU / i18next
 
-> **Obsoleto na v10, removido na v11.** Os plugins continuam sendo o jeito de conectar o Intlayer a um sistema externo, mas os arquivos de mensagens não precisam mais de um. Declare seus arquivos PO com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md): sem pacote extra, os mesmos arquivos. `npx intlayer config migrate` converte seus plugins.
+> **Obsoleto na v10, removido em uma versão futura.** Os plugins continuam sendo o jeito de conectar o Intlayer a um sistema externo, mas os arquivos de mensagens não precisam mais de um. Declare seus arquivos PO com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md): sem pacote extra, os mesmos arquivos. `npx intlayer config migrate` converte seus plugins.
 >
 > ```ts
 > // v9

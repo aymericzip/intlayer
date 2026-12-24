@@ -343,7 +343,7 @@ Paketleriniz zaten v10'daysa `npx intlayer config migrate` yalnızca yapılandı
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                           |
 | eklentinin `location` alanı      | `name`                                                  |
 
-Sync eklentileri v10'da bir uyarıyla hâlâ çalışır ve v11'de silinecek. [v10 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md) bakın.
+Sync eklentileri v10'da bir uyarıyla hâlâ çalışır ve gelecekteki bir sürümde silinecek. [v10 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md) bakın.
 
 ## İlgili
 

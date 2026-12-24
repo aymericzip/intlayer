@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (mosty i18n) - Sync PO ze wsparciem ICU / i18next
 
-> **Przestarzały w v10, zostanie usunięty w v11.** Wtyczki nadal służą do łączenia Intlayer z zewnętrznym systemem, ale pliki komunikatów nie potrzebują już wtyczki. Zamiast tego zadeklaruj pliki PO za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
+> **Przestarzały w v10, zostanie usunięty w przyszłej wersji.** Wtyczki nadal służą do łączenia Intlayer z zewnętrznym systemem, ale pliki komunikatów nie potrzebują już wtyczki. Zamiast tego zadeklaruj pliki PO za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
 >
 > ```ts
 > // v9

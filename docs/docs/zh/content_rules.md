@@ -343,7 +343,7 @@ npx intlayer@latest upgrade
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                     |
 | 插件的 `location`                | `name`                                            |
 
-sync 插件在 v10 中仍可使用（会显示警告），并将在 v11 中移除。参见 [v10 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md)。
+sync 插件在 v10 中仍可使用（会显示警告），并将在未来版本中移除。参见 [v10 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md)。
 
 ## 相关文档
 

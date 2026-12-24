@@ -62,6 +62,9 @@ export const convertContentFields = <Payload>(
  * Converts the contents a v9 client sends to the `$` syntax. A node that
  * cannot be converted is reported and kept as written, as a v9 backend
  * stored it.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once the backend stops
+ * serving these clients.
  */
 export const toV10ContentFields = <Payload>(
   payload: Payload,
@@ -72,7 +75,12 @@ export const toV10ContentFields = <Payload>(
     v9ToV10Content(content, { onError })
   );
 
-/** Converts the contents served to a v9 client to its `nodeType` syntax. */
+/**
+ * Converts the contents served to a v9 client to its `nodeType` syntax.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once the backend stops
+ * serving these clients.
+ */
 export const toV9ContentFields = <Payload>(
   payload: Payload,
   paths: readonly ContentFieldPath[]

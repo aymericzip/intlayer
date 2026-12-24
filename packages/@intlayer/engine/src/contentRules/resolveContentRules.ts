@@ -613,7 +613,7 @@ const reportDeprecatedPlugin = async (
     ...(rule.priority && { priority: rule.priority }),
     ...(rule.name && { name: rule.name }),
   };
-  const message = `The plugin \`${plugin.name}\` is deprecated, and removed in v11. Replace it with this rule of \`content\`: ${JSON.stringify(equivalentRule)}`;
+  const message = `The plugin \`${plugin.name}\` is deprecated, and will be removed in a future release. Replace it with this rule of \`content\`: ${JSON.stringify(equivalentRule)}`;
 
   if (reportedPlugins.has(message)) return;
 

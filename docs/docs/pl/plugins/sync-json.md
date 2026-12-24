@@ -39,7 +39,7 @@ author: aymericzip
 
 # Sync JSON (mosty i18n) - Sync JSON z obsługą ICU / i18next
 
-> **Przestarzały w v10, zostanie usunięty w v11.** Wtyczki nadal służą do łączenia Intlayer z zewnętrznym systemem, ale pliki komunikatów nie potrzebują już wtyczki. Zamiast tego zadeklaruj pliki JSON za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
+> **Przestarzały w v10, zostanie usunięty w przyszłej wersji.** Wtyczki nadal służą do łączenia Intlayer z zewnętrznym systemem, ale pliki komunikatów nie potrzebują już wtyczki. Zamiast tego zadeklaruj pliki JSON za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
 >
 > ```ts
 > // v9

@@ -52,7 +52,7 @@ export type SyncPOPluginOptions = {
  *
  * @deprecated Use a rule of `content` in the configuration instead:
  * `{ content: '/messages/{{locale}}/{{key}}.po' }`.
- * Removed in v11.
+ * Removed in a future release.
  */
 export const syncPO = async (options: SyncPOPluginOptions): Promise<Plugin> =>
   createContentRulePlugin({ ...options, name: 'sync-po', splitKeys: false });

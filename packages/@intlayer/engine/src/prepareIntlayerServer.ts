@@ -1,5 +1,6 @@
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { isOutdatedProjectError } from './assertV10Project';
 import { getEnginePlugins } from './catalog/getEnginePlugins';
 import { listContentFiles } from './listDictionariesPath';
 import { isRemoteDictionariesEnabled } from './loadDictionaries/isRemoteDictionariesEnabled';
@@ -240,6 +241,8 @@ export type WaitForDictionaries = () => Promise<void> | undefined;
  * or one made by another version — through the returned function. Otherwise
  * they are served from the dictionaries on disk.
  *
+ * A project still in the v9 format stops the process.
+ *
  * On a read-only file system, the dictionaries on disk are served, and built in
  * memory when there are none.
  *
@@ -262,7 +265,14 @@ export const prepareIntlayerServer = (
   configuration: IntlayerConfig,
   { label, watch }: PrepareIntlayerServerOptions
 ): WaitForDictionaries => {
-  const logError = (error: unknown): void => {
+  const handleError = (error: unknown): void => {
+    // A v9 project must be upgraded: the server would answer without content.
+    // Not through the logger of the server, silent or cut short by the exit
+    if (isOutdatedProjectError(error)) {
+      console.error(error.message);
+      process.exit(1);
+    }
+
     getAppLogger(configuration)(
       ['Failed to prepare Intlayer dictionaries:', error],
       { level: 'error' }
@@ -282,7 +292,7 @@ export const prepareIntlayerServer = (
 
       if (shouldWatch) startContentWatcher(configuration, { label });
     })
-    .catch(logError);
+    .catch(handleError);
 
   let pendingDictionaries: Promise<void> | undefined;
 

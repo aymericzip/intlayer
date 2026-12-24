@@ -343,7 +343,7 @@ npx intlayer@latest upgrade
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                          |
 | `location` плагіна               | `name`                                                 |
 
-Sync-плагіни й далі працюють у v10, з попередженням, і будуть видалені у v11. Див. [нотатки до випуску v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v10.md).
+Sync-плагіни й далі працюють у v10, з попередженням, і будуть видалені в одній із наступних версій. Див. [нотатки до випуску v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v10.md).
 
 ## Див. також
 

@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sync JSON (мосты для i18n) - Sync JSON с поддержкой ICU / i18next
 
-> **Устарел в v10, будет удалён в v11.** Плагины по-прежнему подключают Intlayer к внешней системе, но файлам сообщений плагин больше не нужен. Объявляйте JSON-файлы с помощью [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md): без дополнительного пакета, те же файлы. `npx intlayer config migrate` преобразует ваши плагины.
+> **Устарел в v10, будет удалён в одной из следующих версий.** Плагины по-прежнему подключают Intlayer к внешней системе, но файлам сообщений плагин больше не нужен. Объявляйте JSON-файлы с помощью [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md): без дополнительного пакета, те же файлы. `npx intlayer config migrate` преобразует ваши плагины.
 >
 > ```ts
 > // v9

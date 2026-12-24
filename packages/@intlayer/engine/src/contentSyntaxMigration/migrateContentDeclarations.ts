@@ -92,7 +92,9 @@ const listCandidateFiles = async (
   });
 
 /** Converts the v9 nodes of a data file, `undefined` when it holds none. */
-const convertDataFile = (extension: string, fileContent: string) => {
+export const convertDataFile = (filePath: string, fileContent: string) => {
+  const extension = extname(filePath).toLowerCase();
+
   if (JSON_EXTENSIONS.has(extension)) return convertV9JSONContent(fileContent);
   if (YAML_EXTENSIONS.has(extension)) return convertV9YamlContent(fileContent);
   return undefined;
@@ -109,6 +111,9 @@ const convertDataFile = (extension: string, fileContent: string) => {
  *   their line, to rewrite with `t()`, `md()`…
  *
  * @param baseDir - Root of the project or of the monorepo.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Kept for `intlayer upgrade` as
+ * long as it migrates these projects.
  */
 export const migrateContentDeclarations = async (
   baseDir: string,
@@ -148,7 +153,7 @@ export const migrateContentDeclarations = async (
       continue;
     }
 
-    const converted = convertDataFile(extension, fileContent);
+    const converted = convertDataFile(filePath, fileContent);
 
     if (!converted || converted.fileContent === fileContent) continue;
 

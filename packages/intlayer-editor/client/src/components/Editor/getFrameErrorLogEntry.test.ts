@@ -10,6 +10,7 @@ describe('getFrameErrorLogEntry', () => {
         applicationURL: undefined,
         isConnectionFailed: false,
         isApplicationEditorEnabled: true,
+        isApplicationOutdated: false,
       })
     ).toEqual(
       expect.objectContaining({
@@ -25,8 +26,21 @@ describe('getFrameErrorLogEntry', () => {
         applicationURL,
         isConnectionFailed: false,
         isApplicationEditorEnabled: true,
+        isApplicationOutdated: false,
       })
     ).toBeUndefined();
+  });
+
+  test('asks to upgrade an application older than v10', () => {
+    const logEntry = getFrameErrorLogEntry({
+      applicationURL,
+      isConnectionFailed: false,
+      isApplicationEditorEnabled: true,
+      isApplicationOutdated: true,
+    });
+
+    expect(logEntry?.level).toBe('error');
+    expect(logEntry?.message).toContain('npx intlayer@latest upgrade');
   });
 
   test('points to `editor.enabled` when the application disables the editor', () => {
@@ -35,6 +49,7 @@ describe('getFrameErrorLogEntry', () => {
         applicationURL,
         isConnectionFailed: true,
         isApplicationEditorEnabled: false,
+        isApplicationOutdated: false,
       })?.message
     ).toContain('editor.enabled: true');
   });
@@ -44,6 +59,7 @@ describe('getFrameErrorLogEntry', () => {
       applicationURL,
       isConnectionFailed: true,
       isApplicationEditorEnabled: true,
+      isApplicationOutdated: false,
     });
 
     expect(logEntry?.level).toBe('error');

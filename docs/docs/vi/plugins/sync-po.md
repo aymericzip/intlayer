@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (cầu nối i18n) - Đồng bộ hóa PO với hỗ trợ ICU / i18next
 
-> **Deprecated trong v10, sẽ bị xóa trong v11.** Plugin vẫn là cách kết nối Intlayer với một hệ thống bên ngoài, nhưng các file thông điệp không còn cần đến plugin nữa. Thay vào đó hãy khai báo các file PO bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
+> **Deprecated trong v10, sẽ bị xóa trong một phiên bản sau.** Plugin vẫn là cách kết nối Intlayer với một hệ thống bên ngoài, nhưng các file thông điệp không còn cần đến plugin nữa. Thay vào đó hãy khai báo các file PO bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
 >
 > ```ts
 > // v9

@@ -42,7 +42,7 @@ author: aymericzip
 
 # 同步 JSON（i18n 桥接）- 支持 ICU / i18next 的同步 JSON
 
-> **v10 中弃用，v11 中移除。** 插件仍然是将 Intlayer 连接到外部系统的方式，但消息文件不再需要插件。请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 JSON 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
+> **v10 中弃用，未来版本中移除。** 插件仍然是将 Intlayer 连接到外部系统的方式，但消息文件不再需要插件。请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 JSON 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
 >
 > ```ts
 > // v9

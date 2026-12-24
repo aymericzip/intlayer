@@ -61,7 +61,12 @@ export type SendDictionaryUpdateArg = {
   status: 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
 };
 
-/** The dictionary as a v9 client reads it (`nodeType` content). */
+/**
+ * The dictionary as a v9 client reads it (`nodeType` content).
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once the backend stops
+ * serving these clients.
+ */
 const toV9Dictionary = (dictionary: DictionaryAPI): DictionaryAPI =>
   dictionary.content
     ? { ...dictionary, content: v10ToV9Content(dictionary.content) }

@@ -4,6 +4,8 @@ type FrameErrorLogParams = {
   applicationURL: string | undefined;
   isConnectionFailed: boolean;
   isApplicationEditorEnabled: boolean;
+  /** The application runs a version of Intlayer older than v10. */
+  isApplicationOutdated: boolean;
 };
 
 /**
@@ -14,12 +16,20 @@ export const getFrameErrorLogEntry = ({
   applicationURL,
   isConnectionFailed,
   isApplicationEditorEnabled,
+  isApplicationOutdated,
 }: FrameErrorLogParams): ServerLogEntry | undefined => {
   if (!applicationURL) {
     return {
       level: 'warn',
       message:
         'No application to edit: set `auth.applicationURL` in intlayer.config.ts (e.g. http://localhost:3000), then restart the editor.',
+    };
+  }
+
+  if (isApplicationOutdated) {
+    return {
+      level: 'error',
+      message: `${applicationURL} uses a version of Intlayer older than v10. The editor only supports v10 and later: run \`npx intlayer@latest upgrade\` in the project, then restart the application.`,
     };
   }
 

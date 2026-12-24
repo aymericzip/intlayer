@@ -279,6 +279,8 @@ export const validateContentSyntax = (
  * @example
  * hasV9ContentNodes({ title: { nodeType: 'translation', translation: { en: 'Hi' } } }); // true
  * hasV9ContentNodes({ title: { $t: { en: 'Hi' } } }); // false
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed with its last callers.
  */
 export const hasV9ContentNodes = (content: unknown): boolean => {
   const stack: unknown[] = [content];
@@ -321,6 +323,8 @@ export const hasV9ContentNodes = (content: unknown): boolean => {
  * @example
  * v9ToV10Content({ count: { nodeType: 'plural', plural: { other: 'Items' }, variable: 'n' } });
  * // { count: { $plural: { other: 'Items' }, $variable: 'n' } }
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed with its last callers.
  */
 export const v9ToV10Content = <Content = unknown>(
   content: unknown,
@@ -465,6 +469,9 @@ export const v9ToV10Content = <Content = unknown>(
  * @example
  * v10ToV9Content({ footer: { $nest: 'footer', $path: 'links' } });
  * // { footer: { nodeType: 'nested', nested: { dictionaryKey: 'footer', path: 'links' } } }
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed with the support of
+ * these clients in the backend.
  */
 export const v10ToV9Content = <Content = unknown>(
   content: unknown,

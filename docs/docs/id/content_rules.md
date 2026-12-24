@@ -343,7 +343,7 @@ Jika paket Anda sudah di v10, `npx intlayer config migrate` hanya memigrasikan k
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                             |
 | `location` plugin                | `name`                                                    |
 
-Plugin sync masih berfungsi di v10, dengan peringatan, dan akan dihapus di v11. Lihat [catatan rilis v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md).
+Plugin sync masih berfungsi di v10, dengan peringatan, dan akan dihapus di versi mendatang. Lihat [catatan rilis v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md).
 
 ## Terkait
 

@@ -19,6 +19,9 @@ const DOLLAR_SYNTAX_MAJOR_VERSION = 10;
  * getClientContentSyntax({ 'x-intlayer-version': '9.4.2' }); // 'v9'
  * getClientContentSyntax({}); // 'v9'
  * getClientContentSyntax({ 'x-intlayer-version': '10.0.0' }); // 'v10'
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once the backend stops
+ * serving these clients.
  */
 export const getClientContentSyntax = (
   headers: IncomingHttpHeaders

@@ -354,7 +354,7 @@ AIアシスタントはこれを増幅します。`next-intl`、`i18next`、`vue
 </Question>
 <Question title="既存のJSON翻訳ファイルを保持できますか？">
 
-はい。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で指定します。例：`content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`。ファイルは引き続き信頼できる唯一の情報源で、翻訳はそこに書き戻されます。gettextの`.po`カタログも同様に使え、[ロケール別ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を使えば全ロケールを1ファイルにまとめず言語ごとに分割できます。[sync JSONプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)と[sync POプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)はv10でも動作しますが非推奨で、v11で削除されます。
+はい。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で指定します。例：`content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`。ファイルは引き続き信頼できる唯一の情報源で、翻訳はそこに書き戻されます。gettextの`.po`カタログも同様に使え、[ロケール別ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を使えば全ロケールを1ファイルにまとめず言語ごとに分割できます。[sync JSONプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)と[sync POプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)はv10でも動作しますが非推奨で、今後のバージョンで削除されます。
 
 - [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)

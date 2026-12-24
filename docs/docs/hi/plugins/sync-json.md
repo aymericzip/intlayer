@@ -42,7 +42,7 @@ author: aymericzip
 
 # सिंक JSON (i18n ब्रिजेस) - ICU / i18next समर्थन के साथ सिंक JSON
 
-> **v10 में deprecated, v11 में हटाया जाएगा।** Plugins अब भी Intlayer को किसी बाहरी सिस्टम से जोड़ने का तरीका हैं, लेकिन message files को अब इसकी ज़रूरत नहीं है। इसके बजाय अपनी JSON फ़ाइलों को एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) से declare करें: कोई अतिरिक्त package नहीं, वही फ़ाइलें। `npx intlayer config migrate` आपके plugins को बदल देता है।
+> **v10 में deprecated, भविष्य के किसी संस्करण में हटाया जाएगा।** Plugins अब भी Intlayer को किसी बाहरी सिस्टम से जोड़ने का तरीका हैं, लेकिन message files को अब इसकी ज़रूरत नहीं है। इसके बजाय अपनी JSON फ़ाइलों को एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) से declare करें: कोई अतिरिक्त package नहीं, वही फ़ाइलें। `npx intlayer config migrate` आपके plugins को बदल देता है।
 >
 > ```ts
 > // v9

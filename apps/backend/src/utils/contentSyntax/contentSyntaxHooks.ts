@@ -45,6 +45,9 @@ const varyOnIntlayerVersion = (reply: FastifyReply): void => {
  * client (`x-intlayer-version` 9.x, or none) sends and reads the `nodeType`
  * syntax: its body is converted to the `$` syntax before validation, and the
  * response back to its syntax. Other clients go through untouched.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once the backend stops
+ * serving these clients.
  */
 export const getContentSyntaxHooks = (
   contentFields: RouteContentFields | undefined

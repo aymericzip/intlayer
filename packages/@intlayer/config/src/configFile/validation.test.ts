@@ -230,7 +230,7 @@ describe('Configuration Validation', () => {
       'studio.backendURL',
       'cms',
     ]);
-    expect(issues[2]?.message).toContain('npx intlayer config migrate');
+    expect(issues[2]?.message).toContain('npx intlayer upgrade');
   });
 
   it('should reject the v9 editor keys with their new path', async () => {
@@ -257,7 +257,7 @@ describe('Configuration Validation', () => {
         message: expect.stringContaining('`liveContent.enabled`'),
       },
     ]);
-    expect(issues[0]?.message).toContain('npx intlayer config migrate');
+    expect(issues[0]?.message).toContain('npx intlayer upgrade');
   });
 
   it('should reject the renamed liveSync section', async () => {
@@ -414,7 +414,7 @@ describe('Configuration Validation', () => {
         'dictionary.fill',
       ]);
       for (const { message } of issues) {
-        expect(message).toContain('npx intlayer config migrate');
+        expect(message).toContain('npx intlayer upgrade');
       }
     });
   });

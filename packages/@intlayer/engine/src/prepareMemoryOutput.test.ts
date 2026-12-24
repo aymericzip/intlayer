@@ -34,7 +34,7 @@ describe('prepareMemoryOutput', () => {
     );
     writeFileSync(
       join(packageDir, 'index.js'),
-      "exports.t = (translation) => ({ nodeType: 'translation', translation });"
+      'exports.t = (translation) => ({ $t: translation });'
     );
     writeFileSync(
       join(baseDir, 'intlayer.config.cjs'),

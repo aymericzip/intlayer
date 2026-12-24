@@ -59,6 +59,9 @@ export const getMigratedVersionedContent = (
  * purges their version history (older versions hold the v9 syntax). Runs in
  * batches, without touching `updatedAt`. Idempotent: an empty or already
  * migrated database is only read.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once every stored
+ * dictionary uses the `$` syntax.
  */
 export const migrateDictionaryContentSyntax = async ({
   batchSize = DEFAULT_BATCH_SIZE,

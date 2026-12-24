@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { OutdatedProjectError } from './assertV10Project';
 import {
   getIsDevWatcherCommand,
   getIsServerDevelopment,
@@ -342,6 +343,30 @@ describe('prepareIntlayerServer', () => {
       await Bun.sleep(5);
 
       expect(prepareMemoryOutputMock).not.toHaveBeenCalled();
+    });
+
+    it('stops the process on a project in the v9 format', async () => {
+      const exitSpy = vi
+        .spyOn(process, 'exit')
+        .mockImplementation(
+          (() => undefined) as unknown as typeof process.exit
+        );
+
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      prepareIntlayerMock.mockRejectedValueOnce(
+        new OutdatedProjectError('v9 format')
+      );
+      prepareIntlayerServer(configuration, { label: 'test', watch: false });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const exitCalls = exitSpy.mock.calls;
+      const errorCalls = errorSpy.mock.calls;
+      exitSpy.mockRestore();
+      errorSpy.mockRestore();
+
+      expect(exitCalls).toEqual([[1]]);
+      expect(errorCalls[0]).toEqual(['v9 format']);
     });
 
     it('releases the requests when the build fails', async () => {

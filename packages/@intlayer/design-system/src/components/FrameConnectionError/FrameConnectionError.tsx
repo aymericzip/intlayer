@@ -15,7 +15,15 @@ export type FrameConnectionErrorProps = {
   onDismiss: () => void;
   /** The application disables the visual editor in its configuration. */
   isEditorDisabled?: boolean;
+  /**
+   * The application runs a version of Intlayer older than v10. Its content
+   * cannot be edited, so the message cannot be dismissed.
+   */
+  isApplicationOutdated?: boolean;
 };
+
+/** Upgrades an application to the version the editor supports. */
+const UPGRADE_COMMAND = 'npx intlayer@latest upgrade';
 
 /**
  * Origins the application must allow in `frame-ancestors`: the editor and
@@ -30,13 +38,15 @@ const getFrameAncestorOrigins = (): string[] => [
 
 /**
  * Overlay shown over an application frame whose client never connected to the
- * editor: editor disabled, blocked by the framing policy, or no editor client.
+ * editor (editor disabled, blocked by the framing policy, or no editor client),
+ * or whose version of Intlayer is no longer supported.
  */
 export const FrameConnectionError: FC<FrameConnectionErrorProps> = ({
   applicationURL,
   onRetry,
   onDismiss,
   isEditorDisabled = false,
+  isApplicationOutdated = false,
 }) => {
   const {
     title,
@@ -45,6 +55,8 @@ export const FrameConnectionError: FC<FrameConnectionErrorProps> = ({
     editorEnabledCause,
     editorDisabledDescription,
     editorDisabledHint,
+    outdatedDescription,
+    outdatedHint,
     providerCause,
     retry,
     dismiss,
@@ -61,7 +73,20 @@ export const FrameConnectionError: FC<FrameConnectionErrorProps> = ({
         role="alert"
       >
         <H3 className="text-base sm:text-lg">{title}</H3>
-        {isEditorDisabled ? (
+        {isApplicationOutdated ? (
+          <>
+            <p className="wrap-anywhere text-neutral">
+              {outdatedDescription({
+                applicationUrl: <strong>{applicationURL}</strong>,
+              })}
+            </p>
+            <p className="wrap-anywhere text-neutral">
+              {outdatedHint({
+                command: <code dir="ltr">{UPGRADE_COMMAND}</code>,
+              })}
+            </p>
+          </>
+        ) : isEditorDisabled ? (
           <>
             <p className="wrap-anywhere text-neutral">
               {editorDisabledDescription({
@@ -91,14 +116,16 @@ export const FrameConnectionError: FC<FrameConnectionErrorProps> = ({
           </>
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            label={dismiss.value}
-            onClick={onDismiss}
-            variant="outline"
-            color="text"
-          >
-            {dismiss}
-          </Button>
+          {!isApplicationOutdated && (
+            <Button
+              label={dismiss.value}
+              onClick={onDismiss}
+              variant="outline"
+              color="text"
+            >
+              {dismiss}
+            </Button>
+          )}
           <Button label={retry.value} onClick={onRetry} color="text">
             {retry}
           </Button>

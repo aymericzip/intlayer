@@ -48,7 +48,7 @@ export const isMovedEditorKey = (key: string): key is MovedEditorKey =>
 export const getMovedEditorKeyMessage = (key: MovedEditorKey): string => {
   const [section, field] = MOVED_EDITOR_KEYS[key];
 
-  return `Moved to \`${section}.${field}\` in v10. Run \`npx intlayer config migrate\` to update the configuration file.`;
+  return `Moved to \`${section}.${field}\` in v10. Run \`npx intlayer upgrade\` to update the configuration file.`;
 };
 
 /**
@@ -74,7 +74,7 @@ const SYSTEM_DIR_MESSAGE =
   "Replaced by `system.dir` in v10 (default: '.intlayer'): every generated folder is derived from it.";
 
 const MIGRATION_HINT =
-  'Run `npx intlayer config migrate` to update the configuration file.';
+  'Run `npx intlayer upgrade` to update the configuration file.';
 
 /**
  * Options of the `content`, `compiler`, `dictionary`, `build` and `system`
@@ -145,3 +145,87 @@ export const getReplacedKeyMessage = (
     ? `${messages[key]} ${MIGRATION_HINT}`
     : undefined;
 };
+
+/** Root sections renamed in v10. */
+const RENAMED_SECTIONS = { cms: 'studio', liveSync: 'liveContent' } as const;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/**
+ * Lists the v9 options a configuration file still holds.
+ *
+ * @param customConfiguration - Configuration as written by the user.
+ * @returns Their paths and what replaces them, empty for a v10 configuration.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Refuses these projects.
+ */
+export const listV9ConfigurationKeys = (
+  customConfiguration: unknown
+): string[] => {
+  if (!isRecord(customConfiguration)) return [];
+
+  const { editor } = customConfiguration;
+
+  const renamedSections = Object.entries(RENAMED_SECTIONS)
+    .filter(([section]) => customConfiguration[section] !== undefined)
+    .map(([section, name]) => `${section}: Renamed to \`${name}\` in v10.`);
+  const movedEditorKeys = isRecord(editor)
+    ? Object.keys(editor).filter(isMovedEditorKey)
+    : [];
+  const replacedKeys = (
+    Object.keys(REPLACED_KEYS) as ReplacedKeySection[]
+  ).flatMap((section) =>
+    // `content` is a rule or a list of rules
+    [customConfiguration[section]]
+      .flat()
+      .filter(isRecord)
+      .flatMap((value) => Object.keys(value))
+      .flatMap((key) => {
+        const message = getReplacedKeyMessage(section, key);
+
+        return message
+          ? [`${section}.${key}: ${message.replace(MIGRATION_HINT, '').trim()}`]
+          : [];
+      })
+  );
+
+  return [
+    ...renamedSections,
+    ...movedEditorKeys.map(
+      (key) =>
+        `editor.${key}: Moved to \`${MOVED_EDITOR_KEYS[key].join('.')}\` in v10.`
+    ),
+    ...new Set(replacedKeys),
+  ];
+};
+
+/**
+ * v9 options of each built configuration, which no longer holds them. A global
+ * symbol, because the CommonJS and ES module builds share the configurations.
+ */
+const V9_KEYS_BY_CONFIGURATION = Symbol.for('intlayer.v9KeysByConfiguration');
+
+type V9KeysState = {
+  [V9_KEYS_BY_CONFIGURATION]?: WeakMap<object, string[]>;
+};
+
+/** Remembers the v9 options of the file a configuration was built from. */
+export const setV9ConfigurationKeys = (
+  configuration: object,
+  customConfiguration: unknown
+): void => {
+  const v9Keys = listV9ConfigurationKeys(customConfiguration);
+
+  if (v9Keys.length === 0) return;
+
+  const state = globalThis as V9KeysState;
+
+  state[V9_KEYS_BY_CONFIGURATION] ??= new WeakMap();
+  state[V9_KEYS_BY_CONFIGURATION].set(configuration, v9Keys);
+};
+
+/** v9 options of the file a configuration was built from. */
+export const getV9ConfigurationKeys = (configuration: object): string[] =>
+  (globalThis as V9KeysState)[V9_KEYS_BY_CONFIGURATION]?.get(configuration) ??
+  [];

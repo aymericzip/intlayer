@@ -98,7 +98,7 @@ export type LoadJSONPluginOptions = {
  *
  * @deprecated Use a rule of `content` in the configuration instead:
  * `{ content: '/messages/{{locale}}/{{key}}.json', format: 'next-intl', readOnly: true }`.
- * Removed in v11.
+ * Removed in a future release.
  */
 export const loadJSON = (options: LoadJSONPluginOptions): Plugin =>
   createContentRulePlugin({ ...options, name: 'load-json', isReadOnly: true });

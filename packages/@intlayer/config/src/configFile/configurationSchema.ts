@@ -749,14 +749,14 @@ export const intlayerConfigSchema = z
     cms: z.optional(
       z.never({
         error:
-          'Renamed to `studio` in v10. Run `npx intlayer config migrate` to update the configuration file.',
+          'Renamed to `studio` in v10. Run `npx intlayer upgrade` to update the configuration file.',
       })
     ),
     liveContent: z.optional(liveContentSchema),
     liveSync: z.optional(
       z.never({
         error:
-          'Renamed to `liveContent` in v10. Run `npx intlayer config migrate` to update the configuration file.',
+          'Renamed to `liveContent` in v10. Run `npx intlayer upgrade` to update the configuration file.',
       })
     ),
     analytics: z.optional(analyticsSchema),

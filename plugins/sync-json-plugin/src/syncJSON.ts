@@ -104,7 +104,7 @@ export type SyncJSONPluginOptions = {
  *
  * @deprecated Use a rule of `content` in the configuration instead:
  * `{ content: '/messages/{{locale}}/{{key}}.json', format: 'next-intl' }`.
- * Removed in v11.
+ * Removed in a future release.
  */
 export const syncJSON = async (
   options: SyncJSONPluginOptions

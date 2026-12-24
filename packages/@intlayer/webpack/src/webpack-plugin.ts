@@ -11,7 +11,10 @@ import {
   getHasDictionarySelector,
   getUnusedNodeTypesAsync,
 } from '@intlayer/config/utils';
-import { prepareIntlayer } from '@intlayer/engine/build';
+import {
+  isOutdatedProjectError,
+  prepareIntlayer,
+} from '@intlayer/engine/build';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -188,6 +191,8 @@ export class IntlayerPlugin {
           await prepareIntlayer(this.configuration);
           this.isWatching = true;
         } catch (error) {
+          if (isOutdatedProjectError(error)) throw error;
+
           appLogger(`Error in IntlayerPlugin: ${error}`, {
             level: 'error',
           });

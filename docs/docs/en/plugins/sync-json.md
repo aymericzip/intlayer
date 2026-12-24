@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sync JSON (i18n bridges) - Sync JSON with ICU / i18next support
 
-> **Deprecated in v10, removed in v11.** Plugins remain the way to connect Intlayer to an outside system, but message files no longer need one. Declare your JSON files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
+> **Deprecated in v10, removed in a future release.** Plugins remain the way to connect Intlayer to an outside system, but message files no longer need one. Declare your JSON files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
 >
 > ```ts
 > // v9

@@ -343,7 +343,7 @@ Jeśli Twoje pakiety są już w v10, `npx intlayer config migrate` migruje tylko
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                           |
 | `location` pluginu               | `name`                                                  |
 
-Pluginy sync nadal działają w v10, z ostrzeżeniem, i zostaną usunięte w v11. Zobacz [informacje o wydaniu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md).
+Pluginy sync nadal działają w v10, z ostrzeżeniem, i zostaną usunięte w przyszłej wersji. Zobacz [informacje o wydaniu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md).
 
 ## Powiązane
 

@@ -67,7 +67,7 @@ export type LoadPOPluginOptions = {
  *
  * @deprecated Use a rule of `content` in the configuration instead:
  * `{ content: '/messages/{{locale}}/{{key}}.po', readOnly: true }`.
- * Removed in v11.
+ * Removed in a future release.
  */
 export const loadPO = (options: LoadPOPluginOptions): Plugin =>
   createContentRulePlugin({

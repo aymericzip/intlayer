@@ -355,7 +355,7 @@ AI 어시스턴트는 이를 증폭합니다. `next-intl`, `i18next`, `vue-i18n`
 </Question>
 <Question title="기존 JSON 번역 파일을 유지할 수 있나요?">
 
-네. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 지정하세요. 예: `content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`. 파일은 계속 단일 진실 공급원이며 번역이 그 파일에 다시 기록됩니다. gettext `.po` 카탈로그도 같은 방식으로 동작하고, [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 쓰면 모든 로케일을 한 파일에 묶지 않고 언어별로 나눌 수 있습니다. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)과 [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)은 v10에서도 동작하지만 지원 중단 예정이며 v11에서 제거됩니다.
+네. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 지정하세요. 예: `content: { format: "i18next", content: "/messages/{{locale}}/{{key}}.json" }`. 파일은 계속 단일 진실 공급원이며 번역이 그 파일에 다시 기록됩니다. gettext `.po` 카탈로그도 같은 방식으로 동작하고, [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 쓰면 모든 로케일을 한 파일에 묶지 않고 언어별로 나눌 수 있습니다. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)과 [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)은 v10에서도 동작하지만 지원 중단 예정이며 향후 버전에서 제거됩니다.
 
 - [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)

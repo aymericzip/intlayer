@@ -23,7 +23,6 @@ import {
   createSharedWindowState,
   type SharedWindowState,
 } from './sharedWindowState';
-import { toV10Dictionaries } from './toV10Dictionaries';
 import { UrlStateManager } from './UrlStateManager';
 
 export type DictionaryContent = Record<LocalDictionaryId, Dictionary>;
@@ -43,7 +42,12 @@ export type ClientReadyPayload = {
   isActivated: boolean;
 };
 
-/** Clients older than the heartbeat announce themselves without payload. */
+/**
+ * Clients older than the heartbeat announce themselves without payload.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Older clients still connect, so
+ * that the editor can ask to upgrade them.
+ */
 const isClientReadyPayload = (data: unknown): data is ClientReadyPayload =>
   typeof data === 'object' &&
   data !== null &&
@@ -133,9 +137,7 @@ export class EditorStateManager {
 
     this.localeDictionaries = new CrossFrameStateManager<DictionaryContent>(
       MessageKey.INTLAYER_LOCALE_DICTIONARIES_CHANGED,
-      this.messenger,
-      // The application may still run v9
-      config.mode === 'editor' ? { parseReceived: toV10Dictionaries } : {}
+      this.messenger
     );
 
     this.editedContent = new CrossFrameStateManager<DictionaryContent>(

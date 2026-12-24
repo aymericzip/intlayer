@@ -343,7 +343,7 @@ npx intlayer@latest upgrade
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                           |
 | プラグインの `location`          | `name`                                                  |
 
-sync プラグインは v10 でも警告付きで動作し、v11 で削除されます。[v10 のリリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md)を参照してください。
+sync プラグインは v10 でも警告付きで動作し、今後のバージョンで削除されます。[v10 のリリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md)を参照してください。
 
 ## 関連
 

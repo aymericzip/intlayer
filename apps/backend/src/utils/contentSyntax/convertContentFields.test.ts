@@ -9,7 +9,7 @@ describe('getClientContentSyntax', () => {
     [{ 'x-intlayer-version': '9.4.2' }, 'v9'],
     [{ 'x-intlayer-version': '8.0.0' }, 'v9'],
     [{ 'x-intlayer-version': '10.0.0-canary.0' }, 'v10'],
-    [{ 'x-intlayer-version': 'v11.1.0' }, 'v10'],
+    [{ 'x-intlayer-version': 'v10.1.0' }, 'v10'],
     [{ 'x-intlayer-version': 'next' }, 'v10'],
   ] as const)('reads %p as %s', (headers, expectedSyntax) => {
     expect(getClientContentSyntax(headers)).toBe(expectedSyntax);

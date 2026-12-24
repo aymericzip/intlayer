@@ -5,6 +5,7 @@ import { colorize, getAppLogger } from '@intlayer/config/logger';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
 import { cacheDisk } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { assertV10Project } from './assertV10Project';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
 import { writeRemoteDictionary } from './buildIntlayerDictionary/writeRemoteDictionary';
 import { shouldPersistUnmergedDictionaries } from './buildIntlayerDictionary/writeUnmergedDictionary';
@@ -18,12 +19,6 @@ import {
 import { cleanOutputDir } from './cleanOutputDir';
 import { getContentRulesFingerprint } from './contentRules/contentRulesFingerprint';
 import { resolveContentRules } from './contentRules/resolveContentRules';
-import { migrateContentDeclarations } from './contentSyntaxMigration/migrateContentDeclarations';
-import {
-  clearV9ContentFilePaths,
-  getV9ContentFilePaths,
-  warnV9ContentFiles,
-} from './contentSyntaxMigration/v9ContentReadLayer';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import {
@@ -36,7 +31,6 @@ import {
 import { listDictionariesWithStats } from './listDictionariesPath';
 import { loadDictionaries } from './loadDictionaries/loadDictionaries';
 import { loadRemoteFlags } from './remoteFlags/remoteFlags';
-import { isContinuousIntegration } from './utils/isContinuousIntegration';
 import { readOutputVersion, writeOutputVersion } from './utils/outputVersion';
 import { runOnce } from './utils/runOnce';
 import {
@@ -60,26 +54,6 @@ const DEFAULT_PREPARE_INTLAYER_OPTIONS = {
   format: ['cjs', 'esm'],
   cacheTimeoutMs: 1000 * 60 * 60, // 1 hour
 } satisfies PrepareIntlayerOptions;
-
-/** Major of a version (`'10.0.0-canary.0'` → `10`), `NaN` when unreadable. */
-const getMajorVersion = (version: string): number =>
-  Number.parseInt(version, 10);
-
-/** Whether the output was built by Intlayer v9 and the package is v10 or later. */
-const isV9OutputUpgraded = (outputVersion: string | undefined): boolean =>
-  outputVersion !== undefined &&
-  getMajorVersion(outputVersion) === 9 &&
-  getMajorVersion(packageJson.version) >= 10;
-
-/**
- * Whether the v9 content files may be rewritten on disk: in development only.
- * A build, a CI run or a production process converts them in memory and
- * warns instead (v9 read layer).
- */
-const canMigrateSources = (env: 'prod' | 'dev'): boolean =>
-  env === 'dev' &&
-  process.env.NODE_ENV !== 'production' &&
-  !isContinuousIntegration();
 
 /**
  * Whether the declarations per key are missing next to the built dictionaries:
@@ -177,6 +151,12 @@ export const prepareIntlayer = async (
     ...(options ?? {}),
   };
 
+  // Before the cache: a v9 project stops at every start, until it is upgraded
+  await assertV10Project(configuration, [
+    ...dictionariesWithStats.map(({ path }) => path),
+    ...catalogFiles.map(({ filePath }) => filePath),
+  ]);
+
   // Skip preparation if it has already been done recently
   await runOnce(
     sentinelPath,
@@ -232,38 +212,10 @@ export const prepareIntlayer = async (
         (dictionary) => dictionary.path
       );
 
-      // v9 → v10 content syntax. In development the files are rewritten;
-      // elsewhere they are converted in memory when loaded.
-      const isSourceMigrationAllowed = canMigrateSources(env);
-
-      if (isSourceMigrationAllowed && isV9OutputUpgraded(outputVersion)) {
-        await migrateContentDeclarations(configuration.system.baseDir, {
-          filePaths: [
-            ...contentDeclarationPaths,
-            ...catalogFiles.map(({ filePath }) => filePath),
-          ],
-          logger: appLogger,
-        });
-      }
-
       const dictionaries = await loadDictionaries(
         contentDeclarationPaths,
         configuration
       );
-
-      // Files the v9 read layer converted: an upgrade from a fresh clone, or
-      // a file written in the v9 format since
-      const v9ContentFilePaths = getV9ContentFilePaths();
-
-      if (isSourceMigrationAllowed && v9ContentFilePaths.length > 0) {
-        await migrateContentDeclarations(configuration.system.baseDir, {
-          filePaths: v9ContentFilePaths,
-          logger: appLogger,
-        });
-        clearV9ContentFilePaths(v9ContentFilePaths);
-      } else {
-        warnV9ContentFiles(configuration);
-      }
 
       const dictionariesLoadedTime = Date.now();
 

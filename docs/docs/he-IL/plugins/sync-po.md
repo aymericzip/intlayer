@@ -28,7 +28,7 @@ author: aymericzip
 
 # Sync PO (גשרי i18n) - סנכרון PO עם תמיכה ב-ICU / i18next
 
-> **הוצא משימוש ב-v10, יוסר ב-v11.** תוספים נשארים הדרך לחבר את Intlayer למערכת חיצונית, אבל קובצי הודעות כבר אינם זקוקים לתוסף. הצהירו על קבצי ה-PO שלכם באמצעות [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) במקום: בלי חבילה נוספת, אותם קבצים. `npx intlayer config migrate` ממיר את התוספים שלכם.
+> **הוצא משימוש ב-v10, יוסר בגרסה עתידית.** תוספים נשארים הדרך לחבר את Intlayer למערכת חיצונית, אבל קובצי הודעות כבר אינם זקוקים לתוסף. הצהירו על קבצי ה-PO שלכם באמצעות [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) במקום: בלי חבילה נוספת, אותם קבצים. `npx intlayer config migrate` ממיר את התוספים שלכם.
 >
 > ```ts
 > // v9

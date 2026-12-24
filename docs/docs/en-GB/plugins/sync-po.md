@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (i18n bridges) - Sync PO with ICU / i18next support
 
-> **Deprecated in v10, removed in v11.** Plugins remain the way to connect Intlayer to an outside system, but message files no longer need one. Declare your PO files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
+> **Deprecated in v10, removed in a future release.** Plugins remain the way to connect Intlayer to an outside system, but message files no longer need one. Declare your PO files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
 >
 > ```ts
 > // v9

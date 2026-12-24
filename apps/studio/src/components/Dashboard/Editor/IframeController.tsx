@@ -6,6 +6,7 @@ import {
   useEditorPingClient,
   useFrameConnectionStatus,
   useFrameReconnection,
+  useIsApplicationOutdated,
 } from '@intlayer/design-system/editor';
 import { FrameConnectionError } from '@intlayer/design-system/frame-connection-error';
 import { type FC, type RefObject, useCallback, useEffect } from 'react';
@@ -20,6 +21,7 @@ export const IframeController: FC<{
   const pingClient = useEditorPingClient();
   const { isConnectionFailed, handleFrameLoad, dismiss } =
     useFrameConnectionStatus();
+  const isApplicationOutdated = useIsApplicationOutdated();
 
   useEditedContentPersistence();
 
@@ -73,11 +75,12 @@ export const IframeController: FC<{
           handleFrameLoad();
         }}
       />
-      {isConnectionFailed && (
+      {(isConnectionFailed || isApplicationOutdated) && (
         <FrameConnectionError
           applicationURL={auth.applicationURL}
           onRetry={reloadFrame}
           onDismiss={dismiss}
+          isApplicationOutdated={isApplicationOutdated}
         />
       )}
     </div>

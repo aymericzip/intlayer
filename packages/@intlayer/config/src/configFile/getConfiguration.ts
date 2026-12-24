@@ -16,6 +16,7 @@ import {
 } from './buildConfigurationFields';
 import { applyEditorServerOverride } from './editorServerOverride';
 import { loadConfigurationFile } from './loadConfigurationFile';
+import { setV9ConfigurationKeys } from './movedConfigurationKeys';
 import { resolveContentConfig } from './normalizeContentRules';
 import { searchConfigurationFile } from './searchConfigurationFile';
 
@@ -52,6 +53,8 @@ const withEditorServerOverride = (
   result: GetConfigurationAndFilePathResult
 ): GetConfigurationAndFilePathResult => {
   const configuration = applyEditorServerOverride(result.configuration);
+
+  setV9ConfigurationKeys(configuration, result.customConfiguration);
 
   return configuration === result.configuration
     ? result

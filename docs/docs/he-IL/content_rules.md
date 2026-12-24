@@ -343,7 +343,7 @@ npx intlayer@latest upgrade
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                 |
 | ה-`location` של התוסף            | `name`                                        |
 
-תוספי ה-sync עדיין עובדים ב-v10, עם אזהרה, ויוסרו ב-v11. ראו את [הערות השחרור של v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md).
+תוספי ה-sync עדיין עובדים ב-v10, עם אזהרה, ויוסרו בגרסה עתידית. ראו את [הערות השחרור של v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md).
 
 ## קשור
 

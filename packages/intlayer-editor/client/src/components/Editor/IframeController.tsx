@@ -9,6 +9,7 @@ import {
   useEditorPingClient,
   useFrameConnectionStatus,
   useFrameReconnection,
+  useIsApplicationOutdated,
 } from '@intlayer/design-system/editor';
 import { FrameConnectionError } from '@intlayer/design-system/frame-connection-error';
 import { Loader } from '@intlayer/design-system/loader';
@@ -40,6 +41,7 @@ export const IframeController: FunctionComponent<{
   const pingClient = useEditorPingClient();
   const { isConnectionFailed, handleFrameLoad, dismiss } =
     useFrameConnectionStatus();
+  const isApplicationOutdated = useIsApplicationOutdated();
 
   useEditedContentPersistence();
 
@@ -48,6 +50,7 @@ export const IframeController: FunctionComponent<{
       applicationURL: auth?.applicationURL,
       isConnectionFailed,
       isApplicationEditorEnabled,
+      isApplicationOutdated,
     })
   );
 
@@ -94,12 +97,13 @@ export const IframeController: FunctionComponent<{
     );
   }
 
-  const connectionError = isConnectionFailed && (
+  const connectionError = (isConnectionFailed || isApplicationOutdated) && (
     <FrameConnectionError
       applicationURL={auth.applicationURL}
       onRetry={reloadFrame}
       onDismiss={dismiss}
       isEditorDisabled={!isApplicationEditorEnabled}
+      isApplicationOutdated={isApplicationOutdated}
     />
   );
 

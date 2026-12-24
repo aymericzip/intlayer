@@ -343,7 +343,7 @@ npx intlayer@latest upgrade
 | `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                   |
 | Plugin का `location`             | `name`                                          |
 
-Sync plugins v10 में अब भी काम करते हैं, एक warning के साथ, और v11 में हटा दिए जाएँगे। [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md) देखें।
+Sync plugins v10 में अब भी काम करते हैं, एक warning के साथ, और भविष्य के किसी संस्करण में हटा दिए जाएँगे। [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md) देखें।
 
 ## संबंधित
 

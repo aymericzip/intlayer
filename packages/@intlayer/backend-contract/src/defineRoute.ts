@@ -24,7 +24,12 @@ export const INTLAYER_VERSION_HEADER = 'x-intlayer-version';
  */
 export type ContentFieldPath = readonly string[];
 
-/** Where a route carries dictionary content, in its body and its response. */
+/**
+ * Where a route carries dictionary content, in its body and its response.
+ *
+ * @deprecated <=v9 compatibility (v7, v8, v9). Removed once the backend stops
+ * serving these clients.
+ */
 export type RouteContentFields = {
   body?: readonly ContentFieldPath[];
   response?: readonly ContentFieldPath[];

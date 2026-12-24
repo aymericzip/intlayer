@@ -1,16 +1,10 @@
 import type { CrossFrameMessenger } from './CrossFrameMessenger';
 
-export type CrossFrameStateOptions<T = unknown> = {
+export type CrossFrameStateOptions = {
   /** Whether to broadcast state changes to other frames. Default: true */
   emit?: boolean;
   /** Whether to listen for state updates from other frames. Default: true */
   receive?: boolean;
-  /**
-   * Converts a value received from another frame before it is stored. Returns
-   * a promise only when there is something to load: a value received or set
-   * meanwhile replaces the pending one.
-   */
-  parseReceived?: (value: T) => T | Promise<T>;
 };
 
 /**
@@ -40,16 +34,13 @@ export class CrossFrameStateManager<T> extends EventTarget {
   private _value: T | undefined;
   private readonly _key: string;
   private readonly _messenger: CrossFrameMessenger;
-  private readonly _options: { emit: boolean; receive: boolean };
-  private readonly _parseReceived: CrossFrameStateOptions<T>['parseReceived'];
-  /** Counts the values, to drop a parsed one that was replaced meanwhile. */
-  private _revision = 0;
+  private readonly _options: Required<CrossFrameStateOptions>;
   private readonly _unsubscribers: Array<() => void> = [];
 
   constructor(
     key: string,
     messenger: CrossFrameMessenger,
-    options: CrossFrameStateOptions<T> & { initialValue?: T } = {}
+    options: CrossFrameStateOptions & { initialValue?: T } = {}
   ) {
     super();
     this._key = key;
@@ -58,7 +49,6 @@ export class CrossFrameStateManager<T> extends EventTarget {
       emit: options.emit ?? true,
       receive: options.receive ?? true,
     };
-    this._parseReceived = options.parseReceived;
     if (options.initialValue !== undefined) {
       this._value = options.initialValue;
     }
@@ -82,38 +72,11 @@ export class CrossFrameStateManager<T> extends EventTarget {
         ? (newValue as (previousValue: T | undefined) => T)(this._value)
         : newValue;
 
-    this._store(resolvedValue);
+    this._value = resolvedValue;
+    this.dispatchEvent(new CustomEvent<T>('change', { detail: resolvedValue }));
     if (this._options.emit) {
       this._messenger.send(`${this._key}/post`, resolvedValue);
     }
-  }
-
-  /** Stores a value and notifies the listeners. */
-  private _store(value: T): void {
-    this._revision += 1;
-    this._value = value;
-    this.dispatchEvent(new CustomEvent<T>('change', { detail: value }));
-  }
-
-  /** Stores a value received from another frame, once parsed. */
-  private _receive(data: T): void {
-    const parsedValue = this._parseReceived ? this._parseReceived(data) : data;
-
-    if (!(parsedValue instanceof Promise)) {
-      this._store(parsedValue);
-      return;
-    }
-
-    this._revision += 1;
-    const revision = this._revision;
-
-    parsedValue
-      .then((value) => {
-        if (revision === this._revision) this._store(value);
-      })
-      .catch((error) =>
-        console.error(`[intlayer] Failed to read "${this._key}":`, error)
-      );
   }
 
   /**
@@ -122,8 +85,12 @@ export class CrossFrameStateManager<T> extends EventTarget {
    */
   start(): void {
     if (this._options.receive) {
-      const unsub = this._messenger.subscribe<T>(`${this._key}/post`, (data) =>
-        this._receive(data)
+      const unsub = this._messenger.subscribe<T>(
+        `${this._key}/post`,
+        (data) => {
+          this._value = data;
+          this.dispatchEvent(new CustomEvent<T>('change', { detail: data }));
+        }
       );
       this._unsubscribers.push(unsub);
     }
