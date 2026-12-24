@@ -19,13 +19,13 @@ export const FormLabelLayout: FC<FormLabelLayoutProps> = ({
   htmlFor,
   className,
 }) => (
-  <div className="ms-1 flex gap-1 align-middle text-base leading-none">
+  <div className="flex items-center gap-1 text-sm leading-tight">
     {children && (
       <FormLabel
         htmlFor={htmlFor}
         id={`${htmlFor}-label`}
         suppressHydrationWarning
-        className={cn('font-bold', className)}
+        className={cn('mb-0 font-medium', className)}
       >
         {children}
         <RequiredStar isRequired={isRequired} />

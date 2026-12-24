@@ -49,4 +49,23 @@ describe('ModalActions', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('actions')).toBeTruthy();
   });
+
+  test('stays in view only when the content of the modal scrolls', () => {
+    const { rerender } = render(
+      <Modal isOpen onClose={vi.fn()} padding="md">
+        <ModalActions />
+      </Modal>
+    );
+    const getActions = () =>
+      screen.getByRole('button', { name: 'Cancel' }).parentElement;
+
+    expect(getActions()?.className).toContain('sticky');
+
+    rerender(
+      <Modal isOpen onClose={vi.fn()}>
+        <ModalActions />
+      </Modal>
+    );
+    expect(getActions()?.className).not.toContain('sticky');
+  });
 });

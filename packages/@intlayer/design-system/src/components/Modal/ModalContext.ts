@@ -5,6 +5,8 @@ import { createContext, useContext } from 'react';
 type ModalContextValue = {
   /** Whether Enter triggers the submit button of the modal. */
   isSubmittedOnEnter: boolean;
+  /** Whether the content scrolls, `ModalActions` then stays in view. */
+  isScrollable: boolean;
   /** Closes the modal, when it can be closed. */
   onClose?: () => void;
 };

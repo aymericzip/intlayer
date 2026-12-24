@@ -97,13 +97,15 @@ const headerPaddingVariants: Record<string, string> = {
   '2xl': 'px-12 pt-10',
 };
 
+/** The variables let `ModalActions` cover the padding when it sticks. */
 const contentPaddingVariants: Record<string, string> = {
   none: 'p-0',
-  sm: 'p-3',
-  md: 'px-6 pt-4 pb-6',
-  lg: 'px-8 pt-5 pb-8',
-  xl: 'px-10 pt-6 pb-10',
-  '2xl': 'px-12 pt-8 pb-12',
+  sm: '[--modal-padding-block-end:--spacing(3)] [--modal-padding-inline:--spacing(3)] p-3',
+  md: '[--modal-padding-block-end:--spacing(6)] [--modal-padding-inline:--spacing(6)] px-6 pt-4 pb-6',
+  lg: '[--modal-padding-block-end:--spacing(8)] [--modal-padding-inline:--spacing(8)] px-8 pt-5 pb-8',
+  xl: '[--modal-padding-block-end:--spacing(10)] [--modal-padding-inline:--spacing(10)] px-10 pt-6 pb-10',
+  '2xl':
+    '[--modal-padding-block-end:--spacing(12)] [--modal-padding-inline:--spacing(12)] px-12 pt-8 pb-12',
 };
 
 const MotionModal = m.create(Container);
@@ -208,13 +210,15 @@ export const Modal: FC<ModalProps> = ({
   const descriptionId = useId();
   const onCloseRef = useRef(onClose);
   const isClosable = Boolean(onClose);
+  const isScrolledVertically = isScrollable === true || isScrollable === 'y';
   const contextValue = useMemo(
     () => ({
       isSubmittedOnEnter,
+      isScrollable: isScrolledVertically,
       // Stable, so an inline `onClose` does not render the content again
       onClose: isClosable ? () => onCloseRef.current?.() : undefined,
     }),
-    [isSubmittedOnEnter, isClosable]
+    [isSubmittedOnEnter, isScrolledVertically, isClosable]
   );
 
   useEffect(() => {
@@ -345,6 +349,9 @@ export const Modal: FC<ModalProps> = ({
             orientation={isScrollable === 'x' ? 'horizontal' : 'vertical'}
             className={cn(
               'flex min-h-0 w-full flex-1 flex-col',
+              // The actions stay in view: they fade the content themselves,
+              // and a focused field is scrolled above them
+              'has-data-modal-actions:scroll-pb-28 has-data-modal-actions:[--scroll-fade-end:0px]!',
               isScrollable === true && 'overflow-auto',
               isScrollable === 'y' && 'overflow-x-hidden',
               isScrollable === 'x' && 'overflow-y-hidden'

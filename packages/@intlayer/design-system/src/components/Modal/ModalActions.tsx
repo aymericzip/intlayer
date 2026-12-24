@@ -22,7 +22,8 @@ type ModalActionsProps = {
 
 /**
  * Row of buttons ending a modal: a cancel button that closes it, then the
- * given actions, stacked on a phone. Outside of a modal, a form shared with a
+ * given actions, stacked on a phone. It stays in view while the content of the
+ * modal scrolls. Outside of a modal, a form shared with a
  * page renders its full width button alone.
  */
 export const ModalActions: FC<ModalActionsProps> = ({
@@ -42,11 +43,19 @@ export const ModalActions: FC<ModalActionsProps> = ({
 
   return (
     <div
+      data-modal-actions={modal?.isScrollable ? '' : undefined}
       className={cn(
-        'mt-6 flex shrink-0 flex-wrap items-center justify-end gap-2',
+        'mt-4 flex shrink-0 flex-wrap items-center justify-end gap-2',
         modal
           ? 'max-sm:flex-col-reverse max-sm:flex-nowrap max-sm:[&>button]:w-full'
           : '[&>button]:w-full',
+        // Covers the padding of the modal, and fades the content above
+        modal?.isScrollable && [
+          'sticky bottom-0 z-1 bg-card',
+          '-mx-(--modal-padding-inline,0px) px-(--modal-padding-inline,0px)',
+          '-mb-(--modal-padding-block-end,0px) pt-2 pb-(--modal-padding-block-end,0px)',
+          'before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-card before:to-transparent',
+        ],
         className
       )}
     >

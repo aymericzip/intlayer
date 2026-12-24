@@ -25,10 +25,10 @@ export const FormItemLayout: FC<FormItemLayoutProps> = ({
   className,
 }) => (
   <FormItem
-    className={cn('flex w-full flex-col flex-wrap gap-2 px-1 py-2', className)}
+    className={cn('flex w-full flex-col flex-wrap gap-2 py-1', className)}
   >
     {(description || label) && (
-      <div className="flex max-w-full flex-col gap-1 p-1 leading-none">
+      <div className="flex max-w-full flex-col gap-1.5">
         {label && (
           <FormLabelLayout
             isRequired={isRequired}
