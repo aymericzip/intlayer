@@ -5,14 +5,20 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { PopoverStatic } from '@intlayer/design-system/popover';
+import { Popover, PopoverStatic } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { useToast } from '@intlayer/design-system/toaster';
 import { useMutation } from '@tanstack/react-query';
 import { createDefu } from 'defu';
 import { getLocaleName, type Locale } from 'intlayer';
-import { GitBranch, Pencil, SlidersHorizontal, Upload } from 'lucide-react';
+import {
+  GitBranch,
+  Info,
+  Pencil,
+  SlidersHorizontal,
+  Upload,
+} from 'lucide-react';
 import {
   type FC,
   type PropsWithChildren,
@@ -327,8 +333,28 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
         </ConfigSection>
       )}
 
-      <p className="text-sm text-neutral">
-        {updateConfig.message}{' '}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-neutral">
+        <span>{updateConfig.message}</span>
+        <Popover identifier="config-push-command">
+          <Popover.Trigger
+            identifier="config-push-command"
+            aria-label={updateConfig.runCommand.value}
+            className="cursor-pointer rounded-full p-0.5 transition-colors hover:text-text"
+          >
+            <Info className="size-4" />
+          </Popover.Trigger>
+          <Popover.Panel
+            identifier="config-push-command"
+            roundedSize="xl"
+            className="max-w-[calc(100vw-1rem)] flex-col gap-2 p-3 text-sm text-text"
+          >
+            <span>{updateConfig.runCommand}</span>
+            <CopyableCode
+              code={PUSH_CONFIGURATION_COMMAND}
+              className="overflow-x-auto"
+            />
+          </Popover.Panel>
+        </Popover>
         <Link
           label={pushConfigDocLink.label.value}
           to={`${Website_Doc_IntlayerStudio}#using-studio`}
@@ -336,7 +362,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
         >
           {pushConfigDocLink.text}
         </Link>
-      </p>
+      </div>
     </div>
   );
 };
