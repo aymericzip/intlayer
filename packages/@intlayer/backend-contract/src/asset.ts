@@ -1,5 +1,11 @@
+import { ALL_LOCALES, type Locale } from '@intlayer/types/allLocales';
 import { z } from 'zod/mini';
-import { dateTimeSchema, objectIdSchema, paginationQueryShape } from './common';
+import {
+  dateTimeSchema,
+  objectIdSchema,
+  paginationQueryShape,
+  typedStringSchema,
+} from './common';
 import {
   defineRoute,
   defineRouteGroup,
@@ -11,6 +17,23 @@ import {
   type ResponseData,
   responseDataSchema,
 } from './responseData';
+
+const knownLocales = new Set<unknown>(Object.values(ALL_LOCALES));
+
+/** File an asset serves in one locale, from the same URL. */
+export const assetLocalizedFileSchema = z.looseObject({
+  locale: typedStringSchema<Locale>(),
+  /** File name as provided by the uploader. */
+  originalName: z.string(),
+  mimeType: z.string(),
+  /** File size in bytes. */
+  size: z.number(),
+  s3Key: z.string(),
+  /** Direct URL of the file, whatever the locale of the visitor. */
+  publicUrl: z.string(),
+  uploadedBy: z.string(),
+  uploadedAt: dateTimeSchema,
+});
 
 /** Image uploaded to a project (served from the CDN). */
 export const assetSchema = z.looseObject({
@@ -24,8 +47,13 @@ export const assetSchema = z.looseObject({
   size: z.number(),
   /** S3 object key. */
   s3Key: z.string(),
-  /** Publicly accessible CDN URL. */
+  /**
+   * Public URL, shared by every locale: the file is picked from the `locale`
+   * search param, then from the `INTLAYER_LOCALE` cookie.
+   */
   publicUrl: z.string(),
+  /** Files served in other locales than the default one. */
+  localizedFiles: z.optional(z.array(assetLocalizedFileSchema)),
   alt: z.optional(z.string()),
   caption: z.optional(z.string()),
   uploadedBy: z.string(),
@@ -34,6 +62,10 @@ export const assetSchema = z.looseObject({
 });
 
 const assetIdParamsSchema = z.object({ assetId: objectIdSchema });
+const assetLocaleParamsSchema = z.object({
+  assetId: objectIdSchema,
+  locale: z.custom<Locale>((value) => knownLocales.has(value)),
+});
 const assetResponseSchema = responseDataSchema(assetSchema);
 
 /** REST contract of the `/api/assets` routes (scoped to the selected project). */
@@ -90,6 +122,26 @@ export const assetContract = defineRouteGroup({
         response: { 200: responseDataSchema(z.null()) },
       },
     }),
+    uploadAssetLocalizedFile: defineRoute({
+      method: 'PUT',
+      path: '/:assetId/locales/:locale',
+      summary: 'Set the image served in a locale (raw `image/*` body)',
+      description:
+        'The URL of the asset does not change. Replaces the previous image of the locale.',
+      schemas: {
+        params: assetLocaleParamsSchema,
+        response: { 200: assetResponseSchema },
+      },
+    }),
+    deleteAssetLocalizedFile: defineRoute({
+      method: 'DELETE',
+      path: '/:assetId/locales/:locale',
+      summary: 'Remove the image served in a locale',
+      schemas: {
+        params: assetLocaleParamsSchema,
+        response: { 200: assetResponseSchema },
+      },
+    }),
   },
 });
 
@@ -97,9 +149,12 @@ export const assetContract = defineRouteGroup({
 export type AssetRoutes = (typeof assetContract)['routes'];
 
 export type AssetAPI = z.output<typeof assetSchema>;
+export type AssetLocalizedFileAPI = z.output<typeof assetLocalizedFileSchema>;
 export type GetAssetsResult = PaginatedResponse<AssetAPI>;
 export type GetAssetByIdResult = ResponseData<AssetAPI>;
 export type UploadAssetResult = ResponseData<AssetAPI>;
 export type UpdateAssetBody = RouteBodyInput<AssetRoutes['updateAsset']>;
 export type UpdateAssetResult = ResponseData<AssetAPI>;
 export type DeleteAssetResult = ResponseData<null>;
+export type UploadAssetLocalizedFileResult = ResponseData<AssetAPI>;
+export type DeleteAssetLocalizedFileResult = ResponseData<AssetAPI>;

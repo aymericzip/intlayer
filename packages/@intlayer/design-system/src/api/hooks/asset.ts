@@ -4,6 +4,7 @@ import type {
   GetAssetByIdResult,
   GetAssetsResult,
 } from '@intlayer/backend-contract/asset';
+import type { Locale } from '@intlayer/types/allLocales';
 import {
   type UseQueryOptions,
   useMutation,
@@ -106,6 +107,45 @@ export const useDeleteAsset = () => {
   return useMutation({
     mutationKey: ['assets'],
     mutationFn: (assetId: string) => assetAPI.deleteAsset(assetId),
+    meta: {
+      invalidateQueries: [['assets']],
+    },
+  });
+};
+
+/**
+ * Mutation hook — sets the image an asset serves in a locale.
+ */
+export const useUploadAssetLocalizedFile = () => {
+  const assetAPI = useAssetAPI();
+
+  return useMutation({
+    mutationKey: ['assets', 'localized-file', 'upload'],
+    mutationFn: ({
+      assetId,
+      locale,
+      file,
+    }: {
+      assetId: string;
+      locale: Locale;
+      file: File;
+    }) => assetAPI.uploadAssetLocalizedFile(assetId, locale, file),
+    meta: {
+      invalidateQueries: [['assets']],
+    },
+  });
+};
+
+/**
+ * Mutation hook — removes the image an asset serves in a locale.
+ */
+export const useDeleteAssetLocalizedFile = () => {
+  const assetAPI = useAssetAPI();
+
+  return useMutation({
+    mutationKey: ['assets', 'localized-file', 'delete'],
+    mutationFn: ({ assetId, locale }: { assetId: string; locale: Locale }) =>
+      assetAPI.deleteAssetLocalizedFile(assetId, locale),
     meta: {
       invalidateQueries: [['assets']],
     },

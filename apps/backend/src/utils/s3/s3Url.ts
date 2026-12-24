@@ -3,6 +3,9 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 /** Path the backend serves the bucket's public files under. */
 export const S3_ROUTE_PREFIX = '/s3';
 
+/** Key prefix of the assets of the projects. */
+export const ASSET_S3_KEY_PREFIX = 'assets/';
+
 /**
  * Key prefixes of the files served publicly: everything else in the bucket
  * stays unreachable through the `/s3` route.
@@ -11,7 +14,7 @@ export const PUBLIC_S3_KEY_PREFIXES = [
   'avatars/',
   'reviewer-pictures/',
   'screenshots/',
-  'assets/',
+  ASSET_S3_KEY_PREFIX,
 ] as const;
 
 /**

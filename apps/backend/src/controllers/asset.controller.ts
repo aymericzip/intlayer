@@ -1,3 +1,5 @@
+import type { AssetRoutes } from '@intlayer/backend-contract/asset';
+import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
 import * as assetService from '@services/asset.service';
 import {
@@ -10,7 +12,9 @@ import {
   getStorageLimitBytes,
   setAssetsBytes,
 } from '@services/database/databaseStorage.service';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { getAssetS3Keys } from '@utils/asset/assetFiles';
+import type { ContractRequest } from '@utils/contract/registerContractRoutes';
+import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import { hasPermission } from '@utils/permissions';
 import {
   formatPaginatedResponse,
@@ -19,10 +23,15 @@ import {
   type ResponseData,
 } from '@utils/responseData';
 import { assertPermission, requireSession } from '@utils/sessionGuards';
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type {
+  FastifyReply,
+  FastifyRequest,
+  RouteGenericInterface,
+} from 'fastify';
 import { t } from 'fastify-intlayer';
 import { Types } from 'mongoose';
 import type { AssetAPI } from '@/types/asset.types';
+import type { Session } from '@/types/session.types';
 
 export type GetAssetsResult = PaginatedResponse<AssetAPI>;
 export type GetAssetByIdResult = ResponseData<AssetAPI>;
@@ -117,12 +126,69 @@ export const getAssetById = async (
   }
 };
 
+type ImageUpload = {
+  buffer: Buffer;
+  contentType: string;
+  originalName: string;
+};
+
+/** Decodes the `X-File-Name` header, sent raw by older clients. */
+const decodeFileName = (fileName: string): string => {
+  try {
+    return decodeURIComponent(fileName);
+  } catch {
+    return fileName;
+  }
+};
+
+/**
+ * Reads the image of an upload request, once its type, its size and the
+ * storage left on the plan are checked.
+ *
+ * @throws GenericError when the image is refused.
+ */
+const readImageUpload = async (
+  request: FastifyRequest<RouteGenericInterface>,
+  organizationId: Types.ObjectId
+): Promise<ImageUpload> => {
+  const contentType = (request.headers['content-type'] ?? '').split(';')[0]!;
+  const contentLength = Number(request.headers['content-length'] ?? 0);
+  const validationError = validateAssetUpload(contentType, contentLength);
+
+  if (validationError === 'UNSUPPORTED_TYPE') {
+    throw new GenericError('BLOG_ASSET_UNSUPPORTED_TYPE');
+  }
+
+  if (validationError === 'TOO_LARGE') {
+    throw new GenericError('BLOG_ASSET_TOO_LARGE');
+  }
+
+  // Assets and database records share the storage limit of the plan
+  await assertStorageAvailable(
+    organizationId,
+    contentLength,
+    getStorageLimitBytes(
+      request.session?.organization as Parameters<
+        typeof getStorageLimitBytes
+      >[0]
+    )
+  );
+
+  return {
+    buffer: request.body as Buffer,
+    contentType,
+    originalName: decodeFileName(
+      (request.headers['x-file-name'] as string | undefined) ?? 'upload'
+    ),
+  };
+};
+
 /**
  * Uploads a new asset image for the session's current project.
  *
  * Expects a raw image buffer body with the appropriate Content-Type header.
  * Optional metadata via request headers:
- *   - X-File-Name   original filename (default: "upload")
+ *   - X-File-Name   original filename, URI-encoded (default: "upload")
  *   - X-Alt-Text    accessibility alt text
  *   - X-Caption     optional image caption
  */
@@ -147,50 +213,17 @@ export const uploadAsset = async (
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
-  const contentType = (request.headers['content-type'] ?? '').split(';')[0]!;
-  const contentLength = Number(request.headers['content-length'] ?? 0);
-
-  const validationError = validateAssetUpload(contentType, contentLength);
-
-  if (validationError === 'UNSUPPORTED_TYPE') {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'BLOG_ASSET_UNSUPPORTED_TYPE'
-    );
-  }
-
-  if (validationError === 'TOO_LARGE') {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'BLOG_ASSET_TOO_LARGE'
-    );
-  }
-
   const organizationId = new Types.ObjectId(String(project.organizationId));
-
-  try {
-    // Assets and database records share the storage limit of the plan
-    await assertStorageAvailable(
-      organizationId,
-      contentLength,
-      getStorageLimitBytes(
-        request.session?.organization as Parameters<
-          typeof getStorageLimitBytes
-        >[0]
-      )
-    );
-  } catch (error) {
-    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
-  }
-
-  const buffer = request.body as Buffer;
-  const originalName =
-    (request.headers['x-file-name'] as string | undefined) ?? 'upload';
   const alt = request.headers['x-alt-text'] as string | undefined;
   const caption = request.headers['x-caption'] as string | undefined;
   const projectId = project.id.toString();
 
   try {
+    const { buffer, contentType, originalName } = await readImageUpload(
+      request,
+      organizationId
+    );
+
     const { s3Key, publicUrl, size } = await uploadAssetToS3(
       buffer,
       projectId,
@@ -291,7 +324,8 @@ export const updateAsset = async (
 };
 
 /**
- * Deletes an asset record from the database and removes the file from S3.
+ * Removes every file of an asset from S3 (localized ones included), then its
+ * record from the database.
  */
 export const deleteAsset = async (
   request: FastifyRequest<{ Params: { assetId: string } }>,
@@ -303,12 +337,13 @@ export const deleteAsset = async (
 
     const { assetId } = request.params;
 
-    const { s3Key } = await assetService.deleteAsset(
-      assetId,
-      project.id.toString()
-    );
+    const projectId = project.id.toString();
 
-    await deleteAssetFromS3(s3Key);
+    const asset = await assetService.getAssetById(assetId, projectId);
+
+    // Files first: if the storage fails, the asset stays and can be retried
+    await Promise.all(getAssetS3Keys(asset).map(deleteAssetFromS3));
+    await assetService.deleteAsset(assetId, projectId);
     await refreshAssetsBytes(
       new Types.ObjectId(String(request.session?.project?.organizationId))
     );
@@ -339,6 +374,165 @@ export const deleteAsset = async (
     });
 
     return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Refuses a locale outside of the ones the member may write.
+ *
+ * @throws GenericError `LOCALE_NOT_ALLOWED`.
+ */
+const assertLocaleAllowed = (session: Session, locale: Locale): void => {
+  const { allowedLocales } = session;
+
+  if (allowedLocales && !allowedLocales.includes(locale)) {
+    throw new GenericError('LOCALE_NOT_ALLOWED', { locale });
+  }
+};
+
+/** Removes a file no asset uses anymore; a failure only leaves an orphan. */
+const removeUnusedFile = async (s3Key: string | undefined): Promise<void> => {
+  if (!s3Key) return;
+
+  await deleteAssetFromS3(s3Key).catch((error) =>
+    logger.warn('Unused asset file not removed', { s3Key, error })
+  );
+};
+
+/**
+ * Sets the image an asset serves in a locale, from the same URL as the
+ * default one. Expects a raw image body, like `uploadAsset`.
+ */
+export const uploadAssetLocalizedFile = async (
+  request: ContractRequest<AssetRoutes['uploadAssetLocalizedFile']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const session = requireSession(request, 'project', 'user');
+    const { project, user } = session;
+    const { assetId, locale } = request.params;
+    assertPermission(session, 'dictionary:write');
+    assertLocaleAllowed(session, locale);
+
+    const projectId = project.id.toString();
+    const organizationId = new Types.ObjectId(String(project.organizationId));
+
+    // Nothing is uploaded for an unknown asset
+    await assetService.getAssetById(assetId, projectId);
+
+    const { buffer, contentType, originalName } = await readImageUpload(
+      request,
+      organizationId
+    );
+    const uploadedFile = await uploadAssetToS3(
+      buffer,
+      projectId,
+      originalName,
+      contentType
+    );
+
+    const { asset, replacedS3Key } = await assetService
+      .setAssetLocalizedFile(assetId, projectId, {
+        ...uploadedFile,
+        locale,
+        originalName,
+        mimeType: contentType,
+        uploadedBy: new Types.ObjectId(String(user.id)),
+        uploadedAt: new Date(),
+      })
+      .catch(async (error) => {
+        await removeUnusedFile(uploadedFile.s3Key);
+        throw error;
+      });
+
+    await removeUnusedFile(replacedS3Key);
+    await refreshAssetsBytes(organizationId);
+
+    return reply.send(
+      formatResponse<AssetAPI>({
+        message: t({
+          en: 'Localized image saved',
+          'en-GB': 'Localised image saved',
+          fr: 'Image localisée enregistrée',
+          es: 'Imagen localizada guardada',
+          ru: 'Локализованное изображение сохранено',
+          ja: 'ローカライズ画像を保存しました',
+          ko: '현지화된 이미지가 저장되었습니다',
+          zh: '本地化图片已保存',
+          de: 'Lokalisiertes Bild gespeichert',
+          ar: 'تم حفظ الصورة المترجمة',
+          it: 'Immagine localizzata salvata',
+          pt: 'Imagem localizada salva',
+          hi: 'स्थानीयकृत छवि सहेजी गई',
+          tr: 'Yerelleştirilmiş görsel kaydedildi',
+          pl: 'Zlokalizowany obraz zapisany',
+          id: 'Gambar terlokalisasi disimpan',
+          vi: 'Đã lưu ảnh bản địa hóa',
+          uk: 'Локалізоване зображення збережено',
+          'he-IL': 'התמונה המותאמת לשפה נשמרה',
+        }),
+        data: asset.toJSON() as unknown as AssetAPI,
+      })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Removes the image an asset serves in a locale: the default one is served
+ * again.
+ */
+export const deleteAssetLocalizedFile = async (
+  request: ContractRequest<AssetRoutes['deleteAssetLocalizedFile']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const session = requireSession(request, 'project');
+    const { project } = session;
+    const { assetId, locale } = request.params;
+    assertPermission(session, 'dictionary:write');
+    assertLocaleAllowed(session, locale);
+
+    const { asset, removedS3Key } = await assetService.removeAssetLocalizedFile(
+      assetId,
+      project.id.toString(),
+      locale
+    );
+
+    await removeUnusedFile(removedS3Key);
+    await refreshAssetsBytes(
+      new Types.ObjectId(String(project.organizationId))
+    );
+
+    return reply.send(
+      formatResponse<AssetAPI>({
+        message: t({
+          en: 'Localized image removed',
+          'en-GB': 'Localised image removed',
+          fr: 'Image localisée supprimée',
+          es: 'Imagen localizada eliminada',
+          ru: 'Локализованное изображение удалено',
+          ja: 'ローカライズ画像を削除しました',
+          ko: '현지화된 이미지가 삭제되었습니다',
+          zh: '本地化图片已删除',
+          de: 'Lokalisiertes Bild entfernt',
+          ar: 'تمت إزالة الصورة المترجمة',
+          it: 'Immagine localizzata rimossa',
+          pt: 'Imagem localizada removida',
+          hi: 'स्थानीयकृत छवि हटाई गई',
+          tr: 'Yerelleştirilmiş görsel kaldırıldı',
+          pl: 'Zlokalizowany obraz usunięty',
+          id: 'Gambar terlokalisasi dihapus',
+          vi: 'Đã xóa ảnh bản địa hóa',
+          uk: 'Локалізоване зображення видалено',
+          'he-IL': 'התמונה המותאמת לשפה הוסרה',
+        }),
+        data: asset.toJSON() as unknown as AssetAPI,
+      })
+    );
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }

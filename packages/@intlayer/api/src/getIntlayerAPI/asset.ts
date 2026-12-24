@@ -1,14 +1,17 @@
 import type {
   AssetRoutes,
   assetContract,
+  DeleteAssetLocalizedFileResult,
   DeleteAssetResult,
   GetAssetByIdResult,
   GetAssetsResult,
   UpdateAssetResult,
+  UploadAssetLocalizedFileResult,
   UploadAssetResult,
 } from '@intlayer/backend-contract/asset';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
+import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
@@ -30,6 +33,14 @@ const assetEndpoints = {
   uploadAsset: { method: 'POST', path: '/' },
   updateAsset: { method: 'PATCH', path: '/:assetId' },
   deleteAsset: { method: 'DELETE', path: '/:assetId' },
+  uploadAssetLocalizedFile: {
+    method: 'PUT',
+    path: '/:assetId/locales/:locale',
+  },
+  deleteAssetLocalizedFile: {
+    method: 'DELETE',
+    path: '/:assetId/locales/:locale',
+  },
 } as const satisfies RouteEndpoints<AssetRoutes>;
 
 export const getAssetAPI = (
@@ -80,6 +91,40 @@ export const getAssetAPI = (
       { cache: 'no-store' }
     );
 
+  /** Sends an image as a raw body, which `fetcher` cannot do. */
+  const sendImage = async <Result>(
+    url: string,
+    method: 'POST' | 'PUT',
+    file: File,
+    headers: Record<string, string>,
+    otherOptions: FetcherOptions
+  ): Promise<Result> => {
+    const authHeaders =
+      (authAPIOptions.headers as Record<string, string> | undefined) ?? {};
+
+    const response = await fetch(url, {
+      method,
+      credentials: 'include',
+      headers: {
+        ...intlayerVersionHeaders,
+        ...authHeaders,
+        'Content-Type': file.type || 'image/jpeg',
+        // Encoded: a header only accepts Latin-1 characters
+        'X-File-Name': encodeURIComponent(file.name),
+        ...headers,
+      },
+      body: await file.arrayBuffer(),
+      signal: otherOptions.signal as AbortSignal | undefined,
+    });
+
+    if (!response.ok) {
+      const result = await response.json();
+      throw new Error(JSON.stringify(result.error) ?? 'Asset upload failed');
+    }
+
+    return (await response.json()) as Result;
+  };
+
   /**
    * Uploads a new asset image.
    * @param file - The image File object.
@@ -93,36 +138,18 @@ export const getAssetAPI = (
     caption?: string,
     otherOptions: FetcherOptions = {}
   ) => {
-    const buffer = await file.arrayBuffer();
-
-    const headers: Record<string, string> = {
-      'Content-Type': file.type || 'image/jpeg',
-      'X-File-Name': file.name,
-    };
+    const headers: Record<string, string> = {};
 
     if (alt) headers['X-Alt-Text'] = alt;
     if (caption) headers['X-Caption'] = caption;
 
-    const authHeaders =
-      (authAPIOptions.headers as Record<string, string> | undefined) ?? {};
-
-    const response = await fetch(
+    return await sendImage<UploadAssetResult>(
       buildRouteURL(backendURL, assetGroup, assetEndpoints.uploadAsset),
-      {
-        method: assetEndpoints.uploadAsset.method,
-        credentials: 'include',
-        headers: { ...intlayerVersionHeaders, ...authHeaders, ...headers },
-        body: buffer,
-        signal: otherOptions.signal as AbortSignal | undefined,
-      }
+      assetEndpoints.uploadAsset.method,
+      file,
+      headers,
+      otherOptions
     );
-
-    if (!response.ok) {
-      const result = await response.json();
-      throw new Error(JSON.stringify(result.error) ?? 'Asset upload failed');
-    }
-
-    return (await response.json()) as UploadAssetResult;
   };
 
   /**
@@ -166,12 +193,64 @@ export const getAssetAPI = (
       { method: assetEndpoints.deleteAsset.method }
     );
 
+  /**
+   * Sets the image an asset serves in a locale. The URL does not change.
+   * @param assetId - The asset document ID.
+   * @param locale - Locale the image is served for.
+   * @param file - The image File object.
+   * @returns The updated asset record.
+   */
+  const uploadAssetLocalizedFile = async (
+    assetId: string,
+    locale: Locale,
+    file: File,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await sendImage<UploadAssetLocalizedFileResult>(
+      buildRouteURL(
+        backendURL,
+        assetGroup,
+        assetEndpoints.uploadAssetLocalizedFile,
+        { assetId, locale }
+      ),
+      assetEndpoints.uploadAssetLocalizedFile.method,
+      file,
+      {},
+      otherOptions
+    );
+
+  /**
+   * Removes the image an asset serves in a locale: the default one is served
+   * again.
+   * @param assetId - The asset document ID.
+   * @param locale - Locale of the image.
+   * @returns The updated asset record.
+   */
+  const deleteAssetLocalizedFile = async (
+    assetId: string,
+    locale: Locale,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteAssetLocalizedFileResult>(
+      buildRouteURL(
+        backendURL,
+        assetGroup,
+        assetEndpoints.deleteAssetLocalizedFile,
+        { assetId, locale }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: assetEndpoints.deleteAssetLocalizedFile.method }
+    );
+
   return {
     getAssets,
     getAssetById,
     uploadAsset,
     updateAsset,
     deleteAsset,
+    uploadAssetLocalizedFile,
+    deleteAssetLocalizedFile,
   };
 };
 

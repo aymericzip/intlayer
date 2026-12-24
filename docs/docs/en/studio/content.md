@@ -102,6 +102,20 @@ These pages can be hidden from the sidebar. See [Show a hidden section](https://
 
 Open [/assets](https://studio.intlayer.org/assets), click **Upload image**, then **Copy URL** to use the image in your content.
 
+### Show a different image per language
+
+If the project has several languages, **Languages** opens after each upload. For an existing image, click the **Languages** icon on its card. Click **Add image** next to a language to set its image.
+
+The URL you use in your content does not change. The image is picked in this order:
+
+1. The `locale` search param: `https://…/image.png?locale=fr`
+2. The `INTLAYER_LOCALE` cookie of the visitor
+3. The default image
+
+`fr-CA` uses the image of `fr` if it has none. If you had already used the URL before adding a language, caches can show the previous image for up to an hour.
+
+> A browser only sends the cookie to the domain it was set for. If your site is not on the same domain as the Intlayer API, which is the case with the hosted version, add `?locale=` to the URL.
+
 ## Frequently Asked Questions
 
 <FAQ>

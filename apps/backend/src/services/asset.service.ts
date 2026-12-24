@@ -1,8 +1,13 @@
+import type { Locale } from '@intlayer/types/allLocales';
 import { AssetModel } from '@schemas/asset.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { GenericError } from '@utils/errors';
 import { Types } from 'mongoose';
-import type { Asset, AssetDocument } from '@/types/asset.types';
+import type {
+  Asset,
+  AssetDocument,
+  AssetLocalizedFile,
+} from '@/types/asset.types';
 
 export type CreateAssetData = Pick<
   Asset,
@@ -105,13 +110,100 @@ export const updateAsset = async (
 };
 
 /**
- * Deletes an asset record from MongoDB and returns its s3Key so the
- * caller can remove the file from S3.
+ * Files served in other locales from the URL of an asset.
+ *
+ * @param s3Key - Key of the default file of the asset.
+ * @returns The localized files, empty when the key is not one of an asset.
+ */
+export const findLocalizedFilesByS3Key = async (
+  s3Key: string
+): Promise<Pick<AssetLocalizedFile, 'locale' | 's3Key'>[]> => {
+  const asset = await AssetModel.findOne(
+    { s3Key },
+    { 'localizedFiles.locale': 1, 'localizedFiles.s3Key': 1 }
+  ).lean();
+
+  return asset?.localizedFiles ?? [];
+};
+
+/**
+ * Sets the file an asset serves in a locale, replacing the previous one.
+ *
+ * @returns The updated asset, and the key of the replaced file to remove from
+ * S3.
+ */
+export const setAssetLocalizedFile = async (
+  assetId: string,
+  projectId: string,
+  localizedFile: AssetLocalizedFile
+): Promise<{ asset: AssetDocument; replacedS3Key?: string }> => {
+  const { locale } = localizedFile;
+
+  const previousAsset = await AssetModel.findOneAndUpdate(
+    { _id: assetId, projectId, 'localizedFiles.locale': locale },
+    { $set: { 'localizedFiles.$': localizedFile } },
+    { new: false }
+  );
+
+  if (previousAsset) {
+    return {
+      asset: await getAssetById(assetId, projectId),
+      replacedS3Key: previousAsset.localizedFiles?.find(
+        (file) => file.locale === locale
+      )?.s3Key,
+    };
+  }
+
+  const asset = await AssetModel.findOneAndUpdate(
+    { _id: assetId, projectId, 'localizedFiles.locale': { $ne: locale } },
+    { $push: { localizedFiles: localizedFile } },
+    { new: true }
+  );
+
+  if (!asset) {
+    throw new GenericError('BLOG_ASSET_NOT_FOUND', { assetId });
+  }
+
+  return { asset: asset as unknown as AssetDocument };
+};
+
+/**
+ * Removes the file an asset serves in a locale: the default file is served
+ * again.
+ *
+ * @returns The updated asset, and the key of the file to remove from S3.
+ */
+export const removeAssetLocalizedFile = async (
+  assetId: string,
+  projectId: string,
+  locale: Locale
+): Promise<{ asset: AssetDocument; removedS3Key?: string }> => {
+  const previousAsset = await AssetModel.findOneAndUpdate(
+    { _id: assetId, projectId },
+    { $pull: { localizedFiles: { locale } } },
+    { new: false }
+  );
+
+  if (!previousAsset) {
+    throw new GenericError('BLOG_ASSET_NOT_FOUND', { assetId });
+  }
+
+  return {
+    asset: await getAssetById(assetId, projectId),
+    removedS3Key: previousAsset.localizedFiles?.find(
+      (file) => file.locale === locale
+    )?.s3Key,
+  };
+};
+
+/**
+ * Deletes an asset record from MongoDB. Its files must already be removed from
+ * S3: their keys are lost with the record.
  */
 export const deleteAsset = async (
   assetId: string,
   projectId: string
-): Promise<{ s3Key: string }> => {
+): Promise<void> => {
   const asset = await AssetModel.findOneAndDelete({
     _id: assetId,
     projectId,
@@ -120,17 +212,22 @@ export const deleteAsset = async (
   if (!asset) {
     throw new GenericError('BLOG_ASSET_NOT_FOUND', { assetId });
   }
-
-  return { s3Key: (asset as unknown as Asset).s3Key };
 };
 
-/** Total size, in bytes, of the assets of some projects. */
+/** Total size, in bytes, of the assets of some projects, in every locale. */
 const sumAssetsBytes = async (
   projectIds: Types.ObjectId[]
 ): Promise<number> => {
   const [total] = await AssetModel.aggregate<{ sizeBytes: number }>([
     { $match: { projectId: { $in: projectIds } } },
-    { $group: { _id: null, sizeBytes: { $sum: '$size' } } },
+    {
+      $group: {
+        _id: null,
+        sizeBytes: {
+          $sum: { $add: ['$size', { $sum: '$localizedFiles.size' }] },
+        },
+      },
+    },
   ]);
 
   return Math.max(total?.sizeBytes ?? 0, 0);

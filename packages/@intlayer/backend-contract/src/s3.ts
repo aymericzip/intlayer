@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+import { repeatableQueryValueSchema } from './common';
 import { defineRoute, defineRouteGroup } from './defineRoute';
 
 /**
@@ -15,11 +16,15 @@ export const s3Contract = defineRouteGroup({
       path: '/*',
       summary: 'Public file of the bucket (avatar, picture, screenshot, asset)',
       description:
-        'Streams the object stored under the path, if its key is public. Answers 304 to a matching `If-None-Match`.',
+        'Streams the object stored under the path, if its key is public. Answers 304 to a matching `If-None-Match`. An asset with localized files serves the one of the `locale` search param, or else of the `INTLAYER_LOCALE` cookie.',
       schemas: {
         params: z.object({
           /** Object key, e.g. `avatars/<userId>.jpg`. */
           '*': z.string(),
+        }),
+        querystring: z.object({
+          /** Locale of the asset to serve, before the cookie. */
+          locale: z.optional(repeatableQueryValueSchema),
         }),
       },
     }),

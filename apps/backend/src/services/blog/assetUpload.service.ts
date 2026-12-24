@@ -12,7 +12,7 @@ const ALLOWED_MIME_TYPES = [
 ] as const;
 
 /** Maximum raw file size accepted before upload (10 MB). */
-const MAX_SIZE_BYTES = 10 * 1024 * 1024;
+export const MAX_ASSET_SIZE_BYTES = 10 * 1024 * 1024;
 
 export type AssetValidationError = 'UNSUPPORTED_TYPE' | 'TOO_LARGE';
 
@@ -32,7 +32,7 @@ export const validateAssetUpload = (
     return 'UNSUPPORTED_TYPE';
   }
 
-  if (contentLength > MAX_SIZE_BYTES) return 'TOO_LARGE';
+  if (contentLength > MAX_ASSET_SIZE_BYTES) return 'TOO_LARGE';
 
   return null;
 };

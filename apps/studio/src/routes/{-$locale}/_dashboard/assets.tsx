@@ -10,7 +10,7 @@ import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Input } from '@intlayer/design-system/input';
-import { PopoverStatic } from '@intlayer/design-system/popover';
+import { PopoverHint } from '@intlayer/design-system/popover';
 import { App_Dashboard_Assets_Path } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
@@ -19,9 +19,18 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { Pencil, Trash2, Upload } from 'lucide-react';
+import { Languages, Maximize2, Pencil, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import {
+  ACCEPTED_ASSET_TYPES,
+  formatAssetSize,
+} from '#components/Assets/assetFile';
+import { AssetLocalesModal } from '#components/Assets/AssetLocalesModal';
+import { AssetPreviewModal } from '#components/Assets/AssetPreviewModal';
+import { AssetThumbnail } from '#components/Assets/AssetThumbnail';
+import { getAssetPreviewUrl } from '#components/Assets/assetUrl';
+import { useAssetLocales } from '#components/Assets/useAssetLocales';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { ListPagination } from '#components/ListPagination/ListPagination';
@@ -77,9 +86,6 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/assets')({
   },
 });
 
-const ACCEPTED_TYPES =
-  'image/jpeg,image/png,image/webp,image/gif,image/svg+xml';
-
 function AssetsPage() {
   const {
     title,
@@ -93,6 +99,10 @@ function AssetsPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [assetToLocalize, setAssetToLocalize] = useState<AssetAPI | null>(null);
+  const [assetToPreview, setAssetToPreview] = useState<AssetAPI | null>(null);
+  const { getLocales } = useAssetLocales();
+  const isProjectMultilingual = getLocales().length > 0;
 
   const { params, setParam, setParams } = useSearchParamState(searchParams);
 
@@ -113,10 +123,18 @@ function AssetsPage() {
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (!file) return;
-      uploadMutation.mutate({ file });
+      uploadMutation.mutate(
+        { file },
+        {
+          // Offers the images of the other languages right after the upload
+          onSuccess: ({ data }) => {
+            if (data && isProjectMultilingual) setAssetToLocalize(data);
+          },
+        }
+      );
       event.target.value = '';
     },
-    [uploadMutation]
+    [uploadMutation, isProjectMultilingual]
   );
 
   const handleDeleteRequest = useCallback((assetId: string) => {
@@ -150,7 +168,7 @@ function AssetsPage() {
           <input
             ref={fileInputRef}
             type="file"
-            accept={ACCEPTED_TYPES}
+            accept={ACCEPTED_ASSET_TYPES}
             className="hidden"
             onChange={handleFileChange}
           />
@@ -185,6 +203,17 @@ function AssetsPage() {
             <p className="truncate text-sm text-neutral">{pendingDeleteName}</p>
           )}
         </ConfirmModal>
+
+        <AssetLocalesModal
+          asset={assetToLocalize}
+          onClose={() => setAssetToLocalize(null)}
+          onAssetChange={setAssetToLocalize}
+        />
+
+        <AssetPreviewModal
+          asset={assetToPreview}
+          onClose={() => setAssetToPreview(null)}
+        />
 
         {/* Asset grid */}
         {isLoading ? (
@@ -233,6 +262,8 @@ function AssetsPage() {
                     }
                     onDelete={handleDeleteRequest}
                     onRename={handleRename}
+                    onLocalize={setAssetToLocalize}
+                    onPreview={setAssetToPreview}
                   />
                 );
               })}
@@ -260,6 +291,8 @@ type AssetCardProps = {
   isRenaming: boolean;
   onDelete: (assetId: string) => void;
   onRename: (assetId: string, originalName: string) => void;
+  onLocalize: (asset: AssetAPI) => void;
+  onPreview: (asset: AssetAPI) => void;
 };
 
 const AssetCard = ({
@@ -268,11 +301,22 @@ const AssetCard = ({
   isRenaming,
   onDelete,
   onRename,
+  onLocalize,
+  onPreview,
 }: AssetCardProps) => {
-  const { renameLabel, deleteLabel } = useIntlayer('assets-dashboard-page');
+  const {
+    previewLabel,
+    renameLabel,
+    deleteLabel,
+    copyUrlDetails,
+    renameDetails,
+    languagesDetails,
+    deleteDetails,
+  } = useIntlayer('assets-dashboard-page');
+  const { title: languagesLabel } = useIntlayer('asset-locales-modal');
 
   const assetId = String(asset.id);
-  const sizeKb = Math.round(asset.size / 1024);
+  const localizedFilesCount = asset.localizedFiles?.length ?? 0;
 
   const [renameValue, setRenameValue] = useState(asset.originalName);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -297,93 +341,116 @@ const AssetCard = ({
   );
 
   return (
-    <PopoverStatic identifier={`asset-${assetId}`}>
+    <Container
+      border
+      borderColor="neutral"
+      roundedSize="2xl"
+      className="w-full overflow-hidden p-0.5 transition-shadow hover:shadow-md"
+    >
+      {/* Thumbnail */}
       <Container
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
-        className="w-full overflow-hidden p-0.5 transition-shadow hover:shadow-md"
+        roundedSize="xl"
+        transparency="none"
+        className="relative flex h-36 items-center justify-center overflow-hidden bg-neutral-50 dark:bg-neutral-900"
       >
-        {/* Thumbnail */}
-        <Container
-          roundedSize="xl"
-          transparency="none"
-          className="flex h-36 items-center justify-center overflow-hidden bg-neutral-50 dark:bg-neutral-900"
+        <AssetThumbnail
+          src={getAssetPreviewUrl(asset)}
+          alt={asset.alt ?? asset.originalName}
+          mimeType={asset.mimeType}
+        />
+        <PopoverHint
+          hint={previewLabel}
+          xAlign="end"
+          className="absolute inset-e-1 top-1"
         >
-          <img
-            src={asset.publicUrl}
-            alt={asset.alt ?? asset.originalName}
-            className={
-              asset.mimeType === 'image/svg+xml'
-                ? 'h-full w-full object-contain p-2'
-                : 'h-full w-full object-cover'
-            }
-            loading="lazy"
+          <Button
+            variant="hoverable"
+            color="custom"
+            size="icon-md"
+            Icon={Maximize2}
+            label={previewLabel.value}
+            // Fixed colors, as the image behind does not follow the theme.
+            // Important, or the transparent background of the variant wins.
+            className="bg-black/45! text-white backdrop-blur-sm hover:bg-black/65!"
+            onClick={() => onPreview(asset)}
           />
-        </Container>
+        </PopoverHint>
+      </Container>
 
-        {/* Info */}
-        <div className="flex flex-col gap-1 p-2">
-          {isEditingName ? (
-            <Input
-              autoFocus
-              value={renameValue}
-              size="sm"
-              variant="invisible"
-              className="w-full truncate text-xs font-medium"
-              onChange={(event) => setRenameValue(event.target.value)}
-              onBlur={handleRenameSubmit}
-              onKeyDown={handleRenameKeyDown}
-            />
-          ) : (
+      {/* Info */}
+      <div className="flex flex-col gap-1 px-1 pt-2 pb-0">
+        {isEditingName ? (
+          <Input
+            autoFocus
+            value={renameValue}
+            size="sm"
+            variant="invisible"
+            className="w-full truncate text-xs font-medium"
+            onChange={(event) => setRenameValue(event.target.value)}
+            onBlur={handleRenameSubmit}
+            onKeyDown={handleRenameKeyDown}
+          />
+        ) : (
+          <div className="flex items-center gap-1">
             <p
-              className="truncate text-xs font-medium"
+              className="min-w-0 truncate text-xs font-medium"
               title={asset.originalName}
             >
               {isRenaming ? renameValue : asset.originalName}
             </p>
-          )}
-          <p className="dark:text-neutral-dark text-xs text-neutral">
-            {sizeKb} KB
-          </p>
+            <PopoverHint hint={renameDetails} className="shrink-0">
+              <Button
+                variant="hoverable"
+                color="text"
+                size="icon-md"
+                Icon={Pencil}
+                label={String(renameLabel)}
+                isLoading={isRenaming}
+                onClick={() => setIsEditingName(true)}
+              />
+            </PopoverHint>
+          </div>
+        )}
+        <div className="dark:text-neutral-dark flex items-center justify-between text-xs text-neutral">
+          {formatAssetSize(asset.size)}
+          <PopoverHint hint={languagesDetails} xAlign="end">
+            <Button
+              variant="hoverable"
+              color="text"
+              size="icon-md"
+              label={languagesLabel.value}
+              onClick={() => onLocalize(asset)}
+            >
+              <span className="flex items-center gap-1 text-xs">
+                {localizedFilesCount > 0 && localizedFilesCount + 1}
+                <Languages className="size-4" aria-hidden />
+              </span>
+            </Button>
+          </PopoverHint>
         </div>
-      </Container>
-
-      {/* Hover actions popover */}
-      <PopoverStatic.Detail
-        identifier={`asset-${assetId}`}
-        xAlign="center"
-        yAlign="above"
-        displayArrow={false}
-        padding="sm"
-        gap="sm"
-        className="flex-row"
-      >
-        <CopyButton
-          content={asset.publicUrl}
-          variant="hoverable"
-          color="text"
-          size="icon-md"
-        />
-        <Button
-          variant="hoverable"
-          color="text"
-          size="icon-md"
-          Icon={Pencil}
-          label={String(renameLabel)}
-          isLoading={isRenaming}
-          onClick={() => setIsEditingName(true)}
-        />
-        <Button
-          variant="hoverable"
-          color="error"
-          size="icon-md"
-          Icon={Trash2}
-          label={String(deleteLabel)}
-          isLoading={isDeleting}
-          onClick={() => onDelete(assetId)}
-        />
-      </PopoverStatic.Detail>
-    </PopoverStatic>
+      </div>
+      <div className="flex items-center justify-between px-1 pb-1">
+        <PopoverHint hint={copyUrlDetails}>
+          <CopyButton
+            content={asset.publicUrl}
+            title={undefined}
+            variant="hoverable"
+            color="text"
+            size="icon-md"
+          />
+        </PopoverHint>
+        <PopoverHint hint={deleteDetails}>
+          <Button
+            variant="hoverable"
+            color="error"
+            size="icon-md"
+            Icon={Trash2}
+            label={String(deleteLabel)}
+            isLoading={isDeleting}
+            onClick={() => onDelete(assetId)}
+          />
+        </PopoverHint>
+      </div>
+    </Container>
   );
 };

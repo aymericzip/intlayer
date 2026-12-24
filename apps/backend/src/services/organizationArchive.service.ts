@@ -6,6 +6,7 @@ import { DiscussionModel } from '@schemas/discussion.schema';
 import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { TagModel } from '@schemas/tag.schema';
+import { getAssetS3Keys } from '@utils/asset/assetFiles';
 import { GenericError } from '@utils/errors';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
 import { getS3Client } from '@utils/s3/s3Client';
@@ -171,12 +172,12 @@ export const archiveOrganization = async (
       })
     );
 
-    for (const asset of assets) {
+    for (const s3Key of assets.flatMap(getAssetS3Keys)) {
       await s3Client.send(
         new CopyObjectCommand({
           Bucket: archiveBucketName,
-          Key: `${archivePrefix}/${asset.s3Key}`,
-          CopySource: encodeURI(`${process.env.S3_BUCKET_NAME}/${asset.s3Key}`),
+          Key: `${archivePrefix}/${s3Key}`,
+          CopySource: encodeURI(`${process.env.S3_BUCKET_NAME}/${s3Key}`),
         })
       );
     }
