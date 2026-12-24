@@ -1,9 +1,9 @@
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
-import { m } from 'framer-motion';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useFramework } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
 import { EASE_OUT } from '~/components/ProductLanding/motion';
+import { m } from '~/motion';
 import {
   BOOK_AS_NOUN,
   BOOKING_TEXTS,

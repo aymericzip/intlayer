@@ -1,6 +1,6 @@
 import { IDE } from '@intlayer/design-system/ide';
-import { type MotionValue, useMotionValueEvent } from 'framer-motion';
 import { type FC, useMemo, useRef, useState } from 'react';
+import { type MotionValue, useMotionValueEvent } from '~/motion';
 
 export type StoryFile = {
   /** Path in the file tree. */

@@ -1,9 +1,9 @@
 import { getRouteApi } from '@tanstack/react-router';
-import { animate, useReducedMotion } from 'framer-motion';
 import type { FC } from 'react';
 import { useEffect, useRef } from 'react';
 import { useNumber } from 'react-intlayer/format';
 import { useRevalidatedValue } from '~/hooks/useRevalidatedValue';
+import { animate, useReducedMotion } from '~/motion';
 import { revalidateGithubStars } from '~/serverFunctions/githubStars';
 
 const rootRoute = getRouteApi('__root__');

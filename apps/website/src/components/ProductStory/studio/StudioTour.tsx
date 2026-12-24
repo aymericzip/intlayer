@@ -1,9 +1,5 @@
-import {
-  type MotionValue,
-  useMotionValueEvent,
-  useTransform,
-} from 'framer-motion';
 import { type FC, useState } from 'react';
+import { type MotionValue, useMotionValueEvent, useTransform } from '~/motion';
 import { ABTestingStudio } from './ABTestingStudio';
 import { CMSStudio } from './CMSStudio';
 import { FlagsStudio } from './FlagsStudio';

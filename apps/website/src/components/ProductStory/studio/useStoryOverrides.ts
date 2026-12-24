@@ -1,5 +1,5 @@
-import { type MotionValue, useMotionValueEvent } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { type MotionValue, useMotionValueEvent } from '~/motion';
 
 /**
  * State the visitor changed by hand. It wins over the story until the next

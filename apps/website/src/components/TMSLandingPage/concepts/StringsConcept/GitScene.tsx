@@ -1,10 +1,3 @@
-import {
-  m,
-  type MotionStyle,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
 import { type FC, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { CodePanel } from '~/components/ProductLanding/CodePanel';
@@ -14,6 +7,13 @@ import {
   SectionHeading,
   WindowFrame,
 } from '~/components/ProductLanding/layout';
+import {
+  m,
+  type MotionStyle,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from '~/motion';
 
 const REVIEW_DIFF = `  title: t({
     en: 'Your cart',

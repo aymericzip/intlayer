@@ -29,7 +29,7 @@ import { ContentGridCell } from './ContentGridCell';
 import { useContentGrid } from './ContentGridContext';
 import { type ContentRow, SHARED_CELL_KEY } from './flattenContentRows';
 import { type AddLine, formatFieldLabel } from './gridRows';
-import { AI_TEXT_CLASS_NAME } from './StatusDot';
+import { AI_HOVER_CLASS_NAME, AI_TEXT_CLASS_NAME } from './StatusDot';
 import { TypeBadge } from './TypeBadge';
 
 /** Indentation per depth level of the path column, in rem. */
@@ -268,7 +268,8 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
               disabled={isTranslating}
               onClick={() => translateCells(missingTargets)}
               className={cn(
-                'p-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100',
+                'p-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100',
+                AI_HOVER_CLASS_NAME,
                 AI_TEXT_CLASS_NAME
               )}
             />

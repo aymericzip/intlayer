@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
-import type { MotionValue } from 'framer-motion';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
+import type { MotionValue } from '~/motion';
 import { ChatPanel } from './ChatPanel';
 import { CheckoutPreview } from './CheckoutPreview';
 import { FlagList } from './FlagList';

@@ -22,11 +22,8 @@ import {
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
-import {
-  createDocSearchIndex,
-  getSearchableDocs,
-  searchDocIndex,
-} from './docSearchIndex';
+import { getSearchableDocs } from './searchableDocs';
+import { createDocSearchIndex, searchDocIndex } from './searchDocs';
 
 const NO_DOCS: DocMetadata[] = [];
 
@@ -100,7 +97,10 @@ const SearchViewContent: FC<{
   });
 
   // Create a new Fuse instance with the options and documentation data
-  const fuse = useMemo(() => createDocSearchIndex(filesData), [filesData]);
+  const searchIndex = useMemo(
+    () => createDocSearchIndex(filesData),
+    [filesData]
+  );
 
   const { search, setSearch } = useSearch({
     defaultValue: searchQueryParam,
@@ -109,9 +109,9 @@ const SearchViewContent: FC<{
       setSelectedIndex(-1);
     },
     onSearch: (searchQuery: string) => {
-      if (!fuse) return;
+      if (!searchIndex) return;
 
-      setFrontendResults(searchDocIndex(fuse, searchQuery));
+      setFrontendResults(searchDocIndex(searchIndex, searchQuery));
       setSelectedIndex(-1);
     },
   });

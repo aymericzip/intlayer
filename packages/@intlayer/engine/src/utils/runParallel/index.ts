@@ -1,15 +1,17 @@
+import { spawn } from 'node:child_process';
 import { delimiter, join } from 'node:path';
-import { spawnPosix } from './spawnPosix';
-import { spawnWin32 } from './spawnWin32';
+import { getSpawnCommand } from './getSpawnCommand';
+import { killProcessTree } from './killProcessTree';
 
 export type ParallelHandle = {
   /**
-   * Terminate the child and its whole process group.
+   * Terminate the child and its whole process tree.
    * @param signal Signal to send (default `SIGTERM`). Pass `SIGKILL` to force-kill
-   *   a child that ignores graceful termination.
+   *   a child that ignores graceful termination. Windows always force-kills.
    */
   kill: (signal?: NodeJS.Signals) => void;
-  result: Promise<any>;
+  /** Resolves on a graceful stop, rejects with the `code` and `signal` otherwise. */
+  result: Promise<void>;
   commandText: string;
 };
 
@@ -18,138 +20,114 @@ export type RunParallelOptions = {
   env?: Record<string, string>;
 };
 
-/**
- * Start a cross-platform parallel process using npm-run-all approach.
- * Accepts either a single string (e.g., 'next start') or an array of tokens (e.g., ['next', 'start']).
- */
-export const runParallel = (
-  proc?: string | string[],
-  options: RunParallelOptions = {}
-): ParallelHandle => {
-  if (!proc || (Array.isArray(proc) && proc.length === 0))
-    throw new Error('Invalid command');
+/** Signals asking a process to stop: ending on one of them is not a failure. */
+const GRACEFUL_SIGNALS: NodeJS.Signals[] = [
+  'SIGHUP',
+  'SIGINT',
+  'SIGQUIT',
+  'SIGTERM',
+];
 
-  const commandText = Array.isArray(proc) ? proc.join(' ') : proc;
+const GRACEFUL_EXIT_CODES = [
+  0,
+  // Shell convention for the signals above: 128 + signal number
+  129, 130, 131, 143,
+  // Windows process stopped by Ctrl+C (STATUS_CONTROL_C_EXIT)
+  0xc000013a,
+];
 
-  const isArray = Array.isArray(proc);
-  const command = isArray ? ((proc as string[])[0] ?? '') : commandText;
-  const args = isArray ? (proc as string[]).slice(1) : [];
+const FORWARDED_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
 
-  // Ensure local binaries (node_modules/.bin) are resolvable
-  const cwdBin = join(process.cwd(), 'node_modules', '.bin');
-  const PATH_KEY =
+/** Environment where the binaries of the project (`node_modules/.bin`) resolve. */
+const getChildEnvironment = (
+  env: RunParallelOptions['env']
+): NodeJS.ProcessEnv => {
+  // Named `Path` on Windows
+  const pathKey =
     Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ??
     'PATH';
+  const localBinaries = join(process.cwd(), 'node_modules', '.bin');
 
-  const extendedPath = [cwdBin, process.env[PATH_KEY] ?? '']
-    .filter(Boolean)
-    .join(delimiter);
-
-  const childEnv = {
+  return {
     ...process.env,
-    ...options.env,
-    [PATH_KEY]: extendedPath,
-  } as NodeJS.ProcessEnv;
-
-  const isWin = process.platform === 'win32';
-  const spawnFunc = isWin ? spawnWin32 : spawnPosix;
-
-  // Spawn options
-  const spawnOptions = {
-    cwd: process.cwd(),
-    stdio: 'inherit' as const,
-    env: childEnv,
-    shell: isWin,
+    ...env,
+    [pathKey]: [localBinaries, process.env[pathKey]]
+      .filter(Boolean)
+      .join(delimiter),
   };
+};
 
-  // Spawn the child process
-  const child = isArray
-    ? // If provided as a single string element that includes spaces, treat it like a shell command
-      args.length === 0 && /\s/.test(command)
-      ? isWin
-        ? spawnFunc(
-            process.env.ComSpec ?? 'cmd.exe',
-            ['/d', '/s', '/c', command],
-            spawnOptions
-          )
-        : spawnFunc(
-            process.env.SHELL ?? '/bin/sh',
-            ['-c', command],
-            spawnOptions
-          )
-      : spawnFunc(command, args, spawnOptions)
-    : isWin
-      ? spawnFunc(
-          process.env.ComSpec ?? 'cmd.exe',
-          ['/d', '/s', '/c', commandText],
-          spawnOptions
-        )
-      : spawnFunc(
-          process.env.SHELL ?? '/bin/sh',
-          ['-c', commandText],
-          spawnOptions
-        );
+/**
+ * Start a command next to the current process, and stop it along with it.
+ *
+ * Accepts either a command line (e.g. `'next start'`), run by the shell, or its
+ * tokens (e.g. `['next', 'start']`).
+ */
+export const runParallel = (
+  command?: string | string[],
+  options: RunParallelOptions = {}
+): ParallelHandle => {
+  const commandText = Array.isArray(command) ? command.join(' ') : command;
 
-  const result = new Promise<void>((resolve, reject) => {
-    child.on('error', (err) => {
-      try {
-        console.error(
-          `[runParallel] Failed to start: ${err?.message ?? String(err)}`
-        );
-      } catch {}
-      reject(err);
-    });
+  if (!command || !commandText?.trim()) throw new Error('Invalid command');
 
-    child.on('exit', (code, signal) => {
-      // Treat common termination signals as graceful exits, not failures
-      const gracefulSignals = ['SIGINT', 'SIGTERM', 'SIGQUIT', 'SIGHUP'];
-      // Also treat shell-convention exit codes (128 + signal number) as graceful:
-      // 129 = SIGHUP, 130 = SIGINT, 131 = SIGQUIT, 143 = SIGTERM
-      const gracefulSignalCodes = new Set([129, 130, 131, 143]);
-      if (
-        code === 0 ||
-        gracefulSignalCodes.has(code ?? -1) ||
-        (signal && gracefulSignals.includes(signal))
-      ) {
-        resolve();
-      } else {
-        reject(
-          Object.assign(new Error('Parallel process failed'), { code, signal })
-        );
-      }
-    });
+  const { file, args, shell } = getSpawnCommand(command);
+
+  const child = spawn(file, args, {
+    stdio: 'inherit',
+    env: getChildEnvironment(options.env),
+    shell,
+    // Leads its own process group, so that the whole tree can be killed
+    detached: process.platform !== 'win32',
   });
 
-  const kill = (signal: NodeJS.Signals = 'SIGTERM') => {
-    try {
-      child.kill(signal);
-    } catch {
-      // Best effort
-    }
-  };
+  const kill = (signal: NodeJS.Signals = 'SIGTERM') =>
+    killProcessTree(child, signal);
 
   const handleExit = () => kill();
 
-  const handleSigInt = () => {
+  const handleSignal = (signal: NodeJS.Signals) => {
     kill();
-    process.off('SIGINT', handleSigInt);
-    process.kill(process.pid, 'SIGINT'); // Propagate to allow natural shutdown
+    process.off(signal, handleSignal);
+
+    // Listening to a signal disables its default behavior: restore it, unless
+    // another listener is in charge of the shutdown
+    if (process.listenerCount(signal) === 0) process.kill(process.pid, signal);
   };
 
-  const handleSigTerm = () => {
-    kill();
-    process.off('SIGTERM', handleSigTerm);
-    process.kill(process.pid, 'SIGTERM'); // Propagate to allow natural shutdown
+  const removeListeners = () => {
+    process.off('exit', handleExit);
+    for (const signal of FORWARDED_SIGNALS) process.off(signal, handleSignal);
   };
 
   process.on('exit', handleExit);
-  process.on('SIGINT', handleSigInt);
-  process.on('SIGTERM', handleSigTerm);
+  for (const signal of FORWARDED_SIGNALS) process.on(signal, handleSignal);
 
-  child.on('exit', () => {
-    process.off('exit', handleExit);
-    process.off('SIGINT', handleSigInt);
-    process.off('SIGTERM', handleSigTerm);
+  const result = new Promise<void>((resolve, reject) => {
+    child.on('error', (error) => {
+      // Also emitted when a signal cannot be sent to a running child
+      if (child.pid === undefined) removeListeners();
+
+      console.error(`[runParallel] Failed to start: ${error.message}`);
+      reject(error);
+    });
+
+    child.on('exit', (code, signal) => {
+      removeListeners();
+
+      const isGraceful =
+        (code !== null && GRACEFUL_EXIT_CODES.includes(code)) ||
+        (signal !== null && GRACEFUL_SIGNALS.includes(signal));
+
+      if (isGraceful) {
+        resolve();
+        return;
+      }
+
+      reject(
+        Object.assign(new Error('Parallel process failed'), { code, signal })
+      );
+    });
   });
 
   return { kill, result, commandText };

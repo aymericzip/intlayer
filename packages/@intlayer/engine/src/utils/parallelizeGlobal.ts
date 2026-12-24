@@ -1,41 +1,37 @@
-// === keep your Queue, Node, pLimit, validateConcurrency exactly as-is ===
+import { type Limiter, pLimit } from '@intlayer/config/utils';
 
-import { pLimit } from '@intlayer/config/utils';
+const DEFAULT_GLOBAL_CONCURRENCY = 10;
+const DEFAULT_TASK_CONCURRENCY = 5;
 
-// --- NEW: single, shared limiter for the whole process ---
-let _globalLimiter: ReturnType<typeof pLimit> | null = null;
+/** Creates a getter for a process-wide limiter, reconfigured on demand. */
+const createSharedLimiter = (defaultConcurrency: number) => {
+  let sharedLimiter: Limiter | undefined;
 
-/** Get (and optionally configure) the single, shared limiter. */
-export const getGlobalLimiter = (concurrency?: number) => {
-  if (!_globalLimiter) {
-    _globalLimiter = pLimit(concurrency ?? 10);
-  } else if (typeof concurrency === 'number') {
-    (_globalLimiter as any).concurrency = concurrency;
-  }
-  return _globalLimiter!;
+  return (concurrency?: number): Limiter => {
+    if (!sharedLimiter) {
+      sharedLimiter = pLimit(concurrency ?? defaultConcurrency);
+    } else if (concurrency !== undefined) {
+      sharedLimiter.concurrency = concurrency;
+    }
+
+    return sharedLimiter;
+  };
 };
 
-// --- NEW: task limiter for gating task starts ---
-let _taskLimiter: ReturnType<typeof pLimit> | null = null;
+/** Limiter shared by the whole process, for atomic work such as AI calls. */
+export const getGlobalLimiter = createSharedLimiter(DEFAULT_GLOBAL_CONCURRENCY);
 
-/** Limits how many *tasks* run concurrently (independent from AI calls). */
-export const getTaskLimiter = (concurrency?: number) => {
-  if (!_taskLimiter) {
-    _taskLimiter = pLimit(concurrency ?? 5);
-  } else if (typeof concurrency === 'number') {
-    (_taskLimiter as any).concurrency = concurrency;
-  }
-  return _taskLimiter!;
-};
+/** Limits how many *tasks* run at once, independently from the AI calls. */
+export const getTaskLimiter = createSharedLimiter(DEFAULT_TASK_CONCURRENCY);
 
-// --- REPLACE your existing `parallelize` with this version ---
+/** Runs `callback` on each item through a limiter shared across the app. */
 export const parallelizeGlobal = async <T, R>(
   items: T[],
   callback: (item: T, index: number) => Promise<R> = async (item) =>
     item as unknown as Promise<R>,
   options?: {
     /** Share a single limiter across the app. If omitted, uses global limiter. */
-    limiter?: ReturnType<typeof pLimit>;
+    limiter?: Limiter;
     /** If provided and no limiter is passed, configure the global limiter. */
     concurrency?: number;
     /**

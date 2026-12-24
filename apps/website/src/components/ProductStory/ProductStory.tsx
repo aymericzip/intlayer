@@ -1,8 +1,8 @@
 import { useDevice } from '@intlayer/design-system/hooks';
-import { type MotionValue, useReducedMotion, useScroll } from 'framer-motion';
 import { type FC, type ReactNode, useRef } from 'react';
 import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { ScrollProgress } from '~/components/ProductLanding/ScrollProgress';
+import { type MotionValue, useReducedMotion, useScroll } from '~/motion';
 import { InlineStage } from './InlineStage';
 import { useStoryPosition } from './useStoryPosition';
 
@@ -37,7 +37,7 @@ type ProductStoryProps = {
  */
 export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
   const storyRef = useRef<HTMLDivElement>(null);
-  const isMotionReduced = useReducedMotion() ?? false;
+  const isMotionReduced = useReducedMotion();
   const { isMobileScreen: isStacked } = useDevice(STACKED_MAX_WIDTH);
   const position = useStoryPosition(storyRef, isMotionReduced);
 

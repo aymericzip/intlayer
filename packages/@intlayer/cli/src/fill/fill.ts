@@ -279,7 +279,7 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
   );
 
   await Promise.all(runners);
-  await (globalLimiter as any).onIdle();
+  await globalLimiter.onIdle();
 
   return {
     status: 'completed',

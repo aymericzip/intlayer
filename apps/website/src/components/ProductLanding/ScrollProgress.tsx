@@ -1,6 +1,6 @@
 import { cn } from '@intlayer/design-system/utils';
-import { m, type MotionValue } from 'framer-motion';
 import type { FC } from 'react';
+import { m, type MotionValue } from '~/motion';
 
 type ScrollProgressProps = {
   /** From 0 to 1. */

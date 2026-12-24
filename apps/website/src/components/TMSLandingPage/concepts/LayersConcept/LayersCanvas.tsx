@@ -1,7 +1,7 @@
 import { Logo } from '@intlayer/design-system/logo';
 import { cn } from '@intlayer/design-system/utils';
-import { useReducedMotion } from 'framer-motion';
 import { type FC, type RefObject, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '~/motion';
 
 type LayersCanvasProps = {
   /** Element holding the `[data-story-step]` sections. */
@@ -15,7 +15,7 @@ type LayersCanvasProps = {
 export const LayersCanvas: FC<LayersCanvasProps> = ({ storyRef }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isReady, setIsReady] = useState(false);
-  const isMotionReduced = useReducedMotion() ?? false;
+  const isMotionReduced = useReducedMotion();
 
   useEffect(() => {
     let dispose: (() => void) | undefined;

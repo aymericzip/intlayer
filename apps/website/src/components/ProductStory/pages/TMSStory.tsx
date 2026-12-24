@@ -2,13 +2,13 @@ import {
   App_Dashboard_Projects,
   App_Pricing,
 } from '@intlayer/design-system/routes';
-import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { FinalCTASection } from '~/components/TMSLandingPage/FinalCTASection';
+import { useMotionValue } from '~/motion';
 import { ProductStory } from '../ProductStory';
 import { StoryHero } from '../StoryHero';
 import { TMSStudio } from '../studio/TMSStudio';

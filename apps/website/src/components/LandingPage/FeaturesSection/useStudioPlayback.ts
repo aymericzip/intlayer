@@ -1,11 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
 import {
-  type AnimationPlaybackControls,
+  type AnimationControls,
   animate,
   type MotionValue,
   useMotionValue,
   useReducedMotion,
-} from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+} from '~/motion';
 import {
   type FeatureSection,
   getPlayback,
@@ -33,9 +33,9 @@ export const useStudioPlayback = (
   section: FeatureSection,
   isInView: boolean
 ): StudioPlayback => {
-  const isMotionReduced = useReducedMotion() ?? false;
+  const isMotionReduced = useReducedMotion();
   const studioPosition = useMotionValue(0);
-  const controlsRef = useRef<AnimationPlaybackControls>(undefined);
+  const controlsRef = useRef<AnimationControls>(undefined);
   const [isWaiting, setIsWaiting] = useState(false);
   const scene = getStudioScene(section);
 

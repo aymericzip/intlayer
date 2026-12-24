@@ -1,12 +1,12 @@
+import { type FC, type ReactNode, useEffect, useRef } from 'react';
+import { WindowSkeleton } from '~/components/Skeleton/Skeleton';
 import {
   animate,
   type MotionValue,
   useInView,
   useMotionValue,
   useReducedMotion,
-} from 'framer-motion';
-import { type FC, type ReactNode, useEffect, useRef } from 'react';
-import { WindowSkeleton } from '~/components/Skeleton/Skeleton';
+} from '~/motion';
 import { getStepStart } from './storyPosition';
 
 /** Time taken to play the scene of a step, in seconds. */
@@ -26,7 +26,7 @@ export const InlineStage: FC<InlineStageProps> = ({
   renderStage,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isMotionReduced = useReducedMotion() ?? false;
+  const isMotionReduced = useReducedMotion();
   const isNear = useInView(containerRef, { once: true, margin: '400px 0px' });
   const isVisible = useInView(containerRef, { once: true, amount: 0.5 });
   const position = useMotionValue(getStepStart(stepIndex));

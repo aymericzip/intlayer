@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 export const navigationViewContent = {
   key: 'navigation-view',
   content: {
+    fill: t({
+      en: 'Fill',
+      ar: 'ملء',
+      de: 'Ausfüllen',
+      'en-GB': 'Fill',
+      es: 'Rellenar',
+      fr: 'Remplir',
+      'he-IL': 'מילוי',
+      hi: 'भरें',
+      id: 'Isi',
+      it: 'Compila',
+      ja: '補完',
+      ko: '채우기',
+      pl: 'Uzupełnij',
+      pt: 'Preencher',
+      ru: 'Заполнить',
+      tr: 'Doldur',
+      uk: 'Заповнити',
+      vi: 'Điền',
+      zh: '填充',
+    }),
     audit: t({
       en: 'Use AI to generate and review fields',
       ar: 'استخدم الذكاء الاصطناعي لإنشاء الحقول ومراجعتها',

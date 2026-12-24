@@ -21,6 +21,7 @@ import {
   type MarkdownViewMode,
   MarkdownViewModeSelector,
 } from '@components/MarkdownField';
+import { PopoverHint } from '@components/Popover';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -95,7 +96,7 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
   ...props
 }) => {
   const { editedContent, addEditedContent } = useEditedContent();
-  const { audit } = useIntlayer('navigation-view');
+  const { audit, fill } = useIntlayer('navigation-view');
   const configuration = useConfiguration();
   const { mutate: auditContentDeclarationField, isPending: isAuditing } =
     useAuditContentDeclarationField();
@@ -107,51 +108,53 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
         addEditedContent(dictionary.localId!, newValue, keyPath)
       }
       additionalButtons={
-        <Button
-          Icon={WandSparkles}
-          label={audit.value}
-          variant="outline"
-          color="neutral"
-          size="sm"
-          roundedSize="md"
-          isLoading={isAuditing}
-          onClick={() => {
-            auditContentDeclarationField(
-              {
-                fileContent: JSON.stringify({
-                  ...dictionary,
-                  ...(editedContent?.[dictionary.localId!] ?? {}),
-                }),
-                keyPath,
-                locales: configuration?.internationalization.locales ?? [],
-                aiOptions: {
-                  apiKey: configuration?.ai?.apiKey,
-                  model: configuration?.ai?.model,
-                  temperature: configuration?.ai?.temperature,
+        <PopoverHint hint={audit}>
+          <Button
+            Icon={WandSparkles}
+            label={fill.value}
+            variant="outline"
+            color="neutral"
+            size="sm"
+            roundedSize="md"
+            isLoading={isAuditing}
+            onClick={() => {
+              auditContentDeclarationField(
+                {
+                  fileContent: JSON.stringify({
+                    ...dictionary,
+                    ...(editedContent?.[dictionary.localId!] ?? {}),
+                  }),
+                  keyPath,
+                  locales: configuration?.internationalization.locales ?? [],
+                  aiOptions: {
+                    apiKey: configuration?.ai?.apiKey,
+                    model: configuration?.ai?.model,
+                    temperature: configuration?.ai?.temperature,
+                  },
                 },
-              },
-              {
-                onSuccess: (response) => {
-                  if (!response?.data) return;
+                {
+                  onSuccess: (response) => {
+                    if (!response?.data) return;
 
-                  try {
-                    const editedContent = response.data.fileContent as string;
+                    try {
+                      const editedContent = response.data.fileContent as string;
 
-                    addEditedContent(
-                      dictionary.localId!,
-                      editedContent,
-                      keyPath
-                    );
-                  } catch (error) {
-                    console.error(error);
-                  }
-                },
-              }
-            );
-          }}
-        >
-          {audit}
-        </Button>
+                      addEditedContent(
+                        dictionary.localId!,
+                        editedContent,
+                        keyPath
+                      );
+                    } catch (error) {
+                      console.error(error);
+                    }
+                  },
+                }
+              );
+            }}
+          >
+            {fill}
+          </Button>
+        </PopoverHint>
       }
       {...props}
     />

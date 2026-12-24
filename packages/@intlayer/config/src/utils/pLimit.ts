@@ -1,60 +1,43 @@
-/*
-How it works:
-`this.#head` is an instance of `Node` which keeps track of its current value and nests another instance of `Node` that keeps the value that comes after it. When a value is provided to `.enqueue()`, the code needs to iterate through `this.#head`, going deeper and deeper to find the last value. However, iterating through every single item is slow. This problem is solved by saving a reference to the last value as `this.#tail` so that it can reference it to add a new value.
-*/
+type QueueNode<Value> = {
+  value: Value;
+  next?: QueueNode<Value>;
+};
 
-class Node<T> {
-  value: T;
-  next: Node<T> | undefined;
+/** FIFO queue backed by a linked list, so that `dequeue` stays O(1). */
+class Queue<Value> {
+  #head: QueueNode<Value> | undefined;
+  #tail: QueueNode<Value> | undefined;
+  #size = 0;
 
-  constructor(value: T) {
-    this.value = value;
-  }
-}
-
-export class Queue<T> {
-  #head: Node<T> | undefined;
-  #tail: Node<T> | undefined;
-  #size!: number;
-
-  constructor() {
-    this.clear();
+  get size(): number {
+    return this.#size;
   }
 
-  enqueue(value: T): void {
-    const node = new Node(value);
+  enqueue(value: Value): void {
+    const node: QueueNode<Value> = { value };
 
-    if (this.#head) {
-      this.#tail!.next = node;
-      this.#tail = node;
+    if (this.#tail) {
+      this.#tail.next = node;
     } else {
       this.#head = node;
-      this.#tail = node;
     }
 
+    this.#tail = node;
     this.#size++;
   }
 
-  dequeue(): T | undefined {
-    const current = this.#head;
-    if (!current) {
-      return;
-    }
+  dequeue(): Value | undefined {
+    const node = this.#head;
 
-    this.#head = current.next;
+    if (!node) return undefined;
+
+    this.#head = node.next;
     this.#size--;
-    return current.value;
-  }
 
-  peek(): T | undefined {
-    if (!this.#head) {
-      return;
-    }
+    // Do not retain the last value once the queue is empty
+    if (!this.#head) this.#tail = undefined;
 
-    return this.#head.value;
-
-    // TODO: Node.js 18.
-    // return this.#head?.value;
+    return node.value;
   }
 
   clear(): void {
@@ -62,159 +45,143 @@ export class Queue<T> {
     this.#tail = undefined;
     this.#size = 0;
   }
-
-  get size(): number {
-    return this.#size;
-  }
-
-  *[Symbol.iterator](): Generator<T, void, unknown> {
-    let current = this.#head;
-
-    while (current) {
-      yield current.value;
-      current = current.next;
-    }
-  }
-
-  *drain(): Generator<T | undefined, void, unknown> {
-    while (this.#head) {
-      yield this.dequeue();
-    }
-  }
 }
 
-export const pLimit = (concurrency: number) => {
-  validateConcurrency(concurrency);
+/** Runs functions through a shared concurrency limit. */
+export type Limiter = {
+  /** Runs `callback` as soon as a slot is free, and settles with its result. */
+  <Arguments extends unknown[], Result>(
+    callback: (...callbackArguments: Arguments) => PromiseLike<Result> | Result,
+    ...callbackArguments: Arguments
+  ): Promise<Result>;
+  /** Number of functions currently running. */
+  readonly activeCount: number;
+  /** Number of functions waiting for a slot. */
+  readonly pendingCount: number;
+  /** Maximum number of functions running at once. Can be changed at any time. */
+  concurrency: number;
+  /** Drops the waiting functions. Their promises never settle. */
+  clearQueue: () => void;
+  /** Runs `callback` on each item, and resolves with the results in order. */
+  map: <Item, Result>(
+    items: readonly Item[],
+    callback: (item: Item, index: number) => PromiseLike<Result> | Result
+  ) => Promise<Result[]>;
+  /** Resolves once nothing is running nor waiting. */
+  onIdle: () => Promise<void>;
+};
+
+const validateConcurrency = (concurrency: number): void => {
+  const isValid =
+    concurrency === Number.POSITIVE_INFINITY ||
+    (Number.isInteger(concurrency) && concurrency > 0);
+
+  if (!isValid) {
+    throw new TypeError('Expected `concurrency` to be a number from 1 and up');
+  }
+};
+
+/**
+ * Creates a limiter that runs at most `initialConcurrency` functions at once.
+ *
+ * Adapted from p-limit 7.3.3 (https://github.com/sindresorhus/p-limit), with
+ * `onIdle` added.
+ */
+export const pLimit = (initialConcurrency: number): Limiter => {
+  validateConcurrency(initialConcurrency);
 
   const queue = new Queue<() => void>();
+  let concurrency = initialConcurrency;
   let activeCount = 0;
+  let idleWaiters: (() => void)[] = [];
 
-  const idleWaiters: Array<() => void> = [];
-  const notifyIdleIfNeeded = (): void => {
-    if (activeCount === 0 && queue.size === 0) {
-      while (idleWaiters.length) idleWaiters.pop()?.();
-    }
+  const isIdle = (): boolean => activeCount === 0 && queue.size === 0;
+
+  const notifyIfIdle = (): void => {
+    if (!isIdle()) return;
+
+    const waiters = idleWaiters;
+    idleWaiters = [];
+
+    for (const resolveWaiter of waiters) resolveWaiter();
   };
 
   const resumeNext = (): void => {
-    // Process the next queued function if we're under the concurrency limit
-    if (activeCount < concurrency && queue.size > 0) {
-      activeCount++;
-      queue.dequeue()?.();
-    }
+    if (activeCount >= concurrency) return;
+
+    const start = queue.dequeue();
+
+    if (!start) return;
+
+    activeCount++;
+    start();
   };
 
-  const next = (): void => {
-    activeCount--;
-    resumeNext();
-  };
+  const limit = <Arguments extends unknown[], Result>(
+    callback: (...callbackArguments: Arguments) => PromiseLike<Result> | Result,
+    ...callbackArguments: Arguments
+  ): Promise<Result> =>
+    new Promise<Result>((resolve) => {
+      const run = async (): Promise<void> => {
+        // The async wrapper turns a synchronous throw into a rejection
+        const result = (async () => callback(...callbackArguments))();
 
-  const run = async (
-    fn: (...args: any[]) => Promise<any>,
-    resolve: (value: Promise<any>) => void,
-    arguments_: any[]
-  ): Promise<void> => {
-    // Execute the function and capture the result promise
-    const result = (async () => fn(...arguments_))();
+        resolve(result);
 
-    // Resolve immediately with the promise (don't wait for completion)
-    resolve(result);
+        try {
+          await result;
+        } catch {
+          // The rejection is reported to the caller through `resolve`
+        }
 
-    // Wait for the function to complete (success or failure)
-    // We catch errors here to prevent unhandled rejections,
-    // but the original promise rejection is preserved for the caller
-    try {
-      await result;
-    } catch {}
+        activeCount--;
+        resumeNext();
+        notifyIfIdle();
+      };
 
-    // Decrement active count and process next queued function
-    next();
-  };
+      // Queue a promise resolver rather than `run`, so that `run` keeps the
+      // async context (AsyncLocalStorage) of its caller
+      new Promise<void>((start) => {
+        queue.enqueue(start);
+      }).then(run);
 
-  const enqueue = (
-    fn: (...args: any[]) => Promise<any>,
-    resolve: (value: Promise<any>) => void,
-    arguments_: any[]
-  ): void => {
-    // Queue the internal resolve function instead of the run function
-    // to preserve the asynchronous execution context.
-    new Promise<void>((internalResolve) => {
-      queue.enqueue(internalResolve);
-    }).then(run.bind(undefined, fn, resolve, arguments_));
-
-    // Start processing immediately if we haven't reached the concurrency limit
-    if (activeCount < concurrency) {
       resumeNext();
-    }
-  };
-
-  const generator = (
-    fn: (...args: any[]) => Promise<any>,
-    ...arguments_: any[]
-  ): Promise<any> =>
-    new Promise<any>((resolve) => {
-      enqueue(fn, resolve, arguments_);
     });
 
-  Object.defineProperties(generator, {
-    activeCount: {
-      get: () => activeCount,
-    },
-    pendingCount: {
-      get: () => queue.size,
-    },
-    clearQueue: {
-      value() {
-        queue.clear();
-        notifyIdleIfNeeded();
-      },
-    },
+  return Object.defineProperties(limit, {
+    activeCount: { get: () => activeCount },
+    pendingCount: { get: () => queue.size },
     concurrency: {
       get: () => concurrency,
-
-      set(newConcurrency: number) {
+      set: (newConcurrency: number) => {
         validateConcurrency(newConcurrency);
         concurrency = newConcurrency;
 
         queueMicrotask(() => {
-          while (activeCount < concurrency && queue.size > 0) {
-            resumeNext();
-          }
+          while (activeCount < concurrency && queue.size > 0) resumeNext();
         });
       },
     },
-    map: {
-      async value<T, R>(
-        array: T[],
-        fn: (value: T, index: number) => Promise<R>
-      ): Promise<R[]> {
-        const promises = array.map((value, index) => this(fn, value, index));
-        return Promise.all(promises);
+    clearQueue: {
+      value: () => {
+        queue.clear();
+        notifyIfIdle();
       },
+    },
+    map: {
+      value: <Item, Result>(
+        items: readonly Item[],
+        callback: (item: Item, index: number) => PromiseLike<Result> | Result
+      ): Promise<Result[]> =>
+        Promise.all(items.map((item, index) => limit(callback, item, index))),
     },
     onIdle: {
-      /**
-       * Resolves when `activeCount === 0` and the queue is empty.
-       * Use this to wait for completion without holding a list of Promises.
-       */
-      value(): Promise<void> {
-        if (activeCount === 0 && queue.size === 0) return Promise.resolve();
-        return new Promise<void>((resolve) => idleWaiters.push(resolve));
-      },
+      value: (): Promise<void> =>
+        isIdle()
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              idleWaiters.push(resolve);
+            }),
     },
-  });
-
-  return generator;
-};
-
-const validateConcurrency = (concurrency: number): void => {
-  if (
-    !(
-      (Number.isInteger(concurrency) ||
-        concurrency === Number.POSITIVE_INFINITY) &&
-      concurrency > 0
-    )
-  ) {
-    throw new TypeError('Expected `concurrency` to be a number from 1 and up');
-  }
+  }) as Limiter;
 };

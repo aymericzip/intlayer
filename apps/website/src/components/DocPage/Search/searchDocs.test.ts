@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { DocMetadata } from '@intlayer/docs';
-import { createDocSearchIndex, searchDocIndex } from './docSearchIndex';
+import { createDocSearchIndex, searchDocIndex } from './searchDocs';
 
 const createDoc = (
   docKey: string,
@@ -49,5 +49,32 @@ describe('searchDocIndex', () => {
     const results = searchDocIndex(createDocSearchIndex(docs), 'Plural');
 
     expect(results.map((doc) => doc.docKey)).toEqual(['unset', 'low']);
+  });
+
+  const guides = [
+    createDoc('nuxt', 'Translate your Nuxt app', 9),
+    createDoc('next-intl', 'Migrate from next-intl', 7),
+    createDoc('fill', 'Auto Fill', 8),
+    createDoc('plural', 'Plural', 8),
+    createDoc('database', '多语言数据库', 8),
+  ];
+  const search = (query: string) =>
+    searchDocIndex(createDocSearchIndex(guides), query).map(
+      ({ docKey }) => docKey
+    );
+
+  it.each([
+    ['How do I install it in my Nuxt app?', 'nuxt'],
+    ['next-intl', 'next-intl'],
+    ['autofill', 'fill'],
+    ['plurals', 'plural'],
+    ['plurla', 'plural'],
+    ['数据库', 'database'],
+  ])('finds the page of %p', (query, docKey) => {
+    expect(search(query)[0]).toBe(docKey);
+  });
+
+  it.each(['', '  ', '?', 'kubernetes'])('finds nothing for %p', (query) => {
+    expect(search(query)).toEqual([]);
   });
 });

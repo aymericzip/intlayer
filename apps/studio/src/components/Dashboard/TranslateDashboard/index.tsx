@@ -388,6 +388,7 @@ const TranslateDashboardList: FC = () => {
     noDictionaries,
     noTranslatableContent,
     scrollToTop,
+    fillAllContent,
     translateDictionary,
     goToDictionary,
   } = useIntlayer('translate-dashboard');
@@ -681,13 +682,16 @@ const TranslateDashboardList: FC = () => {
 
           <PopoverStatic identifier="translate-dictionary" className="ms-auto">
             <Button
-              label={translateDictionary.value}
-              variant="hoverable"
-              color="text"
-              size="icon-lg"
+              label={fillAllContent.value}
+              variant="outline"
+              color="neutral"
+              size="sm"
+              roundedSize="md"
               Icon={WandSparkles}
               onClick={handleTranslateCurrentDictionary}
-            />
+            >
+              {fillAllContent}
+            </Button>
             <PopoverStatic.Detail identifier="translate-dictionary">
               <span className="flex gap-4 py-2 ps-4 pe-2 text-nowrap text-neutral">
                 {translateDictionary}

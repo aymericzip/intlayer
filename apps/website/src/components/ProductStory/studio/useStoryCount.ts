@@ -1,5 +1,5 @@
-import { type MotionValue, useMotionValueEvent } from 'framer-motion';
 import { useState } from 'react';
+import { type MotionValue, useMotionValueEvent } from '~/motion';
 import { clamp } from '../storyPosition';
 
 type StoryRange = readonly [start: number, end: number];

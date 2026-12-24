@@ -1,5 +1,4 @@
 import { IDE } from '@intlayer/design-system/ide';
-import type { MotionValue } from 'framer-motion';
 import { type FC, useMemo } from 'react';
 import { useStoryReached } from '~/components/ProductStory/studio/useStoryCount';
 import {
@@ -7,6 +6,7 @@ import {
   getExtractedContent,
   getExtractSample,
 } from '~/components/TranslationLandingPage/extractSamples';
+import type { MotionValue } from '~/motion';
 import { useFramework } from './FrameworkContext';
 import { FrameworkSelector } from './FrameworkSelector';
 

@@ -1,6 +1,6 @@
-import type { MotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import type { MotionValue } from '~/motion';
 import {
   getTypedDelivery,
   MISSING_CELL_COUNT,

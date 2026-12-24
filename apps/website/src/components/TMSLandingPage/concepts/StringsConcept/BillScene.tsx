@@ -1,15 +1,11 @@
 import { cn } from '@intlayer/design-system/utils';
-import {
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from 'framer-motion';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import {
   ProductSection,
   SectionHeading,
 } from '~/components/ProductLanding/layout';
+import { useMotionValueEvent, useReducedMotion, useScroll } from '~/motion';
 import { getStageIndex } from './stageIndex';
 
 const WORD_COUNT = 10_000;

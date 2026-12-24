@@ -1,13 +1,13 @@
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { useInView, useReducedMotion } from 'framer-motion';
 import { type FC, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useFramework } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
 import { FrameworkSelector } from '~/components/LandingPage/FeaturesSection/FrameworkSelector';
 import { Link } from '~/components/Link/Link';
 import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
+import { useInView, useReducedMotion } from '~/motion';
 import {
   EXTRACT_FRAMEWORKS,
   getExtractedContent,

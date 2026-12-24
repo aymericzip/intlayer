@@ -6,8 +6,9 @@
   "scripts": {
     "build": "intlayer build && bun run build:css && bun check",
     "build:css": "tailwindcss --input src/styles/app.css --output public/styles.css --minify",
-    "dev": "intlayer watch --with 'bun run dev:css' --with 'NODE_ENV=development bun --watch src/server.ts'",
-    "dev:css": "tailwindcss --input src/styles/app.css --output public/styles.css --watch",
+    "dev": "intlayer watch --with 'bun run --parallel dev:css dev:server'",
+    "dev:css": "tailwindcss --input src/styles/app.css --output public/styles.css --watch=always",
+    "dev:server": "NODE_ENV=development bun --watch src/server.ts",
     "start": "NODE_ENV=production bun src/server.ts",
     "start:live": "intlayer live 3207:4207 --with 'PORT=4207 bun run start'",
     "typecheck": "bun check",

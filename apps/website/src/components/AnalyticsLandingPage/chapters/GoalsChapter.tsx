@@ -4,10 +4,10 @@ import {
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { m, useTransform } from 'framer-motion';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
+import { m, useTransform } from '~/motion';
 import { AnimatedNumber } from '../AnimatedNumber';
 import { SITE_GOALS, type SiteGoal } from '../sampleAudience';
 import {

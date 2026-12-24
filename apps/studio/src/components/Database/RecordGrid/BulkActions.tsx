@@ -143,16 +143,16 @@ export const BulkActions: FC<BulkActionsProps> = ({
         <PermissionButton
           permission="databaseRecord:write"
           isTranslationAction
-          label={bulkActions.translate.value}
+          label={bulkActions.fill.value}
           variant="outline"
-          color="text"
+          color="neutral"
           size="sm"
           Icon={WandSparkles}
           disabled={isStorageFull}
           isLoading={translateRecords.isPending && !estimate}
           onClick={requestEstimate}
         >
-          {bulkActions.translate}
+          {bulkActions.fill}
         </PermissionButton>
       )}
       <Button
@@ -195,7 +195,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
         onClose={() => setEstimate(null)}
         onConfirm={confirmTranslation}
         title={bulkActions.translateTitle}
-        confirmLabel={bulkActions.translate.value}
+        confirmLabel={bulkActions.fill.value}
         isLoading={translateRecords.isPending}
       >
         {estimate && (

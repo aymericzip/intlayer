@@ -1,6 +1,5 @@
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
-import type { MotionValue } from 'framer-motion';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useStoryCount } from '~/components/ProductStory/studio/useStoryCount';
@@ -10,6 +9,7 @@ import {
 } from '~/components/TranslationLandingPage/aiProviders';
 import { TARGET_LOCALES } from '~/components/TranslationLandingPage/bookingSample';
 import { getTranslationRun } from '~/components/TranslationLandingPage/translationRun';
+import type { MotionValue } from '~/motion';
 import { TerminalWindow } from './TerminalWindow';
 
 const PROVIDERS = [

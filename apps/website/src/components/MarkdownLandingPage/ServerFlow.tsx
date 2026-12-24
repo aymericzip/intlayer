@@ -12,7 +12,6 @@ import {
 } from '@intlayer/design-system/routes';
 import { TechLogo, type TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
-import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { type FC, type PropsWithChildren, type ReactNode, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { parseMarkdown } from 'react-intlayer/markdown';
@@ -23,6 +22,7 @@ import { CodePanel } from '~/components/ProductLanding/CodePanel';
 import { HighlightedCode } from '~/components/ProductLanding/highlight/HighlightedCode';
 import { ProductSection } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
+import { m, useReducedMotion, useScroll, useTransform } from '~/motion';
 import { SSR_EXAMPLES } from './ssrExamples';
 
 /** Real output of the parser for the text of the code samples. */

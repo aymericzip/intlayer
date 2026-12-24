@@ -1,15 +1,9 @@
 import { cn } from '@intlayer/design-system/utils';
-import {
-  AnimatePresence,
-  m,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from 'framer-motion';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleKey, SectionHeading } from '~/components/ProductLanding/layout';
 import { EASE_OUT } from '~/components/ProductLanding/motion';
+import { m, useMotionValueEvent, useReducedMotion, useScroll } from '~/motion';
 import { LOCALE_SAMPLES, type LocaleSample } from '../localeSamples';
 import { getStageIndex } from './stageIndex';
 
@@ -69,6 +63,52 @@ const StretchingButton: FC<StretchingButtonProps> = ({ sample }) => (
   </span>
 );
 
+const COUNT_TRANSITION = { duration: 0.25, ease: EASE_OUT } as const;
+
+type CharacterCountProps = { text: string };
+
+/** Length of a text, the new count rising in the place of the last one. */
+const CharacterCount: FC<CharacterCountProps> = ({ text }) => {
+  const { strings } = useIntlayer('tms-concepts');
+  const [shownText, setShownText] = useState(text);
+  const [leavingText, setLeavingText] = useState<string | null>(null);
+
+  if (text !== shownText) {
+    setLeavingText(shownText);
+    setShownText(text);
+  }
+
+  const getLabel = (countedText: string) => (
+    <>
+      {Array.from(countedText).length} {strings.button.characters}
+    </>
+  );
+
+  return (
+    <span className="grid justify-items-center *:col-start-1 *:row-start-1">
+      {leavingText !== null && (
+        <m.span
+          key={`leaving-${leavingText}`}
+          initial={{ opacity: 1, y: 0 }}
+          animate={{ opacity: 0, y: -6 }}
+          transition={COUNT_TRANSITION}
+        >
+          {getLabel(leavingText)}
+        </m.span>
+      )}
+      <m.span
+        key={shownText}
+        // The first count is there from the start
+        initial={leavingText === null ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={COUNT_TRANSITION}
+      >
+        {getLabel(shownText)}
+      </m.span>
+    </span>
+  );
+};
+
 /** Pinned for two screens: one button goes through six languages. */
 export const ButtonScene: FC = () => {
   const sceneRef = useRef<HTMLElement>(null);
@@ -125,18 +165,7 @@ export const ButtonScene: FC = () => {
         >
           <StretchingButton sample={sample} />
           <span className="flex h-6 items-center gap-2 text-sm text-muted-foreground tabular-nums">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <m.span
-                key={sample.locale}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: EASE_OUT }}
-              >
-                {Array.from(sample.callToAction).length}{' '}
-                {strings.button.characters}
-              </m.span>
-            </AnimatePresence>
+            <CharacterCount text={sample.callToAction} />
           </span>
         </div>
 

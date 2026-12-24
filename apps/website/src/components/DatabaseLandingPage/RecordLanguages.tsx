@@ -1,6 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
 import { cn } from '@intlayer/design-system/utils';
-import { useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +14,7 @@ import { type FC, useEffect, useReducer, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleKey } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
+import { useReducedMotion } from '~/motion';
 import {
   getPendingLocales,
   INITIAL_TRANSLATIONS,

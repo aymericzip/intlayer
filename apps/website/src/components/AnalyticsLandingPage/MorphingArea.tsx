@@ -1,5 +1,5 @@
-import { animate, useReducedMotion } from 'framer-motion';
 import { type FC, useLayoutEffect, useRef } from 'react';
+import { animate, useReducedMotion } from '~/motion';
 import { getChartPaths, resample } from './chartPath';
 
 /** ViewBox of the chart, stretched to its container. */

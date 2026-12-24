@@ -1,9 +1,9 @@
 import { IDE } from '@intlayer/design-system/ide';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import type { MotionValue } from 'framer-motion';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useStoryReached } from '~/components/ProductStory/studio/useStoryCount';
+import type { MotionValue } from '~/motion';
 import { type Framework, useFramework } from '../FrameworkContext';
 import { FrameworkSelector } from '../FrameworkSelector';
 import clientComponentI18nEn from './content/client-component-i18n-en.md';

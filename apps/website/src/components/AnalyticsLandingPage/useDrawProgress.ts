@@ -1,10 +1,10 @@
+import type { RefObject } from 'react';
 import {
   type MotionValue,
   useMotionValue,
   useReducedMotion,
   useScroll,
-} from 'framer-motion';
-import type { RefObject } from 'react';
+} from '~/motion';
 
 /**
  * Draws a chart with the native scroll, from the moment it enters the screen

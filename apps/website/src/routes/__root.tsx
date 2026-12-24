@@ -21,7 +21,6 @@ import { IntlayerProvider } from 'react-intlayer';
 import { ChunkErrorListener } from '~/components/ChunkErrorListener';
 import { ServiceWorkerSubscriber } from '~/components/ServiceWorker/ServiceWorkerSubscriber';
 import { WebMCPTools } from '~/components/WebMCP';
-import { AnimatePresenceProvider } from '~/providers/AnimatePresenceProvider';
 import { FirstConsultationProvider } from '~/providers/FirstConsultationProvider';
 import { ThemeScript } from '~/providers/ThemeProvider';
 import { loadGithubStars } from '~/serverFunctions/githubStars';
@@ -207,38 +206,34 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="relative flex size-full min-h-screen flex-col overflow-auto overflow-x-clip scroll-smooth bg-background leading-8 transition md:flex">
         <IntlayerProvider defaultLocale={locale}>
-          <AnimatePresenceProvider>
-            <ReactQueryProvider client={queryClient}>
-              <Toaster />
-              <ChunkErrorListener />
-              <ServiceWorkerSubscriber />
-              {/* The script derives its endpoints from its own origin, so the
+          <ReactQueryProvider client={queryClient}>
+            <Toaster />
+            <ChunkErrorListener />
+            <ServiceWorkerSubscriber />
+            {/* The script derives its endpoints from its own origin, so the
                   proxied copy needs them pointed back at Ahrefs explicitly.
                   The `.js` extension keeps the Intlayer locale proxy from
                   redirecting it to a non-existent `/fr/api/...` route. */}
-              {import.meta.env.VITE_AHREFS_KEY && (
-                <script
-                  async
-                  src="/api/proxy/ahrefs-analytics.js"
-                  data-key={import.meta.env.VITE_AHREFS_KEY}
-                  data-api="https://analytics.ahrefs.com/api/event"
-                  data-error="https://analytics.ahrefs.com/api/error"
-                />
-              )}
-              {/* Session/OAuth are not needed to render this site, so they
+            {import.meta.env.VITE_AHREFS_KEY && (
+              <script
+                async
+                src="/api/proxy/ahrefs-analytics.js"
+                data-key={import.meta.env.VITE_AHREFS_KEY}
+                data-api="https://analytics.ahrefs.com/api/event"
+                data-error="https://analytics.ahrefs.com/api/error"
+              />
+            )}
+            {/* Session/OAuth are not needed to render this site, so they
                   wait for the load event instead of competing with hydration. */}
-              <DeferredAuthProvider>
-                <WebMCPTools />
-                <FirstConsultationProvider>
-                  {/* The page's single main landmark: layouts, pages and
+            <DeferredAuthProvider>
+              <WebMCPTools />
+              <FirstConsultationProvider>
+                {/* The page's single main landmark: layouts, pages and
                       error / not-found fallbacks must not render their own. */}
-                  <main className="flex w-full flex-1 flex-col">
-                    {children}
-                  </main>
-                </FirstConsultationProvider>
-              </DeferredAuthProvider>
-            </ReactQueryProvider>
-          </AnimatePresenceProvider>
+                <main className="flex w-full flex-1 flex-col">{children}</main>
+              </FirstConsultationProvider>
+            </DeferredAuthProvider>
+          </ReactQueryProvider>
         </IntlayerProvider>
         <Scripts />
       </body>

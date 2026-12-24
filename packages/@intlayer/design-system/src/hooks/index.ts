@@ -13,6 +13,7 @@ export * from './useKeyboardDetector';
 export * from './useListKeyboardNavigation';
 export * from './useLocaleSearch';
 export * from './usePersistedStore';
+export * from './usePresence';
 export * from './useRemoteMcpTools';
 export * from './useScreenWidth';
 export * from './useScrollBlockage';

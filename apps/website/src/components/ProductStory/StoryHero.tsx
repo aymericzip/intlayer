@@ -1,6 +1,6 @@
-import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { type FC, type ReactNode, useRef } from 'react';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
+import { m, useReducedMotion, useScroll, useTransform } from '~/motion';
 
 type StoryHeroProps = {
   title: ReactNode;

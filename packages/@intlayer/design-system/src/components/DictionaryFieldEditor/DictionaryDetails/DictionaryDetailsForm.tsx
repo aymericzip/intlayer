@@ -705,38 +705,66 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   );
 
   return (
-    <Form className="relative flex w-full flex-col gap-8" form={form}>
-      {/* The end padding leaves room for the AI button */}
-      <div className="grid grid-cols-2 gap-8 pe-12 max-md:grid-cols-1">
-        <FormEditableFieldInput
-          name="key"
-          label={keyInput.label}
-          placeholder={keyInput.label.value}
-          disabled={isSubmitting}
-          isRequired
-          onSave={(value) => {
-            form.setValue('key', value);
-            setEditedDictionary({
-              ...dictionary,
-              ...(updatedDictionary ?? {}),
-              key: value,
-            });
-          }}
-        />
-        <FormEditableFieldInput
-          name="title"
-          label={titleInput.label}
-          placeholder={titleInput.placeholder.value}
-          disabled={isSubmitting}
-          onSave={(value) => {
-            form.setValue('title', value);
-            setEditedDictionary({
-              ...dictionary,
-              ...(updatedDictionary ?? {}),
-              title: value,
-            });
-          }}
-        />
+    <Form className="flex w-full flex-col gap-8" form={form}>
+      <div className="flex items-start gap-8 max-md:flex-col-reverse max-md:items-end max-md:gap-4">
+        <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-8 max-md:grid-cols-1">
+          <FormEditableFieldInput
+            name="key"
+            label={keyInput.label}
+            placeholder={keyInput.label.value}
+            disabled={isSubmitting}
+            isRequired
+            onSave={(value) => {
+              form.setValue('key', value);
+              setEditedDictionary({
+                ...dictionary,
+                ...(updatedDictionary ?? {}),
+                key: value,
+              });
+            }}
+          />
+          <FormEditableFieldInput
+            name="title"
+            label={titleInput.label}
+            placeholder={titleInput.placeholder.value}
+            disabled={isSubmitting}
+            onSave={(value) => {
+              form.setValue('title', value);
+              setEditedDictionary({
+                ...dictionary,
+                ...(updatedDictionary ?? {}),
+                title: value,
+              });
+            }}
+          />
+        </div>
+        <PopoverStatic
+          identifier="audit-dictionary-details"
+          className="shrink-0"
+        >
+          <FormButton
+            type="button"
+            size="sm"
+            roundedSize="md"
+            label={auditButton.label.value}
+            Icon={WandSparkles}
+            variant="outline"
+            color="neutral"
+            onClick={handleOnAuditFile}
+            disabled={isSubmitting || isAuditing}
+            isLoading={isAuditing}
+          >
+            {auditButton.label}
+          </FormButton>
+          <PopoverStatic.Detail
+            identifier="audit-dictionary-details"
+            xAlign="end"
+          >
+            <Container padding="sm" roundedSize="xl">
+              <span className="text-nowrap">{auditButton.popover}</span>
+            </Container>
+          </PopoverStatic.Detail>
+        </PopoverStatic>
       </div>
       {isQualified && (
         <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
@@ -982,32 +1010,6 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           )}
         </Container>
       )}
-
-      <PopoverStatic
-        identifier="audit-dictionary-details"
-        className="absolute inset-e-0 top-0"
-      >
-        <FormButton
-          type="button"
-          size="icon-lg"
-          className="p-2"
-          label={auditButton.label.value}
-          Icon={WandSparkles}
-          variant="outline"
-          color="text"
-          onClick={handleOnAuditFile}
-          disabled={isSubmitting || isAuditing}
-          isLoading={isAuditing}
-        />
-        <PopoverStatic.Detail
-          identifier="audit-dictionary-details"
-          xAlign="end"
-        >
-          <Container padding="sm" roundedSize="xl">
-            <span className="text-nowrap">{auditButton.popover}</span>
-          </Container>
-        </PopoverStatic.Detail>
-      </PopoverStatic>
     </Form>
   );
 };

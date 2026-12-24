@@ -1,8 +1,8 @@
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
-import { m, useTransform } from 'framer-motion';
 import { type FC, lazy, Suspense, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Skeleton, SkeletonGroup } from '~/components/Skeleton/Skeleton';
+import { m, useTransform } from '~/motion';
 import { AnimatedNumber } from '../AnimatedNumber';
 import {
   getFlowOutcome,

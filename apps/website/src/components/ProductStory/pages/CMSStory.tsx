@@ -2,13 +2,13 @@ import {
   Studio_Origin,
   Website_Doc_IntlayerStudio_Path,
 } from '@intlayer/design-system/routes';
-import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { FinalCTASection } from '~/components/StudioLandingPage/FinalCTASection';
+import { useMotionValue } from '~/motion';
 import { ProductStory } from '../ProductStory';
 import { StoryHero } from '../StoryHero';
 import { CMSStudio } from '../studio/CMSStudio';

@@ -52,7 +52,6 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/design-system": "workspace:*",
     "@intlayer/engine": "workspace:*",
-    "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
     "lucide-react": "1.96.0",
     "preact": "11.3.0",

@@ -1,15 +1,15 @@
-import {
-  m,
-  type MotionValue,
-  useMotionValueEvent,
-  useTransform,
-} from 'framer-motion';
 import { type FC, type PropsWithChildren, useMemo, useState } from 'react';
 import {
   FrameworkProvider,
   useFramework,
 } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
 import { FrameworkSelector } from '~/components/LandingPage/FeaturesSection/FrameworkSelector';
+import {
+  m,
+  type MotionValue,
+  useMotionValueEvent,
+  useTransform,
+} from '~/motion';
 import {
   getFrameworkFileIndex,
   getFrameworkFiles,

@@ -41,7 +41,7 @@ type TranslateMissingButtonProps = {
 };
 
 /**
- * Bulk AI action that names its targets ("Translate missing → FR, DE") and
+ * Bulk AI action that names its targets ("Fill all content → FR, DE") and
  * asks for confirmation with the count before touching anything.
  */
 const TranslateMissingButton: FC<TranslateMissingButtonProps> = ({
@@ -55,8 +55,8 @@ const TranslateMissingButton: FC<TranslateMissingButtonProps> = ({
 
   const isDisabled = targets.length === 0;
   const label = isDisabled
-    ? content.fill.value
-    : `${content.translateMissing.value} → ${formatLocaleList(targetLocales)}`;
+    ? content.fillAllContent.value
+    : `${content.fillAllContent.value} → ${formatLocaleList(targetLocales)}`;
 
   return (
     <ClickOutsideDiv

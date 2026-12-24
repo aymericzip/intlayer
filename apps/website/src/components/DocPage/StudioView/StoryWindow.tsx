@@ -1,10 +1,10 @@
-import type { MotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { InlineStage } from '~/components/ProductStory/InlineStage';
 import { ABTestingStudio } from '~/components/ProductStory/studio/ABTestingStudio';
 import { CMSStudio } from '~/components/ProductStory/studio/CMSStudio';
 import { FlagsStudio } from '~/components/ProductStory/studio/FlagsStudio';
 import { TMSStudio } from '~/components/ProductStory/studio/TMSStudio';
+import type { MotionValue } from '~/motion';
 import type { StoryPage } from './studioPages';
 
 type StoryScene = {

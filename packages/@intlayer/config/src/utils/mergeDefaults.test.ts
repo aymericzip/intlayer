@@ -92,6 +92,12 @@ describe('mergeDefaults', () => {
   });
 });
 
+describe('mergeDefaults without a source', () => {
+  it('returns the defaults', () => {
+    expect(mergeDefaults(undefined, { a: 1 }) as object).toEqual({ a: 1 });
+  });
+});
+
 describe('mergeDefaultsReplacingArrays', () => {
   it('keeps the array of the first argument', () => {
     expect(

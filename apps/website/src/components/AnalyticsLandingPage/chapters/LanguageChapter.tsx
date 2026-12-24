@@ -1,10 +1,10 @@
 import { Button } from '@intlayer/design-system/button';
 import { cn } from '@intlayer/design-system/utils';
-import { m, type MotionValue, useTransform } from 'framer-motion';
 import { getLocaleName } from 'intlayer';
 import { Check, Plus } from 'lucide-react';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { m, type MotionValue, useTransform } from '~/motion';
 import { AnimatedNumber } from '../AnimatedNumber';
 import {
   getCountryLanguageRanking,

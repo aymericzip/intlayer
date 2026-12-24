@@ -1,9 +1,9 @@
 import { cn } from '@intlayer/design-system/utils';
-import { m, useReducedMotion } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSection } from '~/components/ProductLanding/layout';
 import { EASE_OUT, Reveal } from '~/components/ProductLanding/motion';
+import { m, useReducedMotion } from '~/motion';
 import { BUNDLE_SIZES, LARGEST_BUNDLE } from './rendererSizes';
 
 /** One bar per renderer, the lightest first. */

@@ -1,5 +1,5 @@
-import { useInView, useReducedMotion } from 'framer-motion';
 import { type RefObject, useEffect, useState } from 'react';
+import { useInView, useReducedMotion } from '~/motion';
 
 type PlaybackOptions = {
   /** Element that starts the playback when it scrolls into view. */

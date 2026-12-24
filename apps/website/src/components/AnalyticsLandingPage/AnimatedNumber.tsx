@@ -1,6 +1,6 @@
-import { animate, useReducedMotion } from 'framer-motion';
 import { type FC, useLayoutEffect, useMemo, useRef } from 'react';
 import { useLocale } from 'react-intlayer';
+import { animate, useReducedMotion } from '~/motion';
 
 type AnimatedNumberProps = {
   value: number;

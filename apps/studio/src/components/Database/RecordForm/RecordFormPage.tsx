@@ -675,15 +675,15 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
                     <PermissionButton
                       permission="databaseRecord:write"
                       isTranslationAction
-                      label={content.translateMissing.value}
+                      label={content.fillAllContent.value}
                       variant="outline"
-                      color="text"
+                      color="neutral"
                       Icon={WandSparkles}
                       disabled={isReadOnly || isDirty}
                       isLoading={translateRecords.isPending}
                       onClick={() => void fillWithAI({})}
                     >
-                      {content.translateMissing}
+                      {content.fillAllContent}
                     </PermissionButton>
                   )}
                   <PermissionButton

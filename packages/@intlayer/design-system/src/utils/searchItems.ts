@@ -6,7 +6,7 @@ const WORDS = /[\p{L}\p{N}]+/gu;
 const WORD_CHARACTER = /[\p{L}\p{N}]/u;
 
 /** Lowercase text without accents, so `francais` finds `Français`. */
-const normalizeText = (text: string): string =>
+export const normalizeSearchText = (text: string): string =>
   text.normalize('NFD').replace(DIACRITICS, '').toLowerCase();
 
 /**
@@ -33,8 +33,11 @@ const startsWithTypo = (text: string, word: string): boolean => {
 /** Lower is better, `Infinity` without a match. */
 type WordScorer = (field: string, word: string) => number;
 
-/** Prefers the whole field, then its start, the start of a word, the rest. */
-const getExactScore: WordScorer = (field, word) => {
+/**
+ * Score of a word in a field, both normalized. Prefers the whole field (0),
+ * then its start (1), the start of a word (2), the rest (3).
+ */
+export const getExactScore: WordScorer = (field, word) => {
   const position = field.indexOf(word);
 
   if (position === -1) return Infinity;
@@ -43,7 +46,8 @@ const getExactScore: WordScorer = (field, word) => {
   return WORD_CHARACTER.test(field.charAt(position - 1)) ? 3 : 2;
 };
 
-const getFuzzyScore: WordScorer = (field, word) => {
+/** {@link getExactScore} accepting one typo (4). */
+export const getFuzzyScore: WordScorer = (field, word) => {
   const exactScore = getExactScore(field, word);
 
   if (exactScore !== Infinity || word.length < MIN_FUZZY_LENGTH)
@@ -73,13 +77,13 @@ export const searchItems = <Item>(
   query: string,
   getFields: (item: Item) => readonly (string | undefined)[]
 ): Item[] => {
-  const words = normalizeText(query).split(/\s+/).filter(Boolean);
+  const words = normalizeSearchText(query).split(/\s+/).filter(Boolean);
 
   if (words.length === 0) return [...items];
 
   const candidates = items.map((item) => ({
     item,
-    fields: getFields(item).map((field) => normalizeText(field ?? '')),
+    fields: getFields(item).map((field) => normalizeSearchText(field ?? '')),
   }));
 
   const rankWith = (getScore: WordScorer): Item[] =>

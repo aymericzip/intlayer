@@ -13,18 +13,18 @@ import {
 } from '@intlayer/design-system/routes';
 import { TechLogo, type TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
+import { getHTMLTextDir } from 'intlayer';
+import type { CSSProperties, FC } from 'react';
+import { useRef, useState } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
+import { Link } from '~/components/Link/Link';
 import {
   type MotionValue,
   m,
   useMotionValueEvent,
   useScroll,
   useTransform,
-} from 'framer-motion';
-import { getHTMLTextDir } from 'intlayer';
-import type { CSSProperties, FC } from 'react';
-import { useRef, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { Link } from '~/components/Link/Link';
+} from '~/motion';
 
 const BASE_SCREEN_WIDTH = 1500;
 
@@ -70,7 +70,10 @@ const LogoItem: FC<LogoItemProps> = ({
     initialPost.scale,
     1,
   ]);
-  const isEnabled = useTransform(animationProgress, outputRange, [true, false]);
+  const isEnabled = useTransform(
+    animationProgress,
+    (progress) => progress <= outputRange[0]
+  );
 
   const [isFloating, setIsFloating] = useState(isEnabled.get());
 
@@ -243,7 +246,7 @@ export const AvailableTechnoSection: FC = () => {
       <h2 className="mb-3 text-3xl">{availableOn}</h2>
       <div className="my-10 flex flex-col items-center gap-6">
         {/* Row 1 */}
-        <m.div className="flex justify-center gap-x-4 md:gap-x-12">
+        <div className="flex justify-center gap-x-4 md:gap-x-12">
           {logosRow1.map((logoConfig, index) => (
             <LogoItem
               key={logoConfig.label}
@@ -256,9 +259,9 @@ export const AvailableTechnoSection: FC = () => {
               isMobile={isMobile}
             />
           ))}
-        </m.div>
+        </div>
         {/* Row 2 */}
-        <m.div className="flex justify-center gap-x-4 md:gap-x-12">
+        <div className="flex justify-center gap-x-4 md:gap-x-12">
           {logosRow2.map((logoConfig, index) => (
             <LogoItem
               key={logoConfig.label}
@@ -271,9 +274,9 @@ export const AvailableTechnoSection: FC = () => {
               isMobile={isMobile}
             />
           ))}
-        </m.div>
+        </div>
         {/* Row 3 */}
-        <m.div className="flex justify-center gap-x-4 md:gap-x-12">
+        <div className="flex justify-center gap-x-4 md:gap-x-12">
           {logosRow3.map((logoConfig, index) => (
             <LogoItem
               key={logoConfig.label}
@@ -286,7 +289,7 @@ export const AvailableTechnoSection: FC = () => {
               isMobile={isMobile}
             />
           ))}
-        </m.div>
+        </div>
       </div>
     </section>
   );

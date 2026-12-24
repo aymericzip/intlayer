@@ -1,8 +1,8 @@
-import { animate } from 'framer-motion';
 import type { MouseEvent } from 'react';
+import { animate, type BezierPoints } from '~/motion';
 
 /** Slow at both ends, so that the eye can follow the page. */
-const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+const EASE_IN_OUT: BezierPoints = [0.65, 0, 0.35, 1];
 
 /** Seconds spent holding the section in place once it is reached. */
 const SETTLE_DURATION = 0.8;

@@ -1,8 +1,8 @@
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import type { MotionValue } from 'framer-motion';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useStoryCount } from '~/components/ProductStory/studio/useStoryCount';
+import type { MotionValue } from '~/motion';
 import { TerminalWindow } from '../TerminalWindow';
 import {
   CHECK_COMMANDS,

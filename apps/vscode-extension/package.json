@@ -119,7 +119,6 @@
     "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "dotenv": "^18.0.10",
-    "fuse.js": "^7.5.0",
     "ovsx": "^1.5.0",
     "svelte": "^5.63.0",
     "tsdown": "^0.23.12",

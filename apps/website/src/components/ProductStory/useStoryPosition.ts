@@ -1,10 +1,6 @@
-import {
-  cancelFrame,
-  frame,
-  type MotionValue,
-  useMotionValue,
-} from 'framer-motion';
+import { scheduleFrameTask } from '@intlayer/design-system/utils';
 import { type RefObject, useEffect } from 'react';
+import { type MotionValue, useMotionValue } from '~/motion';
 import { getStoryPosition } from './storyPosition';
 
 /** Selector of the sections that drive a story. */
@@ -50,8 +46,14 @@ export const useStoryPosition = (
 
     // Read with the other measures of the frame, before anything is written:
     // reading in the scroll event forces a layout of its own
-    const scheduleUpdate = () => frame.read(update);
-    const scheduleMeasure = () => frame.read(measure);
+    let cancelUpdate = () => {};
+    let cancelMeasure = () => {};
+    const scheduleUpdate = () => {
+      cancelUpdate = scheduleFrameTask(update);
+    };
+    const scheduleMeasure = () => {
+      cancelMeasure = scheduleFrameTask(measure);
+    };
 
     const resizeObserver = new ResizeObserver(scheduleMeasure);
     resizeObserver.observe(document.body);
@@ -62,8 +64,8 @@ export const useStoryPosition = (
       resizeObserver.disconnect();
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleMeasure);
-      cancelFrame(update);
-      cancelFrame(measure);
+      cancelUpdate();
+      cancelMeasure();
     };
   }, [storyRef, isMotionReduced, position]);
 

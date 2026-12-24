@@ -124,13 +124,14 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
                 label={auditButton.label.value}
                 Icon={WandSparkles}
                 variant="outline"
-                color="text"
-                size="icon-lg"
-                className="p-2 max-md:w-full"
+                color="neutral"
+                className="max-md:w-full"
                 onClick={handleOnAuditFile}
                 disabled={isSubmitting || isAuditing}
                 isLoading={isAuditing}
-              />
+              >
+                {auditButton.label}
+              </FormButton>
               <PopoverStatic.Detail identifier="audit-tag" xAlign="end">
                 <Container padding="sm" roundedSize="xl">
                   <span className="text-nowrap">{auditButton.popover}</span>

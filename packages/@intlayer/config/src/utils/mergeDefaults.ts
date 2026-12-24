@@ -13,12 +13,9 @@ export type DefaultsMerger = (
 
 type MergedDefaults<
   Source extends object,
-  Defaults extends object[],
-> = Defaults extends [
-  infer First extends object,
-  ...infer Others extends object[],
-]
-  ? MergedDefaults<Source & First, Others>
+  Defaults extends unknown[],
+> = Defaults extends [infer First, ...infer Others]
+  ? MergedDefaults<Source & NonNullable<First>, Others>
   : Source;
 
 /**
@@ -75,8 +72,8 @@ const mergeObjects = (
  */
 export const createMergeDefaults =
   (merger?: DefaultsMerger) =>
-  <Source extends object, Defaults extends object[]>(
-    source: Source,
+  <Source extends object, Defaults extends (object | undefined)[]>(
+    source: Source | undefined,
     ...defaults: Defaults
   ): MergedDefaults<Source, Defaults> => {
     let merged: PlainObject = isPlainObject(source) ? source : {};

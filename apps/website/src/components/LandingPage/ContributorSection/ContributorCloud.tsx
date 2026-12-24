@@ -6,13 +6,13 @@ import {
 } from '@intlayer/design-system/routes';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { cn } from '@intlayer/design-system/utils';
-import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import type { CSSProperties, FC, RefObject } from 'react';
 import { useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { Contributor } from '~/components/Contributors/ContributorsList';
 import { Link } from '~/components/Link/Link';
+import { type MotionStyle, m, useDrag } from '~/motion';
 
 type ContributorCloudProps = {
   contributors: Contributor[];
@@ -24,8 +24,8 @@ type ContributorAvatarProps = {
   position: { x: number; y: number };
   dragConstraintsRef: RefObject<HTMLElement | null>;
   /**
-   * Mounting drag measures the avatar and its constraints, a forced reflow
-   * per avatar, so it is only enabled once the pointer reaches the section.
+   * Enabled once the pointer reaches the section, to spare its listeners on
+   * every avatar.
    */
   isDraggable: boolean;
 };
@@ -65,6 +65,10 @@ const ContributorAvatar: FC<ContributorAvatarProps> = ({
   dragConstraintsRef,
   isDraggable,
 }) => {
+  const dragRef = useDrag<HTMLDivElement>({
+    isEnabled: isDraggable,
+    boundsRef: dragConstraintsRef,
+  });
   const sizeIndex = (index + contributor.login.length) % sizeVariants.length;
   const sizeClass = sizeVariants[sizeIndex];
   const floatDistance = getFloatDistance(sizeIndex);
@@ -77,44 +81,29 @@ const ContributorAvatar: FC<ContributorAvatarProps> = ({
   const floatDuration = (6 + (index % 4) * 1.5).toFixed(1);
 
   return (
-    <motion.div
-      drag={isDraggable}
+    <m.div
+      ref={dragRef}
       suppressHydrationWarning
-      dragConstraints={dragConstraintsRef}
-      dragMomentum
-      dragElastic={0.1}
-      dragTransition={{
-        power: 0.2,
-        timeConstant: 100,
-        bounceStiffness: 300,
-        bounceDamping: 50,
-      }}
-      whileDrag={{ scale: 1.1, cursor: 'grabbing', zIndex: 50 }}
-      whileHover={{ scale: 1.05, zIndex: 40 }}
-      initial={{
-        opacity: 0,
-        scale: 0,
-      }}
-      whileInView={{
-        opacity: 1,
-        scale: 1,
-      }}
+      initial={{ opacity: 0, scale: 0 }}
+      whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{
-        duration: 0.6,
         delay: index * 0.015,
-        type: 'spring',
-        stiffness: 120,
-        damping: 18,
+        spring: { stiffness: 120, damping: 18 },
       }}
-      className="absolute cursor-grab select-none"
-      style={{
-        zIndex,
-        // Logical offset, so the cloud mirrors with the text in RTL locales
-        insetInlineStart: `${position.x}%`,
-        top: `${position.y}%`,
-      }}
-      onDragStart={(e) => e.preventDefault()}
+      className={cn(
+        'absolute z-(--depth) cursor-grab transition-[scale] duration-200 select-none hover:z-40 hover:scale-105 data-dragging:z-50 data-dragging:scale-110 data-dragging:cursor-grabbing',
+        isDraggable && 'touch-none'
+      )}
+      style={
+        {
+          '--depth': zIndex,
+          // Logical offset, so the cloud mirrors with the text in RTL locales
+          insetInlineStart: `${position.x}%`,
+          top: `${position.y}%`,
+        } as MotionStyle
+      }
+      onDragStart={(event) => event.preventDefault()}
     >
       <Avatar
         src={contributor.avatar_url}
@@ -131,7 +120,7 @@ const ContributorAvatar: FC<ContributorAvatarProps> = ({
           `animate-float pointer-events-none border-2 border-background object-cover shadow-md transition-shadow select-none hover:shadow-xl dark:border-neutral-800`
         )}
       />
-    </motion.div>
+    </m.div>
   );
 };
 

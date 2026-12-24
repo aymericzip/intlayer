@@ -1,11 +1,17 @@
 import { pLimit } from './pLimit';
 
-export const parallelize = async <T, R>(
-  items: T[],
-  callback: (item: T) => Promise<R> = async (item) =>
-    item as unknown as Promise<R>,
-  parallelLimit: number = 10
-): Promise<R[]> => {
-  const limit = pLimit(parallelLimit);
-  return Promise.all(items.map((item) => limit(() => callback(item))));
+/**
+ * Runs `callback` on each item, at most `concurrency` at once, and resolves
+ * with the results in the order of the items.
+ *
+ * Rejects with the first error, but the remaining items are still processed.
+ */
+export const parallelize = <Item, Result>(
+  items: readonly Item[],
+  callback: (item: Item) => PromiseLike<Result> | Result,
+  concurrency = 10
+): Promise<Result[]> => {
+  const limit = pLimit(concurrency);
+
+  return Promise.all(items.map((item) => limit(callback, item)));
 };

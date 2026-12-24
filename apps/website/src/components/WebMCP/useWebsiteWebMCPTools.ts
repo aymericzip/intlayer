@@ -95,8 +95,11 @@ export const useWebsiteWebMCPTools = (): AnyWebMCPTool[] => {
     },
     annotations: { readOnlyHint: true },
     execute: async ({ query, limit }: SearchDocumentationInput, options) => {
-      const { createDocSearchIndex, getSearchableDocs, searchDocIndex } =
-        await import('~/components/DocPage/Search/docSearchIndex');
+      const [{ getSearchableDocs }, { createDocSearchIndex, searchDocIndex }] =
+        await Promise.all([
+          import('~/components/DocPage/Search/searchableDocs'),
+          import('~/components/DocPage/Search/searchDocs'),
+        ]);
       const resultLimit = Math.min(
         Math.max(limit ?? DEFAULT_SEARCH_LIMIT, 1),
         MAX_SEARCH_LIMIT

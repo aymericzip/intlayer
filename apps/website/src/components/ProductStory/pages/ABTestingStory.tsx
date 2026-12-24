@@ -2,13 +2,13 @@ import {
   App_Dashboard_Experiments,
   Website_Doc_ABTesting_Path,
 } from '@intlayer/design-system/routes';
-import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
+import { useMotionValue } from '~/motion';
 import { IDEStage } from '../IDEStage';
 import { ProductStory } from '../ProductStory';
 import { StoryHero } from '../StoryHero';

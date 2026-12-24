@@ -4,14 +4,14 @@ import {
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { useAnimate, useReducedMotion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { type FC, type PropsWithChildren, useState } from 'react';
+import { type FC, type PropsWithChildren, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { handleSectionLinkClick } from '~/components/ProductLanding/scrollToSection';
+import { useReducedMotion } from '~/motion';
 
 type DocumentView = 'rendered' | 'source';
 
@@ -62,7 +62,7 @@ export const DocumentHero: FC = () => {
   const { hero, readTheDocs } = useIntlayer('markdown-landing');
   const { locale } = useLocale();
   const [view, setView] = useState<DocumentView>('rendered');
-  const [pageRef, animatePage] = useAnimate<HTMLDivElement>();
+  const pageRef = useRef<HTMLDivElement>(null);
   const isMotionReduced = useReducedMotion();
   const isSource = view === 'source';
 
@@ -74,7 +74,10 @@ export const DocumentHero: FC = () => {
   const changeView = (nextView: DocumentView) => {
     setView(nextView);
     if (!isMotionReduced) {
-      animatePage(pageRef.current, { opacity: [0.15, 1] }, { duration: 0.35 });
+      pageRef.current?.animate(
+        { opacity: [0.15, 1] },
+        { duration: 350, easing: 'ease-in-out' }
+      );
     }
   };
 

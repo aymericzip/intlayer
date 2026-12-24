@@ -1,7 +1,7 @@
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import type { MotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { MotionValue } from '~/motion';
 import { ArmsPreview } from './ArmsPreview';
 import { ExperimentResults, type ResultDetail } from './ExperimentResults';
 import { StudioFrame, StudioView } from './StudioFrame';

@@ -1,8 +1,8 @@
 import { cn } from '@intlayer/design-system/utils';
-import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { type FC, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleKey, WindowFrame } from '~/components/ProductLanding/layout';
+import { m, useReducedMotion, useScroll, useTransform } from '~/motion';
 import { ConceptActions } from '../ConceptActions';
 import { LOCALE_SAMPLES } from '../localeSamples';
 

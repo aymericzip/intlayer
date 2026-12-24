@@ -1,8 +1,8 @@
-import { useMotionValueEvent, useScroll } from 'framer-motion';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Reveal } from '~/components/ProductLanding/motion';
 import { ScrollProgress } from '~/components/ProductLanding/ScrollProgress';
+import { useMotionValueEvent, useScroll } from '~/motion';
 import { BLOG_POSTS, type SampleLocale } from './blogPosts';
 import { RecordGrid } from './RecordGrid';
 import { SchemaCode } from './SchemaCode';

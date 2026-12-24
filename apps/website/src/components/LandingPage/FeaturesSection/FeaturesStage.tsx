@@ -1,10 +1,5 @@
 import { cn } from '@intlayer/design-system/utils';
 import {
-  type MotionValue,
-  useInView,
-  useMotionValueEvent,
-} from 'framer-motion';
-import {
   type FC,
   lazy,
   type PropsWithChildren,
@@ -14,6 +9,7 @@ import {
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { WindowSkeleton } from '~/components/Skeleton/Skeleton';
+import { type MotionValue, useInView, useMotionValueEvent } from '~/motion';
 import { FrameworkProvider } from './FrameworkContext';
 import { getFeatureSection } from './studioPlayback';
 import { useStudioPlayback } from './useStudioPlayback';
