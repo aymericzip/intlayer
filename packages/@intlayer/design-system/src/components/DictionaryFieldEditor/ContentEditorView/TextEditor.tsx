@@ -95,6 +95,7 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
   ...props
 }) => {
   const { editedContent, addEditedContent } = useEditedContent();
+  const { audit } = useIntlayer('navigation-view');
   const configuration = useConfiguration();
   const { mutate: auditContentDeclarationField, isPending: isAuditing } =
     useAuditContentDeclarationField();
@@ -108,11 +109,11 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
       additionalButtons={
         <Button
           Icon={WandSparkles}
-          label="Audit"
-          variant="hoverable"
-          size="icon-sm"
-          color="text"
-          className="cursor-pointer hover:scale-110"
+          label={audit.value}
+          variant="outline"
+          color="neutral"
+          size="sm"
+          roundedSize="md"
           isLoading={isAuditing}
           onClick={() => {
             auditContentDeclarationField(
@@ -148,7 +149,9 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
               }
             );
           }}
-        />
+        >
+          {audit}
+        </Button>
       }
       {...props}
     />

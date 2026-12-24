@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 export const navigationViewContent = {
   key: 'navigation-view',
   content: {
+    audit: t({
+      en: 'Use AI to generate and review fields',
+      ar: 'استخدم الذكاء الاصطناعي لإنشاء الحقول ومراجعتها',
+      de: 'Felder mit KI generieren und prüfen',
+      'en-GB': 'Use AI to generate and review fields',
+      es: 'Usar la IA para generar y revisar campos',
+      fr: 'Utiliser l’IA pour générer et relire les champs',
+      'he-IL': 'שימוש ב-AI ליצירה ולבדיקה של שדות',
+      hi: 'फ़ील्ड बनाने और उनकी समीक्षा के लिए AI का उपयोग करें',
+      id: 'Gunakan AI untuk membuat dan meninjau kolom',
+      it: 'Usa l’IA per generare e rivedere i campi',
+      ja: 'AIでフィールドを生成・レビュー',
+      ko: 'AI로 필드 생성 및 검토',
+      pl: 'Użyj AI do generowania i sprawdzania pól',
+      pt: 'Usar IA para gerar e revisar campos',
+      ru: 'Создать и проверить поля с помощью ИИ',
+      tr: 'Alanları oluşturmak ve incelemek için yapay zekâ kullan',
+      uk: 'Створити та перевірити поля за допомогою ШІ',
+      vi: 'Dùng AI để tạo và xem lại các trường',
+      zh: '使用 AI 生成和审核字段',
+    }),
     addNewElement: {
       label: t({
         en: 'Click to add element',
