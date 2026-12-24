@@ -735,6 +735,18 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
 
   if (hideWhenEmpty && !hasData) return null;
 
+  if (!hasData && !isLoading) {
+    return (
+      <AnalyticsEmptyState
+        Icon={ChartLine}
+        title={content.noData.title}
+        description={content.noData.description}
+        code={INSTALL_ANALYTICS_COMMAND}
+        lang="bash"
+      />
+    );
+  }
+
   return (
     <section className={cn(INSIGHTS_SECTION_CLASS_NAME, 'gap-8')}>
       <InsightsHeader
@@ -755,16 +767,8 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
         }
       />
 
-      {isLoading && !audience ? (
+      {!hasData ? (
         <AudienceSkeleton />
-      ) : !hasData ? (
-        <AnalyticsEmptyState
-          Icon={ChartLine}
-          title={content.noData.title}
-          description={content.noData.description}
-          code={INSTALL_ANALYTICS_COMMAND}
-          lang="bash"
-        />
       ) : (
         <div
           className={cn(

@@ -195,7 +195,7 @@ export const TrackedGoals: FC = () => {
           />
         </div>
       }
-      className="gap-8"
+      className="flex-1 gap-8"
     >
       {isLoading && <Skeleton className="h-40 w-full" />}
 
