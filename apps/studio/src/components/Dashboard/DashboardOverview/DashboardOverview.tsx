@@ -38,19 +38,10 @@ import {
 } from '../Insights/Insights';
 import { DashboardAudience } from './DashboardAudience';
 import { DashboardOverviewSkeleton } from './DashboardOverviewSkeleton';
+import { LocaleCompletionList } from './LocaleCompletionList';
 
 /** Formats a `[0, 1]` ratio as an integer percentage (e.g. `0.5` → `50%`). */
 const formatPercent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
-
-/** Locale code set as a small mono tag, used wherever a locale appears. */
-const LocaleCode: FC<{ code: string }> = ({ code }) => (
-  <span
-    dir="ltr"
-    className="rounded-md border border-neutral/20 px-1.5 py-0.5 font-mono text-xs leading-none text-neutral"
-  >
-    {code}
-  </span>
-);
 
 type ConfigRowProps = {
   icon: ReactNode;
@@ -211,41 +202,7 @@ export const DashboardOverview: FC = () => {
           )
         }
       >
-        <ul className="flex flex-col">
-          {insights.localeInsights.map((localeInsight) => (
-            <li
-              key={localeInsight.locale}
-              className="grid h-12 grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-4 border-t border-neutral/10 text-sm first:border-t-0 sm:grid-cols-[minmax(0,14rem)_1fr_6rem_3rem]"
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-text">
-                  {getLocaleName(localeInsight.locale, locale)}
-                </span>
-                <LocaleCode code={localeInsight.locale} />
-                {localeInsight.isDefault && (
-                  <span className="text-xs text-neutral">
-                    {content.defaultTag}
-                  </span>
-                )}
-              </span>
-              <span className="h-1.5 overflow-hidden rounded-full bg-neutral/10">
-                <span
-                  className="block h-full rounded-full bg-text/70"
-                  style={{
-                    width: formatPercent(localeInsight.completionRate),
-                  }}
-                />
-              </span>
-              <span className="hidden text-end text-xs text-warning tabular-nums sm:block">
-                {localeInsight.missingKeys > 0 &&
-                  `${formatNumber(localeInsight.missingKeys)} ${content.missingSuffix.value}`}
-              </span>
-              <span className="text-end font-medium text-text tabular-nums">
-                {formatPercent(localeInsight.completionRate)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <LocaleCompletionList localeInsights={insights.localeInsights} />
       </InsightsSection>
 
       {/* AI usage, only when there is something to show */}

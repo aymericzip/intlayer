@@ -45,14 +45,13 @@ export const DashboardOverviewSkeleton: FC = () => (
         <Skeleton className="my-0.5 h-4 w-full max-w-lg" />
       </div>
       <div className="flex flex-col">
-        {[1, 2, 3, 4, 5].map((localeIndex) => (
+        {[1, 2, 3, 4, 5, 6].map((localeIndex) => (
           <div
             key={localeIndex}
-            className="grid h-12 grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-4 border-t border-neutral/10 first:border-t-0 sm:grid-cols-[minmax(0,14rem)_1fr_6rem_3rem]"
+            className="grid h-10 grid-cols-[minmax(0,10rem)_1fr_3rem] items-center gap-4 sm:grid-cols-[minmax(0,16rem)_1fr_3rem]"
           >
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-1.5 rounded-full" />
-            <Skeleton className="ms-auto hidden h-3 w-16 sm:block" />
             <Skeleton className="ms-auto h-4 w-9" />
           </div>
         ))}
