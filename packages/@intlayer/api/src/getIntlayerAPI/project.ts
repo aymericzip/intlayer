@@ -10,6 +10,7 @@ import type {
   DeleteProjectResult,
   GetProjectDeletionImpactResult,
   GetProjectInsightsResult,
+  GetProjectActivityResult,
   GetProjectsParams,
   GetProjectsResult,
   ProjectRoutes,
@@ -49,6 +50,7 @@ const projectGroup = {
  */
 const projectEndpoints = {
   getProjects: { method: 'GET', path: '/' },
+  getProjectActivity: { method: 'GET', path: '/:projectId/activity' },
   getProjectInsights: { method: 'GET', path: '/insights' },
   getProjectDeletionImpact: { method: 'GET', path: '/deletion-impact' },
   addProject: { method: 'POST', path: '/' },
@@ -460,8 +462,29 @@ export const getProjectAPI = (
       { method: projectEndpoints.updateMemberAccess.method, body }
     );
 
+  /**
+   * Retrieves the recent activity of any project. Admins only.
+   * @param projectId - Project ID.
+   */
+  const getProjectActivity = async (
+    projectId: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetProjectActivityResult>(
+      buildRouteURL(
+        backendURL,
+        projectGroup,
+        projectEndpoints.getProjectActivity,
+        { projectId }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { cache: 'no-store' }
+    );
+
   return {
     getProjects,
+    getProjectActivity,
     getProjectInsights,
     getProjectDeletionImpact,
     addProject,

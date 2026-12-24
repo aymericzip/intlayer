@@ -4,24 +4,26 @@ import {
   useGetPromoCodes,
   useUpdatePromoCode,
 } from '@intlayer/design-system/api';
-import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
+import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { Trash2 } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { type FC, type MouseEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { ListPagination } from '#components/ListPagination/ListPagination';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
+import { AdminListPagination } from '../AdminListPagination';
 import { CreatePromoCodeModal } from './CreatePromoCodeModal';
+import { useFormatDiscount } from './useFormatDiscount';
 
 export const PromoCodesAdminPage: FC = () => {
   const formatDate = useDate();
+  const formatDiscount = useFormatDiscount();
   const content = useIntlayer('admin-promo-codes');
 
   const { params, setParam, setParams } =
@@ -44,7 +46,7 @@ export const PromoCodesAdminPage: FC = () => {
   });
   const { mutate: deletePromoCode, isPending: isDeleting } =
     useDeletePromoCode();
-  const { mutateAsync: updatePromoCode } = useUpdatePromoCode();
+  const { mutate: updatePromoCode } = useUpdatePromoCode();
 
   const promoCodes = (promoCodesData?.data ?? []) as PromoCodeAPI[];
 
@@ -55,10 +57,6 @@ export const PromoCodesAdminPage: FC = () => {
       { id: promoCodeToDelete.id },
       { onSettled: () => setPromoCodeToDelete(null) }
     );
-  };
-
-  const handleToggleActive = async (row: PromoCodeAPI) => {
-    await updatePromoCode({ id: row.id, active: !row.active });
   };
 
   const columns: DataTableColumnDef<PromoCodeAPI>[] = [
@@ -89,9 +87,7 @@ export const PromoCodesAdminPage: FC = () => {
       header: () => content.discountCol.value,
       cell: ({ row }) => (
         <span className="text-sm font-semibold">
-          {row.original.discountType === 'percentage'
-            ? `${row.original.discountValue}%`
-            : `$${row.original.discountValue.toFixed(2)}`}
+          {formatDiscount(row.original)}
         </span>
       ),
     },
@@ -110,19 +106,20 @@ export const PromoCodesAdminPage: FC = () => {
       accessorKey: 'active',
       header: () => content.statusCol.value,
       cell: ({ row }) => (
-        <Badge
-          variant="outline"
-          className="cursor-pointer capitalize opacity-80"
-          color={row.original.active ? 'success' : 'neutral'}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleToggleActive(row.original);
-          }}
-        >
-          {row.original.active
-            ? content.activeStatus.value
-            : content.inactiveStatus.value}
-        </Badge>
+        <SwitchSelector
+          color="text"
+          size="sm"
+          aria-label={content.statusCol.value}
+          choices={[
+            { content: content.inactiveStatus, value: false },
+            { content: content.activeStatus, value: true },
+          ]}
+          value={row.original.active}
+          onChange={(active) =>
+            updatePromoCode({ id: row.original.id, active })
+          }
+          onClick={(event: MouseEvent) => event.stopPropagation()}
+        />
       ),
     },
     {
@@ -197,7 +194,7 @@ export const PromoCodesAdminPage: FC = () => {
           }
         />
 
-        <ListPagination
+        <AdminListPagination
           page={params.page}
           pageSize={params.pageSize}
           totalItems={promoCodesData?.total_items ?? 0}

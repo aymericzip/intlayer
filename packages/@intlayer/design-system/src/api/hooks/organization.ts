@@ -158,6 +158,18 @@ export const useDeleteOrganization = () => {
   });
 };
 
+/** Admin only: recent activity of any organization. */
+export const useGetOrganizationActivity = (organizationId: string) => {
+  const organizationAPI = useOrganizationAPI();
+
+  return useAppQuery({
+    queryKey: ['organizations', organizationId, 'activity'],
+    queryFn: ({ signal }) =>
+      organizationAPI.getOrganizationActivity(organizationId, { signal }),
+    requireUser: true,
+  });
+};
+
 export const useDeleteOrganizationById = () => {
   const organizationAPI = useOrganizationAPI();
 

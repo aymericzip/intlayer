@@ -4,7 +4,6 @@ import {
   useGetPromoCodeById,
   useUpdatePromoCode,
 } from '@intlayer/design-system/api';
-import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
@@ -13,37 +12,30 @@ import {
   App_Admin_PromoCodes_Path,
   getAppAdminAffiliateRoute,
 } from '@intlayer/design-system/routes';
+import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { Trash2 } from 'lucide-react';
-import { type FC, type ReactNode, useState } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
-
-const Field: FC<{ label: string; children: ReactNode }> = ({
-  label,
-  children,
-}) => (
-  <div className="flex flex-col gap-1">
-    <span className="text-xs tracking-wide text-neutral/60 uppercase">
-      {label}
-    </span>
-    <div className="text-sm font-medium">{children}</div>
-  </div>
-);
+import { AdminField } from '../AdminField';
+import { useFormatDiscount } from './useFormatDiscount';
 
 export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   promoCodeId,
 }) => {
   const formatDate = useDate();
+  const formatDiscount = useFormatDiscount();
   const content = useIntlayer('admin-promo-codes');
   const navigate = useLocalizedNavigate();
   const { data, isLoading } = useGetPromoCodeById(promoCodeId);
   const promoCode = (data?.data as PromoCodeAPI | undefined) ?? null;
-  const { mutateAsync: updatePromoCode } = useUpdatePromoCode();
-  const { mutateAsync: deletePromoCode, isPending: isDeleting } =
+  const { mutate: updatePromoCode, isPending: isUpdating } =
+    useUpdatePromoCode();
+  const { mutate: deletePromoCode, isPending: isDeleting } =
     useDeletePromoCode();
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -62,26 +54,32 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
     );
   }
 
-  const handleDelete = async () => {
-    await deletePromoCode({ id: promoCodeId });
-    navigate({ to: App_Admin_PromoCodes_Path });
-  };
+  const handleDelete = () =>
+    deletePromoCode(
+      { id: promoCodeId },
+      {
+        onSuccess: () => navigate({ to: App_Admin_PromoCodes_Path }),
+        onSettled: () => setIsDeleteModalOpen(false),
+      }
+    );
 
   return (
-    <div className="m-auto flex w-full max-w-3xl flex-col gap-6 p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="font-mono text-2xl font-semibold">{promoCode.code}</h1>
+        <h2 className="font-mono text-2xl font-semibold">{promoCode.code}</h2>
         <div className="flex items-center gap-3">
-          <Badge
-            variant="outline"
-            color={promoCode.active ? 'success' : 'neutral'}
-            className="cursor-pointer capitalize"
-            onClick={() =>
-              updatePromoCode({ id: promoCodeId, active: !promoCode.active })
-            }
-          >
-            {promoCode.active ? content.activeStatus : content.inactiveStatus}
-          </Badge>
+          <SwitchSelector
+            color="text"
+            size="sm"
+            aria-label={content.statusCol.value}
+            choices={[
+              { content: content.inactiveStatus, value: false },
+              { content: content.activeStatus, value: true },
+            ]}
+            value={promoCode.active}
+            disabled={isUpdating}
+            onChange={(active) => updatePromoCode({ id: promoCodeId, active })}
+          />
           <Button
             label={content.deleteAction.value}
             color="error"
@@ -111,60 +109,56 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
         className="w-full"
       >
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-          <Field label={content.idCol.value}>
+          <AdminField label={content.idCol.value}>
             <CopyToClipboard text={promoCode.id} size={10}>
               <span className="font-mono">...{promoCode.id.slice(-8)}</span>
             </CopyToClipboard>
-          </Field>
+          </AdminField>
 
-          <Field label={content.codeCol.value}>
+          <AdminField label={content.codeCol.value}>
             <CopyToClipboard text={promoCode.code} size={10}>
               <span className="font-mono font-bold">{promoCode.code}</span>
             </CopyToClipboard>
-          </Field>
+          </AdminField>
 
-          <Field label={content.discountCol.value}>
-            <span className="font-semibold">
-              {promoCode.discountType === 'percentage'
-                ? `${promoCode.discountValue}%`
-                : `$${promoCode.discountValue.toFixed(2)}`}
-            </span>
-          </Field>
+          <AdminField label={content.discountCol.value}>
+            <span className="font-semibold">{formatDiscount(promoCode)}</span>
+          </AdminField>
 
-          <Field label={content.discountTypeLabel.value}>
+          <AdminField label={content.discountTypeLabel.value}>
             <span>
               {promoCode.discountType === 'percentage'
                 ? content.percentage
                 : content.amount}
             </span>
-          </Field>
+          </AdminField>
 
           {promoCode.currency && (
-            <Field label={content.currencyLabel.value}>
+            <AdminField label={content.currencyLabel.value}>
               <span className="uppercase">{promoCode.currency}</span>
-            </Field>
+            </AdminField>
           )}
 
-          <Field label={content.timesRedeemedLabel.value}>
+          <AdminField label={content.timesRedeemedLabel.value}>
             <span>
               {promoCode.timesRedeemed}
               {promoCode.maxRedemptions != null
                 ? ` / ${promoCode.maxRedemptions}`
                 : ''}
             </span>
-          </Field>
+          </AdminField>
 
-          <Field label={content.expiresAtLabel.value}>
+          <AdminField label={content.expiresAtLabel.value}>
             {promoCode.expiresAt ? formatDate(promoCode.expiresAt) : '—'}
-          </Field>
+          </AdminField>
 
-          <Field label={content.createdCol.value}>
+          <AdminField label={content.createdCol.value}>
             {promoCode.createdAt ? formatDate(promoCode.createdAt) : '—'}
-          </Field>
+          </AdminField>
 
-          <Field label={content.updatedLabel.value}>
+          <AdminField label={content.updatedLabel.value}>
             {promoCode.updatedAt ? formatDate(promoCode.updatedAt) : '—'}
-          </Field>
+          </AdminField>
         </div>
       </Container>
 
@@ -178,16 +172,16 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {promoCode.stripeCouponId && (
-              <Field label={content.stripeCouponIdLabel.value}>
+              <AdminField label={content.stripeCouponIdLabel.value}>
                 <CopyToClipboard text={promoCode.stripeCouponId} size={10}>
                   <span className="font-mono text-xs">
                     {promoCode.stripeCouponId}
                   </span>
                 </CopyToClipboard>
-              </Field>
+              </AdminField>
             )}
             {promoCode.stripePromotionCodeId && (
-              <Field label={content.stripePromotionCodeIdLabel.value}>
+              <AdminField label={content.stripePromotionCodeIdLabel.value}>
                 <CopyToClipboard
                   text={promoCode.stripePromotionCodeId}
                   size={10}
@@ -196,7 +190,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
                     {promoCode.stripePromotionCodeId}
                   </span>
                 </CopyToClipboard>
-              </Field>
+              </AdminField>
             )}
           </div>
         </Container>
@@ -210,7 +204,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
           borderColor="neutral"
           className="w-full"
         >
-          <Field label={content.linkedAffiliateLabel.value}>
+          <AdminField label={content.linkedAffiliateLabel.value}>
             <Link
               to={getAppAdminAffiliateRoute(promoCode.affiliateId as string)}
               label={content.viewAffiliate.value}
@@ -221,7 +215,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
                 ...{(promoCode.affiliateId as string).slice(-8)}
               </span>
             </Link>
-          </Field>
+          </AdminField>
         </Container>
       )}
     </div>

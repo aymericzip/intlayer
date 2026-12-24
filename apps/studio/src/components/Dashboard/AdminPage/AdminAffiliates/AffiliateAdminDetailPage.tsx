@@ -22,12 +22,14 @@ import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
+import { AdminField } from '../AdminField';
+import { useFormatDiscount } from '../AdminPromoCodes/useFormatDiscount';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   pending: 'neutral',
   onboarding: 'text',
   active: 'success',
-  suspended: 'neutral',
+  suspended: 'error',
 };
 
 const UserField: FC<{ userId: string }> = ({ userId }) => {
@@ -36,7 +38,7 @@ const UserField: FC<{ userId: string }> = ({ userId }) => {
   const user = data?.data;
   if (!user) return null;
   return (
-    <Field label={userLabel.value}>
+    <AdminField label={userLabel.value}>
       <Link
         to={getAppAdminUserRoute(userId)}
         label={user.name ?? user.email}
@@ -45,26 +47,16 @@ const UserField: FC<{ userId: string }> = ({ userId }) => {
       >
         {user.name ?? user.email}
       </Link>
-    </Field>
+    </AdminField>
   );
 };
-
-const Field: FC<{ label: string; children: React.ReactNode }> = ({
-  label,
-  children,
-}) => (
-  <div className="flex flex-col gap-1">
-    <span className="text-xs tracking-wide text-neutral/60 uppercase">
-      {label}
-    </span>
-    <div className="text-sm font-medium">{children}</div>
-  </div>
-);
 
 export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
   affiliateId,
 }) => {
   const formatDate = useDate();
+  const formatDiscount = useFormatDiscount();
+  const { statuses, commissionTypes, expires } = useIntlayer('affiliate-terms');
   const { data, isLoading } = useGetAffiliateById(affiliateId);
   const affiliate = (data?.data as AffiliateAPI | undefined) ?? null;
   const { mutate: updateStatus, isPending: isUpdatingStatus } =
@@ -74,7 +66,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
   const { data: allCodesData } = useGetPromoCodes({});
   const allCodes = (allCodesData?.data ?? []) as PromoCodeAPI[];
   const unattachedCodes = allCodes.filter((c) => c.active && !c.affiliateId);
-  const { mutateAsync: updatePromoCode, isPending: isAttaching } =
+  const { mutate: updatePromoCode, isPending: isAttaching } =
     useUpdatePromoCode();
   const [selectKey, setSelectKey] = useState(0);
 
@@ -113,8 +105,35 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
     affiliate.status === 'suspended';
 
   return (
-    <div className="m-auto flex w-full max-w-3xl flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">{affiliateDetailTitle}</h1>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-2xl font-semibold">{affiliateDetailTitle}</h2>
+        {canToggleStatus &&
+          (affiliate.status === 'suspended' ? (
+            <Button
+              label={enable.value}
+              color="text"
+              isLoading={isUpdatingStatus}
+              onClick={() =>
+                updateStatus({ id: affiliateId, status: 'active' })
+              }
+            >
+              {enable}
+            </Button>
+          ) : (
+            <Button
+              label={suspend.value}
+              color="text"
+              variant="outline"
+              isLoading={isUpdatingStatus}
+              onClick={() =>
+                updateStatus({ id: affiliateId, status: 'suspended' })
+              }
+            >
+              {suspend}
+            </Button>
+          ))}
+      </div>
 
       <Container
         roundedSize="3xl"
@@ -124,98 +143,53 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
         className="w-full"
       >
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-          <Field label={id.value}>
+          <AdminField label={id.value}>
             <CopyToClipboard text={affiliate.id} size={10}>
               <span className="font-mono">...{affiliate.id.slice(-8)}</span>
             </CopyToClipboard>
-          </Field>
+          </AdminField>
 
           {affiliate.userId && (
             <UserField userId={affiliate.userId as string} />
           )}
 
-          <Field label={referralCode.value}>
+          <AdminField label={referralCode.value}>
             <CopyToClipboard text={affiliate.referralCode} size={10}>
               <span className="font-mono">{affiliate.referralCode}</span>
             </CopyToClipboard>
-          </Field>
+          </AdminField>
 
-          <Field label={status.value}>
-            <Badge
-              variant="outline"
-              className="capitalize"
-              color={STATUS_COLOR[affiliate.status]}
-            >
-              {affiliate.status}
+          <AdminField label={status.value}>
+            <Badge variant="outline" color={STATUS_COLOR[affiliate.status]}>
+              {statuses[affiliate.status]}
             </Badge>
-          </Field>
+          </AdminField>
 
-          <Field label={commissionRate.value}>
+          <AdminField label={commissionRate.value}>
             {affiliate.commissionRate}%
-          </Field>
+          </AdminField>
 
-          <Field label={commissionType.value}>
-            <span className="capitalize">
-              {affiliate.commissionType.replace('_', ' ')}
-            </span>
-          </Field>
+          <AdminField label={commissionType.value}>
+            {commissionTypes[affiliate.commissionType]}
+          </AdminField>
 
           {affiliate.stripeAccountId && (
-            <Field label={stripeAccount.value}>
+            <AdminField label={stripeAccount.value}>
               <CopyToClipboard text={affiliate.stripeAccountId} size={10}>
                 <span className="font-mono text-xs">
                   {affiliate.stripeAccountId}
                 </span>
               </CopyToClipboard>
-            </Field>
+            </AdminField>
           )}
 
-          <Field label={created.value}>
+          <AdminField label={created.value}>
             {affiliate.createdAt ? formatDate(affiliate.createdAt) : '—'}
-          </Field>
+          </AdminField>
 
-          <Field label={updated.value}>
+          <AdminField label={updated.value}>
             {affiliate.updatedAt ? formatDate(affiliate.updatedAt) : '—'}
-          </Field>
-        </div>
-      </Container>
-
-      <Container
-        roundedSize="3xl"
-        padding="xl"
-        border
-        borderColor="neutral"
-        className="w-full"
-      >
-        <div className="flex flex-col gap-6">
-          {canToggleStatus && (
-            <div className="flex justify-end">
-              {affiliate.status === 'suspended' ? (
-                <Button
-                  label={enable.value}
-                  color="text"
-                  isLoading={isUpdatingStatus}
-                  onClick={() =>
-                    updateStatus({ id: affiliateId, status: 'active' })
-                  }
-                >
-                  {enable}
-                </Button>
-              ) : (
-                <Button
-                  label={suspend.value}
-                  color="text"
-                  variant="outline"
-                  isLoading={isUpdatingStatus}
-                  onClick={() =>
-                    updateStatus({ id: affiliateId, status: 'suspended' })
-                  }
-                >
-                  {suspend}
-                </Button>
-              )}
-            </div>
-          )}
+          </AdminField>
         </div>
       </Container>
 
@@ -232,10 +206,12 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
           <Select
             key={selectKey}
             disabled={isAttaching}
-            onValueChange={async (promoId) => {
-              await updatePromoCode({ id: promoId, affiliateId });
-              setSelectKey((k) => k + 1);
-            }}
+            onValueChange={(promoId) =>
+              updatePromoCode(
+                { id: promoId, affiliateId },
+                { onSettled: () => setSelectKey((key) => key + 1) }
+              )
+            }
           >
             <Select.Trigger>
               <Select.Value placeholder={addPromoCode.value} />
@@ -249,12 +225,10 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
                 unattachedCodes.map((promo) => (
                   <Select.Item key={promo.id} value={promo.id}>
                     <span className="font-mono font-medium">{promo.code}</span>
-                    <span className="ms-2 text-xs text-neutral/60">
-                      {promo.discountType === 'percentage'
-                        ? `${promo.discountValue}%`
-                        : `$${promo.discountValue}`}
+                    <span className="ms-2 text-xs text-neutral">
+                      {formatDiscount(promo)}
                       {promo.expiresAt &&
-                        ` · exp ${formatDate(promo.expiresAt)}`}
+                        ` · ${expires({ date: formatDate(promo.expiresAt) }).value}`}
                     </span>
                   </Select.Item>
                 ))
@@ -263,7 +237,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
           </Select>
 
           {attachedCodes.length === 0 ? (
-            <p className="text-sm text-neutral/60">{noPromoCodesYet}</p>
+            <p className="text-sm text-neutral">{noPromoCodesYet}</p>
           ) : (
             <div className="flex flex-col gap-2">
               {attachedCodes.map((promo) => (
@@ -282,13 +256,11 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
                       color={promo.active ? 'success' : 'neutral'}
                       className="text-xs"
                     >
-                      {promo.discountType === 'percentage'
-                        ? `${promo.discountValue}%`
-                        : `$${promo.discountValue}`}
+                      {formatDiscount(promo)}
                     </Badge>
                     {promo.expiresAt && (
-                      <span className="text-xs text-neutral/60">
-                        exp {formatDate(promo.expiresAt)}
+                      <span className="text-xs text-neutral">
+                        {expires({ date: formatDate(promo.expiresAt) })}
                       </span>
                     )}
                   </div>
@@ -296,13 +268,12 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
                     label={detachPromoCode.value}
                     color="text"
                     variant="outline"
-                    className="h-auto p-2"
+                    size="icon-md"
+                    Icon={Unlink}
                     onClick={() =>
                       updatePromoCode({ id: promo.id, affiliateId: null })
                     }
-                  >
-                    <Unlink className="size-5" />
-                  </Button>
+                  />
                 </div>
               ))}
             </div>

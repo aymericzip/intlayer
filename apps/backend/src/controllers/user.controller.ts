@@ -1,4 +1,7 @@
-import type { UserRoutes } from '@intlayer/backend-contract/user';
+import type {
+  GetUserActivityResult,
+  UserRoutes,
+} from '@intlayer/backend-contract/user';
 import { logger } from '@logger';
 import { sendEmail } from '@services/email.service';
 import * as userService from '@services/user.service';
@@ -7,6 +10,8 @@ import {
   uploadUserAvatar,
   validateAvatarUpload,
 } from '@services/user/avatarUpload.service';
+import { getUserActivity as findUserActivity } from '@services/user/userActivity.service';
+import { mapActivityToAPI } from '@utils/activity';
 import { getAuthSingleton } from '@utils/auth/getAuth';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { type AppError, ErrorHandler } from '@utils/errors';
@@ -231,6 +236,29 @@ export const getUserById = async (
 
     const formattedUser = mapUserToAPI(user);
     const responseData = formatResponse<UserAPI>({ data: formattedUser });
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Recent activity of a user. Admins only.
+ */
+export const getUserActivity = async (
+  request: ContractRequest<UserRoutes['getUserActivity']>,
+  reply: FastifyReply
+): Promise<void> => {
+  if (!request.session?.roles?.includes('admin')) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
+  try {
+    const activity = await findUserActivity(request.params.userId);
+    const responseData: GetUserActivityResult = formatResponse({
+      data: mapActivityToAPI(activity),
+    });
 
     return reply.send(responseData);
   } catch (error) {

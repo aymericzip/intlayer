@@ -16,11 +16,11 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
-import { ListPagination } from '#components/ListPagination/ListPagination';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
+import { AdminListPagination } from '../AdminListPagination';
 import { DiscussionAdminDetail } from './DiscussionAdminDetail';
 
 /** Latest discussions first. */
@@ -301,7 +301,7 @@ export const DiscussionsAdminPageContent: FC = () => {
 
   return (
     <div className="flex flex-1 flex-col items-center p-4">
-      <div className="flex size-full flex-col gap-4">
+      <div className="flex size-full flex-1 flex-col gap-4">
         <div className="mb-4 space-y-4">
           <SearchInput
             placeholder={searchPlaceholder.value}
@@ -326,7 +326,7 @@ export const DiscussionsAdminPageContent: FC = () => {
           onRowClick={(row) => setDiscussionId(String(row.original.id))}
         />
 
-        <ListPagination
+        <AdminListPagination
           page={params.page}
           pageSize={params.pageSize}
           totalItems={discussionsResponse?.total_items ?? 0}

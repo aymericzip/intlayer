@@ -4,6 +4,7 @@ import type { ResponseData } from '@intlayer/backend-contract/responseData';
 import type {
   CreateUserBody,
   CreateUserResult,
+  GetUserActivityResult,
   GetUserByEmailParams,
   GetUserByEmailResult,
   GetUserByIdParams,
@@ -44,6 +45,7 @@ const userEndpoints = {
   updateUser: { method: 'PUT', path: '/' },
   createUser: { method: 'POST', path: '/' },
   getUserById: { method: 'GET', path: '/:userId' },
+  getUserActivity: { method: 'GET', path: '/:userId/activity' },
   getUserByEmail: { method: 'GET', path: '/email/:email' },
   deleteUser: { method: 'DELETE', path: '/:userId' },
   verifyEmailStatusSSE: { method: 'GET', path: '/verify-email-status/:userId' },
@@ -94,6 +96,24 @@ export const getUserAPI = (
       {
         cache: 'no-store',
       }
+    );
+
+  /**
+   * Retrieves the recent activity of a user. Admins only.
+   * @param userId - User ID.
+   * @returns Counters and latest events of the user.
+   */
+  const getUserActivity = async (
+    userId: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetUserActivityResult>(
+      buildRouteURL(backendURL, userGroup, userEndpoints.getUserActivity, {
+        userId,
+      }),
+      authAPIOptions,
+      otherOptions,
+      { cache: 'no-store' }
     );
 
   /**
@@ -231,6 +251,7 @@ export const getUserAPI = (
     createUser,
     getUsers,
     getUserById,
+    getUserActivity,
     getUserByEmail,
     updateUser,
     deleteUser,

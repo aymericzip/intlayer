@@ -13,7 +13,6 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
-import { ListPagination } from '#components/ListPagination/ListPagination';
 import { DeleteSelectionButton } from '#components/RowSelection/DeleteSelectionButton';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
@@ -21,6 +20,7 @@ import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
+import { AdminListPagination } from '../AdminListPagination';
 
 export const OrganizationsAdminPageContent: FC = () => {
   const formatDate = useDate();
@@ -183,7 +183,7 @@ export const OrganizationsAdminPageContent: FC = () => {
           }
         />
 
-        <ListPagination
+        <AdminListPagination
           page={params.page}
           pageSize={params.pageSize}
           totalItems={organizationsResponse?.total_items ?? 0}

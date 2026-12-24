@@ -34,6 +34,17 @@ export const useGetUserById = (userId: string) => {
   });
 };
 
+/** Admin only: recent activity of a user. */
+export const useGetUserActivity = (userId: string) => {
+  const userAPI = useUserAPI();
+
+  return useAppQuery({
+    queryKey: ['users', userId, 'activity'],
+    queryFn: () => userAPI.getUserActivity(userId),
+    requireUser: true,
+  });
+};
+
 export const useCreateUser = () => {
   const userAPI = useUserAPI();
 

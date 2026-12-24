@@ -21,6 +21,53 @@ export const paginationQueryShape = {
 /** Date serialized by `JSON.stringify` (ISO 8601). */
 export const dateTimeSchema = z.string();
 
+/** Kind of trace left on the platform. */
+export const activityTypeSchema = z.enum([
+  'signIn',
+  'cliLogin',
+  'accessKey',
+  'project',
+  'dictionary',
+  'tag',
+  'flag',
+  'experiment',
+  'databaseTable',
+  'asset',
+  'discussion',
+]);
+
+/** One trace left on the platform, for the admins. */
+export const activityEventSchema = z.object({
+  type: activityTypeSchema,
+  /** For the resources only: a sign-in has none. */
+  action: z.optional(z.enum(['created', 'updated'])),
+  date: dateTimeSchema,
+  /** Name, key or title of the resource. */
+  label: z.optional(z.string()),
+  projectName: z.optional(z.string()),
+  /** Who did it, when known: updates do not store their author. */
+  userName: z.optional(z.string()),
+});
+
+/** Recent activity of a project, or of every project of an organization. */
+export const workspaceActivitySchema = z.object({
+  /** Latest known trace, within a day for the sessions. */
+  lastActiveAt: z.nullable(dateTimeSchema),
+  /** Members seen in the last 30 days. */
+  activeMemberCount: z.number(),
+  projectCount: z.number(),
+  dictionaryCount: z.number(),
+  discussionCount: z.number(),
+  /** AI calls of the last 30 days. */
+  aiRequestCount: z.number(),
+  /** Latest traces, newest first. */
+  events: z.array(activityEventSchema),
+});
+
+export type ActivityType = z.output<typeof activityTypeSchema>;
+export type ActivityEventAPI = z.output<typeof activityEventSchema>;
+export type WorkspaceActivityAPI = z.output<typeof workspaceActivitySchema>;
+
 /**
  * String narrowed to a type owned by another package (ex: `Locale` from
  * `@intlayer/types`), without duplicating its values. Validated and

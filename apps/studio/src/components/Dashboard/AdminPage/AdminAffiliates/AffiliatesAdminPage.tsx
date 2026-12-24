@@ -16,12 +16,17 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { SendInvitationModal } from '#components/AffiliatePage/SendInvitationModal';
 import { Link } from '#components/Link/Link';
-import { ListPagination } from '#components/ListPagination/ListPagination';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import { DataTableContainer } from '../../DictionaryListDashboard/DataTableElements';
+import {
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeaderCell,
+  DataTableStaticRow,
+} from '../../DictionaryListDashboard/DataTableElements';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
+import { AdminListPagination } from '../AdminListPagination';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   pending: 'neutral',
@@ -35,6 +40,7 @@ const INVITATIONS_PARAMS = { page: 1, pageSize: 100 };
 const PendingInvitationsSection: FC = () => {
   const formatDate = useDate();
   const content = useIntlayer('affiliates-admin-page');
+  const { commissionTypes } = useIntlayer('affiliate-terms');
   const { data: invitationsData } =
     useGetAffiliateInvitations(INVITATIONS_PARAMS);
   const invitations = useMemo(
@@ -55,58 +61,45 @@ const PendingInvitationsSection: FC = () => {
       <DataTableContainer>
         <thead>
           <tr>
-            <th className="px-4 py-3 text-start font-medium whitespace-nowrap text-neutral">
-              {content.id}
-            </th>
-            <th className="px-4 py-3 text-start font-medium whitespace-nowrap text-neutral">
-              {content.email}
-            </th>
-            <th className="px-4 py-3 text-start font-medium whitespace-nowrap text-neutral">
-              {content.commission}
-            </th>
-            <th className="px-4 py-3 text-start font-medium whitespace-nowrap text-neutral">
-              {content.status}
-            </th>
-            <th className="px-4 py-3 text-start font-medium whitespace-nowrap text-neutral">
-              {content.created}
-            </th>
+            <DataTableHeaderCell>{content.id}</DataTableHeaderCell>
+            <DataTableHeaderCell>{content.email}</DataTableHeaderCell>
+            <DataTableHeaderCell>{content.commission}</DataTableHeaderCell>
+            <DataTableHeaderCell>{content.status}</DataTableHeaderCell>
+            <DataTableHeaderCell>{content.created}</DataTableHeaderCell>
           </tr>
         </thead>
         <tbody>
           {invitations.map((inv) => (
-            <tr
-              key={inv.id}
-              className="rounded-xl border-b border-card whitespace-nowrap transition-colors"
-            >
-              <td className="px-4 py-3 whitespace-nowrap">
+            <DataTableStaticRow key={inv.id}>
+              <DataTableCell>
                 <CopyToClipboard text={inv.id} size={10}>
                   <span className="font-mono text-sm">
                     ...{inv.id.slice(-5)}
                   </span>
                 </CopyToClipboard>
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
-                <span className="text-sm text-neutral/80">{inv.email}</span>
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
+              </DataTableCell>
+              <DataTableCell>
+                <span className="text-sm text-neutral">{inv.email}</span>
+              </DataTableCell>
+              <DataTableCell>
                 <span className="text-sm">
                   {inv.commissionRate}%{' '}
-                  <span className="text-xs text-neutral/50">
-                    ({inv.commissionType})
+                  <span className="text-xs text-neutral">
+                    ({commissionTypes[inv.commissionType]})
                   </span>
                 </span>
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
+              </DataTableCell>
+              <DataTableCell>
                 <Badge variant="outline" className="opacity-80" color="neutral">
                   {content.invitationSent}
                 </Badge>
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
+              </DataTableCell>
+              <DataTableCell>
                 <span className="text-sm text-neutral-500 dark:text-neutral-400">
                   {inv.createdAt ? formatDate(inv.createdAt) : '—'}
                 </span>
-              </td>
-            </tr>
+              </DataTableCell>
+            </DataTableStaticRow>
           ))}
         </tbody>
       </DataTableContainer>
@@ -117,6 +110,7 @@ const PendingInvitationsSection: FC = () => {
 export const AffiliatesAdminPage: FC = () => {
   const formatDate = useDate();
   const content = useIntlayer('affiliates-admin-page');
+  const { statuses, commissionTypes } = useIntlayer('affiliate-terms');
 
   const { params, setParam, setParams } =
     useSearchParamState(ADMIN_LIST_PARAMS);
@@ -166,10 +160,10 @@ export const AffiliatesAdminPage: FC = () => {
       cell: ({ row }) => (
         <Badge
           variant="outline"
-          className="capitalize opacity-80"
+          className="opacity-80"
           color={STATUS_COLOR[row.original.status]}
         >
-          {row.original.status}
+          {statuses[row.original.status]}
         </Badge>
       ),
     },
@@ -179,8 +173,8 @@ export const AffiliatesAdminPage: FC = () => {
       cell: ({ row }) => (
         <span className="text-sm">
           {row.original.commissionRate}%{' '}
-          <span className="text-xs text-neutral/50">
-            ({row.original.commissionType})
+          <span className="text-xs text-neutral">
+            ({commissionTypes[row.original.commissionType]})
           </span>
         </span>
       ),
@@ -255,7 +249,7 @@ export const AffiliatesAdminPage: FC = () => {
           }
         />
 
-        <ListPagination
+        <AdminListPagination
           page={params.page}
           pageSize={params.pageSize}
           totalItems={affiliatesData?.total_items ?? 0}

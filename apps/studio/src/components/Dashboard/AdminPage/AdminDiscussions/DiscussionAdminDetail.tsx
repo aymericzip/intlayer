@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { MessagesList } from '#components/ChatBot/MessagesList';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 type DiscussionAdminDetailProps = {
   discussionId?: string;
@@ -46,11 +47,9 @@ export const DiscussionAdminDetail: FC<DiscussionAdminDetailProps> = ({
   }));
 
   return (
-    <div className="flex h-175 w-full flex-col">
+    <div className="flex h-[70dvh] max-h-175 w-full flex-col">
       {messages.length === 0 && !isPending ? (
-        <div className="p-6 text-neutral-500 dark:text-neutral-400">
-          {noDiscussionFound}
-        </div>
+        <EmptyState size="sm" glyph="message" title={noDiscussionFound} />
       ) : (
         <MessagesList
           storedPrompt={messages}

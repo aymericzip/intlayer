@@ -1,7 +1,6 @@
 import { useDeleteUser, useGetUserById } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
-import { toast } from '@intlayer/design-system/toaster';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DangerZoneCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
@@ -21,8 +20,7 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
     refetch,
   } = useGetUserById(userId);
   const { mutateAsync: deleteUser, isPending: isDeleting } = useDeleteUser();
-  const { errorMessages, deleteSection, successMessages, userNotFound } =
-    useIntlayer('user-delete-action');
+  const { deleteSection, userNotFound } = useIntlayer('user-delete-action');
 
   const user = userResponse?.data;
 
@@ -32,18 +30,9 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
     try {
       await deleteUser(user.id);
 
-      toast({
-        title: successMessages.userDeleted.value,
-        variant: 'success',
-      });
-
       navigate({ to: App_Admin_Users_Path });
-    } catch (deletionError) {
-      toast({
-        title: errorMessages.deleteError.value,
-        description: (deletionError as Error).message,
-        variant: 'error',
-      });
+    } catch {
+      // Already toasted by the query provider
     } finally {
       setIsDeleteModalOpen(false);
     }

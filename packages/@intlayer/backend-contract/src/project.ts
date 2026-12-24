@@ -8,6 +8,8 @@ import {
   repeatableQueryValueSchema,
   typedStringSchema,
   typedValueSchema,
+  type WorkspaceActivityAPI,
+  workspaceActivitySchema,
 } from './common';
 import {
   defineRoute,
@@ -499,6 +501,15 @@ export const projectContract = defineRouteGroup({
         },
       },
     }),
+    getProjectActivity: defineRoute({
+      method: 'GET',
+      path: '/:projectId/activity',
+      summary: 'Admin only: recent activity of any project',
+      schemas: {
+        params: projectIdParamsSchema,
+        response: { 200: responseDataSchema(workspaceActivitySchema) },
+      },
+    }),
     deleteProjectByIdAdmin: defineRoute({
       method: 'DELETE',
       path: '/:projectId/admin',
@@ -515,6 +526,8 @@ export const projectContract = defineRouteGroup({
       schemas: {
         params: z.object({ userId: objectIdSchema }),
         body: z.object({
+          /** Admin only: another project than the selected one. */
+          projectId: z.optional(objectIdSchema),
           allowedEnvironmentIds: allowedEnvironmentIdsSchema,
           allowedLocales: allowedLocalesSchema,
         }),
@@ -589,6 +602,7 @@ export type TriggerWebhookResult = ResponseData<
 >;
 export type GetCIConfigurationResult = ResponseData<CIStatus>;
 export type PushCIConfigurationResult = ResponseData<{ success: boolean }>;
+export type GetProjectActivityResult = ResponseData<WorkspaceActivityAPI>;
 export type DeleteProjectByIdAdminResult = ResponseData<ProjectAPI>;
 export type UpdateMemberAccessParams = RouteParams<
   ProjectRoutes['updateMemberAccess']

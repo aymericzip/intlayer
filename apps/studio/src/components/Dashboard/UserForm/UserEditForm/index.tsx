@@ -15,6 +15,8 @@ import { EmptyState } from '#components/EmptyState/EmptyState';
 import { PageError } from '#components/PageStates/PageStates';
 import { useUserEditSchema } from '../../AdminPage/AdminUsers/useUserEditSchema';
 import { UserEditSkeleton } from '../UserEditSkeleton';
+import { UserAccessActions } from './UserAccessActions';
+import { UserActivity } from './UserActivity';
 import { UserDates } from './UserDates';
 import { UserFormFields } from './UserFormFields';
 import { UserHeader } from './UserHeader';
@@ -29,7 +31,9 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
     refetch,
   } = useGetUserById(userId);
 
-  const { data: organizationsResponse } = useGetOrganizations();
+  const { data: organizationsResponse } = useGetOrganizations({
+    fetchAll: 'true',
+  });
   const organizations = organizationsResponse?.data ?? [];
 
   const updateUserMutation = useUpdateUser();
@@ -39,13 +43,8 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
   const UserEditSchema = useUserEditSchema();
   const form = useForm(UserEditSchema);
 
-  const {
-    formLabels,
-    errorMessages,
-    successMessages,
-    updateError,
-    userNotFound,
-  } = useIntlayer('user-edit-form');
+  const { formLabels, errorMessages, userNotFound } =
+    useIntlayer('user-edit-form');
 
   const user: UserAPI | undefined = userResponse?.data ?? undefined;
 
@@ -148,18 +147,8 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
       }
 
       initialOrganizationIds.current = newOrgIds;
-
-      toast({
-        title: successMessages.userUpdated.value,
-        variant: 'success',
-      });
-    } catch (error) {
-      console.error(updateError.value, error);
-      toast({
-        title: errorMessages.updateError.value,
-        description: (error as Error).message,
-        variant: 'error',
-      });
+    } catch {
+      // Already toasted by the query provider
     }
   };
 
@@ -218,6 +207,8 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
         <Container roundedSize="3xl" padding="md" border borderColor="neutral">
           <UserDates user={user} />
         </Container>
+        <UserActivity userId={user.id} />
+        <UserAccessActions user={user} />
       </div>
     </div>
   ) : (

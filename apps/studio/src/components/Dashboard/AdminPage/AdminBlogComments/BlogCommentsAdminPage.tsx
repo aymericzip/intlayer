@@ -33,10 +33,10 @@ import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { FilterPills } from '#components/Filters/FilterPills';
 import { Link } from '#components/Link/Link';
-import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
 import { Skeleton, SkeletonPanel, SkeletonText } from '#components/Skeleton';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { AdminListPagination } from '../AdminListPagination';
 
 /** Status tabs, in display order (`all` lists every comment). */
 const STATUS_FILTERS = [
@@ -405,14 +405,13 @@ export const BlogCommentsAdminPageContent: FC = () => {
         </ul>
       )}
 
-      <ListPagination
+      <AdminListPagination
         page={params.page}
         pageSize={params.pageSize}
         totalItems={commentsResponse?.total_items ?? 0}
         totalPages={commentsResponse?.total_pages ?? 1}
         onPageChange={(page) => setParam('page', page)}
         onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-        className="pt-4"
       />
     </div>
   );

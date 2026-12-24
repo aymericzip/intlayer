@@ -34,6 +34,8 @@ type DataTableProps<TData extends RowData> = {
   gridClassName?: string;
   /** Classes of the table, merged over the default spacing. */
   className?: string;
+  /** Classes of the frame around the table, merged over its side margins. */
+  frameClassName?: string;
 };
 
 const DataTableComponent = <TData extends RowData>({
@@ -46,6 +48,7 @@ const DataTableComponent = <TData extends RowData>({
   renderCard,
   gridClassName,
   className,
+  frameClassName,
 }: DataTableProps<TData>) => {
   const notifyScroll = useDashboardScroll();
 
@@ -92,7 +95,12 @@ const DataTableComponent = <TData extends RowData>({
         </ResponsiveCardGrid>
       ) : (
         // `shrink-0`: a clipped flex child would shrink and hide the last rows
-        <div className="mx-10 shrink-0 overflow-hidden rounded-lg border border-neutral/20 bg-card/20">
+        <div
+          className={cn(
+            'mx-10 shrink-0 overflow-hidden rounded-lg border border-neutral/20 bg-card/20',
+            frameClassName
+          )}
+        >
           <div className="overflow-x-auto">
             <Table
               className={cn(

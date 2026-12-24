@@ -187,6 +187,18 @@ export const useDeleteProject = () => {
   });
 };
 
+/** Admin only: recent activity of any project. */
+export const useGetProjectActivity = (projectId: string) => {
+  const projectAPI = useProjectAPI();
+
+  return useAppQuery({
+    queryKey: ['projects', projectId, 'activity'],
+    queryFn: ({ signal }) =>
+      projectAPI.getProjectActivity(projectId, { signal }),
+    requireUser: true,
+  });
+};
+
 export const useDeleteProjectById = () => {
   const projectAPI = useProjectAPI();
 

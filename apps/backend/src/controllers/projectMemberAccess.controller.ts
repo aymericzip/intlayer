@@ -27,7 +27,8 @@ export type UpdateMemberAccessResult =
 
 /**
  * Updates granular access constraints for a project member.
- * Requires project:write on the current project.
+ * Requires project:write on the current project. An admin may target another
+ * project with `projectId`.
  */
 export const updateMemberAccess = async (
   request: FastifyRequest<{
@@ -38,13 +39,14 @@ export const updateMemberAccess = async (
 ): Promise<void> => {
   const { user, project, roles } = request.session || {};
   const { userId } = request.params;
-  const { allowedEnvironmentIds, allowedLocales } = request.body;
+  const { projectId, allowedEnvironmentIds, allowedLocales } = request.body;
+  const targetProjectId = projectId ?? project?.id;
 
   if (!user) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
   }
 
-  if (!project) {
+  if (!targetProjectId) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'PROJECT_NOT_DEFINED'
@@ -55,20 +57,26 @@ export const updateMemberAccess = async (
     return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
   }
 
+  const isOtherProject = String(targetProjectId) !== String(project?.id);
+
+  if (isOtherProject && !roles?.includes('admin')) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
   if (
     !hasPermission(
       roles || [],
       'project:write'
     )({
       ...request.session,
-      targetProjectIds: [project.id],
+      targetProjectIds: [targetProjectId],
     })
   ) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
   try {
-    const projectDoc = await ProjectModel.findById(project.id);
+    const projectDoc = await ProjectModel.findById(targetProjectId);
 
     if (!projectDoc) {
       return ErrorHandler.handleGenericErrorResponse(

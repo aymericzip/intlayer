@@ -47,7 +47,7 @@ export const AdminDataTable = <TData extends RowData>({
       table={table}
       isPending={isPending}
       onRowClick={onRowClick}
-      className="px-0"
+      frameClassName="mx-0"
       emptyState={
         onReset ? (
           <NoResults title={emptyTitle} onReset={onReset} />

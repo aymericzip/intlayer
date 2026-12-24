@@ -18,28 +18,28 @@ export const UserHeader: FC<UserHeaderProps> = ({ user }) => {
       padding="md"
       border
       borderColor="neutral"
-      className="relative flex items-center gap-4"
+      className="flex-row items-center gap-4"
     >
       <Avatar
         isLoggedIn={true}
         isLoading={false}
-        className="h-16 w-16"
-        fullname={user.email}
+        className="size-16 shrink-0"
+        fullname={user.name || user.email}
+        src={user.image ?? undefined}
       />
-      <div className="flex-1">
-        <h2 className="text-xl font-semibold text-text">
-          {user.name ?? user.email}
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-xl font-semibold text-text">
+          {user.name || user.email}
         </h2>
-        <p className="text-neutral">{user.email}</p>
-
-        <Badge
-          variant="outline"
-          className="absolute inset-e-10 top-3"
-          color={user.emailVerified ? 'text' : 'error'}
-        >
-          {user.emailVerified ? statusLabels.verified : statusLabels.pending}
-        </Badge>
+        <p className="truncate text-neutral">{user.email}</p>
       </div>
+      <Badge
+        variant="outline"
+        className="shrink-0 self-start"
+        color={user.emailVerified ? 'text' : 'error'}
+      >
+        {user.emailVerified ? statusLabels.verified : statusLabels.pending}
+      </Badge>
     </Container>
   );
 };

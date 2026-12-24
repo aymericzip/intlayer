@@ -6,6 +6,7 @@ import type {
   AddOrganizationMemberResult,
   AddOrganizationResult,
   DeleteOrganizationResult,
+  GetOrganizationActivityResult,
   GetOrganizationsParams,
   GetOrganizationsResult,
   OrganizationRoutes,
@@ -36,6 +37,7 @@ const organizationGroup = {
  */
 const organizationEndpoints = {
   getOrganizations: { method: 'GET', path: '/' },
+  getOrganizationActivity: { method: 'GET', path: '/:organizationId/activity' },
   addOrganization: { method: 'POST', path: '/' },
   updateOrganization: { method: 'PUT', path: '/' },
   updateOrganizationMailerConfig: { method: 'PUT', path: '/mailer-config' },
@@ -301,8 +303,29 @@ export const getOrganizationAPI = (
       }
     );
 
+  /**
+   * Retrieves the recent activity of any organization. Admins only.
+   * @param organizationId - Organization ID.
+   */
+  const getOrganizationActivity = async (
+    organizationId: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetOrganizationActivityResult>(
+      buildRouteURL(
+        backendURL,
+        organizationGroup,
+        organizationEndpoints.getOrganizationActivity,
+        { organizationId }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { cache: 'no-store' }
+    );
+
   return {
     getOrganizations,
+    getOrganizationActivity,
     addOrganization,
     addOrganizationMember,
     updateOrganization,

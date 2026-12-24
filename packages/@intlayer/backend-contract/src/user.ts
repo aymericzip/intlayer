@@ -1,5 +1,6 @@
 import { z } from 'zod/mini';
 import {
+  activityEventSchema,
   dateTimeSchema,
   objectIdSchema,
   paginationQueryShape,
@@ -48,6 +49,22 @@ export const userSchema = z.looseObject({
 });
 
 export type UserAPI = z.output<typeof userSchema>;
+
+/** Recent use of the platform by a user, for the admins. */
+export const userActivitySchema = z.object({
+  /** Latest known trace, within a day for the sessions. */
+  lastActiveAt: z.nullable(dateTimeSchema),
+  activeSessionCount: z.number(),
+  /** Projects the user is a member of. */
+  projectCount: z.number(),
+  /** Dictionaries created by the user. */
+  dictionaryCount: z.number(),
+  discussionCount: z.number(),
+  /** Latest traces, newest first. */
+  events: z.array(activityEventSchema),
+});
+
+export type UserActivityAPI = z.output<typeof userActivitySchema>;
 
 const userIdParamsSchema = z.object({ userId: objectIdSchema });
 
@@ -132,6 +149,15 @@ export const userContract = defineRouteGroup({
         response: { 200: responseDataSchema(userSchema) },
       },
     }),
+    getUserActivity: defineRoute({
+      method: 'GET',
+      path: '/:userId/activity',
+      summary: 'Admin only: recent activity of a user',
+      schemas: {
+        params: userIdParamsSchema,
+        response: { 200: responseDataSchema(userActivitySchema) },
+      },
+    }),
     getUserByEmail: defineRoute({
       method: 'GET',
       path: '/email/:email',
@@ -181,6 +207,7 @@ export type CreateUserBody = RouteBodyInput<UserRoutes['createUser']>;
 export type CreateUserResult = ResponseData<UserAPI>;
 export type GetUserByIdParams = RouteParams<UserRoutes['getUserById']>;
 export type GetUserByIdResult = ResponseData<UserAPI>;
+export type GetUserActivityResult = ResponseData<UserActivityAPI>;
 export type GetUserByEmailParams = RouteParams<UserRoutes['getUserByEmail']>;
 export type GetUserByEmailResult = ResponseData<UserAPI>;
 export type DeleteUserParams = RouteParams<UserRoutes['deleteUser']>;

@@ -82,9 +82,20 @@ export const getProjectFiltersAndPagination = (
   }
 
   if (membersIds) {
+    const isMember = { $in: ensureArrayQueryFilter(membersIds) };
+
+    // Viewers are only listed in `viewersIds`. In `$and`: the search uses `$or`
     filters = {
       ...filters,
-      membersIds: { $in: ensureArrayQueryFilter(membersIds) },
+      $and: [
+        {
+          $or: [
+            { membersIds: isMember },
+            { adminsIds: isMember },
+            { viewersIds: isMember },
+          ],
+        },
+      ],
     };
   }
 

@@ -8,8 +8,8 @@ import {
   App_Admin_PromoCodes_Path,
   App_Admin_Scans_Path,
   App_Admin_Users_Path,
-  Marketplace_Admin_Reviewers,
 } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
@@ -18,7 +18,6 @@ import {
   Building2,
   FolderOpen,
   HandCoins,
-  Languages,
   MessageCircle,
   MessagesSquare,
   ScanSearch,
@@ -94,14 +93,6 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
       label: navigation.management.promoCodes.label.value,
       title: navigation.management.promoCodes.title,
     },
-    {
-      key: 'reviewers',
-      // Reviewer applications are managed in the marketplace app
-      href: Marketplace_Admin_Reviewers,
-      icon: Languages,
-      label: navigation.management.reviewers.label.value,
-      title: navigation.management.reviewers.title,
-    },
   ];
 
   const isActiveRoute = (href: string) => {
@@ -119,7 +110,7 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
       color="text"
       variant="invisible-link"
       roundedSize="2xl"
-      className="relative flex items-center px-3 py-2 transition-colors aria-[current]:bg-current/0!"
+      className="relative flex shrink-0 items-center px-3 py-2 transition-colors aria-[current]:bg-current/0!"
       aria-label={item.label}
     >
       <item.icon className="size-4 min-w-4 shrink-0" />
@@ -130,20 +121,25 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
   ));
 
   return (
-    <nav aria-label={adminSectionNavigation.value} className="relative ms-auto">
+    <nav
+      aria-label={adminSectionNavigation.value}
+      className="relative max-w-full min-w-0"
+    >
       <Container
-        className={cn('m-auto flex w-auto self-start p-4', className)}
+        className={cn('flex w-full p-4', className)}
         roundedSize="none"
         transparency="full"
       >
-        <TabSelector
-          selectedChoice={selectedChoice}
-          tabs={tabs}
-          hoverable
-          color="text"
-          orientation="horizontal"
-          className="gap-1"
-        />
+        <ScrollFade orientation="horizontal">
+          <TabSelector
+            selectedChoice={selectedChoice}
+            tabs={tabs}
+            hoverable
+            color="text"
+            orientation="horizontal"
+            className="w-max gap-1"
+          />
+        </ScrollFade>
       </Container>
     </nav>
   );

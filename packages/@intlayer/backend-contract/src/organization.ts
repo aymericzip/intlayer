@@ -4,6 +4,8 @@ import {
   objectIdSchema,
   paginationQueryShape,
   repeatableQueryValueSchema,
+  type WorkspaceActivityAPI,
+  workspaceActivitySchema,
 } from './common';
 import {
   defineRoute,
@@ -244,6 +246,15 @@ export const organizationContract = defineRouteGroup({
         response: { 200: responseDataSchema(z.null()) },
       },
     }),
+    getOrganizationActivity: defineRoute({
+      method: 'GET',
+      path: '/:organizationId/activity',
+      summary: 'Admin only: recent activity of any organization',
+      schemas: {
+        params: organizationIdParamsSchema,
+        response: { 200: responseDataSchema(workspaceActivitySchema) },
+      },
+    }),
     deleteOrganizationByIdAdmin: defineRoute({
       method: 'DELETE',
       path: '/:organizationId/admin',
@@ -306,6 +317,7 @@ export type DeleteOrganizationResult = ResponseData<OrganizationAPI>;
 export type DeleteOrganizationByIdAdminParams = RouteParams<
   OrganizationRoutes['deleteOrganizationByIdAdmin']
 >;
+export type GetOrganizationActivityResult = ResponseData<WorkspaceActivityAPI>;
 export type DeleteOrganizationByIdAdminResult = ResponseData<OrganizationAPI>;
 export type SelectOrganizationParam = RouteParams<
   OrganizationRoutes['selectOrganization']

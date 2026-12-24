@@ -26,6 +26,7 @@ import { UserEditForm } from '../../UserForm/UserEditForm';
 import { UserEditSkeleton } from '../../UserForm/UserEditSkeleton';
 
 type ProjectAccessFormProps = {
+  projectId: string;
   userId: string;
   existingAccess: ProjectMemberGranularAccessAPI | undefined;
   environments: { id: string; name: string; isDefault?: boolean }[];
@@ -35,6 +36,7 @@ type ProjectAccessFormProps = {
 
 /** Mounted with the opened modal, so each opening starts from the saved access. */
 const ProjectAccessForm: FC<ProjectAccessFormProps> = ({
+  projectId,
   userId,
   existingAccess,
   environments,
@@ -77,6 +79,7 @@ const ProjectAccessForm: FC<ProjectAccessFormProps> = ({
     updateMemberAccess(
       {
         userId,
+        projectId,
         allowedEnvironmentIds: restrictEnvironments ? selectedEnvIds : null,
         allowedLocales: restrictLocales ? selectedLocales : null,
       },
@@ -203,7 +206,11 @@ const isMember = (project: ProjectAPI, userId: string): boolean =>
 
 const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
   const content = useIntlayer('user-admin-detail-page');
-  const { data: projectsData, isPending: isLoadingProjects } = useGetProjects();
+  const { data: projectsData, isPending: isLoadingProjects } = useGetProjects(
+    // Every project, not only those of the admin's organization
+    { fetchAll: 'true', membersIds: [userId] },
+    { enabled: true }
+  );
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
 
   const projects = ((projectsData as GetProjectsResult)?.data ?? []).filter(
@@ -266,6 +273,7 @@ const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
             >
               {activeProjectId === projectIdStr && (
                 <ProjectAccessForm
+                  projectId={projectIdStr}
                   userId={userId}
                   existingAccess={accessEntry}
                   environments={environments}
@@ -326,7 +334,7 @@ export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4 pb-10">
         <UserEditSkeleton />
       </div>
     );
@@ -340,7 +348,7 @@ export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
   }
 
   return (
-    <div className="m-auto flex w-full max-w-6xl flex-col items-center justify-center gap-8">
+    <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-8 p-4 pb-10">
       <UserEditForm userId={userId} />
       <ProjectAccessSection userId={userId} />
       <UserDeleteAction userId={userId} />

@@ -22,6 +22,7 @@ import {
   refreshAccessKey,
 } from '@controllers/projectAccessKey.controller';
 import { updateMemberAccess } from '@controllers/projectMemberAccess.controller';
+import { getProjectActivity } from '@controllers/workspaceActivity.controller';
 import { projectContract } from '@intlayer/backend-contract/project';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
 import type { FastifyInstance } from 'fastify';
@@ -31,6 +32,7 @@ export const projectRoute = projectContract.prefix;
 export const projectRouter = async (fastify: FastifyInstance) => {
   registerContractRoutes(fastify, projectContract, {
     getProjects,
+    getProjectActivity,
     getProjectInsights,
     getProjectDeletionImpact,
     addProject,
