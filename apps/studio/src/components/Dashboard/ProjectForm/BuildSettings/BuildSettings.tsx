@@ -16,7 +16,6 @@ import {
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
-import { H3, H4 } from '@intlayer/design-system/headers';
 import {
   CheckCircle,
   Pencil,
@@ -25,12 +24,17 @@ import {
   Trash,
   Webhook as WebhookIcon,
   XCircle,
-  Zap,
 } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import {
+  SettingsActions,
+  SettingsHeader,
+  SettingsRow,
+  SettingsRows,
+} from '../../SettingsSectionLayout';
 import { CIWorkflowModal } from './CIWorkflowModal';
 import { WebhookModal } from './WebhookModal';
 
@@ -56,12 +60,12 @@ const WebhookItem: FC<WebhookItemProps> = ({
       roundedSize="2xl"
       border={true}
       background="none"
-      borderColor="text"
-      className="flex-row justify-between px-6 py-2"
+      borderColor="neutral"
+      className="flex-row justify-between px-4 py-3"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span className="truncate font-semibold">{webhook.name}</span>
+          <span className="truncate text-sm font-medium">{webhook.name}</span>
           {webhook.enabled ? (
             <span className="flex items-center gap-1 rounded-full bg-text/10 px-2 py-0.5 text-xs font-medium text-text">
               <CheckCircle size={12} /> {webhooksSection.list.enabled}
@@ -229,46 +233,36 @@ export const BuildSettings: FC = () => {
     <>
       <Form
         onSubmitSuccess={handleSaveAll}
-        className="flex w-full flex-col gap-8"
+        className="flex w-full flex-col gap-6"
         form={form}
       >
-        <div className="mb-2 flex items-center gap-2">
-          <Zap className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
+        <SettingsHeader title={title} />
 
-        {/* Git Provider Integration Section */}
-        <Container
-          roundedSize="2xl"
-          border={true}
-          borderColor="text"
-          className="flex flex-col gap-4 px-6 py-4"
-        >
-          <div className="flex gap-4">
-            <div className="flex flex-1 flex-col gap-1">
-              <H4 className="capitalize">
+        <SettingsRows>
+          <SettingsRow
+            title={
+              <span className="capitalize">
                 {provider
                   ? gitProviderSection.title({ provider })
                   : gitProviderSection.noProvider}
-              </H4>
-              <p className="max-w-md text-sm text-neutral">
-                {gitProviderSection.description}
-              </p>
-            </div>
-            <div className="flex-0">
+              </span>
+            }
+            description={gitProviderSection.description}
+            control={
               <FormSwitchSelector
                 name="autoTriggerBuilds"
                 disabled={!isProjectAdmin || !provider}
                 color="text"
                 size="sm"
               />
-            </div>
-          </div>
-
-          {provider && (
-            <div className="mt-2 flex flex-wrap justify-end gap-2 pt-4">
+            }
+          >
+            {provider && (
               <Button
+                variant="outline"
                 color="text"
+                size="sm"
+                className="mt-3 self-start"
                 label={gitProviderSection.configureCIButton.ariaLabel.value}
                 onClick={handleCheckCI}
                 disabled={isLoadingCI}
@@ -276,96 +270,74 @@ export const BuildSettings: FC = () => {
               >
                 {gitProviderSection.configureCIButton.text}
               </Button>
-            </div>
-          )}
-        </Container>
-
-        {/* Commit CMS edits back to the codebase */}
-        <Container
-          roundedSize="2xl"
-          border={true}
-          borderColor="text"
-          className="flex flex-col gap-4 px-6 py-4"
-        >
-          <div className="flex gap-4">
-            <div className="flex flex-1 flex-col gap-1">
-              <H4>{autoCommitSection.title}</H4>
-              <p className="max-w-md text-sm text-neutral">
-                {autoCommitSection.description}
-              </p>
-            </div>
-            <div className="flex-0">
+            )}
+          </SettingsRow>
+          {/* Commit CMS edits back to the codebase */}
+          <SettingsRow
+            title={autoCommitSection.title}
+            description={autoCommitSection.description}
+            control={
               <FormSwitchSelector
                 name="autoCommitDictionaries"
                 disabled={!isProjectAdmin || !provider}
                 color="text"
                 size="sm"
               />
-            </div>
-          </div>
-        </Container>
-
-        {/* Component code sent to the AI as translation context */}
-        <Container
-          roundedSize="2xl"
-          border={true}
-          borderColor="text"
-          className="flex flex-col gap-4 px-6 py-4"
-        >
-          <div className="flex gap-4">
-            <div className="flex flex-1 flex-col gap-1">
-              <H4>{componentContextSection.title}</H4>
-              <p className="max-w-md text-sm text-neutral">
-                {componentContextSection.description}
-              </p>
-            </div>
-            <div className="flex-0">
+            }
+          />
+          {/* Component code sent to the AI as translation context */}
+          <SettingsRow
+            title={componentContextSection.title}
+            description={componentContextSection.description}
+            control={
               <FormSwitchSelector
                 name="includeComponentContext"
                 disabled={!isProjectAdmin || !provider}
                 color="text"
                 size="sm"
               />
-            </div>
-          </div>
-        </Container>
+            }
+          />
+        </SettingsRows>
 
         {/* Webhooks List Section */}
         <div className="flex flex-col gap-4">
-          <div className="flex gap-4">
-            <div className="flex flex-1 flex-col gap-1">
-              <H4>{webhooksSection.title}</H4>
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+            <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
+              <h4 className="text-sm font-medium text-text">
+                {webhooksSection.title}
+              </h4>
               <p className="text-sm text-neutral">
                 {webhooksSection.description}
               </p>
             </div>
-          </div>
-          <div className="ms-auto flex flex-0 gap-2">
-            <Button
-              variant="outline"
-              color="text"
-              size="sm"
-              label={webhooksSection.triggerAllButton.ariaLabel.value}
-              onClick={() => triggerBuild(undefined)}
-              disabled={
-                !isProjectAdmin || isBuilding || webhooksList.length === 0
-              }
-              isLoading={isBuilding}
-              Icon={Play}
-            >
-              {webhooksSection.triggerAllButton.text}
-            </Button>
-            <Button
-              variant="default"
-              label={webhooksSection.addButton.ariaLabel.value}
-              onClick={handleOpenAdd}
-              disabled={!isProjectAdmin}
-              Icon={Plus}
-              color="text"
-              size="sm"
-            >
-              {webhooksSection.addButton.text}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                color="text"
+                size="sm"
+                label={webhooksSection.triggerAllButton.ariaLabel.value}
+                onClick={() => triggerBuild(undefined)}
+                disabled={
+                  !isProjectAdmin || isBuilding || webhooksList.length === 0
+                }
+                isLoading={isBuilding}
+                Icon={Play}
+              >
+                {webhooksSection.triggerAllButton.text}
+              </Button>
+              <Button
+                variant="default"
+                label={webhooksSection.addButton.ariaLabel.value}
+                onClick={handleOpenAdd}
+                disabled={!isProjectAdmin}
+                Icon={Plus}
+                color="text"
+                size="sm"
+              >
+                {webhooksSection.addButton.text}
+              </Button>
+            </div>
           </div>
 
           {/* List Display */}
@@ -393,7 +365,7 @@ export const BuildSettings: FC = () => {
 
         {/* Global Save Button */}
         {isProjectAdmin && (
-          <div className="flex justify-end border-t border-dotted border-neutral/30 p-3">
+          <SettingsActions>
             <FormButton
               type="submit"
               label={saveButton.ariaLabel.value}
@@ -404,7 +376,7 @@ export const BuildSettings: FC = () => {
             >
               {saveButton.text}
             </FormButton>
-          </div>
+          </SettingsActions>
         )}
       </Form>
 

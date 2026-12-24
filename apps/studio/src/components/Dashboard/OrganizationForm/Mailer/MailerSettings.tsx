@@ -13,12 +13,12 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { H3, H4 } from '@intlayer/design-system/headers';
+import { H4 } from '@intlayer/design-system/headers';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
-import { Mail } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { SettingsActions, SettingsHeader } from '../../SettingsSectionLayout';
 
 /**
  * Builds the mailer configuration form schema.
@@ -158,24 +158,21 @@ export const MailerSettings: FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <div className="mb-2 flex items-center gap-2">
-          <Mail className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
-        <p className="dark:text-neutral-dark text-sm text-neutral">
-          {description}
-        </p>
-      </div>
+      <SettingsHeader title={title} description={description} />
 
       <Form
         toolName="updateOrganizationMailer"
         toolDescription="Fill the settings of the email provider (Resend or SMTP) that sends the emails of the organization. The user reviews and saves them."
         onSubmitSuccess={onSubmitSuccess}
-        className="size-full"
+        className="w-full"
         form={form}
       >
-        <Container border borderColor="text" className="p-4" roundedSize="2xl">
+        <Container
+          border
+          borderColor="neutral"
+          className="p-4"
+          roundedSize="2xl"
+        >
           <FormCheckbox
             name="isActive"
             toolParamDescription="Whether the organization sends emails through its own provider."
@@ -222,7 +219,7 @@ export const MailerSettings: FC = () => {
             {provider === 'resend' && (
               <Container
                 border
-                borderColor="text"
+                borderColor="neutral"
                 className="p-4"
                 roundedSize="2xl"
               >
@@ -245,7 +242,7 @@ export const MailerSettings: FC = () => {
             {provider === 'smtp' && (
               <Container
                 border
-                borderColor="text"
+                borderColor="neutral"
                 className="flex flex-col gap-4 p-4"
                 roundedSize="2xl"
               >
@@ -295,16 +292,17 @@ export const MailerSettings: FC = () => {
           </div>
         </MaxHeightSmoother>
 
-        <FormButton
-          className="mt-6 w-full"
-          type="submit"
-          color="text"
-          disabled={!isOrganizationAdmin}
-          isLoading={isPending}
-          label={saveButton.ariaLabel.value}
-        >
-          {saveButton.text}
-        </FormButton>
+        <SettingsActions>
+          <FormButton
+            type="submit"
+            color="text"
+            disabled={!isOrganizationAdmin}
+            isLoading={isPending}
+            label={saveButton.ariaLabel.value}
+          >
+            {saveButton.text}
+          </FormButton>
+        </SettingsActions>
       </Form>
     </div>
   );

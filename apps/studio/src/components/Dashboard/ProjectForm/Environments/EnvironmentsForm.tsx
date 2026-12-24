@@ -12,16 +12,16 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
-import { Container } from '@intlayer/design-system/container';
 import { FormButton } from '@intlayer/design-system/form';
 import { Checkbox, Input, Radio } from '@intlayer/design-system/input';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Select } from '@intlayer/design-system/select';
 import { Tag } from '@intlayer/design-system/tag';
-import { ArrowRight, Layers, Plus, Trash2 } from 'lucide-react';
+import { cn } from '@intlayer/design-system/utils';
+import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SettingsHeader, SettingsRows } from '../../SettingsSectionLayout';
 
 const PRODUCTION_SENTINEL_ID = 'production';
 
@@ -91,10 +91,14 @@ export const EnvironmentsForm: FC = () => {
 
   const isSelecting = isSelectingEnvironment || isResettingToProduction;
 
+  // The default environment comes first. It has an id of its own once stored in
+  // the project, but the session can also refer to it with none.
+  const [defaultEntry] = environmentEntries;
   const activeEntryId =
     activeEnvironment && !activeEnvironment.isDefault
       ? String(activeEnvironment.id)
-      : PRODUCTION_SENTINEL_ID;
+      : defaultEntry.id;
+  const hasSeveralEnvironments = environmentEntries.length > 1;
 
   const [newEnvironmentName, setNewEnvironmentName] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -114,9 +118,15 @@ export const EnvironmentsForm: FC = () => {
       session.permissions.includes('databaseRecord:write')) ??
     false;
 
+  const toggleAddForm = () => {
+    setShowAddForm((isShown) => !isShown);
+    setNewEnvironmentName('');
+    setValidationError(null);
+  };
+
   const handleSelectEntry = (entry: EnvironmentEntry) => {
     if (entry.id === activeEntryId || isSelecting) return;
-    if (entry.isDefault || entry.id === PRODUCTION_SENTINEL_ID) {
+    if (entry.isDefault) {
       resetToProduction();
     } else {
       selectEnvironment(entry.id);
@@ -188,54 +198,89 @@ export const EnvironmentsForm: FC = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Layers className="size-5" />
-        <h3 className="text-base font-semibold">{content.title}</h3>
-      </div>
+      <SettingsHeader
+        title={content.title}
+        actions={
+          <>
+            {hasSeveralEnvironments && (
+              <Button
+                variant="hoverable"
+                color="text"
+                size="sm"
+                Icon={ArrowRight}
+                label={content.migrateModal.migrateContentButton.value}
+                onClick={() =>
+                  setMigrateModal({
+                    sourceId: defaultEntry.id,
+                    targetId: environmentEntries[1].id,
+                  })
+                }
+                disabled={!isProjectAdmin}
+              >
+                {content.migrateModal.title}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              color="text"
+              size="sm"
+              Icon={Plus}
+              label={content.addButton.label.value}
+              aria-expanded={showAddForm}
+              onClick={toggleAddForm}
+              disabled={!isProjectAdmin}
+            >
+              {content.addButton.label}
+            </Button>
+          </>
+        }
+      />
 
-      <div className="flex flex-col gap-2">
+      <SettingsRows>
         {environmentEntries.map((entry) => {
           const isActive = entry.id === activeEntryId;
+          const name = (
+            <>
+              <span className="text-sm font-medium">{entry.name}</span>
+              {entry.isDefault && (
+                <Tag roundedSize="full" size="xs">
+                  {content.defaultBadge}
+                </Tag>
+              )}
+            </>
+          );
+
           return (
-            <Container
+            <div
               key={entry.id}
-              background="none"
-              border
-              borderColor="neutral"
-              roundedSize="2xl"
-              padding="sm"
-              className="flex-row items-center justify-between"
+              className="flex min-h-12 items-center justify-between gap-3 py-2"
             >
-              <PopoverStatic identifier={`env-popover-${entry.id}`}>
-                <button
-                  type="button"
-                  className="flex cursor-pointer items-center gap-3"
-                  onClick={() => handleSelectEntry(entry)}
-                  disabled={isSelecting}
+              {/* A single environment leaves nothing to switch to */}
+              {hasSeveralEnvironments ? (
+                <label
+                  className={cn(
+                    'flex min-w-0 flex-1 items-center gap-3',
+                    !isActive && 'cursor-pointer'
+                  )}
+                  title={
+                    isActive
+                      ? undefined
+                      : content.switchButton({ name: entry.name }).value
+                  }
                 >
                   <Radio
                     name="active-environment"
                     color="text"
                     size="sm"
                     checked={isActive}
-                    readOnly
-                    aria-label={
-                      content.switchButton({ name: entry.name }).value
-                    }
+                    onChange={() => handleSelectEntry(entry)}
+                    disabled={isSelecting}
                   />
-                  <span className="text-sm font-medium">{entry.name}</span>
-                  {entry.isDefault && (
-                    <Tag roundedSize="full" size="sm">
-                      {content.defaultBadge}
-                    </Tag>
-                  )}
-                </button>
-                <PopoverStatic.Detail identifier={`env-popover-${entry.id}`}>
-                  <span className="p-2 text-xs text-nowrap">
-                    {content.switchButton({ name: entry.name })}
-                  </span>
-                </PopoverStatic.Detail>
-              </PopoverStatic>
+                  {name}
+                </label>
+              ) : (
+                <div className="flex min-w-0 items-center gap-3">{name}</div>
+              )}
 
               {!entry.isDefault && (
                 <Button
@@ -249,10 +294,10 @@ export const EnvironmentsForm: FC = () => {
                   disabled={!isProjectAdmin || isDeleting}
                 />
               )}
-            </Container>
+            </div>
           );
         })}
-      </div>
+      </SettingsRows>
 
       <ConfirmModal
         isOpen={environmentToDelete !== null}
@@ -298,61 +343,9 @@ export const EnvironmentsForm: FC = () => {
               {validationError}
             </span>
           )}
-          <Container
-            className="my-2 bg-text/90 text-text-opposite"
-            roundedSize="xl"
-            border
-            borderColor="neutral"
-            padding="sm"
-          >
-            {content.matches}
-          </Container>
+          <div className="text-xs text-neutral">{content.matches}</div>
         </div>
       )}
-
-      <div className="flex w-full gap-2">
-        {environmentEntries.length >= 2 && (
-          <Button
-            variant="outline"
-            color="text"
-            size="sm"
-            Icon={ArrowRight}
-            label={content.migrateModal.migrateContentButton.value}
-            onClick={() =>
-              setMigrateModal({
-                sourceId: PRODUCTION_SENTINEL_ID,
-                targetId:
-                  environmentEntries.find((e) => !e.isDefault)?.id ?? '',
-              })
-            }
-            className="grow"
-            disabled={!isProjectAdmin}
-          >
-            {content.migrateModal.title}
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          color="text"
-          size="sm"
-          Icon={Plus}
-          label={content.addButton.label.value}
-          onClick={() =>
-            setShowAddForm((prev) => {
-              const next = !prev;
-              if (next) {
-                setNewEnvironmentName('');
-                setValidationError(null);
-              }
-              return next;
-            })
-          }
-          className="grow"
-          disabled={!isProjectAdmin}
-        >
-          {content.addButton.label}
-        </Button>
-      </div>
 
       <Modal
         isOpen={!!migrateModal}

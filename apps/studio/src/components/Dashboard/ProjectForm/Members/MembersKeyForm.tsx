@@ -13,13 +13,12 @@ import {
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
-import { H3 } from '@intlayer/design-system/headers';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import type { Locale } from '@intlayer/types/allLocales';
-import { SlidersHorizontal, UserPlus, Users } from 'lucide-react';
+import { SlidersHorizontal, UserPlus } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -30,6 +29,7 @@ import {
 } from '#components/Dashboard/Members/MembersTable';
 import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
+import { SettingsHeader } from '../../SettingsSectionLayout';
 
 /* ──────────────────────────────────────────────────────────────────────────
    MemberDetailView — env/locale pickers for a single member
@@ -426,23 +426,17 @@ export const MembersForm: FC = () => {
         </Modal>
       )}
 
-      <div className="mb-6 flex items-center gap-2">
-        <Users className="size-5" />
-        <H3 className="mb-0">{title}</H3>
-        <span className="text-sm text-neutral tabular-nums">
-          {members.length}
-        </span>
-      </div>
+      <SettingsHeader title={title} count={members.length} className="mb-6" />
 
       <div className="flex flex-col gap-8">
         {isProjectAdmin && (
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <h4 className="text-sm font-semibold">{addMemberTitle}</h4>
-              <p className="text-xs text-neutral">{addMemberDescription}</p>
+              <h4 className="text-sm font-medium">{addMemberTitle}</h4>
+              <p className="text-sm text-neutral">{addMemberDescription}</p>
             </div>
             {availableUsers.length === 0 && !isLoadingUsers ? (
-              <p className="text-xs text-neutral">{noAvailableMembers}</p>
+              <p className="text-sm text-neutral">{noAvailableMembers}</p>
             ) : (
               <div className="flex flex-row flex-wrap items-center gap-2">
                 <Select<string>

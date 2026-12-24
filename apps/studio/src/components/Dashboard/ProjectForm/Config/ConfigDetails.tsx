@@ -5,7 +5,6 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { H3, H4, H5 } from '@intlayer/design-system/headers';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
@@ -14,7 +13,13 @@ import { useMutation } from '@tanstack/react-query';
 import { createDefu } from 'defu';
 import { getLocaleName, type Locale } from 'intlayer';
 import { GitBranch, Pencil, SlidersHorizontal, Upload } from 'lucide-react';
-import { type FC, useRef, useState } from 'react';
+import {
+  type FC,
+  type PropsWithChildren,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
@@ -22,6 +27,7 @@ import {
   PUSH_CONFIGURATION_COMMAND,
 } from '#components/EmptyState/SetupSteps';
 import { Link } from '#components/Link/Link';
+import { SettingsDetail, SettingsHeader } from '../../SettingsSectionLayout';
 import { parseConfigContent } from '../RepositoryLink/parseConfigContent';
 import { ConfigEditionForm } from './ConfigEditionForm';
 import { ConfigFilePreviewModal } from './ConfigFilePreviewModal';
@@ -33,6 +39,18 @@ const defu = createDefu((obj, key, value) => {
     return true;
   }
 });
+
+type ConfigSectionProps = PropsWithChildren<{ title: ReactNode }>;
+
+/** Group of read-only values of the configuration. */
+const ConfigSection: FC<ConfigSectionProps> = ({ title, children }) => (
+  <section className="flex flex-col gap-3">
+    <h4 className="text-sm font-medium text-text">{title}</h4>
+    <dl className="divide-y divide-neutral/20 border-t border-neutral/20">
+      {children}
+    </dl>
+  </section>
+);
 
 type ConfigDetailsProps = {
   projectConfig?: ProjectConfiguration;
@@ -113,10 +131,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
   if (!projectConfig) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="mb-8 flex items-center gap-2">
-          <SlidersHorizontal className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
+        <SettingsHeader title={title} />
 
         <EmptyState
           size="sm"
@@ -140,82 +155,82 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
     );
   }
 
+  const { internationalization, editor, ai } = projectConfig;
+  const notSet = (
+    <span className="text-neutral">{aiSection.apiKey.notConfigured}</span>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div className="mb-2 flex items-center gap-2">
-          <SlidersHorizontal className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
-        {isProjectAdmin && projectConfig && (
-          <div className="flex items-center gap-1">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".ts,.js,.mjs,.cjs,.json"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <PopoverStatic identifier="config-upload">
-              <Button
-                variant="hoverable"
-                size="icon-md"
-                color="text"
-                Icon={Upload}
-                label={uploadFileButton.ariaLabel.value}
-                isLoading={isParsingConfig}
-                onClick={() => fileInputRef.current?.click()}
+    <div className="flex w-full flex-col gap-8">
+      <SettingsHeader
+        title={title}
+        actions={
+          isProjectAdmin && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".ts,.js,.mjs,.cjs,.json"
+                className="hidden"
+                onChange={handleFileChange}
               />
-              <PopoverStatic.Detail identifier="config-upload" xAlign="end">
-                <Container padding="sm" roundedSize="xl">
-                  <span className="text-nowrap">
-                    {uploadFileButton.popover}
-                  </span>
-                </Container>
-              </PopoverStatic.Detail>
-            </PopoverStatic>
+              <PopoverStatic identifier="config-upload">
+                <Button
+                  variant="hoverable"
+                  size="icon-md"
+                  color="text"
+                  Icon={Upload}
+                  label={uploadFileButton.ariaLabel.value}
+                  isLoading={isParsingConfig}
+                  onClick={() => fileInputRef.current?.click()}
+                />
+                <PopoverStatic.Detail identifier="config-upload" xAlign="end">
+                  <Container padding="sm" roundedSize="xl">
+                    <span className="text-nowrap">
+                      {uploadFileButton.popover}
+                    </span>
+                  </Container>
+                </PopoverStatic.Detail>
+              </PopoverStatic>
 
-            <PopoverStatic identifier="config-import-repo">
-              <Button
-                variant="hoverable"
-                size="icon-md"
-                color="text"
-                Icon={GitBranch}
-                label={loadFromRepoButton.ariaLabel.value}
-                onClick={() => setIsImportFlowOpen(true)}
-              />
-              <PopoverStatic.Detail
-                identifier="config-import-repo"
-                xAlign="end"
-              >
-                <Container padding="sm" roundedSize="xl">
-                  <span className="text-nowrap">
-                    {loadFromRepoButton.popover}
-                  </span>
-                </Container>
-              </PopoverStatic.Detail>
-            </PopoverStatic>
+              <PopoverStatic identifier="config-import-repo">
+                <Button
+                  variant="hoverable"
+                  size="icon-md"
+                  color="text"
+                  Icon={GitBranch}
+                  label={loadFromRepoButton.ariaLabel.value}
+                  onClick={() => setIsImportFlowOpen(true)}
+                />
+                <PopoverStatic.Detail
+                  identifier="config-import-repo"
+                  xAlign="end"
+                >
+                  <Container padding="sm" roundedSize="xl">
+                    <span className="text-nowrap">
+                      {loadFromRepoButton.popover}
+                    </span>
+                  </Container>
+                </PopoverStatic.Detail>
+              </PopoverStatic>
 
-            <PopoverStatic identifier="config-edit">
               <Button
-                variant="hoverable"
-                size="icon-md"
+                variant="outline"
+                size="sm"
                 color="text"
                 Icon={Pencil}
+                className="ms-2"
                 label={editButton.ariaLabel.value}
                 onClick={() => setIsEditModalOpen(true)}
-              />
-              <PopoverStatic.Detail identifier="config-edit" xAlign="end">
-                <Container padding="sm" roundedSize="xl">
-                  <span className="text-nowrap">{editButton.popover}</span>
-                </Container>
-              </PopoverStatic.Detail>
-            </PopoverStatic>
-          </div>
-        )}
-      </div>
+              >
+                {editButton.popover}
+              </Button>
+            </>
+          )
+        }
+      />
 
-      {isProjectAdmin && projectConfig && (
+      {isProjectAdmin && (
         <>
           <ConfigEditionForm
             projectConfig={projectConfig}
@@ -237,143 +252,83 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
         </>
       )}
 
-      <div className="flex flex-col gap-6">
-        <div>
-          <div className="flex flex-col gap-1">
-            <H4>{i18nSection.title}</H4>
-            <p className="text-xs text-neutral">{i18nSection.description}</p>
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto]">
-            <div className="flex flex-col gap-2">
-              <H5>{i18nSection.localeListTitle}</H5>
-              <div className="flex flex-row flex-wrap gap-2">
-                {projectConfig.internationalization?.locales?.map(
-                  (localeEl) => (
-                    <Tag key={localeEl} size="sm">
-                      {getLocaleName(localeEl as Locale, locale)}
-                    </Tag>
-                  )
-                )}
-              </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <H5>{i18nSection.defaultLocaleTitle}</H5>
-              {projectConfig.internationalization?.defaultLocale && (
-                <div className="flex">
-                  <Tag size="sm">
-                    {getLocaleName(
-                      projectConfig.internationalization.defaultLocale,
-                      locale
-                    )}
+      <ConfigSection title={i18nSection.title}>
+        <SettingsDetail label={i18nSection.defaultLocaleTitle}>
+          {internationalization?.defaultLocale
+            ? getLocaleName(internationalization.defaultLocale, locale)
+            : notSet}
+        </SettingsDetail>
+        <SettingsDetail label={i18nSection.localeListTitle}>
+          {internationalization?.locales?.length ? (
+            <ul className="flex flex-wrap gap-1.5">
+              {internationalization.locales.map((availableLocale) => (
+                <li key={availableLocale}>
+                  <Tag size="xs" roundedSize="full">
+                    {getLocaleName(availableLocale as Locale, locale)}
                   </Tag>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            notSet
+          )}
+        </SettingsDetail>
+      </ConfigSection>
 
-        <hr className="border-dotted border-neutral/20" />
+      <ConfigSection title={editorSection.title}>
+        <SettingsDetail label={editorSection.applicationURL.title}>
+          {editor?.applicationURL ? (
+            <Link
+              to={editor.applicationURL}
+              label={editorSection.applicationURL.label.value}
+              color="text"
+            >
+              <bdi dir="ltr">{editor.applicationURL}</bdi>
+            </Link>
+          ) : (
+            notSet
+          )}
+        </SettingsDetail>
+        <SettingsDetail label={editorSection.cmsURL.title}>
+          {editor?.cmsURL ? (
+            <Link
+              to={editor.cmsURL}
+              label={editorSection.cmsURL.label.value}
+              color="text"
+            >
+              <bdi dir="ltr">{editor.cmsURL}</bdi>
+            </Link>
+          ) : (
+            notSet
+          )}
+        </SettingsDetail>
+      </ConfigSection>
 
-        <div>
-          <div className="flex flex-col gap-1">
-            <H4>{editorSection.title}</H4>
-            <p className="text-xs text-neutral">{editorSection.description}</p>
-          </div>
-          <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-            <div className="flex flex-col gap-2">
-              <H5>{editorSection.applicationURL.title}</H5>
-              <div className="flex">
-                <Tag size="sm">
-                  {projectConfig.editor?.applicationURL ? (
-                    <Link
-                      to={projectConfig.editor?.applicationURL}
-                      label={editorSection.applicationURL.label.value}
-                      color="text"
-                    >
-                      {projectConfig.editor?.applicationURL}
-                    </Link>
-                  ) : (
-                    '-'
-                  )}
-                </Tag>
-              </div>
-            </div>
+      {ai && (
+        <ConfigSection title={aiSection.title}>
+          <SettingsDetail label={aiSection.provider.title}>
+            {ai.provider ? String(ai.provider) : notSet}
+          </SettingsDetail>
+          <SettingsDetail label={aiSection.model.title}>
+            {ai.model ? <bdi dir="ltr">{String(ai.model)}</bdi> : notSet}
+          </SettingsDetail>
+          <SettingsDetail label={aiSection.apiKey.title}>
+            {ai.apiKey ? aiSection.apiKey.configured : notSet}
+          </SettingsDetail>
+          <SettingsDetail label={aiSection.applicationContext.title}>
+            {ai.applicationContext ? (
+              <p className="whitespace-pre-line">
+                {String(ai.applicationContext)}
+              </p>
+            ) : (
+              notSet
+            )}
+          </SettingsDetail>
+        </ConfigSection>
+      )}
 
-            <div className="flex flex-col gap-2">
-              <H5>{editorSection.cmsURL.title}</H5>
-              <div className="flex">
-                <Tag size="sm">
-                  {projectConfig.editor?.cmsURL ? (
-                    <Link
-                      to={projectConfig.editor?.cmsURL}
-                      label={editorSection.cmsURL.label.value}
-                      color="text"
-                    >
-                      {projectConfig.editor?.cmsURL}
-                    </Link>
-                  ) : (
-                    '-'
-                  )}
-                </Tag>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {projectConfig.ai && (
-          <>
-            <hr className="border-dotted border-neutral/20" />
-
-            <div>
-              <div className="flex flex-col gap-1">
-                <H4>{aiSection.title}</H4>
-                <p className="text-xs text-neutral">{aiSection.description}</p>
-              </div>
-              <div className="mt-4 flex flex-col gap-4">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="flex flex-col gap-2">
-                    <H5>{aiSection.provider.title}</H5>
-                    <div className="flex">
-                      <Tag size="sm">
-                        {String(projectConfig.ai.provider ?? '-')}
-                      </Tag>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <H5>{aiSection.model.title}</H5>
-                    <div className="flex">
-                      <Tag size="sm">
-                        {String(projectConfig.ai.model ?? '-')}
-                      </Tag>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <H5>{aiSection.apiKey.title}</H5>
-                    <div className="flex">
-                      <Tag size="sm">
-                        {projectConfig.ai.apiKey
-                          ? aiSection.apiKey.configured
-                          : aiSection.apiKey.notConfigured}
-                      </Tag>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <H5>{aiSection.applicationContext.title}</H5>
-                  <p className="text-neutral-dark text-sm dark:text-neutral">
-                    {(projectConfig.ai.applicationContext as string) || '-'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-      <div className="flex flex-col gap-2 rounded-lg bg-card p-4 text-sm">
-        <strong className="block text-neutral">{updateConfig.message}</strong>
+      <p className="text-sm text-neutral">
+        {updateConfig.message}{' '}
         <Link
           label={pushConfigDocLink.label.value}
           to={`${Website_Doc_IntlayerStudio}#using-studio`}
@@ -381,7 +336,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
         >
           {pushConfigDocLink.text}
         </Link>
-      </div>
+      </p>
     </div>
   );
 };

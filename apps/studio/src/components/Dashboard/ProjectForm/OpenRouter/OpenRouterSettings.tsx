@@ -3,7 +3,6 @@ import {
   usePushProjectConfiguration,
   useSession,
 } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
@@ -13,13 +12,18 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { H3, H4 } from '@intlayer/design-system/headers';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { AiProviders } from '@intlayer/types/config';
-import { Save, Waypoints } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import {
+  SettingsActions,
+  SettingsHeader,
+  SettingsRow,
+  SettingsRows,
+} from '../../SettingsSectionLayout';
 
 /**
  * Builds the validation schema for the OpenRouter settings form.
@@ -156,81 +160,64 @@ export const OpenRouterSettings: FC = () => {
       toolName="updateOpenRouterSettings"
       toolDescription="Fill the OpenRouter settings of the current project. The user reviews and saves them."
       onSubmitSuccess={handleSave}
-      className="flex w-full flex-col gap-8"
+      className="flex w-full flex-col gap-6"
       form={form}
     >
-      <div>
-        <div className="mb-2 flex items-center gap-2">
-          <Waypoints className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
-        <p className="dark:text-neutral-dark text-sm text-neutral">
-          {description}
-        </p>
-      </div>
+      <SettingsHeader title={title} description={description} />
 
-      <Container
-        roundedSize="2xl"
-        border
-        borderColor="text"
-        className="flex flex-col gap-4 px-6 py-4"
-      >
-        <div className="flex gap-4">
-          <div className="flex flex-1 flex-col gap-1">
-            <H4>{enableToggle.label}</H4>
-            <p className="max-w-md text-sm text-neutral">
-              {enableToggle.description}
-            </p>
-          </div>
-          <div className="flex-0">
+      <SettingsRows>
+        <SettingsRow
+          title={enableToggle.label}
+          description={enableToggle.description}
+          control={
             <FormSwitchSelector
               name="enabled"
               disabled={!isProjectAdmin}
               color="text"
               size="sm"
             />
-          </div>
-        </div>
+          }
+        >
+          <MaxHeightSmoother isHidden={!isEnabled}>
+            <div className="flex flex-col gap-4 px-1 pt-4">
+              <div>
+                <FormInputPassword
+                  name="apiKey"
+                  toolParamDescription="Leave empty: the user pastes this secret themselves."
+                  label={apiKeyContent.label.value}
+                  placeholder={apiKeyContent.placeholder.value}
+                  autoComplete="new-password"
+                  disabled={!isProjectAdmin}
+                />
+                {hasConfiguredKey && (
+                  <p className="mt-1 text-xs text-neutral">
+                    {apiKeyContent.configuredHint}
+                  </p>
+                )}
+              </div>
 
-        <MaxHeightSmoother isHidden={!isEnabled}>
-          <div className="flex flex-col gap-4 pt-2">
-            <div>
-              <FormInputPassword
-                name="apiKey"
-                toolParamDescription="Leave empty: the user pastes this secret themselves."
-                label={apiKeyContent.label.value}
-                placeholder={apiKeyContent.placeholder.value}
-                autoComplete="new-password"
+              <FormInput
+                name="model"
+                toolParamDescription="OpenRouter model identifier."
+                label={modelContent.label.value}
+                placeholder={modelContent.placeholder.value}
                 disabled={!isProjectAdmin}
               />
-              {hasConfiguredKey && (
-                <p className="dark:text-neutral-dark mt-1 text-xs text-neutral">
-                  {apiKeyContent.configuredHint}
-                </p>
-              )}
+
+              <FormInput
+                name="baseURL"
+                toolParamDescription="Base URL of the OpenRouter-compatible API."
+                label={baseURLContent.label.value}
+                placeholder={baseURLContent.placeholder.value}
+                disabled={!isProjectAdmin}
+              />
             </div>
-
-            <FormInput
-              name="model"
-              toolParamDescription="OpenRouter model identifier."
-              label={modelContent.label.value}
-              placeholder={modelContent.placeholder.value}
-              disabled={!isProjectAdmin}
-            />
-
-            <FormInput
-              name="baseURL"
-              toolParamDescription="Base URL of the OpenRouter-compatible API."
-              label={baseURLContent.label.value}
-              placeholder={baseURLContent.placeholder.value}
-              disabled={!isProjectAdmin}
-            />
-          </div>
-        </MaxHeightSmoother>
-      </Container>
+          </MaxHeightSmoother>
+        </SettingsRow>
+      </SettingsRows>
 
       {isProjectAdmin && (
-        <div className="flex justify-end border-t border-dotted border-neutral/30 pt-3">
+        <SettingsActions>
           <FormButton
             type="submit"
             label={saveButton.ariaLabel.value}
@@ -242,7 +229,7 @@ export const OpenRouterSettings: FC = () => {
           >
             {saveButton.text}
           </FormButton>
-        </div>
+        </SettingsActions>
       )}
     </Form>
   );

@@ -1,4 +1,11 @@
 export { DangerZoneCard, SettingsCard } from './SettingsCard';
+export {
+  SettingsActions,
+  SettingsDetail,
+  SettingsHeader,
+  SettingsRow,
+  SettingsRows,
+} from './SettingsHeader';
 export { SettingsSectionLayout } from './SettingsSectionLayout';
 export {
   getSettingsSections,

@@ -15,8 +15,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
-import { H3 } from '@intlayer/design-system/headers';
-import { UserPlus, Users } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -26,6 +25,7 @@ import {
   RoleSelect,
 } from '#components/Dashboard/Members/MembersTable';
 import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
+import { SettingsHeader } from '../../SettingsSectionLayout';
 import { RemoveMemberModal } from './RemoveMemberModal';
 import { useOrganizationNewMembersSchema } from './useNewMembersFormSchema';
 
@@ -164,20 +164,14 @@ export const MembersForm: FC = () => {
         onRemove={() => setMemberIdToRemove(undefined)}
       />
 
-      <div className="mb-6 flex items-center gap-2">
-        <Users className="size-5" />
-        <H3 className="mb-0">{title}</H3>
-        <span className="text-sm text-neutral tabular-nums">
-          {members.length}
-        </span>
-      </div>
+      <SettingsHeader title={title} count={members.length} className="mb-6" />
 
       <div className="flex flex-col gap-8">
         {isOrganizationAdmin && (
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <h4 className="text-sm font-semibold">{inviteTitle}</h4>
-              <p className="text-xs text-neutral">{inviteDescription}</p>
+              <h4 className="text-sm font-medium">{inviteTitle}</h4>
+              <p className="text-sm text-neutral">{inviteDescription}</p>
             </div>
             <Form
               toolName="createMemberInvitation"

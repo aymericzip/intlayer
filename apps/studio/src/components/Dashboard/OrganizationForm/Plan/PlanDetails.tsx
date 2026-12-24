@@ -2,13 +2,13 @@ import type { PlanAPI } from '@intlayer/backend-contract/organization';
 import { useCancelSubscription, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
-import { H3 } from '@intlayer/design-system/headers';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { ChevronsUp, CircleX, CreditCard, RotateCcw } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { SettingsHeader } from '../../SettingsSectionLayout';
 import { BillingModal } from './BillingModal';
 
 type PlanDetailsProps = {};
@@ -78,27 +78,28 @@ export const PlanDetails: FC<PlanDetailsProps> = () => {
         isSensitive
         isLoading={isDeleting}
       />
-      <div className="relative flex flex-col gap-2">
-        <div className="mb-5 flex items-center gap-2">
-          <CreditCard className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
-
-        <div className="absolute inset-e-0 top-0 flex flex-row gap-2">
-          <Tag color={getTypeTagColor(plan)} size="xs" border="none">
-            {plan?.type ?? 'FREE'}
-          </Tag>
-          {plan?.period && (
-            <Tag color="text" size="xs" border="none">
-              {plan?.period.toUpperCase()}
-            </Tag>
-          )}
-          {plan?.status && (
-            <Tag color={getStatusTagColor(plan)} size="xs" border="none">
-              {plan?.status.toUpperCase()}
-            </Tag>
-          )}
-        </div>
+      <div className="flex w-full flex-col gap-2">
+        <SettingsHeader
+          title={title}
+          className="mb-3"
+          actions={
+            <>
+              <Tag color={getTypeTagColor(plan)} size="xs" border="none">
+                {plan?.type ?? 'FREE'}
+              </Tag>
+              {plan?.period && (
+                <Tag color="text" size="xs" border="none">
+                  {plan?.period.toUpperCase()}
+                </Tag>
+              )}
+              {plan?.status && (
+                <Tag color={getStatusTagColor(plan)} size="xs" border="none">
+                  {plan?.status.toUpperCase()}
+                </Tag>
+              )}
+            </>
+          }
+        />
         {(!plan ||
           (plan?.type !== 'ENTERPRISE' && plan?.status === 'active')) && (
           <Button

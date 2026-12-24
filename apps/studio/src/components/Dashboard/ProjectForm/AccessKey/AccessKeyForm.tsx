@@ -4,20 +4,19 @@ import {
   useRefreshAccessKey,
   useSession,
 } from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { Form, FormButton, useForm } from '@intlayer/design-system/form';
-import { H3 } from '@intlayer/design-system/headers';
 import { HideShow } from '@intlayer/design-system/hide-show';
 import { Modal } from '@intlayer/design-system/modal';
-import { Key, KeyRound, RefreshCcw, Trash } from 'lucide-react';
+import { KeyRound, Plus, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { SettingsDetail, SettingsHeader } from '../../SettingsSectionLayout';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
-import { getAccessKeySchema } from './AccessKeyFormSchema';
 import { AccessKeyGrants } from './AccessKeyGrants';
 
 const AccessKeyItem: FC<{
@@ -37,6 +36,8 @@ const AccessKeyItem: FC<{
     useIntlayer('access-key-form');
 
   const isLoading = isDeleting || isRefreshing;
+  // Only the creator of the key receives its secret
+  const isSecretMasked = accessKey.clientSecret.endsWith('*');
 
   const handleDelete = () =>
     deleteAccessKey(accessKey.clientId, {
@@ -77,115 +78,87 @@ const AccessKeyItem: FC<{
         isConfirmDisabled={isLoading || !hasProjectWritePermission}
       />
       <Container
-        key={String(accessKey.id)}
-        roundedSize="4xl"
-        border={true}
-        borderColor="text"
+        roundedSize="2xl"
+        border
+        borderColor="neutral"
+        background="none"
         padding="md"
-        className="flex flex-col gap-3 max-md:m-auto"
+        className="flex flex-col gap-3"
       >
-        <div className="flex items-center justify-center px-3 pb-3">
-          <KeyRound className="size-5" size={16} />
-          <span className="m-auto ms-4 w-full text-center text-lg font-bold">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <h4 className="min-w-0 flex-1 basis-40 font-medium wrap-anywhere text-text">
             {accessKey.name}
-          </span>
-        </div>
-        <div className="flex pt-3">
-          <div className="flex w-full flex-col gap-4 pb-3">
-            <div className="flex flex-col gap-1">
-              <CopyToClipboard
-                text={accessKey.clientId}
-                className="text-sm font-bold text-wrap"
+          </h4>
+          {isOwnKey && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                label={labels.refreshButtonLabel.value}
+                color="text"
+                onClick={() => setIsUpdateModalOpen(true)}
+                Icon={RefreshCcw}
+                isLoading={isRefreshing}
+                disabled={isLoading || !hasProjectWritePermission}
               >
+                {labels.refreshButtonText}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                label={labels.deleteButtonLabel.value}
+                color="error"
+                onClick={() => setIsDeletionModalOpen(true)}
+                Icon={Trash}
+                isLoading={isDeleting}
+                disabled={isLoading || !hasProjectWritePermission}
+              >
+                {labels.deleteButtonText}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <dl className="divide-y divide-neutral/20 border-t border-neutral/20">
+          <SettingsDetail
+            label={
+              <CopyToClipboard text={accessKey.clientId}>
                 {labels.clientId}
               </CopyToClipboard>
-              <HideShow
-                text={accessKey.clientId}
-                visiblePrefixChars={6}
-                className="ms-1 p-1 text-sm text-neutral"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
+            }
+          >
+            <HideShow text={accessKey.clientId} visiblePrefixChars={6} />
+          </SettingsDetail>
+          <SettingsDetail
+            label={
               <CopyToClipboard
                 text={accessKey.clientSecret}
-                className="p-1 text-sm font-bold"
-                disable={accessKey.clientSecret.endsWith('*')}
+                disable={isSecretMasked}
               >
                 {labels.clientSecret}
               </CopyToClipboard>
-              {accessKey.clientSecret.endsWith('*') ? (
-                <span className="ms-1 p-1 text-sm break-all text-neutral">
-                  {accessKey.clientSecret}
-                </span>
-              ) : (
-                <HideShow
-                  text={accessKey.clientSecret}
-                  visiblePrefixChars={6}
-                  className="ms-1 p-1 text-sm text-neutral"
-                />
-              )}
-            </div>
-            <div>
-              <span className="text-sm font-bold text-wrap">
-                {rights.title}
-              </span>
-              <AccessKeyGrants
-                grants={accessKey.grants}
-                className="ms-1 text-xs text-neutral"
-              />
-            </div>
-            <div className="flex gap-3">
-              <div className="flex flex-1 flex-col gap-1">
-                <span className="text-sm font-bold text-wrap">
-                  {labels.addedOn}
-                </span>
-                <span className="ms-1 text-xs break-all text-neutral">
-                  {formatDate(accessKey.createdAt)}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-1">
-                <span className="text-sm font-bold text-wrap">
-                  {labels.expireOn}
-                </span>
-                <span className="ms-1 text-xs break-all text-neutral">
-                  {accessKey.expiresAt ? formatDate(accessKey.expiresAt) : '-'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-        {isOwnKey ? (
-          <div className="flex flex-wrap justify-end gap-3 max-sm:flex-col">
-            <FormButton
-              variant="outline"
-              label={labels.refreshButtonLabel.value}
-              color="text"
-              isFullWidth={false}
-              className="w-auto"
-              onClick={() => setIsUpdateModalOpen(true)}
-              Icon={RefreshCcw}
-              isLoading={isRefreshing}
-              disabled={isLoading || !hasProjectWritePermission}
-            >
-              {labels.refreshButtonText}
-            </FormButton>
-            <FormButton
-              variant="outline"
-              label={labels.deleteButtonLabel.value}
-              color="error"
-              isFullWidth={false}
-              className="w-auto"
-              onClick={() => setIsDeletionModalOpen(true)}
-              Icon={Trash}
-              isLoading={isDeleting}
-              disabled={isLoading || !hasProjectWritePermission}
-            >
-              {labels.deleteButtonText}
-            </FormButton>
-          </div>
-        ) : (
-          <p className="text-sm text-neutral">{otherMemberKey}</p>
-        )}
+            }
+          >
+            {isSecretMasked ? (
+              accessKey.clientSecret
+            ) : (
+              <HideShow text={accessKey.clientSecret} visiblePrefixChars={6} />
+            )}
+          </SettingsDetail>
+          <SettingsDetail label={rights.title}>
+            <AccessKeyGrants
+              grants={accessKey.grants}
+              className="flex flex-col gap-1"
+            />
+          </SettingsDetail>
+          <SettingsDetail label={labels.addedOn}>
+            {formatDate(accessKey.createdAt)}
+          </SettingsDetail>
+          <SettingsDetail label={labels.expireOn}>
+            {accessKey.expiresAt ? formatDate(accessKey.expiresAt) : '-'}
+          </SettingsDetail>
+        </dl>
+        {!isOwnKey && <p className="text-sm text-neutral">{otherMemberKey}</p>}
       </Container>
     </>
   );
@@ -197,8 +170,6 @@ export const AccessKeyForm: FC = () => {
   const hasProjectWritePermission =
     session?.permissions?.includes('project:write') ?? false;
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
-  const AccessKeyFormSchema = getAccessKeySchema();
-  const form = useForm(AccessKeyFormSchema);
   const {
     title,
     description,
@@ -208,7 +179,7 @@ export const AccessKeyForm: FC = () => {
     warningMessage,
   } = useIntlayer('access-key-form');
 
-  const nbAccessKeys = project?.oAuth2Access.length ?? 0;
+  const accessKeys = project?.oAuth2Access ?? [];
 
   return (
     <>
@@ -228,53 +199,46 @@ export const AccessKeyForm: FC = () => {
         />
       </Modal>
 
-      <Form
-        className="w-full flex-1"
-        onSubmitSuccess={() => Promise.resolve()}
-        form={form}
-      >
-        <div className="mb-2 flex items-center gap-2">
-          <Key className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
-        <span className="text-sm text-neutral">{description}</span>
-        {project?.oAuth2Access.map((accessKey) => (
-          <AccessKeyItem
-            key={String(accessKey.id)}
-            value={accessKey}
-            hasProjectWritePermission={hasProjectWritePermission}
-            isOwnKey={String(accessKey.userId) === String(session?.user?.id)}
-          />
-        ))}
-        {nbAccessKeys === 0 ? (
+      <div className="flex w-full flex-col gap-6">
+        <SettingsHeader
+          title={title}
+          description={description}
+          actions={
+            <Button
+              color="text"
+              size="sm"
+              Icon={Plus}
+              label={createAccessKey.label.value}
+              onClick={() => setIsCreationModalOpen(true)}
+              disabled={!hasProjectWritePermission}
+            >
+              {createAccessKey.text}
+            </Button>
+          }
+        />
+        {accessKeys.length === 0 ? (
           <EmptyState size="sm" Icon={KeyRound} title={noAccessKeys} />
         ) : (
           <>
-            <blockquote className="mb-6 flex flex-col gap-3 border-s-4 border-card ps-5 text-neutral">
-              <ul className="">
-                {tuto.map((el: (typeof tuto)[number]) => (
-                  <li key={el.value}>
-                    <span className="text-center text-sm text-neutral">
-                      {el}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </blockquote>
-            <span className="text-sm text-error">{warningMessage}</span>
+            {accessKeys.map((accessKey) => (
+              <AccessKeyItem
+                key={String(accessKey.id)}
+                value={accessKey}
+                hasProjectWritePermission={hasProjectWritePermission}
+                isOwnKey={
+                  String(accessKey.userId) === String(session?.user?.id)
+                }
+              />
+            ))}
+            <ul className="flex flex-col gap-1 text-sm text-neutral">
+              {tuto.map((instruction: (typeof tuto)[number]) => (
+                <li key={instruction.value}>{instruction}</li>
+              ))}
+            </ul>
+            <p className="text-sm text-error">{warningMessage}</p>
           </>
         )}
-        <FormButton
-          className="w-full"
-          type="submit"
-          color="text"
-          label={createAccessKey.label.value}
-          onClick={() => setIsCreationModalOpen(true)}
-          disabled={!hasProjectWritePermission}
-        >
-          {createAccessKey.text}
-        </FormButton>
-      </Form>
+      </div>
     </>
   );
 };

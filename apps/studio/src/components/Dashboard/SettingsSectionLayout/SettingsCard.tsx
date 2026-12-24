@@ -13,10 +13,13 @@ export const SettingsCard: FC<SettingsCardProps> = ({
 }) => (
   <Container
     roundedSize="3xl"
-    padding="md"
+    padding="none"
     border
     borderColor="neutral"
-    className={cn('flex w-full min-w-0 justify-center', className)}
+    className={cn(
+      'flex w-full min-w-0 justify-center p-6 max-sm:p-4',
+      className
+    )}
   >
     {children}
   </Container>

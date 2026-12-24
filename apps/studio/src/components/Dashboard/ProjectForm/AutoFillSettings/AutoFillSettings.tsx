@@ -1,16 +1,20 @@
 import { useSession, useUpdateProject } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
-import { H3, H4 } from '@intlayer/design-system/headers';
-import { Save, Sparkles } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import {
+  SettingsActions,
+  SettingsHeader,
+  SettingsRow,
+  SettingsRows,
+} from '../../SettingsSectionLayout';
 
 const autoFillSchema = z.object({
   autoFill: z.boolean(),
@@ -45,40 +49,28 @@ export const AutoFillSettings: FC = () => {
   return (
     <Form
       onSubmitSuccess={handleSave}
-      className="flex w-full flex-col gap-8"
+      className="flex w-full flex-col gap-6"
       form={form}
     >
-      <div className="mb-2 flex items-center gap-2">
-        <Sparkles className="size-5" />
-        <H3 className="mb-0">{title}</H3>
-      </div>
+      <SettingsHeader title={title} />
 
-      <Container
-        roundedSize="2xl"
-        border
-        borderColor="text"
-        className="flex flex-col gap-4 px-6 py-4"
-      >
-        <div className="flex gap-4">
-          <div className="flex flex-1 flex-col gap-1">
-            <H4>{autoFillOnPushToggle.label}</H4>
-            <p className="max-w-md text-sm text-neutral">
-              {autoFillOnPushToggle.description}
-            </p>
-          </div>
-          <div className="flex-0">
+      <SettingsRows>
+        <SettingsRow
+          title={autoFillOnPushToggle.label}
+          description={autoFillOnPushToggle.description}
+          control={
             <FormSwitchSelector
               name="autoFill"
               disabled={!isProjectAdmin}
               color="text"
               size="sm"
             />
-          </div>
-        </div>
-      </Container>
+          }
+        />
+      </SettingsRows>
 
       {isProjectAdmin && (
-        <div className="flex justify-end border-t border-dotted border-neutral/30 pt-3">
+        <SettingsActions>
           <FormButton
             type="submit"
             label={saveButton.ariaLabel.value}
@@ -90,7 +82,7 @@ export const AutoFillSettings: FC = () => {
           >
             {saveButton.text}
           </FormButton>
-        </div>
+        </SettingsActions>
       )}
     </Form>
   );

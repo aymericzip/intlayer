@@ -5,10 +5,9 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
-import { H3 } from '@intlayer/design-system/headers';
-import { Building2 } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SettingsActions, SettingsHeader } from '../SettingsSectionLayout';
 import {
   type OrganizationFormData,
   useOrganizationSchema,
@@ -37,15 +36,12 @@ export const OrganizationEditionForm: FC = () => {
 
   return (
     <>
-      <div className="mb-8 flex items-center gap-2">
-        <Building2 className="size-5" />
-        <H3 className="mb-0">{title}</H3>
-      </div>
+      <SettingsHeader title={title} className="mb-4" />
       <Form
         toolName="updateOrganization"
         toolDescription="Fill the new name of the current organization. The user reviews and saves it."
         onSubmitSuccess={onSubmitSuccess}
-        className="size-full"
+        className="w-full"
         form={form}
       >
         <FormInput
@@ -59,16 +55,17 @@ export const OrganizationEditionForm: FC = () => {
           disabled={!isOrganizationAdmin}
         />
 
-        <FormButton
-          className="mt-4 w-full"
-          type="submit"
-          color="text"
-          disabled={!isOrganizationAdmin || isPending || !organization}
-          isLoading={isPending}
-          label={editButton.ariaLabel.value}
-        >
-          {editButton.text}
-        </FormButton>
+        <SettingsActions>
+          <FormButton
+            type="submit"
+            color="text"
+            disabled={!isOrganizationAdmin || isPending || !organization}
+            isLoading={isPending}
+            label={editButton.ariaLabel.value}
+          >
+            {editButton.text}
+          </FormButton>
+        </SettingsActions>
       </Form>
     </>
   );

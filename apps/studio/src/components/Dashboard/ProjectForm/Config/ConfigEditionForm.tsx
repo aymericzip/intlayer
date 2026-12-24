@@ -15,20 +15,37 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { H4 } from '@intlayer/design-system/headers';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { MultiSelect, Select } from '@intlayer/design-system/select';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import { AiProviders } from '@intlayer/types/config';
 import { getLocaleName, type Locale } from 'intlayer';
 import { Save } from 'lucide-react';
-import { type FC, useEffect, useMemo } from 'react';
+import {
+  type FC,
+  type PropsWithChildren,
+  type ReactNode,
+  useEffect,
+  useMemo,
+} from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { formatMaskedAPIKey } from '#utils/formatMaskedAPIKey';
 import {
   type ConfigFormData,
   useConfigFormSchema,
 } from './useConfigFormSchema';
+
+type ConfigFieldsetProps = PropsWithChildren<{ title: ReactNode }>;
+
+/** Group of fields of the form, under its title. */
+const ConfigFieldset: FC<ConfigFieldsetProps> = ({ title, children }) => (
+  <fieldset className="flex min-w-0 flex-col gap-4">
+    <legend className="mb-4 w-full border-b border-neutral/20 pb-2 text-base font-medium text-text">
+      {title}
+    </legend>
+    {children}
+  </fieldset>
+);
 
 type ConfigEditionFormProps = {
   projectConfig: ProjectConfiguration;
@@ -132,13 +149,10 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
         toolName="updateProjectConfiguration"
         toolDescription="Fill the configuration of the current project: application URL and AI settings. The user picks the locales and the AI provider, then saves."
         onSubmitSuccess={onSubmitSuccess}
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-8"
         form={form}
       >
-        {/* Internationalization Section */}
-        <div className="flex flex-col gap-4">
-          <H4>{i18nSection.title}</H4>
-
+        <ConfigFieldset title={i18nSection.title}>
           <FormMultiSelect
             name="locales"
             label={i18nSection.localesInput.label.value}
@@ -205,12 +219,9 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
               ))}
             </Select.Content>
           </FormSelect>
-        </div>
+        </ConfigFieldset>
 
-        {/* Editor Section */}
-        <div className="flex flex-col gap-4">
-          <H4>{editorSection.title}</H4>
-
+        <ConfigFieldset title={editorSection.title}>
           <FormInput
             name="applicationURL"
             toolParamDescription="URL of the application, used by the visual editor."
@@ -219,40 +230,37 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
             description={editorSection.applicationURLInput.description.value}
             disabled={!isProjectAdmin}
           />
-        </div>
+        </ConfigFieldset>
 
-        {/* AI Section */}
-        <div className="flex flex-col gap-4">
-          <H4>{aiSection.title}</H4>
+        <ConfigFieldset title={aiSection.title}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormSelect
+              name="aiProvider"
+              label={aiSection.providerInput.label.value}
+              disabled={!isProjectAdmin}
+            >
+              <Select.Trigger>
+                <Select.Value
+                  placeholder={aiSection.providerInput.placeholder.value}
+                />
+              </Select.Trigger>
+              <Select.Content>
+                {allAiProviders.map((provider) => (
+                  <Select.Item key={provider} value={provider}>
+                    {provider}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </FormSelect>
 
-          <FormSelect
-            name="aiProvider"
-            label={aiSection.providerInput.label.value}
-            description={aiSection.providerInput.description.value}
-            disabled={!isProjectAdmin}
-          >
-            <Select.Trigger>
-              <Select.Value
-                placeholder={aiSection.providerInput.placeholder.value}
-              />
-            </Select.Trigger>
-            <Select.Content>
-              {allAiProviders.map((provider) => (
-                <Select.Item key={provider} value={provider}>
-                  {provider}
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </FormSelect>
-
-          <FormInput
-            name="aiModel"
-            toolParamDescription="AI model used for translations."
-            label={aiSection.modelInput.label.value}
-            placeholder={aiSection.modelInput.placeholder.value}
-            description={aiSection.modelInput.description.value}
-            disabled={!isProjectAdmin}
-          />
+            <FormInput
+              name="aiModel"
+              toolParamDescription="AI model used for translations."
+              label={aiSection.modelInput.label.value}
+              placeholder={aiSection.modelInput.placeholder.value}
+              disabled={!isProjectAdmin}
+            />
+          </div>
 
           <FormInputPassword
             name="aiApiKey"
@@ -265,8 +273,8 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
               <>
                 {aiSection.apiKeyInput.description}
                 {projectConfig?.ai?.apiKey && (
-                  <span className="mt-1 flex items-center gap-2">
-                    {aiSection.apiKeyInput.currentKey}:
+                  <span className="mt-1.5 flex items-center gap-2">
+                    {aiSection.apiKeyInput.currentKey}
                     <Badge
                       color="neutral"
                       variant="outline"
@@ -291,9 +299,8 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
             description={aiSection.applicationContextInput.description.value}
             disabled={!isProjectAdmin}
           />
-        </div>
+        </ConfigFieldset>
 
-        {/* Action Buttons */}
         {isProjectAdmin && (
           <ModalActions>
             <FormButton

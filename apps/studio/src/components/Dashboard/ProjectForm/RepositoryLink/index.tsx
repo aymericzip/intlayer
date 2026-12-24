@@ -2,7 +2,6 @@ import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
-import { H3 } from '@intlayer/design-system/headers';
 import { Input } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_IDE_Path } from '@intlayer/design-system/routes';
@@ -11,7 +10,6 @@ import {
   Code,
   FileCode,
   FolderSearch,
-  GitBranch,
   Link,
   RotateCcw,
   Search,
@@ -21,6 +19,7 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { SettingsHeader } from '../../SettingsSectionLayout';
 import { ConfigPreviewModal } from './ConfigPreviewModal';
 import { ConfigSelectionModal } from './ConfigSelectionModal';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
@@ -103,17 +102,14 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="mb-2 flex items-center gap-2">
-        <GitBranch className="size-5" />
-        <H3 className="mb-0">{content.title}</H3>
-      </div>
+      <SettingsHeader title={content.title} />
 
       {/* Already Connected to a Repository */}
       {isConnectedToRepo && connectedRepository && (
         <Container
           roundedSize="2xl"
           border={true}
-          borderColor="text"
+          borderColor="neutral"
           className="flex flex-col gap-4 px-6 py-4"
         >
           <div className="flex items-center gap-4">

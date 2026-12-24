@@ -5,10 +5,9 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
-import { H3 } from '@intlayer/design-system/headers';
-import { FolderOpen } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SettingsActions, SettingsHeader } from '../SettingsSectionLayout';
 import { type ProjectFormData, useProjectSchema } from './useProjectFormSchema';
 
 export const ProjectEditionForm: FC = () => {
@@ -37,10 +36,7 @@ export const ProjectEditionForm: FC = () => {
 
   return (
     <>
-      <div className="mb-8 flex items-center gap-2">
-        <FolderOpen className="size-5" />
-        <H3 className="mb-0">{title}</H3>
-      </div>
+      <SettingsHeader title={title} className="mb-4" />
 
       <Form
         toolName="updateProject"
@@ -60,15 +56,16 @@ export const ProjectEditionForm: FC = () => {
         />
 
         {isProjectAdmin && (
-          <FormButton
-            className="mt-4 w-full"
-            type="submit"
-            color="text"
-            isLoading={isPending}
-            label={editButton.ariaLabel.value}
-          >
-            {editButton.text}
-          </FormButton>
+          <SettingsActions>
+            <FormButton
+              type="submit"
+              color="text"
+              isLoading={isPending}
+              label={editButton.ariaLabel.value}
+            >
+              {editButton.text}
+            </FormButton>
+          </SettingsActions>
         )}
       </Form>
     </>

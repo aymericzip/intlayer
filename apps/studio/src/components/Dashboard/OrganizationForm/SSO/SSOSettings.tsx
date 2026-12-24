@@ -16,13 +16,12 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
-import { H3 } from '@intlayer/design-system/headers';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
-import { Shield } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import { Skeleton } from '#components/Skeleton';
+import { SettingsActions, SettingsHeader } from '../../SettingsSectionLayout';
 import { CurrentProviderInfo } from './CurrentProviderInfo';
 import { OIDCConfigForm } from './OIDCConfigForm';
 import { SAMLConfigForm } from './SAMLConfigForm';
@@ -290,17 +289,9 @@ export const SSOSettings: FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <div className="mb-2 flex items-center gap-2">
-          <Shield className="size-5" />
-          <H3 className="mb-0">{title}</H3>
-        </div>
-        <p className="dark:text-neutral-dark text-sm text-neutral">
-          {description}
-        </p>
-      </div>
+      <SettingsHeader title={title} description={description} />
 
-      <Form onSubmitSuccess={onSubmitSuccess} className="size-full" form={form}>
+      <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
         {/* Enable SSO Checkbox */}
         {isLoadingProviders ? (
           <Skeleton className="h-13 w-full rounded-2xl" />
@@ -308,7 +299,7 @@ export const SSOSettings: FC = () => {
           <>
             <Container
               border
-              borderColor="text"
+              borderColor="neutral"
               className="p-4"
               roundedSize="2xl"
             >
@@ -383,16 +374,17 @@ export const SSOSettings: FC = () => {
           </>
         )}
 
-        <FormButton
-          className="mt-6 w-full"
-          type="submit"
-          color="text"
-          disabled={!isOrganizationAdmin || isLoadingProviders}
-          isLoading={isPendingRegisterSSO}
-          label={saveButton.ariaLabel.value}
-        >
-          {saveButton.text}
-        </FormButton>
+        <SettingsActions>
+          <FormButton
+            type="submit"
+            color="text"
+            disabled={!isOrganizationAdmin || isLoadingProviders}
+            isLoading={isPendingRegisterSSO}
+            label={saveButton.ariaLabel.value}
+          >
+            {saveButton.text}
+          </FormButton>
+        </SettingsActions>
       </Form>
     </div>
   );
