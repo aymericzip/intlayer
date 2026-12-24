@@ -63,7 +63,8 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
   const content = useIntlayer('dashboard-navbar1');
 
   const { session } = useSession();
-  const { organization, project, environment, roles } = session ?? {};
+  const { organization, project, roles } = session ?? {};
+  const hasSeveralEnvironments = (project?.environments?.length ?? 0) > 1;
   const { isCollapsed } = useDashboardSidebar();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -181,7 +182,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                   <ChevronRight className="size-3.5 shrink-0 text-neutral/60" />
                 )}
                 <ProjectDropdown />
-                {environment && (
+                {hasSeveralEnvironments && (
                   <>
                     <span className="mx-1 h-4 w-px shrink-0 bg-neutral/20" />
                     <EnvironmentDropdown />

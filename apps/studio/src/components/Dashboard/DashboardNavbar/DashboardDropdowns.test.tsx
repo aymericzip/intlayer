@@ -17,6 +17,7 @@ const options = [
   { id: 'second', name: 'Second' },
 ];
 let projects = options;
+let environments = options;
 let pendingProject: { isPending: boolean; variables?: string };
 const selectProject = vi.fn();
 const pendingSelection = { isPending: true, variables: 'second' };
@@ -56,7 +57,7 @@ vi.mock('@intlayer/design-system/api', () => ({
     session: {
       user: { id: 'user' },
       organization: { id: 'existing', name: 'Existing' },
-      project: { id: 'project', name: 'Project', environments: options },
+      project: { id: 'project', name: 'Project', environments },
       environment: { id: 'active', name: 'Production' },
     },
   }),
@@ -123,6 +124,7 @@ vi.mock('../ProjectForm/Config/ConfigImportFlow', () => ({
 
 beforeEach(() => {
   projects = options;
+  environments = options;
   pendingProject = pendingSelection;
 });
 
@@ -146,6 +148,12 @@ it.each([
   expect(screen.getByRole('button', { busy: true })).toBe(
     screen.getByRole('button', { name: 'Second' })
   );
+});
+
+it('hides the environment when the project has only one', () => {
+  environments = [{ id: 'active', name: 'Production' }];
+  renderComponent(<EnvironmentDropdown />);
+  expect(screen.queryByText('Production')).toBeNull();
 });
 
 it('marks the current project and searches the others by name', () => {
