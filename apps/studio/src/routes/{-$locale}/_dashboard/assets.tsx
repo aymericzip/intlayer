@@ -6,6 +6,7 @@ import {
   useUploadAsset,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Input } from '@intlayer/design-system/input';
@@ -25,7 +26,6 @@ import { Images, Pencil, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { ListPagination } from '#components/ListPagination/ListPagination';

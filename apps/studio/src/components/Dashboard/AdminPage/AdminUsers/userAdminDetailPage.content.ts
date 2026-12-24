@@ -73,28 +73,6 @@ const userAdminDetailPageContent = {
       zh: '所有语言',
     }),
 
-    cancel: t({
-      en: 'Cancel',
-      ar: 'إلغاء',
-      de: 'Abbrechen',
-      'en-GB': 'Cancel',
-      es: 'Cancelar',
-      fr: 'Annuler',
-      'he-IL': 'ביטול',
-      hi: 'रद्द करें',
-      id: 'Batal',
-      it: 'Annulla',
-      ja: 'キャンセル',
-      ko: '취소',
-      pl: 'Anuluj',
-      pt: 'Cancelar',
-      ru: 'Отмена',
-      tr: 'İptal',
-      uk: 'Скасувати',
-      vi: 'Hủy',
-      zh: '取消',
-    }),
-
     configure: t({
       en: 'Configure',
       ar: 'تكوين',

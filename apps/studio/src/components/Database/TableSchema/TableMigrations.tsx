@@ -3,6 +3,7 @@ import {
   useControlDatabaseMigration,
   useGetDatabaseMigrations,
 } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
@@ -10,7 +11,6 @@ import { formatFieldLabel } from '@intlayer/design-system/utils';
 import { History, Pause, Play, Undo2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';

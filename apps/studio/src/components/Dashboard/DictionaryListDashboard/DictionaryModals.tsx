@@ -45,11 +45,7 @@ export const DictionaryModals: FC<DictionaryModalsProps> = ({ dashboard }) => {
         isOpen={state.isCreationModalOpen}
         onClose={() => state.setIsCreationModalOpen(false)}
         padding="md"
-        hasCloseButton
-        title={content.createDictionaryButton.label.value}
-        border
-        roundedSize="2xl"
-        borderColor="neutral"
+        title={content.createDictionaryButton.label}
       >
         <Suspense>
           <DictionaryCreationForm

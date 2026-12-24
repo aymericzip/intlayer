@@ -73,8 +73,8 @@ The page needs the application URL in the [project configuration](https://studio
 
 ## Delete dictionaries
 
-- **One**: open it and click **Delete dictionary**.
-- **Several**: check them in [the list](https://studio.intlayer.org/dictionary), click **Delete** and confirm.
+- **One**: open it and click **Delete dictionary**, then hold the button to confirm.
+- **Several**: check them in [the list](https://studio.intlayer.org/dictionary), click **Delete**, then hold the button to confirm.
 
 Deleting a dictionary in Studio does not delete the `.content` file in your code.
 

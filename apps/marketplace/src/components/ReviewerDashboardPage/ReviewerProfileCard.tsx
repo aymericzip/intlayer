@@ -189,6 +189,7 @@ export const ReviewerProfileCard: FC<ReviewerProfileCardProps> = ({
               hasCloseButton
               isScrollable={false}
               padding="sm"
+              aria-label={content.service.value}
             >
               <img
                 src={profile.mainPicture}

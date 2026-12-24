@@ -12,6 +12,7 @@ vi.mock('intlayer', () => ({
 
 vi.mock('react-intlayer', () => ({
   useIntlayer: () => ({
+    close: { value: 'Close' },
     modal: { title: 'Expand', description: 'Open the table in a modal' },
     expandCollapseContent: { expand: 'Expand', collapse: 'Collapse' },
   }),

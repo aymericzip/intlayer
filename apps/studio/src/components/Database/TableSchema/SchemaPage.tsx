@@ -5,6 +5,7 @@ import {
   useGetDatabaseTableVersions,
 } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseTableRoute } from '@intlayer/design-system/routes';
@@ -14,7 +15,6 @@ import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
 import { Braces, ListTree, Languages } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';

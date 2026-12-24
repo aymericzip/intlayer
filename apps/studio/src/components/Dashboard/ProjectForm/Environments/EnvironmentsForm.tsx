@@ -11,16 +11,17 @@ import {
   useSession,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
+import { FormButton } from '@intlayer/design-system/form';
 import { Checkbox, Input, Radio } from '@intlayer/design-system/input';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Select } from '@intlayer/design-system/select';
 import { Tag } from '@intlayer/design-system/tag';
 import { ArrowRight, Layers, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 const PRODUCTION_SENTINEL_ID = 'production';
 
@@ -356,13 +357,8 @@ export const EnvironmentsForm: FC = () => {
       <Modal
         isOpen={!!migrateModal}
         onClose={handleCloseMigrateModal}
-        title={content.migrateContentBetweenEnvironments.value}
-        hasCloseButton
-        size="md"
+        title={content.migrateContentBetweenEnvironments}
         padding="md"
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
@@ -433,7 +429,7 @@ export const EnvironmentsForm: FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 px-4 pt-4">
+          <div className="flex flex-col gap-2">
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <Checkbox
                 type="checkbox"
@@ -469,7 +465,7 @@ export const EnvironmentsForm: FC = () => {
           </div>
 
           {migrateModal?.targetId && (
-            <div className="flex flex-col gap-2 px-4 pt-4">
+            <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">
                 {content.migrateModal.strategyLabel}{' '}
                 <strong>
@@ -506,19 +502,10 @@ export const EnvironmentsForm: FC = () => {
             </p>
           )}
 
-          <div className="flex w-full items-center justify-end gap-2 pt-2">
-            <Button
-              variant="outline"
+          <ModalActions className="mt-2">
+            <FormButton
+              type="submit"
               color="text"
-              isFullWidth
-              label={content.migrateModal.cancelButton.value}
-              onClick={handleCloseMigrateModal}
-            >
-              {content.migrateModal.cancelButton}
-            </Button>
-            <Button
-              color="text"
-              isFullWidth
               label={content.runMigration.value}
               onClick={handleMigrate}
               isLoading={isMigrating}
@@ -530,8 +517,8 @@ export const EnvironmentsForm: FC = () => {
               Icon={ArrowRight}
             >
               {content.migrateModal.title}
-            </Button>
-          </div>
+            </FormButton>
+          </ModalActions>
         </div>
       </Modal>
     </div>

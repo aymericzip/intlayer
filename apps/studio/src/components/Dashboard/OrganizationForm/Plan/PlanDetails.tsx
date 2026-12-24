@@ -1,13 +1,13 @@
 import type { PlanAPI } from '@intlayer/backend-contract/organization';
 import { useCancelSubscription, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { H3 } from '@intlayer/design-system/headers';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { ChevronsUp, CircleX, CreditCard, RotateCcw } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { BillingModal } from './BillingModal';
 

@@ -42,13 +42,8 @@ export const ExperimentCreationModal: FC<ExperimentCreationModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={wizard.pageTitle}
-      hasCloseButton
       size="lg"
       className="max-h-[85vh] max-w-3xl"
-      transparency="none"
-      border
-      borderColor="neutral"
-      roundedSize="2xl"
     >
       {hasOpened && (
         <Suspense fallback={<ExperimentWizardSkeleton />}>

@@ -70,7 +70,7 @@ export const RepositoryList: FC<RepositoryListProps> = ({
 
   return (
     <div className="flex max-h-125 flex-col">
-      <div className="border-b border-card p-4">
+      <div className="px-6 py-4">
         <SearchInput
           placeholder={repositoryList.searchPlaceholder.value}
           defaultValue={search}
@@ -111,7 +111,7 @@ export const RepositoryList: FC<RepositoryListProps> = ({
               return (
                 <div
                   key={virtualRow.key}
-                  className="px-4 pb-4"
+                  className="px-6 pb-4"
                   style={{
                     paddingBottom: '8px',
                     position: 'absolute',

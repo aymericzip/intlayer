@@ -29,15 +29,11 @@ export const DictionaryPreviewModal: FC<DictionaryPreviewModalProps> = ({
       }
       size="lg"
       padding="md"
-      hasCloseButton
-      isScrollable
-      border
-      borderColor="neutral"
     >
       {dictionary && (
         <Container
           roundedSize="2xl"
-          className="max-h-full min-h-0 w-full flex-1 overflow-auto bg-text/80 p-2"
+          className="w-full overflow-x-auto bg-text/80 p-2"
         >
           <CodeBlock lang="json">
             {JSON.stringify(dictionary, null, 2)}

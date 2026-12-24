@@ -3,10 +3,10 @@ import {
   useDeleteDatabaseRecord,
   useGetDatabaseRecordReferences,
 } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
 import { SkeletonText } from '#components/Skeleton';
 

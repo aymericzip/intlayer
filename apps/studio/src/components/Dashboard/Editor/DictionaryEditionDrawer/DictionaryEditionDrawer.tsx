@@ -149,14 +149,9 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
             <Modal
               isOpen={editionModalOpen}
               onClose={() => setEditionModalOpen(false)}
-              hasCloseButton
               title={modalTitle.value}
               size="xl"
-              transparency="lg"
               className="h-full"
-              border
-              roundedSize="2xl"
-              borderColor="neutral"
             >
               <div className="flex h-full min-h-0 w-full flex-1 flex-col px-3 pt-5">
                 <DictionaryFieldEditor

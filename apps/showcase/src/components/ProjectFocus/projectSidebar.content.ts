@@ -3,27 +3,6 @@ import { type Dictionary, t } from 'intlayer';
 const projectSidebarContent = {
   key: 'project-sidebar',
   content: {
-    deleteCancel: t({
-      en: 'Cancel',
-      ar: 'إلغاء',
-      de: 'Abbrechen',
-      'en-GB': 'Cancel',
-      es: 'Cancelar',
-      fr: 'Annuler',
-      'he-IL': 'ביטול',
-      hi: 'रद्द करें',
-      id: 'Batal',
-      it: 'Annulla',
-      ja: 'キャンセル',
-      ko: '취소',
-      pl: 'Anuluj',
-      pt: 'Cancelar',
-      ru: 'Отмена',
-      tr: 'İptal',
-      uk: 'Скасувати',
-      vi: 'Hủy',
-      zh: '取消',
-    }),
     deleteConfirm: t({
       en: 'Yes, delete',
       ar: 'نعم، احذف',

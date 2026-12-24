@@ -6,6 +6,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
+import { ModalActions } from '@intlayer/design-system/modal';
 import { Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -48,16 +49,17 @@ export const OrganizationCreationForm: FC<OrganizationCreationFormProps> = ({
         isRequired
       />
 
-      <FormButton
-        className="mt-4 w-full"
-        type="submit"
-        color="text"
-        isLoading={isAddingOrganization}
-        label={createOrganizationButton.ariaLabel.value}
-        Icon={Plus}
-      >
-        {createOrganizationButton.text}
-      </FormButton>
+      <ModalActions>
+        <FormButton
+          type="submit"
+          color="text"
+          isLoading={isAddingOrganization}
+          label={createOrganizationButton.ariaLabel.value}
+          Icon={Plus}
+        >
+          {createOrganizationButton.text}
+        </FormButton>
+      </ModalActions>
     </Form>
   );
 };

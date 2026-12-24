@@ -11,6 +11,7 @@ import {
   useForm,
   useWatch,
 } from '@components/Form';
+import { ModalActions } from '@components/Modal';
 import { MultiSelect, Select } from '@components/Select';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
 import { AnimatePresence, m } from 'framer-motion';
@@ -131,16 +132,16 @@ const DictionaryCreationFormFields: FC<{
         )}
       </AnimatePresence>
 
-      <FormButton
-        className="ms-auto mt-12"
-        type="submit"
-        color="text"
-        isLoading={isPending}
-        label={createDictionaryButton.ariaLabel.value}
-        isFullWidth
-      >
-        {createDictionaryButton.text}
-      </FormButton>
+      <ModalActions>
+        <FormButton
+          type="submit"
+          color="text"
+          isLoading={isPending}
+          label={createDictionaryButton.ariaLabel.value}
+        >
+          {createDictionaryButton.text}
+        </FormButton>
+      </ModalActions>
     </>
   );
 };

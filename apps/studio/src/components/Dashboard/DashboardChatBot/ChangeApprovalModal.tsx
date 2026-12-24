@@ -1,7 +1,7 @@
 import type { ChangeApproval } from '@intlayer/backend-contract/ai';
 import { Button } from '@intlayer/design-system/button';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -91,10 +91,11 @@ export const ChangeApprovalModal: FC<ChangeApprovalModalProps> = ({
       isOpen={Boolean(approval)}
       onClose={onDecline}
       title={approvalTitle}
+      // Typed in the chat, Enter must not approve a change that just appeared
+      isSubmittedOnEnter={false}
       size="lg"
       padding="md"
       isScrollable
-      hasCloseButton
     >
       {approval && (
         <div className="flex flex-col gap-4">
@@ -106,19 +107,11 @@ export const ChangeApprovalModal: FC<ChangeApprovalModalProps> = ({
           )}
           {approval.diff && <DiffPreview diff={approval.diff} />}
           {approval.rows && <RowsPreview rows={approval.rows} />}
-          <div className="flex justify-end gap-2">
-            <Button
-              label={decline.value}
-              onClick={onDecline}
-              variant="outline"
-              color="text"
-            >
-              {decline}
-            </Button>
+          <ModalActions cancelLabel={decline.value} className="mt-2">
             <Button label={approve.value} onClick={onApprove} color="text">
               {approve}
             </Button>
-          </div>
+          </ModalActions>
         </div>
       )}
     </Modal>

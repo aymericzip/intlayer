@@ -49,15 +49,8 @@ export const BillingModal: FC<BillingModalProps> = ({ isOpen, onClose }) => {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      size="md"
-      transparency="xs"
-      padding="lg"
-      title={billingModal.title.value}
-      hasCloseButton
-      isScrollable
-      border
-      roundedSize="2xl"
-      borderColor="neutral"
+      padding="md"
+      title={billingModal.title}
     >
       <div className="flex flex-col gap-10">
         {/* Payment Section */}

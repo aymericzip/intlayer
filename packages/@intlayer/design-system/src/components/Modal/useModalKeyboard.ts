@@ -2,7 +2,10 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
-/** Marks the button that Enter triggers from anywhere in the modal. */
+/**
+ * Marks the button that Enter triggers from anywhere in the modal. With the
+ * `hold` value, Enter must be held: the button takes the focus and the key.
+ */
 export const SUBMIT_ON_ENTER_ATTRIBUTE = 'data-submit-on-enter';
 
 const TABBABLE_SELECTOR = [
@@ -30,6 +33,12 @@ const ENTER_HANDLING_SELECTOR = [
   '[role="combobox"]',
   '[role="option"]',
 ].join(',');
+
+/** Same without the single line fields, which do nothing of a held Enter. */
+const HELD_ENTER_HANDLING_SELECTOR = ENTER_HANDLING_SELECTOR.replace(
+  /\binput\b/,
+  'input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="reset"])'
+);
 
 const TEXT_FIELD_SELECTOR = [
   'form textarea:not(:disabled)',
@@ -84,7 +93,7 @@ const trapTab = (event: KeyboardEvent, dialog: HTMLElement) => {
   (event.shiftKey ? lastElement : firstElement).focus();
 };
 
-/** Clicks the submit button of the dialog, unless the target handles Enter. */
+/** Triggers the submit button of the dialog, unless the target handles Enter. */
 const submitOnEnter = (event: KeyboardEvent, dialog: HTMLElement) => {
   const target = event.target as HTMLElement;
   const hasModifier =
@@ -93,16 +102,40 @@ const submitOnEnter = (event: KeyboardEvent, dialog: HTMLElement) => {
   // `repeat`: the Enter press that opened the modal must not confirm it
   if (event.repeat || event.isComposing || hasModifier) return;
   if (target !== document.body && !dialog.contains(target)) return;
-  if (target.closest(ENTER_HANDLING_SELECTOR)) return;
 
   const submitButtons = dialog.querySelectorAll<HTMLButtonElement>(
     `button[${SUBMIT_ON_ENTER_ATTRIBUTE}]:not(:disabled)`
   );
+  const [submitButton] = submitButtons;
 
-  if (submitButtons.length !== 1) return;
+  if (!submitButton || submitButtons.length !== 1) return;
+
+  const isHeld =
+    submitButton.getAttribute(SUBMIT_ON_ENTER_ATTRIBUTE) === 'hold';
+
+  if (
+    target.closest(
+      isHeld ? HELD_ENTER_HANDLING_SELECTOR : ENTER_HANDLING_SELECTOR
+    )
+  )
+    return;
 
   event.preventDefault();
-  submitButtons[0]?.click();
+
+  if (!isHeld) {
+    submitButton.click();
+    return;
+  }
+
+  // Focused, the button also receives the release of the key
+  submitButton.focus({ preventScroll: true });
+  submitButton.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    })
+  );
 };
 
 type UseModalKeyboardOptions = {

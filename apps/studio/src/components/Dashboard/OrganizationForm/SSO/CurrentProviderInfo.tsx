@@ -1,10 +1,10 @@
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { H4 } from '@intlayer/design-system/headers';
 import { Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 interface CurrentProviderInfoProps {
   existingProvider: any;

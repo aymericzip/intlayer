@@ -26,15 +26,11 @@ export const DictionaryDetailModal: FC<DictionaryDetailModalProps> = ({
 
   return (
     <Modal
-      aria-label={dictionary?.title ?? dictionaryKey ?? undefined}
+      title={dictionary?.title ?? dictionaryKey ?? undefined}
       isOpen={isOpen}
       onClose={onClose}
-      hasCloseButton
       size="lg"
       className="h-full"
-      border
-      roundedSize="2xl"
-      borderColor="neutral"
     >
       {!dictionary || isPending ? (
         <div className="flex h-full min-h-0 w-full flex-1 flex-col gap-6 p-6">

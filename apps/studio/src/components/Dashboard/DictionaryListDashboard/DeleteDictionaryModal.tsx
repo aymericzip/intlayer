@@ -1,6 +1,6 @@
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 type DeleteDictionaryModalProps = {
   isOpen: boolean;

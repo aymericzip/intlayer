@@ -63,6 +63,7 @@ vi.mock('../useDatabaseSession', () => ({
 vi.mock('@intlayer/design-system/modal', () => ({
   Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <dialog open>{children}</dialog> : null,
+  ModalActions: ({ children }: { children: ReactNode }) => children,
 }));
 
 vi.mock('@intlayer/design-system/api', () => ({

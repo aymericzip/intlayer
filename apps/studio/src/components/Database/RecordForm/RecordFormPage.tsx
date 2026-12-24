@@ -11,6 +11,7 @@ import {
   useUpdateDatabaseRecord,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import {
   LocaleSwitcherContent,
@@ -24,7 +25,6 @@ import { useBlocker } from '@tanstack/react-router';
 import { Plus, Save, Sparkles, Trash2, ArrowLeft, X } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -716,6 +716,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
           title={content.unsavedChanges.title}
           confirmLabel={content.unsavedChanges.leave.value}
           isDestructive
+          isLongPress={false}
         >
           <p className="text-sm">{content.unsavedChanges.description}</p>
         </ConfirmModal>

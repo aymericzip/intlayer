@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
 import { Marketplace_Root_Path } from '@intlayer/design-system/routes';
 import { Eye, EyeOff, Trash2, TriangleAlert } from 'lucide-react';
 import { type FC, useState } from 'react';
@@ -37,7 +37,6 @@ export const ReviewerDashboardPage: FC = () => {
     deleteConfirmTitle,
     deleteConfirmDescription,
     deleteConfirmButton,
-    cancelButton,
   } = useIntlayer('reviewer-dashboard-page');
   const { data: profileData, isLoading: profileLoading } =
     useGetMyReviewerProfile();
@@ -172,44 +171,20 @@ export const ReviewerDashboardPage: FC = () => {
               borderColor="error"
               className="w-full"
             >
-              <Modal
+              <ConfirmModal
                 isOpen={showDeleteConfirm}
                 onClose={() => setShowDeleteConfirm(false)}
-                size="sm"
-                padding="lg"
-                hasCloseButton
-              >
-                <div className="flex flex-col gap-4 p-2">
-                  <p className="text-lg font-semibold">{deleteConfirmTitle}</p>
-                  <p className="text-sm text-neutral">
-                    {deleteConfirmDescription}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      color="text"
-                      variant="outline"
-                      isFullWidth
-                      label={cancelButton.value}
-                      onClick={() => setShowDeleteConfirm(false)}
-                    >
-                      {cancelButton}
-                    </Button>
-                    <Button
-                      color="error"
-                      variant="outline"
-                      isFullWidth
-                      isLoading={isDeleting}
-                      label={deleteConfirmButton.value}
-                      onClick={() => {
-                        deleteProfile();
-                        setShowDeleteConfirm(false);
-                      }}
-                    >
-                      {deleteConfirmButton}
-                    </Button>
-                  </div>
-                </div>
-              </Modal>
+                onConfirm={() => {
+                  deleteProfile();
+                  setShowDeleteConfirm(false);
+                }}
+                title={deleteConfirmTitle}
+                description={deleteConfirmDescription}
+                confirmLabel={deleteConfirmButton.value}
+                isDestructive
+                isSensitive
+                isLoading={isDeleting}
+              />
 
               <div className="flex items-start gap-6 px-4">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-error/10">

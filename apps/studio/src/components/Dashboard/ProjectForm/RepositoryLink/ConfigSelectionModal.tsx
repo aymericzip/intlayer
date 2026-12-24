@@ -1,7 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { containerVariants } from '@intlayer/design-system/container';
-import { Modal } from '@intlayer/design-system/modal';
-import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { FileJson, FolderOpen } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -94,21 +93,16 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={content.modal?.selectConfigTitle}
-      hasCloseButton
-      size="md"
-      padding="lg"
-      border
-      roundedSize="2xl"
-      borderColor="neutral"
+      padding="md"
     >
-      <div className="flex max-h-96 w-full flex-col gap-4">
+      <div className="flex w-full flex-col gap-4">
         <p className="text-sm text-neutral">
           {content.modal?.selectConfigDescription}{' '}
           <span className="font-semibold">{displayName}</span>
           {content.modal?.selectConfigDescriptionEnd}
         </p>
 
-        <ScrollFade className="flex min-h-0 flex-1 flex-col gap-2 pe-2">
+        <div className="flex flex-col gap-2">
           {detectedConfigs.map((fullPath) => {
             const { fileName, directory } = formatPath(fullPath);
 
@@ -145,18 +139,13 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
               </Button>
             );
           })}
-        </ScrollFade>
-
-        <div className="flex justify-between pt-4">
-          <Button
-            variant="outline"
-            color="text"
-            onClick={onBack}
-            label={content.modal?.back.value}
-          >
-            {content.modal?.back}
-          </Button>
         </div>
+
+        <ModalActions
+          onCancel={onBack}
+          cancelLabel={content.modal?.back.value}
+          className="mt-2"
+        />
       </div>
     </Modal>
   );

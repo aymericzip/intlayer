@@ -376,10 +376,7 @@ export const DiscussionsAdminPageContent: FC = () => {
           </div>
         }
         size="xl"
-        hasCloseButton
         isScrollable
-        border
-        borderColor="neutral"
       >
         <DiscussionAdminDetail discussionId={discussionId} />
       </Modal>

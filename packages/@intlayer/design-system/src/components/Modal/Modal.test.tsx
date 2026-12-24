@@ -9,7 +9,12 @@ vi.mock('intlayer', () => ({
   getLocaleName: (locale: string) => locale,
 }));
 
-vi.mock('react-intlayer', () => ({ useIntlayer: () => ({}) }));
+vi.mock('react-intlayer', () => ({
+  useIntlayer: () => ({
+    close: { value: 'Close' },
+    cancel: Object.assign(['Cancel'], { value: 'Cancel' }),
+  }),
+}));
 
 /** Scroll area of the modal: the parent of the padded content. */
 const getScrollArea = () =>

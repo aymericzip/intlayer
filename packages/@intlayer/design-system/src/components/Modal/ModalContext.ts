@@ -5,6 +5,8 @@ import { createContext, useContext } from 'react';
 type ModalContextValue = {
   /** Whether Enter triggers the submit button of the modal. */
   isSubmittedOnEnter: boolean;
+  /** Closes the modal, when it can be closed. */
+  onClose?: () => void;
 };
 
 export const ModalContext = createContext<ModalContextValue | null>(null);

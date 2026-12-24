@@ -1,9 +1,9 @@
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { FormButton } from '@intlayer/design-system/form';
 import { Checkbox } from '@intlayer/design-system/input';
-import { Modal } from '@intlayer/design-system/modal';
+import { LongPressButton } from '@intlayer/design-system/long-press-button';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { cn } from '@intlayer/design-system/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { ArrowRight, Eye } from 'lucide-react';
@@ -86,19 +86,12 @@ export const MergeDictionariesModal: FC<MergeDictionariesModalProps> = ({
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title={mergeDictionariesModal.title.value}
+        title={mergeDictionariesModal.title}
+        description={mergeDictionariesModal.description}
         size="xl"
         padding="md"
-        hasCloseButton
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-neutral">
-            {mergeDictionariesModal.description}
-          </p>
-
           <div className="flex items-center gap-2 border-b border-text/10 pb-2">
             <Checkbox
               name="select-all-pairs"
@@ -211,34 +204,16 @@ export const MergeDictionariesModal: FC<MergeDictionariesModalProps> = ({
             })}
           </div>
 
-          <div className="mt-4 flex justify-end gap-2 max-md:flex-col">
-            <FormButton
-              variant="outline"
-              color="text"
-              label={mergeDictionariesModal.cancelButton.label.value}
-              type="button"
-              isFullWidth={true}
-              className="w-auto"
-              onClick={onClose}
-            >
-              {mergeDictionariesModal.cancelButton.text}
-            </FormButton>
-            <FormButton
-              variant="outline"
-              color="error"
+          <ModalActions className="mt-2">
+            <LongPressButton
               label={mergeDictionariesModal.confirmButton.label.value}
-              isFullWidth={true}
-              className="w-auto"
               isLoading={isMerging}
-              disabled={isMerging || !someSelected}
-              onClick={(e) => {
-                e.preventDefault();
-                handleConfirm();
-              }}
+              disabled={!someSelected}
+              onLongPress={handleConfirm}
             >
               {mergeDictionariesModal.confirmButton.text}
-            </FormButton>
-          </div>
+            </LongPressButton>
+          </ModalActions>
         </div>
       </Modal>
 

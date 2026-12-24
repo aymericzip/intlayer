@@ -4,7 +4,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useAddPasskeySchema } from './useAddPasskeySchema';
@@ -29,13 +29,8 @@ export const AddPasskeyModal: FC<AddPasskeyModalProps> = ({
     },
   });
 
-  const {
-    modalTitle,
-    modalDescription,
-    nameInput,
-    submitButton,
-    cancelButton,
-  } = useIntlayer('add-passkey-modal');
+  const { modalTitle, modalDescription, nameInput, submitButton } =
+    useIntlayer('add-passkey-modal');
 
   const handleSubmit = (data: { name: string }) => {
     onSubmit(data);
@@ -49,49 +44,32 @@ export const AddPasskeyModal: FC<AddPasskeyModalProps> = ({
 
   return (
     <Modal
-      aria-label={modalTitle.value}
       isOpen={isOpen}
       onClose={handleClose}
+      title={modalTitle}
+      description={modalDescription}
       padding="md"
-      border
-      borderColor="neutral"
-      roundedSize="2xl"
     >
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <h2 className="text-xl font-semibold">{modalTitle}</h2>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            {modalDescription}
-          </p>
-        </div>
-        <Form onSubmitSuccess={handleSubmit} className="space-y-4" form={form}>
-          <FormInput
-            name="name"
-            id="add-passkey-name-input"
-            label={nameInput.label.value}
-            placeholder={nameInput.placeholder.value}
-            isRequired
-          />
+      <Form onSubmitSuccess={handleSubmit} form={form}>
+        <FormInput
+          name="name"
+          id="add-passkey-name-input"
+          label={nameInput.label.value}
+          placeholder={nameInput.placeholder.value}
+          isRequired
+        />
 
-          <div className="flex justify-end gap-2">
-            <FormButton
-              variant="outline"
-              onClick={handleClose}
-              label={cancelButton.ariaLabel.value}
-              disabled={isSubmitting}
-            >
-              {cancelButton.text}
-            </FormButton>
-            <FormButton
-              type="submit"
-              color="text"
-              label={submitButton.ariaLabel.value}
-            >
-              {submitButton.text}
-            </FormButton>
-          </div>
-        </Form>
-      </div>
+        <ModalActions isCancelDisabled={isSubmitting}>
+          <FormButton
+            type="submit"
+            color="text"
+            isLoading={isSubmitting}
+            label={submitButton.ariaLabel.value}
+          >
+            {submitButton.text}
+          </FormButton>
+        </ModalActions>
+      </Form>
     </Modal>
   );
 };

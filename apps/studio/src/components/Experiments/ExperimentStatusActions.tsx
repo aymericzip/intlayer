@@ -8,11 +8,11 @@ import {
   useSession,
   useTransitionExperiment,
 } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { App_Dashboard_Experiment_Setup_Path } from '@intlayer/design-system/routes';
 import { Archive, Copy, Pause, Play, Square, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { PermissionButton } from '#components/Database/PermissionButton';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -172,6 +172,7 @@ export const ExperimentStatusActions: FC<ExperimentStatusActionsProps> = ({
         title={actions('confirmCompleteTitle')}
         confirmLabel={actions('complete').value}
         isDestructive
+        isLongPress={false}
         isLoading={transitionMutation.isPending}
       >
         <p className="text-sm text-neutral">{actions('confirmCompleteBody')}</p>

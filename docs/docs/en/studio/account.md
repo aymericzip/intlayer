@@ -69,7 +69,7 @@ Your organizations and projects are not deleted with your account. If you are th
 
 1. Open [your profile](https://studio.intlayer.org/profile) and scroll to the danger zone at the bottom.
 2. Click **Delete account**.
-3. Type your email address to confirm.
+3. Type your email address, then hold the button to confirm.
 
 ## Useful links
 

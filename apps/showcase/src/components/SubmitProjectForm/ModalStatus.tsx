@@ -1,10 +1,10 @@
-import { Button } from '@intlayer/design-system/button';
-import { H2 } from '@intlayer/design-system/headers';
+import { FormButton } from '@intlayer/design-system/form';
 import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
-import { Check, CheckCircle2, Circle, X, XCircle } from 'lucide-react';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import { CheckCircle2, Circle, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { StatusIcon } from '#components/StatusIcon';
 import type { AllStep } from './useProjectSubmit';
 
 interface ModalStatusProps {
@@ -99,89 +99,77 @@ export const ModalStatus: FC<ModalStatusProps> = ({
     },
   ];
 
+  const isSuccess = submitStep === 'SUCCESS';
+  const title = isSuccess
+    ? content.modal.successTitle
+    : isError
+      ? content.modal.errorTitle
+      : content.modal.title;
+
   return (
     <Modal
-      isOpen={true}
+      isOpen
       onClose={onClose}
-      size="md"
-      hasCloseButton
+      title={title}
+      description={isSuccess ? content.modal.successMessage : submitError}
       disableScroll={false}
       padding="md"
     >
-      <div className="flex flex-col items-center justify-center gap-5">
-        {submitStep === 'SUCCESS' ? (
-          <>
-            <H2>{content.modal.successTitle}</H2>
-
-            <span className="text-center text-sm text-neutral">
-              {content.modal.successMessage}
-            </span>
-            <div className="m-auto mt-4 aspect-square rounded-full bg-success/30 p-5">
-              <Check className="text-success" size={50} />
-            </div>
-            <Button
+      {isSuccess ? (
+        <>
+          <StatusIcon status="success" />
+          <ModalActions hasCancelButton={false}>
+            <FormButton
+              type="submit"
               color="text"
-              Icon={Check}
               onClick={onSuccess}
-              isFullWidth
-              className="mt-6"
               label={content.modal.goToDashboardButton.value}
             >
               {content.modal.goToDashboardButton}
-            </Button>
-          </>
-        ) : isError ? (
-          <>
-            <H2>{content.modal.errorTitle}</H2>
-            <span className="max-w-full overflow-hidden text-center text-sm text-clip text-neutral">
-              {submitError}
-            </span>
-            <div className="m-auto mt-4 aspect-square rounded-full bg-error/30 p-5">
-              <X className="text-error" size={50} />
-            </div>
-            <Button
+            </FormButton>
+          </ModalActions>
+        </>
+      ) : isError ? (
+        <>
+          <StatusIcon status="error" />
+          <ModalActions hasCancelButton={false}>
+            <FormButton
+              type="submit"
               color="text"
-              Icon={X}
               onClick={onRetry}
-              isFullWidth
-              className="mt-6"
               label={content.modal.closeButton.value}
             >
               {content.modal.closeButton}
-            </Button>
-          </>
-        ) : (
-          <>
-            <H2>{content.modal.title}</H2>
-            <Loader className="text-succes size-30" />
-            <ol className="mt-2 w-full space-y-3">
-              {visualSteps.map((step) => {
-                const status = getStepStatus(
-                  submitStep,
-                  isError,
-                  step.start,
-                  step.done
-                );
-                return (
-                  <li
-                    key={step.start}
-                    className={`flex items-center gap-3 text-sm ${
-                      status === 'pending'
-                        ? 'text-neutral/40'
-                        : status === 'error'
-                          ? 'text-error'
-                          : 'text-text'
-                    }`}
-                  >
-                    <StepIcon status={status} />
-                    <span>{step.label}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </>
-        )}
-      </div>
+            </FormButton>
+          </ModalActions>
+        </>
+      ) : (
+        <ol className="mt-2 w-full space-y-3">
+          {visualSteps.map((step) => {
+            const status = getStepStatus(
+              submitStep,
+              isError,
+              step.start,
+              step.done
+            );
+            return (
+              <li
+                key={step.start}
+                className={`flex items-center gap-3 text-sm ${
+                  status === 'pending'
+                    ? 'text-neutral/40'
+                    : status === 'error'
+                      ? 'text-error'
+                      : 'text-text'
+                }`}
+              >
+                <StepIcon status={status} />
+                <span>{step.label}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </Modal>
   );
 };

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, screen } from '@testing-library/dom';
-import type { FC, ReactNode } from 'react';
+import { createContext, useContext, type FC, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { DashboardChatBot } from './index';
@@ -47,10 +47,39 @@ vi.mock('@intlayer/design-system/popover', () => {
   return { PopoverStatic };
 });
 
-vi.mock('@intlayer/design-system/modal', () => ({
-  Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
-    isOpen ? <dialog open>{children}</dialog> : null,
-}));
+vi.mock('@intlayer/design-system/modal', () => {
+  const ModalContext = createContext<() => void>(() => {});
+  return {
+    Modal: ({
+      isOpen,
+      onClose,
+      children,
+    }: {
+      isOpen: boolean;
+      onClose: () => void;
+      children: ReactNode;
+    }) =>
+      isOpen ? (
+        <ModalContext.Provider value={onClose}>
+          <dialog open>{children}</dialog>
+        </ModalContext.Provider>
+      ) : null,
+    ModalActions: ({
+      cancelLabel,
+      children,
+    }: {
+      cancelLabel: string;
+      children: ReactNode;
+    }) => (
+      <>
+        <button type="button" onClick={useContext(ModalContext)}>
+          {cancelLabel}
+        </button>
+        {children}
+      </>
+    ),
+  };
+});
 
 vi.mock('@intlayer/design-system/mark-down-render', () => ({
   MarkdownRenderer: ({ children }: { children: ReactNode }) => (

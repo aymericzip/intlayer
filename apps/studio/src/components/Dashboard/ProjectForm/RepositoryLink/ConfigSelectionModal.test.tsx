@@ -30,6 +30,7 @@ vi.mock('./hooks/useRepositoryConfigFile', () => ({
 }));
 vi.mock('@intlayer/design-system/modal', () => ({
   Modal: ({ children }: { children: ReactNode }) => children,
+  ModalActions: () => null,
 }));
 vi.mock('@intlayer/design-system/toaster', () => ({ useToast: () => ({}) }));
 vi.mock('react-intlayer', () => ({ useIntlayer: () => ({}) }));

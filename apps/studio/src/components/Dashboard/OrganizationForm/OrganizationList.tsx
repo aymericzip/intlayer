@@ -176,14 +176,10 @@ export const OrganizationList: FC<OrganizationListProps> = ({
       />
 
       <Modal
-        aria-label={addOrganizationButton.text.value}
+        title={addOrganizationButton.text}
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
-        hasCloseButton
         padding="md"
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
       >
         <OrganizationCreationForm />
       </Modal>

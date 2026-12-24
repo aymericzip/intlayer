@@ -118,14 +118,10 @@ const OrganizationFormContent: FC = () => {
     return (
       <>
         <Modal
-          aria-label={createOrganizationButton.text.value}
+          title={createOrganizationButton.text}
           isOpen={isCreationModalOpen}
           onClose={() => setIsCreationModalOpen(false)}
-          hasCloseButton
           padding="md"
-          border
-          borderColor="neutral"
-          roundedSize="2xl"
         >
           <OrganizationCreationForm
             onOrganizationCreated={() => {

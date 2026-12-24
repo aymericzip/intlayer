@@ -171,10 +171,8 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
           <Modal
             isOpen={editionModalOpen}
             onClose={() => setEditionModalOpen(false)}
-            hasCloseButton
             title={modalTitle}
             size="xl"
-            transparency="lg"
             className="h-full"
           >
             <div className="flex h-full min-h-0 w-full flex-1 flex-col px-3 pt-5">

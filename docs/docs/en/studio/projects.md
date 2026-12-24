@@ -65,7 +65,7 @@ Each environment has its own content. `production` always exists and cannot be d
 - **Create**: click **Add environment**, enter a name such as `staging`, then click **Create**.
 - **Switch**: select it in the list, or use the environment menu in the top bar.
 - **Copy content**: click **Migrate**, choose the source and the target, then what to copy. **Fill missing only** keeps the existing content of the target, **Overwrite all** replaces it.
-- **Delete**: click the trash icon. The content and settings of the environment are lost.
+- **Delete**: click the trash icon, then hold the button to confirm. The content and settings of the environment are lost.
 
 In the CLI, `--env staging` loads `.env.staging`:
 
@@ -100,7 +100,7 @@ See [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.
 > [!WARNING]
 > This cannot be undone. The configuration, the access keys and the data of the project are lost.
 
-Open [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone), click **Delete Project** and confirm. Only project admins see this section.
+Open [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone), click **Delete Project**, then hold the button to confirm. Only project admins see this section.
 
 ## Useful links
 

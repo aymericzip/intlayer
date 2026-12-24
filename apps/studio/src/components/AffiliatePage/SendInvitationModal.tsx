@@ -15,25 +15,13 @@ export const SendInvitationModal: FC<SendInvitationModalProps> = ({
   const content = useIntlayer('send-invitation-modal');
   return (
     <Modal
-      aria-label={content.sendAffiliateInvitation.value}
       isOpen={isOpen}
       onClose={onClose}
+      title={content.sendAffiliateInvitation}
+      description={content.inviteSomeoneToJoinThe}
       padding="md"
-      border
-      borderColor="neutral"
-      roundedSize="2xl"
     >
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <h2 className="text-xl font-semibold">
-            {content.sendAffiliateInvitation}
-          </h2>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            {content.inviteSomeoneToJoinThe}
-          </p>
-        </div>
-        <SendInvitationForm onSuccess={onClose} />
-      </div>
+      <SendInvitationForm onSuccess={onClose} />
     </Modal>
   );
 };

@@ -7,6 +7,7 @@ import {
   useTransitionExperiment,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ModalActions } from '@intlayer/design-system/modal';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -66,7 +67,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
   initialFlagKey,
   onCancel,
 }) => {
-  const { wizard, actions } = useIntlayer('experiments-dashboard');
+  const { wizard } = useIntlayer('experiments-dashboard');
   const navigate = useLocalizedNavigate();
   const addExperiment = useAddExperiment();
   const transitionExperiment = useTransitionExperiment();
@@ -155,7 +156,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
       onSubmit={handleSubmit}
       className="flex max-h-[75dvh] min-h-0 flex-1 flex-col"
     >
-      <ScrollFade className="flex min-h-0 flex-1 flex-col gap-6 px-5 py-4">
+      <ScrollFade className="flex min-h-0 flex-1 flex-col gap-6 px-6 py-4">
         <WizardStepper
           stepIndex={stepIndex}
           lastReachableStepIndex={getLastReachableStepIndex(draft)}
@@ -190,24 +191,22 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
         )}
       </ScrollFade>
 
-      <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-neutral/30 bg-card px-5 py-4">
+      <ModalActions
+        hasCancelButton={stepIndex === 0}
+        onCancel={onCancel}
+        className="mt-0 p-6"
+      >
         {areErrorsShown && errors.length > 0 && (
-          <ul className="me-auto text-xs font-medium text-error" role="alert">
+          <ul
+            className="order-first me-auto text-xs font-medium text-error"
+            role="alert"
+          >
             {errors.map((error) => (
               <li key={error}>{wizard.errors[error]}</li>
             ))}
           </ul>
         )}
-        {stepIndex === 0 ? (
-          <Button
-            variant="outline"
-            color="text"
-            label={actions('cancel').value}
-            onClick={onCancel}
-          >
-            {actions('cancel')}
-          </Button>
-        ) : (
+        {stepIndex > 0 && (
           <Button
             variant="outline"
             color="text"
@@ -252,7 +251,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
             </Button>
           </>
         )}
-      </div>
+      </ModalActions>
     </form>
   );
 };

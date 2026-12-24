@@ -4,6 +4,7 @@ import {
   useRefreshAccessKey,
   useSession,
 } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
@@ -14,7 +15,6 @@ import { Key, KeyRound, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { getAccessKeySchema } from './AccessKeyFormSchema';
@@ -278,13 +278,8 @@ export const AccessKeyForm: FC = () => {
       <Modal
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
-        hasCloseButton
-        isScrollable="y"
-        roundedSize="2xl"
         padding="md"
-        title={createAccessKey.text.value}
-        border
-        borderColor="neutral"
+        title={createAccessKey.text}
       >
         <AccessKeyCreationForm
           onAccessKeyCreated={(response) => {

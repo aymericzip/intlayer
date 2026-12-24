@@ -10,11 +10,11 @@ import {
   useUpsertDatabaseRecordVariant,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Checkbox } from '@intlayer/design-system/input';
 import { ArrowUpToLine, Save, Trash2 } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { PermissionButton } from '../PermissionButton';
 import type { FormFieldDescriptor } from '../utils/formFields';
 import { formatCellText } from '../utils/tableFields';

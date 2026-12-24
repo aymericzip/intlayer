@@ -4,28 +4,6 @@ const editProjectModalContent = {
   key: 'edit-project-modal',
   schema: undefined,
   content: {
-    cancel: t({
-      en: 'Cancel',
-      ar: 'إلغاء',
-      de: 'Abbrechen',
-      'en-GB': 'Cancel',
-      es: 'Cancelar',
-      fr: 'Annuler',
-      'he-IL': 'ביטול',
-      hi: 'रद्द करें',
-      id: 'Batal',
-      it: 'Annulla',
-      ja: 'キャンセル',
-      ko: '취소',
-      pl: 'Anuluj',
-      pt: 'Cancelar',
-      ru: 'Отмена',
-      tr: 'Iptal',
-      uk: 'Скасувати',
-      vi: 'Hủy',
-      zh: '取消',
-    }),
-
     close: t({
       en: 'Close',
       ar: 'إغلاق',

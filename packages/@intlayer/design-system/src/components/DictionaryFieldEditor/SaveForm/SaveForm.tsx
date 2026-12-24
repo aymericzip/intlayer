@@ -6,8 +6,8 @@ import {
   useDeleteDictionary,
   useSession,
 } from '@api/index';
+import { ConfirmModal } from '@components/ConfirmModal';
 import { FormButton } from '@components/Form';
-import { Modal } from '@components/Modal';
 import { useConfiguration, useEditedContent } from '@editor/index';
 import type { DictionaryAPI as DistantDictionary } from '@intlayer/backend-contract/dictionary';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -61,6 +61,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
   ...props
 }) => {
   const [isFormatAlertModalOpen, setIsFormatAlertModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { mutate: deleteDictionary, isPending: isDeleting } =
     useDeleteDictionary();
   const {
@@ -189,6 +190,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
             onDelete?.();
           }
         },
+        onSettled: () => setIsDeleteModalOpen(false),
       }
     );
   };
@@ -225,53 +227,29 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
 
   return (
     <>
-      <Modal
+      <ConfirmModal
         isOpen={isFormatAlertModalOpen}
-        title={confirmation.title.value}
-        size="md"
-        roundedSize="2xl"
         onClose={() => setIsFormatAlertModalOpen(false)}
-        padding="md"
-        border
-        borderColor="neutral"
+        onConfirm={handleSaveDictionaryConfirmation}
+        title={confirmation.title}
+        description={confirmation.message}
+        confirmLabel={confirmation.confirmButton.text.value}
+        isLoading={isWriting}
+        isConfirmDisabled={!isEdited || isLoading}
+      />
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDeleteDictionary}
+        title={deleteButton.text}
+        confirmLabel={deleteButton.text.value}
+        isDestructive
+        isLoading={isDeleting}
       >
-        <form
-          className="size-full"
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSaveDictionaryConfirmation();
-          }}
-        >
-          <p className="py-4 text-sm text-muted-foreground">
-            {confirmation.message}
-          </p>
-
-          <div className="mt-12 flex flex-row-reverse justify-start gap-2">
-            <FormButton
-              type="submit"
-              label={confirmation.confirmButton.label.value}
-              disabled={!isEdited || isLoading}
-              Icon={Save}
-              color="text"
-              className={ACTION_BUTTON_CLASS_NAME}
-              isLoading={isWriting}
-            >
-              {confirmation.confirmButton.text}
-            </FormButton>
-            <FormButton
-              type="button"
-              label={confirmation.cancelButton.label.value}
-              disabled={isLoading}
-              color="text"
-              className={ACTION_BUTTON_CLASS_NAME}
-              variant="outline"
-              onClick={() => setIsFormatAlertModalOpen(false)}
-            >
-              {confirmation.cancelButton.text}
-            </FormButton>
-          </div>
-        </form>
-      </Modal>
+        <p dir="ltr" className="text-start font-mono text-sm break-all">
+          {dictionary.key}
+        </p>
+      </ConfirmModal>
       <form
         className={cn(
           'group/save-form flex flex-row flex-row-reverse flex-wrap items-end justify-start gap-2',
@@ -363,7 +341,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
               variant="outline"
               className={ACTION_BUTTON_CLASS_NAME}
               isLoading={isDeleting}
-              onClick={handleDeleteDictionary}
+              onClick={() => setIsDeleteModalOpen(true)}
               disabled={!hasDictionaryDeletePermission}
             >
               {deleteButton.text}

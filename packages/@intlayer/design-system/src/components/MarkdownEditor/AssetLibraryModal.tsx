@@ -75,11 +75,9 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={assetLibraryTitle.value}
-      hasCloseButton
+      title={assetLibraryTitle}
       size="lg"
       padding="md"
-      isScrollable
     >
       <div className="flex flex-col gap-4">
         <div className="flex justify-end">

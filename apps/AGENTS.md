@@ -6,16 +6,20 @@ Frontend rules shared by the React apps: `studio`, `website`, `showcase`, `marke
 
 Look in `packages/@intlayer/design-system/src/components` before writing any UI. If a component almost fits, adapt it there instead of copying it or overriding it with `!` classes.
 
-| Need                               | Use                                                   |
-| ---------------------------------- | ----------------------------------------------------- |
-| Panel, card, table frame           | `Container` (`roundedSize`, `border`, `transparency`) |
-| Choice between a few options       | `SwitchSelector`, or `TabSelector` for tabs and links |
-| Text field                         | `Input`, `TextArea`                                   |
-| Markdown editing                   | `MarkdownEditor`, with a switch to plain text         |
-| Code block                         | `CodeBlock` (`/ide`), with a `CopyButton`             |
-| `(i)` details                      | `Button` `icon-md` + `Popover`, with its arrow        |
-| Framework, provider or forge logos | `TechLogo`                                            |
+| Need                               | Use                                                                         |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| Panel, card, table frame           | `Container` (`roundedSize`, `border`, `transparency`)                       |
+| Choice between a few options       | `SwitchSelector`, or `TabSelector` for tabs and links                       |
+| Text field                         | `Input`, `TextArea`                                                         |
+| Markdown editing                   | `MarkdownEditor`, with a switch to plain text                               |
+| Code block                         | `CodeBlock` (`/ide`), with a `CopyButton`                                   |
+| `(i)` details                      | `Button` `icon-md` + `Popover`, with its arrow                              |
+| Framework, provider or forge logos | `TechLogo`                                                                  |
+| Dialog                             | `Modal` (`title`, `description`, `padding="md"`), buttons in `ModalActions` |
+| Confirmation                       | `ConfirmModal`, `isDestructive` for a deletion                              |
+| Deletion button                    | `LongPressButton`, held until its red gradient is full                      |
 
+- Dialogs: never redraw the title, close button, Cancel button, border or scroll of a `Modal`. Escape cancels and Enter submits; set `isSubmittedOnEnter={false}` when the dialog can open while the user types.
 - Corners are squircles. `Container`, `Button` and `Input` already draw them: never frame a table or a card with a plain `rounded-*`.
 - Apps read the design system from its `dist`: check that it was rebuilt before you conclude that a change has no effect.
 - `MarkdownEditor` has no node for tables or custom components and drops them. Convert them first (`apps/website/src/components/MarkdownLandingPage/editor/richSource.ts`).

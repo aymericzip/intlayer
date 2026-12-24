@@ -3,11 +3,11 @@ import type {
   ExperimentArm,
 } from '@intlayer/backend-contract/experiment';
 import { usePromoteExperiment } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Checkbox } from '@intlayer/design-system/input';
 import { CheckCircle2 } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { PermissionButton } from '#components/Database/PermissionButton';
 import { ExperimentCard } from '../ExperimentCard';
 import { formatArmValue } from '../utils/experimentUtils';

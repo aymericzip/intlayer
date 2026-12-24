@@ -312,10 +312,7 @@ export const ScansAdminPageContent: FC = () => {
         onClose={() => setParam('host', '')}
         title={modalTitle({ host: selectedHost ?? '' }).value}
         size="xl"
-        hasCloseButton
         isScrollable
-        border
-        borderColor="neutral"
       >
         {selectedHost && <ScannedHostDetail host={selectedHost} />}
       </Modal>

@@ -86,7 +86,7 @@ This suits a person who only works on the French version of your records, or a c
 ## Remove a member
 
 - **From a project**: click **Remove member** in [Projects > Members](https://studio.intlayer.org/projects#members). They stay in the organization.
-- **From the organization**: click **Remove member** in [Organization > Members](https://studio.intlayer.org/organization#members), then confirm.
+- **From the organization**: click **Remove member** in [Organization > Members](https://studio.intlayer.org/organization#members), then hold the button to confirm.
 
 Access keys belong to the project, not to the person. If the member knew a client secret, [refresh the key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md#refresh-a-key).
 

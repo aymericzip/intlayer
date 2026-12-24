@@ -4,6 +4,7 @@ import { Button } from '../Button';
 import { Container } from '../Container';
 import { H3 } from '../Headers';
 import { Modal } from './Modal';
+import { ModalActions } from './ModalActions';
 
 /**
  * Modal Component Stories
@@ -144,7 +145,6 @@ export const SmallSize: Story = {
   args: {
     size: 'sm',
     title: 'Confirm',
-    hasCloseButton: true,
     children: (
       <Container className="p-4">
         <p className="text-center">
@@ -172,7 +172,6 @@ export const LargeSize: Story = {
   args: {
     size: 'lg',
     title: 'User Profile Settings',
-    hasCloseButton: true,
     children: (
       <Container className="p-6">
         <div className="space-y-4">
@@ -194,14 +193,11 @@ export const LargeSize: Story = {
             <p>Theme: Dark Mode</p>
             <p>Notifications: Enabled</p>
           </div>
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="outline" label="Cancel">
-              Cancel
-            </Button>
+          <ModalActions>
             <Button color="text" label="Save Changes">
               Save Changes
             </Button>
-          </div>
+          </ModalActions>
         </div>
       </Container>
     ),
@@ -217,7 +213,6 @@ export const ExtraLargeSize: Story = {
   args: {
     size: 'xl',
     title: 'Data Management Dashboard',
-    hasCloseButton: true,
     children: (
       <Container className="p-6">
         <div className="space-y-6">
@@ -282,7 +277,6 @@ export const ScrollableContent: Story = {
   args: {
     size: 'md',
     title: 'Terms and Conditions',
-    hasCloseButton: true,
     children: (
       <Container className="p-6">
         <div className="space-y-4">
@@ -295,14 +289,11 @@ export const ScrollableContent: Story = {
               terms and conditions.
             </p>
           ))}
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="outline" label="Decline">
-              Decline
-            </Button>
+          <ModalActions cancelLabel="Decline">
             <Button color="text" label="Accept">
               Accept
             </Button>
-          </div>
+          </ModalActions>
         </div>
       </Container>
     ),

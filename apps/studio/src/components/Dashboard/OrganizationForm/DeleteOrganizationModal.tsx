@@ -1,8 +1,8 @@
 import { useDeleteOrganization, useSession } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { App_Dashboard_Organization_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 
 type DeleteOrganizationModalProps = {

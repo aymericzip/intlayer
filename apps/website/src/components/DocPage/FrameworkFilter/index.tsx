@@ -328,10 +328,6 @@ const FrameworkFilterUI: FC<FrameworkFilterUIProps> = ({
         title={title}
         size="sm"
         padding="md"
-        roundedSize="3xl"
-        hasCloseButton
-        className="max-h-[95vh]"
-        border
         closeButtonColor="neutral"
       >
         <div className="flex flex-col gap-3">

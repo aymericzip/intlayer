@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { Link } from '@intlayer/design-system/link';
 import { Modal } from '@intlayer/design-system/modal';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -88,68 +89,46 @@ export const AppInstallModal = () => {
 
   return (
     <Modal
-      aria-label={title.value}
       isOpen={isOpen}
       onClose={handleDismiss}
+      title={title}
+      description={description}
       size="sm"
       padding="md"
-      border
-      borderColor="neutral"
-      roundedSize="2xl"
     >
-      <div className="flex flex-col gap-10">
-        <div className="flex items-center gap-10">
-          <img
-            src="/favicon-32x32.png"
-            alt="Intlayer"
-            width={32}
-            height={32}
-            className="shrink-0"
-          />
-          <div className="flex flex-col gap-1">
-            <p className="text-base font-semibold">{title}</p>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              {description}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          {os !== 'unknown' && (
-            <a
-              href={downloadUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={handleDismiss}
-            >
-              <Button className="w-full" label={String(downloadLabel)}>
-                {downloadLabel}
-              </Button>
-            </a>
-          )}
-          <a
-            href={RELEASES_PAGE}
-            target="_blank"
-            rel="noreferrer"
+      <div className="flex flex-col gap-3">
+        {os !== 'unknown' && (
+          <Link
+            href={downloadUrl}
+            isExternalLink
+            variant="button"
+            color="text"
+            className="w-full justify-center"
+            label={downloadLabel.value}
             onClick={handleDismiss}
           >
-            <Button
-              variant="outline"
-              className="w-full"
-              label={String(allReleases)}
-            >
-              {allReleases}
-            </Button>
-          </a>
-          <Button
-            variant="hoverable"
-            className="w-full"
-            onClick={handleDismiss}
-            label={String(notNow)}
-          >
-            {notNow}
-          </Button>
-        </div>
+            {downloadLabel}
+          </Link>
+        )}
+        <Link
+          href={RELEASES_PAGE}
+          isExternalLink
+          variant="button-outlined"
+          color="text"
+          className="w-full justify-center"
+          label={allReleases.value}
+          onClick={handleDismiss}
+        >
+          {allReleases}
+        </Link>
+        <Button
+          variant="hoverable"
+          className="w-full"
+          onClick={handleDismiss}
+          label={notNow.value}
+        >
+          {notNow}
+        </Button>
       </div>
     </Modal>
   );

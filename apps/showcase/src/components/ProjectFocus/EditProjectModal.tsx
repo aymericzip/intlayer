@@ -1,8 +1,6 @@
-import { Button } from '@intlayer/design-system/button';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
-import { H2 } from '@intlayer/design-system/headers';
-import { Modal } from '@intlayer/design-system/modal';
-import { Check, X } from 'lucide-react';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectFormFields } from '#/components/SubmitProjectForm/ProjectFormFields';
@@ -10,6 +8,7 @@ import type { SubmitProjectFormData } from '#/components/SubmitProjectForm/useSu
 import { useSubmitProjectFormSchema } from '#/components/SubmitProjectForm/useSubmitProjectFormSchema';
 import { useUpdateShowcaseProject } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
+import { StatusIcon } from '#components/StatusIcon';
 
 interface EditProjectModalProps {
   project: ShowcaseProject;
@@ -64,58 +63,39 @@ export const EditProjectModal = ({
       isOpen
       onClose={onClose}
       size="lg"
-      hasCloseButton
-      title={content.editProject.value}
-      isScrollable
-      disableScroll
+      title={success ? content.projectUpdated : content.editProject}
+      padding="md"
     >
-      <div className="px-4 py-6">
-        {success ? (
-          <div className="flex flex-col items-center gap-4">
-            <H2>{content.projectUpdated}</H2>
-            <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
-              <Check className="text-success" size={40} />
-            </div>
-            <Button
+      {success ? (
+        <>
+          <StatusIcon status="success" />
+          <ModalActions hasCancelButton={false}>
+            <FormButton
+              type="submit"
               color="text"
-              Icon={Check}
               onClick={onClose}
-              isFullWidth
-              className="mt-6"
               label={content.close.value}
             >
               {content.close}
-            </Button>
-          </div>
-        ) : (
-          <Form onSubmitSuccess={onSubmit} className="space-y-1" form={form}>
-            <ProjectFormFields />
-            {error && <p className="text-sm text-error">{error}</p>}
-            <div className="flex gap-3 pt-4">
-              <Button
-                type="button"
-                variant="hoverable"
-                color="neutral"
-                onClick={onClose}
-                label={content.cancel.value}
-                Icon={X}
-                className="flex-1"
-              >
-                {content.cancel}
-              </Button>
-              <FormButton
-                type="submit"
-                color="text"
-                label={content.saveChanges.value}
-                Icon={Check}
-                className="flex-1"
-              >
-                {content.saveChanges}
-              </FormButton>
-            </div>
-          </Form>
-        )}
-      </div>
+            </FormButton>
+          </ModalActions>
+        </>
+      ) : (
+        <Form onSubmitSuccess={onSubmit} className="space-y-1" form={form}>
+          <ProjectFormFields />
+          {error && <p className="text-sm text-error">{error}</p>}
+          <ModalActions>
+            <FormButton
+              type="submit"
+              color="text"
+              label={content.saveChanges.value}
+              Icon={Check}
+            >
+              {content.saveChanges}
+            </FormButton>
+          </ModalActions>
+        </Form>
+      )}
     </Modal>
   );
 };

@@ -356,6 +356,16 @@
       "import": "./dist/esm/components/MaxWidthSmoother/index.mjs",
       "default": "./dist/esm/components/MaxWidthSmoother/index.mjs"
     },
+    "./long-press-button": {
+      "types": "./dist/types/components/LongPressButton/index.d.ts",
+      "import": "./dist/esm/components/LongPressButton/index.mjs",
+      "default": "./dist/esm/components/LongPressButton/index.mjs"
+    },
+    "./confirm-modal": {
+      "types": "./dist/types/components/ConfirmModal/index.d.ts",
+      "import": "./dist/esm/components/ConfirmModal/index.mjs",
+      "default": "./dist/esm/components/ConfirmModal/index.mjs"
+    },
     "./modal": {
       "types": "./dist/types/components/Modal/index.d.ts",
       "import": "./dist/esm/components/Modal/index.mjs",

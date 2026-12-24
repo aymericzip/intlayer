@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, within } from '@testing-library/dom';
-import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
@@ -15,24 +14,6 @@ const deleteFlag = { mutate: vi.fn(), isPending: false };
 
 vi.mock('@intlayer/design-system/api', () => ({
   useDeleteFlag: () => deleteFlag,
-}));
-
-vi.mock('@intlayer/design-system/modal', () => ({
-  Modal: ({
-    isOpen,
-    title,
-    children,
-  }: {
-    isOpen: boolean;
-    title: ReactNode;
-    children: ReactNode;
-  }) =>
-    isOpen ? (
-      <dialog open>
-        {title}
-        {children}
-      </dialog>
-    ) : null,
 }));
 
 beforeEach(() => {
@@ -77,7 +58,8 @@ const renderModals = ({
       </IntlayerProvider>
     )
   );
-  return { dialog: within(container), onClose, mutate };
+  // The modals are rendered in a portal
+  return { dialog: within(document.body), onClose, mutate };
 };
 
 it('keeps both confirmations closed without a pending action', () => {
@@ -85,9 +67,9 @@ it('keeps both confirmations closed without a pending action', () => {
   expect(dialog.queryByRole('dialog')).toBeNull();
 });
 
-it('shows the production change and submits the new value on confirmation', () => {
+it('shows the production change and submits the new value on confirmation', async () => {
   const { dialog, onClose, mutate } = renderModals({ change });
-  expect(dialog.getByText('Change a production flag?')).toBeTruthy();
+  expect(await dialog.findByText('Change a production flag?')).toBeTruthy();
   expect(dialog.getByRole('dialog').textContent).toContain(
     'checkout: true → false'
   );
@@ -99,27 +81,31 @@ it('shows the production change and submits the new value on confirmation', () =
   expect(deleteFlag.mutate).not.toHaveBeenCalled();
 });
 
-it('deletes by key even when a separate update is pending', () => {
+it('deletes by key even when a separate update is pending', async () => {
   const { dialog, onClose, mutate } = renderModals({
     flagKey: 'checkout',
     isUpdating: true,
   });
-  expect(dialog.getByText('Delete this feature flag?')).toBeTruthy();
+  expect(await dialog.findByText('Delete this feature flag?')).toBeTruthy();
   expect(dialog.getByRole('dialog').textContent).toContain(
     'Its value in this environment is lost.'
   );
   expect(dialog.getByText('checkout')).toBeTruthy();
-  fireEvent.click(dialog.getByRole('button', { name: 'Delete the flag' }));
+  // Without a pointer, the deletion takes two presses
+  const deleteButton = dialog.getByRole('button', { name: 'Delete the flag' });
+  flushSync(() => fireEvent.click(deleteButton));
+  expect(deleteFlag.mutate).not.toHaveBeenCalled();
+  fireEvent.click(deleteButton);
   expect(deleteFlag.mutate).toHaveBeenCalledWith('checkout', {
     onSettled: onClose,
   });
   expect(mutate).not.toHaveBeenCalled();
 });
 
-it('keeps the flag key left-to-right and blocks a pending deletion', () => {
+it('keeps the flag key left-to-right and blocks a pending deletion', async () => {
   deleteFlag.isPending = true;
   const { dialog } = renderModals({ flagKey: 'checkout', locale: 'ar' });
-  expect(dialog.getByText('حذف علم الميزة هذا؟')).toBeTruthy();
+  expect(await dialog.findByText('حذف علم الميزة هذا؟')).toBeTruthy();
   expect(dialog.getByText('checkout').dir).toBe('ltr');
   expect(dialog.getByRole('button', { name: 'حذف العلم' })).toHaveProperty(
     'disabled',
@@ -127,17 +113,17 @@ it('keeps the flag key left-to-right and blocks a pending deletion', () => {
   );
 });
 
-it('disables the confirmation while its update is pending', () => {
+it('disables the confirmation while its update is pending', async () => {
   const { dialog } = renderModals({ change, isUpdating: true });
-  expect(dialog.getByRole('button', { name: 'Apply' })).toHaveProperty(
+  expect(await dialog.findByRole('button', { name: 'Apply' })).toHaveProperty(
     'disabled',
     true
   );
 });
 
-it('cancels without submitting a change', () => {
+it('cancels without submitting a change', async () => {
   const { dialog, onClose, mutate } = renderModals({ change });
-  fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(await dialog.findByRole('button', { name: 'Cancel' }));
   expect(onClose).toHaveBeenCalledOnce();
   expect(mutate).not.toHaveBeenCalled();
 });

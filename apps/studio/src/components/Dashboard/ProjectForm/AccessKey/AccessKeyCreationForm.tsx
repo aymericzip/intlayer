@@ -9,6 +9,7 @@ import {
   useForm,
 } from '@intlayer/design-system/form';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
+import { ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
@@ -322,15 +323,16 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           )}
         </div>
       )}
-      <FormButton
-        type="submit"
-        label={createAccessKeyButton.label.value}
-        color="text"
-        isLoading={isPending}
-        className="w-full"
-      >
-        {createAccessKeyButton.text.value}
-      </FormButton>
+      <ModalActions>
+        <FormButton
+          type="submit"
+          label={createAccessKeyButton.label.value}
+          color="text"
+          isLoading={isPending}
+        >
+          {createAccessKeyButton.text.value}
+        </FormButton>
+      </ModalActions>
     </Form>
   );
 };

@@ -6,6 +6,7 @@ import {
   FormSelect,
   useForm,
 } from '@intlayer/design-system/form';
+import { ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -157,16 +158,16 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
         />
       )}
 
-      <FormButton
-        type="submit"
-        color="text"
-        isLoading={isPending}
-        disabled={isPending}
-        label={content.submitButton.value}
-        className="mt-2 w-full"
-      >
-        {isPending ? content.creating.value : content.submitButton.value}
-      </FormButton>
+      <ModalActions>
+        <FormButton
+          type="submit"
+          color="text"
+          isLoading={isPending}
+          label={content.submitButton.value}
+        >
+          {isPending ? content.creating.value : content.submitButton.value}
+        </FormButton>
+      </ModalActions>
     </Form>
   );
 };

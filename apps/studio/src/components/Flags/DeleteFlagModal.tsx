@@ -1,8 +1,8 @@
 import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import { useDeleteFlag } from '@intlayer/design-system/api';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 type DeleteFlagModalProps = {
   flagKey: FlagAPI['key'] | null;

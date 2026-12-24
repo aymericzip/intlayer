@@ -2,8 +2,9 @@ import type { RepositoryProvider } from '@intlayer/backend-contract/project';
 import { usePushCIConfig } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useCopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { FormButton } from '@intlayer/design-system/form';
 import { CodeBlock } from '@intlayer/design-system/ide';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Copy, CopyCheck, GitCommit, XCircle } from 'lucide-react';
 import type { FC } from 'react';
@@ -63,15 +64,11 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
+      description={description}
       size="lg"
-      hasCloseButton
-      padding="lg"
-      border
-      borderColor="neutral"
+      padding="md"
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-neutral">{description}</p>
-
         <div className="overflow-hidden rounded-md bg-neutral/5">
           <ScrollFade className="relative max-h-96 p-4">
             {isLoading ? (
@@ -101,7 +98,7 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
           </Link>
         )}
 
-        <div className="flex justify-end gap-2 pt-4">
+        <ModalActions hasCancelButton={false} className="mt-2">
           <Button
             variant="outline"
             color="text"
@@ -114,7 +111,8 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
           </Button>
 
           {!ciStatus?.exists && ciStatus?.allowAutoPush && (
-            <Button
+            <FormButton
+              type="submit"
               onClick={handlePush}
               isLoading={isPushing}
               color="text"
@@ -122,9 +120,9 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
               label={ciModal.pushButtonLabel.value}
             >
               {ciModal.buttons.push}
-            </Button>
+            </FormButton>
           )}
-        </div>
+        </ModalActions>
 
         {/* Show manual install message if file is missing AND (auto-push is not allowed OR we are in fallback mode) */}
         {(!ciStatus?.exists || !ciStatus) &&

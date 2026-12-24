@@ -3,13 +3,13 @@ import {
   useDeleteDatabaseTable,
   useTruncateDatabaseTable,
 } from '@intlayer/design-system/api';
-import { Eraser, Trash2 } from 'lucide-react';
-import { type FC, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
 import {
   ConfirmModal,
   type TypedConfirmation,
-} from '#components/ConfirmModal/ConfirmModal';
+} from '@intlayer/design-system/confirm-modal';
+import { Eraser, Trash2 } from 'lucide-react';
+import { type FC, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { PermissionButton } from '../PermissionButton';
 import { useDatabaseSession } from '../useDatabaseSession';
 

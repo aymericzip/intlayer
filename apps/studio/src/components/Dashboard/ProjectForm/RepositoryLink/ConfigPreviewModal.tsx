@@ -1,5 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
-import { Modal } from '@intlayer/design-system/modal';
+import { FormButton } from '@intlayer/design-system/form';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Check, RefreshCcw, XCircle } from 'lucide-react';
 import type { FC } from 'react';
@@ -124,14 +125,10 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      hasCloseButton
       size="lg"
-      padding="2xl"
+      padding="md"
       isScrollable={false}
-      className="max-h-[90vh]"
       title={title}
-      border
-      borderColor="neutral"
     >
       <div className="flex size-full flex-col gap-4">
         <ScrollFade className="flex min-h-0 flex-1 flex-col gap-4">
@@ -175,7 +172,12 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
         </ScrollFade>
 
         {isImportMode && (
-          <div className="flex shrink-0 justify-end gap-2 pt-4">
+          <ModalActions
+            // Back to the previous step, the close button leaves the import
+            onCancel={() =>
+              detectedConfigs.length > 1 ? onBackToSelection() : onBackToList()
+            }
+          >
             {onRefresh && hasExistingConfig && !showBoth && (
               <Button
                 variant="outline"
@@ -187,21 +189,8 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
                 {content.actions?.refreshConfig}
               </Button>
             )}
-            <Button
-              variant="outline"
-              color="text"
-              onClick={() => {
-                if (detectedConfigs.length > 1) {
-                  onBackToSelection();
-                } else {
-                  onBackToList();
-                }
-              }}
-              label={content.actions?.cancel?.value}
-            >
-              {content.actions?.cancel}
-            </Button>
-            <Button
+            <FormButton
+              type="submit"
               onClick={confirmImport}
               color="text"
               Icon={Check}
@@ -215,12 +204,12 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
               {showBoth
                 ? content.actions?.replaceWithThisFile
                 : content.actions?.useThisFile}
-            </Button>
-          </div>
+            </FormButton>
+          </ModalActions>
         )}
 
         {!isImportMode && onRefresh && hasExistingConfig && (
-          <div className="flex shrink-0 justify-end gap-2 pt-4">
+          <ModalActions hasCancelButton={false}>
             <Button
               variant="outline"
               color="text"
@@ -230,7 +219,7 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
             >
               {content.actions?.refreshConfig}
             </Button>
-          </div>
+          </ModalActions>
         )}
       </div>
     </Modal>

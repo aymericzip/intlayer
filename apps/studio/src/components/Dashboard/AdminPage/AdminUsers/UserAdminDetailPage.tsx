@@ -10,9 +10,10 @@ import {
 } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
+import { FormButton } from '@intlayer/design-system/form';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import type { Locale } from '@intlayer/types/allLocales';
 import { Settings, UserX } from 'lucide-react';
 import { type FC, useState } from 'react';
@@ -90,13 +91,10 @@ const ProjectAccessModal: FC<ProjectAccessModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      hasCloseButton
       isScrollable="y"
       title={content.accessControlProjectname({ projectName })}
       size="lg"
       padding="md"
-      border
-      borderColor="neutral"
     >
       <div className="flex flex-col gap-6">
         {/* Environment access */}
@@ -179,24 +177,17 @@ const ProjectAccessModal: FC<ProjectAccessModalProps> = ({
           )}
         </div>
 
-        <div className="flex justify-end gap-3">
-          <Button
-            variant="outline"
-            color="text"
-            label={content.cancel.value}
-            onClick={onClose}
-          >
-            {content.cancel}
-          </Button>
-          <Button
+        <ModalActions className="mt-0">
+          <FormButton
+            type="submit"
             color="text"
             label={content.saveAccessConstraints.value}
             isLoading={isPending}
             onClick={handleSave}
           >
             {content.save}
-          </Button>
-        </div>
+          </FormButton>
+        </ModalActions>
       </div>
     </Modal>
   );

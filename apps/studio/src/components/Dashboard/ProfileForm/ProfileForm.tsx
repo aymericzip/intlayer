@@ -13,7 +13,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { LockIcon, PenIcon } from 'lucide-react';
 import {
   type ChangeEvent,
@@ -182,15 +182,12 @@ const ProfileFormContent: FC = () => {
         isOpen={isEditProfileOpen}
         onClose={handleCloseEditProfile}
         title={title.value}
-        padding="lg"
-        border
-        borderColor="neutral"
-        className="max-h-[80vh]"
+        padding="md"
       >
         {isEditProfileOpen && (
           <Form
             onSubmitSuccess={onSubmitSuccess}
-            className="mt-4 w-full"
+            className="w-full"
             form={form}
           >
             <FormInput
@@ -200,15 +197,16 @@ const ProfileFormContent: FC = () => {
               placeholder={nameInput.placeholder.value}
               isRequired
             />
-            <FormButton
-              className="mt-6 w-full"
-              type="submit"
-              color="text"
-              isLoading={isPending}
-              label={editButton.ariaLabel.value}
-            >
-              {editButton.text}
-            </FormButton>
+            <ModalActions>
+              <FormButton
+                type="submit"
+                color="text"
+                isLoading={isPending}
+                label={editButton.ariaLabel.value}
+              >
+                {editButton.text}
+              </FormButton>
+            </ModalActions>
           </Form>
         )}
       </Modal>

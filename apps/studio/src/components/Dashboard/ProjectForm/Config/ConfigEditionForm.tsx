@@ -16,7 +16,7 @@ import {
   useWatch,
 } from '@intlayer/design-system/form';
 import { H4 } from '@intlayer/design-system/headers';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { MultiSelect, Select } from '@intlayer/design-system/select';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import { AiProviders } from '@intlayer/types/config';
@@ -51,14 +51,8 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
     session?.roles?.includes('admin');
   const { mutate: pushProjectConfiguration, isPending } =
     usePushProjectConfiguration();
-  const {
-    title,
-    i18nSection,
-    editorSection,
-    aiSection,
-    saveButton,
-    cancelButton,
-  } = useIntlayer('config-edition-form');
+  const { title, i18nSection, editorSection, aiSection, saveButton } =
+    useIntlayer('config-edition-form');
 
   const configSchema = useConfigFormSchema();
 
@@ -130,19 +124,13 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      hasCloseButton
-      title={title.value}
-      size="xl"
-      padding="lg"
-      className="w-2xl"
-      isScrollable="y"
-      border
-      roundedSize="2xl"
-      borderColor="neutral"
+      title={title}
+      padding="md"
+      className="max-w-2xl"
     >
       <Form
         onSubmitSuccess={onSubmitSuccess}
-        className="flex flex-col gap-6 px-3 py-4"
+        className="flex flex-col gap-6"
         form={form}
       >
         {/* Internationalization Section */}
@@ -301,16 +289,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 
         {/* Action Buttons */}
         {isProjectAdmin && (
-          <div className="mt-4 flex justify-end gap-3 max-md:flex-col">
-            <FormButton
-              variant="outline"
-              label={cancelButton.ariaLabel.value}
-              color="text"
-              type="button"
-              onClick={onClose}
-            >
-              {cancelButton.text}
-            </FormButton>
+          <ModalActions>
             <FormButton
               label={saveButton.ariaLabel.value}
               color="text"
@@ -320,7 +299,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
             >
               {saveButton.text}
             </FormButton>
-          </div>
+          </ModalActions>
         )}
       </Form>
     </Modal>

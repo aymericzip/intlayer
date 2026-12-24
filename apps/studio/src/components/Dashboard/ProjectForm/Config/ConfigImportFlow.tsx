@@ -106,15 +106,8 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
       <Modal
         isOpen={isProviderStepOpen}
         onClose={handleClose}
-        hasCloseButton
         title={content.title}
-        size="unset"
-        className="max-w-xl"
-        isScrollable="y"
-        padding="lg"
-        roundedSize="3xl"
-        border
-        borderColor="neutral"
+        padding="md"
       >
         <div className="flex flex-col gap-4">
           <ProviderSelector
@@ -201,11 +194,7 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
               })
             : content.modal?.selectRepository
         }
-        hasCloseButton
         size="lg"
-        border
-        roundedSize="3xl"
-        borderColor="neutral"
       >
         <RepositoryList
           selectedProvider={selectedProvider}

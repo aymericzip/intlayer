@@ -1,12 +1,5 @@
 import { Modal } from '@intlayer/design-system/modal';
-import {
-  type FC,
-  lazy,
-  type ReactNode,
-  Suspense,
-  useEffect,
-  useState,
-} from 'react';
+import { type FC, lazy, Suspense, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCreationForm } from './ProjectCreationForm';
 import { REPOSITORY_PROVIDERS } from './RepositoryLink/providers';
@@ -53,10 +46,10 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
 
   if (!inline && !isOpen && !provider) return null;
 
-  const creationForm = (title?: ReactNode) => (
+  const creationForm = (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <Suspense>
-        <GitImportOptions title={title} onSelectProvider={setProvider} />
+        <GitImportOptions hasTitle={inline} onSelectProvider={setProvider} />
       </Suspense>
       <div className="flex w-full items-center gap-3 text-sm text-neutral">
         <span className="h-px flex-1 bg-neutral/20" aria-hidden="true" />
@@ -70,28 +63,19 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
     </div>
   );
 
-  const inlineForm = creationForm();
-  const modalForm = creationForm(createProjectButton.text);
-
   return (
     <>
       {inline ? (
-        inlineForm
+        creationForm
       ) : (
         <Modal
-          aria-label={createProjectButton.text.value}
           isOpen={Boolean(isOpen && !provider)}
           onClose={onClose}
-          size="unset"
-          className="relative max-w-2xl [&>div:first-child]:absolute [&>div:first-child]:inset-e-0 [&>div:first-child]:top-0 [&>div:first-child]:z-10"
+          title={createProjectButton.text}
+          className="max-w-2xl"
           padding="md"
-          isScrollable="y"
-          hasCloseButton
-          border
-          borderColor="neutral"
-          roundedSize="2xl"
         >
-          {modalForm}
+          {creationForm}
         </Modal>
       )}
       {provider && (

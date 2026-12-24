@@ -3,13 +3,20 @@
 import { useGetElementOrWindow, useScrollBlockage } from '@hooks/index';
 import { cn } from '@utils/cn';
 import { cva } from 'class-variance-authority';
-import { motion as m } from 'framer-motion';
+import { motion as m, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { type FC, type ReactNode, useId, useMemo, useRef } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+} from 'react';
 import { createPortal } from 'react-dom';
+import { useIntlayer } from 'react-intlayer';
 import { Button, type ButtonColor } from '../Button';
 import { Container, type ContainerProps } from '../Container';
-import { H3 } from '../Headers';
 import { ScrollFade } from '../ScrollFade';
 import { ModalContext } from './ModalContext';
 import { useModalKeyboard } from './useModalKeyboard';
@@ -25,12 +32,15 @@ type ModalProps = {
   onClose?: () => void;
   container?: HTMLElement;
   disableScroll?: boolean;
+  /** Defaults to `true` for a modal with a title that can be closed. */
   hasCloseButton?: boolean;
   /**
    * Color of the close button.
    */
   closeButtonColor?: ButtonColor;
   title?: ReactNode;
+  /** Short text under the title, read with it by screen readers. */
+  description?: ReactNode;
   /** Accessible name, needed when the modal has no `title`. */
   'aria-label'?: string;
   /**
@@ -42,7 +52,8 @@ type ModalProps = {
   size?: ModalSize | `${ModalSize}`;
   /**
    * Defines if the modal content area is scrollable. The edges fade out where
-   * the content continues.
+   * the content continues. Defaults to `y` with a `padding`: a content without
+   * one lays itself out, and scrolls where it needs to.
    */
   isScrollable?: boolean | 'x' | 'y';
 } & Partial<
@@ -61,15 +72,15 @@ type ModalProps = {
 >;
 
 const modalVariants = cva(
-  'flex cursor-default flex-col overflow-hidden shadow-sm outline-none',
+  'flex h-auto w-[95vw] cursor-default flex-col overflow-hidden shadow-xl outline-none',
   {
     variants: {
       size: {
-        sm: 'h-auto max-h-[30vh] w-[95vw] max-w-xl',
-        md: 'h-auto max-h-[50vh] w-[95vw] max-w-xl',
-        lg: 'h-auto max-h-[70vh] w-[95vw] max-w-4xl',
-        xl: 'h-auto max-h-[95vh] w-[95vw] max-w-6xl',
-        unset: 'h-auto max-h-[95vh] w-[95vw]',
+        sm: 'max-h-[85dvh] max-w-md',
+        md: 'max-h-[85dvh] max-w-xl',
+        lg: 'max-h-[85dvh] max-w-4xl',
+        xl: 'max-h-[95dvh] max-w-6xl',
+        unset: 'max-h-[95dvh]',
       },
     },
     defaultVariants: {
@@ -78,14 +89,21 @@ const modalVariants = cva(
   }
 );
 
-// Mapped from Container/index.tsx to apply internally
-const contentPaddingVariants = {
+/** The header follows the side padding of the content. */
+const headerPaddingVariants: Record<string, string> = {
+  sm: 'px-4 pt-4',
+  lg: 'px-8 pt-7',
+  xl: 'px-10 pt-8',
+  '2xl': 'px-12 pt-10',
+};
+
+const contentPaddingVariants: Record<string, string> = {
   none: 'p-0',
-  sm: 'px-2 py-4',
-  md: 'px-4 py-6',
-  lg: 'px-6 py-8',
-  xl: 'px-8 py-10',
-  '2xl': 'px-10 py-12',
+  sm: 'p-3',
+  md: 'px-6 pt-4 pb-6',
+  lg: 'px-8 pt-5 pb-8',
+  xl: 'px-10 pt-6 pb-10',
+  '2xl': 'px-12 pt-8 pb-12',
 };
 
 const MotionModal = m.create(Container);
@@ -116,19 +134,21 @@ const MotionModal = m.create(Container);
  * ```
  *
  * @example
- * With title and close button:
+ * Form with the shared row of actions (see `ConfirmModal` for confirmations):
  * ```jsx
  * <Modal
  *   isOpen={isOpen}
  *   onClose={onClose}
- *   title="Confirm Action"
- *   hasCloseButton
- *   size="lg"
+ *   title="Rename the project"
+ *   description="The new name is visible to every member."
+ *   padding="md"
  * >
- *   <div>
- *     <p>Are you sure you want to continue?</p>
- *     <Button onClick={onConfirm}>Confirm</Button>
- *   </div>
+ *   <Form form={form} onSubmitSuccess={onRename}>
+ *     <FormInput name="name" label="Name" />
+ *     <ModalActions>
+ *       <FormButton type="submit" label="Save">Save</FormButton>
+ *     </ModalActions>
+ *   </Form>
  * </Modal>
  * ```
  *
@@ -141,7 +161,6 @@ const MotionModal = m.create(Container);
  *   container={customContainer}
  *   background="card"
  *   padding="lg"
- *   border="default"
  * >
  *   Content with custom styling
  * </Modal>
@@ -165,26 +184,48 @@ export const Modal: FC<ModalProps> = ({
   isOpen,
   container,
   onClose,
-  hasCloseButton = false,
-  closeButtonColor = 'text',
   title,
+  description,
+  hasCloseButton = Boolean(title && onClose),
+  closeButtonColor = 'text',
   size = 'md',
   className,
-  isScrollable = false, // Enable the scroll of the content
   disableScroll = true, // Disable the scroll of the background
   padding = 'none', // Extract padding here
+  isScrollable = padding !== 'none' && 'y', // Enable the scroll of the content
   isSubmittedOnEnter = true,
+  border = true,
+  borderColor = 'neutral',
+  roundedSize = '3xl',
+  transparency = 'none',
   ...props
 }) => {
+  const { close } = useIntlayer('modal');
+  const isMotionReduced = useReducedMotion();
   const containerElement = useGetElementOrWindow(container);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const descriptionId = useId();
+  const onCloseRef = useRef(onClose);
+  const isClosable = Boolean(onClose);
   const contextValue = useMemo(
-    () => ({ isSubmittedOnEnter }),
-    [isSubmittedOnEnter]
+    () => ({
+      isSubmittedOnEnter,
+      // Stable, so an inline `onClose` does not render the content again
+      onClose: isClosable ? () => onCloseRef.current?.() : undefined,
+    }),
+    [isSubmittedOnEnter, isClosable]
   );
 
-  useScrollBlockage({ key: 'modal', disableScroll: isOpen && disableScroll });
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useScrollBlockage({
+    // One key per modal: closing the one on top keeps the page blocked
+    key: `modal-${titleId}`,
+    disableScroll: isOpen && disableScroll,
+  });
 
   useModalKeyboard({
     dialogRef,
@@ -196,15 +237,22 @@ export const Modal: FC<ModalProps> = ({
 
   const hasTitle = Boolean(title);
 
-  // Determine the class for the inner content based on the padding prop
-  const contentPaddingClass =
-    contentPaddingVariants[
-      (padding as keyof typeof contentPaddingVariants) || 'none'
-    ];
+  const hasDescription = Boolean(description);
+  const hasHeader = hasTitle || hasDescription || hasCloseButton;
+  const paddingSize = padding ?? 'none';
 
   // Padding sits inside the scroll area, so it marks the end of the content.
   const paddedContent = (
-    <div className={cn('flex size-full flex-1 flex-col', contentPaddingClass)}>
+    <div
+      className={cn(
+        'flex w-full flex-col',
+        // A scrolled content keeps its height, and so its bottom padding
+        isScrollable ? 'flex-[1_0_auto]' : 'h-full flex-1',
+        contentPaddingVariants[paddingSize],
+        // Without a header, the content needs the same space on top
+        !hasHeader && paddingSize === 'md' && 'pt-6'
+      )}
+    >
       <ModalContext value={contextValue}>{children}</ModalContext>
     </div>
   );
@@ -233,55 +281,63 @@ export const Modal: FC<ModalProps> = ({
     >
       <MotionModal
         onClick={(e) => e.stopPropagation()}
-        initial={{ scale: isOpen ? 0.5 : 1 }}
-        animate={{ scale: isOpen ? 1 : 0.5 }}
-        transition={{ duration: 0.3 }}
+        initial={{ scale: isOpen && !isMotionReduced ? 0.96 : 1 }}
+        animate={{ scale: isOpen || isMotionReduced ? 1 : 0.96 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
         className={modalVariants({ size, className })}
         ref={dialogRef}
         role="dialog"
         aria-modal
         aria-labelledby={hasTitle && !props['aria-label'] ? titleId : undefined}
+        aria-describedby={hasDescription ? descriptionId : undefined}
         tabIndex={-1}
+        border={border}
+        borderColor={borderColor}
+        roundedSize={roundedSize}
+        transparency={transparency}
         // Force the outer container to have no padding so scrollbars hit the edge
         padding="none"
         {...props}
       >
         {/* HEADER SECTION */}
-        <div
-          className={cn(
-            'relative flex-none px-4 pt-4',
-            hasCloseButton && hasTitle
-              ? `flex items-start`
-              : hasCloseButton
-                ? `flex justify-end`
-                : hasTitle
-                  ? `items-center`
-                  : `hidden`
-          )}
-        >
-          {hasTitle && (
-            <H3
-              id={titleId}
-              className="ms-1 mb-2 flex items-center justify-center text-lg font-bold"
-            >
-              {title}
-            </H3>
-          )}
-          {hasCloseButton && (
-            <Button
-              variant="hoverable"
-              color={closeButtonColor}
-              label="Close modal"
-              className="ms-auto"
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose?.();
-              }}
-              Icon={X}
-              size="icon-md"
-            />
-          )}
-        </div>
+        {hasHeader && (
+          <div
+            className={cn(
+              'flex flex-none items-start gap-4',
+              headerPaddingVariants[paddingSize] ?? 'px-6 pt-5'
+            )}
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              {hasTitle && (
+                <h2
+                  id={titleId}
+                  className="text-xl font-medium text-balance wrap-break-word text-text"
+                >
+                  {title}
+                </h2>
+              )}
+              {hasDescription && (
+                <div id={descriptionId} className="text-sm text-neutral">
+                  {description}
+                </div>
+              )}
+            </div>
+            {hasCloseButton && (
+              <Button
+                variant="hoverable"
+                color={closeButtonColor}
+                label={close.value}
+                className="-me-1.5 shrink-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose?.();
+                }}
+                Icon={X}
+                size="icon-md"
+              />
+            )}
+          </div>
+        )}
 
         {/* CONTENT SECTION - Full width, so scrollbars hit the modal edge */}
         {isScrollable ? (

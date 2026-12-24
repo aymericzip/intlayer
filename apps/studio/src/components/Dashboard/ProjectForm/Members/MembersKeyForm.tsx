@@ -12,10 +12,11 @@ import {
 } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
+import { FormButton } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import type { Locale } from '@intlayer/types/allLocales';
 import { SlidersHorizontal, UserPlus, Users } from 'lucide-react';
@@ -39,7 +40,6 @@ type MemberDetailViewProps = {
   existingAccess: ProjectMemberGranularAccessAPI | undefined;
   environments: { id: string; name: string; isDefault?: boolean }[];
   locales: Locale[];
-  onCancel: () => void;
   onSaved: () => void;
 };
 
@@ -48,7 +48,6 @@ const MemberDetailView: FC<MemberDetailViewProps> = ({
   existingAccess,
   environments,
   locales,
-  onCancel,
   onSaved,
 }) => {
   const content = useIntlayer('project-members-form');
@@ -171,24 +170,17 @@ const MemberDetailView: FC<MemberDetailViewProps> = ({
         )}
       </div>
 
-      <div className="flex justify-end gap-3">
-        <Button
-          variant="outline"
-          color="text"
-          label={content.cancel.value}
-          onClick={onCancel}
-        >
-          {content.cancel}
-        </Button>
-        <Button
+      <ModalActions className="mt-0">
+        <FormButton
+          type="submit"
           color="text"
           label={content.saveAccessConstraints.value}
           isLoading={isPending}
           onClick={handleSave}
         >
           {content.save}
-        </Button>
-      </div>
+        </FormButton>
+      </ModalActions>
     </div>
   );
 };
@@ -416,15 +408,11 @@ export const MembersForm: FC = () => {
         <Modal
           isOpen
           onClose={() => setAccessUserId(null)}
-          hasCloseButton
           isScrollable="y"
           title={accessControlUsername({
             userName: accessUser?.name ?? accessUser?.email ?? accessUserId,
           })}
-          size="md"
           padding="md"
-          border
-          borderColor="neutral"
         >
           <MemberDetailView
             userId={accessUserId}
@@ -433,7 +421,6 @@ export const MembersForm: FC = () => {
             )}
             environments={environments}
             locales={locales}
-            onCancel={() => setAccessUserId(null)}
             onSaved={() => setAccessUserId(null)}
           />
         </Modal>

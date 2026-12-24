@@ -267,11 +267,7 @@ export const TagList: FC = () => {
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
         padding="md"
-        title={createTagButton.text.value}
-        hasCloseButton
-        border
-        roundedSize="2xl"
-        borderColor="neutral"
+        title={createTagButton.text}
       >
         <TagCreationForm onTagCreated={() => setIsCreationModalOpen(false)} />
       </Modal>

@@ -43,9 +43,7 @@ export const ChatBotModal: FC = () => {
         isOpen={isModalOpen}
         size="xl"
         onClose={() => setIsModalOpen(false)}
-        roundedSize="2xl"
         className="relative m-auto h-[calc(95vh-100px)] overflow-hidden"
-        disableScroll
         hasCloseButton
       >
         {hasOpenedModal && (

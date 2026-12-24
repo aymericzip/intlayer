@@ -1,5 +1,4 @@
 import type { Webhook } from '@intlayer/backend-contract/project';
-import { Button } from '@intlayer/design-system/button';
 import {
   Form,
   FormButton,
@@ -8,7 +7,7 @@ import {
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
@@ -64,11 +63,7 @@ export const WebhookModal: FC<WebhookModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={initialValues ? modal.titleEdit : modal.titleAdd}
-      size="lg"
-      hasCloseButton
-      padding="lg"
-      border
-      borderColor="neutral"
+      padding="md"
     >
       <Form onSubmitSuccess={onSubmit} form={form}>
         <div className="flex flex-col gap-6">
@@ -117,20 +112,11 @@ export const WebhookModal: FC<WebhookModalProps> = ({
             color="text"
           />
 
-          <div className="mt-4 flex justify-end gap-2">
-            <Button
-              variant="outline"
-              color="text"
-              onClick={onClose}
-              type="button"
-              label={modal.cancel.value}
-            >
-              {modal.cancel.value}
-            </Button>
+          <ModalActions className="mt-0">
             <FormButton type="submit" color="text" label={modal.confirm.value}>
-              {modal.confirm.value}
+              {modal.confirm}
             </FormButton>
-          </div>
+          </ModalActions>
         </div>
       </Form>
     </Modal>

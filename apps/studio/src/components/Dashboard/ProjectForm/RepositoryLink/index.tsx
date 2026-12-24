@@ -1,5 +1,6 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { H3 } from '@intlayer/design-system/headers';
 import { Input } from '@intlayer/design-system/input';
@@ -18,7 +19,6 @@ import {
 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ConfigPreviewModal } from './ConfigPreviewModal';
@@ -138,6 +138,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
             description={content.actions.disconnectDescription}
             confirmLabel={content.actions.disconnect.value}
             isDestructive
+            isLongPress={false}
           />
           <div className="flex flex-wrap justify-end gap-3 pt-4">
             <Button
@@ -307,11 +308,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               })
             : content.modal?.selectRepository
         }
-        hasCloseButton
         size="lg"
-        padding="md"
-        border
-        borderColor="neutral"
       >
         <RepositoryList
           selectedProvider={selectedProvider}

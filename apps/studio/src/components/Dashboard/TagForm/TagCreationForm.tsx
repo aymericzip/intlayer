@@ -5,6 +5,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
+import { ModalActions } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { type TagFormData, useTagSchema } from './useTagFormSchema';
@@ -29,11 +30,7 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
     });
 
   return (
-    <Form
-      onSubmitSuccess={onSubmitSuccess}
-      className="w-full max-w-xl"
-      form={form}
-    >
+    <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
       <FormInput
         name="key"
         id="tag-key-input"
@@ -43,15 +40,16 @@ export const TagCreationForm: FC<TagCreationFormProps> = ({ onTagCreated }) => {
         isRequired
       />
 
-      <FormButton
-        className="mt-4 w-full"
-        type="submit"
-        color="text"
-        isLoading={isPending}
-        label={createTagButton.ariaLabel.value}
-      >
-        {createTagButton.text}
-      </FormButton>
+      <ModalActions>
+        <FormButton
+          type="submit"
+          color="text"
+          isLoading={isPending}
+          label={createTagButton.ariaLabel.value}
+        >
+          {createTagButton.text}
+        </FormButton>
+      </ModalActions>
     </Form>
   );
 };

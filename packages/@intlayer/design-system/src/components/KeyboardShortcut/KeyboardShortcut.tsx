@@ -156,6 +156,7 @@ const getDisplayKey = (key: string): string => {
     ArrowDown: '↓',
     ArrowLeft: '←',
     ArrowRight: '→',
+    Escape: 'Esc',
   };
 
   return displayMap[key] || key;

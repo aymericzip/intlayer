@@ -1,8 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
+import { FormButton } from '@intlayer/design-system/form';
 import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Showcase_Root_Path } from '@intlayer/design-system/routes';
 import {
   Badge,
@@ -15,7 +16,6 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
-  X,
   Zap,
 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
@@ -25,6 +25,7 @@ import { useLocalizedNavigate } from '#/hooks/useLocalizedNavigate';
 import { useShowcaseLike } from '#/hooks/useShowcaseLike';
 import { useDeleteShowcaseProject } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
+import { StatusIcon } from '#components/StatusIcon';
 import { EditProjectModal } from './EditProjectModal';
 import { useScanProject } from './useScanProject';
 
@@ -136,94 +137,76 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
       {/* Scan Progress Modal */}
       {scanStep !== null && (
         <Modal
-          isOpen={true}
+          isOpen
           onClose={isScanRunning ? cancelScan : resetScan}
-          size="md"
-          hasCloseButton
+          title={
+            scanError
+              ? submitFormContent.modal.errorTitle
+              : scanStep === 'SUCCESS'
+                ? submitFormContent.modal.successTitle
+                : submitFormContent.modal.title
+          }
+          description={
+            scanError ??
+            (scanStep === 'SUCCESS'
+              ? submitFormContent.modal.successMessage
+              : undefined)
+          }
+          padding="md"
         >
-          <div className="flex flex-col items-center justify-center gap-5 px-4 py-6">
-            {scanError ? (
-              <>
-                <H2>{submitFormContent.modal.errorTitle}</H2>
-                <span className="max-w-full overflow-hidden text-center text-sm text-clip text-neutral">
-                  {scanError}
-                </span>
-                <div className="m-auto mt-4 aspect-square rounded-full bg-error/30 p-5">
-                  <X className="text-error" size={50} />
-                </div>
-                <Button
+          {scanError || scanStep === 'SUCCESS' ? (
+            <>
+              <StatusIcon status={scanError ? 'error' : 'success'} />
+              <ModalActions hasCancelButton={false}>
+                <FormButton
+                  type="submit"
                   color="text"
-                  Icon={X}
                   onClick={resetScan}
-                  isFullWidth
-                  className="mt-6"
                   label={submitFormContent.modal.closeButton.value}
                 >
                   {submitFormContent.modal.closeButton}
-                </Button>
-              </>
-            ) : scanStep === 'SUCCESS' ? (
-              <>
-                <H2>{submitFormContent.modal.successTitle}</H2>
-                <span className="text-center text-sm text-neutral">
-                  {submitFormContent.modal.successMessage}
-                </span>
-                <div className="m-auto mt-4 aspect-square rounded-full bg-success/30 p-5">
-                  <Check className="text-success" size={50} />
-                </div>
-                <Button
-                  color="text"
-                  Icon={Check}
-                  onClick={resetScan}
-                  isFullWidth
-                  className="mt-6"
-                  label={submitFormContent.modal.closeButton.value}
-                >
-                  {submitFormContent.modal.closeButton}
-                </Button>
-              </>
-            ) : (
-              <>
-                <H2>{submitFormContent.modal.title}</H2>
+                </FormButton>
+              </ModalActions>
+            </>
+          ) : (
+            <>
+              <Loader isLoading={true} />
 
-                <Loader isLoading={true} />
-
-                <div className="my-4 flex w-full max-w-md flex-col gap-4 border-s border-s-neutral/30 ps-4">
-                  <ul className="space-y-3 text-sm text-neutral">
+              <div className="my-4 flex w-full max-w-md flex-col gap-4 border-s border-s-neutral/30 ps-4">
+                <ul className="space-y-3 text-sm text-neutral">
+                  <ScanStepItem
+                    label={submitFormContent.modal.steps.verifyBundle.value}
+                    isCurrent={scanStep === 'SCANNING_START'}
+                    isDone={[
+                      'SCANNING_SUCCESS',
+                      'VERIFY_GITHUB_START',
+                      'VERIFY_GITHUB_SUCCESS',
+                      'SCREENSHOT_START',
+                      'SCREENSHOT_SUCCESS',
+                    ].includes(scanStep as string)}
+                  />
+                  {initialProject.githubUrl && (
                     <ScanStepItem
-                      label={submitFormContent.modal.steps.verifyBundle.value}
-                      isCurrent={scanStep === 'SCANNING_START'}
+                      label={submitFormContent.modal.steps.verifyGithub.value}
+                      isCurrent={scanStep === 'VERIFY_GITHUB_START'}
                       isDone={[
-                        'SCANNING_SUCCESS',
-                        'VERIFY_GITHUB_START',
                         'VERIFY_GITHUB_SUCCESS',
                         'SCREENSHOT_START',
                         'SCREENSHOT_SUCCESS',
                       ].includes(scanStep as string)}
                     />
-                    {initialProject.githubUrl && (
-                      <ScanStepItem
-                        label={submitFormContent.modal.steps.verifyGithub.value}
-                        isCurrent={scanStep === 'VERIFY_GITHUB_START'}
-                        isDone={[
-                          'VERIFY_GITHUB_SUCCESS',
-                          'SCREENSHOT_START',
-                          'SCREENSHOT_SUCCESS',
-                        ].includes(scanStep as string)}
-                      />
-                    )}
-                    <ScanStepItem
-                      label={
-                        submitFormContent.modal.steps.screenshotAndSave.value
-                      }
-                      isCurrent={scanStep === 'SCREENSHOT_START'}
-                      isDone={scanStep === 'SCREENSHOT_SUCCESS'}
-                    />
-                  </ul>
-                </div>
-              </>
-            )}
-          </div>
+                  )}
+                  <ScanStepItem
+                    label={
+                      submitFormContent.modal.steps.screenshotAndSave.value
+                    }
+                    isCurrent={scanStep === 'SCREENSHOT_START'}
+                    isDone={scanStep === 'SCREENSHOT_SUCCESS'}
+                  />
+                </ul>
+              </div>
+            </>
+          )}
         </Modal>
       )}
 
@@ -361,47 +344,22 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
           )}
 
           {/* Delete confirmation modal */}
-          <Modal
+          <ConfirmModal
             isOpen={deleteConfirmOpen}
             onClose={() => setDeleteConfirmOpen(false)}
-            size="sm"
-            hasCloseButton
+            onConfirm={handleDelete}
             title={content.deleteConfirmTitle}
+            description={content.deleteConfirmDescription}
+            confirmLabel={content.deleteConfirm.value}
+            isDestructive
+            isLoading={isDeleting}
           >
-            <div className="flex flex-col gap-4 px-4 py-6">
-              <p className="text-sm text-neutral">
-                {content.deleteConfirmDescription}
+            {deleteError && (
+              <p role="alert" className="text-sm text-error">
+                {deleteError}
               </p>
-              {deleteError && (
-                <p className="text-sm text-error">{deleteError}</p>
-              )}
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="hoverable"
-                  color="neutral"
-                  label={content.deleteCancel.value}
-                  onClick={() => setDeleteConfirmOpen(false)}
-                  className="flex-1"
-                >
-                  {content.deleteCancel}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  color="error"
-                  label={content.deleteConfirm.value}
-                  Icon={Trash2}
-                  isLoading={isDeleting}
-                  disabled={isDeleting}
-                  onClick={handleDelete}
-                  className="flex-1"
-                >
-                  {content.deleteConfirm}
-                </Button>
-              </div>
-            </div>
-          </Modal>
+            )}
+          </ConfirmModal>
         </Container>
       )}
 

@@ -1,9 +1,10 @@
 import { useGetDictionaries } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { FormButton } from '@intlayer/design-system/form';
 import { Checkbox } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
+import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { App_ReviewerMarketplace_Dashboard_Mission_Path } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
@@ -117,14 +118,11 @@ export const BookingModal: FC<BookingModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={content.title}
-      hasCloseButton
+      description={content.subtitle}
       size="lg"
-      padding="lg"
-      isScrollable
+      padding="md"
     >
       <div className="flex flex-col gap-6">
-        <p className="text-sm text-neutral">{content.subtitle}</p>
-
         {/* Mission type */}
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">
@@ -323,18 +321,21 @@ export const BookingModal: FC<BookingModalProps> = ({
           />
         </div>
 
-        <Button
-          label={content.sendButton(sending).value}
-          disabled={
-            sending ||
-            (isTranslation && (!sourceLocale || targetLocales.length === 0))
-          }
-          isLoading={sending}
-          onClick={handleSend}
-          isFullWidth
-        >
-          {content.sendButton(sending)}
-        </Button>
+        <ModalActions className="mt-0">
+          <FormButton
+            type="submit"
+            color="text"
+            label={content.sendButton(sending).value}
+            disabled={
+              sending ||
+              (isTranslation && (!sourceLocale || targetLocales.length === 0))
+            }
+            isLoading={sending}
+            onClick={handleSend}
+          >
+            {content.sendButton(sending)}
+          </FormButton>
+        </ModalActions>
       </div>
     </Modal>
   );

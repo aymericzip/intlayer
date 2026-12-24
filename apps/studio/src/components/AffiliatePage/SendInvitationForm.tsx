@@ -5,6 +5,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
+import { ModalActions } from '@intlayer/design-system/modal';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -58,16 +59,16 @@ export const SendInvitationForm: FC<SendInvitationFormProps> = ({
         isRequired
       />
 
-      <FormButton
-        type="submit"
-        color="text"
-        isLoading={isPending}
-        disabled={isPending}
-        label={content.sendInvitationLabel.value}
-        className="mt-2 w-full"
-      >
-        {isPending ? content.sending : content.sendInvitation}
-      </FormButton>
+      <ModalActions>
+        <FormButton
+          type="submit"
+          color="text"
+          isLoading={isPending}
+          label={content.sendInvitationLabel.value}
+        >
+          {isPending ? content.sending : content.sendInvitation}
+        </FormButton>
+      </ModalActions>
     </Form>
   );
 };

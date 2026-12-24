@@ -12,7 +12,12 @@ vi.mock('intlayer', () => ({
   getLocaleName: (locale: string) => locale,
 }));
 
-vi.mock('react-intlayer', () => ({ useIntlayer: () => ({}) }));
+vi.mock('react-intlayer', () => ({
+  useIntlayer: () => ({
+    close: { value: 'Close' },
+    cancel: Object.assign(['Cancel'], { value: 'Cancel' }),
+  }),
+}));
 
 afterEach(cleanup);
 
@@ -85,15 +90,16 @@ describe('useModalKeyboard', () => {
   test('wraps Tab at both ends', () => {
     render(<ToggledModal />);
     fireEvent.click(screen.getByText('open'));
+    const closeButton = screen.getByRole('button', { name: 'Close' });
 
     pressKey('Tab');
-    expect(document.activeElement).toBe(screen.getByText('first'));
+    expect(document.activeElement).toBe(closeButton);
 
     pressKey('Tab', { shiftKey: true });
     expect(document.activeElement).toBe(screen.getByText('last'));
 
     pressKey('Tab');
-    expect(document.activeElement).toBe(screen.getByText('first'));
+    expect(document.activeElement).toBe(closeButton);
   });
 
   test('closes only the modal on top with Escape', () => {

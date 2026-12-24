@@ -1,2 +1,2 @@
-export * from './EnterShortcutIcon';
+export * from './ShortcutIcon';
 export * from './KeyboardShortcut';

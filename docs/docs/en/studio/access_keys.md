@@ -100,7 +100,7 @@ Click **Refresh** on the key to generate a new client secret. The old secret sto
 
 ## Delete a key
 
-Click **Delete** on the key. This cannot be undone: applications using it lose access to Studio.
+Click **Delete** on the key, then hold the button to confirm. This cannot be undone: applications using it lose access to Studio.
 
 ## Frequently Asked Questions
 

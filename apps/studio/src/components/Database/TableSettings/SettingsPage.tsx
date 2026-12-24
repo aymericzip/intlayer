@@ -8,16 +8,16 @@ import {
   useRunDatabaseTableVariantAction,
   useTruncateDatabaseTable,
 } from '@intlayer/design-system/api';
+import {
+  ConfirmModal,
+  type TypedConfirmation,
+} from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { App_Dashboard_Database_Path } from '@intlayer/design-system/routes';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { ArrowUpToLine, Trash2, Layers, TriangleAlert } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import {
-  ConfirmModal,
-  type TypedConfirmation,
-} from '#components/ConfirmModal/ConfirmModal';
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
