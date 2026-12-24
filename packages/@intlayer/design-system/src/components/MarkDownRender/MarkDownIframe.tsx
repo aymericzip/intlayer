@@ -1,12 +1,11 @@
 'use client';
 
-import { Button } from '@components/Button';
 import { Container } from '@components/Container';
 import { Link } from '@components/Link';
-import { Modal } from '@components/Modal';
+import { EnlargeButton, Expandable } from '@components/Modal';
 import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { cn } from '@utils/cn';
-import { MoveDiagonal, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { type ComponentProps, type FC, useState } from 'react';
 import {
   getYoutubeEmbedUrl,
@@ -173,81 +172,52 @@ export const MarkDownIframe: FC<
   ComponentProps<'iframe'> & YoutubePosterProps
 > = (props) => {
   const { src: rawSrc, className, title, youtubePoster, ...rest } = props;
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { src, frameProps, youtubeVideoId } = resolveFrame(rawSrc, rest);
   const { href, label } = getEmbedLinkMeta(rawSrc);
 
   return (
-    <Container
-      roundedSize="2xl"
-      border
-      borderColor="neutral"
-      className="overflow-hidden p-0"
-      gap="none"
-    >
-      <EmbeddedFrame
-        key={youtubeVideoId ? src : undefined}
-        src={src}
-        title={title}
-        frameProps={frameProps}
-        youtubeVideoId={youtubeVideoId}
-        youtubePoster={youtubePoster}
-        className={cn(
-          'block max-h-[80vh] min-h-48 w-full border-0',
-          youtubeVideoId && 'aspect-video',
-          className
-        )}
-      />
-      <div className="flex items-center justify-between gap-3 px-3 py-1">
-        {href ? (
-          <Link
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            label=""
-            color="neutral"
-            className="inline-flex max-w-[calc(100%-3rem)] min-w-0 items-center gap-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-          >
-            {label}
-          </Link>
-        ) : (
-          <span className="text-sm text-neutral">Embedded frame</span>
-        )}
-        <Button
-          variant="hoverable"
-          size="icon-md"
-          onClick={() => setIsModalOpen(true)}
-          label="Open embedded page in fullscreen"
-          Icon={MoveDiagonal}
-        />
-      </div>
-
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        size="unset"
-        hasCloseButton
-        isScrollable
-        padding="sm"
-      >
-        {isModalOpen && src ? (
-          <Container
-            roundedSize="2xl"
-            border
-            borderColor="neutral"
-            className="overflow-hidden p-0"
-            gap="none"
-          >
-            <iframe
-              {...frameProps}
-              src={src}
-              title={title ?? 'Embedded content'}
-              allowFullScreen
-              className="block min-h-[82vh] w-full border-0"
-            />
-          </Container>
-        ) : null}
-      </Modal>
-    </Container>
+    <Expandable label={title ?? label} panelClassName="max-w-none">
+      {({ isExpanded, expand }) => (
+        <Container
+          roundedSize={isExpanded ? 'none' : '2xl'}
+          border={!isExpanded}
+          borderColor="neutral"
+          className="overflow-hidden p-0"
+          gap="none"
+        >
+          <EmbeddedFrame
+            key={youtubeVideoId ? src : undefined}
+            src={src}
+            title={title}
+            frameProps={frameProps}
+            youtubeVideoId={youtubeVideoId}
+            youtubePoster={youtubePoster}
+            className={cn(
+              'block max-h-[80vh] min-h-48 w-full border-0',
+              youtubeVideoId && 'aspect-video',
+              className,
+              isExpanded && 'aspect-auto! h-[80vh]! max-h-none!'
+            )}
+          />
+          <div className="flex items-center justify-between gap-3 px-3 py-1">
+            {href ? (
+              <Link
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                label=""
+                color="neutral"
+                className="inline-flex max-w-[calc(100%-3rem)] min-w-0 items-center gap-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              >
+                {label}
+              </Link>
+            ) : (
+              <span className="text-sm text-neutral">Embedded frame</span>
+            )}
+            <EnlargeButton isHidden={isExpanded} onClick={expand} />
+          </div>
+        </Container>
+      )}
+    </Expandable>
   );
 };

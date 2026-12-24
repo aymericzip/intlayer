@@ -1,0 +1,51 @@
+import { type Dictionary, t } from 'intlayer';
+
+const expandableContent = {
+  key: 'expandable',
+  content: {
+    closeLabel: t({
+      en: 'Close the enlarged view',
+      ar: 'إغلاق العرض المكبَّر',
+      de: 'Vergrößerte Ansicht schließen',
+      'en-GB': 'Close the enlarged view',
+      es: 'Cerrar la vista ampliada',
+      fr: 'Fermer la vue agrandie',
+      'he-IL': 'סגירת התצוגה המוגדלת',
+      hi: 'बड़ा दृश्य बंद करें',
+      id: 'Tutup tampilan yang diperbesar',
+      it: 'Chiudi la vista ingrandita',
+      ja: '拡大表示を閉じる',
+      ko: '확대 보기 닫기',
+      pl: 'Zamknij powiększony widok',
+      pt: 'Fechar a vista ampliada',
+      ru: 'Закрыть увеличенный вид',
+      tr: 'Büyütülmüş görünümü kapat',
+      uk: 'Закрити збільшений вигляд',
+      vi: 'Đóng chế độ xem phóng to',
+      zh: '关闭放大视图',
+    }),
+    enlargeLabel: t({
+      en: 'Enlarge',
+      ar: 'تكبير',
+      de: 'Vergrößern',
+      'en-GB': 'Enlarge',
+      es: 'Ampliar',
+      fr: 'Agrandir',
+      'he-IL': 'הגדלה',
+      hi: 'बड़ा करें',
+      id: 'Perbesar',
+      it: 'Ingrandisci',
+      ja: '拡大',
+      ko: '확대',
+      pl: 'Powiększ',
+      pt: 'Ampliar',
+      ru: 'Увеличить',
+      tr: 'Büyüt',
+      uk: 'Збільшити',
+      vi: 'Phóng to',
+      zh: '放大',
+    }),
+  },
+} satisfies Dictionary;
+
+export default expandableContent;

@@ -5,7 +5,14 @@ import { MarkDownIframe } from './MarkDownIframe';
 vi.mock('@intlayer/core/localization', () => ({
   getLocalizedUrl: (url: string) => url,
 }));
-vi.mock('@components/Modal', () => ({ Modal: () => null }));
+
+vi.mock('react-intlayer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-intlayer')>()),
+  useIntlayer: () => ({
+    closeLabel: { value: 'Close' },
+    enlargeLabel: { value: 'Enlarge' },
+  }),
+}));
 
 describe('MarkDownIframe', () => {
   it('loads YouTube on play and keeps the linked chapter and player permissions', () => {
@@ -55,5 +62,20 @@ describe('MarkDownIframe', () => {
     const frame = screen.getByTitle<HTMLIFrameElement>('Demo');
     expect(frame.src).toBe(src);
     expect(frame.getAttribute('loading')).toBe('lazy');
+  });
+
+  it('enlarges the same frame instead of loading a second one', () => {
+    render(<MarkDownIframe title="Demo" src="https://example.com/demo" />);
+    const frame = screen.getByTitle('Demo');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enlarge' }));
+    expect(screen.getByRole('dialog', { name: 'Demo' }).contains(frame)).toBe(
+      true
+    );
+    expect(document.querySelectorAll('iframe')).toHaveLength(1);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTitle('Demo')).toBe(frame);
   });
 });
