@@ -34,7 +34,7 @@ A project holds the content, access keys and configuration of one application.
 
 Search the list by name, then click a project to open it. To switch from another page, open the project menu in the top bar.
 
-The logo next to a name is the framework of the project. It appears after [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md), which detects it from your `package.json`. Until then, Studio shows the first letter of the name.
+The logo next to a name is the framework of the project. Studio detects it, and takes the screenshot of the project, when the application URL is set or changed. [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md) reads it from your `package.json` instead. Until then, Studio shows the first letter of the name.
 
 ## Create a project
 
@@ -42,6 +42,8 @@ Click **Create project** in the list, or open the project menu in the top bar an
 
 - **Import a Git repository**: Studio finds your `intlayer.config` and creates the project from it.
 - **Start with an empty project**: enter a name.
+
+A repository-style name becomes a readable one: `intlayer-vite-react-template` creates **Intlayer Vite React Template**. To rename the project, open [/projects#general](https://studio.intlayer.org/projects#general).
 
 The number of projects depends on your [plan](https://studio.intlayer.org/pricing). Next, [create an access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) to connect your application.
 

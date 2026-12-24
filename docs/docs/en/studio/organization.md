@@ -34,7 +34,7 @@ An organization groups your members, your projects and your plan. Only organizat
 
 ## Create or switch organization
 
-Open the organization menu in the top bar. Select another organization, or click **Create new organization**.
+Open the organization menu in the top bar. Select another organization, or click **Create new organization**. A name such as `my-company` becomes **My Company**.
 
 To rename the current one, open [/organization#general](https://studio.intlayer.org/organization#general).
 
