@@ -73,6 +73,38 @@ const getInitialFocus = (dialog: HTMLElement): HTMLElement => {
     : dialog;
 };
 
+/** Frames during which a refused initial focus is tried again. */
+const MAX_FOCUS_FRAMES = 30;
+
+/**
+ * Focuses the initial element, trying again on the next frames while the
+ * browser refuses it: an element with a CSS transition stays hidden for the
+ * frame that shows the modal. Stops once the focus is in the dialog.
+ *
+ * @returns Cancels the next tries.
+ */
+const focusInitialElement = (dialog: HTMLElement): (() => void) => {
+  let frameId = 0;
+  let remainingFrames = MAX_FOCUS_FRAMES;
+
+  const tryFocus = () => {
+    getInitialFocus(dialog).focus({ preventScroll: true });
+
+    if (dialog.contains(document.activeElement) || remainingFrames === 0)
+      return;
+
+    remainingFrames -= 1;
+    frameId = requestAnimationFrame(() => {
+      // The user may have moved the focus in the meantime
+      if (!dialog.contains(document.activeElement)) tryFocus();
+    });
+  };
+
+  tryFocus();
+
+  return () => cancelAnimationFrame(frameId);
+};
+
 /** Keeps Tab inside the dialog, wrapping at both ends. */
 const trapTab = (event: KeyboardEvent, dialog: HTMLElement) => {
   const { activeElement } = document;
@@ -169,7 +201,7 @@ export const useModalKeyboard = ({
 
     // Hidden elements refuse focus, and the opening animation has not started
     if (dialog.parentElement) dialog.parentElement.style.visibility = 'visible';
-    getInitialFocus(dialog).focus({ preventScroll: true });
+    const cancelInitialFocus = focusInitialElement(dialog);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
@@ -195,6 +227,7 @@ export const useModalKeyboard = ({
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      cancelInitialFocus();
       openedModals.splice(openedModals.indexOf(dialog), 1);
       document.removeEventListener('keydown', handleKeyDown);
     };

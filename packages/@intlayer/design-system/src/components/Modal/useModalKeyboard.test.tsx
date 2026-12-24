@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test, vi } from 'bun:test';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { z } from 'zod/mini';
 import { Form, FormButton, FormInput, useForm } from '../Form';
@@ -74,6 +80,20 @@ const ToggledModal = ({ onClose }: { onClose?: () => void }) => {
 };
 
 describe('useModalKeyboard', () => {
+  test('focuses the field again when the browser refuses it at first', async () => {
+    // A CSS transition keeps the field hidden for the frame showing the modal
+    const focus = vi
+      .spyOn(HTMLInputElement.prototype, 'focus')
+      .mockImplementationOnce(() => {});
+
+    render(<FormModal onSave={vi.fn()} />);
+    const nameInput = document.querySelector('input');
+
+    expect(document.activeElement).not.toBe(nameInput);
+    await waitFor(() => expect(document.activeElement).toBe(nameInput));
+    focus.mockRestore();
+  });
+
   test('names the dialog, moves focus in, and gives it back on close', () => {
     render(<ToggledModal />);
     const openButton = screen.getByText('open');
