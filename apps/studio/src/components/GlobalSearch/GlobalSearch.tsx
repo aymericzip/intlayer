@@ -277,7 +277,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
         aria-label={content.triggerLabel.value}
         onClick={() => setIsOpen(true)}
         className={cn(
-          'flex cursor-pointer items-center rounded-lg border border-text/10 bg-text/5 text-sm text-text/60 transition-colors hover:bg-text/10',
+          'flex cursor-pointer items-center rounded-lg border border-text/10 bg-background text-sm text-text/60 transition-colors hover:border-text/30',
           variant === 'sidebar'
             ? isCollapsed
               ? 'size-8 justify-center'
