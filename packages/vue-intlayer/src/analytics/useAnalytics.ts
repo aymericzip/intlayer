@@ -5,6 +5,7 @@ import {
   INTLAYER_SYMBOL,
   type IntlayerProvider,
 } from '../client/installIntlayer';
+import { runWhenAppMounted } from '../client/runWhenAppMounted';
 import { setExposureSink } from './exposureSink';
 
 /**
@@ -64,28 +65,15 @@ const startAnalytics = (locale: Ref<Locale> | undefined): (() => void) => {
  * enabled (mirrors {@link useEditor}). Records an initial page view, keeps the
  * client aware of the current locale, and wires node-level content exposures.
  *
- * @param app - When provided, hooks into the root component lifecycle via
- *   `app.mixin` (use from `installIntlayer`). When omitted, uses Vue composable
+ * @param app - When provided, follows the root component lifecycle (use from
+ *   `installIntlayer`). When omitted, uses Vue composable
  *   lifecycle hooks (use from a component's `setup`).
  */
 export const useAnalytics = (app?: App): void => {
   if (process.env.INTLAYER_ANALYTICS_ENABLED === 'false' || !isEnabled) return;
 
   if (app) {
-    let stopAnalytics: (() => void) | null = null;
-
-    app.mixin({
-      inject: { _intlayerClient: { from: INTLAYER_SYMBOL, default: null } },
-      mounted() {
-        if ((this as any).$parent !== null) return;
-        const client = (this as any)._intlayerClient as IntlayerProvider | null;
-        stopAnalytics = startAnalytics(client?.locale);
-      },
-      unmounted() {
-        if ((this as any).$parent !== null) return;
-        stopAnalytics?.();
-      },
-    });
+    runWhenAppMounted(app, (client) => startAnalytics(client?.locale));
 
     return;
   }

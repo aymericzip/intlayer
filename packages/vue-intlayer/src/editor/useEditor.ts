@@ -12,6 +12,7 @@ import {
   INTLAYER_SYMBOL,
   type IntlayerProvider,
 } from '../client/installIntlayer';
+import { runWhenAppMounted } from '../client/runWhenAppMounted';
 import { setLocaleInStorage } from '../client/useLocaleStorage';
 
 /**
@@ -65,28 +66,15 @@ const startEditor = (
  * Syncs the current locale from the Intlayer context into the editor manager so
  * the editor always knows which locale the app is displaying.
  *
- * @param app - When provided, hooks into the root component lifecycle via
- *   `app.mixin` (use from `installIntlayer`). When omitted, uses Vue composable
+ * @param app - When provided, follows the root component lifecycle (use from
+ *   `installIntlayer`). When omitted, uses Vue composable
  *   lifecycle hooks (use from a component's `setup`).
  */
 export const useEditor = (app?: App): void => {
   if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) return;
 
   if (app) {
-    let stopEditor: (() => void) | null = null;
-
-    app.mixin({
-      inject: { _intlayerClient: { from: INTLAYER_SYMBOL, default: null } },
-      mounted() {
-        if ((this as any).$parent !== null) return;
-        const client = (this as any)._intlayerClient as IntlayerProvider | null;
-        stopEditor = startEditor(client);
-      },
-      unmounted() {
-        if ((this as any).$parent !== null) return;
-        stopEditor?.();
-      },
-    });
+    runWhenAppMounted(app, startEditor);
 
     return;
   }

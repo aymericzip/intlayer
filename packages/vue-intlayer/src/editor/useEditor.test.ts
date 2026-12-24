@@ -75,4 +75,31 @@ describe('useEditor (Vue)', () => {
     await flushPromises();
     expect(stopEditorClient).toHaveBeenCalledOnce();
   });
+
+  it.each([
+    ['already mounted', true],
+    ['mounted afterwards', false],
+  ])('starts the client of an app %s', async (_label, isMountedFirst) => {
+    initEditorClient.mockClear();
+    stopEditorClient.mockClear();
+
+    const client = createIntlayerClient();
+    const application = createApp(defineComponent(() => () => null));
+    const mount = () => application.mount(document.createElement('div'));
+    application.provide(INTLAYER_SYMBOL, client);
+
+    // `installIntlayer` loads the editor lazily, usually after `app.mount()`
+    if (isMountedFirst) mount();
+    useEditor(application);
+    if (!isMountedFirst) mount();
+
+    await flushPromises();
+    expect(initEditorClient).toHaveBeenCalledOnce();
+    expect(editorManager.currentLocale.set).toHaveBeenCalledWith(
+      client.locale.value
+    );
+
+    application.unmount();
+    expect(stopEditorClient).toHaveBeenCalledOnce();
+  });
 });
