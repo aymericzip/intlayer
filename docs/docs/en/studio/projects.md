@@ -94,7 +94,7 @@ See [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/au
 
 Studio supports GitHub, GitLab (self-hosted included), Bitbucket, Codeberg and Gitee. Click a provider: if your account is not connected yet, its authorization page opens right away. Then select the repository. If it contains a single Intlayer configuration file, Studio uses it without asking.
 
-Once the repository is connected, Studio suggests creating an [access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) if the project has none.
+Once the repository is connected, a dialog suggests creating an [access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) if the project has none.
 
 You can also:
 

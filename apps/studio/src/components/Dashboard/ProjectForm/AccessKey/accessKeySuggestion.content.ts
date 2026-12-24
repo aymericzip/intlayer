@@ -49,7 +49,7 @@ const accessKeySuggestionContent = {
   },
   title: 'Access key suggestion',
   description:
-    'Banner of the project page suggesting to create a first access key once a Git repository is connected.',
+    'Modal suggesting to create a first access key right after a Git repository is connected.',
   tags: ['access key', 'repository', 'dashboard'],
 } satisfies Dictionary;
 

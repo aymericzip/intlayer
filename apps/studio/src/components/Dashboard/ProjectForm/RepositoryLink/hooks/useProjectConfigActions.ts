@@ -10,6 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { createDefu } from 'defu';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { suggestAccessKey } from '../../AccessKey/accessKeySuggestionStore';
 import { getRepositoryFileTarget } from '../getRepositoryFileTarget';
 import { parseConfigContent } from '../parseConfigContent';
 import type { ConfigPreviewState, RepoData } from '../types';
@@ -237,6 +238,8 @@ export const useProjectConfigActions = () => {
     await pushProjectConfiguration(defu(parsedConfig, project.configuration));
 
     onSuccess?.();
+    // Not when refreshing the configuration of the connected repository
+    if (!isConnectedToRepo) suggestAccessKey(String(project.id));
   };
 
   /**
@@ -257,7 +260,10 @@ export const useProjectConfigActions = () => {
 
     if (onProjectCreated) {
       const createdProject = await createProjectFromConfig(configPreview);
-      if (createdProject) onProjectCreated();
+      if (createdProject) {
+        onProjectCreated();
+        suggestAccessKey(String(createdProject.id));
+      }
       return;
     }
 
