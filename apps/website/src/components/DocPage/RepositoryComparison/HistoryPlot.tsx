@@ -29,6 +29,7 @@ type HistoryPlotProps = {
   label: string;
   /** Reading position, for screen readers. */
   positionLabel: string;
+  isExpanded: boolean;
 };
 
 /** The zoomed lines, with a cursor reading them at one month. */
@@ -45,6 +46,7 @@ export const HistoryPlot: FC<HistoryPlotProps> = ({
   onCursorChange,
   label,
   positionLabel,
+  isExpanded,
 }) => {
   const { formatMonth, formatDuration, formatCompact } = useHistoryFormat();
   const firstPosition = Math.ceil(range.start);
@@ -93,7 +95,10 @@ export const HistoryPlot: FC<HistoryPlotProps> = ({
   return (
     <div
       dir="ltr"
-      className="@container h-60 pe-2 pt-2 pb-6 text-xs text-muted-foreground tabular-nums"
+      className={cn(
+        '@container pe-2 pt-2 pb-6 text-xs text-muted-foreground tabular-nums',
+        isExpanded ? 'h-[55vh]' : 'h-60'
+      )}
       style={{
         paddingInlineStart: `max(2.75rem, ${longestLabelLength}ch + 0.5rem)`,
       }}

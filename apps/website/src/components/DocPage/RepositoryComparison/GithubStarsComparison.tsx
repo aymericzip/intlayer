@@ -61,6 +61,7 @@ const GithubStarsChart: FC<GithubStarsComparisonProps> = ({ repositories }) => {
         initialYears={5}
         alignedOrigin={sinceFirstStar}
         unit={totalStars}
+        title={starsDatasetName}
         tableCaption={
           <>
             {starsDatasetName} ({totalStars})

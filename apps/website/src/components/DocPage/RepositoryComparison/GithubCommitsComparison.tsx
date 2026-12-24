@@ -65,6 +65,7 @@ const GithubCommitsChart: FC<GithubCommitsComparisonProps> = ({
         alignedOrigin={sinceFirstCommit}
         unit={totalCommits}
         monthlyUnit={commitsPerMonth}
+        title={commitsDatasetName}
         tableCaption={
           <>
             {commitsDatasetName} ({totalCommits})

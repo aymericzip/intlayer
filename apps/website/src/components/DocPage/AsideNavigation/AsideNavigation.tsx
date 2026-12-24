@@ -1,9 +1,7 @@
-import { Button } from '@intlayer/design-system/button';
 import { HeightResizer } from '@intlayer/design-system/height-resizer';
 import { useDevice } from '@intlayer/design-system/hooks';
-import { Modal } from '@intlayer/design-system/modal';
+import { EnlargeButton, Expandable } from '@intlayer/design-system/modal';
 import { cn } from '@intlayer/design-system/utils';
-import { MoveDiagonal } from 'lucide-react';
 import { type FC, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NavTitles } from '../NavTitles/NavTitles';
@@ -45,13 +43,7 @@ const CHAT_VISIBILITY_DELAY_MS = 300;
 export const AsideNavigation: FC = () => {
   const { title } = useIntlayer('aside-navigation');
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [hasOpenedModal, setHasOpenedModal] = useState(false);
-
-  const openModal = () => {
-    setHasOpenedModal(true);
-    setIsModalOpen(true);
-  };
+  const [isChatExpanded, setIsChatExpanded] = useState(false);
 
   const { isMobile } = useDevice();
   const { isMobileScreen: isAsideHidden } = useDevice(ASIDE_BREAKPOINT - 1);
@@ -120,7 +112,7 @@ export const AsideNavigation: FC = () => {
           </div>
           {/* Slides the chat out without slowing the resizer's own height transition */}
           <div
-            inert={isChatHidden}
+            inert={isChatHidden && !isChatExpanded}
             className={cn(
               'pointer-events-none absolute inset-0 transition-transform duration-500 ease-in-out',
               isChatHidden && 'translate-y-full'
@@ -132,60 +124,49 @@ export const AsideNavigation: FC = () => {
               onHeightChange={() => setHasResizedChat(true)}
               className="pointer-events-auto absolute inset-s-0 bottom-0 size-full bg-background"
             >
-              <div className="justify-bottom size-full text-sm">
-                {!isAsideHidden && (
-                  <Suspense
-                    fallback={
-                      <div className="flex size-full items-center justify-center p-4">
-                        <div className="size-full animate-pulse rounded-xl bg-neutral/10" />
-                      </div>
-                    }
-                  >
-                    <ChatBot
-                      additionalButtons={
-                        <Button
-                          Icon={MoveDiagonal}
-                          color="text"
-                          size="icon-md"
-                          variant="outline"
-                          label={button.label.value}
-                          onClick={openModal}
+              {!isAsideHidden && (
+                <Expandable
+                  label={button.label.value}
+                  onExpandedChange={setIsChatExpanded}
+                  className="size-full"
+                  panelClassName="h-[calc(95vh-100px)] max-w-6xl"
+                >
+                  {({ isExpanded, expand }) => (
+                    <div
+                      className={cn(
+                        'min-h-0 w-full',
+                        isExpanded ? 'flex-1' : 'h-full text-sm'
+                      )}
+                    >
+                      <Suspense
+                        fallback={
+                          <div className="flex size-full items-center justify-center p-4">
+                            <div className="size-full animate-pulse rounded-xl bg-neutral/10" />
+                          </div>
+                        }
+                      >
+                        <ChatBot
+                          additionalButtons={
+                            <EnlargeButton
+                              color="text"
+                              variant="outline"
+                              label={button.label.value}
+                              isHidden={isExpanded}
+                              onClick={expand}
+                            />
+                          }
+                          isLarge={isExpanded}
+                          isActive={isExpanded}
                         />
-                      }
-                      isLarge={false}
-                      stateReloaderTrigger={isModalOpen}
-                    />
-                  </Suspense>
-                )}
-              </div>
+                      </Suspense>
+                    </div>
+                  )}
+                </Expandable>
+              )}
             </HeightResizer>
           </div>
         </div>
       </div>
-      <Modal
-        isOpen={isModalOpen}
-        size="xl"
-        onClose={() => setIsModalOpen(false)}
-        roundedSize="2xl"
-        className="relative m-auto h-[calc(95vh-100px)] overflow-hidden border bg-background blur-none backdrop-blur-none"
-        disableScroll
-        hasCloseButton
-      >
-        {hasOpenedModal && (
-          <Suspense
-            fallback={
-              <div className="flex size-full items-center justify-center p-4">
-                <div className="size-full animate-pulse rounded-xl bg-neutral/10" />
-              </div>
-            }
-          >
-            <ChatBot
-              stateReloaderTrigger={isModalOpen}
-              isActive={isModalOpen}
-            />
-          </Suspense>
-        )}
-      </Modal>
     </>
   );
 };

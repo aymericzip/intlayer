@@ -71,6 +71,7 @@ const NpmDownloadsChart: FC<NpmDownloadsComparisonProps> = ({
         entries={entries}
         initialYears={3}
         unit={downloadsPerMonth}
+        title={downloadsDatasetName}
         tableCaption={
           <>
             {downloadsDatasetName} ({downloadsPerYear})

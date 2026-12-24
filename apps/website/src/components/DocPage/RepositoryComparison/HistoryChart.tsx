@@ -1,7 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
+import { EnlargeButton, Expandable } from '@intlayer/design-system/modal';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
+import { cn } from '@intlayer/design-system/utils';
 import { type FC, type ReactNode, useMemo, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { isIntlayerLib } from '~/components/I18nBenchmark/constants';
 import type { NamedSeries } from '~/utils/monthlySeries';
 import {
@@ -40,6 +42,8 @@ type HistoryChartProps = {
   /** What the aligned lines start from, e.g. `after the first commit`. */
   alignedOrigin?: ReactNode;
   tableCaption: ReactNode;
+  /** Names the chart once enlarged. */
+  title: IntlayerNode<string>;
   source: ReactNode;
 };
 
@@ -87,6 +91,7 @@ export const HistoryChart: FC<HistoryChartProps> = ({
   monthlyUnit,
   alignedOrigin,
   tableCaption,
+  title,
   source,
 }) => {
   const {
@@ -186,142 +191,165 @@ export const HistoryChart: FC<HistoryChartProps> = ({
   };
 
   return (
-    <div className="not-prose @container flex flex-col text-text">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 border-b">
-        <p className="flex flex-wrap items-baseline gap-x-2 pb-2.5">
-          <span className="inline-block text-lg font-medium tracking-tight tabular-nums first-letter:uppercase">
-            {getPositionLabel(position)}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {isAligned && <>{alignedOrigin}, </>}
-            {isPerMonth ? monthlyUnit : unit}
-          </span>
-        </p>
-        <div className="-mb-px">
-          <TabSelector
-            aria-label={periodLabel.value}
-            selectedChoice={String(selectedPreset)}
-            indicator="underline"
-            hoverable
-            className="w-fit gap-0"
-            tabs={PRESET_YEARS.map((years) => (
-              <button
-                key={String(years)}
-                type="button"
-                onClick={() =>
-                  updateRange(getPresetRange(length, toMonthCount(years)), true)
-                }
-                className="cursor-pointer px-3 pt-2 pb-3 text-sm whitespace-nowrap text-muted-foreground transition-colors duration-300 outline-none hover:text-text focus-visible:bg-neutral/10 aria-selected:text-text motion-reduce:transition-none"
-              >
-                {years === null ? allPeriods : formatDuration(years * 12)}
-              </button>
-            ))}
-          />
-        </div>
-      </div>
-
-      <div className="flex gap-x-2 pt-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <HistoryPlot
-            lines={visibleLines}
-            range={range}
-            domain={getValueDomain(visibleLines, range, isLogarithmic)}
-            firstMonthIndex={firstMonthIndex}
-            isLogarithmic={isLogarithmic}
-            isAnimated={isAnimated}
-            focusedName={focusedName}
-            position={position}
-            hasCursor={cursor !== null}
-            onCursorChange={(nextCursor) => {
-              setIsAnimated(false);
-              setCursor(nextCursor);
-            }}
-            label={monthRead.value}
-            positionLabel={getPositionLabel(position)}
-          />
-          {length > 1 && (
-            <HistoryTimeline
-              lines={visibleLines}
-              length={length}
-              range={range}
-              isLogarithmic={isLogarithmic}
-              isAnimated={isAnimated}
-              onRangeChange={(nextRange) => updateRange(nextRange, false)}
-              edgeLabels={{ start: periodStart.value, end: periodEnd.value }}
-              getPositionLabel={getPositionLabel}
-            />
+    <Expandable label={title.value} title={title}>
+      {({ isExpanded, expand }) => (
+        <div
+          className={cn(
+            'not-prose @container flex flex-col text-text',
+            isExpanded && 'overflow-y-auto px-5 pt-2 pb-4'
           )}
-        </div>
-        <HistoryLegendPanel label={libraryListWidth.value}>
-          <HistoryLegend
-            entries={legendEntries}
-            formatValue={isCumulative ? formatNumber : formatCompact}
-            unavailableLabel={unavailable}
-            onToggle={toggleLibrary}
-            onFocusChange={setFocusedName}
-          />
-        </HistoryLegendPanel>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 pt-3">
-        <div className="-ms-3 flex flex-wrap gap-1">
-          {isCumulative ? (
-            <>
-              <OptionButton
-                label={alignStarts.value}
-                isActive={isAligned}
-                onClick={() => {
-                  // Ages and dates share no range: show everything, or reset
-                  updateRange(
-                    isAligned
-                      ? null
-                      : getPresetRange(getLongest(entries), null),
-                    false
-                  );
-                  setIsAligned(!isAligned);
-                }}
+        >
+          <div className="flex flex-wrap items-end justify-between gap-x-6 border-b">
+            <p className="flex flex-wrap items-baseline gap-x-2 pb-2.5">
+              <span className="inline-block text-lg font-medium tracking-tight tabular-nums first-letter:uppercase">
+                {getPositionLabel(position)}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {isAligned && <>{alignedOrigin}, </>}
+                {isPerMonth ? monthlyUnit : unit}
+              </span>
+            </p>
+            <div className="-mb-px">
+              <TabSelector
+                aria-label={periodLabel.value}
+                selectedChoice={String(selectedPreset)}
+                indicator="underline"
+                hoverable
+                className="w-fit gap-0"
+                tabs={PRESET_YEARS.map((years) => (
+                  <button
+                    key={String(years)}
+                    type="button"
+                    onClick={() =>
+                      updateRange(
+                        getPresetRange(length, toMonthCount(years)),
+                        true
+                      )
+                    }
+                    className="cursor-pointer px-3 pt-2 pb-3 text-sm whitespace-nowrap text-muted-foreground transition-colors duration-300 outline-none hover:text-text focus-visible:bg-neutral/10 aria-selected:text-text motion-reduce:transition-none"
+                  >
+                    {years === null ? allPeriods : formatDuration(years * 12)}
+                  </button>
+                ))}
               />
-              {monthlyUnit && (
+            </div>
+          </div>
+
+          <div className="flex gap-x-2 pt-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <HistoryPlot
+                lines={visibleLines}
+                range={range}
+                domain={getValueDomain(visibleLines, range, isLogarithmic)}
+                firstMonthIndex={firstMonthIndex}
+                isLogarithmic={isLogarithmic}
+                isAnimated={isAnimated}
+                focusedName={focusedName}
+                position={position}
+                hasCursor={cursor !== null}
+                onCursorChange={(nextCursor) => {
+                  setIsAnimated(false);
+                  setCursor(nextCursor);
+                }}
+                label={monthRead.value}
+                positionLabel={getPositionLabel(position)}
+                isExpanded={isExpanded}
+              />
+              {length > 1 && (
+                <HistoryTimeline
+                  lines={visibleLines}
+                  length={length}
+                  range={range}
+                  isLogarithmic={isLogarithmic}
+                  isAnimated={isAnimated}
+                  onRangeChange={(nextRange) => updateRange(nextRange, false)}
+                  edgeLabels={{
+                    start: periodStart.value,
+                    end: periodEnd.value,
+                  }}
+                  getPositionLabel={getPositionLabel}
+                />
+              )}
+            </div>
+            <HistoryLegendPanel label={libraryListWidth.value}>
+              <HistoryLegend
+                entries={legendEntries}
+                formatValue={isCumulative ? formatNumber : formatCompact}
+                unavailableLabel={unavailable}
+                onToggle={toggleLibrary}
+                onFocusChange={setFocusedName}
+              />
+            </HistoryLegendPanel>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 pt-3">
+            <div className="-ms-3 flex flex-wrap gap-1">
+              {isCumulative ? (
+                <>
+                  <OptionButton
+                    label={alignStarts.value}
+                    isActive={isAligned}
+                    onClick={() => {
+                      // Ages and dates share no range: show everything, or reset
+                      updateRange(
+                        isAligned
+                          ? null
+                          : getPresetRange(getLongest(entries), null),
+                        false
+                      );
+                      setIsAligned(!isAligned);
+                    }}
+                  />
+                  {monthlyUnit && (
+                    <OptionButton
+                      label={perMonth.value}
+                      isActive={isPerMonth}
+                      onClick={() => {
+                        setIsAnimated(false);
+                        setIsPerMonth(!isPerMonth);
+                      }}
+                    />
+                  )}
+                </>
+              ) : (
                 <OptionButton
-                  label={perMonth.value}
-                  isActive={isPerMonth}
+                  label={logarithmicScale.value}
+                  isActive={isLogarithmic}
                   onClick={() => {
                     setIsAnimated(false);
-                    setIsPerMonth(!isPerMonth);
+                    setIsLogarithmic(!isLogarithmic);
                   }}
                 />
               )}
-            </>
-          ) : (
-            <OptionButton
-              label={logarithmicScale.value}
-              isActive={isLogarithmic}
-              onClick={() => {
-                setIsAnimated(false);
-                setIsLogarithmic(!isLogarithmic);
-              }}
-            />
-          )}
-          {hiddenNames.size > 0 && (
-            <OptionButton
-              label={showAll.value}
-              onClick={() => {
-                setIsAnimated(true);
-                setHiddenNames(new Set());
-              }}
-            />
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">{source}</p>
-      </div>
+              {hiddenNames.size > 0 && (
+                <OptionButton
+                  label={showAll.value}
+                  onClick={() => {
+                    setIsAnimated(true);
+                    setHiddenNames(new Set());
+                  }}
+                />
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <p className="text-xs text-muted-foreground">{source}</p>
+              <EnlargeButton
+                color="text"
+                isHidden={isExpanded}
+                onClick={expand}
+              />
+            </div>
+          </div>
 
-      <YearlyTable
-        histories={entries}
-        isCumulative={isCumulative}
-        caption={tableCaption}
-        libraryLabel={library}
-      />
-    </div>
+          <YearlyTable
+            histories={entries}
+            isCumulative={isCumulative}
+            caption={tableCaption}
+            libraryLabel={library}
+          />
+        </div>
+      )}
+    </Expandable>
   );
 };
 

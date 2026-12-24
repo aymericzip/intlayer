@@ -45,6 +45,7 @@ import {
 import { SectionScroller } from './SectionScroller';
 import { Sponsor } from './Sponsor';
 import { TechGrid, TechLink } from './TechLink';
+import { ZoomableImage } from './ZoomableImage';
 
 export const preloadI18nBenchmark = () => import('~/components/I18nBenchmark');
 
@@ -258,7 +259,15 @@ const DocLinkRenderer = ({ color, ...props }: ComponentProps<'a'>) => {
       : (props['aria-label'] ?? '');
 
   return (
-    <Link label={label} underlined={true} locale={locale} {...props} to={to} />
+    <InsideLinkContext value={true}>
+      <Link
+        label={label}
+        underlined={true}
+        locale={locale}
+        {...props}
+        to={to}
+      />
+    </InsideLinkContext>
   );
 };
 
@@ -394,8 +403,14 @@ const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => {
 
 const BaseImageRenderer = baseMarkdownComponents.img;
 
+/** Whether an image stands in a link, whose click it must not take. */
+const InsideLinkContext = createContext(false);
+
+/** Below this authored width or height, an image is an icon or a badge. */
+const MINIMUM_ZOOMABLE_SIZE = 200;
+
 /** Lazy images hidden by CSS are not downloaded: only one variant loads. */
-const ImageRenderer = ({ src, className, ...props }: ComponentProps<'img'>) => {
+const ThemedImage = ({ src, className, ...props }: ComponentProps<'img'>) => {
   const imageProps = getDocImageProps(src, docImages);
   const darkSource = getDarkDocImageSource(src, darkDocImages);
 
@@ -418,6 +433,34 @@ const ImageRenderer = ({ src, className, ...props }: ComponentProps<'img'>) => {
         src={darkSource}
       />
     </>
+  );
+};
+
+const ImageRenderer = (props: ComponentProps<'img'>) => {
+  const isInsideLink = useContext(InsideLinkContext);
+  const { src, alt, width, height } = props;
+  const isSmall = [width, height].some(
+    (size) =>
+      size !== undefined &&
+      Number.parseFloat(String(size)) < MINIMUM_ZOOMABLE_SIZE
+  );
+
+  if (isInsideLink || isSmall) return <ThemedImage {...props} />;
+
+  return (
+    <ZoomableImage
+      alt={alt}
+      enlargedImage={
+        <ThemedImage
+          src={src}
+          alt={alt}
+          sizes="95vw"
+          className="h-auto max-h-[82vh] w-full object-contain"
+        />
+      }
+    >
+      <ThemedImage {...props} />
+    </ZoomableImage>
   );
 };
 

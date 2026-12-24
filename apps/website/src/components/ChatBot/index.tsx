@@ -4,7 +4,7 @@ import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { App_Auth_SignIn } from '@intlayer/design-system/routes';
 import { InfoIcon } from 'lucide-react';
-import { type FC, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { FileReference } from './FileReference';
@@ -62,7 +62,6 @@ export type StoredValue = {
 type ChatBotProps = {
   additionalButtons?: ReactNode;
   isLarge?: boolean;
-  stateReloaderTrigger?: any;
   isActive?: boolean;
 };
 
@@ -75,7 +74,6 @@ type DiscussionStore = {
 export const ChatBot: FC<ChatBotProps> = ({
   additionalButtons,
   isLarge = true,
-  stateReloaderTrigger,
   isActive = false,
 }) => {
   const [hasReachedRateLimit, setHasReachedRateLimit] = useState(false);
@@ -86,7 +84,6 @@ export const ChatBot: FC<ChatBotProps> = ({
     signInButton,
     disclaimerNote,
   } = useIntlayer('chat');
-  const isFirstRender = useRef(true);
   const [currentResponse, setCurrentResponse] = useState('');
   const [currentReasoning, setCurrentReasoning] = useState('');
 
@@ -95,7 +92,7 @@ export const ChatBot: FC<ChatBotProps> = ({
     content: firstMessageContent.content.value,
   };
 
-  const [discussion, setDiscussion, loadDiscussion] = usePersistedStore<
+  const [discussion, setDiscussion] = usePersistedStore<
     DiscussionStore | undefined
   >('chat-bot-discussion-store');
 
@@ -201,18 +198,6 @@ export const ChatBot: FC<ChatBotProps> = ({
     setCurrentResponse('');
     setCurrentReasoning('');
   };
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      loadDiscussion();
-      return;
-    }
-
-    if (typeof stateReloaderTrigger === 'undefined') return;
-
-    loadDiscussion();
-  }, [stateReloaderTrigger]);
 
   return (
     <div className="flex size-full flex-col items-center justify-between overflow-auto">
