@@ -236,7 +236,7 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
         </div>
         {children}
       </header>
-      <div className="sticky top-4 z-10 -mx-1.5 mt-6 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-foreground/20 bg-card/95 ps-4 pe-2 text-muted-foreground backdrop-blur-sm md:top-6">
+      <div className="sticky top-18 z-10 -mx-1.5 mt-6 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-foreground/20 bg-card/95 ps-4 pe-2 text-muted-foreground backdrop-blur-sm md:top-6">
         <ScrollWellAndTitle />
         <CopyMarkdownMessage
           key={relativeUrl + locale}
