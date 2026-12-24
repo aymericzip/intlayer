@@ -4,6 +4,7 @@ import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import {
   getModifiedDictionaries,
   isDictionaryEdited,
+  markClearedFields,
   mergeDictionaryEdits,
 } from './dictionaryEdits';
 
@@ -99,5 +100,20 @@ describe('getModifiedDictionaries', () => {
 
   it('is empty without edits', () => {
     expect(getModifiedDictionaries(undefined, {})).toEqual([]);
+  });
+});
+
+describe('markClearedFields', () => {
+  const dictionary = { ...createDictionary('a', 'x'), variant: undefined };
+
+  it('sends the emptied fields of a CMS dictionary as null', () => {
+    const marked = markClearedFields({ ...dictionary, id: 'remote-id' });
+
+    expect(marked).toHaveProperty('variant', null);
+    expect(marked).not.toHaveProperty('item');
+  });
+
+  it('leaves a dictionary the CMS does not store untouched', () => {
+    expect(markClearedFields(dictionary)).toBe(dictionary);
   });
 });

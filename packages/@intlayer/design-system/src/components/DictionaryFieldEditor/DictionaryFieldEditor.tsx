@@ -90,7 +90,8 @@ export type DictionaryFieldEditorProps = {
   /** Opens the page of a tag of the dictionary. */
   onOpenTag?: (tagKey: string) => void;
   onDelete?: () => void;
-  onSave?: () => void;
+  /** Called with the dictionary as saved. */
+  onSave?: (savedDictionary: Dictionary) => void;
   isDarkMode?: boolean;
   mode: ('local' | 'remote')[];
   showReturnButton?: boolean;
@@ -148,13 +149,13 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
     TAB_STORAGE_KEY,
     'content'
   );
-  /** The stored tab, unless it is the CMS-only details tab in local mode. */
-  const getStoredTab = (): DictionaryEditorTab => {
-    if (storedTab === 'metadata') return 'metadata';
-    if (isRemote && storedTab === 'details') return 'details';
-    return 'content';
-  };
-  const activeTab: DictionaryEditorTab = tabProp ?? getStoredTab();
+  /**
+   * Metadata are edited in the details tab, which only exists with the CMS:
+   * local mode has a metadata tab instead.
+   */
+  const secondaryTab: DictionaryEditorTab = isRemote ? 'details' : 'metadata';
+  const activeTab: DictionaryEditorTab =
+    (tabProp ?? storedTab) === 'content' ? 'content' : secondaryTab;
 
   const selectTab = (tab: DictionaryEditorTab) => {
     onTabChange?.(tab);
@@ -315,27 +316,14 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                     {contentTab}
                   </button>,
                   <button
-                    key="metadata"
+                    key={secondaryTab}
                     className={tabClassName}
-                    data-active={activeTab === 'metadata'}
-                    onClick={() => selectTab('metadata')}
+                    data-active={activeTab === secondaryTab}
+                    onClick={() => selectTab(secondaryTab)}
                     type="button"
                   >
-                    {metadataTab}
+                    {isRemote ? detailsTab : metadataTab}
                   </button>,
-                  ...(isRemote
-                    ? [
-                        <button
-                          key="details"
-                          className={tabClassName}
-                          data-active={activeTab === 'details'}
-                          onClick={() => selectTab('details')}
-                          type="button"
-                        >
-                          {detailsTab}
-                        </button>,
-                      ]
-                    : []),
                 ]}
                 hoverable
                 color="text"
@@ -399,7 +387,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                     dictionary={activeDictionary}
                   />
                 )}
-                {isRemote && activeTab === 'details' && (
+                {activeTab === 'details' && (
                   <DictionaryDetailsForm
                     dictionary={activeDictionary}
                     mode={mode}

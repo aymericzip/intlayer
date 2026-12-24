@@ -25,8 +25,10 @@ import { getDictionaryVariantName } from '#components/Experiments/utils/experime
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { ContentDashboardSkeleton } from './ContentDashboardSkeleton';
-
-type ContentDashboardKind = 'dictionary' | 'collection' | 'variant';
+import {
+  type ContentDashboardKind,
+  getMovedDictionaryKind,
+} from './dictionaryKind';
 
 /** List route each kind returns to. */
 const KIND_LIST_PATH = {
@@ -113,8 +115,22 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
     }
   }, [dictionaryKey, isAccessible, isPlainDictionary, trackVisit]);
 
-  const handleSave = () => {
+  const handleSave = (savedDictionary: Dictionary) => {
     queryClient.invalidateQueries({ queryKey: ['dictionary', dictionaryKey] });
+
+    // A new type lists the dictionary in another section: follow it
+    const movedKind = getMovedDictionaryKind(
+      siblings.find(({ id }) => id === savedDictionary.id),
+      savedDictionary,
+      kind
+    );
+
+    if (movedKind) {
+      navigate({
+        to: `${KIND_LIST_PATH[movedKind]}/$dictionaryKey`,
+        params: { dictionaryKey },
+      });
+    }
   };
 
   const pinned = isPinned(dictionaryKey);

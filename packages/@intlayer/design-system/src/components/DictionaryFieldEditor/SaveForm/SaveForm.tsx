@@ -49,7 +49,8 @@ type DictionaryDetailsProps = {
   dictionary: Dictionary;
   mode: ('local' | 'remote')[];
   onDelete?: () => void;
-  onSave?: () => void;
+  /** Called with the dictionary as saved. */
+  onSave?: (savedDictionary: Dictionary) => void;
 } & DetailedHTMLProps<FormHTMLAttributes<HTMLFormElement>, HTMLFormElement>;
 
 export const SaveForm: FC<DictionaryDetailsProps> = ({
@@ -144,18 +145,20 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
   const handleSaveDictionaryConfirmation = async () => {
     if (!editedDictionary) return;
 
-    const isSaved = await saveDictionary(getDictionaryToSave(), 'local');
+    const dictionaryToSave = getDictionaryToSave();
+    const isSaved = await saveDictionary(dictionaryToSave, 'local');
 
     if (!isSaved) return;
 
     setIsFormatAlertModalOpen(false);
-    onSave?.();
+    onSave?.(dictionaryToSave);
   };
 
   const handlePushDictionary = async () => {
-    const isSaved = await saveDictionary(getDictionaryToSave(), 'remote');
+    const dictionaryToSave = getDictionaryToSave();
+    const isSaved = await saveDictionary(dictionaryToSave, 'remote');
 
-    if (isSaved) onSave?.();
+    if (isSaved) onSave?.(dictionaryToSave);
   };
 
   const handleLoginToPush = () => {

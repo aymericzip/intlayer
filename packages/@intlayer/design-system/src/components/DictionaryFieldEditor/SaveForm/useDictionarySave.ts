@@ -7,6 +7,7 @@ import {
   useEditorStateManager,
 } from '@editor/index';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { markClearedFields } from './dictionaryEdits';
 
 /** Where a dictionary is saved: the CMS, or its local `.content` file. */
 export type DictionarySaveTarget = 'remote' | 'local';
@@ -45,7 +46,9 @@ export const useDictionarySave = () => {
 
     try {
       if (target === 'remote') {
-        const result = await pushDictionaries({ dictionaries: [dictionary] });
+        const result = await pushDictionaries({
+          dictionaries: [markClearedFields(dictionary)],
+        });
 
         if (!result) return false;
       } else {
