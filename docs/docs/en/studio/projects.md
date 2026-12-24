@@ -60,7 +60,7 @@ The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/e
 
 ## Use environments
 
-**Where:** [/projects#configuration](https://studio.intlayer.org/projects#configuration), under **Environments**
+**Where:** [/projects#general](https://studio.intlayer.org/projects#general), under **Environments**
 
 Each environment has its own content. `production` always exists and cannot be deleted. Only project admins can create, migrate or delete an environment.
 
@@ -75,7 +75,7 @@ In the CLI, `--env staging` loads `.env.staging`:
 npx intlayer dictionary push --env staging
 ```
 
-<StudioView page="projects#configuration" highlight="environments" />
+<StudioView page="projects#general" highlight="environments" />
 
 ## Set up AI and auto-fill
 

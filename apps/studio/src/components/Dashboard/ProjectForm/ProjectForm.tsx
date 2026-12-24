@@ -89,9 +89,14 @@ export const ProjectFormContent: FC = () => {
 
     const contents = {
       general: (
-        <SettingsCard>
-          <ProjectEditionForm />
-        </SettingsCard>
+        <>
+          <SettingsCard>
+            <ProjectEditionForm />
+          </SettingsCard>
+          <SettingsCard>
+            <EnvironmentsForm />
+          </SettingsCard>
+        </>
       ),
       members: (
         <SettingsCard>
@@ -104,14 +109,9 @@ export const ProjectFormContent: FC = () => {
         </SettingsCard>
       ),
       configuration: (
-        <>
-          <SettingsCard>
-            <ConfigDetails projectConfig={project.configuration} />
-          </SettingsCard>
-          <SettingsCard>
-            <EnvironmentsForm />
-          </SettingsCard>
-        </>
+        <SettingsCard>
+          <ConfigDetails projectConfig={project.configuration} />
+        </SettingsCard>
       ),
       ai: (
         <>

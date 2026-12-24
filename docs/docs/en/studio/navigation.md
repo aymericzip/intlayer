@@ -67,7 +67,7 @@ See [Manage your account](https://github.com/aymericzip/intlayer/blob/main/docs/
 | Create, refresh or delete an access key       | [/projects#access-keys](https://studio.intlayer.org/projects#access-keys)     |
 | Add a member to a project, limit their access | [/projects#members](https://studio.intlayer.org/projects#members)             |
 | Change the locales or the application URL     | [/projects#configuration](https://studio.intlayer.org/projects#configuration) |
-| Create, migrate or delete an environment      | [/projects#configuration](https://studio.intlayer.org/projects#configuration) |
+| Create, migrate or delete an environment      | [/projects#general](https://studio.intlayer.org/projects#general)             |
 | Use my own AI key, turn on auto-fill          | [/projects#ai](https://studio.intlayer.org/projects#ai)                       |
 | Connect a Git repository, CI or webhooks      | [/projects#repository](https://studio.intlayer.org/projects#repository)       |
 | Delete a project                              | [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone)     |

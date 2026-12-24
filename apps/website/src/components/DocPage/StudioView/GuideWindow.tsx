@@ -48,6 +48,7 @@ import { ConfigurationPage } from './pages/ConfigurationPage';
 import { DangerZone } from './pages/DangerZone';
 import { DatabasePage } from './pages/DatabasePage';
 import { DictionaryPage } from './pages/DictionaryPage';
+import { EnvironmentsCard } from './pages/EnvironmentsCard';
 import { MembersPage } from './pages/MembersPage';
 import { NameForm } from './pages/NameForm';
 import { OverviewPage } from './pages/OverviewPage';
@@ -256,13 +257,16 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
     database: () => <DatabasePage />,
     profile: () => <ProfilePage />,
     'projects#general': () => (
-      <NameForm
-        title={content.project.details.value}
-        label={content.project.name.value}
-        editLabel={content.project.edit.value}
-        name={projectName}
-        onRename={setProjectName}
-      />
+      <>
+        <NameForm
+          title={content.project.details.value}
+          label={content.project.name.value}
+          editLabel={content.project.edit.value}
+          name={projectName}
+          onRename={setProjectName}
+        />
+        <EnvironmentsCard />
+      </>
     ),
     'projects#members': () => <MembersPage scope="project" />,
     'projects#access-keys': () => <AccessKeysPage />,
