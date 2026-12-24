@@ -83,12 +83,12 @@ GitHub पर [एप्लिकेशन टेम्प्लेट](https://
 
 ## विकल्पों पर इन्टलेयर क्यों?
 
-`नेक्स्ट-इंटल` या `आई18नेक्स्ट` जैसे मुख्य समाधानों की तुलना में, इंटलेयर एक ऐसा समाधान है जो एकीकृत अनुकूलन के साथ आता है जैसे:
+Intlayer `next-intl` और `i18next` से क्या अलग करता है:
 
 <AccordionGroup>
 <Accordion header="पूर्ण Next.js कवरेज">
 
-कुशल रेंडरिंग के लिए इंटलेयर को **सर्वर कंपोनेंट्स** के साथ काम करने के लिए अनुकूलित किया गया है और यह [**टर्बोपैक**](https://nextjs.org/docs/architecture/turbopack) के साथ पूरी तरह से संगत है। यह स्थैतिक रेंडरिंग को अवरुद्ध नहीं करता है और मिडलवेयर के साथ-साथ अंतर्राष्ट्रीयकरण (i18n) को स्केल करने के लिए आवश्यक सभी सुविधाएँ प्रदान करता है।
+Intlayer **Server Components** और [**Turbopack**](https://nextjs.org/docs/architecture/turbopack) के साथ काम करता है, static rendering को block नहीं करता, और locale routing के लिए proxy देता है।
 
 > इंटलेयर Next.js 12, 13, 14, 15 और 16 के साथ संगत है। यदि आप Next.js पेज राउटर का उपयोग कर रहे हैं, तो आप इस [गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_page_router.md) को देख सकते हैं।
 > लोकेल रूटिंग SEO, बंडल आकार और प्रदर्शन के लिए उपयोगी है। दोनों सेटअप, लोकेल पाथ रूटिंग के साथ और उसके बिना, समर्थित हैं और इस गाइड में शामिल हैं।
@@ -100,7 +100,9 @@ GitHub पर [एप्लिकेशन टेम्प्लेट](https://
 </Accordion>
 <Accordion header="Bundle साइज़">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+पेज सिर्फ़ वही content लोड करता है जो उसके components इस्तेमाल करते हैं, पूरी JSON फ़ाइल नहीं।
+
+![Next.js पर gzip में लाइब्रेरी का आकार: next-intlayer 5.2 KiB, lingui 12.2, next-intl 13.2 और next-i18next 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="रखरखाव">
@@ -110,7 +112,7 @@ GitHub पर [एप्लिकेशन टेम्प्लेट](https://
 </Accordion>
 <Accordion header="AI Agent">
 
-सामग्री का सह-स्थानीकरण **बड़े भाषा मॉडल (एलएलएम) द्वारा आवश्यक संदर्भ को कम करता है**। इंटलेयर टूल के एक सूट के साथ भी आता है, जैसे **CLI** ताकि लापता अनुवादों का परीक्षण किया जा सके,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को और भी आसान बनाने के लिए।
+आपके agent को component और उसका टेक्स्ट साथ-साथ मिलते हैं, इसलिए उसे कम context चाहिए। CLI छूटे हुए अनुवाद जाँचता है, और ये टूल agent को docs और commands देते हैं:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -119,14 +121,14 @@ GitHub पर [एप्लिकेशन टेम्प्लेट](https://
 </Accordion>
 <Accordion header="स्वचालन">
 
-अपने एआई प्रदाता की कीमत पर अपनी पसंद के एलएलएम का उपयोग करके अपने सीआई/सीडी पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। इंटलेयर सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर** के साथ-साथ **पृष्ठभूमि में अनुवाद** में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+`intlayer fill` छूटे हुए content का अनुवाद आपके चुने हुए LLM से करता है, आपके CI/CD में भी: आप सिर्फ़ अपने AI provider को भुगतान करते हैं। Compiler आपके components का टेक्स्ट निकालता है, और Intlayer Studio background में अनुवाद करता है:
 
 - [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performance">
 
-बड़े पैमाने पर JSON फ़ाइलों को घटकों से जोड़ने से प्रदर्शन और प्रतिक्रियाशीलता संबंधी समस्याएं हो सकती हैं। इंटलेयर बिल्ड समय पर आपकी सामग्री लोडिंग को अनुकूलित करता है।
+Components से जुड़ी बड़ी JSON फ़ाइलें loading और re-render को धीमा कर सकती हैं। Intlayer content को build के समय तैयार करता है।
 
 </Accordion>
 <Accordion header="किसी भी देव के साथ स्केलिंग">
@@ -208,7 +210,7 @@ bun add intlayer next-intlayer
 
 - **next-intlayer**
 
-  वह पैकेज जो Intlayer को Next.js के साथ एकीकृत करता है। यह Next.js अंतरराष्ट्रीयकरण के लिए संदर्भ प्रदाता और हुक प्रदान करता है। इसके अतिरिक्त, इसमें Next.js प्लगइन शामिल है जो Intlayer को [Webpack](https://webpack.js.org/) या [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) के साथ एकीकृत करता है, साथ ही उपयोगकर्ता की पसंदीदा भाषा का पता लगाने, कुकीज़ प्रबंधित करने, और URL पुनर्निर्देशन को संभालने के लिए प्रॉक्सी भी शामिल है।
+  Next.js integration: providers, hooks, [Webpack](https://webpack.js.org/) या [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) के लिए plugin, और proxy जो locale पहचानता है, cookies संभालता है और redirect करता है।
 
 </Step>
 <Step number={3} title="अपने प्रोजेक्ट को कॉन्फ़िगर करें">
@@ -234,9 +236,7 @@ bun add intlayer next-intlayer
 │   ├── components
 │   │   ├── client-component-example.content.ts
 │   │   ├── ClientComponentExample.tsx
-│   │   ├── LocaleSwitcher
-│   │   │   ├── localeSwitcher.content.ts
-│   │   │   └── LocaleSwitcher.tsx
+│   │   ├── LocaleSwitcher.tsx
 │   │   ├── server-component-example.content.ts
 │   │   └── ServerComponentExample.tsx
 │   └── proxy.ts
@@ -286,15 +286,11 @@ export default config;
 │   │   ├── page.content.ts
 │   │   └── page.tsx
 │   ├── components
-│   │   ├── clientComponentExample
-│   │   │   ├── client-component-example.content.ts
-│   │   │   └── ClientComponentExample.tsx
-│   │   ├── localeSwitcher
-│   │   │   ├── localeSwitcher.content.ts
-│   │   │   └── LocaleSwitcher.tsx
-│   │   └── serverComponentExample
-│   │       ├── server-component-example.content.ts
-│   │       └── ServerComponentExample.tsx
+│   │   ├── client-component-example.content.ts
+│   │   ├── ClientComponentExample.tsx
+│   │   ├── LocaleSwitcher.tsx
+│   │   ├── server-component-example.content.ts
+│   │   └── ServerComponentExample.tsx
 │   └── proxy.ts
 ├── intlayer.config.ts
 ├── next.config.ts
@@ -458,7 +454,7 @@ export default LocaleLayout;
 
 > `[locale]` पाथ सेगमेंट का उपयोग लोकल को परिभाषित करने के लिए किया जाता है। उदाहरण: `/en-US/about` `en-US` को संदर्भित करेगा और `/fr/about` `fr` को।
 
-> इस चरण में, आपको त्रुटि का सामना करना पड़ेगा: `Error: Missing <html> and <body> tags in the root layout.`। यह अपेक्षित है क्योंकि `/app/page.tsx` फ़ाइल अब उपयोग में नहीं है और इसे हटा दिया जा सकता है। इसके बजाय, `[locale]` पाथ सेगमेंट `/app/[locale]/page.tsx` पेज को सक्रिय करेगा। परिणामस्वरूप, आपके ब्राउज़र में पेज `/en`, `/fr`, `/es` जैसे पाथ के माध्यम से सुलभ होंगे। डिफ़ॉल्ट लोकल को रूट पेज के रूप में सेट करने के लिए, चरण 8 में `proxy` सेटअप को देखें।
+> जब तक आप `app/page.tsx` नहीं हटाते, आपको `Error: Missing <html> and <body> tags in the root layout.` मिलेगा। Pages अब `/app/[locale]/page.tsx` में हैं और `/en`, `/fr`, `/es` पर serve होते हैं। Default locale को `/` पर serve करने के लिए proxy set up करें (step 8)।
 
 फिर, अपने एप्लिकेशन लेआउट में `generateStaticParams` फ़ंक्शन को लागू करें।
 
@@ -494,7 +490,7 @@ export { generateStaticParams } from "next-intlayer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description, keywords } = getIntlayer("page-metadata", locale);
 
   return {
     title,
@@ -531,14 +527,14 @@ export default RootLayout;
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { IntlayerProvider, LocalPromiseParams } from "next-intlayer";
+import { IntlayerProvider } from "next-intlayer";
 import { getHTMLTextDir, getIntlayer } from "intlayer";
 import { getLocale } from "next-intlayer/server";
 export { generateStaticParams } from "next-intlayer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description, keywords } = getIntlayer("page-metadata", locale);
 
   return {
     title,
@@ -603,13 +599,15 @@ export default pageContent;
   "key": "page",
   "content": {
     "getStarted": {
-      "$t": {
-        "en": "Get started by editing",
-        "fr": "Commencez par éditer",
-        "es": "Comience por editar"
-      }
-    },
-    "pageLink": "src/app/page.tsx"
+      "main": {
+        "$t": {
+          "en": "Get started by editing",
+          "fr": "Commencez par éditer",
+          "es": "Comience por editar"
+        }
+      },
+      "pageLink": "src/app/page.tsx"
+    }
   }
 }
 ```
@@ -658,10 +656,11 @@ const Page: NextPageIntlayer = () => (
 export default Page;
 ```
 
-- **`IntlayerProvider`** को locale layout में एक बार mount किया जाता है। यह locale को server और client दोनों components को प्रदान करता है, इसलिए pages अब अपने आप को wrap नहीं करते हैं।
-- Server hooks locale को इस क्रम में resolve करते हैं: call site पर passed locale, फिर provider द्वारा seeded server context, फिर request द्वारा carried locale (Intlayer proxy द्वारा set किया गया `x-intlayer-locale` header, फिर locale cookie)। यह आखिरी step वह है जो client-side navigation पर content को सही रखता है जो केवल page segment को re-render करता है, जहां layout , और इसके साथ provider , re-run नहीं होता है।
+- **`IntlayerProvider`** locale layout में एक बार mount होता है, server और client दोनों components के लिए। Pages को अब खुद को wrap करने की ज़रूरत नहीं।
+- Server hooks पहले call पर दिया गया locale लेते हैं, फिर provider का, फिर request का (proxy द्वारा set किया गया `x-intlayer-locale` header, फिर locale cookie)। यह आखिरी step उस client-side navigation में content सही रखता है जो page को re-render करता है पर layout को नहीं।
 
-अपने एप्लिकेशन में अपनी सामग्री शब्दकोशों तक पहुँचें:
+ </Tab>
+ <Tab label='Intlayer <9.4' value='<9.4'>
 
 ```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -700,7 +699,7 @@ export default Page;
 - **`IntlayerClientProvider`** क्लाइंट-साइड कंपोनेंट्स को लोकल प्रदान करने के लिए उपयोग किया जाता है। इसे किसी भी पैरेंट कंपोनेंट में रखा जा सकता है, जिसमें लेआउट भी शामिल है। हालांकि, इसे लेआउट में रखना अनुशंसित है क्योंकि Next.js पेजों के बीच लेआउट कोड साझा करता है, जिससे यह अधिक कुशल हो जाता है। लेआउट में `IntlayerClientProvider` का उपयोग करके, आप हर पेज के लिए इसे पुनः आरंभ करने से बचते हैं, प्रदर्शन में सुधार करते हैं और आपके एप्लिकेशन में एक सुसंगत स्थानीयकरण संदर्भ बनाए रखते हैं।
 - **`IntlayerServerProvider`** सर्वर चाइल्ड्स को लोकल प्रदान करने के लिए उपयोग किया जाता है। इसे लेआउट में सेट नहीं किया जा सकता।
 
-  > लेआउट और पेज एक सामान्य सर्वर संदर्भ साझा नहीं कर सकते क्योंकि सर्वर संदर्भ प्रणाली प्रति अनुरोध डेटा स्टोर (React के कैश [React's cache](https://react.dev/reference/react/cache) मैकेनिज्म के माध्यम से) पर आधारित है, जिससे एप्लिकेशन के विभिन्न सेगमेंट के लिए प्रत्येक "संदर्भ" पुनः बनाया जाता है। प्रदाता को साझा लेआउट में रखना इस पृथक्करण को तोड़ देगा, जिससे आपके सर्वर कंपोनेंट्स को सर्वर संदर्भ मानों का सही प्रसार नहीं हो पाएगा।
+  > Layout और page एक server context share नहीं कर सकते: यह per-request store ([React का cache](https://react.dev/reference/react/cache)) पर निर्भर है, इसलिए हर segment का अपना context होता है। Layout में रखा provider आपके server components तक नहीं पहुंचेगा।
 
  </Tab>
 </Tabs>
@@ -817,7 +816,7 @@ export const proxy = multipleProxies([intlayerProxy, customProxy]);
 </Step>
 <Step number={9} title="अपने मेटाडेटा का अंतरराष्ट्रीयकरण" isOptional={true}>
 
-यदि आप अपने मेटाडेटा का अंतरराष्ट्रीयकरण करना चाहते हैं, जैसे कि आपके पृष्ठ का शीर्षक, तो आप Next.js द्वारा प्रदान की गई `generateMetadata` फ़ंक्शन का उपयोग कर सकते हैं। इसके अंदर, आप अपने मेटाडेटा का अनुवाद करने के लिए `getIntlayer` फ़ंक्शन से सामग्री प्राप्त कर सकते हैं।
+Page title जैसे metadata का अनुवाद करने के लिए, Next.js के `generateMetadata` function में `getIntlayer` से अपना content पढ़ें।
 
 ```typescript fileName="src/app/[locale]/metadata.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -848,9 +847,9 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-        "en": "Preact logo",
-        "fr": "Logo Preact",
-        "es": "Logo Preact"
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js"
       }
     },
     "description": {
@@ -917,7 +916,7 @@ export const generateMetadata = async ({
 </Step>
 <Step number={10} title="अपने sitemap.xml और robots.txt का अंतरराष्ट्रीयकरण" isOptional={true}>
 
-अपने `sitemap.xml` और `robots.txt` का अंतरराष्ट्रीयकरण करने के लिए, आप Intlayer द्वारा प्रदान की गई `getMultilingualUrls` फ़ंक्शन का उपयोग कर सकते हैं। यह फ़ंक्शन आपको अपने साइटमैप के लिए बहुभाषी URL उत्पन्न करने की अनुमति देता है।
+`getMultilingualUrls` आपके `sitemap.xml` और `robots.txt` के localized URLs बनाता है।
 
 ```tsx fileName="src/app/sitemap.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls } from "intlayer";
@@ -1017,11 +1016,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* अपनी भाषा में भाषा का नाम - उदा. Français */}
+              {/* वर्तमान लोकल में भाषा का नाम - उदा. Francés यदि वर्तमान लोकल Locales.SPANISH है */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* वर्तमान लोकल में भाषा का नाम - उदा. Francés यदि वर्तमान लोकल Locales.SPANISH है */}
+              {/* अपनी भाषा में भाषा का नाम - उदा. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1215,14 +1214,14 @@ bun add @intlayer/swc --dev
 
 > नोट: यह पैकेज डिफ़ॉल्ट रूप से इंस्टॉल नहीं होता क्योंकि SWC प्लगइन्स अभी Next.js में प्रयोगात्मक हैं। भविष्य में इसमें बदलाव हो सकता है।
 
-> नोट: यदि आप विकल्प को `importMode: 'dynamic'` या `importMode: 'fetch'` के रूप में सेट करते हैं (अपने `dictionary` कॉन्फ़िगरेशन में), तो यह Suspense पर निर्भर करेगा, इसलिए आपको अपनी `useIntlayer` कॉल को एक `Suspense` boundary में wrap करना होगा। इसका मतलब है कि आप अपने Page / Layout component के top level पर `useIntlayer` का सीधे use नहीं कर सकेंगे।
+> नोट: `importMode: 'dynamic'` या `'fetch'` (`dictionary` configuration में) के साथ `useIntlayer` Suspense पर निर्भर करता है। इसे call करने वाले components को `Suspense` boundary में wrap करें। इसे Page या Layout के top level पर call नहीं कर सकते।
 
 </Step>
 <Step number={15} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
-यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
+मौजूदा ऐप में आपको टेक्स्ट हाथ से नहीं ले जाना पड़ता।
 
-इस प्रक्रिया को आसान बनाने के लिए, Intlayer आपके घटकों को बदलने और सामग्री निकालने के लिए एक [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) / [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) का प्रस्ताव करता है।
+`intlayer extract` उसे आपके components से निकालता है और हर एक के पास एक `.content` फ़ाइल लिखता है। Compiler यही काम हर build पर करता है।
 
 - [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 - [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
@@ -1373,7 +1372,7 @@ Intlayer module augmentation का उपयोग करता है ता�
   </Column>
 </Columns>
 
-सुनिश्चित करें कि आपकी TypeScript कॉन्फ़िगरेशन में ऑटो-जेनरेटेड टाइप्स शामिल हैं।
+अपने content पर autocompletion और type errors पाने के लिए generated types शामिल करें। `intlayer init` यह आपके लिए कर देता है:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1387,9 +1386,9 @@ Intlayer module augmentation का उपयोग करता है ता�
 
 ### Git कॉन्फ़िगरेशन
 
-यह अनुशंसा की जाती है कि Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा किया जाए। इससे आप उन्हें अपनी Git रिपॉजिटरी में कमिट करने से बच सकते हैं।
+`.intlayer` फ़ोल्डर आपकी content फ़ाइलों से generate होता है, इसलिए इसे Git से बाहर रखें।
 
-ऐसा करने के लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
+`intlayer init` यह आपके लिए कर देता है:
 
 ```plaintext fileName=".gitignore"
 # Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करें
@@ -1398,9 +1397,11 @@ Intlayer module augmentation का उपयोग करता है ता�
 
 ### VS कोड एक्सटेंशन
 
-अपने Intlayer के साथ विकास अनुभव में सुधार करने के लिए, आप आधिकारिक **Intlayer VS Code Extension** को install कर सकते हैं।
+VS Code के लिए Intlayer एक्सटेंशन इंस्टॉल करें:
 
 - [VS Code मार्केटप्लेस से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 यह एक्सटेंशन प्रदान करता है:
 
@@ -1415,7 +1416,9 @@ Intlayer module augmentation का उपयोग करता है ता�
 
 ### आगे बढ़ें
 
-आगे बढ़ने के लिए, आप [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को लागू कर सकते हैं या अपनी सामग्री को [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग करके बाहरी रूप से प्रबंधित कर सकते हैं।
+अनुवादक चलती हुई ऐप में ही टेक्स्ट बदल सकते हैं, या कोड से बाहर Intlayer Studio में:
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -1432,7 +1435,7 @@ Next.js में कोई इन-बिल्ट संदेश परत न
 - **`next-i18next`**: Pages Router के लिए मानक समाधान।
 - **`Intlayer`**: सबसे उन्नत समाधान। सामग्री घटक के बगल में घोषित की जाती है, बिल्ड समय पर संकलित होती है, सख्त TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और Intlayer Studio प्रदान करती है।
 
-प्रति-घटक घोषणा यह सुनिश्चित करती है कि एक पृष्ठ संपूर्ण कैटलॉग के बजाय केवल उन्हीं स्ट्रिंग्स को लोड करे जिन्हें वह प्रस्तुत करता है। [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+Namespace आधारित libraries पूरे JSON catalogs page को भेजती हैं। Intlayer सिर्फ render होने वाले components का content भेजता है। [Intlayer क्यों](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) और [Next.js i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/nextjs.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 - [2027 में Next.js के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/nextjs.md)
@@ -1440,7 +1443,7 @@ Next.js में कोई इन-बिल्ट संदेश परत न
 </Question>
 <Question title="i18n मेरे Next.js बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। सर्वर घटक सर्वर पर सामग्री का समाधान करते हैं, और बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है। [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं, जिससे बंडल का आकार 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। सर्वर घटक सर्वर पर सामग्री का समाधान करते हैं, और बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है। [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं। Next.js पर लाइब्रेरी का वज़न gzip में 5.2 KB है, जबकि `next-intl` का 13.2 KB और `next-i18next` का 21.3 KB है ([Next.js benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/nextjs.md))। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)

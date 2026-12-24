@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "TanStack Start i18n - Complete guide to translate your app"
 description: "Set up Intlayer in TanStack Start: locale route params, SSR-safe translated content, localized head metadata, hreflang and sitemap."
@@ -70,31 +70,31 @@ author: aymericzip
 
 <TOC/>
 
-This guide demonstrates how to integrate **Intlayer** for seamless internationalization in Tanstack Start projects with locale-aware routing, TypeScript support, and modern development practices.
+Add Intlayer to a TanStack Start app: one URL per language (`/about`, `/fr/about`), translated pages and metadata, a language switcher and a localized sitemap.
 
 ## Why Intlayer over alternatives?
 
-Compared to main solutions like `react-i18next` or `use-intl`, or `paraglide`, Intlayer is a solution that comes with integrated optimizations such as:
+What Intlayer does differently from `react-i18next`, `use-intl` and `paraglide`:
 
 <AccordionGroup>
 <Accordion header="Full TanStack Start coverage">
 
-Intlayer is fully optimized for TanStack Start, providing **multilingual routing**, **cookie management**, **sitemap generation**, **dynamic content loading**, and all the features needed to scale your internationalization (i18n) efforts.
+Localized routing, the locale cookie, translated metadata, the sitemap and content loaded per language work with TanStack Start, server rendering and pre-rendering included.
 
 </Accordion>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. Intlayer helps **reduce your bundle and page sizes by up to 50%**.
+A page loads only the content its components use, not a whole JSON file.
 
 </Accordion>
 <Accordion header="Maintainability">
 
-Scoping your application's content **facilitates maintenance** for large-scale applications. You can duplicate or delete a single feature folder without the mental burden of reviewing your entire content codebase. Additionally, Intlayer is **fully typed** to ensure your content's accuracy.
+Each feature keeps its content in its own folder. Duplicate or delete the folder, and the translations follow. Content is typed, so a wrong key shows up as a type error.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Co-locating content **reduces the context needed** by Large Language Models (LLMs). Intlayer also comes with a suite of tools, such as a **CLI** to test for missing translations,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)**, and **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)**, to make the developer experience (DX) even smoother for AI agents.
+Your agent finds a component and its text side by side, so it needs less context. The CLI checks for missing translations, and these tools give the agent the docs and the commands:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)
@@ -103,25 +103,29 @@ Co-locating content **reduces the context needed** by Large Language Models (LLM
 </Accordion>
 <Accordion header="Automation">
 
-Use automation to translate in your CI/CD pipeline using the LLM of your choice at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, as well as [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) to help **translate in the background**.
+`intlayer fill` translates the missing content, in your CI/CD too, with the LLM of your choice: you only pay your AI provider. The compiler extracts the text of your components, and Intlayer Studio translates in the background:
 
 - [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performance">
 
-Connecting massive JSON files to components can lead to performance and reactivity issues. Intlayer optimizes your content loading at build time.
+Large JSON files connected to components can slow down loading and re-renders. Intlayer prepares the content at build time.
 
 </Accordion>
 <Accordion header="Scaling with none-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+Translators and copywriters edit the text in the visual editor, which you can host yourself, or in Intlayer Studio. Content can be stored in your repository, remotely, or both.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
+
+![Library size on TanStack Start (React), gzipped: 4.8 KiB for react-intlayer, 3.7 for lingui, 13.0 for use-intl and 20.0 for react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
+
+Measured on TanStack Start ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)). For a feature by feature comparison, see [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md).
 
 ## Step-by-Step Guide to Set Up Intlayer in a Tanstack Start Application
 
@@ -226,20 +230,20 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  The core package that provides internationalization tools for configuration management, translation, [content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md), transpilation, and [CLI commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
+  Configuration, [content files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md), translation and [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 
 - **react-intlayer**
-  The package that integrates Intlayer with React application. It provides context providers and hooks for React internationalization.
+  The provider and the hooks for React.
 
 - **vite-intlayer**
-  Includes the Vite plugin for integrating Intlayer with the [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), as well as middleware for detecting the user's preferred locale, managing cookies, and handling URL redirection.
+  The Vite plugin, which also detects the visitor's language and redirects.
 
 </Step>
 <Step number={3} title="Configuration of your project">
 
 ### Architecture
 
-In this architecture, all localized routes are nested under the `{-$locale}` route segment. This approach ensures each language has a dedicated URL while enabling automatic locale prefixing, validation, and SEO optimization.
+Localized routes sit under the `{-$locale}` segment, so each language has its own URL:
 
 ```bash
 .
@@ -250,7 +254,6 @@ In this architecture, all localized routes are nested under the `{-$locale}` rou
 │   │   ├── locale-switcher.tsx
 │   │   └── localized-link.tsx
 │   ├── hooks
-│   │   ├── useI18nHTMLAttributes.tsx
 │   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── {-$locale}
@@ -273,7 +276,7 @@ In this architecture, all localized routes are nested under the `{-$locale}` rou
 
 ### Configuration
 
-Create a config file to configure the languages of your application:
+Declare the languages of your app:
 
 ```typescript fileName="intlayer.config.ts"
 import type { IntlayerConfig } from "intlayer";
@@ -290,14 +293,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Through this configuration file, you can set up localized URLs, middleware redirection, cookie names, the location and extension of your content declarations, disable Intlayer logs in the console, and more. For a complete list of available parameters, refer to the [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+> The same file sets the routing mode, translated URLs, the cookie name and the other options:
 
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Step>
 <Step number={4} title="Integrate Intlayer in Your Vite Configuration">
 
-Add the intlayer plugin into your configuration:
+Add the `intlayer()` plugin:
 
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -327,12 +330,12 @@ const config = defineConfig({
 export default config;
 ```
 
-> The `intlayer()` Vite plugin is used to integrate Intlayer with Vite. It ensures the building of content declaration files and monitors them in development mode. It defines Intlayer environment variables within the Vite application. Additionally, it provides aliases to optimize performance.
+> It compiles your content files, and watches them during development.
 
 </Step>
 <Step number={5} title="Create Root Layout">
 
-Configure your root layout to support internationalization by using `useParams` to detect the current locale and setting the `lang` and `dir` attributes on the `html` tag.
+`useParams` reads the locale of the URL, which sets `lang` and `dir` on `<html>` and feeds `IntlayerProvider`:
 
 ```tsx fileName="src/routes/__root.tsx"
 import {
@@ -656,7 +659,7 @@ function RouteComponent() {
 > <img src={String(content.image.src)} alt={String(content.image)} />
 > ```
 
-> To Learn more about the `useIntlayer` hook, refer to the [documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useIntlayer.md).
+> To learn more about the `useIntlayer` hook, refer to the [documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useIntlayer.md).
 
 - [useIntlayer Hook Documentation | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useIntlayer.md)
 
@@ -700,11 +703,11 @@ export const LocaleSwitcher: FC = () => {
               {localeEl}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeEl, locale)}
             </span>
             <span dir={getHTMLTextDir(localeEl)} lang={localeEl}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeEl)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -719,14 +722,14 @@ export const LocaleSwitcher: FC = () => {
 };
 ```
 
-> To Learn more about the `useLocale` hook, refer to the [documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md).
+> To learn more about the `useLocale` hook, refer to the [documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md).
 
 - [useLocale Hook Documentation | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md)
 
 </Step>
 <Step number={11} title="HTML Attributes Management">
 
-As seen in Step 5, you can manage the `lang` and `dir` attributes of the `html` tag using `useParams` in your root component. This ensures that the correct attributes are set on the server and client.
+As in step 5, the root component reads the locale from the URL and sets `lang` and `dir` on `<html>`, on the server and on the client:
 
 ```tsx fileName="src/routes/__root.tsx"
 const localeRoute = getRouteApi("/{-$locale}");
@@ -747,11 +750,11 @@ function RootDocument({ children }: { children: ReactNode }) {
 </Step>
 <Step number={12} title="Add middleware">
 
-You can also use the `intlayerProxy` to add server-side routing to your application. This plugin will automatically detect the current locale based on the URL and set the appropriate locale cookie. If no locale is specified, the plugin will determine the most appropriate locale based on the user's browser language preferences. If no locale is detected, it will redirect to the default locale.
+Since v9, the `intlayer()` plugin includes a proxy. On a URL without a locale, it reads the locale cookie, then the browser's languages, and redirects to the right language. Use `ignore` to leave your API routes alone.
 
 > Note that to use the `intlayerProxy` in production, you need to switch the `vite-intlayer` package from `devDependencies` to `dependencies`.
 
-> Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (`true` by default). Registering it separately as shown below is now optional: it is kept for backward compatibility and for setups that need to control plugin order. Set `routing.enableProxy: false` to opt out. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md).
+> To turn it off, set `routing.enableProxy` to `false` in `intlayer.config.ts`.
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md)
 
@@ -842,9 +845,9 @@ Best for small metadata dictionaries, a handful of locales, or while prototyping
 
 <Tab label="Dynamic resolution" value="dynamic">
 
-With `await`, `getIntlayer` (available from **v9.11**) loads the per-locale chunk of the dictionary instead of the merged dictionary, when its `importMode` is `dynamic` or `fetch`. A page therefore ships only the locale it renders.
+With `await`, `getIntlayer` (**v9.11+**) loads only the chunk of the requested locale, when the dictionary's `importMode` is `dynamic` or `fetch`.
 
-Resolve the dictionary in the route `loader` and read it back from `loaderData` in `head`. Loaders of the matched routes run in parallel, and `staleTime: Infinity` tells TanStack Router the result never goes stale, so the per-locale chunk is resolved once and served from the router cache afterwards, leaving `head` synchronous.
+Resolve the dictionary in the route `loader` and read it from `loaderData` in `head`. With `staleTime: Infinity`, the router resolves it once, then serves it from its cache.
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
@@ -903,9 +906,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > `head` can be called before the loader settles, so `loaderData` is typed as possibly `undefined`. Keep the optional chaining, or return a fallback title.
 
-You keep the per-locale chunk without paying its cost on the head critical path. The price is developer experience: the content has to be threaded explicitly from the loader to the `head` through `loaderData`.
+The price is developer experience: the content goes from the loader to `head` through `loaderData`.
 
-> Why not `await getIntlayer` directly in `head`? `head` runs again on every route match, so it triggers extra requests, and it loads the chunk on the critical path of the document render, which degrades **LCP**.
+> Why not `await getIntlayer` in `head`? `head` runs on every route match: it would trigger extra requests and delay the document render, which hurts **LCP**.
 
 </Tab>
 
@@ -924,8 +927,7 @@ You keep the per-locale chunk without paying its cost on the head critical path.
 </Step>
 <Step number={14} title="Retrieve the locale in your server actions">
 
-You may want to access the current locale from inside your server actions or API endpoints.
-You can do this using the `getLocale` helper from `intlayer`.
+In server functions and API endpoints, `getLocale` from `intlayer` reads the locale of the request.
 
 Here's an example using TanStack Start's server functions:
 
@@ -960,11 +962,11 @@ export const getLocaleServer = createServerFn().handler(async () => {
 </Step>
 <Step number={15} title="Manage not found pages">
 
-When a user visits a non-existing page, you can display a custom not found page and the locale prefix may impact the way the not found page is triggered.
+The locale prefix changes how TanStack Router triggers the not found page.
 
 #### Understanding TanStack Router's 404 Handling with Locale Prefixes
 
-In TanStack Router, handling 404 pages with localized routes requires a multi-layered approach:
+Localized routes need three pieces:
 
 1. **Dedicated 404 route**: A specific route to display the 404 UI
 2. **Route-level validation**: Validates locale prefixes and answers 404 for unknown ones
@@ -1028,14 +1030,14 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="Extract the content of your components" isOptional={true}>
 
-If you have an existing codebase, transforming thousands of files can be time-consuming.
+In an existing app, you do not have to move the text by hand.
 
-To ease this process, Intlayer propose a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md) to transform your components and extract the content.
+`intlayer extract` pulls it out of your components and writes a `.content` file next to each one. The compiler does the same at every build.
 
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md)
 
-To set it up, you can add a `compiler` section in your `intlayer.config.ts` file:
+The options are in the `compiler` section of `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
@@ -1089,7 +1091,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> Since v9, the `intlayerCompiler` is included in the `intlayer` plugin. So you don't need to add it manually.
+> The compiler is part of the `intlayer()` plugin: there is nothing to add.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -1111,7 +1113,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-Build your application to transform your components and extract the content
+Then build the app, or start it in development:
 
 ```bash packageManager="npm"
 npm run build # Or npm run dev
@@ -1135,9 +1137,9 @@ bun run build # Or bun run dev
 </Step>
 <Step number={17} title="Pre-render & Generate Sitemap">
 
-Intlayer comes with a built-in sitemap generator to help you create a sitemap for your application easily. It handles localized routes and adds the necessary metadata for search engines.
+Intlayer's `generateSitemap` builds a sitemap that covers your localized routes.
 
-> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/about?lang=fr`, and `/about?lang=es`). This ensures search engines correctly index and serve the right language version to the right audience.
+> It adds `xhtml:link` (hreflang) entries that link every language version of a page (`/about`, `/fr/about`, `/es/about`), so search engines serve the right one.
 
 To use it, you first need to configure your `vite.config.ts` to enable pre-rendering for your localized routes and disable the default TanStack Start sitemap generation.
 
@@ -1205,9 +1207,9 @@ export const Route = createFileRoute("/sitemap.xml")({
 </Step>
 <Step number={18} title="Configure TypeScript">
 
-Intlayer uses module augmentation to get benefits of TypeScript and make your codebase stronger.
+Include the generated types to get autocompletion and type errors on your content.
 
-Ensure your TypeScript configuration includes the autogenerated types:
+`intlayer init` does it for you:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1225,9 +1227,9 @@ Ensure your TypeScript configuration includes the autogenerated types:
 
 ### Git Configuration
 
-It is recommended to ignore the files generated by Intlayer. This allows you to avoid committing them to your Git repository.
+The `.intlayer` folder is generated from your content files, so keep it out of Git.
 
-To do this, you can add the following instructions to your `.gitignore` file:
+`intlayer init` does it for you:
 
 ```plaintext fileName=".gitignore"
 # Ignore the files generated by Intlayer
@@ -1236,9 +1238,11 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 ## VS Code Extension
 
-To improve your development experience with Intlayer, you can install the official **Intlayer VS Code Extension**.
+Install the Intlayer extension for VS Code:
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![F12 on useIntlayer in Home.tsx opens the content file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 This extension provides:
 
@@ -1253,7 +1257,9 @@ For more details on how to use the extension, refer to the [Intlayer VS Code Ext
 
 ## Go Further
 
-To go further, you can implement the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) or externalize your content using [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
+Translators can edit the text in the running app, or outside the code in Intlayer Studio:
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
@@ -1261,7 +1267,7 @@ To go further, you can implement the [visual editor](https://github.com/aymericz
 ## Documentation References
 
 - [Intlayer Documentation](https://intlayer.org)
-- [Tanstack Start Documentation](https://reactrouter.com/)
+- [Tanstack Start Documentation](https://tanstack.com/start/latest)
 - [useIntlayer hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useIntlayer.md)
 - [useLocale hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md)
 - [Content Declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md)
@@ -1278,9 +1284,9 @@ TanStack Start ships no i18n layer of its own, so the choice is a library:
 - **`i18next` / `react-i18next`** and **`react-intl`**: framework agnostic message catalogs, wired manually into the router.
 - **`Lingui`**: ICU messages with a compile step.
 - **`Paraglide`**: compiled messages, focused on the message layer only.
-- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled at build time, with typed keys, locale aware routing, sitemap generation, AI translation, a visual editor and Intlayer Studio.
+- **`Intlayer`**: content next to each component or [centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md), compiled at build time, with typed keys, localized routing, a sitemap, AI translation, a visual editor and Intlayer Studio.
 
-The difference that matters on TanStack Start is routing and server rendering. Intlayer integrates with the file based router, the `head` function and the pre-render pass, instead of leaving you to assemble a provider, a locale detector and a sitemap by hand. See [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) and the [TanStack Start i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md).
+On TanStack Start, the difference is routing and server rendering: Intlayer plugs into the file-based router, `head` and pre-rendering. See [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) and the [TanStack Start i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md).
 
 - [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md)
 - [TanStack Start i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
@@ -1288,7 +1294,7 @@ The difference that matters on TanStack Start is routing and server rendering. I
 </Question>
 <Question title="How much does i18n add to my TanStack Start bundle size?">
 
-Much less than a namespace based setup, because a page never downloads a catalog it does not render. Server rendered markup resolves its content on the server, and the build time compiler replaces `useIntlayer` calls with the exact dictionary entries a component uses, so unused keys and unused languages are dropped, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md) split the rest per locale. Measured against the usual alternatives, Intlayer reduces bundle and page size by up to 50%. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md).
+A page does not download text it does not render: the compiler replaces `useIntlayer` calls with the entries the component uses, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md) split them per language. Intlayer reduces bundle and page size by up to 50%. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md).
 
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md)
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
@@ -1297,7 +1303,7 @@ Much less than a namespace based setup, because a page never downloads a catalog
 </Question>
 <Question title="Can I migrate from `react-i18next` or `react-intl` without rewriting my components?">
 
-Yes, and there are two paths. You can migrate the content progressively with the [react-i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_react-i18next_to_intlayer.md) or the [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_i18next_to_intlayer.md). Or you can keep your current API entirely: the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) expose the exact same API as `react-i18next`, `react-intl` and `i18next`, but served by Intlayer dictionaries, so imports change and component code does not.
+Yes. The [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) expose the same API as `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n` and `Lingui`, but read Intlayer dictionaries. Your components stay as they are. To switch to `useIntlayer` progressively, follow the [migration guides](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration.md).
 
 - [react-i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_react-i18next_to_intlayer.md)
 - [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_i18next_to_intlayer.md)
@@ -1306,7 +1312,7 @@ Yes, and there are two paths. You can migrate the content progressively with the
 </Question>
 <Question title="Can I keep my existing JSON translation files?">
 
-Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md) keeps your `/messages/{locale}/{namespace}.json` files as the source of truth and generates Intlayer dictionaries from them, in both directions. A [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md) does the same for gettext catalogs, and [per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/per_locale_file.md) let you split content by language instead of grouping locales in one file.
+Yes. Point a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) at your JSON or gettext PO files, and Intlayer reads and writes them in place. On v9, use the [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md) and [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md) plugins. `.content` files can also be split [by language](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/per_locale_file.md).
 
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md)
 - [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md)
@@ -1315,13 +1321,13 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 16 of this guide walks through it.
+No. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md) pulls the text out of your components and writes a `.content` file next to each one.
 
-For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
+The [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) does the same at every build.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md)
 
-Two limits are worth knowing before you turn the compiler on. It works by static analysis, so strings that only exist at runtime, such as API error codes or CMS fields, stay out of reach. And it has to tell user facing text apart from application logic like `className="active"` or a status code, which needs a few annotations in a large codebase. The [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md) avoids both by keeping you in the loop.
+Both rely on static analysis: text that only exists at runtime, such as API error codes or CMS fields, still has to be declared. In a large codebase, the compiler also needs a few annotations to tell visible text from logic like `className="active"`. With the [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md), you review the result.
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md)
 
@@ -1330,43 +1336,43 @@ Two limits are worth knowing before you turn the compiler on. It works by static
 
 Five pieces, all optional:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)**: jump from a `useIntlayer` key to the content file that declares it, extract content from a component, and run build, fill, test, push and pull from the command palette or a dedicated Intlayer tab.
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)**: the same awareness in any editor that speaks LSP, with go to definition, find all references, hover previews of a translated value, autocompletion of keys and fields, and a warning when a key is not declared anywhere. It also resolves `i18next`, `react-i18next`, `next-intl` and `use-intl` calls, which helps while you migrate.
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)**: exposes the Intlayer documentation and CLI to Cursor, VS Code, Claude Desktop, Claude Code and ChatGPT, so an assistant answers from current docs instead of guessing, and can run commands such as `intlayer fill` itself.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)**: focused skills such as `intlayer-config`, `intlayer-cli` and `intlayer-content`, plus one per framework, that teach an agent your routing setup and the content node types.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/eslint.md)**: `no-raw-text` flags hardcoded strings, with further rules for static dictionary keys and unused content.
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)**: opens the content file of a `useIntlayer` key, extracts the text of a component, and runs `build`, `fill` and `test`.
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)**: the same navigation in other editors, with previews and autocompletion of keys.
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)**: lets your AI assistant read the current docs and run commands such as `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)**: teach your AI agent your routing setup and the content types.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/eslint.md)**: the `no-raw-text` rule flags hardcoded text.
 
 </Question>
 <Question title="Does Intlayer support server side rendering and pre-rendering in TanStack Start?">
 
-Yes. Content resolves during SSR, and the guide covers the pre-render configuration that emits one static document per localized route. Step 17 shows how to enable `prerender` in `vite.config.ts` and generate a localized sitemap from the same route table.
+Yes. Content resolves during SSR, and step 17 pre-renders one static document per localized route, with a localized sitemap.
 
 </Question>
 <Question title="How do I add hreflang tags and a localized sitemap?">
 
-Use the built-in `generateSitemap` function in a `src/routes/sitemap[.]xml.ts` route. Unlike a plain URL list, it emits the `xhtml:link` namespace, so every language version of a page links bidirectionally to the others and search engines index the right one for each audience. Localized `head` metadata is covered in step 13.
+The `generateSitemap` function, in a `src/routes/sitemap[.]xml.ts` route, adds `xhtml:link` entries that link the language versions of each page (step 17). For `head` metadata, see step 13.
 
 </Question>
 <Question title="Do I have to put the locale in the URL?">
 
-No. `routing.mode` controls the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"` (`/en/about`), `"no-prefix"` (resolved from cookie, header or domain) or `"search-params"` (`/about?locale=fr`). Locales can also be mapped to separate domains with `routing.domains`. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+No. `routing.mode` accepts `"prefix-no-default"` (the default: `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` and `"search-params"`. Each language can also have [its own domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/custom_domains.md). In every case, `getMultilingualUrls` builds the `hreflang` links. See the [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Question>
 <Question title="How do I build a locale switcher that keeps the current route?">
 
-Use `useLocale` together with the localized link component described in step 8. `useLocale` exposes the active locale, the available locales and a setter that persists the choice, while `LocalizedLink` with a `locale` prop links to the current path in the target language, so the user stays on the same page instead of landing on the home page.
+`useLocale` gives the current locale, the available ones and `setLocale`, which saves the choice. A `LocalizedLink` with a `locale` prop links to the current page in that language (step 10).
 
 </Question>
 <Question title="How do I handle 404 pages on localized routes?">
 
-Step 15 covers it. `validatePrefix` tells you whether the locale segment of the URL is a declared locale, so `/xx/about` returns a real 404 instead of being treated as a path. Without it, an unknown prefix silently resolves and search engines index a duplicate page.
+Step 15 covers it. `validatePrefix` tells whether the locale segment is a declared locale, so `/xx/about` returns a real 404. Without it, the unknown prefix resolves and search engines index a duplicate page.
 
 </Question>
 <Question title="How do I translate a TanStack Start app automatically with AI?">
 
-Run `npx intlayer fill`. The CLI finds missing translations and fills them with the LLM of your choice, using your own provider and API key. Add `--git-diff` to translate only the content changed on the current branch, which keeps CI runs cheap. See the [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md) and [CI/CD integration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md).
+Run [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md). It translates the missing content with your own AI provider and API key. In [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md), add `--git-diff` to translate only what changed on the branch.
 
 - [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md)
 - [CI/CD integration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md)
@@ -1385,7 +1391,7 @@ Yes. Content declarations support [plural forms](https://github.com/aymericzip/i
 </Question>
 <Question title="How can translators edit the content without touching the code?">
 
-Through the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md), which runs on your own infrastructure and lets anyone edit text in place on the running site, or [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md), which externalizes content so it can change without a deployment.
+In the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md), they click a text in the running app, and the change is written to your content files. In [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md), content is managed outside the code, and [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) updates the app without a deployment.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
@@ -1393,16 +1399,16 @@ Through the [visual editor](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="What is the cost of the visual editor? Is it overkill if I don't need it?">
 
-The [Intlayer visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) has **zero cost** on your application if it is not set up. The extra logic is only loaded if explicitly enabled and needed.
+Nothing if you do not enable the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md).
 
 - [Intlayer visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 
-If enabled, the cost is extremely light (+5 KB, dynamically loaded only when activated) because the main logic is handled by the server editor on [studio.intlayer.org](https://studio.intlayer.org) or via the `intlayer-editor` package. If you only need a simple translation setup without visual editing, Intlayer adds no overhead to your app.
+Once enabled, it adds about 5 KB, loaded only when the editor is active. The interface itself runs in a separate app.
 
 </Question>
 <Question title="Is Intlayer free and open source?">
 
-Yes, under the Apache 2.0 license, commercial use included. Hosted Intlayer Studio is an optional paid service that can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
+Yes, under the Apache 2.0 license, commercial projects included. This covers the library, the CLI, the compiler and the visual editor. Hosted Intlayer Studio is an optional paid service, and you can [host it yourself](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
 
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 

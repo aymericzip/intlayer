@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 10
 title: "React Router v7 i18n - 翻译你的应用的完整指南"
 description: "在 React Router v7 中配置 Intlayer：本地化路由片段、翻译后的 loader 和组件、hreflang 与多语言站点地图。"
@@ -48,9 +48,9 @@ author: aymericzip
 
 # 使用 Intlayer 翻译您的 React Router v7 网站
 
-本指南演示了如何在 React Router v7 项目中集成 **Intlayer**，实现无缝国际化，支持基于语言环境的路由、TypeScript 支持以及现代开发实践。
+为 React Router v7 应用添加 Intlayer：每种语言一个 URL（`/about`、`/fr/about`）、翻译后的页面和元数据，以及语言切换器。
 
-本指南同时涵盖**基于配置的路由**（`routes.ts`）和**基于文件系统的路由**（`@react-router/fs-routes`）。
+每个步骤都涵盖基于配置的路由（`routes.ts`）和基于文件系统的路由（`@react-router/fs-routes`）。
 
 ## 目录
 
@@ -58,27 +58,27 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `react-i18next` 或 `i18next` 等主流解决方案相比，Intlayer 是一个自带多项集成的优化方案，例如：
+Intlayer 与 `react-i18next` 和 `i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的 React Router 覆盖">
 
-Intlayer 经过深度优化，可与 React Router 完美配合，提供**语言环境感知路由**、**用于语言环境检测的中间件**以及扩展国际化 (i18n) 所需的全部功能。
+React Router 负责 URL，不负责文本：文本需要另外添加 i18n 库。使用 Intlayer 时，语言环境只是一个普通的 `/:locale?` 路由段，同一组函数可以本地化您的链接、`meta` 和站点地图。路由的文本就在它旁边的文件中，因此您可以同时移动或删除两者。
 
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。
 
 </Accordion>
 <Accordion header="可维护性">
 
-将应用程序内容与组件就近维护在相应作用域内，**极大提升了大体量应用的可维护性**。您可以直接复制或删除单个功能目录，而无需承担检查整个全局内容代码库的认知负担。此外，Intlayer 提供 **完整的 TypeScript 类型支持**，确保内容的准确性与安全性。
+每个功能的内容都放在自己的文件夹中。复制或删除该文件夹，翻译也会随之变动。内容带有类型：错误的键会显示为类型错误。
 
 </Accordion>
 <Accordion header="AI Agent 支持">
 
-内容就近组织 (Co-location) **显著减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套完整工具链，例如用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI 智能体的开发体验 (DX) 更加流畅丝滑。
+Agent 可以在同一处找到组件及其文本，因此需要的上下文更少。CLI 会检查缺失的翻译，以下工具则为 Agent 提供文档和命令：
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -87,19 +87,19 @@ Intlayer 经过深度优化，可与 React Router 完美配合，提供**语言�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="性能表现 (Performance)">
 
-将大型 JSON 文件全局挂载到各个组件容易导致渲染性能下降与响应迟滞。Intlayer 会在构建阶段自动优化内容加载。
+将大型 JSON 文件连接到组件可能会拖慢加载和重新渲染。Intlayer 在构建时就准备好内容。
 
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
 
-Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
+翻译人员和文案人员可以在可自行托管的可视化编辑器或 Intlayer Studio 中编辑文本。内容可以存储在您的仓库中、远程，或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -107,12 +107,16 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 </Accordion>
 </AccordionGroup>
 
+![TanStack Start（React）上 gzip 后的库体积：react-intlayer 为 4.8 KiB，lingui 为 3.7，use-intl 为 13.0，react-i18next 为 20.0](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
+
+在 TanStack Start 上使用同一个 `react-intlayer` 包测得（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)）。逐项功能对比请参阅[为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
+
 ## 在 React Router v7 应用中设置 Intlayer 的分步指南
 
 <Tabs defaultTab="video">
   <Tab label="视频" value="video">
 
-<iframe title="How to translate an React Router v7 app using Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="How to translate a React Router v7 app using Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
   </Tab>
   <Tab label="代码 (基于配置)" value="code-config">
@@ -150,7 +154,7 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
   </Tab>
 </Tabs>
 
-See the [Config-Based Routing Template](https://github.com/aymericzip/intlayer-react-router-v7-template) or [File-System Routes Template](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) on GitHub.
+请在 GitHub 上查看[基于配置的路由模板](https://github.com/aymericzip/intlayer-react-router-v7-template)或[基于文件系统的路由模板](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template)。
 
 <Steps>
 <Step number={1} title="使用 `intlayer init` 快速设置">
@@ -218,13 +222,13 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  核心包，提供国际化工具，用于配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、转译和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
+  配置、[内容文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、翻译和 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
 
 - **react-intlayer**
-  将 Intlayer 与 React 应用集成的包。它为 React 国际化提供了上下文 Provider 和 Hook。
+  用于 React 的 provider 和 hook。
 
 - **vite-intlayer**
-  包括用于将 Intlayer 与 [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Vite 插件，以及用于检测用户首选区域设置、管理 cookie 和处理 URL 重定向的中间件。
+  Vite 插件，同时会检测访问者的语言并进行重定向。
 
 </Step>
 <Step number={3} title="配置您的项目">
@@ -234,7 +238,7 @@ bun add vite-intlayer --dev
 
 ### 架构
 
-在此架构中，路由在 `app/routes.ts` 中以编程方式定义，并带有可选的 `/:locale?` 动态段。本地化页面、布局和内容声明都组织在 `app/` 目录下：
+路由在 `app/routes.ts` 中声明，并带有可选的 `/:locale?` 段：
 
 ```bash
 .
@@ -252,7 +256,6 @@ bun add vite-intlayer --dev
 │   │   ├── about
 │   │   │   ├── page.content.ts
 │   │   │   └── page.tsx
-│   │   ├── layout.tsx
 │   │   ├── page.content.ts
 │   │   └── page.tsx
 │   ├── root.tsx                      # Root layout for IntlayerProvider
@@ -266,7 +269,7 @@ bun add vite-intlayer --dev
 
 ### 配置
 
-创建 `intlayer.config.ts` 配置文件以声明应用程序支持的语言：
+声明应用支持的语言：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -286,7 +289,7 @@ export default config;
 
 ### 架构
 
-在此架构中，路由遵循使用 `flatRoutes` 的 React Router v7 文件系统路由规范，其中点（`.`）代表 URL 段，`($locale)` 表示可选的本地化段：
+`flatRoutes` 从文件名中读取路由：点号分隔两个 URL 段，`($locale)` 是可选的语言环境：
 
 ```bash
 .
@@ -316,7 +319,7 @@ export default config;
 
 ### 配置
 
-创建 `intlayer.config.ts` 配置文件以声明应用程序支持的语言：
+声明应用支持的语言：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -334,14 +337,14 @@ export default config;
 </Tab>
 </Tabs>
 
-> 通过此配置文件，您可以设置本地化的 URL、中间件重定向、cookie 名称、内容声明的位置和扩展名，禁用控制台中的 Intlayer 日志等。有关可用参数的完整列表，请参阅[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> 路由模式、翻译后的 URL、cookie 名称等其他选项也在同一个文件中设置：
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
 <Step number={4} title="在您的 Vite 配置中集成 Intlayer">
 
-将 intlayer 插件添加到您的配置中:
+添加 `intlayer()` 插件：
 
 ```typescript fileName="vite.config.ts"
 import { reactRouter } from "@react-router/dev/vite";
@@ -353,7 +356,7 @@ export default defineConfig({
 });
 ```
 
-> `intlayer()` Vite 插件用于将 Intlayer 与 Vite 集成。它确保构建内容声明文件并在开发模式下监控它们。它在 Vite 应用程序中定义 Intlayer 环境变量。此外，它提供别名以优化性能。
+> 它会编译您的内容文件，并在开发过程中监听其变化。
 
 </Step>
 <Step number={5} title="配置 React Router v7 Routes">
@@ -361,10 +364,10 @@ export default defineConfig({
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
 
-使用本地化感知路由设置您的路由配置：
+每条路由都以可选的 `/:locale?` 段开头：
 
 ```typescript fileName="app/routes.ts"
-import { layout, route, type RouteConfig } from "@react-router/dev/routes";
+import { route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
   route("/:locale?", "routes/page.tsx"), // 本地化主页
@@ -375,7 +378,7 @@ export default [
 </Tab>
 <Tab label="File-system routes" value="fs-routes">
 
-Set up your routing configuration to use file-system based routes with `flatRoutes`:
+让 `flatRoutes` 读取文件名：
 
 ```typescript fileName="app/routes.ts"
 import type { RouteConfig } from "@react-router/dev/routes";
@@ -389,7 +392,7 @@ const routes: RouteConfig = flatRoutes({
 export default routes;
 ```
 
-> The `flatRoutes` function from `@react-router/fs-routes` enables file-system based routing, where the file structure in the `routes/` directory determines your application's routes. The `ignoredRouteFiles` option ensures that Intlayer content declaration files (`.content.ts`, etc.) are not treated as route files.
+> `ignoredRouteFiles` 可以避免内容文件被当作路由。
 
 </Tab>
 </Tabs>
@@ -397,7 +400,7 @@ export default routes;
 </Step>
 <Step number={6} title="创建根布局">
 
-设置您的根布局和特定于语言的布局：
+根 loader 从 URL 中读取语言环境，`Layout` 再将其传给 `IntlayerProvider`。
 
 #### 根布局
 
@@ -406,6 +409,7 @@ import { getLocaleFromPath } from "intlayer";
 import { IntlayerProvider } from "react-intlayer";
 import {
   data,
+  Links,
   Meta,
   Scripts,
   ScrollRestoration,
@@ -452,7 +456,7 @@ export function Layout({
 </Step>
 <Step number={7} title="声明您的内容">
 
-创建并管理您的内容声明以存储翻译：
+在页面旁边的文件中，用每种语言声明页面的文本：
 
 ```tsx fileName="app/routes/[lang]/page.content.ts"
 import { t, type Dictionary } from "intlayer";
@@ -490,9 +494,9 @@ const pageContent = {
 export default pageContent;
 ```
 
-> 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
+> 内容文件可以放在项目的任何位置：[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)决定 Intlayer 在哪里查找它们。
 
-> 如果使用基于文件系统的路由，可以放置在 `app/routes/($locale)._index.content.ts`。
+> 使用基于文件系统的路由时，请将此文件命名为 `app/routes/($locale)._index.content.ts`。
 
 > 有关更多详细信息，请参阅[content 声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
@@ -586,7 +590,7 @@ export default defineConfig({
 </Step>
 <Step number={9} title="在你的页面中使用 Intlayer">
 
-在整个应用程序中访问您的内容字典：
+在组件中用 `useIntlayer` 读取内容，在 `meta` 中用 `getIntlayer` 读取。借助 `validatePrefix`，对于您不支持的语言（例如 `/xx`），loader 会返回 404。
 
 #### 本地化主页
 
@@ -598,9 +602,7 @@ import { getIntlayer, validatePrefix } from "intlayer";
 import { useIntlayer } from "react-intlayer";
 import { data } from "react-router";
 
-import { LocaleSwitcher } from "~/components/locale-switcher";
-
-import { Navbar } from "~/components/navbar";
+import { LocalizedLink } from "~/components/localized-link";
 import type { Route } from "./+types/page";
 
 export const loader = ({ params }: Route.LoaderArgs) => {
@@ -645,9 +647,7 @@ import { getIntlayer, validatePrefix } from "intlayer";
 import { useIntlayer } from "react-intlayer";
 import { data } from "react-router";
 
-import { LocaleSwitcher } from "~/components/locale-switcher";
-
-import { Navbar } from "~/components/navbar";
+import { LocalizedLink } from "~/components/localized-link";
 import type { Route } from "./+types/($locale)._index";
 
 export const loader = ({ params }: Route.LoaderArgs) => {
@@ -691,7 +691,7 @@ export default function Page() {
 
 - [useIntlayer Hook 文档 | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useIntlayer.md)
 
-> 如果你的应用已经存在，你可以使用 [Intlayer 编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)以及[提取命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)，在一秒内转换数千个组件。
+> 如果您的应用已经存在，编译器和 `extract` 命令可以从组件中提取文本（步骤 13）：
 
 - [Intlayer 编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [提取命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
@@ -699,7 +699,7 @@ export default function Page() {
 </Step>
 <Step number={10} title="创建语言切换器组件">
 
-创建一个组件以允许用户更改语言：
+每个链接都会以另一种语言打开当前页面，`setLocale` 会保存选择以供下次访问使用。该组件读取一个名为 `locale-switcher` 的内容文件，其中只有一个字段 `localeSwitcherLabel`：
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -712,6 +712,7 @@ import {
   getLocaleName,
   getLocalizedUrl,
   getPathWithoutLocale,
+  defaultLocale,
 } from "intlayer";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Link, useLocation } from "react-router";
@@ -732,7 +733,6 @@ export const LocaleSwitcher: FC = () => {
             aria-current={localeItem === locale ? "page" : undefined}
             aria-label={`${localeSwitcherLabel.value} ${getLocaleName(localeItem)}`}
             onClick={() => setLocale(localeItem)}
-            reloadDocument // Reload the page to apply the new locale
             to={getLocalizedUrl(pathWithoutLocale, localeItem)}
           >
             <span>
@@ -740,11 +740,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* 用其自身语言环境表示的语言 - 例如 Français */}
+              {/* 用当前语言环境表示的语言 - 例如当前语言环境设置为 Locales.SPANISH 时的 Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 用当前语言环境表示的语言 - 例如当前语言环境设置为 Locales.SPANISH 时的 Francés */}
+              {/* 用其自身语言环境表示的语言 - 例如 Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={defaultLocale}>
@@ -795,19 +795,19 @@ export const LocaleSwitcher: FC = () => {
             to={getLocalizedUrl(pathWithoutLocale, localeItem)}
           >
             <span>
-              {/* Locale - e.g. FR */}
+              {/* 语言环境代码 - 例如 FR */}
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* 用当前语言环境表示的语言 - 例如当前语言环境设置为 Locales.SPANISH 时的 Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* 用其自身语言环境表示的语言 - 例如 Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={defaultLocale}>
-              {/* Language in English - e.g. French */}
+              {/* 用英文表示的语言 - 例如 French */}
               {getLocaleName(localeItem, defaultLocale)}
             </span>
           </Link>
@@ -828,7 +828,7 @@ export const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={11} title="添加 HTML 属性管理">
 
-创建一个 hook 来管理 HTML lang 和 dir 属性：
+当语言切换时，这个 hook 会更新 `<html>` 标签上的 `lang` 和 `dir`。`dir` 对阿拉伯语等从右向左书写的语言很重要：
 
 ```tsx fileName="app/hooks/useI18nHTMLAttributes.tsx"
 import { getHTMLTextDir } from "intlayer";
@@ -845,45 +845,38 @@ export const useI18nHTMLAttributes = () => {
 };
 ```
 
-然后在你的根组件中使用它：
+在 `app/root.tsx` 的 `App` 组件中调用它：
 
-```tsx fileName="app/routes/layout.tsx"
+```tsx fileName="app/root.tsx"
 import { Outlet } from "react-router";
-import { IntlayerProvider } from "react-intlayer";
+import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 
-import { useI18nHTMLAttributes } from "app/hooks/useI18nHTMLAttributes"; // 导入 hook
+export default function App() {
+  useI18nHTMLAttributes();
 
-export default function RootLayout() {
-  useI18nHTMLAttributes(); // 调用 hook
-
-  return (
-    <IntlayerProvider>
-      <Outlet />
-    </IntlayerProvider>
-  );
+  return <Outlet />;
 }
 ```
 
 </Step>
 <Step number={12} title="添加中间件">
 
-你也可以使用 `intlayerProxy` 来为你的应用添加服务器端路由。这个插件将自动根据 URL 检测当前语言环境并设置适当的语言 cookie。如果未指定语言环境，该插件将根据用户的浏览器语言偏好确定最合适的语言环境。如果未检测到语言环境，它将重定向到默认语言环境。
+从 v9 开始，`intlayer()` 插件内置了代理。对于不带语言环境的 URL，它会先读取语言环境 cookie，再读取浏览器语言，然后重定向到正确的语言。使用 `ignore` 可以排除您的 API 路由。
 
-> 注意，要在生产环境中使用 `intlayerProxy`，你需要将 `vite-intlayer` 包从 `devDependencies` 切换到 `dependencies`。
+> `react-router-serve` 不会运行代理：本地化 URL 仍然有效，但访问者不会被重定向。如需在生产环境中也重定向访问者，请使用 Nitro 构建，其中已包含代理。在您自己的 Node.js 服务器上，将 `vite-intlayer` 中的 [`createIntlayerProxyHandler()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayerProxy.md) 挂载为中间件，并把该包移到 `dependencies`。
 
-> 自 Intlayer v9 起，`intlayerProxy()` 直接内置在 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项（默认为 `true`）默认启用。如下所示单独注册它现在是可选的，它保留用于向后兼容性和需要控制插件顺序的设置。设置 `routing.enableProxy: false` 以选择退出。查看 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 如需关闭，请在 `intlayer.config.ts` 中将 `routing.enableProxy` 设为 `false`。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
-```typescript {3,7} fileName="vite.config.ts"
+```typescript {9,10,11} fileName="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
 import { intlayer } from "vite-intlayer";
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    react(),
+    reactRouter(),
     intlayer({
       proxy: {
         ignore: (req) => req.url?.startsWith("/api"),
@@ -896,14 +889,14 @@ export default defineConfig({
 </Step>
 <Step number={13} title="提取组件的内容" isOptional={true}>
 
-如果你有一个现有的代码库，转换数千个文件可能很耗时。
+在现有应用中，您无需手动迁移文本。
 
-为了简化这个过程，Intlayer 提供了一个[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) / [提取器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)来转换你的组件并提取内容。
+`intlayer extract` 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。编译器会在每次构建时执行同样的操作。
 
 - [编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [提取器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
-要进行设置，你可以在 `intlayer.config.ts` 文件中添加一个 `compiler` 部分：
+相关选项位于 `intlayer.config.ts` 的 `compiler` 部分：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
@@ -957,7 +950,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> 自 v9 起，`intlayerCompiler` 已包含在 `intlayer` 插件中。因此你不需要手动添加它。
+> 编译器已包含在 `intlayer()` 插件中，无需添加任何内容。
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -979,7 +972,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-构建你的应用程序来转换你的组件并提取内容
+然后构建应用，或在开发模式下启动：
 
 ```bash packageManager="npm"
 npm run build # 或 npm run dev
@@ -1004,11 +997,11 @@ bun run build # 或 bun run dev
 
 </Steps>
 
-## Configure TypeScript
+## 配置 TypeScript
 
-Intlayer uses module augmentation to get benefits of TypeScript and make your codebase stronger.
+引入生成的类型，即可为您的内容获得自动补全和类型错误提示。
 
-Ensure your TypeScript configuration includes the autogenerated types:
+`intlayer init` 会自动完成此设置：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1022,9 +1015,9 @@ Ensure your TypeScript configuration includes the autogenerated types:
 
 ## Git 配置
 
-建议忽略 Intlayer 自动生成的文件，避免将它们提交到 Git 仓库中。
+`.intlayer` 文件夹由您的内容文件生成，因此不要将其纳入 Git。
 
-为此，您可以将以下规则添加到 `.gitignore` 文件中：
+`intlayer init` 会自动完成此设置：
 
 ```plaintext fileName=".gitignore"
 # 忽略 Intlayer 生成的文件
@@ -1033,9 +1026,11 @@ Ensure your TypeScript configuration includes the autogenerated types:
 
 ## VS Code 插件
 
-为了提升使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 插件**。
+安装适用于 VS Code 的 Intlayer 扩展：
 
 - [在 VS Code 插件市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 该插件提供以下特性：
 
@@ -1044,13 +1039,15 @@ Ensure your TypeScript configuration includes the autogenerated types:
 - 翻译内容的**行内悬停预览**。
 - 轻松创建和更新翻译的**快速修复操作**。
 
-有关如何使用该插件的更多详细信息，请参阅 [Intlayer VS Code 插件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
+该扩展还可以提取组件中的文本，并在专用标签页中运行 `build`、`fill` 和 `test`。在其他编辑器中，[LSP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)提供导航和自动补全。
 
 - [Intlayer VS Code 插件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
 ## 深入了解
 
-要深入了解，您可以实现 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 将内容外部化。
+翻译人员可以直接在运行中的应用里编辑文本，也可以在代码之外的 Intlayer Studio 中编辑：
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -1064,7 +1061,7 @@ Ensure your TypeScript configuration includes the autogenerated types:
 - [内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 - [配置指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
-本综合指南提供了将 Intlayer 与 React Router v7 集成所需的全部内容，帮助您构建具备支持语言环境的路由与 TypeScript 支持的完整国际化应用。
+现在，您的 React Router v7 应用已具备每种语言一个 URL、带类型的内容和语言切换器。
 
 ## 常见问题
 
@@ -1074,9 +1071,9 @@ Ensure your TypeScript configuration includes the autogenerated types:
 
 React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库搭配使用：
 
-- **`react-i18next` / `i18next`**：在运行时加载 JSON 命名空间，需要单独编写语言检测器接入路由。
-- **`react-intl`** 和 **`Lingui`**：基于提取步骤的 ICU 消息方案。
-- **`Intlayer`**：最先进的解决方案。内容可以在代码库中的任何位置声明（[靠近每个组件或集中管理](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)），在构建时编译，全链路类型安全，提供支持语言环境的路由辅助函数、AI 翻译、可视化编辑器和 Intlayer Studio。
+- **`react-i18next` / `i18next`**：成熟，但默认没有类型，并且按整个命名空间加载。
+- **`react-intl`** 和 **`Lingui`**：bundle 更轻，有部分类型支持，但目录仍然是集中式的。
+- **`Intlayer`**：类型、tree shaking 和编辑工具都使用相同的内容文件。
 
 请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
@@ -1086,7 +1083,7 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 </Question>
 <Question title="i18n 会给我的 React Router bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。服务端渲染的标记在服务端直接解析内容，构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+在 TanStack Start 上，该库 gzip 后为 4.8 KB，而 `use-intl` 为 13.0 KB，`react-i18next` 为 20.0 KB（[TanStack Start 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)）。其余部分是您自己的文本：使用[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)每次只加载一种语言，并通过 `purge` 选项移除未使用的字段（[bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)）。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -1095,7 +1092,7 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 </Question>
 <Question title="我可以从 react-i18next 或 react-intl 迁移而无需重写组件吗？">
 
-可以，有两条迁移路径。您可以使用 [react-i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-i18next_to_intlayer.md) 或 [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md) 逐步迁移内容。或者，您可以完全保留当前的 API：[兼容性适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md) 公开与 `react-i18next`、`react-intl` 和 `i18next` 完全相同的 API，但底层由 Intlayer 字典驱动，因此只需更改导入语句，组件代码完全无需修改。
+可以。[兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)提供与 `i18next`、`react-i18next`、`next-i18next`、`next-intl`、`use-intl`、`react-intl`、`vue-i18n` 和 `Lingui` 相同的 API，但读取的是 Intlayer 字典。您的组件保持不变。如需逐步切换到 `useIntlayer`，请参阅[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。
 
 - [react-i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-i18next_to_intlayer.md)
 - [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)
@@ -1104,7 +1101,7 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 </Question>
 <Question title="我可以保留现有的 JSON 翻译文件吗？">
 
-可以。[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 将您的 `/messages/{locale}/{namespace}.json` 文件作为单一真实来源（source of truth），并双向生成 Intlayer 字典。[PO 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 对 gettext 目录执行相同的操作，而 [按语言环境组织的文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md) 允许您按语言拆分内容，而不是将所有语言打包到一个文件中。
+可以。让[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)指向您的 JSON 或 gettext PO 文件，Intlayer 就会在原处读写它们。在 v9 中，请使用 [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 和 [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 插件。`.content` 文件也可以[按语言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)拆分。
 
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
 - [PO 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
@@ -1113,13 +1110,13 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 13 步详细介绍了此过程。
+不需要。[`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。
 
-如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
+[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)在每次构建时做同样的事。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
-开启编译器前有两个限制值得了解：它通过静态分析工作，因此仅在运行时存在的字符串（如 API 错误代码或 CMS 字段）无法被捕获；此外它需要区分用户文本和应用程序逻辑（如 `className="active"` 或状态代码），在大型代码库中需要少量注解。而 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 则通过让您参与审查避免了这两个问题。
+仅在运行时存在的文本（例如 API 消息）仍需声明。
 
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
@@ -1128,43 +1125,43 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 
 共有 5 个工具，均为可选：
 
-- **[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)**：从 `useIntlayer` 键跳转到声明它的内容文件，从组件中提取内容，并从命令面板或专属的 Intlayer 选项卡运行 build、fill、test、push 和 pull。
-- **[LSP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**：在任何支持 LSP 的编辑器中提供相同的感知能力，支持跳转到定义、查找所有引用、悬停预览翻译值、键和字段的自动补全，以及在键未声明时发出警告。它还可以解析 `i18next`、`react-i18next`、`next-intl` 和 `use-intl` 调用，助力平滑迁移。
-- **[MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)**：向 Cursor、VS Code、Claude Desktop、Claude Code 和 ChatGPT 公开 Intlayer 文档与 CLI，使 AI 助手能够基于最新文档进行准确回答，并能自行运行 `intlayer fill` 等命令。
-- **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**：针对特定领域的技能（如 `intlayer-config`、`intlayer-cli` 和 `intlayer-content`，以及每个框架对应的专属技能），教导 AI 代理您的路由配置和内容节点类型。
-- **[ESLint 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/eslint.md)**：`no-raw-text` 规则标记硬编码字符串，并提供针对静态字典键和未使用内容的额外规则。
+- **[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)**：打开 `useIntlayer` 键对应的内容文件，提取组件中的文本，并运行 `build`、`fill` 和 `test`。
+- **[LSP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**：在其他编辑器中提供同样的导航，以及键的预览和自动补全。
+- **[MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)**：让 AI 助手读取最新文档，并运行 `intlayer fill` 等命令。
+- **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**：让 AI Agent 了解您的路由设置和内容类型。
+- **[ESLint 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/eslint.md)**：`no-raw-text` 规则会标记硬编码的文本。
 
 </Question>
 <Question title="如何在路由中添加语言环境段 (locale segment)？">
 
-在您的路由树中声明一个 `:locale` 段，并让 Intlayer 解析它。`validatePrefix` 告诉您该段是否属于已声明的语言环境，从而让未知的前缀返回 404 而不是渲染重复页面，并且 `getLocalizedUrl` 可将任何路径重写为目标语言。如果您使用文件系统路由，请在路由文件名前加上 `($locale)` 动态段。
+让路由以 `/:locale?` 开头；如果使用基于文件系统的路由，则将文件命名为 `($locale).about.tsx`（步骤 5）。在 loader 中，可以用 `validatePrefix` 为不支持的语言返回 404（步骤 9）。
 
 </Question>
 <Question title="我必须在 URL 中包含语言环境吗？">
 
-不需要。`routing.mode` 支持 `"prefix-no-default"`（默认）、`"prefix-all"`、`"no-prefix"` 和 `"search-params"`，并且 `routing.domains` 可将语言环境映射到其独立的域名。无论哪种方式，语言环境都会持久化在 Cookie 中。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+不需要。`routing.mode` 接受 `"prefix-no-default"`（默认值：`/about` 和 `/fr/about`）、`"prefix-all"`、`"no-prefix"` 和 `"search-params"`。每种语言也可以有[自己的域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_domains.md)。无论哪种情况，`getMultilingualUrls` 都会生成 `hreflang` 链接。请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="它是否适用于带有 SSR 和 loaders 的 React Router 框架模式？">
 
-是的。内容在服务端渲染期间解析，当前活动的语言环境在 loaders 和 actions 中均可用，因此服务端数据可以与页面在同一步骤完成本地化。客户端导航保持语言环境，无需整页刷新。
+是的。内容包含在服务器发送的 HTML 中。在 loader 或 action 中，将 `params.locale` 传给 `getIntlayer`，就像步骤 9 中的 `meta` 那样。在客户端导航时，`LocalizedLink` 会保持当前语言。
 
 </Question>
 <Question title="如何为 SEO 添加 hreflang 标签？">
 
-使用 `getMultilingualUrls` 构建备用链接映射（包含 `x-default` 项），并在路由的 `meta` 或 `links` 导出中输出。同一个辅助函数也可以用于生成本地化的 `sitemap.xml`。
+使用 `getMultilingualUrls` 生成 URL，并连同一个 `x-default` 条目从路由的 `meta` 函数中返回。对于站点地图，`generateSitemap` 会写入相同的链接。使用 `route("/sitemap.xml", "routes/sitemap.ts")` 声明它的路由。
 
 </Question>
 <Question title="如何构建停留在当前页面的语言切换器？">
 
-使用 `useLocale` 获取当前活动和可用的语言环境，并使用 `getLocalizedUrl` 将当前路径转换为目标语言环境。用户会停留在相同的路由上，而不会被送回主页，同时也避免了丢失滚动位置和查询参数。
+使用 `getPathWithoutLocale` 从当前路径中移除语言环境，然后将路径传给 `getLocalizedUrl`（步骤 10）。如需保留查询字符串，请将 `useLocation` 中的 `search` 追加到路径。如需保持滚动位置，请为 `Link` 添加 `preventScrollReset`。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">
 
-运行 `npx intlayer fill`，它会使用您选择的 LLM、您自己的提供商和 API 密钥填充缺失的翻译。请参阅 [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md) 和 [CI/CD 集成](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md)。
+运行 [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)。它使用您自己的 AI 提供商和 API 密钥翻译缺失的内容。在 [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md) 中，添加 `--git-diff` 可以只翻译分支上有改动的内容。
 
 - [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)
 - [CI/CD 集成](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md)
@@ -1183,7 +1180,7 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 </Question>
 <Question title="翻译人员如何无需接触代码即可编辑内容？">
 
-可以通过自托管的 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 或 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 进行无需重新部署的内容外部化更新。
+在[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)中，他们点击运行中应用里的文本进行修改，改动会写入您的内容文件。在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中，内容在代码之外管理，[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需部署即可更新应用。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -1191,16 +1188,16 @@ React Router v7 本身不包含消息管理层，因此需要将其与 i18n 库�
 </Question>
 <Question title="可视化编辑器的成本是多少？如果我不需要它，会不会显得多余？">
 
-如果未进行配置，Intlayer [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)对您的应用程序是 **零成本** 的。额外的逻辑仅在显式启用并在需要时才会加载。
+如果不启用[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，则没有任何成本。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
-即使启用，其开销也极其轻量（仅在激活时动态加载 +5 kB），因为主要逻辑由 [studio.intlayer.org](https://studio.intlayer.org) 上的服务端编辑器或通过 `intlayer-editor` 软件包进行处理。如果您只需要一个无需可视化编辑的简单翻译方案，Intlayer 不会给您的应用带来任何额外负担。
+启用后会增加约 5 KB，且仅在编辑器处于活动状态时加载。界面本身运行在一个独立的应用中。
 
 </Question>
 <Question title="Intlayer 是免费且开源的吗？">
 
-是的，基于 Apache 2.0 许可证开源，包含商业用途。托管版 Studio 是可选的付费服务，同时完全支持 [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+是的，采用 Apache 2.0 许可证，商业项目也可使用。这包括库、CLI、编译器和可视化编辑器。托管版 Intlayer Studio 是可选的付费服务，您也可以[自行托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
 - [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 

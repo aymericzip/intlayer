@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Astro i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Astro einrichten: lokalisierte Routen, übersetzte .astro-Seiten und Islands, hreflang-Tags und eine mehrsprachige Sitemap."
@@ -83,12 +83,12 @@ Intlayer ist für die perfekte Zusammenarbeit mit Astro optimiert, indem es **me
 </Accordion>
 <Accordion header="Bundle-Größe">
 
-Anstatt riesige JSON-Dateien in Ihre Seiten zu laden, laden Sie nur den erforderlichen Inhalt. Intlayer hilft **Ihre Bundle- und Seitengröße um bis zu 50 % zu reduzieren**.
+Seiten laden nur die Inhalte, die sie verwenden, keine ganzen JSON-Dateien. Intlayer hilft, **Bundle- und Seitengröße um bis zu 50 % zu reduzieren**.
 
 </Accordion>
 <Accordion header="Wartbarkeit">
 
-Durch die Festlegung des Inhaltsbereichs Ihrer Anwendung wird die Wartung für umfangreiche Anwendungen erleichtert. Sie können einen einzelnen Feature-Ordner duplizieren oder löschen, ohne die mentale Belastung durch die Überprüfung Ihrer gesamten Inhaltscodebasis auf sich nehmen zu müssen. Darüber hinaus ist Intlayer **vollständig typisiert (fully typed)**, um die Genauigkeit Ihrer Inhalte sicherzustellen.
+Pro Komponente organisierte Inhalte sind **leichter zu warten**: Sie duplizieren oder löschen einen Feature-Ordner, ohne die gesamte Inhalts-Codebase zu prüfen. Außerdem sind sie **vollständig typisiert**.
 
 </Accordion>
 <Accordion header="KI-Agent">
@@ -197,7 +197,7 @@ bun add intlayer astro-intlayer
 
 ### Architektur
 
-In dieser Architektur erstellt die in `astro.config.ts` registrierte `intlayer()`-Integration Ihre Wörterbücher und fügt eine Middleware hinzu, die das Gebietsschema jeder Anfrage auflöst und unter `Astro.locals.intlayer` bereitstellt. Seiten befinden sich unter einem Rest-Segment `src/pages/[...locale]/`, sodass das Standard-Gebietsschema ohne Präfix bereitgestellt wird und jedes andere Gebietsschema eine eigene dedizierte URL erhält. `.astro`-Dateien lesen den Inhalt mit den `useIntlayer` / `useLocale`-Hooks von `astro-intlayer`, und Inhaltsdeklarationen werden neben Ihren Komponenten in `src/` abgelegt.
+Die in `astro.config.ts` registrierte Integration `intlayer()` baut Ihre Wörterbücher und fügt eine Middleware hinzu, die die Locale jeder Anfrage in `Astro.locals.intlayer` ablegt. Die Seiten liegen unter einem Rest-Segment `src/pages/[...locale]/`: Die Standard-Locale hat kein Präfix, jede andere Locale hat ihre eigene URL. `.astro`-Dateien lesen Inhalte mit `useIntlayer` / `useLocale`, und die Inhaltsdeklarationen liegen neben Ihren Komponenten in `src/`.
 
 ```bash
 .
@@ -255,11 +255,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer()],
 });
 ```
 
-> Das Integrations-Plugin `intlayer()` wird verwendet, um Intlayer in Astro zu integrieren. Es sorgt für die Generierung der Inhaltsdeklarationsdateien und überwacht diese im Entwicklungsmodus. Es definiert Intlayer-Umgebungsvariablen innerhalb der Astro-Anwendung und stellt Aliase zur Optimierung der Leistung bereit.
+> Das Integrations-Plugin `intlayer()` wird verwendet, um Intlayer in Astro zu integrieren. Es sorgt für die Generierung der Inhaltsdeklarationsdateien und überwacht diese im Entwicklungsmodus. Es definiert Intlayer-Umgebungsvariablen innerhalb der Astro-Anwendung und stellt Aliase zur Optimierung der Leistung bereit. `site` setzt `Astro.site`, das die Canonical- und hreflang-Links unten benötigen.
 
 </Step>
 <Step number={5} title="Deklarieren Sie Ihren Inhalt">
@@ -268,7 +269,6 @@ Erstellen und verwalten Sie Ihre Inhaltsdeklarationen, um Übersetzungen zu spei
 
 ```tsx fileName="src/app.content.tsx"
 import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
 
 const appContent = {
   key: "app",
@@ -296,7 +296,7 @@ export default appContent;
 
 Verwenden Sie Ihre Wörterbücher in `.astro`-Dateien mit den von `astro-intlayer` exportierten Hooks. Sie teilen die Signaturen von `react-intlayer`: `useIntlayer("key")` gibt den Inhalt eines Wörterbuchs zurück und `useLocale()` das aktuelle Gebietsschema, ohne dass Argumente übergeben werden müssen.
 
-Das Gebietsschema stammt von der `astro-intlayer`-Middleware, die die Integration vor Ihrer eigenen `src/middleware.ts` registriert. Sie löst es für jede Anfrage auf, aus dem URL-Präfix, dann dem vom Client gespeicherten Gebietsschema (Cookie oder Header), dann `Accept-Language`, und speichert es in `Astro.locals.intlayer`. Vorgerenderte Seiten verwenden nur die URL, da sie einmal für jeden Besucher gerendert werden.
+Die Integration registriert die `astro-intlayer`-Middleware vor Ihrer `src/middleware.ts`. Für jede Anfrage ermittelt sie die Locale aus dem URL-Präfix, dann aus der vom Client gespeicherten Locale (Cookie oder Header), dann aus `Accept-Language`, und speichert sie in `Astro.locals.intlayer`. Vorgerenderte Seiten verwenden nur die URL, da sie einmal für alle Besucher gerendert werden.
 
 Sie sollten auch SEO-Metadaten wie hreflang und kanonische Links zu jeder Seite hinzufügen und einen Sprachumschalter einbinden, damit Benutzer die Sprache wechseln können.
 
@@ -374,19 +374,78 @@ const { title } = useIntlayer("app");
 </Step>
 <Step number={7} title="Lokalisiertes Routing">
 
-Erstellen Sie dynamische Pfadsegmente, um lokalisierte Seiten bereitzustellen (z. B. `src/pages/[locale]/index.astro`):
+Um lokalisierte Seiten auszuliefern, auch die Standard-Locale ohne Präfix, verwenden Sie einen Rest-Parameter `[...locale]`, zum Beispiel `src/pages/[...locale]/index.astro`:
 
-```astro fileName="src/pages/[locale]/index.astro"
+```astro fileName="src/pages/[...locale]/index.astro"
 ---
-import { getIntlayer } from "intlayer";
+import { useIntlayer, useLocale } from "astro-intlayer";
+import {
+  getLocalizedUrl,
+  getPrefix,
+  localeMap,
+  defaultLocale,
+  getHTMLTextDir,
+} from "intlayer";
+import LocaleSwitcher from "../../components/LocaleSwitcher.astro";
 
-const { title } = getIntlayer('app');
+export const getStaticPaths = () => {
+  return localeMap(({ locale }) => ({
+    params: { locale: getPrefix(locale).localePrefix },
+  }));
+};
+
+const { locale } = useLocale();
+const { title } = useIntlayer("app");
 ---
 
-<h1>{title}</h1>
+<!doctype html>
+<html lang={locale} dir={getHTMLTextDir(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <link
+      rel="canonical"
+      href={new URL(getLocalizedUrl(Astro.url.pathname, locale), Astro.site)}
+    />
+
+    {
+      localeMap(({ locale: mapLocale }) => (
+        <link
+          rel="alternate"
+          hreflang={mapLocale}
+          href={new URL(
+            getLocalizedUrl(Astro.url.pathname, mapLocale),
+            Astro.site
+          )}
+        />
+      ))
+    }
+
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(
+        getLocalizedUrl(Astro.url.pathname, defaultLocale),
+        Astro.site
+      )}
+    />
+  </head>
+  <body>
+    <LocaleSwitcher />
+    <h1>{title}</h1>
+  </body>
+</html>
 ```
 
-Die Astro-Integration fügt eine Vite-Middleware hinzu, die beim sprachsensitiven Routing und bei den Umgebungsdefinitionen während der Entwicklung hilft. Sie können auch sprachübergreifende Links mit Ihrer eigenen Logik oder `intlayer`-Tools wie `getLocalizedUrl` erstellen.
+> **Hinweis zur Routing-Konfiguration:**
+> Die Ordnerstruktur hängt von der Einstellung `routing.mode` in Ihrer `intlayer.config.ts` ab:
+>
+> - **`prefix-no-default` (Standard):** Die Standard-Locale hat kein Präfix, die anderen schon. Verwenden Sie `[...locale]`.
+> - **`prefix-all`:** Jede URL hat ein Locale-Präfix. Ein normaler `[locale]`-Ordner reicht, wenn Sie das Root nicht separat behandeln.
+> - **`search-params` oder `no-prefix`:** Kein Locale-Ordner. Die Locale kommt aus Suchparametern oder Cookies.
 
 ### Internationalisierte Links
 
@@ -452,6 +511,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true })],
 });
 ```
@@ -552,7 +612,7 @@ Intlayer bietet Dienstprogramme zum dynamischen Erstellen Ihrer lokalisierten Si
 
 Intlayer wird mit einem integrierten Sitemap-Generator geliefert, mit dem Sie ganz einfach eine Sitemap für Ihre Anwendung erstellen können. Er berücksichtigt lokalisierte Routen und fügt die erforderlichen Metadaten für Suchmaschinen hinzu.
 
-> Die von Intlayer generierte Sitemap unterstützt den `xhtml:link`-Namespace (Hreflang XML-Erweiterungen). Im Gegensatz zu Standard-Sitemap-Generatoren, die nur rohe URLs auflisten, erstellt Intlayer automatisch die erforderlichen bidirektionalen Links zwischen allen Sprachversionen einer Seite (z. B. `/about`, `/about?lang=fr` und `/about?lang=es`). Dies stellt sicher, dass Suchmaschinen die richtige Sprachversion korrekt indexieren und der richtigen Zielgruppe bereitstellen.
+> Die von Intlayer generierte Sitemap unterstützt den `xhtml:link`-Namespace (Hreflang XML-Erweiterungen). Im Gegensatz zu Standard-Sitemap-Generatoren, die nur rohe URLs auflisten, erstellt Intlayer automatisch die erforderlichen bidirektionalen Links zwischen allen Sprachversionen einer Seite (z. B. `/about`, `/fr/about` und `/es/about`). Dies stellt sicher, dass Suchmaschinen die richtige Sprachversion korrekt indexieren und der richtigen Zielgruppe bereitstellen.
 
 Erstellen Sie `src/pages/sitemap.xml.ts`, um eine Sitemap zu generieren, die alle Ihre lokalisierten Routen enthält.
 
@@ -565,7 +625,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -759,6 +819,8 @@ Weitere Informationen zur Verwendung der Erweiterung finden Sie in der [Dokument
 
 Wenn Sie mehr erfahren möchten, können Sie auch den [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) implementieren oder [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) verwenden, um Ihre Inhalte zu externalisieren.
 
+![Visueller Editor: ein in der App ausgewählter Text mit seinen Werten auf Englisch, Französisch und Spanisch in einem Seitenpanel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
@@ -781,7 +843,7 @@ Der Astro-spezifische Gewinn ist, dass dasselbe Wörterbuch eine `.astro`-Seite 
 </Question>
 <Question title="Wie viel trägt i18n zu meiner Astro-Bundle-Größe bei?">
 
-Viel weniger als bei einem Namespace-basierten Setup, denn eine Seite lädt niemals einen Katalog herunter, den sie nicht rendert. Astro-Seiten werden zur Build-Zeit gerendert, sodass sie übersetztes HTML und überhaupt kein Wörterbuch ausliefern; nur die Islands erhalten eines. Der Build-Zeit-Compiler löst die Inhaltsaufrufe zu genau den Einträgen auf, die eine Komponente verwendet, und [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md) teilen den Rest pro Locale auf. Gemessen an den üblichen Alternativen reduziert Intlayer die Bundle- und Seitengröße um bis zu 50 %. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) und den [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/index.md).
+Deutlich weniger als bei einem Namespace-basierten Setup, denn eine Seite lädt nie einen Katalog herunter, den sie nicht rendert. Beim Build gerenderte Astro-Seiten liefern übersetztes HTML und kein Wörterbuch, nur Islands erhalten eines. Der Compiler löst jeden Inhaltsaufruf auf die Einträge auf, die die Komponente verwendet, und [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md) teilen den Rest pro Locale auf. Gegenüber den üblichen Alternativen reduziert Intlayer Bundle- und Seitengröße um bis zu 50 %. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) und [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/index.md).
 
 - [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md)
 - [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
@@ -790,7 +852,7 @@ Viel weniger als bei einem Namespace-basierten Setup, denn eine Seite lädt niem
 </Question>
 <Question title="Kann ich von `i18next` oder einem handgeschriebenen Wörterbuch migrieren, ohne meine Komponenten neu zu schreiben?">
 
-Weitgehend. Folgen Sie dem [i18next-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_i18next_to_intlayer.md), um die Inhalte zu übernehmen. Sie können auch schrittweise migrieren: Das [sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md) behält Ihre vorhandenen JSON-Kataloge als Single Source of Truth und generiert daraus Intlayer-Wörterbücher, sodass beide Ebenen synchron bleiben, während Sie Komponenten nach und nach umziehen.
+Größtenteils. Übertragen Sie die Inhalte mit dem [i18next-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_i18next_to_intlayer.md). Für eine schrittweise Migration behält das [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md) Ihre JSON-Kataloge als Source of Truth und erzeugt daraus Wörterbücher, während Sie die Komponenten einzeln migrieren.
 
 - [i18next-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_i18next_to_intlayer.md)
 - [sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md)
@@ -807,13 +869,13 @@ Ja. Das [sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs
 </Question>
 <Question title="Muss ich meine Inhalte Schlüssel für Schlüssel umziehen?">
 
-Nein. Führen Sie `npx intlayer extract` aus; Intlayer liest Ihre Komponenten, zieht die für den Nutzer sichtbaren Strings heraus und schreibt neben jede eine `.content`-Datei, sodass Sie ein Diff prüfen, statt Strings einzeln in einen Katalog zu kopieren. Schritt 11 dieses Leitfadens führt Sie hindurch.
+Nein. `npx intlayer extract` zieht die für Nutzer sichtbaren Strings aus Ihren Komponenten in eine `.content`-Datei neben jeder Komponente, und Sie prüfen einen Diff. Siehe Schritt 11 dieser Anleitung.
 
 Für eine vollständig automatisierte Pipeline macht der [Intlayer-Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md) dasselbe zur Build-Zeit: Er scannt Ihren JSX-, TSX-, Vue- und Svelte-Quellcode bei jeder Änderung, generiert die Wörterbücher und hält sie über Hot Module Replacement synchron, sodass es überhaupt keine von Hand zu pflegenden Schlüssel gibt.
 
 - [Intlayer-Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md)
 
-Zwei Einschränkungen sollten Sie kennen, bevor Sie den Compiler aktivieren. Er arbeitet mit statischer Analyse, sodass Strings, die nur zur Laufzeit existieren, etwa API-Fehlercodes oder CMS-Felder, unerreichbar bleiben. Und er muss für den Nutzer sichtbaren Text von Anwendungslogik wie `className="active"` oder einem Statuscode unterscheiden, was in einer großen Codebasis einige Annotationen erfordert. Der [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md) vermeidet beides, indem er Sie einbezieht.
+Der Compiler hat zwei Grenzen. Er arbeitet mit statischer Analyse, Strings, die erst zur Laufzeit existieren (API-Fehlercodes, CMS-Felder), erreicht er also nicht. Und er muss Nutzertext von Logik wie `className="active"` oder einem Statuscode unterscheiden, was in einer großen Codebase einige Annotationen erfordert. Der [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md) vermeidet beides, weil Sie dabei die Kontrolle behalten.
 
 - [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md)
 
@@ -831,7 +893,7 @@ Fünf Bausteine, alle optional:
 </Question>
 <Question title="Funktioniert Intlayer innerhalb von Astro-Islands?">
 
-Ja. `astro-intlayer` deckt die `.astro`-Seite ab, und jedes Island-Framework hat seine eigene Anbindung, sodass eine Island die aktive Locale von der Seite erhält, statt sie erneut aufzulösen. Es gibt eigene Leitfäden für [Astro + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_react.md), [Astro + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_vue.md) und [Astro + Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_svelte.md), unter anderem.
+Ja. `astro-intlayer` deckt die `.astro`-Seite ab, und jedes Island-Framework hat ein eigenes Binding: Ein Island erhält die Locale der Seite, statt sie erneut zu ermitteln. Siehe die Anleitungen [Astro + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_react.md), [Astro + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_vue.md) und [Astro + Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_svelte.md), unter anderem.
 
 - [Astro + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_react.md)
 - [Astro + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_astro_vue.md)
@@ -850,7 +912,7 @@ Schritt 7 und Schritt 8 dieses Leitfadens behandeln das. `routing.mode` steuert,
 </Question>
 <Question title="Wie erzeuge ich eine lokalisierte Sitemap und hreflang-Tags?">
 
-Schritt 9 behandelt `sitemap.xml` und `robots.txt`. `getMultilingualUrls` erstellt die Alternativen für jede deklarierte Locale, einschließlich `x-default`, was Suchmaschinen verwenden, um die richtige Sprachversion einer Seite auszuliefern.
+Schritt 9 behandelt `sitemap.xml` und `robots.txt`. `getMultilingualUrls` erstellt die alternative URL jeder deklarierten Locale. Ergänzen Sie `x-default` mit `getLocalizedUrl` und `defaultLocale`, wie in Schritt 6.
 
 </Question>
 <Question title="Wie übersetze ich eine Astro-Website automatisch mit KI?">

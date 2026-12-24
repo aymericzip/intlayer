@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Astro i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Astro'da Intlayer kurulumu: yerelleştirilmiş rotalar, çevrilmiş .astro sayfaları ve adalar, hreflang etiketleri ve çok dilli sitemap."
@@ -83,12 +83,12 @@ Intlayer, **çok dilli yönlendirme**, **site haritası** ve uluslararasılaşt�
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Sayfalar tüm JSON dosyalarını değil, yalnızca kullandıkları içeriği yükler. Intlayer, **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamalar için **bakımı kolaylaştırır**. İçerik kod tabanınızın tamamını gözden geçirmenin zihinsel yükü olmadan, tek bir özellik klasörünü çoğaltabilir veya silebilirsiniz. Ayrıca Intlayer, içeriğinizin doğruluğunu sağlamak için **tamamen tiplendirilmiş (fully typed)tır**.
+Bileşenine bağlı içeriğin **bakımı daha kolaydır**: tüm içerik codebase'ini incelemeden bir özellik klasörünü kopyalayabilir veya silebilirsiniz. Ayrıca **tamamen tiplidir**.
 
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
@@ -197,7 +197,7 @@ bun add intlayer astro-intlayer
 
 ### Mimari
 
-Bu mimaride, `astro.config.ts` içinde tanımlanan `intlayer()` entegrasyonu sözlüklerinizi derler ve her isteğin yerel ayarını (locale) çözümleyip `Astro.locals.intlayer` üzerinde sunan bir ara yazılım (middleware) ekler. Sayfalar `src/pages/[...locale]/` rest segmenti altında yer alır, bu sayede varsayılan yerel ayar ön ek olmadan sunulurken diğer tüm yerel ayarlar kendilerine ait özel bir URL alır. `.astro` dosyaları içeriği `astro-intlayer` kütüphanesinin `useIntlayer` / `useLocale` kancalarıyla okur ve içerik bildirimleri `src/` içinde bileşenlerinizin yanında yer alır.
+`astro.config.ts` içinde kaydedilen `intlayer()` entegrasyonu sözlüklerinizi derler ve her isteğin locale değerini `Astro.locals.intlayer` üzerine koyan bir middleware ekler. Sayfalar bir `src/pages/[...locale]/` rest segmenti altında bulunur: varsayılan locale'in öneki yoktur, diğer her locale'in kendi URL'si vardır. `.astro` dosyaları içeriği `useIntlayer` / `useLocale` ile okur ve içerik tanımları `src/` içinde bileşenlerinizin yanında durur.
 
 ```bash
 .
@@ -256,11 +256,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer()],
 });
 ```
 
-> `intlayer()` entegrasyon eklentisi, Intlayer'ı Astro ile entegre etmek için kullanılır. İçerik deklarasyon dosyalarının oluşturulmasını sağlar ve bunları geliştirme modunda izler. Astro uygulaması içinde Intlayer ortam değişkenlerini tanımlar ve performansı optimize etmek için takma adlar (aliases) sağlar.
+> `intlayer()` entegrasyon eklentisi, Intlayer'ı Astro ile entegre etmek için kullanılır. İçerik deklarasyon dosyalarının oluşturulmasını sağlar ve bunları geliştirme modunda izler. Astro uygulaması içinde Intlayer ortam değişkenlerini tanımlar ve performansı optimize etmek için takma adlar (aliases) sağlar. `site`, aşağıdaki canonical ve hreflang bağlantılarının ihtiyaç duyduğu `Astro.site` değerini ayarlar.
 
 </Step>
 <Step number={5} title="İçeriğinizi Deklare Edin">
@@ -269,7 +270,6 @@ export default defineConfig({
 
 ```tsx fileName="src/app.content.tsx"
 import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
 
 const appContent = {
   key: "app",
@@ -297,7 +297,7 @@ export default appContent;
 
 `astro-intlayer` tarafından dışa aktarılan hook'ları kullanarak sözlüklerinizi `.astro` dosyalarında kullanın. Bunlar `react-intlayer` ile aynı imzaları paylaşır: `useIntlayer("key")` bir sözlüğün içeriğini ve `useLocale()` herhangi bir argüman geçirmeden geçerli yerel ayarı döndürür.
 
-Yerel ayar, entegrasyonun kendi `src/middleware.ts` dosyanızın önünde sizin için kaydettiği `astro-intlayer` ara yazılımından gelir. Her istek için yerel ayarı sırasıyla URL ön ekinden, ardından istemci tarafından saklanan yerel ayardan (çerez veya başlık), ardından `Accept-Language` başlığından çözümler ve `Astro.locals.intlayer` içinde saklar. Önceden oluşturulmuş sayfalar her ziyaretçi için bir kez oluşturulduğundan yalnızca URL'yi kullanır.
+Entegrasyon, `astro-intlayer` middleware'ini sizin `src/middleware.ts` dosyanızdan önce kaydeder. Her istekte locale'i önce URL önekinden, sonra istemcinin sakladığı locale'den (cookie veya header), sonra `Accept-Language` değerinden çözer ve `Astro.locals.intlayer` içinde saklar. Önceden render edilen sayfalar tüm ziyaretçiler için bir kez üretildiğinden yalnızca URL'yi kullanır.
 
 Ayrıca her sayfaya hreflang ve kurallı (canonical) bağlantılar gibi SEO meta verilerini eklemeli ve kullanıcıların dil değiştirmesine izin vermek için bir dil değiştirici eklemelisiniz.
 
@@ -375,19 +375,78 @@ const { title } = useIntlayer("app");
 </Step>
 <Step number={7} title="Yerelleştirilmiş Yönlendirme">
 
-Yerelleştirilmiş sayfaları sunmak için dinamik rota segmentleri oluşturun (örneğin `src/pages/[locale]/index.astro`):
+Varsayılan locale'i öneksiz olarak da içeren yerelleştirilmiş sayfalar sunmak için bir `[...locale]` rest parametresi kullanın, örneğin `src/pages/[...locale]/index.astro`:
 
-```astro fileName="src/pages/[locale]/index.astro"
+```astro fileName="src/pages/[...locale]/index.astro"
 ---
-import { getIntlayer } from "intlayer";
+import { useIntlayer, useLocale } from "astro-intlayer";
+import {
+  getLocalizedUrl,
+  getPrefix,
+  localeMap,
+  defaultLocale,
+  getHTMLTextDir,
+} from "intlayer";
+import LocaleSwitcher from "../../components/LocaleSwitcher.astro";
 
-const { title } = getIntlayer('app');
+export const getStaticPaths = () => {
+  return localeMap(({ locale }) => ({
+    params: { locale: getPrefix(locale).localePrefix },
+  }));
+};
+
+const { locale } = useLocale();
+const { title } = useIntlayer("app");
 ---
 
-<h1>{title}</h1>
+<!doctype html>
+<html lang={locale} dir={getHTMLTextDir(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <link
+      rel="canonical"
+      href={new URL(getLocalizedUrl(Astro.url.pathname, locale), Astro.site)}
+    />
+
+    {
+      localeMap(({ locale: mapLocale }) => (
+        <link
+          rel="alternate"
+          hreflang={mapLocale}
+          href={new URL(
+            getLocalizedUrl(Astro.url.pathname, mapLocale),
+            Astro.site
+          )}
+        />
+      ))
+    }
+
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(
+        getLocalizedUrl(Astro.url.pathname, defaultLocale),
+        Astro.site
+      )}
+    />
+  </head>
+  <body>
+    <LocaleSwitcher />
+    <h1>{title}</h1>
+  </body>
+</html>
 ```
 
-Astro entegrasyonu, geliştirme sırasında dile duyarlı yönlendirme ve ortam tanımlamalarına yardımcı olan bir Vite ara yazılımı ekler. Ayrıca diller arasında bağlantı kurmak için kendi mantığınızı veya `intlayer` araçlarını (örneğin `getLocalizedUrl`) kullanabilirsiniz.
+> **Routing yapılandırması hakkında not:**
+> Klasör yapısı, `intlayer.config.ts` dosyanızdaki `routing.mode` ayarına bağlıdır:
+>
+> - **`prefix-no-default` (varsayılan):** Varsayılan locale'in öneki yoktur, diğerlerinin vardır. `[...locale]` kullanın.
+> - **`prefix-all`:** Her URL'de locale öneki bulunur. Kök dizini ayrıca ele almıyorsanız standart bir `[locale]` klasörü yeterlidir.
+> - **`search-params` veya `no-prefix`:** Locale klasörü gerekmez. Locale, arama parametrelerinden veya cookie'lerden gelir.
 
 ### Uluslararasılaştırılmış Bağlantılar
 
@@ -453,6 +512,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true })],
 });
 ```
@@ -553,7 +613,7 @@ Intlayer, yerelleştirilmiş site haritanızı ve robots.txt dosyalarınızı di
 
 Intlayer comes with a built-in sitemap generator to help you create a sitemap for your application easily. It handles localized routes and adds the necessary metadata for search engines.
 
-> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/about?lang=fr`, and `/about?lang=es`). This ensures search engines correctly index and serve the right language version to the right audience.
+> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/fr/about`, and `/es/about`). This ensures search engines correctly index and serve the right language version to the right audience.
 
 Tüm yerelleştirilmiş rotalarınızı içeren bir site haritası oluşturmak için `src/pages/sitemap.xml.ts` dosyasını oluşturun.
 
@@ -566,7 +626,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -764,6 +824,8 @@ Uzantı kullanımı hakkında daha fazla bilgi için [VS Code Uzantısı doküma
 
 Daha fazlasını öğrenmek isterseniz, içeriğinizi dış kaynaklara aktarmak için [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)'ü uygulayabilir vey[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanabilirsiniz.
 
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -786,7 +848,7 @@ Astro'ya özgü kazanç, ada çalışma zamanı başına bir i18n kütüphanesi 
 </Question>
 <Question title="i18n Astro paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Astro sayfaları derleme zamanında render edilir, bu nedenle yalnızca çevrilmiş HTML gönderilir ve sayfaya hiçbir sözlük eklenmez; yalnızca ada (island) bileşenleri sözlük alır. [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Intlayer paket ve sayfa boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Namespace tabanlı bir kurulumdan çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Build sırasında render edilen Astro sayfaları çevrilmiş HTML sunar, sözlük göndermez; yalnızca adalar sözlük alır. Derleyici her içerik çağrısını bileşenin kullandığı girdilere indirger, [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) ise kalanını locale'e göre böler. Alışılmış alternatiflere kıyasla Intlayer bundle ve sayfa boyutunu %50'ye kadar azaltır. [Bundle optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sayfalarına bakın.
 
 - [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -795,7 +857,7 @@ Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayf
 </Question>
 <Question title="i18next'ten veya elle yazılmış bir sözlükten bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Büyük ölçüde evet. İçeriği taşımak için [i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) izleyin. Kademeli olarak da geçiş yapabilirsiniz: [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) mevcut JSON kataloglarınızı doğruluk kaynağı olarak tutar ve bunlardan Intlayer sözlükleri üretir.
+Büyük ölçüde evet. İçeriği [i18next geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) ile taşıyın. Kademeli ilerlemek için [JSON senkronizasyon plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) JSON kataloglarınızı doğruluk kaynağı olarak korur ve siz bileşenleri tek tek taşırken onlardan sözlükler üretir.
 
 - [i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md)
 - [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
@@ -812,13 +874,13 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 11. adımı bunu açıklar.
+Hayır. `npx intlayer extract`, kullanıcıya görünen string'leri bileşenlerinizden çıkarıp her birinin yanındaki bir `.content` dosyasına yazar; siz de bir diff incelersiniz. Bu rehberin 11. adımına bakın.
 
 Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte JSX, TSX, Vue ve Svelte kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
-Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile çalışır, bu nedenle API hata kodları veya CMS alanları gibi yalnızca çalışma zamanında var olan dizeler ulaşılamaz kalır. Ayrıca, `className="active"` veya durum kodu gibi uygulama mantığından kullanıcıya yönelik metinleri ayırt etmesi gerekir; bu da büyük bir kod tabanında birkaç ek açıklama gerektirir. [Extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sizi döngüde tutarak her ikisinden de kaçınır.
+Derleyicinin iki sınırı vardır. Statik analiz kullanır, bu yüzden yalnızca çalışma zamanında var olan string'lere (API hata kodları, CMS alanları) erişemez. Ayrıca kullanıcı metnini `className="active"` veya bir durum kodu gibi mantıktan ayırt etmesi gerekir; bu da büyük bir codebase'de birkaç açıklama (annotation) gerektirir. [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md), kontrolü sizde tutarak ikisinden de kaçınır.
 
 - [Extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
@@ -836,7 +898,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Intlayer Astro adaları (islands) içinde çalışır mı?">
 
-Evet. `astro-intlayer` `.astro` tarafını kapsar ve her ada framework'ünün kendi bağlayıcısı vardır, böylece ada aktif yereli tekrar çözmek yerine sayfadan doğrudan alır. [Astro + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_react.md), [Astro + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_vue.md) ve [Astro + Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_svelte.md) gibi özel kılavuzlar mevcuttur.
+Evet. `astro-intlayer` `.astro` tarafını kapsar ve her ada framework'ünün kendi bağlayıcısı vardır; böylece ada, locale'i yeniden çözmek yerine sayfanınkini alır. [Astro + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_react.md), [Astro + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_vue.md) ve [Astro + Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_svelte.md) rehberlerine bakın, başkaları da var.
 
 - [Astro + React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_react.md)
 - [Astro + Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro_vue.md)
@@ -855,7 +917,7 @@ Bu kılavuzun 7. ve 8. adımları bunu kapsar. `routing.mode`, varsayılan dilin
 </Question>
 <Question title="Yerelleştirilmiş site haritasını ve hreflang etiketlerini nasıl oluştururum?">
 
-9. adım `sitemap.xml` ve `robots.txt` yapılandırmasını kapsar. `getMultilingualUrls`, `x-default` dahil bildirilen her yerel için alternatifleri oluşturur, böylece arama motorları doğru dil sürümünü sunar.
+9. adım `sitemap.xml` ve `robots.txt` konusunu kapsar. `getMultilingualUrls`, tanımlanan her locale'in alternatif URL'sini oluşturur. `x-default` değerini, 6. adımdaki gibi `getLocalizedUrl` ve `defaultLocale` ile ekleyin.
 
 </Question>
 <Question title="Astro sitesini AI ile otomatik olarak nasıl çeviririm?">

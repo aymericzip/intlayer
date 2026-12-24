@@ -264,20 +264,6 @@ Intlayer ile başlamanıza yardımcı olacak kapsamlı dokümantasyonumuzu keşf
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 Benchmark</summary>
-<table>
-  <tr>
-    <th width="50%">Hafif paketler</th>
-    <th width="50%">Performans ve karşılaştırmalar</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/how_works_intlayer.md#uygulama-inşası-optimizasyonu">Derleme optimizasyonu</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md">Tüm performans testleri</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 Blog</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/what_is_internationalization.md" rel=''>i18n nedir?</a></li>

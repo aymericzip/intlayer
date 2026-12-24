@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "בינאום TanStack Start (i18n) - מדריך שלם לתרגום האפליקציה שלך"
 description: "הגדר את Intlayer ב-TanStack Start: פרמטרי ניתוב שפה (locale), תוכן מתורגם בטוח ל-SSR, מטא-נתונים מותאמים אישית ב-head, hreflang ומפת אתר (sitemap)."
@@ -70,31 +70,31 @@ author: aymericzip
 
 <TOC/>
 
-מדריך זה מדגים כיצד לשלב את **Intlayer** עבור בינאום חלק בפרויקטי Tanstack Start עם ניתוב מודע-שפה, תמיכה מלאה ב-TypeScript ושיטות פיתוח מודרניות.
+הוסיפו את Intlayer לאפליקציית TanStack Start: כתובת URL לכל שפה (`/about`, `/fr/about`), דפים ו-metadata מתורגמים, בורר שפה ו-sitemap מותאם לשפות.
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות עיקריים כמו `react-i18next`, `use-intl`, או `paraglide`, Intlayer מגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`react-i18next`, מ-`use-intl` ומ-`paraglide`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור TanStack Start">
 
-Intlayer מותאם במלואו עבור TanStack Start, ומספק **ניתוב רב-לשוני**, **ניהול עוגיות (cookies)**, **יצירת מפת אתר (sitemap)**, **טעינת תוכן דינמית**, ואת כל התכונות הנדרשות כדי להרחיב את מאמצי הבינאום (i18n) שלך.
+ניתוב מותאם לשפות, cookie של locale, metadata מתורגם, sitemap וטעינת תוכן לפי שפה עובדים עם TanStack Start, כולל רינדור בצד השרת ו-pre-rendering.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלך, טען רק את התוכן הנחוץ. Intlayer מסייע **להקטין את גדלי החבילה והדפים שלך בשיעור של עד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם.
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-הגדרת היקף (scoping) לתוכן האפליקציה שלך **מפשטת את התחזוקה** באפליקציות גדולות. תוכל לשכפל או למחוק תיקיית פיצ'ר בודדת מבלי לשאת בעומס המנטלי של סקירת כל קוד התוכן של הפרויקט. בנוסף, Intlayer הוא **בעל טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלך.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום תוכן בסמוך לרכיבים (co-locating) **מפחית את ההקשר (context) הדרוש** למודלי שפה גדולים (LLMs). Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית הפיתוח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -103,25 +103,29 @@ Intlayer מותאם במלואו עבור TanStack Start, ומספק **ניתו�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמש באוטומציה כדי לתרגם בצינור ה-CI/CD שלך באמצעות ה-LLM המועדף עליך בעלות ספק ה-AI שלך. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לסייע ב**תרגום ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול להוביל לבעיות ביצועים ותגובתיות. Intlayer מייעל את טעינת התוכן שלך בזמן הבנייה (build time).
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="הרחבת היקף העבודה עם גורמים שאינם מפתחים">
 
-מעבר להיותו פתרון i18n בלבד, Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים ושאר חברי הצוות לחלק לחלוטין. ניתן לאחסן תוכן מקומית ו/או מרחוק.
+מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
+
+![גודל הספרייה ב-TanStack Start (React), ב-gzip: ‏4.8 KiB ל-react-intlayer, ‏3.7 ל-lingui, ‏13.0 ל-use-intl ו-20.0 ל-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
+
+נמדד על TanStack Start ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)). להשוואה תכונה מול תכונה, ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md).
 
 ## מדריך שלב אחר שלב להגדרת Intlayer באפליקציית Tanstack Start
 
@@ -226,20 +230,20 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  חבילת הליבה המספקת כלי בינאום לניהול תצורה, תרגום, [הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), טרנספילציה ו-[פקודות CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
+  תצורה, [קובצי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), תרגום ו-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
 
 - **react-intlayer**
-  החבילה שמשלבת את Intlayer עם אפליקציית React. היא מספקת ספקי הקשר (context providers) ו-hooks עבור בינאום ב-React.
+  ה-provider וה-hooks עבור React.
 
 - **vite-intlayer**
-  כוללת את תוסף Vite לשילוב Intlayer עם [אורז החבילות Vite](https://vite.dev/guide/why.html#why-bundle-for-production), וכן תוכנת תיווך (middleware) לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות (cookies) וטיפול בהפניות URL.
+  תוסף Vite, שגם מזהה את שפת המבקר ומפנה אותו.
 
 </Step>
 <Step number={3} title="הגדרת הפרויקט שלך">
 
 ### ארכיטקטורה
 
-בארכיטקטורה זו, כל הנתיבים המותאמים לשפה מקוננים תחת מקטע הניתוב `{-$locale}`. גישה זו מבטיחה שלכל שפה תהיה כתובת URL ייעודית תוך מתן אפשרות להוספת קידומת שפה אוטומטית, אימות ואופטימיזציית SEO.
+הנתיבים המותאמים לשפות נמצאים תחת הסגמנט `{-$locale}`, כך שלכל שפה יש URL משלה:
 
 ```bash
 .
@@ -250,7 +254,6 @@ bun add vite-intlayer --dev
 │   │   ├── locale-switcher.tsx
 │   │   └── localized-link.tsx
 │   ├── hooks
-│   │   ├── useI18nHTMLAttributes.tsx
 │   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── {-$locale}
@@ -273,7 +276,7 @@ bun add vite-intlayer --dev
 
 ### הגדרת תצורה
 
-צור קובץ תצורה כדי להגדיר את השפות של האפליקציה שלך:
+הצהירו על השפות של האפליקציה:
 
 ```typescript fileName="intlayer.config.ts"
 import type { IntlayerConfig } from "intlayer";
@@ -290,14 +293,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> באמצעות קובץ תצורה זה, תוכל להגדיר כתובות URL מותאמות אישית, הפניות תוכנת תיווך (middleware), שמות עוגיות (cookies), את המיקום והסיומת של הצהרות התוכן שלך, להשבית יומני Intlayer במסוף ועוד. לרשימה מלאה של הפרמטרים הזמינים, עיין ב-[תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+> באותו קובץ מגדירים את מצב הניתוב, כתובות URL מתורגמות, שם ה-cookie ושאר האפשרויות:
 
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
 <Step number={4} title="שילוב Intlayer בתצורת ה-Vite שלך">
 
-הוסף את התוסף של intlayer לתצורה שלך:
+הוסיפו את התוסף `intlayer()`:
 
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -327,12 +330,12 @@ const config = defineConfig({
 export default config;
 ```
 
-> התוסף `intlayer()` ל-Vite משמש לשילוב Intlayer עם Vite. הוא מבטיח את בניית קובצי הצהרת התוכן ועוקב אחריהם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
+> הוא מהדר את קובצי התוכן ועוקב אחריהם בזמן הפיתוח.
 
 </Step>
 <Step number={5} title="יצירת פריסת שורש (Root Layout)">
 
-הגדר את פריסת השורש שלך כך שתתמוך בבינאום באמצעות `useParams` כדי לזהות את השפה הנוכחית והגדרת התכונות `lang` ו-`dir` בתגית ה-`html`.
+`useParams` קורא את ה-locale מה-URL, שקובע את `lang` ו-`dir` על `<html>` ומועבר ל-`IntlayerProvider`:
 
 ```tsx fileName="src/routes/__root.tsx"
 import {
@@ -704,11 +707,11 @@ export const LocaleSwitcher: FC = () => {
               {localeEl}
             </span>
             <span>
-              {/* השפה בשפת המקור שלה - למשל Français */}
+              {/* השפה בשפה הנוכחית - למשל Francés כאשר השפה הנוכחית מוגדרת כ-Locales.SPANISH */}
               {getLocaleName(localeEl, locale)}
             </span>
             <span dir={getHTMLTextDir(localeEl)} lang={localeEl}>
-              {/* השפה בשפה הנוכחית - למשל Francés כאשר השפה הנוכחית מוגדרת כ-Locales.SPANISH */}
+              {/* השפה בשפת המקור שלה - למשל Français */}
               {getLocaleName(localeEl)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -730,7 +733,7 @@ export const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={11} title="ניהול תכונות HTML">
 
-כפי שראינו בשלב 5, תוכל לנהל את התכונות `lang` ו-`dir` של תגית ה-`html` באמצעות `useParams` ברכיב השורש שלך. זה מבטיח שהתכונות הנכונות יוגדרו הן בשרת והן בלקוח.
+כמו בשלב 5, קומפוננטת השורש קוראת את ה-locale מה-URL וקובעת `lang` ו-`dir` על `<html>`, בשרת ובלקוח:
 
 ```tsx fileName="src/routes/__root.tsx"
 const localeRoute = getRouteApi("/{-$locale}");
@@ -751,11 +754,11 @@ function RootDocument({ children }: { children: ReactNode }) {
 </Step>
 <Step number={12} title="הוספת תוכנת תיווך (Middleware)">
 
-תוכל גם להשתמש ב-`intlayerProxy` כדי להוסיף ניתוב בצד השרת לאפליקציה שלך. תוסף זה יזהה אוטומטית את השפה הנוכחית על סמך כתובת ה-URL ויגדיר את עוגיית השפה המתאימה. אם לא צוינה שפה, התוסף יקבע את השפה המתאימה ביותר על סמך העדפות שפת הדפדפן של המשתמש. אם לא זוהתה שפה, הוא יפנה לשפת ברירת המחדל.
+מאז v9, התוסף `intlayer()` כולל proxy. בכתובת URL ללא שפה הוא קורא את cookie השפה, אחר כך את שפות הדפדפן, ומפנה לשפה המתאימה. השתמשו ב-`ignore` כדי לא לגעת בנתיבי ה-API.
 
 > שים לב שכדי להשתמש ב-`intlayerProxy` בסביבת ייצור, עליך להעביר את החבילה `vite-intlayer` מ-`devDependencies` ל-`dependencies`.
 
-> החל מגרסה Intlayer v9, `intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל באמצעות האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הינו אופציונלי כעת: הוא נשמר לתאימות לאחור ולהגדרות הדורשות שליטה בסדר התוספים. הגדר `routing.enableProxy: false` כדי לבטל זאת. עיין ב-[הערות שחרור v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> כדי לכבות אותו, הגדירו את `routing.enableProxy` ל-`false` ב-`intlayer.config.ts`.
 
 - [הערות שחרור v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 
@@ -846,9 +849,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="פתרון דינמי (Dynamic resolution)" value="dynamic">
 
-עם `await`, `getIntlayer` (זמין החל מ-**v9.11**) טוען את ה-chunk הספציפי לשפה של המילון במקום את המילון הממוזג, כאשר ה-`importMode` שלו הוא `dynamic` או `fetch`. כתוצאה מכך, דף שולח רק את השפה שהוא מרנדר.
+עם `await`, `getIntlayer` (**v9.11+**) טוען רק את ה-chunk של ה-locale המבוקש, כאשר `importMode` של המילון הוא `dynamic` או `fetch`.
 
-פתור את המילון ב-`loader` של הנתיב וקרא אותו בחזרה מ-`loaderData` בתוך `head`. ה-loaders של הנתיבים התואמים רצים במקביל, ו-`staleTime: Infinity` מודיע ל-TanStack Router שהתוצאה לעולם אינה מתיישנת, כך שמקטע השפה הספציפי נפתר פעם אחת ומוגש ממטמון הנתב לאחר מכן, תוך השארת `head` סינכרוני.
+טענו את המילון ב-`loader` של הנתיב וקראו אותו מ-`loaderData` בתוך `head`. עם `staleTime: Infinity` הראוטר טוען אותו פעם אחת ואז מגיש אותו מה-cache.
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
@@ -907,9 +910,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > `head` עשוי להיקרא לפני שה-loader מסתיים, כך ש-`loaderData` מוגדר בטיפוסיות ככזה שעשוי להיות `undefined`. שמור על שרשור אופציונלי (optional chaining), או החזר כותרת גיבוי (fallback title).
 
-אתה נהנה ממקטע ייעודי לשפה מבלי לשלם את מחירו בנתיב הקריטי של ה-head. המחיר הוא בחוויית הפיתוח: יש להעביר את התוכן במפורש מה-loader אל ה-`head` באמצעות `loaderData`.
+המחיר הוא חוויית המפתח: התוכן עובר מה-loader אל `head` דרך `loaderData`.
 
-> למה לא לבצע `await getIntlayer` ישירות בתוך `head`? `head` רץ מחדש בכל התאמת נתיב, מה שיוצר בקשות נוספות, וטוען את ה-chunk בנתיב הקריטי של רינדור המסמך, מה שפוגע ב-**LCP**.
+> למה לא `await getIntlayer` ישירות ב-`head`? `head` רץ בכל התאמת נתיב: זה היה גורם לבקשות נוספות ומעכב את רינדור המסמך, מה שפוגע ב-**LCP**.
 
 </Tab>
 
@@ -928,8 +931,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 </Step>
 <Step number={14} title="אחזור השפה ב-Server Actions שלך">
 
-ייתכן שתרצה לגשת לשפה הנוכחית מתוך ה-server actions או נקודות הקצה של ה-API שלך.
-תוכל לעשות זאת באמצעות עוזר `getLocale` מ-`intlayer`.
+בפונקציות שרת ובנקודות קצה של API, `getLocale` מ-`intlayer` קורא את ה-locale של הבקשה.
 
 להלן דוגמה המשתמשת בפונקציות השרת של TanStack Start:
 
@@ -964,11 +966,11 @@ export const getLocaleServer = createServerFn().handler(async () => {
 </Step>
 <Step number={15} title="ניהול דפי לא נמצא (404)">
 
-כאשר משתמש מבקר בדף שאינו קיים, תוכל להציג דף "לא נמצא" מותאם אישית, וקידומת השפה עשויה להשפיע על האופן שבו מופעל דף ה-404.
+קידומת ה-locale משנה את האופן שבו TanStack Router מפעיל את דף ה-not found.
 
 #### הבנת הטיפול ב-404 של TanStack Router עם קידומות שפה
 
-ב-TanStack Router, טיפול בדפי 404 עם נתיבים מותאמי שפה דורש גישה רב-שכבתית:
+נתיבים מותאמים לשפות דורשים שלושה חלקים:
 
 1. **נתיב 404 ייעודי**: נתיב ספציפי להצגת ממשק המשתמש של 404
 2. **אימות ברמת הנתיב**: מאמת קידומות שפה ומחזיר 404 לקידומות לא מוכרות
@@ -1032,14 +1034,14 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
-אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
+באפליקציה קיימת אין צורך להעביר את הטקסט ידנית.
 
-כדי להקל על תהליך זה, Intlayer מציע [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) כדי להמיר את הרכיבים שלך ולחלץ את התוכן.
+`intlayer extract` מחלץ אותו מהרכיבים וכותב קובץ `.content` ליד כל אחד מהם. המהדר עושה את אותו הדבר בכל build.
 
 - [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
-להגדרה, תוכל להוסיף מקטע `compiler` בקובץ `intlayer.config.ts` שלך:
+האפשרויות נמצאות בחלק `compiler` של `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
@@ -1093,7 +1095,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> החל מ-v9, ה-`intlayerCompiler` כלול בתוסף `intlayer`. לכן אין צורך להוסיף אותו ידנית.
+> המהדר הוא חלק מהתוסף `intlayer()`: אין מה להוסיף.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -1115,7 +1117,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-בנה את האפליקציה שלך כדי להמיר את הרכיבים שלך ולחלץ את התוכן:
+לאחר מכן בנו את האפליקציה, או הפעילו אותה במצב פיתוח:
 
 ```bash packageManager="npm"
 npm run build # או npm run dev
@@ -1139,9 +1141,9 @@ bun run build # או bun run dev
 </Step>
 <Step number={17} title="רינדור מוקדם (Pre-render) ויצירת מפת אתר (Sitemap)">
 
-Intlayer מגיע עם מחולל מפת אתר מובנה שיעזור לך ליצור מפת אתר עבור האפליקציה שלך בקלות. הוא מטפל בנתיבים מותאמי שפה ומוסיף את המטא-נתונים הדרושים למנועי חיפוש.
+הפונקציה `generateSitemap` של Intlayer בונה sitemap שמכסה את הנתיבים המותאמים לשפות שלכם.
 
-> מפת האתר שנוצרת על ידי Intlayer תומכת במרחב השמות `xhtml:link` (הרחבות Hreflang XML). בניגוד למחוללי מפת אתר ברירת מחדל המפרטים רק כתובות URL גולמיות, Intlayer יוצר באופן אוטומטי את הקישורים הדו-כיווניים הנדרשים בין כל גרסאות השפה של דף (למשל, `/about`, `/about?lang=fr`, ו-`/about?lang=es`). זה מבטיח שמנועי חיפוש יאנדקסו ויגישו נכון את גרסת השפה המתאימה לקהל היעד הנכון.
+> היא מוסיפה רשומות `xhtml:link` (hreflang) שמקשרות בין כל גרסאות השפה של דף (`/about`, `/fr/about`, `/es/about`), כך שמנועי החיפוש מציגים את הנכונה.
 
 כדי להשתמש בו, ראשית עליך להגדיר את ה-`vite.config.ts` שלך כדי לאפשר רינדור מוקדם עבור הנתיבים המותאמים לשפה שלך ולהשבית את יצירת מפת האתר המוגדרת כברירת מחדל ב-TanStack Start.
 
@@ -1209,9 +1211,9 @@ export const Route = createFileRoute("/sitemap.xml")({
 </Step>
 <Step number={18} title="הגדרת TypeScript">
 
-Intlayer משתמש בהרחבת מודולים (module augmentation) כדי להפיק תועלת מ-TypeScript ולהפוך את בסיס הקוד שלך לחזק יותר.
+כללו את הטיפוסים שנוצרו כדי לקבל השלמה אוטומטית ושגיאות טיפוס על התוכן.
 
-ודא שתצורת ה-TypeScript שלך כוללת את הטיפוסים שנוצרו אוטומטית:
+`intlayer init` עושה זאת בשבילכם:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1229,9 +1231,9 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 
 ### תצורת Git
 
-מומלץ להתעלם מהקבצים שנוצרו על ידי Intlayer. זה מאפשר לך להימנע מביצוע commit שלהם למאגר ה-Git שלך.
+התיקייה `.intlayer` נוצרת מקובצי התוכן, לכן השאירו אותה מחוץ ל-Git.
 
-לשם כך, תוכל להוסיף את ההוראות הבאות לקובץ ה-`.gitignore` שלך:
+`intlayer init` עושה זאת בשבילכם:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מהקבצים שנוצרו על ידי Intlayer
@@ -1240,9 +1242,11 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 
 ## הרחבת VS Code
 
-כדי לשפר את חוויית הפיתוח שלך עם Intlayer, תוכל להתקין את **הרחבת Intlayer הרשמית ל-VS Code**.
+התקינו את התוסף של Intlayer ל-VS Code:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 הרחבה זו מספקת:
 
@@ -1257,7 +1261,9 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 
 ## להעמיק יותר
 
-כדי להעמיק, תוכל ליישם את ה-[עורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלך החוצה באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
+מתרגמים יכולים לערוך את הטקסט באפליקציה עצמה, או מחוץ לקוד ב-Intlayer Studio:
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -1265,7 +1271,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 ## הפניות לתיעוד
 
 - [תיעוד Intlayer](https://intlayer.org)
-- [תיעוד Tanstack Start](https://reactrouter.com/)
+- [תיעוד Tanstack Start](https://tanstack.com/start/latest)
 - [hook useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useIntlayer.md)
 - [hook useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
 - [הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
@@ -1282,9 +1288,9 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 - **`i18next` / `react-i18next`** ו-**`react-intl`**: קטלוגי הודעות בלתי תלויים במסגרת, המחוברים ידנית לנתב.
 - **`Lingui`**: הודעות ICU עם שלב הידור.
 - **`Paraglide`**: הודעות מהודרות, המתמקדות בשכבת ההודעות בלבד.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ומהודר בזמן בנייה, עם מפתחות בעלי טיפוסיות, ניתוב מודע-שפה, יצירת מפת אתר, תרגום באמצעות AI, עורך ויזואלי ו-Intlayer Studio.
+- **`Intlayer`**: תוכן ליד כל קומפוננטה או [מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md), מקומפל בזמן build, עם מפתחות מוקלדים, ניתוב מותאם לשפות, sitemap, תרגום AI, עורך ויזואלי ו-Intlayer Studio.
 
-ההבדל החשוב ב-TanStack Start הוא הניתוב ורינדור השרת. Intlayer משתלב עם הנתב המבוסס על קבצים, פונקציית ה-`head` ושלב הרינדור המוקדם, במקום להשאיר אותך להרכיב ספק (provider), גלאי שפה ומפת אתר באופן ידני. ראה [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [מבחן הביצועים של TanStack Start i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md).
+ב-TanStack Start ההבדל הוא בניתוב וברינדור בצד השרת: Intlayer משתלב בראוטר מבוסס הקבצים, ב-`head` וב-pre-rendering. ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [benchmark ה-i18n של TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md).
 
 - [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md)
 - [מבחן ביצועים של TanStack Start i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
@@ -1292,7 +1298,7 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="בכמה i18n מגדיל את גודל החבילה (bundle size) של TanStack Start?">
 
-הרבה פחות מהגדרה מבוססת מרחבי שמות (namespaces), מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. סימון שמרונדר בשרת פותר את תוכנו בשרת, והמהדר בזמן הבנייה מחליף קריאות `useIntlayer` בערכי המילון המדויקים שבהם הרכיב משתמש, כך שמפתחות שאינם בשימוש ושפות שאינן בשימוש מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות המקובלות, Intlayer מקטין את גודל החבילה והדף בשיעור של עד 50%. ראה [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md).
+דף לא מוריד טקסט שהוא לא מציג: הקומפיילר מחליף את קריאות `useIntlayer` ברשומות שהקומפוננטה משתמשת בהן, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים אותן לפי שפה. Intlayer מקטין את גודל ה-bundle והדפים בעד 50%. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת ה-[benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -1301,7 +1307,7 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="האם ניתן להגר מ-react-i18next או react-intl מבלי לשכתב את הרכיבים שלי?">
 
-כן, ויש שני נתיבים. תוכל להגר את התוכן בהדרגה באמצעות [מדריך ההגירה מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md) או [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md). לחלופין, תוכל לשמור על ה-API הנוכחי שלך במלואו: [מתאמי התאימות (compat adapters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) חושפים בדיוק את אותו ה-API כמו `react-i18next`, `react-intl` ו-`i18next`, אך מוגשים על ידי מילוני Intlayer, כך שרק הייבואים משתנים וקוד הרכיבים נותר בעינו.
+כן. [מתאמי ה-compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) חושפים את אותו API כמו `i18next`,‏ `react-i18next`,‏ `next-i18next`,‏ `next-intl`,‏ `use-intl`,‏ `react-intl`,‏ `vue-i18n` ו-`Lingui`, אבל קוראים מילונים של Intlayer. הרכיבים שלכם נשארים כמו שהם. כדי לעבור ל-`useIntlayer` בהדרגה, עקבו אחרי [מדריכי ההגירה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md).
 
 - [מדריך הגירה מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md)
 - [מדריך הגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md)
@@ -1310,7 +1316,7 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="האם אוכל לשמור על קובצי התרגום הקיימים שלי ב-JSON?">
 
-כן. ה-[תוסף לסנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) שומר על קובצי ה-`/messages/{locale}/{namespace}.json` שלך כמקור האמת ומייצר מהם מילוני Intlayer, בשני הכיוונים. [תוסף לסנכרון PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md) עושה את אותו הדבר עבור קטלוגי gettext, ו-[קבצים לפי שפה (per-locale files)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) מאפשרים לך לפצל תוכן לפי שפה במקום לקבץ שפות בקובץ אחד.
+כן. הפנו [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) אל קובצי ה-JSON או ה-gettext PO שלכם, ו-Intlayer תקרא ותכתוב אותם במקומם. ב-v9 השתמשו בתוספים [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) ו-[sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md). אפשר לפצל גם קובצי `.content` [לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md).
 
 - [תוסף לסנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
 - [תוסף לסנכרון PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)
@@ -1319,13 +1325,13 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="האם עלי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות הפונות למשתמש ויכתוב קובץ `.content` לצד כל רכיב, כך שתוכל לסקור שינויים (diff) במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 16 במדריך זה מפרט זאת.
+לא. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) מחלצת את הטקסט מהרכיבים שלכם וכותבת קובץ `.content` לצד כל אחד מהם.
 
-עבור תהליך אוטומטי לחלוטין, [מהדר Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה את אותו הדבר בזמן הבנייה: הוא סורק את קוד ה-JSX, TSX, Vue ו-Svelte שלך בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין כלל צורך לתחזק מפתחות באופן ידני.
+ה[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה אותו דבר בכל build.
 
 - [מהדר Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 
-ראוי להכיר שתי מגבלות לפני הפעלת המהדר. הוא פועל באמצעות ניתוח סטטי, כך שמחרוזות שקיימות רק בזמן ריצה, כגון קודי שגיאה מ-API או שדות CMS, נותרות מחוץ להישג ידו. כמו כן, עליו להבדיל בין טקסט הפונה למשתמש לבין לוגיקת אפליקציה כמו `className="active"` או קוד סטטוס, מה שמצריך מעט ביאורים (annotations) בבסיס קוד גדול. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת משתיהן בכך שהיא משאירה אותך בתמונה.
+שניהם מסתמכים על ניתוח סטטי: טקסט שקיים רק בזמן ריצה, כמו קודי שגיאה של API או שדות CMS, עדיין צריך להצהיר. ב-codebase גדול הקומפיילר זקוק גם לכמה הערות כדי להבדיל בין טקסט נראה ללוגיקה כמו `className="active"`. עם [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) אתם בודקים את התוצאה.
 
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
@@ -1334,43 +1340,43 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 
 חמישה כלים, כולם אופציונליים:
 
-- **[הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)**: קפיצה ממפתח `useIntlayer` לקובץ התוכן שמצהיר עליו, חילוץ תוכן מרכיב, והרצת build, fill, test, push ו-pull מלוח הפקודות או מכרטיסיית Intlayer ייעודית.
-- **[שרת LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**: אותה מודעות בכל עורך התומך ב-LSP, עם מעבר להגדרה (go to definition), מציאת כל ההפניות (find all references), תצוגה מקדימה בריחוף של ערך מתורגם, השלמה אוטומטית של מפתחות ושדות, ואזהרה כאשר מפתח אינו מוצהר בשום מקום. הוא גם מפענח קריאות של `i18next`, `react-i18next`, `next-intl` ו-`use-intl`, מה שעוזר במהלך ההגירה.
-- **[שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**: חושף את התיעוד וה-CLI של Intlayer ל-Cursor, VS Code, Claude Desktop, Claude Code ו-ChatGPT, כך שעוזר יענה מתוך תיעוד עדכני במקום לנחש, ויוכל להריץ פקודות כמו `intlayer fill` בעצמו.
-- **[כישורי סוכן (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**: כישורים ממוקדים כגון `intlayer-config`, `intlayer-cli` ו-`intlayer-content`, בתוספת אחד לכל סביבת עבודה, שמלמדים סוכן את הגדרות הניתוב שלך ואת טיפוסי צומתי התוכן.
-- **[תוסף ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md)**: `no-raw-text` מסמן מחרוזות מקודדות (hardcoded), עם כללים נוספים עבור מפתחות מילון סטטיים ותוכן שאינו בשימוש.
+- **[הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)**: פותח את קובץ התוכן של מפתח `useIntlayer`, מחלץ את הטקסט של רכיב ומריץ `build`, `fill` ו-`test`.
+- **[שרת LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**: אותו ניווט בעורכים אחרים, עם תצוגה מקדימה והשלמה אוטומטית של מפתחות.
+- **[שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**: מאפשר לעוזר ה-AI לקרוא את התיעוד העדכני ולהריץ פקודות כמו `intlayer fill`.
+- **[כישורי סוכן (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**: מלמדים את סוכן ה-AI את הגדרות הניתוב ואת סוגי התוכן.
+- **[תוסף ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md)**: הכלל `no-raw-text` מסמן טקסט שכתוב ישירות בקוד.
 
 </Question>
 <Question title="האם Intlayer תומך ברינדור צד שרת (SSR) ורינדור מוקדם ב-TanStack Start?">
 
-כן. תוכן נפתר במהלך SSR, והמדריך מכסה את תצורת הרינדור המוקדם (pre-render) הפולטת מסמך סטטי אחד לכל נתיב מותאם שפה. שלב 17 מראה כיצד להפעיל `prerender` ב-`vite.config.ts` ולהפיק מפת אתר מותאמת שפה מאותה טבלת ניתוב.
+כן. התוכן נפתר בזמן SSR, ושלב 17 מבצע pre-render למסמך סטטי לכל נתיב מותאם לשפה, יחד עם sitemap מותאם.
 
 </Question>
 <Question title="כיצד אוכל להוסיף תגיות hreflang ומפת אתר מותאמת שפה?">
 
-השתמש בפונקציה המובנית `generateSitemap` בנתיב `src/routes/sitemap[.]xml.ts`. שלא כמו רשימת כתובות URL פשוטה, היא פולטת את מרחב השמות `xhtml:link`, כך שכל גרסת שפה של דף מקשרת באופן דו-כיווני לאחרות ומנועי חיפוש מאנדקסים את הגרסה הנכונה עבור כל קהל יעד. מטא-נתונים מותאמים אישית ב-`head` מכוסים בשלב 13.
+הפונקציה `generateSitemap`, בנתיב `src/routes/sitemap[.]xml.ts`, מוסיפה רשומות `xhtml:link` שמקשרות בין גרסאות השפה של כל דף (שלב 17). ל-metadata של `head` ראו שלב 13.
 
 </Question>
 <Question title="האם עלי לכלול את השפה בכתובת ה-URL?">
 
-לא. `routing.mode` שולט במבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"` (`/en/about`), `"no-prefix"` (נפתר מעוגייה, כותרת או דומיין) או `"search-params"` (`/about?locale=fr`). ניתן גם למפות שפות לדומיינים נפרדים באמצעות `routing.domains`. ראה [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+לא. `routing.mode` מקבל `"prefix-no-default"` (ברירת המחדל: `/about` ו-`/fr/about`), `"prefix-all"`,‏ `"no-prefix"` ו-`"search-params"`. לכל שפה יכול להיות גם [דומיין משלה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_domains.md). בכל המקרים, `getMultilingualUrls` בונה את קישורי ה-`hreflang`. ראו את ה[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד אוכל לבנות בורר שפות ששומר על הנתיב הנוכחי?">
 
-השתמש ב-`useLocale` יחד עם רכיב הקישור המותאם לשפה המתואר בשלב 8. `useLocale` חושף את השפה הפעילה, השפות הזמינות ופונקציית עדכון ששומרת את הבחירה, בעוד ש-`LocalizedLink` עם ה-prop `locale` מקשר לנתיב הנוכחי בשפת היעד, כך שהמשתמש נשאר באותו הדף במקום לנחות בדף הבית.
+`useLocale` מחזיר את ה-locale הנוכחי, את ה-locales הזמינים ואת `setLocale`, ששומר את הבחירה. `LocalizedLink` עם ה-prop `locale` מקשר לדף הנוכחי בשפה הזו (שלב 10).
 
 </Question>
 <Question title="כיצד עלי לטפל בדפי 404 בנתיבים מותאמי שפה?">
 
-שלב 15 מכסה זאת. `validatePrefix` מדווח לך האם מקטע השפה של כתובת ה-URL הוא שפה שהוצהרה, כך ש-`/xx/about` מחזיר שגיאת 404 אמיתית במקום להתייחס אליו כנתיב רגיל. ללא זאת, קידומת לא ידועה נפתרת באופן שקט ומנועי חיפוש מאנדקסים דף כפול.
+שלב 15 מסביר זאת. `validatePrefix` אומר אם סגמנט ה-locale הוא locale מוצהר, כך ש-`/xx/about` מחזיר 404 אמיתי. בלעדיו הקידומת הלא מוכרת מתקבלת ומנועי החיפוש מאנדקסים דף כפול.
 
 </Question>
 <Question title="כיצד אוכל לתרגם אפליקציית TanStack Start באופן אוטומטי באמצעות AI?">
 
-הפעל `npx intlayer fill`. ה-CLI מאתר תרגומים חסרים וממלא אותם באמצעות ה-LLM שתבחר, תוך שימוש בספק ובמפתח ה-API שלך. הוסף `--git-diff` כדי לתרגם רק את התוכן שהשתנה בענף הנוכחי, מה ששומר על עלויות הרצת ה-CI נמוכות. ראה [פקודת fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md) ו-[שילוב CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/CI_CD.md).
+הריצו [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md). הפקודה מתרגמת את התוכן החסר עם ספק ה-AI ומפתח ה-API שלכם. ב-[CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/CI_CD.md) הוסיפו `--git-diff` כדי לתרגם רק את מה שהשתנה ב-branch.
 
 - [פקודת fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md)
 - [שילוב CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/CI_CD.md)
@@ -1389,7 +1395,7 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="כיצד מתרגמים יכולים לערוך את התוכן מבלי לגעת בקוד?">
 
-באמצעות ה-[עורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), הפועל על גבי התשתית שלך ומאפשר לכל אדם לערוך טקסט ישירות באתר החי, או ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), אשר מחצין תוכן כך שהוא יכול להשתנות ללא צורך בפריסה (deployment).
+ב[עורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) הם לוחצים על טקסט באפליקציה הפועלת, והשינוי נכתב לקובצי התוכן שלכם. ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) התוכן מנוהל מחוץ לקוד, ו-[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) מעדכן את האפליקציה בלי פריסה.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -1397,16 +1403,16 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 </Question>
 <Question title="מהי העלות של העורך הוויזואלי? האם זה מכביד אם איני זקוק לו?">
 
-ל-[עורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) יש **אפס עלות** על האפליקציה שלך אם אינו מוגדר. הלוגיקה הנוספת נטענת רק אם היא מופעלת במפורש ונחוצה.
+אין עלות אם לא מפעילים את [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
 
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
-אם מופעל, העלות קלה ביותר (+5 KB, נטען דינמית רק בעת הפעלה) מכיוון שהלוגיקה העיקרית מטופלת על ידי עורך השרת ב-[studio.intlayer.org](https://studio.intlayer.org) או דרך חבילת `intlayer-editor`. אם אתה זקוק רק להגדרת תרגום פשוטה ללא עריכה ויזואלית, Intlayer אינו מוסיף שום תקורה לאפליקציה שלך.
+כשהוא מופעל, הוא מוסיף כ-5 KB, שנטענים רק כשהעורך פעיל. הממשק עצמו רץ באפליקציה נפרדת.
 
 </Question>
 <Question title="האם Intlayer חינמי ובקוד פתוח?">
 
-כן, תחת רישיון Apache 2.0, כולל שימוש מסחרי. ה-Studio המארח הוא שירות אופציונלי בתשלום שניתן גם ל-[אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן, תחת רישיון Apache 2.0, כולל פרויקטים מסחריים. זה כולל את הספרייה, ה-CLI, הקומפיילר והעורך החזותי. Intlayer Studio המתארח הוא שירות אופציונלי בתשלום, ואפשר גם [לארח אותו בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 
