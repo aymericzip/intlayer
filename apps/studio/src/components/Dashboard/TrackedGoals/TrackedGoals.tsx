@@ -3,7 +3,6 @@ import {
   useGetAnalyticsReport,
   useGetExperiments,
 } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import {
@@ -18,6 +17,7 @@ import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
+import { InsightsSection, Stat } from '../Insights/Insights';
 import {
   buildGoalExperiments,
   buildTrackedGoals,
@@ -45,7 +45,7 @@ const GoalBars: FC<{ goal: TrackedGoal; label: string; locale: string }> = ({
   });
 
   return (
-    <figure className="flex h-32 items-end gap-px" dir="ltr">
+    <figure className="flex h-48 items-end gap-px" dir="ltr">
       <figcaption className="sr-only">{label}</figcaption>
       {goal.series.map(({ day, conversions }) => (
         <div
@@ -86,10 +86,10 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="flex items-center gap-1.5 text-sm font-medium text-text">
+      <h3 className="flex items-center gap-1.5 text-base font-medium text-text">
         <FlaskConical className="size-3.5" />
         {content.experimentsTitle}
-      </h4>
+      </h3>
       {isLoading && <Skeleton className="h-10 w-full" />}
       {!isLoading && experiments.length === 0 && (
         <span className="text-sm text-neutral">{content.noExperiment}</span>
@@ -164,12 +164,10 @@ export const TrackedGoals: FC = () => {
     }));
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <h2 className="text-base font-medium text-text">{content.title}</h2>
-          <p className="text-xs text-neutral">{content.description}</p>
-        </div>
+    <InsightsSection
+      title={content.title}
+      description={content.description}
+      actions={
         <div className="flex flex-wrap items-center gap-2">
           {goals.length > 0 && goal && (
             <Select value={goal.goal} onValueChange={setSelectedGoal}>
@@ -196,8 +194,9 @@ export const TrackedGoals: FC = () => {
             size="sm"
           />
         </div>
-      </div>
-
+      }
+      className="gap-8"
+    >
       {isLoading && <Skeleton className="h-40 w-full" />}
 
       {!isLoading && !goal && (
@@ -211,34 +210,20 @@ export const TrackedGoals: FC = () => {
       )}
 
       {!isLoading && goal && (
-        <Container
-          className="grid gap-6 p-5 lg:grid-cols-[2fr_1fr]"
-          roundedSize="2xl"
-          transparency="none"
-          border
-          borderColor="neutral"
-        >
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-8">
-              <div className="flex flex-col">
-                <span className="text-xs text-neutral">
-                  {content.conversionsLabel}
-                </span>
-                <span className="text-2xl font-semibold text-text">
-                  {numberFormatter.format(goal.conversions)}
-                </span>
-              </div>
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[2fr_1fr]">
+          <div className="flex flex-col gap-8">
+            <dl className="flex flex-wrap gap-y-6">
+              <Stat
+                label={content.conversionsLabel}
+                value={numberFormatter.format(goal.conversions)}
+              />
               {goal.value > 0 && (
-                <div className="flex flex-col">
-                  <span className="text-xs text-neutral">
-                    {content.valueLabel}
-                  </span>
-                  <span className="text-2xl font-semibold text-text">
-                    {numberFormatter.format(goal.value)}
-                  </span>
-                </div>
+                <Stat
+                  label={content.valueLabel}
+                  value={numberFormatter.format(goal.value)}
+                />
               )}
-            </div>
+            </dl>
             <GoalBars
               goal={goal}
               label={content.chartLabel.value}
@@ -246,8 +231,8 @@ export const TrackedGoals: FC = () => {
             />
           </div>
           <GoalExperiments goal={goal.goal} range={range} />
-        </Container>
+        </div>
       )}
-    </div>
+    </InsightsSection>
   );
 };

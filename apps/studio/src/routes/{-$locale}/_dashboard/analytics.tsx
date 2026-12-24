@@ -5,6 +5,7 @@ import {
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
+import { cn } from '@intlayer/design-system/utils';
 import {
   createFileRoute,
   type ErrorComponentProps,
@@ -24,6 +25,7 @@ import {
   type DashboardTab,
   DashboardTabs,
 } from '#components/Dashboard/DashboardTabs';
+import { INSIGHTS_PAGE_CLASS_NAME } from '#components/Dashboard/Insights/Insights';
 import { useHashSection } from '#components/Dashboard/SettingsSectionLayout';
 import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
 import { ErrorComponent } from '#components/ErrorComponent';
@@ -112,7 +114,12 @@ function AnalyticsPage() {
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
       <DashboardContentLayout title={title}>
         <DashboardTabs tabs={tabs} selected={section} onSelect={setSection} />
-        <div className="flex shrink-0 flex-col gap-8 p-4 pt-0 sm:p-6 sm:pt-0">
+        <div
+          className={cn(
+            INSIGHTS_PAGE_CLASS_NAME,
+            'shrink-0 px-4 pt-4 pb-10 sm:px-10'
+          )}
+        >
           {section === 'audience' ? <DashboardAudience /> : <TrackedGoals />}
         </div>
       </DashboardContentLayout>

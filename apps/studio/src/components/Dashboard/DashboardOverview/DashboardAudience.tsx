@@ -10,7 +10,6 @@ import {
   useSession,
 } from '@intlayer/design-system/api';
 import { BreakdownList } from '@intlayer/design-system/breakdown-list';
-import { Container } from '@intlayer/design-system/container';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -39,6 +38,13 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
+import {
+  INSIGHTS_SECTION_CLASS_NAME,
+  InsightsHeader,
+  Stat,
+  StatStrip,
+} from '../Insights/Insights';
+import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
 import { useAnimatedRatios } from './useAnimatedRatios';
@@ -106,29 +112,6 @@ const LiveDot: FC<{ isPulsing?: boolean }> = ({ isPulsing = false }) => (
     )}
     <span className="relative inline-flex size-2 rounded-full bg-success" />
   </span>
-);
-
-type StatTileProps = {
-  label: ReactNode;
-  value: ReactNode;
-  hint?: ReactNode;
-};
-
-/** A single headline metric tile. */
-const StatTile: FC<StatTileProps> = ({ label, value, hint }) => (
-  <Container
-    className="flex flex-1 flex-col gap-2 p-5"
-    roundedSize="2xl"
-    transparency="none"
-    border
-    borderColor="neutral"
-  >
-    <span className="text-sm text-neutral">{label}</span>
-    <span className="text-2xl leading-none font-medium text-text tabular-nums">
-      {value}
-    </span>
-    {hint && <span className="text-xs text-neutral tabular-nums">{hint}</span>}
-  </Container>
 );
 
 type EvolutionChartProps = {
@@ -498,26 +481,19 @@ const CursorMarker: FC<CursorMarkerProps> = ({ xRatio, yRatio, label }) => {
   );
 };
 
-/** One skeleton per headline stat tile. */
-const STAT_TILE_SKELETON_KEYS = ['range', 'today', 'week', 'views'] as const;
-
 /** Placeholder mirroring the report layout during the first load. */
 const AudienceSkeleton: FC = () => (
-  <div className="flex flex-col gap-4" aria-busy>
-    <div className="flex flex-wrap gap-4">
-      {STAT_TILE_SKELETON_KEYS.map((key) => (
-        <Skeleton key={key} className="h-24 min-w-36 flex-1 rounded-2xl" />
-      ))}
-    </div>
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <Skeleton className="h-80 rounded-2xl lg:col-span-2 lg:h-112" />
-      <Skeleton className="h-80 rounded-2xl lg:h-112" />
+  <div className="flex flex-col gap-10" aria-busy>
+    <StatStripSkeleton />
+    <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-3">
+      <Skeleton className="h-80 lg:col-span-2 lg:h-96" />
+      <Skeleton className="h-80 lg:h-96" />
     </div>
     <Skeleton
-      className="w-full rounded-2xl"
+      className="w-full"
       style={{ aspectRatio: `${WORLD_MAP_WIDTH} / ${WORLD_MAP_HEIGHT}` }}
     />
-    <Skeleton className="h-60 w-full rounded-2xl" />
+    <Skeleton className="h-60 w-full" />
   </div>
 );
 
@@ -760,25 +736,24 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   if (hideWhenEmpty && !hasData) return null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {/* Header + range selector */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <h2 className="text-base font-medium text-text">{content.title}</h2>
-          <span className="text-xs text-neutral">{content.subtitle}</span>
-        </div>
-        {/* Eight ranges overflow a narrow header — scroll rather than wrap. */}
-        <div className="-mx-1 max-w-full overflow-x-auto px-1">
-          <SwitchSelector
-            choices={rangeChoices}
-            value={range}
-            onChange={handleRangeChange}
-            color="text"
-            size="sm"
-            className="w-max"
-          />
-        </div>
-      </div>
+    <section className={cn(INSIGHTS_SECTION_CLASS_NAME, 'gap-8')}>
+      <InsightsHeader
+        title={content.title}
+        description={content.subtitle}
+        actions={
+          // The ranges overflow a narrow header: scroll rather than wrap
+          <div className="-mx-1 max-w-full overflow-x-auto px-1">
+            <SwitchSelector
+              choices={rangeChoices}
+              value={range}
+              onChange={handleRangeChange}
+              color="text"
+              size="sm"
+              className="w-max"
+            />
+          </div>
+        }
+      />
 
       {isLoading && !audience ? (
         <AudienceSkeleton />
@@ -793,14 +768,13 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       ) : (
         <div
           className={cn(
-            'flex flex-col gap-4 transition-opacity',
+            'flex flex-col gap-12 transition-opacity',
             isPlaceholderData && 'opacity-50'
           )}
           aria-busy={isPlaceholderData}
         >
-          {/* Stat tiles */}
-          <div className="flex flex-wrap gap-4">
-            <StatTile
+          <StatStrip>
+            <Stat
               label={content.statActiveUsers}
               value={audience.usersInRange.toLocaleString()}
               hint={
@@ -809,33 +783,27 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                   : `${content.statActiveUsersHint} (${rangeLabels[range]})`
               }
             />
-            <StatTile
+            <Stat
               label={content.statToday}
               value={audience.usersToday.toLocaleString()}
             />
-            <StatTile
+            <Stat
               label={content.statLast7Days}
               value={audience.usersLast7Days.toLocaleString()}
             />
-            <StatTile
+            <Stat
               label={content.statViews}
               value={audience.viewsInRange.toLocaleString()}
             />
-          </div>
+          </StatStrip>
 
           {/* Fixed 2/3 + 1/3 columns: switching tabs never resizes them. The
               graph keeps its height and stays in view while a long breakdown
               list is expanded below it. */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start">
+          <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-3 lg:items-start">
             {/* Evolution graph */}
-            <Container
-              className="flex min-h-80 flex-col gap-3 p-5 lg:sticky lg:top-24 lg:col-span-2 lg:h-112"
-              roundedSize="2xl"
-              transparency="none"
-              border
-              borderColor="neutral"
-            >
-              <h3 className="flex items-center gap-2 text-sm font-medium text-text">
+            <div className="flex min-h-80 flex-col gap-4 lg:sticky lg:top-24 lg:col-span-2 lg:h-96">
+              <h3 className="flex items-center gap-2 text-base font-medium text-text">
                 {isLive && <LiveDot isPulsing />}
                 {isLive ? content.liveEvolutionTitle : content.evolutionTitle}
               </h3>
@@ -866,16 +834,10 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                   {content.liveEvolutionHint}
                 </span>
               )}
-            </Container>
+            </div>
 
             {/* Locales / Location tabs */}
-            <Container
-              className="flex min-w-0 flex-col gap-4 p-5 lg:min-h-112"
-              roundedSize="2xl"
-              transparency="none"
-              border
-              borderColor="neutral"
-            >
+            <div className="flex min-w-0 flex-col gap-4 lg:min-h-96">
               <SwitchSelector
                 choices={breakdownChoices}
                 value={tab}
@@ -915,19 +877,15 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                   metric="views"
                 />
               )}
-            </Container>
+            </div>
           </div>
 
           {/* Visitor location map */}
-          <Container
+          <div
             ref={mapContainerRef}
-            className="flex flex-col gap-3 p-5"
-            roundedSize="2xl"
-            transparency="none"
-            border
-            borderColor="neutral"
+            className="flex flex-col gap-6 border-t border-neutral/20 pt-10"
           >
-            <h3 className="text-sm font-medium text-text">
+            <h3 className="text-base font-medium text-text">
               {content.mapTitle}
             </h3>
             {/* Placeholder keeps the map's aspect ratio while its chunk loads. */}
@@ -961,16 +919,10 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                 />
               )}
             </Suspense>
-          </Container>
+          </div>
 
           {/* Averaged user flow */}
-          <Container
-            className="flex flex-col p-5"
-            roundedSize="2xl"
-            transparency="none"
-            border
-            borderColor="neutral"
-          >
+          <div className="flex flex-col border-t border-neutral/20 pt-10">
             <Suspense
               fallback={<Skeleton className="h-40 w-full rounded-xl" />}
             >
@@ -982,9 +934,9 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                 locale={locale}
               />
             </Suspense>
-          </Container>
+          </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };

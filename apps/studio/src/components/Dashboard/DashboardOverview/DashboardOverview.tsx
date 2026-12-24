@@ -3,7 +3,6 @@ import {
   useGetProjectInsights,
   useSession,
 } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import {
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Organization_Path,
@@ -28,32 +27,19 @@ import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+import {
+  INSIGHTS_COLUMN_CLASS_NAME,
+  INSIGHTS_COLUMNS_CLASS_NAME,
+  INSIGHTS_PAGE_CLASS_NAME,
+  InsightsSection,
+  Stat,
+  StatStrip,
+} from '../Insights/Insights';
 import { DashboardAudience } from './DashboardAudience';
 import { DashboardOverviewSkeleton } from './DashboardOverviewSkeleton';
 
 /** Formats a `[0, 1]` ratio as an integer percentage (e.g. `0.5` → `50%`). */
 const formatPercent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
-
-/** Shared surface for every overview panel, so padding and radius stay equal. */
-const Panel: FC<{ className?: string; children: ReactNode }> = ({
-  className,
-  children,
-}) => (
-  <Container
-    className={cn('flex flex-col gap-4 p-5', className)}
-    roundedSize="2xl"
-    transparency="none"
-    border
-    borderColor="neutral"
-  >
-    {children}
-  </Container>
-);
-
-/** Panel heading: one size, one weight across the overview. */
-const PanelTitle: FC<{ children: ReactNode }> = ({ children }) => (
-  <h2 className="text-base font-medium text-text">{children}</h2>
-);
 
 /** Locale code set as a small mono tag, used wherever a locale appears. */
 const LocaleCode: FC<{ code: string }> = ({ code }) => (
@@ -63,30 +49,6 @@ const LocaleCode: FC<{ code: string }> = ({ code }) => (
   >
     {code}
   </span>
-);
-
-type StatCardProps = {
-  label: ReactNode;
-  value: ReactNode;
-  hint?: ReactNode;
-  /** The one figure that matters on the page, set larger than the rest. */
-  isPrimary?: boolean;
-};
-
-/** A headline metric: label, figure, optional context line. */
-const StatCard: FC<StatCardProps> = ({ label, value, hint, isPrimary }) => (
-  <Panel className="gap-2">
-    <span className="text-sm text-neutral">{label}</span>
-    <span
-      className={cn(
-        'leading-none font-medium text-text tabular-nums',
-        isPrimary ? 'text-4xl' : 'text-2xl'
-      )}
-    >
-      {value}
-    </span>
-    {hint && <span className="text-xs text-neutral tabular-nums">{hint}</span>}
-  </Panel>
 );
 
 type ConfigRowProps = {
@@ -171,24 +133,21 @@ export const DashboardOverview: FC = () => {
   const hasMissing = insights.missingTranslationCount > 0;
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className={cn(INSIGHTS_PAGE_CLASS_NAME, 'px-4 py-8 sm:px-10')}>
       {/* Headline metrics, completion leads */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div className="col-span-2 lg:col-span-1">
-          <StatCard
-            isPrimary
-            label={content.statCompletion}
-            value={formatPercent(insights.overallCompletionRate)}
-            hint={
-              <>
-                {formatNumber(insights.translatedUnitCount)} /{' '}
-                {formatNumber(insights.translationUnitCount)}{' '}
-                {content.translatedSuffix}
-              </>
-            }
-          />
-        </div>
-        <StatCard
+      <StatStrip>
+        <Stat
+          label={content.statCompletion}
+          value={formatPercent(insights.overallCompletionRate)}
+          hint={
+            <>
+              {formatNumber(insights.translatedUnitCount)} /{' '}
+              {formatNumber(insights.translationUnitCount)}{' '}
+              {content.translatedSuffix}
+            </>
+          }
+        />
+        <Stat
           label={content.statLocales}
           value={formatNumber(insights.localeCount)}
           hint={
@@ -197,48 +156,48 @@ export const DashboardOverview: FC = () => {
               : undefined
           }
         />
-        <StatCard
+        <Stat
           label={content.statDictionaries}
           value={formatNumber(insights.dictionaryCount)}
         />
-        <StatCard
+        <Stat
           label={content.statKeys}
           value={formatNumber(insights.keyCount)}
         />
-      </div>
+      </StatStrip>
 
       {/* Completion by locale: the main chart, carrying translation health */}
-      <Panel className="gap-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <PanelTitle>{content.completionByLocale}</PanelTitle>
-            <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-neutral">
-              <span>
-                {content.missingTranslations}{' '}
-                <span
-                  className={cn(
-                    'font-medium tabular-nums',
-                    hasMissing ? 'text-warning' : 'text-text'
-                  )}
-                >
-                  {formatNumber(insights.missingTranslationCount)}
-                </span>
+      <InsightsSection
+        title={content.completionByLocale}
+        description={
+          <span className="flex flex-wrap gap-x-6 gap-y-1">
+            <span>
+              {content.missingTranslations}{' '}
+              <span
+                className={cn(
+                  'font-medium tabular-nums',
+                  hasMissing ? 'text-warning' : 'text-text'
+                )}
+              >
+                {formatNumber(insights.missingTranslationCount)}
               </span>
-              <span>
-                {content.dictionariesWithMissing}{' '}
-                <span className="font-medium text-text tabular-nums">
-                  {formatNumber(insights.dictionariesWithMissingTranslations)}
-                </span>
+            </span>
+            <span>
+              {content.dictionariesWithMissing}{' '}
+              <span className="font-medium text-text tabular-nums">
+                {formatNumber(insights.dictionariesWithMissingTranslations)}
               </span>
-              <span>
-                {content.fullyTranslatedLocales}{' '}
-                <span className="font-medium text-text tabular-nums">
-                  {insights.fullyTranslatedLocaleCount} / {insights.localeCount}
-                </span>
+            </span>
+            <span>
+              {content.fullyTranslatedLocales}{' '}
+              <span className="font-medium text-text tabular-nums">
+                {insights.fullyTranslatedLocaleCount} / {insights.localeCount}
               </span>
-            </p>
-          </div>
-          {hasMissing && (
+            </span>
+          </span>
+        }
+        actions={
+          hasMissing && (
             <Link
               to={App_Dashboard_Translate_Path}
               variant="button"
@@ -247,9 +206,9 @@ export const DashboardOverview: FC = () => {
             >
               {content.fillMissingAction}
             </Link>
-          )}
-        </div>
-
+          )
+        }
+      >
         <ul className="flex flex-col">
           {insights.localeInsights.map((localeInsight) => (
             <li
@@ -285,33 +244,29 @@ export const DashboardOverview: FC = () => {
             </li>
           ))}
         </ul>
-      </Panel>
+      </InsightsSection>
 
       {/* AI usage, only when there is something to show */}
       {hasAIUsage && aiStats && (
-        <Panel>
-          <PanelTitle>{content.aiUsage}</PanelTitle>
-          <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-            {[
-              {
-                label: content.aiTotalConversations,
-                value: aiStats.totalDiscussions,
-              },
-              { label: content.aiTotalTokens, value: aiStats.totalTokens },
-              { label: content.aiInputTokens, value: aiStats.totalInputTokens },
-              {
-                label: content.aiOutputTokens,
-                value: aiStats.totalOutputTokens,
-              },
-            ].map(({ label, value }) => (
-              <div key={label.value} className="flex flex-col gap-1">
-                <dt className="text-neutral">{label}</dt>
-                <dd className="text-lg font-medium text-text tabular-nums">
-                  {formatNumber(value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+        <InsightsSection title={content.aiUsage}>
+          <StatStrip>
+            <Stat
+              label={content.aiTotalConversations}
+              value={formatNumber(aiStats.totalDiscussions)}
+            />
+            <Stat
+              label={content.aiTotalTokens}
+              value={formatNumber(aiStats.totalTokens)}
+            />
+            <Stat
+              label={content.aiInputTokens}
+              value={formatNumber(aiStats.totalInputTokens)}
+            />
+            <Stat
+              label={content.aiOutputTokens}
+              value={formatNumber(aiStats.totalOutputTokens)}
+            />
+          </StatStrip>
 
           {aiStats.modelUsage.length > 0 && (
             <ul className="flex flex-col">
@@ -349,14 +304,14 @@ export const DashboardOverview: FC = () => {
               })}
             </ul>
           )}
-        </Panel>
+        </InsightsSection>
       )}
 
       {/* Recent activity + team & config */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <Panel>
-          <div className="flex items-center justify-between gap-2">
-            <PanelTitle>{content.recentActivity}</PanelTitle>
+      <div className={INSIGHTS_COLUMNS_CLASS_NAME}>
+        <InsightsSection
+          title={content.recentActivity}
+          actions={
             <Link
               to={App_Dashboard_Dictionaries_Path}
               variant="invisible-link"
@@ -366,7 +321,9 @@ export const DashboardOverview: FC = () => {
             >
               {content.viewDictionariesAction}
             </Link>
-          </div>
+          }
+          className={INSIGHTS_COLUMN_CLASS_NAME}
+        >
           {insights.recentlyUpdated.length === 0 ? (
             <EmptyState size="sm" Icon={History} title={content.noActivity} />
           ) : (
@@ -391,10 +348,12 @@ export const DashboardOverview: FC = () => {
               ))}
             </ul>
           )}
-        </Panel>
+        </InsightsSection>
 
-        <Panel>
-          <PanelTitle>{content.teamAndConfig}</PanelTitle>
+        <InsightsSection
+          title={content.teamAndConfig}
+          className={INSIGHTS_COLUMN_CLASS_NAME}
+        >
           <ul className="flex flex-col">
             <ConfigRow
               to={App_Dashboard_Organization_Path}
@@ -452,7 +411,7 @@ export const DashboardOverview: FC = () => {
               }
             />
           </ul>
-        </Panel>
+        </InsightsSection>
       </div>
 
       {/* Audience analytics, after the localization health the page is for */}

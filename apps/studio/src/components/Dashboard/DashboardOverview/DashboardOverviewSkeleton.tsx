@@ -1,10 +1,18 @@
+import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
-import { Skeleton, SkeletonGroup, SkeletonPanel } from '#components/Skeleton';
+import { Skeleton, SkeletonGroup } from '#components/Skeleton';
+import {
+  INSIGHTS_COLUMN_CLASS_NAME,
+  INSIGHTS_COLUMNS_CLASS_NAME,
+  INSIGHTS_PAGE_CLASS_NAME,
+  INSIGHTS_SECTION_CLASS_NAME,
+} from '../Insights/Insights';
+import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 
-type PanelRowsProps = { rowCount: number };
+type SectionRowsProps = { rowCount: number };
 
-/** Label and value lines of a panel. */
-const PanelRows: FC<PanelRowsProps> = ({ rowCount }) => (
+/** Label and value lines of a section. */
+const SectionRows: FC<SectionRowsProps> = ({ rowCount }) => (
   <div className="flex flex-col">
     {Array.from({ length: rowCount }, (_, rowIndex) => (
       <div
@@ -19,28 +27,21 @@ const PanelRows: FC<PanelRowsProps> = ({ rowCount }) => (
   </div>
 );
 
+const COLUMN_CLASS_NAME = cn(
+  INSIGHTS_SECTION_CLASS_NAME,
+  INSIGHTS_COLUMN_CLASS_NAME
+);
+
 /** Placeholder with the layout of `DashboardOverview`. */
 export const DashboardOverviewSkeleton: FC = () => (
-  <SkeletonGroup className="flex flex-col gap-6 p-6">
+  <SkeletonGroup className={cn(INSIGHTS_PAGE_CLASS_NAME, 'px-4 py-8 sm:px-10')}>
     {/* Headline metrics */}
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-      <SkeletonPanel className="col-span-2 gap-2 lg:col-span-1">
-        <Skeleton className="my-0.5 h-4 w-24" />
-        <Skeleton className="h-9 w-24" />
-        <Skeleton className="my-0.5 h-3 w-36" />
-      </SkeletonPanel>
-      {['locales', 'dictionaries', 'keys'].map((statisticKey) => (
-        <SkeletonPanel key={statisticKey} className="gap-2">
-          <Skeleton className="my-0.5 h-4 w-20" />
-          <Skeleton className="h-6 w-14" />
-        </SkeletonPanel>
-      ))}
-    </div>
+    <StatStripSkeleton />
 
     {/* Completion by locale */}
-    <SkeletonPanel className="gap-6">
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-6 w-48" />
+    <div className={INSIGHTS_SECTION_CLASS_NAME}>
+      <div className="flex flex-col gap-1.5">
+        <Skeleton className="h-7 w-48" />
         <Skeleton className="my-0.5 h-4 w-full max-w-lg" />
       </div>
       <div className="flex flex-col">
@@ -56,18 +57,18 @@ export const DashboardOverviewSkeleton: FC = () => (
           </div>
         ))}
       </div>
-    </SkeletonPanel>
+    </div>
 
     {/* Recent activity, team and configuration */}
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
-      <SkeletonPanel>
-        <Skeleton className="h-6 w-36" />
-        <PanelRows rowCount={5} />
-      </SkeletonPanel>
-      <SkeletonPanel>
-        <Skeleton className="h-6 w-44" />
-        <PanelRows rowCount={7} />
-      </SkeletonPanel>
+    <div className={INSIGHTS_COLUMNS_CLASS_NAME}>
+      <div className={COLUMN_CLASS_NAME}>
+        <Skeleton className="h-7 w-36" />
+        <SectionRows rowCount={5} />
+      </div>
+      <div className={COLUMN_CLASS_NAME}>
+        <Skeleton className="h-7 w-44" />
+        <SectionRows rowCount={7} />
+      </div>
     </div>
   </SkeletonGroup>
 );

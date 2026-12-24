@@ -126,13 +126,11 @@ export const PageFlow: FC<PageFlowProps> = ({
       : CHART_WIDTH;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col">
-          <h3 className="text-sm font-semibold text-text">{content.title}</h3>
-          <span className="text-xs text-muted-foreground">
-            {content.subtitle}
-          </span>
+          <h3 className="text-base font-medium text-text">{content.title}</h3>
+          <span className="text-sm text-neutral">{content.subtitle}</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {content.startPageLabel}
@@ -295,7 +293,7 @@ export const PageFlow: FC<PageFlowProps> = ({
                     maxWidth: `${((Math.min(columnSpacing, LABEL_SPACE) - 16) / CHART_WIDTH) * 100}%`,
                   };
                   const labelClassName =
-                    'absolute flex flex-col rounded bg-card/70 text-start text-xs leading-tight';
+                    'absolute flex flex-col rounded text-start text-xs leading-tight';
 
                   return canReRoot(node) ? (
                     <button
