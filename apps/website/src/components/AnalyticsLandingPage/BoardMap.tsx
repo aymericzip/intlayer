@@ -16,7 +16,9 @@ type BoardMapProps = {
 };
 
 /** Holds the place of the map, whose outlines weigh more than the page. */
-const MapPlaceholder: FC = () => <div className="aspect-960/470 bg-text/4" />;
+const MapPlaceholder: FC = () => (
+  <div aria-hidden className="aspect-960/470 animate-pulse bg-text/4" />
+);
 
 /** World map of Studio, where a country with visitors filters the board. */
 export const BoardMap: FC<BoardMapProps> = ({
@@ -27,7 +29,7 @@ export const BoardMap: FC<BoardMapProps> = ({
   const { mapLabel, visitors } = useIntlayer('analytics-audience-board');
   const { locale } = useLocale();
   const { elementRef, hasBecomeVisible } =
-    useHasBecomeVisible<HTMLDivElement>('600px');
+    useHasBecomeVisible<HTMLDivElement>();
   const shownCountries = selectedCountry
     ? countries.filter(({ key }) => key === selectedCountry)
     : countries;

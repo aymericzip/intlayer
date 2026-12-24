@@ -491,6 +491,11 @@
       "import": "./dist/esm/components/WorldMap/index.mjs",
       "default": "./dist/esm/components/WorldMap/index.mjs"
     },
+    "./world-map-utils": {
+      "types": "./dist/types/components/WorldMap/worldMap.utils.d.ts",
+      "import": "./dist/esm/components/WorldMap/worldMap.utils.mjs",
+      "default": "./dist/esm/components/WorldMap/worldMap.utils.mjs"
+    },
     "./scan-report": {
       "types": "./dist/types/components/ScanReport/index.d.ts",
       "import": "./dist/esm/components/ScanReport/index.mjs",

@@ -16,7 +16,7 @@ import {
   Search,
   Tag,
 } from 'lucide-react';
-import type { FC, PropsWithChildren, ReactNode } from 'react';
+import { type FC, memo, type PropsWithChildren, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
 export type StudioPage =
@@ -161,15 +161,21 @@ export const StudioFrame: FC<StudioFrameProps> = ({
 
 type StudioViewProps = PropsWithChildren<{ isVisible: boolean }>;
 
-/** One page of Studio, faded in when it becomes the current one. */
-export const StudioView: FC<StudioViewProps> = ({ isVisible, children }) => (
-  <div
-    inert={!isVisible}
-    className={cn(
-      'absolute inset-0 flex flex-col transition-opacity duration-300 motion-reduce:transition-none',
-      isVisible ? 'opacity-100' : 'opacity-0'
-    )}
-  >
-    {children}
-  </div>
+/**
+ * One page of Studio, faded in when it becomes the current one. A story renders
+ * at every character typed, so the hidden pages wait until they are shown.
+ */
+export const StudioView: FC<StudioViewProps> = memo(
+  ({ isVisible, children }) => (
+    <div
+      inert={!isVisible}
+      className={cn(
+        'absolute inset-0 flex flex-col transition-opacity duration-300 motion-reduce:transition-none',
+        isVisible ? 'opacity-100' : 'opacity-0'
+      )}
+    >
+      {children}
+    </div>
+  ),
+  (previous, next) => !previous.isVisible && !next.isVisible
 );

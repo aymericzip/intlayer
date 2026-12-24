@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { cn } from '@intlayer/design-system/utils';
-import { getCountryName } from '@intlayer/design-system/world-map';
+import { getCountryName } from '@intlayer/design-system/world-map-utils';
 import { getLocaleName } from 'intlayer';
 import { X } from 'lucide-react';
 import {
