@@ -264,20 +264,6 @@ Explore nuestra documentación completa para comenzar con Intlayer y aprender c�
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 Benchmark</summary>
-<table>
-  <tr>
-    <th width="50%">Bundles ligeros</th>
-    <th width="50%">Rendimiento y benchmarks</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/how_works_intlayer.md#optimización-de-la-construcción-de-la-aplicación">Optimización del build</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md">Todos los benchmarks</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 Blog</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/what_is_internationalization.md" rel=''>Qué es i18n ?</a></li>

@@ -264,20 +264,6 @@ const HomePage = () => {
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 Бенчмарк</summary>
-<table>
-  <tr>
-    <th width="50%">Легкі бандли</th>
-    <th width="50%">Продуктивність і бенчмарки</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/how_works_intlayer.md#оптимізація-збірки-додатку">Оптимізація збірки</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md">Усі бенчмарки</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 Блог</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/what_is_internationalization.md" rel=''>Що таке i18n ?</a></li>

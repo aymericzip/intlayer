@@ -264,20 +264,6 @@ Intlayer の包括的なドキュメントを探索し、Intlayer の使い始�
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 ベンチマーク</summary>
-<table>
-  <tr>
-    <th width="50%">軽量なバンドル</th>
-    <th width="50%">パフォーマンスとベンチマーク</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/how_works_intlayer.md#アプリビルドの最適化">ビルドの最適化</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md">すべてのベンチマーク</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 ブログ</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/what_is_internationalization.md" rel=''>i18n とは何ですか？</a></li>

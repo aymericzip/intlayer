@@ -264,20 +264,6 @@ Jelajahi dokumentasi lengkap kami untuk memulai dengan Intlayer dan pelajari car
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 Benchmark</summary>
-<table>
-  <tr>
-    <th width="50%">Bundle ringan</th>
-    <th width="50%">Performa dan benchmark</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/how_works_intlayer.md#optimasi-build-aplikasi">Optimasi build</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md">Semua benchmark</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 Blog</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/what_is_internationalization.md" rel=''>Apa itu i18n ?</a></li>

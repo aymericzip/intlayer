@@ -263,20 +263,6 @@ const HomePage = () => {
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 מבחני השוואה (Benchmark)</summary>
-<table>
-  <tr>
-    <th width="50%">חבילות קלות</th>
-    <th width="50%">ביצועים ומבחני השוואה</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/how_works_intlayer.md#אופטימיזציית-בניית-האפליקציה">אופטימיזציה של תהליך הבנייה</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md">כל מבחני הביצועים</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 בלוג</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/what_is_internationalization.md" rel=''>מה זה בינאום (i18n)</a></li>

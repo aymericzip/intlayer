@@ -264,20 +264,6 @@ const HomePage = () => {
 </details>
 
 <details>
-<summary style="font-size:16px; font-weight:bold;">📊 مقياس الأداء</summary>
-<table>
-  <tr>
-    <th width="50%">حزم خفيفة</th>
-    <th width="50%">الأداء والاختبارات المعيارية</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/how_works_intlayer.md#تحسين-بناء-التطبيق">تحسين عملية البناء</a><br><a href="https://github.com/intlayer-org/benchmark-i18n">intlayer-org/benchmark-i18n</a></td>
-    <td valign="top"><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md">جميع اختبارات الأداء</a><br><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/nextjs.md">Next.js</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md">TanStack Start (React)</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/vue.md">Vue</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md">Solid</a> · <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md">Svelte</a></td>
-  </tr>
-</table>
-</details>
-
-<details>
 <summary style="font-size:16px; font-weight:bold;">📰 مدونة</summary>
 <ul>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/what_is_internationalization.md" rel=''>ما هو i18n</a></li>
