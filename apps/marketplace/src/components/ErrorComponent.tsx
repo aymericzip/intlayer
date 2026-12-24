@@ -46,7 +46,7 @@ export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
             reset();
             window.location.href = '/';
           }}
-          label={content.backToHome}
+          label={content.backToHome.value}
           variant="button"
           color="text"
           size="xl"

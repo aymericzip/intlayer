@@ -49,7 +49,7 @@ export const ProjectFormFields = () => {
       <FormMultiSelect
         name="useCases"
         label={content.useCasesInput.label}
-        description={content.useCasesInput.description}
+        description={content.useCasesInput.description.value}
       >
         <MultiSelect.Trigger>
           <MultiSelect.Input

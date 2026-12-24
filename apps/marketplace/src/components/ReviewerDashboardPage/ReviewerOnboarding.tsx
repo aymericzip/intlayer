@@ -144,6 +144,7 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
   };
 
   const isPending = registering || updating;
+  const submitLabel = existingProfile ? content.saveChanges : content.register;
 
   return (
     <Container
@@ -375,13 +376,9 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
             onClick={handleSubmit}
             isLoading={isPending}
             disabled={isPending}
-            label={existingProfile ? content.saveChanges : content.register}
+            label={submitLabel.value}
           >
-            {isPending
-              ? content.saving
-              : existingProfile
-                ? content.saveChanges
-                : content.register}
+            {isPending ? content.saving : submitLabel}
           </Button>
 
           {saved && (

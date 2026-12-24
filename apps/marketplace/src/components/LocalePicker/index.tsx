@@ -43,9 +43,7 @@ export const LocalePicker: FC<LocalePickerProps> = ({
         variant="outline"
         color="text"
         roundedSize="xl"
-        aria-label={content.selectLocaleDisplayname({
-          displayName: displayName,
-        })}
+        aria-label={content.selectLocaleDisplayname({ displayName }).value}
         onClick={() => inputRef.current?.focus()}
       >
         <div className="flex items-center justify-between gap-2 px-2">
