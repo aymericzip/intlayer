@@ -223,7 +223,7 @@ export default defineConfig(({ mode }) => {
       '*.intlayer.org',
       `blob: *.${domain}`,
     ],
-    'frame-src': ["'self'"],
+    'frame-src': ["'self'", '*.intlayer.org'],
     'frame-ancestors': [
       "'self'",
       'intlayer.org',
