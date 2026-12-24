@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - Guia completo para traduzir a sua aplicação"
 description: "Configure o Intlayer no Remix 3: detecção de locale no middleware do router, handlers e views traduzidos, e URLs localizadas."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # Traduza o seu site Remix 3 utilizando o Intlayer
 
-Este guia demonstra como integrar o **Intlayer** para uma internacionalização perfeita em aplicações **Remix 3**, com roteamento com suporte a idiomas, declarações de conteúdo com segurança de tipos, componentes JSX renderizados no servidor e compatibilidade multi-runtime no Node.js, Bun, Deno e Cloudflare Workers.
+Configure i18n numa aplicação **Remix 3** com o **Intlayer**: roteamento por locale, declarações de conteúdo com tipagem segura e componentes JSX renderizados no servidor, em Node.js, Bun, Deno e Cloudflare Workers.
 
 ## O que é o Remix 3?
 
-O **Remix 3** representa uma mudança arquitetural fundamental em direção a um **framework web combinável e independente de runtime, construído inteiramente sobre padrões web**. Em vez de estar vinculado a empacotadores específicos ou a APIs proprietárias de servidor, o Remix 3 é distribuído em pacotes combináveis de propósito único:
+O **Remix 3** é um **framework web componível, independente de runtime e construído inteiramente sobre padrões web**. Não está preso a um bundler nem a uma API de servidor proprietária, e é distribuído em pacotes de propósito único:
 
 - **`remix/fetch-router`** (ou `remix/router`): Roteamento leve e em conformidade com os padrões, baseado na Fetch API (`Request` e `Response`).
 - **`remix/component`**: Um modelo de componentes JSX (`jsxImportSource: "remix/component"`). Um componente é uma função de setup que retorna uma função de renderização, parecendo React, mas mantendo o estado em closures simples de JavaScript.
@@ -46,7 +46,7 @@ O **Remix 3** representa uma mudança arquitetural fundamental em direção a um
 - **`remix/node-fetch-server`**: Adaptadores de servidor para Node.js, com suporte nativo para Bun, Deno e runtimes edge.
 - **`remix/cookie`**: Análise e serialização de cookies criptograficamente seguros.
 
-Combinado com o **Intlayer** e o pacote **`remix-intlayer`**, um middleware de locale mais os mesmos hooks `useIntlayer` / `useDictionary` / `useLocale` do `react-intlayer`, vinculados ao contexto de requisição do Remix, você obtém um sistema completo de internacionalização que oferece segurança em tempo de compilação, traduções automatizadas por IA, renderização no servidor sem sobrecarga e roteamento fluido de locales.
+O **`remix-intlayer`** adiciona um middleware de locale e os hooks `useIntlayer` / `useDictionary` / `useLocale` do `react-intlayer`, vinculados ao contexto de requisição do Remix. Com o **Intlayer**, você obtém segurança em tempo de compilação, traduções automatizadas por IA, renderização no servidor sem sobrecarga e roteamento de locales.
 
 ## Índice
 
@@ -54,32 +54,36 @@ Combinado com o **Intlayer** e o pacote **`remix-intlayer`**, um middleware de l
 
 ## Por que escolher o Intlayer em vez de alternativas?
 
-Em comparação com soluções tradicionais como o `i18next` ou carregadores de tradução sob medida, o Intlayer oferece uma experiência de desenvolvimento integrada e otimizada para a arquitetura web moderna:
+Em comparação com o `i18next` ou com loaders de tradução próprios, o Intlayer oferece:
 
 <AccordionGroup>
 <Accordion header="Cobertura total do Remix 3 e Padrões Web">
 
-O Intlayer foi projetado para funcionar de forma nativa com os padrões web (`Request`, `Response`, `Headers` e `URL`). O `remix-intlayer` conecta-se ao router Fetch do Remix 3 como um middleware leve, extraindo o locale dos caminhos de URL, cookies ou cabeçalhos `Accept-Language` e expondo-o ao restante da requisição, handlers, visualizações e componentes `remix/component`, sem a necessidade de repassá-lo manualmente nem prender você a um ambiente de execução específico.
+O `remix-intlayer` se conecta ao router Fetch do Remix 3 como um middleware baseado em padrões web (`Request`, `Response`, `Headers`, `URL`). Ele lê o locale do caminho da URL, dos cookies ou do cabeçalho `Accept-Language` e o expõe a manipuladores, visualizações e componentes `remix/component`, sem precisar repassá-lo nem prender você a um runtime.
 
 </Accordion>
 <Accordion header="Declarações de Conteúdo com Segurança de Tipos">
 
-Diga adeus às chaves JSON soltas e a falhas em tempo de execução causadas por chaves ausentes. O Intlayer aplica verificações do TypeScript em todos os idiomas declarados, avisando-o no momento da compilação caso falte uma tradução ou haja alguma inconsistência.
+Sem chaves JSON soltas nem falhas em execução por chaves ausentes. O TypeScript verifica todos os locales declarados e avisa no build quando uma tradução está ausente ou é inválida.
+
+![Erro de TypeScript em home.content.ts: falta a tradução en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="Zero Overhead de Pacote no Servidor">
 
-O Remix 3 renderiza componentes JSX no servidor e transmite o HTML para o cliente. Apenas o texto resolvido para o idioma solicitado é enviado no fluxo de resposta. Nenhum bundle de hidratação no cliente ou catálogo pesado de tradução é necessário, a menos que um componente seja explicitamente marcado como `clientEntry`.
+O Remix 3 renderiza o JSX no servidor e envia o HTML por streaming, então apenas o texto do locale solicitado chega à saída. Nenhum bundle de hidratação ou catálogo de traduções é necessário, a menos que um componente seja marcado como `clientEntry`.
 
 </Accordion>
 <Accordion header="Pronto para Agentes de IA e Automação">
 
-O Intlayer coloca as declarações de conteúdo (`.content.ts`) diretamente junto da lógica de rotas, reduzindo o contexto de tokens exigido por Grandes Modelos de Linguagem (LLMs). Comandos CLI integrados como `intlayer fill` e `intlayer test` permitem automatizar traduções em pipelines de CI/CD pelo custo direto do seu provedor de IA.
+As declarações de conteúdo (`.content.ts`) ficam ao lado da lógica das rotas, o que reduz o contexto exigido por um modelo de linguagem (LLM). `intlayer fill` e `intlayer test` automatizam as traduções em CI/CD, ao custo do seu próprio provedor de IA.
 
 </Accordion>
 <Accordion header="Editor Visual e Intlayer Studio">
 
-Além dos fluxos de trabalho baseados em código, o Intlayer disponibiliza um [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) auto-hospedado e um [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md), permitindo que editores e tradutores atualizem o conteúdo sem necessidade de novo deploy.
+O [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) auto-hospedado e o [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) permitem que editores não técnicos, tradutores e redatores atualizem o conteúdo sem fazer novo deploy do código.
+
+![Editor visual: um texto selecionado na aplicação, com seus valores em inglês, francês e espanhol em um painel lateral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
@@ -122,19 +126,19 @@ Veja o [Modelo de Aplicação](https://github.com/aymericzip/intlayer-remix-3-te
 Instale `intlayer`, `remix-intlayer` e `remix` (versão 3) usando seu gerenciador de pacotes preferido:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: Motor principal de internacionalização que fornece gestão de configurações, declaração de dicionários (`t()`, `Dictionary`), ferramentas CLI e interpretador em tempo de execução.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### Arquitetura
 
-Nesta arquitetura, o middleware `intlayer()` do `remix-intlayer` é registrado no `createRouter()` antes do middleware `render()`. Ele remove o prefixo de localidade antes do matching do roteador, de modo que as rotas sejam declaradas apenas uma vez em `src/routes.ts` sem o segmento `:locale`, e executa o restante da requisição dentro de um escopo `AsyncLocalStorage`, permitindo que `useIntlayer` / `useLocale` leiam a localidade sem argumentos nos manipuladores de rotas e visualizações do `remix/component`. As declarações de conteúdo são colocadas ao lado de suas visualizações em `src/`:
+O `intlayer()` é registrado em `createRouter()` antes do `render()`. Ele remove o prefixo de locale antes da correspondência do router, então `src/routes.ts` declara cada rota uma única vez, sem segmento `:locale`. O restante da requisição é executado num escopo `AsyncLocalStorage`, para que `useIntlayer` / `useLocale` leiam o locale sem argumentos. As declarações de conteúdo ficam ao lado das visualizações em `src/`:
 
 ```bash
 .
@@ -266,6 +270,8 @@ export default homeContent;
 
 - [Documentação sobre Declaração de Conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 
+![F12 em useIntlayer no Home.tsx abre o arquivo de conteúdo home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="Compilar os Dicionários Intlayer">
 
@@ -294,13 +300,13 @@ Isso compila o seu conteúdo no diretório de artefatos `.intlayer`, permitindo 
 
 O Remix 3 oferece um pipeline de middleware componível por meio de `createRouter({ middleware: [...] })`.
 
-O `remix-intlayer` fornece o middleware `intlayer()`. Para cada requisição recebida, ele resolve o locale usando:
+O `remix-intlayer` fornece o middleware `intlayer()`, o equivalente no Remix aos proxies do `next-intlayer` e do `vite-intlayer`. Para cada requisição recebida, ele:
 
-1. A URL, em todos os modos de roteamento exceto `no-prefix`: o prefixo do caminho (ex. `/pt` ou `/es`) ou o parâmetro de busca `?locale=`.
-2. O locale persistido pelo cliente: o cookie de armazenamento (`INTLAYER_LOCALE`) ou cabeçalho personalizado (`x-intlayer-locale`).
-3. A negociação padrão de `Accept-Language`, recorrendo ao seu `defaultLocale` configurado.
+1. **Roteia o locale**, conforme `routing.mode` (`prefix-no-default` por padrão). Uma URL sem prefixo de locale é redirecionada para a URL localizada do locale detectado (o cookie de armazenamento `INTLAYER_LOCALE` ou o cabeçalho personalizado `x-intlayer-locale`, depois a negociação padrão `Accept-Language`, depois o seu `defaultLocale`), a menos que esse locale não precise de prefixo. Uma URL com prefixo como `/fr/about` é servida **pela rota `/about`** em francês, `/en/about` é redirecionada para `/about`, e as regras `routing.rewrite` se aplicam nos dois sentidos (`/fr/about` → `/fr/a-propos`). No modo `search-params`, a URL leva o locale como `?locale=`. Os arquivos estáticos e, com `routing.domains`, os domínios por locale são tratados como nas outras integrações.
+2. **Resolve o locale** no contexto de requisição do Remix, como `context.intlayer` (ou `context.get(Intlayer)`), com `locale`, `defaultLocale` e `availableLocales`.
+3. **Persiste o locale** pelo cookie / cabeçalho configurado, para que as requisições seguintes resolvam o mesmo locale.
 
-O resultado é armazenado no contexto de requisição do Remix como `context.intlayer` (ou `context.get(Intlayer)`), com `locale`, `defaultLocale` e `availableLocales`. O middleware então executa o restante da requisição dentro de um escopo `AsyncLocalStorage` vinculado a esse contexto, o que permite que os hooks do pacote leiam o locale sem argumentos, seja em manipuladores de rotas, visualizações ou componentes `remix/component`:
+Por isso as rotas são declaradas uma única vez, sem segmento `:locale`, em qualquer modo de roteamento. O restante da requisição é executado num escopo `AsyncLocalStorage` vinculado ao contexto de requisição, e os hooks leem o locale sem argumentos em manipuladores de rotas, visualizações e componentes `remix/component`:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -319,25 +325,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="Definir Rotas com Segurança de Tipos">
 
-Defina as rotas da sua aplicação utilizando `route()` de `remix/routes`:
+Defina as rotas da aplicação com `route()` de `remix/routes`. Declare-as uma única vez, sem segmento de locale. O middleware atende todos os idiomas a partir delas:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // Rota padrão do idioma
   home: "/",
-
-  // Rota localizada com segmento dinâmico :locale
-  localizedHome: "/:locale",
 });
 ```
 
-O uso de `route()` garante geração de URLs tipadas em toda a sua aplicação:
+`route()` oferece geração de URLs com tipagem segura em toda a aplicação, e `getLocalizedPath` aplica o modo de roteamento a elas:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "pt" }); // "/pt"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -374,17 +379,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-Em seguida, crie a página inicial. Ela lê o dicionário localizado com `useIntlayer` e renderiza um seletor de idiomas:
+Em seguida, crie a página inicial. Ela lê o dicionário localizado com `useIntlayer` e renderiza um seletor de idiomas a partir da prop `pathname`, que o router passa no passo 8:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -428,7 +434,6 @@ export const HomePage = () => () => {
 Adicione o middleware `render()` de `remix/middleware/render` junto com o middleware do Intlayer. Ele instala `context.render(node, init)` em cada requisição, transmitindo a árvore JSX em uma `Response` HTML (adicionando `<!DOCTYPE html>` no início e configurando o cabeçalho `Content-Type`):
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -440,20 +445,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -471,13 +467,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`Servidor em execução em http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`Servidor em execução em http://localhost:${PORT}`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers
 export default {
@@ -626,4 +624,4 @@ Aponte o JSX para o runtime `remix/component` e certifique-se de que o seu `tsco
 
 ## Conclusão
 
-Com o Remix 3 e o Intlayer, você obtém uma stack enxuta, totalmente tipada e portável, alinhada com os padrões da web aberta. A sua aplicação escala facilmente de páginas de marketing simples para serviços globais renderizados na borda (edge).
+O Remix 3 e o Intlayer dão a você uma stack enxuta, totalmente tipada, portável entre runtimes e baseada em padrões web abertos, de páginas de marketing localizadas a serviços distribuídos globalmente e renderizados na edge.

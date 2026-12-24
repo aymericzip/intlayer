@@ -714,7 +714,7 @@ import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 > שים לב שכדי להשתמש ב-`intlayerProxy` בסביבת ייצור, עליך להעביר את החבילה `vite-intlayer` מ-`devDependencies` ל-`dependencies`.
 
-> החל מ-Intlayer v9, `intlayerProxy()` מצורף ישירות לתוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר עבור תאימות לאחור ועבור הגדרות הזקוקות לשליטה על סדר התוספים. הגדר `routing.enableProxy: false` כדי לבטל זאת. עיין ב[הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> מאז Intlayer v9, ‏`intlayer()` כולל את `intlayerProxy()`, שנשלט על ידי `routing.enableProxy`. כשלא מגדירים אותו (ברירת המחדל), הוא פועל במצב auto: בשרתי dev ו-preview הניתוב נקבע לפי ה-URL, ובפרודקשן הוא מתנהג כמו `true`. הגדירו `false` כדי לבטל. רישום נפרד של ה-proxy הוא אופציונלי, לתאימות לאחור ולסדר הפלאגינים. הדוגמה למטה רק מעבירה לו אפשרויות, כדי לדלג על נתיבי `/api`. ראו את [הערות הגרסה של v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
 
 - [הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 

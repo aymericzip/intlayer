@@ -49,12 +49,12 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Полное покрытие Preact">
 
-Intlayer оптимизирован для идеальной работы с Preact, предлагая **охват контента на уровне компонентов**, **отложенные переводы** и все функции, необходимые для масштабирования интернационализации (i18n).
+Intlayer создан для Preact: **контент на уровне компонентов**, **ленивая загрузка переводов** и всё необходимое для масштабирования интернационализации (i18n).
 
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Загружайте только контент, нужный странице, а не огромные JSON-файлы.
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
@@ -64,7 +64,7 @@ Intlayer оптимизирован для идеальной работы с Pr
 </Accordion>
 <Accordion header="Агент ИИ">
 
-Совместное размещение контента **уменьшает контекст, необходимый** для моделей большого языка (LLM). Intlayer также поставляется с набором инструментов, таких как **CLI** для проверки отсутствия переводов,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)**, и **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**, чтобы сделать работу разработчика (DX) еще более удобной для агентов ИИ.
+Колокация контента **уменьшает контекст**, нужный большим языковым моделям (LLM). Intlayer также даёт инструменты для AI-агентов: **CLI** для поиска недостающих переводов, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)** и **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)
@@ -85,7 +85,7 @@ Intlayer оптимизирован для идеальной работы с Pr
 </Accordion>
 <Accordion header="Масштабирование с помощью не-разработчиками">
 
-Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+Переводчики, копирайтеры и коллеги могут управлять мультиязычным контентом в **реальном времени** с помощью **self-hosted [визуального редактора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**. Контент можно хранить локально, удалённо или и так и так.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
@@ -195,6 +195,9 @@ bun add vite-intlayer --dev
 
   Основной пакет, предоставляющий инструменты интернационализации для управления конфигурацией, перевода, [объявления контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md), компиляции и [CLI-команд](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md).
 
+- **preact-intlayer**
+  Пакет, который интегрирует Intlayer с Preact-приложением. Он предоставляет провайдеры контекста и хуки для интернационализации в Preact.
+
 - **vite-intlayer**
 
   Включает плагин Vite для интеграции Intlayer с [сборщиком Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а также промежуточное ПО для определения предпочтительной локали пользователя, управления куки и обработки перенаправления URL.
@@ -213,8 +216,12 @@ bun add vite-intlayer --dev
 │   ├── app.css
 │   ├── app.tsx                       # Main Preact application component
 │   ├── components
-│   │   ├── LocaleSwitcher.content.ts
+│   │   ├── Link.tsx
+│   │   ├── LocaleRouter.tsx
 │   │   └── LocaleSwitcher.tsx
+│   ├── hooks
+│   │   ├── useI18nHTMLAttributes.tsx
+│   │   └── useLocalizedLocation.ts
 │   ├── main.tsx                      # Entry point with IntlayerProvider
 │   └── vite-env.d.ts
 ├── index.html
@@ -385,7 +392,7 @@ export default appContent;
 
 > Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
-> Подробнее см. в [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
+> Для получения дополнительной информации обратитесь к [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
 
 - [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
@@ -430,12 +437,6 @@ const AppContent: FunctionalComponent = () => {
         </button>
         <p>{content.edit}</p>
       </div>
-      {/* Markdown контент */}
-      <div>{content.myMarkdownContent}</div>
-
-      {/* HTML контент */}
-      <div>{content.myHtmlContent}</div>
-
       <p class="read-the-docs">{content.readTheDocs}</p>
     </>
   );
@@ -526,7 +527,7 @@ export default LocaleSwitcher;
 - https://example.com/fr/about
 ```
 
-> По умолчанию маршруты не имеют префикса для основной локали. Если вы хотите добавить префикс для основной локали, вы можете установить опцию `routing.mode` в значение `"prefix-all"` в вашей конфигурации. См. [документацию по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md) для получения дополнительной информации.
+> По умолчанию у локали по умолчанию нет префикса. Чтобы добавить префикс и ей, задайте в конфигурации `routing.mode` значение `'prefix-all'`. Подробнее в [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [документацию по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
@@ -580,11 +581,11 @@ const App: FunctionalComponent = () => (
 export default App;
 ```
 
-Параллельно вы также можете использовать `intlayerProxy` для добавления маршрутизации на стороне сервера к вашему приложению. Этот плагин автоматически определяет текущую локаль на основе URL и устанавливает соответствующее значение cookie локали. Если локаль не указана, плагин определит наиболее подходящую локаль на основе предпочтений языка браузера пользователя. Если локаль не обнаружена, она перенаправляет на локаль по умолчанию.
+`intlayerProxy` добавляет серверную маршрутизацию: определяет локаль по URL и устанавливает cookie локали. Если в URL локали нет, он выбирает её по языковым настройкам браузера, а иначе перенаправляет на локаль по умолчанию.
 
 > Обратите внимание, что для использования `intlayerProxy` в production необходимо переместить пакет `vite-intlayer` из `devDependencies` в `dependencies`.
 
-> Начиная с Intlayer v9, `intlayerProxy()` встроен непосредственно в плагин `intlayer()` и включен по умолчанию через опцию `routing.enableProxy` (`true` по умолчанию). Регистрация его отдельно, как показано ниже, теперь необязательна, она сохранена для обратной совместимости и для настроек, которым нужно контролировать порядок плагинов. Установите `routing.enableProxy: false` для отключения. См. [примечания к выпуску v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/releases/v9.md).
+> Начиная с Intlayer v9, `intlayer()` включает `intlayerProxy()`, управляемый параметром `routing.enableProxy`. Если параметр не задан (по умолчанию), действует режим auto: на dev- и preview-серверах маршрутизацию определяет URL, а в продакшене поведение как при `true`. Значение `false` отключает прокси. Регистрировать прокси отдельно необязательно: это нужно для обратной совместимости и порядка плагинов. Пример ниже только передаёт ему опции, чтобы пропускать маршруты `/api`. См. [примечания к релизу v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/releases/v9.md).
 
 - [примечания к выпуску v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/releases/v9.md)
 
@@ -655,11 +656,11 @@ const LocaleSwitcher: FunctionalComponent = () => {
               {/* Локаль, например, FR */}
               {localeItem}
             </span>
-            <span>
+            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
               {/* Язык на самой локали, например, Français */}
               {getLocaleName(localeItem, localeItem)}
             </span>
-            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
+            <span>
               {/* Язык на текущей локали, например, Francés, если текущая локаль Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
@@ -692,13 +693,11 @@ export default LocaleSwitcher;
 </Step>
 <Step number={10} title="Переключайте атрибуты языка и направления HTML" isOptional={true}>
 
-Когда ваше приложение поддерживает несколько языков, крайне важно обновлять атрибуты `lang` и `dir` тега `<html>`, чтобы они соответствовали текущей локали. Это обеспечивает:
+Если языков несколько, атрибуты `lang` и `dir` тега `<html>` должны соответствовать текущей локали:
 
-- **Доступность**: Экранные дикторы и вспомогательные технологии полагаются на правильный атрибут `lang` для точного произношения и интерпретации контента.
-- **Отображение текста**: Атрибут `dir` (direction) гарантирует, что текст отображается в правильном порядке (например, слева направо для английского, справа налево для арабского или иврита), что важно для удобочитаемости.
-- **SEO**: Поисковые системы используют атрибут `lang` для определения языка вашей страницы, помогая показывать правильный локализованный контент в результатах поиска.
-
-Обновляя эти атрибуты динамически при изменении локали, вы гарантируете согласованный и доступный опыт для пользователей на всех поддерживаемых языках.
+- **Доступность**: скринридеры опираются на `lang`, чтобы правильно произносить контент.
+- **Отображение текста**: `dir` задаёт порядок чтения (слева направо для английского, справа налево для арабского или иврита).
+- **SEO**: поисковики используют `lang`, чтобы показывать в выдаче нужную локализованную страницу.
 
 #### Реализация хука
 
@@ -759,9 +758,9 @@ export default App;
 
 Применив эти изменения, ваше приложение будет:
 
-- Убедитесь, что атрибут **language** (`lang`) правильно отражает текущую локаль, что важно для SEO и поведения браузера.
-- Настройте **направление текста** (`dir`) в соответствии с локалью, улучшая читаемость и удобство использования для языков с различными порядками чтения.
-- Обеспечьте более **доступный** опыт, так как вспомогательные технологии зависят от этих атрибутов для оптимального функционирования.
+- Поддерживает атрибут **языка** (`lang`) в соответствии с локалью, что важно для SEO и поведения браузера.
+- Подстраивает **направление текста** (`dir`) под порядок чтения локали.
+- Остаётся **доступным**, так как вспомогательные технологии зависят от этих атрибутов.
 
 </Step>
 <Step number={11} title="Создание компонента локализованной ссылки" isOptional={true}>
@@ -961,10 +960,12 @@ bun x intlayer extract
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
 import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
+    preact(),
     intlayer(),
     intlayerCompiler(), // Adds the compiler plugin
   ],
@@ -1006,7 +1007,7 @@ Intlayer предоставляет `generateSitemap` и `getMultilingualUrls` -
 
 Генератор sitemap учитывает локали и добавляет нужные метаданные.
 
-> Поддерживается пространство имён `xhtml:link` (hreflang). Вместо плоского списка URL Intlayer связывает все языковые версии страницы в обе стороны (например `/about`, `/fr/about` или `/about?lang=fr` в зависимости от режима маршрутизации).
+> Поддерживается пространство имён `xhtml:link` (hreflang). Вместо плоского списка URL Intlayer связывает все языковые версии страницы в обе стороны (например `/about`, `/fr/about` или `/about?locale=fr` в зависимости от режима маршрутизации).
 
 #### Robots.txt
 
@@ -1033,7 +1034,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1047,7 +1048,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1076,7 +1077,7 @@ console.log("SEO files generated successfully.");
 
 ### Настройка TypeScript
 
-Intlayer использует модульное расширение, чтобы получить преимущества TypeScript и сделать ваш codebase более надежным.
+Intlayer использует расширение модулей (module augmentation), чтобы использовать преимущества TypeScript и сделать вашу codebase более надежной.
 
 <Columns>
   <Column>
@@ -1135,6 +1136,8 @@ Intlayer использует модульное расширение, чтоб�
 - **Встроенные предпросмотры** переведённого контента.
 - **Быстрые действия** для простого создания и обновления переводов.
 
+![F12 на useIntlayer в Home.tsx открывает файл контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Для получения дополнительной информации об использовании расширения см. [документацию расширения Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
 
 - [документацию расширения Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
@@ -1146,6 +1149,8 @@ Intlayer использует модульное расширение, чтоб�
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## Часто задаваемые вопросы
 
 <FAQ>
@@ -1156,9 +1161,9 @@ Intlayer использует модульное расширение, чтоб�
 
 - **`preact-i18n`**: небольшая библиотека, специфичная для Preact, со словарём JSON.
 - **`react-i18next`** через `preact/compat`: зрелая, но она тянет слой совместимости с React в ваш бандл.
-- **`Intlayer`**: контент, объявленный рядом с каждым компонентом и скомпилированный плагином Vite во время сборки, полностью типизированный, с ИИ-переводом, визуальным редактором и Intlayer Studio.
+- **`Intlayer`**: контент, объявленный в любом месте кодовой базы ([рядом с каждым компонентом или централизованно](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/per-component_vs_centralized_i18n.md)), скомпилированный плагином Vite во время сборки, полностью типизированный, с ИИ-переводом, визуальным редактором и Intlayer Studio.
 
-Специфичный для Vite выигрыш в том, что переводы разрешаются и подвергаются tree-shaking во время компиляции, а не загружаются как JSON во время выполнения, поэтому страница поставляет только те записи, которые отображает. См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
+В Vite Intlayer встраивается в сборку: переводы разрешаются и проходят tree shaking на этапе компиляции, а не загружаются как JSON в рантайме. См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
 
 - [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md)
 - [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md)
@@ -1166,7 +1171,7 @@ Intlayer использует модульное расширение, чтоб�
 </Question>
 <Question title="Насколько i18n увеличивает размер бандла моего Preact?">
 
-Гораздо меньше, чем при подходе на основе пространств имён, потому что страница никогда не загружает каталог, который не отображает. Компилятор во время сборки заменяет вызовы `useIntlayer` точными записями словаря, которые использует компонент, поэтому неиспользуемые ключи и неиспользуемые языки отбрасываются, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) разделяют остальное по локалям. По сравнению с обычными альтернативами Intlayer сокращает размер бандла и страницы до 50%. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
+Намного меньше, чем при настройке на namespace: страница никогда не скачивает каталог, который не рендерит. На этапе сборки вызовы `useIntlayer` связываются со словарями, которые использует компонент, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) позволяют разделить их по локалям. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
 
 - [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 - [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
@@ -1198,7 +1203,7 @@ Intlayer использует модульное расширение, чтоб�
 
 - [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md)
 
-Стоит знать о двух ограничениях, прежде чем включать компилятор. Он работает через статический анализ, поэтому строки, существующие только во время выполнения, такие как коды ошибок API или поля CMS, остаются недоступными. И ему нужно отличать текст, видимый пользователю, от логики приложения вроде `className="active"` или кода статуса, что требует нескольких аннотаций в большой кодовой базе. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md) избегает обоих ограничений, оставляя вас в процессе.
+У компилятора два ограничения. Он работает на статическом анализе, поэтому строки, существующие только в рантайме (коды ошибок API, поля CMS), ему недоступны. А в большой кодовой базе нужны аннотации, чтобы отличать текст для пользователя от логики вроде `className="active"` или кода статуса. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md) избавляет от обоих, потому что вы контролируете процесс.
 
 - [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md)
 
@@ -1221,7 +1226,7 @@ Intlayer использует модульное расширение, чтоб�
 </Question>
 <Question title="Работает ли Intlayer с dev-сервером Vite и горячей перезагрузкой?">
 
-Да. Плагин Vite `intlayer()` следит за вашими файлами `.content.ts` и пересобирает затронутые словари при сохранении, поэтому правки появляются без перезапуска dev-сервера, а сгенерированные типы регенерируются одновременно, поэтому автодополнение остаётся синхронизированным.
+Да. Vite-плагин `intlayer()` следит за файлами `.content.ts` и при сохранении пересобирает словари и их типы без перезапуска dev-сервера.
 
 </Question>
 <Question title="Как настроить локализованную маршрутизацию?">
@@ -1262,7 +1267,7 @@ Intlayer использует модульное расширение, чтоб�
 </Question>
 <Question title="Как переводчики могут редактировать контент, не касаясь кода?">
 
-Через [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md), который работает на вашей собственной инфраструктуре и позволяет любому редактировать текст на месте в работающем приложении, или [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), которая выносит контент вовне, чтобы он мог меняться без развёртывания.
+Через [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md), размещённый самостоятельно, который позволяет любому редактировать текст на месте в работающем приложении, или [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) для контента, который должен меняться без развёртывания.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)

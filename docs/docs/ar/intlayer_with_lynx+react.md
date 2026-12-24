@@ -44,27 +44,27 @@ author: aymericzip
 
 ## لماذا تختار Intlayer مقارنة بالبدائل الأخرى؟
 
-بالمقارنة مع الحلول الرئيسية مثل `react-native-localize` أو `i18next`، يعد Intlayer حلاً يأتي مزودًا بتحسينات متكاملة مثل:
+ما يفعله Intlayer بشكل مختلف عن `react-native-localize` و`i18next`:
 
 <AccordionGroup>
 <Accordion header="تغطية الوشق الكاملة">
 
-تم تحسين Intlayer للعمل بشكل مثالي مع Lynx وReact من خلال تقديم **نطاق المحتوى على مستوى المكونات**، و**دعم TypeScript**، وجميع الميزات اللازمة لتوسيع نطاق التدويل (i18n).
+**محتوى مُعرَّف على مستوى المكوّن**، و**دعم TypeScript**، وكل ما يلزم لتوسيع التدويل (i18n) في تطبيقات Lynx وReact.
 
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+أثناء الـ build، تزيل إضافة Lynx من الـ bundle شيفرة Intlayer التي لا يستخدمها محتواك ولا إعداداتك.
 
 </Accordion>
 <Accordion header="قابلية الصيانة">
 
-تحديد نطاق المحتوى لكل مكوّن على حدة **يُسهّل صيانة التطبيقات الكبيرة**. يمكنك نسخ مجلد ميزة بالكامل أو حذفه دون القلق بشأن مراجعة قاعدة بيانات المحتوى بأكملها. بالإضافة إلى ذلك، فإن Intlayer **مكتوب بنظام أنواع قوي (Fully Typed)** لضمان الدقة الكاملة لمحتواك.
+تحتفظ كل ميزة بمحتواها في مجلدها. انسخ المجلد أو احذفه، وتتبعه الترجمات. والمحتوى له أنواع، فيظهر المفتاح الخاطئ كخطأ في النوع.
 
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
 
-يؤدي وضع المحتوى إلى جانب المكونات (Co-location) إلى **تقليل السياق المطلوب** بواسطة نماذج اللغات الكبيرة (LLMs). كما يوفر Intlayer مجموعة أدوات متكاملة مثل **واجهة سطر الأوامر (CLI)** لفحص الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[مهارات الوكلاء (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لتوفير أفضل تجربة تطوير لوكلاء الذكاء الاصطناعي.
+يجد وكيلك المكوّن ونصه جنبًا إلى جنب، فيحتاج إلى سياق أقل. ويفحص CLI الترجمات الناقصة، وتمنح هذه الأدوات الوكيل الوثائق والأوامر:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -73,22 +73,24 @@ author: aymericzip
 </Accordion>
 <Accordion header="تشغيل آلي">
 
-استخدم الأتمتة لترجمة المحتوى مباشرةً في مسار CI/CD الخاص بك باستخدام نموذج اللغة الكبير (LLM) الذي تختاره ووفق تكلفة مزود الذكاء الاصطناعي لديك. يقدم Intlayer أيضًا **مترجمًا** لأتمتة استخراج المحتوى، بالإضافة إلى [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) للمساعدة في **الترجمة في الخلفية**.
+يترجم `intlayer fill` المحتوى الناقص، حتى في CI/CD، بنموذج LLM الذي تختاره: لا تدفع إلا لمزوّد الذكاء الاصطناعي لديك. كما يوفّر Intlayer **مصرّفًا (compiler)** لأتمتة استخراج المحتوى، ويترجم Intlayer Studio في الخلفية:
 
 - [منصة ويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="الأداء الفائق">
 
-قد يؤدي تحميل ملفات JSON ضخمة في المكونات إلى مشكلات في الأداء وسرعة الاستجابة. يعمل Intlayer على تحسين تحميل المحتوى بدقة عند وقت البناء (Build Time).
+قد تُبطئ ملفات JSON الكبيرة المرتبطة بالمكوّنات التحميل وإعادة العرض. يجهّز Intlayer المحتوى وقت البناء.
 
 </Accordion>
-<Accordion header="تمكين الفرق غير التقنية (Non-Developers)">
+<Accordion header="التحجيم مع غير المطورين">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محررًا مرئيًا مستضافًا ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لإدارة المحتوى متعدد اللغات في **الوقت الفعلي**، مما يجعل التعاون مع المترجمين وكتاب المحتوى وأعضاء الفريق الآخرين سلسًا للغاية. يمكن تخزين المحتوى محليًا و/أو عن بعد.
+يعدّل المترجمون وكتّاب المحتوى النص في المحرر المرئي، الذي يمكنك استضافته بنفسك، أو في Intlayer Studio. ويمكن تخزين المحتوى في مستودعك أو عن بُعد أو في كليهما. ويمكنهم التعاون مع بقية أعضاء الفريق في الوقت الفعلي.
 
 - [المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
@@ -116,7 +118,7 @@ bunx intlayer init --interactive
 
 يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- يثبّت الحزمة الأساسية `intlayer`
 - ينشئ ملف الإعدادات `intlayer.config.ts`
 - يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
 - يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
@@ -129,7 +131,7 @@ bunx intlayer init --interactive
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
-إذا شغّلت `init`، فالخطوتان 2 و3 منجزتان: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 4.
+إذا شغّلت `init`، فالخطوة 3 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`. لا يثبّت `init` حزمتي `react-intlayer` و`lynx-intlayer`، لذا تابع مع الخطوة 2.
 
 </Step>
 <Step number={2} title="تثبيت حزم Intlayer">
@@ -166,7 +168,7 @@ bun add intlayer react-intlayer lynx-intlayer
 </Step>
 <Step number={3} title="إنشاء تكوين Intlayer">
 
-في جذر مشروعك (أو في أي مكان مناسب)، قم بإنشاء ملف **تكوين Intlayer**. قد يبدو كالتالي:
+أنشئ ملف **إعدادات Intlayer** في جذر مشروعك (أو في أي مكان مناسب):
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -213,9 +215,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="إضافة موفر Intlayer">
 
-للحفاظ على تزامن لغة المستخدم عبر تطبيقك، تحتاج إلى تغليف المكون الجذري الخاص بك باستخدام المكون `IntlayerProvider` من `react-intlayer`.
-
-أيضًا، تحتاج إلى إضافة ملف وظيفة `intlayerPolyfill` لضمان عمل Intlayer بشكل صحيح.
+غلّف المكوّن الجذر بـ `IntlayerProvider` من `react-intlayer` لتبقى اللغة متزامنة في كل التطبيق، واستدعِ `intlayerPolyfill()` ليعمل Intlayer في Lynx:
 
 ```tsx fileName="src/index.tsx"
 import { root } from "@lynx-js/react";
@@ -250,7 +250,6 @@ if (import.meta.webpackHot) {
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -312,35 +311,35 @@ export default appContent;
         "fr": "sur Lynx",
         "es": "en Lynx"
       }
-    }
-  },
-  "description": {
-    "$t": {
-      "ar": "اضغط على الشعار واستمتع!",
-      "en": "Tap the logo and have fun!",
-      "fr": "Appuyez sur le logo et amusez-vous!",
-      "es": "¡Toca el logo y diviértete!"
-    }
-  },
-  "hint": [
-    {
+    },
+    "description": {
       "$t": {
-        "ar": "تعديل",
-        "en": "Edit",
-        "fr": "Modifier",
-        "es": "Editar"
+        "ar": "اضغط على الشعار واستمتع!",
+        "en": "Tap the logo and have fun!",
+        "fr": "Appuyez sur le logo et amusez-vous!",
+        "es": "¡Toca el logo y diviértete!"
       }
     },
-    " src/App.tsx ",
-    {
-      "$t": {
-        "ar": "لرؤية التحديثات!",
-        "en": "to see updates!",
-        "fr": "pour voir les mises à jour!",
-        "es": "para ver actualizaciones!"
+    "hint": [
+      {
+        "$t": {
+          "ar": "تعديل",
+          "en": "Edit",
+          "fr": "Modifier",
+          "es": "Editar"
+        }
+      },
+      " src/App.tsx ",
+      {
+        "$t": {
+          "ar": "لرؤية التحديثات!",
+          "en": "to see updates!",
+          "fr": "pour voir les mises à jour!",
+          "es": "para ver actualizaciones!"
+        }
       }
-    }
-  ]
+    ]
+  }
 }
 ```
 
@@ -367,6 +366,7 @@ export const App = () => {
   const [alterLogo, setAlterLogo] = useState(false);
   const { title, subtitle, description, hint } = useIntlayer("app");
   const onTap = useCallback(() => {
+    "background only";
     // تغيير الخلفية فقط
     setAlterLogo(!alterLogo);
   }, [alterLogo]);
@@ -403,7 +403,7 @@ export const App = () => {
 };
 ```
 
-> عند استخدام `content.someKey` في الخصائص النصية (مثل خاصية `title` للزر أو خاصية `children` لمكون `Text`)، **قم باستدعاء `content.someKey.value`** للحصول على النص الفعلي.
+> يعرض `<text>` المحتوى كما هو. أما الخصائص التي لا تقبل إلا نصًا، مثل `accessibility-label`، فتحتاج إلى `.value`، مثل `accessibility-label={title.value}`.
 
 </Step>
 <Step number={8} title="تغيير لغة التطبيق">
@@ -475,9 +475,11 @@ export const LocaleSwitcher: FC = () => {
 - **الإكمال التلقائي** لمفاتيح القاموس.
 - **التحقق من النوع** الذي يحذرك إذا قمت بالوصول إلى مفتاح غير موجود أو عدم تطابق النوع.
 
+![خطأ TypeScript في home.content.ts: ترجمة en مفقودة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ## إعداد Git
 
-لتجنب الالتزام بالملفات التي يتم إنشاؤها تلقائيًا بواسطة Intlayer، أضف التالي إلى ملف `.gitignore` الخاص بك:
+يُنشئ Intlayer مجلد `.intlayer`، لذا أبقه خارج Git. أضفه إلى ملف `.gitignore`:
 
 ```bash
 #  تجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer
@@ -486,7 +488,7 @@ export const LocaleSwitcher: FC = () => {
 
 ### إضافة VS Code
 
-لتحسين تجربة التطوير الخاصة بك مع Intlayer، يمكنك تثبيت **إضافة Intlayer الرسمية لـ VS Code**.
+ثبّت إضافة Intlayer لـ VS Code:
 
 - [التثبيت من سوق VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -496,6 +498,8 @@ export const LocaleSwitcher: FC = () => {
 - **الكشف عن الأخطاء في الوقت الحقيقي** للترجمات المفقودة.
 - **معاينات داخلية** للمحتوى المترجم.
 - **إجراءات سريعة** لإنشاء الترجمات وتحديثها بسهولة.
+
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 لمزيد من التفاصيل حول كيفية استخدام الإضافة، راجع [توثيق إضافة Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
 

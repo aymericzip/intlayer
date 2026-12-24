@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Optimasi Pemuatan - Render Terjemahan Dinamis Tanpa Menunggu"
 description: "Pelajari cara Intlayer memuat kamus dinamis lebih awal agar teks langsung tampil saat pemuatan pertama, navigasi klien, dan pergantian locale, tanpa fallback pemuatan."
@@ -86,6 +86,8 @@ Penantian ini dapat terjadi pada tiga momen:
 | **Pergantian locale**                | Kamus locale baru harus diunduh sebelum teks berubah.                                                                                         |
 
 Optimasi menghilangkan dua penantian pertama dan mempersingkat yang ketiga semaksimal mungkin.
+
+![Tanpa optimasi pemuatan, dictionary diunduh setelah komponen dirender, di balik fallback. Dengan optimasi, dictionary diunduh bersamaan dengan JavaScript route dan tidak ada fallback](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Yang dilakukan Intlayer
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-Browser mengunduhnya secara paralel dengan kode rute, alih-alih baru menemukannya setelah kode tersebut berjalan. Saat hidrasi membaca kamus, kamus sudah tersedia: tanpa round trip tambahan, tanpa fallback. Tidak ada JavaScript yang ditambahkan ke bundle browser; hanya HTML yang memuat satu tag per chunk.
+Browser mengunduhnya bersamaan dengan kode route, sehingga hydration sudah menemukannya: tanpa round trip tambahan, tanpa fallback. Biayanya satu tag HTML per chunk, tanpa JavaScript di browser.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ Framework ini berbasis Vite, sehingga mendapat optimasi build yang sama dengan t
 
 Browser mengunduh chunk bersama JavaScript halaman, sehingga hidrasi tidak perlu menunggunya.
 
-**Navigasi klien.** Nuxt dan SolidStart memuat setiap halaman dengan `import()` yang dibungkus Intlayer, sehingga halaman dirender setelah kamusnya tersedia. React Router memuat modul rute dari runtime-nya sendiri: kamus diminta setelah modul rute berjalan, yang menambah satu round trip pada navigasi. Selama itu React Router tetap menampilkan halaman sebelumnya, sehingga tidak ada fallback.
+**Navigasi klien.** Nuxt dan SolidStart memuat setiap halaman dengan `import()` yang dibungkus Intlayer, sehingga halaman dirender bersama dictionary-nya. React Router memuat modul route dari runtime-nya sendiri, sehingga dictionary diminta saat modul route berjalan. Ini menambah satu round trip, selama itu halaman sebelumnya tetap di layar: tanpa fallback.
 
 > Astro mem-build server sebelum klien, sehingga server tidak dapat mengetahui nama chunk klien: halamannya terhidrasi seperti sebelumnya, mengunduh kamus setelah kode island berjalan. SvelteKit belum memiliki pengumuman dari sisi server, tetapi halamannya menunggu kamus sebelum hidrasi: ini menambah satu round trip, dan teks tetap ada di layar.
 
@@ -316,7 +318,7 @@ Next.js menunggu modul halaman berikutnya sebelum menampilkannya, termasuk prefe
 
 Script hanya berisi konten yang benar-benar dibaca halaman pada locale saat ini. Kamus komponen server tidak disertakan karena teksnya sudah ada di HTML. Yang dihemat adalah permintaan, bukan byte.
 
-> Pada Next.js 14 dan 15, optimasi ini memerlukan webpack. Turbopack mendukung aturan khusus browser yang digunakan Intlayer mulai Next.js 16.
+> Optimasi ini memerlukan Next.js 15 dengan webpack, atau Next.js 16 dengan webpack atau Turbopack. Next.js 14, dan Next.js 15 dengan Turbopack, tidak mendapatkan satu pun.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Script hanya berisi konten yang benar-benar dibaca halaman pada locale saat ini.
 | **SolidStart**                                             |      ✅       |      ✅      |           ✅            |       ✅ (preload chunk)        |
 | **Astro**                                                  |      ✅       |      ✅      |           ➖            |               ❌                |
 | **Next.js 16** (Turbopack dan webpack)                     |      ➖       |      ✅      |           ✅            |     ✅ (konten dalam HTML)      |
-| **Next.js 14 dan 15** (webpack)                            |      ➖       |      ✅      |           ✅            |     ✅ (konten dalam HTML)      |
-| **Next.js 14 dan 15** (Turbopack)                          |      ➖       |      ❌      |           ❌            |               ❌                |
+| **Next.js 15** (webpack)                                   |      ➖       |      ✅      |           ✅            |     ✅ (konten dalam HTML)      |
+| **Next.js 14**, dan **15** dengan Turbopack                |      ➖       |      ❌      |           ❌            |               ❌                |
 
 - ➖: tidak berlaku. SPA Vite tidak memiliki render server, situs Astro bernavigasi antarhalaman penuh, sedangkan Next.js mengelompokkan chunk sendiri.
 - SvelteKit mendapat optimasi build dari tab **Vite**, dan halamannya terhidrasi setelah kamusnya ada di memori. Waktu yang dibutuhkan belum diukur.
@@ -361,7 +363,7 @@ Saat pengunjung mengganti locale, Intlayer mengunduh kamus locale baru untuk hal
 
 Locale lain tidak di-preload. Kebanyakan pengunjung tidak pernah mengganti bahasa. Memuat semuanya akan menghapus manfaat utama mode dinamis: hanya mengunduh locale pengunjung.
 
-Pada Next.js, konten locale sebelumnya tetap ada di HTML, tetapi tidak ditampilkan setelah pergantian. Kamus disimpan menurut key **dan** locale (`about-page.fr`, `about-page.es`), sehingga komponen berbahasa Spanyol hanya membaca konten Spanyol.
+Pada Next.js, konten yang ditransfer untuk locale sebelumnya tetap ada di HTML tetapi tidak pernah ditampilkan: setiap dictionary disimpan di bawah key **dan** locale-nya (`about-page.fr`, `about-page.es`), sehingga komponen berbahasa Spanyol hanya membaca konten Spanyol.
 
 ## Praktik terbaik
 
@@ -392,7 +394,7 @@ Sedikit, sebesar konten yang tetap harus diunduh browser. Hanya kamus dinamis lo
 </Question>
 <Question title="Mengapa halaman Nuxt atau TanStack Start saya masih meminta kamusnya saat pemuatan pertama?">
 
-Karena server mengumumkannya alih-alih mengirim kontennya: browser tetap mengunduhnya, tetapi bersamaan dengan JavaScript halaman, sehingga hidrasi tidak menunggunya. Mengirim konten dalam HTML (seperti pada Next.js) mengharuskan server memegang chunk yang persis dibaca browser, sedangkan build server Vite membaca kamus lengkap.
+Server mengumumkannya tetapi tidak mengirim isinya. Dictionary diunduh bersamaan dengan JavaScript halaman, sehingga hydration tidak menunggunya. Mengirim konten dalam HTML, seperti Next.js, mengharuskan server memiliki chunk yang persis sama dengan yang dibaca browser, sedangkan build server Vite membaca dictionary lengkap.
 
 </Question>
 <Question title="Apakah sama dengan `getStaticProps`?">

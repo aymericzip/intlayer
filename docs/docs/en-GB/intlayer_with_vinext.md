@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Complete guide to translate your Next.js app on Vite"
 description: "Set up Intlayer with vinext, the Next.js API on Vite: locale routing with proxy.ts, Server and Client Components, localised metadata, sitemap and Cloudflare Workers deployment."
 keywords:
@@ -45,7 +45,7 @@ Intlayer plugs into that setup with two packages: `next-intlayer` for the hooks,
 
 ## Why Intlayer over alternatives?
 
-Compared to solutions like `next-intl` or `i18next`, Intlayer comes with integrated optimisations:
+What Intlayer does differently from `next-intl` and `i18next`:
 
 <AccordionGroup>
 <Accordion header="Built for the Next.js API, on Vite">
@@ -55,7 +55,7 @@ The same `next-intlayer` code runs on Next.js and on vinext. Server Components r
 </Accordion>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. The Vite plugin replaces each `useIntlayer` call with the entries the component actually uses, which **reduces bundle and page size by up to 50%**.
+A page loads only the content its components use, not a whole JSON file. The Vite plugin replaces each `useIntlayer` call with the entries the component actually uses.
 
 </Accordion>
 <Accordion header="Maintainability">
@@ -323,8 +323,7 @@ Add a layout in your `[locale]` directory:
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > The `[locale]` segment holds the locale: `/en-US/about` resolves to `en-US`, `/fr/about` to `fr`. The previous `src/app/page.tsx` is no longer used and can be removed. The proxy (step 7) serves the default locale at the root.
 
-> `generateStaticParams` makes vinext prerender every page for each locale. vinext also enforces `dynamicParams`, so an unknown locale returns a 404 when you set `export const dynamicParams = false`.
+> `generateStaticParams` lists the locales of the `[locale]` segment. To prerender these pages, set `vinext({ prerender: { routes: "*" } })` in `vite.config.ts`. vinext also enforces `dynamicParams`, so an unknown locale returns a 404 when you set `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="Without locale path" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Install the official **[Intlayer VS Code Extension](https://marketplace.visualst
 
 - [extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md)
 
+![F12 on useIntlayer in Home.tsx opens the content file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Go Further
 
 Add the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or externalize your content with [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Frequently Asked Questions
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite kullanan Angular 22'de Intlayer kurulumu: bileşenlerin yanında tipli içerik, dil başına ayrı derleme olmadan locale değişimi ve SEO."
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## Neden alternatifler yerine Intlayer?
 
-'ngx-translate' veya 'angular-l10n' gibi ana çözümlerle karşılaştırıldığında Intlayer, aşağıdaki gibi entegre optimizasyonlarla gelen bir çözümdür:
+Intlayer'ın `ngx-translate` ve `angular-l10n`'ten farkı:
 
 <AccordionGroup>
 <Accordion header="Tam Açısal kapsama">
@@ -56,7 +56,7 @@ Intlayer, **bileşen düzeyinde içerik kapsamı**, **tembel yüklü çeviriler*
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+İçerik, dil başına tek bir büyük JSON dosyasında değil bileşen bazında tanımlanır ve `build.purge`, kodunuzun hiç okumadığı alanları production build'lerinden çıkarır.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
@@ -75,7 +75,7 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+`intlayer fill`, eksik içeriği CI/CD'niz dahil seçtiğiniz LLM ile çevirir: yalnızca yapay zeka sağlayıcınıza ödeme yaparsınız. Derleyici bileşenlerinizin metnini çıkarır, Intlayer Studio ise arka planda çevirir:
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -196,7 +196,7 @@ bun add intlayer angular-intlayer
 
 ### Mimari
 
-Bu mimaride, `angular-intlayer` her bileşenin içeriğini `useIntlayer` sinyali aracılığıyla okuyabilmesi için `src/app/app.config.ts` içinde kaydedilen `provideIntlayer()` işlevini sağlar. `angular.json` içindeki `build`, `serve` ve `test` hedefleri, içerik bildirimlerinizi derlemek ve izlemek için Angular CLI'ı Intlayer eklentisiyle çalıştıran `angular-intlayer` builder'larını kullanır. İçerik bildirimleri `src/app/` içinde bileşenlerin yanında yer alır.
+`src/app/app.config.ts` içinde kaydedilen `provideIntlayer()`, her bileşenin içeriğini `useIntlayer` sinyali üzerinden okumasını sağlar. `angular.json` içindeki `angular-intlayer` builder'ları Angular CLI'yi Intlayer eklentisiyle çalıştırır; eklenti içerik tanımlarınızı derler ve izler. Bunları `src/app/` içinde bileşenlerinizin yanına koyun.
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ Intlayer içeriği bir `Signal` olarak döndürülür, böylece değerlere sinya
 </Step>
 <Step number={7} title="İçeriğinizin dilini değiştirin" isOptional={true}>
 
-İçeriğinizin dilini değiştirmek için, `useLocale` işlevinin sağladığı `setLocale` işlevini kullanabilirsiniz. Bu, uygulamanın yerel ayarını belirlemenize ve içeriği buna göre güncellemenize olanak tanır.
+Dili değiştirmek için `useLocale` içinden `setLocale` çağırın: içerik locale ile birlikte güncellenir.
 
 Diller arasında geçiş yapmak için bir bileşen oluşturun:
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-`LocalizeHrefPipe`'ı bileşeninizin `imports` listesine ekleyin, ardından:
+`RouterLink` ve `LocalizeHrefPipe`'ı bileşeninizin `imports` listesine ekleyin, ardından:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ TypeScript yapılandırmanızın otomatik oluşturulmuş türleri içerdiğinden
 
 ### Git Yapılandırması
 
-Intlayer tarafından oluşturulan dosyaları yoksaymanız önerilir. Bu, onları Git deponuza işlemenizi engeller.
+Intlayer tarafından oluşturulan dosyaların göz ardı edilmesi önerilir.
 
 Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilirsiniz:
 
@@ -668,7 +668,7 @@ Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilir
 
 ### VS Code Uzantısı
 
-Intlayer ile geliştirme deneyiminizi geliştirmek için resmi **Intlayer VS Code Extension**'ı kurabilirsiniz.
+Resmi **Intlayer VS Code Extension** eklentisini yükleyin:
 
 - [VS Code Marketplace'ten yükleyin](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ Bu uzantı şunları sağlar:
 - Çevrilmiş içeriğin **satır içi önizlemeleri**.
 - Çevirileri kolayca oluşturmak ve güncellemek için **hızlı eylemler**.
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Uzantının nasıl kullanılacağına dair daha fazla ayrıntı için [Intlayer VS Code Uzantı belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) başvurun.
 
 - [Intlayer VS Code Uzantı belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
@@ -686,6 +688,8 @@ Uzantının nasıl kullanılacağına dair daha fazla ayrıntı için [Intlayer 
 ### Daha İleri Gidin
 
 Daha ileri gitmek için [görsel düzenleyiciyi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) uygulayabilir vey[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak içeriğinizi dışsallaştırabilirsiniz.
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [görsel düzenleyiciyi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -696,18 +700,18 @@ Daha ileri gitmek için [görsel düzenleyiciyi](https://github.com/aymericzip/i
 
 <Question title="Angular uygulamasını uluslararasılaştırmak için hangi farklı çözümler mevcuttur?">
 
-- **Yerleşik `@angular/localize`**: dil başına derleme.
-- **`ngx-translate`** ve **`Transloco`**: çalışma zamanı katalogları.
-- **`Intlayer`**: Standalone bileşenler, Signal girdileri ve Vite tabanlı yeni derleme mimarisi ile tam uyumlu modern çözüm.
+- **`@angular/localize`**, yerleşik i18n: mesajlar XLIFF'e çıkarılır ve her locale ayrı bir build olarak derlenir; yani dil başına bir deployment artifact'i olur ve çalışma zamanında locale değiştirilemez.
+- **`ngx-translate`** ve **`Transloco`**: bir servis üzerinden yüklenen çalışma zamanı JSON katalogları; locale değiştirilebilir ama build time typing yoktur.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'in herhangi bir yerinde ([her bileşenin yanında veya merkezi olarak](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)) tanımlanır ve build time'da derlenir; tam typed'dır, çalışma zamanında locale değiştirme, AI çevirisi, görsel editör ve Intlayer Studio sunar. Standalone bileşenler, Signal girdileri ve Vite tabanlı yeni derleme mimarisiyle uyumludur.
 
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
+`@angular/localize`'dan ayrılmanın yaygın nedeni locale başına bir build modelidir. Intlayer tek bir build tutar ve dili çalışma zamanında değiştirir. Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 
 </Question>
 <Question title="i18n Angular paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir kuruluma kıyasla çok daha az, çünkü bir sayfa render etmediği bir sözlüğü asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin kayıtlarla değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını diller arasında böler. Intlayer paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Angular builder'ları, Vite ve Next.js eklentilerinin yaptığı gibi `useIntlayer` çağrılarını bileşen ve locale başına bir sözlük yükleyecek şekilde yeniden yazmaz; bu yüzden tanımlı tüm locale'ler içeriğinizle birlikte gönderilir. Kodunuzun hiç okumadığı alanları çıkarmak için `build.purge: true` ayarlayın. [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md), [bundle optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sayfalarına bakın.
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -738,7 +742,7 @@ Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer kaynak dosyala
 
 - [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
-Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar ve sözlükleri her değişiklikte otomatik üretir.
+Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md), aynı işlemi build time'da JSX, TSX, Vue ve Svelte kaynakları üzerinde yapar ve sözlükleri her değişiklikte üretir; böylece elle bakılacak anahtar kalmaz. Statik analizle çalıştığı için yalnızca çalışma zamanında var olan string'lere erişemez ve kullanıcıya gösterilen metni uygulama mantığından ayırmak için birkaç annotation gerektirir.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
@@ -747,11 +751,11 @@ Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/
 
 Beş araç, hepsi isteğe bağlı:
 
-- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bir bileşenden içerik çıkarın ve build, fill, test, push ve pull komutlarını komut paletinden veya Intlayer sekmesinden çalıştırın.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen her editörde aynı yetenekler: tanıma gitme, tüm referansları bulma, çevrilmiş değerin hover önizlemesi, anahtar ve alan otomatik tamamlama ve hiçbir yerde tanımlanmamış anahtar için uyarı. Ayrıca `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözümler; bu, geçiş sırasında işe yarar.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'yi Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar; asistan tahmin yürütmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklı skill'ler ve her framework için bir tane; ajana yönlendirme kurulumunuzu ve içerik düğümü tiplerini öğretir.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` sabit yazılmış string'leri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için başka kurallar da vardır.
 
 </Question>
 <Question title="Intlayer Angular signals ve standalone bileşenleri destekliyor mu?">
@@ -761,12 +765,12 @@ Evet. İçerik signal'ler aracılığıyla sunulur, bu nedenle locale değişti�
 </Question>
 <Question title="Her dil için ayrı bir build gerekir mi?">
 
-Hayır. Bu `@angular/localize` modelidir. Intlayer ile tek bir build tüm tanımlı locale'lere hizmet eder, aktif dil çalışma zamanında URL'den, bir cookie'den veya `Accept-Language` başlığından belirlenir ve yalnızca görüntülenen locale'in içeriği indirilir.
+Hayır. Bu `@angular/localize` modelidir. Intlayer ile tek bir build tanımlı tüm locale'lere hizmet eder ve etkin dil çalışma zamanında URL, cookie veya `Accept-Language` başlığından belirlenir.
 
 </Question>
 <Question title="Dili çalışma zamanında nasıl değiştiririm?">
 
-Bu konu 7. adımda ele alınıyor. `useLocale` aktif locale'i, tanımlı locale'leri ve seçimi kalıcı hale getiren bir setter'ı sunar; `getLocalizedUrl` ise mevcut yolu yeniden yazar, böylece kullanıcı dil değiştirdikten sonra aynı rotada kalır.
+7. ve 8. adımlar bunu anlatır. adımda ele alınıyor. `useLocale` aktif locale'i, tanımlı locale'leri ve seçimi kalıcı hale getiren bir setter'ı sunar; `getLocalizedUrl` ise mevcut yolu yeniden yazar, böylece kullanıcı dil değiştirdikten sonra aynı rotada kalır.
 
 </Question>
 <Question title="Bir Angular uygulamasını AI ile otomatik olarak nasıl çevirebilirim?">

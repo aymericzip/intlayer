@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "File deklarasi konten (.content.ts)"
 description: "Deklarasikan konten multibahasa dalam file .content di samping komponen: format yang didukung, ekstensi file, dan cara Intlayer menemukannya."
@@ -58,15 +58,17 @@ Berkas konten diproses oleh Intlayer untuk menghasilkan kamus.
 
 Kamus-kamus tersebut akan menjadi hasil akhir yang akan diimpor oleh aplikasi Anda menggunakan hook `useIntlayer`.
 
+![Folder Home berisi komponen Home.tsx dan file kontennya home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### Konsep Utama
 
 #### Kamus
 
 Sebuah kamus adalah kumpulan konten yang terstruktur dan diorganisir berdasarkan kunci. Setiap kamus berisi:
 
-- **Key**: Identifier unik untuk kamus tersebut
-- **Content**: Nilai konten sebenarnya (teks, angka, objek, dll.)
-- **Metadata**: Informasi tambahan seperti judul, deskripsi, tag, dll.
+- Key: Identifier unik untuk kamus tersebut
+- Content: Nilai konten sebenarnya (teks, angka, objek, dll.)
+- Metadata: Informasi tambahan seperti judul, deskripsi, tag, dll.
 
 #### Berkas Konten
 
@@ -85,6 +87,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -103,8 +106,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -134,8 +137,8 @@ export default {
       "-1": "Minus satu mobil",
       "0": "Tidak ada mobil",
       "1": "Satu mobil",
-      ">5": "Beberapa mobil",
       ">19": "Banyak mobil",
+      ">5": "Beberapa mobil",
     }),
     pluralContent: plural({
       one: "One car",
@@ -161,7 +164,8 @@ export default {
       "login.button" // [Opsional] Jalur ke konten yang akan disisipkan
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# Contoh Markdown"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -200,8 +204,8 @@ export default {
         "1": "Satu mobil",
         "<-1": "Kurang dari minus satu mobil",
         "-1": "Minus satu mobil",
-        ">5": "Beberapa mobil",
         ">19": "Banyak mobil",
+        ">5": "Beberapa mobil",
       },
     },
     "pluralContent": {
@@ -251,26 +255,26 @@ export default {
 
 Content nodes adalah blok bangunan dari konten kamus. Mereka dapat berupa:
 
-- **Nilai primitif**: string, angka, boolean, null, undefined
-- **Node bertipe**: Jenis konten khusus seperti terjemahan, kondisi, markdown, dll.
-- **Fungsi**: Konten dinamis yang dapat dievaluasi saat runtime [lihat Pengambilan Fungsi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/function_fetching.md)
-- **Plural Content**: See Plural Content [See Plural Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
-- **Konten bersarang**: Referensi ke kamus lain
+- Nilai primitif: string, angka, boolean, null, undefined
+- Node bertipe: Jenis konten khusus seperti terjemahan, kondisi, markdown, dll.
+- Fungsi: Konten dinamis, dijalankan saat build [lihat Pengambilan Fungsi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/function_fetching.md)
+- Konten bersarang: Referensi ke kamus lain
 
 #### Jenis Konten
 
 Intlayer mendukung berbagai jenis konten melalui node bertipe:
 
-- **Konten Terjemahan**: Teks multibahasa dengan nilai spesifik lokal [lihat Konten Terjemahan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md)
-- **Konten Kondisi**: Konten kondisional berdasarkan ekspresi boolean [lihat Konten Kondisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/condition.md)
-- **Konten Enumerasi**: Konten yang bervariasi berdasarkan nilai enumerasi [lihat Konten Enumerasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md)
-- **Konten Penyisipan**: Konten yang dapat disisipkan ke dalam konten lain [lihat Konten Penyisipan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md)
-- **Konten Markdown**: Konten teks kaya dalam format Markdown [lihat Konten Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md)
-- **Konten HTML**: Konten HTML kaya dengan komponen kustom opsional [lihat Konten HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/html.md)
-- **Konten Bersarang**: Referensi ke kamus lain [lihat Konten Bersarang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/nesting.md)
-- **Konten Gender**: Konten yang bervariasi berdasarkan gender [lihat Konten Gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)
-- **Konten Berbasis Pilihan**: Konten yang bervariasi berdasarkan nilai string sembarang [lihat Konten Berbasis Pilihan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md)
-- **Konten File**: Referensi ke file eksternal [lihat Konten File](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/file.md)
+- Konten Terjemahan: Teks multibahasa dengan nilai spesifik lokal [lihat Konten Terjemahan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md)
+- Konten Kondisi: Konten kondisional berdasarkan ekspresi boolean [lihat Konten Kondisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/condition.md)
+- Konten Enumerasi: Konten yang bervariasi menurut angka [lihat Konten Enumerasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md)
+- Plural Content: Content that varies based on plural rules [See Plural Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
+- Konten Penyisipan: String dengan `{{placeholders}}` yang diisi saat runtime [lihat Konten Penyisipan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md)
+- Konten Markdown: Konten teks kaya dalam format Markdown [lihat Konten Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md)
+- Konten HTML: Konten HTML kaya dengan komponen kustom opsional [lihat Konten HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/html.md)
+- Konten Bersarang: Referensi ke kamus lain [lihat Konten Bersarang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/nesting.md)
+- Konten Gender: Konten yang bervariasi berdasarkan gender [lihat Konten Gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)
+- Konten Berbasis Pilihan: Konten yang bervariasi berdasarkan nilai string sembarang [lihat Konten Berbasis Pilihan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md)
+- Konten File: Referensi ke file eksternal [lihat Konten File](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/file.md)
 
 ## Struktur Kamus
 
@@ -288,17 +292,17 @@ Pengidentifikasi untuk kamus. Jika beberapa kamus memiliki kunci yang sama, Intl
 
 Properti `content` berisi data kamus yang sebenarnya dan mendukung:
 
-- **Nilai primitif**: string, angka, boolean, null, undefined
-- **Typed nodes**: Jenis konten khusus menggunakan fungsi pembantu Intlayer
-- **Objek bersarang**: Struktur data kompleks
-- **Array**: Koleksi konten
-- **Fungsi**: Evaluasi konten dinamis
+- Nilai primitif: string, angka, boolean, null, undefined
+- Typed nodes: Jenis konten khusus menggunakan fungsi pembantu Intlayer
+- Objek bersarang: Struktur data kompleks
+- Array: Koleksi konten
+- Fungsi: Konten dinamis, dijalankan saat build
 
 ### Properti Opsional
 
 #### `title` (string)
 
-Judul yang mudah dibaca untuk kamus yang membantu mengidentifikasinya di editor dan sistem CMS. Ini sangat berguna saat mengelola sejumlah besar kamus atau saat bekerja dengan antarmuka manajemen konten.
+Nama yang mudah dibaca untuk mengenali kamus di editor dan sistem CMS, berguna saat Anda mengelola banyak kamus.
 
 **Contoh:**
 
@@ -312,7 +316,7 @@ Judul yang mudah dibaca untuk kamus yang membantu mengidentifikasinya di editor 
 
 #### `description` (string)
 
-Deskripsi rinci yang menjelaskan tujuan kamus, panduan penggunaan, dan pertimbangan khusus lainnya. Deskripsi ini juga digunakan sebagai konteks untuk pembuatan terjemahan berbasis AI, sehingga sangat berharga untuk menjaga kualitas dan konsistensi terjemahan.
+Menjelaskan tujuan kamus, aturan pemakaian, dan kasus khusus. Terjemahan AI memakainya sebagai konteks, sehingga terjemahan tetap konsisten.
 
 **Contoh:**
 
@@ -331,7 +335,7 @@ Deskripsi rinci yang menjelaskan tujuan kamus, panduan penggunaan, dan pertimban
 
 #### `tags` (string[])
 
-Array string untuk mengkategorikan dan mengorganisir kamus. Tag memberikan konteks tambahan dan dapat digunakan untuk penyaringan, pencarian, atau pengorganisasian kamus di editor dan sistem CMS.
+String untuk mengategorikan kamus. Menambah konteks dan memungkinkan Anda memfilter, mencari, dan menata kamus di editor dan sistem CMS.
 
 **Contoh:**
 
@@ -350,6 +354,8 @@ Menentukan formatter yang akan digunakan untuk konten kamus. Ini memungkinkan pe
 - `'intlayer'`: Formatter Intlayer default.
 - `'icu'`: Menggunakan pemformatan pesan ICU.
 - `'i18next'`: Menggunakan pemformatan pesan i18next.
+- `'vue-i18n'`: Menggunakan format pesan vue-i18n.
+- `'po'`: Menggunakan format PO GNU gettext.
 
 **Contoh:**
 
@@ -371,8 +377,6 @@ Mengubah kamus menjadi kamus per-locale di mana setiap field yang dideklarasikan
 - Setiap field menjadi node terjemahan untuk lokasi spesifik tersebut
 - Anda TIDAK boleh menggunakan node terjemahan (`t()`) dalam konten saat menggunakan properti ini
 - Jika tidak ada, kamus akan diperlakukan sebagai kamus multibahasa
-
-> Lihat [Deklarasi Konten Per-Lokasi di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) untuk informasi lebih lanjut.
 
 - [Deklarasi Konten Per-Lokasi di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md)
 
@@ -424,7 +428,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 Menunjukkan lokasi kamus dan mengontrol cara sinkronisasinya dengan CMS:
 
@@ -447,17 +451,17 @@ Menunjukkan lokasi kamus dan mengontrol cara sinkronisasinya dengan CMS:
 
 #### `fill` (Fill)
 
-Instruksi untuk mengisi konten kamus secara otomatis dari sumber eksternal. Ini dapat dikonfigurasi secara global di `intlayer.config.ts` atau per kamus. Mendukung beberapa format:
+Mengisi konten kamus secara otomatis. Atur per kamus, atau secara global lewat `fill` pada aturan konten di `intlayer.config.ts`. Nilai yang didukung:
 
-- **`true`**: Mengaktifkan pengisian untuk semua lokasi
-- **`false`**: Menonaktifkan pengisian untuk semua lokasi
-- **`string`**: Jalur ke satu file atau template dengan variabel
-- **`object`**: Jalur file per lokasi
+- `true`: Isi semua locale
+- `false`: Nonaktifkan pengisian untuk semua locale
+- `string`: Path ke satu file, atau template dengan variabel
+- `object`: Path file per locale
 
 **Contoh:**
 
 ```jsonc
-// Menonaktifkan pengisian
+// Nonaktifkan pengisian
 {
   "fill": false
 }
@@ -469,7 +473,7 @@ Instruksi untuk mengisi konten kamus secara otomatis dari sumber eksternal. Ini 
 {
   "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// Konfigurasi per-lokasi yang detail
+// Konfigurasi per locale
 {
   "fill": {
     "en": "./translations/en/aboutPage.content.json",
@@ -485,13 +489,11 @@ Instruksi untuk mengisi konten kamus secara otomatis dari sumber eksternal. Ini 
 - `{{fileName}}` – Nama file (misal `example`)
 - `{{key}}` – Kunci kamus (misal `example`)
 
-> Lihat [Konfigurasi Auto-Fill di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) untuk informasi lebih lanjut.
-
 - [Konfigurasi Auto-Fill di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md)
 
 ##### `priority` (number)
 
-Menunjukkan prioritas kamus untuk penyelesaian konflik. Ketika beberapa kamus memiliki kunci yang sama, kamus dengan nomor prioritas tertinggi akan menimpa yang lain. Ini berguna untuk mengelola hierarki konten dan override.
+Jika beberapa kamus memakai key yang sama, yang menang adalah yang angka `priority`-nya paling tinggi. Gunakan untuk hierarki konten dan override.
 
 **Contoh:**
 
@@ -514,7 +516,7 @@ Menunjukkan prioritas kamus untuk penyelesaian konflik. Ketika beberapa kamus me
 
 #### `item` (angka)
 
-Digunakan bersama dengan Collections, bidang ini menentukan posisi item dalam koleksi. Ini memungkinkan Anda membangun koleksi terurut dari item yang dilokalkan yang dapat dipilih berdasarkan indeks saat runtime.
+Digunakan bersama dengan [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md), bidang ini menentukan posisi item dalam koleksi. Ini memungkinkan Anda membangun koleksi terurut dari item yang dilokalkan yang dapat dipilih berdasarkan indeks saat runtime. Nilainya berupa posisi (mulai dari 1) atau id string.
 
 - [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md)
 
@@ -531,13 +533,11 @@ Digunakan bersama dengan Collections, bidang ini menentukan posisi item dalam ko
 }
 ```
 
-> Lihat [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md) untuk informasi lebih lanjut.
-
 - [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md)
 
 #### `variant` (string)
 
-Digunakan bersama dengan Variants, bidang ini menentukan alternatif konten bernama. Ini memungkinkan Anda beralih di antara variasi yang berbeda dari kunci kamus yang sama saat runtime tanpa perubahan kode (misalnya, untuk pengujian A/B, spanduk musiman). Jika tidak disediakan, ini dianggap sebagai varian default.
+Digunakan bersama dengan [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md), bidang ini menentukan alternatif konten bernama. Ini memungkinkan Anda beralih di antara variasi yang berbeda dari kunci kamus yang sama saat runtime tanpa perubahan kode (misalnya, untuk pengujian A/B, spanduk musiman). Jika tidak disediakan, ini dianggap sebagai varian default. Nilainya berupa string, objek, atau array berisi keduanya.
 
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md)
 
@@ -554,15 +554,13 @@ Digunakan bersama dengan Variants, bidang ini menentukan alternatif konten berna
 }
 ```
 
-> Lihat [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md) untuk informasi lebih lanjut.
-
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md)
 
 ### Properti CMS
 
 #### `version` (string)
 
-Pengidentifikasi versi untuk kamus jarak jauh. Membantu melacak versi kamus yang sedang digunakan, sangat berguna saat bekerja dengan sistem manajemen konten jarak jauh.
+Versi kamus remote yang sedang dipakai. Berguna untuk melacaknya dengan sistem manajemen konten remote.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -629,8 +627,6 @@ multilingualContent: t({
 });
 ```
 
-> See [Konten Terjemahan (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md) for more information.
-
 - [Konten Terjemahan (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md)
 
 ### Konten Kondisi (`cond`)
@@ -646,27 +642,7 @@ conditionalContent: cond({
 });
 ```
 
-> See [Konten Kondisi (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/condition.md) for more information.
-
 - [Konten Kondisi (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/condition.md)
-
-### Konten Enumerasi (`enu`)
-
-Konten yang bervariasi berdasarkan nilai enumerasi:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "Permintaan Anda sedang menunggu",
-  approved: "Permintaan Anda telah disetujui",
-  rejected: "Permintaan Anda telah ditolak",
-});
-```
-
-> See [Konten Enumerasi (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md) for more information.
-
-- [Konten Enumerasi (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md)
 
 ### Plural Content (`plural`)
 
@@ -681,21 +657,33 @@ pluralContent: plural({
 });
 ```
 
-> See [Plural Content Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md) for more information.
-
 - [Plural Content Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
+
+### Konten Enumerasi (`enu`)
+
+Konten yang bervariasi menurut angka:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "Tidak ada item",
+  "1": "Satu item",
+  ">1": "Beberapa item",
+});
+```
+
+- [Konten Enumerasi (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md)
 
 ### Konten Penyisipan (`insert`)
 
-Konten yang dapat disisipkan ke dalam konten lain:
+String dengan `{{placeholders}}` yang diisi saat runtime:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("Teks ini dapat disisipkan di mana saja");
+insertionContent: insert("Halo {{name}}!");
 ```
-
-> See [Konten Penyisipan (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md) for more information.
 
 - [Konten Penyisipan (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md)
 
@@ -709,8 +697,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> See [Konten Bersarang (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/nesting.md) for more information.
-
 - [Konten Bersarang (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/nesting.md)
 
 ### Konten Markdown (`md`)
@@ -718,14 +704,17 @@ nestedContent: nest("about-page");
 Konten teks kaya dalam format Markdown:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# Selamat Datang\n\nIni adalah teks **tebal** dengan [tautan](https://example.com)"
 );
-```
 
-> See [Konten Markdown (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md) for more information.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  id: md(file("./content.id.md")),
+});
+```
 
 - [Konten Markdown (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md)
 
@@ -746,8 +735,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> See [Konten HTML (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/html.md) for more information.
-
 - [Konten HTML (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/html.md)
 
 ### Konten Gender (`gender`)
@@ -763,8 +750,6 @@ genderContent: gender({
   fallback: "Mereka adalah seorang pengembang",
 });
 ```
-
-> See [Konten Gender (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md) for more information.
 
 - [Konten Gender (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)
 
@@ -785,8 +770,6 @@ selectContent: select({
 
 Gunakan `select` ketika penentu (discriminant) bukan berupa kuantitas (`enu`), bukan boolean (`cond`), dan bukan pula gender (`gender`). Utamakan fungsi ini daripada melakukan pengindeksan objek biasa menggunakan nilai saat runtime: kompilator Intlayer tidak dapat menyelesaikan akses yang dikomputasi secara dinamis tersebut.
 
-> See [Konten Berbasis Pilihan (`select`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md) for more information.
-
 - [Konten Berbasis Pilihan (`select`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md)
 
 ### Konten File (`file`)
@@ -798,8 +781,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> See [Konten File (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/file.md) for more information.
 
 - [Konten File (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/file.md)
 
@@ -1000,7 +981,7 @@ export default {
 
 ## Ekstensi File Konten
 
-Intlayer memungkinkan Anda untuk menyesuaikan ekstensi untuk file deklarasi konten Anda. Kustomisasi ini memberikan fleksibilitas dalam mengelola proyek berskala besar dan membantu menghindari konflik dengan modul lain.
+Anda bisa mengubah ekstensi file konten, misalnya untuk menghindari konflik dengan modul lain.
 
 ### Ekstensi Default
 
@@ -1014,33 +995,33 @@ Secara default, Intlayer memantau semua file dengan ekstensi berikut untuk dekla
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-Ekstensi default ini cocok untuk sebagian besar aplikasi. Namun, ketika Anda memiliki kebutuhan khusus, Anda dapat menentukan ekstensi kustom untuk menyederhanakan proses build dan mengurangi risiko konflik dengan komponen lain.
+Ekstensi default cocok untuk sebagian besar proyek. Untuk memakai yang lain, seperti `.i18n.ts`, deklarasikan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) di field `content` pada konfigurasi Intlayer.
 
-> Untuk menyesuaikan ekstensi file yang digunakan Intlayer untuk mengidentifikasi file deklarasi konten, Anda dapat menentukan ekstensi tersebut dalam file konfigurasi Intlayer. Pendekatan ini bermanfaat untuk proyek skala besar di mana membatasi cakupan proses pemantauan meningkatkan performa build.
+> Pada proyek besar, batasi apa yang dibaca Intlayer dengan `exclude` pada aturan untuk meningkatkan performa build.
 
 ## Konsep Lanjutan
 
 ### Penggabungan Kamus
 
-Ketika beberapa kamus memiliki kunci yang sama, Intlayer secara otomatis menggabungkannya. Perilaku penggabungan tergantung pada beberapa faktor:
+Kamus dengan key yang sama digabungkan otomatis. Konflik diselesaikan dengan urutan ini:
 
-- **Prioritas**: Kamus dengan nilai `priority` lebih tinggi akan menimpa yang memiliki nilai lebih rendah
-- **Auto-fill vs Base**: Kamus dasar (base) menimpa kamus yang diisi otomatis (auto-filled)
-- **Lokasi**: Kamus lokal menimpa kamus jarak jauh (remote) (ketika prioritas sama)
+- Auto-fill vs Base: Kamus dasar (base) menimpa kamus yang diisi otomatis (auto-filled)
+- Prioritas: Kamus dengan nilai `priority` lebih tinggi akan menimpa yang memiliki nilai lebih rendah
+- Lokasi: secara default, kamus lokal menimpa kamus remote (lihat `studio.dictionaryPriorityStrategy`)
 
 ### Keamanan Tipe (Type Safety)
 
 Intlayer menyediakan dukungan penuh TypeScript untuk file konten:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // Definisikan tipe konten Anda
 interface WelcomePageContent {
   hero: {
@@ -1064,6 +1045,7 @@ export default {
       subtitle: "Bangun aplikasi luar biasa",
       cta: "Mulai",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1072,9 +1054,7 @@ export default {
 
 Anda dapat dengan mudah mengimbrikasikan fungsi ke dalam fungsi lain.
 
-Contoh:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1180,17 +1160,17 @@ export default {
 
 ### Praktik Terbaik
 
-1. **Konvensi Penamaan**:
+1. Konvensi Penamaan:
    - Gunakan kebab-case untuk kunci kamus (`"about-page-meta"`)
    - Kelompokkan konten terkait di bawah prefix kunci yang sama
 
-2. **Organisasi Konten**:
+2. Organisasi Konten:
    - Simpan konten terkait bersama dalam kamus yang sama
    - Gunakan objek bersarang untuk mengatur struktur konten yang kompleks
    - Manfaatkan tag untuk kategorisasi
    - Gunakan `fill` untuk mengisi terjemahan yang hilang secara otomatis
 
-3. **Performa**:
+3. Performa:
    - Sesuaikan konfigurasi konten untuk membatasi cakupan file yang dipantau
    - Gunakan kamus langsung hanya ketika pembaruan waktu nyata diperlukan, (misalnya A/B testing, dll.)
    - Pastikan plugin transformasi build (`@intlayer/swc`, atau `@intlayer/babel`) diaktifkan untuk mengoptimalkan kamus saat build time

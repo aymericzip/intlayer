@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "加载优化 - 无需等待即可渲染动态翻译"
 description: "了解 Intlayer 如何提前加载动态字典，让页面在首次加载、客户端导航和切换语言时立即显示文本，无需加载占位内容。"
@@ -86,6 +86,8 @@ author: aymericzip
 | **切换 locale**            | 必须下载新 locale 的字典，才能更新文本。                                                                |
 
 加载优化消除前两种等待，并尽可能缩短第三种。
+
+![没有加载优化时，词典在组件渲染之后才下载，期间显示 fallback。启用后，词典与路由的 JavaScript 同时下载，不显示 fallback](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Intlayer 做了什么
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-浏览器与路由代码并行下载这些 chunk，而不是等路由代码运行后才发现它们。水合读取字典时，字典已经就绪：没有额外的往返，也没有 fallback。这不会给浏览器 bundle 增加任何 JavaScript；只在 HTML 中为每个 chunk 添加一个标签。
+浏览器将它们与路由代码并行下载，hydration 时已经就绪：没有额外的 round trip，也没有 fallback。代价是每个 chunk 一个 HTML 标签，浏览器端不增加 JavaScript。
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ export const getRouter = () =>
 
 浏览器与页面 JavaScript 一起下载这些 chunk，因此水合无需等待。
 
-**客户端导航。** Nuxt 和 SolidStart 通过 `import()` 加载每个页面，Intlayer 会包装该调用，因此页面在字典就绪后才渲染。React Router 由自身运行时加载路由模块：字典在路由模块运行时才被请求，导航因此多一次往返。在此期间，React Router 会保留上一页面的显示，因此不会出现 fallback。
+**客户端导航。** Nuxt 和 SolidStart 通过由 Intlayer 包装的 `import()` 加载每个页面，因此页面带着词典一起渲染。React Router 从自身的 runtime 加载路由模块，所以要等路由模块执行时才请求词典。这会多出一次 round trip，期间屏幕上保留上一个页面：没有 fallback。
 
 > Astro 先构建服务端再构建客户端，服务端无法得知客户端 chunk 的名称：其页面仍按原方式水合，在 island 代码运行后才下载字典。SvelteKit 目前还没有服务端声明机制，但其页面会在水合前等待字典：这会多一次往返，文本则始终保留在屏幕上。
 
@@ -316,7 +318,7 @@ Next.js 会等待下一页的模块就绪再显示页面，预取时也一样。
 
 脚本仅包含页面实际读取的当前 locale 内容。服务端组件读取的字典不包含在内，因为文本已在 HTML 中。节省的是请求，而非字节数。
 
-> 在 Next.js 14 和 15 中，这些优化需要 webpack。从 Next.js 16 起，Turbopack 才支持 Intlayer 所依赖的仅浏览器规则。
+> 这些优化需要使用 webpack 的 Next.js 15，或使用 webpack 或 Turbopack 的 Next.js 16。Next.js 14 以及使用 Turbopack 的 Next.js 15 无法获得其中任何一项。
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Next.js 会等待下一页的模块就绪再显示页面，预取时也一样。
 | **SolidStart**                                           |  ✅  |    ✅    |        ✅        |  ✅（chunk 预加载）  |
 | **Astro**                                                |  ✅  |    ✅    |        ➖        |          ❌          |
 | **Next.js 16**（Turbopack 和 webpack）                   |  ➖  |    ✅    |        ✅        | ✅（内容在 HTML 中） |
-| **Next.js 14 和 15**（webpack）                          |  ➖  |    ✅    |        ✅        | ✅（内容在 HTML 中） |
-| **Next.js 14 和 15**（Turbopack）                        |  ➖  |    ❌    |        ❌        |          ❌          |
+| **Next.js 15**（webpack）                                |  ➖  |    ✅    |        ✅        | ✅（内容在 HTML 中） |
+| **Next.js 14**，以及使用 Turbopack 的 **15**             |  ➖  |    ❌    |        ❌        |          ❌          |
 
 - ➖：不适用。Vite 单页应用没有服务端渲染，Astro 站点在完整页面之间跳转，Next.js 自行分组 chunk。
 - SvelteKit 拥有 **Vite** 选项卡中的构建优化，其页面在字典进入内存后水合。所需时间尚未测量。
@@ -361,7 +363,7 @@ Vite 服务端框架的水合在 HTTP/2 下测量。动态模式的运行时开�
 
 Intlayer 不会提前加载其他 locale。大多数访客从不切换语言。预加载所有 locale 会抵消动态模式的主要优势：只下载访客的 locale。
 
-在 Next.js 中，服务端传输的旧 locale 内容仍留在 HTML 中，但切换后不会显示。每个传输的字典按键**和** locale 存储（`about-page.fr`、`about-page.es`），因此西班牙语组件只读取西班牙语内容。
+在 Next.js 上，为上一个 locale 传输的内容仍留在 HTML 中，但永远不会显示：每个词典按键**和** locale 存储（`about-page.fr`、`about-page.es`），因此西班牙语组件只读取西班牙语内容。
 
 ## 最佳实践
 
@@ -392,7 +394,7 @@ Intlayer 不会提前加载其他 locale。大多数访客从不切换语言。�
 </Question>
 <Question title="为什么我的 Nuxt 或 TanStack Start 页面在首次加载时仍会请求字典？">
 
-因为服务端只声明字典，而不发送其内容：浏览器仍会下载它们，但与页面 JavaScript 同时进行，因此水合无需等待。若要像 Next.js 那样在 HTML 中发送内容，服务端需要持有浏览器读取的那个确切 chunk，而 Vite 服务端构建读取的是完整字典。
+服务器只是预告它们，并不发送内容。它们与页面的 JavaScript 同时下载，因此 hydration 不需要等待。若像 Next.js 那样在 HTML 中发送内容，服务器就必须持有与浏览器读取的完全相同的 chunk，而 Vite 的服务端 build 读取的是完整词典。
 
 </Question>
 <Question title="这与 `getStaticProps` 一样吗？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## Genel Bakış
 
-Intlayer'ın arkasındaki ana fikir, bileşen başına içerik yönetimini benimsemektir. Yani Intlayer'ın arkasındaki fikir, içeriğinizi kod tabanınızın herhangi bir yerinde, bileşeninizle aynı dizinde bildirmenize izin vermektir.
+Intlayer içeriği bileşen bazında yönetir: içeriği codebase'inizin istediğiniz yerinde, örneğin onu kullanan bileşenin yanında tanımlayabilirsiniz.
 
 ```bash
 .
@@ -48,41 +48,39 @@ Intlayer'ın arkasındaki ana fikir, bileşen başına içerik yönetimini benim
         └── index.tsx
 ```
 
-Bunu yapmak için, Intlayer'ın rolü projenizde bulunan tüm farklı formatlardaki `içerik bildirim dosyalarını` bulmak ve ardından onlardan `sözlükleri` oluşturmaktır.
+Intlayer, formatı ne olursa olsun tüm `içerik bildirim dosyalarınızı` bulur ve bunlardan `sözlükler` üretir. Bu iki adımda olur:
 
-Yani iki ana adım vardır:
-
-- Sözlüklerin inşası adımı
+- Build adımı
 - Yorumlama adımı
+
+![Intlayer build akışı: içerik dosyaları .intlayer klasörüne derlenir, uygulamanız bunu useIntlayer ile okur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
 
 ### Sözlüklerin inşası adımı
 
-İnşa adımı üç şekilde yapılabilir:
+Build üç şekilde çalıştırılabilir:
 
-- CLI ile `npx intlayer build` kullanarak
-- [vscode uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) kullanarak
-- [`vite-intlayer` paketi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/exports.md) gibi uygulama eklentileri veya [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md) için eşdeğerleri kullanarak. Bu eklentilerden birini kullandığınızda, Intlayer uygulamanızı başlattığınızda (dev) veya oluşturduğunuzda (prod) sözlüklerinizi otomatik olarak oluşturacaktır.
+- CLI ile, `npx intlayer build`
+- [VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) ile
+- [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/exports.md) gibi bir uygulama plugin'i veya [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md) karşılığı ile. Uygulamanız başlarken (dev) veya build edilirken (prod) sözlüklerinizi oluşturur.
 
-1. İçerik dosyalarının bildirimi
-   - İçerik dosyaları TypeScript, ECMAScript, CommonJS veya JSON gibi çeşitli formatlarda tanımlanabilir.
-   - İçerik dosyaları projenin her yerinde tanımlanabilir, bu da daha iyi bakım ve ölçeklenebilirlik sağlar. İçerik dosyaları için dosya uzantısı kurallarına uymak önemlidir. Bu uzantı varsayılan olarak `*.content.{js|cjs|mjs|ts|tsx|json}`'dur, ancak [konfigürasyon dosyasında](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) değiştirilebilir.
+1. İçerik dosyalarının tanımlanması
+   - Desteklenen formatlar arasında TypeScript, JavaScript (ESM veya CommonJS), JSON, YAML ve Markdown bulunur.
+   - Dosyalar projenin herhangi bir yerinde olabilir. Varsayılan olarak `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}` şeklinde adlandırılır. [Yapılandırma dosyasındaki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) hangi dosyaların okunacağını değiştirir.
 
-2. `Sözlüklerin` oluşturulması
-   - Sözlükler içerik dosyalarından oluşturulur. Varsayılan olarak, Intlayer sözlükleri projenin `.intlayer/dictionaries` dizininde oluşturulur.
-   - Bu sözlükler, tüm ihtiyaçlara uymak ve uygulamanın performansını optimize etmek için farklı formatlarda oluşturulur.
+2. `Sözlüklerin` üretilmesi
+   - Sözlükler içerik dosyalarından, varsayılan olarak `.intlayer/dictionary` içine üretilir.
+   - Her ihtiyacı karşılamak ve performansı optimize etmek için birkaç formatta üretilirler.
 
-3. Sözlük türlerinin oluşturulması
+3. Sözlük tiplerinin üretilmesi
 
-`Sözlüklerinize` dayanarak, Intlayer onları uygulamanızda kullanılabilir hale getirmek için türler oluşturacaktır.
+Intlayer, uygulamanızın sözlükleri kullanabilmesi için bunlardan tipler üretir.
 
-- Sözlük türleri Intlayer `içerik bildirim dosyalarından` oluşturulur. Varsayılan olarak, Intlayer sözlük türleri projenin `.intlayer/types` dizininde oluşturulur.
-
-- Intlayer [modül genişletmesi](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), Intlayer için ek türler tanımlamanızı sağlayan bir TypeScript özelliğidir. Bu, mevcut argümanları önererek veya gerekli argümanları belirterek geliştirme deneyimini kolaylaştırır.
-  Oluşturulan türler arasında, Intlayer sözlük türleri veya hatta dil konfigürasyon türleri `types/intlayer.d.ts` dosyasına eklenir ve diğer paketler tarafından kullanılır. Bunu yapmak için, `tsconfig.json` dosyasının projenin `types` dizinini içerecek şekilde yapılandırılması gerekir.
+- Tipler `içerik bildirim dosyalarınızdan` gelir ve varsayılan olarak `.intlayer/types` içine yazılır.
+- Bir TypeScript özelliği olan [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), Intlayer'ın kendi tiplerini genişletmesini sağlar; böylece editörünüz mevcut ve zorunlu argümanları önerir. Sözlük tipleri ve dil yapılandırma tipleri, diğer paketlerin kullandığı `types/intlayer.d.ts` dosyasına eklenir. `tsconfig.json` dosyanız `.intlayer/types` dizinini içermelidir.
 
 ### Sözlüklerin yorumlama adımı
 
-Intlayer kullanarak, uygulamanızda içeriğinize `useIntlayer` kancası kullanarak erişeceksiniz.
+Uygulamanızda içeriğinizi `useIntlayer` hook'u ile okuyun.
 
 ```tsx
 const MyComponent = () => {
@@ -91,57 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-Bu kanca yerel ayar algılamayı sizin için yönetecek ve mevcut yerel ayar için içeriği döndürecektir. Bu kancayı kullanarak, markdown'ı yorumlayabilir, çoğullaştırmayı yönetebilir ve daha fazlasını yapabilirsiniz.
+Hook dili algılar ve o dilin içeriğini döndürür. Ayrıca markdown yorumlar, çoğullamayı yönetir ve daha fazlasını yapar.
 
-> Intlayer'ın tüm özelliklerini görmek için [sözlük dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) okuyabilirsiniz.
+> Intlayer'ın tüm özellikleri için [sözlük dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) okuyun.
 
 - [sözlük dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 ## Uzak içerik
 
-Intlayer, içeriğinizi yerel olarak bildirmenize ve ardından Studio'ye dışa aktararak teknik olmayan ekibiniz tarafından düzenlenebilir hale getirmenize izin verir.
+İçeriği yerel olarak tanımlayıp, teknik olmayan ekibinizin düzenleyebilmesi için Studio'ya aktarabilirsiniz.
 
-Bu şekilde, kodunuz için Git ile yaptığınız şeye benzer şekilde Studio'den içeriği itip çekebilirsiniz.
+Kodda Git ile yaptığınız gibi, Studio ile uygulamanız arasında içerik push ve pull edersiniz.
 
-Studio'yi kullanarak dışa aktarılan sözlükler için, Intlayer uzak sözlükleri almak için temel bir getirme işlemi gerçekleştirir ve onları yerel olanlarınızla birleştirir. Projenizde yapılandırılmışsa, Intlayer uygulama başladığında (dev) / oluşturulduğunda (prod) Studio'den içeriğin getirilmesini otomatik olarak yönetir.
+Studio'ya taşınan sözlükler için Intlayer uzak sözlükleri getirir ve yerel sözlüklerinizle birleştirir. Projeniz buna göre yapılandırıldıysa bu işlem uygulama başlarken (dev) veya build edilirken (prod) yapılır.
 
 ## Görsel düzenleyici
 
-Intlayer ayrıca içeriğinizi görsel bir şekilde düzenlemenize izin veren bir görsel düzenleyici sağlar. Bu [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) harici `intlayer-editor` paketinde mevcuttur.
+Ayrı `intlayer-editor` paketinde gelen [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md), içeriği görsel olarak düzenlemenizi sağlar.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 
 ![visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- Sunucu, istemciden gelen isteklere yanıt veren ve uygulamanızın içeriğini, `sözlükleri` ve konfigürasyonu istemci tarafında erişilebilir hale getirmek için alan basit bir Express uygulamasıdır.
-- Öte yandan, istemci, içeriğinizle görsel bir arayüz kullanarak etkileşim kurmak için kullanılan bir React uygulamasıdır.
+- Sunucu bir Fastify uygulamasıdır. İstemcinin isteklerini yanıtlar ve uygulamanızın içeriğini (`dictionaries`, yapılandırma) istemci tarafında erişilebilir kılar.
+- İstemci, içeriğinizle görsel bir arayüz üzerinden etkileşmenizi sağlayan bir Preact uygulamasıdır.
 
-İçeriğinizi `useIntlayer` kullanarak çağırdığınızda ve düzenleyici etkinleştirildiğinde, dizelerinizi otomatik olarak `IntlayerNode` adlı bir Proxy nesnesi ile sarar. Bu düğüm, görsel düzenleyici arayüzünü içeren sarılmış bir iframe ile iletişim kurmak için `window.postMessage` kullanır.
-Düzenleyici tarafında, düzenleyici bu mesajları dinler ve içeriğinizle gerçek etkileşimi simüle eder, böylece metni doğrudan uygulamanızın bağlamında düzenlemenizi sağlar.
+Düzenleyici etkinken `useIntlayer` her string'i bir `IntlayerNode` ile sarar. Bu node, uygulamanızı bir iframe içinde gösteren görsel düzenleyiciyle `window.postMessage` üzerinden haberleşir. Düzenleyici bu mesajları dinler ve içeriğinizle gerçek etkileşimi simüle eder; böylece metni uygulamanızın bağlamında düzenlersiniz.
 
 ## Uygulama inşası optimizasyonu
 
-Uygulamanızın bundle boyutunu optimize etmek için, Intlayer uygulama inşanızı optimize etmek için iki eklenti sağlar: `@intlayer/babel` ve `@intlayer/swc` eklentileri.
+Bundle boyutunu iki plugin küçültür: `@intlayer/babel` ve `@intlayer/swc`.
 
-Babel ve SWC eklentileri, uygulamanızın Soyut Sözdizimi Ağacını (AST) analiz ederek Intlayer fonksiyon çağrılarını optimize edilmiş kodla değiştirerek çalışır. Bu süreç, üretimde son paketi daha hafif hale getirir, çünkü sadece gerçekten kullanılan sözlüklerin içe aktarıldığından emin olur, parçalama işlemini optimize eder ve bundle boyutunu azaltır.
+Uygulamanızın Abstract Syntax Tree'sini (AST) analiz eder ve Intlayer fonksiyon çağrılarını optimize edilmiş kodla değiştirirler. Böylece production bundle'ları yalnızca kullanılan sözlükleri daha iyi chunking ile içe aktarır.
 
-Geliştirme modunda, Intlayer geliştirme deneyimini basitleştirmek için sözlükler için merkezi bir statik içe aktarma kullanır.
+Geliştirme modunda Intlayer sözlükleri merkezi ve statik olarak içe aktarır; bu da geliştirme deneyimini sade tutar.
 
-[Konfigürasyonda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) `importMode = "dynamic"` seçeneğini etkinleştirerek, Intlayer sözlükleri yüklemek için dinamik içe aktarmayı kullanacaktır. Bu seçenek, uygulama işlenirken eşzamansız işlemeyi önlemek için varsayılan olarak devre dışıdır.
+Sözlükleri dinamik import ile yüklemek için [yapılandırmanızın](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) `dictionary` bölümünde `importMode = "dynamic"` ayarlayın. Render sırasında asenkron işlemden kaçınmak için varsayılan olarak kapalıdır.
 
 - [Konfigürasyonda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
-> `@intlayer/babel` varsayılan olarak `vite-intlayer` paketinde mevcuttur,
+> `@intlayer/babel`, `vite-intlayer` içinde varsayılan olarak bulunur.
 
-> `@intlayer/swc` Next.js'te SWC eklentileri hala deneysel olduğu için varsayılan olarak `next-intlayer` paketinde yüklü değildir.
+> SWC plugin'leri Next.js üzerinde hâlâ deneysel olduğu için `@intlayer/swc`, `next-intlayer` ile varsayılan olarak kurulmaz.
 
-Uygulamanızın inşasını nasıl yapılandıracağınızı görmek için [konfigürasyon dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) okuyabilirsiniz.
+Build yapılandırması için [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 - [konfigürasyon dokümantasyonunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 ## Paketler
 
-Intlayer, çeviri sürecinde belirli bir rolü olan birkaç paketten oluşur. İşte bu paketin yapısının grafiksel bir temsili:
+Intlayer, her biri çeviri sürecinde kendi rolüne sahip birkaç paketten oluşur. Bu paketlerin grafiksel gösterimi:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -443,12 +440,11 @@ Intlayer'a özellik ekleyen veya bundle'ınızı optimize eden isteğe bağlı p
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-`intlayer-editor` paketi, görsel düzenleyicinin kullanımına izin vermek için kullanılır. Bu paket, isteğe bağlıdır ve uygulamalarda yüklenebilir ve `react-intlayer` paketi tarafından kullanılacaktır.
-İki bölümden oluşur: sunucu ve istemci.
+İsteğe bağlı `intlayer-editor` paketi, örneğin `react-intlayer` ile görsel düzenleyiciyi etkinleştirir. İki bölümden oluşur: sunucu ve istemci.
 
-İstemci, `react-intlayer` tarafından kullanılacak UI öğelerini içerir.
+İstemci, uygulamanızın bağlandığı düzenleyici arayüzüdür.
 
-Sunucu, Express tabanlıdır ve görsel düzenleyici isteklerini almak ve içerik dosyalarını yönetmek veya değiştirmek için kullanılır.
+Fastify üzerine kurulu sunucu, düzenleyicinin isteklerini alır ve içerik dosyalarını yönetir veya değiştirir.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -534,8 +530,9 @@ Evet, iki yol mevcuttur. [i18next geçiş kılavuzu](https://github.com/aymericz
 </Question>
 <Question title="Mevcut JSON çeviri dosyalarımı koruyabilir miyim?">
 
-Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md), `/messages/{locale}/{namespace}.json` dosyalarınızı doğruluk kaynağı olarak tutar ve her iki yönde Intlayer sözlükleri üretir. [sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) gettext katalogları için aynısını yapar ve [yerel başına dosyalar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md), yerelleri tek bir dosyada gruplamak yerine içeriği dile göre ayırmanıza olanak tanır.
+Evet. Onları [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın; `/messages/{locale}/{namespace}.json` dosyalarınız tek doğruluk kaynağı olarak kalır. [JSON senkronizasyon plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) ve gettext katalogları için [PO senkronizasyon plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) hâlâ çalışır ancak v10'da kullanımdan kaldırılmaya işaretlenmiştir. [Dil başına dosyalar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md), dilleri tek dosyada toplamak yerine içeriği dile göre bölmenizi sağlar.
 
+- [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
 - [sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)
 - [yerel başına dosyalar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md)
@@ -570,7 +567,7 @@ Oluşturulan çıktıdır: derlenmiş sözlükler ve üretilen TypeScript tipler
 </Question>
 <Question title="Aktif yerel nasıl belirlenir?">
 
-`routing.storage` içinde listelenen kaynaklardan sırasıyla: `routing.mode` kullanıyorsa URL ön eki, ardından çerez, ardından `Accept-Language` başlığı ve son olarak varsayılan diliniz. Kullanıcının açıkça seçtiği dil kalıcı olarak saklanır, böylece bir sonraki ziyarette de korunur. [Yapılandırma referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+Önce, `routing.mode` kullanıyorsa URL ön eki gelir. Ardından `routing.storage` kaynaklarında saklanan dil (varsayılan olarak çerez), sonra `Accept-Language` başlığı ve son olarak varsayılan diliniz. Kullanıcının açıkça seçtiği dil kalıcı olarak saklanır, böylece bir sonraki ziyarette de korunur. [Yapılandırma referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 - [Yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 

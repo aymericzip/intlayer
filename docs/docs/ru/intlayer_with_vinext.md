@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Полное руководство по переводу приложения Next.js на Vite"
 description: "Настройте Intlayer с vinext, API Next.js поверх Vite: маршрутизация по локали через proxy.ts, Server и Client Components, локализованные метаданные, sitemap и деплой на Cloudflare Workers."
 keywords:
@@ -45,7 +45,7 @@ Intlayer встраивается в эту связку двумя пакета
 
 ## Почему Intlayer, а не альтернативы?
 
-По сравнению с решениями вроде `next-intl` или `i18next`, Intlayer поставляется со встроенными оптимизациями:
+Чем Intlayer отличается от `next-intl` и `i18next`:
 
 <AccordionGroup>
 <Accordion header="Создан для API Next.js, на Vite">
@@ -55,7 +55,7 @@ Intlayer встраивается в эту связку двумя пакета
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных JSON-файлов на страницы загружайте только нужный контент. Плагин Vite заменяет каждый вызов `useIntlayer` теми записями, которые компонент действительно использует, что **уменьшает размер бандла и страниц до 50 %**.
+Страница загружает только контент, который используют её компоненты, а не целый файл JSON. Плагин Vite заменяет каждый вызов `useIntlayer` теми записями, которые компонент действительно использует.
 
 </Accordion>
 <Accordion header="Удобство поддержки">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > Сегмент `[locale]` содержит локаль: `/en-US/about` разрешается в `en-US`, `/fr/about` в `fr`. Прежний `src/app/page.tsx` больше не используется и может быть удалён. Прокси (шаг 7) отдаёт локаль по умолчанию в корне.
 
-> `generateStaticParams` заставляет vinext пререндерить каждую страницу для каждой локали. vinext также применяет `dynamicParams`, поэтому неизвестная локаль возвращает 404, если задать `export const dynamicParams = false`.
+> `generateStaticParams` перечисляет локали сегмента `[locale]`. Чтобы пререндерить эти страницы, задайте `vinext({ prerender: { routes: "*" } })` в `vite.config.ts`. vinext также применяет `dynamicParams`, поэтому неизвестная локаль возвращает 404, если задать `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="Без локали в пути" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayer использует расширение модулей (module augmen
 
 - [Документация расширения](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
 
+![F12 на useIntlayer в Home.tsx открывает файл контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Что дальше
 
 Добавьте [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) или вынесите контент во внешнюю [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
 - [Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Часто задаваемые вопросы
 

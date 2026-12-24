@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Cara kerja Intlayer: gambaran arsitektur"
 description: Pelajari bagaimana Intlayer beroperasi secara internal. Pahami arsitektur dan komponen yang membuat Intlayer kuat.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## Ikhtisar
 
-Ide utama di balik Intlayer adalah mengadopsi manajemen konten per-komponen. Jadi ide di balik Intlayer adalah memungkinkan Anda untuk mendeklarasikan konten Anda di mana saja dalam codebase Anda, misalnya di direktori yang sama dengan komponen Anda.
+Intlayer mengelola konten per komponen: Anda dapat mendeklarasikannya di mana saja dalam codebase, misalnya di samping komponen yang memakainya.
 
 ```bash
 .
@@ -48,41 +48,39 @@ Ide utama di balik Intlayer adalah mengadopsi manajemen konten per-komponen. Jad
         └── index.tsx
 ```
 
-Untuk melakukan itu, peran Intlayer adalah menemukan semua `file deklarasi konten` Anda, dalam berbagai format yang ada di proyek Anda, dan kemudian akan menghasilkan `kamus` dari file-file tersebut.
-
-Jadi ada dua langkah utama:
+Intlayer menemukan semua `file deklarasi konten` Anda, apa pun formatnya, lalu menghasilkan `kamus` darinya. Prosesnya dua langkah:
 
 - Langkah build
 - Langkah interpretasi
 
+![Alur build Intlayer: file konten dikompilasi ke folder .intlayer, yang dibaca aplikasi Anda dengan useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
+
 ### Langkah build kamus
 
-Langkah build dapat dilakukan dengan tiga cara:
+Build dapat dijalankan dengan tiga cara:
 
-- menggunakan CLI dengan `npx intlayer build`
-- menggunakan [ekstensi vscode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
-- menggunakan plugin aplikasi seperti paket [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/exports.md), atau yang setara untuk [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/next-intlayer/exports.md). Ketika Anda menggunakan salah satu plugin tersebut, Intlayer akan secara otomatis membangun kamus Anda saat Anda memulai (dev) atau membangun (prod) aplikasi Anda.
+- CLI, dengan `npx intlayer build`
+- [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
+- plugin aplikasi seperti [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/exports.md), atau padanannya untuk [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/next-intlayer/exports.md). Plugin membangun kamus saat aplikasi dimulai (dev) atau di-build (prod).
 
 1. Deklarasi file konten
-   - File konten dapat didefinisikan dalam berbagai format, seperti TypeScript, ECMAScript, CommonJS, atau JSON.
-   - File konten dapat didefinisikan di mana saja dalam proyek, yang memungkinkan pemeliharaan dan skalabilitas yang lebih baik. Penting untuk menghormati konvensi ekstensi file untuk file konten. Ekstensi ini secara default adalah `*.content.{js|cjs|mjs|ts|tsx|json}`, tetapi dapat diubah dalam [file konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+   - Formatnya meliputi TypeScript, JavaScript (ESM atau CommonJS), JSON, YAML, dan Markdown.
+   - File bisa berada di mana saja dalam proyek. Secara default namanya `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`. [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dalam [file konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) mengubah file mana yang dibaca.
 
-2. Generasi `dictionaries`
-   - Kamus dihasilkan dari file konten. Secara default, kamus Intlayer dihasilkan di direktori `.intlayer/dictionaries` dalam proyek.
-   - Kamus tersebut dihasilkan dalam berbagai format untuk memenuhi semua kebutuhan dan mengoptimalkan kinerja aplikasi.
+2. Pembuatan `kamus`
+   - Kamus dihasilkan dari file konten, secara default di `.intlayer/dictionary`.
+   - Kamus dikeluarkan dalam beberapa format untuk memenuhi semua kebutuhan dan mengoptimalkan performa.
 
-3. Generasi tipe kamus
+3. Pembuatan tipe kamus
 
-Berdasarkan `dictionaries` Anda, Intlayer akan menghasilkan tipe untuk membuatnya dapat digunakan dalam aplikasi Anda.
+Dari kamus Anda, Intlayer menghasilkan tipe agar aplikasi dapat memakainya.
 
-- Tipe kamus dihasilkan dari `content declaration files` Intlayer. Secara default, tipe kamus Intlayer dihasilkan di direktori `.intlayer/types` dalam proyek.
-
-- Intlayer [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) adalah fitur TypeScript yang memungkinkan Anda mendefinisikan tipe tambahan untuk Intlayer. Ini membuat pengalaman pengembangan lebih mudah dengan menyarankan argumen yang tersedia atau argumen yang diperlukan.
-  Di antara tipe yang dihasilkan, tipe kamus Intlayer atau bahkan tipe konfigurasi bahasa ditambahkan ke file `types/intlayer.d.ts`, dan digunakan oleh paket lain. Untuk melakukan ini, perlu agar file `tsconfig.json` dikonfigurasi untuk menyertakan direktori `types` dari proyek.
+- Tipe berasal dari `file deklarasi konten` Anda dan secara default ditulis ke `.intlayer/types`.
+- [Module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), fitur TypeScript, memungkinkan Intlayer memperluas tipenya sendiri, sehingga editor menyarankan argumen yang tersedia dan wajib. Tipe kamus dan tipe konfigurasi bahasa masuk ke `types/intlayer.d.ts`, yang dipakai paket lain. `tsconfig.json` Anda harus menyertakan direktori `.intlayer/types`.
 
 ### Langkah interpretasi kamus
 
-Dengan menggunakan Intlayer, Anda akan mengakses konten Anda dalam aplikasi menggunakan hook `useIntlayer`.
+Di aplikasi, baca konten Anda dengan hook `useIntlayer`.
 
 ```tsx
 const MyComponent = () => {
@@ -91,57 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-Hook ini akan mengelola deteksi locale untuk Anda dan akan mengembalikan konten untuk locale saat ini. Dengan menggunakan hook ini, Anda juga dapat menginterpretasikan markdown, mengelola pluralisasi, dan lainnya.
+Hook ini mendeteksi locale dan mengembalikan konten yang sesuai. Ia juga menginterpretasikan markdown, menangani pluralisasi, dan lainnya.
 
-> Untuk melihat semua fitur Intlayer, Anda dapat membaca [dokumentasi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
+> Untuk semua fitur Intlayer, baca [dokumentasi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
 
 - [dokumentasi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 ## Konten Jarak Jauh
 
-Intlayer memungkinkan Anda untuk mendeklarasikan konten secara lokal, dan kemudian mengekspornya ke Studio agar dapat diedit oleh tim non-teknis Anda.
+Anda dapat mendeklarasikan konten secara lokal, lalu mengekspornya ke Studio agar tim non-teknis bisa mengeditnya.
 
-Jadi Anda akan dapat mendorong dan menarik konten dari Studio ke aplikasi Anda, dengan cara yang mirip seperti yang Anda lakukan dengan Git untuk kode Anda.
+Anda melakukan push dan pull konten antara Studio dan aplikasi, seperti memakai Git untuk kode.
 
-Untuk kamus yang dieksternalisasi menggunakan Studio, Intlayer melakukan operasi fetch dasar untuk mengambil kamus jarak jauh dan menggabungkannya dengan kamus lokal Anda. Jika dikonfigurasi pada proyek Anda, Intlayer akan secara otomatis mengelola pengambilan konten dari Studio saat aplikasi dimulai (dev) / dibangun (prod).
+Untuk kamus yang dieksternalkan ke Studio, Intlayer mengambil kamus jarak jauh dan menggabungkannya dengan kamus lokal Anda. Jika proyek dikonfigurasi demikian, ini terjadi saat aplikasi dimulai (dev) atau di-build (prod).
 
 ## Editor Visual
 
-Intlayer juga menyediakan editor visual untuk memungkinkan Anda mengedit konten Anda secara visual. [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) ini tersedia dalam paket eksternal `intlayer-editor`.
+[Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md), yang tersedia di paket terpisah `intlayer-editor`, memungkinkan Anda mengedit konten secara visual.
 
 - [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
 ![editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- Server adalah aplikasi Express sederhana yang mendengarkan permintaan dari klien dan mengambil konten aplikasi Anda, seperti `dictionaries` dan konfigurasi untuk membuatnya dapat diakses di sisi klien.
-- Di sisi lain, klien adalah aplikasi React yang digunakan untuk berinteraksi dengan konten Anda menggunakan antarmuka visual.
+- Server adalah aplikasi Fastify. Ia menjawab permintaan klien dan membuat konten aplikasi Anda (`dictionaries`, konfigurasi) dapat diakses di sisi klien.
+- Klien adalah aplikasi Preact untuk berinteraksi dengan konten lewat antarmuka visual.
 
-Ketika Anda memanggil konten Anda menggunakan `useIntlayer` dan editor diaktifkan, secara otomatis akan membungkus string Anda dengan objek Proxy bernama `IntlayerNode`. Node ini menggunakan `window.postMessage` untuk berkomunikasi dengan iframe yang dibungkus yang berisi antarmuka editor visual.
-Di sisi editor, editor mendengarkan pesan-pesan ini dan mensimulasikan interaksi nyata dengan konten Anda, memungkinkan Anda mengedit teks langsung dalam konteks aplikasi Anda.
+Saat editor aktif, `useIntlayer` membungkus setiap string dalam `IntlayerNode`. Node ini berkomunikasi lewat `window.postMessage` dengan editor visual, yang menampilkan aplikasi Anda dalam iframe. Editor mendengarkan pesan tersebut dan menyimulasikan interaksi nyata dengan konten, sehingga Anda mengedit teks dalam konteks aplikasi.
 
 ## Optimasi build aplikasi
 
-Untuk mengoptimalkan ukuran bundle aplikasi Anda, Intlayer menyediakan dua plugin untuk mengoptimalkan build aplikasi Anda: plugin `@intlayer/babel` dan `@intlayer/swc`.
+Dua plugin memperkecil ukuran bundle: `@intlayer/babel` dan `@intlayer/swc`.
 
-Plugin Babel dan SWC bekerja dengan menganalisis Abstract Syntax Tree (AST) aplikasi Anda untuk menggantikan pemanggilan fungsi Intlayer dengan kode yang dioptimalkan. Proses ini membuat bundle akhir Anda lebih ringan di produksi dengan memastikan hanya kamus yang benar-benar digunakan yang diimpor, mengoptimalkan chunking dan mengurangi ukuran bundle.
+Keduanya menganalisis Abstract Syntax Tree (AST) aplikasi dan mengganti pemanggilan fungsi Intlayer dengan kode yang dioptimalkan. Bundle produksi lalu hanya mengimpor kamus yang dipakai, dengan chunking lebih baik.
 
-Dalam mode pengembangan, Intlayer menggunakan impor statis terpusat untuk kamus guna menyederhanakan pengalaman pengembangan.
+Dalam mode development, Intlayer mengimpor kamus secara statis dari satu tempat terpusat, sehingga pengalaman development tetap sederhana.
 
-Dengan mengaktifkan opsi `importMode = "dynamic"` dalam [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md), Intlayer akan menggunakan impor dinamis untuk memuat kamus. Opsi ini dinonaktifkan secara default untuk menghindari pemrosesan async saat merender aplikasi.
+Setel `importMode = "dynamic"` di bagian `dictionary` pada [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk memuat kamus dengan dynamic import. Opsi ini nonaktif secara default, untuk menghindari pemrosesan async saat rendering.
 
 - [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
-> `@intlayer/babel` tersedia secara default pada paket `vite-intlayer`,
+> `@intlayer/babel` tersedia secara default di `vite-intlayer`.
 
-> `@intlayer/swc` tidak terpasang secara default pada paket `next-intlayer` karena plugin SWC masih bersifat eksperimental di Next.js.
+> `@intlayer/swc` tidak terpasang secara default bersama `next-intlayer`, karena plugin SWC masih eksperimental di Next.js.
 
-Untuk melihat cara mengonfigurasi build aplikasi Anda, Anda dapat membaca [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+Untuk mengonfigurasi build, lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 ## Paket
 
-Intlayer terdiri dari beberapa paket, masing-masing dengan peran spesifik dalam proses terjemahan. Berikut adalah representasi grafis dari struktur paket ini:
+Intlayer terdiri dari beberapa paket, masing-masing dengan perannya dalam proses penerjemahan. Berikut representasi grafis paket-paket tersebut:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -443,12 +440,11 @@ Paket opsional yang menambahkan fitur ke Intlayer atau mengoptimalkan bundle And
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-Paket `intlayer-editor` digunakan untuk memungkinkan penggunaan editor visual. Paket ini bersifat opsional, dapat diinstal dalam aplikasi, dan akan digunakan oleh paket `react-intlayer`.
-Paket ini terdiri dari dua bagian: server dan klien.
+Paket opsional `intlayer-editor` mengaktifkan editor visual, misalnya dengan `react-intlayer`. Paket ini terdiri dari dua bagian: server dan klien.
 
-Klien berisi elemen UI yang akan digunakan oleh `react-intlayer`.
+Klien adalah antarmuka editor, tempat aplikasi Anda terhubung.
 
-Server, yang berbasis Express, digunakan untuk menerima permintaan editor visual dan mengelola atau memodifikasi file konten.
+Server berbasis Fastify menerima permintaan editor serta mengelola atau mengubah file konten.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -534,8 +530,9 @@ Ya, dan ada dua jalur. Anda dapat memigrasikan konten secara bertahap dengan [pa
 </Question>
 <Question title="Bisakah saya menyimpan file terjemahan JSON yang sudah ada?">
 
-Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) menjaga file `/messages/{locale}/{namespace}.json` Anda sebagai sumber kebenaran dan menghasilkan kamus Intlayer darinya, di kedua arah. Plugin [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md) melakukan hal yang sama untuk katalog gettext, dan [file per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) memungkinkan Anda membagi konten berdasarkan bahasa daripada mengelompokkan lokal dalam satu file.
+Ya. Deklarasikan dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md), dan file `/messages/{locale}/{namespace}.json` Anda tetap menjadi sumber kebenaran. [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) dan [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md) untuk katalog gettext masih berfungsi, tetapi deprecated di v10. [File per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) memungkinkan Anda memisahkan konten per bahasa, bukan menggabungkan locale dalam satu file.
 
+- [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
 - [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
 - [file per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md)
@@ -570,7 +567,7 @@ Folder tersebut adalah output yang dihasilkan: kamus yang dikompilasi dan tipe T
 </Question>
 <Question title="Bagaimana locale aktif ditentukan?">
 
-Dari sumber yang tercantum dalam `routing.storage`, secara berurutan: prefix URL jika `routing.mode` menggunakannya, lalu cookie, lalu header `Accept-Language`, lalu locale default Anda. Locale yang dipilih secara eksplisit oleh pengguna akan disimpan, sehingga tetap berlaku pada kunjungan berikutnya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+Prefix URL didahulukan jika `routing.mode` menggunakannya. Lalu locale yang tersimpan di sumber `routing.storage` (cookie secara default), lalu header `Accept-Language`, lalu locale default Anda. Locale yang dipilih secara eksplisit oleh pengguna akan disimpan, sehingga tetap berlaku pada kunjungan berikutnya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Hướng dẫn đầy đủ để dịch ứng dụng Next.js của bạn trên Vite"
 description: "Thiết lập Intlayer với vinext, API Next.js chạy trên Vite: định tuyến theo ngôn ngữ bằng proxy.ts, Server và Client Components, metadata được bản địa hóa, sitemap và triển khai lên Cloudflare Workers."
 keywords:
@@ -45,7 +45,7 @@ Intlayer tích hợp vào thiết lập này bằng hai package: `next-intlayer`
 
 ## Tại sao chọn Intlayer thay vì các giải pháp khác?
 
-So với các giải pháp như `next-intl` hay `i18next`, Intlayer tích hợp sẵn các tối ưu hóa:
+Intlayer khác `next-intl` và `i18next` ở điểm nào:
 
 <AccordionGroup>
 <Accordion header="Xây dựng cho API Next.js, chạy trên Vite">
@@ -55,7 +55,7 @@ Cùng một đoạn mã `next-intlayer` chạy được trên cả Next.js và v
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các file JSON khổng lồ vào trang, bạn chỉ tải nội dung cần thiết. Plugin Vite thay mỗi lệnh gọi `useIntlayer` bằng những mục mà component thực sự dùng, giúp **giảm kích thước bundle và trang tới 50%**.
+Một trang chỉ tải nội dung mà các component của nó dùng, không tải cả tệp JSON. Plugin Vite thay mỗi lệnh gọi `useIntlayer` bằng những mục mà component thực sự dùng.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
@@ -323,8 +323,7 @@ Thêm một layout vào thư mục `[locale]` của bạn:
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > Phân đoạn `[locale]` chứa ngôn ngữ: `/en-US/about` phân giải thành `en-US`, `/fr/about` thành `fr`. File `src/app/page.tsx` cũ không còn được dùng và có thể xóa. Proxy (bước 7) phục vụ ngôn ngữ mặc định ở đường dẫn gốc.
 
-> `generateStaticParams` khiến vinext prerender mọi trang cho từng ngôn ngữ. vinext cũng áp dụng `dynamicParams`, nên ngôn ngữ không xác định sẽ trả về 404 khi bạn đặt `export const dynamicParams = false`.
+> `generateStaticParams` liệt kê các ngôn ngữ của segment `[locale]`. Để prerender các trang này, hãy đặt `vinext({ prerender: { routes: "*" } })` trong `vite.config.ts`. vinext cũng áp dụng `dynamicParams`, nên ngôn ngữ không xác định sẽ trả về 404 khi bạn đặt `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="Không có đường dẫn ngôn ngữ" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Cài đặt **[tiện ích mở rộng Intlayer cho VS Code](https://marketplace
 
 - [Tài liệu tiện ích mở rộng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Tìm hiểu thêm
 
 Thêm [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc đưa nội dung ra ngoài với [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
 - [Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Câu hỏi thường gặp
 

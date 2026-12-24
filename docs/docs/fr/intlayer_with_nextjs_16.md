@@ -349,8 +349,8 @@ export default withIntlayer(nextConfig);
 > La fonction `withIntlayer()` est une fonction promise. Elle permet de préparer les dictionnaires intlayer avant le début de la construction. Si vous souhaitez l'utiliser avec d'autres plugins, vous pouvez l'attendre. Exemple :
 >
 > ```ts
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```
@@ -367,8 +367,8 @@ export default withIntlayer(nextConfig);
 > La fonction `withIntlayer()` est une fonction asynchrone (promise). Elle permet de préparer les dictionnaires Intlayer avant le début de la compilation. Si vous souhaitez l'utiliser avec d'autres plugins, vous pouvez l'attendre avec `await`. Exemple :
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```

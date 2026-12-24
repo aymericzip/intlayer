@@ -49,12 +49,12 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Tam Preact kapsamı">
 
-Intlayer, **bileşen düzeyinde içerik kapsamı**, **tembel yüklü çeviriler** ve uluslararasılaştırmayı (i18n) ölçeklendirmek için gereken tüm özellikleri sunarak Preact ile mükemmel çalışacak şekilde optimize edilmiştir.
+Intlayer Preact için tasarlandı: **bileşen düzeyinde içerik**, **lazy-load edilen çeviriler** ve uluslararasılaştırmayı (i18n) ölçeklemek için gereken her şey.
 
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Devasa JSON dosyaları yerine yalnızca sayfanın ihtiyaç duyduğu içeriği yükleyin.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
@@ -64,7 +64,7 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
 
-İçeriğin bir arada konumlandırılması **Büyük Dil Modellerinin (LLM'ler) ihtiyaç duyduğu bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için **CLI** gibi bir araç paketiyle birlikte gelir**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**, geliştirici deneyimini (DX) yapay zeka için daha da sorunsuz hale getirmek için ajanlar.
+İçeriği bileşenin yanında tutmak, büyük dil modellerinin (LLM) **ihtiyaç duyduğu bağlamı azaltır**. Intlayer AI agent'ları için araçlar da sunar: eksik çevirileri bulan bir **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -85,7 +85,7 @@ Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlar
 </Accordion>
 <Accordion header="Non-dev ile ölçeklendirme">
 
-Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
+Çevirmenler, metin yazarları ve ekip arkadaşları çok dilli içeriğinizi **self-hosted [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** ile **gerçek zamanlı** yönetebilir. İçerik yerelde, uzakta veya her ikisinde saklanabilir.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -195,6 +195,9 @@ bun add vite-intlayer --dev
 
   Yapılandırma yönetimi, çeviri, [içerik bildirimi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md), derleme ve [CLI komutları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) için temel paket.
 
+- **preact-intlayer**
+  Intlayer'ı Preact uygulamasına entegre eden paket. Preact uluslararasılaştırması için context provider'lar ve hook'lar sağlar.
+
 - **vite-intlayer**
 
   Intlayer'ı [Vite paketleyici](https://vite.dev/guide/why.html#why-bundle-for-production) ile entegre etmek için Vite eklentisinin yanı sıra kullanıcının tercih ettiği yerel ayarı algılamak, çerezleri yönetmek ve URL yönlendirmesini işlemek için ara yazılımı içerir.
@@ -213,8 +216,12 @@ Bu mimaride, `preact-intlayer`, Preact ağacını sarmak için `main.tsx` içine
 │   ├── app.css
 │   ├── app.tsx                       # Main Preact application component
 │   ├── components
-│   │   ├── LocaleSwitcher.content.ts
+│   │   ├── Link.tsx
+│   │   ├── LocaleRouter.tsx
 │   │   └── LocaleSwitcher.tsx
+│   ├── hooks
+│   │   ├── useI18nHTMLAttributes.tsx
+│   │   └── useLocalizedLocation.ts
 │   ├── main.tsx                      # Entry point with IntlayerProvider
 │   └── vite-env.d.ts
 ├── index.html
@@ -430,12 +437,6 @@ const AppContent: FunctionalComponent = () => {
         </button>
         <p>{content.edit}</p>
       </div>
-      {/* Markdown içeriği */}
-      <div>{content.myMarkdownContent}</div>
-
-      {/* HTML içeriği */}
-      <div>{content.myHtmlContent}</div>
-
       <p class="read-the-docs">{content.readTheDocs}</p>
     </>
   );
@@ -526,7 +527,7 @@ Bu adımın amacı her dil için benzersiz rotalar oluşturmaktır. Bu, SEO ve S
 - https://example.com/fr/about
 ```
 
-> Varsayılan olarak, rotalar varsayılan yerel ayar için önek almaz. Varsayılan yerel ayarı öneklemek istiyorsanız, yapılandırmanızda `routing.mode` seçeneğini `"prefix-all"` olarak ayarlayabilirsiniz. Daha fazla bilgi için [yapılandırma belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+> Varsayılan olarak varsayılan locale'in ön eki yoktur. Ona da ön ek eklemek için yapılandırmanızda `routing.mode` değerini `'prefix-all'` yapın. Daha fazlası için [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 - [yapılandırma belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
@@ -580,11 +581,11 @@ const App: FunctionalComponent = () => (
 export default App;
 ```
 
-Paralel olarak, uygulamanıza sunucu tarafı yönlendirme eklemek için `intlayerProxy`'yi de kullanabilirsiniz. Bu plugin, URL'ye göre geçerli locali otomatik olarak algılayacak ve uygun locale çerezini ayarlayacaktır. Herhangi bir locale belirtilmezse, plugin kullanıcının tarayıcı dil tercihlerine göre en uygun locali belirleyecektir. Herhangi bir locale algılanmazsa, varsayılan locale'ye yönlendirilecektir.
+`intlayerProxy` sunucu tarafı routing ekler: locale'i URL'den algılar ve locale cookie'sini ayarlar. URL'de locale yoksa tarayıcının dil tercihlerine göre birini seçer, aksi halde varsayılan locale'e yönlendirir.
 
 > `intlayerProxy`'yi production ortamında kullanmak için `vite-intlayer` paketini `devDependencies`'den `dependencies`'e taşımanız gerektiğini unutmayın.
 
-> Intlayer v9 sürümünden itibaren, `intlayerProxy()` doğrudan `intlayer()` eklentisine paketlenmiş ve `routing.enableProxy` seçeneği aracılığıyla varsayılan olarak etkinleştirilmiştir (varsayılan olarak `true`). Aşağıda gösterildiği gibi ayrı olarak kaydedilmesi artık isteğe bağlı, geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken ayarlamalar için saklanır. Devre dışı bırakmak için `routing.enableProxy: false` olarak ayarlayın. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
+> Intlayer v9'dan beri `intlayer()`, `routing.enableProxy` ile kontrol edilen `intlayerProxy()`'yi içerir. Ayarlanmadığında (varsayılan) auto modda çalışır: dev ve preview sunucularında routing'i URL belirler, production'da ise `true` gibi davranır. Kapatmak için `false` yapın. Proxy'yi ayrıca kaydetmek isteğe bağlıdır; geriye dönük uyumluluk ve plugin sırası içindir. Aşağıdaki örnek yalnızca `/api` rotalarını atlamak için ona seçenek geçirir. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
 
 - [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 
@@ -655,11 +656,11 @@ const LocaleSwitcher: FunctionalComponent = () => {
               {/* Yerel ayar - örn. FR */}
               {localeItem}
             </span>
-            <span>
+            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
               {/* Kendi Yerel Ayarında Dil - örn. Français */}
               {getLocaleName(localeItem, localeItem)}
             </span>
-            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
+            <span>
               {/* Mevcut Yerel Ayarda Dil - örn. Mevcut yerel ayar Locales.SPANISH olarak ayarlandığında Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
@@ -692,13 +693,11 @@ export default LocaleSwitcher;
 </Step>
 <Step number={10} title="HTML Dil ve Yön Niteliklerini Değiştirin" isOptional={true}>
 
-Uygulamanız birden fazla dili desteklediğinde, `<html>` etiketinin `lang` ve `dir` niteliklerini mevcut yerel ayara uyacak şekilde güncellemek çok önemlidir. Bunu yapmak şunları sağlar:
+Birden fazla dil olduğunda `<html>` etiketinin `lang` ve `dir` nitelikleri geçerli locale ile eşleşmelidir:
 
-- **Erişilebilirlik**: Ekran okuyucular ve yardımcı teknolojiler, içeriği doğru şekilde telaffuz etmek ve yorumlamak için doğru `lang` niteliğine güvenir.
-- **Metin İşleme**: `dir` (yön) niteliği, metnin doğru sırada işlenmesini sağlar (örneğin, İngilizce için soldan sağa, Arapça veya İbranice için sağdan sola), bu da okunabilirlik için gereklidir.
-- **SEO**: Arama motorları sayfanızın dilini belirlemek için `lang` niteliğini kullanır ve arama sonuçlarında doğru yerelleştirilmiş içeriğin sunulmasına yardımcı olur.
-
-Yerel ayar değiştiğinde bu nitelikleri dinamik olarak güncelleyerek, desteklenen tüm dillerdeki kullanıcılar için tutarlı ve erişilebilir bir deneyim garanti edersiniz.
+- **Erişilebilirlik**: ekran okuyucular içeriği doğru seslendirmek için `lang` niteliğine dayanır.
+- **Metin gösterimi**: `dir` okuma yönünü belirler (İngilizce için soldan sağa, Arapça veya İbranice için sağdan sola).
+- **SEO**: arama motorları sonuçlarda doğru yerelleştirilmiş sayfayı sunmak için `lang` kullanır.
 
 #### Kancayı Uygulama
 
@@ -759,9 +758,9 @@ export default App;
 
 Bu değişiklikleri uygulayarak, uygulamanız şunları yapacaktır:
 
-- **Dil** (`lang`) özniteliğinin geçerli locale'i doğru şekilde yansıttığından emin olun; bu, SEO ve tarayıcı davranışı için önemlidir.
-- **Metin yönünü** (`dir`) locale'e göre ayarlayın; bu, farklı okuma düzenine sahip diller için okunabilirliği ve kullanılabilirliği artırır.
-- Daha **erişilebilir** bir deneyim sağlayın; yardımcı teknolojiler bu özniteliklere optimal şekilde işlev görmek için bağımlıdır.
+- SEO ve tarayıcı davranışı için **dil** (`lang`) niteliğini locale ile eşit tutar.
+- **Metin yönünü** (`dir`) locale'in okuma yönüne göre ayarlar.
+- Yardımcı teknolojiler bu niteliklere bağlı olduğundan **erişilebilir** kalır.
 
 </Step>
 <Step number={11} title="Yerelleştirilmiş Bağlantı Bileşeni Oluşturma" isOptional={true}>
@@ -961,10 +960,12 @@ bun x intlayer extract
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
 import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
+    preact(),
     intlayer(),
     intlayerCompiler(), // Adds the compiler plugin
   ],
@@ -1000,13 +1001,13 @@ bun run build # Or bun run dev
 
 ### (İsteğe bağlı) Sitemap ve robots.txt (build zamanı üretimi)
 
-Intlayer, `generateSitemap` ve `getMultilingualUrls` ile tarayıcılar için çok dilli `sitemap.xml` ve `robots.txt` üretip bunları `public/` klasörüne otomatik yazmanıza yardımcı olur. Genelde Vite’tan **önce** küçük bir Node betiği çalıştırılır (ör. npm `predev` / `prebuild` kancaları).
+Intlayer, `generateSitemap` ve `getMultilingualUrls` ile tarayıcılar için çok dilli `sitemap.xml` ve `robots.txt` üretip bunları `public/` klasörüne otomatik yazmanıza yardımcı olur. Genelde Vite’tan **önce** küçük bir Node betiği çalıştırılır (ör. npm `predev` / `prebuild` kancaları). Böylece dosyalar build veya serve sırasında hazır olur.
 
 #### Sitemap
 
 Intlayer sitemap oluşturucusu yerel ayarlarınıza uyar ve tarayıcılar için metadata ekler.
 
-> Üretilen sitemap `xhtml:link` (hreflang) ad alanını destekler. Düz URL listesi yerine, her sayfanın tüm dil sürümleri çift yönlü bağlanır (ör. `/about`, `/fr/about` veya `/about?lang=fr` - yönlendirme moduna bağlı).
+> Üretilen sitemap `xhtml:link` (hreflang) ad alanını destekler. Düz URL listesi yerine, her sayfanın tüm dil sürümleri çift yönlü bağlanır (ör. `/about`, `/fr/about` veya `/about?locale=fr` - yönlendirme moduna bağlı). Bu, arama motorlarının yerelleştirilmiş URL'leri ilişkilendirmesine yardımcı olur.
 
 #### Robots.txt
 
@@ -1033,7 +1034,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1047,7 +1048,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1135,6 +1136,8 @@ Bu uzantı aşağıdakileri sağlar:
 - Çevrilen içeriğin **Satır içi önizlemeleri**.
 - Çevirileri kolayca oluşturmak ve güncellemek için **Hızlı eylemler**.
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Uzantının nasıl kullanılacağı hakkında daha fazla ayrıntı için [Intlayer VS Code Uzantısı dokumentasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)'na bakın.
 
 - [Intlayer VS Code Uzantısı dokumentasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
@@ -1146,6 +1149,8 @@ Daha fazla ilerlemek için [görsel düzenleyiciyi](https://github.com/aymericzi
 - [görsel düzenleyiciyi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## Sıkça Sorulan Sorular
 
 <FAQ>
@@ -1154,10 +1159,11 @@ Daha fazla ilerlemek için [görsel düzenleyiciyi](https://github.com/aymericzi
 
 Vite'ın i18n hakkında bir tercihi yoktur, bu nedenle seçim Preact ekosisteminden gelir:
 
-- **`preact-i18n`** veya **`react-i18next`**: çalışma zamanında JSON yükleyen yaygın kütüphaneler.
-- **`Intlayer`**: yerel `preact-intlayer` bağlayıcısı ile `preact/compat` gerektirmeyen, derleme zamanı derlemesi, tam tip desteği ve AI çeviri sunan en gelişmiş çözüm.
+- **`preact-i18n`**: JSON sözlüğü kullanan, Preact'e özgü küçük bir kütüphane.
+- `preact/compat` üzerinden **`react-i18next`**: olgun, ancak React uyumluluk katmanını bundle'ınıza ekler.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'in herhangi bir yerinde tanımlanır ([her bileşenin yanında veya merkezi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)), build sırasında bir Vite plugin'i tarafından derlenir, tam tipli gelir; AI çevirisi, görsel editör ve Intlayer Studio sunar.
 
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
+Vite'ta Intlayer build'e bağlanır: çeviriler runtime'da JSON olarak indirilmek yerine derleme sırasında çözülür ve tree shake edilir. [Neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md) sayfasına ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sonuçlarına bakın.
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 - [i18n kütüphaneleri benchmark'ı: bundle ve performans](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md)
@@ -1165,16 +1171,16 @@ Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="i18n Preact paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin sözlük girişleriyle değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Intlayer paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Namespace tabanlı bir kurulumdan çok daha az: bir sayfa render etmediği kataloğu asla indirmez. Build sırasında `useIntlayer` çağrıları bileşenin kullandığı sözlüklere bağlanır; [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) ise bunları locale'e göre bölebilir. [Bundle optimizasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sonuçlarına bakın.
 
-- [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
+- [Dinamik sözlükler: koleksiyonlar ve varyantlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
-- [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md)
+- [i18n kütüphaneleri benchmark'ı: bundle ve performans](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md)
 
 </Question>
 <Question title="preact-i18n veya react-i18next'ten bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Büyük ölçüde evet. [react-i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_react-i18next_to_intlayer.md) izleyin.
+Evet, iki yolu var. İçeriği [react-i18next geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_react-i18next_to_intlayer.md) ile kademeli olarak taşıyabilirsiniz. Ya da mevcut API'nizi tamamen koruyabilirsiniz: [compat adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md), `react-i18next` ve `react-intl` ile birebir aynı API'yi Intlayer sözlükleriyle sunar; böylece import'lar değişir, bileşen kodu değişmez.
 
 - [react-i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_react-i18next_to_intlayer.md)
 - [i18n kütüphaneleri için Intlayer uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
@@ -1191,13 +1197,13 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz.
+Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 13. adımı bunu açıklar.
 
-Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte kaynak kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
+Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte JSX, TSX, Vue ve Svelte kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar, böylece elle yönetilecek hiçbir anahtar kalmaz.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
-Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile çalışır, bu nedenle API hata kodları veya CMS alanları gibi yalnızca çalışma zamanında var olan dizeler ulaşılamaz kalır. Ayrıca, `className="active"` veya durum kodu gibi uygulama mantığından kullanıcıya yönelik metinleri ayırt etmesi gerekir; bu da büyük bir kod tabanında birkaç ek açıklama gerektirir. [Extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sizi döngüde tutarak her ikisinden de kaçınır.
+Compiler'ın iki sınırı vardır. Statik analize dayandığı için yalnızca runtime'da var olan string'lere (API hata kodları, CMS alanları) ulaşamaz. Ayrıca büyük bir codebase'de kullanıcıya görünen metni `className="active"` veya durum kodu gibi mantıktan ayırmak için birkaç anotasyon gerekir. [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md), sizi sürecin içinde tutarak ikisinden de kaçınır.
 
 - [Extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
@@ -1206,38 +1212,38 @@ Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile
 
 Beş araç, hepsi isteğe bağlı:
 
-- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve build, fill, test, push ve pull komutlarını komut paletinden veya özel Intlayer sekmesinden çalıştırın.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP konuşan her editörde aynı farkındalık: tanıma gitme, tüm referansları bulma, çevrilmiş değerin hover önizlemesi, anahtar ve alanlar için otomatik tamamlama ve hiçbir yerde tanımlanmamış anahtar için uyarı. Ayrıca `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözümler; bu, geçiş sırasında işe yarar.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye açar; böylece asistan tahmin etmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklı skill'ler ve her framework için bir tane; agent'a routing kurulumunuzu ve içerik node tiplerini öğretir.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` hardcoded string'leri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için ek kurallar da vardır.
 
 </Question>
 <Question title="Preact bileşeninde çevrilmiş içeriği nasıl kullanırım?">
 
-Tıpkı React'te yaptığınız gibi bileşeninizde `useIntlayer` çağırın. `preact-intlayer` yerel bir Preact bağlayıcısıdır. Adım 6 kullanımı gösterir ve adım 12 Markdown ve HTML içeriğini kapsar.
+Tıpkı React'te olduğu gibi bileşeninizde `useIntlayer` çağırın. `preact-intlayer` yerel bir Preact bağlayıcısıdır, bu yüzden onun için `preact/compat` üzerinden geçmezsiniz. Adım 6 kullanımı gösterir, adım 12 ise Markdown ve HTML içeriğini kapsar.
 
 </Question>
 <Question title="Intlayer, Vite geliştirme sunucusu ve HMR ile çalışır mı?">
 
-Evet. Vite eklentisi `.content.ts` dosyalarınızı izler ve kaydettiğinizde sözlükleri yeniden derler, böylece değişiklikler geliştirme sunucusunu yeniden başlatmadan görünür.
+Evet. `intlayer()` Vite plugin'i `.content.ts` dosyalarınızı izler ve kaydettiğinizde sözlükleri ve tiplerini dev sunucusunu yeniden başlatmadan yeniden oluşturur.
 
 </Question>
 <Question title="Yerelleştirilmiş yönlendirmeyi nasıl kurarım?">
 
-Bu kılavuzdaki adımlar yerelleştirilmiş rotaları ve dil değiştiğinde URL'nin yeniden yazılmasını kapsar. `routing.mode` ayarı URL şemasını belirler: `"prefix-no-default"` (varsayılan: `/about` ve `/tr/about`), `"prefix-all"`, `"no-prefix"` veya `"search-params"`. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
+Adım 8 ve 9 yerelleştirilmiş rotaları ve locale değiştiğinde URL'nin yeniden yazılmasını kapsar; adım 11 ise yerelleştirilmiş bir link bileşeni ekler. `routing.mode` URL şemasını belirler: `"prefix-no-default"` (varsayılan: `/about` ve `/fr/about`), `"prefix-all"`, `"no-prefix"` (cookie, header veya domain üzerinden çözülür) ya da `"search-params"` (`/about?locale=fr`). Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
 
 - [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Question>
 <Question title="Arapça veya İbranice gibi sağdan sola dilleri nasıl desteklerim?">
 
-`getHTMLTextDir` bir yerel için `ltr`, `rtl` veya `auto` döndürür; böylece aktif yerelden kök öğede `lang` ve `dir` bağlayabilir ve CSS mantıksal özelliklerinizin gerisini halletmesine izin verebilirsiniz.
+Bunu 10. adım açıklar. `getHTMLTextDir` bir yerel için `ltr`, `rtl` veya `auto` döndürür; böylece aktif yerelden kök öğede `lang` ve `dir` bağlayabilir ve CSS mantıksal özelliklerinizin gerisini halletmesine izin verebilirsiniz.
 
 </Question>
 <Question title="İstemci tarafında render edilen Vite uygulamasında SEO meta verilerini nasıl yönetirim?">
 
-Aktif yerelden `html` öğesinde `lang` ve `dir` ayarlayın ve `getMultilingualUrls` ile her bildirilen yerel için `hreflang` alternatifleri yayınlayın. Güvenilir şekilde taranması gereken sayfalar için önceden render edilmiş veya SSR kurulumunu tercih edin.
+`html` öğesindeki `lang` ve `dir` değerlerini aktif locale'den ayarlayın ve `getMultilingualUrls` ile bildirilen her locale için `x-default` dahil `hreflang` alternatifleri yayınlayın. Güvenilir şekilde taranması gereken sayfalar için önceden render edilmiş veya sunucu tarafında render edilen bir kurulumu tercih edin.
 
 </Question>
 <Question title="Uygulamayı AI ile otomatik olarak nasıl çevirebilirim?">

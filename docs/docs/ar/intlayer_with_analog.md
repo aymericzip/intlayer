@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "تدويل Analog - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Analog: محتوى مُنمَّط لكل مكوّن، واكتشاف اللغة وتبديلها، ومسارات مترجمة لـ Angular مع Vite."
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## لماذا تختار Intlayer مقارنة بالبدائل الأخرى؟
 
-بالمقارنة مع الحلول الرئيسية مثل ngx-translate أو angular-l10n، يعد Intlayer حلاً يأتي مزودًا بتحسينات متكاملة مثل:
+ما يفعله Intlayer بشكل مختلف عن `ngx-translate` و`angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="تغطية تناظرية كاملة">
@@ -73,7 +73,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+يُعلن المحتوى لكل مكون على حدة بدلًا من ملف JSON كبير واحد لكل لغة، ويحذف `build.purge` من إصدارات الإنتاج الحقول التي لا يقرأها الكود أبدًا.
 
 </Accordion>
 <Accordion header="قابلية الصيانة">
@@ -92,7 +92,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="أتمتة">
 
-استخدم الأتمتة لترجمة المحتوى مباشرةً في مسار CI/CD الخاص بك باستخدام نموذج اللغة الكبير (LLM) الذي تختاره ووفق تكلفة مزود الذكاء الاصطناعي لديك. يقدم Intlayer أيضًا **مترجمًا** لأتمتة استخراج المحتوى، بالإضافة إلى [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) للمساعدة في **الترجمة في الخلفية**.
+يترجم `intlayer fill` المحتوى الناقص، حتى في CI/CD، بنموذج LLM الذي تختاره: لا تدفع إلا لمزوّد الذكاء الاصطناعي لديك. ويستخرج المصرّف (compiler) نص مكوّناتك، ويترجم Intlayer Studio في الخلفية:
 
 - [منصة ويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ export default class HomeComponent {
 </Step>
 <Step number={7} title="تغيير لغة المحتوى الخاص بك" isOptional={true}>
 
-لتغيير لغة المحتوى الخاص بك، يمكنك استخدام وظيفة `setLocale` التي توفرها وظيفة `useLocale`. يتيح لك هذا تعيين لغة التطبيق وتحديث المحتوى وفقًا لذلك.
+لتغيير اللغة، استدعِ `setLocale` من `useLocale`: يتحدث المحتوى مع اللغة.
 
 قم بإنشاء مكون للتبديل بين اللغات:
 
@@ -433,7 +433,7 @@ export default class HomeComponent {
 
 ### تكوين Git
 
-يوصى بتجاهل الملفات التي تم إنشاؤها بواسطة Intlayer. يتيح لك ذلك تجنب الالتزام بها في مستودع Git الخاص بك.
+يوصى بتجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer.
 
 للقيام بذلك، يمكنك إضافة التعليمات التالية إلى ملف `.gitignore` الخاص بك:
 
@@ -444,7 +444,7 @@ export default class HomeComponent {
 
 ### إضافة VS Code
 
-لتحسين تجربة التطوير الخاصة بك مع Intlayer، يمكنك تثبيت **إضافة Intlayer VS Code** الرسمية.
+ثبّت **إضافة Intlayer VS Code Extension** الرسمية:
 
 - [تثبيت من VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ export default class HomeComponent {
 - **معاينات مضمنة** للمحتوى المترجم.
 - **إجراءات سريعة** لإنشاء وتحديث الترجمات بسهولة.
 
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 لمزيد من التفاصيل حول كيفية استخدام الإضافة، راجع [توثيق إضافة Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
 
 - [توثيق إضافة Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
@@ -462,6 +464,8 @@ export default class HomeComponent {
 ### اذهب أبعد من ذلك
 
 للمضي قدمًا، يمكنك تنفيذ [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو استخراج محتواك باستخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -474,10 +478,11 @@ export default class HomeComponent {
 
 يعتبر Analog إطار عمل متكامل (meta-framework) لـ Angular مبنيًا على Vite، لذا فهو يرث خيارات Angular ويضيف إليها خيارات Vite:
 
-- **`ngx-translate`** / **`Transloco`**: مكتبات عميل تتطلب إعدادًا يدويًا لـ Analog SSR.
-- **`Intlayer`**: متكامل تمامًا مع Vite و SSR والتوجيه المعتمد على الملفات، تحسين وقت البناء، وترجمة بالذكاء الاصطناعي.
+- **`@angular/localize`**: استخراج XLIFF مع build مترجم مستقل لكل لغة، وهو لا يتلاءم جيدًا مع router المعتمد على الملفات ولا مع العرض من الخادم.
+- **`ngx-translate`** و**`Transloco`**: كتالوجات JSON في وقت التشغيل عبر خدمة، دون تكامل مع التوجيه أو العرض من جهة الخادم في Analog.
+- **`Intlayer`**: الحل الأكثر تقدمًا. محتوى يُعلن في أي مكان من قاعدة الكود ([بجوار كل مكون أو بشكل مركزي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md)) ويترجمه ملحق Vite في وقت البناء، بأنواع كاملة، مع تبديل اللغة في وقت التشغيل، وترجمة بالذكاء الاصطناعي، ومحرر مرئي و Intlayer Studio.
 
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
+انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md) و[دليل Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_angular_21.md) لواجهات API الخاصة بـ Angular.
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 - [تدويل Angular 22 - الدليل الكامل لترجمة تطبيقك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_angular_21.md)
@@ -485,7 +490,7 @@ export default class HomeComponent {
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة Analog لدي؟">
 
-أقل بكثير من الحلول القائمة على فضاءات الأسماء، لأن الصفحة لا تُحمل أبدًا كتالوجًا لا تعرضه. يستبدل مترجم وقت البناء استدعاءات `useIntlayer` بإدخالات القاموس الدقيقة التي يستخدمها المكون، وتفصل [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) الباقي حسب اللغة، مما يقلل الحزمة بنسبة تصل إلى 50%. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و [المقارنة المعيارية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
+أقل بكثير من الإعداد القائم على namespaces: لا تنزّل الصفحة أبدًا كتالوجًا لا تعرضه، والترميز المعروض من الخادم يحلّ محتواه على الخادم. في وقت البناء، يعيد ملحق Vite كتابة استدعاءات `useIntlayer` لاستيراد القواميس التي يستخدمها المكون فقط، ويحذف `build.purge: true` الحقول التي لا يقرأها الكود أبدًا. مع `importMode: 'dynamic'` تُحمَّل كل لغة على حدة، بما في ذلك [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md). راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و[المقياس المرجعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
@@ -516,7 +521,7 @@ export default class HomeComponent {
 
 - [أمر extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 
-لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء وينشئ القواميس عند كل تغيير.
+لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء على ملفات JSX و TSX و Vue و Svelte، فيُنشئ القواميس عند كل تغيير دون مفاتيح تحتاج إلى صيانة يدوية. وهو يعتمد على التحليل الثابت، لذا تبقى السلاسل التي لا توجد إلا في وقت التشغيل خارج متناوله، ويحتاج إلى بعض التعليقات التوضيحية ليميّز النص الموجه للمستخدم عن منطق التطبيق.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 
@@ -525,16 +530,16 @@ export default class HomeComponent {
 
 خمس أدوات، كلها اختيارية:
 
-- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى المصرح به، استخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو علامة تبويب Intlayer.
-- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`.
-- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل.
+- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى الذي يعلنه، واستخراج المحتوى من مكوّن، وتشغيل build وfill وtest وpush وpull من لوحة الأوامر أو من علامة تبويب Intlayer المخصصة.
+- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: الإمكانات نفسها في أي محرر يدعم LSP، مع الانتقال إلى التعريف، والبحث عن كل المراجع، ومعاينة القيمة المترجمة عند التمرير، والإكمال التلقائي للمفاتيح والحقول، وتحذير عند عدم إعلان مفتاح في أي مكان. كما يتعرّف على استدعاءات `i18next` و`react-i18next` و`next-intl` و`use-intl`، ما يساعد أثناء الترحيل.
+- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يتيح وثائق Intlayer وCLI لـ Cursor وVS Code وClaude Desktop وClaude Code وChatGPT، فيجيب المساعد من الوثائق الحالية بدلاً من التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و`intlayer-cli` و`intlayer-content`، إضافة إلى واحدة لكل إطار عمل، تعلّم الوكيل إعداد التوجيه وأنواع عقد المحتوى.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة، مع قواعد أخرى لمفاتيح القواميس الثابتة والمحتوى غير المستخدم.
 
 </Question>
 <Question title="هل أحتاج إلى بناء منفصل لكل لغة؟">
 
-لا. هذا هو نموذج `@angular/localize`، حيث تُترجم كل لغة في حزمة خاصة بها وتُنشر بشكل منفصل. مع Intlayer، يخدم بناء واحد جميع اللغات المعلنة، ويتم تحديد اللغة النشطة في وقت التشغيل من عنوان URL أو ملف تعريف الارتباط (cookie) أو ترويسة `Accept-Language`.
+لا. هذا هو نموذج `@angular/localize`، حيث تُبنى وتُنشر حزمة لكل لغة. مع Intlayer يخدم build واحد جميع اللغات المعلنة. تُحدَّد اللغة في وقت التشغيل من ملف cookie المحفوظ أو من اللغة التي تمررها إلى `setLocale`. وعلى خادم التطوير في Vite، يقرأ proxy الخاص بـ Intlayer أيضًا عنوان URL وترويسة `Accept-Language`.
 
 </Question>
 <Question title="هل يدعم Intlayer إشارات Angular (signals) والمكونات المستقلة (standalone)؟">
@@ -549,7 +554,7 @@ export default class HomeComponent {
 </Question>
 <Question title="هل يعمل مع العرض من جانب الخادم في Analog ومع Vite؟">
 
-نعم. تقوم إضافة Vite `intlayer()` بترجمة المحتوى الخاص بك ومراقبته أثناء التطوير، ويتم تحديد اللغة على الخادم بحيث تكون استجابة HTML الأولى باللغة الصحيحة مسبقاً. أما المسارات المعروضة مسبقاً (prerendered) فتحدد محتواها في وقت البناء.
+نعم. يقوم ملحق Vite `intlayer()` بترجمة المحتوى ومراقبته أثناء التطوير. لكي تأتي أول استجابة HTML باللغة الصحيحة، مرّر لغة المسار إلى `setLocale` أثناء العرض من الخادم: لكل عملية عرض حالة لغة خاصة بها. وتحلّ المسارات المعروضة مسبقًا محتواها في وقت البناء.
 
 </Question>
 <Question title="كيف أترجم التطبيق تلقائياً باستخدام الذكاء الاصطناعي؟">

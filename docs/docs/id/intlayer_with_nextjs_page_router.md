@@ -71,12 +71,12 @@ author: aymericzip
 
 ## Mengapa Intlayer dibandingkan alternatif?
 
-Dibandingkan dengan solusi utama seperti `next-intl` atau `i18next`, Intlayer adalah solusi yang hadir dengan pengoptimalan terintegrasi seperti:
+Yang dilakukan Intlayer secara berbeda dari `next-intl` dan `i18next`:
 
 <AccordionGroup>
 <Accordion header="Cakupan lengkap Next.js">
 
-Intlayer dioptimalkan untuk bekerja dengan **Komponen Server** untuk rendering yang efisien dan sepenuhnya kompatibel dengan [**Turbopack**](https://nextjs.org/docs/architecture/turbopack). Itu tidak memblokir rendering statis dan menawarkan middleware serta semua fitur yang diperlukan untuk penskalaan internasionalisasi (i18n).
+Intlayer bekerja dengan **Server Components** dan [**Turbopack**](https://nextjs.org/docs/architecture/turbopack), tidak menghalangi static rendering, dan menyertakan middleware untuk routing per locale.
 
 > Intlayer kompatibel dengan Next.js 12, 13, 14, 15, dan 16. Jika Anda menggunakan Next.js Pages Router, Anda dapat merujuk ke [panduan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_page_router.md).
 > Perutean lokal berguna untuk SEO, ukuran bundle, dan kinerja. Jika Anda tidak membutuhkannya, Anda dapat merujuk ke [panduan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md).
@@ -89,7 +89,9 @@ Intlayer dioptimalkan untuk bekerja dengan **Komponen Server** untuk rendering y
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Sebuah halaman hanya memuat konten yang dipakai komponennya, bukan seluruh file JSON.
+
+![Ukuran library di Next.js, gzip: 5,2 KiB untuk next-intlayer, 12,2 untuk lingui, 13,2 untuk next-intl, dan 21,3 untuk next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
@@ -99,7 +101,7 @@ Mencakup konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi bers
 </Accordion>
 <Accordion header="Agen AI">
 
-Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model Bahasa Besar (LLM). Intlayer juga dilengkapi dengan serangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk menjadikan pengalaman pengembang (DX) lebih lancar bagi agen AI.
+Agen Anda menemukan komponen dan teksnya berdampingan, sehingga butuh lebih sedikit konteks. CLI memeriksa terjemahan yang belum ada, dan alat berikut memberi agen dokumentasi serta perintahnya:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -108,14 +110,14 @@ Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model B
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Gunakan otomatisasi untuk menerjemahkan dalam pipeline CI/CD Anda menggunakan LLM pilihan Anda dengan biaya penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, sert[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk membantu **menerjemahkan di latar belakang**.
+`intlayer fill` menerjemahkan konten yang belum ada, termasuk di CI/CD, dengan LLM pilihan Anda: Anda hanya membayar penyedia AI Anda. Compiler mengekstrak teks komponen, dan Intlayer Studio menerjemahkan di latar belakang:
 
 - [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performa">
 
-Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah kinerja dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
+File JSON besar yang terhubung ke komponen dapat memperlambat pemuatan dan re-render. Intlayer menyiapkan konten saat build.
 
 </Accordion>
 <Accordion header="Menskalakan tanpa pengembang">
@@ -196,7 +198,7 @@ bun add intlayer next-intlayer
 
 - **next-intlayer**
 
-  Paket yang mengintegrasikan Intlayer dengan Next.js. Paket ini menyediakan context provider dan hook untuk internasionalisasi Next.js. Selain itu, paket ini juga menyertakan plugin Next.js untuk mengintegrasikan Intlayer dengan [Webpack](https://webpack.js.org/) atau [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), serta middleware untuk mendeteksi locale yang dipilih pengguna, mengelola cookie, dan menangani pengalihan URL.
+  Integrasi Next.js: provider, hook, plugin untuk [Webpack](https://webpack.js.org/) atau [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), dan middleware yang mendeteksi locale, mengelola cookie, serta melakukan redirect.
 
 </Step>
 <Step number={3} title="Konfigurasikan Proyek Anda">
@@ -241,13 +243,13 @@ const nextConfig = {
 export default withIntlayer(nextConfig);
 ```
 
-> Plugin Next.js `withIntlayer()` digunakan untuk mengintegrasikan Intlayer dengan Next.js. Plugin ini memastikan pembuatan file deklarasi konten dan memantau file tersebut dalam mode pengembangan. Plugin ini juga mendefinisikan variabel lingkungan Intlayer dalam lingkungan [Webpack](https://webpack.js.org/) atau [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack). Selain itu, plugin ini menyediakan alias untuk mengoptimalkan performa dan memastikan kompatibilitas dengan komponen server.
+> `withIntlayer()` mem-build file konten Anda dan memantaunya saat development. Fungsi ini juga mengatur environment variable dan alias Intlayer untuk [Webpack](https://webpack.js.org/) atau [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), serta menjaga kompatibilitas dengan Server Components.
 
 > Fungsi `withIntlayer()` adalah fungsi promise. Jika Anda ingin menggunakannya bersama plugin lain, Anda dapat menggunakan `await`. Contoh:
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```
@@ -289,12 +291,12 @@ Implementasikan routing dinamis untuk menyajikan konten yang dilokalkan berdasar
 
     Modifikasi `_app.tsx` Anda untuk menyertakan penyedia Intlayer.
 
-    ```tsx fileName="src/pages/_app.tsx" codeFormat=["typescript", 'esm', 'cjs']
+    ```tsx fileName="src/pages/_app.tsx" codeFormat={["typescript", "esm", "commonjs"]}
     import type { FC } from "react";
     import type { AppProps } from "next/app";
     import { IntlayerProvider } from "next-intlayer";
 
-    const App = FC<AppProps>({ Component, pageProps }) => {
+    const App: FC<AppProps> = ({ Component, pageProps }) => {
       const { locale } = pageProps;
 
       return (
@@ -302,9 +304,9 @@ Implementasikan routing dinamis untuk menyajikan konten yang dilokalkan berdasar
           <Component {...pageProps} />
         </IntlayerProvider>
       );
-    }
+    };
 
-    export default MyApp;
+    export default App;
     ```
 
 3.  **Atur `getStaticPaths` dan `getStaticProps`:**
@@ -412,11 +414,13 @@ const homeContent = {
       en: "Welcome to My Website",
       fr: "Bienvenue sur mon site Web",
       es: "Bienvenido a mi sitio web",
+      id: "Selamat Datang di Situs Web Saya",
     }),
     description: t({
-      en: "Mulailah dengan mengedit halaman ini.",
+      en: "Get started by editing this page.",
       fr: "Commencez par éditer cette page.",
       es: "Comience por editar esta página.",
+      id: "Mulailah dengan mengedit halaman ini.",
     }),
   },
 } satisfies Dictionary;
@@ -429,20 +433,20 @@ export default homeContent;
   "$schema": "https://intlayer.org/schema.json",
   "key": "home",
   "content": {
-    "getStarted": {
+    "title": {
       "$t": {
-        "id": "Mulailah dengan mengedit halaman ini.",
-        "en": "Get started by editing this page.",
-        "fr": "Commencez par éditer cette page.",
-        "es": "Comience por editar esta página."
+        "en": "Welcome to My Website",
+        "fr": "Bienvenue sur mon site Web",
+        "es": "Bienvenido a mi sitio web",
+        "id": "Selamat Datang di Situs Web Saya"
       }
     },
-    "pageLink": {
+    "description": {
       "$t": {
-        "id": "src/app/page.tsx",
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
+        "en": "Get started by editing this page.",
+        "fr": "Commencez par éditer cette page.",
+        "es": "Comience por editar esta página.",
+        "id": "Mulailah dengan mengedit halaman ini."
       }
     }
   }
@@ -526,11 +530,13 @@ const metadataContent = {
       en: "Create Next App",
       fr: "Créer une application Next.js",
       es: "Crear una aplicación Next.js",
+      id: "Buat Aplikasi Next.js",
     }),
     description: t({
       en: "Generated by create next app",
       fr: "Généré par create next app",
       es: "Generado por create next app",
+      id: "Dihasilkan oleh create next app",
     }),
   },
 } satisfies Dictionary<Metadata>;
@@ -544,11 +550,11 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-          "en": "Preact logo",
-          "fr": "Logo Preact",
-          "es": "Logo Preact",
-          "id": "Logo Preact"
-      },
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js",
+        "id": "Buat Aplikasi Next.js"
+      }
     },
     "description": {
       "$t": {
@@ -556,10 +562,10 @@ export default metadataContent;
         "fr": "Généré par create next app",
         "es": "Generado por create next app",
         "id": "Dihasilkan oleh create next app"
-      },
-    },
-  },
-};
+      }
+    }
+  }
+}
 ```
 
 ````tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
@@ -583,7 +589,7 @@ const HomePage: FC<HomePageProps> = ({
   multilingualUrls,
   locale,
 }) => {
-  const content = useIntlayer("page");
+  const content = useIntlayer("home");
 
   return (
     <div>
@@ -648,7 +654,7 @@ export default HomePage;
 </Step>
 <Step number={10} title="Ubah bahasa konten Anda" isOptional={true}>
 
-Untuk mengubah bahasa konten Anda di Next.js, cara yang direkomendasikan adalah menggunakan komponen `Link` untuk mengarahkan pengguna ke halaman lokal yang sesuai. Komponen `Link` memungkinkan prefetching halaman, yang membantu menghindari pemuatan ulang halaman secara penuh.
+Untuk mengganti bahasa, arahkan ke halaman terlokalisasi dengan `Link`: Next.js melakukan prefetch dan menghindari reload penuh.
 
 ```tsx fileName="src/components/LanguageSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import {
@@ -662,7 +668,8 @@ import { type FC } from "react";
 import Link from "next/link";
 
 const LocaleSwitcher: FC = () => {
-  const { locale, pathWithoutLocale, availableLocales } = useLocalePageRouter();
+  const { locale, pathWithoutLocale, availableLocales, setLocale } =
+    useLocalePageRouter();
 
   return (
     <div>
@@ -681,11 +688,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Bahasa dalam Locale-nya sendiri - misal Français */}
+              {/* Bahasa dalam Locale saat ini - misalnya Francés dengan locale saat ini disetel ke Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Bahasa dalam Locale saat ini - misalnya Francés dengan locale saat ini disetel ke Locales.SPANISH */}
+              {/* Bahasa dalam Locale-nya sendiri - misal Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -700,19 +707,17 @@ const LocaleSwitcher: FC = () => {
 };
 ```
 
-> Cara alternatif adalah menggunakan fungsi `setLocale` yang disediakan oleh hook `useLocale`. Fungsi ini tidak akan memungkinkan prefetching halaman dan akan memuat ulang halaman.
+> Cara alternatif adalah menggunakan fungsi `setLocale` yang disediakan oleh hook `useLocalePageRouter`. Fungsi ini tidak akan memungkinkan prefetching halaman dan akan memuat ulang halaman.
 
-> Dalam kasus ini, tanpa pengalihan menggunakan `router.push`, hanya kode sisi server Anda yang akan mengubah locale dari konten.
+> `setLocale` melakukan pengalihan sendiri dengan `router.push`. Tanpa pengalihan itu, hanya kode sisi server Anda yang akan mengubah locale konten.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat="typescript"
-"use client";
-
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Sisa kode
 
-const { setLocale } = useLocale();
+const { setLocale } = useLocalePageRouter();
 
 return (
   <button onClick={() => setLocale(Locales.FRENCH)}>
@@ -730,7 +735,7 @@ return (
 > - [hook `getLocaleName`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocaleName.md)
 > - [hook `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)
 > - [hook `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getHTMLTextDir.md)
-> - [atribut `hrefLang`](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)
+> - [atribut `hrefLang`](https://developers.google.com/search/docs/specialty/international/localized-versions)
 > - [`atribut lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [`atribut dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [`atribut aria-current`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
@@ -751,12 +756,12 @@ Komponen yang melokalkan tujuannya dengan `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
@@ -768,12 +773,12 @@ Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `router.
 
 ```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { type NextRouter, useRouter } from "next/router";
 
 export const useLocalizedRouter = (): NextRouter => {
   const router = useRouter();
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return {
     ...router,
@@ -831,7 +836,7 @@ Dengan plugin, link mengikuti locale saat ini. Untuk link ke locale lain, sepert
 </Step>
 <Step number={12} title="Optimalkan ukuran bundle Anda" isOptional={true}>
 
-Saat menggunakan `next-intlayer`, kamus disertakan dalam bundle untuk setiap halaman secara default. Untuk mengoptimalkan ukuran bundle, Intlayer menyediakan plugin SWC opsional yang secara cerdas menggantikan panggilan `useIntlayer` menggunakan makro. Ini memastikan kamus hanya disertakan dalam bundle untuk halaman yang benar-benar menggunakannya.
+Secara default, `next-intlayer` memasukkan dictionary ke bundle setiap halaman. Plugin SWC opsional menulis ulang pemanggilan `useIntlayer` sehingga sebuah halaman hanya mengirim dictionary yang dipakainya.
 
 Untuk mengaktifkan optimasi ini, instal paket `@intlayer/swc`. Setelah terinstal, `next-intlayer` akan secara otomatis mendeteksi dan menggunakan plugin tersebut:
 
@@ -861,7 +866,7 @@ bun add @intlayer/swc --dev
 
 ### Konfigurasi TypeScript
 
-Intlayer menggunakan module augmentation untuk mendapatkan manfaat dari TypeScript dan membuat codebase Anda lebih kuat.
+Intlayer menggunakan augmentasi modul untuk mendapatkan manfaat dari TypeScript dan membuat codebase Anda lebih kuat.
 
 <Columns>
   <Column>
@@ -876,7 +881,7 @@ Intlayer menggunakan module augmentation untuk mendapatkan manfaat dari TypeScri
   </Column>
 </Columns>
 
-Pastikan konfigurasi TypeScript Anda menyertakan tipe yang dihasilkan secara otomatis.
+Sertakan tipe yang dihasilkan untuk mendapatkan autocompletion dan error tipe pada konten Anda. `intlayer init` melakukannya untuk Anda:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -890,9 +895,9 @@ Pastikan konfigurasi TypeScript Anda menyertakan tipe yang dihasilkan secara oto
 
 ### Konfigurasi Git
 
-Untuk menjaga kebersihan repositori Anda dan menghindari commit file yang dihasilkan, disarankan untuk mengabaikan file yang dibuat oleh Intlayer.
+Folder `.intlayer` dihasilkan dari file konten Anda, jadi jangan masukkan ke Git.
 
-Tambahkan baris berikut ke file `.gitignore` Anda:
+`intlayer init` melakukannya untuk Anda:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file yang dihasilkan oleh Intlayer
@@ -901,9 +906,11 @@ Tambahkan baris berikut ke file `.gitignore` Anda:
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
+Instal ekstensi Intlayer untuk VS Code:
 
 - [Pasang dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Ekstensi ini menyediakan:
 
@@ -922,11 +929,11 @@ Untuk informasi lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokum
 - **Panduan Kamus:** [Kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 - **Dokumentasi Konfigurasi:** [Panduan Konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
-Dengan mengikuti panduan ini, Anda dapat mengintegrasikan Intlayer secara efektif ke dalam aplikasi Next.js Anda menggunakan Page Router, memungkinkan dukungan internasionalisasi yang kuat dan skalabel untuk proyek web Anda.
-
 ### Melangkah Lebih Jauh
 
-Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau mengeksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
+Penerjemah dapat mengedit teks langsung di aplikasi yang berjalan, atau di luar kode di Intlayer Studio:
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -939,9 +946,9 @@ Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https
 
 Pages Router masih mendukung field `i18n` bawaan dari `next.config.js`, tetapi ini hanya menangani routing dan deteksi locale, bukan terjemahan itu sendiri, jadi Anda tetap memilih lapisan konten:
 
-- **`next-intl`**: library pesan populer untuk App Router, memuat file JSON di runtime.
-- **`next-i18next`**: solusi standar untuk Pages Router.
-- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di sebelah komponen, dikompilasi saat build time, memiliki typing TypeScript ketat, terjemahan AI, visual editor, dan Intlayer Studio.
+- **`next-i18next` / `i18next`** dan **`next-intl`**: namespace JSON yang dimuat per halaman, pasangan historis Pages Router.
+- **`react-intl`** dan **`Lingui`**: pesan ICU dengan langkah ekstraksi.
+- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di mana saja dalam basis kode Anda ([di samping setiap komponen atau terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)) dan dikompilasi per komponen, bertipe penuh, dengan terjemahan AI, visual editor, dan Intlayer Studio.
 
 Deklarasi per komponen memastikan halaman hanya memuat string yang digunakannya daripada seluruh katalog. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
 
@@ -951,7 +958,7 @@ Deklarasi per komponen memastikan halaman hanya memuat string yang digunakannya 
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle Next.js saya?">
 
-Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Komponen server menyelesaikan konten di server, dan kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen. [Kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale, mengurangi ukuran bundle hingga 50%. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
+Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Konten diselesaikan selama `getStaticProps` dan `getServerSideProps`, bukan dikirim sebagai katalog, dan kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen, sehingga kunci dan bahasa yang tidak terpakai dibuang, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale. Di Next.js, library ini berukuran 5,2 KB (gzip), dibanding 13,2 KB untuk `next-intl` dan 21,3 KB untuk `next-i18next` ([benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/nextjs.md)). Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/nextjs.md).
 
 - [Kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
@@ -960,7 +967,7 @@ Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pern
 </Question>
 <Question title="Bisakah saya bermigrasi dari next-intl, next-i18next atau i18next tanpa menulis ulang komponen saya?">
 
-Ya, ada dua jalur. Anda dapat memigrasikan konten secara bertahap dengan [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md) atau [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_next-intl_to_intlayer.md). Atau Anda dapat mempertahankan API saat ini sepenuhnya: [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) mengekspos API yang sama persis dengan `next-intl` dan `i18next` tetapi ditenagai oleh kamus Intlayer.
+Ya, ada dua jalur. Anda dapat memigrasikan konten secara bertahap dengan [panduan migrasi next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_next-intl_to_intlayer.md) atau [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md). Atau Anda dapat mempertahankan API saat ini sepenuhnya: [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) mengekspos API yang sama persis dengan `next-intl`, `react-i18next`, dan `react-intl`, tetapi ditenagai oleh kamus Intlayer, sehingga import berubah dan kode komponen tidak.
 
 - [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_next-intl_to_intlayer.md)
 - [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md)

@@ -71,12 +71,12 @@ author: aymericzip
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מובילים כמו `next-intl` או `i18next`, Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`next-intl` ומ-`i18next`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא של Next.js">
 
-Intlayer מותאם לעבודה עם **Server Components** לרינדור יעיל ותואם באופן מלא ל-[**Turbopack**](https://nextjs.org/docs/architecture/turbopack). הוא אינו חוסם רינדור סטטי ומציע middleware לצד כל התכונות הנדרשות לבינאום (i18n) בהיקף נרחב.
+Intlayer עובד עם **Server Components** ו-[**Turbopack**](https://nextjs.org/docs/architecture/turbopack), לא חוסם רינדור סטטי, וכולל middleware לניתוב לפי locale.
 
 > Intlayer תואם ל-Next.js 12, 13, 14, 15 ו-16. אם אתם משתמשים ב-Next.js Pages Router, תוכלו לעיין ב[מדריך זה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_page_router.md).
 > ניתוב לפי שפה (Locale routing) שימושי עבור SEO, גודל ה-bundle וביצועים. אם אינכם זקוקים לו, תוכלו לעיין ב[מדריך זה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md).
@@ -89,7 +89,9 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="גודל ה-Bundle">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו אך ורק את התוכן הנחוץ. Intlayer מסייע **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם.
+
+![גודל הספרייה ב-Next.js, ב-gzip: ‏5.2 KiB ל-next-intlayer, ‏12.2 ל-lingui, ‏13.2 ל-next-intl ו-21.3 ל-next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
@@ -99,7 +101,7 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="סוכן AI">
 
-הצמדת התוכן (co-location) **מפחיתה את ההקשר (context) הדרוש** למודלי שפה גדולים (LLMs). בנוסף, Intlayer מגיע עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[כישורי סוכן (agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -108,14 +110,14 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה כדי לתרגם בצינור ה-CI/CD שלכם באמצעות ה-LLM לבחירתכם, בעלות ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול להוביל לבעיות ביצועים ותגובתיות. Intlayer ממטב את טעינת התוכן שלכם בזמן הבנייה (build time).
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="הרחבת היקף העבודה עם צוותים שאינם מפתחים">
@@ -196,7 +198,7 @@ bun add intlayer next-intlayer
 
 - **next-intlayer**
 
-  החבילה המשלבת את Intlayer עם Next.js. היא מספקת context providers ו-hooks עבור בינאום ב-Next.js. בנוסף, היא כוללת את הפלאגין של Next.js לשילוב Intlayer עם [Webpack](https://webpack.js.org/) או [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), כמו גם middleware לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
+  האינטגרציה עם Next.js: providers, hooks, ה-plugin ל-[Webpack](https://webpack.js.org/) או ל-[Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), וה-middleware שמזהה את ה-locale, מנהל cookies ומבצע הפניות.
 
 </Step>
 <Step number={3} title="הגדרת הפרויקט שלכם">
@@ -241,13 +243,13 @@ const nextConfig = {
 export default withIntlayer(nextConfig);
 ```
 
-> הפלאגין של Next.js בשם `withIntlayer()` משמש לשילוב Intlayer ב-Next.js. הוא מבטיח את בניית קובצי הצהרת התוכן ומנטר אותם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך סביבות [Webpack](https://webpack.js.org/) או [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack). בנוסף, הוא מספק כינויים (aliases) למיטוב ביצועים ומבטיח תאימות ל-Server Components.
+> `withIntlayer()` בונה את קובצי התוכן ועוקב אחריהם בזמן הפיתוח. הוא גם מגדיר את משתני הסביבה וה-aliases של Intlayer עבור [Webpack](https://webpack.js.org/) או [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), ושומר על תאימות ל-Server Components.
 
 > הפונקציה `withIntlayer()` היא פונקציה מבוססת Promise. אם ברצונכם להשתמש בה לצד פלאגינים אחרים, תוכלו להמתין לה באמצעות await. דוגמה:
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```
@@ -289,7 +291,7 @@ export const config = {
 
     ערכו את הקובץ `_app.tsx` שלכם כדי לכלול את ספקי Intlayer.
 
-    ```tsx fileName="src/pages/_app.tsx" codeFormat=["typescript", 'esm', 'cjs']
+    ```tsx fileName="src/pages/_app.tsx" codeFormat={["typescript", "esm", "commonjs"]}
     import type { FC } from "react";
     import type { AppProps } from "next/app";
     import { IntlayerProvider } from "next-intlayer";
@@ -431,20 +433,20 @@ export default homeContent;
   "$schema": "https://intlayer.org/schema.json",
   "key": "home",
   "content": {
-    "getStarted": {
+    "title": {
+      "$t": {
+        "he": "ברוכים הבאים לאתר שלי",
+        "en": "Welcome to My Website",
+        "fr": "Bienvenue sur mon site Web",
+        "es": "Bienvenido a mi sitio web"
+      }
+    },
+    "description": {
       "$t": {
         "he": "התחילו על ידי עריכת דף זה.",
         "en": "Get started by editing this page.",
         "fr": "Commencez par éditer cette page.",
         "es": "Comience por editar esta página."
-      }
-    },
-    "pageLink": {
-      "$t": {
-        "he": "src/app/page.tsx",
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
       }
     }
   }
@@ -548,10 +550,10 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-        "he": "לוגו Preact",
-        "en": "Preact logo",
-        "fr": "Logo Preact",
-        "es": "Logo Preact"
+        "he": "יצירת אפליקציית Next",
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js"
       }
     },
     "description": {
@@ -587,7 +589,7 @@ const HomePage: FC<HomePageProps> = ({
   multilingualUrls,
   locale,
 }) => {
-  const content = useIntlayer("page");
+  const content = useIntlayer("home");
 
   return (
     <div>
@@ -652,7 +654,7 @@ export default HomePage;
 </Step>
 <Step number={10} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
-כדי לשנות את שפת התוכן שלכם ב-Next.js, הדרך המומלצת היא להשתמש ברכיב `Link` כדי להפנות משתמשים לדף המקומי המתאים. רכיב `Link` מאפשר prefetching של הדף, מה שמסייע למנוע טעינה מלאה מחדש של הדף.
+כדי להחליף שפה, קשרו לדף המותאם באמצעות `Link`: ‏Next.js טוען אותו מראש ונמנע מטעינה מחדש מלאה.
 
 ```tsx fileName="src/components/LanguageSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import {
@@ -666,7 +668,8 @@ import { type FC } from "react";
 import Link from "next/link";
 
 const LocaleSwitcher: FC = () => {
-  const { locale, pathWithoutLocale, availableLocales } = useLocalePageRouter();
+  const { locale, pathWithoutLocale, availableLocales, setLocale } =
+    useLocalePageRouter();
 
   return (
     <div>
@@ -685,11 +688,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* שם השפה בשפה שלה, למשל Français */}
+              {/* שם השפה בשפה הנוכחית, למשל ספרדית כאשר השפה הנוכחית מוגדרת ל-Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* שם השפה בשפה הנוכחית, למשל ספרדית כאשר השפה הנוכחית מוגדרת ל-Locales.SPANISH */}
+              {/* שם השפה בשפה שלה, למשל Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -704,19 +707,17 @@ const LocaleSwitcher: FC = () => {
 };
 ```
 
-> דרך חלופית היא להשתמש בפונקציה `setLocale` המסופקת על ידי Hook ה-`useLocale`. פונקציה זו לא תאפשר ביצוע prefetch לדף ותטען את הדף מחדש.
+> דרך חלופית היא להשתמש בפונקציה `setLocale` המסופקת על ידי Hook ה-`useLocalePageRouter`. פונקציה זו לא תאפשר ביצוע prefetch לדף ותטען את הדף מחדש.
 
-> במקרה זה, ללא הפניה באמצעות `router.push`, רק קוד צד השרת שלכם ישנה את שפת התוכן.
+> `setLocale` מבצעת בעצמה את ההפניה באמצעות `router.push`. ללא ההפניה הזו, רק קוד צד השרת שלכם היה משנה את שפת התוכן.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat="typescript"
-"use client";
-
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... שאר הקוד
 
-const { setLocale } = useLocale();
+const { setLocale } = useLocalePageRouter();
 
 return (
   <button onClick={() => setLocale(Locales.FRENCH)}>Change to French</button>
@@ -732,7 +733,7 @@ return (
 > - [הפונקציה `getLocaleName`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleName.md)
 > - [הפונקציה `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)
 > - [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
-> - [מאפיין `hrefLang`](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)
+> - [מאפיין `hrefLang`](https://developers.google.com/search/docs/specialty/international/localized-versions)
 > - [מאפיין `lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [מאפיין `dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [מאפיין `aria-current`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
@@ -753,12 +754,12 @@ return (
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
@@ -770,12 +771,12 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 ```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { type NextRouter, useRouter } from "next/router";
 
 export const useLocalizedRouter = (): NextRouter => {
   const router = useRouter();
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return {
     ...router,
@@ -833,7 +834,7 @@ export default withIntlayer(nextConfig, { navigation: true });
 </Step>
 <Step number={12} title="אופטימיזציה של גודל ה-Bundle" isOptional={true}>
 
-בעת שימוש ב-`next-intlayer`, מילונים נכללים ב-bundle עבור כל דף כברירת מחדל. כדי למטב את גודל ה-bundle,‏ Intlayer מספק פלאגין SWC אופציונלי המחליף בתבונה קריאות `useIntlayer` באמצעות פקודות מאקרו. הדבר מבטיח שהמילונים ייכללו ב-bundles רק עבור דפים שבאמת משתמשים בהם.
+כברירת מחדל, `next-intlayer` מכניס את המילונים ל-bundle של כל דף. ה-plugin האופציונלי של SWC משכתב את הקריאות ל-`useIntlayer` כך שדף שולח רק את המילונים שהוא משתמש בהם.
 
 כדי להפעיל אופטימיזציה זו, התקינו את החבילה `@intlayer/swc`. לאחר ההתקנה, `next-intlayer` יזהה וישתמש בפלאגין באופן אוטומטי:
 
@@ -878,7 +879,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
   </Column>
 </Columns>
 
-ודאו שתצורת ה-TypeScript שלכם כוללת את הטיפוסים שנוצרו אוטומטית.
+כללו את הטיפוסים שנוצרו כדי לקבל השלמה אוטומטית ושגיאות טיפוס על התוכן. `intlayer init` עושה זאת בשבילכם:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -892,9 +893,9 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 ### הגדרת Git
 
-כדי לשמור על המאגר שלכם נקי ולהימנע מביצוע commit לקבצים שנוצרו אוטומטית, מומלץ להתעלם מקבצים שנוצרו על ידי Intlayer.
+התיקייה `.intlayer` נוצרת מקובצי התוכן, לכן השאירו אותה מחוץ ל-Git.
 
-הוסיפו את השורות הבאות לקובץ ה-`.gitignore` שלכם:
+`intlayer init` עושה זאת בשבילכם:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -903,9 +904,11 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 ### הרחבה ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **הרחבת VS Code הרשמית של Intlayer**.
+התקינו את התוסף של Intlayer ל-VS Code:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 הרחבה זו מספקת:
 
@@ -924,11 +927,11 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 - **מדריך מילונים:** [מילון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 - **תיעוד תצורה:** [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
-על ידי מעקב אחר מדריך זה, תוכלו לשלב ביעילות את Intlayer באפליקציית ה-Next.js שלכם באמצעות Page Router, מה שיאפשר תמיכת בינאום חזקה וסקלבילית בפרויקטי האינטרנט שלכם.
-
 ### להעמיק עוד
 
-כדי להעמיק עוד, תוכלו ליישם את ה[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
+מתרגמים יכולים לערוך את הטקסט באפליקציה עצמה, או מחוץ לקוד ב-Intlayer Studio:
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -953,7 +956,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 </Question>
 <Question title="כמה נפח מוסיף בינאום (i18n) לגודל ה-bundle שלי ב-Next.js?">
 
-הרבה פחות מהגדרה מבוססת namespace, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. התוכן נפתר במהלך `getStaticProps` ו-`getServerSideProps` במקום להישלח כקטלוגים, ומהדר זמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן נחוצות מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות המקובלות, Intlayer מפחית את גודל ה-bundle והדף בעד 50%. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
+הרבה פחות מהגדרה מבוססת namespace, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. התוכן נפתר במהלך `getStaticProps` ו-`getServerSideProps` במקום להישלח כקטלוגים, ומהדר זמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן נחוצות מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. ב-Next.js הספרייה שוקלת 5.2 KB ב-gzip, לעומת 13.2 KB של `next-intl` ו-21.3 KB של `next-i18next` ‏([בנצ'מרק Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)). ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)

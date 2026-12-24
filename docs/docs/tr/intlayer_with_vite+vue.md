@@ -689,7 +689,7 @@ Paralel olarak, uygulamanıza sunucu tarafı yönlendirme eklemek için `intlaye
 
 > Not: Üretimde `intlayerProxy`'i kullanmak için `vite-intlayer` paketini `devDependencies`'den `dependencies`'e taşımalısınız.
 
-> Intlayer v9 sürümünden itibaren, `intlayerProxy()` doğrudan `intlayer()` eklentisine paketlenmiş ve `routing.enableProxy` seçeneği (`true` varsayılan olarak) aracılığıyla varsayılan olarak etkinleştirilmiştir. Aşağıda gösterildiği gibi ayrı olarak kaydettirmek artık isteğe bağlıdır, geriye uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için tutulmuştur. Devre dışı bırakmak için `routing.enableProxy: false` olarak ayarlayın. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
+> Intlayer v9'dan beri `intlayer()`, `routing.enableProxy` ile kontrol edilen `intlayerProxy()`'yi içerir. Ayarlanmadığında (varsayılan) auto modda çalışır: dev ve preview sunucularında routing'i URL belirler, production'da ise `true` gibi davranır. Kapatmak için `false` yapın. Proxy'yi ayrıca kaydetmek isteğe bağlıdır; geriye dönük uyumluluk ve plugin sırası içindir. Aşağıdaki örnek yalnızca `/api` rotalarını atlamak için ona seçenek geçirir. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
 
 - [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 

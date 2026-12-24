@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite を使う Angular 22 に Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語ごとのビルド不要なロケール切り替え、SEO。"
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## なぜ他の選択肢ではなく Intlayer なのか？
 
-「ngx-translate」や「​​angular-l10n」などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
+Intlayer が `ngx-translate` や `angular-l10n` と異なる点：
 
 <AccordionGroup>
 <Accordion header="Angular の完全対応">
@@ -56,7 +56,7 @@ Intlayer は、**コンポーネント レベルのコンテンツ スコープ*
 </Accordion>
 <Accordion header="バンドルサイズ (Bundle Size)">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+コンテンツは言語ごとの巨大なJSONファイルではなくコンポーネントごとに宣言され、`build.purge`がコードで読み取られないフィールドを本番ビルドから削除します。
 
 </Accordion>
 <Accordion header="保守性">
@@ -75,7 +75,7 @@ Intlayer は、**コンポーネント レベルのコンテンツ スコープ*
 </Accordion>
 <Accordion header="オートメーション">
 
-自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
+`intlayer fill` は、選んだ LLM で不足しているコンテンツを翻訳します。CI/CD でも使え、支払いは AI プロバイダーに対してのみです。コンパイラはコンポーネントのテキストを抽出し、Intlayer Studio はバックグラウンドで翻訳します：
 
 - [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
@@ -196,7 +196,7 @@ bun add intlayer angular-intlayer
 
 ### アーキテクチャ
 
-このアーキテクチャでは、`angular-intlayer` が `provideIntlayer()` を提供し、`src/app/app.config.ts` に登録されることで、すべてのコンポーネントが `useIntlayer` シグナルを通じてコンテンツを読み取れるようになります。`angular.json` の `build`、`serve`、`test` ターゲットは `angular-intlayer` ビルダーを使用し、Intlayer プラグイン付きで Angular CLI を実行してコンテンツ宣言をビルドおよび監視します。コンテンツ宣言は `src/app/` 内のコンポーネントと一緒に配置されます。
+`src/app/app.config.ts`に登録した`provideIntlayer()`により、すべてのコンポーネントが`useIntlayer`シグナルを通じてコンテンツを読み取れます。`angular.json`の`angular-intlayer`ビルダーは、IntlayerプラグインとともにAngular CLIを実行し、コンテンツ宣言のビルドと監視を行います。コンテンツ宣言は`src/app/`内でコンポーネントの隣に配置します。
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ Intlayerのコンテンツは`Signal`として返されるため、シグナル�
 </Step>
 <Step number={7} title="コンテンツの言語を変更する">
 
-コンテンツの言語を変更するには、`useLocale`関数によって提供される`setLocale`関数を使用できます。これにより、アプリケーションのロケールを設定し、それに応じてコンテンツを更新できます。
+言語を切り替えるには、`useLocale`の`setLocale`を呼び出します。コンテンツはロケールに合わせて更新されます。
 
 言語を切り替えるためのコンポーネントを作成します：
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-コンポーネントの `imports` に `LocalizeHrefPipe` を追加して、次のように使います。
+コンポーネントの `imports` に `RouterLink`と`LocalizeHrefPipe` を追加して、次のように使います。
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ TypeScript構成に自動生成された型が含まれていることを確認�
 
 ### Gitの設定
 
-Intlayerによって生成されたファイルを無視することをお勧めします。これにより、Gitリポジトリへのコミットを避けることができます。
+Intlayerによって生成されたファイルを無視することをお勧めします。
 
 これを行うには、`.gitignore`ファイルに次の指示を追加できます：
 
@@ -668,7 +668,7 @@ Intlayerによって生成されたファイルを無視することをお勧め
 
 ### VS Code拡張機能
 
-Intlayerでの開発エクスペリエンスを向上させるために、公式の**Intlayer VS Code拡張機能**をインストールできます。
+公式の**Intlayer VS Code拡張機能**をインストールします:
 
 - [VS Code Marketplaceからインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ Intlayerでの開発エクスペリエンスを向上させるために、公式
 - 翻訳されたコンテンツの**インラインプレビュー**。
 - 翻訳を簡単に作成および更新するための**クイックアクション**。
 
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 拡張機能の使い方の詳細については、[Intlayer VS Code拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
 
 - [Intlayer VS Code拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
@@ -686,6 +688,8 @@ Intlayerでの開発エクスペリエンスを向上させるために、公式
 ### さらに進む
 
 さらに進むには、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装したり、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用してコンテンツを外部化したりできます。
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
@@ -707,7 +711,7 @@ Intlayerでの開発エクスペリエンスを向上させるために、公式
 </Question>
 <Question title="i18nはAngularのbundleサイズにどれくらい影響しますか？">
 
-名前空間ベースのセットアップよりもはるかに少ないです。なぜなら、ページはレンダリングしないカタログをダウンロードしないからです。ビルド時コンパイラは、`useIntlayer` の呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーや未使用の言語は削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)が残りをロケールごとに分割します。一般的な代替案と比較して、Intlayerはbundleとページサイズを最大50%削減します。[bundle最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)をご覧ください。
+AngularのビルダーはViteやNext.jsのプラグインと違い、コンポーネントとロケールごとに辞書を読み込むように`useIntlayer`の呼び出しを書き換えないため、宣言したすべてのロケールがコンテンツとともに配信されます。`build.purge: true`を設定すると、コードで読み取られないフィールドが削除されます。[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)、[bundle最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)、[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)をご覧ください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [bundle最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
@@ -761,12 +765,12 @@ Intlayerでの開発エクスペリエンスを向上させるために、公式
 </Question>
 <Question title="言語ごとにビルドが必要ですか？">
 
-いいえ、必要ありません。それは`@angular/localize`のモデルです。Intlayerでは、単一のビルドが宣言されたすべてのロケールに対応し、アクティブな言語はURL、cookie、または`Accept-Language` headerからランタイムで解決され、レンダリングされるロケールのコンテンツのみがダウンロードされます。
+いいえ、必要ありません。それは`@angular/localize`のモデルです。Intlayerでは単一のビルドが宣言されたすべてのロケールに対応し、アクティブな言語はURL、cookie、または`Accept-Language`ヘッダーからランタイムで解決されます。
 
 </Question>
 <Question title="ランタイムで言語を切り替えるにはどうすればよいですか？">
 
-ステップ7で説明されています。`useLocale` はアクティブなロケール、宣言されたロケール、および選択を永続化するセッターを公開し、`getLocalizedUrl` は現在のパスを書き換えるため、ユーザーは切り替え後も同じルートに留まります。
+ステップ7と8で説明しています。`useLocale` はアクティブなロケール、宣言されたロケール、および選択を永続化するセッターを公開し、`getLocalizedUrl` は現在のパスを書き換えるため、ユーザーは切り替え後も同じルートに留まります。
 
 </Question>
 <Question title="AIを使ってAngularアプリを自動的に翻訳するにはどうすればよいですか？">

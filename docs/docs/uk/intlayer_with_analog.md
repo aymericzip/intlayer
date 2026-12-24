@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Analog i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer в Analog: типізований контент за компонентами, визначення та зміна локалі, локалізовані маршрути для Angular з Vite."
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## Чому варто обрати Intlayer, а не альтернативи?
 
-Порівняно з основними рішеннями, такими як `ngx-translate` або `angular-l10n`, Intlayer це рішення, яке має такі інтегровані оптимізації, як:
+Чим Intlayer відрізняється від `ngx-translate` та `angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="Повне аналогове покриття">
@@ -73,7 +73,7 @@ Intlayer оптимізовано для ідеальної роботи з Anal
 </Accordion>
 <Accordion header="Розмір бандлу">
 
-Замість того, щоб завантажувати великі файли JSON на свої сторінки, завантажуйте лише необхідний вміст. Intlayer допомагає **зменшити розмір бандлу і сторінок до 50%**.
+Контент оголошується окремо для кожного компонента, а не в одному великому JSON-файлі на мову, а `build.purge` прибирає з production-збірок поля, які ваш код ніколи не читає.
 
 </Accordion>
 <Accordion header="Підтримуваність">
@@ -92,7 +92,7 @@ Intlayer оптимізовано для ідеальної роботи з Anal
 </Accordion>
 <Accordion header="Автоматизація">
 
-Використовуйте автоматизацію для перекладу в конвеєрі CI/CD за допомогою LLM за вашим вибором за рахунок вашого постачальника штучного інтелекту. Intlayer також пропонує **компілятор** для автоматизації вилучення контенту, а також [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), щоб допомогти **перекладати у фоновому режимі**.
+`intlayer fill` перекладає відсутній контент, зокрема в CI/CD, за допомогою обраної вами LLM: ви платите лише своєму провайдеру ШІ. Компілятор витягує текст із компонентів, а Intlayer Studio перекладає у фоні:
 
 - [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ export default class HomeComponent {
 </Step>
 <Step number={7} title="Зміна мови вашого вмісту" isOptional={true}>
 
-Щоб змінити мову вашого вмісту, ви можете використовувати функцію `setLocale`, яку надає функція `useLocale`. Це дозволяє вам встановлювати локаль додатка та відповідним чином оновлювати вміст.
+Щоб змінити мову, викличте `setLocale` з `useLocale`: контент оновиться разом із локаллю.
 
 Створіть компонент для перемикання мов:
 
@@ -433,7 +433,7 @@ Intlayer використовує розширення модулів (module au
 
 ### Конфігурація Git
 
-Рекомендується ігнорувати файли, створені Intlayer. Це дозволяє уникнути їхнього коміту у ваш репозиторій Git.
+Рекомендується ігнорувати файли, згенеровані Intlayer.
 
 Для цього ви можете додати наступні інструкції до вашого файлу `.gitignore`:
 
@@ -444,7 +444,7 @@ Intlayer використовує розширення модулів (module au
 
 ### Розширення VS Code
 
-Щоб покращити ваш досвід розробки з Intlayer, ви можете встановити офіційне **розширення Intlayer для VS Code**.
+Встановіть офіційне **Intlayer VS Code Extension**:
 
 - [Встановити з VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ Intlayer використовує розширення модулів (module au
 - **Вбудований попередній перегляд** перекладеного вмісту.
 - **Швидкі дії** для легкого створення та оновлення перекладів.
 
+![F12 на useIntlayer у Home.tsx відкриває файл контенту home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Докладнішу інформацію про використання розширення дивіться в [документації розширення Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md).
 
 - [документації розширення Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)
@@ -462,6 +464,8 @@ Intlayer використовує розширення модулів (module au
 ### Додаткові можливості
 
 Щоб розширити функціональність, ви можете імплементувати [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) або керувати вашим контентом за допомогою [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
+
+![Візуальний редактор: вибраний у додатку текст і його значення англійською, французькою та іспанською в бічній панелі](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
@@ -474,10 +478,11 @@ Intlayer використовує розширення модулів (module au
 
 Analog - це мета-фреймворк для Angular, побудований на Vite, тому він успадковує можливості Angular і додає можливості Vite:
 
-- **`ngx-translate`** / **`Transloco`**: бібліотеки для клієнта, що вимагають ручного налаштування для Analog SSR.
-- **`Intlayer`**: повна інтеграція з Vite, SSR та файловою маршрутизацією, оптимізація під час збирання, переклад за допомогою AI.
+- **`@angular/localize`**: вилучення XLIFF з окремою скомпільованою збіркою для кожної локалі, що погано поєднується з файловим маршрутизатором і серверним рендерингом.
+- **`ngx-translate`** та **`Transloco`**: JSON-каталоги під час виконання через сервіс, без інтеграції з маршрутизацією чи серверним рендерингом Analog.
+- **`Intlayer`**: найбільш просунуте рішення. Контент оголошується будь-де у вашій кодовій базі ([поруч із кожним компонентом або централізовано](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/per-component_vs_centralized_i18n.md)) і компілюється плагіном Vite під час збирання, повністю типізований, зі зміною локалі під час виконання, AI-перекладом, візуальним редактором та Intlayer Studio.
 
-Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md).
+Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md) та [посібник для Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_angular_21.md) щодо API, специфічних для Angular.
 
 - [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md)
 - [Angular 22 i18n - Повний посібник з перекладу вашого застосунку](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_angular_21.md)
@@ -485,7 +490,7 @@ Analog - це мета-фреймворк для Angular, побудований
 </Question>
 <Question title="Скільки i18n додає до розміру бандла Analog?">
 
-Значно менше, ніж рішення на основі просторів імен, оскільки сторінка ніколи не завантажує каталог, який вона не рендерить. Компілятор часу збирання замінює виклики `useIntlayer` точними записами словника, а [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md) розділяють залишок за локалями, зменшуючи бандл до 50%. Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md).
+Значно менше, ніж у налаштуванні на основі просторів імен: сторінка ніколи не завантажує каталог, який не відображає, а відрендерена на сервері розмітка отримує контент на сервері. Під час збирання плагін Vite переписує виклики `useIntlayer`, імпортуючи лише ті словники, які використовує компонент, а `build.purge: true` видаляє поля, які ваш код ніколи не читає. З `importMode: 'dynamic'` кожна локаль завантажується окремо, зокрема й для [динамічних словників](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md). Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md).
 
 - [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
 - [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
@@ -516,7 +521,7 @@ Analog - це мета-фреймворк для Angular, побудований
 
 - [команду extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md)
 
-Для повної автоматизації [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання та генерує словники під час кожної зміни.
+Для повністю автоматизованого процесу [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання для коду JSX, TSX, Vue та Svelte, генеруючи словники під час кожної зміни, тож не потрібно вручну підтримувати ключі. Він працює на основі статичного аналізу, тому рядки, що існують лише під час виконання, залишаються недосяжними, і йому потрібно кілька анотацій, щоб відрізнити текст для користувача від логіки застосунку.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md)
 
@@ -525,16 +530,16 @@ Analog - це мета-фреймворк для Angular, побудований
 
 П'ять інструментів, усі опціональні:
 
-- **[Розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)**: перехід від ключа `useIntlayer` до файлу контенту, вилучення рядків із компонента та запуск build, fill, test, push і pull із палітри команд або вкладки Intlayer.
-- **[LSP сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**: та сама функціональність у будь-якому редакторі з підтримкою LSP, включно з переходом до визначення, переглядом перекладеного значення під час наведення та автодоповненням ключів. Також підтримує виклики `i18next`, `react-i18next`, `next-intl` та `use-intl`.
-- **[MCP сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)**: надає документацію та CLI Intlayer для Cursor, VS Code, Claude Desktop, Claude Code та ChatGPT.
-- **[Навички агента (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**: спеціалізовані навички `intlayer-config`, `intlayer-cli` та `intlayer-content`.
-- **[Плагін ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/eslint.md)**: правило `no-raw-text` відстежує жорстко закодовані рядки.
+- **[Розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)**: перехід від ключа `useIntlayer` до файлу контенту, який його оголошує, видобування контенту з компонента та запуск build, fill, test, push і pull з палітри команд або окремої вкладки Intlayer.
+- **[Сервер LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**: ті самі можливості в будь-якому редакторі з підтримкою LSP: перехід до визначення, пошук усіх посилань, попередній перегляд перекладеного значення при наведенні, автодоповнення ключів і полів та попередження, коли ключ ніде не оголошений. Він також розпізнає виклики `i18next`, `react-i18next`, `next-intl` та `use-intl`, що допомагає під час міграції.
+- **[Сервер MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)**: надає документацію та CLI Intlayer для Cursor, VS Code, Claude Desktop, Claude Code і ChatGPT, тож асистент відповідає за актуальною документацією, а не навмання, і може сам запускати команди на кшталт `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**: спеціалізовані skills, такі як `intlayer-config`, `intlayer-cli` та `intlayer-content`, а також по одному на фреймворк, що навчають агента вашого налаштування маршрутизації та типів вузлів контенту.
+- **[ESLint-плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/eslint.md)**: `no-raw-text` позначає захардкоджені рядки; є й інші правила для статичних ключів словників і невикористаного контенту.
 
 </Question>
 <Question title="Чи потрібна окрема збірка для кожної мови?">
 
-Ні. Це модель `@angular/localize`, де кожна локаль компілюється в окремий бандл і розгортається окремо. З Intlayer одна збірка обслуговує всі оголошені локалі, а активна мова визначається під час виконання з URL, cookie або заголовка `Accept-Language`.
+Ні. Це модель `@angular/localize`, де для кожної локалі компілюється та розгортається окремий бандл. З Intlayer одна збірка обслуговує всі оголошені локалі. Мова визначається під час виконання зі збереженого cookie або з локалі, яку ви передаєте в `setLocale`. На dev-сервері Vite проксі Intlayer також читає URL та заголовок `Accept-Language`.
 
 </Question>
 <Question title="Чи підтримує Intlayer сигнали Angular (signals) та standalone компоненти?">
@@ -549,7 +554,7 @@ Analog - це мета-фреймворк для Angular, побудований
 </Question>
 <Question title="Чи працює це з серверним рендерингом Analog та Vite?">
 
-Так. Vite-плагін `intlayer()` компілює ваш вміст і відстежує його під час розробки, а локаль визначається на сервері, тож перша HTML-відповідь уже має правильну мову. Попередньо відрендерені (prerendered) маршрути отримують свій вміст під час збірки.
+Так. Плагін Vite `intlayer()` компілює ваш контент і стежить за ним під час розробки. Щоб перша HTML-відповідь була потрібною мовою, передайте локаль маршруту в `setLocale` під час серверного рендерингу: кожен рендеринг має власний стан локалі. Попередньо відрендерені маршрути отримують контент під час збирання.
 
 </Question>
 <Question title="Як автоматично перекласти додаток за допомогою AI?">

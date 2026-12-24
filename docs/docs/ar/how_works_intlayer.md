@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "كيف يعمل Intlayer: نظرة عامة على البنية"
 description: تعلم كيف يعمل Intlayer داخليًا. افهم البنية والمكونات التي تجعل Intlayer قويًا.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## نظرة عامة
 
-الفكرة الرئيسية وراء Intlayer هي تبني إدارة المحتوى لكل مكون على حدة. لذا الفكرة وراء Intlayer هي السماح لك بإعلان المحتوى الخاص بك في أي مكان في قاعدة الكود الخاصة بك، كما في نفس الدليل مثل المكون الخاص بك.
+يدير Intlayer المحتوى على مستوى المكوّن: يمكنك الإعلان عنه في أي مكان في قاعدة الكود، مثلاً بجوار المكوّن الذي يستخدمه.
 
 ```bash
 .
@@ -48,42 +48,39 @@ author: aymericzip
         └── index.tsx
 ```
 
-للقيام بذلك، دور Intlayer هو العثور على جميع `ملفات إعلان المحتوى`، بجميع التنسيقات المختلفة الموجودة في مشروعك، ثم سيقوم بإنشاء `القواميس` منها.
-
-لذا هناك خطوتان رئيسيتان:
+يعثر Intlayer على جميع `ملفات إعلان المحتوى` أياً كان تنسيقها، ثم يولّد منها `القواميس`. يتم ذلك في خطوتين:
 
 - خطوة البناء
 - خطوة التفسير
 
+![مسار البناء في Intlayer: تُترجم ملفات المحتوى إلى مجلد .intlayer الذي يقرأه تطبيقك عبر useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
+
 ### خطوة بناء القواميس
 
-يمكن تنفيذ خطوة البناء بثلاث طرق:
+يمكن تنفيذ البناء بثلاث طرق:
 
-- باستخدام CLI مع `npx intlayer build`
-- باستخدام [إضافة VSCode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
-- باستخدام إضافات التطبيقات مثل حزمة [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/exports.md)، أو ما يعادلها لـ [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md). عند استخدامك لإحدى هذه الإضافات، سيقوم Intlayer تلقائيًا ببناء القواميس عند بدء (التطوير) أو بناء (الإنتاج) تطبيقك.
+- عبر CLI بالأمر `npx intlayer build`
+- عبر [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
+- عبر plugin للتطبيق مثل [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/exports.md)، أو ما يقابله في [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md). يبني القواميس عند تشغيل التطبيق (dev) أو بنائه (prod).
 
-1. إعلان ملفات المحتوى
-   - يمكن تعريف ملفات المحتوى بتنسيقات مختلفة، مثل TypeScript، ECMAScript، CommonJS، أو JSON.
-   - يمكن تعريف ملفات المحتوى في أي مكان في المشروع، مما يسمح بصيانة أفضل وقابلية للتوسع. من المهم احترام قواعد امتداد الملفات لملفات المحتوى. هذا الامتداد هو افتراضيًا `*.content.{js|cjs|mjs|ts|tsx|json}`، ولكن يمكن تعديله في [ملف التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+1. الإعلان عن ملفات المحتوى
+   - تشمل التنسيقات TypeScript وJavaScript (ESM أو CommonJS) وJSON وYAML وMarkdown.
+   - يمكن وضع الملفات في أي مكان في المشروع. تُسمّى افتراضياً `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`. تغيّر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) في [ملف التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) الملفات التي تُقرأ.
 
-2. إنشاء `القواميس`
-   - يتم إنشاء القواميس من ملفات المحتوى. افتراضيًا، يتم إنشاء قواميس Intlayer في دليل `.intlayer/dictionaries` الخاص بالمشروع.
-   - يتم إنشاء هذه القواميس بتنسيقات مختلفة لتلبية جميع الاحتياجات وتحسين أداء التطبيق.
+2. توليد `القواميس`
+   - تُولَّد القواميس من ملفات المحتوى، وتوضع افتراضياً في `.intlayer/dictionary`.
+   - تُنتج بعدة تنسيقات لتلبية كل الاحتياجات وتحسين الأداء.
 
-3. توليد أنواع القاموس
+3. توليد أنواع القواميس
 
-4. إنشاء أنواع القواميس
-   بناءً على `القواميس` الخاصة بك، سيقوم Intlayer بإنشاء أنواع لجعلها قابلة للاستخدام في تطبيقك.
+انطلاقاً من قواميسك، يولّد Intlayer أنواعاً ليتمكن تطبيقك من استخدامها.
 
-- يتم إنشاء أنواع القواميس من `ملفات إعلان المحتوى` الخاصة بـ Intlayer. افتراضيًا، يتم إنشاء أنواع القواميس الخاصة بـ Intlayer في دليل `.intlayer/types` الخاص بالمشروع.
-
-- [توسيع الوحدة](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) الخاص بـ Intlayer هو ميزة في TypeScript تتيح لك تعريف أنواع إضافية لـ Intlayer. هذا يجعل تجربة التطوير أسهل من خلال اقتراح الوسائط المتاحة أو الوسائط المطلوبة.
-  من بين الأنواع التي يتم إنشاؤها، يتم إضافة أنواع القواميس الخاصة بـ Intlayer أو حتى أنواع تكوين اللغة إلى ملف `types/intlayer.d.ts`، وتستخدمها الحزم الأخرى. للقيام بذلك، من الضروري أن يتم تكوين ملف `tsconfig.json` لتضمين دليل `types` الخاص بالمشروع.
+- تأتي الأنواع من `ملفات إعلان المحتوى` وتُكتب افتراضياً في `.intlayer/types`.
+- تتيح [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)، وهي ميزة في TypeScript، لـ Intlayer توسيع أنواعه، فيقترح محرر الكود الوسائط المتاحة والمطلوبة. تُضاف أنواع القواميس وأنواع تكوين اللغات إلى `types/intlayer.d.ts` الذي تستخدمه حزم أخرى. يجب أن يتضمن `tsconfig.json` المجلد `.intlayer/types`.
 
 ### خطوة تفسير القواميس
 
-باستخدام Intlayer، ستتمكن من الوصول إلى المحتوى الخاص بك في تطبيقك باستخدام الخطاف `useIntlayer`.
+في تطبيقك، اقرأ المحتوى باستخدام الخطاف `useIntlayer`.
 
 ```tsx
 const MyComponent = () => {
@@ -92,60 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-سيقوم هذا الخطاف بإدارة اكتشاف اللغة المحلية نيابة عنك وسيعيد المحتوى للغة المحلية الحالية. باستخدام هذا الخطاف، ستتمكن أيضًا من تفسير Markdown، إدارة الجمع، والمزيد.
+يكتشف الخطاف اللغة ويعيد المحتوى المناسب لها. كما يفسر markdown ويدير صيغ الجمع وغير ذلك.
 
-> لرؤية جميع ميزات Intlayer، يمكنك قراءة [وثائق القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
+> للاطلاع على جميع ميزات Intlayer، اقرأ [وثائق القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
 
 - [وثائق القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
 ## المحتوى البعيد
 
-يسمح لك Intlayer بإعلان المحتوى محليًا، ثم تصديره إلى نظام إدارة المحتوى (Studio) لجعله قابلاً للتعديل من قبل فريقك غير التقني.
+يمكنك الإعلان عن المحتوى محلياً ثم تصديره إلى Studio ليتمكن فريقك غير التقني من تعديله.
 
-لذا ستتمكن من دفع وسحب المحتوى من نظام إدارة المحتوى إلى تطبيقك، بطريقة مشابهة لما تفعله مع Git للكود الخاص بك.
+تقوم بعمليات push وpull للمحتوى بين Studio وتطبيقك، كما تفعل مع Git للكود.
 
-بالنسبة للقواميس الخارجية التي تستخدم نظام إدارة المحتوى، يقوم Intlayer بعملية جلب أساسية لاسترجاع القواميس البعيدة ودمجها مع القواميس المحلية الخاصة بك. إذا تم تكوينه في مشروعك، سيقوم Intlayer تلقائيًا بإدارة جلب المحتوى من نظام إدارة المحتوى عند بدء التطبيق (التطوير) / البناء (الإنتاج).
+بالنسبة إلى القواميس المنقولة إلى Studio، يجلب Intlayer القواميس البعيدة ويدمجها مع قواميسك المحلية. إذا كان مشروعك مكوّناً لذلك، يحدث هذا عند تشغيل التطبيق (dev) أو بنائه (prod).
 
 ## المحرر المرئي
 
-يوفر Intlayer أيضًا محررًا مرئيًا يتيح لك تعديل المحتوى الخاص بك بطريقة مرئية. هذا [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) متاح في الحزمة الخارجية `intlayer-editor`.
+يتيح [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)، المتوفر في الحزمة المستقلة `intlayer-editor`، تعديل المحتوى بصرياً.
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 
 ![المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- الخادم هو تطبيق Express بسيط يستمع إلى طلبات العميل ويسترجع محتوى تطبيقك، مثل `dictionaries` والإعدادات لجعله متاحًا على جانب العميل.
-- من ناحية أخرى، العميل هو تطبيق React يُستخدم للتفاعل مع محتواك باستخدام واجهة بصرية.
+- الخادم تطبيق Fastify. يجيب على طلبات العميل ويجعل محتوى تطبيقك (`dictionaries` والتكوين) متاحاً في جانب العميل.
+- العميل تطبيق Preact يتيح لك التفاعل مع المحتوى عبر واجهة مرئية.
 
-- الخادم هو تطبيق Express بسيط يستمع إلى الطلبات من العميل ويسترجع محتوى تطبيقك، مثل `dictionaries` والتكوين لجعله متاحًا على جانب العميل.
-- من ناحية أخرى، العميل هو تطبيق React يُستخدم للتفاعل مع المحتوى الخاص بك باستخدام واجهة مرئية.
-  عندما تستدعي المحتوى الخاص بك باستخدام `useIntlayer` ويكون المحرر مفعّلًا، فإنه يلف تلقائيًا سلاسل النصوص الخاصة بك بكائن Proxy يُسمى `IntlayerNode`. يستخدم هذا الكائن `window.postMessage` للتواصل مع iframe مغلف يحتوي على واجهة المحرر المرئي.
-  على جانب المحرر، يستمع المحرر إلى هذه الرسائل ويُحاكي التفاعل الحقيقي مع المحتوى الخاص بك، مما يتيح لك تحرير النص مباشرة في سياق تطبيقك.
+عند تفعيل المحرر، يغلّف `useIntlayer` كل سلسلة نصية في `IntlayerNode`. يتواصل هذا العنصر عبر `window.postMessage` مع المحرر المرئي الذي يعرض تطبيقك داخل iframe. يستمع المحرر إلى هذه الرسائل ويحاكي تفاعلاً حقيقياً مع المحتوى، فتعدّل النص في سياق تطبيقك.
 
 ## تحسين بناء التطبيق
 
-لتحسين حجم الحزمة لتطبيقك، يوفر Intlayer مكونين إضافيين لتحسين بناء تطبيقك: مكونات `@intlayer/babel` و `@intlayer/swc`.
-تعمل مكونات Babel و SWC عن طريق تحليل شجرة بناء الجملة المجردة (AST) لتطبيقك لاستبدال استدعاءات دوال Intlayer بكود محسن. تجعل هذه العملية الحزمة النهائية أخف في الإنتاج من خلال التأكد من استيراد القواميس المستخدمة فقط، مما يحسن تقسيم الحزم ويقلل من حجم الحزمة.
+يقلّل pluginان حجم الحزمة: `@intlayer/babel` و`@intlayer/swc`.
 
-تعمل مكونات Babel و SWC من خلال تحليل شجرة بناء الجملة المجردة (AST) لتطبيقك لاستبدال استدعاءات دوال Intlayer بكود محسّن. تجعل هذه العملية حزمتك النهائية أخف وزناً في الإنتاج من خلال التأكد من أن قواميس المعجم التي تُستخدم فعلاً فقط يتم استيرادها، مع تحسين التقسيم والحد من حجم الحزمة.
+يحللان شجرة البنية المجردة (AST) لتطبيقك ويستبدلان استدعاءات دوال Intlayer بكود محسّن. فتستورد حزم الإنتاج القواميس المستخدمة فقط، مع تقسيم أفضل للأجزاء.
 
-في وضع التطوير، يستخدم Intlayer استيرادًا ثابتًا مركزيًا للقواميس لتبسيط تجربة التطوير.
+في بيئة التطوير، يستورد Intlayer القواميس بشكل ثابت من مكان مركزي، مما يبسّط تجربة التطوير.
 
-بتفعيل الخيار `importMode = "dynamic"` في [التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)، سيستخدم Intlayer الاستيراد الديناميكي لتحميل القواميس. هذا الخيار معطل افتراضيًا لتجنب المعالجة غير المتزامنة عند عرض التطبيق.
+اضبط `importMode = "dynamic"` في قسم `dictionary` من [التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لتحميل القواميس بالاستيراد الديناميكي. الخيار معطّل افتراضياً لتجنب المعالجة غير المتزامنة أثناء العرض.
 
 - [التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
-> `@intlayer/babel` متاح افتراضيًا في حزمة `vite-intlayer`،
+> `@intlayer/babel` متوفر افتراضياً في `vite-intlayer`.
 
-> `@intlayer/swc` غير مثبت افتراضيًا في حزمة `next-intlayer` حيث أن مكونات SWC لا تزال تجريبية في Next.js.
+> لا يُثبَّت `@intlayer/swc` افتراضياً مع `next-intlayer`، لأن plugins الخاصة بـ SWC ما زالت تجريبية في Next.js.
 
-لرؤية كيفية تكوين بناء تطبيقك، يمكنك قراءة [وثائق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+لمعرفة كيفية تكوين البناء، راجع [وثائق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [وثائق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 ## الحزم
 
-يتكون Intlayer من عدة حزم، كل منها له دور محدد في عملية الترجمة. فيما يلي تمثيل رسومي لهيكل هذه الحزمة:
+يتكون Intlayer من عدة حزم، لكل منها دور في عملية الترجمة. إليك تمثيلاً رسومياً لهذه الحزم:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -447,12 +440,11 @@ const MyComponent = () => {
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-تُستخدم حزمة `intlayer-editor` للسماح باستخدام المحرر المرئي. هذه الحزمة اختيارية ويمكن تثبيتها في التطبيقات وسيتم استخدامها بواسطة حزمة `react-intlayer`.  
-تتكون من جزئين: الخادم والعميل.
+تفعّل الحزمة الاختيارية `intlayer-editor` المحرر المرئي، مثلاً مع `react-intlayer`. وتتكون من جزأين: خادم وعميل.
 
-يحتوي العميل على عناصر واجهة المستخدم التي سيتم استخدامها بواسطة `react-intlayer`.
+العميل هو واجهة المحرر التي يتصل بها تطبيقك.
 
-الخادم، المستند إلى Express، يُستخدم لاستقبال طلبات المحرر المرئي وإدارة أو تعديل ملفات المحتوى.
+الخادم المبني على Fastify يستقبل طلبات المحرر ويدير ملفات المحتوى أو يعدّلها.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -538,8 +530,9 @@ const MyComponent = () => {
 </Question>
 <Question title="هل يمكنني الاحتفاظ بملفات الترجمة JSON الموجودة لدي؟">
 
-نعم. تحافظ [مكونة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) على ملفات `/messages/{locale}/{namespace}.json` الخاصة بك كمصدر الحقيقة وتُنشئ قواميس Intlayer منها، في كلا الاتجاهين. وتقوم [مكونة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md) بنفس الشيء لكتالوجات gettext، وتسمح لك [الملفات المقسمة حسب اللغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) بتقسيم المحتوى حسب اللغة بدلاً من تجميع كل اللغات في ملف واحد.
+نعم. أعلن عنها عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) وستبقى ملفات `/messages/{locale}/{namespace}.json` مصدر الحقيقة. ما زال [plugin مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) و[plugin مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md) الخاص بفهارس gettext يعملان، لكنهما مهملان في v10. وتتيح لك [ملفات كل لغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) تقسيم المحتوى حسب اللغة بدلاً من جمع اللغات في ملف واحد.
 
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [مكونة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
 - [مكونة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md)
 - [الملفات المقسمة حسب اللغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md)
@@ -574,7 +567,7 @@ const MyComponent = () => {
 </Question>
 <Question title="كيف يتم تحديد اللغة النشطة؟">
 
-من المصادر المدرجة في `routing.storage`، بالترتيب: بادئة URL عندما يستخدمها `routing.mode`، ثم ملف تعريف الارتباط (cookie)، ثم ترويسة `Accept-Language`، ثم اللغة الافتراضية لديك. يتم حفظ اللغة التي يختارها المستخدم صراحةً، لذلك تبقى محفوظة في الزيارة التالية. راجع [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+تأتي بادئة URL أولاً عندما يستخدمها `routing.mode`. ثم اللغة المحفوظة في مصادر `routing.storage` (ملف تعريف الارتباط افتراضياً)، ثم ترويسة `Accept-Language`، ثم اللغة الافتراضية لديك. يتم حفظ اللغة التي يختارها المستخدم صراحةً، لذلك تبقى محفوظة في الزيارة التالية. راجع [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 

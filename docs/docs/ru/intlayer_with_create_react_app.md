@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "i18n в Create React App: полное руководство по переводу"
-description: "Настройка Intlayer в проекте Create React App: типизированный контент рядом с компонентами, переключатель языка и переводы, загружаемые по локали."
+description: "Настройка Intlayer в проекте Create React App: типизированный контент рядом с компонентами, переключатель языка и локализованные маршруты."
 keywords:
   - Интернационализация
   - Документация
@@ -48,19 +48,19 @@ author: aymericzip
 
 Смотрите [Application Template](https://github.com/aymericzip/intlayer-react-cra-template) на GitHub.
 
-## Что такое Intlayer?
+## Почему Intlayer лучше альтернатив?
 
-По сравнению с основными решениями, такими как `react-i18next` или `i18next`, Intlayer это решение, которое поставляется со встроенными оптимизациями, такими как:
+По сравнению с основными решениями, такими как «react-i18next» или «i18next», Intlayer это решение, которое включает в себя встроенные оптимизации, такие как:
 
 <AccordionGroup>
 <Accordion header="Полное покрытие React">
 
-**Intlayer** - это инновационная, открытая библиотека интернационализации (i18n), созданная для упрощения поддержки многоязычности в современных веб-приложениях.
+Intlayer создан для React: **контент на уровне компонентов**, **ленивая загрузка переводов** и всё необходимое для масштабирования интернационализации (i18n).
 
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Привязывайте контент к компонентам вместо загрузки огромных JSON-файлов. С `react-scripts-intlayer` в бандл всё равно попадают все словари: чтобы загружать только то, что нужно странице, требуются [плагины оптимизации сборки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md).
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
@@ -70,7 +70,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="Агент ИИ">
 
-Совместное размещение контента **уменьшает контекст, необходимый** для моделей большого языка (LLM). Intlayer также поставляется с набором инструментов, таких как **CLI** для проверки отсутствия переводов,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)**, и **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**, чтобы сделать работу разработчика (DX) еще более удобной для агентов ИИ.
+Колокация контента **уменьшает контекст**, нужный большим языковым моделям (LLM). Intlayer также даёт инструменты для AI-агентов: **CLI** для поиска недостающих переводов, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)** и **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)
@@ -91,7 +91,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="Масштабирование с помощью не-разработчиками">
 
-Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+Переводчики, копирайтеры и коллеги могут управлять мультиязычным контентом в **реальном времени** с помощью **self-hosted [визуального редактора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**. Контент можно хранить локально, удалённо или и так и так.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
@@ -137,7 +137,7 @@ bunx intlayer init --interactive
 
 - [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
 
-Если вы запустили `init`, шаги 2 и 3 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 4.
+Если вы запустили `init`, шаг 3 выполнен: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`. `init` не добавляет `react-scripts-intlayer`: установите его (шаг 2) и переходите к шагу 4.
 
 </Step>
 <Step number={2} title="Установка пакетов Intlayer">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="Интеграция Intlayer в конфигурацию CRA">
 
-Измените ваши скрипты для использования react-intlayer
+Измените ваши скрипты для использования `react-scripts-intlayer`:
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ export default config;
   },
 ```
 
-> Скрипты `react-scripts-intlayer` основаны на [CRACO](https://craco.js.org/). Вы также можете реализовать собственную настройку на основе плагина intlayer для craco. [См. пример здесь](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> Скрипты `react-scripts-intlayer` основаны на [CRACO](https://craco.js.org/). Вы также можете реализовать собственную настройку на основе плагина intlayer для craco. [См. пример здесь](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="Декларация вашего контента">
@@ -338,7 +338,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Change Language to English
     </button>
   );
@@ -361,7 +361,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> По умолчанию маршруты не имеют префикса для локали по умолчанию. Если вы хотите добавить префикс для локали по умолчанию, вы можете установить опцию `routing.mode` в значение `'prefix-all'` в вашей конфигурации. Подробнее см. в [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+> По умолчанию у локали по умолчанию нет префикса. Чтобы добавить префикс и ей, задайте в конфигурации `routing.mode` значение `'prefix-all'`. Подробнее в [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
@@ -376,7 +376,6 @@ import {
   locales,
 } from "intlayer"; // Утилиты и типы из 'intlayer'
 import { routing } from "@intlayer/config/built";
-// Утилиты и типы из 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Типы React для функциональных компонентов и пропсов
 import { IntlayerProvider } from "react-intlayer"; // Провайдер для контекста интернационализации
 import {
@@ -417,7 +416,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // Перенаправить на локаль по умолчанию с обновлённым путём
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // Замена текущей записи в истории на новую
         />
       );
@@ -551,11 +550,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Язык в своей локали - например, Français */}
+              {/* Язык в текущей локали - например, Francés при текущей локали Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Язык в текущей локали - например, Francés при текущей локали Locales.SPANISH */}
+              {/* Язык в своей локали - например, Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -589,13 +588,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="Переключение атрибутов языка и направления в HTML" isOptional={true}>
 
-Когда ваше приложение поддерживает несколько языков, крайне важно обновлять атрибуты `lang` и `dir` тега `<html>`, чтобы они соответствовали текущей локали. Это обеспечивает:
+Если языков несколько, атрибуты `lang` и `dir` тега `<html>` должны соответствовать текущей локали:
 
-- **Доступность**: программы чтения с экрана и вспомогательные технологии полагаются на правильный атрибут `lang` для точного произношения и интерпретации содержимого.
-- **Отображение текста**: атрибут `dir` (направление) обеспечивает правильный порядок отображения текста (например, слева направо для английского, справа налево для арабского или иврита), что важно для удобочитаемости.
-- **SEO**: поисковые системы используют атрибут `lang` для определения языка вашей страницы, помогая показывать правильный локализованный контент в результатах поиска.
-
-Динамическое обновление этих атрибутов при смене локали гарантирует последовательный и доступный опыт для пользователей на всех поддерживаемых языках.
+- **Доступность**: скринридеры опираются на `lang`, чтобы правильно произносить контент.
+- **Отображение текста**: `dir` задаёт порядок чтения (слева направо для английского, справа налево для арабского или иврита).
+- **SEO**: поисковики используют `lang`, чтобы показывать в выдаче нужную локализованную страницу.
 
 ### Реализация хука
 
@@ -654,9 +651,9 @@ export default App;
 
 Применяя эти изменения, ваше приложение будет:
 
-- Обеспечивать корректное отражение текущей локали в атрибуте **языка** (`lang`), что важно для SEO и поведения браузера.
-- Настраивать **направление текста** (`dir`) в соответствии с локалью, улучшая читаемость и удобство использования для языков с разным порядком чтения.
-- Обеспечивать более **доступный** опыт, поскольку вспомогательные технологии зависят от этих атрибутов для оптимальной работы.
+- Поддерживает атрибут **языка** (`lang`) в соответствии с локалью, что важно для SEO и поведения браузера.
+- Подстраивает **направление текста** (`dir`) под порядок чтения локали.
+- Остаётся **доступным**, так как вспомогательные технологии зависят от этих атрибутов.
 </Step>
 
 <Step number={11} title="Создание локализованного компонента Link" isOptional={true}>
@@ -811,12 +808,16 @@ Intlayer использует расширение модулей (module augmen
 
 - [документации по расширению Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
 
+![F12 на useIntlayer в Home.tsx открывает файл контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Продвинутые возможности
 
 Для расширения возможностей вы можете реализовать [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) или вынести ваш контент во внешний [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Часто задаваемые вопросы
 
@@ -836,7 +837,7 @@ Create React App оборачивает собственную конфигур�
 </Question>
 <Question title="Насколько i18n увеличивает размер бандла моего React?">
 
-Гораздо меньше, чем при подходе на основе пространств имён, потому что страница никогда не загружает каталог, который не отображает. Компилятор во время сборки заменяет вызовы `useIntlayer` точными записями словаря, которые использует компонент, поэтому неиспользуемые ключи и неиспользуемые языки отбрасываются, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) разделяют остальное по локалям. По сравнению с обычными альтернативами Intlayer сокращает размер бандла и страницы до 50%. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
+При описанной выше настройке каждый вызов `useIntlayer` читает из одной entry, содержащей все ваши словари. Плагин webpack удаляет только код типов контента, которые вы не используете. Чтобы переписывать эти вызовы, удалять неиспользуемые ключи и разделять контент по локалям с помощью [динамических словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md), нужен `@intlayer/babel`, который `react-scripts-intlayer` не регистрирует. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
 
 - [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 - [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
@@ -865,11 +866,11 @@ Create React App оборачивает собственную конфигур�
 
 Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной.
 
-Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
+Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно. `react-scripts-intlayer` не регистрирует компилятор, поэтому в этой конфигурации используйте `extract`.
 
 - [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md)
 
-Стоит знать о двух ограничениях, прежде чем включать компилятор. Он работает через статический анализ, поэтому строки, существующие только во время выполнения, такие как коды ошибок API или поля CMS, остаются недоступными. И ему нужно отличать текст, видимый пользователю, от логики приложения вроде `className="active"` или кода статуса, что требует нескольких аннотаций в большой кодовой базе. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md) избегает обоих ограничений, оставляя вас в процессе.
+У компилятора два ограничения. Он работает на статическом анализе, поэтому строки, существующие только в рантайме (коды ошибок API, поля CMS), ему недоступны. А в большой кодовой базе нужны аннотации, чтобы отличать текст для пользователя от логики вроде `className="active"` или кода статуса. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md) избавляет от обоих, потому что вы контролируете процесс.
 
 - [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md)
 

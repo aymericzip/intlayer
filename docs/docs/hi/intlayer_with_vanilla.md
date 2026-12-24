@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vanilla JS i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "बिना फ़्रेमवर्क के सादे JavaScript में Intlayer सेट करें: स्टैटिक HTML पेज का अनुवाद करें, लोकेल बदलें और कंटेंट टाइप्ड रखें।"
@@ -58,33 +58,33 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## विषय-सूची
+## विषय सूची
 
 <TOC/>
 
 ## विकल्पों पर इन्टलेयर क्यों?
 
-`i18next` या `i18n.js` जैसे मुख्य समाधानों की तुलना में, Intlayer एक ऐसा समाधान है जो एकीकृत अनुकूलन के साथ आता है जैसे:
+Intlayer `i18next` या `i18n.js` से क्या अलग करता है:
 
 <AccordionGroup>
 <Accordion header="पूर्ण वेनिला जेएस कवरेज">
 
-इंटलेयर को **फ्रेमवर्क-अज्ञेयवादी सामग्री प्रबंधन**, **टाइपस्क्रिप्ट समर्थन**, और स्केलिंग अंतर्राष्ट्रीयकरण (i18n) के लिए आवश्यक सभी सुविधाओं की पेशकश करके वेनिला जावास्क्रिप्ट के साथ पूरी तरह से काम करने के लिए अनुकूलित किया गया है।
+**फ्रेमवर्क पर निर्भर न रहने वाला कंटेंट प्रबंधन**, **TypeScript समर्थन** और प्लेन JavaScript में अंतर्राष्ट्रीयकरण (i18n) को स्केल करने के लिए ज़रूरी सब कुछ।
 
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें।
 
 </Accordion>
 <Accordion header="रखरखाव">
 
-आपके एप्लिकेशन की सामग्री का दायरा बड़े पैमाने के अनुप्रयोगों के लिए **रखरखाव की सुविधा प्रदान करता है**। आप अपने संपूर्ण सामग्री कोडबेस की समीक्षा करने के मानसिक बोझ के बिना किसी एक फीचर फ़ोल्डर की नकल कर सकते हैं या उसे हटा सकते हैं। इसके अतिरिक्त, आपकी सामग्री की सटीकता सुनिश्चित करने के लिए Intlayer **पूरी तरह से टाइप किया गया** है।
+हर फ़ीचर अपना content अपने ही फ़ोल्डर में रखता है। फ़ोल्डर को duplicate या delete करें, अनुवाद भी साथ जाते हैं। Content typed है: गलत key type error के रूप में दिखती है।
 
 </Accordion>
 <Accordion header="AI Agent">
 
-सामग्री का सह-स्थानीकरण **बड़े भाषा मॉडल (एलएलएम) द्वारा आवश्यक संदर्भ को कम करता है**। इंटलेयर टूल के एक सूट के साथ भी आता है, जैसे **CLI** ताकि लापता अनुवादों का परीक्षण किया जा सके,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को और भी आसान बनाने के लिए।
+आपके agent को component और उसका टेक्स्ट साथ-साथ मिलते हैं, इसलिए उसे कम context चाहिए। CLI छूटे हुए अनुवाद जाँचता है, और ये टूल agent को docs और commands देते हैं:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -93,19 +93,19 @@ author: aymericzip
 </Accordion>
 <Accordion header="ऑटोमेशन">
 
-अपने एआई प्रदाता की कीमत पर अपनी पसंद के एलएलएम का उपयोग करके अपने सीआई/सीडी पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। इंटलेयर सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर** के साथ-साथ **पृष्ठभूमि में अनुवाद** में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+`intlayer fill` छूटे हुए content का अनुवाद आपके चुने हुए LLM से करता है, आपके CI/CD में भी: आप सिर्फ़ अपने AI provider को भुगतान करते हैं। Compiler आपके components का टेक्स्ट निकालता है, और Intlayer Studio background में अनुवाद करता है:
 
 - [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performance">
 
-बड़े पैमाने पर JSON फ़ाइलों को घटकों से जोड़ने से प्रदर्शन और प्रतिक्रियाशीलता संबंधी समस्याएं हो सकती हैं। इंटलेयर बिल्ड समय पर आपकी सामग्री लोडिंग को अनुकूलित करता है।
+Components से जुड़ी बड़ी JSON फ़ाइलें loading और re-render को धीमा कर सकती हैं। Intlayer content को build के समय तैयार करता है।
 
 </Accordion>
 <Accordion header="किसी भी देव के साथ स्केलिंग">
 
-सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और एक **[पूर्ण] प्रदान करता है सीएमएस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
+अनुवादक और copywriters टेक्स्ट को विज़ुअल एडिटर में बदलते हैं, जिसे आप खुद host कर सकते हैं, या Intlayer Studio में। Content आपके repository में, remote, या दोनों जगह रखा जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -121,60 +121,72 @@ author: aymericzip
 npm का उपयोग करके आवश्यक पैकेज स्थापित करें:
 
 ```bash packageManager="npm"
-# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
-# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
-npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+npm install intlayer vanilla-intlayer
 
 # कॉन्फ़िगरेशन फ़ाइल के साथ intlayer प्रारंभ करें
 npx intlayer init --no-gitignore
 
 # शब्दकोश बनाएँ
 npx intlayer build
+
+# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
+# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
+# हर कंटेंट बदलाव के बाद इसे फिर चलाएँ
+npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="pnpm"
-# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
-# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
-pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+pnpm add intlayer vanilla-intlayer
 
 # कॉन्फ़िगरेशन फ़ाइल के साथ intlayer प्रारंभ करें
 pnpm intlayer init --no-gitignore
 
 # शब्दकोश बनाएँ
 pnpm intlayer build
+
+# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
+# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
+# हर कंटेंट बदलाव के बाद इसे फिर चलाएँ
+pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="yarn"
-# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
-# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
-yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+yarn add intlayer vanilla-intlayer
 
 # intlayer कॉन्फ़िगरेशन फ़ाइल, TypeScript यदि सेट किया गया है, env var प्रारंभ करें
 yarn intlayer init --no-gitignore
 
 # शब्दकोश बनाएँ
 yarn intlayer build
+
+# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
+# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
+# हर कंटेंट बदलाव के बाद इसे फिर चलाएँ
+yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="bun"
-# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
-# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
-bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+bun add intlayer vanilla-intlayer
 
 # कॉन्फ़िगरेशन फ़ाइल के साथ intlayer प्रारंभ करें
 bun x intlayer init --no-gitignore
 
 # शब्दकोश बनाएँ
 bun x intlayer build
+
+# intlayer और vanilla-intlayer का स्टैंडअलोन बंडल जनरेट करें
+# यह फ़ाइल आपकी HTML फ़ाइल में आयात की जाएगी
+# हर कंटेंट बदलाव के बाद इसे फिर चलाएँ
+bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 - **intlayer**
   मुख्य पैकेज जो कॉन्फ़िगरेशन प्रबंधन, अनुवाद, [सामग्री घोषणा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md), ट्रांसपाइलेशन और [CLI कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) के लिए अंतर्राष्ट्रीयकरण उपकरण प्रदान करता है।
 
 - **vanilla-intlayer**
-  वह पैकेज जो Intlayer को शुद्ध JavaScript / TypeScript अनुप्रयोगों के साथ एकीकृत करता है। यह एक पब/सब सिंगलटन (`IntlayerClient`) और कॉलबैक-आधारित सहायक (`useIntlayer`, `useLocale`, आदि) प्रदान करता है ताकि आपके ऐप का कोई भी हिस्सा बिना किसी UI फ्रेमवर्क पर निर्भर हुए लोकेल परिवर्तनों पर प्रतिक्रिया कर सके।
+  पैकेज जो Intlayer को शुद्ध JavaScript / TypeScript अनुप्रयोगों के साथ एकीकृत करता है। यह एक पब/सब सिंगलटन (`IntlayerClient`) और कॉलबैक-आधारित सहायक (`useIntlayer`, `useLocale`, आदि) प्रदान करता है ताकि आपके ऐप का कोई भी हिस्सा बिना किसी UI फ्रेमवर्क पर निर्भर हुए लोकेल परिवर्तनों पर प्रतिक्रिया कर सके।
 
-> `intlayer standalone` CLI का बंडलिंग एक्सपोर्ट अनुपयोगित पैकेज, लोकेल और आपके कॉन्फ़िगरेशन के लिए विशिष्ट गैर-जरूरी लॉजिक (जैसे रीडायरेक्ट या प्रीफ़िक्स) को ट्री-शेकिंग (tree-shaking) के माध्यम से हटाकर एक अनुकूलित बिल्ड तैयार करता है।
+> `intlayer standalone` उन पैकेजों, locales और लॉजिक (जैसे रीडायरेक्ट या प्रीफ़िक्स) को tree-shaking से हटा देता है जिनका आपका कॉन्फ़िगरेशन उपयोग नहीं करता।
 
 </Step>
 <Step number={2} title="आपके प्रोजेक्ट का कॉन्फ़िगरेशन">
@@ -215,9 +227,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> इस कॉन्फ़िगरेशन फ़ाइल के माध्यम से, आप स्थानीयकृत URL, मिडलवेयर रीडायरेक्शन, कुकी नाम, अपनी सामग्री घोषणाओं का स्थान और एक्सटेंशन सेट कर सकते हैं, कंसोल में Intlayer लॉग को अक्षम कर सकते हैं, और बहुत कुछ। उपलब्ध मानकों की पूरी सूची के लिए, [कॉन्फ़िगरेशन दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+> इस कॉन्फ़िगरेशन फ़ाइल के माध्यम से, आप स्थानीयकृत URL, मिडलवेयर पुनर्निर्देशन, कुकी नाम, अपनी सामग्री घोषणाओं का स्थान और विस्तार सेट कर सकते हैं, कंसोल में Intlayer लॉग को अक्षम कर सकते हैं, और बहुत कुछ। उपलब्ध मापदंडों की पूरी सूची के लिए, [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
-- [कॉन्फ़िगरेशन दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
+- [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Step>
 <Step number={3} title="अपने HTML में बंडल आयात करें">
@@ -233,7 +245,7 @@ export default config;
     <!-- बंडल आयात करें -->
     <script src="./intlayer.js" defer></script>
     <!-- अपनी मुख्य स्क्रिप्ट आयात करें -->
-    <script src="./src/main.js" defer></script>
+    <script src="./src/main.js" type="module"></script>
   </head>
   <body>
     <h1 id="title"></h1>
@@ -256,19 +268,21 @@ const { installIntlayer } = window.VanillaIntlayer;
 installIntlayer();
 ```
 
-यदि आप मार्कडाउन रेंडरर का भी उपयोग करना चाहते हैं, तो `installIntlayerMarkdown()` कॉल करें:
+`md()` कंटेंट बिना किसी सेटअप के रेंडर होता है: `toHTML()` उसका HTML लौटाता है, और बाकी कंटेंट के लिए एस्केप किया हुआ टेक्स्ट। कस्टम कंपोनेंट या कस्टम रेंडरर सेट करने वाला `installIntlayerMarkdown()` `vanilla-intlayer/markdown` से आता है और `window.VanillaIntlayer` ग्लोबल का हिस्सा नहीं है।
 
 ```javascript fileName="src/main.js"
-const { installIntlayer, installIntlayerMarkdown } = window.VanillaIntlayer;
+const { installIntlayer, useIntlayer } = window.VanillaIntlayer;
 
 installIntlayer();
-installIntlayerMarkdown();
+
+const content = useIntlayer("app");
+document.querySelector("h1").innerHTML = content.title.toHTML();
 ```
 
 </Step>
 <Step number={5} title="अपनी सामग्री घोषित करें">
 
-अनुवादों को संग्रहीत करने के लिए अपनी सामग्री घोषणाएँ बनाएँ और प्रबंधित करें:
+अनुवादों को संग्रहीत करने के लिए सामग्री घोषणाएं बनाएं और प्रबंधित करें:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { insert, t, type Dictionary } from "intlayer";
@@ -295,7 +309,7 @@ const appContent = {
     readTheDocs: t({
       en: "Click on the Vite logo to learn more",
       fr: "Cliquez sur le logo Vite pour en savoir plus",
-      es: "अधिक जानने के लिए Vite लोगो पर क्लिक करें",
+      es: "Haga clic en el logotipo de Vite para obtener más información",
     }),
   },
 } satisfies Dictionary;
@@ -338,9 +352,9 @@ export default appContent;
 
 > आपके content declarations आपके एप्लिकेशन में कहीं भी परिभाषित हो सकते हैं: प्रोजेक्ट की सभी `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` फ़ाइलें पढ़ी जाती हैं। उन्हें कहाँ खोजा जाए यह सीमित करने के लिए, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) का उपयोग करें।
 >
-> अधिक विवरण के लिए, [सामग्री घोषणा दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) देखें।
+> अधिक विवरण के लिए, [सामग्र घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) देखें।
 
-- [सामग्री घोषणा दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
+- [सामग्र घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 </Step>
 <Step number={6} title="अपने JavaScript में Intlayer का उपयोग करें">
@@ -380,12 +394,15 @@ document.querySelector(".read-the-docs").textContent = String(
 </Step>
 <Step number={7} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
 
-अपनी सामग्री की भाषा बदलने के लिए, `useLocale` द्वारा उजागर `setLocale` फ़ंक्शन का उपयोग करें।
+अपनी सामग्री की भाषा बदलने के लिए, `useLocale` द्वारा प्रदान किए गए `setLocale` फ़ंक्शन का उपयोग करें।
 
 ```javascript fileName="src/locale-switcher.js"
 const { getLocaleName } = window.Intlayer;
 const { useLocale } = window.VanillaIntlayer;
 
+// src/main.js में उपयोग:
+// import { setupLocaleSwitcher } from "./locale-switcher.js";
+// setupLocaleSwitcher(document.body);
 export function setupLocaleSwitcher(container) {
   const { locale, availableLocales, setLocale, subscribe } = useLocale();
 
@@ -416,7 +433,7 @@ export function setupLocaleSwitcher(container) {
 </Step>
 <Step number={8} title="HTML भाषा और दिशा विशेषताएँ स्विच करें" isOptional={true}>
 
-एक्सेसिबिलिटी और SEO के लिए `<html>` टैग की `lang` और `dir` विशेषताओं को वर्तमान लोकेल से मिलान करने के लिए अपडेट करें।
+पहुंच और SEO के लिए वर्तमान लोकेल से मेल खाने के लिए `<html>` टैग की `lang` और `dir` विशेषताओं को अपडेट करें।
 
 ```javascript fileName="src/main.js"
 const { getHTMLTextDir } = window.Intlayer;
@@ -424,29 +441,37 @@ const { installIntlayer, useLocale } = window.VanillaIntlayer;
 
 installIntlayer();
 
-useLocale({
-  onLocaleChange: (locale) => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = getHTMLTextDir(locale);
-  },
-});
+const { locale, subscribe } = useLocale();
+
+const setHTMLAttributes = (currentLocale) => {
+  document.documentElement.lang = currentLocale;
+  document.documentElement.dir = getHTMLTextDir(currentLocale);
+};
+
+setHTMLAttributes(locale);
+subscribe(setHTMLAttributes);
 ```
 
 </Step>
 <Step number={9} title="प्रति लोकेल शब्दकोशों को आलसी-लोड (Lazy-load) करें" isOptional={true}>
 
-यदि आप प्रति लोकेल शब्दकोशों को आलसी-लोड करना चाहते हैं, तो आप `useDictionaryDynamic` का उपयोग कर सकते हैं। यह उपयोगी है यदि आप प्रारंभिक `intlayer.js` फ़ाइल में सभी अनुवादों को बंडल नहीं करना चाहते हैं।
+`intlayer.config.ts` में `dictionary.importMode: "dynamic"` होने पर build हर locale के लिए एक JSON फ़ाइल लिखता है, और `useDictionaryDynamic` मौजूदा locale की फ़ाइल ज़रूरत पड़ने पर लोड करता है।
 
 ```javascript fileName="src/app.js"
 const { installIntlayer, useDictionaryDynamic } = window.VanillaIntlayer;
 
 installIntlayer();
 
-const unsubscribe = useDictionaryDynamic(
+const loadLocale = (locale) => () =>
+  import(`../.intlayer/dynamic_dictionary/json/app/${locale}.json`, {
+    with: { type: "json" },
+  }).then((module) => module.default);
+
+const { unsubscribe } = useDictionaryDynamic(
   {
-    en: () => import("../.intlayer/dictionaries/en/app.mjs"),
-    fr: () => import("../.intlayer/dictionaries/fr/app.mjs"),
-    es: () => import("../.intlayer/dictionaries/es/app.mjs"),
+    en: loadLocale("en"),
+    fr: loadLocale("fr"),
+    es: loadLocale("es"),
   },
   "app"
 ).onChange((content) => {
@@ -454,7 +479,7 @@ const unsubscribe = useDictionaryDynamic(
 });
 ```
 
-> नोट: `useDictionaryDynamic` के लिए शब्दकोशों को अलग ESM फ़ाइलों के रूप में उपलब्ध होना आवश्यक है। यह दृष्टिकोण आमतौर पर तब उपयोग किया जाता है जब आपके पास शब्दकोश परोसने वाला वेब सर्वर होता है।
+> ये फ़ाइलें ब्राउज़र खुद मंगाता है, इसलिए आपके वेब सर्वर को `.intlayer` फ़ोल्डर सर्व करना होगा।
 
 </Step>
 
@@ -477,7 +502,7 @@ const unsubscribe = useDictionaryDynamic(
 
 Intlayer के साथ अपने विकास अनुभव को बेहतर बनाने के लिए, आप आधिकारिक **Intlayer VS Code एक्सटेंशन** स्थापित कर सकते हैं।
 
-- [VS Code मार्केटप्लेस से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+- [VS Code Marketplace से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
 यह एक्सटेंशन प्रदान करता है:
 
@@ -486,15 +511,19 @@ Intlayer के साथ अपने विकास अनुभव को �
 - अनुवादित सामग्री का **इनलाइन पूर्वावलोकन**।
 - अनुवादों को आसानी से बनाने और अपडेट करने के लिए **त्वरित कार्य**।
 
-एक्सटेंशन का उपयोग करने के तरीके के बारे में अधिक विवरण के लिए, [Intlayer VS Code एक्सटेंशन दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें।
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
-- [Intlayer VS Code एक्सटेंशन दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
+एक्सटेंशन का उपयोग करने के तरीके के बारे में अधिक विवरण के लिए, [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें।
+
+- [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
 ### आगे बढ़ें
 
 आगे बढ़ने के लिए, आप [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को लागू कर सकते हैं या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग करके अपनी सामग्री को बाहरी बना सकते हैं।
 
-- [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
+- [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 ## अक्सर पूछे जाने वाले प्रश्न
@@ -503,12 +532,12 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 <Question title="क्या मैं बिना किसी बंडलर या फ्रेमवर्क के Intlayer का उपयोग कर सकता हूँ?">
 
-हाँ। यह गाइड विशेष रूप से उस मामले के लिए समर्पित है। आप `vanilla-intlayer` बंडल को सीधे HTML में शामिल करते हैं, इसे प्रारंभ करते हैं, और `useIntlayer` या `getIntlayer` के माध्यम से सामग्री पढ़ते हैं।
+हाँ, यह गाइड यही बताती है। आप चरण 3 के अनुसार `vanilla-intlayer` बंडल को सीधे अपने HTML में इम्पोर्ट करते हैं, उसे अपने एंट्री पॉइंट में शुरू करते हैं, और `useIntlayer` से कंटेंट पढ़ते हैं। न Vite, न webpack और न किसी build पाइपलाइन की ज़रूरत है।
 
 </Question>
 <Question title="i18n मेरे पृष्ठ के भार को कितना बढ़ाता है?">
 
-पारंपरिक कैटलॉग की तुलना में बहुत कम, क्योंकि पृष्ठ कभी भी उस भाषा को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। सामग्री अनुकूलित प्रारूपों में वितरित की जाती है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+रनटाइम पर लोड होने वाले कैटलॉग से कम। कंटेंट पहले से कंपाइल की गई डिक्शनरी से आता है, और हर locale के लिए lazy loading (चरण 9) के साथ पेज दूसरी भाषा तभी डाउनलोड करता है जब विज़िटर भाषा बदलता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md), [डायनेमिक डिक्शनरी: कलेक्शन और वेरिएंट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) और [i18n लाइब्रेरी बेंचमार्क: बंडल और परफ़ॉर्मेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
 - [डायनेमिक डिक्शनरी: कलेक्शन और वेरिएंट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
@@ -517,7 +546,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="क्या मैं अपनी स्क्रिप्ट को फिर से लिखे बिना i18next से माइग्रेट कर सकता हूँ?">
 
-काफी हद तक हाँ। [i18next माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) का पालन करें।
+काफ़ी हद तक हाँ। Content को ले जाने के लिए [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) का पालन करें। आप धीरे-धीरे भी migrate कर सकते हैं: [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके मौजूदा JSON catalogs को source of truth रखता है और उनसे Intlayer dictionaries बनाता है, इसलिए एक-एक component बदलते समय दोनों layers sync में रहती हैं।
 
 - [i18next माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md)
 - [Sync JSON प्लगइन: अपनी i18n JSON फ़ाइलें रखें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
@@ -538,7 +567,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
 
-पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है और प्रत्येक परिवर्तन पर शब्दकोश उत्पन्न करता है।
+पूरी तरह स्वचालित पाइपलाइन के लिए [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) यही काम build के समय JSX, TSX, Vue और Svelte सोर्स पर करता है, और हर बदलाव पर डिक्शनरी बनाता है, ताकि हाथ से कोई key न संभालनी पड़े। यह स्टैटिक विश्लेषण से काम करता है, इसलिए केवल रनटाइम पर मौजूद स्ट्रिंग उसकी पहुँच से बाहर रहती हैं, और उपयोगकर्ता को दिखने वाले टेक्स्ट को एप्लिकेशन लॉजिक से अलग पहचानने के लिए उसे कुछ एनोटेशन चाहिए।
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 
@@ -547,18 +576,18 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 पाँच उपकरण, सभी वैकल्पिक:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या Intlayer टैब से build, fill, test, push और pull चलाएं।
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में समान सुविधा, परिभाषा पर जाएं, अनुवादित मान का पूर्वावलोकन देखें, और कुंजी पूर्णता प्राप्त करें। `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल का भी समर्थन करता है।
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए Intlayer दस्तावेज़ और CLI प्रदान करता है।
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: केंद्रित कौशल जैसे `intlayer-config`, `intlayer-cli` और `intlayer-content`।
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है।
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: किसी `useIntlayer` key से उसे declare करने वाली content फ़ाइल पर जाएँ, component से content extract करें, और command palette या Intlayer tab से build, fill, test, push और pull चलाएँ।
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP बोलने वाले किसी भी editor में वही सुविधा: go to definition, find all references, अनुवादित value का hover preview, keys और fields का autocompletion, और कहीं भी declare न हुई key पर warning। यह `i18next`, `react-i18next`, `next-intl` और `use-intl` calls भी resolve करता है, जो migration में मदद करता है।
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Intlayer documentation और CLI को Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए उपलब्ध कराता है, ताकि assistant अनुमान के बजाय मौजूदा docs से जवाब दे और `intlayer fill` जैसे commands खुद चला सके।
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: `intlayer-config`, `intlayer-cli` और `intlayer-content` जैसी skills, और हर framework के लिए एक, जो agent को आपका routing setup और content node types सिखाती हैं।
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` hardcoded strings पकड़ता है; static dictionary keys और unused content के लिए और rules हैं।
 
 </Question>
 <Question title="सादे JavaScript वेबसाइट के अंतर्राष्ट्रीयकरण के लिए कौन से विभिन्न समाधान उपलब्ध हैं?">
 
-- **मैन्युअल शब्दकोश ऑब्जेक्ट**: बिना प्रकार या सत्यापन उपकरण के।
-- **`i18next`**: रनटाइम के लिए सामान्य लाइब्रेरी।
-- **`Intlayer`**: सामग्री फ़ाइल में घोषणा, वैकल्पिक बिल्ड समय संकलन, प्रकार, विज़ुअल एडिटर और Intlayer Studio।
+- **हाथ से लिखा डिक्शनरी ऑब्जेक्ट**, आमतौर पर हर भाषा की एक JSON फ़ाइल जो `fetch` से लोड होती है: कोई डिपेंडेंसी नहीं, पर न टाइपिंग, न बहुवचन नियम, और न ही कुछ ऐसा जो बताए कि अनुवाद छूटा है।
+- CDN से **`i18next`**: परिपक्व और फ्रेमवर्क से स्वतंत्र, प्लगइन इकोसिस्टम के साथ, पर यह एक रनटाइम और अपनी कैटलॉग लोडिंग जोड़ता है।
+- **`Intlayer`**: बहुवचन और लिंग नियमों वाला घोषित कंटेंट, locale पहचान, दाएँ-से-बाएँ समर्थन और हर locale के लिए lazy loading, साथ में AI से छूटे अनुवाद भरने वाली CLI और गैर-डेवलपर्स के लिए विज़ुअल एडिटर।
 
 [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 
@@ -567,26 +596,26 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="अनुवाद कैसे पढ़ें और इसे DOM में कैसे डालें?">
 
-शब्दकोश कुंजी के साथ `useIntlayer` को कॉल करें और मान को मैन्युअल रूप से DOM नोड में असाइन करें, जैसा कि चरण 6 में दिखाया गया है।
+अपनी डिक्शनरी key के साथ `useIntlayer` कॉल करें और चरण 6 के अनुसार वैल्यू खुद नोड में लिखें। कोई फ्रेमवर्क न होने से कुछ भी अपने-आप दोबारा रेंडर नहीं होता: locale बदलने पर नोड आप अपडेट करते हैं, जो चरण 7 में बताया गया है।
 
 </Question>
 <Question title="विज़िटर की भाषा का पता कैसे लगाया जाता है?">
 
-`routing.storage` में स्रोतों से: आमतौर पर पहले कुकी, फिर `Accept-Language` हेडर, और डिफ़ॉल्ट भाषा पर वापस लौटता है। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+`routing.storage` में सूचीबद्ध स्रोतों से, जैसे cookie या `localStorage`, और न मिलने पर आपके डिफ़ॉल्ट locale से। विज़िटर की चुनी हुई भाषा अगली विज़िट के लिए सहेजी जाती है। ब्राउज़र बंडल `Accept-Language` हेडर नहीं पढ़ता, इसके लिए सर्वर चाहिए। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Question>
 <Question title="दाएं से बाएं भाषाओं का समर्थन कैसे करें?">
 
-चरण 8 इसे समझाता है। `getHTMLTextDir` `ltr`, `rtl`, या `auto` लौटाता है, जिससे आप `html` या `body` तत्व पर `lang` और `dir` विशेषताएँ सेट कर सकते हैं।
+चरण 8 में यह बताया गया है। `getHTMLTextDir` किसी दिए गए लोकेल के लिए `ltr`, `rtl`, या `auto` लौटाता है, जिससे आप सक्रिय लोकेल से रूट तत्व पर `lang` और `dir` बाइंड कर सकते हैं और अपनी तार्किक CSS विशेषताओं को बाकी संभालने दे सकते हैं।
 
 </Question>
 <Question title="क्या विज़िटर्स को प्रत्येक भाषा डाउनलोड करनी पड़ती है?">
 
 नहीं, यदि आप ऐसा नहीं चाहते हैं। चरण 9 प्रति लोकेल शब्दकोशों की लेज़ी लोडिंग को कवर करता है, जिससे पृष्ठ एक भाषा लोड करता है और दूसरी भाषा केवल तभी लाता है जब विज़िटर भाषा बदलता है। देखें [डायनामिक शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)।
 
-- [डायनामिक शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
+- [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 
 </Question>
 <Question title="मैं ऐप को AI के साथ स्वचालित रूप से कैसे अनुवाद करूँ?">
@@ -599,12 +628,12 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="क्या Intlayer बहुवचन, लिंग और समृद्ध पाठ (rich text) का समर्थन करता है?">
 
-हाँ: [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md), [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md), शर्तें, [सम्मिलन (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md), और संख्याओं, तिथियों और मुद्राओं के लिए [प्रारूपक (formatters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/formatters.md)।
+हाँ: [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md), [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md), शर्तें, [सम्मिलन (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md), और संख्याओं, तिथियों और मुद्राओं के लिए [प्रारूपक (formatters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/formatters.md)।
 
 - [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
 - [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)
 - [सम्मिलन (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md)
-- [Intlayer में Markdown कंटेंट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md)
 - [प्रारूपक (formatters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/formatters.md)
 
 </Question>

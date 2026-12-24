@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "Create React App i18n: vollständiger Übersetzungsleitfaden"
-description: "Intlayer in einem Create-React-App-Projekt einrichten: typisierte Inhalte neben Komponenten, Sprachumschalter und Übersetzungen pro Locale geladen."
+description: "Intlayer in einem Create-React-App-Projekt einrichten: typisierte Inhalte neben Komponenten, Sprachumschalter und lokalisierte Routen."
 keywords:
   - Internationalisierung
   - Dokumentation
@@ -42,19 +42,19 @@ author: aymericzip
 
 Siehe [i18n-react-create-app](https://github.com/aymericzip/intlayer-react-cra-template) für eine vollständige Demonstration.
 
-## Was ist Intlayer?
+## Warum Intlayer gegenüber Alternativen?
 
-Im Vergleich zu Hauptlösungen wie `react-i18next` oder `i18next` ist Intlayer eine Lösung, die mit integrierten Optimierungen wie den folgenden ausgestattet ist:
+Im Vergleich zu Hauptlösungen wie „react-i18next“ oder „i18next“ ist Intlayer eine Lösung, die über integrierte Optimierungen verfügt wie:
 
 <AccordionGroup>
 <Accordion header="Vollständige React-Abdeckung">
 
-**Intlayer** ist eine innovative, Open-Source-Internationalisierungsbibliothek (i18n), die entwickelt wurde, um die Unterstützung mehrerer Sprachen in modernen Webanwendungen zu vereinfachen.
+Intlayer ist für React gebaut, mit **Content-Scoping auf Komponentenebene**, **lazy geladenen Übersetzungen** und allem, was Sie zum Skalieren der Internationalisierung (i18n) brauchen.
 
 </Accordion>
 <Accordion header="Bundle-Größe">
 
-Anstatt riesige JSON-Dateien in Ihre Seiten zu laden, laden Sie nur den erforderlichen Inhalt. Intlayer hilft **Ihre Bundle- und Seitengröße um bis zu 50 % zu reduzieren**.
+Ordnen Sie Inhalte pro Komponente zu, statt riesige JSON-Dateien zu laden. Mit `react-scripts-intlayer` landen trotzdem alle Wörterbücher im Bundle: Um nur das zu laden, was eine Seite braucht, sind die [Plugins zur Build-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) nötig.
 
 </Accordion>
 <Accordion header="Wartbarkeit">
@@ -64,7 +64,7 @@ Durch die Festlegung des Inhaltsbereichs Ihrer Anwendung wird die Wartung für u
 </Accordion>
 <Accordion header="KI-Agent">
 
-Durch die gemeinsame Platzierung von Inhalten **reduziert sich der von Large Language Models (LLMs) benötigte Kontext**. Intlayer verfügt außerdem über eine Reihe von Tools, wie zum Beispiel eine **CLI** zum Testen auf fehlende Übersetzungen,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)** und **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)**, um die Entwicklererfahrung (DX) für KI-Agenten noch reibungsloser zu gestalten.
+Kolokierte Inhalte **verringern den Kontext**, den Large Language Models (LLMs) brauchen. Intlayer bringt außerdem Tools für KI-Agenten mit: eine **CLI**, um fehlende Übersetzungen zu finden, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)** und **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)
@@ -85,7 +85,7 @@ Das Verbinden großer JSON-Dateien mit Komponenten kann zu Leistungs- und Reakti
 </Accordion>
 <Accordion header="Skalierung mit Nicht-Entwickler">
 
-Intlayer ist mehr als nur eine i18n-Lösung. Es bietet einen **selbstgehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, um Ihnen zu helfen Verwalten Sie Ihre mehrsprachigen Inhalte in **Echtzeit** und gestalten Sie die Zusammenarbeit mit Übersetzern, Textern und anderen Teammitgliedern reibungslos. Inhalte können lokal und/oder remote gespeichert werden.
+Übersetzer, Texter und Teammitglieder können Ihre mehrsprachigen Inhalte mit dem **selbst gehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)** in **Echtzeit** verwalten. Inhalte können lokal, remote oder beides gespeichert werden.
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
@@ -131,7 +131,7 @@ Der Befehl überspringt, was bereits eingerichtet ist, und kann daher gefahrlos 
 
 - [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md)
 
-Wenn Sie `init` ausgeführt haben, sind die Schritte 2 und 3 erledigt: Prüfen Sie die generierten Dateien, tragen Sie Ihre Locales in `intlayer.config.ts` ein und fahren Sie mit Schritt 4 fort.
+Wenn Sie `init` ausgeführt haben, ist Schritt 3 erledigt: Prüfen Sie die generierten Dateien und tragen Sie Ihre Locales in `intlayer.config.ts` ein. `init` fügt `react-scripts-intlayer` nicht hinzu: Installieren Sie es (Schritt 2) und fahren Sie dann mit Schritt 4 fort.
 
 </Step>
 <Step number={2} title="Intlayer-Pakete installieren">
@@ -196,7 +196,7 @@ export default config;
 </Step>
 <Step number={4} title="Integration von Intlayer in Ihre CRA-Konfiguration">
 
-Ändern Sie Ihre Skripte, um react-intlayer zu verwenden:
+Ändern Sie Ihre Skripte, um `react-scripts-intlayer` zu verwenden:
 
 ```json fileName="package.json"
   "scripts": {
@@ -206,7 +206,7 @@ export default config;
   },
 ```
 
-> Die `react-scripts-intlayer`-Skripte basieren auf [CRACO](https://craco.js.org/). Sie können auch Ihre eigene Einrichtung basierend auf dem Intlayer-Craco-Plugin implementieren. [Beispiel hier ansehen](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> Die `react-scripts-intlayer`-Skripte basieren auf [CRACO](https://craco.js.org/). Sie können auch Ihre eigene Einrichtung basierend auf dem Intlayer-Craco-Plugin implementieren. [Beispiel hier ansehen](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="Deklarieren Sie Ihre Inhalte">
@@ -354,7 +354,7 @@ Beispiel:
 - https://example.com/fr/about
 ```
 
-> Standardmäßig werden die Routen nicht für die Standardsprache vorangestellt. Wenn Sie die Standardsprache voranstellen möchten, können Sie die Option `routing.mode` in Ihrer Konfiguration auf `'prefix-all'` setzen. Weitere Informationen finden Sie in der [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
+> Standardmäßig hat die Standardsprache kein Präfix. Um auch sie zu präfixen, setzen Sie `routing.mode` in Ihrer Konfiguration auf `'prefix-all'`. Mehr dazu in der [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
 
 - [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
 
@@ -408,7 +408,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // Umleiten zur Standardsprache mit dem aktualisierten Pfad
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // Ersetzen des aktuellen Verlaufs mit dem neuen
         />
       );
@@ -542,11 +542,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Sprache in ihrer eigenen Lokalisierung - z. B. Deutsch */}
+              {/* Sprache in aktueller Lokalisierung - z. B. Alemán mit aktueller Lokalisierung auf Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Sprache in aktueller Lokalisierung - z. B. Alemán mit aktueller Lokalisierung auf Locales.SPANISH */}
+              {/* Sprache in ihrer eigenen Lokalisierung - z. B. Deutsch */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -580,13 +580,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="Ändern der HTML-Sprach- und Richtungsattribute" isOptional={true}>
 
-Wenn Ihre Anwendung mehrere Sprachen unterstützt, ist es wichtig, die Attribute `lang` und `dir` des `<html>`-Tags an die aktuelle Lokalisierung anzupassen. Dies gewährleistet:
+Bei mehreren Sprachen müssen die Attribute `lang` und `dir` des `<html>`-Tags zum aktuellen Locale passen:
 
-- **Barrierefreiheit**: Screenreader und unterstützende Technologien verlassen sich auf das richtige `lang`-Attribut, um Inhalte korrekt auszusprechen und zu interpretieren.
-- **Textrendering**: Das Attribut `dir` (Richtung) stellt sicher, dass Text in der richtigen Reihenfolge gerendert wird (z. B. von links nach rechts für Englisch, von rechts nach links für Arabisch oder Hebräisch), was für die Lesbarkeit entscheidend ist.
-- **SEO**: Suchmaschinen verwenden das `lang`-Attribut, um die Sprache Ihrer Seite zu bestimmen und die richtige lokalisierte Inhalte in den Suchergebnissen bereitzustellen.
-
-Durch die dynamische Aktualisierung dieser Attribute bei Änderungen der Lokalisierung gewährleisten Sie ein konsistentes und barrierefreies Erlebnis für Benutzer in allen unterstützten Sprachen.
+- **Barrierefreiheit**: Screenreader brauchen `lang`, um Inhalte richtig auszusprechen.
+- **Textdarstellung**: `dir` legt die Leserichtung fest (links nach rechts bei Englisch, rechts nach links bei Arabisch oder Hebräisch).
+- **SEO**: Suchmaschinen nutzen `lang`, um in den Ergebnissen die richtige lokalisierte Seite auszuliefern.
 
 ### Implementierung des Hooks
 
@@ -645,9 +643,9 @@ export default App;
 
 Durch die Anwendung dieser Änderungen wird Ihre Anwendung:
 
-- Sicherstellen, dass das **Sprachattribut** (`lang`) korrekt die aktuelle Lokalisierung widerspiegelt, was für SEO und Browserverhalten wichtig ist.
-- Die **Textrichtung** (`dir`) entsprechend der Lokalisierung anpassen, wodurch die Lesbarkeit und Benutzerfreundlichkeit für Sprachen mit unterschiedlichen Leserichtungen verbessert wird.
-- Ein barrierefreieres Erlebnis bieten, da unterstützende Technologien auf diese Attribute angewiesen sind, um optimal zu funktionieren.
+- Hält das **Sprachattribut** (`lang`) mit dem Locale synchron, für SEO und Browserverhalten.
+- Passt die **Textrichtung** (`dir`) an die Leserichtung des Locales an.
+- Bleibt **barrierefrei**, da assistive Technologien auf diese Attribute angewiesen sind.
 </Step>
 
 <Step number={11} title="Erstellen einer lokalisierten Link-Komponente" isOptional={true}>
@@ -802,12 +800,16 @@ Weitere Informationen zur Verwendung der Extension finden Sie in der [Intlayer V
 
 - [Intlayer VS Code Extension Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md)
 
+![F12 auf useIntlayer in Home.tsx öffnet die Inhaltsdatei home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Weiterführende Schritte
 
 Um weiterzugehen, können Sie den [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) implementieren oder Ihre Inhalte mithilfe von [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) auslagern.
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
+
+![Visueller Editor: ein in der App ausgewählter Text mit seinen Werten auf Englisch, Französisch und Spanisch in einem Seitenpanel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Häufig gestellte Fragen
 
@@ -827,7 +829,7 @@ Create React App kapselt seine eigene webpack-Konfiguration, sodass die Integrat
 </Question>
 <Question title="Wie viel trägt i18n zu meiner React-Bundle-Größe bei?">
 
-Viel weniger als bei einem Namespace-basierten Setup, denn eine Seite lädt niemals einen Katalog herunter, den sie nicht rendert. Der Build-Zeit-Compiler ersetzt `useIntlayer`-Aufrufe durch genau die Wörterbucheinträge, die eine Komponente verwendet, sodass ungenutzte Schlüssel und ungenutzte Sprachen entfernt werden, und [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md) teilen den Rest pro Locale auf. Gemessen an den üblichen Alternativen reduziert Intlayer die Bundle- und Seitengröße um bis zu 50 %. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) und den [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/index.md).
+Mit dem obigen Setup liest jeder `useIntlayer`-Aufruf aus einem einzigen Entry, der alle Ihre Wörterbücher enthält. Das webpack-Plugin entfernt nur den Code der Inhaltstypen, die Sie nicht verwenden. Diese Aufrufe umzuschreiben, ungenutzte Schlüssel zu entfernen und Inhalte mit [dynamischen Wörterbüchern](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md) pro Locale aufzuteilen, erfordert `@intlayer/babel`, das `react-scripts-intlayer` nicht registriert. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) und den [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/index.md).
 
 - [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md)
 - [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
@@ -856,11 +858,11 @@ Ja. Das [sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs
 
 Nein. Führen Sie `npx intlayer extract` aus; Intlayer liest Ihre Komponenten, zieht die für den Nutzer sichtbaren Strings heraus und schreibt neben jede eine `.content`-Datei, sodass Sie ein Diff prüfen, statt Strings einzeln in einen Katalog zu kopieren.
 
-Für eine vollständig automatisierte Pipeline macht der [Intlayer-Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md) dasselbe zur Build-Zeit: Er scannt Ihren JSX-, TSX-, Vue- und Svelte-Quellcode bei jeder Änderung, generiert die Wörterbücher und hält sie über Hot Module Replacement synchron, sodass es überhaupt keine von Hand zu pflegenden Schlüssel gibt.
+Für eine vollständig automatisierte Pipeline macht der [Intlayer-Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md) dasselbe zur Build-Zeit: Er scannt Ihren JSX-, TSX-, Vue- und Svelte-Quellcode bei jeder Änderung, generiert die Wörterbücher und hält sie über Hot Module Replacement synchron, sodass es überhaupt keine von Hand zu pflegenden Schlüssel gibt. `react-scripts-intlayer` registriert den Compiler nicht, verwenden Sie in diesem Setup also `extract`.
 
 - [Intlayer-Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md)
 
-Zwei Einschränkungen sollten Sie kennen, bevor Sie den Compiler aktivieren. Er arbeitet mit statischer Analyse, sodass Strings, die nur zur Laufzeit existieren, etwa API-Fehlercodes oder CMS-Felder, unerreichbar bleiben. Und er muss für den Nutzer sichtbaren Text von Anwendungslogik wie `className="active"` oder einem Statuscode unterscheiden, was in einer großen Codebasis einige Annotationen erfordert. Der [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md) vermeidet beides, indem er Sie einbezieht.
+Der Compiler hat zwei Grenzen. Er arbeitet mit statischer Analyse, daher bleiben Strings, die nur zur Laufzeit existieren (API-Fehlercodes, CMS-Felder), außer Reichweite. Und eine große Codebase braucht ein paar Annotationen, um Texte für Nutzer von Logik wie `className="active"` oder einem Statuscode zu unterscheiden. Der [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md) vermeidet beides, weil Sie selbst im Ablauf bleiben.
 
 - [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md)
 

@@ -703,7 +703,7 @@ import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 > `intlayerProxy`를 프로덕션에서 사용하려면 `vite-intlayer` 패키지를 `devDependencies`에서 `dependencies`로 변경해야 합니다.
 
-> Intlayer v9 이후로, `intlayerProxy()`는 `intlayer()` 플러그인에 직접 번들되어 있으며 `routing.enableProxy` 옵션(`true`가 기본값)을 통해 기본적으로 활성화됩니다. 아래에 표시된 대로 별도로 등록하는 것은 이제 선택사항입니다. 역호환성 및 플러그인 순서를 제어해야 하는 설정을 위해 유지됩니다. `routing.enableProxy: false`로 설정하여 사용하지 않을 수 있습니다. [v9 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)를 참조하세요.
+> Intlayer v9부터 `intlayer()`에는 `routing.enableProxy`로 제어하는 `intlayerProxy()`가 포함됩니다. 설정하지 않으면(기본값) auto 모드로 동작합니다. dev 및 preview 서버에서는 URL이 라우팅을 결정하고, 프로덕션에서는 `true`처럼 동작합니다. 끄려면 `false`로 설정하세요. 프록시를 별도로 등록하는 것은 선택 사항이며, 하위 호환성과 플러그인 순서 제어를 위한 것입니다. 아래 예제는 `/api` 라우트를 건너뛰도록 옵션만 전달합니다. [v9 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)를 참고하세요.
 
 - [v9 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)
 

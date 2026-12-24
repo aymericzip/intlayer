@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "تدويل Storybook - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Storybook: مزخرفات قصص متعددة اللغات وتبديل اللغة، بالمحتوى المُنمَّط نفسه الموجود في تطبيقك."
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## لماذا تختار Intlayer مقارنة بالبدائل الأخرى؟
 
-بالمقارنة مع الحلول الرئيسية مثل `storybook-react-i18next` أو `i18next`، يعد Intlayer حلاً يأتي مزودًا بتحسينات متكاملة مثل:
+مقارنةً بـ `storybook-react-i18next` أو `i18next`، يأتي Intlayer بهذه التحسينات المدمجة:
 
 <AccordionGroup>
-<Accordion header="تغطية كاملة للقصص المصورة">
+<Accordion header="تغطية كاملة لـ Storybook">
 
-تم تحسين Intlayer للعمل بشكل مثالي مع Storybook من خلال تقديم **أدوات تزيين القصص متعددة اللغات**، و**تبديل الإعدادات المحلية**، وجميع الميزات اللازمة لتوسيع نطاق التدويل (i18n) عبر نظام التصميم الخاص بك.
+**decorators متعددة اللغات للقصص**، و**تبديل اللغة**، وكل ما يلزم لتوسيع التدويل (i18n) عبر نظام تصميم كامل.
 
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+تحمّل الصفحات المحتوى الضروري فقط بدلاً من ملفات JSON ضخمة، مما يساعد على **تقليل حجم الـ bundle والصفحات**.
 
 </Accordion>
 <Accordion header="قابلية الصيانة">
 
-تحديد نطاق المحتوى لكل مكوّن على حدة **يُسهّل صيانة التطبيقات الكبيرة**. يمكنك نسخ مجلد ميزة بالكامل أو حذفه دون القلق بشأن مراجعة قاعدة بيانات المحتوى بأكملها. بالإضافة إلى ذلك، فإن Intlayer **مكتوب بنظام أنواع قوي (Fully Typed)** لضمان الدقة الكاملة لمحتواك.
+المحتوى محدد النطاق لكل ميزة، مما **يسهّل صيانة** التطبيقات الكبيرة: انسخ مجلد ميزة أو احذفه دون مراجعة كامل الـ codebase الخاصة بالمحتوى. كما أن المحتوى **مكتوب الأنواع بالكامل**.
 
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
 
-يؤدي وضع المحتوى إلى جانب المكونات (Co-location) إلى **تقليل السياق المطلوب** بواسطة نماذج اللغات الكبيرة (LLMs). كما يوفر Intlayer مجموعة أدوات متكاملة مثل **واجهة سطر الأوامر (CLI)** لفحص الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[مهارات الوكلاء (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لتوفير أفضل تجربة تطوير لوكلاء الذكاء الاصطناعي.
+وضع المحتوى بجانب المكونات **يقلل السياق** الذي يحتاجه نموذج لغوي كبير (LLM). كما أن **CLI** لفحص الترجمات المفقودة، مع **LSP** و**MCP** و**agent skills**، تجعل تجربة التطوير (DX) أكثر سلاسة لوكلاء الذكاء الاصطناعي.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -67,33 +67,35 @@ author: aymericzip
 </Accordion>
 <Accordion header="الأتمتة وتكامل CI/CD">
 
-استخدم الأتمتة لترجمة المحتوى مباشرةً في مسار CI/CD الخاص بك باستخدام نموذج اللغة الكبير (LLM) الذي تختاره ووفق تكلفة مزود الذكاء الاصطناعي لديك. يقدم Intlayer أيضًا **مترجمًا** لأتمتة استخراج المحتوى، بالإضافة إلى [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) للمساعدة في **الترجمة في الخلفية**.
+ترجم داخل مسار CI/CD باستخدام نموذج LLM الذي تختاره، وبتكلفة مزود الذكاء الاصطناعي لديك. يقوم **المترجم (compiler)** بأتمتة استخراج المحتوى، ويساعد Intlayer Studio على **الترجمة في الخلفية**.
 
 - [منصة ويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="الأداء الفائق">
 
-قد يؤدي تحميل ملفات JSON ضخمة في المكونات إلى مشكلات في الأداء وسرعة الاستجابة. يعمل Intlayer على تحسين تحميل المحتوى بدقة عند وقت البناء (Build Time).
+قد تضر ملفات JSON الضخمة المرتبطة بالمكونات بالأداء وسرعة الاستجابة. يحسّن Intlayer تحميل المحتوى وقت البناء.
 
 </Accordion>
 <Accordion header="تمكين الفرق غير التقنية (Non-Developers)">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محررًا مرئيًا مستضافًا ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لإدارة المحتوى متعدد اللغات في **الوقت الفعلي**، مما يجعل التعاون مع المترجمين وكتاب المحتوى وأعضاء الفريق الآخرين سلسًا للغاية. يمكن تخزين المحتوى محليًا و/أو عن بعد.
+يتيح **محرر مرئي مستضاف ذاتيًا** و**Intlayer Studio** للمترجمين وكتّاب المحتوى وزملاء الفريق إدارة المحتوى متعدد اللغات معك في **الوقت الفعلي**. يمكن تخزين المحتوى محليًا و/أو عن بُعد.
 
 - [المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## لماذا تستخدم Intlayer مع Storybook؟
 
-Storybook هو الأداة القياسية في الصناعة لتطوير وتوثيق مكونات واجهة المستخدم بشكل معزول. يتيح لك دمجه مع Intlayer:
+يُستخدم Storybook لتطوير مكونات واجهة المستخدم وتوثيقها بشكل معزول. مع Intlayer يمكنك:
 
-- **معاينة كل لغة** مباشرة داخل لوحة Storybook باستخدام مبدل شريط الأدوات.
-- **اكتشاف الترجمات المفقودة** قبل أن تصل إلى مرحلة الإنتاج.
-- **توثيق المكونات متعددة اللغات** بمحتوى حقيقي وآمن من حيث النوع (type-safe) بدلاً من السلاسل النصية الثابتة.
+- **معاينة كل لغة** داخل اللوحة من مبدل في شريط الأدوات.
+- **اكتشاف الترجمات المفقودة** قبل الإنتاج.
+- **توثيق المكونات متعددة اللغات** بمحتوى آمن الأنواع (type-safe) بدلاً من السلاسل الثابتة.
 
 ## الإعداد خطوة بخطوة
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="إنشاء تكوين Intlayer">
 
-أنشئ ملف `intlayer.config.ts` في جذر مشروعك (أو داخل حزمة نظام التصميم الخاص بك):
+أنشئ `intlayer.config.ts` في جذر مشروعك (أو حزمة نظام التصميم):
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> للحصول على القائمة الكاملة للخيارات، راجع [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+> جميع الخيارات موجودة في مرجع التكوين.
 
 - [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
 <Step number={3} title="إضافة إضافة Vite إلى Storybook">
 
-تتيح لك وظيفة `viteFinal` في Storybook توسيع تكوين Vite الداخلي. قم باستيراد وإضافة إضافة `intlayer()` هناك:
+وسّع تكوين Vite في Storybook بإضافة `intlayer()` عبر الـ hook ‏`viteFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-تراقب إضافة `intlayer()` ملفات `*.content.ts` الخاصة بك وتعيد بناء القواميس تلقائيًا كلما تغيرت أثناء عملية تطوير Storybook.
+تراقب `intlayer()` ملفات `*.content.ts` وتعيد بناء القواميس عند تغيرها.
 
 </Step>
 <Step number={4} title="إضافة `IntlayerProvider` ومبدل اللغة في شريط الأدوات">
 
-ملف `preview` في Storybook هو المكان المناسب لتغليف كل قصة (story) بـ `IntlayerProvider` وعرض مبدل اللغة في شريط الأدوات:
+في ملف `preview`، غلّف كل قصة بـ `IntlayerProvider` وأضف مبدل لغة إلى شريط الأدوات:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="تكوين Webpack لـ Storybook">
 
-بالنسبة لإعدادات Storybook القائمة على Webpack (مثل `@storybook/react-webpack5`)، قم بتوسيع تكوين webpack عبر `webpackFinal` لإضافة أسماء Intlayer البديلة والـ loader:
+مع أداة بناء Webpack (مثل `@storybook/react-webpack5`)، أضف plugin الخاص بـ Intlayer عبر `webpackFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="إضافة `IntlayerProvider` ومبدل اللغة في شريط الأدوات">
 
-كما هو الحال في إعداد Vite - أضف الـ decorator ونوع اللغة العالمي في `.storybook/preview.tsx`:
+أضف نفس الـ decorator ومتغير اللغة العام في `.storybook/preview.tsx`:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## إعلان المحتوى
 
-أنشئ ملف `*.content.ts` بجانب كل مكون. سيتعرف عليه Intlayer تلقائيًا أثناء التجميع.
+أنشئ ملف `*.content.ts` بجانب كل مكون. يتعرف عليه Intlayer عند التجميع.
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> لمزيد من تنسيقات وميزات إعلان المحتوى، راجع [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
+> بقية التنسيقات والميزات موجودة في توثيق إعلان المحتوى.
 
 - [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-تعيد `useIntlayer` القاموس المجمع للغة الحالية المقدمة من أقرب `IntlayerProvider`. يؤدي تبديل اللغة في شريط أدوات Storybook إلى إعادة رندرة القصة تلقائيًا بالترجمات المحدثة.
+تعيد `useIntlayer` قاموس لغة أقرب `IntlayerProvider`. تغيير اللغة في شريط الأدوات يعيد رندرة القصة بتلك الترجمة.
 
 ## كتابة القصص للمكونات المدوّلة
 
-مع وجود الـ `IntlayerProvider` decorator، تعمل قصصك تمامًا كما كانت من قبل. يتحكم مبدل اللغة في شريط الأدوات في اللغة النشطة للوحدة بأكملها:
+بعد إعداد الـ decorator، لا تحتاج القصص إلى أي تغيير. يحدد شريط الأدوات لغة اللوحة بأكملها:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> ترث كل قصة الـ `locale` العالمي من شريط الأدوات، لذا يمكنك التحقق من كل لغة دون تغيير أي كود في القصة.
+> ترث القصص المتغير العام `locale` من شريط الأدوات، لذا يمكنك التحقق من كل لغة دون لمس كود القصص.
 
 ## اختبار الترجمات في القصص
 
-استخدم وظائف `play` في Storybook للتأكد من رندرة النص المترجم الصحيح للغة معينة:
+استخدم وظائف `play` في Storybook للتحقق من النص المترجم المعروض للغة معينة:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // التأكد من أن الزر غير معطل
     await expect(button).not.toBeDisabled();
     // التأكد من إمكانية الوصول عبر لوحة المفاتيح
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

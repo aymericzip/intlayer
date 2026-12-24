@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "Create React App i18n: पूरी अनुवाद गाइड"
-description: "Create React App प्रोजेक्ट में Intlayer सेट करें: कंपोनेंट के पास टाइप्ड कंटेंट, भाषा स्विचर और लोकेल के अनुसार लोड होने वाले अनुवाद।"
+description: "Create React App प्रोजेक्ट में Intlayer सेट करें: कंपोनेंट के पास टाइप्ड कंटेंट, भाषा स्विचर और लोकलाइज़्ड रूट।"
 keywords:
   - अंतर्राष्ट्रीयकरण
   - डॉक्यूमेंटेशन
@@ -42,19 +42,19 @@ author: aymericzip
 
 [एप्लेट टेम्पलेट](https://github.com/aymericzip/intlayer-react-cra-template) को जाँचें.
 
-## इंटलेयर क्या है?
+## विकल्पों पर इन्टलेयर क्यों?
 
-`react-i18next` या `i18next` जैसे मुख्य समाधानों की तुलना में, Intlayer एक ऐसा समाधान है जो निम्नलिखित जैसे एकीकृत अनुकूलन के साथ आता है:
+`रिएक्ट-आई18नेक्स्ट` या `आई18नेक्स्ट` जैसे मुख्य समाधानों की तुलना में, इंटलेयर एक ऐसा समाधान है जो एकीकृत अनुकूलन के साथ आता है जैसे:
 
 <AccordionGroup>
 <Accordion header="React की पूरी कवरेज">
 
-**इंटलेयर** एक अभिनव, ओपन-सोर्स अंतर्राष्ट्रीयकरण (i18n) लाइब्रेरी है जिसे आधुनिक वेब एप्लिकेशन में बहुभाषी समर्थन को सरल बनाने के लिए डिज़ाइन किया गया है।
+Intlayer React के लिए बना है, जिसमें **कंपोनेंट-स्तर पर कंटेंट स्कोपिंग**, **lazy-loaded अनुवाद** और अंतर्राष्ट्रीयकरण (i18n) को स्केल करने के लिए ज़रूरी सब कुछ है।
 
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+विशाल JSON फ़ाइलें लोड करने के बजाय कंटेंट को कंपोनेंट के हिसाब से रखें। `react-scripts-intlayer` के साथ सभी शब्दकोश फिर भी bundle में जाते हैं: सिर्फ़ पेज की ज़रूरत का कंटेंट लोड करने के लिए [build optimization plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) चाहिए।
 
 </Accordion>
 <Accordion header="रखरखाव">
@@ -64,7 +64,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="AI Agent">
 
-सामग्री का सह-स्थानीकरण **बड़े भाषा मॉडल (एलएलएम) द्वारा आवश्यक संदर्भ को कम करता है**। इंटलेयर टूल के एक सूट के साथ भी आता है, जैसे **CLI** ताकि लापता अनुवादों का परीक्षण किया जा सके,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को और भी आसान बनाने के लिए।
+कंटेंट को कंपोनेंट के पास रखने से Large Language Models (LLMs) को **कम context** चाहिए। Intlayer AI agents के लिए टूल भी देता है: गायब अनुवाद जाँचने के लिए **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)** और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**।
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -85,7 +85,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="किसी भी देव के साथ स्केलिंग">
 
-सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और एक **[पूर्ण] प्रदान करता है सीएमएस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
+अनुवादक, कॉपीराइटर और टीम के साथी **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** से आपका बहुभाषी कंटेंट **real-time** में संभाल सकते हैं। कंटेंट local, remote या दोनों जगह रखा जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -131,7 +131,7 @@ bunx intlayer init --interactive
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
-अगर आपने `init` चलाया है, तो चरण 2 और 3 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 4 पर जाएँ।
+अगर आपने `init` चलाया है, तो चरण 3 पूरा हो चुका है: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें। `init` `react-scripts-intlayer` नहीं जोड़ता: उसे इंस्टॉल करें (चरण 2), फिर चरण 4 पर जाएँ।
 
 </Step>
 <Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
@@ -196,7 +196,7 @@ export default config;
 </Step>
 <Step number={4} title="अपने CRA कॉन्फ़िगरेशन में इंटलेयर को एकीकृत करें">
 
-अपने स्क्रिप्ट्स को react-intlayer का उपयोग करने के लिए बदलें
+अपने स्क्रिप्ट्स को `react-scripts-intlayer` का उपयोग करने के लिए बदलें:
 
 ```json fileName="package.json"
   "scripts": {
@@ -206,7 +206,7 @@ export default config;
   },
 ```
 
-> `react-scripts-intlayer` स्क्रिप्ट्स [CRACO](https://craco.js.org/) पर आधारित हैं। आप इंटलेयर क्राको प्लगइन पर आधारित अपना सेटअप भी लागू कर सकते हैं। [यहाँ उदाहरण देखें](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js)।
+> `react-scripts-intlayer` स्क्रिप्ट्स [CRACO](https://craco.js.org/) पर आधारित हैं। आप इंटलेयर क्राको प्लगइन पर आधारित अपना सेटअप भी लागू कर सकते हैं। [यहाँ उदाहरण देखें](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs)।
 
 </Step>
 <Step number={5} title="अपनी सामग्री घोषित करें">
@@ -331,7 +331,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       भाषा को अंग्रेज़ी में बदलें
     </button>
   );
@@ -354,24 +354,30 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> डिफ़ॉल्ट रूप से, डिफ़ॉल्ट लोकेल के लिए रूट्स प्रीफिक्स नहीं होते हैं। यदि आप डिफ़ॉल्ट लोकेल को प्रीफिक्स करना चाहते हैं, तो आप अपनी कॉन्फ़िगरेशन में `routing.mode` विकल्प को `'prefix-all'` पर सेट कर सकते हैं। अधिक जानकारी के लिए [कॉन्फ़िगरेशन डॉक्यूमेंटेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+> डिफ़ॉल्ट रूप से default locale पर prefix नहीं होता। उस पर भी prefix लगाने के लिए configuration में `routing.mode` को `'prefix-all'` करें। अधिक जानकारी के लिए [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन डॉक्यूमेंटेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 अपने एप्लिकेशन में स्थानीयकृत रूटिंग जोड़ने के लिए, आप एक `LocaleRouter` कंपोनेंट बना सकते हैं जो आपके एप्लिकेशन के रूट्स को रैप करता है और लोकेल-आधारित रूटिंग को संभालता है। यहां [React Router](https://reactrouter.com/home) का उपयोग करते हुए एक उदाहरण है:
 
-```jsx fileName="src/components/LocaleRouter.cjx" codeFormat="commonjs"
+```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // आवश्यक निर्भरताओं और कार्यों को आयात करना
-const { defaultLocale, getPathWithoutLocale, locales } = require("intlayer"); // 'intlayer' से यूटिलिटी फ़ंक्शन और प्रकार
-const { routing } = require("@intlayer/config/built");
-const { IntlayerProvider, useLocale } = require("react-intlayer"); // अंतर्राष्ट्रीयकरण संदर्भ के लिए प्रदाता
-const {
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // 'intlayer' से यूटिलिटी फ़ंक्शन और प्रकार
+import { routing } from "@intlayer/config/built";
+import type { FC, PropsWithChildren } from "react"; // functional components और props के लिए React के types
+import { IntlayerProvider } from "react-intlayer"; // अंतर्राष्ट्रीयकरण संदर्भ के लिए प्रदाता
+import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
   useLocation,
-} = require("react-router-dom"); // नेविगेशन प्रबंधन के लिए राउटर घटक
+} from "react-router-dom"; // नेविगेशन प्रबंधन के लिए राउटर घटक
 
 // डिफ़ॉल्ट locale पर prefix केवल `prefix-all` routing mode में लगता है
 const prefixDefault = routing.mode === "prefix-all";
@@ -380,7 +386,10 @@ const prefixDefault = routing.mode === "prefix-all";
  * एक घटक जो स्थानीयकरण को संभालता है और बच्चों को उपयुक्त स्थानीय संदर्भ के साथ लपेटता है।
  * यह URL-आधारित स्थानीय पहचान और मान्यता का प्रबंधन करता है।
  */
-const AppLocalized = ({ children, locale }) => {
+const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
+  children,
+  locale,
+}) => {
   const { pathname, search } = useLocation(); // वर्तमान URL पथ प्राप्त करें
 
   // वर्तमान स्थानीय निर्धारित करें, यदि प्रदान नहीं किया गया तो डिफ़ॉल्ट पर वापस जाएं
@@ -400,7 +409,7 @@ const AppLocalized = ({ children, locale }) => {
       // अद्यतन पथ के साथ डिफ़ॉल्ट स्थानीय पर पुनर्निर्देशित करें
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // वर्तमान इतिहास प्रविष्टि को नए के साथ बदलें
         />
       );
@@ -438,7 +447,7 @@ const AppLocalized = ({ children, locale }) => {
  * एक राउटर घटक जो स्थानीय-विशिष्ट मार्ग सेट करता है।
  * यह नेविगेशन प्रबंधन और स्थानीयकृत घटकों को प्रस्तुत करने के लिए React Router का उपयोग करता है।
  */
-const LocaleRouter = ({ children }) => (
+export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
@@ -534,11 +543,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* अपनी स्थानीय भाषा में भाषा - जैसे Français */}
+              {/* वर्तमान स्थानीय भाषा में भाषा - जैसे Francés जब वर्तमान स्थानीय भाषा Locales.SPANISH हो */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* वर्तमान स्थानीय भाषा में भाषा - जैसे Francés जब वर्तमान स्थानीय भाषा Locales.SPANISH हो */}
+              {/* अपनी स्थानीय भाषा में भाषा - जैसे Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -572,12 +581,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="HTML भाषा और दिशा विशेषताओं को स्विच करें" isOptional={true}>
 
-जब आपका एप्लिकेशन कई भाषाओं का समर्थन करता है, तो `<html>` टैग की `lang` और `dir` विशेषताओं को वर्तमान स्थानीय भाषा के अनुसार अपडेट करना महत्वपूर्ण है। ऐसा करने से सुनिश्चित होता है:
+कई भाषाएँ होने पर `<html>` टैग के `lang` और `dir` attributes मौजूदा locale से मेल खाने चाहिए:
 
-- **सुलभता**: स्क्रीन रीडर और सहायक तकनीकें सही `lang` विशेषता पर निर्भर करती हैं ताकि सामग्री को सही ढंग से उच्चारित और व्याख्या किया जा सके।
-- **पाठ रेंडरिंग**: `dir` (दिशा) विशेषता यह सुनिश्चित करती है कि पाठ सही क्रम में प्रस्तुत किया गया है (जैसे, अंग्रेजी के लिए बाएं से दाएं, अरबी या हिब्रू के लिए दाएं से बाएं), जो पठनीयता के लिए आवश्यक है।
-
-जब भी लोकेल बदलता है, इन एट्रिब्यूट्स को डायनामिक रूप से अपडेट करके, आप सभी समर्थित भाषाओं में उपयोगकर्ताओं के लिए एक सुसंगत और सुलभ अनुभव सुनिश्चित करते हैं।
+- **Accessibility**: screen readers कंटेंट का सही उच्चारण करने के लिए `lang` पर निर्भर करते हैं।
+- **Text Rendering**: `dir` पढ़ने की दिशा तय करता है (अंग्रेज़ी में बाएँ से दाएँ, अरबी या हिब्रू में दाएँ से बाएँ)।
+- **SEO**: search engines परिणामों में सही localized पेज दिखाने के लिए `lang` का उपयोग करते हैं।
 
 ### हुक को लागू करना
 
@@ -636,9 +644,9 @@ export default App;
 
 इन परिवर्तनों को लागू करके, आपका एप्लिकेशन:
 
-- सुनिश्चित करेगा कि **भाषा** (`lang`) एट्रिब्यूट वर्तमान लोकेल को सही ढंग से प्रतिबिंबित करता है, जो एसईओ और ब्राउज़र व्यवहार के लिए महत्वपूर्ण है।
-- **टेक्स्ट दिशा** (`dir`) को लोकेल के अनुसार समायोजित करेगा, जिससे विभिन्न पढ़ने के क्रम वाली भाषाओं के लिए पठनीयता और उपयोगिता बढ़ेगी।
-- एक अधिक **सुलभ** अनुभव प्रदान करेगा, क्योंकि सहायक तकनीकें इन एट्रिब्यूट्स पर निर्भर करती हैं।
+- **भाषा** (`lang`) attribute को locale के साथ sync रखता है, SEO और ब्राउज़र व्यवहार के लिए।
+- **टेक्स्ट दिशा** (`dir`) को locale के पढ़ने के क्रम के अनुसार बदलता है।
+- **accessible** रहता है, क्योंकि assistive technologies इन attributes पर निर्भर हैं।
 </Step>
 
 <Step number={11} title="एक स्थानीयकृत लिंक कंपोनेंट बनाना" isOptional={true}>
@@ -793,6 +801,8 @@ Extension का उपयोग कैसे करें, इसके बा�
 
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### आगे बढ़ें
 
 आगे बढ़ने के लिए, आप [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को लागू कर सकते हैं या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग करके अपनी सामग्री को बाहरी रूप से प्रबंधित कर सकते हैं।
@@ -800,17 +810,19 @@ Extension का उपयोग कैसे करें, इसके बा�
 - [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [सीएमएस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## अक्सर पूछे जाने वाले प्रश्न
 
 <FAQ>
 
 <Question title="Create React App परियोजना के अंतर्राष्ट्रीयकरण के लिए कौन से विभिन्न समाधान उपलब्ध हैं?">
 
-- **`react-i18next` / `i18next`**: रनटाइम JSON नेमस्पेस।
-- **`react-intl`** और **`Lingui`**: ICU-आधारित समाधान।
-- **`Intlayer`**: `react-scripts-intlayer` के माध्यम से बिल्ड समय संकलन, सख्त TypeScript प्रकार, AI अनुवाद और विज़ुअल एडिटर।
+- **`react-i18next` / `i18next`**: सबसे ज़्यादा प्रचलित, JSON namespaces runtime पर लोड होते हैं।
+- **`react-intl`** और **`Lingui`**: ICU message format, extraction पर आधारित।
+- **`Intlayer`**: सबसे उन्नत समाधान। कंटेंट codebase में कहीं भी घोषित होता है ([हर कंपोनेंट के पास या centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/per-component_vs_centralized_i18n.md)), build time पर `react-scripts-intlayer` से compile होता है, पूरी तरह typed है, और AI अनुवाद, visual editor तथा Intlayer Studio के साथ आता है।
 
-[Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
+Create React App अपने webpack कॉन्फ़िगरेशन को खुद रैप करता है, इसलिए इंटीग्रेशन आपके रजिस्टर किए प्लगइन के बजाय `react-scripts` के सीधे विकल्प `react-scripts-intlayer` से होता है। [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) और [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 - [i18n लाइब्रेरी बेंचमार्क: बंडल और परफ़ॉर्मेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md)
@@ -818,7 +830,7 @@ Extension का उपयोग कैसे करें, इसके बा�
 </Question>
 <Question title="i18n मेरे React बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है, और [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं, जिससे बंडल 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+ऊपर दिए सेटअप में हर `useIntlayer` कॉल एक ही entry से पढ़ती है जिसमें आपके सभी शब्दकोश होते हैं। webpack प्लगइन केवल उन कंटेंट प्रकारों का कोड हटाता है जिनका आप उपयोग नहीं करते। इन कॉल्स को बदलना, अप्रयुक्त keys हटाना और [डायनामिक शब्दकोशों](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) से कंटेंट को locale के हिसाब से बाँटना `@intlayer/babel` से होता है, जिसे `react-scripts-intlayer` रजिस्टर नहीं करता। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
@@ -847,11 +859,11 @@ Extension का उपयोग कैसे करें, इसके बा�
 
 नहीं। `npx intlayer extract` चलाएं और Intlayer आपकी फ़ाइलों को पढ़ता है, उपयोगकर्ता के अनुकूल स्ट्रिंग्स निकालता है, और प्रत्येक के बगल में एक `.content` फ़ाइल लिखता है, जिससे आप कैटलॉग में मैन्युअल रूप से कॉपी करने के बजाय एक diff की समीक्षा करते हैं।
 
-पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: प्रत्येक परिवर्तन पर कोड स्कैन करता है, शब्दकोश उत्पन्न करता है और HMR के साथ सिंक करता है।
+पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: यह प्रत्येक परिवर्तन पर आपके JSX, TSX, Vue और Svelte स्रोत को स्कैन करता है, शब्दकोश उत्पन्न करता है और हॉट मॉड्यूल प्रतिस्थापन (HMR) के माध्यम से उन्हें सिंक में रखता है, ताकि हाथ से बनाए रखने के लिए कोई कुंजी न हो। `react-scripts-intlayer` compiler को रजिस्टर नहीं करता, इसलिए इस सेटअप में `extract` का उपयोग करें।
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 
-कंपाइलर को चालू करने से पहले दो सीमाएं जानने योग्य हैं। यह स्थिर विश्लेषण द्वारा काम करता है, इसलिए जो स्ट्रिंग्स केवल रनटाइम पर मौजूद होती हैं, जैसे कि API त्रुटि कोड या CMS फ़ील्ड, वे पहुंच से बाहर रहती हैं। और इसे `className="active"` या स्थिति कोड जैसे एप्लिकेशन लॉजिक से उपयोगकर्ता के सामने आने वाले टेक्स्ट को अलग करना होगा, जिसके लिए एक बड़े कोडबेस में कुछ एनोटेशन की आवश्यकता होती है। [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) आपको लूप में रखकर दोनों से बचाता है।
+compiler की दो सीमाएँ हैं। यह static analysis पर चलता है, इसलिए सिर्फ़ runtime पर मौजूद strings (API error codes, CMS fields) इसकी पहुँच से बाहर हैं। और बड़े codebase में user को दिखने वाले टेक्स्ट को `className="active"` या status code जैसी logic से अलग करने के लिए कुछ annotations चाहिए। [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) दोनों से बचाता है क्योंकि नियंत्रण आपके पास रहता है।
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
 
@@ -869,14 +881,14 @@ Extension का उपयोग कैसे करें, इसके बा�
 </Question>
 <Question title="Create React App अब समर्थित नहीं है। क्या मुझे पहले Vite पर जाना चाहिए?">
 
-यदि माइग्रेशन की योजना पहले से है, तो इसे पहले करें और [Vite और React गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md) का पालन करें। यदि नहीं, तो यह गाइड मज़बूती से काम करती है और सेटअप के बीच सामग्री घोषणाएँ नहीं बदलती हैं।
+अगर आप माइग्रेशन की योजना बना चुके हैं, तो पहले वही करें और [Vite और React गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md) का पालन करें: Vite प्लगइन बेहतर समर्थित रास्ता है और तेज़ rebuild देता है। अगर आप तैयार नहीं हैं, तो यह गाइड काम करती रहेगी, और दोनों सेटअप में कंटेंट घोषणाएँ समान हैं, इसलिए बाद में build माइग्रेट करने का मतलब i18n दोबारा लिखना नहीं है।
 
 - [Vite और React गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md)
 
 </Question>
 <Question title="Create React App में स्थानीयकृत रूटिंग कैसे सेट करें?">
 
-React Router के लिए, [React Router v7 गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_react_router_v7.md) देखें। बिना राउटर वाले ऐप्स के लिए, `routing.mode` को `"no-prefix"` या `"search-params"` पर सेट करें।
+चरण 8 और 9 लोकलाइज़्ड रूट और locale बदलने पर URL बदलने को कवर करते हैं। अगर आप path में locale नहीं चाहते, तो `routing.mode` को `"no-prefix"` या `"search-params"` पर सेट करें, तब locale cookie या query parameter से तय होता है। [कॉन्फ़िगरेशन रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [TanStack Start i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_tanstack.md)
 - [React Router v7 गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_react_router_v7.md)

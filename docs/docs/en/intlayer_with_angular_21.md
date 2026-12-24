@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Angular 22 with Vite: typed content next to components, runtime locale switching without one build per language, and SEO."
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## Why Intlayer over alternatives?
 
-Compared to main solutions like `ngx-translate` or `angular-l10n`, Intlayer is a solution that comes with integrated optimizations such as:
+What Intlayer does differently from `ngx-translate` and `angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="Full Angular coverage">
@@ -56,7 +56,7 @@ Intlayer is optimized to work perfectly with Angular by offering **component-lev
 </Accordion>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. Intlayer helps **reduce your bundle and page sizes by up to 50%**.
+Content is declared per component rather than in one large JSON file per language, and `build.purge` drops the fields your code never reads from production builds.
 
 </Accordion>
 <Accordion header="Maintainability">
@@ -75,7 +75,7 @@ Co-locating content **reduces the context needed** by Large Language Models (LLM
 </Accordion>
 <Accordion header="Automation">
 
-Use automation to translate in your CI/CD pipeline using the LLM of your choice at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, as well as [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) to help **translate in the background**.
+`intlayer fill` translates the missing content, in your CI/CD too, with the LLM of your choice: you only pay your AI provider. The compiler extracts the text of your components, and Intlayer Studio translates in the background:
 
 - [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
@@ -85,7 +85,7 @@ Use automation to translate in your CI/CD pipeline using the LLM of your choice 
 Connecting massive JSON files to components can lead to performance and reactivity issues. Intlayer optimizes your content loading at build time.
 
 </Accordion>
-<Accordion header="Scaling with none-dev">
+<Accordion header="Scaling with non-devs">
 
 More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
 
@@ -189,14 +189,14 @@ bun add intlayer angular-intlayer
   The core package that provides internationalization tools for configuration management, translation, [content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md), transpilation, and [CLI commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 
 - **angular-intlayer**
-  The package that integrates Intlayer with Angular application. It provides context providers and hooks for Angular internationalization, and the Angular CLI builders that compile your content.
+  The package that integrates Intlayer with Angular applications. It provides context providers and hooks for Angular internationalization, and the Angular CLI builders that compile your content.
 
 </Step>
 <Step number={3} title="Configuration of your project">
 
 ### Architecture
 
-In this architecture, `angular-intlayer` provides `provideIntlayer()`, registered in `src/app/app.config.ts` so that every component can read its content through the `useIntlayer` signal. The `build`, `serve` and `test` targets of `angular.json` use the `angular-intlayer` builders, which run the Angular CLI with the Intlayer plugin to build and watch your content declarations. Content declarations are placed alongside components in `src/app/`.
+`provideIntlayer()`, registered in `src/app/app.config.ts`, lets every component read its content through the `useIntlayer` signal. The `angular-intlayer` builders in `angular.json` run the Angular CLI with the Intlayer plugin, which builds and watches your content declarations. Put them next to your components in `src/app/`.
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ Intlayer content is returned as a `Signal`, so you access the values by calling 
 </Step>
 <Step number={7} title="Change the language of your content" isOptional={true}>
 
-To change the language of your content, you can use the `setLocale` function provided by the `useLocale` function. This allows you to set the locale of the application and update the content accordingly.
+To switch languages, call `setLocale` from `useLocale`: the content updates with the locale.
 
 Create a component to switch between languages:
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-Add `LocalizeHrefPipe` to the `imports` of your component, then:
+Add `RouterLink` and `LocalizeHrefPipe` to the `imports` of your component, then:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ Ensure your TypeScript configuration includes the autogenerated types.
 
 ### Git Configuration
 
-It is recommended to ignore the files generated by Intlayer. This allows you to avoid committing them to your Git repository.
+It is recommended to ignore the files generated by Intlayer.
 
 To do this, you can add the following instructions to your `.gitignore` file:
 
@@ -668,7 +668,7 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 ### VS Code Extension
 
-To improve your development experience with Intlayer, you can install the official **Intlayer VS Code Extension**.
+Install the official **Intlayer VS Code Extension**:
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ This extension provides:
 - **Inline previews** of translated content.
 - **Quick actions** to easily create and update translations.
 
+![F12 on useIntlayer in Home.tsx opens the content file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 For more details on how to use the extension, refer to the [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md).
 
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)
@@ -686,6 +688,8 @@ For more details on how to use the extension, refer to the [Intlayer VS Code Ext
 ### Go Further
 
 To go further, you can implement the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) or externalize your content using [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
@@ -707,7 +711,7 @@ The usual reason to leave `@angular/localize` is the one build per locale model.
 </Question>
 <Question title="How much does i18n add to my Angular bundle size?">
 
-Much less than a namespace based setup, because a page never downloads a catalog it does not render. The build time compiler replaces `useIntlayer` calls with the exact dictionary entries a component uses, so unused keys and unused languages are dropped, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md) split the rest per locale. Measured against the usual alternatives, Intlayer reduces bundle and page size by up to 50%. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/index.md).
+The Angular builders don't rewrite `useIntlayer` calls to load one dictionary per component and locale, as the Vite and Next.js plugins do, so every declared locale ships with your content. Set `build.purge: true` to drop the fields your code never reads. See [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md), [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/index.md).
 
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md)
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
@@ -761,12 +765,12 @@ Yes. Content is exposed through signals, so a template re-renders when the local
 </Question>
 <Question title="Do I need one build per language?">
 
-No. That is the `@angular/localize` model. With Intlayer a single build serves every declared locale, the active language is resolved at runtime from the URL, a cookie or the `Accept-Language` header, and only the rendered locale's content is downloaded.
+No. That is the `@angular/localize` model. With Intlayer, a single build serves every declared locale, and the active language is resolved at runtime from the URL, a cookie or the `Accept-Language` header.
 
 </Question>
 <Question title="How do I switch the language at runtime?">
 
-Step 7 covers it. `useLocale` exposes the active locale, the declared locales and a setter that persists the choice, and `getLocalizedUrl` rewrites the current path so the user stays on the same route after switching.
+Steps 7 and 8 cover it. `useLocale` exposes the active locale, the declared locales and a setter that persists the choice, and `getLocalizedUrl` rewrites the current path so the user stays on the same route after switching.
 
 </Question>
 <Question title="How do I translate an Angular app automatically with AI?">

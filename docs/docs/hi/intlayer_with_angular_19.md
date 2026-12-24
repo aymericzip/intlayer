@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 19 i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Angular CLI वाले Angular 19 में Intlayer सेट करें: कंपोनेंट के पास टाइप्ड कंटेंट, रनटाइम पर लोकेल बदलना और स्थानीयकृत रूटिंग।"
@@ -47,7 +47,7 @@ author: aymericzip
 
 ## विकल्पों पर इन्टलेयर क्यों?
 
-`ngx-translate` या `angular-l10n` जैसे मुख्य समाधानों की तुलना में, Intlayer एक ऐसा समाधान है जो एकीकृत अनुकूलन के साथ आता है जैसे:
+Intlayer `ngx-translate` और `angular-l10n` से क्या अलग करता है:
 
 <AccordionGroup>
 <Accordion header="पूर्ण Angular कवरेज">
@@ -57,7 +57,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+कंटेंट हर भाषा की एक बड़ी JSON फ़ाइल के बजाय हर कंपोनेंट के लिए अलग घोषित होता है, और प्रोडक्शन बिल्ड उन कंटेंट नोड प्रकारों का कोड हटा देते हैं जिनका आप उपयोग नहीं करते।
 
 </Accordion>
 <Accordion header="रखरखाव">
@@ -76,7 +76,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="स्वचालन">
 
-अपने एआई प्रदाता की कीमत पर अपनी पसंद के एलएलएम का उपयोग करके अपने सीआई/सीडी पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। इंटलेयर सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर** के साथ-साथ **पृष्ठभूमि में अनुवाद** में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+`intlayer fill` छूटे हुए content का अनुवाद आपके चुने हुए LLM से करता है, आपके CI/CD में भी: आप सिर्फ़ अपने AI provider को भुगतान करते हैं। Compiler आपके components का टेक्स्ट निकालता है, और Intlayer Studio background में अनुवाद करता है:
 
 - [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
@@ -161,7 +161,7 @@ bunx intlayer init --interactive
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
-अगर आपने `init` चलाया है, तो चरण 2 और 3 पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 4 पर जाएँ।
+अगर आपने `init` चलाया है, तो Intlayer पैकेज और `intlayer.config.ts` तैयार हैं: जेनरेट की गई फ़ाइलें जाँचें, अपने लोकेल जोड़ें, `@angular-builders/custom-webpack@19` इंस्टॉल करें (चरण 2), फिर चरण 4 से आगे बढ़ें।
 
 </Step>
 <Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
@@ -194,9 +194,6 @@ bun add @angular-builders/custom-webpack@19 --dev
 
 - **angular-intlayer**
   वह package जो Intlayer को Angular एप्लिकेशन के साथ integrate करता है। यह Angular अंतर्राष्ट्रीयकरण के लिए context providers और hooks प्रदान करता है।
-
-- **angular-intlayer**
-  वह पैकेज जो Intlayer को Angular एप्लिकेशन के साथ एकीकृत करता है। यह Angular अंतर्राष्ट्रीयकरण के लिए संदर्भ प्रदाता और हुक प्रदान करता.
 - **@angular-builders/custom-webpack**
   Angular CLI के Webpack कॉन्फ़िगरेशन को कस्टमाइज़ करने के लिए आवश्यक है।
 
@@ -205,7 +202,7 @@ bun add @angular-builders/custom-webpack@19 --dev
 
 ### आर्किटेक्चर
 
-इस आर्किटेक्चर में, `angular-intlayer` `provideIntlayer()` प्रदान करता है, जो `src/app/app.config.ts` में पंजीकृत होता है ताकि प्रत्येक कंपोनेंट `useIntlayer` सिग्नल के माध्यम से अपनी कंटेंट पढ़ सके। Angular CLI को कस्टम Webpack बिल्डर पर स्विच किया जाता है, और `webpack.config.ts` आपकी कंटेंट घोषणाओं को देखने और फिर से बनाने के लिए Intlayer प्लगइन को बिल्ड में मर्ज करता है। कंटेंट घोषणाएं `src/app/` में कंपोनेंट्स के साथ रखी जाती हैं।
+`src/app/app.config.ts` में रजिस्टर किया गया `provideIntlayer()` हर कंपोनेंट को `useIntlayer` सिग्नल के ज़रिए अपना कंटेंट पढ़ने देता है। Angular CLI कस्टम Webpack बिल्डर पर चलता है, और `webpack.config.ts` उसमें Intlayer प्लगइन जोड़ता है, जो आपके कंटेंट डिक्लेरेशन को बिल्ड करता और उन पर नज़र रखता है। उन्हें `src/app/` में अपने कंपोनेंट के पास रखें।
 
 ```bash
 .
@@ -253,7 +250,7 @@ export default config;
 </Step>
 <Step number={4} title="अपने Angular कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
-Angular CLI के साथ Intlayer को एकीकृत करने के लिए, आपको एक कस्टम बिल्डर का उपयोग करने की आवश्यकता है। यह मार्गदर्शिका मानती है कि आप Webpack का उपयोग कर रहे हैं (कई Angular प्रोजेक्ट्स के लिए डिफ़ॉल्ट)।
+Intlayer को Angular CLI में कस्टम बिल्डर चाहिए। यह गाइड CLI को Webpack पर स्विच करती है।
 
 सबसे पहले, कस्टम Webpack बिल्डर का उपयोग करने के लिए अपने `angular.json` को संशोधित करें। `build` और `serve` कॉन्फ़िगरेशन अपडेट करें:
 
@@ -292,7 +289,7 @@ import { mergeConfig } from "angular-intlayer/webpack";
 export default mergeConfig({});
 ```
 
-> `mergeConfig` फ़ंक्शन Webpack को Intlayer के साथ कॉन्फ़िगर करता है। यह `IntlayerPlugin` को इंजेक्ट करता है (सामग्री घोषणा फ़ाइलों को संभालने के लिए) और इष्टतम प्रदर्शन के लिए उपनाम (aliases) सेट करता है।
+> `mergeConfig` `IntlayerPlugin` जोड़ता है, जो आपके कंटेंट डिक्लेरेशन को बिल्ड करता और उन पर नज़र रखता है, साथ ही वे एलियास भी जो जेनरेट की गई डिक्शनरी को रिज़ॉल्व करते हैं।
 
 </Step>
 <Step number={5} title="अपनी सामग्री घोषित करें">
@@ -323,7 +320,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -399,7 +396,7 @@ Intlayer सामग्री को `Signal` के रूप में वा
 </Step>
 <Step number={7} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
 
-अपनी सामग्री की भाषा बदलने के लिए, आप `useLocale` फ़ंक्शन द्वारा प्रदान किए गए `setLocale` फ़ंक्शन का उपयोग कर सकते हैं। यह आपको एप्लिकेशन का लोकेल सेट करने और तदनुसार सामग्री को अपडेट करने की अनुमति देता है।
+भाषा बदलने के लिए `useLocale` से `setLocale` कॉल करें: सामग्री locale के साथ अपडेट हो जाती है।
 
 भाषाओं के बीच स्विच करने के लिए एक घटक बनाएँ:
 
@@ -534,7 +531,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-अपने component के `imports` में `LocalizeHrefPipe` जोड़ें, फिर:
+अपने component के `imports` में `RouterLink` और `LocalizeHrefPipe` जोड़ें, फिर:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -615,7 +612,7 @@ Intlayer TypeScript के लाभ प्राप्त करने और �
 
 ### Git कॉन्फ़िगरेशन
 
-Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करने की अनुशंसा की जाती है। यह आपको उन्हें अपने Git रिपॉजिटरी में कमिट करने से बचने की अनुमति देता है।
+यह अनुशंसित है कि Intlayer द्वारा उत्पन्न फ़ाइलों को ignore किया जाए।
 
 ऐसा करने के लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
 
@@ -626,7 +623,7 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 
 ### VS Code एक्सटेंशन
 
-Intlayer के साथ अपने विकास अनुभव को बेहतर बनाने के लिए, आप आधिकारिक **Intlayer VS Code एक्सटेंशन** स्थापित कर सकते हैं।
+आधिकारिक **Intlayer VS Code Extension** इंस्टॉल करें:
 
 - [VS Code मार्केटप्लेस से स्थापित करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -637,6 +634,8 @@ Intlayer के साथ अपने विकास अनुभव को �
 - अनूदित सामग्री का **इनलाइन पूर्वावलोकन**।
 - आसानी से अनुवाद बनाने और अपडेट करने के लिए **त्वरित कार्रवाइयां**।
 
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 एक्सटेंशन का उपयोग करने के तरीके के बारे में अधिक विवरण के लिए, [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें।
 
 - [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
@@ -644,6 +643,8 @@ Intlayer के साथ अपने विकास अनुभव को �
 ### आगे बढ़ें
 
 आगे बढ़ने के लिए, आप [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) लागू कर सकते हैं या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग करके अपनी सामग्री को बाहरी बना सकते हैं।
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -666,7 +667,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="i18n मेरे Angular बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है, और [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं, जिससे बंडल 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+Webpack सेटअप `useIntlayer` कॉल को इस तरह नहीं बदलता कि हर कंपोनेंट और लोकेल के लिए एक डिक्शनरी लोड हो, जैसा Vite और Next.js प्लगइन करते हैं, इसलिए घोषित सभी लोकेल आपके कंटेंट के साथ शिप होते हैं। Webpack प्लगइन `build.purge` भी लागू नहीं करता। [डायनामिक डिक्शनरी](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md), [बंडल ऑप्टिमाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
@@ -715,7 +716,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="क्या मुझे हर भाषा के लिए एक अलग build चाहिए?">
 
-नहीं। यह `@angular/localize` का मॉडल है, जहाँ प्रत्येक locale को उसके अपने bundle में compile किया जाता है और अलग से deploy किया जाता है। Intlayer के साथ एक ही build सभी घोषित locales को सर्व करता है, और सक्रिय भाषा runtime पर URL, cookie या `Accept-Language` header से निर्धारित की जाती है।
+नहीं। वह `@angular/localize` का मॉडल है, जहाँ हर लोकेल अलग बंडल में कंपाइल और अलग से डिप्लॉय होता है। Intlayer के साथ एक ही बिल्ड सभी घोषित लोकेल को सर्व करता है, और सक्रिय भाषा रनटाइम पर URL (चरण 8 के लोकलाइज़्ड रूट के साथ) या ब्राउज़र में सेव किए गए लोकेल से तय होती है।
 
 </Question>
 <Question title="क्या Intlayer Angular signals और standalone components का समर्थन करता है?">
@@ -725,12 +726,12 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="मैं runtime पर भाषा कैसे बदलूँ?">
 
-चरण 7 इसे कवर करता है। `useLocale` सक्रिय locale, घोषित locales और एक setter प्रदान करता है जो चुनाव को सहेजता है, और `getLocalizedUrl` वर्तमान पथ को फिर से लिखता है ताकि भाषा बदलने के बाद उपयोगकर्ता उसी रूट पर बना रहे।
+चरण 7 और 8 इसे कवर करते हैं। `useLocale` सक्रिय locale, घोषित locales और एक setter प्रदान करता है जो चुनाव को सहेजता है, और `getLocalizedUrl` वर्तमान पथ को फिर से लिखता है ताकि भाषा बदलने के बाद उपयोगकर्ता उसी रूट पर बना रहे।
 
 </Question>
 <Question title="क्या यह Angular Universal सर्वर साइड रेंडरिंग के साथ काम करता है?">
 
-हाँ। locale को सर्वर पर URL या request headers से निर्धारित किया जाता है और provider को पास किया जाता है, इसलिए सर्वर द्वारा रेंडर किया गया HTML पहले से ही सही भाषा में होता है और क्लाइंट भाषा बदले बिना hydrate होता है।
+हाँ। चरण 8 के लोकलाइज़्ड रूट के साथ रूट गार्ड सर्वर पर भी URL से लोकेल सेट करता है, इसलिए सर्वर पर रेंडर हुआ HTML पहले से सही भाषा में होता है। उनके बिना, लोकेल को `provideIntlayer(locale)` में पास करें, वरना सर्वर डिफ़ॉल्ट लोकेल रेंडर करता है।
 
 </Question>
 <Question title="मैं ऐप को AI के साथ स्वचालित रूप से कैसे अनुवाद करूँ?">

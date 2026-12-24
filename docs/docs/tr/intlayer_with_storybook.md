@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Storybook'ta Intlayer kurulumu: çok dilli story decorator'ları ve locale değişimi, uygulamanızla aynı tipli içerikle."
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## Neden alternatifler yerine Intlayer?
 
-'storybook-react-i18next' veya 'i18next' gibi ana çözümlerle karşılaştırıldığında Intlayer, aşağıdaki gibi entegre optimizasyonlarla gelen bir çözümdür:
+`storybook-react-i18next` veya `i18next` ile karşılaştırıldığında Intlayer şu optimizasyonlarla gelir:
 
 <AccordionGroup>
-<Accordion header="Tam Hikaye Kitabı kapsamı">
+<Accordion header="Tam Storybook kapsamı">
 
-Intlayer, **çok dilli hikaye dekoratörleri**, **yerel değiştirme** ve tasarım sisteminizde uluslararasılaştırmayı (i18n) ölçeklendirmek için gereken tüm özellikleri sunarak Storybook ile mükemmel çalışacak şekilde optimize edilmiştir.
+**Çok dilli story dekoratörleri**, **dil değiştirme** ve uluslararasılaştırmayı (i18n) tüm tasarım sisteminde ölçeklendirmek için gerekenler.
 
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Sayfalar devasa JSON dosyaları yerine yalnızca ihtiyaç duydukları içeriği yükler; bu da **bundle ve sayfa boyutlarını azaltmaya** yardımcı olur.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamalar için **bakımı kolaylaştırır**. İçerik kod tabanınızın tamamını gözden geçirmenin zihinsel yükü olmadan, tek bir özellik klasörünü çoğaltabilir veya silebilirsiniz. Ayrıca Intlayer, içeriğinizin doğruluğunu sağlamak için **tamamen tiplendirilmiş (fully typed)tır**.
+İçerik özellik bazında ayrılır ve bu, büyük uygulamaların **bakımını kolaylaştırır**: tüm içerik codebase'inizi gözden geçirmeden bir özellik klasörünü çoğaltın veya silin. İçerik ayrıca **tamamen tiplidir**.
 
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
 
-İçeriğin bir arada konumlandırılması **Büyük Dil Modellerinin (LLM'ler) ihtiyaç duyduğu bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için **CLI** gibi bir araç paketiyle birlikte gelir**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**, geliştirici deneyimini (DX) yapay zeka için daha da sorunsuz hale getirmek için ajanlar.
+Bileşenlerin yanında duran içerik, bir Büyük Dil Modelinin (LLM) **ihtiyaç duyduğu bağlamı azaltır**. Eksik çevirileri test eden bir **CLI** ile **LSP**, **MCP** ve **agent skills**, AI ajanları için geliştirici deneyimini (DX) kolaylaştırır.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -67,33 +67,35 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+Seçtiğiniz LLM ile, maliyeti AI sağlayıcınıza ait olacak şekilde CI/CD hattınızda çeviri yapın. Bir **derleyici** içerik çıkarmayı otomatikleştirir, Intlayer Studio ise **arka planda çeviri yapmaya** yardımcı olur.
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performans">
 
-Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlarına yol açabilir. Intlayer, içerik yüklemenizi derleme sırasında optimize eder.
+Bileşenlere bağlanan devasa JSON dosyaları performansa ve tepkiselliğe zarar verebilir. Intlayer içerik yüklemeyi derleme sırasında optimize eder.
 
 </Accordion>
-<Accordion header="Non-dev ile ölçeklendirme">
+<Accordion header="Non-dev ekiplerle ölçeklendirme">
 
-Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
+**Kendi sunucunuzda barındırılan görsel düzenleyici** ve **Intlayer Studio**, çevirmenlerin, metin yazarlarının ve ekip arkadaşlarınızın çok dilli içeriği sizinle birlikte **gerçek zamanlı** yönetmesini sağlar. İçerik yerel olarak ve/veya uzakta depolanabilir.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## Neden Storybook ile Intlayer Kullanmalısınız?
 
-Storybook, UI bileşenlerini izole bir şekilde geliştirmek ve belgelemek için endüstri standardı bir araçtır. Intlayer ile birleştirmek şunları yapmanızı sağlar:
+Storybook, UI bileşenlerini izole biçimde geliştirmek ve belgelemek için kullanılır. Intlayer ile şunları yapabilirsiniz:
 
-- **Her dili önizleyin** doğrudan Storybook tuvali içinde bir araç çubuğu değiştiricisi kullanarak.
-- **Eksik çevirileri yakalayın** üretime ulaşmadan önce.
-- **Çok dilli bileşenleri belgeleyin** sabit kodlanmış dizeler yerine gerçek, tür açısından güvenli (type-safe) içeriklerle.
+- Araç çubuğundaki bir değiştiriciyle **her dili** tuvalde **önizleyin**.
+- **Eksik çevirileri** üretime çıkmadan **yakalayın**.
+- **Çok dilli bileşenleri** sabit kodlanmış string'ler yerine tip güvenli içerikle **belgeleyin**.
 
 ## Adım Adım Kurulum
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="Bir Intlayer Yapılandırması Oluşturun">
 
-Projenizin kök dizinine (veya tasarım sistemi paketinizin içine) `intlayer.config.ts` dosyasını oluşturun:
+Projenizin (veya tasarım sistemi paketinizin) kök dizininde `intlayer.config.ts` oluşturun:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Seçeneklerin tam listesi için [yapılandırma referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+> Tüm seçenekler yapılandırma referansındadır.
 
 - [yapılandırma referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
 <Step number={3} title="Storybook'a Vite Eklentisini Ekleyin">
 
-Storybook'un `viteFinal` kancası, dahili Vite yapılandırmasını genişletmenize olanak tanır. Oraya `intlayer()` eklentisini içe aktarın ve ekleyin:
+Storybook'un Vite yapılandırmasını `viteFinal` kancasıyla `intlayer()` eklentisini ekleyerek genişletin:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-`intlayer()` eklentisi `*.content.ts` dosyalarınızı izler ve Storybook geliştirme sırasında herhangi bir değişiklik olduğunda sözlükleri otomatik olarak yeniden oluşturur.
+`intlayer()`, `*.content.ts` dosyalarınızı izler ve değiştiklerinde sözlükleri yeniden oluşturur.
 
 </Step>
 <Step number={4} title="`IntlayerProvider` Dekoratörünü ve Bir Yerel Araç Çubuğunu Ekleyin">
 
-Storybook'un `preview` dosyası, her hikayeyi `IntlayerProvider` ile sarmalamak ve araç çubuğunda bir dil değiştirici göstermek için doğru yerdir:
+`preview` dosyasında her hikayeyi `IntlayerProvider` ile sarmalayın ve araç çubuğuna bir dil değiştirici ekleyin:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="Storybook'un Webpack'ini Yapılandırın">
 
-Webpack tabanlı Storybook kurulumları için (örneğin `@storybook/react-webpack5`), Intlayer takma adlarını ve yükleyiciyi eklemek için `webpackFinal` aracılığıyla webpack yapılandırmasını genişletin:
+Webpack builder kullanırken (örneğin `@storybook/react-webpack5`) Intlayer eklentisini `webpackFinal` aracılığıyla ekleyin:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="`IntlayerProvider` Dekoratörünü ve Bir Yerel Araç Çubuğunu Ekleyin">
 
-Vite kurulumuyla aynıdır - dekoratörü ve genel dil türünü `.storybook/preview.tsx` dosyasına ekleyin:
+Aynı dekoratörü ve dil global'ini `.storybook/preview.tsx` dosyasına ekleyin:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## İçerik Bildirme
 
-Her bileşenin yanına bir `*.content.ts` dosyası oluşturun. Intlayer derleme sırasında bunu otomatik olarak algılar.
+Her bileşenin yanına bir `*.content.ts` dosyası oluşturun. Intlayer onu derleme sırasında algılar.
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> Daha fazla içerik bildirimi formatı ve özelliği için [içerik bildirimi dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) bakın.
+> Diğer formatlar ve özellikler içerik bildirimi dokümantasyonundadır.
 
 - [içerik bildirimi dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-`useIntlayer`, en yakın `IntlayerProvider` tarafından sağlanan geçerli dil için derlenmiş sözlüğü döndürür. Storybook araç çubuğunda dili değiştirmek, hikayeyi güncellenmiş çevirilerle otomatik olarak yeniden oluşturur.
+`useIntlayer`, en yakın `IntlayerProvider`'ın dilindeki sözlüğü döndürür. Araç çubuğunda dili değiştirmek hikayeyi o çeviriyle yeniden render eder.
 
 ## Uluslararasılaştırılmış Bileşenler İçin Hikayeler Yazma
 
-`IntlayerProvider` dekoratörü devredeyken, hikayeleriniz daha önce olduğu gibi çalışır. Dil araç çubuğu tüm tuval için aktif dili kontrol eder:
+Dekoratör hazır olduğunda hikayelerde değişiklik gerekmez. Araç çubuğu tüm tuvalin dilini belirler:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> Her hikaye araç çubuğundan `locale` küreselini devralır, böylece herhangi bir hikaye kodunu değiştirmeden her dili doğrulayabilirsiniz.
+> Hikayeler araç çubuğunun `locale` global'ini devralır; böylece hikaye koduna dokunmadan her dili kontrol edebilirsiniz.
 
 ## Hikayelerde Çevirileri Test Etme
 
-Belirli bir dil için doğru çevrilmiş metnin oluşturulduğunu iddia etmek için Storybook'un `play` işlevlerini kullanın:
+Belirli bir dil için render edilen çevrilmiş metni doğrulamak üzere Storybook'un `play` işlevlerini kullanın:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // Butonun devre dışı olmadığını doğrulayın
     await expect(button).not.toBeDisabled();
     // Klavye erişilebilirliğini doğrulayın
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "קובצי הגדרת תוכן (.content.ts)"
 description: "הגדר את התוכן הרב-לשוני שלך בקובצי .content לצד הרכיבים שלך: פורמטים נתמכים, סיומות קבצים וכיצד Intlayer מגלה אותם."
@@ -61,15 +61,17 @@ author: aymericzip
 
 המילונים יהיו התוצאה הסופית שהאפליקציה שלך תייבא באמצעות ה-hook‏ `useIntlayer`.
 
+![תיקיית Home המכילה את הקומפוננטה Home.tsx ואת קובץ התוכן שלה home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### מושגי מפתח
 
 #### מילון (Dictionary)
 
 מילון הוא אוסף מובנה של תוכן המאורגן לפי מפתחות (keys). כל מילון מכיל:
 
-- **Key**: מזהה ייחודי עבור המילון
-- **Content**: ערכי התוכן עצמם (טקסט, מספרים, אובייקטים וכו')
-- **Metadata**: מידע נוסף כגון כותרת, תיאור, תגיות וכו'
+- Key: מזהה ייחודי עבור המילון
+- Content: ערכי התוכן עצמם (טקסט, מספרים, אובייקטים וכו')
+- Metadata: מידע נוסף כגון כותרת, תיאור, תגיות וכו'
 
 #### קובץ תוכן (Content File)
 
@@ -88,6 +90,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -106,8 +109,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -138,8 +141,8 @@ export default {
       "-1": "Minus one car",
       "0": "No cars",
       "1": "One car",
-      ">5": "Some cars",
       ">19": "Many cars",
+      ">5": "Some cars",
     }),
     pluralContent: plural({
       one: "One car",
@@ -165,7 +168,8 @@ export default {
       "login.button" // [אופציונלי] הנתיב לתוכן להטמעה
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# Markdown Example"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -205,8 +209,8 @@ export default {
         "1": "One car",
         "<-1": "Less than minus one car",
         "-1": "Minus one car",
-        ">5": "Some cars",
         ">19": "Many cars",
+        ">5": "Some cars",
       },
     },
     "pluralContent": {
@@ -266,26 +270,26 @@ export default {
 
 צומתי תוכן הם אבני הבניין של תוכן המילון. הם יכולים להיות:
 
-- **ערכים פרימיטיביים**: מחרוזות (strings), מספרים, בוליאניים, null, undefined
-- **צמתים מטיפוס מוגדר (Typed nodes)**: סוגי תוכן מיוחדים כגון תרגומים, תנאים, markdown וכו'
-- **פונקציות**: תוכן דינמי שניתן להעריך בזמן ריצה [ראה שליפת פונקציה (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/function_fetching.md)
-- **תוכן מקונן (Nested content)**: הפניות למילונים אחרים
+- ערכים פרימיטיביים: מחרוזות (strings), מספרים, בוליאניים, null, undefined
+- צמתים מטיפוס מוגדר (Typed nodes): סוגי תוכן מיוחדים כגון תרגומים, תנאים, markdown וכו'
+- פונקציות: תוכן דינמי שמורץ בזמן ה-build [ראה שליפת פונקציה (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/function_fetching.md)
+- תוכן מקונן (Nested content): הפניות למילונים אחרים
 
 #### סוגי תוכן (Content Types)
 
 Intlayer תומך במגוון סוגי תוכן באמצעות צמתים בעלי טיפוס ייעודי:
 
-- **תוכן תרגום (Translation Content)**: טקסט רב-לשוני עם ערכים ספציפיים לכל שפה [ראה תוכן תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)
-- **תוכן תנאי (Condition Content)**: תוכן מותנה המבוסס על ביטויים בוליאניים [ראה תוכן תנאי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)
-- **תוכן רשימה (Enumeration Content)**: תוכן המשתנה בהתאם לערכים ממוספרים [ראה תוכן רשימה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)
-- **תוכן רבים (Plural Content)**: תוכן המשתנה בהתאם לכללי ריבוי [ראה תוכן רבים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md)
-- **תוכן הטמעה (Insertion Content)**: תוכן שניתן להטמיע בתוך תוכן אחר [ראה תוכן הטמעה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)
-- **תוכן Markdown**: תוכן טקסט עשיר בפורמט Markdown [ראה תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)
-- **תוכן HTML**: תוכן HTML עשיר עם אפשרות לרכיבים מותאמים אישית [ראה תוכן HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md)
-- **תוכן מקונן (Nested Content)**: הפניות למילונים אחרים [ראה תוכן מקונן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)
-- **תוכן מגדרי (Gender Content)**: תוכן המשתנה בהתאם למגדר [ראה תוכן מגדרי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)
-- **תוכן Select**: תוכן המשתנה בהתאם לערך מחרוזת שרירותי [ראה תוכן Select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md)
-- **תוכן קובץ (File Content)**: הפניות לקבצים חיצוניים [ראה תוכן קובץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)
+- תוכן תרגום (Translation Content): טקסט רב-לשוני עם ערכים ספציפיים לכל שפה [ראה תוכן תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)
+- תוכן תנאי (Condition Content): תוכן מותנה המבוסס על ביטויים בוליאניים [ראה תוכן תנאי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)
+- תוכן רשימה (Enumeration Content): תוכן שמשתנה לפי מספר [ראה תוכן רשימה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)
+- תוכן רבים (Plural Content): תוכן המשתנה בהתאם לכללי ריבוי [ראה תוכן רבים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md)
+- תוכן הטמעה (Insertion Content): סטרינגים עם `{{placeholders}}` שמתמלאים בזמן ריצה [ראה תוכן הטמעה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)
+- תוכן Markdown: תוכן טקסט עשיר בפורמט Markdown [ראה תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)
+- תוכן HTML: תוכן HTML עשיר עם אפשרות לרכיבים מותאמים אישית [ראה תוכן HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md)
+- תוכן מקונן (Nested Content): הפניות למילונים אחרים [ראה תוכן מקונן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)
+- תוכן מגדרי (Gender Content): תוכן המשתנה בהתאם למגדר [ראה תוכן מגדרי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)
+- תוכן Select: תוכן המשתנה בהתאם לערך מחרוזת שרירותי [ראה תוכן Select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md)
+- תוכן קובץ (File Content): הפניות לקבצים חיצוניים [ראה תוכן קובץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)
 
 ## מבנה מילון
 
@@ -303,17 +307,17 @@ Intlayer תומך במגוון סוגי תוכן באמצעות צמתים בע�
 
 המאפיין `content` מכיל את נתוני המילון בפועל ותומך ב:
 
-- **ערכים פרימיטיביים**: מחרוזות, מספרים, בוליאניים, null, undefined
-- **צמתים מטיפוס מוגדר**: סוגי תוכן מיוחדים באמצעות פונקציות העזר של Intlayer
-- **אובייקטים מקוננים**: מבני נתונים מורכבים
-- **מערכים**: אוספי תוכן
-- **פונקציות**: הערכת תוכן דינמית
+- ערכים פרימיטיביים: מחרוזות, מספרים, בוליאניים, null, undefined
+- צמתים מטיפוס מוגדר: סוגי תוכן מיוחדים באמצעות פונקציות העזר של Intlayer
+- אובייקטים מקוננים: מבני נתונים מורכבים
+- מערכים: אוספי תוכן
+- פונקציות: תוכן דינמי שמורץ בזמן ה-build
 
 ### מאפיינים אופציונליים
 
 #### `title` (string)
 
-כותרת קריאה לבני אדם עבור המילון, המסייעת בזיהויו בעורכים ובמערכות CMS. הדבר שימושי במיוחד בעת ניהול מספר רב של מילונים או בעבודה עם ממשקי ניהול תוכן.
+שם קריא שמזהה את המילון בעורכים ובמערכות CMS, שימושי כשמנהלים הרבה מילונים.
 
 **דוגמה:**
 
@@ -327,7 +331,7 @@ Intlayer תומך במגוון סוגי תוכן באמצעות צמתים בע�
 
 #### `description` (string)
 
-תיאור מפורט המסביר את מטרת המילון, הנחיות שימוש ושיקולים מיוחדים. תיאור זה משמש גם כהקשר ליצירת תרגומים באמצעות בינה מלאכותית, מה שהופך אותו לבעל ערך רב לשמירה על איכות ועקביות התרגום.
+מסביר את מטרת המילון, הנחיות השימוש ומקרים מיוחדים. תרגום ה-AI משתמש בו כהקשר, וכך התרגומים נשארים עקביים.
 
 **דוגמה:**
 
@@ -346,7 +350,7 @@ Intlayer תומך במגוון סוגי תוכן באמצעות צמתים בע�
 
 #### `tags` (string[])
 
-מערך של מחרוזות לסיווג וארגון מילונים. תגיות מספקות הקשר נוסף וניתן להשתמש בהן לסינון, חיפוש או ארגון מילונים בעורכים ובמערכות CMS.
+סטרינגים לסיווג מילונים. הם מוסיפים הקשר ומאפשרים לסנן, לחפש ולארגן מילונים בעורכים ובמערכות CMS.
 
 **דוגמה:**
 
@@ -365,6 +369,8 @@ Intlayer תומך במגוון סוגי תוכן באמצעות צמתים בע�
 - `'intlayer'`: מעצב ברירת המחדל של Intlayer.
 - `'icu'`: משתמש בעיצוב הודעות ICU.
 - `'i18next'`: משתמש בעיצוב הודעות i18next.
+- `'vue-i18n'`: משתמש בעיצוב ההודעות של vue-i18n.
+- `'po'`: משתמש בעיצוב PO של GNU gettext.
 
 **דוגמה:**
 
@@ -386,8 +392,6 @@ Intlayer תומך במגוון סוגי תוכן באמצעות צמתים בע�
 - כל שדה הופך לצומת תרגום עבור אותה שפה ספציפית
 - אין להשתמש בצומתי תרגום (`t()`) בתוך התוכן בעת שימוש במאפיין זה
 - אם המאפיין חסר, המילון יטופל כמילון רב-לשוני
-
-> ראה [הצהרת תוכן לפי שפה ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) למידע נוסף.
 
 - [הצהרת תוכן לפי שפה ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md)
 
@@ -462,21 +466,21 @@ export default aboutPageMetaContent;
 
 #### `fill` (Fill)
 
-הוראות למילוי אוטומטי של תוכן המילון ממקורות חיצוניים. ניתן להגדיר זאת גלובלית ב-`intlayer.config.ts` או ברמת המילון הבודד. תומך במספר פורמטים:
+ממלא את תוכן המילון אוטומטית. מוגדר לכל מילון, או גלובלית דרך `fill` של כלל תוכן ב-`intlayer.config.ts`. ערכים נתמכים:
 
-- **`true`**: הפעלת מילוי עבור כל השפות
-- **`false`**: השבתת מילוי עבור כל השפות
-- **`string`**: נתיב לקובץ בודד או תבנית עם משתנים
-- **`object`**: נתיבי קבצים לכל שפה בנפרד
+- `true`: מילוי כל ה-locales
+- `false`: ביטול המילוי לכל ה-locales
+- `string`: נתיב לקובץ יחיד, או תבנית עם משתנים
+- `object`: נתיבי קבצים לכל locale
 
 **דוגמאות:**
 
 ```jsonc
-// השבתת מילוי
+// ביטול המילוי
 {
   "fill": false
 }
-// קובץ בודד
+// קובץ יחיד
 {
   "fill": "./translations/aboutPage.content.json"
 }
@@ -484,7 +488,7 @@ export default aboutPageMetaContent;
 {
   "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// הגדרה מפורטת לפי שפה
+// הגדרה לכל locale
 {
   "fill": {
     "en": "./translations/en/aboutPage.content.json",
@@ -500,13 +504,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – שם הקובץ (למשל `example`)
 - `{{key}}` – מפתח המילון (למשל `example`)
 
-> ראה [הגדרת Auto-Fill ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) למידע נוסף.
-
 - [הגדרת Auto-Fill ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)
 
 ##### `priority` (number)
 
-מציין את עדיפות המילון לצורך פתרון התנגשויות (conflict resolution). כאשר למספר מילונים יש את אותו מפתח, המילון עם מספר העדיפות הגבוה ביותר ידרוס את האחרים. הדבר שימושי לניהול היררכיות תוכן ודריסות (overrides).
+כשמילונים חולקים מפתח, מנצח זה עם מספר ה-`priority` הגבוה ביותר. השתמשו בו להיררכיות תוכן ולדריסות.
 
 **דוגמה:**
 
@@ -529,7 +531,7 @@ export default aboutPageMetaContent;
 
 #### `item` (number)
 
-בשימוש בשילוב עם [קולקציות (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/collections.md), שדה זה מגדיר את מיקום הפריט בתוך אוסף. הוא מאפשר לבנות אוספים סדורים של פריטים מתורגמים שניתן לבחור לפי אינדקס בזמן ריצה.
+בשימוש בשילוב עם [קולקציות (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/collections.md), שדה זה מגדיר את מיקום הפריט בתוך אוסף. הוא מאפשר לבנות אוספים סדורים של פריטים מתורגמים שניתן לבחור לפי אינדקס בזמן ריצה. הערך הוא מיקום (החל מ-1) או מזהה מסוג string.
 
 - [קולקציות (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/collections.md)
 
@@ -546,13 +548,11 @@ export default aboutPageMetaContent;
 }
 ```
 
-> ראה [קולקציות (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/collections.md) למידע נוסף.
-
 - [קולקציות (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/collections.md)
 
 #### `variant` (string)
 
-בשימוש בשילוב עם [וריאציות (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md), שדה זה מגדיר חלופות תוכן בעלות שם. הוא מאפשר לך לעבור בין וריאציות שונות של אותו מפתח מילון בזמן ריצה ללא שינויי קוד (למשל, עבור מבחני A/B, באנרים עונתיים). אם לא צוין, הוא נחשב לגרסת ברירת המחדל.
+בשימוש בשילוב עם [וריאציות (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md), שדה זה מגדיר חלופות תוכן בעלות שם. הוא מאפשר לך לעבור בין וריאציות שונות של אותו מפתח מילון בזמן ריצה ללא שינויי קוד (למשל, עבור מבחני A/B, באנרים עונתיים). אם לא צוין, הוא נחשב לגרסת ברירת המחדל. הערך הוא string, אובייקט או מערך שלהם.
 
 - [וריאציות (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md)
 
@@ -569,15 +569,13 @@ export default aboutPageMetaContent;
 }
 ```
 
-> ראה [וריאציות (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md) למידע נוסף.
-
 - [וריאציות (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md)
 
 ### מאפייני CMS
 
 #### `version` (string)
 
-מזהה גרסה עבור מילונים מרוחקים. מסייע לעקוב אחר הגרסה של המילון הנמצאת בשימוש כעת, שימושי במיוחד בעבודה עם מערכות ניהול תוכן מרוחקות.
+גרסת המילון המרוחק שבשימוש כעת. שימושי למעקב באמצעות מערכת ניהול תוכן מרוחקת.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -645,8 +643,6 @@ multilingualContent: t({
 });
 ```
 
-> ראה [תיעוד תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md) למידע נוסף.
-
 - [תיעוד תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)
 
 ### תוכן תנאי (`cond`)
@@ -661,8 +657,6 @@ conditionalContent: cond({
   false: "Please log in to continue",
 });
 ```
-
-> ראה [תיעוד תנאי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md) למידע נוסף.
 
 - [תיעוד תנאי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)
 
@@ -679,39 +673,33 @@ pluralContent: plural({
 });
 ```
 
-> ראה [תיעוד רבים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md) למידע נוסף.
-
 - [תיעוד רבים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md)
 
 ### תוכן רשימה (`enu`)
 
-תוכן המשתנה בהתאם לערכים ממוספרים:
+תוכן שמשתנה לפי מספר:
 
 ```typescript
 import { enu } from "intlayer";
 
-statusContent: enu({
-  pending: "Your request is pending",
-  approved: "Your request has been approved",
-  rejected: "Your request has been rejected",
+itemCountContent: enu({
+  "0": "אין פריטים",
+  "1": "פריט אחד",
+  ">1": "כמה פריטים",
 });
 ```
-
-> ראה [תיעוד Enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md) למידע נוסף.
 
 - [תיעוד Enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)
 
 ### תוכן הטמעה (`insert`)
 
-תוכן שניתן להטמיע בתוך תוכן אחר:
+סטרינגים עם `{{placeholders}}` שמתמלאים בזמן ריצה:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("This text can be inserted anywhere");
+insertionContent: insert("Hello {{name}}!");
 ```
-
-> ראה [תיעוד Insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md) למידע נוסף.
 
 - [תיעוד Insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)
 
@@ -724,8 +712,6 @@ import { nest } from "intlayer";
 
 nestedContent: nest("about-page");
 ```
-
-> ראה [תוכן מקונן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md) למידע נוסף.
 
 - [תוכן מקונן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)
 
@@ -746,8 +732,6 @@ localizedMarkdownContent: t({
 });
 ```
 
-> ראה [תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md) למידע נוסף.
-
 - [תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)
 
 ### תוכן HTML (`html`)
@@ -767,8 +751,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> ראה [תוכן HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md) למידע נוסף.
-
 - [תוכן HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md)
 
 ### תוכן מגדרי (`gender`)
@@ -784,8 +766,6 @@ genderContent: gender({
   fallback: "They are a developer",
 });
 ```
-
-> ראה [תוכן מגדרי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md) למידע נוסף.
 
 - [תוכן מגדרי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)
 
@@ -806,8 +786,6 @@ selectContent: select({
 
 השתמש בו כאשר המבחין (discriminant) אינו כמות (`enu`), אינו בוליאני (`cond`) ואינו מגדר (`gender`). עדיף להשתמש בו על פני אינדוקס של אובייקט רגיל עם ערך בזמן ריצה: גישה מחושבת דינמית אינה ניתנת לפענוח סטטי על ידי הקומפיילר של Intlayer.
 
-> ראה [תוכן Select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md) למידע נוסף.
-
 - [תוכן Select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md)
 
 ### תוכן קובץ (`file`)
@@ -819,8 +797,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> ראה [תוכן קובץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md) למידע נוסף.
 
 - [תוכן קובץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)
 
@@ -1025,7 +1001,7 @@ export default {
 
 ## סיומות קובצי תוכן
 
-Intlayer מאפשר לך להתאים אישית את הסיומות של קובצי הגדרת התוכן שלך. התאמה אישית זו מספקת גמישות בניהול פרויקטים גדולים ומסייעת למנוע התנגשויות עם מודולים אחרים.
+אפשר לשנות את הסיומת של קובצי התוכן, למשל כדי למנוע התנגשויות עם מודולים אחרים.
 
 ### סיומות ברירת מחדל
 
@@ -1039,33 +1015,33 @@ Intlayer מאפשר לך להתאים אישית את הסיומות של קוב
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-סיומות ברירת מחדל אלו מתאימות למרבית האפליקציות. עם זאת, כאשר יש לך צרכים מיוחדים, באפשרותך להגדיר סיומות מותאמות אישית כדי לייעל את תהליך הבנייה ולהפחית את הסיכון להתנגשויות עם רכיבים אחרים.
+סיומות ברירת המחדל מתאימות לרוב הפרויקטים. כדי להשתמש בסיומת אחרת, כמו `.i18n.ts`, הצהירו על [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) בשדה `content` בהגדרות Intlayer.
 
-> כדי להתאים אישית את סיומות הקבצים שבהן Intlayer משתמש לזיהוי קובצי הגדרת תוכן, ניתן לציין אותן בקובץ הקונפיגורציה של Intlayer. גישה זו מועילה במיוחד לפרויקטים בקנה מידה גדול שבהם הגבלת היקף המעקב משפרת את ביצועי הבנייה.
+> בפרויקטים גדולים, צמצמו את מה ש-Intlayer קורא באמצעות `exclude` של כלל כדי לשפר את ביצועי ה-build.
 
 ## מושגים מתקדמים
 
 ### מיזוג מילונים (Dictionary Merging)
 
-כאשר למספר מילונים יש את אותו מפתח, Intlayer ממזג אותם אוטומטית. התנהגות המיזוג תלויה במספר גורמים:
+מילונים עם אותו מפתח ממוזגים אוטומטית. התנגשויות נפתרות בסדר הזה:
 
-- **עדיפות (Priority)**: מילונים עם ערכי `priority` גבוהים יותר דורסים מילונים בעלי ערכים נמוכים יותר
-- **Auto-fill מול בסיס**: מילוני בסיס דורסים מילונים שמולאו אוטומטית
-- **מיקום (Location)**: מילונים מקומיים דורסים מילונים מרוחקים (כאשר העדיפויות שוות)
+- Auto-fill מול בסיס: מילוני בסיס דורסים מילונים שמולאו אוטומטית
+- עדיפות (Priority): מילונים עם ערכי `priority` גבוהים יותר דורסים מילונים בעלי ערכים נמוכים יותר
+- מיקום: כברירת מחדל, מילונים מקומיים דורסים מילונים מרוחקים (ראו `studio.dictionaryPriorityStrategy`)
 
 ### בטיחות טיפוסים (Type Safety)
 
 Intlayer מספק תמיכה מלאה ב-TypeScript עבור קובצי תוכן:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // הגדרת טיפוס התוכן שלך
 interface WelcomePageContent {
   hero: {
@@ -1089,6 +1065,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1097,9 +1074,7 @@ export default {
 
 ניתן ללא בעיה לקנן פונקציות וצמתים אלה בתוך אלה.
 
-דוגמה:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1205,17 +1180,17 @@ export default {
 
 ### שיטות מומלצות (Best Practices)
 
-1. **מוסכמות שמות**:
+1. מוסכמות שמות:
    - השתמש ב-kebab-case עבור מפתחות מילון (`"about-page-meta"`)
    - קבץ תוכן קשור תחת אותה קידומת מפתח
 
-2. **ארגון תוכן**:
+2. ארגון תוכן:
    - שמור תוכן קשור יחד באותו מילון
    - השתמש באובייקטים מקוננים כדי לארגן מבני תוכן מורכבים
    - נצל תגיות (tags) לקטגוריזציה
    - השתמש ב-`fill` כדי למלא תרגומים חסרים באופן אוטומטי
 
-3. **ביצועים**:
+3. ביצועים:
    - התאם את תצורת התוכן כדי להגביל את היקף הקבצים שבמעקב
    - השתמש במילונים חיים (live dictionaries) רק כאשר עדכונים בזמן אמת נחוצים (למשל, מבחני A/B וכו')
    - ודא שתוסף טרנספורמציית הבנייה (`@intlayer/swc` או `@intlayer/babel`) מופעל כדי לייעל את המילון בזמן הבנייה

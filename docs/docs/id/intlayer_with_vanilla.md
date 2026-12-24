@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vanilla JS i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di JavaScript murni tanpa framework: terjemahkan halaman HTML statis, ganti locale, dan jaga konten tetap bertipe."
@@ -64,27 +64,27 @@ author: aymericzip
 
 ## Mengapa Intlayer dibandingkan alternatif?
 
-Dibandingkan dengan solusi utama seperti `i18next` atau `i18n.js`, Intlayer adalah solusi yang hadir dengan pengoptimalan terintegrasi seperti:
+Yang dilakukan Intlayer secara berbeda dari `i18next` atau `i18n.js`:
 
 <AccordionGroup>
 <Accordion header="Cakupan penuh Vanilla JS">
 
-Intlayer dioptimalkan agar berfungsi sempurna dengan Vanilla JavaScript dengan menawarkan **manajemen konten tanpa kerangka kerja**, **dukungan TypeScript**, dan semua fitur yang diperlukan untuk meningkatkan internasionalisasi (i18n).
+**Manajemen konten yang tidak bergantung pada framework**, **dukungan TypeScript**, dan hal yang Anda perlukan untuk menskalakan internasionalisasi (i18n) di JavaScript murni.
 
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan.
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
 
-Mencakup konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi berskala besar. Anda dapat menduplikasi atau menghapus satu folder fitur tanpa beban mental untuk meninjau seluruh basis kode konten Anda. Selain itu, Intlayer **fully typed** (memiliki type safety penuh) untuk memastikan keakuratan konten Anda.
+Setiap fitur menyimpan kontennya di foldernya sendiri. Duplikat atau hapus folder itu, dan terjemahannya ikut. Konten memiliki tipe: kunci yang salah muncul sebagai error tipe.
 
 </Accordion>
 <Accordion header="Agen AI">
 
-Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model Bahasa Besar (LLM). Intlayer juga dilengkapi dengan serangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk menjadikan pengalaman pengembang (DX) lebih lancar bagi agen AI.
+Agen Anda menemukan komponen dan teksnya berdampingan, sehingga butuh lebih sedikit konteks. CLI memeriksa terjemahan yang belum ada, dan alat berikut memberi agen dokumentasi serta perintahnya:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -93,19 +93,19 @@ Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model B
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Gunakan otomatisasi untuk menerjemahkan dalam pipeline CI/CD Anda menggunakan LLM pilihan Anda dengan biaya penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, sert[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk membantu **menerjemahkan di latar belakang**.
+`intlayer fill` menerjemahkan konten yang belum ada, termasuk di CI/CD, dengan LLM pilihan Anda: Anda hanya membayar penyedia AI Anda. Compiler mengekstrak teks komponen, dan Intlayer Studio menerjemahkan di latar belakang:
 
 - [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performa">
 
-Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah kinerja dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
+File JSON besar yang terhubung ke komponen dapat memperlambat pemuatan dan re-render. Intlayer menyiapkan konten saat build.
 
 </Accordion>
 <Accordion header="Menskalakan tanpa pengembang">
 
-Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Penerjemah dan copywriter mengedit teks di editor visual, yang bisa Anda host sendiri, atau di Intlayer Studio. Konten bisa disimpan di repository, secara remote, atau keduanya.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -121,60 +121,72 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 Instal paket-paket yang diperlukan menggunakan npm:
 
 ```bash packageManager="npm"
-# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
-# File ini akan diimpor ke dalam file HTML Anda
-npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+npm install intlayer vanilla-intlayer
 
 # Inisialisasi intlayer dengan file konfigurasi
 npx intlayer init --no-gitignore
 
 # Bangun kamus
 npx intlayer build
+
+# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
+# File ini akan diimpor ke dalam file HTML Anda
+# Jalankan lagi setiap kali konten berubah
+npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="pnpm"
-# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
-# File ini akan diimpor ke dalam file HTML Anda
-pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+pnpm add intlayer vanilla-intlayer
 
 # Inisialisasi intlayer dengan file konfigurasi
 pnpm intlayer init --no-gitignore
 
 # Bangun kamus
 pnpm intlayer build
+
+# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
+# File ini akan diimpor ke dalam file HTML Anda
+# Jalankan lagi setiap kali konten berubah
+pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="yarn"
-# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
-# File ini akan diimpor ke dalam file HTML Anda
-yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+yarn add intlayer vanilla-intlayer
 
 # Inisialisasi file konfigurasi intlayer, TypeScript jika sudah disiapkan, variabel lingkungan
 yarn intlayer init --no-gitignore
 
 # Bangun kamus
 yarn intlayer build
+
+# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
+# File ini akan diimpor ke dalam file HTML Anda
+# Jalankan lagi setiap kali konten berubah
+yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="bun"
-# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
-# File ini akan diimpor ke dalam file HTML Anda
-bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+bun add intlayer vanilla-intlayer
 
 # Inisialisasi intlayer dengan file konfigurasi
 bun x intlayer init --no-gitignore
 
 # Bangun kamus
 bun x intlayer build
+
+# Hasilkan bundel mandiri dari intlayer dan vanilla-intlayer
+# File ini akan diimpor ke dalam file HTML Anda
+# Jalankan lagi setiap kali konten berubah
+bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 - **intlayer**
-  Paket inti yang menyediakan alat internasionalisasi untuk manajemen konfigurasi, terjemahan, [deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md), transpilisasi, dan [perintah CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
+  Paket inti yang menyediakan alat internasionalisasi untuk manajemen konfigurasi, terjemahan, [deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md), transpilasi, dan [perintah CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
 
 - **vanilla-intlayer**
-  Paket yang mengintegrasikan Intlayer dengan aplikasi JavaScript / TypeScript murni. Paket ini menyediakan singleton pub/sub (`IntlayerClient`) dan pembantu berbasis callback (`useIntlayer`, `useLocale`, dsb.) sehingga bagian mana pun dari aplikasi Anda dapat bereaksi terhadap perubahan bahasa tanpa bergantung pada kerangka kerja UI.
+  Paket yang mengintegrasikan Intlayer dengan aplikasi JavaScript / TypeScript murni. Paket ini menyediakan pub/sub singleton (`IntlayerClient`) dan pembantu berbasis callback (`useIntlayer`, `useLocale`, dll.) sehingga bagian mana pun dari aplikasi Anda dapat bereaksi terhadap perubahan lokal tanpa bergantung pada kerangka kerja UI.
 
-> Ekspor penggabungan (bundling) dari CLI `intlayer standalone` menghasilkan build yang dioptimalkan melalui pemusnahan kode mati (tree-shaking) untuk paket, lokal, dan logika non-esensial (seperti pengalihan atau awalan) yang tidak digunakan khusus untuk konfigurasi Anda.
+> `intlayer standalone` membuang lewat tree-shaking paket, locale, dan logika (seperti redirect atau prefiks) yang tidak dipakai konfigurasi Anda.
 
 </Step>
 <Step number={2} title="Konfigurasi Proyek Anda">
@@ -215,7 +227,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Melalui file konfigurasi ini, Anda dapat mengatur URL yang dilokalkan, pengalihan middleware, nama cookie, lokasi dan ekstensi deklarasi konten Anda, menonaktifkan log Intlayer di konsol, dan banyak lagi. Untuk daftar parameter lengkap yang tersedia, lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+> Melalui file konfigurasi ini, Anda dapat mengatur URL yang dilokalkan, pengalihan middleware, nama cookie, lokasi dan ekstensi deklarasi konten Anda, menonaktifkan log Intlayer di konsol, dan banyak lagi. Untuk daftar lengkap parameter yang tersedia, lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -233,7 +245,7 @@ Setelah Anda menghasilkan bundel `intlayer.js`, Anda dapat mengimpornya di file 
     <!-- Impor bundel -->
     <script src="./intlayer.js" defer></script>
     <!-- Impor skrip utama Anda -->
-    <script src="./src/main.js" defer></script>
+    <script src="./src/main.js" type="module"></script>
   </head>
   <body>
     <h1 id="title"></h1>
@@ -256,13 +268,15 @@ const { installIntlayer } = window.VanillaIntlayer;
 installIntlayer();
 ```
 
-Jika Anda juga ingin menggunakan perender markdown, panggil `installIntlayerMarkdown()`:
+Konten `md()` dirender tanpa penyiapan: `toHTML()` mengembalikan HTML-nya, dan teks yang di-escape untuk konten lain. `installIntlayerMarkdown()`, yang menetapkan komponen atau renderer kustom, berasal dari `vanilla-intlayer/markdown` dan bukan bagian dari objek global `window.VanillaIntlayer`.
 
 ```javascript fileName="src/main.js"
-const { installIntlayer, installIntlayerMarkdown } = window.VanillaIntlayer;
+const { installIntlayer, useIntlayer } = window.VanillaIntlayer;
 
 installIntlayer();
-installIntlayerMarkdown();
+
+const content = useIntlayer("app");
+document.querySelector("h1").innerHTML = content.title.toHTML();
 ```
 
 </Step>
@@ -295,7 +309,7 @@ const appContent = {
     readTheDocs: t({
       en: "Click on the Vite logo to learn more",
       fr: "Cliquez sur le logo Vite pour en savoir plus",
-      es: "Klik logo Vite untuk mempelajari lebih lanjut",
+      es: "Haga clic en el logotipo de Vite para obtener más información",
     }),
   },
 } satisfies Dictionary;
@@ -380,12 +394,15 @@ document.querySelector(".read-the-docs").textContent = String(
 </Step>
 <Step number={7} title="Ubah bahasa konten Anda" isOptional={true}>
 
-Untuk mengubah bahasa konten Anda, gunakan fungsi `setLocale` yang diekspos oleh `useLocale`.
+Untuk mengubah bahasa konten, gunakan fungsi `setLocale` yang disediakan oleh `useLocale`.
 
 ```javascript fileName="src/locale-switcher.js"
 const { getLocaleName } = window.Intlayer;
 const { useLocale } = window.VanillaIntlayer;
 
+// Penggunaan, di src/main.js:
+// import { setupLocaleSwitcher } from "./locale-switcher.js";
+// setupLocaleSwitcher(document.body);
 export function setupLocaleSwitcher(container) {
   const { locale, availableLocales, setLocale, subscribe } = useLocale();
 
@@ -416,7 +433,7 @@ export function setupLocaleSwitcher(container) {
 </Step>
 <Step number={8} title="Ganti Bahasa HTML dan Atribut Arah" isOptional={true}>
 
-Perbarui atribut `lang` dan `dir` dari tag `<html>` agar sesuai dengan bahasa saat ini untuk aksesibilitas dan SEO.
+Perbarui atribut `lang` dan `dir` dari tag `<html>` agar sesuai dengan lokal saat ini demi aksesibilitas dan SEO.
 
 ```javascript fileName="src/main.js"
 const { getHTMLTextDir } = window.Intlayer;
@@ -424,29 +441,37 @@ const { installIntlayer, useLocale } = window.VanillaIntlayer;
 
 installIntlayer();
 
-useLocale({
-  onLocaleChange: (locale) => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = getHTMLTextDir(locale);
-  },
-});
+const { locale, subscribe } = useLocale();
+
+const setHTMLAttributes = (currentLocale) => {
+  document.documentElement.lang = currentLocale;
+  document.documentElement.dir = getHTMLTextDir(currentLocale);
+};
+
+setHTMLAttributes(locale);
+subscribe(setHTMLAttributes);
 ```
 
 </Step>
 <Step number={9} title="Muat kamus secara bertahap (lazy-load) per bahasa" isOptional={true}>
 
-Jika Anda ingin memuat kamus secara bertahap per bahasa, Anda dapat menggunakan `useDictionaryDynamic`. Ini berguna jika Anda tidak ingin menggabungkan semua terjemahan dalam file `intlayer.js` awal.
+Dengan `dictionary.importMode: "dynamic"` di `intlayer.config.ts`, build menulis satu file JSON per locale, dan `useDictionaryDynamic` memuat yang sedang aktif sesuai kebutuhan.
 
 ```javascript fileName="src/app.js"
 const { installIntlayer, useDictionaryDynamic } = window.VanillaIntlayer;
 
 installIntlayer();
 
-const unsubscribe = useDictionaryDynamic(
+const loadLocale = (locale) => () =>
+  import(`../.intlayer/dynamic_dictionary/json/app/${locale}.json`, {
+    with: { type: "json" },
+  }).then((module) => module.default);
+
+const { unsubscribe } = useDictionaryDynamic(
   {
-    en: () => import("../.intlayer/dictionaries/en/app.mjs"),
-    fr: () => import("../.intlayer/dictionaries/fr/app.mjs"),
-    es: () => import("../.intlayer/dictionaries/es/app.mjs"),
+    en: loadLocale("en"),
+    fr: loadLocale("fr"),
+    es: loadLocale("es"),
   },
   "app"
 ).onChange((content) => {
@@ -454,13 +479,13 @@ const unsubscribe = useDictionaryDynamic(
 });
 ```
 
-> Catatan: `useDictionaryDynamic` mengharuskan kamus tersedia sebagai file ESM terpisah. Pendekatan ini biasanya digunakan jika Anda memiliki server web yang melayani kamus.
+> Browser mengambil file-file ini, jadi server web Anda harus menyajikan folder `.intlayer`.
 
 </Step>
 
 </Steps>
 
-### Konfigurasikan TypeScript
+### Konfigurasi TypeScript
 
 Pastikan konfigurasi TypeScript Anda menyertakan tipe data yang dibuat secara otomatis.
 
@@ -475,7 +500,7 @@ Pastikan konfigurasi TypeScript Anda menyertakan tipe data yang dibuat secara ot
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi resmi Intlayer VS Code**.
+Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -486,13 +511,17 @@ Ekstensi ini menyediakan:
 - **Pratinjau sebaris (inline)** untuk konten yang diterjemahkan.
 - **Tindakan cepat** untuk membuat dan memperbarui terjemahan dengan mudah.
 
-Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokumentasi Ekstensi Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
-- [dokumentasi Ekstensi Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
+Untuk detail lebih lanjut tentang cara menggunakan ekstensi, lihat [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
+
+- [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
 ### Melangkah Lebih Jauh
 
 Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau mengeksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -503,12 +532,12 @@ Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https
 
 <Question title="Bisakah saya menggunakan Intlayer tanpa bundler atau framework?">
 
-Ya. Panduan ini membahas hal tersebut. Anda menyertakan bundle `vanilla-intlayer` langsung di HTML, menginisialisasinya, dan membaca konten via `useIntlayer` atau `getIntlayer`.
+Ya, itulah yang dibahas panduan ini. Anda mengimpor bundle `vanilla-intlayer` langsung di HTML seperti pada langkah 3, menginisialisasinya di entry point, lalu membaca konten dengan `useIntlayer`. Tidak perlu Vite, webpack, maupun pipeline build.
 
 </Question>
 <Question title="Berapa banyak i18n menambah bobot halaman saya?">
 
-Jauh lebih sedikit daripada katalog tradisional, karena halaman tidak pernah mengunduh bahasa yang tidak di-render. Konten disediakan dalam format teroptimasi. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+Lebih sedikit daripada katalog yang dimuat saat runtime. Konten berasal dari kamus yang dikompilasi lebih dulu, dan dengan lazy loading per locale (langkah 9) halaman baru mengunduh bahasa lain saat pengunjung beralih. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md), [Kamus dinamis: koleksi dan varian](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md), dan [Benchmark library i18n: bundle dan performa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
 
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 - [Kamus dinamis: koleksi dan varian](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
@@ -517,7 +546,7 @@ Jauh lebih sedikit daripada katalog tradisional, karena halaman tidak pernah men
 </Question>
 <Question title="Bisakah saya bermigrasi dari i18next tanpa menulis ulang skrip saya?">
 
-Sebagian besar ya. Ikuti [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md).
+Sebagian besar bisa. Ikuti [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md) untuk memindahkan konten. Anda juga bisa bermigrasi bertahap: [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) mempertahankan katalog JSON yang ada sebagai sumber kebenaran dan menghasilkan kamus Intlayer darinya, sehingga kedua lapisan tetap sinkron saat Anda memindahkan komponen satu per satu.
 
 - [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md)
 - [Plugin Sync JSON: pertahankan file JSON i18n Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
@@ -536,9 +565,9 @@ Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluarkan string yang dihadapi pengguna, dan menulis file `.content` di sebelah masing-masing, sehingga Anda meninjau diff alih-alih menyalin string ke dalam katalog satu per satu. Lihat [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md).
 
-- [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
+- [Perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
-Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time dan menghasilkan kamus pada setiap perubahan.
+Untuk pipeline yang sepenuhnya otomatis, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build pada kode JSX, TSX, Vue, dan Svelte, membuat kamus pada setiap perubahan sehingga tidak ada key yang harus dikelola manual. Ia bekerja dengan analisis statis, jadi string yang hanya ada saat runtime tidak terjangkau, dan ia memerlukan beberapa anotasi untuk membedakan teks bagi pengguna dari logika aplikasi.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
@@ -547,18 +576,18 @@ Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/i
 
 Lima bagian, semuanya opsional:
 
-- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push dan pull dari command palette atau tab Intlayer.
-- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`.
-- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`.
-- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded.
+- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, serta jalankan build, fill, test, push, dan pull dari command palette atau tab Intlayer khusus.
+- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: kemampuan yang sama di editor apa pun yang mendukung LSP, dengan go to definition, find all references, pratinjau hover nilai terjemahan, pelengkapan otomatis kunci dan field, serta peringatan saat kunci tidak dideklarasikan di mana pun. Ia juga mengenali panggilan `i18next`, `react-i18next`, `next-intl`, dan `use-intl`, yang membantu selama migrasi.
+- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: menyediakan dokumentasi dan CLI Intlayer untuk Cursor, VS Code, Claude Desktop, Claude Code, dan ChatGPT, sehingga asisten menjawab dari dokumentasi terkini alih-alih menebak, dan dapat menjalankan perintah seperti `intlayer fill` sendiri.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: skill terfokus seperti `intlayer-config`, `intlayer-cli`, dan `intlayer-content`, ditambah satu per framework, yang mengajarkan agen pengaturan routing Anda dan jenis content node.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: `no-raw-text` menandai string hardcode, dengan aturan lain untuk kunci kamus statis dan konten yang tidak terpakai.
 
 </Question>
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan situs JavaScript biasa?">
 
-- **Objek kamus manual**: tanpa typing atau alat validasi.
-- **`i18next`**: library umum untuk runtime.
-- **`Intlayer`**: deklarasi di file konten, kompilasi build time opsional, typing, visual editor, dan Intlayer Studio.
+- **Objek kamus yang ditulis manual**, biasanya satu file JSON per bahasa yang dimuat dengan `fetch`: tanpa dependensi, tetapi tanpa tipe, tanpa aturan jamak, dan tidak ada yang memberi tahu bahwa terjemahan hilang.
+- **`i18next`** dari CDN: matang dan tidak bergantung pada framework, dengan ekosistem plugin, tetapi menambahkan runtime dan pemuatan katalognya sendiri.
+- **`Intlayer`**: konten yang dideklarasikan dengan aturan jamak dan gender, deteksi locale, dukungan kanan-ke-kiri, dan lazy loading per locale, ditambah CLI yang mengisi terjemahan yang hilang dengan AI serta editor visual untuk non-developer.
 
 Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
@@ -567,26 +596,26 @@ Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 </Question>
 <Question title="Bagaimana cara membaca terjemahan dan memasukkannya ke DOM?">
 
-Panggil `useIntlayer` dengan kunci kamus dan setel nilai ke node DOM secara manual, seperti yang ditunjukkan pada langkah 6.
+Panggil `useIntlayer` dengan key kamus Anda dan tulis sendiri nilainya ke node, seperti pada langkah 6. Karena tidak ada framework, tidak ada yang dirender ulang sendiri: Anda memperbarui node saat locale berubah, yang dibahas di langkah 7.
 
 </Question>
 <Question title="Bagaimana bahasa pengunjung dideteksi?">
 
-Dari sumber di `routing.storage`: biasanya cookie terlebih dahulu, lalu header `Accept-Language`, dan beralih ke bahasa default. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+Dari sumber yang tercantum di `routing.storage`, seperti cookie atau `localStorage`, dengan fallback ke locale default Anda. Bahasa yang dipilih pengunjung disimpan untuk kunjungan berikutnya. Bundle browser tidak membaca header `Accept-Language`, karena itu memerlukan server. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Question>
 <Question title="Bagaimana cara mendukung bahasa dari kanan ke kiri?">
 
-Langkah 8 membahas hal ini. `getHTMLTextDir` mengembalikan `ltr`, `rtl`, atau `auto`, sehingga Anda dapat menyetel atribut `lang` dan `dir` pada elemen `html` atau `body`.
+Langkah 8 membahasnya. `getHTMLTextDir` mengembalikan `ltr`, `rtl`, atau `auto` untuk locale tertentu, sehingga Anda dapat mengikat `lang` dan `dir` pada elemen root dari locale aktif dan membiarkan properti logis CSS Anda menangani sisanya.
 
 </Question>
 <Question title="Apakah pengunjung mengunduh setiap bahasa?">
 
 Tidak, jika Anda tidak menginginkannya. Langkah 9 membahas pemuatan lambat (lazy loading) kamus per locale, sehingga halaman memuat satu bahasa dan mengambil bahasa lain hanya saat pengunjung beralih. Lihat [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md).
 
-- [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
+- [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi secara otomatis dengan AI?">
@@ -599,12 +628,12 @@ Jalankan `npx intlayer fill`. Perintah ini mengisi terjemahan yang hilang menggu
 </Question>
 <Question title="Apakah Intlayer mendukung bentuk jamak, gender dan rich text?">
 
-Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), dan [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md) untuk angka, tanggal, dan mata uang.
+Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md), dan [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md).
 
 - [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
 - [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)
 - [penyisipan (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md)
-- [Konten Markdown di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md)
 - [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md)
 
 </Question>

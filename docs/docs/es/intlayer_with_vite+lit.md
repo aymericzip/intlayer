@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Lit i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app Vite y Lit: web components traducidos con un controlador reactivo, selector de idioma y contenido tipado."
@@ -67,27 +67,27 @@ author: aymericzip
 
 ## ¿Por qué Intlayer en lugar de alternativas?
 
-En comparación con soluciones principales como `lit-localize` o `i18next`, Intlayer es una solución que viene con optimizaciones integradas como:
+Lo que Intlayer hace de forma distinta a `lit-localize` o `i18next`:
 
 <AccordionGroup>
 <Accordion header="Cobertura total de iluminación">
 
-Intlayer está optimizado para funcionar perfectamente con Lit al ofrecer **alcance de contenido a nivel de componente web**, **compatibilidad con TypeScript** y todas las funciones necesarias para escalar la internacionalización (i18n).
+**Contenido asociado a cada Web Component**, **soporte de TypeScript** y lo necesario para escalar la internacionalización (i18n) en una aplicación Lit.
 
 </Accordion>
 <Accordion header="Tamaño del bundle">
 
-En lugar de cargar archivos JSON masivos en sus páginas, cargue solo el contenido necesario. Intlayer ayuda a **reducir el tamaño de su bundle y de sus páginas hasta en un 50%**.
+Una página carga solo el contenido que usan sus componentes, no un archivo JSON entero.
 
 </Accordion>
 <Accordion header="Mantenibilidad">
 
-Determinar el alcance del contenido de su aplicación **facilita el mantenimiento** para aplicaciones a gran escala. Puede duplicar o eliminar una sola carpeta de funciones sin la carga mental de revisar todo el código base de contenido. Además, Intlayer está **completamente escrito** para garantizar la precisión de su contenido.
+Cada funcionalidad guarda su contenido en su propia carpeta. Duplica o elimina la carpeta, y las traducciones van con ella. El contenido está tipado: una clave incorrecta aparece como error de tipo.
 
 </Accordion>
 <Accordion header="Agente de IA">
 
-La ubicación conjunta de contenido **reduce el contexto necesario** para los modelos de lenguajes grandes (LLM). Intlayer también viene con un conjunto de herramientas, como una **CLI** para comprobar si faltan traducciones,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)** y **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/agent_skills.md)**, para que la experiencia del desarrollador (DX) sea aún más fluida para los agentes de IA.
+Tu agente encuentra un componente y su texto uno al lado del otro, así que necesita menos contexto. La CLI detecta las traducciones que faltan, y estas herramientas dan al agente la documentación y los comandos:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)
@@ -96,19 +96,19 @@ La ubicación conjunta de contenido **reduce el contexto necesario** para los mo
 </Accordion>
 <Accordion header="Automatización">
 
-Utilice la automatización para traducir su canal de CI/CD utilizando el LLM de su elección al costo de su proveedor de IA. Intlayer también ofrece un **compilador** para automatizar la extracción de contenido, así como un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para ayudar a **traducir en segundo plano**.
+`intlayer fill` traduce el contenido que falta, también en tu CI/CD, con el LLM que elijas: solo pagas a tu proveedor de IA. El compilador extrae el texto de tus componentes, e Intlayer Studio traduce en segundo plano:
 
 - [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Actuación">
 
-La conexión de archivos JSON masivos a componentes puede provocar problemas de rendimiento y reactividad. Intlayer optimiza la carga de su contenido en el momento de la compilación.
+Los archivos JSON grandes conectados a los componentes pueden ralentizar la carga y los re-renders. Intlayer prepara el contenido en el build.
 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Los traductores y redactores editan el texto en el editor visual, que puedes alojar tú mismo, o en Intlayer Studio. El contenido puede guardarse en tu repositorio, en remoto o en ambos.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -185,21 +185,22 @@ bun add vite-intlayer --dev
 ```
 
 - **intlayer**
+  El paquete principal que proporciona herramientas de internacionalización para la gestión de la configuración, traducción, [declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md), transpilación y [comandos de CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md).
 
   El paquete principal que proporciona herramientas de internacionalización para la gestión de la configuración, traducción, [declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md), transpilación y [comandos CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md).
 
 - **lit-intlayer**
-  El paquete que integra Intlayer con aplicaciones Lit. Proporciona ganchos (hooks) basados en `ReactiveController` (`useIntlayer`, `useLocale`, etc.) para que los LitElements se vuelvan a renderizar automáticamente cuando cambia el idioma.
+  Integra Intlayer con Lit: `useIntlayer(key).observe(this)` y `useLocale(this)` registran un `ReactiveController`, así que tus LitElements se vuelven a renderizar cuando cambia el locale.
 
 - **vite-intlayer**
-  Incluye el complemento Vite para integrar Intlayer con el [empaquetador Vite](https://vite.dev/guide/why.html#why-bundle-for-production), así como middleware para detectar el idioma preferido del usuario, gestionar cookies y manejar la redirección de URL.
+  Incluye el plugin de Vite para integrar Intlayer con el [bundler Vite](https://vite.dev/guide/why.html#why-bundle-for-production), así como middleware para detectar el idioma preferido del usuario, gestionar cookies y manejar la redirección de URL.
 
 </Step>
 <Step number={3} title="Configuración de tu proyecto">
 
 ### Arquitectura
 
-En esta arquitectura, `lit-intlayer` proporciona integraciones de elementos personalizados y controladores reactivos para gestionar traducciones dentro de Web Components. Las declaraciones de contenido se ubican en `src/` junto a los elementos.
+`lit-intlayer` proporciona controladores reactivos para gestionar las traducciones dentro de Web Components. Las declaraciones de contenido viven en `src/`, junto a los elementos.
 
 ```bash
 .
@@ -245,7 +246,7 @@ export default config;
 </Step>
 <Step number={4} title="Integrar Intlayer en tu configuración de Vite">
 
-Agrega el complemento intlayer en tu configuración.
+Añade el plugin de intlayer en tu configuración.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
@@ -263,12 +264,12 @@ export default defineConfig({
 });
 ```
 
-> El complemento Vite `intlayer()` se utiliza para integrar Intlayer con Vite. Asegura la construcción de archivos de declaración de contenido y los monitorea en modo de desarrollo. Define variables de entorno de Intlayer dentro de la aplicación Vite. Además, proporciona alias para optimizar el rendimiento.
+> El plugin de Vite `intlayer()` se utiliza para integrar Intlayer con Vite. Asegura la construcción de archivos de declaración de contenido y los monitorea en modo de desarrollo. Define variables de entorno de Intlayer dentro de la aplicación Vite. Además, proporciona alias para optimizar el rendimiento.
 
 </Step>
 <Step number={5} title="Inicializar Intlayer en tu punto de entrada">
 
-Llama a `installIntlayer()` **antes** de que se registren los elementos personalizados para que el singleton de idioma global esté listo cuando se conecte el primer elemento.
+Llama a `installIntlayer()` **antes** de que se registren tus elementos personalizados, para que el locale esté listo cuando se conecte el primer elemento. Los imports estáticos se ejecutan primero, de ahí el `await import()`.
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
 import { installIntlayer } from "lit-intlayer";
@@ -277,18 +278,19 @@ import { installIntlayer } from "lit-intlayer";
 installIntlayer();
 
 // Importa y registra tus elementos personalizados.
-import "./my-element.js";
+await import("./my-element.js");
 ```
 
-Si también usas declaraciones de contenido `md()` (Markdown), instala también el renderizador de markdown:
+Para definir opciones o componentes personalizados para tu contenido `md()` (Markdown), instala también el renderizador de markdown:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "lit-intlayer";
+import { installIntlayer } from "lit-intlayer";
+import { installIntlayerMarkdown } from "lit-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
 
-import "./my-element.js";
+await import("./my-element.js");
 ```
 
 </Step>
@@ -297,7 +299,7 @@ import "./my-element.js";
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
+import { insert, t, type Dictionary } from "intlayer";
 
 const appContent = {
   key: "app",
@@ -315,11 +317,13 @@ const appContent = {
       es: "Logo Lit",
     }),
 
-    count: t({
-      en: "count is {{count}}",
-      fr: "le compte est {{count}}",
-      es: "el recuento es {{count}}",
-    }),
+    count: insert(
+      t({
+        en: "count is {{count}}",
+        fr: "le compte est {{count}}",
+        es: "el recuento es {{count}}",
+      })
+    ),
 
     readTheDocs: t({
       en: "Click on the Vite and Lit logos to learn more",
@@ -353,10 +357,12 @@ export default appContent;
       }
     },
     "count": {
-      "$t": {
-        "en": "count is {{count}}",
-        "fr": "le compte est {{count}}",
-        "es": "el recuento es {{count}}"
+      "$insert": {
+        "$t": {
+          "en": "count is {{count}}",
+          "fr": "le compte est {{count}}",
+          "es": "el recuento es {{count}}"
+        }
       }
     },
     "readTheDocs": {
@@ -372,14 +378,14 @@ export default appContent;
 
 > Tus declaraciones de contenido pueden definirse en cualquier lugar de tu aplicación: se leen todos los archivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` del proyecto. Para restringir dónde se buscan, usa las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
 >
-> Para más detalles, consulta la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
+> Para obtener más detalles, consulta la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
 
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
 <Step number={7} title="Utilizar Intlayer en tu LitElement">
 
-Usa `useIntlayer` dentro de un `LitElement`. Devuelve un proxy `ReactiveController` que activa automáticamente los re-renderizados cada vez que cambia el idioma activo, sin necesidad de configuración adicional.
+Llama a `useIntlayer` en tu `LitElement` y encadena `.observe(this)`: registra un `ReactiveController` que vuelve a renderizar el elemento en cada cambio de locale.
 
 ```typescript fileName="src/my-element.ts" codeFormat="typescript"
 import { LitElement, html } from "lit";
@@ -414,7 +420,7 @@ export class MyElement extends LitElement {
 }
 ```
 
-> Cuando necesites la cadena traducida en un atributo HTML nativo (por ejemplo, `alt`, `aria-label`, `title`), llama a `.value` en el nodo hoja:
+> En un atributo HTML nativo (p. ej. `alt`, `aria-label`, `title`), cualquiera de estas formas da el string traducido:
 >
 > ```typescript
 > html`<img alt=${content.viteLogo.value} />`;
@@ -507,18 +513,18 @@ export class MyElement extends LitElement {
 ```
 
 > [!TIP]
-> `String(content.editNote)` llama a `toString()` en el `IntlayerNode`, que devuelve la cadena Markdown sin procesar. Pásala a `compileMarkdown` para obtener una cadena HTML, luego renderízala con la directiva `unsafeHTML` de Lit.
+> `String(content.editNote)` devuelve el Markdown sin procesar. Pásalo a `compileMarkdown` para obtener un string HTML para la directiva `unsafeHTML` de Lit. `${content.editNote}` por sí solo también renderiza el HTML.
 
 </Step>
-<Step number={10} title="Agregar enrutamiento por localeizado a tu aplicación" isOptional={true}>
+<Step number={10} title="Agregar enrutamiento localizado a tu aplicación" isOptional={true}>
 
-Para crear rutas únicas para cada idioma (útil para SEO), puedes usar un enrutador del lado del cliente junto con los ayudantes `localeMap` / `localeFlatMap` de Intlayer, y el complemento Vite `intlayerProxy` para la detección de idioma del lado del servidor.
+Para tener una ruta por idioma (útil para el SEO), combina un router del lado del cliente con los helpers `localeMap` / `localeFlatMap` de Intlayer y el plugin de Vite `intlayerProxy`, que detecta el locale en el servidor.
 
 Primero, agrega `intlayerProxy` a tu configuración de Vite:
 
 > Ten en cuenta que para usar `intlayerProxy` en producción, debes mover `vite-intlayer` de `devDependencies` a `dependencies`.
 
-> Desde Intlayer v9, `intlayerProxy()` está incluido directamente en el plugin `intlayer()` y habilitado por defecto a través de la opción `routing.enableProxy` (`true` por defecto). Registrarlo por separado como se muestra a continuación es ahora opcional, se mantiene para compatibilidad hacia atrás y para configuraciones que necesitan controlar el orden de los plugins. Establece `routing.enableProxy: false` para optar por no participar. Consulta las [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md).
+> Desde Intlayer v9, `intlayerProxy()` viene incluido en el plugin `intlayer()` y está activado por defecto. Si `routing.enableProxy` no está definido (modo automático), los servidores de desarrollo y de vista previa no redirigen según el idioma guardado. Registrar el proxy por separado es opcional: se mantiene por compatibilidad con versiones anteriores y para controlar el orden de los plugins. Ponga `routing.enableProxy: false` para desactivarlo. Consulte las [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md).
 
 - [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md)
 
@@ -540,12 +546,12 @@ export default defineConfig({
 </Step>
 <Step number={11} title="Cambiar la URL cuando cambia el idioma" isOptional={true}>
 
-Para actualizar la URL del navegador cuando cambia el idioma, usa `useRewriteURL` junto con el selector de idioma:
+Para actualizar la URL del navegador cuando cambia el idioma, usa `useRewriteURL` junto con el selector de idioma. Aplica sus reglas `routing.rewrite`, así que sin ellas no hace nada.
 
 ```typescript fileName="src/locale-switcher.ts" codeFormat="typescript"
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
-import { getLocaleName, getLocalizedUrl } from "intlayer";
+import { getLocaleName } from "intlayer";
 import { useLocale, useRewriteURL } from "lit-intlayer";
 
 @customElement("locale-switcher")
@@ -589,12 +595,13 @@ import { useLocale } from "lit-intlayer";
 
 @customElement("my-element")
 export class MyElement extends LitElement {
-  private locale = useLocale(this, {
-    onLocaleChange: (loc) => {
-      document.documentElement.lang = loc;
-      document.documentElement.dir = getHTMLTextDir(loc);
-    },
-  });
+  private locale = useLocale(this);
+
+  // Se ejecuta en el primer renderizado y tras cada cambio de locale
+  override updated() {
+    document.documentElement.lang = this.locale.locale;
+    document.documentElement.dir = getHTMLTextDir(this.locale.locale);
+  }
 
   override render() {
     return html`<!-- tu contenido -->`;
@@ -605,9 +612,9 @@ export class MyElement extends LitElement {
 </Step>
 <Step number={13} title="Extraer el contenido de tus componentes" isOptional={true}>
 
-Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
+Transformar a mano miles de archivos existentes lleva tiempo.
 
-Para facilitar este proceso, Intlayer propone un [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) para transformar tus componentes y extraer el contenido.
+El [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) de Intlayer transforma tus componentes y extrae su contenido.
 
 - [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
@@ -775,7 +782,7 @@ Intlayer ofrece utilidades - `generateSitemap` y `getMultilingualUrls` - para fo
 
 El generador de sitemaps de Intlayer respeta tu configuración de idiomas y añade los metadatos habituales.
 
-> El sitemap admite el espacio de nombres `xhtml:link` (hreflang). En lugar de listar solo URLs sueltas, Intlayer enlaza de forma bidireccional todas las versiones localizadas de cada página (p. ej. `/about`, `/fr/about` o `/about?lang=fr` según el modo de rutas).
+> El sitemap admite el espacio de nombres `xhtml:link` (hreflang). En lugar de listar solo URLs sueltas, Intlayer enlaza de forma bidireccional todas las versiones localizadas de cada página (p. ej. `/about`, `/fr/about` o `/about?locale=fr` según el modo de rutas).
 
 #### Robots.txt
 
@@ -802,7 +809,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -816,7 +823,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -845,7 +852,7 @@ Ajusta los comandos si usas pnpm o yarn. También puedes llamar al script desde 
 
 ### Configurar TypeScript
 
-Asegúrate de que tu configuración de TypeScript incluya los tipos autogenerados.
+Incluye los tipos generados para tener autocompletado y errores de tipo en tu contenido. `intlayer init` lo hace por ti:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -860,11 +867,11 @@ Asegúrate de que tu configuración de TypeScript incluya los tipos autogenerado
 
 > `experimentalDecorators` y `useDefineForClassFields: false` son requeridos por Lit para el soporte de decoradores.
 
+![Error de traducción](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Configuración de Git
 
-Se recomienda ignorar los archivos generados por Intlayer. Esto te permite evitar enviarlos a tu repositorio de Git.
-
-Para hacer esto, puedes agregar las siguientes instrucciones a tu archivo `.gitignore`:
+La carpeta `.intlayer` se genera a partir de tus archivos de contenido, así que déjala fuera de Git. `intlayer init` lo hace por ti:
 
 ```bash
 # Ignorar los archivos generados por Intlayer
@@ -884,6 +891,8 @@ Esta extensión proporciona:
 - **Vistas previas en línea** del contenido traducido.
 - **Acciones rápidas** para crear y actualizar traducciones fácilmente.
 
+![F12 sobre useIntlayer en Home.tsx abre el archivo de contenido home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Para obtener más detalles sobre cómo usar la extensión, consulta la [documentación de la extensión de Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
 
 - [documentación de la extensión de Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
@@ -891,6 +900,8 @@ Para obtener más detalles sobre cómo usar la extensión, consulta la [document
 ### Ir más lejos
 
 Para ir más lejos, puedes implementar el [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) o externalizar tu contenido usando [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
+
+![Editor visual: un texto seleccionado en la aplicación, con sus valores en inglés, francés y español en un panel lateral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -915,7 +926,7 @@ La ventaja específica de Vite es que las traducciones se resuelven y se hacen t
 </Question>
 <Question title="¿Cuánto añade la i18n al tamaño del bundle de mi aplicación Lit?">
 
-Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. El compilador de tiempo de compilación reemplaza las llamadas a `useIntlayer` por las entradas de diccionario exactas que usa un componente, de modo que se descartan las claves sin usar y los idiomas sin usar, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Frente a las alternativas habituales, Intlayer reduce el tamaño del bundle y de la página hasta en un 50%. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
+Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. El compilador de tiempo de compilación reemplaza las llamadas a `useIntlayer` por las entradas de diccionario exactas que usa un componente, de modo que se descartan las claves sin usar y los idiomas sin usar, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
 
 - [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
 - [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)

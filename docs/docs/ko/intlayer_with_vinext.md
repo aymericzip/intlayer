@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Vite 위에서 Next.js 앱을 번역하는 완벽 가이드"
 description: "Vite 위의 Next.js API인 vinext에 Intlayer를 설정하세요. proxy.ts 로케일 라우팅, Server 및 Client Components, 현지화된 메타데이터, 사이트맵, Cloudflare Workers 배포까지 다룹니다."
 keywords:
@@ -45,7 +45,7 @@ Intlayer는 두 개의 패키지로 이 구성에 연결됩니다. Next.js에서
 
 ## 왜 다른 대안이 아니라 Intlayer인가요?
 
-`next-intl`이나 `i18next` 같은 솔루션과 비교해, Intlayer는 최적화가 내장되어 있습니다.
+Intlayer가 `next-intl`, `i18next`와 다른 점:
 
 <AccordionGroup>
 <Accordion header="Vite 위의 Next.js API를 위해 설계되었습니다">
@@ -55,7 +55,7 @@ Intlayer는 두 개의 패키지로 이 구성에 연결됩니다. Next.js에서
 </Accordion>
 <Accordion header="번들 크기">
 
-거대한 JSON 파일을 페이지에 불러오는 대신 필요한 콘텐츠만 불러옵니다. Vite 플러그인이 각 `useIntlayer` 호출을 컴포넌트가 실제로 사용하는 항목으로 바꿔 주므로 **번들과 페이지 크기를 최대 50% 줄일 수 있습니다**.
+페이지는 JSON 파일 전체가 아니라 컴포넌트가 사용하는 콘텐츠만 로드합니다. Vite 플러그인은 각 `useIntlayer` 호출을 컴포넌트가 실제로 사용하는 항목으로 바꿉니다.
 
 </Accordion>
 <Accordion header="유지보수성">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > `[locale]` 세그먼트가 로케일을 담습니다. `/en-US/about`은 `en-US`로, `/fr/about`은 `fr`로 해석됩니다. 이전의 `src/app/page.tsx`는 더 이상 사용되지 않으므로 삭제해도 됩니다. 프록시(7단계)가 루트에서 기본 로케일을 제공합니다.
 
-> `generateStaticParams`는 vinext가 각 로케일마다 모든 페이지를 프리렌더링하도록 합니다. vinext는 `dynamicParams`도 적용하므로 `export const dynamicParams = false`를 설정하면 알 수 없는 로케일은 404를 반환합니다.
+> `generateStaticParams`는 `[locale]` 세그먼트의 로케일을 나열합니다. 이 페이지들을 프리렌더링하려면 `vite.config.ts`에 `vinext({ prerender: { routes: "*" } })`를 설정하세요. vinext는 `dynamicParams`도 적용하므로 `export const dynamicParams = false`를 설정하면 알 수 없는 로케일은 404를 반환합니다.
 
 </Tab>
 <Tab label="로케일 경로 없음" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayer가 생성한 파일을 무시하세요.
 
 - [확장 프로그램 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
 
+![Home.tsx의 useIntlayer에서 F12를 누르면 콘텐츠 파일 home.content.ts가 열림](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### 더 알아보기
 
 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 추가하거나 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)로 콘텐츠를 외부로 분리하세요.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
+
+![비주얼 에디터: 앱에서 선택한 텍스트와 사이드 패널에 표시된 영어, 프랑스어, 스페인어 값](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 자주 묻는 질문
 

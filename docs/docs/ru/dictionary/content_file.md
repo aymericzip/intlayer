@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Файлы объявления контента (.content.ts)"
 description: "Объявляйте многоязычный контент в файлах .content рядом с компонентами: поддерживаемые форматы, расширения файлов и как Intlayer их находит."
@@ -58,15 +58,17 @@ author: aymericzip
 
 Словари будут конечным результатом, который ваше приложение импортирует с помощью хука `useIntlayer`.
 
+![Папка Home с компонентом Home.tsx и его файлом контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### Ключевые понятия
 
 #### Словарь
 
 Словарь, это структурированная коллекция контента, организованная по ключам. Каждый словарь содержит:
 
-- **Ключ**: уникальный идентификатор словаря
-- **Контент**: фактические значения контента (текст, числа, объекты и т.д.)
-- **Метаданные**: дополнительная информация, такая как заголовок, описание, теги и т.д.
+- Ключ: уникальный идентификатор словаря
+- Контент: фактические значения контента (текст, числа, объекты и т.д.)
+- Метаданные: дополнительная информация, такая как заголовок, описание, теги и т.д.
 
 #### Файл контента
 
@@ -85,6 +87,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -103,8 +106,8 @@ interface Content {
   conditionalContent: string; // условный контент
   selectContent: string; // контент выбора
   genderContent: string; // контент по полу
-  markdownContent: never; // markdown контент (никогда не используется)
-  htmlContent: never; // HTML контент
+  markdownContent: string; // markdown контент (никогда не используется)
+  htmlContent: string; // HTML контент
   externalContent: string; // внешний контент
   insertionContent: string; // контент с вставкой
   nestedContent: string; // вложенный контент
@@ -135,8 +138,8 @@ export default {
       "-1": "Минус одна машина",
       "0": "Нет машин",
       "1": "Одна машина",
-      ">5": "Несколько машин",
       ">19": "Много машин",
+      ">5": "Несколько машин",
     }),
     pluralContent: plural({
       one: "One car",
@@ -162,7 +165,8 @@ export default {
       "login.button" // [Опционально] Путь к контенту для вложения
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# Пример Markdown"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -201,8 +205,8 @@ export default {
         "1": "Одна машина",
         "<-1": "Меньше чем минус одна машина",
         "-1": "Минус одна машина",
-        ">5": "Некоторые машины",
         ">19": "Много машин",
+        ">5": "Некоторые машины",
       },
     },
     "pluralContent": {
@@ -252,26 +256,26 @@ export default {
 
 Узлы содержимого являются строительными блоками содержимого словаря. Они могут быть:
 
-- **Примитивные значения**: строки, числа, булевы значения, null, undefined
-- **Типизированные узлы**: специальные типы содержимого, такие как переводы, условия, markdown и т.д.
-- **Функции**: динамическое содержимое, которое может быть вычислено во время выполнения [см. Получение функций](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/function_fetching.md)
-- **Множественное число**: См. Множественное число [См. Множественное число](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/plurial.md)
-- **Вложенное содержимое**: ссылки на другие словари
+- Примитивные значения: строки, числа, булевы значения, null, undefined
+- Типизированные узлы: специальные типы содержимого, такие как переводы, условия, markdown и т.д.
+- Функции: Динамическое содержимое, выполняемое во время сборки [см. Получение функций](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/function_fetching.md)
+- Вложенное содержимое: ссылки на другие словари
 
 #### Типы содержимого
 
 Intlayer поддерживает различные типы содержимого через типизированные узлы:
 
-- **Содержимое перевода**: Многоязычный текст с локализованными значениями [см. Содержимое перевода](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md)
-- **Условное содержимое**: Содержимое, зависящее от булевых выражений [см. Условное содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/condition.md)
-- **Перечисляемое содержимое**: Содержимое, изменяющееся в зависимости от перечисляемых значений [см. Перечисляемое содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md)
-- **Вставляемое содержимое**: Содержимое, которое можно вставлять в другое содержимое [см. Вставляемое содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md)
-- **Содержимое Markdown**: Форматированный текст в формате Markdown [см. Содержимое Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/markdown.md)
-- **HTML-содержимое**: Богатое HTML-содержимое с необязательными пользовательскими компонентами [см. HTML-содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/html.md)
-- **Вложенное содержимое**: Ссылки на другие словари [см. Вложенное содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/nesting.md)
-- **Содержимое по половому признаку**: Содержимое, зависящее от пола [см. Содержимое по половому признаку](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md)
-- **Контент на основе выбора**: Контент, изменяющийся в зависимости от произвольного строкового значения [см. Контент на основе выбора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md)
-- **Содержимое файла**: Ссылки на внешние файлы [см. Содержимое файла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/file.md)
+- Содержимое перевода: Многоязычный текст с локализованными значениями [см. Содержимое перевода](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md)
+- Условное содержимое: Содержимое, зависящее от булевых выражений [см. Условное содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/condition.md)
+- Перечисляемое содержимое: Содержимое, зависящее от числа [см. Перечисляемое содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md)
+- Множественное число: Контент, который варьируется в зависимости от правил множественного числа [См. Множественное число](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/plurial.md)
+- Вставляемое содержимое: Строки с `{{placeholders}}`, заполняемыми во время выполнения [см. Вставляемое содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md)
+- Содержимое Markdown: Форматированный текст в формате Markdown [см. Содержимое Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/markdown.md)
+- HTML-содержимое: Богатое HTML-содержимое с необязательными пользовательскими компонентами [см. HTML-содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/html.md)
+- Вложенное содержимое: Ссылки на другие словари [см. Вложенное содержимое](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/nesting.md)
+- Содержимое по половому признаку: Содержимое, зависящее от пола [см. Содержимое по половому признаку](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md)
+- Контент на основе выбора: Контент, изменяющийся в зависимости от произвольного строкового значения [см. Контент на основе выбора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md)
+- Содержимое файла: Ссылки на внешние файлы [см. Содержимое файла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/file.md)
 
 ## Структура словаря
 
@@ -289,17 +293,17 @@ Intlayer поддерживает различные типы содержимо
 
 Свойство `content` содержит фактические данные словаря и поддерживает:
 
-- **Примитивные значения**: строки, числа, булевы значения, null, undefined
-- **Типизированные узлы**: специальные типы содержимого с использованием вспомогательных функций Intlayer
-- **Вложенные объекты**: сложные структуры данных
-- **Массивы**: коллекции содержимого
-- **Функции**: динамическая оценка содержимого
+- Примитивные значения: строки, числа, булевы значения, null, undefined
+- Типизированные узлы: специальные типы содержимого с использованием вспомогательных функций Intlayer
+- Вложенные объекты: сложные структуры данных
+- Массивы: коллекции содержимого
+- Функции: Динамическое содержимое, выполняемое во время сборки
 
 ### Необязательные свойства
 
 #### `title` (string)
 
-Читаемое человеком название словаря, которое помогает идентифицировать его в редакторах и системах управления контентом (CMS). Это особенно полезно при работе с большим количеством словарей или при использовании интерфейсов управления контентом.
+Понятное название, по которому словарь можно найти в редакторах и CMS. Полезно, когда словарей много.
 
 **Пример:**
 
@@ -313,7 +317,7 @@ Intlayer поддерживает различные типы содержимо
 
 #### `description` (string)
 
-Подробное описание, объясняющее назначение словаря, рекомендации по использованию и любые особые замечания. Это описание также используется как контекст для генерации переводов с помощью ИИ, что важно для поддержания качества и согласованности переводов.
+Описывает назначение словаря, правила использования и особые случаи. ИИ-перевод использует это как контекст, благодаря чему переводы остаются согласованными.
 
 **Пример:**
 
@@ -332,7 +336,7 @@ Intlayer поддерживает различные типы содержимо
 
 #### `tags` (string[])
 
-Массив строк для категоризации и организации словарей. Теги предоставляют дополнительный контекст и могут использоваться для фильтрации, поиска или организации словарей в редакторах и системах управления контентом.
+Строки для категоризации словарей. Они дают контекст и позволяют фильтровать, искать и упорядочивать словари в редакторах и CMS.
 
 **Пример:**
 
@@ -351,6 +355,8 @@ Intlayer поддерживает различные типы содержимо
 - `'intlayer'`: Форматтер Intlayer по умолчанию.
 - `'icu'`: Использует форматирование сообщений ICU.
 - `'i18next'`: Использует форматирование сообщений i18next.
+- `'vue-i18n'`: Использует форматирование сообщений vue-i18n.
+- `'po'`: Использует формат PO из GNU gettext.
 
 **Пример:**
 
@@ -372,8 +378,6 @@ Intlayer поддерживает различные типы содержимо
 - Каждое поле становится узлом перевода для этой конкретной локали
 - НЕ следует использовать узлы перевода (`t()`) в содержимом при использовании этого свойства
 - Если свойство отсутствует, словарь будет рассматриваться как многоязычный
-
-> См. [Объявление контента по локалям в Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/per_locale_file.md) для получения дополнительной информации.
 
 - [Объявление контента по локалям в Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/per_locale_file.md)
 
@@ -425,7 +429,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 Указывает расположение словаря и управляет тем, как он синхронизируется с CMS:
 
@@ -446,32 +450,33 @@ export default aboutPageMetaContent;
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-Инструкции по автоматическому заполнению содержимого словаря из внешних источников. Это можно настроить глобально в `intlayer.config.ts` или для каждого словаря отдельно. Поддерживаются несколько форматов:
+Автоматически заполняет содержимое словаря. Задаётся для отдельного словаря или глобально через `fill` правила контента в `intlayer.config.ts`. Поддерживаемые значения:
 
-- **`true`**: Включить авто-заполнение для всех локалей
-- **`string`**: Путь к одному файлу или шаблон с переменными
-- **`object`**: Пути к файлам для каждой локали
+- `true`: Заполнять все локали
+- `false`: Отключить заполнение для всех локалей
+- `string`: Путь к одному файлу или шаблон с переменными
+- `object`: Пути к файлам для каждой локали
 
 **Примеры:**
 
 ```jsonc
-// Включить для всех локалей
+// Отключить заполнение
 {
-  "autoFill": true
+  "fill": false
 }
 // Один файл
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
 // Шаблон с переменными
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// Точная настройка для каждой локали
+// Настройка для каждой локали
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -485,13 +490,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – Имя файла (например, `example`)
 - `{{key}}` – Ключ словаря (например, `example`)
 
-> Подробнее смотрите в разделе [Конфигурация автозаполнения в Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md).
-
 - [Конфигурация автозаполнения в Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md)
 
 ##### `priority` (число)
 
-Указывает приоритет словаря для разрешения конфликтов. Когда несколько словарей содержат одинаковый ключ, словарь с наивысшим числовым приоритетом переопределит остальные. Это полезно для управления иерархией контента и переопределениями.
+Если у словарей общий ключ, побеждает словарь с наибольшим значением `priority`. Используйте для иерархий контента и переопределений.
 
 **Пример:**
 
@@ -514,7 +517,7 @@ export default aboutPageMetaContent;
 
 #### `item` (число)
 
-Используемое в сочетании с Коллекциями, это поле определяет положение элемента в коллекции. Оно позволяет создавать упорядоченные коллекции локализованных элементов, которые можно выбирать по индексу во время выполнения.
+Используемое в сочетании с [Коллекциями](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/collections.md), это поле определяет положение элемента в коллекции. Оно позволяет создавать упорядоченные коллекции локализованных элементов, которые можно выбирать по индексу во время выполнения. Значение: позиция (начиная с 1) или строковый id.
 
 - [Коллекции](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/collections.md)
 
@@ -531,13 +534,11 @@ export default aboutPageMetaContent;
 }
 ```
 
-> См. [Коллекции](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/collections.md) для получения дополнительной информации.
-
 - [Коллекции](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/collections.md)
 
 #### `variant` (строка)
 
-Используемое в сочетании с Вариантами, это поле определяет именованные альтернативы контента. Оно позволяет переключаться между различными вариантами одного и того же ключа словаря во время выполнения без изменения кода (например, для A/B-тестирования, сезонных баннеров). Если значение не указано, оно считается вариантом по умолчанию.
+Используемое в сочетании с [Вариантами](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/variants.md), это поле определяет именованные альтернативы контента. Оно позволяет переключаться между различными вариантами одного и того же ключа словаря во время выполнения без изменения кода (например, для A/B-тестирования, сезонных баннеров). Если значение не указано, оно считается вариантом по умолчанию. Значение: строка, объект или массив таких значений.
 
 - [Варианты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/variants.md)
 
@@ -554,15 +555,13 @@ export default aboutPageMetaContent;
 }
 ```
 
-> См. [Варианты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/variants.md) для получения дополнительной информации.
-
 - [Варианты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/variants.md)
 
 ### Свойства CMS
 
 #### `version` (строка)
 
-Идентификатор версии для удалённых словарей. Помогает отслеживать, какая версия словаря в данный момент используется, особенно полезно при работе с удалёнными системами управления контентом.
+Используемая сейчас версия удалённого словаря. Помогает отслеживать её в удалённой системе управления контентом.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -572,7 +571,7 @@ export default aboutPageMetaContent;
 - `'dynamic'`: Словарь импортируется динамически во время выполнения с использованием API suspense.
 - `'fetch'`: Словарь импортируется динамически с использованием API Live Content.
 
-Если установлено, это свойство переопределяет глобальный `importMode`, определённый в `the `dictionary`property of`intlayer.config.ts``.
+Если установлено, это свойство переопределяет глобальный `importMode`, определённый в `dictionary.importMode` (`intlayer.config.ts`).
 
 ### Системные свойства (Автоматически сгенерированные)
 
@@ -606,7 +605,7 @@ JSON-схема, используемая для валидации структ
 
 Для удалённых словарей этот массив содержит все доступные версии словаря. Помогает отслеживать, какие версии доступны для использования.
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 Указывает, был ли словарь автоматически заполнен из внешних источников. В случае конфликтов базовые словари имеют приоритет над автоматически заполненными.
 
@@ -629,8 +628,6 @@ multilingualContent: t({
 });
 ```
 
-> См. [Переводимый контент (`t`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md) для получения дополнительной информации.
-
 - [Переводимый контент (`t`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md)
 
 ### Условный контент (`cond`)
@@ -646,27 +643,7 @@ conditionalContent: cond({
 });
 ```
 
-> См. [Условный контент (`cond`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/condition.md) для получения дополнительной информации.
-
 - [Условный контент (`cond`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/condition.md)
-
-### Перечисляемый контент (`enu`)
-
-Контент, который меняется в зависимости от перечисленных значений:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "Ваш запрос находится в ожидании",
-  approved: "Ваш запрос был одобрен",
-  rejected: "Ваш запрос был отклонён",
-});
-```
-
-> См. [Перечисляемый контент (`enu`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md) для получения дополнительной информации.
-
-- [Перечисляемый контент (`enu`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md)
 
 ### Множественное число (`plural`)
 
@@ -681,21 +658,33 @@ pluralContent: plural({
 });
 ```
 
-> См. [Множественное число документацию](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/plurial.md) для получения дополнительной информации.
-
 - [Множественное число документацию](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/plurial.md)
+
+### Перечисляемый контент (`enu`)
+
+Содержимое, зависящее от числа:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "Нет элементов",
+  "1": "Один элемент",
+  ">1": "Несколько элементов",
+});
+```
+
+- [Перечисляемый контент (`enu`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md)
 
 ### Вставляемый контент (`insert`)
 
-Контент, который можно вставлять в другой контент:
+Строки с `{{placeholders}}`, заполняемыми во время выполнения:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("Этот текст можно вставить куда угодно");
+insertionContent: insert("Привет {{name}}!");
 ```
-
-> См. [Вставляемый контент (`insert`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md) для получения дополнительной информации.
 
 - [Вставляемый контент (`insert`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md)
 
@@ -709,8 +698,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> См. [Вложенный контент (`nest`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/nesting.md) для получения дополнительной информации.
-
 - [Вложенный контент (`nest`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/nesting.md)
 
 ### Контент в формате Markdown (`md`)
@@ -718,14 +705,17 @@ nestedContent: nest("about-page");
 Форматированный текст в формате Markdown:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# Добро пожаловать\n\nЭто **жирный** текст с [ссылками](https://example.com)"
 );
-```
 
-> См. [Контент в формате Markdown (`md`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/markdown.md) для получения дополнительной информации.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  ru: md(file("./content.ru.md")),
+});
+```
 
 - [Контент в формате Markdown (`md`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/markdown.md)
 
@@ -746,8 +736,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> См. [HTML-контент (`html`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/html.md) для получения дополнительной информации.
-
 - [HTML-контент (`html`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/html.md)
 
 ### Контент по половому признаку (`gender`)
@@ -763,8 +751,6 @@ genderContent: gender({
   fallback: "Они разработчики",
 });
 ```
-
-> См. [Контент по половому признаку (`gender`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md) для получения дополнительной информации.
 
 - [Контент по половому признаку (`gender`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md)
 
@@ -785,8 +771,6 @@ selectContent: select({
 
 Используйте `select`, когда дискриминантом не является ни количество (`enu`), ни логическое значение (`cond`), ни пол (`gender`). Предпочтительнее использовать его, а не индексировать обычный объект значением во время выполнения: компилятор Intlayer не может статически разрешить динамически вычисляемый доступ.
 
-> См. [Контент на основе выбора (`select`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md) для получения дополнительной информации.
-
 - [Контент на основе выбора (`select`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md)
 
 ### Контент из файла (`file`)
@@ -798,8 +782,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> См. [Контент из файла (`file`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/file.md) для получения дополнительной информации.
 
 - [Контент из файла (`file`) Документация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/file.md)
 
@@ -1000,7 +982,7 @@ export default {
 
 ## Расширения файлов контента
 
-Intlayer позволяет настраивать расширения для файлов деклараций контента. Эта настройка обеспечивает гибкость в управлении крупномасштабными проектами и помогает избежать конфликтов с другими модулями.
+Расширение файлов контента можно изменить, например чтобы избежать конфликтов с другими модулями.
 
 ### Расширения по умолчанию
 
@@ -1014,33 +996,33 @@ Intlayer позволяет настраивать расширения для �
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-Эти расширения по умолчанию подходят для большинства приложений. Однако, если у вас есть специфические требования, вы можете определить собственные расширения, чтобы оптимизировать процесс сборки и снизить риск конфликтов с другими компонентами.
+Расширения по умолчанию подходят большинству проектов. Чтобы использовать другое, например `.i18n.ts`, объявите [правило контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) в поле `content` конфигурации Intlayer.
 
-> Чтобы настроить расширения файлов, которые Intlayer использует для определения файлов деклараций контента, вы можете указать их в конфигурационном файле Intlayer. Этот подход полезен для крупных проектов, где ограничение области наблюдения улучшает производительность сборки.
+> В крупных проектах ограничивайте то, что читает Intlayer, с помощью `exclude` правила: это ускоряет сборку.
 
 ## Расширенные концепции
 
 ### Объединение словарей
 
-Когда несколько словарей имеют одинаковый ключ, Intlayer автоматически объединяет их. Поведение при объединении зависит от нескольких факторов:
+Словари с одинаковым ключом объединяются автоматически. Конфликты разрешаются в таком порядке:
 
-- **Приоритет**: словари с более высоким значением `priority` переопределяют словари с более низким значением
-- **Автозаполнение против базового**: базовые словари имеют приоритет над автозаполненными словарями
-- **Расположение**: локальные словари имеют приоритет над удалёнными словарями (при равенстве приоритетов)
+- Автозаполнение против базового: базовые словари имеют приоритет над автозаполненными словарями
+- Приоритет: словари с более высоким значением `priority` переопределяют словари с более низким значением
+- Расположение: по умолчанию локальные словари имеют приоритет над удалёнными (см. `studio.dictionaryPriorityStrategy`)
 
 ### Типобезопасность
 
 Intlayer предоставляет полную поддержку TypeScript для файлов контента:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // Определите тип вашего контента
 interface WelcomePageContent {
   hero: {
@@ -1064,6 +1046,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1072,9 +1055,7 @@ export default {
 
 Вы можете без проблем вкладывать функции друг в друга.
 
-Пример:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1183,17 +1164,17 @@ export default {
 
 ### Лучшие практики
 
-1. **Соглашения об именах**:
+1. Соглашения об именах:
    - Используйте kebab-case для ключей словаря (`"about-page-meta"`)
    - Группируйте связанный контент под одним префиксом ключа
 
-2. **Организация контента**:
+2. Организация контента:
    - Держите связанный контент вместе в одном словаре
    - Используйте вложенные объекты для организации сложных структур контента
    - Используйте теги для категоризации
-   - Используйте `autoFill` для автоматического заполнения отсутствующих переводов
+   - Используйте `fill` для автоматического заполнения отсутствующих переводов
 
-3. **Производительность**:
+3. Производительность:
    - Настройте конфигурацию контента, чтобы ограничить область отслеживаемых файлов
    - Используйте живые словари только тогда, когда необходимы обновления в реальном времени (например, A/B тестирование и т.д.)
    - Убедитесь, что плагин трансформации сборки (`@intlayer/swc` или `@intlayer/babel`) включен для оптимизации словаря во время сборки (build time)

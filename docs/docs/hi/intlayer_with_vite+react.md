@@ -943,9 +943,9 @@ bun run build # या bun run dev
 
 </Steps>
 
-### Git कॉन्फ़िगरेशन
+### (वैकल्पिक) Sitemap और robots.txt (build के समय)
 
-इसके लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
+Intlayer में `generateSitemap` और `getMultilingualUrls` जैसे formatters हैं, जो crawlers के लिए तैयार बहुभाषी `sitemap.xml` और `robots.txt` बनाते हैं, जिन्हें आप अपने project के `public/` folder में लिख सकते हैं। व्यवहार में आप Vite से **पहले** एक छोटी Node script चलाते हैं (जैसे `predev` / `prebuild` npm hooks से), ताकि app को build या serve करते समय ये files मौजूद हों।
 
 #### साइटमैप
 

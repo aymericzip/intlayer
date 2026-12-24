@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - 完整的应用翻译指南"
 description: "在 htmx 中使用 Intlayer：在服务器端渲染翻译后的 HTML 片段，按请求检测语言，无需 SPA 即可切换语言。"
@@ -28,9 +28,9 @@ author: aymericzip
 
 # 使用 Intlayer 翻译您的 htmx 应用
 
-htmx 不渲染任何自己的内容。访问者读到的每个标签都是您的服务器生成的 HTML，每次交换都是一个单独的 HTTP 请求。因此，国际化 htmx 应用是一个服务器问题：需要在每个请求上解析 locale，并且每个片段都必须以该 locale 呈现。
+htmx 自己不渲染任何内容：每个标签都由您的服务器生成，每次交换都是一个单独的 HTTP 请求。因此 htmx 应用的 i18n 是服务器的工作。在每个请求上解析 locale，并用它渲染每个片段。
 
-Intlayer 通过其后端集成涵盖了这一点，这些集成按请求检测 locale 并向构建 HTML 的处理程序暴露您声明的内容。
+Intlayer 的后端集成按请求检测 locale，并把您声明的内容交给构建 HTML 的处理器。
 
 ## 目录
 
@@ -41,19 +41,19 @@ Intlayer 通过其后端集成涵盖了这一点，这些集成按请求检测 l
 <AccordionGroup>
 <Accordion header="必须在每个请求上解析 locale，而不仅仅是第一个请求">
 
-一个单页面可以触发数十个交换。每一个都是一个新的请求，对发起它的页面没有任何记忆。如果locale存储在初始渲染期间设置的变量中，之后的每个片段都会回退到默认语言。
+一个页面可能触发几十次交换，每次都是一个对页面毫无记忆的新请求。如果 locale 保存在首次渲染时设置的变量里，之后的片段会回退到默认语言。
 
 Intlayer middleware 从请求本身解析locale，因此在第十分钟提供的片段用的是与第零分钟提供的页面相同的语言。
 
 </Accordion>
 <Accordion header="locale必须随请求传递">
 
-两种方式可与htmx配合使用。浏览器会自动在每个请求（包括htmx请求）上发送cookie（`INTLAYER_LOCALE`）。可以使用`hx-headers`属性将header（`x-intlayer-locale`）附加到htmx请求。默认情况下两者都会被读取。
+浏览器在每个请求（包括 htmx 请求）中都会发送 cookie（`INTLAYER_LOCALE`）。您也可以用 `hx-headers` 属性附加 header（`x-intlayer-locale`）。两者默认都会被读取。
 
 </Accordion>
 <Accordion header="交换的 HTML 仍然是 HTML">
 
-插入到片段中的翻译值是标记。对其进行转义，就像对待任何其他动态值一样，这样包含 `<` 的翻译就无法破坏它被交换到的文档。
+插入到片段中的翻译值属于标记。像任何动态值一样对其转义，避免包含 `<` 的翻译破坏文档。
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> Express 和 Fastify 通过各自的 cookie 解析器读取 locale cookie，因此必须与其一起安装。Hono 和 Elysia 原生解析 cookies。
+> 使用 Express 和 Fastify 时，请同时安装它们的 cookie 解析器。没有它们 Intlayer 也能读取原始 `Cookie` header，但第 7 步中的 `reply.setCookie` 需要 `@fastify/cookie`。Hono 和 Elysia 原生解析 cookie。
 
 htmx 本身是一个单独的脚本标签，在第 4 步中添加。
 
@@ -243,7 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// cookie 解析器必须首先运行：`express-intlayer` 通过 `req.cookies` 读取 locale cookie。
+// 先运行 cookie 解析器，让 `express-intlayer` 读取 `req.cookies`。
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -275,8 +275,9 @@ await fastify.register(intlayer);
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -303,7 +304,7 @@ const app = new Elysia().use(intlayer());
 </Step>
 <Step number={5} title="使用请求 locale 渲染片段">
 
-将你的片段渲染器编写为 locale 的纯函数，并传递中间件解析的 locale。显式传递它可以保持片段与请求它的服务器相关联。
+将片段渲染器写成 locale 的纯函数，并传入中间件解析出的 locale。这样在任何服务器上，每个片段都与其请求绑定。
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -405,7 +406,7 @@ app.post("/cart/items", ({ body, intlayer }) => {
 </Step>
 <Step number={6} title="提供第一个页面">
 
-单独渲染 `<body>`，以便第 7 步中的语言切换器可以整体交换它，然后将其包装在加载 htmx 的文档中：
+为语言切换器（第 7 步）单独渲染 `<body>`，再将它放入加载 htmx 的文档中：
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -414,8 +415,8 @@ export const renderBody = (locale: Locale, itemCount: number): string => {
   // 获取应用内容配置
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -440,7 +441,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="切换语言">
 
-切换语言就像任何其他请求一样。服务器将选择存储在中间件读取的 cookie 中，然后返回以新语言环境重新渲染的页面。
+服务器把选择保存到中间件读取的 cookie 中，然后以新的 locale 返回页面。
 
 将切换器渲染为一个 `select`，它自己发送请求并交换整个 `<body>`，这样你的片段周围的静态标签也会改变：
 
@@ -584,18 +585,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="在swap后保持lang和dir同步" isOptional={true}>
 
-交换可以替换 `<body>`，但不会替换它周围的 `<html>`。在交换的 body 上渲染 `lang` 和 `dir`，然后从 head 中将它们复制回根元素一次：
+htmx 交换的是 `<body>` 里的内容，而不是 `<body>` 或 `<html>` 的属性。将 `lang` 和 `dir` 放在 `<main>` 上，并在 head 中用脚本在每次交换后复制到根元素：
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-没有这个脚本，切换到阿拉伯语时会在 body 内渲染从右到左的文本，而文档仍然向辅助技术和爬虫宣传前一种语言。
+否则切换到阿拉伯语后，页面仍按从左到右排版，辅助技术和爬虫看到的仍是之前的语言。
 
 </Step>
 <Step number={9} title="发送区域设置作为标头而不是 cookie" isOptional={true}>
@@ -632,7 +633,9 @@ export default config;
 
 ### 配置 TypeScript
 
-包含自动生成的类型，使得未声明的键在编译时报错，而不是在运行时返回空字符串。
+引入自动生成的类型，让未声明的键成为编译错误，而不是运行时的空字符串。
+
+![home.content.ts 中的 TypeScript 错误：缺少 en 翻译](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -646,7 +649,7 @@ export default config;
 
 ### Git 配置
 
-建议忽略由 Intlayer 生成的文件：
+忽略 Intlayer 生成的文件：
 
 ```plaintext fileName=".gitignore"
 # 忽略由 Intlayer 生成的文件
@@ -655,7 +658,7 @@ export default config;
 
 ### VS Code 扩展
 
-为了改进你在 Intlayer 中的开发体验，你可以安装官方的 **Intlayer VS Code 扩展**。
+安装官方的 **Intlayer VS Code Extension**：
 
 - [从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -666,15 +669,19 @@ export default config;
 - **内联预览**已翻译内容。
 - **快速操作**，轻松创建和更新翻译。
 
-有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+参见 [Intlayer VS Code Extension 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
 ### 进一步探索
 
-要进一步探索，您可以使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外部化您的内容，这样翻译人员可以在不需要部署的情况下更改文案。
+使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 将内容外部化，让译员无需部署即可修改文案。
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 常见问题
 
@@ -682,22 +689,22 @@ export default config;
 
 <Question title="为什么我交换的片段返回的语言不对？">
 
-因为片段请求没有携带 locale。htmx 请求独立于发送它们的页面，所以 locale 必须通过 `INTLAYER_LOCALE` cookie 或通过 `hx-headers` 设置的 `x-intlayer-locale` header 在每个请求上传输。检查 cookie 解析器在 Express 和 Fastify 上的 Intlayer middleware 之前运行，否则 cookie 永远不会被读取，每个请求都会回退到 `Accept-Language`。
+因为片段请求没有携带 locale。每个 htmx 请求都必须携带它：通过 `INTLAYER_LOCALE` cookie，或用 `hx-headers` 设置的 `x-intlayer-locale` header。两者都没有时，locale 取自 `Accept-Language`。
 
 </Question>
 <Question title="我应该将 locale 传递给 `getIntlayer` 还是依赖请求上下文？">
 
-将它传递过去。这些集成公开了解析后的 locale（`res.locals.locale`、`req.intlayer.locale`、`c.get("locale")`、`intlayer!.locale`），将其传递给 `getIntlayer` 使每个渲染器成为 locale 的纯函数。这样更容易测试，如果你更换服务器，也能让你的 fragment 渲染器更具可移植性。
+传入。各集成都会暴露解析出的 locale（`res.locals.locale`、`req.intlayer.locale`、`c.get("locale")`、`intlayer!.locale`），把它传给 `getIntlayer` 能让每个渲染器保持为 locale 的纯函数：更易测试，也便于迁移到其他服务器。
 
 </Question>
 <Question title="我需要在 htmx 旁边使用客户端 i18n 库吗？">
 
-不需要。访问者看到的所有内容都是由服务器生成的，所以浏览器中没有任何东西需要翻译。这也是为什么 htmx 应用中 i18n 的页面权重成本接近于零：没有 catalog 会被传送到客户端。
+不需要。访问者看到的一切都由服务器生成，因此不会向客户端下发任何词条目录，i18n 带来的页面体积几乎为零。
 
 </Question>
 <Question title="我如何本地化 URL，用于 SEO？">
 
-在区域设置前缀下提供您的页面（`/fr/cart`），并在您的路由处理程序中从路径而不是从 cookie 读取区域设置，以进行完整页面渲染。片段可以继续使用 cookie 或标头。请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)以了解路由选项和[自定义 URL 重写](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_url_rewrites.md)。
+在 locale 前缀下提供页面（`/fr/cart`）。渲染整页时，在路由处理器中从路径读取 locale，而不是从 cookie。片段可以继续使用 cookie 或 header。路由选项见[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)和[自定义 URL 重写](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_url_rewrites.md)。
 
 - [配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 - [自定义 URL 重写](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_url_rewrites.md)
@@ -715,7 +722,7 @@ export default config;
 </Question>
 <Question title="相同的内容能否也用于我的 API 响应?">
 
-是的。后端集成将 `t()` 和 `getIntlayer()` 暴露给任何处理程序，因此在 toast 中显示的错误消息和在片段中呈现的标签来自相同的已声明内容。请参阅 [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_express.md)、[Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_fastify.md)、[Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_hono.md) 和 [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_elysia.md) 指南。
+可以。任何处理器都能调用 `t()` 和 `getIntlayer()`，因此 toast 中的错误消息和片段中的标签来自同一份声明内容。参见 [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_express.md)、[Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_fastify.md)、[Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_hono.md) 和 [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_elysia.md) 指南。
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_fastify.md)
@@ -725,7 +732,7 @@ export default config;
 </Question>
 <Question title="我需要逐个移动我的内容键吗？">
 
-不是。运行 `npx intlayer extract`，Intlayer 会读取你的源文件，提取面向用户的字符串，并在每个文件旁边写入一个 `.content` 文件，这样你可以审查差异，而不是一次一个地将字符串复制到目录中。参见 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)。
+不需要。`npx intlayer extract` 会把源文件中面向用户的字符串提取到各文件旁的 `.content` 文件中，您只需审查 diff，而不必逐个复制字符串。参见 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)。
 
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 

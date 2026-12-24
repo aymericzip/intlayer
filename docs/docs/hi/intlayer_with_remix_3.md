@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - अपने ऐप का अनुवाद करने के लिए संपूर्ण गाइड"
 description: "Remix 3 में Intlayer सेट करें: राउटर मिडलवेयर में लोकेल पहचान, अनुवादित रूट हैंडलर और व्यू, और स्थानीयकृत URL।"
@@ -34,11 +34,11 @@ author: aymericzip
 
 # Intlayer का उपयोग करके अपनी Remix 3 वेबसाइट का अनुवाद करें
 
-यह गाइड दर्शाती है कि भाषा-जागरूक रूटिंग, टाइप-सुरक्षित सामग्री घोषणाओं, सर्वर-रेंडर किए गए JSX घटकों और Node.js, Bun, Deno और Cloudflare Workers में क्रॉस-रनटाइम समर्थन के साथ **Remix 3** अनुप्रयोगों में सहज अंतर्राष्ट्रीयकरण के लिए **Intlayer** को कैसे एकीकृत किया जाए।
+**Intlayer** के साथ **Remix 3** ऐप में i18n सेट करें: लोकेल-अवेयर रूटिंग, टाइप-सेफ़ कंटेंट डिक्लेरेशन और सर्वर पर रेंडर होने वाले JSX घटक, Node.js, Bun, Deno और Cloudflare Workers पर।
 
 ## Remix 3 क्या है?
 
-**Remix 3** पूरी तरह से वेब मानकों पर निर्मित, **एक कंपोज़ेबल, रनटाइम-अज्ञेयवादी वेब फ्रेमवर्क** की ओर एक मौलिक वास्तुकला परिवर्तन का प्रतिनिधित्व करता है। विशिष्ट बंडलर्स या मालिकाना सर्वर एपीआई से जुड़े होने के बजाय, Remix 3 को एकल-उद्देश्यीय, कंपोज़ेबल पैकेजों के रूप में वितरित किया जाता है:
+**Remix 3** एक **कंपोज़ेबल, रनटाइम-स्वतंत्र वेब फ़्रेमवर्क है जो पूरी तरह वेब मानकों पर बना है**। यह किसी बंडलर या मालिकाना सर्वर API से बंधा नहीं है और एक-उद्देश्य वाले पैकेजों के रूप में आता है:
 
 - **`remix/fetch-router`** (या `remix/router`): Fetch API (`Request` और `Response`) पर निर्मित हल्का, मानक-अनुरूप रूटिंग।
 - **`remix/component`**: एक JSX घटक मॉडल (`jsxImportSource: "remix/component"`). एक घटक एक सेटअप फ़ंक्शन है जो एक रेंडर फ़ंक्शन लौटाता है, इसलिए यह React जैसा दिखता है लेकिन स्थिति को सामान्य JavaScript क्लोजर में रखता है।
@@ -46,7 +46,7 @@ author: aymericzip
 - **`remix/node-fetch-server`**: Bun, Deno और एज रनटाइम के मूल समर्थन के साथ Node.js के लिए सर्वर एडेप्टर।
 - **`remix/cookie`**: क्रिप्टोग्राफ़िक रूप से सुरक्षित कुकी पार्सिंग और क्रमांकन।
 
-**Intlayer** और **`remix-intlayer`** पैकेज (एक लोकेल मिडलवेयर और Remix अनुरोध संदर्भ से बंधे `react-intlayer` के समान `useIntlayer` / `useDictionary` / `useLocale` हुक्स) के साथ संयुक्त, आपको एक संपूर्ण अंतर्राष्ट्रीयकरण प्रणाली मिलती है जो संकलन-समय सुरक्षा, स्वचालित AI अनुवाद, शून्य-ओवरहेड सर्वर रेंडरिंग और सहज लोकेल रूटिंग प्रदान करती है।
+**`remix-intlayer`** एक लोकेल मिडलवेयर और `react-intlayer` के `useIntlayer` / `useDictionary` / `useLocale` हुक्स जोड़ता है, जो Remix अनुरोध संदर्भ से बंधे होते हैं। **Intlayer** के साथ आपको संकलन-समय सुरक्षा, स्वचालित AI अनुवाद, शून्य-ओवरहेड सर्वर रेंडरिंग और लोकेल रूटिंग मिलती है।
 
 ## सामग्री तालिका
 
@@ -54,32 +54,36 @@ author: aymericzip
 
 ## विकल्पों के बजाय Intlayer क्यों चुनें?
 
-`i18next` या पारंपरिक अनुवाद लोडरों की तुलना में, Intlayer आधुनिक वेब आर्किटेक्चर के लिए अनुकूलित एक एकीकृत डेवलपर अनुभव प्रदान करता है:
+`i18next` या कस्टम अनुवाद लोडर की तुलना में Intlayer देता है:
 
 <AccordionGroup>
 <Accordion header="पूर्ण Remix 3 और वेब मानक कवरेज">
 
-Intlayer को वेब मानकों (`Request`, `Response`, `Headers`, और `URL`) के साथ सहजता से काम करने के लिए बनाया गया है। `remix-intlayer` एक हल्के मिडलवेयर के रूप में Remix 3 के Fetch राउटर में प्लग करता है, URL पथों, कुकीज़ या `Accept-Language` हेडर से लोकेल निकालता है और इसे अनुरोध के बाकी हिस्सों, हैंडलर, दृश्यों और `remix/component` घटकों को बिना किसी तर्क के पास किए प्रदर्शित करता है।
+`remix-intlayer` वेब मानकों (`Request`, `Response`, `Headers`, `URL`) पर बने मिडलवेयर के रूप में Remix 3 के Fetch राउटर में जुड़ता है। यह URL पथ, कुकीज़ या `Accept-Language` हेडर से लोकेल पढ़ता है और उसे हैंडलर, व्यू और `remix/component` घटकों को देता है, बिना इसे इधर-उधर पास किए या आपको किसी रनटाइम में बाँधे।
 
 </Accordion>
 <Accordion header="टाइप-सुरक्षित सामग्री घोषणाएं">
 
-ढीली JSON कुंजियों और रनटाइम पर लापता-कुंजी क्रैश को अलविदा कहें। Intlayer सभी घोषित भाषाओं में TypeScript जांच लागू करता है, यदि कोई अनुवाद गायब या अमान्य है तो आपको निर्माण के समय ही चेतावनी देता है।
+न ढीली JSON कुंजियाँ, न रनटाइम पर गायब कुंजी से क्रैश। TypeScript हर घोषित लोकेल की जाँच करता है और अनुवाद गायब या अमान्य होने पर बिल्ड के समय चेतावनी देता है।
+
+![home.content.ts में TypeScript त्रुटि: en अनुवाद गायब है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="सर्वर पर शून्य बंडल ओवरहेड">
 
-Remix 3 सर्वर पर JSX घटकों को रेंडर करता है और HTML को क्लाइंट पर स्ट्रीम करता है। अनुरोधित भाषा के लिए केवल हल किया गया टेक्स्ट आउटपुट स्ट्रीम में जाता है। जब तक किसी घटक को स्पष्ट रूप से `clientEntry` के रूप में चिह्नित न किया गया हो, किसी क्लाइंट हाइड्रेशन बंडल या भारी अनुवाद कैटलॉग की आवश्यकता नहीं होती है।
+Remix 3 सर्वर पर JSX रेंडर करता है और HTML स्ट्रीम करता है, इसलिए आउटपुट में केवल अनुरोधित लोकेल का टेक्स्ट पहुँचता है। जब तक किसी घटक को `clientEntry` चिह्नित न किया जाए, हाइड्रेशन बंडल या अनुवाद कैटलॉग की ज़रूरत नहीं।
 
 </Accordion>
 <Accordion header="AI एजेंट और स्वचालन तैयार">
 
-Intlayer सामग्री घोषणाओं (`.content.ts`) को आपके रूट लॉजिक के साथ रखता है, जिससे बड़े भाषा मॉडल (LLMs) के लिए आवश्यक टोकन संदर्भ कम हो जाता है। `intlayer fill` और `intlayer test` जैसे अंतर्निहित CLI कमांड आपको अपने स्वयं के AI प्रदाता की लागत पर CI/CD पाइपलाइनों में अनुवाद को स्वचालित करने देते हैं।
+कंटेंट डिक्लेरेशन (`.content.ts`) आपके रूट लॉजिक के पास रहते हैं, जिससे बड़े भाषा मॉडल (LLM) को कम संदर्भ चाहिए। `intlayer fill` और `intlayer test` आपके अपने AI प्रदाता की लागत पर CI/CD में अनुवाद स्वचालित करते हैं।
 
 </Accordion>
 <Accordion header="दृश्य संपादक और Intlayer Studio">
 
-कोड-प्रथम वर्कफ़्लो से परे, Intlayer एक स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) और एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) प्रदान करता है, जिससे गैर-तकनीकी संपादकों और अनुवादकों को कोड को फिर से तैनात किए बिना सामग्री को अपडेट करने की अनुमति मिलती है।
+स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) से गैर-तकनीकी संपादक, अनुवादक और कॉपीराइटर कोड को फिर से तैनात किए बिना सामग्री अपडेट कर सकते हैं।
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -122,19 +126,19 @@ GitHub पर [एप्लिकेशन टेम्पलेट](https://git
 अपने पसंदीदा पैकेज मैनेजर का उपयोग करके `intlayer`, `remix-intlayer` और `remix` (संस्करण 3) स्थापित करें:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: मुख्य अंतर्राष्ट्रीयकरण इंजन जो कॉन्फ़िगरेशन प्रबंधन, शब्दकोश घोषणा (`t()`, `Dictionary`), CLI उपकरण और रनटाइम दुभाषिया प्रदान करता है।
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### आर्किटेक्चर
 
-इस आर्किटेक्चर में, `remix-intlayer` का `intlayer()` मिडलवेयर `render()` मिडलवेयर से पहले `createRouter()` में पंजीकृत होता है। यह राउटर मिलान से पहले लोकेल प्रीफ़िक्स को हटा देता है, जिससे रूट्स को बिना किसी `:locale` सेगमेंट के `src/routes.ts` में एक बार घोषित किया जाता है, और यह शेष अनुरोध को एक `AsyncLocalStorage` स्कोप के अंदर चलाता है, जिससे `useIntlayer` / `useLocale` रूट हैंडलर्स और `remix/component` व्यूज़ में बिना किसी तर्क के लोकेल पढ़ सकते हैं। कंटेंट घोषणाएं `src/` में आपके व्यूज़ के साथ रखी जाती हैं:
+`intlayer()` को `createRouter()` में `render()` से पहले रजिस्टर किया जाता है। यह राउटर के मिलान से पहले लोकेल प्रीफ़िक्स हटा देता है, इसलिए `src/routes.ts` हर रूट को बिना `:locale` सेगमेंट के एक बार घोषित करता है। अनुरोध का बाकी हिस्सा `AsyncLocalStorage` दायरे में चलता है, इसलिए `useIntlayer` / `useLocale` बिना तर्क के लोकेल पढ़ते हैं। कंटेंट डिक्लेरेशन `src/` में आपके व्यू के पास रहते हैं:
 
 ```bash
 .
@@ -251,6 +255,8 @@ export default homeContent;
 
 - [सामग्री घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="Intlayer शब्दकोश बनाएँ">
 
@@ -279,13 +285,13 @@ bun x intlayer build
 
 Remix 3 `createRouter({ middleware: [...] })` के माध्यम से एक कंपोजेबल मिडलवेयर पाइपलाइन प्रदान करता है।
 
-`remix-intlayer` `intlayer()` मिडलवेयर प्रदान करता है। प्रत्येक आने वाले अनुरोध के लिए यह निम्न का उपयोग करके लोकेल को हल करता है:
+`remix-intlayer` `intlayer()` मिडलवेयर देता है, जो `next-intlayer` और `vite-intlayer` प्रॉक्सी का Remix समकक्ष है। हर आने वाले अनुरोध के लिए यह:
 
-1. `no-prefix` को छोड़कर प्रत्येक रूटिंग मोड में URL: पथ उपसर्ग (उदा. `/hi` या `/en`) या `?locale=` खोज पैरामीटर।
-2. क्लाइंट द्वारा सहेजा गया लोकेल: स्टोरेज कुकी (`INTLAYER_LOCALE`) या कस्टम हेडर (`x-intlayer-locale`)।
-3. मानक `Accept-Language` वार्ता, आपके कॉन्फ़िगर किए गए `defaultLocale` पर वापस आना।
+1. `routing.mode` (डिफ़ॉल्ट `prefix-no-default`) के अनुसार **लोकेल को रूट करता है**। बिना लोकेल प्रीफ़िक्स वाला URL पहचाने गए लोकेल (स्टोरेज कुकी `INTLAYER_LOCALE` या कस्टम हेडर `x-intlayer-locale`, फिर मानक `Accept-Language` नेगोशिएशन, फिर आपका `defaultLocale`) के स्थानीयकृत URL पर रीडायरेक्ट होता है, जब तक उस लोकेल को प्रीफ़िक्स की ज़रूरत न हो। `/fr/about` जैसा प्रीफ़िक्स वाला URL फ़्रेंच में **`/about` रूट से** सर्व होता है, `/en/about` को `/about` पर रीडायरेक्ट किया जाता है, और `routing.rewrite` नियम दोनों दिशाओं में लागू होते हैं (`/fr/about` → `/fr/a-propos`)। `search-params` मोड में URL लोकेल को `?locale=` के रूप में रखता है। स्टैटिक एसेट और, `routing.domains` सेटअप में, लोकेल डोमेन अन्य इंटीग्रेशन की तरह संभाले जाते हैं।
+2. **लोकेल हल करता है** और उसे Remix अनुरोध संदर्भ में `locale`, `defaultLocale` और `availableLocales` के साथ `context.intlayer` (या `context.get(Intlayer)`) के रूप में रखता है।
+3. कॉन्फ़िगर की गई कुकी / हेडर से **लोकेल को बनाए रखता है**, ताकि अगले अनुरोध वही लोकेल हल करें।
 
-परिणाम को Remix अनुरोध संदर्भ में `locale`, `defaultLocale` और `availableLocales` के साथ `context.intlayer` (या `context.get(Intlayer)`) के रूप में संग्रहीत किया जाता है। मिडलवेयर तब उस संदर्भ से बंधे `AsyncLocalStorage` दायरे के अंदर शेष अनुरोध को चलाता है, जिससे पैकेज के हुक्स बिना किसी तर्क के लोकेल को पढ़ सकते हैं, चाहे वह रूट हैंडलर, दृश्य या `remix/component` घटक हों:
+इसलिए हर रूटिंग मोड में रूट बिना `:locale` सेगमेंट के एक बार घोषित होते हैं। अनुरोध का बाकी हिस्सा अनुरोध संदर्भ से बंधे `AsyncLocalStorage` दायरे में चलता है, इसलिए हुक्स रूट हैंडलर, व्यू और `remix/component` घटकों में बिना तर्क के लोकेल पढ़ते हैं:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -304,25 +310,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="टाइप-सुरक्षित रूट्स परिभाषित करें">
 
-`remix/routes` से `route()` का उपयोग करके अपने एप्लिकेशन रूट्स को परिभाषित करें:
+`remix/routes` के `route()` से अपने एप्लिकेशन रूट परिभाषित करें। उन्हें बिना लोकेल सेगमेंट के एक बार घोषित करें। मिडलवेयर इन्हीं से हर भाषा सर्व करता है:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // डिफ़ॉल्ट भाषा रूट
   home: "/",
-
-  // गतिशील :locale खंड के साथ स्थानीयकृत रूट
-  localizedHome: "/:locale",
 });
 ```
 
-`route()` का उपयोग करने से आपको अपने पूरे एप्लिकेशन में टाइप-सुरक्षित URL जनरेशन मिलता है:
+`route()` पूरे एप्लिकेशन में टाइप-सेफ़ URL जनरेशन देता है, और `getLocalizedPath` उन पर रूटिंग मोड लागू करता है:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "hi" }); // "/hi"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -359,17 +364,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-फिर होम पेज बनाएं। यह `useIntlayer` के साथ स्थानीयकृत शब्दकोश पढ़ता है और एक भाषा स्विचर प्रस्तुत करता है:
+फिर होम पेज बनाएं। यह `useIntlayer` से स्थानीयकृत शब्दकोश पढ़ता है और `pathname` prop से भाषा स्विचर रेंडर करता है, जिसे राउटर चरण 8 में पास करता है:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -413,7 +419,6 @@ export const HomePage = () => () => {
 Intlayer मिडलवेयर के आगे `remix/middleware/render` से `render()` मिडलवेयर जोड़ें। यह प्रत्येक अनुरोध पर `context.render(node, init)` स्थापित करता है, जो JSX ट्री को HTML `Response` में स्ट्रीम करता है (शुरुआत में `<!DOCTYPE html>` जोड़ता है और `Content-Type` हेडर सेट करता है):
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -425,20 +430,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -456,13 +452,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`सर्वर http://localhost:${PORT} पर चल रहा है`);
-});
+  server.listen(PORT, () => {
+    console.log(`सर्वर http://localhost:${PORT} पर चल रहा है`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers
 export default {
@@ -611,4 +609,4 @@ JSX को `remix/component` रनटाइम पर इंगित करे
 
 ## निष्कर्ष
 
-Remix 3 और Intlayer के साथ, आपके पास एक सुव्यवस्थित, पूरी तरह से टाइप किया हुआ और रनटाइम-पोर्टेबल स्टैक है जो खुले वेब मानकों का पालन करता है। आपका एप्लिकेशन साधारण स्थानीयकृत मार्केटिंग पेजों से लेकर विश्व स्तर पर वितरित और एज पर रेंडर की जाने वाली सेवाओं तक सहजता से विस्तार कर सकता है।
+Remix 3 और Intlayer आपको खुले वेब मानकों पर बना हल्का, पूरी तरह टाइप्ड और रनटाइम-पोर्टेबल स्टैक देते हैं, स्थानीयकृत मार्केटिंग पेजों से लेकर वैश्विक रूप से वितरित, एज पर रेंडर होने वाली सेवाओं तक।

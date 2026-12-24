@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "כיצד Intlayer פועל: סקירת ארכיטקטורה"
 description: למדו כיצד Intlayer פועל מבפנים. הבינו את הארכיטקטורה והרכיבים שהופכים את Intlayer לחזק ועוצמתי.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## סקירה כללית
 
-הרעיון המרכזי העומד מאחורי Intlayer הוא אימוץ ניהול תוכן לפי רכיב (per-component). הרעיון מאחורי Intlayer הוא לאפשר לכם להצהיר על התוכן שלכם בכל מקום בבסיס הקוד, למשל באותה התיקייה של הרכיב שלכם.
+Intlayer מנהל תוכן ברמת הרכיב: אפשר להצהיר עליו בכל מקום בבסיס הקוד, למשל ליד הרכיב שמשתמש בו.
 
 ```bash
 .
@@ -48,40 +48,39 @@ author: aymericzip
         └── index.tsx
 ```
 
-לשם כך, תפקידו של Intlayer הוא לאתר את כל `קובצי הצהרת התוכן` (content declaration files), בכל הפורמטים השונים הקיימים בפרויקט שלכם, ולאחר מכן לייצר מהם את ה-`dictionaries` (מילונים).
+Intlayer מאתר את כל `קבצי הצהרת התוכן` שלכם, בכל פורמט, ומייצר מהם `מילונים`. זה קורה בשני שלבים:
 
-לפיכך, ישנם שני שלבים עיקריים:
+- שלב ה-build
+- שלב הפענוח
 
-- שלב הבנייה (Build step)
-- שלב הפיענוח (Interpretation step)
+![תהליך ה-build של Intlayer: קבצי התוכן מקומפלים לתיקיית .intlayer, שהאפליקציה קוראת באמצעות useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
 
 ### שלב בניית המילונים
 
-שלב הבנייה יכול להתבצע בשלוש דרכים:
+אפשר להריץ את ה-build בשלוש דרכים:
 
-- באמצעות ה-CLI עם `npx intlayer build`
-- באמצעות [תוסף vscode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
-- באמצעות תוספי אפליקציה כגון חבילת [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/exports.md), או המקבילים שלהם עבור [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md). בעת שימוש באחד מתוספים אלו, Intlayer יבנה אוטומטית את המילונים שלכם בעת הפעלת האפליקציה (בפיתוח - dev) או בבנייתה (בייצור - prod).
+- ה-CLI, עם `npx intlayer build`
+- [תוסף VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
+- plugin לאפליקציה כמו [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/exports.md), או המקביל שלו ל-[Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md). הוא בונה את המילונים כשהאפליקציה עולה (dev) או נבנית (prod).
 
-1. הצהרת קובצי תוכן
-   - קובצי תוכן יכולים להיות מוגדרים במגוון פורמטים, כגון TypeScript, ECMAScript, CommonJS, או JSON.
-   - קובצי תוכן יכולים להיות מוגדרים בכל מקום בפרויקט, מה שמאפשר תחזוקה טובה יותר ומדרגיות (scalability). חשוב להקפיד על מוסכמות סיומת הקבצים עבור קובצי תוכן. סיומת זו היא כברירת מחדל `*.content.{js|cjs|mjs|ts|tsx|json}`, אך ניתן לשנותה ב[קובץ ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+1. הצהרה על קבצי תוכן
+   - הפורמטים כוללים TypeScript, JavaScript (ESM או CommonJS), JSON, YAML ו-Markdown.
+   - הקבצים יכולים להיות בכל מקום בפרויקט. כברירת מחדל שמם `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`. [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) ב[קובץ ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) משנים אילו קבצים נקראים.
 
-2. יצירת `dictionaries` (מילונים)
-   - מילונים נוצרים מתוך קובצי התוכן. כברירת מחדל, מילוני Intlayer נוצרים בתיקיית `.intlayer/dictionaries` של הפרויקט.
-   - מילונים אלו נוצרים בפורמטים שונים כדי להתאים לכל הצרכים ולמקסם את ביצועי האפליקציה.
+2. יצירת `מילונים`
+   - המילונים נוצרים מקבצי התוכן, כברירת מחדל ב-`.intlayer/dictionary`.
+   - הם מופקים בכמה פורמטים כדי לכסות כל צורך ולשפר ביצועים.
 
-3. יצירת טיפוסי מילון (Dictionary types)
+3. יצירת טיפוסי מילונים
 
-על סמך ה-`dictionaries` שלכם, Intlayer מייצר טיפוסים כדי להפוך אותם לשימושיים ובטוחים באפליקציה שלכם.
+מהמילונים שלכם Intlayer מייצר טיפוסים כדי שהאפליקציה תוכל להשתמש בהם.
 
-- טיפוסי מילון נוצרים מתוך `קובצי הצהרת התוכן` של Intlayer. כברירת מחדל, טיפוסי מילון של Intlayer נוצרים בתיקיית `.intlayer/types` של הפרויקט.
-- ה-[module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) של Intlayer הוא מאפיין של TypeScript המאפשר להגדיר טיפוסים נוספים עבור Intlayer. הדבר מקל על חוויית הפיתוח על ידי הצעת ארגומנטים זמינים או ארגומנטים נדרשים.
-  בין הטיפוסים שנוצרו, טיפוסי מילון של Intlayer או אף טיפוסי תצורת שפות מתווספים לקובץ `types/intlayer.d.ts`, ומשמשים חבילות אחרות. לשם כך, יש צורך שקובץ `tsconfig.json` יוגדר לכלול את תיקיית `types` של הפרויקט.
+- הטיפוסים נוצרים מ`קבצי הצהרת התוכן` שלכם ונכתבים כברירת מחדל ל-`.intlayer/types`.
+- [Module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), תכונה של TypeScript, מאפשרת ל-Intlayer להרחיב את הטיפוסים שלו, כך שהעורך מציע ארגומנטים זמינים ונדרשים. טיפוסי המילונים וטיפוסי הגדרות השפה נכנסים ל-`types/intlayer.d.ts`, שחבילות אחרות משתמשות בו. ה-`tsconfig.json` שלכם חייב לכלול את התיקייה `.intlayer/types`.
 
 ### שלב פענוח המילונים
 
-בשימוש ב-Intlayer, תיגשו לתוכן שלכם באפליקציה באמצעות ה-hook‏ `useIntlayer`.
+באפליקציה, קראו את התוכן באמצעות ה-hook‏ `useIntlayer`.
 
 ```tsx
 const MyComponent = () => {
@@ -90,57 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-ה-hook מנהל את זיהוי השפה (locale detection) עבורכם ומחזיר את התוכן עבור השפה הנוכחית. באמצעות hook זה, תוכלו גם לפענח markdown, לנהל ריבוי (pluralization) ועוד.
+ה-hook מזהה את השפה ומחזיר את התוכן המתאים. הוא גם מפענח markdown, מטפל בצורות רבים ועוד.
 
-> כדי לראות את כל התכונות של Intlayer, תוכלו לקרוא את [תיעוד המילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
+> לכל התכונות של Intlayer, קראו את [תיעוד המילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 
 - [תיעוד מילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 ## תוכן מרוחק (Distant content)
 
-Intlayer מאפשר לכם להצהיר על תוכן מקומית, ולאחר מכן לייצא אותו ל-Studio כדי להפוך אותו לנגיש לעריכה על ידי צוות שאינו טכני.
+אפשר להצהיר על תוכן באופן מקומי ואז לייצא אותו ל-Studio, כדי שהצוות הלא טכני יוכל לערוך אותו.
 
-כך תוכלו לבצע push ו-pull של תוכן מה-Studio לאפליקציה שלכם, באופן דומה לפעולות שאתם מבצעים עם Git עבור הקוד שלכם.
+אתם עושים push ו-pull לתוכן בין Studio לאפליקציה, כמו עם Git לקוד.
 
-עבור מילונים מוחצנים המשתמשים ב-Studio,‏ Intlayer מבצע פעולת fetch פשוטה כדי לשלוף מילונים מרוחקים וממזג אותם עם המקומיים שלכם. אם מוגדר בפרויקט שלכם, Intlayer ינהל אוטומטית את שליפת התוכן מה-Studio בעת הפעלת האפליקציה (בפיתוח) או בבנייתה (בייצור).
+עבור מילונים שהוצאו ל-Studio, ‏Intlayer מביא את המילונים המרוחקים וממזג אותם עם המקומיים. אם הפרויקט מוגדר לכך, זה קורה כשהאפליקציה עולה (dev) או נבנית (prod).
 
 ## עורך ויזואלי (Visual editor)
 
-Intlayer מספק בנוסף עורך ויזואלי המאפשר לכם לערוך את התוכן שלכם באופן חזותי. [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) זה זמין בחבילה החיצונית `intlayer-editor`.
+[העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), שמגיע בחבילה הנפרדת `intlayer-editor`, מאפשר לערוך תוכן באופן חזותי.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
 ![עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- השרת הוא אפליקציית Express פשוטה שמאזינה לבקשות מהלקוח ושולפת את תוכן האפליקציה שלכם, כגון ה-`dictionaries` והתצורה, כדי להנגישם בצד הלקוח.
-- מצד שני, הלקוח הוא אפליקציית React המשמשת לאינטראקציה עם התוכן שלכם באמצעות ממשק ויזואלי.
+- השרת הוא אפליקציית Fastify. הוא עונה לבקשות הלקוח ומנגיש בצד הלקוח את תוכן האפליקציה (`dictionaries` והגדרות).
+- הלקוח הוא אפליקציית Preact שמאפשרת לעבוד עם התוכן בממשק חזותי.
 
-כאשר אתם קוראים לתוכן שלכם באמצעות `useIntlayer` והעורך מופעל, הוא עוטף אוטומטית את המחרוזות שלכם באובייקט Proxy בשם `IntlayerNode`. צומת זה משתמש ב-`window.postMessage` כדי לתקשר עם iframe עטוף המכיל את ממשק העורך הוויזואלי.
-בצד העורך, העורך מאזין להודעות אלו ומדמה אינטראקציה אמיתית עם התוכן שלכם, מה שמאפשר לכם לערוך טקסט ישירות בהקשר של האפליקציה שלכם.
+כשהעורך מופעל, `useIntlayer` עוטף כל מחרוזת ב-`IntlayerNode`. הוא מתקשר דרך `window.postMessage` עם העורך הוויזואלי, שמציג את האפליקציה שלכם בתוך iframe. העורך מאזין להודעות ומדמה אינטראקציה אמיתית עם התוכן, כך שאתם עורכים טקסט בהקשר של האפליקציה.
 
 ## אופטימיזציית בניית האפליקציה
 
-כדי לבצע אופטימיזציה לגודל ה-bundle של האפליקציה שלכם, Intlayer מספק שני תוספים לייעול הבנייה: תוספי `@intlayer/babel` ו-`@intlayer/swc`.
+שני plugins מקטינים את ה-bundle: ‏`@intlayer/babel` ו-`@intlayer/swc`.
 
-תוספי Babel ו-SWC פועלים על ידי ניתוח עץ התחביר המופשט (AST) של האפליקציה שלכם כדי להחליף קריאות לפונקציות של Intlayer בקוד מותאם וממוטב. תהליך זה הופך את ה-bundle הסופי שלכם לקל יותר בייצור על ידי הבטחה שרק המילונים שנמצאים בשימוש בפועל ייובאו, תוך אופטימיזציה של פיצול מקטעים (chunking) והקטנת גודל ה-bundle.
+הם מנתחים את ה-Abstract Syntax Tree (AST) של האפליקציה ומחליפים קריאות לפונקציות Intlayer בקוד מותאם. כך ה-bundle של production מייבא רק את המילונים שבשימוש, עם chunking טוב יותר.
 
-במצב פיתוח, Intlayer משתמש בייבוא סטטי מרכזי עבור מילונים כדי לפשט את חוויית הפיתוח.
+בסביבת פיתוח, Intlayer מייבא את המילונים באופן סטטי ממקום מרכזי, מה ששומר על חוויית פיתוח פשוטה.
 
-על ידי הפעלת האפשרות `importMode = "dynamic"` בהגדרות `dictionary` בתוך [קובץ ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) שלכם, Intlayer ישתמש בייבוא דינמי לטעינת המילונים. אפשרות זו מושבתת כברירת מחדל כדי למנוע עיבוד אסינכרוני בעת רינדור האפליקציה.
+הגדירו `importMode = "dynamic"` בחלק `dictionary` של [ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) כדי לטעון מילונים ב-import דינמי. האפשרות כבויה כברירת מחדל, כדי להימנע מעיבוד אסינכרוני בזמן הרינדור.
 
 - [קובץ ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
-> `@intlayer/babel` זמין כברירת מחדל בחבילת `vite-intlayer`.
+> `@intlayer/babel` זמין כברירת מחדל ב-`vite-intlayer`.
 
-> `@intlayer/swc` אינו מותקן כברירת מחדל בחבילת `next-intlayer` מכיוון שתוספי SWC עדיין ניסיוניים ב-Next.js.
+> `@intlayer/swc` אינו מותקן כברירת מחדל עם `next-intlayer`, כי plugins של SWC עדיין ניסיוניים ב-Next.js.
 
-כדי לראות כיצד להגדיר את בניית האפליקציה שלכם, תוכלו לקרוא את [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+להגדרת ה-build, ראו את [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 ## חבילות (Packages)
 
-Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד מוגדר בתהליך התרגום. להלן ייצוג גרפי של מבנה החבילות:
+Intlayer מורכב מכמה חבילות, ולכל אחת תפקיד בתהליך התרגום. זהו ייצוג גרפי של החבילות:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -442,12 +440,11 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-חבילת `intlayer-editor` משמשת להפעלת העורך הוויזואלי. חבילה זו, שהיא אופציונלית, ניתנת להתקנה באפליקציות ותשמש את חבילת `react-intlayer`.
-היא מורכבת משני חלקים: השרת והלקוח.
+החבילה האופציונלית `intlayer-editor` מפעילה את העורך הוויזואלי, למשל עם `react-intlayer`. יש בה שני חלקים: שרת ולקוח.
 
-הלקוח מכיל רכיבי ממשק משתמש (UI) שישמשו את `react-intlayer`.
+הלקוח הוא ממשק העורך, שאליו האפליקציה מתחברת.
 
-השרת, המבוסס על Express, משמש לקבלת בקשות העורך הוויזואלי ולניהול או עדכון קובצי תוכן.
+השרת, שמבוסס על Fastify, מקבל את בקשות העורך ומנהל או משנה קבצי תוכן.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -533,8 +530,9 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 </Question>
 <Question title="האם ניתן לשמור על קובצי תרגום ה-JSON הקיימים שלי?">
 
-כן. ה-[תוסף לסנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) שומר על קובצי ה-`/messages/{locale}/{namespace}.json` שלכם כמקור האמת ומייצר מהם מילוני Intlayer, בשני הכיוונים. [תוסף לסנכרון PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md) עושה את אותו הדבר עבור קטלוגי gettext, ו-[קבצים לפי שפה (per locale files)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) מאפשרים לפצל תוכן לפי שפה במקום לקבץ את כל השפות בקובץ יחיד.
+כן. הצהירו עליהם עם [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md), וקבצי `/messages/{locale}/{namespace}.json` שלכם יישארו מקור האמת. [plugin סנכרון ה-JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) ו[plugin סנכרון ה-PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md) לקטלוגי gettext עדיין עובדים, אבל הוצאו משימוש ב-v10. [קבצים לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) מאפשרים לפצל תוכן לפי שפה במקום לקבץ שפות בקובץ אחד.
 
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [תוסף לסנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
 - [תוסף לסנכרון PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)
 - [קבצים לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md)
@@ -569,7 +567,7 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 </Question>
 <Question title="כיצד נקבעת השפה הפעילה?">
 
-מהמקורות המפורטים ב-`routing.storage`, לפי הסדר: קידומת ה-URL כאשר `routing.mode` משתמש באחת, לאחר מכן cookie, לאחר מכן כותרת `Accept-Language`, ולבסוף שפת ברירת המחדל שלכם. שפה שהמשתמש בוחר במפורש נשמרת, כך שהיא שורדת את הביקור הבא. עיינו ב[מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+קודם קידומת ה-URL, כאשר `routing.mode` משתמש באחת. אחריה השפה השמורה במקורות של `routing.storage` (cookie כברירת מחדל), אחריה כותרת `Accept-Language`, ולבסוף שפת ברירת המחדל שלכם. שפה שהמשתמש בוחר במפורש נשמרת, כך שהיא שורדת את הביקור הבא. עיינו ב[מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 

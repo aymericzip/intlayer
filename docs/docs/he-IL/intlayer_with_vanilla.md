@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "בינאום (i18n) ב-Vanilla JS - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-JavaScript טהור ללא framework: תרגמו דף HTML סטטי, החליפו שפות ושמרו על תוכן בעל טיפוסיות חזקה."
@@ -64,27 +64,27 @@ author: aymericzip
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מובילים כמו `i18next` או `i18n.js`,‏ Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`i18next` או `i18n.js`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור Vanilla JS">
 
-Intlayer מותאם לפעול בצורה מושלמת עם Vanilla JavaScript על ידי הצעת **ניהול תוכן בלתי תלוי ב-framework**, **תמיכה ב-TypeScript**, וכל התכונות הנדרשות להרחבת הבינאום (i18n).
+**ניהול תוכן שאינו תלוי ב-framework**, **תמיכה ב-TypeScript** ומה שצריך כדי להרחיב את הבינאום (i18n) ב-JavaScript טהור.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייע **להפחית את גודל החבילה והדפים שלכם בעד 50%**.
+במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש.
 
 </Accordion>
 <Accordion header="תחזוקתיות (Maintainability)">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות רחבות היקף. תוכלו לשכפל או למחוק תיקיית פיצ'ר בודדת ללא הנטל המחשבתי של סקירת כל קוד התוכן שלכם. בנוסף, Intlayer בעל **טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלכם.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני בינה מלאכותית (AI Agents)">
 
-הצבת תוכן בסמיכות לקוד (co-locating) **מפחיתה את ההקשר (context) הנדרש** על ידי מודלי שפה גדולים (LLMs).‏ Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -93,19 +93,19 @@ Intlayer מותאם לפעול בצורה מושלמת עם Vanilla JavaScript �
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה לתרגום ב-CI/CD pipeline שלכם באמצעות ה-LLM לבחירתכם בעלות של ספק ה-AI שלכם. Intlayer מציע גם **קומפיילר** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול להוביל לבעיות ביצועים וריאקטיביות. Intlayer מבצע אופטימיזציה לטעינת התוכן שלכם בזמן הבנייה (build time).
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="סקלביליות עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן מקומית ו/או מרחוק.
+מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -121,51 +121,63 @@ Intlayer מותאם לפעול בצורה מושלמת עם Vanilla JavaScript �
 התקינו את החבילות הנדרשות באמצעות npm:
 
 ```bash packageManager="npm"
-# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
-# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
-npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+npm install intlayer vanilla-intlayer
 
 # אתחול intlayer עם קובץ הגדרות
 npx intlayer init --no-gitignore
 
 # בניית המילונים
 npx intlayer build
+
+# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
+# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
+# הריצו שוב אחרי כל שינוי בתוכן
+npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="pnpm"
-# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
-# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
-pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+pnpm add intlayer vanilla-intlayer
 
 # אתחול intlayer עם קובץ הגדרות
 pnpm intlayer init --no-gitignore
 
 # בניית המילונים
 pnpm intlayer build
+
+# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
+# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
+# הריצו שוב אחרי כל שינוי בתוכן
+pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="yarn"
-# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
-# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
-yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+yarn add intlayer vanilla-intlayer
 
 # אתחול קובץ הגדרות intlayer, הגדרת TypeScript אם קיימת, משתני סביבה
 yarn intlayer init --no-gitignore
 
 # בניית המילונים
 yarn intlayer build
+
+# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
+# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
+# הריצו שוב אחרי כל שינוי בתוכן
+yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="bun"
-# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
-# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
-bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+bun add intlayer vanilla-intlayer
 
 # אתחול intlayer עם קובץ הגדרות
 bun x intlayer init --no-gitignore
 
 # בניית המילונים
 bun x intlayer build
+
+# יצירת חבילת standalone של intlayer ו-vanilla-intlayer
+# קובץ זה ייובא לתוך קובץ ה-HTML שלכם
+# הריצו שוב אחרי כל שינוי בתוכן
+bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 - **intlayer**
@@ -174,7 +186,7 @@ bun x intlayer build
 - **vanilla-intlayer**
   החבילה שמשלבת את Intlayer עם אפליקציות JavaScript / TypeScript טהורות. היא מספקת singleton במודל pub/sub (`IntlayerClient`) ופונקציות עזר מבוססות callback (`useIntlayer`, `useLocale` וכו') כך שכל חלק באפליקציה שלכם יוכל להגיב לשינויי שפה מבלי להיות תלוי ב-framework ממשק משתמש.
 
-> ייצוא החבילה של ה-CLI עם `intlayer standalone` מייצר build מותאם על ידי ניקוי קוד שאינו בשימוש (tree-shaking) מחבילות, שפות ולוגיקה שאינה חיונית (כמו הפניות או קידומות) המוגדרות בהגדרות שלכם.
+> `intlayer standalone` מסיר באמצעות tree-shaking חבילות, שפות ולוגיקה (כמו הפניות או קידומות) שהתצורה שלכם לא משתמשת בהן.
 
 </Step>
 <Step number={2} title="הגדרת הפרויקט שלכם">
@@ -233,7 +245,7 @@ export default config;
     <!-- ייבוא החבילה -->
     <script src="./intlayer.js" defer></script>
     <!-- ייבוא הסקריפט הראשי שלכם -->
-    <script src="./src/main.js" defer></script>
+    <script src="./src/main.js" type="module"></script>
   </head>
   <body>
     <h1 id="title"></h1>
@@ -256,13 +268,15 @@ const { installIntlayer } = window.VanillaIntlayer;
 installIntlayer();
 ```
 
-אם ברצונכם להשתמש גם במרנדר ה-markdown, קראו ל-`installIntlayerMarkdown()`:
+תוכן `md()` מוצג ללא הגדרה: `toHTML()` מחזיר את ה-HTML שלו, ועבור תוכן אחר טקסט שעבר escaping. `installIntlayerMarkdown()`, שמגדיר רכיבים או renderer מותאמים אישית, מגיע מ-`vanilla-intlayer/markdown` ואינו חלק מהאובייקט הגלובלי `window.VanillaIntlayer`.
 
 ```javascript fileName="src/main.js"
-const { installIntlayer, installIntlayerMarkdown } = window.VanillaIntlayer;
+const { installIntlayer, useIntlayer } = window.VanillaIntlayer;
 
 installIntlayer();
-installIntlayerMarkdown();
+
+const content = useIntlayer("app");
+document.querySelector("h1").innerHTML = content.title.toHTML();
 ```
 
 </Step>
@@ -392,6 +406,9 @@ document.querySelector(".read-the-docs").textContent = String(
 const { getLocaleName } = window.Intlayer;
 const { useLocale } = window.VanillaIntlayer;
 
+// שימוש, בתוך src/main.js:
+// import { setupLocaleSwitcher } from "./locale-switcher.js";
+// setupLocaleSwitcher(document.body);
 export function setupLocaleSwitcher(container) {
   const { locale, availableLocales, setLocale, subscribe } = useLocale();
 
@@ -430,29 +447,37 @@ const { installIntlayer, useLocale } = window.VanillaIntlayer;
 
 installIntlayer();
 
-useLocale({
-  onLocaleChange: (locale) => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = getHTMLTextDir(locale);
-  },
-});
+const { locale, subscribe } = useLocale();
+
+const setHTMLAttributes = (currentLocale) => {
+  document.documentElement.lang = currentLocale;
+  document.documentElement.dir = getHTMLTextDir(currentLocale);
+};
+
+setHTMLAttributes(locale);
+subscribe(setHTMLAttributes);
 ```
 
 </Step>
 <Step number={9} title="טעינה עצלה (Lazy-load) של מילונים לפי שפה" isOptional={true}>
 
-אם ברצונכם לטעון מילונים בטעינה עצלה לפי שפה, תוכלו להשתמש ב-`useDictionaryDynamic`. זה שימושי אם אינכם רוצים לכלול את כל התרגומים בקובץ `intlayer.js` הראשוני.
+עם `dictionary.importMode: "dynamic"` ב-`intlayer.config.ts`, ה-build כותב קובץ JSON אחד לכל שפה, ו-`useDictionaryDynamic` טוען את הנוכחי לפי דרישה.
 
 ```javascript fileName="src/app.js"
 const { installIntlayer, useDictionaryDynamic } = window.VanillaIntlayer;
 
 installIntlayer();
 
-const unsubscribe = useDictionaryDynamic(
+const loadLocale = (locale) => () =>
+  import(`../.intlayer/dynamic_dictionary/json/app/${locale}.json`, {
+    with: { type: "json" },
+  }).then((module) => module.default);
+
+const { unsubscribe } = useDictionaryDynamic(
   {
-    en: () => import("../.intlayer/dictionaries/en/app.mjs"),
-    fr: () => import("../.intlayer/dictionaries/fr/app.mjs"),
-    es: () => import("../.intlayer/dictionaries/es/app.mjs"),
+    en: loadLocale("en"),
+    fr: loadLocale("fr"),
+    es: loadLocale("es"),
   },
   "app"
 ).onChange((content) => {
@@ -460,7 +485,7 @@ const unsubscribe = useDictionaryDynamic(
 });
 ```
 
-> הערה: `useDictionaryDynamic` דורש שהמילונים יהיו זמינים כקובצי ESM נפרדים. גישה זו משמשת בדרך כלל אם יש לכם שרת אינטרנט המגיש את המילונים.
+> הדפדפן מושך את הקבצים האלה, ולכן שרת האינטרנט שלכם חייב להגיש את התיקייה `.intlayer`.
 
 </Step>
 
@@ -492,6 +517,8 @@ const unsubscribe = useDictionaryDynamic(
 - **תצוגה מקדימה מוטמעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון פשוטים של תרגומים.
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 לפרטים נוספים על אופן השימוש בתוסף, עיינו ב-[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
@@ -499,6 +526,8 @@ const unsubscribe = useDictionaryDynamic(
 ### להעמיק עוד
 
 כדי להעמיק עוד, תוכלו להטמיע את [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -514,7 +543,7 @@ const unsubscribe = useDictionaryDynamic(
 </Question>
 <Question title="כמה משקל מוסיף i18n לדף שלי?">
 
-הרבה פחות מקטלוג בזמן ריצה, מכיוון שדף לעולם אינו מוריד שפה שהוא אינו מרנדר. התוכן מפוענח מתוך מילונים המקומפלים מראש, וטעינה עצלה לכל שפה שומרת על השפות האחרות מחוץ למטען הראשוני עד שהמבקר מבצע החלפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל החבילה והדף בעד 50%. ראו [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md), [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
+פחות מקטלוג שנטען בזמן ריצה. התוכן מגיע ממילונים שקומפלו מראש, ועם טעינה עצלה לכל שפה (שלב 9) הדף מוריד שפה נוספת רק כשהמבקר מחליף שפה. ראו [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md), [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
 - [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
@@ -523,7 +552,7 @@ const unsubscribe = useDictionaryDynamic(
 </Question>
 <Question title="האם אוכל להגר מ-i18next מבלי לכתוב מחדש את הסקריפטים שלי?">
 
-במידה רבה, כן. עקבו אחר [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md) כדי להעביר את התוכן. תוכלו גם להגר בהדרגה: [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) שומר על קטלוגי ה-JSON הקיימים שלכם כמקור האמת ומייצר מהם מילוני Intlayer, כך ששתי השכבות נשארות מסונכרנות בזמן שאתם מעבירים סקריפטים בזה אחר זה.
+במידה רבה, כן. עקבו אחר [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md) כדי להעביר את התוכן. תוכלו גם להגר בהדרגה: [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) שומר על קטלוגי ה-JSON הקיימים שלכם כמקור האמת ומייצר מהם מילוני Intlayer, כך ששתי השכבות נשארות מסונכרנות בזמן שאתם מעבירים מודולים בזה אחר זה.
 
 - [מדריך הגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md)
 - [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
@@ -578,14 +607,14 @@ const unsubscribe = useDictionaryDynamic(
 </Question>
 <Question title="כיצד מזוהה שפת המבקר?">
 
-מתוך המקורות המפורטים ב-`routing.storage`, בדרך כלל תחילה מקובץ cookie, לאחר מכן מכותרת ה-`Accept-Language`, עם חזרה לשפת ברירת המחדל שלכם כגיבוי. שפה שהמבקר בוחר במפורש נשמרת, כך שהיא נשארת בביקור הבא. ראו את [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+מהמקורות הרשומים ב-`routing.storage`, כמו cookie או `localStorage`, ובהיעדרם משפת ברירת המחדל. השפה שהמבקר בוחר נשמרת לביקור הבא. חבילת הדפדפן אינה קוראת את הכותרת `Accept-Language`, לשם כך נדרש שרת. ראו [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד לתמוך בשפות הנכתבות מימין לשמאל כמו ערבית או עברית?">
 
-שלב 8 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שתוכלו להגדיר את `lang` ו-`dir` באלמנט `html` מהשפה הפעילה ולאפשר למאפיינים הלוגיים של ה-CSS שלכם לבצע את השאר.
+שלב 8 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שתוכלו לקשור את `lang` ו-`dir` באלמנט השורש מהשפה הפעילה ולאפשר למאפיינים הלוגיים של ה-CSS שלכם לטפל בשאר.
 
 </Question>
 <Question title="האם מבקרים מורידים כל שפה?">

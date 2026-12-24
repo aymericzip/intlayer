@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vanilla JS i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en JavaScript puro, sin framework: traduce una página HTML estática, cambia de locale y mantén el contenido tipado."
@@ -64,27 +64,27 @@ author: aymericzip
 
 ## ¿Por qué Intlayer en lugar de alternativas?
 
-En comparación con soluciones principales como `i18next` o `i18n.js`, Intlayer es una solución que viene con optimizaciones integradas como:
+Lo que Intlayer hace de forma distinta a `i18next` o `i18n.js`:
 
 <AccordionGroup>
 <Accordion header="Soporte completo de Vanilla JS">
 
-Intlayer está optimizado para funcionar perfectamente con Vanilla JavaScript al ofrecer **administración de contenido independiente del marco**, **compatibilidad con TypeScript** y todas las funciones necesarias para escalar la internacionalización (i18n).
+**Gestión de contenido agnóstica al framework**, **soporte de TypeScript** y lo necesario para escalar la internacionalización (i18n) en JavaScript puro.
 
 </Accordion>
 <Accordion header="Tamaño del bundle">
 
-En lugar de cargar archivos JSON masivos en sus páginas, cargue solo el contenido necesario. Intlayer ayuda a **reducir el tamaño de su bundle y de sus páginas hasta en un 50%**.
+En lugar de cargar archivos JSON masivos en sus páginas, cargue solo el contenido necesario.
 
 </Accordion>
 <Accordion header="Mantenibilidad">
 
-Determinar el alcance del contenido de su aplicación **facilita el mantenimiento** para aplicaciones a gran escala. Puede duplicar o eliminar una sola carpeta de funciones sin la carga mental de revisar todo el código base de contenido. Además, Intlayer está **completamente escrito** para garantizar la precisión de su contenido.
+Cada funcionalidad guarda su contenido en su propia carpeta. Duplica o elimina la carpeta, y las traducciones van con ella. El contenido está tipado: una clave incorrecta aparece como error de tipo.
 
 </Accordion>
 <Accordion header="Agente de IA">
 
-La ubicación conjunta de contenido **reduce el contexto necesario** para los modelos de lenguajes grandes (LLM). Intlayer también viene con un conjunto de herramientas, como una **CLI** para comprobar si faltan traducciones,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)** y **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/agent_skills.md)**, para que la experiencia del desarrollador (DX) sea aún más fluida para los agentes de IA.
+Tu agente encuentra un componente y su texto uno al lado del otro, así que necesita menos contexto. La CLI detecta las traducciones que faltan, y estas herramientas dan al agente la documentación y los comandos:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)
@@ -93,19 +93,19 @@ La ubicación conjunta de contenido **reduce el contexto necesario** para los mo
 </Accordion>
 <Accordion header="Automatización">
 
-Utilice la automatización para traducir su canal de CI/CD utilizando el LLM de su elección al costo de su proveedor de IA. Intlayer también ofrece un **compilador** para automatizar la extracción de contenido, así como un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para ayudar a **traducir en segundo plano**.
+`intlayer fill` traduce el contenido que falta, también en tu CI/CD, con el LLM que elijas: solo pagas a tu proveedor de IA. El compilador extrae el texto de tus componentes, e Intlayer Studio traduce en segundo plano:
 
 - [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Actuación">
 
-La conexión de archivos JSON masivos a componentes puede provocar problemas de rendimiento y reactividad. Intlayer optimiza la carga de su contenido en el momento de la compilación.
+Los archivos JSON grandes conectados a los componentes pueden ralentizar la carga y los re-renders. Intlayer prepara el contenido en el build.
 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Los traductores y redactores editan el texto en el editor visual, que puedes alojar tú mismo, o en Intlayer Studio. El contenido puede guardarse en tu repositorio, en remoto o en ambos.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -121,60 +121,72 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 Instala los paquetes necesarios usando npm:
 
 ```bash packageManager="npm"
-# Generar un paquete independiente de intlayer y vanilla-intlayer
-# Este archivo se importará en tu archivo HTML
-npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+npm install intlayer vanilla-intlayer
 
 # Inicializar intlayer con el archivo de configuración
 npx intlayer init --no-gitignore
 
 # Construir los diccionarios
 npx intlayer build
+
+# Generar un paquete independiente de intlayer y vanilla-intlayer
+# Este archivo se importará en tu archivo HTML
+# Vuelva a ejecutarlo después de cada cambio de contenido
+npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="pnpm"
-# Generar un paquete independiente de intlayer y vanilla-intlayer
-# Este archivo se importará en tu archivo HTML
-pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+pnpm add intlayer vanilla-intlayer
 
 # Inicializar intlayer con el archivo de configuración
 pnpm intlayer init --no-gitignore
 
 # Construir los diccionarios
 pnpm intlayer build
+
+# Generar un paquete independiente de intlayer y vanilla-intlayer
+# Este archivo se importará en tu archivo HTML
+# Vuelva a ejecutarlo después de cada cambio de contenido
+pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="yarn"
-# Generar un paquete independiente de intlayer y vanilla-intlayer
-# Este archivo se importará en tu archivo HTML
-yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+yarn add intlayer vanilla-intlayer
 
 # Inicializar el archivo de configuración de intlayer, TypeScript si está configurado, variables de entorno
 yarn intlayer init --no-gitignore
 
 # Construir los diccionarios
 yarn intlayer build
+
+# Generar un paquete independiente de intlayer y vanilla-intlayer
+# Este archivo se importará en tu archivo HTML
+# Vuelva a ejecutarlo después de cada cambio de contenido
+yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="bun"
-# Generar un paquete independiente de intlayer y vanilla-intlayer
-# Este archivo se importará en tu archivo HTML
-bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+bun add intlayer vanilla-intlayer
 
 # Inicializar intlayer con el archivo de configuración
 bun x intlayer init --no-gitignore
 
 # Construir los diccionarios
 bun x intlayer build
+
+# Generar un paquete independiente de intlayer y vanilla-intlayer
+# Este archivo se importará en tu archivo HTML
+# Vuelva a ejecutarlo después de cada cambio de contenido
+bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 - **intlayer**
   El paquete principal que proporciona herramientas de internacionalización para la gestión de la configuración, traducción, [declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md), transpilación y [comandos de CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md).
 
 - **vanilla-intlayer**
-  El paquete que integra Intlayer con aplicaciones puras de JavaScript / TypeScript. Proporciona un singleton de publicación/suscripción (`IntlayerClient`) y ayudantes basados en callbacks (`useIntlayer`, `useLocale`, etc.) para que cualquier parte de tu aplicación pueda reaccionar a los cambios de idioma sin depender de un framework de UI.
+  El paquete que integra Intlayer con aplicaciones de JavaScript puro / TypeScript. Proporciona un singleton pub/sub (`IntlayerClient`) y ayudantes basados en callbacks (`useIntlayer`, `useLocale`, etc.) para que cualquier parte de tu aplicación pueda reaccionar a los cambios de idioma sin depender de un framework de UI.
 
-> La exportación de empaquetado (bundling) del CLI `intlayer standalone` produce una compilación optimizada mediante la eliminación de código muerto (tree-shaking) de paquetes no utilizados, idiomas y lógica no esencial (como redireccionamientos o prefijos) específica de su configuración.
+> `intlayer standalone` elimina mediante tree-shaking los paquetes, locales y lógica (como redirecciones o prefijos) que su configuración no utiliza.
 
 </Step>
 <Step number={2} title="Configuración de tu proyecto">
@@ -215,7 +227,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> A través de este archivo de configuración, puedes configurar URLs localizadas, redirección de middleware, nombres de cookies, la ubicación y extensión de tus declaraciones de contenido, desactivar los registros de Intlayer en la consola y más. Para una lista completa de los parámetros disponibles, consulta la [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+> A través de este archivo de configuración, puedes configurar URLs localizadas, redirección de middleware, nombres de cookies, la ubicación y extensión de tus declaraciones de contenido, desactivar los registros de Intlayer en la consola y más. Para obtener una lista completa de los parámetros disponibles, consulta la [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
@@ -233,7 +245,7 @@ Una vez que hayas generado el paquete `intlayer.js`, puedes importarlo en tu arc
     <!-- Importar el paquete -->
     <script src="./intlayer.js" defer></script>
     <!-- Importar tu script principal -->
-    <script src="./src/main.js" defer></script>
+    <script src="./src/main.js" type="module"></script>
   </head>
   <body>
     <h1 id="title"></h1>
@@ -256,13 +268,15 @@ const { installIntlayer } = window.VanillaIntlayer;
 installIntlayer();
 ```
 
-Si también quieres usar el renderizador de markdown, llama a `installIntlayerMarkdown()`:
+El contenido `md()` se renderiza sin configuración: `toHTML()` devuelve su HTML, y texto escapado para el resto del contenido. `installIntlayerMarkdown()`, que define componentes o un renderizador personalizados, viene de `vanilla-intlayer/markdown` y no forma parte del objeto global `window.VanillaIntlayer`.
 
 ```javascript fileName="src/main.js"
-const { installIntlayer, installIntlayerMarkdown } = window.VanillaIntlayer;
+const { installIntlayer, useIntlayer } = window.VanillaIntlayer;
 
 installIntlayer();
-installIntlayerMarkdown();
+
+const content = useIntlayer("app");
+document.querySelector("h1").innerHTML = content.title.toHTML();
 ```
 
 </Step>
@@ -338,7 +352,7 @@ export default appContent;
 
 > Tus declaraciones de contenido pueden definirse en cualquier lugar de tu aplicación: se leen todos los archivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` del proyecto. Para restringir dónde se buscan, usa las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
 >
-> Para más detalles, consulta la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
+> Para obtener más detalles, consulta la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
 
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
@@ -380,12 +394,15 @@ document.querySelector(".read-the-docs").textContent = String(
 </Step>
 <Step number={7} title="Cambiar el idioma de tu contenido" isOptional={true}>
 
-Para cambiar el idioma de tu contenido, usa la función `setLocale` expuesta por `useLocale`.
+Para cambiar el idioma de tu contenido, utiliza la función `setLocale` expuesta por `useLocale`.
 
 ```javascript fileName="src/locale-switcher.js"
 const { getLocaleName } = window.Intlayer;
 const { useLocale } = window.VanillaIntlayer;
 
+// Uso, en src/main.js:
+// import { setupLocaleSwitcher } from "./locale-switcher.js";
+// setupLocaleSwitcher(document.body);
 export function setupLocaleSwitcher(container) {
   const { locale, availableLocales, setLocale, subscribe } = useLocale();
 
@@ -416,7 +433,7 @@ export function setupLocaleSwitcher(container) {
 </Step>
 <Step number={8} title="Cambiar los atributos de idioma y dirección HTML" isOptional={true}>
 
-Actualiza los atributos `lang` y `dir` de la etiqueta `<html>` para que coincidan con la configuración regional actual para accesibilidad y SEO.
+Actualiza los atributos `lang` y `dir` de la etiqueta `<html>` para que coincidan con el idioma actual para la accesibilidad y el SEO.
 
 ```javascript fileName="src/main.js"
 const { getHTMLTextDir } = window.Intlayer;
@@ -424,29 +441,37 @@ const { installIntlayer, useLocale } = window.VanillaIntlayer;
 
 installIntlayer();
 
-useLocale({
-  onLocaleChange: (locale) => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = getHTMLTextDir(locale);
-  },
-});
+const { locale, subscribe } = useLocale();
+
+const setHTMLAttributes = (currentLocale) => {
+  document.documentElement.lang = currentLocale;
+  document.documentElement.dir = getHTMLTextDir(currentLocale);
+};
+
+setHTMLAttributes(locale);
+subscribe(setHTMLAttributes);
 ```
 
 </Step>
 <Step number={9} title="Carga diferida de diccionarios por idioma" isOptional={true}>
 
-Si deseas cargar diferidamente diccionarios por idioma, puedes usar `useDictionaryDynamic`. Esto es útil si no deseas incluir todas las traducciones en el archivo inicial `intlayer.js`.
+Con `dictionary.importMode: "dynamic"` en `intlayer.config.ts`, el build escribe un archivo JSON por locale, y `useDictionaryDynamic` carga el actual bajo demanda.
 
 ```javascript fileName="src/app.js"
 const { installIntlayer, useDictionaryDynamic } = window.VanillaIntlayer;
 
 installIntlayer();
 
-const unsubscribe = useDictionaryDynamic(
+const loadLocale = (locale) => () =>
+  import(`../.intlayer/dynamic_dictionary/json/app/${locale}.json`, {
+    with: { type: "json" },
+  }).then((module) => module.default);
+
+const { unsubscribe } = useDictionaryDynamic(
   {
-    en: () => import("../.intlayer/dictionaries/en/app.mjs"),
-    fr: () => import("../.intlayer/dictionaries/fr/app.mjs"),
-    es: () => import("../.intlayer/dictionaries/es/app.mjs"),
+    en: loadLocale("en"),
+    fr: loadLocale("fr"),
+    es: loadLocale("es"),
   },
   "app"
 ).onChange((content) => {
@@ -454,7 +479,7 @@ const unsubscribe = useDictionaryDynamic(
 });
 ```
 
-> Nota: `useDictionaryDynamic` requiere que los diccionarios estén disponibles como archivos ESM separados. Este enfoque se usa típicamente si tienes un servidor web que sirve los diccionarios.
+> El navegador descarga estos archivos, así que su servidor web debe servir la carpeta `.intlayer`.
 
 </Step>
 
@@ -477,7 +502,7 @@ Asegúrate de que tu configuración de TypeScript incluya los tipos autogenerado
 
 Para mejorar tu experiencia de desarrollo con Intlayer, puedes instalar la **Extensión oficial de Intlayer para VS Code**.
 
-- [Instalar desde el Market de VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+- [Instalar desde el VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
 Esta extensión proporciona:
 
@@ -486,15 +511,19 @@ Esta extensión proporciona:
 - **Previsualizaciones en línea** del contenido traducido.
 - **Acciones rápidas** para crear y actualizar traducciones fácilmente.
 
-Para más detalles sobre cómo usar la extensión, consulta la [documentación de la extensión Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
+![F12 sobre useIntlayer en Home.tsx abre el archivo de contenido home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
-- [documentación de la extensión Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
+Para obtener más detalles sobre cómo usar la extensión, consulta la [documentación de la Extensión de Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
+
+- [documentación de la Extensión de Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
 
 ### Ir más allá
 
 Para ir más allá, puedes implementar el [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) o externalizar tu contenido usando [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
 
-- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
+![Editor visual: un texto seleccionado en la aplicación, con sus valores en inglés, francés y español en un panel lateral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
+- [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 ## Preguntas frecuentes
@@ -508,7 +537,7 @@ Sí. Eso es lo que cubre esta guía. Importas el bundle `vanilla-intlayer` direc
 </Question>
 <Question title="¿Cuánto añade la i18n al peso de mi página?">
 
-Mucho menos que un catálogo en tiempo de ejecución, porque una página nunca descarga un idioma que no renderiza. El contenido se resuelve a partir de diccionarios compilados con antelación, y la carga diferida por idioma mantiene los demás idiomas fuera de la carga inicial hasta que el visitante cambia. Frente a las alternativas habituales, Intlayer reduce el tamaño del bundle y de la página hasta en un 50%. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md), los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
+Menos que un catálogo cargado en tiempo de ejecución. El contenido procede de diccionarios compilados de antemano y, con la carga diferida por locale (paso 9), una página solo descarga otro idioma cuando el visitante cambia. Consulte [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md), [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
 
 - [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
 - [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
@@ -517,7 +546,7 @@ Mucho menos que un catálogo en tiempo de ejecución, porque una página nunca d
 </Question>
 <Question title="¿Puedo migrar desde `i18next` sin reescribir mis scripts?">
 
-En gran medida. Sigue la [guía de migración de i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_i18next_to_intlayer.md) para trasladar el contenido. También puedes migrar de forma gradual: el [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) mantiene tus catálogos JSON existentes como fuente de verdad y genera diccionarios de Intlayer a partir de ellos, de modo que ambas capas se mantienen sincronizadas mientras trasladas los scripts uno a uno.
+En gran medida. Sigue la [guía de migración de i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_i18next_to_intlayer.md) para trasladar el contenido. También puedes migrar de forma gradual: el [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) mantiene tus catálogos JSON existentes como fuente de verdad y genera diccionarios de Intlayer a partir de ellos, de modo que ambas capas se mantienen sincronizadas mientras trasladas los módulos uno a uno.
 
 - [guía de migración de i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_i18next_to_intlayer.md)
 - [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
@@ -572,14 +601,14 @@ Llama a `useIntlayer` con la clave de tu diccionario y escribe el valor en el no
 </Question>
 <Question title="¿Cómo se detecta el idioma del visitante?">
 
-De las fuentes listadas en `routing.storage`, normalmente primero una cookie, luego la cabecera `Accept-Language`, recurriendo a tu idioma por defecto. Un idioma que el visitante elige explícitamente se conserva, de modo que sobrevive a la siguiente visita. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+A partir de las fuentes indicadas en `routing.storage`, como una cookie o `localStorage`, y si no, de su locale por defecto. El idioma que elige el visitante se conserva para la siguiente visita. El bundle del navegador no lee la cabecera `Accept-Language`, para eso hace falta un servidor. Consulte la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Question>
 <Question title="¿Cómo doy soporte a idiomas de derecha a izquierda como el árabe o el hebreo?">
 
-Lo cubre el paso 8. `getHTMLTextDir` devuelve `ltr`, `rtl` o `auto` para un idioma, así que estableces `lang` y `dir` en el elemento `html` a partir del idioma activo y dejas que tus propiedades lógicas de CSS se encarguen del resto.
+Lo cubre el paso 8. `getHTMLTextDir` devuelve `ltr`, `rtl` o `auto` para un idioma, así que vinculas `lang` y `dir` en el elemento raíz a partir del idioma activo y dejas que tus propiedades lógicas de CSS se encarguen del resto.
 
 </Question>
 <Question title="¿Los visitantes descargan todos los idiomas?">
@@ -612,7 +641,7 @@ Sí: [formas plurales](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 A través del [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md), que se ejecuta en tu propia infraestructura y permite que cualquiera edite texto en su sitio en la aplicación en ejecución, o de [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md), que externaliza el contenido para que pueda cambiar sin un despliegue.
 
-- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
+- [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Question>

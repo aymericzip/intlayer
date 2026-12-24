@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Analog i18n - 앱을 번역하는 완전 가이드"
 description: "Analog에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 로케일 감지와 전환, Vite 기반 Angular의 현지화된 라우트."
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## 왜 다른 대안 대신 Intlayer인가요?
 
-'ngx-translate' 또는 'angular-l10n'과 같은 주요 솔루션과 비교할 때 Intlayer는 다음과 같은 통합 최적화가 제공되는 솔루션입니다.
+Intlayer가 `ngx-translate`, `angular-l10n`와 다른 점:
 
 <AccordionGroup>
 <Accordion header="완벽한 Analog 지원">
@@ -73,7 +73,7 @@ Intlayer는 **다국어 라우팅**, **SSR 지원** 및 국제화 확장(i18n)�
 </Accordion>
 <Accordion header="번들 크기">
 
-대용량 JSON 파일을 페이지에 로드하는 대신 필요한 콘텐츠만 로드하세요. Intlayer는 **번들 및 페이지 크기를 최대 50%** 줄이는 데 도움이 됩니다.
+콘텐츠는 언어별 거대한 JSON 파일 하나가 아니라 컴포넌트별로 선언되며, `build.purge`는 코드에서 읽지 않는 필드를 프로덕션 빌드에서 제거합니다.
 
 </Accordion>
 <Accordion header="유지관리성">
@@ -92,7 +92,7 @@ Intlayer는 **다국어 라우팅**, **SSR 지원** 및 국제화 확장(i18n)�
 </Accordion>
 <Accordion header="자동화">
 
-자체 AI 제공업체의 API 비용만으로 선택한 LLM을 사용하여 CI/CD 파이프라인을 번역하려면 자동화를 사용하세요. Intlayer는 또한 콘텐츠 추출을 자동화하는 **컴파일러**와 **백그라운드에서 번역**을 돕는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)을 제공합니다.
+`intlayer fill`은 원하는 LLM으로 누락된 콘텐츠를 번역하며 CI/CD에서도 작동합니다. 비용은 AI 제공업체에만 지불합니다. 컴파일러는 컴포넌트의 텍스트를 추출하고, Intlayer Studio는 백그라운드에서 번역합니다:
 
 - [웹 플랫폼](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ Intlayer 콘텐츠는 `Signal`로 반환되므로 시그널을 호출하여 값�
 </Step>
 <Step number={7} title="콘텐츠 언어 변경" isOptional={true}>
 
-콘텐츠 언어를 변경하려면 `useLocale` 함수에서 제공하는 `setLocale` 함수를 사용할 수 있습니다. 이를 통해 애플리케이션의 로케일을 설정하고 그에 따라 콘텐츠를 업데이트할 수 있습니다.
+언어를 전환하려면 `useLocale`의 `setLocale`을 호출하세요. 콘텐츠가 로케일에 맞춰 업데이트됩니다.
 
 언어를 전환하기 위한 컴포넌트를 생성합니다:
 
@@ -433,7 +433,7 @@ TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하
 
 ### Git 설정
 
-Intlayer에서 생성된 파일은 무시하는 것이 좋습니다. 이렇게 하면 Git 저장소에 커밋하는 것을 피할 수 있습니다.
+Intlayer가 생성한 파일은 무시하는 것이 권장됩니다.
 
 이를 위해 `.gitignore` 파일에 다음 지침을 추가할 수 있습니다:
 
@@ -444,7 +444,7 @@ Intlayer에서 생성된 파일은 무시하는 것이 좋습니다. 이렇게 �
 
 ### VS Code 확장 프로그램
 
-Intlayer 개발 환경을 개선하려면 공식 **Intlayer VS Code Extension**을 설치할 수 있습니다.
+공식 **Intlayer VS Code Extension**을 설치하세요:
 
 - [VS Code Marketplace에서 설치](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ Intlayer 개발 환경을 개선하려면 공식 **Intlayer VS Code Extension**�
 - 번역된 콘텐츠의 **인라인 미리보기**.
 - 번역을 쉽게 생성하고 업데이트할 수 있는 **빠른 작업**.
 
+![Home.tsx의 useIntlayer에서 F12를 누르면 콘텐츠 파일 home.content.ts가 열림](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 확장 프로그램 사용 방법에 대한 자세한 내용은 [Intlayer VS Code Extension 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)를 참조하세요.
 
 - [Intlayer VS Code Extension 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
@@ -462,6 +464,8 @@ Intlayer 개발 환경을 개선하려면 공식 **Intlayer VS Code Extension**�
 ### 더 나아가기
 
 더 나아가려면 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 구현하거나 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 사용하여 콘텐츠를 외부화할 수 있습니다.
+
+![비주얼 에디터: 앱에서 선택한 텍스트와 사이드 패널에 표시된 영어, 프랑스어, 스페인어 값](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -486,7 +490,7 @@ Analog는 Vite 기반으로 구축된 Angular 메타 프레임워크이므로 An
 </Question>
 <Question title="i18n이 Analog 번들 크기에 얼마나 영향을 미치나요?">
 
-네임스페이스 기반 설정보다 훨씬 적습니다. 페이지는 렌더링하지 않는 언어의 카탈로그를 절대 다운로드하지 않기 때문입니다. 서버 렌더링 마크업은 서버에서 콘텐츠를 확인하고, 빌드 타임 컴파일러는 `useIntlayer` 호출을 컴포넌트가 사용하는 정확한 사전 항목으로 대체하므로 사용되지 않는 키와 언어는 제거되고, [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)을 통해 로케일별로 분할됩니다. 일반적인 대안들과 비교했을 때 Intlayer는 번들 및 페이지 크기를 최대 50%까지 줄여줍니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)를 참조하세요.
+namespace 기반 구성보다 훨씬 적습니다. 페이지는 렌더링하지 않는 카탈로그를 절대 다운로드하지 않으며, 서버에서 렌더링된 마크업은 서버에서 콘텐츠를 해석합니다. 빌드 시 Vite 플러그인이 `useIntlayer` 호출을 다시 작성해 컴포넌트가 사용하는 사전만 import하고, `build.purge: true`는 코드가 전혀 읽지 않는 필드를 제거합니다. `importMode: 'dynamic'`을 사용하면 [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)을 포함해 각 로케일이 따로 로드됩니다. [bundle 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)를 참고하세요.
 
 - [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)
 - [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
@@ -535,7 +539,7 @@ Analog는 Vite 기반으로 구축된 Angular 메타 프레임워크이므로 An
 </Question>
 <Question title="언어마다 별도의 빌드가 필요한가요?">
 
-아닙니다. 각 로케일을 자체 번들로 컴파일하여 개별 배포하는 것은 `@angular/localize`의 모델입니다. Intlayer를 사용하면 단일 빌드로 선언된 모든 로케일을 제공하며, 활성 언어는 런타임에 URL, 쿠키 또는 `Accept-Language` 헤더에서 확인됩니다.
+아니요. 그것은 로케일마다 bundle을 컴파일해 배포하는 `@angular/localize` 방식입니다. Intlayer에서는 하나의 빌드가 선언된 모든 로케일을 제공합니다. 언어는 런타임에 저장된 cookie 또는 `setLocale`에 전달한 로케일로 결정됩니다. Vite 개발 서버에서는 Intlayer proxy가 URL과 `Accept-Language` 헤더도 읽습니다.
 
 </Question>
 <Question title="Intlayer는 Angular 시그널(signals) 및 독립형(standalone) 컴포넌트를 지원하나요?">
@@ -550,7 +554,7 @@ Analog는 Vite 기반으로 구축된 Angular 메타 프레임워크이므로 An
 </Question>
 <Question title="Analog 서버 사이드 렌더링 및 Vite와 호환되나요?">
 
-네. `intlayer()` Vite 플러그인은 개발 중에 콘텐츠를 컴파일하고 감시하며, 로케일이 서버에서 확인되므로 첫 번째 HTML 응답이 이미 올바른 언어로 전송됩니다. 사전 렌더링된 라우트는 빌드 타임에 콘텐츠를 확인합니다.
+네. `intlayer()` Vite 플러그인이 콘텐츠를 컴파일하고 개발 중에는 감시합니다. 첫 HTML 응답을 올바른 언어로 받으려면 서버 렌더링 중에 라우트의 로케일을 `setLocale`에 전달하세요. 렌더링마다 고유한 로케일 상태를 가집니다. 프리렌더링된 라우트는 빌드 시 콘텐츠를 해석합니다.
 
 </Question>
 <Question title="AI를 사용하여 앱을 자동으로 번역하려면 어떻게 하나요?">

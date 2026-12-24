@@ -270,8 +270,8 @@ export default withIntlayer(nextConfig);
 > Функция `withIntlayer()` является асинхронной функцией. Если вы хотите использовать её с другими плагинами, вы можете её ожидать. Пример:
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```

@@ -68,12 +68,12 @@ author: aymericzip
 
 ## なぜ他の選択肢ではなく Intlayer なのか？
 
-「next-intl」や「i18next」などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
+Intlayer が `next-intl` や `i18next` と異なる点：
 
 <AccordionGroup>
 <Accordion header="Next.js を完全にカバー">
 
-Intlayer は、効率的なレンダリングのために **Server Components** と連携するように最適化されており、[**Turbopack**](https://nextjs.org/docs/architecture/turbopack) と完全に互換性があります。静的レンダリングをブロックすることなく、プロキシミドルウェアや大規模な国際化 (i18n) に必要なすべての機能を提供します。
+Intlayerは **Server Components** と [**Turbopack**](https://nextjs.org/docs/architecture/turbopack) に対応し、静的レンダリングを妨げず、ロケールルーティング用のmiddlewareを備えています。
 
 > Intlayer は Next.js 12、13、14、15、および 16 と互換性があります。 Next.js Pages Router を使用している場合は、この [ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_page_router.md) を参照してください。
 > ロケール ルーティングは、SEO、バンドル サイズ、パフォーマンスに役立ちます。必要ない場合は、この[ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_16.md)を参照してください。
@@ -86,7 +86,9 @@ Intlayer は、効率的なレンダリングのために **Server Components** 
 </Accordion>
 <Accordion header="バンドルサイズ">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+ページが読み込むのは、コンポーネントが使うコンテンツだけです。JSON ファイル全体は読み込みません。
+
+![Next.jsでのライブラリサイズ（gzip）：next-intlayer は 5.2 KiB、lingui は 12.2、next-intl は 13.2、next-i18next は 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="保守性">
@@ -96,7 +98,7 @@ Intlayer は、効率的なレンダリングのために **Server Components** 
 </Accordion>
 <Accordion header="AI エージェント">
 
-コンテンツをコンポーネントと同一ディレクトリに配置（Co-location）すると、大規模言語モデル (LLM) によって **必要なコンテキストが削減**されます。 Intlayer には、翻訳の欠落をテストする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)** などのツールスイートも付属しています。および **[エージェントスキル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** により、AI エージェントの開発者エクスペリエンス (DX) がさらにスムーズになります。
+エージェントはコンポーネントとテキストを隣り合わせで見つけられるため、必要なコンテキストが減ります。CLI は不足している翻訳を検査し、次のツールはエージェントにドキュメントとコマンドを提供します：
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
@@ -105,14 +107,14 @@ Intlayer は、効率的なレンダリングのために **Server Components** 
 </Accordion>
 <Accordion header="オートメーション">
 
-自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
+`intlayer fill` は、選んだ LLM で不足しているコンテンツを翻訳します。CI/CD でも使え、支払いは AI プロバイダーに対してのみです。コンパイラはコンポーネントのテキストを抽出し、Intlayer Studio はバックグラウンドで翻訳します：
 
 - [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="パフォーマンス">
 
-大量の JSON ファイルをコンポーネントに接続すると、レンダリングパフォーマンスの低下や反応性の遅延を引き起こす可能性があります。 Intlayer は、ビルド時のコンテンツの読み込みを最適化します。
+大きな JSON ファイルをコンポーネントにつなぐと、読み込みと再レンダリングが遅くなることがあります。Intlayer はコンテンツをビルド時に準備します。
 
 </Accordion>
 <Accordion header="非開発によるスケーリング">
@@ -193,7 +195,7 @@ bun add intlayer next-intlayer
 
 - **next-intlayer**
 
-  IntlayerをNext.jsと統合するパッケージです。Next.jsの国際化のためのコンテキストプロバイダーやフックを提供します。さらに、Intlayerを[Webpack](https://webpack.js.org/)や[Turbopack](https://nextjs.org/docs/app/api-reference/turbopack)と統合するためのNext.jsプラグインや、ユーザーの優先ロケールの検出、クッキー管理、URLリダイレクト処理のためのミドルウェアも含まれています。
+  Next.js向けの統合パッケージです。provider、hook、[Webpack](https://webpack.js.org/) または [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 用プラグイン、そしてロケールの検出、cookieの管理、リダイレクトを行うmiddlewareを提供します。
 
 </Step>
 <Step number={3} title="プロジェクトの設定">
@@ -238,13 +240,13 @@ const nextConfig = {
 export default withIntlayer(nextConfig);
 ```
 
-> `withIntlayer()` は Next.js と Intlayer を統合するためのプラグインです。コンテンツ宣言ファイルのビルドを保証し、開発モードでそれらを監視します。また、[Webpack](https://webpack.js.org/) や [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 環境内で Intlayer の環境変数を定義します。さらに、パフォーマンス最適化のためのエイリアスを提供し、サーバーコンポーネントとの互換性を確保します。
+> `withIntlayer()` はコンテンツファイルをビルドし、開発中は変更を監視します。さらに [Webpack](https://webpack.js.org/) または [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) にIntlayerの環境変数とエイリアスを設定し、Server Componentsとの互換性を保ちます。
 
 > `withIntlayer()` 関数は Promise 関数です。他のプラグインと組み合わせて使用する場合は、`await` できます。例:
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```
@@ -286,12 +288,12 @@ export const config = {
 
     `_app.tsx` を修正して Intlayer のプロバイダーを含めます。
 
-    ```tsx fileName="src/pages/_app.tsx" codeFormat=["typescript", 'esm', 'cjs']
+    ```tsx fileName="src/pages/_app.tsx" codeFormat={["typescript", "esm", "commonjs"]}
     import type { FC } from "react";
     import type { AppProps } from "next/app";
     import { IntlayerProvider } from "next-intlayer";
 
-    const App = FC<AppProps>({ Component, pageProps }) => {
+    const App: FC<AppProps> = ({ Component, pageProps }) => {
       const { locale } = pageProps;
 
       return (
@@ -299,9 +301,9 @@ export const config = {
           <Component {...pageProps} />
         </IntlayerProvider>
       );
-    }
+    };
 
-    export default MyApp;
+    export default App;
     ```
 
 3.  **`getStaticPaths` と `getStaticProps` の設定:**
@@ -428,19 +430,20 @@ export default homeContent;
   "$schema": "https://intlayer.org/schema.json",
   "key": "home",
   "content": {
+    "title": {
+      "$t": {
+        "ja": "私のウェブサイトへようこそ",
+        "en": "Welcome to My Website",
+        "fr": "Bienvenue sur mon site Web",
+        "es": "Bienvenido a mi sitio web"
+      }
+    },
+    "description": {
       "$t": {
         "ja": "このページを編集して始めましょう。",
         "en": "Get started by editing this page.",
         "fr": "Commencez par éditer cette page.",
         "es": "Comience por editar esta página."
-      }
-    },
-    "pageLink": {
-      "$t": {
-        "ja": "src/app/page.tsx",
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
       }
     }
   }
@@ -456,7 +459,7 @@ export default homeContent;
 
 アプリケーション全体でコンテンツ辞書にアクセスし、翻訳されたコンテンツを表示します。
 
-```tsx {2,6} fileName="src/pages/[locale]/index.tsx" codeFormat="typescript"
+```tsx {2,6} fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { ComponentExample } from "@components/ComponentExample";
@@ -523,11 +526,13 @@ const metadataContent = {
       en: "Create Next App",
       fr: "Créer une application Next.js",
       es: "Crear una aplicación Next.js",
+      ja: "Next.js アプリを作成",
     }),
     description: t({
       en: "Generated by create next app",
       fr: "Généré par create next app",
       es: "Generado por create next app",
+      ja: "create next app によって生成されました",
     }),
   },
 } satisfies Dictionary<Metadata>;
@@ -541,25 +546,25 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-        "ja": "Preact ロゴ",
-        "en": "Preact logo",
-        "fr": "Logo Preact",
-        "es": "Logo Preact"
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js",
+        "ja": "Next.js アプリを作成"
       }
     },
     "description": {
       "$t": {
-        "ja": "create next app によって生成されました",
         "en": "Generated by create next app",
         "fr": "Généré par create next app",
-        "es": "Generado por create next app"
+        "es": "Generado por create next app",
+        "ja": "create next app によって生成されました"
       }
     }
   }
 }
 ```
 
-````tsx fileName="src/pages/[locale]/index.tsx" codeFormat="typescript"
+````tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
 import { GetStaticPaths, GetStaticProps } from "next";
 import { getIntlayer, getMultilingualUrls } from "intlayer";
 import { useIntlayer } from "next-intlayer";
@@ -580,7 +585,7 @@ const HomePage: FC<HomePageProps> = ({
   multilingualUrls,
   locale,
 }) => {
-  const content = useIntlayer("page");
+  const content = useIntlayer("home");
 
   return (
     <div>
@@ -645,7 +650,7 @@ export default HomePage;
 </Step>
 <Step number={10} title="コンテンツの言語を変更する">
 
-Next.js でコンテンツの言語を変更するには、推奨される方法として `Link` コンポーネントを使用して、ユーザーを適切なローカライズされたページにリダイレクトする方法があります。`Link` コンポーネントはページのプリフェッチを可能にし、完全なページリロードを回避するのに役立ちます。
+言語を切り替えるには、`Link` でローカライズ済みページにリンクします。Next.jsが事前取得するため、ページ全体の再読み込みは起きません。
 
 ```tsx fileName="src/components/LanguageSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import {
@@ -659,7 +664,8 @@ import { type FC } from "react";
 import Link from "next/link";
 
 const LocaleSwitcher: FC = () => {
-  const { locale, pathWithoutLocale, availableLocales } = useLocalePageRouter();
+  const { locale, pathWithoutLocale, availableLocales, setLocale } =
+    useLocalePageRouter();
 
   return (
     <div>
@@ -678,11 +684,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* そのロケールでの言語名 - 例: Français */}
+              {/* 現在のロケールでの言語 - 例: Locales.SPANISHに設定された現在のロケールでのFrancés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 現在のロケールでの言語 - 例: Locales.SPANISHに設定された現在のロケールでのFrancés */}
+              {/* そのロケールでの言語名 - 例: Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -697,19 +703,17 @@ const LocaleSwitcher: FC = () => {
 };
 ```
 
-> もう一つの方法として、`useLocale` フックが提供する `setLocale` 関数を使用する方法があります。この関数はページのプリフェッチを許可せず、ページをリロードします。
+> もう一つの方法として、`useLocalePageRouter` フックが提供する `setLocale` 関数を使用する方法があります。この関数はページのプリフェッチを許可せず、ページをリロードします。
 
-> この場合、`router.push` を使ったリダイレクトなしで、サーバーサイドのコードだけがコンテンツのロケールを変更します。
+> `setLocale` は自身で `router.push` を使ってリダイレクトします。このリダイレクトがなければ、コンテンツのロケールを変更するのはサーバーサイドのコードだけになります。
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat="typescript"
-"use client";
-
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... 残りのコード
 
-const { setLocale } = useLocale();
+const { setLocale } = useLocalePageRouter();
 
 return (
   <button onClick={() => setLocale(Locales.FRENCH)}>フランス語に変更</button>
@@ -725,7 +729,7 @@ return (
 > - [`getLocaleName` 関数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocaleName.md)
 > - [`getLocalizedUrl` 関数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md)
 > - [`getHTMLTextDir` 関数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getHTMLTextDir.md)
-> - [`hrefLang` 属性](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)
+> - [`hrefLang` 属性](https://developers.google.com/search/docs/specialty/international/localized-versions)
 > - [`lang` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [`dir` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [`aria-current` 属性](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
@@ -746,12 +750,12 @@ return (
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
@@ -763,12 +767,12 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 ```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { type NextRouter, useRouter } from "next/router";
 
 export const useLocalizedRouter = (): NextRouter => {
   const router = useRouter();
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return {
     ...router,
@@ -826,7 +830,7 @@ export default withIntlayer(nextConfig, { navigation: true });
 </Step>
 <Step number={12} title="バンドルサイズの最適化">
 
-`next-intlayer`を使用すると、辞書はデフォルトですべてのページのバンドルに含まれます。バンドルサイズを最適化するために、Intlayerはマクロを使用して`useIntlayer`の呼び出しをインテリジェントに置き換えるオプションのSWCプラグインを提供しています。これにより、辞書は実際に使用されているページのバンドルにのみ含まれるようになります。
+デフォルトでは、`next-intlayer` はすべてのページのbundleに辞書を含めます。任意のSWCプラグインは `useIntlayer` の呼び出しを書き換え、ページが実際に使う辞書だけを配信します。
 
 この最適化を有効にするには、`@intlayer/swc`パッケージをインストールしてください。インストール後、`next-intlayer`は自動的にプラグインを検出して使用します。
 
@@ -856,7 +860,7 @@ bun add @intlayer/swc --dev
 
 ### TypeScriptの設定
 
-Intlayerはモジュール拡張を使用して、TypeScriptの利点を活かし、コードベースをより強固にします。
+Intlayer はモジュール拡張を使用して TypeScript の利点を活かし、コードベースをより強固にします。
 
 <Columns>
   <Column>
@@ -871,7 +875,7 @@ Intlayerはモジュール拡張を使用して、TypeScriptの利点を活か�
   </Column>
 </Columns>
 
-TypeScriptの設定に自動生成された型が含まれていることを確認してください。
+生成された型を含めると、コンテンツの自動補完と型エラーが使えます。`intlayer init` が自動で設定します：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -885,9 +889,9 @@ TypeScriptの設定に自動生成された型が含まれていることを確�
 
 ### Gitの設定
 
-リポジトリをクリーンに保ち、生成されたファイルのコミットを避けるために、Intlayerによって作成されたファイルを無視することを推奨します。
+`.intlayer` フォルダーはコンテンツファイルから生成されるため、Git には含めないでください。
 
-以下の行を `.gitignore` ファイルに追加してください：
+`intlayer init` が自動で設定します：
 
 ```plaintext fileName=".gitignore"
 # Intlayerによって生成されたファイルを無視する
@@ -896,9 +900,11 @@ TypeScriptの設定に自動生成された型が含まれていることを確�
 
 ### VS Code 拡張機能
 
-Intlayerでの開発体験を向上させるために、公式の **Intlayer VS Code 拡張機能** をインストールできます。
+VS Code 用の Intlayer 拡張機能をインストールします：
 
 - [VS Codeマーケットプレイスからインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 この拡張機能は以下を提供します：
 
@@ -917,11 +923,11 @@ Intlayerでの開発体験を向上させるために、公式の **Intlayer VS 
 - **辞書ガイド:** [辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 - **設定ドキュメント:** [設定ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
-このガイドに従うことで、Next.js アプリケーションの Page Router を使用して Intlayer を効果的に統合し、ウェブプロジェクトに対して堅牢でスケーラブルな国際化サポートを実現できます。
-
 ### さらに進む
 
-さらに進めるには、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装するか、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用してコンテンツを外部化することができます。
+翻訳者は、動作中のアプリ上で、またはコードの外にある Intlayer Studio でテキストを編集できます：
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
@@ -946,7 +952,7 @@ Pages Router は引き続き `next.config.js` の組み込み `i18n` フィー�
 </Question>
 <Question title="i18n は Next.js バンドルサイズにどの程度追加されますか？">
 
-名前空間ベースのセットアップよりもはるかに少なくなります。ページはレンダリングしないカタログをダウンロードしないためです。コンテンツは `getStaticProps` および `getServerSideProps` の間に解決され、カタログとして配信されず、ビルド時コンパイラは `useIntlayer` 呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーと未使用の言語が削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)は残りをロケールごとに分割します。通常の代替案と比較して、Intlayer はバンドルとページサイズを最大 50% 削減します。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)および[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)を参照してください。
+名前空間ベースのセットアップよりもはるかに少なくなります。ページはレンダリングしないカタログをダウンロードしないためです。コンテンツは `getStaticProps` および `getServerSideProps` の間に解決され、カタログとして配信されず、ビルド時コンパイラは `useIntlayer` 呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーと未使用の言語が削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)は残りをロケールごとに分割します。Next.jsでは、ライブラリのサイズはgzipで5.2 KBです。`next-intl`は13.2 KB、`next-i18next`は21.3 KBです（[Next.jsベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)）。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)および[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)を参照してください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Storybook に Intlayer を導入：多言語のストーリーデコレーターとロケール切り替えを、アプリと同じ型付きコンテンツで。"
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## なぜ他の選択肢ではなく Intlayer なのか？
 
-「storybook-react-i18next」や「i18next」などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
+`storybook-react-i18next` や `i18next` と比べて、Intlayer には次の最適化が組み込まれています。
 
 <AccordionGroup>
 <Accordion header="Storybook 完全カバレッジ">
 
-Intlayer は、**多言語ストーリー デコレーター**、**ロケール切り替え**、およびデザイン システム全体で国際化 (i18n) を拡張するために必要なすべての機能を提供することにより、Storybook と完全に連携するように最適化されています。
+**多言語ストーリーデコレーター**、**ロケール切り替え**、そしてデザインシステム全体に国際化 (i18n) を広げるために必要な機能を備えています。
 
 </Accordion>
 <Accordion header="バンドルサイズ">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+巨大な JSON ファイルではなく、ページは必要なコンテンツだけを読み込むため、**バンドルサイズとページ容量を削減**できます。
 
 </Accordion>
 <Accordion header="保守性">
 
-アプリケーションのコンテンツのスコープを設定すると、大規模なアプリケーションの **メンテナンスが容易になります**。コンテンツコードベース全体を確認するという認知的負荷を負うことなく、単一の機能フォルダーを複製または削除できます。さらに、Intlayer は**完全な型安全性（TypeScript 型定義）**を提供し、コンテンツの正確性を保証します。
+コンテンツは機能ごとにスコープされるため、大規模アプリケーションの**保守が容易になります**。コンテンツのコードベース全体を確認せずに、機能フォルダーを複製・削除できます。コンテンツは**完全に型付け**されています。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-コンテンツをコンポーネントと同一ディレクトリに配置（Co-location）すると、大規模言語モデル (LLM) によって **必要なコンテキストが削減**されます。 Intlayer には、翻訳の欠落をテストする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)** などのツールスイートも付属しています。および **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** により、AI エージェントの開発者エクスペリエンス (DX) がさらにスムーズになります。
+コンポーネントのそばに置かれたコンテンツは、大規模言語モデル (LLM) が**必要とするコンテキストを減らします**。翻訳漏れをテストする **CLI** に加え、**LSP**、**MCP**、**agent skills** が AI エージェントの開発者体験 (DX) を向上させます。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
@@ -67,33 +67,35 @@ Intlayer は、**多言語ストーリー デコレーター**、**ロケール�
 </Accordion>
 <Accordion header="自動化">
 
-自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
+好みの LLM を使い、自分の AI プロバイダーの料金だけで CI/CD パイプライン内で翻訳できます。**コンパイラー**がコンテンツ抽出を自動化し、Intlayer Studio が**バックグラウンド翻訳**を支援します。
 
 - [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="パフォーマンス">
 
-大量の JSON ファイルをコンポーネントに接続すると、レンダリングパフォーマンスの低下や反応性の遅延を引き起こす可能性があります。 Intlayer は、ビルド時のコンテンツの読み込みを最適化します。
+巨大な JSON ファイルをコンポーネントに接続すると、パフォーマンスや反応性が低下することがあります。Intlayer はビルド時にコンテンツの読み込みを最適化します。
 
 </Accordion>
 <Accordion header="非エンジニアとの連携・スケール">
 
-Intlayer は単なる i18n ソリューションではなく、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** を提供します。 **リアルタイム**で多言語コンテンツを管理できるようになり、翻訳者、コピーライター、その他のチームメンバーとのコラボレーションがシームレスになります。コンテンツはローカルおよび/またはリモートに保存できます。
+**セルフホスト可能なビジュアルエディター**と **Intlayer Studio** により、翻訳者、コピーライター、チームメンバーが**リアルタイム**で多言語コンテンツを一緒に管理できます。コンテンツはローカルおよび/またはリモートに保存できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## なぜStorybookでIntlayerを使用するのか？
 
-Storybookは、UIコンポーネントを分離して開発およびドキュメント化するための業界標準ツールです。これをIntlayerと組み合わせることで、以下のメリットが得られます：
+Storybook は UI コンポーネントを分離して開発・ドキュメント化するツールです。Intlayer と組み合わせると次のことができます：
 
-- **すべてのロケールをプレビュー**: Storybookのツールバースイッチャーを使用して、キャンバス内で直接確認できます。
-- **翻訳の欠落を防止**: 本番環境に到達する前にエラーを発見できます。
-- **多言語コンポーネントのドキュメント化**: ハードコードされた文字列ではなく、実際のタイプセーフなコンテンツでドキュメント化できます。
+- ツールバーのスイッチャーから、キャンバスで**すべてのロケールをプレビュー**。
+- 本番環境の前に**翻訳漏れを検出**。
+- ハードコードされた文字列ではなく、型安全なコンテンツで**多言語コンポーネントをドキュメント化**。
 
 ## ステップバイステップのセットアップ
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="Intlayer設定の作成">
 
-プロジェクトのルート（またはデザインシステムパッケージ内）に `intlayer.config.ts` を作成します：
+プロジェクトのルート（またはデザインシステムパッケージ）に `intlayer.config.ts` を作成します：
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> オプションの全リストについては、[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+> すべてのオプションは設定リファレンスに記載されています。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
 <Step number={3} title="StorybookにViteプラグインを追加する">
 
-Storybookの `viteFinal` フックを使用して、内部のVite設定を拡張できます。そこで `intlayer()` プラグインをインポートして追加します：
+`viteFinal` フックで Storybook の Vite 設定に `intlayer()` プラグインを追加します：
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-`intlayer()` プラグインは `*.content.ts` ファイルを監視し、Storybookの開発中に変更があれば自動的に辞書を再構築します。
+`intlayer()` は `*.content.ts` ファイルを監視し、変更があると辞書を再構築します。
 
 </Step>
 <Step number={4} title="`IntlayerProvider` デコレーターとロケールツールバーの追加">
 
-Storybookの `preview` ファイルは、すべてのストーリーを `IntlayerProvider` でラップし、ツールバーにロケールスイッチャーを表示するのに最適な場所です：
+`preview` ファイルで各ストーリーを `IntlayerProvider` でラップし、ツールバーにロケールスイッチャーを追加します：
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="StorybookのWebpackを設定する">
 
-WebpackベースのStorybookセットアップ（例: `@storybook/react-webpack5`）の場合、`webpackFinal` を介してwebpack設定を拡張し、Intlayerエイリアスとローダーを追加します：
+Webpack ビルダー（例: `@storybook/react-webpack5`）では、`webpackFinal` で Intlayer プラグインを追加します：
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="`IntlayerProvider` デコレーターとロケールツールバーの追加">
 
-Viteセットアップと同様に、デコレーターとグローバルロケール型を `.storybook/preview.tsx` に追加します：
+同じデコレーターとロケールのグローバルを `.storybook/preview.tsx` に追加します：
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## コンテンツの宣言
 
-各コンポーネントの隣に `*.content.ts` ファイルを作成します。Intlayerはコンパイル中に自動的にこれを検出します。
+各コンポーネントの隣に `*.content.ts` ファイルを作成します。Intlayer はコンパイル時にこれを検出します。
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> その他のコンテンツ宣言形式や機能については、[コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
+> その他の形式と機能はコンテンツ宣言のドキュメントに記載されています。
 
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-`useIntlayer` は、最も近い `IntlayerProvider` から提供される現在のロケールのコンパイル済み辞書を返します。Storybookのツールバーでロケールを切り替えると、更新された翻訳でストーリーが自動的に再レンダリングされます。
+`useIntlayer` は、最も近い `IntlayerProvider` のロケールの辞書を返します。ツールバーでロケールを変えると、ストーリーがその翻訳で再レンダリングされます。
 
 ## 国際化されたコンポーネントのストーリー作成
 
-`IntlayerProvider` デコレーターを配置すると、ストーリーは以前とまったく同じように動作します。ロケールツールバーはキャンバス全体の有効なロケールを制御します：
+デコレーターを設定すれば、ストーリーの変更は不要です。ツールバーがキャンバス全体のロケールを決めます：
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> 各ストーリーはツールバーから `locale` グローバルを継承するため、ストーリーコードを変更することなく、すべてのロケールを確認できます。
+> ストーリーはツールバーの `locale` グローバルを継承するため、ストーリーコードに触れずに各ロケールを確認できます。
 
 ## ストーリー内での翻訳のテスト
 
-Storybookの `play` 関数を使用して、特定のロケールに対して正しい翻訳テキストがレンダリングされていることを確認します：
+Storybook の `play` 関数を使って、特定のロケールでレンダリングされる翻訳テキストを検証します：
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // ボタンが無効になっていないことを確認
     await expect(button).not.toBeDisabled();
     // キーボードのアクセシビリティを確認
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

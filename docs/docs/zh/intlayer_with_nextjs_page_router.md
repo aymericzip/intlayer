@@ -68,12 +68,12 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `next-intl` 或 `i18next` 等主要解决方案相比，Intlayer 是一个具有集成优化的解决方案，例如：
+Intlayer 与 `next-intl` 和 `i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的 Next.js 覆盖">
 
-Intlayer 经过优化，可以与 **服务器组件** 配合使用，以实现高效渲染，并且与 [**Turbopack**](https://nextjs.org/docs/architecture/turbopack) 完全兼容。它不会阻止静态渲染，并提供中间件以及扩展国际化 (i18n) 所需的所有功能。
+Intlayer 支持 **Server Components** 和 [**Turbopack**](https://nextjs.org/docs/architecture/turbopack)，不会阻碍静态渲染，并内置用于语言路由的 middleware。
 
 > Intlayer 兼容 Next.js 12、13、14、15 和 16。如果您使用 Next.js Pages Router，可以参考此[指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_page_router.md)。
 > 区域设置路由对于 SEO、Bundle 大小和性能很有用。如果不需要，可以参考这个[指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)。
@@ -86,7 +86,9 @@ Intlayer 经过优化，可以与 **服务器组件** 配合使用，以实现�
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。
+
+![Next.js上 gzip 后的库体积：next-intlayer 为 5.2 KiB，lingui 为 12.2，next-intl 为 13.2，next-i18next 为 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
@@ -96,7 +98,7 @@ Intlayer 经过优化，可以与 **服务器组件** 配合使用，以实现�
 </Accordion>
 <Accordion header="AI Agent 支持">
 
-内容就近组织 (Co-location) **显著减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套完整工具链，例如用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI 智能体的开发体验 (DX) 更加流畅丝滑。
+Agent 可以在同一处找到组件及其文本，因此需要的上下文更少。CLI 会检查缺失的翻译，以下工具则为 Agent 提供文档和命令：
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -105,14 +107,14 @@ Intlayer 经过优化，可以与 **服务器组件** 配合使用，以实现�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="性能表现 (Performance)">
 
-将大型 JSON 文件全局挂载到各个组件容易导致渲染性能下降与响应迟滞。Intlayer 会在构建阶段自动优化内容加载。
+将大型 JSON 文件连接到组件可能会拖慢加载和重新渲染。Intlayer 在构建时就准备好内容。
 
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
@@ -193,7 +195,7 @@ bun add intlayer next-intlayer
 
 - **next-intlayer**
 
-  将 Intlayer 与 Next.js 集成的包。它提供了 Next.js 国际化的上下文 Provider 和 Hook。此外，还包含用于将 Intlayer 集成到 [Webpack](https://webpack.js.org/) 或 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 的 Next.js 插件，以及用于检测用户首选语言环境、管理 Cookie 和处理 URL 重定向的中间件。
+  Next.js 集成包：provider、hook、用于 [Webpack](https://webpack.js.org/) 或 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 的插件，以及负责检测语言、管理 cookie 和重定向的 middleware。
 
 </Step>
 <Step number={3} title="配置您的项目">
@@ -238,13 +240,13 @@ const nextConfig = {
 export default withIntlayer(nextConfig);
 ```
 
-> `withIntlayer()` Next.js 插件用于将 Intlayer 集成到 Next.js 中。它确保内容声明文件的构建，并在开发模式下监视这些文件。它在 [Webpack](https://webpack.js.org/) 或 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 环境中定义 Intlayer 环境变量。此外，它提供别名以优化性能，并确保与服务器组件的兼容性。
+> `withIntlayer()` 构建内容文件，并在开发时监听它们。它还为 [Webpack](https://webpack.js.org/) 或 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) 设置 Intlayer 的环境变量和别名，并保持与 Server Components 的兼容。
 
 > `withIntlayer()` 函数是一个 promise 函数。如果你想将它与其他插件一起使用，可以对它进行 await。示例：
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```
@@ -286,12 +288,12 @@ export const config = {
 
     修改您的 `_app.tsx`，添加 Intlayer 提供者。
 
-    ```tsx fileName="src/pages/_app.tsx" codeFormat=["typescript", 'esm', 'cjs']
+    ```tsx fileName="src/pages/_app.tsx" codeFormat={["typescript", "esm", "commonjs"]}
     import type { FC } from "react";
     import type { AppProps } from "next/app";
     import { IntlayerProvider } from "next-intlayer";
 
-    const App = FC<AppProps>({ Component, pageProps }) => {
+    const App: FC<AppProps> = ({ Component, pageProps }) => {
       const { locale } = pageProps;
 
       return (
@@ -299,9 +301,9 @@ export const config = {
           <Component {...pageProps} />
         </IntlayerProvider>
       );
-    }
+    };
 
-    export default MyApp;
+    export default App;
     ```
 
 3.  **设置 `getStaticPaths` 和 `getStaticProps`:**
@@ -406,14 +408,16 @@ const homeContent = {
   key: "home",
   content: {
     title: t({
-      en: "欢迎访问我的网站",
+      en: "Welcome to My Website",
       fr: "Bienvenue sur mon site Web",
       es: "Bienvenido a mi sitio web",
+      zh: "欢迎访问我的网站",
     }),
     description: t({
-      en: "通过编辑此页面开始。",
+      en: "Get started by editing this page.",
       fr: "Commencez par éditer cette page.",
       es: "Comience por editar esta página.",
+      zh: "通过编辑此页面开始。",
     }),
   },
 } satisfies Dictionary;
@@ -426,17 +430,20 @@ export default homeContent;
   "$schema": "https://intlayer.org/schema.json",
   "key": "home",
   "content": {
+    "title": {
       "$t": {
-        "en": "通过编辑此页面开始。",
-        "fr": "Commencez par éditer cette page.",
-        "es": "Comience por editar esta página."
+        "en": "Welcome to My Website",
+        "fr": "Bienvenue sur mon site Web",
+        "es": "Bienvenido a mi sitio web",
+        "zh": "欢迎访问我的网站"
       }
     },
-    "pageLink": {
+    "description": {
       "$t": {
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
+        "en": "Get started by editing this page.",
+        "fr": "Commencez par éditer cette page.",
+        "es": "Comience por editar esta página.",
+        "zh": "通过编辑此页面开始。"
       }
     }
   }
@@ -520,11 +527,13 @@ const metadataContent = {
       en: "Create Next App",
       fr: "Créer une application Next.js",
       es: "Crear una aplicación Next.js",
+      zh: "创建 Next.js 应用",
     }),
     description: t({
       en: "Generated by create next app",
       fr: "Généré par create next app",
       es: "Generado por create next app",
+      zh: "由 create next app 生成",
     }),
   },
 } satisfies Dictionary<Metadata>;
@@ -538,11 +547,11 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-          "en": "Preact logo",
-          "fr": "Logo Preact",
-          "es": "Logo Preact",
-          "zh": "Preact 标志"
-      },
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js",
+        "zh": "创建 Next.js 应用"
+      }
     },
     "description": {
       "$t": {
@@ -550,10 +559,10 @@ export default metadataContent;
         "fr": "Généré par create next app",
         "es": "Generado por create next app",
         "zh": "由 create next app 生成"
-      },
-    },
-  },
-};
+      }
+    }
+  }
+}
 ```
 
 ````tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
@@ -577,7 +586,7 @@ const HomePage: FC<HomePageProps> = ({
   multilingualUrls,
   locale,
 }) => {
-  const content = useIntlayer("page");
+  const content = useIntlayer("home");
 
   return (
     <div>
@@ -642,7 +651,7 @@ export default HomePage;
 </Step>
 <Step number={10} title="更改内容语言">
 
-在 Next.js 中更改内容语言，推荐的方式是使用 `Link` 组件将用户重定向到相应的本地化页面。`Link` 组件支持页面预加载，有助于避免完整页面刷新。
+切换语言时，用 `Link` 链接到本地化页面：Next.js 会预取该页面，避免整页刷新。
 
 ```tsx fileName="src/components/LanguageSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import {
@@ -656,7 +665,8 @@ import { type FC } from "react";
 import Link from "next/link";
 
 const LocaleSwitcher: FC = () => {
-  const { locale, pathWithoutLocale, availableLocales } = useLocalePageRouter();
+  const { locale, pathWithoutLocale, availableLocales, setLocale } =
+    useLocalePageRouter();
 
   return (
     <div>
@@ -675,11 +685,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* 该语言环境中的语言名称 - 例如 Français */}
+              {/* 当前语言环境中的语言 - 例如当前语言环境设置为 Locales.SPANISH 时显示 Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 当前语言环境中的语言 - 例如当前语言环境设置为 Locales.SPANISH 时显示 Francés */}
+              {/* 该语言环境中的语言名称 - 例如 Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -694,19 +704,17 @@ const LocaleSwitcher: FC = () => {
 };
 ```
 
-> 另一种方式是使用 `useLocale` Hook提供的 `setLocale` 函数。该函数不会预取页面，并且会重新加载页面。
+> 另一种方式是使用 `useLocalePageRouter` Hook提供的 `setLocale` 函数。该函数不会预取页面，并且会重新加载页面。
 
-> 在这种情况下，如果不使用 `router.push` 进行重定向，只有您的服务器端代码会更改内容的语言环境。
+> `setLocale` 会自行通过 `router.push` 进行重定向。如果没有这次重定向，只有您的服务器端代码会更改内容的语言环境。
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat="typescript"
-"use client";
-
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... 其余代码
 
-const { setLocale } = useLocale();
+const { setLocale } = useLocalePageRouter();
 
 return <button onClick={() => setLocale(Locales.FRENCH)}>切换到法语</button>;
 ```
@@ -720,7 +728,7 @@ return <button onClick={() => setLocale(Locales.FRENCH)}>切换到法语</button
 > - [`getLocaleName` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocaleName.md)
 > - [`getLocalizedUrl` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md)
 > - [`getHTMLTextDir` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getHTMLTextDir.md)
-> - [`hrefLang` 属性](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)
+> - [`hrefLang` 属性](https://developers.google.com/search/docs/specialty/international/localized-versions)
 > - [`lang` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [`dir` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [`aria-current` 属性](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
@@ -741,12 +749,12 @@ return <button onClick={() => setLocale(Locales.FRENCH)}>切换到法语</button
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
@@ -758,12 +766,12 @@ export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
 
 ```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
 import { localizeHref } from "intlayer";
-import { useLocale } from "next-intlayer";
+import { useLocalePageRouter } from "next-intlayer";
 import { type NextRouter, useRouter } from "next/router";
 
 export const useLocalizedRouter = (): NextRouter => {
   const router = useRouter();
-  const { locale } = useLocale();
+  const { locale } = useLocalePageRouter();
 
   return {
     ...router,
@@ -821,7 +829,7 @@ export default withIntlayer(nextConfig, { navigation: true });
 </Step>
 <Step number={12} title="优化您的Bundle 大小">
 
-使用 `next-intlayer` 时，字典默认会包含在每个页面的打包文件中。为了优化打包体积，Intlayer 提供了一个可选的 SWC 插件，该插件通过宏智能替换 `useIntlayer` 调用。这确保字典只会包含在实际使用它们的页面的打包文件中。
+默认情况下，`next-intlayer` 会把字典打进每个页面的 bundle。可选的 SWC 插件会改写 `useIntlayer` 调用，使页面只携带它用到的字典。
 
 要启用此优化，请安装 `@intlayer/swc` 包。安装后，`next-intlayer` 会自动检测并使用该插件：
 
@@ -851,7 +859,7 @@ bun add @intlayer/swc --dev
 
 ### 配置 TypeScript
 
-Intlayer 使用模块增强（module augmentation）来利用 TypeScript 的优势，使您的代码库更健壮。
+Intlayer 使用模块增强来利用 TypeScript 的优势，使您的代码库更健壮。
 
 <Columns>
   <Column>
@@ -866,7 +874,7 @@ Intlayer 使用模块增强（module augmentation）来利用 TypeScript 的优�
   </Column>
 </Columns>
 
-确保您的 TypeScript 配置包含自动生成的类型。
+引入生成的类型，即可为您的内容获得自动补全和类型错误提示。`intlayer init` 会自动完成此设置：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -880,9 +888,9 @@ Intlayer 使用模块增强（module augmentation）来利用 TypeScript 的优�
 
 ### Git 配置
 
-为了保持您的代码库整洁并避免提交生成的文件，建议忽略由 Intlayer 创建的文件。
+`.intlayer` 文件夹由您的内容文件生成，因此不要将其纳入 Git。
 
-将以下内容添加到您的 `.gitignore` 文件中：
+`intlayer init` 会自动完成此设置：
 
 ```plaintext fileName=".gitignore"
 # 忽略 Intlayer 生成的文件
@@ -891,9 +899,11 @@ Intlayer 使用模块增强（module augmentation）来利用 TypeScript 的优�
 
 ### VS Code 扩展
 
-为了提升您使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+安装适用于 VS Code 的 Intlayer 扩展：
 
 - [从 VS Code 市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 该扩展提供：
 
@@ -912,11 +922,11 @@ Intlayer 使用模块增强（module augmentation）来利用 TypeScript 的优�
 - **词典指南：** [词典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 - **配置文档：** [配置指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
-通过遵循本指南，您可以将 Intlayer 有效集成到使用页面路由的 Next.js 应用程序中，为您的 Web 项目提供强大且可扩展的国际化支持。
-
 ### 深入了解
 
-要进一步扩展，您可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)将内容外部化。
+翻译人员可以直接在运行中的应用里编辑文本，也可以在代码之外的 Intlayer Studio 中编辑：
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -941,7 +951,7 @@ Pages Router 仍支持 `next.config.js` 中的内置 `i18n` 字段，但它仅�
 </Question>
 <Question title="i18n 会给我的 Next.js bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。内容在 `getStaticProps` 和 `getServerSideProps` 执行期间即完成解析，而不是以整个目录形式发送到客户端；构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/nextjs.md)。
+远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。内容在 `getStaticProps` 和 `getServerSideProps` 执行期间即完成解析，而不是以整个目录形式发送到客户端；构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。在 Next.js 上，该库 gzip 后为 5.2 KB，而 `next-intl` 为 13.2 KB，`next-i18next` 为 21.3 KB（[Next.js 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/nextjs.md)）。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/nextjs.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)

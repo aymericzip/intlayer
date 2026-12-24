@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Optimisation du chargement - Afficher les traductions dynamiques sans attendre"
 description: "Découvrez comment Intlayer charge les dictionnaires dynamiques en avance pour afficher le texte dès le premier chargement, à la navigation et au changement de locale, sans fallback de chargement."
@@ -86,6 +86,8 @@ Cette attente peut apparaître à trois moments :
 | **Changement de locale**                   | Les dictionnaires de la nouvelle locale doivent être téléchargés avant la mise à jour du texte.                                                                                  |
 
 L'optimisation du chargement supprime les deux premières attentes et réduit la troisième au minimum.
+
+![Sans optimisation du chargement, le dictionnaire se télécharge après le rendu du composant, derrière un fallback. Avec elle, il se télécharge en même temps que le JavaScript de la route, sans fallback](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Ce que fait Intlayer
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-Le navigateur les télécharge en parallèle du code de la route au lieu de les découvrir à l'exécution de ce code. Quand l'hydratation lit les dictionnaires, ils sont déjà là : aucun aller-retour supplémentaire, aucun fallback. Cela n'ajoute aucun JavaScript au bundle navigateur ; seul le HTML porte une balise par chunk.
+Le navigateur les télécharge en parallèle du code de la route : à l'hydratation, ils sont déjà là, sans aller-retour supplémentaire ni fallback. Le coût : une balise HTML par chunk, et aucun JavaScript côté navigateur.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ Ces frameworks reposent sur Vite et bénéficient donc des mêmes optimisations 
 
 Le navigateur télécharge les chunks avec le JavaScript de la page : l'hydratation ne les attend pas.
 
-**Navigation côté client.** Nuxt et SolidStart chargent chaque page avec un `import()` encapsulé par Intlayer : la page s'affiche une fois ses dictionnaires disponibles. React Router charge les modules de route depuis son propre runtime : les dictionnaires sont demandés à l'exécution du module de route, ce qui ajoute un aller-retour à la navigation. React Router garde entre-temps la page précédente à l'écran, donc aucun fallback ne s'affiche.
+**Navigation côté client.** Nuxt et SolidStart chargent chaque page avec un `import()` encapsulé par Intlayer : la page s'affiche avec ses dictionnaires. React Router charge les modules de route depuis son propre runtime : les dictionnaires sont donc demandés à l'exécution du module de route. Cela ajoute un aller-retour, pendant lequel la page précédente reste à l'écran : aucun fallback.
 
 > Astro construit le serveur avant le client : le serveur ne peut donc pas connaître les noms des chunks client. Ses pages s'hydratent comme avant, en téléchargeant les dictionnaires à l'exécution du code de l'île. SvelteKit n'a pas encore d'annonce côté serveur, mais ses pages attendent leurs dictionnaires avant de s'hydrater : cela coûte un aller-retour de plus, et le texte reste à l'écran.
 
@@ -316,7 +318,7 @@ Next.js attend les modules de la page suivante avant de l'afficher, préchargeme
 
 Le script contient uniquement ce que la page a réellement lu, dans la locale actuelle. Les dictionnaires lus par les composants serveur sont exclus : leur texte figure déjà dans le HTML. Vous économisez des requêtes, pas des octets.
 
-> Sur Next.js 14 et 15, ces optimisations nécessitent webpack. Turbopack prend en charge les règles réservées au navigateur utilisées par Intlayer à partir de Next.js 16.
+> Ces optimisations nécessitent Next.js 15 avec webpack, ou Next.js 16 avec webpack ou Turbopack. Next.js 14, et Next.js 15 avec Turbopack, n'en bénéficient pas.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Le script contient uniquement ce que la page a réellement lu, dans la locale ac
 | **SolidStart**                                             |      ✅      |           ✅            |            ✅            |  ✅ (préchargement des chunks)  |
 | **Astro**                                                  |      ✅      |           ✅            |            ➖            |               ❌                |
 | **Next.js 16** (Turbopack et webpack)                      |      ➖      |           ✅            |            ✅            |    ✅ (contenu dans le HTML)    |
-| **Next.js 14 et 15** (webpack)                             |      ➖      |           ✅            |            ✅            |    ✅ (contenu dans le HTML)    |
-| **Next.js 14 et 15** (Turbopack)                           |      ➖      |           ❌            |            ❌            |               ❌                |
+| **Next.js 15** (webpack)                                   |      ➖      |           ✅            |            ✅            |    ✅ (contenu dans le HTML)    |
+| **Next.js 14**, et **15** avec Turbopack                   |      ➖      |           ❌            |            ❌            |               ❌                |
 
 - ➖ : non applicable. Les applications monopages Vite n'ont pas de rendu serveur, les sites Astro naviguent entre des pages complètes, et Next.js regroupe lui-même les chunks.
 - SvelteKit bénéficie des optimisations de build de l'onglet **Vite**, et ses pages s'hydratent une fois leurs dictionnaires en mémoire. Le temps que cela prend n'a pas encore été mesuré.
@@ -361,7 +363,7 @@ Lorsqu'un visiteur change de locale, Intlayer télécharge les dictionnaires de 
 
 Intlayer ne précharge pas les autres locales à l'avance. La plupart des visiteurs ne changent jamais de langue. Tout précharger annulerait le principal avantage du mode dynamique : ne télécharger que la locale du visiteur.
 
-Sur Next.js, le contenu transféré par le serveur pour la locale précédente reste dans le HTML, mais n'est jamais affiché après le changement. Chaque dictionnaire transféré est stocké sous sa clé **et** sa locale (`about-page.fr`, `about-page.es`). Un composant rendu en espagnol ne lit donc que le contenu espagnol.
+Sur Next.js, le contenu transféré pour la locale précédente reste dans le HTML mais n'est jamais affiché : chaque dictionnaire est stocké sous sa clé **et** sa locale (`about-page.fr`, `about-page.es`). Un composant en espagnol ne lit donc que le contenu espagnol.
 
 ## Bonnes pratiques
 
@@ -392,7 +394,7 @@ Légèrement, mais cela correspond au contenu que le navigateur aurait télécha
 </Question>
 <Question title="Pourquoi ma page Nuxt ou TanStack Start demande-t-elle encore ses dictionnaires au premier chargement ?">
 
-Parce que le serveur les annonce au lieu d'envoyer leur contenu : le navigateur les télécharge, mais en même temps que le JavaScript de la page, donc l'hydratation ne les attend pas. Envoyer le contenu dans le HTML (comme sur Next.js) exigerait que le serveur dispose exactement du chunk lu par le navigateur, alors que les builds serveur Vite lisent le dictionnaire complet.
+Le serveur les annonce sans envoyer leur contenu. Ils se téléchargent en même temps que le JavaScript de la page, donc l'hydratation ne les attend pas. Envoyer le contenu dans le HTML, comme sur Next.js, exigerait que le serveur dispose exactement du chunk lu par le navigateur, or les builds serveur Vite lisent le dictionnaire complet.
 
 </Question>
 <Question title="Est-ce le même principe que `getStaticProps` ?">

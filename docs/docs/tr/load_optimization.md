@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Yükleme Optimizasyonu - Dinamik Çevirileri Beklemeden Gösterin"
 description: "Intlayer'ın dinamik sözlükleri erken yükleyerek ilk açılışta, istemci gezinmesinde ve yerel ayar değişiminde yükleme fallback'i olmadan metni nasıl gösterdiğini öğrenin."
@@ -86,6 +86,8 @@ Bu bekleme üç anda ortaya çıkabilir:
 | **Yerel ayar değişimi**           | Metni değiştirmeden önce yeni yerel ayarın sözlükleri indirilmelidir.                                                                                      |
 
 Yükleme optimizasyonu ilk iki beklemeyi kaldırır, üçüncüyü olabildiğince kısaltır.
+
+![Yükleme optimizasyonu olmadan sözlük, bileşen render edildikten sonra bir fallback arkasında indirilir. Optimizasyonla route JavaScript'iyle birlikte indirilir ve fallback görünmez](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Intlayer ne yapar?
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-Tarayıcı bunları rota kodu çalışınca fark etmek yerine rota koduyla paralel indirir. Hidrasyon sözlükleri okuduğunda hazırdırlar: ek round trip yok, fallback yok. Tarayıcı bundle'ına JavaScript eklenmez; yalnızca HTML chunk başına bir etiket taşır.
+Tarayıcı bunları route koduyla paralel indirir, böylece hydration onları hazır bulur: fazladan round trip yok, fallback yok. Maliyeti chunk başına bir HTML etiketidir, tarayıcıya JavaScript eklenmez.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ Bu framework'ler Vite tabanlıdır; bu yüzden **Vite** sekmesindeki build optim
 
 Tarayıcı chunk'ları sayfanın JavaScript'iyle birlikte indirir, bu yüzden hidrasyon onları beklemez.
 
-**İstemci gezinmesi.** Nuxt ve SolidStart her sayfayı Intlayer'ın sardığı bir `import()` ile yükler; sayfa, sözlükleri hazır olduğunda render edilir. React Router rota modüllerini kendi çalışma zamanıyla yükler: sözlükler rota modülü çalışınca istenir ve bu, gezinmeye bir round trip ekler. React Router bu sırada önceki sayfayı ekranda tuttuğu için fallback gösterilmez.
+**İstemci navigasyonu.** Nuxt ve SolidStart her sayfayı Intlayer'ın sardığı bir `import()` ile yükler, böylece sayfa sözlükleriyle birlikte render edilir. React Router route modüllerini kendi runtime'ından yükler, bu yüzden sözlükler route modülü çalışınca istenir. Bu bir round trip ekler, bu sırada önceki sayfa ekranda kalır: fallback yok.
 
 > Astro sunucuyu istemciden önce build eder, bu yüzden sunucu istemci chunk adlarını bilemez: sayfaları eskisi gibi hidrate olur ve sözlükleri island kodu çalışınca indirir. SvelteKit'te henüz sunucu tarafı bildirim yoktur, ancak sayfaları hidrasyondan önce sözlüklerini bekler: bu fazladan bir gidiş dönüşe mal olur ve metin ekranda kalır.
 
@@ -316,7 +318,7 @@ Next.js, prefetch dahil, sonraki sayfanın modüllerini göstermeden önce bekle
 
 Script yalnızca sayfanın gerçekten okuduğu mevcut yerel ayar içeriğini taşır. Sunucu bileşenlerinin sözlükleri dahil edilmez; metinleri zaten HTML'dedir. Bayttan değil, istekten tasarruf edersiniz.
 
-> Next.js 14 ve 15'te webpack gerekir. Turbopack, Intlayer'ın kullandığı yalnızca tarayıcıya özel kuralları Next.js 16'dan itibaren destekler.
+> Bu optimizasyonlar için webpack ile Next.js 15 ya da webpack veya Turbopack ile Next.js 16 gerekir. Next.js 14 ve Turbopack kullanan Next.js 15 bunların hiçbirinden yararlanmaz.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Script yalnızca sayfanın gerçekten okuduğu mevcut yerel ayar içeriğini ta�
 | **SolidStart**                                             |    ✅    |      ✅       |            ✅            | ✅ (chunk ön yükleme)  |
 | **Astro**                                                  |    ✅    |      ✅       |            ➖            |           ❌           |
 | **Next.js 16** (Turbopack ve webpack)                      |    ➖    |      ✅       |            ✅            |  ✅ (içerik HTML'de)   |
-| **Next.js 14 ve 15** (webpack)                             |    ➖    |      ✅       |            ✅            |  ✅ (içerik HTML'de)   |
-| **Next.js 14 ve 15** (Turbopack)                           |    ➖    |      ❌       |            ❌            |           ❌           |
+| **Next.js 15** (webpack)                                   |    ➖    |      ✅       |            ✅            |  ✅ (içerik HTML'de)   |
+| **Next.js 14** ve Turbopack ile **15**                     |    ➖    |      ❌       |            ❌            |           ❌           |
 
 - ➖: uygulanamaz. Vite SPA'larında sunucu render'ı yoktur, Astro siteleri tam sayfalar arasında gezinir, Next.js chunk'ları kendisi gruplar.
 - SvelteKit, **Vite** sekmesindeki build optimizasyonlarını alır ve sayfaları, sözlükleri bellekte hazır olunca hidrate olur. Bunun ne kadar sürdüğü henüz ölçülmedi.
@@ -361,7 +363,7 @@ Ziyaretçi yerel ayarı değiştirince Intlayer mevcut sayfanın yeni sözlükle
 
 Diğer yerel ayarlar önceden yüklenmez. Ziyaretçilerin çoğu dil değiştirmez. Tümünü ön yüklemek, yalnızca ziyaretçinin yerel ayarını indirmenin avantajını ortadan kaldırır.
 
-Next.js'te önceki yerel ayar için aktarılan içerik HTML'de kalır ancak değişimden sonra gösterilmez. Her sözlük anahtarı **ve** yerel ayarıyla saklanır (`about-page.fr`, `about-page.es`); İspanyolca bileşen yalnızca İspanyolca içerik okur.
+Next.js'te önceki locale için aktarılan içerik HTML'de kalır ama hiç gösterilmez: her sözlük anahtarı **ve** locale'i altında saklanır (`about-page.fr`, `about-page.es`), bu yüzden İspanyolca bir bileşen yalnızca İspanyolca içeriği okur.
 
 ## En iyi uygulamalar
 
@@ -392,7 +394,7 @@ Biraz, ancak tarayıcının zaten indireceği içerik kadar. Yalnızca sunucu re
 </Question>
 <Question title="Nuxt veya TanStack Start sayfam ilk yüklemede neden hâlâ sözlüklerini istiyor?">
 
-Çünkü sunucu içeriklerini göndermek yerine onları bildirir: tarayıcı sözlükleri indirir, ancak sayfanın JavaScript'iyle aynı anda, bu yüzden hidrasyon onları beklemez. İçeriği HTML'de göndermek (Next.js'teki gibi) sunucunun tarayıcının okuduğu chunk'ın tam aynısına sahip olmasını gerektirirdi; oysa Vite sunucu build'leri sözlüğün tamamını okur.
+Sunucu onları duyurur ama içeriklerini göndermez. Sayfanın JavaScript'iyle birlikte indirilirler, bu yüzden hydration onları beklemez. İçeriği Next.js'teki gibi HTML'de göndermek, sunucunun tarayıcının okuduğu chunk'ın aynısına sahip olmasını gerektirirdi; Vite sunucu build'leri ise sözlüğün tamamını okur.
 
 </Question>
 <Question title="Bu, `getStaticProps` ile aynı mı?">

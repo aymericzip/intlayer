@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "कंटेंट डिक्लेरेशन फ़ाइलें (.content.ts)"
 description: "कंपोनेंट के पास .content फ़ाइलों में बहुभाषी कंटेंट घोषित करें: समर्थित फ़ॉर्मैट, फ़ाइल एक्सटेंशन और Intlayer उन्हें कैसे खोजता है।"
@@ -55,15 +55,17 @@ Intlayer में एक कंटेंट फ़ाइल वह फ़ाइ
 
 शब्दकोश अंतिम परिणाम होंगे जिन्हें आपका एप्लिकेशन `useIntlayer` हुक का उपयोग करके इम्पोर्ट करेगा।
 
+![एक Home फ़ोल्डर जिसमें कंपोनेंट Home.tsx और उसकी content फ़ाइल home.content.ts है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### मुख्य अवधारणाएँ
 
 #### शब्दकोश
 
 शब्दकोश कुंजियों द्वारा व्यवस्थित सामग्री का एक संरचित संग्रह है। प्रत्येक शब्दकोश में शामिल हैं:
 
-- **कुंजी**: शब्दकोश के लिए एक अद्वितीय पहचानकर्ता
-- **सामग्री**: वास्तविक सामग्री मान (टेक्स्ट, संख्याएँ, ऑब्जेक्ट्स, आदि)
-- **मेटाडेटा**: अतिरिक्त जानकारी जैसे शीर्षक, विवरण, टैग्स, आदि
+- कुंजी: शब्दकोश के लिए एक अद्वितीय पहचानकर्ता
+- सामग्री: वास्तविक सामग्री मान (टेक्स्ट, संख्याएँ, ऑब्जेक्ट्स, आदि)
+- मेटाडेटा: अतिरिक्त जानकारी जैसे शीर्षक, विवरण, टैग्स, आदि
 
 #### कंटेंट फ़ाइल
 
@@ -101,8 +103,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -133,8 +135,8 @@ export default {
       "-1": "माइनस एक कार",
       "0": "कोई कार नहीं",
       "1": "एक कार",
-      ">5": "कुछ कारें",
       ">19": "कई कारें",
+      ">5": "कुछ कारें",
     }),
     pluralContent: plural({
       one: "One car",
@@ -160,7 +162,8 @@ export default {
       "login.button" // [वैकल्पिक] नेस्ट करने के लिए सामग्री का पथ
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# मार्कडाउन उदाहरण"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -199,8 +202,8 @@ export default {
         "1": "एक कार",
         "<-1": "माइनस एक से कम कार",
         "-1": "माइनस एक कार",
-        ">5": "कुछ कारें",
         ">19": "कई कारें",
+        ">5": "कुछ कारें",
       },
     },
     "pluralContent": {
@@ -250,26 +253,26 @@ export default {
 
 कंटेंट नोड्स शब्दकोश सामग्री के निर्माण खंड होते हैं। ये हो सकते हैं:
 
-- **प्रिमिटिव मान**: स्ट्रिंग्स, संख्याएँ, बूलियन, नल, अपरिभाषित
-- **टाइप्ड नोड्स**: विशेष सामग्री प्रकार जैसे अनुवाद, शर्तें, मार्कडाउन, आदि
-- **फंक्शन्स**: गतिशील सामग्री जिसे रनटाइम पर मूल्यांकन किया जा सकता है [देखें फंक्शन फेचिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/function_fetching.md)
-- **Plural Content**: See Plural Content [See Plural Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
-- **नेस्टेड कंटेंट**: अन्य शब्दकोशों के संदर्भ
+- प्रिमिटिव मान: स्ट्रिंग्स, संख्याएँ, बूलियन, नल, अपरिभाषित
+- टाइप्ड नोड्स: विशेष सामग्री प्रकार जैसे अनुवाद, शर्तें, मार्कडाउन, आदि
+- फंक्शन्स: डायनामिक सामग्री, जो build के समय चलती है [देखें फंक्शन फेचिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/function_fetching.md)
+- नेस्टेड कंटेंट: अन्य शब्दकोशों के संदर्भ
 
 #### कंटेंट प्रकार
 
 Intlayer टाइप्ड नोड्स के माध्यम से विभिन्न कंटेंट प्रकारों का समर्थन करता है:
 
-- **अनुवाद सामग्री**: बहुभाषी पाठ जिसमें स्थानीय-विशिष्ट मान होते हैं [देखें अनुवाद सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/translation.md)
-- **शर्त सामग्री**: बूलियन अभिव्यक्तियों पर आधारित सशर्त सामग्री [देखें शर्त सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/condition.md)
-- **सूची सामग्री**: सामग्री जो सूचीबद्ध मानों के आधार पर भिन्न होती है [देखें सूची सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md)
-- **प्रविष्टि सामग्री**: ऐसी सामग्री जिसे अन्य सामग्री में डाला जा सकता है [देखें प्रविष्टि सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md)
-- **मार्कडाउन सामग्री**: मार्कडाउन प्रारूप में समृद्ध पाठ सामग्री [देखें मार्कडाउन सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md)
-- **HTML सामग्री**: समृद्ध HTML सामग्री जो मानक टैग या कस्टम कंपोनेंट्स का उपयोग कर सकती है [देखें HTML सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/html.md)
-- **नेस्टेड सामग्री**: अन्य शब्दकोशों के संदर्भ [देखें नेस्टेड सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/nesting.md)
-- **लिंग सामग्री**: लिंग के आधार पर भिन्न सामग्री [देखें लिंग सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)
-- **चयन-आधारित सामग्री**: किसी मनमाने स्ट्रिंग मान के आधार पर गतिशील रूप से प्रदर्शित होने वाली सामग्री [देखें चयन-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/select.md)
-- **फ़ाइल सामग्री**: बाहरी फ़ाइलों के संदर्भ [देखें फ़ाइल सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/file.md)
+- अनुवाद सामग्री: बहुभाषी पाठ जिसमें स्थानीय-विशिष्ट मान होते हैं [देखें अनुवाद सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/translation.md)
+- शर्त सामग्री: बूलियन अभिव्यक्तियों पर आधारित सशर्त सामग्री [देखें शर्त सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/condition.md)
+- सूची सामग्री: किसी संख्या के अनुसार बदलने वाली सामग्री [देखें सूची सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md)
+- Plural Content: Content that varies based on plural rules [See Plural Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
+- प्रविष्टि सामग्री: `{{placeholders}}` वाली strings, जो runtime पर भरी जाती हैं [देखें प्रविष्टि सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md)
+- मार्कडाउन सामग्री: मार्कडाउन प्रारूप में समृद्ध पाठ सामग्री [देखें मार्कडाउन सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md)
+- HTML सामग्री: समृद्ध HTML सामग्री जो मानक टैग या कस्टम कंपोनेंट्स का उपयोग कर सकती है [देखें HTML सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/html.md)
+- नेस्टेड सामग्री: अन्य शब्दकोशों के संदर्भ [देखें नेस्टेड सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/nesting.md)
+- लिंग सामग्री: लिंग के आधार पर भिन्न सामग्री [देखें लिंग सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)
+- चयन-आधारित सामग्री: किसी मनमाने स्ट्रिंग मान के आधार पर गतिशील रूप से प्रदर्शित होने वाली सामग्री [देखें चयन-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/select.md)
+- फ़ाइल सामग्री: बाहरी फ़ाइलों के संदर्भ [देखें फ़ाइल सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/file.md)
 
 ## शब्दकोश संरचना
 
@@ -287,17 +290,17 @@ Intlayer में एक शब्दकोश `Dictionary` प्रकार 
 
 `content` गुण में वास्तविक शब्दकोश डेटा होता है और यह निम्नलिखित का समर्थन करता है:
 
-- **प्राथमिक मान**: स्ट्रिंग, संख्या, बूलियन, null, undefined
-- **टाइप किए गए नोड्स**: Intlayer के सहायक फ़ंक्शंस का उपयोग करके विशेष सामग्री प्रकार
-- **नेस्टेड ऑब्जेक्ट्स**: जटिल डेटा संरचनाएं
-- **ऐरे**: सामग्री के संग्रह
-- **फ़ंक्शंस**: गतिशील सामग्री मूल्यांकन
+- प्राथमिक मान: स्ट्रिंग, संख्या, बूलियन, null, undefined
+- टाइप किए गए नोड्स: Intlayer के सहायक फ़ंक्शंस का उपयोग करके विशेष सामग्री प्रकार
+- नेस्टेड ऑब्जेक्ट्स: जटिल डेटा संरचनाएं
+- ऐरे: सामग्री के संग्रह
+- फ़ंक्शंस: डायनामिक सामग्री, जो build के समय चलती है
 
 ### वैकल्पिक गुण
 
 #### `title` (string)
 
-शब्दकोश के लिए मानव-पठनीय शीर्षक जो इसे संपादकों और CMS सिस्टम में पहचानने में मदद करता है। यह विशेष रूप से तब उपयोगी होता है जब बड़ी संख्या में शब्दकोशों का प्रबंधन किया जा रहा हो या जब कंटेंट प्रबंधन इंटरफेस के साथ काम किया जा रहा हो।
+पढ़ने योग्य नाम जो editors और CMS सिस्टम में शब्दकोश की पहचान करता है। बहुत सारे शब्दकोश होने पर उपयोगी।
 
 **उदाहरण:**
 
@@ -311,7 +314,7 @@ Intlayer में एक शब्दकोश `Dictionary` प्रकार 
 
 #### `description` (string)
 
-विस्तृत विवरण जो शब्दकोश के उद्देश्य, उपयोग दिशानिर्देशों, और किसी भी विशेष विचारों को समझाता है। यह विवरण AI-संचालित अनुवाद निर्माण के संदर्भ के रूप में भी उपयोग किया जाता है, जिससे अनुवाद की गुणवत्ता और स्थिरता बनाए रखना संभव होता है।
+शब्दकोश का उद्देश्य, उपयोग के नियम और विशेष मामले बताता है। AI अनुवाद इसे context के रूप में उपयोग करता है, जिससे अनुवाद सुसंगत रहते हैं।
 
 **उदाहरण:**
 
@@ -330,7 +333,7 @@ Intlayer में एक शब्दकोश `Dictionary` प्रकार 
 
 #### `tags` (string[])
 
-शब्दकोशों को वर्गीकृत और व्यवस्थित करने के लिए स्ट्रिंग्स की एक सूची। टैग अतिरिक्त संदर्भ प्रदान करते हैं और इन्हें संपादकों और CMS सिस्टम में फ़िल्टरिंग, खोजने, या शब्दकोशों को व्यवस्थित करने के लिए उपयोग किया जा सकता है।
+शब्दकोशों को वर्गीकृत करने वाली strings। ये context जोड़ती हैं और editors व CMS सिस्टम में शब्दकोशों को फ़िल्टर, खोजने और व्यवस्थित करने देती हैं।
 
 **उदाहरण:**
 
@@ -349,6 +352,8 @@ Intlayer में एक शब्दकोश `Dictionary` प्रकार 
 - `'intlayer'`: डिफ़ॉल्ट Intlayer फ़ॉर्मेटर।
 - `'icu'`: ICU संदेश फ़ॉर्मेटिंग का उपयोग करता है।
 - `'i18next'`: i18next संदेश फ़ॉर्मेटिंग का उपयोग करता है।
+- `'vue-i18n'`: vue-i18n message formatting का उपयोग करता है।
+- `'po'`: GNU gettext PO formatting का उपयोग करता है।
 
 **उदाहरण:**
 
@@ -370,8 +375,6 @@ Intlayer में एक शब्दकोश `Dictionary` प्रकार 
 - प्रत्येक फ़ील्ड उस विशिष्ट स्थान के लिए एक अनुवाद नोड बन जाती है
 - इस संपत्ति का उपयोग करते समय आपको सामग्री में अनुवाद नोड्स (`t()`) का उपयोग नहीं करना चाहिए
 - यदि यह गायब है, तो शब्दकोश को बहुभाषी शब्दकोश माना जाएगा
-
-> अधिक जानकारी के लिए [Intlayer में प्रति-स्थान सामग्री घोषणा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) देखें।
 
 - [Intlayer में प्रति-स्थान सामग्री घोषणा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md)
 
@@ -423,7 +426,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 शब्दकोश के स्थान को इंगित करता है और नियंत्रित करता है कि यह CMS के साथ कैसे सिंक्रनाइज़ होता है:
 
@@ -444,32 +447,33 @@ export default aboutPageMetaContent;
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-बाहरी स्रोतों से शब्दकोश सामग्री को स्वचालित रूप से भरने के निर्देश। इसे वैश्विक रूप से `intlayer.config.ts` में या प्रति-शब्दकोश कॉन्फ़िगर किया जा सकता है। यह कई प्रारूपों का समर्थन करता है:
+शब्दकोश की सामग्री अपने-आप भरता है। इसे प्रति शब्दकोश, या `intlayer.config.ts` में content rule के `fill` से वैश्विक रूप से सेट करें। समर्थित मान:
 
-- **`true`**: सभी स्थानों के लिए ऑटो-फिल सक्षम करें
-- **`string`**: एकल फ़ाइल या वेरिएबल्स के साथ टेम्पलेट का पथ
-- **`object`**: प्रति-स्थान फ़ाइल पथ
+- `true`: सभी locales भरें
+- `false`: सभी locales के लिए भरना बंद करें
+- `string`: एक फ़ाइल का path, या variables वाला template
+- `object`: प्रति locale फ़ाइल paths
 
 **उदाहरण:**
 
 ```jsonc
-// सभी स्थानों के लिए सक्षम करें
+// भरना बंद करें
 {
-  "autoFill": true
+  "fill": false
 }
-// एकल फ़ाइल
+// एक फ़ाइल
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
-// वेरिएबल्स के साथ टेम्पलेट
+// variables वाला template
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// प्रति-स्थान विस्तृत कॉन्फ़िगरेशन
+// प्रति locale कॉन्फ़िगरेशन
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -483,13 +487,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – फ़ाइल नाम (जैसे `example`)
 - `{{key}}` – शब्दकोश कुंजी (जैसे `example`)
 
-> अधिक जानकारी के लिए देखें [Intlayer में ऑटो-फिल कॉन्फ़िगरेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md)।
-
 - [Intlayer में ऑटो-फिल कॉन्फ़िगरेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md)
 
 ##### `priority` (संख्या)
 
-संघर्ष समाधान के लिए शब्दकोश की प्राथमिकता को दर्शाता है। जब कई शब्दकोशों में समान कुंजी होती है, तो सबसे उच्च प्राथमिकता संख्या वाला शब्दकोश अन्य को ओवरराइड कर देगा। यह सामग्री पदानुक्रम और ओवरराइड प्रबंधन के लिए उपयोगी है।
+जब शब्दकोशों की key समान हो, तो सबसे बड़े `priority` अंक वाला जीतता है। इसे content hierarchy और override के लिए उपयोग करें।
 
 **उदाहरण:**
 
@@ -512,7 +514,7 @@ export default aboutPageMetaContent;
 
 #### `item` (संख्या)
 
-Collections के संयोजन में उपयोग किया जाने वाला, यह फ़ील्ड किसी कलेक्शन में आइटम की स्थिति को परिभाषित करता है। यह आपको स्थानीयकृत आइटमों के व्यवस्थित संग्रह बनाने की अनुमति देता है जिन्हें रनटाइम पर इंडेक्स द्वारा चुना जा सकता है।
+[Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/collections.md) के संयोजन में उपयोग किया जाने वाला, यह फ़ील्ड किसी कलेक्शन में आइटम की स्थिति को परिभाषित करता है। यह आपको स्थानीयकृत आइटमों के व्यवस्थित संग्रह बनाने की अनुमति देता है जिन्हें रनटाइम पर इंडेक्स द्वारा चुना जा सकता है। मान एक position (1 से शुरू) या string id होता है।
 
 - [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/collections.md)
 
@@ -529,13 +531,11 @@ Collections के संयोजन में उपयोग किया ज
 }
 ```
 
-> अधिक जानकारी के लिए [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/collections.md) देखें।
-
 - [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/collections.md)
 
 #### `variant` (स्ट्रिंग)
 
-Variants के संयोजन में उपयोग किया जाने वाला, यह फ़ील्ड नामांकित सामग्री विकल्पों को परिभाषित करता. यह आपको कोड में बदलाव किए बिना रनटाइम पर एक ही शब्दकोश कुंजी के विभिन्न रूपों के बीच स्विच करने की अनुमति देता है (उदाहरण के लिए, A/B परीक्षण, मौसमी बैनर के लिए)। यदि प्रदान नहीं किया जाता है, तो इसे डिफ़ॉल्ट संस्करण माना जाता है।
+[Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md) के संयोजन में उपयोग किया जाने वाला, यह फ़ील्ड नामांकित सामग्री विकल्पों को परिभाषित करता है। यह आपको कोड में बदलाव किए बिना रनटाइम पर एक ही शब्दकोश कुंजी के विभिन्न रूपों के बीच स्विच करने की अनुमति देता है (उदाहरण के लिए, A/B परीक्षण, मौसमी बैनर के लिए)। यदि प्रदान नहीं किया जाता है, तो इसे डिफ़ॉल्ट संस्करण माना जाता है। मान एक string, object, या इनका array होता है।
 
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md)
 
@@ -552,15 +552,13 @@ Variants के संयोजन में उपयोग किया जा
 }
 ```
 
-> अधिक जानकारी के लिए [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md) देखें।
-
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md)
 
 ### CMS गुण
 
 #### `version` (स्ट्रिंग)
 
-रिमोट शब्दकोशों के लिए संस्करण पहचानकर्ता। यह ट्रैक करने में मदद करता है कि वर्तमान में कौन सा संस्करण उपयोग में है, विशेष रूप से रिमोट कंटेंट मैनेजमेंट सिस्टम के साथ काम करते समय उपयोगी।
+वर्तमान में उपयोग हो रहे रिमोट शब्दकोश का version। रिमोट content management system के साथ इसे ट्रैक करने में उपयोगी।
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -584,6 +582,10 @@ Variants के संयोजन में उपयोग किया जा
 
 रिमोट डिक्शनरीज़ के लिए, यह रिमोट सर्वर में डिक्शनरी का अद्वितीय पहचानकर्ता है। रिमोट कंटेंट को फेच और प्रबंधित करने के लिए उपयोग किया जाता है।
 
+#### `projectIds` (string[])
+
+रिमोट शब्दकोशों के लिए, इस एरे में उन प्रोजेक्ट्स की IDs होती हैं जो इस शब्दकोश का उपयोग कर सकते हैं। एक रिमोट शब्दकोश कई प्रोजेक्ट्स के बीच साझा किया जा सकता है।
+
 #### `localId` (LocalDictionaryId)
 
 स्थानीय डिक्शनरीज़ के लिए अद्वितीय पहचानकर्ता। डिक्शनरी की पहचान करने और यह निर्धारित करने में मदद करने के लिए Intlayer द्वारा स्वचालित रूप से उत्पन्न किया गया कि यह स्थानीय है या रिमोट, साथ ही इसकी स्थिति।
@@ -600,14 +602,9 @@ Variants के संयोजन में उपयोग किया जा
 
 रिमोट शब्दकोशों के लिए, यह एरे शब्दकोश के सभी उपलब्ध संस्करणों को शामिल करता है। यह ट्रैक करने में मदद करता है कि कौन से संस्करण उपयोग के लिए उपलब्ध हैं।
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 यह दर्शाता है कि क्या शब्दकोश बाहरी स्रोतों से स्वचालित रूप से भरा गया है। संघर्ष की स्थिति में, बेस शब्दकोश स्वचालित रूप से भरे गए शब्दकोशों को ओवरराइड करेंगे।
-
-#### `location` ('distant' | 'locale')
-
-- `'locale'`: स्थानीय शब्दकोश (सामग्री फ़ाइलों से)
-- `'distant'`: दूरस्थ शब्दकोश (बाहरी स्रोत से)
 
 ## कंटेंट नोड प्रकार
 
@@ -628,8 +625,6 @@ multilingualContent: t({
 });
 ```
 
-> See [अनुवाद सामग्री (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/translation.md) for more information.
-
 - [अनुवाद सामग्री (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/translation.md)
 
 ### शर्त सामग्री (`cond`)
@@ -645,27 +640,7 @@ conditionalContent: cond({
 });
 ```
 
-> See [शर्त सामग्री (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/condition.md) for more information.
-
 - [शर्त सामग्री (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/condition.md)
-
-### गणना सामग्री (`enu`)
-
-सूचीबद्ध मानों के आधार पर भिन्न सामग्री:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "आपका अनुरोध लंबित है",
-  approved: "आपका अनुरोध स्वीकृत हो गया है",
-  rejected: "आपका अनुरोध अस्वीकृत कर दिया गया है",
-});
-```
-
-> See [गणना सामग्री (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md) for more information.
-
-- [गणना सामग्री (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md)
 
 ### Plural Content (`plural`)
 
@@ -680,21 +655,33 @@ pluralContent: plural({
 });
 ```
 
-> See [Plural Content Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md) for more information.
-
 - [Plural Content Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
+
+### गणना सामग्री (`enu`)
+
+किसी संख्या के अनुसार बदलने वाली सामग्री:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "कोई item नहीं",
+  "1": "एक item",
+  ">1": "कई items",
+});
+```
+
+- [गणना सामग्री (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md)
 
 ### सम्मिलन सामग्री (`insert`)
 
-सामग्री जिसे अन्य सामग्री में सम्मिलित किया जा सकता है:
+`{{placeholders}}` वाली strings, जो runtime पर भरी जाती हैं:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("यह पाठ कहीं भी सम्मिलित किया जा सकता है");
+insertionContent: insert("नमस्ते {{name}}!");
 ```
-
-> See [सम्मिलन सामग्री (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md) for more information.
 
 - [सम्मिलन सामग्री (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md)
 
@@ -708,8 +695,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> See [नेस्टेड सामग्री (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/nesting.md) for more information.
-
 - [नेस्टेड सामग्री (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/nesting.md)
 
 ### मार्कडाउन सामग्री (`md`)
@@ -717,14 +702,17 @@ nestedContent: nest("about-page");
 मार्कडाउन प्रारूप में समृद्ध पाठ सामग्री:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# स्वागत\n\nयह **बोल्ड** टेक्स्ट है जिसमें [लिंक](https://example.com) शामिल हैं"
 );
-```
 
-> See [मार्कडाउन सामग्री (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md) for more information.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  hi: md(file("./content.hi.md")),
+});
+```
 
 - [मार्कडाउन सामग्री (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md)
 
@@ -745,8 +733,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> See [HTML सामग्री (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/html.md) for more information.
-
 - [HTML सामग्री (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/html.md)
 
 ### जेंडर सामग्री (`gender`)
@@ -762,8 +748,6 @@ genderContent: gender({
   fallback: "वे एक डेवलपर हैं",
 });
 ```
-
-> See [जेंडर सामग्री (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md) for more information.
 
 - [जेंडर सामग्री (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)
 
@@ -784,8 +768,6 @@ selectContent: select({
 
 `select` का उपयोग तब करें जब विवेचक मात्रा (`enu`), बूलियन (`cond`), या लिंग (`gender`) न हो। इसे रनटाइम मान का उपयोग करके एक साधारण ऑब्जेक्ट को अनुक्रमित (indexing) करने पर प्राथमिकता दें: Intlayer कंपाइलर स्थिर रूप से गतिशील गणना की गई पहुंच का मूल्यांकन नहीं कर सकता है।
 
-> See [चयन-आधारित सामग्री (`select`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/select.md) for more information.
-
 - [चयन-आधारित सामग्री (`select`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/select.md)
 
 ### फ़ाइल सामग्री (`file`)
@@ -797,8 +779,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> See [फ़ाइल सामग्री (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/file.md) for more information.
 
 - [फ़ाइल सामग्री (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/file.md)
 
@@ -996,7 +976,7 @@ export default {
 
 ## सामग्री फ़ाइल एक्सटेंशन
 
-Intlayer आपको अपनी सामग्री घोषणा फ़ाइलों के एक्सटेंशनों को अनुकूलित करने की अनुमति देता है। यह अनुकूलन बड़े पैमाने पर परियोजनाओं के प्रबंधन में लचीलापन प्रदान करता है और अन्य मॉड्यूल के साथ संघर्ष से बचने में मदद करता है।
+आप अपनी content फ़ाइलों का extension बदल सकते हैं, जैसे दूसरे modules से टकराव से बचने के लिए।
 
 ### डिफ़ॉल्ट एक्सटेंशन
 
@@ -1010,33 +990,33 @@ Intlayer आपको अपनी सामग्री घोषणा फ़�
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-ये डिफ़ॉल्ट एक्सटेंशन अधिकांश अनुप्रयोगों के लिए उपयुक्त हैं। हालांकि, जब आपकी विशिष्ट आवश्यकताएँ होती हैं, तो आप कस्टम एक्सटेंशन परिभाषित कर सकते हैं ताकि बिल्ड प्रक्रिया को सुव्यवस्थित किया जा सके और अन्य घटकों के साथ संघर्ष के जोखिम को कम किया जा सके।
+डिफ़ॉल्ट extensions अधिकतर प्रोजेक्ट के लिए ठीक हैं। `.i18n.ts` जैसा कोई दूसरा extension उपयोग करने के लिए, Intlayer configuration के `content` field में एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) घोषित करें।
 
-> सामग्री घोषणा फ़ाइलों की पहचान के लिए Intlayer द्वारा उपयोग किए जाने वाले फ़ाइल एक्सटेंशन को अनुकूलित करने के लिए, आप उन्हें Intlayer कॉन्फ़िगरेशन फ़ाइल में निर्दिष्ट कर सकते हैं। यह तरीका बड़े पैमाने पर परियोजनाओं के लिए लाभकारी है जहाँ वॉच प्रक्रिया के दायरे को सीमित करने से बिल्ड प्रदर्शन में सुधार होता है।
+> बड़े प्रोजेक्ट में build performance बेहतर करने के लिए rule के `exclude` से सीमित करें कि Intlayer क्या पढ़े।
 
 ## उन्नत अवधारणाएँ
 
 ### शब्दकोश मर्जिंग
 
-जब कई शब्दकोशों की एक ही कुंजी होती है, तो Intlayer उन्हें स्वचालित रूप से मर्ज करता है। मर्जिंग व्यवहार कई कारकों पर निर्भर करता है:
+समान key वाले शब्दकोश अपने-आप merge होते हैं। टकराव इस क्रम में सुलझते हैं:
 
-- **प्राथमिकता**: उच्च `priority` मान वाले शब्दकोश निम्न मान वाले शब्दकोशों को ओवरराइड करते हैं
-- **ऑटो-फिल बनाम बेस**: बेस शब्दकोश ऑटो-फिल किए गए शब्दकोशों को ओवरराइड करते हैं
-- **स्थान**: स्थानीय शब्दकोश दूरस्थ शब्दकोशों को ओवरराइड करते हैं (जब प्राथमिकताएँ समान हों)
+- ऑटो-फिल बनाम बेस: बेस शब्दकोश ऑटो-फिल किए गए शब्दकोशों को ओवरराइड करते हैं
+- प्राथमिकता: उच्च `priority` मान वाले शब्दकोश निम्न मान वाले शब्दकोशों को ओवरराइड करते हैं
+- स्थान: डिफ़ॉल्ट रूप से स्थानीय शब्दकोश रिमोट शब्दकोशों को override करते हैं (देखें `studio.dictionaryPriorityStrategy`)
 
 ### टाइप सुरक्षा
 
 Intlayer सामग्री फ़ाइलों के लिए पूर्ण TypeScript समर्थन प्रदान करता है:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // अपनी सामग्री प्रकार परिभाषित करें
 interface WelcomePageContent {
   hero: {
@@ -1060,6 +1040,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1068,9 +1049,7 @@ export default {
 
 आप बिना किसी समस्या के एक फ़ंक्शन को दूसरे फ़ंक्शन के अंदर इम्ब्रिकेट कर सकते हैं।
 
-उदाहरण :
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1176,17 +1155,17 @@ export default {
 
 ### सर्वोत्तम प्रथाएँ
 
-1. **नामकरण सम्मेलन**:
+1. नामकरण सम्मेलन:
    - शब्दकोश कुंजियों के लिए kebab-case का उपयोग करें (`"about-page-meta"`)
    - संबंधित सामग्री को एक ही कुंजी उपसर्ग के तहत समूहित करें
 
-2. **सामग्री संगठन**:
+2. सामग्री संगठन:
    - संबंधित सामग्री को एक ही शब्दकोश में एक साथ रखें
    - जटिल सामग्री संरचनाओं को व्यवस्थित करने के लिए नेस्टेड ऑब्जेक्ट्स का उपयोग करें
    - वर्गीकरण के लिए टैग का उपयोग करें
-   - गायब अनुवादों को स्वचालित रूप से भरने के लिए `autoFill` का उपयोग करें
+   - गायब अनुवादों को स्वचालित रूप से भरने के लिए `fill` का उपयोग करें
 
-3. **प्रदर्शन**:
+3. प्रदर्शन:
    - देखे गए फ़ाइलों के दायरे को सीमित करने के लिए सामग्री कॉन्फ़िगरेशन को समायोजित करें
    - केवल तब लाइव शब्दकोश का उपयोग करें जब वास्तविक समय अपडेट आवश्यक हों, (जैसे A/B परीक्षण, आदि)
    - सुनिश्चित करें कि बिल्ड ट्रांसफ़ॉर्मेशन प्लगइन (`@intlayer/swc`, या `@intlayer/babel`) सक्षम है ताकि बिल्ड समय पर शब्दकोश का अनुकूलन किया जा सके

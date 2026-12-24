@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - Panduan lengkap untuk menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer dengan htmx: render fragmen HTML terjemahan di server, deteksi locale per request, dan ganti bahasa tanpa SPA."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Terjemahkan aplikasi htmx Anda menggunakan Intlayer
 
-htmx tidak merender konten apa pun dari dirinya sendiri. Setiap label yang dibaca pengunjung adalah HTML yang dihasilkan server Anda, dan setiap swap adalah permintaan HTTP yang terpisah. Menginternasionalisasi aplikasi htmx adalah oleh karena itu tanggung jawab server: locale harus diselesaikan pada setiap permintaan, dan setiap fragment harus dirender dalam locale tersebut.
+htmx tidak merender konten sendiri: server Anda menghasilkan setiap label, dan setiap swap adalah permintaan HTTP terpisah. Jadi i18n di aplikasi htmx adalah tugas server. Selesaikan locale pada setiap permintaan dan render setiap fragment dalam locale tersebut.
 
-Intlayer mencakup ini melalui integrasi backend-nya, yang mendeteksi locale per permintaan dan mengekspos konten yang Anda deklarasikan ke handler yang membangun HTML.
+Integrasi backend Intlayer mendeteksi locale per permintaan dan memberikan konten yang Anda deklarasikan ke handler yang menyusun HTML.
 
 ## Daftar Isi
 
@@ -41,19 +41,19 @@ Intlayer mencakup ini melalui integrasi backend-nya, yang mendeteksi locale per 
 <AccordionGroup>
 <Accordion header="Locale harus diselesaikan pada setiap permintaan, bukan hanya yang pertama">
 
-Satu halaman dapat memicu puluhan swap. Setiap satu adalah permintaan baru tanpa memori dari halaman yang mengeluarkannya. Jika locale berada dalam variabel yang diatur selama render awal, setiap fragment setelahnya kembali ke bahasa default.
+Satu halaman dapat memicu puluhan swap, masing-masing permintaan baru tanpa ingatan tentang halaman tersebut. Jika locale disimpan dalam variabel yang diatur pada render pertama, fragment berikutnya kembali ke bahasa default.
 
 Middleware Intlayer menyelesaikan locale dari permintaan itu sendiri, sehingga fragment yang dikirimkan pada menit kesepuluh menjawab dalam bahasa yang sama dengan halaman yang dikirimkan pada menit nol.
 
 </Accordion>
 <Accordion header="Locale harus bepergian dengan permintaan">
 
-Dua pembawa bekerja dengan htmx. Cookie (`INTLAYER_LOCALE`) dikirimkan oleh browser secara otomatis pada setiap permintaan, termasuk yang htmx. Header (`x-intlayer-locale`) dapat dilampirkan ke permintaan htmx dengan atribut `hx-headers`. Keduanya dibaca secara default.
+Browser mengirim cookie (`INTLAYER_LOCALE`) pada setiap permintaan, termasuk permintaan htmx. Anda juga dapat melampirkan header (`x-intlayer-locale`) dengan atribut `hx-headers`. Keduanya dibaca secara default.
 
 </Accordion>
 <Accordion header="HTML yang ditukar masih HTML">
 
-Nilai yang diterjemahkan dan diinterpolasi ke dalam fragmen adalah markup. Escape-nya, persis seperti yang Anda lakukan untuk nilai dinamis lainnya, jadi terjemahan yang mengandung `<` tidak dapat merusak dokumen tempat fragmen tersebut ditukar.
+Nilai terjemahan yang disisipkan ke dalam fragment adalah markup. Escape seperti nilai dinamis lainnya, agar terjemahan yang berisi `<` tidak merusak dokumen.
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> Express dan Fastify membaca cookie locale melalui parser cookie mereka sendiri, jadi cookie-cookie tersebut harus dipasang bersama. Hono dan Elysia mem-parse cookie secara native.
+> Di Express dan Fastify, pasang juga parser cookie-nya. Intlayer dapat membaca header `Cookie` mentah tanpanya, tetapi `reply.setCookie` pada langkah 7 memerlukan `@fastify/cookie`. Hono dan Elysia mem-parse cookie secara native.
 
 htmx itu sendiri adalah tag script tunggal, ditambahkan di step 4.
 
@@ -243,8 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// Cookie parser harus berjalan pertama: `express-intlayer` membaca locale
-// cookie melalui `req.cookies`.
+// Jalankan cookie parser lebih dulu, agar `express-intlayer` membaca `req.cookies`.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -276,8 +275,9 @@ Locale yang diselesaikan ada di `req.intlayer.locale`.
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -304,7 +304,7 @@ Secara default, locale diambil dari cookie `INTLAYER_LOCALE`, kemudian header `x
 </Step>
 <Step number={5} title="Render fragments dengan locale permintaan">
 
-Tulis renderer fragment Anda sebagai fungsi murni dari sebuah locale, dan berikan locale yang telah diselesaikan middleware. Meneruskannya secara eksplisit membuat fragment tetap terikat pada permintaan yang memintanya, di server mana pun Anda berada.
+Tulis renderer fragment sebagai fungsi murni dari sebuah locale, dan berikan locale yang diselesaikan middleware. Ini mengikat setiap fragment ke permintaannya, di server apa pun.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -406,7 +406,7 @@ Fragment yang sama sekarang menjawab dalam bahasa Prancis untuk pengunjung yang 
 </Step>
 <Step number={6} title="Sajikan halaman pertama">
 
-Render `<body>` sendirian, jadi penyaklah locale di step 7 dapat menukarnya sepenuhnya, kemudian bungkus dalam dokumen yang memuat htmx:
+Render `<body>` secara terpisah untuk pengalih bahasa (langkah 7), lalu bungkus dalam dokumen yang memuat htmx:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -414,8 +414,8 @@ import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
 export const renderBody = (locale: Locale, itemCount: number): string => {
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -440,7 +440,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="Ubah bahasa">
 
-Mengubah bahasa adalah permintaan seperti yang lain. Server menyimpan pilihan dalam cookie yang dibaca middleware, kemudian mengembalikan halaman yang di-render ulang dalam locale baru.
+Server menyimpan pilihan di cookie yang dibaca middleware, lalu mengembalikan halaman dalam locale baru.
 
 Render the switcher as a `select` that posts itself and swaps the whole `<body>`, so the static labels around your fragments change too:
 
@@ -576,18 +576,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="Jaga lang dan dir tetap sinkron setelah swap" isOptional={true}>
 
-Swap dapat mengganti `<body>`, namun tidak pernah `<html>` di sekitarnya. Render `lang` dan `dir` pada body yang di-swap dan salin kembali ke elemen root sekali saja, dari head:
+htmx menukar isi `<body>`, bukan atribut `<body>` atau `<html>`. Letakkan `lang` dan `dir` pada `<main>`, lalu salin ke elemen root setelah setiap swap, dari skrip di head:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-Tanpa ini, beralih ke Bahasa Arab akan merender dari kanan ke kiri di dalam body sementara dokumen masih mengumumkan bahasa sebelumnya ke teknologi asistif dan ke crawler.
+Tanpa ini, beralih ke bahasa Arab membuat halaman tetap tersusun dari kiri ke kanan, dan teknologi asistif serta crawler masih melihat bahasa sebelumnya.
 
 </Step>
 <Step number={9} title="Kirim locale sebagai header daripada cookie" isOptional={true}>
@@ -624,7 +624,9 @@ export default config;
 
 ### Konfigurasi TypeScript
 
-Sertakan tipe yang dihasilkan secara otomatis sehingga kunci yang tidak dideklarasikan menjadi kesalahan kompilasi daripada string kosong saat runtime.
+Sertakan tipe yang dibuat otomatis agar key yang tidak dideklarasikan menjadi error kompilasi, bukan string kosong saat runtime.
+
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -638,7 +640,7 @@ Sertakan tipe yang dihasilkan secara otomatis sehingga kunci yang tidak dideklar
 
 ### Konfigurasi Git
 
-Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer:
+Abaikan file yang dibuat oleh Intlayer:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file yang dihasilkan oleh Intlayer
@@ -647,7 +649,7 @@ Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer:
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Intlayer VS Code Extension** resmi.
+Pasang **Intlayer VS Code Extension** resmi:
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -658,15 +660,19 @@ Ekstensi ini menyediakan:
 - **Preview inline** dari konten yang diterjemahkan.
 - **Aksi cepat** untuk dengan mudah membuat dan memperbarui terjemahan.
 
-Untuk detail lebih lanjut tentang cara menggunakan ekstensi, lihat [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+Lihat [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
 
 - [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
 ### Lanjutkan Lebih Jauh
 
-Untuk lanjutkan lebih jauh, Anda dapat meneksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), sehingga penerjemah dapat mengubah teks tanpa deployment.
+Kelola konten Anda secara eksternal dengan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), agar penerjemah mengubah teks tanpa deployment.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Pertanyaan yang Sering Diajukan
 
@@ -674,22 +680,22 @@ Untuk lanjutkan lebih jauh, Anda dapat meneksternalisasi konten Anda menggunakan
 
 <Question title="Mengapa fragmen yang ditukar saya kembali dalam bahasa yang salah?">
 
-Karena permintaan fragment tidak membawa locale. Permintaan htmx independen dari halaman yang mengeluarkannya, jadi locale harus berpindah di setiap satu, melalui cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale` yang diatur dengan `hx-headers`. Periksa bahwa cookie parser berjalan sebelum middleware Intlayer di Express dan Fastify, jika tidak cookie tidak pernah dibaca dan setiap permintaan kembali ke `Accept-Language`.
+Permintaan fragment tidak membawa locale. Setiap permintaan htmx harus membawanya, dalam cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale` yang diatur dengan `hx-headers`. Tanpa keduanya, locale diambil dari `Accept-Language`.
 
 </Question>
 <Question title="Haruskah saya melewatkan locale ke `getIntlayer` atau mengandalkan konteks permintaan?">
 
-Berikan locale ke `getIntlayer`. Integrasi mengekspos locale yang sudah diselesaikan (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), dan menyerahkannya ke `getIntlayer` membuat setiap renderer menjadi fungsi murni dari sebuah locale. Itu lebih mudah untuk diuji, dan membuat renderer fragment Anda portable jika Anda mengubah server.
+Berikan locale-nya. Integrasi mengekspos locale yang sudah diselesaikan (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), dan memberikannya ke `getIntlayer` menjaga setiap renderer sebagai fungsi murni dari sebuah locale: lebih mudah diuji, dan portabel ke server lain.
 
 </Question>
 <Question title="Apakah saya perlu library i18n sisi klien di samping htmx?">
 
-Tidak. Semua yang dilihat pengunjung diproduksi oleh server, jadi tidak ada yang perlu diterjemahkan di browser. Itulah juga mengapa biaya berat halaman i18n dalam aplikasi htmx hampir nol: tidak ada katalog yang pernah dikirim ke klien.
+Tidak. Server menghasilkan semua yang dilihat pengunjung, jadi tidak ada katalog yang dikirim ke klien dan i18n hampir tidak menambah berat halaman.
 
 </Question>
 <Question title="Bagaimana cara saya melokalisasi URL juga, untuk SEO?">
 
-Layani halaman Anda di bawah awalan lokal (`/fr/cart`) dan baca lokal dari jalur di penangani rute Anda, bukan dari cookie, untuk rendering halaman lengkap. Fragment dapat terus menggunakan cookie atau header. Lihat [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk opsi routing dan [penulisan ulang URL kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/custom_url_rewrites.md).
+Sajikan halaman di bawah prefiks locale (`/fr/cart`). Untuk render halaman penuh, baca locale dari path di route handler Anda, bukan dari cookie. Fragment dapat tetap memakai cookie atau header. Lihat [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk opsi routing dan [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/custom_url_rewrites.md).
 
 - [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 - [penulisan ulang URL kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/custom_url_rewrites.md)
@@ -707,7 +713,7 @@ Ya, untuk apa pun yang Anda interpolasi ke dalam template string, persis seperti
 </Question>
 <Question title="Bisakah konten yang sama melayani respons API saya juga?">
 
-Ya. Integrasi backend mengekspos `t()` dan `getIntlayer()` ke handler apa pun, jadi pesan kesalahan yang ditampilkan dalam toast dan label yang dirender ke fragment berasal dari konten yang dideklarasikan sama. Lihat panduan [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_hono.md), dan [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_elysia.md).
+Ya. Handler mana pun dapat memanggil `t()` dan `getIntlayer()`, sehingga error di toast dan label di fragment berasal dari konten yang sama. Lihat panduan [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_hono.md) dan [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_elysia.md).
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_fastify.md)
@@ -717,7 +723,7 @@ Ya. Integrasi backend mengekspos `t()` dan `getIntlayer()` ke handler apa pun, j
 </Question>
 <Question title="Apakah saya harus memindahkan konten saya key by key?">
 
-Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file sumber Anda, mengeluarkan string yang dihadapi pengguna, dan menulis file `.content` di sebelah masing-masing, sehingga Anda meninjau diff alih-alih menyalin string ke dalam katalog satu per satu. Lihat [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md).
+Tidak. `npx intlayer extract` menarik string yang dilihat pengguna dari file sumber Anda ke file `.content` di samping masing-masing, sehingga Anda meninjau diff alih-alih menyalin string satu per satu. Lihat [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md).
 
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 

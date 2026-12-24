@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer 작동 방식: 아키텍처 개요"
 description: Intlayer가 내부적으로 어떻게 작동하는지 알아보세요. Intlayer를 강력하게 만드는 아키텍처와 구성 요소를 이해하십시오.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## 개요
 
-Intlayer의 주요 아이디어는 컴포넌트별 콘텐츠 관리를 채택하는 것입니다. 즉, Intlayer의 아이디어는 코드베이스 어디에서나, 컴포넌트와 동일한 디렉토리에서 콘텐츠를 선언할 수 있도록 하는 것입니다.
+Intlayer는 콘텐츠를 컴포넌트 단위로 관리합니다. 콘텐츠는 codebase 어디에나, 예를 들어 그것을 사용하는 컴포넌트 옆에 선언할 수 있습니다.
 
 ```bash
 .
@@ -48,42 +48,39 @@ Intlayer의 주요 아이디어는 컴포넌트별 콘텐츠 관리를 채택하
         └── index.tsx
 ```
 
-이를 위해 Intlayer의 역할은 프로젝트에 존재하는 다양한 형식의 `콘텐츠 선언 파일`을 모두 찾아내고, 이를 기반으로 `사전(dictionary)`을 생성하는 것입니다.
-
-따라서 두 가지 주요 단계가 있습니다:
+Intlayer는 형식에 상관없이 모든 `콘텐츠 선언 파일`을 찾아 `사전`을 생성합니다. 과정은 두 단계입니다.
 
 - 빌드 단계
 - 해석 단계
 
+![Intlayer 빌드 흐름: 콘텐츠 파일이 .intlayer 폴더로 컴파일되고 앱은 useIntlayer로 읽습니다](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
+
 ### 사전 빌드 단계
 
-빌드 단계는 세 가지 방법으로 수행할 수 있습니다:
+빌드는 세 가지 방법으로 실행합니다.
 
-- CLI를 사용하여 `npx intlayer build` 실행
-- [vscode 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md) 사용
-- [`vite-intlayer` 패키지](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/exports.md)와 같은 앱 플러그인 또는 [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/exports.md)용 동등한 플러그인을 사용하는 방법. 이러한 플러그인 중 하나를 사용하면 Intlayer는 애플리케이션을 시작(개발)하거나 빌드(프로덕션)할 때 자동으로 사전을 빌드합니다.
+- CLI: `npx intlayer build`
+- [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
+- [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/exports.md) 같은 앱 플러그인 또는 [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/exports.md)용 플러그인. 애플리케이션을 시작(dev)하거나 빌드(prod)할 때 사전을 빌드합니다.
 
 1. 콘텐츠 파일 선언
-   - 콘텐츠 파일은 TypeScript, ECMAScript, CommonJS 또는 JSON과 같은 다양한 형식으로 정의할 수 있습니다.
-   - 콘텐츠 파일은 프로젝트 어디에서나 정의할 수 있어 유지 관리와 확장성이 향상됩니다. 콘텐츠 파일의 파일 확장자 규칙을 준수하는 것이 중요합니다. 기본 확장자는 `*.content.{js|cjs|mjs|ts|tsx|json}`이지만, [설정 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)에서 수정할 수 있습니다.
+   - 지원 형식에는 TypeScript, JavaScript(ESM 또는 CommonJS), JSON, YAML, Markdown 등이 있습니다.
+   - 파일은 프로젝트 어디에나 둘 수 있습니다. 기본 이름은 `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`입니다. 읽을 파일은 [설정 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)의 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 변경합니다.
 
-2. `사전(dictionary)` 생성
-   - 사전은 콘텐츠 파일에서 생성됩니다. 기본적으로 Intlayer 사전은 프로젝트의 `.intlayer/dictionaries` 디렉토리에 생성됩니다.
-   - 이러한 사전은 모든 요구를 충족하고 애플리케이션 성능을 최적화하기 위해 다양한 형식으로 생성됩니다.
+2. `사전` 생성
+   - 사전은 콘텐츠 파일에서 생성되며 기본 위치는 `.intlayer/dictionary`입니다.
+   - 모든 용도를 지원하고 성능을 최적화하도록 여러 형식으로 생성됩니다.
 
 3. 사전 타입 생성
 
-4. 사전 타입 생성
-   `사전(dictionary)`을 기반으로 Intlayer는 애플리케이션에서 사용할 수 있는 타입을 생성합니다.
+Intlayer는 사전에서 타입을 생성하여 애플리케이션에서 사용할 수 있게 합니다.
 
-- 사전 타입은 Intlayer의 `콘텐츠 선언 파일(content declaration files)`에서 생성됩니다. 기본적으로 Intlayer 사전 타입은 프로젝트의 `.intlayer/types` 디렉토리에 생성됩니다.
-
-- Intlayer [모듈 확장(module augmentation)](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)은 Intlayer에 추가 타입을 정의할 수 있는 TypeScript 기능입니다. 이를 통해 사용 가능한 인수 또는 필요한 인수를 제안하여 개발 경험을 향상시킵니다.
-  생성된 타입 중에서 Intlayer 사전 타입 또는 언어 구성 타입이 `types/intlayer.d.ts` 파일에 추가되고 다른 패키지에서 사용됩니다. 이를 위해 `tsconfig.json` 파일이 프로젝트의 `types` 디렉토리를 포함하도록 구성되어야 합니다.
+- 타입은 `콘텐츠 선언 파일`에서 만들어지며 기본적으로 `.intlayer/types`에 기록됩니다.
+- TypeScript 기능인 [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)을 통해 Intlayer가 자체 타입을 확장하므로, 에디터가 사용 가능한 인수와 필수 인수를 제안합니다. 사전 타입과 언어 설정 타입은 다른 패키지가 사용하는 `types/intlayer.d.ts`에 추가됩니다. `tsconfig.json`에 `.intlayer/types` 디렉토리를 포함해야 합니다.
 
 ### 사전 해석 단계
 
-Intlayer를 사용하면 `useIntlayer` 훅을 사용하여 애플리케이션에서 콘텐츠에 액세스할 수 있습니다.
+애플리케이션에서는 `useIntlayer` 훅으로 콘텐츠를 읽습니다.
 
 ```tsx
 const MyComponent = () => {
@@ -92,60 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-이 훅은 로케일 감지를 관리하고 현재 로케일에 대한 콘텐츠를 반환합니다. 이 훅을 사용하면 마크다운 해석, 복수형 관리 등을 수행할 수 있습니다.
+이 훅은 로케일을 감지해 해당 콘텐츠를 반환합니다. markdown 해석, 복수형 처리 등도 지원합니다.
 
-> Intlayer의 모든 기능을 보려면 [사전 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)를 읽어보세요.
+> Intlayer의 모든 기능은 [사전 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)를 읽어보세요.
 
 - [사전 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 ## 원격 콘텐츠
 
-Intlayer를 사용하면 콘텐츠를 로컬에서 선언한 후 Studio로 내보내어 비기술 팀이 편집할 수 있도록 할 수 있습니다.
+콘텐츠를 로컬에서 선언한 뒤 Studio로 내보내면 비기술 팀이 편집할 수 있습니다.
 
-따라서 Git으로 코드를 관리하는 것과 유사한 방식으로 Studio에서 애플리케이션으로 콘텐츠를 푸시하고 가져올 수 있습니다.
+코드에 Git을 쓰듯이 Studio와 애플리케이션 사이에서 콘텐츠를 push하고 pull합니다.
 
-Studio를 사용하는 외부 사전의 경우, Intlayer는 원격 사전을 가져오는 기본적인 fetch 작업을 수행하고 이를 로컬 사전과 병합합니다. 프로젝트에 구성된 경우, Intlayer는 애플리케이션 시작(개발) 또는 빌드(프로덕션) 시 Studio에서 콘텐츠를 자동으로 가져오는 작업을 관리합니다.
+Studio로 외부화한 사전은 Intlayer가 원격 사전을 가져와 로컬 사전과 병합합니다. 프로젝트에 설정되어 있으면 애플리케이션을 시작(dev)하거나 빌드(prod)할 때 수행됩니다.
 
 ## 시각적 편집기
 
-Intlayer는 콘텐츠를 시각적으로 편집할 수 있는 시각적 편집기도 제공합니다. 이 [시각적 편집기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)는 외부 `intlayer-editor` 패키지에서 사용할 수 있습니다.
+별도 `intlayer-editor` 패키지로 제공되는 [시각적 편집기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)로 콘텐츠를 시각적으로 편집합니다.
 
 - [시각적 편집기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 
 ![시각적 편집기](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- 서버는 클라이언트의 요청을 수신하고 애플리케이션의 콘텐츠(예: `dictionaries` 및 구성)를 검색하여 클라이언트 측에서 접근할 수 있도록 하는 간단한 Express 애플리케이션입니다.
-- 한편, 클라이언트는 시각적 인터페이스를 사용하여 콘텐츠와 상호작용하는 데 사용되는 React 애플리케이션입니다.
+- 서버는 Fastify 애플리케이션입니다. 클라이언트 요청에 응답하고 애플리케이션 콘텐츠(`dictionaries`, 설정)를 클라이언트 측에서 사용할 수 있게 합니다.
+- 클라이언트는 시각적 인터페이스로 콘텐츠를 다루는 Preact 애플리케이션입니다.
 
-- 서버는 클라이언트의 요청을 수신하고 애플리케이션의 `dictionaries`와 같은 콘텐츠 및 구성을 가져와 클라이언트 측에서 접근할 수 있도록 하는 간단한 Express 애플리케이션입니다.
-- 반면 클라이언트는 시각적 인터페이스를 사용하여 콘텐츠와 상호작용하는 데 사용되는 React 애플리케이션입니다.
-  `useIntlayer`를 사용하여 콘텐츠를 호출하고 편집기가 활성화되면, 자동으로 문자열을 `IntlayerNode`라는 Proxy 객체로 감쌉니다. 이 노드는 `window.postMessage`를 사용하여 시각적 편집기 인터페이스가 포함된 래핑된 iframe과 통신합니다.  
-  편집기 측에서는 이러한 메시지를 수신하여 실제 콘텐츠와 상호작용하는 것처럼 시뮬레이션하며, 애플리케이션 컨텍스트 내에서 직접 텍스트를 편집할 수 있도록 합니다.
+편집기가 활성화되면 `useIntlayer`는 각 문자열을 `IntlayerNode`로 감쌉니다. 이 노드는 `window.postMessage`로 시각적 편집기와 통신하며, 편집기는 애플리케이션을 iframe 안에 표시합니다. 편집기는 메시지를 수신해 콘텐츠와의 실제 상호작용을 시뮬레이션하므로, 애플리케이션 맥락에서 텍스트를 편집합니다.
 
 ## 애플리케이션 빌드 최적화
 
-애플리케이션의 번들 크기를 최적화하기 위해 Intlayer는 애플리케이션 빌드를 최적화하는 두 가지 플러그인을 제공합니다: `@intlayer/babel` 및 `@intlayer/swc` 플러그인.
+번들 크기는 `@intlayer/babel`과 `@intlayer/swc` 두 플러그인이 줄입니다.
 
-애플리케이션 번들 크기를 최적화하기 위해 Intlayer는 `@intlayer/babel` 및 `@intlayer/swc` 플러그인을 제공합니다.  
-Babel 및 SWC 플러그인은 애플리케이션의 추상 구문 트리(Abstract Syntax Tree, AST)를 분석하여 Intlayer 함수 호출을 최적화된 코드로 대체하는 방식으로 작동합니다. 이 과정은 실제로 사용되는 사전만 가져오도록 하여 청킹(chunking)을 최적화하고 번들 크기를 줄임으로써 프로덕션에서 최종 번들을 더 가볍게 만듭니다.
+애플리케이션의 Abstract Syntax Tree(AST)를 분석해 Intlayer 함수 호출을 최적화된 코드로 바꿉니다. 프로덕션 번들은 사용하는 사전만 가져오며 청크 분할도 개선됩니다.
 
-개발 모드에서는 Intlayer가 사전을 중앙 집중식 정적 가져오기로 사용하여 개발 경험을 단순화합니다.
+개발 모드에서 Intlayer는 사전을 한곳에서 정적으로 가져오므로 개발 경험이 단순해집니다.
 
-[설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)에서 `importMode = "dynamic"` 옵션을 활성화하면 Intlayer는 동적 가져오기를 사용하여 사전을 로드합니다. 이 옵션은 애플리케이션 렌더링 시 비동기 처리를 방지하기 위해 기본적으로 비활성화되어 있습니다.
+[설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)의 `dictionary` 섹션에 `importMode = "dynamic"`을 지정하면 사전을 동적 import로 불러옵니다. 렌더링 중 비동기 처리를 피하기 위해 기본값은 비활성화입니다.
 
 - [설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
-> `@intlayer/babel`는 `vite-intlayer` 패키지에 기본으로 포함되어 있습니다.
+> `@intlayer/babel`은 `vite-intlayer`에서 기본 제공됩니다.
 
-> `@intlayer/swc`는 Next.js에서 SWC 플러그인이 아직 실험적이므로 `next-intlayer` 패키지에 기본적으로 설치되어 있지 않습니다.
+> SWC 플러그인은 Next.js에서 아직 실험적이므로 `@intlayer/swc`는 `next-intlayer`에 기본 설치되지 않습니다.
 
-애플리케이션 빌드를 구성하는 방법을 보려면 [설정 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 읽어보세요.
+빌드 설정 방법은 [설정 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 ## 패키지
 
-Intlayer는 번역 프로세스에서 특정 역할을 하는 여러 패키지로 구성됩니다. 다음은 이 패키지 구조의 그래픽 표현입니다:
+Intlayer는 번역 과정에서 각자 역할을 맡는 여러 패키지로 구성됩니다. 패키지 구조는 다음과 같습니다.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -447,12 +440,11 @@ Intlayer에 기능을 추가하거나 번들을 최적화하는 선택적 패키
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-`intlayer-editor` 패키지는 시각적 편집기를 사용할 수 있도록 하는 데 사용됩니다. 이 패키지는 선택 사항으로, 애플리케이션에 설치할 수 있으며 `react-intlayer` 패키지에서 사용됩니다.  
-이 패키지는 서버와 클라이언트 두 부분으로 구성됩니다.
+선택 사항인 `intlayer-editor` 패키지는 예를 들어 `react-intlayer`와 함께 시각적 편집기를 활성화합니다. 서버와 클라이언트 두 부분으로 구성됩니다.
 
-클라이언트는 `react-intlayer`에서 사용될 UI 요소를 포함합니다.
+클라이언트는 애플리케이션이 연결되는 편집기 인터페이스입니다.
 
-Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고 콘텐츠 파일을 관리하거나 수정하는 데 사용됩니다.
+Fastify 기반 서버는 편집기의 요청을 받아 콘텐츠 파일을 관리하거나 수정합니다.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -538,8 +530,9 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 </Question>
 <Question title="기존 JSON 번역 파일을 유지할 수 있나요?">
 
-네. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)은 `/messages/{locale}/{namespace}.json` 파일을 단일 진실 공급원(source of truth)으로 유지하면서 양방향으로 Intlayer 사전을 생성합니다. [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)은 gettext 카탈로그에 대해 동일한 작업을 수행하며, [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 통해 로케일을 한 파일에 모으는 대신 언어별로 콘텐츠를 분할할 수도 있습니다.
+네. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하면 `/messages/{locale}/{namespace}.json` 파일이 계속 단일 진실 공급원이 됩니다. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)과 gettext 카탈로그용 [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)도 계속 작동하지만 v10에서 deprecated되었습니다. [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 사용하면 여러 로케일을 한 파일에 묶지 않고 언어별로 콘텐츠를 나눌 수 있습니다.
 
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
 - [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)
 - [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)
@@ -574,7 +567,7 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 </Question>
 <Question title="활성 로케일은 어떻게 결정되나요?">
 
-`routing.storage`에 나열된 순서대로 소스를 읽어 결정됩니다: `routing.mode`에서 접두사를 사용하는 경우의 URL 접두사, 쿠키, `Accept-Language` 헤더, 기본 로케일 순입니다. 사용자가 명시적으로 선택한 로케일은 저장되어 다음 방문 시에도 유지됩니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+`routing.mode`에서 접두사를 사용하면 URL 접두사가 가장 먼저입니다. 그다음 `routing.storage` 소스에 저장된 로케일(기본값은 쿠키), `Accept-Language` 헤더, 기본 로케일 순입니다. 사용자가 명시적으로 선택한 로케일은 저장되어 다음 방문 시에도 유지됩니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 

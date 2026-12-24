@@ -689,7 +689,7 @@ import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 > ध्यान दें कि production में `intlayerProxy` का उपयोग करने के लिए, आपको `vite-intlayer` package को `devDependencies` से `dependencies` में स्थानांतरित करना होगा।
 
-> Intlayer v9 के बाद से, `intlayerProxy()` को सीधे `intlayer()` प्लगइन में बंडल किया गया है और `routing.enableProxy` विकल्प के माध्यम से डिफ़ॉल्ट रूप से सक्षम किया गया है (डिफ़ॉल्ट रूप से `true`)। इसे अलग से रजिस्टर करना जैसा कि नीचे दिखाया गया है अब वैकल्पिक है, इसे पिछड़े संगतता के लिए और उन सेटअप के लिए रखा गया है जिन्हें प्लगइन ऑर्डर को नियंत्रित करने की आवश्यकता है। `routing.enableProxy: false` सेट करके ऑप्ट आउट करें। [v9 रिलीज़ नोट्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md) देखें।
+> Intlayer v9 से `intlayer()` में `intlayerProxy()` शामिल है, जिसे `routing.enableProxy` नियंत्रित करता है। सेट न करने पर (डिफ़ॉल्ट) यह auto mode में चलता है: dev और preview सर्वर पर routing URL से तय होती है, और production में यह `true` जैसा व्यवहार करता है। बंद करने के लिए `false` करें। proxy को अलग से register करना वैकल्पिक है, backward compatibility और plugin क्रम के लिए। नीचे का उदाहरण उसे सिर्फ़ options देता है, ताकि `/api` routes छोड़े जाएँ। [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md) देखें।
 
 - [v9 रिलीज़ नोट्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md)
 

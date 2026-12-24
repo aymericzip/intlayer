@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "File khai báo nội dung (.content.ts)"
 description: "Khai báo nội dung đa ngôn ngữ trong file .content cạnh component: định dạng hỗ trợ, phần mở rộng file và cách Intlayer tìm chúng."
@@ -61,15 +61,17 @@ Các tệp nội dung được Intlayer xử lý để tạo ra các từ điể
 
 Các từ điển sẽ là kết quả cuối cùng mà ứng dụng của bạn sẽ nhập khẩu bằng cách sử dụng hook `useIntlayer`.
 
+![Thư mục Home chứa component Home.tsx và file nội dung home.content.ts của nó](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### Các Khái Niệm Chính
 
 #### Từ điển
 
 Một từ điển là một tập hợp có cấu trúc của nội dung được tổ chức theo các khóa. Mỗi từ điển bao gồm:
 
-- **Khóa**: Một định danh duy nhất cho từ điển
-- **Nội dung**: Các giá trị nội dung thực tế (văn bản, số, đối tượng, v.v.)
-- **Metadata**: Thông tin bổ sung như tiêu đề, mô tả, thẻ, v.v.
+- Khóa: Một định danh duy nhất cho từ điển
+- Nội dung: Các giá trị nội dung thực tế (văn bản, số, đối tượng, v.v.)
+- Metadata: Thông tin bổ sung như tiêu đề, mô tả, thẻ, v.v.
 
 #### Tệp Nội Dung
 
@@ -88,6 +90,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -106,8 +109,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -137,8 +140,8 @@ export default {
       "-1": "Âm một chiếc xe",
       "0": "Không có xe nào",
       "1": "Một chiếc xe",
-      ">5": "Một vài chiếc xe",
       ">19": "Nhiều chiếc xe",
+      ">5": "Một vài chiếc xe",
     }),
     pluralContent: plural({
       one: "One car",
@@ -164,7 +167,8 @@ export default {
       "login.button" // [Tùy chọn] Đường dẫn đến nội dung để lồng vào
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# Ví dụ Markdown"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -203,8 +207,8 @@ export default {
         "1": "Một chiếc xe",
         "<-1": "Ít hơn âm một chiếc xe",
         "-1": "Âm một chiếc xe",
-        ">5": "Một vài chiếc xe",
         ">19": "Nhiều chiếc xe",
+        ">5": "Một vài chiếc xe",
       },
     },
     "pluralContent": {
@@ -264,26 +268,26 @@ export default {
 
 Các nút nội dung là các khối xây dựng của nội dung từ điển. Chúng có thể là:
 
-- **Giá trị nguyên thủy**: chuỗi, số, boolean, null, undefined
-- **Node kiểu**: Các loại nội dung đặc biệt như bản dịch, điều kiện, markdown, v.v.
-- **Hàm**: Nội dung động có thể được đánh giá tại thời gian chạy [xem Function Fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/function_fetching.md)
-- **Nội dung số nhiều**: Xem Nội dung số nhiều [Xem Nội dung số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
-- **Nội dung lồng nhau**: Tham chiếu đến các từ điển khác
+- Giá trị nguyên thủy: chuỗi, số, boolean, null, undefined
+- Node kiểu: Các loại nội dung đặc biệt như bản dịch, điều kiện, markdown, v.v.
+- Hàm: Nội dung động, được thực thi khi build [xem Function Fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/function_fetching.md)
+- Nội dung lồng nhau: Tham chiếu đến các từ điển khác
 
 #### Các loại nội dung
 
 Intlayer hỗ trợ nhiều loại nội dung thông qua các node kiểu:
 
-- **Nội dung bản dịch**: Văn bản đa ngôn ngữ với các giá trị theo từng locale [xem Nội dung bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md)
-- **Nội dung Điều kiện**: Nội dung có điều kiện dựa trên các biểu thức boolean [xem Nội dung Điều kiện](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/condition.md)
-- **Nội dung Liệt kê**: Nội dung thay đổi dựa trên các giá trị được liệt kê [xem Nội dung Liệt kê](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md)
-- **Nội dung Chèn**: Nội dung có thể được chèn vào các nội dung khác [xem Nội dung Chèn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md)
-- **Nội dung Markdown**: Nội dung văn bản phong phú ở định dạng Markdown [xem Nội dung Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md)
-- **Nội dung HTML**: Nội dung HTML phong phú với các component tùy chỉnh tùy chọn [xem Nội dung HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/html.md)
-- **Nội dung Lồng nhau**: Tham chiếu đến các từ điển khác [xem Nội dung Lồng nhau](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/nesting.md)
-- **Nội dung Giới tính**: Nội dung thay đổi dựa trên giới tính [xem Nội dung Giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)
-- **Nội dung dựa trên lựa chọn**: Nội dung thay đổi dựa trên các giá trị chuỗi tùy ý [xem Nội dung dựa trên lựa chọn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md)
-- **Nội dung Tệp**: Tham chiếu đến các tệp bên ngoài [xem Nội dung Tệp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/file.md)
+- Nội dung bản dịch: Văn bản đa ngôn ngữ với các giá trị theo từng locale [xem Nội dung bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md)
+- Nội dung Điều kiện: Nội dung có điều kiện dựa trên các biểu thức boolean [xem Nội dung Điều kiện](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/condition.md)
+- Nội dung Liệt kê: Nội dung thay đổi theo một con số [xem Nội dung Liệt kê](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md)
+- Nội dung số nhiều: Nội dung thay đổi dựa trên các quy tắc số nhiều [Xem Nội dung số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
+- Nội dung Chèn: Chuỗi có `{{placeholders}}` được điền lúc runtime [xem Nội dung Chèn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md)
+- Nội dung Markdown: Nội dung văn bản phong phú ở định dạng Markdown [xem Nội dung Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md)
+- Nội dung HTML: Nội dung HTML phong phú với các component tùy chỉnh tùy chọn [xem Nội dung HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/html.md)
+- Nội dung Lồng nhau: Tham chiếu đến các từ điển khác [xem Nội dung Lồng nhau](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/nesting.md)
+- Nội dung Giới tính: Nội dung thay đổi dựa trên giới tính [xem Nội dung Giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)
+- Nội dung dựa trên lựa chọn: Nội dung thay đổi dựa trên các giá trị chuỗi tùy ý [xem Nội dung dựa trên lựa chọn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md)
+- Nội dung Tệp: Tham chiếu đến các tệp bên ngoài [xem Nội dung Tệp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/file.md)
 
 ## Cấu trúc Từ điển
 
@@ -301,17 +305,17 @@ Một từ điển trong Intlayer được định nghĩa bởi kiểu `Dictiona
 
 Thuộc tính `content` chứa dữ liệu thực tế của từ điển và hỗ trợ:
 
-- **Giá trị nguyên thủy**: chuỗi, số, boolean, null, undefined
-- **Typed nodes**: Các loại nội dung đặc biệt sử dụng các hàm trợ giúp của Intlayer
-- **Đối tượng lồng nhau**: Cấu trúc dữ liệu phức tạp
-- **Mảng**: Bộ sưu tập nội dung
-- **Hàm**: Đánh giá nội dung động
+- Giá trị nguyên thủy: chuỗi, số, boolean, null, undefined
+- Typed nodes: Các loại nội dung đặc biệt sử dụng các hàm trợ giúp của Intlayer
+- Đối tượng lồng nhau: Cấu trúc dữ liệu phức tạp
+- Mảng: Bộ sưu tập nội dung
+- Hàm: Nội dung động, được thực thi khi build
 
 ### Thuộc tính tùy chọn
 
 #### `title` (string)
 
-Tiêu đề dễ đọc cho con người của từ điển giúp nhận diện nó trong các trình soạn thảo và hệ thống CMS. Điều này đặc biệt hữu ích khi quản lý số lượng lớn từ điển hoặc khi làm việc với các giao diện quản lý nội dung.
+Tên dễ đọc để nhận ra dictionary trong trình soạn thảo và hệ thống CMS, hữu ích khi bạn quản lý nhiều dictionary.
 
 **Ví dụ:**
 
@@ -325,7 +329,7 @@ Tiêu đề dễ đọc cho con người của từ điển giúp nhận diện 
 
 #### `description` (string)
 
-Mô tả chi tiết giải thích mục đích của từ điển, hướng dẫn sử dụng và các lưu ý đặc biệt. Mô tả này cũng được sử dụng làm ngữ cảnh cho việc tạo bản dịch bằng AI, giúp duy trì chất lượng và sự nhất quán của bản dịch.
+Giải thích mục đích của dictionary, quy tắc sử dụng và trường hợp đặc biệt. Bản dịch AI dùng nó làm ngữ cảnh, giúp bản dịch nhất quán.
 
 **Ví dụ:**
 
@@ -344,7 +348,7 @@ Mô tả chi tiết giải thích mục đích của từ điển, hướng dẫ
 
 #### `tags` (string[])
 
-Mảng các chuỗi dùng để phân loại và tổ chức các từ điển. Các thẻ cung cấp ngữ cảnh bổ sung và có thể được sử dụng để lọc, tìm kiếm hoặc tổ chức các từ điển trong các trình soạn thảo và hệ thống CMS.
+Các chuỗi để phân loại dictionary. Chúng bổ sung ngữ cảnh và cho phép lọc, tìm kiếm, sắp xếp dictionary trong trình soạn thảo và CMS.
 
 **Ví dụ:**
 
@@ -363,6 +367,8 @@ Chỉ định bộ định dạng để sử dụng cho nội dung từ điển.
 - `'intlayer'`: Bộ định dạng Intlayer mặc định.
 - `'icu'`: Sử dụng định dạng thông báo ICU.
 - `'i18next'`: Sử dụng định dạng thông báo i18next.
+- `'vue-i18n'`: Dùng định dạng thông điệp của vue-i18n.
+- `'po'`: Dùng định dạng PO của GNU gettext.
 
 **Ví dụ:**
 
@@ -384,8 +390,6 @@ Chuyển đổi từ điển thành từ điển theo từng locale, trong đó 
 - Mỗi trường trở thành một nút dịch cho ngôn ngữ cụ thể đó
 - Bạn KHÔNG nên sử dụng các nút dịch (`t()`) trong nội dung khi sử dụng thuộc tính này
 - Nếu không có thuộc tính này, từ điển sẽ được xử lý như một từ điển đa ngôn ngữ
-
-> Xem [Khai báo nội dung theo ngôn ngữ trong Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) để biết thêm thông tin.
 
 - [Khai báo nội dung theo ngôn ngữ trong Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md)
 
@@ -437,7 +441,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 Chỉ ra vị trí của từ điển và kiểm soát cách nó đồng bộ với CMS:
 
@@ -460,29 +464,29 @@ Chỉ ra vị trí của từ điển và kiểm soát cách nó đồng bộ v�
 
 #### `fill` (Fill)
 
-Hướng dẫn tự động điền nội dung từ điển từ các nguồn bên ngoài. Điều này có thể được cấu hình toàn cục trong `intlayer.config.ts` hoặc theo từng từ điển. Hỗ trợ nhiều định dạng:
+Tự động điền nội dung cho dictionary. Đặt theo từng dictionary, hoặc toàn cục bằng `fill` của một content rule trong `intlayer.config.ts`. Các giá trị được hỗ trợ:
 
-- **`true`**: Bật tính năng điền cho tất cả các ngôn ngữ
-- **`false`**: Tắt tính năng điền cho tất cả các ngôn ngữ
-- **`string`**: Đường dẫn tới một tệp đơn hoặc mẫu với các biến
-- **`object`**: Đường dẫn tệp theo từng ngôn ngữ
+- `true`: Điền tất cả locale
+- `false`: Tắt tự động điền cho mọi locale
+- `string`: Đường dẫn đến một file, hoặc mẫu có biến
+- `object`: Đường dẫn file theo từng locale
 
 **Ví dụ:**
 
 ```jsonc
-// Tắt tính năng điền
+// Tắt tự động điền
 {
   "fill": false
 }
-// Tệp đơn
+// Một file duy nhất
 {
   "fill": "./translations/aboutPage.content.json"
 }
-// Mẫu với các biến
+// Mẫu có biến
 {
   "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// Cấu hình chi tiết theo từng ngôn ngữ
+// Cấu hình theo từng locale
 {
   "fill": {
     "en": "./translations/en/aboutPage.content.json",
@@ -498,13 +502,11 @@ Hướng dẫn tự động điền nội dung từ điển từ các nguồn b�
 - `{{fileName}}` – Tên tệp (ví dụ: `example`)
 - `{{key}}` – Khóa từ điển (ví dụ: `example`)
 
-> Xem thêm [Cấu hình Tự động điền trong Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) để biết thêm thông tin.
-
 - [Cấu hình Tự động điền trong Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md)
 
 ##### `priority` (number)
 
-Chỉ định độ ưu tiên của từ điển để giải quyết xung đột. Khi có nhiều từ điển cùng chứa một khóa, từ điển có số ưu tiên cao nhất sẽ ghi đè lên các từ điển khác. Điều này hữu ích để quản lý thứ bậc nội dung và ghi đè.
+Khi các dictionary dùng chung một key, dictionary có số `priority` cao nhất sẽ thắng. Dùng cho phân cấp nội dung và ghi đè.
 
 **Ví dụ:**
 
@@ -527,7 +529,7 @@ Chỉ định độ ưu tiên của từ điển để giải quyết xung độ
 
 #### `item` (số)
 
-Được sử dụng cùng với Bộ sưu tập (Collections), trường này xác định vị trí của mục trong bộ sưu tập. Nó cho phép bạn xây dựng các bộ sưu tập có thứ tự của các mục được địa phương hóa có thể chọn bằng chỉ mục tại thời gian chạy.
+Được sử dụng cùng với [Bộ sưu tập (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/collections.md), trường này xác định vị trí của mục trong bộ sưu tập. Nó cho phép bạn xây dựng các bộ sưu tập có thứ tự của các mục được địa phương hóa có thể chọn bằng chỉ mục tại thời gian chạy. Giá trị là vị trí (bắt đầu từ 1) hoặc id dạng chuỗi.
 
 - [Bộ sưu tập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/collections.md)
 
@@ -544,13 +546,11 @@ Chỉ định độ ưu tiên của từ điển để giải quyết xung độ
 }
 ```
 
-> Xem [Bộ sưu tập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/collections.md) để biết thêm thông tin.
-
 - [Bộ sưu tập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/collections.md)
 
 #### `variant` (chuỗi)
 
-Được sử dụng cùng với Các biến thể (Variants), trường này xác định các giải pháp thay thế nội dung được đặt tên. Nó cho phép bạn chuyển đổi giữa các biến thể khác nhau của cùng một khóa từ điển tại thời gian chạy mà không cần thay đổi mã (ví dụ: đối với thử nghiệm A/B, biểu ngữ theo mùa). Nếu không được cung cấp, it được coi là biến thể mặc định.
+Được sử dụng cùng với [Các biến thể (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md), trường này xác định các giải pháp thay thế nội dung được đặt tên. Nó cho phép bạn chuyển đổi giữa các biến thể khác nhau của cùng một khóa từ điển tại thời gian chạy mà không cần thay đổi mã (ví dụ: đối với thử nghiệm A/B, biểu ngữ theo mùa). Nếu không được cung cấp, it được coi là biến thể mặc định. Giá trị là một chuỗi, một object, hoặc một mảng gồm các giá trị đó.
 
 - [Biến thể](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md)
 
@@ -567,15 +567,13 @@ Chỉ định độ ưu tiên của từ điển để giải quyết xung độ
 }
 ```
 
-> Xem [Biến thể](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md) để biết thêm thông tin.
-
 - [Biến thể](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md)
 
 ### Thuộc tính CMS
 
 #### `version` (string)
 
-Định danh phiên bản cho các từ điển từ xa. Giúp theo dõi phiên bản của từ điển đang được sử dụng, đặc biệt hữu ích khi làm việc với các hệ thống quản lý nội dung từ xa.
+Phiên bản của dictionary từ xa đang được dùng. Hữu ích để theo dõi bằng hệ thống quản lý nội dung từ xa.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -585,7 +583,7 @@ Chế độ nhập khẩu xác định cách từ điển của bạn được n
 - `'dynamic'`: Từ điển được nhập khẩu động tại thời gian chạy bằng cách sử dụng API suspense.
 - `'fetch'`: Từ điển được nhập khẩu động bằng cách sử dụng API Live Content.
 
-Nếu được đặt, thuộc tính này sẽ ghi đè `importMode` toàn cục được định nghĩa trong `the `dictionary`property of`intlayer.config.ts``.
+Nếu được đặt, thuộc tính này sẽ ghi đè `importMode` toàn cục được định nghĩa trong `dictionary.importMode` (`intlayer.config.ts`).
 
 ### Thuộc tính Hệ thống (Tự động tạo)
 
@@ -642,8 +640,6 @@ multilingualContent: t({
 });
 ```
 
-> Xem [Nội dung dịch (`t`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md) để biết thêm thông tin.
-
 - [Nội dung dịch (`t`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md)
 
 ### Nội dung điều kiện (`cond`)
@@ -659,27 +655,7 @@ conditionalContent: cond({
 });
 ```
 
-> Xem [Nội dung điều kiện (`cond`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/condition.md) để biết thêm thông tin.
-
 - [Nội dung điều kiện (`cond`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/condition.md)
-
-### Nội dung liệt kê (`enu`)
-
-Nội dung thay đổi dựa trên các giá trị liệt kê:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "Yêu cầu của bạn đang chờ xử lý",
-  approved: "Yêu cầu của bạn đã được phê duyệt",
-  rejected: "Yêu cầu của bạn đã bị từ chối",
-});
-```
-
-> Xem [Nội dung liệt kê (`enu`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md) để biết thêm thông tin.
-
-- [Nội dung liệt kê (`enu`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md)
 
 ### Nội dung số nhiều (`plural`)
 
@@ -694,21 +670,33 @@ pluralContent: plural({
 });
 ```
 
-> Xem [Nội dung số nhiều Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md) để biết thêm thông tin.
-
 - [Nội dung số nhiều Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
+
+### Nội dung liệt kê (`enu`)
+
+Nội dung thay đổi theo một con số:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "Không có mục nào",
+  "1": "Một mục",
+  ">1": "Nhiều mục",
+});
+```
+
+- [Nội dung liệt kê (`enu`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md)
 
 ### Nội dung chèn (`insert`)
 
-Nội dung có thể được chèn vào các nội dung khác:
+Chuỗi có `{{placeholders}}` được điền lúc runtime:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("Đoạn văn bản này có thể được chèn vào bất cứ đâu");
+insertionContent: insert("Xin chào {{name}}!");
 ```
-
-> Xem [Nội dung chèn (`insert`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md) để biết thêm thông tin.
 
 - [Nội dung chèn (`insert`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md)
 
@@ -722,8 +710,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> Xem [Nội dung lồng nhau (`nest`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/nesting.md) để biết thêm thông tin.
-
 - [Nội dung lồng nhau (`nest`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/nesting.md)
 
 ### Nội dung Markdown (`md`)
@@ -731,14 +717,17 @@ nestedContent: nest("about-page");
 Nội dung văn bản phong phú ở định dạng Markdown:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# Chào mừng\n\nĐây là văn bản **in đậm** với các [liên kết](https://example.com)"
 );
-```
 
-> Xem [Nội dung Markdown (`md`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md) để biết thêm thông tin.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  vi: md(file("./content.vi.md")),
+});
+```
 
 - [Nội dung Markdown (`md`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md)
 
@@ -759,8 +748,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> Xem [Nội dung HTML (`html`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/html.md) để biết thêm thông tin.
-
 - [Nội dung HTML (`html`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/html.md)
 
 ### Nội dung theo giới tính (`gender`)
@@ -776,8 +763,6 @@ genderContent: gender({
   fallback: "Họ là một nhà phát triển",
 });
 ```
-
-> Xem [Nội dung theo giới tính (`gender`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md) để biết thêm thông tin.
 
 - [Nội dung theo giới tính (`gender`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)
 
@@ -798,8 +783,6 @@ selectContent: select({
 
 Sử dụng `select` khi yếu tố phân biệt không phải là một số lượng (`enu`), không phải là một boolean (`cond`) và cũng không phải là giới tính (`gender`). Ưu tiên tính năng này hơn so với việc lập chỉ mục (indexing) một đối tượng (object) thông thường bằng một giá trị trong thời gian chạy (runtime value): trình biên dịch (compiler) Intlayer không thể giải quyết tĩnh (statically resolve) các truy cập được tính toán động (dynamically computed access) như vậy.
 
-> Xem [Nội dung dựa trên lựa chọn (`select`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md) để biết thêm thông tin.
-
 - [Nội dung dựa trên lựa chọn (`select`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md)
 
 ### Nội dung tệp tin (`file`)
@@ -811,8 +794,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> Xem [Nội dung tệp tin (`file`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/file.md) để biết thêm thông tin.
 
 - [Nội dung tệp tin (`file`) Tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/file.md)
 
@@ -1013,7 +994,7 @@ export default {
 
 ## Phần Mở Rộng Tệp Nội Dung
 
-Intlayer cho phép bạn tùy chỉnh phần mở rộng cho các tệp khai báo nội dung của bạn. Việc tùy chỉnh này mang lại sự linh hoạt trong quản lý các dự án quy mô lớn và giúp tránh xung đột với các module khác.
+Bạn có thể đổi phần mở rộng của file nội dung, ví dụ để tránh xung đột với module khác.
 
 ### Phần Mở Rộng Mặc Định
 
@@ -1027,33 +1008,33 @@ Theo mặc định, Intlayer theo dõi tất cả các tệp có phần mở r�
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-Các phần mở rộng mặc định này phù hợp với hầu hết các ứng dụng. Tuy nhiên, khi bạn có những nhu cầu cụ thể, bạn có thể định nghĩa các phần mở rộng tùy chỉnh để tối ưu hóa quá trình build và giảm thiểu rủi ro xung đột với các thành phần khác.
+Phần mở rộng mặc định phù hợp với hầu hết dự án. Để dùng phần khác, như `.i18n.ts`, hãy khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trong trường `content` của cấu hình Intlayer.
 
-> Để tùy chỉnh các phần mở rộng tệp mà Intlayer sử dụng để nhận diện các tệp khai báo nội dung, bạn có thể chỉ định chúng trong tệp cấu hình Intlayer. Cách làm này rất hữu ích cho các dự án quy mô lớn, nơi việc giới hạn phạm vi theo dõi giúp cải thiện hiệu suất build.
+> Với dự án lớn, hãy giới hạn những gì Intlayer đọc bằng `exclude` của rule để tăng hiệu năng build.
 
 ## Các Khái Niệm Nâng Cao
 
 ### Hợp Nhất Dictionary
 
-Khi nhiều dictionary có cùng một khóa, Intlayer sẽ tự động hợp nhất chúng. Hành vi hợp nhất phụ thuộc vào một số yếu tố sau:
+Các dictionary cùng key được gộp tự động. Xung đột được giải quyết theo thứ tự sau:
 
-- **Ưu tiên**: Các dictionary có giá trị `priority` cao hơn sẽ ghi đè lên các dictionary có giá trị thấp hơn
-- **Tự động điền vs Cơ sở**: Các dictionary cơ sở sẽ ghi đè lên các dictionary được tự động điền
-- **Vị trí**: Các dictionary cục bộ sẽ ghi đè lên các dictionary từ xa (khi ưu tiên bằng nhau)
+- Tự động điền vs Cơ sở: Các dictionary cơ sở sẽ ghi đè lên các dictionary được tự động điền
+- Ưu tiên: Các dictionary có giá trị `priority` cao hơn sẽ ghi đè lên các dictionary có giá trị thấp hơn
+- Vị trí: mặc định, dictionary cục bộ ghi đè dictionary từ xa (xem `studio.dictionaryPriorityStrategy`)
 
 ### An toàn kiểu
 
 Intlayer cung cấp hỗ trợ đầy đủ TypeScript cho các tệp nội dung:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // Định nghĩa kiểu nội dung của bạn
 interface WelcomePageContent {
   hero: {
@@ -1077,6 +1058,7 @@ export default {
       subtitle: "Xây dựng các ứng dụng tuyệt vời",
       cta: "Bắt đầu",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1085,9 +1067,7 @@ export default {
 
 Bạn có thể dễ dàng lồng các hàm vào nhau mà không gặp vấn đề gì.
 
-Ví dụ:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1239,17 +1219,17 @@ export default {
 
 ### Thực hành tốt nhất
 
-1. **Quy ước đặt tên**:
+1. Quy ước đặt tên:
    - Sử dụng kebab-case cho các khóa trong dictionary (`"about-page-meta"`)
    - Nhóm các nội dung liên quan dưới cùng một tiền tố khóa
 
-2. **Tổ chức nội dung**:
+2. Tổ chức nội dung:
    - Giữ nội dung liên quan cùng nhau trong cùng một từ điển
    - Sử dụng các đối tượng lồng nhau để tổ chức các cấu trúc nội dung phức tạp
    - Tận dụng các thẻ để phân loại
    - Sử dụng `fill` để tự động điền các bản dịch còn thiếu
 
-3. **Hiệu suất**:
+3. Hiệu suất:
    - Điều chỉnh cấu hình nội dung để giới hạn phạm vi các tệp được theo dõi
    - Chỉ sử dụng từ điển trực tiếp khi cần cập nhật thời gian thực (ví dụ: thử nghiệm A/B, v.v.)
    - Đảm bảo plugin chuyển đổi build (`@intlayer/swc`, hoặc `@intlayer/babel`) được bật để tối ưu hóa từ điển trong quá trình build

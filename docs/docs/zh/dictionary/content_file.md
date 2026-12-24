@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "内容声明文件（.content.ts）"
 description: "在组件旁的 .content 文件中声明多语言内容：支持的格式、文件扩展名，以及 Intlayer 如何发现它们。"
@@ -58,15 +58,17 @@ Intlayer 中的内容文件是包含字典定义的文件。
 
 字典将是您的应用程序通过 `useIntlayer` Hook导入的最终结果。
 
+![Home 文件夹中包含组件 Home.tsx 及其内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### 关键概念
 
 #### 字典
 
 字典是按键组织的结构化内容集合。每个字典包含：
 
-- **键**：字典的唯一标识符
-- **内容**：实际的内容值（文本、数字、对象等）
-- **元数据**：附加信息，如标题、描述、标签等
+- 键：字典的唯一标识符
+- 内容：实际的内容值（文本、数字、对象等）
+- 元数据：附加信息，如标题、描述、标签等
 
 #### 内容文件
 
@@ -104,8 +106,8 @@ interface Content {
   conditionalContent: string; // 条件内容
   selectContent: string; // 选择内容
   genderContent: string; // 性别内容
-  markdownContent: never; // Markdown 内容
-  htmlContent: never; // HTML 内容
+  markdownContent: string; // Markdown 内容
+  htmlContent: string; // HTML 内容
   externalContent: string; // 外部内容
   insertionContent: string; // 插入内容
   nestedContent: string; // 嵌套内容
@@ -136,8 +138,8 @@ export default {
       "-1": "负一辆车",
       "0": "没有车",
       "1": "一辆车",
-      ">5": "几辆车",
       ">19": "许多车",
+      ">5": "几辆车",
     }),
     pluralContent: plural({
       one: "One car",
@@ -163,7 +165,8 @@ export default {
       "login.button" // [可选] 要嵌套的内容路径
     ), // 嵌套内容
     fileContent: file("./path/to/file.txt"), // 文件内容
-    externalContent: fetch("https://example.com").then((res) => res.json()), // 外部内容
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()), // 外部内容
     markdownContent: md("# Markdown 示例"), // Markdown 内容
     htmlContent: html("<p>Hello <strong>World</strong></p>"), // HTML 内容
 
@@ -202,8 +205,8 @@ export default {
         "1": "一辆汽车",
         "<-1": "少于负一辆汽车",
         "-1": "负一辆汽车",
-        ">5": "一些汽车",
         ">19": "许多汽车",
+        ">5": "一些汽车",
       },
     },
     "pluralContent": {
@@ -260,26 +263,26 @@ export default {
 
 内容节点是字典内容的构建块。它们可以是：
 
-- **原始值**：字符串、数字、布尔值、null、undefined
-- **类型化节点**：特殊内容类型，如翻译、条件、Markdown 等
-- **函数**：可在运行时计算的动态内容 [参见函数获取](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/function_fetching.md)
-- **复数内容**: 请参阅 复数内容 [请参阅 复数内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)
-- **嵌套内容**：对其他字典的引用
+- 原始值：字符串、数字、布尔值、null、undefined
+- 类型化节点：特殊内容类型，如翻译、条件、Markdown 等
+- 函数：动态内容，在构建时执行 [参见函数获取](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/function_fetching.md)
+- 嵌套内容：对其他字典的引用
 
 #### 内容类型
 
 Intlayer 通过类型化节点支持多种内容类型：
 
-- **翻译内容**：具有特定语言环境值的多语言文本 [参见 翻译内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)
-- **条件内容**：基于布尔表达式的条件内容 [参见 条件内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/condition.md)
-- **枚举内容**：基于枚举值变化的内容 [参见 枚举内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)
-- **插入内容**：可以插入到其他内容中的内容 [参见 插入内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)
-- **Markdown 内容**：以 Markdown 格式的富文本内容 [参见 Markdown 内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)
-- **HTML 内容**：富 HTML 内容，可使用标准标签或自定义组件 [参见 HTML 内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/html.md)
-- **嵌套内容**：对其他字典的引用 [参见 嵌套内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/nesting.md)
-- **性别内容**：基于性别变化的内容 [参见 性别内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md)
-- **基于选择的内容**：基于任意字符串值变化的内容 [参见 基于选择的内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)
-- **文件内容**：对外部文件的引用 [参见 文件内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md)
+- 翻译内容：具有特定语言环境值的多语言文本 [参见 翻译内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)
+- 条件内容：基于布尔表达式的条件内容 [参见 条件内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/condition.md)
+- 枚举内容：随数字变化的内容 [参见 枚举内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)
+- 复数内容：根据复数规则变化的内容 [请参阅 复数内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)
+- 插入内容：带有 `{{placeholders}}` 的字符串，在运行时填充 [参见 插入内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)
+- Markdown 内容：以 Markdown 格式的富文本内容 [参见 Markdown 内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)
+- HTML 内容：富 HTML 内容，可使用标准标签或自定义组件 [参见 HTML 内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/html.md)
+- 嵌套内容：对其他字典的引用 [参见 嵌套内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/nesting.md)
+- 性别内容：基于性别变化的内容 [参见 性别内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md)
+- 基于选择的内容：基于任意字符串值变化的内容 [参见 基于选择的内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)
+- 文件内容：对外部文件的引用 [参见 文件内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md)
 
 ## 字典结构
 
@@ -297,17 +300,17 @@ Intlayer 中的字典由 `Dictionary` 类型定义，包含多个控制其行为
 
 `content` 属性包含实际的字典数据，支持：
 
-- **原始值**：字符串、数字、布尔值、null、undefined
-- **类型化节点**：使用 Intlayer 辅助函数的特殊内容类型
-- **嵌套对象**：复杂的数据结构
-- **数组**：内容集合
-- **函数**：动态内容计算
+- 原始值：字符串、数字、布尔值、null、undefined
+- 类型化节点：使用 Intlayer 辅助函数的特殊内容类型
+- 嵌套对象：复杂的数据结构
+- 数组：内容集合
+- 函数：动态内容，在构建时执行
 
 ### 可选属性
 
 #### `title`（字符串）
 
-字典的人类可读标题，有助于在编辑器和内容管理系统中识别字典。当管理大量字典或使用内容管理界面时，这一点尤其有用。
+便于阅读的名称，用于在编辑器和 CMS 系统中识别字典，在管理大量字典时很有用。
 
 **示例：**
 
@@ -321,7 +324,7 @@ Intlayer 中的字典由 `Dictionary` 类型定义，包含多个控制其行为
 
 #### `description`（字符串）
 
-详细描述字典的用途、使用指南及任何特殊注意事项。此描述也用作 AI 驱动的翻译生成的上下文，有助于保持翻译质量和一致性。
+说明字典的用途、使用规范和特殊情况。AI 翻译会将其用作上下文，从而保持翻译一致。
 
 **示例：**
 
@@ -340,7 +343,7 @@ Intlayer 中的字典由 `Dictionary` 类型定义，包含多个控制其行为
 
 #### `tags` (string[])
 
-用于对字典进行分类和组织的字符串数组。标签提供了额外的上下文信息，可用于在编辑器和内容管理系统中进行过滤、搜索或组织字典。
+用于对字典分类的字符串。它们补充上下文，并让你在编辑器和 CMS 系统中筛选、搜索和整理字典。
 
 **示例：**
 
@@ -359,6 +362,8 @@ Intlayer 中的字典由 `Dictionary` 类型定义，包含多个控制其行为
 - `'intlayer'`: 默认的 Intlayer 格式化器。
 - `'icu'`: 使用 ICU 消息格式化。
 - `'i18next'`: 使用 i18next 消息格式化。
+- `'vue-i18n'`: 使用 vue-i18n 消息格式。
+- `'po'`: 使用 GNU gettext 的 PO 格式。
 
 **示例：**
 
@@ -380,8 +385,6 @@ Intlayer 中的字典由 `Dictionary` 类型定义，包含多个控制其行为
 - 每个字段都会成为该特定语言环境的翻译节点
 - 使用此属性时，内容中不应使用翻译节点（`t()`）
 - 如果缺失，该字典将被视为多语言字典
-
-> 更多信息请参见 [Intlayer 中的按语言环境内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)。
 
 - [Intlayer 中的按语言环境内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)
 
@@ -433,7 +436,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 指示字典的位置并控制其如何与 CMS 同步：
 
@@ -454,32 +457,33 @@ export default aboutPageMetaContent;
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-自动从外部来源自动填充字典内容的说明。此功能可以在 `intlayer.config.ts` 中全局配置，也可以针对每个字典单独配置。支持多种格式：
+自动填充字典内容。可按字典设置，也可通过 `intlayer.config.ts` 中内容规则的 `fill` 全局设置。支持的值：
 
-- **`true`**：为所有语言启用自动填充
-- **`string`**：单个文件路径或带变量的模板路径
-- **`object`**：按语言的文件路径配置
+- `true`：填充所有语言
+- `false`：对所有语言禁用填充
+- `string`：单个文件路径或带变量的模板
+- `object`：按语言的文件路径
 
 **示例：**
 
 ```jsonc
-// 为所有语言启用
+// 禁用填充
 {
-  "autoFill": true
+  "fill": false
 }
 // 单个文件
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
 // 带变量的模板
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// 细粒度的按语言配置
+// 按语言配置
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -493,13 +497,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – 文件名（例如 `example`）
 - `{{key}}` – 词典键（例如 `example`）
 
-> 更多信息请参见 [Intlayer 中的自动填充配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md)。
-
 - [Intlayer 中的自动填充配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md)
 
 ##### `priority`（数字）
 
-表示词典在冲突解决中的优先级。当多个词典包含相同键时，优先级数字最高的词典将覆盖其他词典。这对于管理内容层级和覆盖非常有用。
+当多个字典使用相同的键时，`priority` 数值最高的优先。可用于内容层级和覆盖。
 
 **示例：**
 
@@ -522,7 +524,7 @@ export default aboutPageMetaContent;
 
 #### `item` (数字)
 
-与集合 (Collections) 配合使用，此字段定义项在集合中的位置。它允许您构建在运行时可通过索引选择的本地化项的有序集合。
+与[集合 (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/collections.md) 配合使用，此字段定义项在集合中的位置。它允许您构建在运行时可通过索引选择的本地化项的有序集合。 值为位置（从 1 开始）或字符串 id。
 
 - [集合](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/collections.md)
 
@@ -539,13 +541,11 @@ export default aboutPageMetaContent;
 }
 ```
 
-> 参见 [集合](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/collections.md) 了解更多信息。
-
 - [集合](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/collections.md)
 
 #### `variant` (字符串)
 
-与变体 (Variants) 配合使用，此字段定义命名的内容替代方案。它允许您在运行时切换相同字典键的不同变体，而无需修改代码（例如，用于 A/B 测试、季节性横幅）。如果未提供，则被视为默认变体。
+与[变体 (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md) 配合使用，此字段定义命名的内容替代方案。它允许您在运行时切换相同字典键的不同变体，而无需修改代码（例如，用于 A/B 测试、季节性横幅）。如果未提供，则被视为默认变体。 值可以是字符串、对象，或由它们组成的数组。
 
 - [变体](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)
 
@@ -562,15 +562,13 @@ export default aboutPageMetaContent;
 }
 ```
 
-> 参见 [变体](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md) 了解更多信息。
-
 - [变体](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)
 
 ### CMS 属性
 
 #### `version`（字符串）
 
-远程字典的版本标识符。帮助跟踪当前使用的字典版本，尤其在使用远程内容管理系统时非常有用。
+当前使用的远程字典版本。便于通过远程内容管理系统进行跟踪。
 
 #### `importMode`（'static' | 'dynamic' | 'fetch'）
 
@@ -594,9 +592,9 @@ export default aboutPageMetaContent;
 
 对于远程字典，这是远程服务器中字典的唯一标识符。用于获取和管理远程内容。
 
-#### `localId`（LocalDictionaryId）
+#### `projectIds` (string[])
 
-本地字典的唯一标识符。由 Intlayer 自动生成，用于帮助识别字典并确定其是本地还是远程，以及其位置。
+对于远程字典，此数组包含可以使用该字典的项目 ID。一个远程字典可以在多个项目之间共享。
 
 #### `localId` (LocalDictionaryId)
 
@@ -614,7 +612,7 @@ export default aboutPageMetaContent;
 
 对于远程字典，此数组包含字典的所有可用版本。帮助跟踪可用的版本。
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 指示字典是否已从外部来源自动填充。在发生冲突时，基础字典将覆盖自动填充的字典。
 
@@ -637,8 +635,6 @@ multilingualContent: t({
 });
 ```
 
-> 请参阅 [翻译内容 (`t`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md) 以获取更多信息。
-
 - [翻译内容 (`t`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)
 
 ### 条件内容 (`cond`)
@@ -654,27 +650,7 @@ conditionalContent: cond({
 });
 ```
 
-> 请参阅 [条件内容 (`cond`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/condition.md) 以获取更多信息。
-
 - [条件内容 (`cond`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/condition.md)
-
-### 枚举内容 (`enu`)
-
-基于枚举值变化的内容：
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "您的请求正在处理中",
-  approved: "您的请求已被批准",
-  rejected: "您的请求已被拒绝",
-});
-```
-
-> 请参阅 [枚举内容 (`enu`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md) 以获取更多信息。
-
-- [枚举内容 (`enu`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)
 
 ### 复数内容 (`plural`)
 
@@ -689,21 +665,33 @@ pluralContent: plural({
 });
 ```
 
-> 请参阅 [复数内容 (`plural`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md) 以获取更多信息。
-
 - [复数内容 (`plural`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)
+
+### 枚举内容 (`enu`)
+
+随数字变化的内容：
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "没有项目",
+  "1": "一个项目",
+  ">1": "多个项目",
+});
+```
+
+- [枚举内容 (`enu`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)
 
 ### 插入内容 (`insert`)
 
-可以插入到其他内容中的内容：
+带有 `{{placeholders}}` 的字符串，在运行时填充：
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("This text can be inserted anywhere");
+insertionContent: insert("你好 {{name}}!");
 ```
-
-> 查看 [插入文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md) 了解更多信息。
 
 - [插入文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)
 
@@ -717,8 +705,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> 请参阅 [嵌套内容 (`nest`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/nesting.md) 以获取更多信息。
-
 - [嵌套内容 (`nest`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/nesting.md)
 
 ### Markdown 内容 (`md`)
@@ -726,14 +712,17 @@ nestedContent: nest("about-page");
 Markdown 格式的富文本内容：
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# 欢迎\n\n这是带有[链接](https://example.com)的**加粗**文本"
 );
-```
 
-> 请参阅 [Markdown 内容 (`md`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md) 以获取更多信息。
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  zh: md(file("./content.zh.md")),
+});
+```
 
 - [Markdown 内容 (`md`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)
 
@@ -754,8 +743,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> 请参阅 [HTML 内容 (`html`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/html.md) 以获取更多信息。
-
 - [HTML 内容 (`html`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/html.md)
 
 ### 性别内容 (`gender`)
@@ -771,8 +758,6 @@ genderContent: gender({
   fallback: "他们是一名开发者",
 });
 ```
-
-> 请参阅 [性别内容 (`gender`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md) 以获取更多信息。
 
 - [性别内容 (`gender`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md)
 
@@ -793,8 +778,6 @@ selectContent: select({
 
 当判别条件不是数量 (`enu`)、布尔值 (`cond`)，也不是性别 (`gender`) 时，请使用 `select`。将其优先于使用运行时值索引简单对象：动态计算访问无法由 Intlayer 编译器静态解析。
 
-> 参见 [基于选择的内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md) 了解更多信息。
-
 - [基于选择的内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)
 
 ### 文件内容 (`file`)
@@ -806,8 +789,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> 请参阅 [文件内容 (`file`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md) 以获取更多信息。
 
 - [文件内容 (`file`) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md)
 
@@ -1011,7 +992,7 @@ export default {
 
 ## 内容文件扩展名
 
-Intlayer 允许您自定义内容声明文件的扩展名。此自定义功能为管理大型项目提供了灵活性，并有助于避免与其他模块的冲突。
+你可以更改内容文件的扩展名，例如避免与其他模块冲突。
 
 ### 默认扩展名
 
@@ -1025,33 +1006,33 @@ Intlayer 允许您自定义内容声明文件的扩展名。此自定义功能�
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-这些默认的扩展名适用于大多数应用程序。然而，当您有特定需求时，可以定义自定义扩展名，以简化构建过程并减少与其他组件冲突的风险。
+默认扩展名适用于大多数项目。如需使用其他扩展名（例如 `.i18n.ts`），请在 Intlayer 配置的 `content` 字段中声明一条[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
-> 要自定义 Intlayer 用于识别内容声明文件的文件扩展名，您可以在 Intlayer 配置文件中指定它们。这种方法对于大型项目非常有用，因为限制监视过程的范围可以提升构建性能。
+> 在大型项目中，使用规则的 `exclude` 缩小 Intlayer 的读取范围，可提升构建性能。
 
 ## 高级概念
 
 ### 字典合并
 
-当多个字典具有相同的键时，Intlayer 会自动合并它们。合并行为取决于多个因素：
+键相同的字典会自动合并。冲突按以下顺序解决：
 
-- **优先级**：具有更高 `priority` 值的字典会覆盖优先级较低的字典
-- **自动填充与基础**：基础字典会覆盖自动填充的字典
-- **位置**：本地字典会覆盖远程字典（当优先级相同时）
+- 自动填充与基础：基础字典会覆盖自动填充的字典
+- 优先级：具有更高 `priority` 值的字典会覆盖优先级较低的字典
+- 位置：默认情况下，本地字典覆盖远程字典（参见 `studio.dictionaryPriorityStrategy`）
 
 ### 类型安全
 
 Intlayer 为内容文件提供完整的 TypeScript 支持：
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // 定义你的内容类型
 interface WelcomePageContent {
   hero: {
@@ -1075,6 +1056,7 @@ export default {
       subtitle: "构建惊人的应用",
       cta: "开始使用",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1083,9 +1065,7 @@ export default {
 
 你可以毫无问题地将函数嵌套到其他函数中。
 
-示例：
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1194,17 +1174,17 @@ export default {
 
 ### 最佳实践
 
-1. **命名规范**：
+1. 命名规范：
    - 对字典键使用kebab-case（例如 `"about-page-meta"`）
    - 将相关内容归类到相同的键前缀下
 
-2. **内容组织**：
+2. 内容组织：
    - 将相关内容保存在同一个字典中
    - 使用嵌套对象来组织复杂的内容结构
    - 利用标签进行分类
-   - 使用 `autoFill` 自动填充缺失的翻译
+   - 使用 `fill` 自动填充缺失的翻译
 
-3. **性能**：
+3. 性能：
    - 调整内容配置以限制监视文件的范围
    - 仅在需要实时更新时使用实时字典（例如 A/B 测试等）
    - 确保启用构建转换插件（`@intlayer/swc` 或 `@intlayer/babel`）以在构建时 (build time)优化字典

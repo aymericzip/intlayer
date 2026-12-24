@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "בינאום (i18n) ב-Create React App: מדריך תרגום מלא"
-description: "הגדרת Intlayer בפרויקט Create React App: תוכן מוגדר טיפוסית לצד הרכיבים, בורר שפות ותרגומים הנטענים לפי שפה."
+description: "הגדרת Intlayer בפרויקט Create React App: תוכן מוגדר טיפוסית לצד הרכיבים, בורר שפות ונתיבים מותאמי שפה."
 keywords:
   - בינאום
   - תיעוד
@@ -55,12 +55,12 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור React">
 
-Intlayer מותאמת לפעול בצורה מושלמת עם React על ידי מתן **הגדרת תוכן ברמת הרכיב (component-level scoping)**, **טעינת תרגומים עצלה (lazy-loading)** וכל היכולות הדרושות להרחבת בינאום (i18n) בקנה מידה רחב.
+Intlayer בנויה עבור React, עם **הגדרת תוכן ברמת הרכיב**, **טעינה עצלה (lazy-loading) של תרגומים** וכל מה שדרוש להרחבת הבינאום (i18n).
 
 </Accordion>
 <Accordion header="גודל ה-Bundle">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנחוץ. Intlayer מסייעת **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
+הגדירו תוכן לכל רכיב במקום לטעון קובצי JSON עצומים. עם `react-scripts-intlayer` כל המילונים עדיין נכללים ב-bundle: כדי לטעון רק את מה שדף צריך נדרשים [תוספי האופטימיזציה של ה-build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
 
 </Accordion>
 <Accordion header="תחזוקתיות">
@@ -70,7 +70,7 @@ Intlayer מותאמת לפעול בצורה מושלמת עם React על ידי 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום התוכן לצד הרכיבים **מצמצם את ההקשר הנדרש** עבור מודלי שפה גדולים (LLMs). Intlayer מספקת גם חבילת כלים כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית הפיתוח לחלקה עוד יותר עבור סוכני AI.
+תוכן שנמצא ליד הקומפוננטות **מצמצם את ההקשר** שמודלי שפה גדולים (LLM) צריכים. Intlayer מספק גם כלים לסוכני AI: ‏**CLI** לאיתור תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -91,7 +91,7 @@ Intlayer מותאמת לפעול בצורה מושלמת עם React על ידי 
 </Accordion>
 <Accordion header="התרחבות בשיתוף צוותים ללא רקע בפיתוח">
 
-מעבר להיותה פתרון i18n,‏ Intlayer מספקת **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** המסייעים לנהל תוכן רב-לשוני ב**זמן אמת**, ומאפשרים שיתוף פעולה חלק עם מתרגמים, כותבי תוכן וחברי צוות נוספים. ניתן לאחסן תוכן באופן מקומי ו/או מרוחק.
+מתרגמים, קופירייטרים וחברי צוות יכולים לנהל את התוכן הרב-לשוני ב**זמן אמת** בעזרת **[העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)**. אפשר לאחסן את התוכן מקומית, מרחוק או גם וגם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -137,7 +137,7 @@ bunx intlayer init --interactive
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
-אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 4.
+אם הרצתם `init`, שלב 3 בוצע: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`. `init` אינה מוסיפה את `react-scripts-intlayer`: התקינו אותה (שלב 2), ואז המשיכו לשלב 4.
 
 </Step>
 <Step number={2} title="התקנת חבילות Intlayer">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="שילוב Intlayer בהגדרות ה-CRA שלכם">
 
-שנו את הסקריפטים שלכם לשימוש ב-react-intlayer:
+שנו את הסקריפטים שלכם לשימוש ב-`react-scripts-intlayer`:
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ export default config;
   },
 ```
 
-> הסקריפטים של `react-scripts-intlayer` מבוססים על [CRACO](https://craco.js.org/). תוכלו גם לממש הגדרה מותאמת אישית המבוססת על תוסף ה-craco של intlayer. [ראו דוגמה כאן](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> הסקריפטים של `react-scripts-intlayer` מבוססים על [CRACO](https://craco.js.org/). תוכלו גם לממש הגדרה מותאמת אישית המבוססת על תוסף ה-craco של intlayer. [ראו דוגמה כאן](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="הצהרה על התוכן שלכם">
@@ -336,7 +336,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Change Language to English
     </button>
   );
@@ -359,7 +359,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> כברירת מחדל, הנתיבים אינם כוללים קידומת עבור שפת ברירת המחדל. אם ברצונכם להוסיף קידומת לשפת ברירת המחדל, תוכלו להגדיר את האפשרות `routing.mode` ל-`'prefix-all'` בהגדרות שלכם. ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) למידע נוסף.
+> כברירת מחדל, ל-locale ברירת המחדל אין קידומת. כדי להוסיף קידומת גם לו, הגדירו `routing.mode` ל-`'prefix-all'` בתצורה. למידע נוסף ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -414,7 +414,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // ניתוב מחדש לשפת ברירת המחדל עם הנתיב המעודכן
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // החלפת רשומת ההיסטוריה הנוכחית בחדשה
         />
       );
@@ -548,11 +548,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* שם השפה בשפה עצמה - למשל Français */}
+              {/* שם השפה בשפה הנוכחית - למשל Francés כשהשפה הנוכחית מוגדרת כ-Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* שם השפה בשפה הנוכחית - למשל Francés כשהשפה הנוכחית מוגדרת כ-Locales.SPANISH */}
+              {/* שם השפה בשפה עצמה - למשל Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -586,13 +586,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>
 
-כאשר האפליקציה שלכם תומכת במספר שפות, חיוני לעדכן את המאפיינים `lang` ו-`dir` בתגית `<html>` כדי שיתאימו לשפה הנוכחית. פעולה זו מבטיחה:
+כשיש כמה שפות, המאפיינים `lang` ו-`dir` של תגית `<html>` חייבים להתאים ל-locale הנוכחי:
 
-- **נגישות (Accessibility)**: קוראי מסך וטכנולוגיות מסייעות מסתמכים על המאפיין `lang` הנכון כדי להגות ולפרש את התוכן במדויק.
-- **רינדור טקסט**: המאפיין `dir` (כיוון) מבטיח שהטקסט ירונדר בסדר הנכון (למשל משמאל לימין באנגלית, ומימין לשמאל בעברית או בערבית), מה שחיוני לקריאות.
-- **SEO**: מנועי חיפוש משתמשים במאפיין `lang` כדי לקבוע את שפת הדף, מה שעוזר להציג את התוכן המותאם הנכון בתוצאות החיפוש.
-
-באמצעות עדכון דינמי של מאפיינים אלה בעת שינוי שפה, אתם מבטיחים חוויה עקבית ונגישה למשתמשים בכל השפות הנתמכות.
+- **נגישות**: קוראי מסך מסתמכים על `lang` כדי להגות את התוכן נכון.
+- **הצגת טקסט**: `dir` קובע את כיוון הקריאה (משמאל לימין באנגלית, מימין לשמאל בערבית או בעברית).
+- **SEO**: מנועי חיפוש משתמשים ב-`lang` כדי להציג בתוצאות את העמוד המקומי הנכון.
 
 ### מימוש ה-Hook
 
@@ -651,9 +649,9 @@ export default App;
 
 באמצעות החלת שינויים אלה, האפליקציה שלכם:
 
-- תבטיח שמאפיין **השפה** (`lang`) משקף כראוי את השפה הנוכחית, דבר החשוב ל-SEO ולהתנהגות הדפדפן.
-- תתאים את **כיוון הטקסט** (`dir`) בהתאם לשפה, ותשפר את הקריאות והשימושיות עבור שפות בעלות כיווני קריאה שונים.
-- תספק חוויה **נגישה** יותר, שכן טכנולוגיות מסייעות תלויות במאפיינים אלה כדי לפעול בצורה מיטבית.
+- שומר על מאפיין **השפה** (`lang`) מסונכרן עם ה-locale, לטובת SEO והתנהגות הדפדפן.
+- מתאים את **כיוון הטקסט** (`dir`) לכיוון הקריאה של ה-locale.
+- נשאר **נגיש**, כי טכנולוגיות מסייעות תלויות במאפיינים האלה.
 </Step>
 
 <Step number={11} title="יצירת רכיב קישור מותאם שפה" isOptional={true}>
@@ -808,12 +806,16 @@ Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי �
 
 - [תיעוד הרחבת ה-VS Code של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### להעמיק עוד
 
 כדי להעמיק עוד, תוכלו להטמיע את [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להוציא את ניהול התוכן שלכם החוצה באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## שאלות נפוצות
 
@@ -833,7 +835,7 @@ Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי �
 </Question>
 <Question title="בכמה מוסיף ה-i18n לגודל ה-Bundle שלי ב-React?">
 
-הרבה פחות מהגדרה מבוססת מרחבי שמות (namespaces), מכיוון שדף אינו מוריד לעולם קטלוג שאינו מרנדר. המהדר בזמן הבנייה מחליף קריאות `useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן בשימוש מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות המקובלות, Intlayer מפחיתה את גודל ה-bundle והדף בעד 50%. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
+בהגדרה שלמעלה, כל קריאה ל-`useIntlayer` קוראת מ-entry אחד שמכיל את כל המילונים שלכם. תוסף ה-webpack מסיר רק את הקוד של סוגי תוכן שאינכם משתמשים בהם. שכתוב הקריאות האלה, הסרת מפתחות שאינם בשימוש ופיצול התוכן לפי locale באמצעות [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) דורשים את `@intlayer/babel`, ש-`react-scripts-intlayer` אינה רושמת. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [ה-benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -862,11 +864,11 @@ Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי �
 
 לא. הריצו `npx intlayer extract` ו-Intlayer תקרא את הרכיבים שלכם, תחלץ את המחרוזות המוצגות למשתמש ותכתוב קובץ `.content` לצד כל רכיב, כך שתסקרו diff במקום להעתיק מחרוזות לקטלוג אחת אחת.
 
-עבור תהליך אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין צורך לתחזק מפתחות ידנית כלל.
+עבור תהליך אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין צורך לתחזק מפתחות ידנית כלל. `react-scripts-intlayer` אינה רושמת את ה-compiler, לכן השתמשו ב-`extract` בהגדרה זו.
 
 - [המהדר של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 
-שתי מגבלות שכדאי להכיר לפני הפעלת המהדר: הוא פועל באמצעות ניתוח סטטי, כך שמחרוזות שקיימות רק בזמן ריצה, כגון קודי שגיאה מ-API או שדות מ-CMS, אינן נגישות לו. בנוסף, עליו להבדיל בין טקסט המוצג למשתמש לבין לוגיקת אפליקציה כמו `className="active"` או קוד סטטוס, מה שדורש כמה ביאורים (annotations) בבסיס קוד גדול. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת משתיהן בכך שהיא משאירה אתכם בתהליך הבקרה.
+לקומפיילר יש שתי מגבלות. הוא מסתמך על ניתוח סטטי, ולכן סטרינגים שקיימים רק בזמן ריצה (קודי שגיאה של API, שדות CMS) מחוץ להישג ידו. ו-codebase גדול דורש כמה אנוטציות כדי להבדיל בין טקסט שמוצג למשתמש לבין לוגיקה כמו `className="active"` או קוד סטטוס. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת משתיהן כי אתם נשארים בשליטה.
 
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 

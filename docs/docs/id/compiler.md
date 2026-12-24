@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Intlayer Compiler | Ekstraksi Konten Otomatis untuk i18n
 description: "Ekstrak konten dari komponen secara otomatis dengan compiler Intlayer untuk i18n yang lebih cepat di Vite, Next.js, dan lainnya."
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Apa itu Intlayer Compiler?
 
-**Intlayer Compiler** adalah alat yang kuat yang dirancang untuk mengotomatisasi proses internasionalisasi (i18n) dalam aplikasi Anda. Alat ini memindai kode sumber Anda (JSX, TSX, Vue, Svelte) untuk deklarasi konten, mengekstraknya, dan secara otomatis menghasilkan file kamus yang diperlukan. Ini memungkinkan Anda untuk menjaga konten tetap berdekatan dengan komponen Anda sementara Intlayer menangani manajemen dan sinkronisasi kamus Anda.
+**Intlayer Compiler** mengotomatiskan internasionalisasi (i18n). Ia memindai kode sumber Anda (JSX, TSX, JS, TS, Vue, Svelte, Astro, serta template Angular melalui `intlayer extract`), mengekstrak konten, dan menghasilkan file kamus. Konten tetap berada di samping komponen, dan Intlayer menjaga kamus tetap sinkron.
+
+![Intlayer Compiler mengubah teks Home.tsx menjadi file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## Mengapa Menggunakan Intlayer Compiler?
-
-- **Otomatisasi**: Menghilangkan penyalinan konten manual ke dalam kamus.
-
-- **Kecepatan**: Ekstraksi konten yang dioptimalkan memastikan proses build Anda tetap cepat.
-
-- **Developer Experience**: Jaga deklarasi konten tetap berada di tempat penggunaannya, meningkatkan maintainability.
 
 - **Otomatisasi**: Menghilangkan penyalinan konten secara manual ke dalam kamus.
 - **Kecepatan**: Ekstraksi konten yang dioptimalkan memastikan proses build Anda tetap cepat.
 - **Pengalaman Pengembang**: Menjaga deklarasi konten tepat di tempat mereka digunakan, meningkatkan pemeliharaan.
-- **Pembaruan Langsung**: Mendukung Hot Module Replacement (HMR) untuk umpan balik instan selama pengembangan.
+- **Pembaruan Langsung**: Terhubung ke Hot Module Replacement (HMR), sehingga komponen yang diedit diekstrak ulang selama pengembangan.
 
 Lihat posting blog [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md) untuk perbandingan yang lebih mendalam.
 
@@ -73,18 +69,16 @@ Lihat posting blog [Compiler vs. Declarative i18n](https://github.com/aymericzip
 
 ## Mengapa Tidak Menggunakan Intlayer Compiler?
 
-Meskipun compiler menawarkan pengalaman "langsung bekerja" yang sangat baik, compiler juga memperkenalkan beberapa kompromi yang harus Anda ketahui:
+Compiler langsung bisa dipakai, tetapi ada kompromi:
 
-- **Ambiguitas heuristik**: Compiler harus menebak apa yang merupakan konten yang ditujukan untuk pengguna versus logika aplikasi (misalnya, `className="active"`, kode status, ID produk). Dalam codebase yang kompleks, ini dapat menyebabkan false positive atau string yang terlewat yang memerlukan anotasi manual dan pengecualian.
-- **Ekstraksi hanya statis**: Ekstraksi berbasis compiler bergantung pada analisis statis. String yang hanya ada saat runtime (kode kesalahan API, field CMS, dll.) tidak dapat ditemukan atau diterjemahkan oleh compiler saja, jadi Anda masih memerlukan strategi i18n runtime yang melengkapi.
-
-- **Ekstraksi statis saja**: Ekstraksi berbasis compiler mengandalkan analisis statis. String yang hanya ada saat runtime (kode error API, field CMS, dll.) tidak dapat ditemukan atau diterjemahkan oleh compiler saja, jadi Anda masih memerlukan strategi i18n runtime yang komplementer.
+- **Ambiguitas heuristik**: Compiler harus menebak mana konten yang dilihat pengguna dan mana logika aplikasi (`className="active"`, kode status, ID produk). Dalam codebase yang kompleks, akan ada false positive atau string yang terlewat, yang diperbaiki dengan anotasi dan pengecualian.
+- **Ekstraksi hanya statis**: Ekstraksi mengandalkan analisis statis. String yang hanya ada saat runtime (kode error API, field CMS, dll.) tidak dapat ditemukan atau diterjemahkan, sehingga Anda tetap memerlukan strategi i18n runtime untuknya.
 
 Untuk perbandingan arsitektur yang lebih mendalam, lihat posting blog [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md).
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)
 
-Sebagai alternatif, untuk mengotomatisasi proses i18n Anda sambil mempertahankan kontrol penuh atas konten Anda, Intlayer juga menyediakan perintah auto-ekstraksi `intlayer extract` (lihat [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)), atau perintah `Intlayer: extract content to Dictionary` dari ekstensi Intlayer VS Code (lihat [dokumentasi ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)).
+Untuk mengotomatiskan i18n sambil tetap memegang kendali penuh atas konten, Anda dapat menjalankan perintah `intlayer extract` (lihat [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)), atau perintah `Intlayer: extract content to Dictionary` dari ekstensi Intlayer untuk VS Code (lihat [dokumentasi ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)).
 
 - [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 - [dokumentasi ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
@@ -98,7 +92,7 @@ Sebagai alternatif, untuk mengotomatisasi proses i18n Anda sambil mempertahankan
 
 ### Vite
 
-Untuk aplikasi berbasis Vite (React, Vue, Svelte, dll.), cara termudah menggunakan compiler adalah melalui plugin `vite-intlayer`.
+Pada aplikasi Vite (React, Vue, Svelte, dll.), compiler sudah menjadi bagian dari plugin `intlayer()` milik `vite-intlayer`. Tidak ada plugin terpisah yang perlu didaftarkan.
 
 #### Instalasi
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > Plugin `intlayerCompiler()` standalone masih diekspor untuk setup lanjutan. Mendaftarkannya bersama `intlayer()` aman, compiler melakukan deduplikasi dirinya sendiri dan berjalan hanya sekali.
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
+Lihat tutorial lengkap: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ Plugin Vite secara otomatis mendeteksi dan menangani berbagai jenis file:
 
 - **Vue dengan Pug** (`<template lang="pug">`): dibaca melalui paket `pug` yang sudah diinstal proyek Anda untuk mengompilasinya.
 
-Tidak perlu paket tambahan: ekstraktor Vue dan Svelte sudah disertakan dalam `vue-intlayer` dan `svelte-intlayer`, yang sudah terpasang di proyek Anda.
+Tidak perlu paket tambahan: kedua extractor disertakan dalam paket framework yang sudah Anda instal.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-Di Next.js compiler berjalan sebagai bundler loader, `next-intlayer/extractor-loader`. `withIntlayer` mendaftarkannya untuk Anda di **kedua** Turbopack dan webpack, tidak ada `babel.config.js` yang perlu ditulis.
+Di Next.js, compiler berjalan sebagai loader bundler, `next-intlayer/extractor-loader`. `withIntlayer` mendaftarkannya pada **Turbopack maupun** webpack, jadi tidak ada `babel.config.js` yang perlu ditulis.
 
 #### Instalasi
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### Konfigurasi
 
-Tidak ada yang perlu dikonfigurasi. Selama `next.config.ts` Anda melalui `withIntlayer`, menginstal `@intlayer/babel` sudah cukup agar loader terdaftar:
+Instal `@intlayer/babel` lalu bungkus `next.config.ts` dengan `withIntlayer`, yang kemudian mendaftarkan loader:
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-Loader berjalan pada file `.tsx` dan `.jsx`, mendahului `next-swc-loader`, sehingga membaca JSX asli Anda. Konten yang dideklarasikan dalam komponen Anda diekstrak ke file `.content` dan dibangun ke dalam `.intlayer` saat file dikompilasi.
+Loader berjalan pada file `.tsx`, `.jsx`, dan `.js` (hanya `.tsx` dan `.jsx` pada Turbopack sebelum Next.js 16), tidak pada `.ts`. Loader berjalan sebelum `next-swc-loader`, sehingga membaca JSX asli Anda. Saat setiap file dikompilasi, kontennya diekstrak ke file `.content` dan di-build ke `.intlayer`.
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-Konfigurasi ini memastikan bahwa konten yang dideklarasikan dalam komponen Anda secara otomatis diekstraksi dan digunakan untuk menghasilkan kamus selama proses build Anda.
+Konten komponen Anda kemudian diekstrak ke kamus selama build.
 
  </Tab>
 </Tabs>
@@ -261,26 +255,30 @@ const config: IntlayerConfig = {
     cache: true,
   },
 };
+
+export default config;
 ```
 
 ### Referensi Konfigurasi Kompiler
 
-Properti berikut dapat dikonfigurasi dalam blok `compiler` pada file `intlayer.config.ts` Anda:
+Atur opsi berikut di blok `compiler` pada `intlayer.config.ts`:
 
 - **enabled**:
   - _Tipe_: `boolean | 'build-only'`
-  - _Default_: `true`
+  - _Default_: `false`
   - _Deskripsi_: Menunjukkan apakah kompiler harus diaktifkan.
 
 - **saveComponents**:
   - _Tipe_: `boolean`
   - _Default_: `false`
   - _Deskripsi_: Menunjukkan apakah komponen harus disimpan setelah ditransformasi.
+    - Jika `true`, compiler menulis ulang file komponen di disk. Perubahannya permanen, sehingga setelah itu compiler bisa dilepas.
+    - Jika `false`, compiler menyisipkan pemanggilan `useIntlayer()` hanya pada output build, di memori. File sumber Anda tetap utuh.
 
 - **extractAttributes**:
   - _Tipe_: `string[]`
   - _Default_: `undefined`
-  - _Deskripsi_: Atribut yang diekstrak pada setiap elemen, selain atribut bawaan `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`. Berlaku untuk komponen React, Vue, dan Svelte.
+  - _Deskripsi_: Atribut yang diekstrak pada setiap elemen, di luar atribut bawaan `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`. Berlaku untuk komponen React, Vue, Svelte, dan Angular.
   - _Contoh_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -292,12 +290,12 @@ Properti berikut dapat dikonfigurasi dalam blok `compiler` pada file `intlayer.c
 - **cache**:
   - _Tipe_: `boolean`
   - _Default_: `true`
-  - _Deskripsi_: Menggunakan ulang hasil ekstraksi sebuah komponen jika kode sumbernya, konfigurasi compiler, maupun deklarasi kontennya tidak berubah sejak build terakhir, sehingga build kedua tidak mengekstrak ulang komponen yang sama. Hasilnya disimpan di `.intlayer/cache/compiler`.
+  - _Deskripsi_: Menggunakan kembali hasil ekstraksi komponen jika sumbernya, konfigurasi compiler, dan deklarasi kontennya tidak berubah sejak build terakhir. Hasil disimpan di `.intlayer/cache/compiler`.
   - _Catatan_: Mengedit sebuah komponen, atau file konten tempat ia diekstrak, hanya mengekstrak ulang komponen tersebut. Atur ke `false` untuk mengekstrak semua komponen pada setiap build.
 
 ### Atribut yang diekstrak
 
-Di template JSX, Vue, dan Svelte, compiler mengekstrak nilai string dari atribut berikut pada setiap elemen: `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.
+Pada template JSX, Vue, Svelte, dan Angular, compiler mengekstrak nilai string dari atribut berikut pada setiap elemen: `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -308,7 +306,7 @@ Tambahkan atribut lain dengan `compiler.extractAttributes`, atau biarkan compile
 
 ### String yang dideklarasikan di tingkat modul
 
-String yang dideklarasikan di luar komponen (konstanta, array konfigurasi) dibaca saat modul dimuat. Sebagai gantinya, compiler membaca kamusnya setiap kali diakses, sehingga string tersebut mengikuti pergantian bahasa:
+String yang dideklarasikan di luar komponen (konstanta, array konfigurasi) hanya dibaca sekali, saat modul dimuat. Karena itu compiler membaca kamusnya setiap kali diakses, sehingga mengikuti pergantian locale:
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -325,11 +323,11 @@ export const SETTINGS = [
 ];
 ```
 
-Properti objek menjadi getter, dan fungsi membaca kamus saat dipanggil. Nilai yang dihitung sekali di tingkat modul, seperti `const LABEL = "Theme"` atau string di dalam array, tetap memakai bahasa saat itu. Build mencantumkan string-string ini dalam sebuah peringatan. Pindahkan string tersebut ke dalam komponen, fungsi, atau properti objek agar mengikuti bahasa yang aktif.
+Properti objek menjadi getter, dan fungsi membaca kamus saat dipanggil. Nilai yang dihitung sekali di level modul (`const LABEL = "Theme"`, atau string di dalam array) mempertahankan locale saat itu, dan build mencantumkannya dalam peringatan. Pindahkan ke komponen, fungsi, atau properti objek agar mengikuti locale.
 
 ### Mengecualikan string dari ekstraksi
 
-Compiler mengekstrak setiap string yang terlihat seperti teks untuk pengguna, termasuk kata tunggal seperti `Save`, `Settings`, atau `Counter`. Compiler tidak bisa membedakan label dari nama diri atau nama merek, jadi tandai keduanya dengan direktif komentar:
+Compiler mengekstrak setiap string yang tampak seperti teks untuk pengguna, bahkan satu kata (`Save`, `Settings`, `Counter`). Ia tidak dapat membedakan label dari nama diri atau nama merek, jadi tandai dengan direktif komentar:
 
 - `intlayer-ignore-next-line`: melewati string pada baris berikutnya. Jika diletakkan di atas elemen JSX, Vue, atau Svelte, direktif ini juga melewati teks dan atribut elemen tersebut.
 - `intlayer-ignore-line`: melewati string pada barisnya sendiri.
@@ -351,7 +349,7 @@ export const Author = () => {
 
 Di template Vue, Svelte, dan Angular, gunakan komentar HTML: `<!-- intlayer-ignore-next-line -->`. Di template Pug, gunakan `//- intlayer-ignore-next-line`.
 
-[ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) menulis komentar ini untuk Anda: setiap baris yang berisi teks hardcode diakhiri dengan `Extract · Ignore`, di file React, Vue, Svelte, dan Angular.
+[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) menuliskan komentar ini untuk Anda: pada file React, Vue, Svelte, dan Angular, setiap baris berisi teks hardcoded diakhiri `Extract · Ignore` (`Ignore` muncul saat compiler diaktifkan).
 
 - [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
@@ -365,7 +363,7 @@ Aturan ESLint `intlayer/no-raw-text` membaca direktif yang sama, sehingga string
 
 ### Isi terjemahan yang hilang
 
-Intlayer menyediakan alat CLI untuk membantu Anda mengisi terjemahan yang hilang. Anda dapat menggunakan perintah `intlayer` untuk menguji dan mengisi terjemahan yang hilang dari kode Anda.
+Gunakan CLI untuk menemukan terjemahan yang hilang, lalu lengkapi:
 
 ```bash packageManager="npm"
 npx intlayer test         # Uji apakah ada terjemahan yang hilang
@@ -401,7 +399,7 @@ bun x intlayer fill         # Isi terjemahan yang hilang
 
 ### Ekstraksi
 
-Intlayer menyediakan alat CLI untuk membantu Anda mengekstrak konten dari kode Anda. Anda dapat menggunakan perintah `intlayer extract` untuk mengekstrak konten dari kode Anda.
+Untuk mengekstrak konten dari kode Anda, jalankan:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -419,7 +417,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Di proyek Angular, `intlayer extract` menulis ulang setiap komponen beserta template-nya, inline (`template`) atau di file `templateUrl`. Class membaca kontennya lewat field signal, `content = useIntlayer('key')`: template dengan `content().title`, method dengan `this.content().title.value`. Field teks menjadi getter agar mengikuti locale; field yang di-assign ulang oleh kode mempertahankan teks locale saat field itu dibuat.
+Pada proyek Angular, `intlayer extract` menulis ulang setiap komponen beserta templatenya, inline (`template`) atau di file `templateUrl`. Class membaca kontennya melalui field signal, `content = useIntlayer('key')`: `content().title` di template, `this.content().title.value` di method. Field teks menjadi getter agar mengikuti locale; field yang di-assign oleh kode mempertahankan locale saat ia dibuat.
 
 ### Pemeriksaan di CI
 

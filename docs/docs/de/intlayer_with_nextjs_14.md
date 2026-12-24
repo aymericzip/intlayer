@@ -270,8 +270,8 @@ export default withIntlayer(nextConfig);
 > Die Funktion `withIntlayer()` ist eine Promise-Funktion. Wenn du sie mit anderen Plugins verwenden möchtest, kannst du sie awaiten. Beispiel:
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```

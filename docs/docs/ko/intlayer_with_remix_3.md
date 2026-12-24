@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - 앱 다국어 번역 완벽 가이드"
 description: "Remix 3에 Intlayer 설정: 라우터 미들웨어에서 로케일 감지, 번역된 라우트 핸들러와 뷰, 현지화된 URL."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # Intlayer를 사용하여 Remix 3 웹사이트 번역하기
 
-이 가이드에서는 언어 인식 라우팅, 타입 안전한 콘텐츠 선언, 서버 렌더링 JSX 컴포넌트, Node.js, Bun, Deno 및 Cloudflare Workers 전반에 걸친 크로스 런타임 지원을 통해 **Remix 3** 애플리케이션에 **Intlayer**를 원활하게 통합하는 방법을 설명합니다.
+**Intlayer**로 **Remix 3** 앱의 i18n을 설정합니다. 로케일 인식 라우팅, 타입 안전한 콘텐츠 선언, 서버 렌더링되는 JSX 컴포넌트를 Node.js, Bun, Deno, Cloudflare Workers에서 사용할 수 있습니다.
 
 ## Remix 3란 무엇인가요?
 
-**Remix 3**는 **완전히 웹 표준을 기반으로 구축된, 조합 가능하고 런타임에 구애받지 않는 웹 프레임워크**로의 근본적인 아키텍처 전환을 의미합니다. 특정 번들러나 독점 서버 API에 종속되지 않고 단일 목적의 모듈형 패키지로 배포됩니다.
+**Remix 3**는 **전적으로 웹 표준 위에 구축된, 조합 가능하고 런타임에 구애받지 않는 웹 프레임워크**입니다. 특정 번들러나 독점 서버 API에 묶이지 않으며 단일 목적 패키지로 배포됩니다:
 
 - **`remix/fetch-router`** (또는 `remix/router`): Fetch API(`Request` 및 `Response`)를 기반으로 구축된 가볍고 표준을 준수하는 라우팅.
 - **`remix/component`**: JSX 컴포넌트 모델(`jsxImportSource: "remix/component"`). 컴포넌트는 Handle을 받아 렌더 함수를 반환하는 셋업 함수로, React와 유사하지만 상태는 순수 JavaScript 클로저에 유지됩니다.
@@ -46,7 +46,7 @@ author: aymericzip
 - **`remix/node-fetch-server`**: Bun, Deno 및 엣지 런타임을 기본 지원하는 Node.js용 서버 어댑터.
 - **`remix/cookie`**: 암호학적으로 안전한 쿠키 파싱 및 직렬화.
 
-**Intlayer**와 **`remix-intlayer`** 패키지(로케일 미들웨어 및 Remix 요청 컨텍스트에 바인딩된 `react-intlayer`와 동일한 `useIntlayer` / `useDictionary` / `useLocale` 훅)를 결합하면 컴파일 타임 안전성, 자동화된 AI 번역, 오버헤드 없는 서버 렌더링 및 원활한 로케일 라우팅을 제공하는 완전한 국제화 시스템을 얻을 수 있습니다.
+**`remix-intlayer`**는 로케일 미들웨어와, Remix 요청 컨텍스트에 바인딩된 `react-intlayer`의 `useIntlayer` / `useDictionary` / `useLocale` 훅을 추가합니다. **Intlayer**를 사용하면 컴파일 타임 안전성, 자동화된 AI 번역, 오버헤드 없는 서버 렌더링, 로케일 라우팅을 얻을 수 있습니다.
 
 ## 목차
 
@@ -54,32 +54,36 @@ author: aymericzip
 
 ## 왜 다른 대안 대신 Intlayer인가요?
 
-`i18next`나 맞춤형 번역 로더와 같은 기존 솔루션과 비교할 때 Intlayer는 최신 웹 아키텍처에 최적화된 통합 개발자 경험을 제공합니다.
+`i18next`나 직접 만든 번역 로더와 비교해 Intlayer는 다음을 제공합니다:
 
 <AccordionGroup>
 <Accordion header="Remix 3 및 웹 표준 완전 지원">
 
-Intlayer는 웹 표준(`Request`, `Response`, `Headers`, `URL`)과 원활하게 작동하도록 구축되었습니다. `remix-intlayer`는 가벼운 미들웨어로 Remix 3의 Fetch 라우터에 플러그인되어 URL 경로, 쿠키 또는 `Accept-Language` 헤더에서 로케일을 추출하고, 인수를 직접 전달하지 않고도 핸들러, 뷰, `remix/component` 컴포넌트 등 요청의 나머지 부분에 로케일을 노출합니다.
+`remix-intlayer`는 웹 표준(`Request`, `Response`, `Headers`, `URL`)에 기반한 미들웨어로 Remix 3의 Fetch 라우터에 연결됩니다. URL 경로, 쿠키, `Accept-Language` 헤더에서 로케일을 읽어 핸들러, 뷰, `remix/component` 컴포넌트에 제공하므로, 값을 직접 전달하거나 특정 런타임에 묶일 필요가 없습니다.
 
 </Accordion>
 <Accordion header="타입 안전한 콘텐츠 선언">
 
-느슨한 JSON 키와 런타임 키 누락 오류는 이제 잊으세요. Intlayer는 선언된 모든 언어에서 TypeScript 검사를 적용하여 번역이 누락되거나 잘못된 경우 빌드 시 경고를 표시합니다.
+느슨한 JSON 키나 키 누락으로 인한 런타임 크래시가 없습니다. TypeScript가 선언된 모든 로케일을 검사하고, 번역이 누락되었거나 잘못되면 빌드 시점에 경고합니다.
+
+![home.content.ts의 TypeScript 오류: en 번역이 없음](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="서버 번들 오버헤드 제로">
 
-Remix 3는 서버에서 JSX 컴포넌트를 렌더링하고 HTML을 클라이언트로 스트리밍합니다. 요청된 언어에 대해 확인된 텍스트만 출력 스트림에 렌더링됩니다. 컴포넌트가 명시적으로 `clientEntry`로 표시되지 않는 한 클라이언트 하이드레이션 번들이나 무거운 번역 카탈로그가 필요하지 않습니다.
+Remix 3는 JSX를 서버에서 렌더링하고 HTML을 스트리밍하므로 요청된 로케일의 텍스트만 출력에 포함됩니다. 컴포넌트를 `clientEntry`로 표시하지 않는 한 하이드레이션 번들이나 번역 카탈로그가 필요 없습니다.
 
 </Accordion>
 <Accordion header="AI 에이전트 및 자동화 지원">
 
-Intlayer는 콘텐츠 선언(`.content.ts`)을 라우트 로직과 같은 위치에 배치하여 대규모 언어 모델(LLM)에 필요한 토큰 컨텍스트를 줄입니다. `intlayer fill` 및 `intlayer test`와 같은 기본 CLI 명령을 사용하면 선택한 AI 공급자의 순수 비용으로 CI/CD 파이프라인에서 번역을 자동화할 수 있습니다.
+콘텐츠 선언(`.content.ts`)이 라우트 로직 옆에 있어 대규모 언어 모델(LLM)에 필요한 컨텍스트가 줄어듭니다. `intlayer fill`과 `intlayer test`로 자신의 AI 공급자 비용만으로 CI/CD에서 번역을 자동화합니다.
 
 </Accordion>
 <Accordion header="비주얼 에디터 및 Intlayer Studio">
 
-코드 우선 워크플로 외에도 Intlayer는 자체 호스팅 가능한 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md) 및 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 제공하여 비개발자인 편집자와 번역가가 코드를 다시 배포하지 않고도 콘텐츠를 업데이트할 수 있습니다.
+자체 호스팅 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)와 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 사용하면 비개발자 편집자, 번역가, 카피라이터가 코드를 다시 배포하지 않고 콘텐츠를 업데이트할 수 있습니다.
+
+![비주얼 에디터: 앱에서 선택한 텍스트와 사이드 패널에 표시된 영어, 프랑스어, 스페인어 값](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -122,19 +126,19 @@ GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlay
 원하는 패키지 관리자를 사용하여 `intlayer`, `remix-intlayer` 및 `remix`(버전 3)를 설치합니다:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: 구성 관리, 사전 선언(`t()`, `Dictionary`), CLI 도구 및 런타임 인터프리터를 제공하는 핵심 국제화 엔진입니다.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### 아키텍처
 
-이 아키텍처에서 `remix-intlayer`의 `intlayer()` 미들웨어는 `render()` 미들웨어에 앞서 `createRouter()`에 등록됩니다. 라우터가 매칭되기 전에 로케일 접두사를 제거하므로 라우트는 `:locale` 세그먼트 없이 `src/routes.ts`에 한 번만 선언되며, 요청의 나머지 부분을 `AsyncLocalStorage` 스코프 내에서 실행하여 라우트 핸들러 및 `remix/component` 뷰에서 인자 없이 `useIntlayer` / `useLocale`이 로케일을 읽을 수 있도록 합니다. 콘텐츠 선언은 `src/`의 뷰와 함께 배치됩니다:
+`intlayer()`는 `createRouter()`에서 `render()`보다 먼저 등록합니다. 라우터가 매칭하기 전에 로케일 접두사를 제거하므로 `src/routes.ts`는 `:locale` 세그먼트 없이 각 라우트를 한 번만 선언합니다. 요청의 나머지 부분은 `AsyncLocalStorage` 범위에서 실행되어 `useIntlayer` / `useLocale`이 인수 없이 로케일을 읽습니다. 콘텐츠 선언은 `src/`의 뷰 옆에 둡니다:
 
 ```bash
 .
@@ -251,6 +255,8 @@ export default homeContent;
 
 - [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
+![Home.tsx의 useIntlayer에서 F12를 누르면 콘텐츠 파일 home.content.ts가 열림](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="Intlayer 사전 빌드">
 
@@ -279,13 +285,13 @@ bun x intlayer build
 
 Remix 3은 `createRouter({ middleware: [...] })`를 통해 구성 가능한 미들웨어 파이프라인을 제공합니다.
 
-`remix-intlayer`는 `intlayer()` 미들웨어를 제공합니다. 들어오는 각 요청에 대해 다음을 사용하여 로케일을 확인합니다:
+`remix-intlayer`는 `intlayer()` 미들웨어를 제공하며, 이는 `next-intlayer`와 `vite-intlayer` 프록시의 Remix 버전입니다. 들어오는 각 요청에 대해:
 
-1. `no-prefix`를 제외한 모든 라우팅 모드의 URL: 경로 접두사(예: `/ko` 또는 `/en`) 또는 `?locale=` 검색 매개변수.
-2. 클라이언트에 의해 저장된 로케일: 스토리지 쿠키(`INTLAYER_LOCALE`) 또는 커스텀 헤더(`x-intlayer-locale`).
-3. 표준 `Accept-Language` 협상(구성된 `defaultLocale`로 대체).
+1. `routing.mode`(기본값 `prefix-no-default`)에 따라 **로케일을 라우팅합니다**. 로케일 접두사가 없는 URL은 해당 로케일에 접두사가 필요 없는 경우를 제외하고, 감지된 로케일(저장 쿠키 `INTLAYER_LOCALE` 또는 커스텀 헤더 `x-intlayer-locale`, 그다음 표준 `Accept-Language` 협상, 그다음 `defaultLocale`)의 현지화 URL로 리디렉션됩니다. `/fr/about` 같은 접두사 URL은 프랑스어로 **`/about` 라우트에서** 제공되고, `/en/about`은 `/about`으로 리디렉션되며, `routing.rewrite` 규칙은 양방향으로 적용됩니다(`/fr/about` → `/fr/a-propos`). `search-params` 모드에서는 URL이 로케일을 `?locale=`로 전달합니다. 정적 자산과, `routing.domains` 구성의 로케일 도메인은 다른 통합과 동일하게 처리됩니다.
+2. **로케일을 확인하여** `locale`, `defaultLocale`, `availableLocales`를 담은 `context.intlayer`(또는 `context.get(Intlayer)`)로 Remix 요청 컨텍스트에 저장합니다.
+3. 설정된 쿠키 / 헤더로 **로케일을 유지하여** 이후 요청도 같은 로케일을 확인합니다.
 
-결과는 `locale`, `defaultLocale`, `availableLocales`와 함께 Remix 요청 컨텍스트에 `context.intlayer`(또는 `context.get(Intlayer)`)로 저장됩니다. 그런 다음 미들웨어는 해당 컨텍스트에 바인딩된 `AsyncLocalStorage` 범위 내에서 요청의 나머지 부분을 실행하므로 라우트 핸들러, 뷰, `remix/component` 컴포넌트 모두에서 인수 없이 로케일을 읽을 수 있습니다:
+따라서 모든 라우팅 모드에서 라우트는 `:locale` 세그먼트 없이 한 번만 선언합니다. 요청의 나머지 부분은 요청 컨텍스트에 바인딩된 `AsyncLocalStorage` 범위에서 실행되므로, 훅은 라우트 핸들러, 뷰, `remix/component` 컴포넌트에서 인수 없이 로케일을 읽습니다:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -304,25 +310,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="타입 안전한 라우트 정의">
 
-`remix/routes`의 `route()`를 사용하여 애플리케이션 라우트를 정의합니다.
+`remix/routes`의 `route()`로 애플리케이션 라우트를 정의합니다. 로케일 세그먼트 없이 한 번만 선언하면 미들웨어가 이를 통해 모든 언어를 제공합니다:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // 기본 로케일 라우트
   home: "/",
-
-  // 동적 :locale 세그먼트가 있는 현지화된 라우트
-  localizedHome: "/:locale",
 });
 ```
 
-`route()`를 사용하면 애플리케이션 전반에서 타입 안전한 URL을 생성할 수 있습니다.
+`route()`는 애플리케이션 전체에서 타입 안전한 URL 생성을 제공하고, `getLocalizedPath`는 여기에 라우팅 모드를 적용합니다:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "ko" }); // "/ko"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -359,17 +364,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-그런 다음 홈 페이지를 만듭니다. `useIntlayer`로 현지화된 사전을 읽고 언어 전환기를 렌더링합니다:
+그런 다음 홈 페이지를 만듭니다. `useIntlayer`로 현지화된 사전을 읽고, 8단계에서 라우터가 전달하는 `pathname` prop으로 언어 전환기를 렌더링합니다:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -413,7 +419,6 @@ export const HomePage = () => () => {
 Intlayer 미들웨어 옆에 `remix/middleware/render`의 `render()` 미들웨어를 추가합니다. 모든 요청에 `context.render(node, init)`을 설치하여 JSX 트리를 HTML `Response`로 스트리밍합니다(앞에 `<!DOCTYPE html>`을 추가하고 `Content-Type` 헤더를 설정).
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -425,20 +430,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -456,13 +452,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`서버가 http://localhost:${PORT} 에서 실행 중입니다`);
-});
+  server.listen(PORT, () => {
+    console.log(`서버가 http://localhost:${PORT} 에서 실행 중입니다`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers
 export default {
@@ -611,4 +609,4 @@ JSX가 `remix/component` 런타임을 가리키도록 설정하고 `tsconfig.jso
 
 ## 결론
 
-Remix 3와 Intlayer를 사용하면 개방형 웹 표준을 준수하는 가볍고 완전히 타입이 지정된 이식성 높은 스택을 확보할 수 있습니다. 간단한 마케팅 페이지부터 엣지에서 렌더링되는 전 세계 분산 서비스까지 원활하게 확장할 수 있습니다.
+Remix 3와 Intlayer는 개방형 웹 표준에 기반한 가볍고 완전히 타입이 지정된, 런타임 간 이식 가능한 스택을 제공합니다. 현지화된 마케팅 페이지부터 전 세계에 분산되어 엣지에서 렌더링되는 서비스까지 대응합니다.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "コンテンツ宣言ファイル（.content.ts）"
 description: "コンポーネントの隣の .content ファイルで多言語コンテンツを宣言：対応フォーマット、拡張子、Intlayer による検出方法。"
@@ -55,15 +55,17 @@ Intlayerにおけるコンテンツファイルとは、辞書定義を含むフ
 
 辞書は、`useIntlayer`フックを使用してアプリケーションがインポートする最終的な結果となります。
 
+![コンポーネントHome.tsxとそのコンテンツファイルhome.content.tsを含むHomeフォルダ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### 主要な概念
 
 #### 辞書
 
 辞書とは、キーによって整理された構造化されたコンテンツの集合です。各辞書には以下が含まれます：
 
-- **キー**：辞書の一意の識別子
-- **コンテンツ**：実際のコンテンツ値（テキスト、数値、オブジェクトなど）
-- **メタデータ**：タイトル、説明、タグなどの追加情報
+- キー：辞書の一意の識別子
+- コンテンツ：実際のコンテンツ値（テキスト、数値、オブジェクトなど）
+- メタデータ：タイトル、説明、タグなどの追加情報
 
 #### コンテンツファイル
 
@@ -82,6 +84,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -100,8 +103,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -132,8 +135,8 @@ export default {
       "-1": "マイナス1台の車",
       "0": "車はありません",
       "1": "1台の車",
-      ">5": "いくつかの車",
       ">19": "多くの車",
+      ">5": "いくつかの車",
     }),
     pluralContent: plural({
       one: "One car",
@@ -159,7 +162,8 @@ export default {
       "login.button" // [オプション] ネストするコンテンツのパス
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# マークダウンの例"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -198,8 +202,8 @@ export default {
         "1": "車が1台",
         "<-1": "マイナス1台未満の車",
         "-1": "マイナス1台の車",
-        ">5": "いくつかの車",
         ">19": "多くの車",
+        ">5": "いくつかの車",
       },
     },
     "pluralContent": {
@@ -259,26 +263,26 @@ export default {
 
 コンテンツノードは辞書コンテンツの構成要素です。以下のようなものがあります：
 
-- **プリミティブ値**：文字列、数値、真偽値、null、undefined
-- **型付きノード**：翻訳、条件、マークダウンなどの特殊なコンテンツタイプ
-- **関数**：実行時に評価可能な動的コンテンツ [関数フェッチについてはこちら](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/function_fetching.md)
-- **複数形コンテンツ**: 詳細については、 複数形コンテンツ [詳細については、 複数形コンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)
-- **ネストされたコンテンツ**：他の辞書への参照
+- プリミティブ値：文字列、数値、真偽値、null、undefined
+- 型付きノード：翻訳、条件、マークダウンなどの特殊なコンテンツタイプ
+- 関数：ビルド時に実行される動的コンテンツ [関数フェッチについてはこちら](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/function_fetching.md)
+- ネストされたコンテンツ：他の辞書への参照
 
 #### コンテンツタイプ
 
 Intlayerは型付きノードを通じて様々なコンテンツタイプをサポートしています：
 
-- **翻訳コンテンツ**: ロケール固有の値を持つ多言語テキスト [翻訳コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)
-- **条件コンテンツ**: ブール式に基づく条件付きコンテンツ [条件コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/condition.md)
-- **列挙コンテンツ**: 列挙値に基づいて変化するコンテンツ [列挙コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md)
-- **挿入コンテンツ**: 他のコンテンツに挿入可能なコンテンツ [挿入コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)
-- **Markdown Content**: Markdown形式のリッチテキストコンテンツ [Markdown Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)
-- **HTML Content**: オプションのカスタムコンポーネントを使用したリッチHTMLコンテンツ [HTML Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/html.md)
-- **Nested Content**: 他の辞書への参照 [Nested Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/nesting.md)
-- **Gender Content**: 性別に応じて変わるコンテンツ [Gender Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md)
-- **Select Content**: 任意の文字列値に基づいて変化するコンテンツ [Select Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md)
-- **File Content**: 外部ファイルへの参照 [File Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/file.md)
+- 翻訳コンテンツ: ロケール固有の値を持つ多言語テキスト [翻訳コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)
+- 条件コンテンツ: ブール式に基づく条件付きコンテンツ [条件コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/condition.md)
+- 列挙コンテンツ: 数値に応じて変化するコンテンツ [列挙コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md)
+- 複数形コンテンツ: 複数形ルールに基づいて変わるコンテンツ [詳細については、 複数形コンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)
+- 挿入コンテンツ: 実行時に`{{placeholders}}`が埋め込まれる文字列 [挿入コンテンツを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)
+- Markdown Content: Markdown形式のリッチテキストコンテンツ [Markdown Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)
+- HTML Content: オプションのカスタムコンポーネントを使用したリッチHTMLコンテンツ [HTML Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/html.md)
+- Nested Content: 他の辞書への参照 [Nested Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/nesting.md)
+- Gender Content: 性別に応じて変わるコンテンツ [Gender Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md)
+- Select Content: 任意の文字列値に基づいて変化するコンテンツ [Select Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md)
+- File Content: 外部ファイルへの参照 [File Contentを参照](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/file.md)
 
 ## 辞書の構造
 
@@ -296,17 +300,17 @@ Intlayerの辞書は`Dictionary`型で定義され、その動作を制御する
 
 `content`プロパティは実際の辞書データを含み、以下をサポートします：
 
-- **プリミティブ値**：文字列、数値、ブール値、null、undefined
-- **型付きノード**：Intlayerのヘルパー関数を使った特殊なコンテンツタイプ
-- **ネストされたオブジェクト**：複雑なデータ構造
-- **配列**：コンテンツのコレクション
-- **関数**：動的なコンテンツ評価
+- プリミティブ値：文字列、数値、ブール値、null、undefined
+- 型付きノード：Intlayerのヘルパー関数を使った特殊なコンテンツタイプ
+- ネストされたオブジェクト：複雑なデータ構造
+- 配列：コンテンツのコレクション
+- 関数：ビルド時に実行される動的コンテンツ
 
 ### 任意プロパティ
 
 #### `title` (string)
 
-辞書を識別するための人間に読みやすいタイトルで、エディターやCMSシステムでの識別に役立ちます。特に大量の辞書を管理する場合やコンテンツ管理インターフェースで作業する際に有用です。
+エディターやCMSで辞書を識別するための読みやすい名前です。多くの辞書を管理するときに役立ちます。
 
 **例:**
 
@@ -320,7 +324,7 @@ Intlayerの辞書は`Dictionary`型で定義され、その動作を制御する
 
 #### `description` (string)
 
-辞書の目的、使用ガイドライン、および特別な注意事項を説明する詳細な説明です。この説明はAIによる翻訳生成のコンテキストとしても使用され、翻訳の品質と一貫性を維持するために重要です。
+辞書の目的、使用ルール、特殊なケースを説明します。AI翻訳がこれをコンテキストとして使うため、翻訳の一貫性が保たれます。
 
 **例:**
 
@@ -339,7 +343,7 @@ Intlayerの辞書は`Dictionary`型で定義され、その動作を制御する
 
 #### `tags` (string[])
 
-辞書を分類および整理するための文字列配列です。タグは追加のコンテキストを提供し、エディターやCMSシステムでのフィルタリング、検索、整理に使用できます。
+辞書を分類するための文字列です。コンテキストを追加し、エディターやCMSで辞書を絞り込み、検索し、整理できます。
 
 **例：**
 
@@ -358,6 +362,8 @@ Intlayerの辞書は`Dictionary`型で定義され、その動作を制御する
 - `'intlayer'`: デフォルトのIntlayerフォーマッター。
 - `'icu'`: ICUメッセージフォーマットを使用します。
 - `'i18next'`: i18nextメッセージフォーマットを使用します。
+- `'vue-i18n'`: vue-i18nのメッセージフォーマットを使用します。
+- `'po'`: GNU gettextのPOフォーマットを使用します。
 
 **例：**
 
@@ -379,8 +385,6 @@ Intlayerの辞書は`Dictionary`型で定義され、その動作を制御する
 - 各フィールドは特定のロケールの翻訳ノードになります
 - このプロパティを使用する場合、コンテンツ内で翻訳ノード（`t()`）を使用してはいけません
 - 指定がない場合、辞書は多言語辞書として扱われます
-
-> 詳細は [Intlayerにおけるロケール別コンテンツ宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md) を参照してください。
 
 - [Intlayerにおけるロケール別コンテンツ宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)
 
@@ -432,7 +436,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 辞書の場所を示し、CMS との同期方法を制御します：
 
@@ -453,32 +457,33 @@ export default aboutPageMetaContent;
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-外部ソースから辞書の内容を自動的に埋めるための指示です。これは `intlayer.config.ts` でグローバルに、または辞書ごとに設定できます。複数のフォーマットをサポートしています：
+辞書のコンテンツを自動的に補完します。辞書ごと、または`intlayer.config.ts`のコンテンツルールの`fill`でグローバルに設定します。指定できる値:
 
-- **`true`**：すべてのロケールで自動埋めを有効にする
-- **`string`**：単一ファイルへのパス、または変数を含むテンプレート
-- **`object`**：ロケールごとのファイルパス
+- `true`: すべてのロケールを補完する
+- `false`: すべてのロケールの補完を無効にする
+- `string`: 単一ファイルへのパス、または変数を含むテンプレート
+- `object`: ロケールごとのファイルパス
 
 **例：**
 
 ```jsonc
-// すべてのロケールで有効化
+// 補完を無効にする
 {
-  "autoFill": true
+  "fill": false
 }
 // 単一ファイル
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
-// 変数を含むテンプレート
+// 変数を使ったテンプレート
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// ロケールごとの詳細設定
+// ロケールごとの設定
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -492,13 +497,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – ファイル名（例: `example`）
 - `{{key}}` – 辞書キー（例: `example`）
 
-> 詳細は[Auto-Fill Configuration in Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)を参照してください。
-
 - [Auto-Fill Configuration in Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)
 
 ##### `priority` (number)
 
-辞書の優先順位を示します。複数の辞書が同じキーを持つ場合、最も高い優先順位の辞書が他を上書きします。これはコンテンツの階層管理や上書きに役立ちます。
+同じキーの辞書がある場合、`priority`の数値が最も高いものが優先されます。コンテンツの階層化や上書きに使います。
 
 **例:**
 
@@ -521,7 +524,7 @@ export default aboutPageMetaContent;
 
 #### `item` (number)
 
-コレクション（Collections）と組み合わせて使用されるこのフィールドは、コレクション内での項目の位置を定义します。これにより、実行時にインデックスで選択可能なローカライズされた項目のソート済みコレクションを構築できます。
+[コレクション（Collections）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/collections.md)と組み合わせて使用されるこのフィールドは、コレクション内での項目の位置を定義します。これにより、実行時にインデックスで選択可能なローカライズされた項目のソート済みコレクションを構築できます。 値は位置（1始まり）または文字列のidです。
 
 - [コレクション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/collections.md)
 
@@ -538,13 +541,11 @@ export default aboutPageMetaContent;
 }
 ```
 
-> 詳細については、[コレクション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/collections.md)を参照してください。
-
 - [コレクション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/collections.md)
 
 #### `variant` (string)
 
-バリアント（Variants）と組み合わせて使用されるこのフィールドは、名前付きの代替コンテンツを定義します。コードを変更することなく、実行時に同じ辞書キーの異なるバリエーションを切り替えることができます（例：A/Bテスト、季節限定バナーなど）。指定しない場合は、デフォルトのバリアントとみなされます。
+[バリアント（Variants）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md)と組み合わせて使用されるこのフィールドは、名前付きの代替コンテンツを定義します。コードを変更することなく、実行時に同じ辞書キーの異なるバリエーションを切り替えることができます（例：A/Bテスト、季節限定バナーなど）。指定しない場合は、デフォルトのバリアントとみなされます。 値は文字列、オブジェクト、またはそれらの配列です。
 
 - [バリアント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md)
 
@@ -561,15 +562,13 @@ export default aboutPageMetaContent;
 }
 ```
 
-> 詳細については、[バリアント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md)を参照してください。
-
 - [バリアント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md)
 
 ### CMSプロパティ
 
 #### `version` (string)
 
-リモート辞書のバージョン識別子。どのバージョンの辞書が現在使用されているかを追跡するのに役立ちます。特にリモートコンテンツ管理システムを使用する場合に有用です。
+現在使用中のリモート辞書のバージョンです。リモートのコンテンツ管理システムで追跡するのに役立ちます。
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -613,7 +612,7 @@ export default aboutPageMetaContent;
 
 リモート辞書の場合、この配列には辞書の利用可能なすべてのバージョンが含まれます。どのバージョンが使用可能かを追跡するのに役立ちます。
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 辞書が外部ソースから自動的に補完されたかどうかを示します。競合が発生した場合、ベース辞書が自動補完された辞書より優先されます。
 
@@ -636,8 +635,6 @@ multilingualContent: t({
 });
 ```
 
-> 詳細については、 [翻訳コンテンツ (`t`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md) を参照してください。
-
 - [翻訳コンテンツ (`t`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)
 
 ### 条件コンテンツ (`cond`)
@@ -652,8 +649,6 @@ conditionalContent: cond({
   false: "Please log in to continue",
 });
 ```
-
-> 詳細については、 [条件コンテンツ (`cond`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/condition.md) を参照してください。
 
 - [条件コンテンツ (`cond`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/condition.md)
 
@@ -670,39 +665,33 @@ pluralContent: plural({
 });
 ```
 
-> 詳細については、[Plural Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md) を参照してください。
-
 - [Plural Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)
 
 ### 列挙コンテンツ (`enu`)
 
-列挙された値に基づいて変化するコンテンツ：
+数値に応じて変化するコンテンツ:
 
 ```typescript
 import { enu } from "intlayer";
 
-statusContent: enu({
-  pending: "Your request is pending", // あなたのリクエストは保留中です
-  approved: "Your request has been approved", // あなたのリクエストは承認されました
-  rejected: "Your request has been rejected", // あなたのリクエストは拒否されました
+itemCountContent: enu({
+  "0": "アイテムはありません",
+  "1": "アイテムが1件",
+  ">1": "複数のアイテム",
 });
 ```
-
-> 詳細については、 [列挙コンテンツ (`enu`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md) を参照してください。
 
 - [列挙コンテンツ (`enu`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md)
 
 ### Plural Content (`plural`)
 
-Content that varies based on plural rules:
+実行時に`{{placeholders}}`が埋め込まれる文字列:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("This text can be inserted anywhere"); // このテキストはどこにでも挿入できます
+insertionContent: insert("こんにちは {{name}}!");
 ```
-
-> 詳細については、 [挿入コンテンツ (`insert`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md) を参照してください。
 
 - [挿入コンテンツ (`insert`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)
 
@@ -716,8 +705,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page"); // "about-page" への参照
 ```
 
-> 詳細については、 [ネストコンテンツ (`nest`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/nesting.md) を参照してください。
-
 - [ネストコンテンツ (`nest`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/nesting.md)
 
 ### マークダウンコンテンツ (`md`)
@@ -725,14 +712,17 @@ nestedContent: nest("about-page"); // "about-page" への参照
 Markdown形式のリッチテキストコンテンツ：
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# Welcome\n\nこれは**太字**のテキストで、[リンク](https://example.com)が含まれています"
 );
-```
 
-> 詳細については、 [マークダウンコンテンツ (`md`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md) を参照してください。
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  ja: md(file("./content.ja.md")),
+});
+```
 
 - [マークダウンコンテンツ (`md`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)
 
@@ -753,8 +743,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> 詳細については、 [HTMLコンテンツ (`html`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/html.md) を参照してください。
-
 - [HTMLコンテンツ (`html`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/html.md)
 
 ### ジェンダーコンテンツ (`gender`)
@@ -770,8 +758,6 @@ genderContent: gender({
   fallback: "彼らは開発者です",
 });
 ```
-
-> 詳細については、 [ジェンダーコンテンツ (`gender`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md) を参照してください。
 
 - [ジェンダーコンテンツ (`gender`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md)
 
@@ -792,8 +778,6 @@ selectContent: select({
 
 判別子が数量 (`enu`) ではなく、ブール値 (`cond`) ではなく、性別 (`gender`) でもない場合に `select` を使用します。実行時の値を使用して単純なオブジェクトをインデックス化するよりも優先してください：Intlayer コンパイラは動的に計算されたアクセスを静的に解決できません。
 
-> 詳細については、 [選択ベースのコンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md) を参照してください。
-
 - [選択ベースのコンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md)
 
 ### ファイルコンテンツ (`file`)
@@ -805,8 +789,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> 詳細については、 [ファイルコンテンツ (`file`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/file.md) を参照してください。
 
 - [ファイルコンテンツ (`file`) ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/file.md)
 
@@ -1007,7 +989,7 @@ export default {
 
 ## コンテンツファイルの拡張子
 
-Intlayerでは、コンテンツ宣言ファイルの拡張子をカスタマイズすることができます。このカスタマイズにより、大規模プロジェクトの管理が柔軟になり、他のモジュールとの競合を回避するのに役立ちます。
+他のモジュールとの競合を避けるためなどに、コンテンツファイルの拡張子を変更できます。
 
 ### デフォルトの拡張子
 
@@ -1021,33 +1003,33 @@ Intlayerでは、コンテンツ宣言ファイルの拡張子をカスタマイ
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-これらのデフォルト拡張子はほとんどのアプリケーションに適しています。しかし、特定のニーズがある場合は、カスタム拡張子を定義してビルドプロセスを効率化し、他のコンポーネントとの競合リスクを減らすことができます。
+デフォルトの拡張子はほとんどのプロジェクトに適しています。`.i18n.ts`など別の拡張子を使うには、Intlayer設定の`content`フィールドで[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を宣言します。
 
-> Intlayerがコンテンツ宣言ファイルを識別するために使用するファイル拡張子をカスタマイズするには、Intlayerの設定ファイルで指定できます。この方法は、ウォッチプロセスの範囲を制限してビルドパフォーマンスを向上させる大規模プロジェクトに特に有効です。
+> 大規模なプロジェクトでは、ルールの`exclude`でIntlayerが読み込む範囲を絞ると、ビルドのパフォーマンスが向上します。
 
 ## 高度な概念
 
 ### 辞書のマージ
 
-複数の辞書が同じキーを持つ場合、Intlayerは自動的にそれらをマージします。マージの挙動は以下のいくつかの要因に依存します：
+同じキーの辞書は自動的にマージされます。競合は次の順序で解決されます:
 
-- **優先度**: `priority` の値が高い辞書が低い辞書を上書きする
-- **自動入力 vs ベース**: ベース辞書は自動入力された辞書を上書きします
-- **場所**: ローカル辞書はリモート辞書を上書きします（優先度が同じ場合）
+- 自動入力 vs ベース: ベース辞書は自動入力された辞書を上書きします
+- 優先度: `priority` の値が高い辞書が低い辞書を上書きする
+- 場所: デフォルトではローカル辞書がリモート辞書を上書きします（`studio.dictionaryPriorityStrategy`を参照）
 
 ### 型安全性
 
 Intlayerはコンテンツファイルに対して完全なTypeScriptサポートを提供します：
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // コンテンツの型を定義
 interface WelcomePageContent {
   hero: {
@@ -1071,6 +1053,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1079,9 +1062,7 @@ export default {
 
 問題なく関数を他の関数に入れ子にすることができます。
 
-例：
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1190,17 +1171,17 @@ export default {
 
 ### ベストプラクティス
 
-1. **命名規則**:
+1. 命名規則:
    - 辞書のキーにはケバブケース（`"about-page-meta"`）を使用する
    - 関連するコンテンツは同じキーのプレフィックスの下にグループ化する
 
-2. **コンテンツの整理**:
+2. コンテンツの整理:
    - 関連するコンテンツは同じ辞書内にまとめておく
    - 複雑なコンテンツ構造はネストされたオブジェクトで整理する
    - カテゴリ分けにはタグを活用する
-   - `autoFill` を使って不足している翻訳を自動的に補完する
+   - `fill` を使って不足している翻訳を自動的に補完する
 
-3. **パフォーマンス**:
+3. パフォーマンス:
    - 監視対象ファイルの範囲を制限するためにコンテンツ設定を調整する
    - リアルタイムの更新が必要な場合（例：A/Bテストなど）にのみライブ辞書を使用する
    - ビルド時に辞書を最適化するために、ビルド変換プラグイン（`@intlayer/swc` または `@intlayer/babel`）が有効になっていることを確認する

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - מדריך מלא לתרגום אפליקציית Next.js שלכם על Vite"
 description: "הגדירו את Intlayer עם vinext, ה-API של Next.js על גבי Vite: ניתוב לפי שפה עם proxy.ts, Server ו-Client Components, מטא-דאטה מתורגמת, sitemap ופריסה ל-Cloudflare Workers."
 keywords:
@@ -45,7 +45,7 @@ Intlayer משתלב בהגדרה הזו בשתי חבילות: `next-intlayer` �
 
 ## למה Intlayer ולא חלופות אחרות?
 
-בהשוואה לפתרונות כמו `next-intl` או `i18next`, Intlayer מגיע עם אופטימיזציות מובנות:
+מה Intlayer עושה אחרת מ-`next-intl` ומ-`i18next`:
 
 <AccordionGroup>
 <Accordion header="נבנה עבור ה-API של Next.js, על Vite">
@@ -55,7 +55,7 @@ Intlayer משתלב בהגדרה הזו בשתי חבילות: `next-intlayer` �
 </Accordion>
 <Accordion header="גודל ה-bundle">
 
-במקום לטעון קבצי JSON ענקיים לדפים שלכם, טוענים רק את התוכן הנדרש. תוסף ה-Vite מחליף כל קריאה ל-`useIntlayer` בערכים שהקומפוננטה באמת משתמשת בהם, וכך **מקטין את גודל ה-bundle והדפים בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם. תוסף ה-Vite מחליף כל קריאה ל-`useIntlayer` בערכים שהקומפוננטה באמת משתמשת בהם.
 
 </Accordion>
 <Accordion header="קלות תחזוקה">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > המקטע `[locale]` מחזיק את השפה: `/en-US/about` מפוענח ל-`en-US`, ו-`/fr/about` ל-`fr`. הקובץ הקודם `src/app/page.tsx` כבר אינו בשימוש וניתן להסירו. ה-proxy (שלב 7) מגיש את שפת ברירת המחדל בשורש.
 
-> `generateStaticParams` גורם ל-vinext לבצע prerender לכל דף עבור כל שפה. vinext גם אוכף את `dynamicParams`, ולכן שפה לא מוכרת מחזירה 404 כשמגדירים `export const dynamicParams = false`.
+> `generateStaticParams` מחזירה את רשימת השפות של המקטע `[locale]`. כדי לבצע prerender לדפים האלה, הגדירו `vinext({ prerender: { routes: "*" } })` ב-`vite.config.ts`. vinext גם אוכף את `dynamicParams`, ולכן שפה לא מוכרת מחזירה 404 כשמגדירים `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="בלי נתיב שפה" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayer משתמש ב-module augmentation כדי להקליד את מפתחות
 
 - [תיעוד התוסף](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### להמשך
 
 הוסיפו את [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או הוציאו את התוכן החוצה עם ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## שאלות נפוצות
 

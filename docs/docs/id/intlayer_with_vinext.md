@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Panduan lengkap menerjemahkan aplikasi Next.js Anda di Vite"
 description: "Siapkan Intlayer dengan vinext, API Next.js di atas Vite: routing berdasarkan bahasa dengan proxy.ts, Server dan Client Components, metadata terlokalisasi, sitemap, dan deployment ke Cloudflare Workers."
 keywords:
@@ -45,7 +45,7 @@ Intlayer terhubung ke setup ini dengan dua paket: `next-intlayer` untuk hook, pr
 
 ## Mengapa Intlayer dibanding alternatif lain?
 
-Dibandingkan solusi seperti `next-intl` atau `i18next`, Intlayer hadir dengan optimasi bawaan:
+Yang dilakukan Intlayer secara berbeda dari `next-intl` dan `i18next`:
 
 <AccordionGroup>
 <Accordion header="Dibuat untuk API Next.js, di Vite">
@@ -55,7 +55,7 @@ Kode `next-intlayer` yang sama berjalan di Next.js dan di vinext. Server Compone
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Alih-alih memuat file JSON besar ke halaman Anda, muat hanya konten yang diperlukan. Plugin Vite mengganti setiap panggilan `useIntlayer` dengan entri yang benar-benar dipakai komponen, sehingga **mengurangi ukuran bundle dan halaman hingga 50%**.
+Sebuah halaman hanya memuat konten yang dipakai komponennya, bukan seluruh file JSON. Plugin Vite mengganti setiap panggilan `useIntlayer` dengan entri yang benar-benar dipakai komponen.
 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
@@ -323,8 +323,7 @@ Tambahkan layout di direktori `[locale]` Anda:
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > Segmen `[locale]` menyimpan bahasa: `/en-US/about` diresolusikan ke `en-US`, `/fr/about` ke `fr`. `src/app/page.tsx` yang lama tidak lagi dipakai dan dapat dihapus. Proxy (langkah 7) menyajikan bahasa default di root.
 
-> `generateStaticParams` membuat vinext melakukan prerender setiap halaman untuk setiap bahasa. vinext juga memberlakukan `dynamicParams`, sehingga bahasa yang tidak dikenal mengembalikan 404 saat Anda mengatur `export const dynamicParams = false`.
+> `generateStaticParams` mendaftar bahasa untuk segmen `[locale]`. Untuk melakukan prerender halaman-halaman ini, atur `vinext({ prerender: { routes: "*" } })` di `vite.config.ts`. vinext juga memberlakukan `dynamicParams`, sehingga bahasa yang tidak dikenal mengembalikan 404 saat Anda mengatur `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="Tanpa path bahasa" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Instal **[Ekstensi VS Code Intlayer](https://marketplace.visualstudio.com/items?
 
 - [Dokumentasi ekstensi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Langkah Selanjutnya
 
 Tambahkan [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau eksternalisasikan konten Anda dengan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
 - [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Pertanyaan yang Sering Diajukan
 

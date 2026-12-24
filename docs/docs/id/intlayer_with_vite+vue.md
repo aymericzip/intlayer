@@ -705,7 +705,7 @@ Secara paralel, Anda juga dapat menggunakan `intlayerProxy` untuk menambahkan ro
 
 > Perlu dicatat bahwa untuk menggunakan `intlayerProxy` dalam produksi, Anda perlu memindahkan paket `vite-intlayer` dari `devDependencies` ke `dependencies`.
 
-> Sejak Intlayer v9, `intlayerProxy()` digabungkan langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini sekarang bersifat opsional, ini disimpan untuk kompatibilitas ke belakang dan untuk pengaturan yang perlu mengontrol urutan plugin. Atur `routing.enableProxy: false` untuk tidak mengikutinya. Lihat [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md).
+> Sejak Intlayer v9, `intlayer()` sudah menyertakan `intlayerProxy()`, yang diatur oleh `routing.enableProxy`. Jika tidak diatur (default), ia berjalan dalam mode auto: di server dev dan preview routing ditentukan URL, dan di produksi berperilaku seperti `true`. Atur `false` untuk menonaktifkannya. Mendaftarkan proxy secara terpisah bersifat opsional, untuk kompatibilitas mundur dan urutan plugin. Contoh di bawah hanya meneruskan opsi kepadanya, untuk melewati route `/api`. Lihat [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md).
 
 - [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md)
 

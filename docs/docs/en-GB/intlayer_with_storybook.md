@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Storybook: multilingual story decorators and locale switching, using the same typed content as your app."
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## Why Intlayer over alternatives?
 
-Compared to main solutions like `storybook-react-i18next` or `i18next`, Intlayer is a solution that comes with integrated optimizations such as:
+Compared with `storybook-react-i18next` or `i18next`, Intlayer ships with these optimisations:
 
 <AccordionGroup>
 <Accordion header="Full Storybook coverage">
 
-Intlayer is optimized to work perfectly with Storybook by offering **multilingual story decorators**, **locale switching**, and all the features needed for scaling internationalization (i18n) across your design system.
+**Multilingual story decorators**, **locale switching**, and what you need to scale internationalisation (i18n) across a design system.
 
 </Accordion>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. Intlayer helps **reduce your bundle and page sizes by up to 50%**.
+Pages load only the content they need instead of massive JSON files, which helps **reduce bundle and page sizes**.
 
 </Accordion>
 <Accordion header="Maintainability">
 
-Scoping your application's content **facilitates maintenance** for large-scale applications. You can duplicate or delete a single feature folder without the mental burden of reviewing your entire content codebase. Additionally, Intlayer is **fully typed** to ensure your content's accuracy.
+Content is scoped per feature, which **eases maintenance** of large applications: duplicate or delete a feature folder without reviewing your whole content codebase. Content is also **fully typed**.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Co-locating content **reduces the context needed** by Large Language Models (LLMs). Intlayer also comes with a suite of tools, such as a **CLI** to test for missing translations,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md)**, and **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/agent_skills.md)**, to make the developer experience (DX) even smoother for AI agents.
+Co-located content **reduces the context** a Large Language Model (LLM) needs. A **CLI** that tests for missing translations, plus **LSP**, **MCP** and **agent skills**, make the developer experience (DX) smoother for AI agents.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md)
@@ -67,33 +67,35 @@ Co-locating content **reduces the context needed** by Large Language Models (LLM
 </Accordion>
 <Accordion header="Automation">
 
-Use automation to translate in your CI/CD pipeline using the LLM of your choice at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, as well as [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) to help **translate in the background**.
+Translate in your CI/CD pipeline with the LLM of your choice, at your AI provider's cost. A **compiler** automates content extraction, and Intlayer Studio helps **translate in the background**.
 
 - [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performance">
 
-Connecting massive JSON files to components can lead to performance and reactivity issues. Intlayer optimizes your content loading at build time.
+Massive JSON files connected to components can hurt performance and reactivity. Intlayer optimises content loading at build time.
 
 </Accordion>
-<Accordion header="Scaling with none-dev">
+<Accordion header="Scaling with non-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+A **self-hosted visual editor** and **Intlayer Studio** let translators, copywriters and teammates manage multilingual content with you in **real-time**. Content can be stored locally and/or remotely.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## Why use Intlayer with Storybook?
 
-Storybook is the industry-standard tool for developing and documenting UI components in isolation. Combining it with Intlayer lets you:
+Storybook develops and documents UI components in isolation. With Intlayer you can:
 
-- **Preview every locale** directly inside the Storybook canvas using a toolbar switcher.
-- **Catch missing translations** before they reach production.
-- **Document multilingual components** with real, type-safe content rather than hard-coded strings.
+- **Preview every locale** in the canvas from a toolbar switcher.
+- **Catch missing translations** before production.
+- **Document multilingual components** with type-safe content instead of hard-coded strings.
 
 ## Step-by-Step Setup
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="Create an Intlayer Configuration">
 
-Create `intlayer.config.ts` at the root of your project (or inside your design-system package):
+Create `intlayer.config.ts` at the root of your project (or of your design-system package):
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> For the full list of options see the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
+> All options are in the configuration reference.
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Step>
 <Step number={3} title="Add the Vite Plugin to Storybook">
 
-Storybook's `viteFinal` hook lets you extend the internal Vite config. Import and add the `intlayer()` plugin there:
+Extend Storybook's Vite config with the `intlayer()` plugin through the `viteFinal` hook:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-The `intlayer()` plugin watches your `*.content.ts` files and rebuilds dictionaries automatically whenever they change during Storybook development.
+`intlayer()` watches your `*.content.ts` files and rebuilds dictionaries when they change.
 
 </Step>
 <Step number={4} title="Add the `IntlayerProvider` Decorator and a Locale Toolbar">
 
-Storybook's `preview` file is the right place to wrap every story with the `IntlayerProvider` and expose a locale switcher in the toolbar:
+In the `preview` file, wrap every story with `IntlayerProvider` and add a locale switcher to the toolbar:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="Configure Storybook's Webpack">
 
-For Webpack-based Storybook setups (e.g. `@storybook/react-webpack5`), extend the webpack config via `webpackFinal` to add the Intlayer aliases and loader:
+With a Webpack builder (e.g. `@storybook/react-webpack5`), add the Intlayer plugin through `webpackFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="Add the `IntlayerProvider` Decorator and a Locale Toolbar">
 
-Same as the Vite setup - add the decorator and global locale type in `.storybook/preview.tsx`:
+Add the same decorator and locale global to `.storybook/preview.tsx`:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## Declaring Content
 
-Create a `*.content.ts` file next to each component. Intlayer picks it up automatically during compilation.
+Create a `*.content.ts` file next to each component. Intlayer picks it up at compilation.
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> For more content declaration formats and features see the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md).
+> Other formats and features are in the content declaration documentation.
 
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-`useIntlayer` returns the compiled dictionary for the current locale provided by the nearest `IntlayerProvider`. Switching the locale in the Storybook toolbar automatically re-renders the story with updated translations.
+`useIntlayer` returns the dictionary for the locale of the nearest `IntlayerProvider`. Changing the toolbar locale re-renders the story with that translation.
 
 ## Writing Stories for Internationalised Components
 
-With the `IntlayerProvider` decorator in place, your stories work exactly as before. The locale toolbar controls the active locale for the entire canvas:
+With the decorator in place, stories need no change. The toolbar sets the locale of the whole canvas:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> Each story inherits the `locale` global from the toolbar, so you can verify every locale without changing any story code.
+> Stories inherit the toolbar's `locale` global, so you can check each locale without touching story code.
 
 ## Testing Translations in Stories
 
-Use Storybook's `play` functions to assert that the correct translated text is rendered for a given locale:
+Use Storybook's `play` functions to assert the translated text rendered for a given locale:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // Verify the button is not disabled
     await expect(button).not.toBeDisabled();
     // Verify keyboard accessibility
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

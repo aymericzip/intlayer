@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Analog i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Analog: типизированный контент по компонентам, определение и смена локали, локализованные маршруты для Angular с Vite."
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## Почему Intlayer лучше альтернатив?
 
-По сравнению с основными решениями, такими как ngx-translate или angular-l10n, Intlayer это решение со встроенными оптимизациями, такими как:
+Чем Intlayer отличается от `ngx-translate` и `angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="Полное аналоговое покрытие">
@@ -73,7 +73,7 @@ Intlayer оптимизирован для идеальной работы с An
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Контент объявляется отдельно для каждого компонента, а не в одном большом JSON-файле на язык, а `build.purge` удаляет из production-сборок поля, которые ваш код не читает.
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
@@ -92,7 +92,7 @@ Intlayer оптимизирован для идеальной работы с An
 </Accordion>
 <Accordion header="Автоматизация">
 
-Используйте автоматизацию для перевода в своем конвейере CI/CD, используя LLM по вашему выбору за счет вашего поставщика ИИ. Intlayer также предлагает **компилятор** для автоматизации извлечения контента, а также [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), которая помогает **переводить в фоновом режиме**.
+`intlayer fill` переводит недостающий контент, в том числе в CI/CD, с помощью выбранной вами LLM: вы платите только своему провайдеру ИИ. Компилятор извлекает текст из компонентов, а Intlayer Studio переводит в фоне:
 
 - [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ export default class HomeComponent {
 </Step>
 <Step number={7} title="Изменение языка вашего контента" isOptional={true}>
 
-Для изменения языка вашего контента вы можете использовать функцию `setLocale`, предоставляемую функцией `useLocale`. Это позволяет вам установить язык приложения и соответствующим образом обновить контент.
+Чтобы сменить язык, вызовите `setLocale` из `useLocale`: контент обновится вместе с локалью.
 
 Создайте компонент для переключения языков:
 
@@ -433,7 +433,7 @@ Intlayer использует расширение модулей (module augmen
 
 ### Конфигурация Git
 
-Рекомендуется игнорировать файлы, генерируемые Intlayer. Это позволит вам избежать их коммита в ваш Git-репозиторий.
+Рекомендуется игнорировать файлы, сгенерированные Intlayer.
 
 Для этого вы можете добавить следующие инструкции в ваш файл `.gitignore`:
 
@@ -444,7 +444,7 @@ Intlayer использует расширение модулей (module augmen
 
 ### Расширение VS Code
 
-Чтобы улучшить ваш опыт разработки с Intlayer, вы можете установить официальное **расширение Intlayer для VS Code**.
+Установите официальное **Расширение Intlayer для VS Code**:
 
 - [Установить из VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ Intlayer использует расширение модулей (module augmen
 - **Встроенный предпросмотр** переведенного контента.
 - **Быстрые действия** для легкого создания и обновления переводов.
 
+![F12 на useIntlayer в Home.tsx открывает файл контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Для получения более подробной информации о том, как использовать расширение, см. [документацию по расширению Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
 
 - [документацию по расширению Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
@@ -462,6 +464,8 @@ Intlayer использует расширение модулей (module augmen
 ### Идите дальше
 
 Чтобы пойти дальше, вы можете внедрить [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) или вынести ваш контент во внешнюю систему с помощью [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
+
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
@@ -486,7 +490,7 @@ Analog - это мета-фреймворк Angular, построенный на
 </Question>
 <Question title="Насколько i18n увеличивает размер бандла моего Analog?">
 
-Гораздо меньше, чем при подходе на основе пространств имён, потому что страница никогда не загружает каталог, который не отображает. Разметка, отрендеренная на сервере, разрешает свой контент на сервере, и компилятор во время сборки заменяет вызовы `useIntlayer` точными записями словаря, которые использует компонент, поэтому неиспользуемые ключи и неиспользуемые языки отбрасываются, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) разделяют остальное по локалям. По сравнению с обычными альтернативами Intlayer сокращает размер бандла и страницы до 50%. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
+Гораздо меньше, чем при настройке на пространствах имён: страница никогда не загружает каталог, который не отображает, а отрендеренная на сервере разметка получает контент на сервере. При сборке плагин Vite переписывает вызовы `useIntlayer`, импортируя только те словари, которые использует компонент, а `build.purge: true` удаляет поля, которые ваш код никогда не читает. С `importMode: 'dynamic'` каждая локаль загружается отдельно, в том числе для [динамических словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md). См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
 
 - [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 - [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
@@ -535,7 +539,7 @@ Analog - это мета-фреймворк Angular, построенный на
 </Question>
 <Question title="Нужна ли мне отдельная сборка для каждого языка?">
 
-Нет. Это модель `@angular/localize`, где каждая локаль компилируется в собственный бандл и развёртывается отдельно. С Intlayer единая сборка обслуживает каждую объявленную локаль, а активный язык разрешается во время выполнения из URL, cookie или заголовка `Accept-Language`.
+Нет. Это модель `@angular/localize`, где для каждой локали компилируется и развёртывается отдельный бандл. С Intlayer одна сборка обслуживает все объявленные локали. Язык определяется во время выполнения по сохранённому cookie или локали, переданной в `setLocale`. На dev-сервере Vite прокси Intlayer также читает URL и заголовок `Accept-Language`.
 
 </Question>
 <Question title="Поддерживает ли Intlayer сигналы Angular и standalone-компоненты?">
@@ -550,7 +554,7 @@ Analog - это мета-фреймворк Angular, построенный на
 </Question>
 <Question title="Работает ли это с серверным рендерингом Analog и Vite?">
 
-Да. Плагин Vite `intlayer()` компилирует ваш контент и следит за ним в разработке, а локаль разрешается на сервере, поэтому первый ответ HTML уже на правильном языке. Предварительно отрендеренные маршруты разрешают свой контент во время сборки.
+Да. Плагин Vite `intlayer()` компилирует ваш контент и следит за ним во время разработки. Чтобы первый HTML-ответ был на нужном языке, передайте локаль маршрута в `setLocale` при серверном рендеринге: у каждого рендеринга своё состояние локали. Пререндеренные маршруты получают контент во время сборки.
 
 </Question>
 <Question title="Как автоматически перевести приложение с помощью ИИ?">

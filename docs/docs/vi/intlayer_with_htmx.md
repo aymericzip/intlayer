@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - Hướng dẫn hoàn chỉnh dịch ứng dụng của bạn"
 description: "Dùng Intlayer với htmx: render đoạn HTML đã dịch trên server, nhận diện locale theo từng request và đổi ngôn ngữ không cần SPA."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Dịch ứng dụng htmx của bạn bằng Intlayer
 
-htmx không render bất kỳ nội dung nào của riêng nó. Mọi nhãn mà khách truy cập đọc được đều là HTML mà máy chủ của bạn tạo ra, và mọi swap là một yêu cầu HTTP riêng biệt. Quốc tế hóa một ứng dụng htmx do đó là một mối quan tâm của máy chủ: locale phải được giải quyết trên mỗi yêu cầu, và mỗi fragment phải được render ở locale đó.
+htmx không tự render nội dung nào: máy chủ của bạn tạo ra mọi nhãn, và mỗi swap là một yêu cầu HTTP riêng. Vì vậy i18n trong ứng dụng htmx là việc của máy chủ. Hãy xác định locale ở mỗi yêu cầu và render mỗi fragment theo locale đó.
 
-Intlayer giải quyết điều này thông qua các backend integrations của nó, chúng phát hiện locale cho mỗi yêu cầu và expose nội dung khai báo của bạn cho handler xây dựng HTML.
+Các tích hợp backend của Intlayer phát hiện locale theo từng yêu cầu và đưa nội dung đã khai báo cho handler tạo HTML.
 
 ## Mục lục
 
@@ -41,19 +41,19 @@ Intlayer giải quyết điều này thông qua các backend integrations của 
 <AccordionGroup>
 <Accordion header="Locale phải được giải quyết trên mỗi yêu cầu, không chỉ yêu cầu đầu tiên">
 
-Một trang có thể kích hoạt hàng chục swaps. Mỗi cái là một yêu cầu mới không có bộ nhớ về trang đã phát hành nó. Nếu locale nằm trong một biến được đặt trong quá trình render ban đầu, mọi fragment sau đó sẽ quay lại ngôn ngữ mặc định.
+Một trang có thể kích hoạt hàng chục swap, mỗi swap là một yêu cầu mới không nhớ gì về trang. Nếu locale nằm trong một biến được đặt ở lần render đầu, các fragment sau sẽ quay về ngôn ngữ mặc định.
 
 Middleware Intlayer giải quyết locale từ chính yêu cầu đó, vì vậy một fragment được phục vụ tại phút mười trả lời cùng ngôn ngữ với trang được phục vụ tại phút không.
 
 </Accordion>
 <Accordion header="Locale phải di chuyển cùng với yêu cầu">
 
-Hai trình vận chuyển hoạt động với htmx. Một cookie (`INTLAYER_LOCALE`) được gửi bởi trình duyệt tự động trên mỗi yêu cầu, bao gồm các yêu cầu htmx. Một header (`x-intlayer-locale`) có thể được đính kèm vào các yêu cầu htmx với thuộc tính `hx-headers`. Cả hai đều được đọc theo mặc định.
+Trình duyệt gửi cookie (`INTLAYER_LOCALE`) trong mọi yêu cầu, kể cả yêu cầu htmx. Bạn cũng có thể đính kèm header (`x-intlayer-locale`) bằng thuộc tính `hx-headers`. Cả hai đều được đọc theo mặc định.
 
 </Accordion>
 <Accordion header="HTML được hoán đổi vẫn là HTML">
 
-Một giá trị được dịch nội suy vào một fragment là markup. Escape nó, giống như bạn sẽ làm với bất kỳ giá trị động nào khác, vì vậy một bản dịch chứa `<` không thể phá vỡ tài liệu mà nó được hoán đổi vào.
+Giá trị đã dịch được chèn vào fragment là markup. Hãy escape nó như mọi giá trị động, để bản dịch chứa `<` không làm hỏng tài liệu.
 
 </Accordion>
 </AccordionGroup>
@@ -154,7 +154,7 @@ bun add intlayer elysia-intlayer
   </Tab>
 </Tabs>
 
-> Express và Fastify đọc cookie locale thông qua các cookie parser của riêng họ, vì vậy chúng phải được cài đặt cùng với. Hono và Elysia parse cookies một cách native.
+> Với Express và Fastify, hãy cài cả cookie parser của chúng. Intlayer có thể đọc header `Cookie` thô mà không cần chúng, nhưng `reply.setCookie` ở bước 7 cần `@fastify/cookie`. Hono và Elysia parse cookie một cách native.
 
 htmx chính nó là một single script tag, được thêm vào bước 4.
 
@@ -243,8 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// Cookie parser phải chạy trước: `express-intlayer` đọc locale
-// cookie thông qua `req.cookies`.
+// Chạy cookie parser trước, để `express-intlayer` đọc `req.cookies`.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -276,8 +275,9 @@ Locale được phân giải nằm trên `req.intlayer.locale`.
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -304,7 +304,7 @@ Theo mặc định, locale được lấy từ cookie `INTLAYER_LOCALE`, sau đ�
 </Step>
 <Step number={5} title="Render các fragment với locale của request">
 
-Viết các renderer fragment của bạn dưới dạng pure function của một locale, và truyền locale mà middleware đã phân giải. Truyền nó một cách rõ ràng giúp giữ một fragment được liên kết với request đã yêu cầu nó, bất kể bạn đang ở server nào.
+Viết các hàm render fragment dưới dạng hàm thuần của một locale, và truyền cho chúng locale mà middleware đã xác định. Cách này gắn mỗi fragment với yêu cầu của nó, trên mọi máy chủ.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -402,7 +402,7 @@ app.post("/cart/items", ({ body, intlayer }) => {
 </Step>
 <Step number={6} title="Phục vụ trang đầu tiên">
 
-Render `<body>` riêng biệt, để công tắc locale trong bước 7 có thể hoán đổi toàn bộ, sau đó bọc nó trong tài liệu mà tải htmx:
+Render riêng `<body>` cho bộ chuyển ngôn ngữ (bước 7), rồi bọc nó trong tài liệu tải htmx:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -410,8 +410,8 @@ import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
 export const renderBody = (locale: Locale, itemCount: number): string => {
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -436,7 +436,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="Chuyển đổi ngôn ngữ">
 
-Chuyển đổi ngôn ngữ là một yêu cầu như bất kỳ yêu cầu nào khác. Server lưu trữ lựa chọn trong cookie mà middleware đọc, sau đó trả về trang được hiển thị lại trong locale mới.
+Máy chủ lưu lựa chọn vào cookie mà middleware đọc, rồi trả về trang theo locale mới.
 
 Hiển thị bộ chọn ngôn ngữ dưới dạng `select` tự gửi và thay thế toàn bộ `<body>`, để các nhãn tĩnh xung quanh các fragment của bạn cũng thay đổi:
 
@@ -575,18 +575,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="Giữ lang và dir đồng bộ sau khi hoán đổi" isOptional={true}>
 
-Một swap có thể thay thế `<body>`, nhưng không bao giờ thay thế `<html>` xung quanh nó. Render `lang` và `dir` trên body được swap và sao chép chúng trở lại phần tử gốc một lần, từ head:
+htmx hoán đổi nội dung bên trong `<body>`, không đổi thuộc tính của `<body>` hay `<html>`. Đặt `lang` và `dir` trên `<main>`, rồi sao chép chúng lên phần tử gốc sau mỗi swap bằng một script trong head:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-Không có điều này, một sự chuyển đổi sang tiếng Ả Rập sẽ render từ phải sang trái bên trong body trong khi tài liệu vẫn quảng cáo ngôn ngữ trước đó cho công nghệ hỗ trợ và cho các crawler.
+Nếu không, khi chuyển sang tiếng Ả Rập, trang vẫn dàn từ trái sang phải, còn công nghệ hỗ trợ và crawler vẫn thấy ngôn ngữ trước đó.
 
 </Step>
 <Step number={9} title="Gửi locale như một header thay vì một cookie" isOptional={true}>
@@ -623,7 +623,9 @@ export default config;
 
 ### Cấu hình TypeScript
 
-Bao gồm các loại được tự động tạo để một khóa không khai báo là lỗi biên dịch thay vì một chuỗi trống tại thời gian chạy.
+Thêm các kiểu được tạo tự động để một key chưa khai báo trở thành lỗi biên dịch, thay vì chuỗi rỗng lúc chạy.
+
+![Lỗi TypeScript trong home.content.ts: thiếu bản dịch en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -637,7 +639,7 @@ Bao gồm các loại được tự động tạo để một khóa không khai 
 
 ### Cấu hình Git
 
-Nên bỏ qua các tệp được tạo bởi Intlayer:
+Bỏ qua các tệp do Intlayer tạo ra:
 
 ```plaintext fileName=".gitignore"
 # Bỏ qua các tệp được tạo bởi Intlayer
@@ -646,7 +648,7 @@ Nên bỏ qua các tệp được tạo bởi Intlayer:
 
 ### VS Code Extension
 
-Để cải thiện trải nghiệm phát triển với Intlayer, bạn có thể cài đặt **Intlayer VS Code Extension** chính thức.
+Cài đặt **Intlayer VS Code Extension** chính thức:
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -657,15 +659,19 @@ Tiện ích mở rộng này cung cấp:
 - **Xem trước nội tuyến** của nội dung đã dịch.
 - **Hành động nhanh** để dễ dàng tạo và cập nhật các bản dịch.
 
-Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, hãy tham khảo [tài liệu Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+Xem [tài liệu Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
 
 - [tài liệu Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
 ### Đi xa hơn
 
-Để đi xa hơn, bạn có thể ngoại hóa nội dung của mình bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), vì vậy các nhà dịch có thể thay đổi nội dung mà không cần triển khai.
+Đưa nội dung ra ngoài bằng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), để người dịch sửa văn bản mà không cần deploy.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Các Câu Hỏi Thường Gặp
 
@@ -673,22 +679,22 @@ Tiện ích mở rộng này cung cấp:
 
 <Question title="Tại sao fragment hoán đổi của tôi quay lại bằng ngôn ngữ sai?">
 
-Vì yêu cầu fragment không mang theo locale. htmx requests là độc lập với trang phát hành chúng, vì vậy locale phải được truyền trên mỗi yêu cầu, thông qua cookie `INTLAYER_LOCALE` hoặc header `x-intlayer-locale` được đặt với `hx-headers`. Kiểm tra rằng cookie parser chạy trước Intlayer middleware trên Express và Fastify, nếu không cookie sẽ không bao giờ được đọc và mọi yêu cầu sẽ quay lại `Accept-Language`.
+Yêu cầu fragment không mang theo locale. Mỗi yêu cầu htmx phải mang nó, trong cookie `INTLAYER_LOCALE` hoặc header `x-intlayer-locale` đặt bằng `hx-headers`. Nếu thiếu cả hai, locale được lấy từ `Accept-Language`.
 
 </Question>
 <Question title="Tôi nên truyền locale cho `getIntlayer` hay dựa vào request context?">
 
-Hãy truyền nó. Các integrations expose locale được resolved (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), và việc truyền nó tới `getIntlayer` làm cho mỗi renderer trở thành một pure function của một locale. Điều đó dễ dàng hơn để test, và nó giữ cho fragment renderers của bạn portable nếu bạn thay đổi server.
+Hãy truyền nó. Các tích hợp cung cấp locale đã xác định (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), và truyền nó cho `getIntlayer` giữ mỗi renderer là hàm thuần của một locale: dễ test hơn, và chuyển được sang máy chủ khác.
 
 </Question>
 <Question title="Tôi có cần một thư viện i18n phía client cùng với htmx không?">
 
-Không. Mọi thứ mà một visitor nhìn thấy được produced bởi server, vì vậy không có gì để translate trong browser. Đó cũng là lý do tại sao page weight cost của i18n trong một htmx app gần như bằng không: không có catalog nào được shipped tới client.
+Không. Máy chủ tạo ra mọi thứ khách truy cập nhìn thấy, nên không có catalog nào gửi xuống client và i18n gần như không làm trang nặng thêm.
 
 </Question>
 <Question title="Làm cách nào để localize URL cũng vậy, cho SEO?">
 
-Phục vụ các trang của bạn dưới một tiền tố locale (`/fr/cart`) và đọc locale từ đường dẫn trong trình xử lý route của bạn, thay vì từ cookie, để render toàn bộ trang. Các fragment có thể tiếp tục sử dụng cookie hoặc header. Xem [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để biết các tùy chọn định tuyến và [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/custom_url_rewrites.md).
+Phục vụ trang dưới tiền tố locale (`/fr/cart`). Khi render toàn trang, đọc locale từ đường dẫn trong route handler thay vì từ cookie. Fragment vẫn có thể dùng cookie hoặc header. Xem [cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) cho các tùy chọn routing và [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/custom_url_rewrites.md).
 
 - [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 - [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/custom_url_rewrites.md)
@@ -706,7 +712,7 @@ Có, đối với bất kỳ thứ gì bạn nội suy vào một template strin
 </Question>
 <Question title="Nội dung tương tự có thể phục vụ cho các phản hồi API của tôi không?">
 
-Có. Các backend integrations expose `t()` và `getIntlayer()` cho bất kỳ handler nào, vì vậy một error message hiển thị trong toast và một label được render thành fragment đều đến từ cùng một declared content. Xem các hướng dẫn [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_hono.md) và [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_elysia.md).
+Có. Handler nào cũng gọi được `t()` và `getIntlayer()`, nên lỗi hiển thị trong toast và nhãn trong fragment lấy từ cùng một nội dung đã khai báo. Xem hướng dẫn [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_hono.md) và [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_elysia.md).
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_fastify.md)
@@ -716,7 +722,7 @@ Có. Các backend integrations expose `t()` và `getIntlayer()` cho bất kỳ h
 </Question>
 <Question title="Tôi có phải di chuyển nội dung từng khóa một không?">
 
-Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp nguồn của bạn, trích xuất các chuỗi dành cho người dùng và tạo một tệp `.content` bên cạnh mỗi tệp, vì vậy bạn xem xét một diff thay vì sao chép các chuỗi vào catalog từng cái một. Xem [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md).
+Không. `npx intlayer extract` rút các chuỗi người dùng nhìn thấy từ tệp nguồn vào một tệp `.content` cạnh mỗi tệp, nên bạn chỉ cần xem lại diff thay vì sao chép từng chuỗi. Xem [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md).
 
 - [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 19 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Angular CLI kullanan Angular 19'da Intlayer kurulumu: bileşenlerin yanında tipli içerik, çalışma anında locale değişimi ve yerelleştirilmiş yönlendirme."
@@ -47,7 +47,7 @@ author: aymericzip
 
 ## Neden alternatifler yerine Intlayer?
 
-'ngx-translate' veya 'angular-l10n' gibi ana çözümlerle karşılaştırıldığında Intlayer, aşağıdaki gibi entegre optimizasyonlarla gelen bir çözümdür:
+Intlayer'ın `ngx-translate` ve `angular-l10n`'ten farkı:
 
 <AccordionGroup>
 <Accordion header="Tam Açısal kapsama">
@@ -57,7 +57,7 @@ Intlayer, **bileşen düzeyinde içerik kapsamı**, **tembel yüklü çeviriler*
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+İçerik, dil başına tek bir büyük JSON dosyası yerine bileşen bazında bildirilir ve production build'leri kullanmadığınız içerik düğümü türlerinin kodunu çıkarır.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
@@ -76,7 +76,7 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+`intlayer fill`, eksik içeriği CI/CD'niz dahil seçtiğiniz LLM ile çevirir: yalnızca yapay zeka sağlayıcınıza ödeme yaparsınız. Derleyici bileşenlerinizin metnini çıkarır, Intlayer Studio ise arka planda çevirir:
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -161,7 +161,7 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
-`init` komutunu çalıştırdıysanız 2. ve 3. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 4. adımla devam edin.
+`init` komutunu çalıştırdıysanız Intlayer paketleri ve `intlayer.config.ts` hazırdır: oluşturulan dosyaları inceleyin, locale'lerinizi ekleyin, `@angular-builders/custom-webpack@19` paketini kurun (adım 2) ve 4. adımdan devam edin.
 
 </Step>
 <Step number={2} title="Intlayer paketlerini yükleyin">
@@ -203,7 +203,7 @@ bun add @angular-builders/custom-webpack@19 --dev
 
 ### Mimari
 
-Bu mimaride, `angular-intlayer` her bileşenin içeriğini `useIntlayer` sinyali aracılığıyla okuyabilmesi için `src/app/app.config.ts` içinde kaydedilen `provideIntlayer()` işlevini sağlar. Angular CLI özel Webpack derleyicisine geçirilir ve `webpack.config.ts`, içerik bildirimlerinizi izlemek ve yeniden derlemek için Intlayer eklentisini derleme sürecine dahil eder. İçerik bildirimleri `src/app/` içinde bileşenlerin yanında yer alır.
+`src/app/app.config.ts` içinde kaydedilen `provideIntlayer()`, her bileşenin içeriğini `useIntlayer` sinyali üzerinden okumasını sağlar. Angular CLI özel Webpack builder'ı ile çalışır ve `webpack.config.ts`, içerik bildirimlerinizi derleyip izleyen Intlayer eklentisini dahil eder. Bildirimleri `src/app/` içinde bileşenlerinizin yanına koyun.
 
 ```bash
 .
@@ -251,7 +251,7 @@ export default config;
 </Step>
 <Step number={4} title="Intlayer'ı Angular Yapılandırmanıza Entegre Edin">
 
-Intlayer'ı Angular CLI ile entegre etmek için özel bir oluşturucu (builder) kullanmanız gerekir. Bu kılavuz, Webpack kullandığınızı varsayar (birçok Angular projesi için varsayılandır).
+Intlayer, Angular CLI'da özel bir builder gerektirir. Bu rehber CLI'ı Webpack'e geçirir.
 
 İlk olarak, `angular.json` dosyanızı özel Webpack oluşturucusunu kullanacak şekilde değiştirin. `build` ve `serve` yapılandırmalarını güncelleyin:
 
@@ -290,7 +290,7 @@ import { mergeConfig } from "angular-intlayer/webpack";
 export default mergeConfig({});
 ```
 
-> `mergeConfig` işlevi Webpack'i Intlayer ile yapılandırır. `IntlayerPlugin`'i (içerik bildirim dosyalarını işlemek için) enjekte eder ve optimum performans için takma adlar (aliases) ayarlar.
+> `mergeConfig`, içerik bildirimlerinizi derleyip izleyen `IntlayerPlugin`'i ve oluşturulan sözlükleri çözümleyen alias'ları ekler.
 
 </Step>
 <Step number={5} title="İçeriğinizi Bildirin">
@@ -324,7 +324,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
       tr: "Eğitimlerle Öğrenin",
     }),
     cliDocs: "CLI Belgeleri",
@@ -402,7 +402,7 @@ Intlayer içeriği bir `Signal` olarak döndürülür, bu nedenle değerlere sin
 </Step>
 <Step number={7} title="İçeriğinizin Dilini Değiştirin" isOptional={true}>
 
-İçeriğinizin dilini değiştirmek için `useLocale` işlevi tarafından sağlanan `setLocale` işlevini kullanabilirsiniz. Bu, uygulamanın yerel ayarını belirlemenize ve içeriği buna göre güncellemenize olanak tanır.
+Dili değiştirmek için `useLocale` içinden `setLocale` çağırın: içerik locale ile birlikte güncellenir.
 
 Diller arasında geçiş yapmak için bir bileşen oluşturun:
 
@@ -537,7 +537,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-`LocalizeHrefPipe`'ı bileşeninizin `imports` listesine ekleyin, ardından:
+`RouterLink` ve `LocalizeHrefPipe`'ı bileşeninizin `imports` listesine ekleyin, ardından:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -618,7 +618,7 @@ TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğ
 
 ### Git Yapılandırması
 
-Intlayer tarafından oluşturulan dosyaların yoksayılması önerilir. Bu, onları Git deponuza göndermenizi engeller.
+Intlayer tarafından oluşturulan dosyaların göz ardı edilmesi önerilir.
 
 Bunu yapmak için `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilirsiniz:
 
@@ -629,7 +629,7 @@ Bunu yapmak için `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilirs
 
 ### VS Code Uzantısı
 
-Intlayer ile geliştirme deneyiminizi geliştirmek için resmi **Intlayer VS Code Uzantısını** yükleyebilirsiniz.
+Resmi **Intlayer VS Code Extension** eklentisini yükleyin:
 
 - [VS Code Marketplace'ten Yükleyin](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -640,6 +640,8 @@ Bu uzantı şunları sağlar:
 - Çevrilmiş içeriğin **satır içi önizlemeleri**.
 - Kolayca çeviri oluşturmak ve güncellemek için **hızlı eylemler**.
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Uzantının nasıl kullanılacağına ilişkin daha fazla ayrıntı için [Intlayer VS Code Uzantısı belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakın.
 
 - [Intlayer VS Code Uzantısı belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
@@ -647,6 +649,8 @@ Uzantının nasıl kullanılacağına ilişkin daha fazla ayrıntı için [Intla
 ### Daha İleriye Gidin
 
 Daha ileri gitmek için, [görsel düzenleyiciyi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) uygulayabilir vey[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak içeriğinizi dışsallaştırabilirsiniz.
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [görsel düzenleyiciyi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -669,7 +673,7 @@ Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="i18n Angular paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir kuruluma kıyasla çok daha az, çünkü bir sayfa render etmediği bir sözlüğü asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin kayıtlarla değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını diller arasında böler. Intlayer paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Webpack kurulumu, Vite ve Next.js eklentilerinin yaptığı gibi `useIntlayer` çağrılarını bileşen ve locale başına bir sözlük yükleyecek şekilde yeniden yazmaz, bu nedenle bildirilen tüm locale'ler içeriğinizle birlikte gönderilir. Webpack eklentisi `build.purge` ayarını da uygulamaz. [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md), [bundle optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sayfalarına bakın.
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -718,7 +722,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Her dil için ayrı bir build gerekir mi?">
 
-Hayır. Bu, her locale'in kendi bundle'ına derlendiği ve ayrı olarak dağıtıldığı `@angular/localize` modelidir. Intlayer ile tek bir build tüm tanımlı locale'lere hizmet eder ve aktif dil çalışma zamanında URL'den, bir cookie'den veya `Accept-Language` başlığından belirlenir.
+Hayır. O, her locale'in ayrı bir bundle'a derlenip ayrı dağıtıldığı `@angular/localize` modelidir. Intlayer ile tek bir build bildirilen tüm locale'lere hizmet eder ve etkin dil, çalışma zamanında URL'den (8. adımdaki yerelleştirilmiş rotalarla) veya tarayıcıda saklanan locale'den belirlenir.
 
 </Question>
 <Question title="Intlayer Angular signals ve standalone bileşenleri destekliyor mu?">
@@ -728,12 +732,12 @@ Evet. İçerik signal'ler aracılığıyla sunulur, bu nedenle locale değişti�
 </Question>
 <Question title="Dili çalışma zamanında nasıl değiştiririm?">
 
-Bu konu 7. adımda ele alınıyor. `useLocale` aktif locale'i, tanımlı locale'leri ve seçimi kalıcı hale getiren bir setter'ı sunar; `getLocalizedUrl` ise mevcut yolu yeniden yazar, böylece kullanıcı dil değiştirdikten sonra aynı rotada kalır.
+7. ve 8. adımlar bunu anlatır. adımda ele alınıyor. `useLocale` aktif locale'i, tanımlı locale'leri ve seçimi kalıcı hale getiren bir setter'ı sunar; `getLocalizedUrl` ise mevcut yolu yeniden yazar, böylece kullanıcı dil değiştirdikten sonra aynı rotada kalır.
 
 </Question>
 <Question title="Angular Universal sunucu tarafı render ile çalışır mı?">
 
-Evet. Locale, sunucuda URL'den veya istek başlıklarından belirlenir ve provider'a aktarılır; böylece sunucuda render edilen HTML zaten doğru dildedir ve istemci dil değiştirmeden hydrate olur.
+Evet. 8. adımdaki yerelleştirilmiş rotalarla route guard, locale'i sunucuda da URL'den ayarlar; böylece sunucuda render edilen HTML zaten doğru dildedir. Bu rotalar yoksa locale'i `provideIntlayer(locale)` ile iletin, aksi halde sunucu varsayılan locale'i render eder.
 
 </Question>
 <Question title="Uygulamayı AI ile otomatik olarak nasıl çevirebilirim?">

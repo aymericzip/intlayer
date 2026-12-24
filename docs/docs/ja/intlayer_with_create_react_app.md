@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "Create React App の i18n：翻訳の完全ガイド"
-description: "Create React App プロジェクトに Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語切り替え、ロケールごとに読み込まれる翻訳。"
+description: "Create React App プロジェクトに Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語切り替え、ローカライズされたルート。"
 keywords:
   - 国際化
   - 文書
@@ -48,19 +48,19 @@ author: aymericzip
 
 [アプリケーションテンプレート](https://github.com/aymericzip/intlayer-react-cra-template)をGitHubで見る。
 
-## Intlayerとは？
+## なぜ他の選択肢ではなく Intlayer なのか？
 
-`react-i18next` や `i18next` のような主流なソリューションと比較して、Intlayer は以下のような統合された最適化を備えたソリューションです：
+「react-i18next」や「i18next」などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
 
 <AccordionGroup>
 <Accordion header="Full React カバレッジ">
 
-Intlayerは、**コンポーネントレベルのコンテンツスコーピング**、**遅延読み込み翻訳**、および国際化（i18n）をスケーリングするために必要なすべての機能を提供することで、Reactで完璧に機能するように最適化されています。
+Intlayer は React 向けに作られており、**コンポーネント単位のコンテンツスコープ**、**翻訳の遅延読み込み**、国際化（i18n）のスケールに必要な機能を備えています。
 
 </Accordion>
 <Accordion header="バンドルサイズ (Bundle Size)">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+巨大な JSON ファイルを読み込む代わりに、コンポーネント単位でコンテンツを管理します。`react-scripts-intlayer` ではすべての辞書がバンドルに含まれます。ページに必要な分だけを読み込むには、[ビルド最適化プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)が必要です。
 
 </Accordion>
 <Accordion header="保守性">
@@ -70,7 +70,7 @@ Intlayerは、**コンポーネントレベルのコンテンツスコーピン�
 </Accordion>
 <Accordion header="AI Agent">
 
-コンテンツをコンポーネントと同一ディレクトリに配置（Co-location）すると、大規模言語モデル (LLM) によって **必要なコンテキストが削減**されます。 Intlayer には、翻訳の欠落をテストする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)** などのツールスイートも付属しています。および **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** により、AI エージェントの開発者エクスペリエンス (DX) がさらにスムーズになります。
+コンテンツをコンポーネントの近くに置くと、大規模言語モデル（LLM）に**必要なコンテキストが減ります**。AI エージェント向けのツールもあります。不足している翻訳をチェックする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)**、**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** です。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
@@ -91,7 +91,7 @@ Intlayerは、**コンポーネントレベルのコンテンツスコーピン�
 </Accordion>
 <Accordion header="非エンジニアとの連携・スケール">
 
-Intlayer は単なる i18n ソリューションではなく、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** を提供します。 **リアルタイム**で多言語コンテンツを管理できるようになり、翻訳者、コピーライター、その他のチームメンバーとのコラボレーションがシームレスになります。コンテンツはローカルおよび/またはリモートに保存できます。
+翻訳者、コピーライター、チームメンバーは、**セルフホストの[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)**と**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** で多言語コンテンツを**リアルタイム**に管理できます。コンテンツはローカル、リモート、またはその両方に保存できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
@@ -137,7 +137,7 @@ bunx intlayer init --interactive
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
-`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 4 に進んでください。
+`init` を実行した場合、ステップ 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してください。`init` は `react-scripts-intlayer` を追加しないため、インストール（ステップ 2）してからステップ 4 に進んでください。
 
 </Step>
 <Step number={2} title="Intlayer パッケージのインストール">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="CRA設定へのIntlayerの統合">
 
-スクリプトをreact-intlayerを使用するように変更します：
+スクリプトを `react-scripts-intlayer` を使用するように変更します：
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ export default config;
   },
 ```
 
-> `react-scripts-intlayer`スクリプトは[CRACO](https://craco.js.org/)に基づいています。Intlayer cracoプラグインに基づいて独自のセットアップを実装することもできます。[こちらの例を参照](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js)。
+> `react-scripts-intlayer`スクリプトは[CRACO](https://craco.js.org/)に基づいています。Intlayer cracoプラグインに基づいて独自のセットアップを実装することもできます。[こちらの例を参照](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs)。
 
 </Step>
 <Step number={5} title="コンテンツの宣言">
@@ -333,7 +333,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Change Language to English
     </button>
   );
@@ -356,7 +356,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> デフォルトでは、デフォルトロケールにはルートがプレフィックスされません。デフォルトロケールをプレフィックスしたい場合は、設定で`routing.mode`オプションを`'prefix-all'`に設定できます。詳細については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+> デフォルトでは、デフォルトロケールにプレフィックスは付きません。付ける場合は、設定で `routing.mode` を `'prefix-all'` にします。詳しくは[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -412,7 +412,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // 更新されたパスでデフォルトロケールにリダイレクト
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // 現在の履歴エントリを新しいものに置き換え
         />
       );
@@ -546,11 +546,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* 自身のロケールでの言語 - 例：Français */}
+              {/* 現在のロケールでの言語 - 例：Francés（現在のロケールがLocales.SPANISHの場合） */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 現在のロケールでの言語 - 例：Francés（現在のロケールがLocales.SPANISHの場合） */}
+              {/* 自身のロケールでの言語 - 例：Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -584,22 +584,20 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="HTMLの言語と言語方向属性を切り替える">
 
-アプリケーションが複数の言語をサポートしている場合、`<html>`タグの`lang`属性と`dir`属性を現在のロケールに合わせて更新することが非常に重要です。これにより、以下のことが保証されます：
+複数の言語に対応する場合、`<html>` タグの `lang` と `dir` 属性を現在のロケールに合わせる必要があります。
 
-- **アクセシビリティ**：スクリーンリーダーや支援技術は、正しい`lang`属性に依存してコンテンツを正確に発音および解釈します。
-- **テキストレンダリング**：`dir`（方向）属性は、テキストが適切な順序でレンダリングされることを保証します（例：英語の場合は左から右、アラビア語やヘブライ語の場合は右から左）。これは読みやすさに不可欠です。
-- **SEO**：検索エンジンは`lang`属性を使用してページの言語を判断し、検索結果で適切なローカライズされたコンテンツを提供します。
-
-ロケールが変更されるたびにこれらの属性を動的に更新することで、すべてのサポート言語で一貫性があり、アクセス可能なエクスペリエンスをユーザーに提供します。
+- **アクセシビリティ**：スクリーンリーダーは `lang` を頼りにコンテンツを正しく読み上げます。
+- **テキスト表示**：`dir` は読む方向を決めます（英語は左から右、アラビア語やヘブライ語は右から左）。
+- **SEO**：検索エンジンは `lang` を使い、適切なローカライズページを検索結果に表示します。
 
 ### フックの実装
 
 HTML属性を管理するカスタムフックを作成します。このフックはロケールの変更を監視し、属性を適切に更新します：
 
-```jsx fileName="src/hooks/useI18nHTMLAttributes.csx" codeFormat="commonjs"
-const { useEffect } = require("react");
-const { useLocale } = require("react-intlayer");
-const { getHTMLTextDir } = require("intlayer");
+```tsx fileName="src/hooks/useI18nHTMLAttributes.tsx" codeFormat={["typescript", "esm"]}
+import { useEffect } from "react";
+import { useLocale } from "react-intlayer";
+import { getHTMLTextDir } from "intlayer";
 
 /**
  * 現在のロケールに基づいてHTML <html>要素の`lang`および`dir`属性を更新します。
@@ -608,7 +606,7 @@ const { getHTMLTextDir } = require("intlayer");
  *
  * この動的な更新は、適切なテキストレンダリング、アクセシビリティ、およびSEOに不可欠です。
  */
-const useI18nHTMLAttributes = () => {
+export const useI18nHTMLAttributes = () => {
   const { locale } = useLocale();
 
   useEffect(() => {
@@ -619,8 +617,6 @@ const useI18nHTMLAttributes = () => {
     document.documentElement.dir = getHTMLTextDir(locale);
   }, [locale]);
 };
-
-module.exports = { useI18nHTMLAttributes };
 ```
 
 ### アプリケーションでのフックの使用
@@ -651,9 +647,9 @@ export default App;
 
 これらの変更を適用することで、アプリケーションは次のことを保証します：
 
-- **言語**（`lang`）属性が現在のロケールを正しく反映し、SEOやブラウザの動作に重要な役割を果たします。
-- **テキスト方向**（`dir`）がロケールに応じて調整され、異なる読み順を持つ言語の可読性と使いやすさを向上させます。
-- **アクセシビリティ**が向上し、支援技術がこれらの属性に依存して最適に機能します。
+- **言語**（`lang`）属性をロケールと一致させ、SEO とブラウザの挙動に役立てます。
+- **テキストの方向**（`dir`）をロケールの読む方向に合わせます。
+- 支援技術はこれらの属性に依存するため、**アクセシビリティ**を保てます。
 </Step>
 
 <Step number={11} title="ローカライズされた Link コンポーネントの作成" isOptional={true}>
@@ -808,12 +804,16 @@ Intlayer を使った開発体験を向上させるために、公式の **Intla
 
 - [Intlayer VS Code Extension ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### さらに進むには
 
 さらに進みたい場合は、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装するか、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使ってコンテンツを外部化することができます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## よくある質問
 
@@ -833,7 +833,7 @@ Create React Appは独自のwebpack設定をラップしているため、統合
 </Question>
 <Question title="i18nはReactのbundleサイズにどのくらい影響しますか？">
 
-ネームスペースベースのセットアップよりもはるかに少ないです。なぜなら、ページはレンダリングしないカタログをダウンロードしないからです。ビルド時コンパイラは`useIntlayer`の呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーや未使用の言語は削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)が残りをロケールごとに分割します。一般的な代替案と比較して、Intlayerはbundleサイズとページサイズを最大50%削減します。[bundle最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)をご覧ください。
+上記の構成では、すべての `useIntlayer` 呼び出しが、全辞書を含む 1 つの entry から読み込みます。webpack プラグインが削除するのは、使用していないコンテンツタイプのコードだけです。呼び出しの書き換え、未使用キーの削除、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)によるロケールごとの分割には `@intlayer/babel` が必要ですが、`react-scripts-intlayer` はこれを登録しません。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)をご覧ください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [bundle最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
@@ -862,11 +862,11 @@ Create React Appは独自のwebpack設定をラップしているため、統合
 
 いいえ。`npx intlayer extract`を実行すると、Intlayerがコンポーネントを読み取り、ユーザー向けの文字列を抽出し、それぞれの隣に`.content`ファイルを書き込みます。これにより、一度に1つずつ文字列をカタログにコピーする代わりに、差分を確認できます。
 
-完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)はビルド時に同じことを行います。変更があるたびにJSX、TSX、Vue、Svelteのソースをスキャンし、辞書を生成し、ホットモジュールリプレイスメントを通じて同期を保つため、手動でキーを管理する必要はまったくありません。
+完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)はビルド時に同じことを行います：変更のたびに JSX、TSX、Vue、Svelte ソースをスキャンし、辞書を生成し、hot module replacement を通じて同期を保つため、手動で保守するキーはまったくありません。`react-scripts-intlayer` はコンパイラを登録しないため、この構成では `extract` を使用してください。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 
-コンパイラをオンにする前に知っておくべき2つの制限があります。静的解析によって機能するため、APIエラーコードやCMSフィールドなど、実行時にのみ存在する文字列は対象外です。また、`className="active"`やステータスコードのようなアプリケーションロジックと、ユーザー向けのテキストを区別する必要があり、大規模なコードベースではいくつかの注釈が必要です。[extractコマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)は、ユーザーが関与することでこれら両方を回避します。
+コンパイラには 2 つの制限があります。静的解析に頼るため、実行時にしか存在しない文字列（API のエラーコード、CMS のフィールド）は扱えません。また大規模な codebase では、ユーザー向けのテキストと `className="active"` やステータスコードのようなロジックを区別するためのアノテーションがいくつか必要です。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)なら、自分で確認しながら進めるため、どちらも避けられます。
 
 - [extractコマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 

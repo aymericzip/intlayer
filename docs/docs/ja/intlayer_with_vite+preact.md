@@ -49,12 +49,12 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Full Preact coverage">
 
-Intlayer は、**コンポーネント レベルのコンテンツ スコープ**、**遅延読み込み**、および国際化のスケーリング (i18n) に必要なすべての機能を提供することで、Preact と完全に連携するように最適化されています。
+Intlayer は Preact 向けに作られており、**コンポーネント単位のコンテンツ管理**、**翻訳の遅延読み込み**、国際化（i18n）をスケールするために必要な機能がそろっています。
 
 </Accordion>
 <Accordion header="バンドルサイズ (Bundle Size)">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+巨大な JSON ファイルではなく、ページに必要なコンテンツだけを読み込みます。
 
 </Accordion>
 <Accordion header="保守性">
@@ -64,7 +64,7 @@ Intlayer は、**コンポーネント レベルのコンテンツ スコープ*
 </Accordion>
 <Accordion header="AI Agent">
 
-コンテンツをコンポーネントと同一ディレクトリに配置（Co-location）すると、大規模言語モデル (LLM) によって **必要なコンテキストが削減**されます。 Intlayer には、翻訳の欠落をテストする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)** などのツールスイートも付属しています。および **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** により、AI エージェントの開発者エクスペリエンス (DX) がさらにスムーズになります。
+コンテンツをコンポーネントの近くに置くと、大規模言語モデル（LLM）に**必要なコンテキストが減ります**。AI エージェント向けのツールもあります。不足している翻訳をチェックする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)**、**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** です。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
@@ -85,7 +85,7 @@ Intlayer は、**コンポーネント レベルのコンテンツ スコープ*
 </Accordion>
 <Accordion header="非エンジニアとの連携・スケール">
 
-Intlayer は単なる i18n ソリューションではなく、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** を提供します。 **リアルタイム**で多言語コンテンツを管理できるようになり、翻訳者、コピーライター、その他のチームメンバーとのコラボレーションがシームレスになります。コンテンツはローカルおよび/またはリモートに保存できます。
+翻訳者、コピーライター、チームメンバーは、**セルフホストの[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)**と**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** で多言語コンテンツを**リアルタイム**に管理できます。コンテンツはローカル、リモート、またはその両方に保存できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
@@ -215,8 +215,12 @@ bun add vite-intlayer --dev
 │   ├── app.css
 │   ├── app.tsx                       # Main Preact application component
 │   ├── components
-│   │   ├── LocaleSwitcher.content.ts
+│   │   ├── Link.tsx
+│   │   ├── LocaleRouter.tsx
 │   │   └── LocaleSwitcher.tsx
+│   ├── hooks
+│   │   ├── useI18nHTMLAttributes.tsx
+│   │   └── useLocalizedLocation.ts
 │   ├── main.tsx                      # Entry point with IntlayerProvider
 │   └── vite-env.d.ts
 ├── index.html
@@ -228,7 +232,7 @@ bun add vite-intlayer --dev
 
 ### 設定
 
-アプリケーションの言語を構成するための設定ファイルを作成します:
+アプリケーションの言語を設定するための config ファイルを作成します:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -447,12 +451,6 @@ const AppContent: FunctionalComponent = () => {
         </button>
         <p>{content.edit}</p>
       </div>
-      {/* Markdown コンテンツ */}
-      <div>{content.myMarkdownContent}</div>
-
-      {/* HTML コンテンツ */}
-      <div>{content.myHtmlContent}</div>
-
       <p class="read-the-docs">{content.readTheDocs}</p>
     </>
   );
@@ -541,7 +539,7 @@ export default LocaleSwitcher;
 - https://example.com/fr/about
 ```
 
-> デフォルトでは、ルートはデフォルトロケールに対してプレフィックス付きになりません。デフォルトロケールにプレフィックスを付けたい場合は、設定で `routing.mode` オプションを `"prefix-all"` に設定できます。詳細については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+> デフォルトでは、デフォルトロケールにプレフィックスは付きません。付ける場合は、設定で `routing.mode` を `'prefix-all'` にします。詳しくは[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -595,11 +593,11 @@ const App: FunctionalComponent = () => (
 export default App;
 ```
 
-並行して、`intlayerProxy` を使用してサーバーサイドルーティングをアプリケーションに追加することもできます。このプラグインは、URL に基づいて現在のロケールを自動的に検出し、適切なロケール Cookie を設定します。ロケールが指定されていない場合、プラグインはユーザーのブラウザ言語設定に基づいて最も適切なロケールを決定します。ロケールが検出されない場合、デフォルトロケールにリダイレクトします。
+`intlayerProxy` はサーバーサイドルーティングを追加します。URL からロケールを判定し、ロケール cookie を設定します。URL にロケールがない場合はブラウザの言語設定から選び、それもできなければデフォルトロケールにリダイレクトします。
 
 > 本番環境で `intlayerProxy` を使用するには、`vite-intlayer` パッケージを `devDependencies` から `dependencies` に切り替える必要があることに注意してください。
 
-> Intlayer v9 以降、`intlayerProxy()` は `intlayer()` プラグインに直接バンドルされ、`routing.enableProxy` オプション (デフォルトで `true`) を通じてデフォルトで有効になっています。以下に示すように個別に登録することはオプションになりました。これは後方互換性のため、およびプラグインの順序を制御する必要があるセットアップのために保持されます。オプトアウトするには `routing.enableProxy: false` を設定してください。[v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)を参照してください。
+> Intlayer v9 以降、`intlayer()` には `intlayerProxy()` が含まれ、`routing.enableProxy` で制御します。未設定（デフォルト）の場合は auto モードで、dev と preview サーバーでは URL に従ってルーティングし、本番では `true` と同じ動作になります。無効にするには `false` にします。プロキシの個別登録は任意で、後方互換性やプラグインの順序制御のためのものです。下の例は `/api` ルートを除外するためのオプションを渡しているだけです。[v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)を参照してください。
 
 - [v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)
 
@@ -670,11 +668,11 @@ const LocaleSwitcher: FunctionalComponent = () => {
               {/* ロケール - 例: FR */}
               {localeItem}
             </span>
-            <span>
+            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
               {/* 自身のロケールでの言語 - 例: Français */}
               {getLocaleName(localeItem, localeItem)}
             </span>
-            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
+            <span>
               {/* 現在のロケールでの言語 - 例: 現在のロケールが Locales.SPANISH に設定されている場合の Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
@@ -707,13 +705,11 @@ export default LocaleSwitcher;
 </Step>
 <Step number={10} title="HTML言語と方向属性を切り替え" isOptional={true}>
 
-アプリケーションが複数の言語をサポートしている場合、現在のロケールと一致するように `<html>` タグの `lang` 属性と `dir` 属性を更新することが重要です。これにより以下が確保されます:
+複数の言語に対応する場合、`<html>` タグの `lang` と `dir` 属性を現在のロケールに合わせる必要があります。
 
-- **アクセシビリティ**: スクリーンリーダーとアシスティブテクノロジーは、コンテンツを正確に発音および解釈するために正しい `lang` 属性に依存しています。
-- **テキストレンダリング**: `dir` (方向) 属性は、テキストが適切な順序 (例: 英語の場合は左から右、アラビア語またはヘブライ語の場合は右から左) でレンダリングされることを保証し、可読性に不可欠です。
-- **SEO**: 検索エンジンは `lang` 属性を使用してページの言語を判定し、検索結果に適切なローカライズされたコンテンツを配信するのに役立ちます。
-
-ロケール変更時にこれらの属性を動的に更新することで、サポートされているすべての言語でユーザーに一貫性のあるアクセス可能なエクスペリエンスを保証します。
+- **アクセシビリティ**：スクリーンリーダーは `lang` を頼りにコンテンツを正しく読み上げます。
+- **テキスト表示**：`dir` は読む方向を決めます（英語は左から右、アラビア語やヘブライ語は右から左）。
+- **SEO**：検索エンジンは `lang` を使い、適切なローカライズページを検索結果に表示します。
 
 #### フックの実装
 
@@ -774,9 +770,9 @@ export default App;
 
 これらの変更を適用することで、アプリケーションは以下のようになります：
 
-- **言語**（`lang`）属性が現在のロケールを正しく反映することを確保し、これはSEOとブラウザの動作にとって重要です。
-- ロケールに従って**テキスト方向**（`dir`）を調整し、異なる読む順序を持つ言語の読みやすさと使いやすさを向上させます。
-- より**アクセシブル**な体験を提供します。補助技術はこれらの属性に依存して最適に機能するためです。
+- **言語**（`lang`）属性をロケールと一致させ、SEO とブラウザの挙動に役立てます。
+- **テキストの方向**（`dir`）をロケールの読む方向に合わせます。
+- 支援技術はこれらの属性に依存するため、**アクセシビリティ**を保てます。
 
 </Step>
 <Step number={11} title="ローカライズされたLinkコンポーネントの作成" isOptional={true}>
@@ -980,10 +976,12 @@ bun x intlayer extract
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
 import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
+    preact(),
     intlayer(),
     intlayerCompiler(), // コンパイラプラグインを追加
   ],
@@ -1025,7 +1023,7 @@ Intlayer は `generateSitemap` と `getMultilingualUrls` により、クロー�
 
 Intlayer のサイトマップ生成はロケール設定を踏まえ、クローラ向けのメタデータを含めます。
 
-> 生成されるサイトマップは `xhtml:link`（hreflang）をサポートします。単純な URL 列挙ではなく、各ページの言語版同士を双方向で結びます（例: `/about`、`/fr/about`、`/about?lang=fr` などルーティングに依存）。
+> 生成されるサイトマップは `xhtml:link`（hreflang）をサポートします。単純な URL 列挙ではなく、各ページの言語版同士を双方向で結びます（例: `/about`、`/fr/about`、`/about?locale=fr` などルーティングに依存）。
 
 #### Robots.txt
 
@@ -1052,7 +1050,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1066,7 +1064,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1095,7 +1093,7 @@ pnpm や yarn を使う場合はコマンドを読み替えてください。CI 
 
 ### TypeScriptを設定する
 
-Intlayerはモジュール拡張を使用してTypeScriptの利点を活かし、codebaseをより堅牢にします。
+Intlayerはモジュール拡張（module augmentation）を使用してTypeScriptの利点を活用し、コードベースをより強固にします。
 
 <Columns>
   <Column>
@@ -1154,6 +1152,8 @@ Intlayer での開発体験を向上させるために、公式の **Intlayer VS
 - 翻訳されたコンテンツの **インラインプレビュー**。
 - 翻訳の作成と更新を簡単に行うための **クイックアクション**。
 
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 拡張機能の使用方法の詳細については、[Intlayer VS Code Extension ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
 
 - [Intlayer VS Code Extension ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
@@ -1165,6 +1165,8 @@ Intlayer での開発体験を向上させるために、公式の **Intlayer VS
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## よくある質問
 
 <FAQ>
@@ -1175,9 +1177,9 @@ Vite は i18n について特定の意見を持たないため、選択は Preac
 
 - **`preact-i18n`**: JSON 辞書を備えた小さな Preact 専用ライブラリ。
 - **`react-i18next`** (`preact/compat` 経由): 成熟していますが、React 互換性レイヤーを bundle に引き込みます。
-- **`Intlayer`**: 最も高度なソリューション。コードベースのどこにでもコンテンツを宣言でき（[各コンポーネントの隣またはセントラライズ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)）、Vite プラグインによってビルド時にコンパイルされ、完全な型安全性を備え、AI 翻訳、ビジュアルエディタ、Intlayer Studio を備えています。
+- **`Intlayer`**: 最も高度なソリューションです。コードベースのどこにでもコンテンツを宣言でき（[各コンポーネントの隣またはセントラライズ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)）、Vite プラグインによってビルド時にコンパイルされ、完全な型安全性を備え、AI 翻訳、ビジュアルエディタ、Intlayer Studio を備えています。
 
-Vite 固有の利点は、翻訳がコンパイル時に解決され tree shake されるため、実行時に JSON として取得されるのではなく、ページはレンダリングするエントリのみを配信することです。[Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
+Vite では Intlayer がビルドに組み込まれ、翻訳は実行時に JSON として取得するのではなく、コンパイル時に解決されて tree shaking されます。[Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
 
 - [Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)
 - [ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)
@@ -1185,7 +1187,7 @@ Vite 固有の利点は、翻訳がコンパイル時に解決され tree shake 
 </Question>
 <Question title="i18n は Preact bundle サイズにどの程度追加されますか？">
 
-namespace ベースのセットアップよりもはるかに少なくなります。ページはレンダリングしないカタログをダウンロードしないためです。ビルド時コンパイラは `useIntlayer` 呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーと未使用の言語は削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)は残りをロケールごとに分割します。通常の代替案と比較すると、Intlayer は bundle とページサイズを最大 50% 削減します。[bundle 最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
+namespace ベースの構成よりずっと小さくなります。ページはレンダリングしないカタログをダウンロードしません。ビルド時に `useIntlayer` の呼び出しはコンポーネントが使う辞書に結び付けられ、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)でロケールごとに分割できます。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [bundle 最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
@@ -1217,7 +1219,7 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 
-コンパイラをオンにする前に知っておく価値のある 2 つの制限があります。静的分析によって機能するため、API エラーコードや CMS フィールドなど、実行時にのみ存在する文字列は到達不可能なままです。また、`className="active"` やステータスコードなどのアプリケーションロジックからユーザーに見える文字列を区別する必要があり、大規模なコードベースではいくつかのアノテーションが必要です。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)はあなたをループに保つことで両方を回避します。
+コンパイラには 2 つの制限があります。静的解析に頼るため、実行時にしか存在しない文字列（API のエラーコード、CMS のフィールド）は扱えません。また大規模な codebase では、ユーザー向けのテキストと `className="active"` やステータスコードのようなロジックを区別するためのアノテーションがいくつか必要です。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)なら、自分で確認しながら進めるため、どちらも避けられます。
 
 - [extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 
@@ -1240,7 +1242,7 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 </Question>
 <Question title="Intlayer は Vite dev サーバーと hot reload で機能しますか？">
 
-はい。`intlayer()` Vite プラグインは `.content.ts` ファイルを監視し、保存時に影響を受けた辞書を再構築するため、dev サーバーを再起動せずに編集が表示され、生成された型は同時に再生成されるため、オートコンプリートは同期を保ちます。
+はい。Vite プラグイン `intlayer()` が `.content.ts` ファイルを監視し、保存時に辞書とその型を再生成します。dev サーバーの再起動は不要です。
 
 </Question>
 <Question title="ローカライズされたルーティングをセットアップするにはどうすればよいですか？">
@@ -1281,7 +1283,7 @@ namespace ベースのセットアップよりもはるかに少なくなりま�
 </Question>
 <Question title="翻訳者がコードに触れずにコンテンツを編集するにはどうすればよいですか？">
 
-[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を通じて、独自のインフラストラクチャで実行され、誰でも実行中のアプリでテキストをその場で編集できます。または、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を通じて、コンテンツを外部化してデプロイメントなしで変更できます。
+[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)（自己ホスト型）を通じて、誰でも実行中のアプリ上でテキストをその場で編集できます。または、デプロイメントなしで変更する必要があるコンテンツの場合は [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) を使用します。
 
 - [ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)

@@ -44,27 +44,27 @@ Lihat [Application Template](https://github.com/aymericzip/intlayer-lynx-templat
 
 ## Mengapa Intlayer dibandingkan alternatif?
 
-Dibandingkan dengan solusi utama seperti `react-native-localize` atau `i18next`, Intlayer adalah solusi yang hadir dengan pengoptimalan terintegrasi seperti:
+Yang dilakukan Intlayer secara berbeda dari `react-native-localize` dan `i18next`:
 
 <AccordionGroup>
 <Accordion header="Cakupan Lynx penuh">
 
-Intlayer dioptimalkan untuk bekerja sempurna dengan Lynx dan React dengan menawarkan **pelingkupan konten tingkat komponen**, **dukungan TypeScript**, dan semua fitur yang diperlukan untuk penskalaan internasionalisasi (i18n).
+**Konten yang dideklarasikan per komponen**, **dukungan TypeScript**, dan semua yang dibutuhkan untuk menskalakan internasionalisasi (i18n) pada aplikasi Lynx dan React.
 
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Saat build, plugin Lynx menghapus dari bundle Anda kode Intlayer yang tidak digunakan oleh konten dan konfigurasi Anda.
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
 
-Mencakup konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi berskala besar. Anda dapat menduplikasi atau menghapus satu folder fitur tanpa beban mental untuk meninjau seluruh basis kode konten Anda. Selain itu, Intlayer **fully typed** (memiliki type safety penuh) untuk memastikan keakuratan konten Anda.
+Setiap fitur menyimpan kontennya di foldernya sendiri. Duplikat atau hapus folder itu, dan terjemahannya ikut. Konten memiliki tipe: kunci yang salah muncul sebagai error tipe.
 
 </Accordion>
 <Accordion header="Agen AI">
 
-Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model Bahasa Besar (LLM). Intlayer juga dilengkapi dengan serangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk menjadikan pengalaman pengembang (DX) lebih lancar bagi agen AI.
+Agen Anda menemukan komponen dan teksnya berdampingan, sehingga butuh lebih sedikit konteks. CLI memeriksa terjemahan yang belum ada, dan alat berikut memberi agen dokumentasi serta perintahnya:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -73,22 +73,24 @@ Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model B
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Gunakan otomatisasi untuk menerjemahkan dalam pipeline CI/CD Anda menggunakan LLM pilihan Anda dengan biaya penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, sert[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk membantu **menerjemahkan di latar belakang**.
+`intlayer fill` menerjemahkan konten yang belum ada, termasuk di CI/CD, dengan LLM pilihan Anda: Anda hanya membayar penyedia AI Anda. Intlayer juga menyediakan **compiler** untuk mengotomatiskan ekstraksi konten, dan Intlayer Studio menerjemahkan di latar belakang:
 
 - [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performa">
 
-Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah kinerja dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
+File JSON besar yang terhubung ke komponen dapat memperlambat pemuatan dan re-render. Intlayer menyiapkan konten saat build.
 
 </Accordion>
 <Accordion header="Menskalakan tanpa pengembang">
 
-Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Penerjemah dan copywriter mengedit teks di editor visual, yang bisa Anda host sendiri, atau di Intlayer Studio. Konten bisa disimpan di repository, secara remote, atau keduanya. Mereka dapat berkolaborasi secara real-time dengan anggota tim lainnya.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
@@ -116,7 +118,7 @@ bunx intlayer init --interactive
 
 Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-- menginstal paket Intlayer yang sesuai dengan stack Anda
+- menginstal paket inti `intlayer`
 - membuat file konfigurasi `intlayer.config.ts`
 - menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
 - mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
@@ -129,7 +131,7 @@ Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
-Jika Anda menjalankan `init`, langkah 2 dan 3 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 4.
+Jika Anda menjalankan `init`, langkah 3 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`. `init` tidak menginstal `react-intlayer` maupun `lynx-intlayer`, jadi lanjutkan ke langkah 2.
 
 </Step>
 <Step number={2} title="Instal paket Intlayer">
@@ -154,7 +156,6 @@ bun add intlayer react-intlayer lynx-intlayer
 
 ### Paket
 
-- **intlayer**
 - **intlayer**  
   Toolkit inti i18n untuk konfigurasi, konten kamus, pembuatan tipe, dan perintah CLI.
 
@@ -167,7 +168,7 @@ bun add intlayer react-intlayer lynx-intlayer
 </Step>
 <Step number={3} title="Buat Konfigurasi Intlayer">
 
-Di root proyek Anda (atau di mana saja yang nyaman), buat file **konfigurasi Intlayer**. Contohnya bisa seperti ini:
+Buat file **konfigurasi Intlayer** di root proyek Anda (atau di tempat lain yang sesuai):
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -214,9 +215,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Tambahkan provider Intlayer">
 
-Untuk menjaga sinkronisasi bahasa pengguna di seluruh aplikasi Anda, Anda perlu membungkus komponen root Anda dengan komponen `IntlayerProvider` dari `react-intlayer`.
-
-Selain itu, Anda perlu menambahkan file fungsi `intlayerPolyfill` untuk memastikan Intlayer dapat bekerja dengan baik.
+Bungkus komponen root Anda dengan `IntlayerProvider` dari `react-intlayer` agar locale tetap sinkron di seluruh aplikasi, lalu panggil `intlayerPolyfill()` agar Intlayer berfungsi di Lynx:
 
 ```tsx fileName="src/index.tsx"
 import { root } from "@lynx-js/react";
@@ -251,7 +250,6 @@ Buat file **deklarasi konten** di mana saja dalam proyek Anda (biasanya di dalam
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -286,7 +284,7 @@ const appContent = {
       }),
       " src/App.tsx ",
       t({
-        en: "untuk melihat pembaruan!",
+        en: "to see updates!",
         fr: "pour voir les mises à jour!",
         es: "para ver actualizaciones!",
       }),
@@ -312,7 +310,7 @@ export default appContent;
     },
     "description": {
       "$t": {
-        "en": "Ketuk logo dan bersenang-senang!",
+        "en": "Tap the logo and have fun!",
         "fr": "Appuyez sur le logo et amusez-vous!",
         "es": "¡Toca el logo y diviértete!"
       }
@@ -328,7 +326,7 @@ export default appContent;
       " src/App.tsx ",
       {
         "$t": {
-          "en": "untuk melihat pembaruan!",
+          "en": "to see updates!",
           "fr": "pour voir les mises à jour!",
           "es": "para ver actualizaciones!"
         }
@@ -398,7 +396,7 @@ export const App = () => {
 };
 ```
 
-> Saat menggunakan `content.someKey` dalam props berbasis string (misalnya, `title` pada tombol atau `children` pada komponen `Text`), **panggil `content.someKey.value`** untuk mendapatkan string yang sebenarnya.
+> `<text>` merender konten apa adanya. Props yang hanya menerima string, seperti `accessibility-label`, memerlukan `.value`, misalnya `accessibility-label={title.value}`.
 
 </Step>
 <Step number={8} title="Ubah Locale Aplikasi">
@@ -470,9 +468,11 @@ Ini yang memungkinkan fitur seperti:
 - **Autocompletion** untuk kunci kamus Anda.
 - **Pemeriksaan tipe** yang memperingatkan jika Anda mengakses kunci yang tidak ada atau tipe yang tidak cocok.
 
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ## Konfigurasi Git
 
-Untuk menghindari commit file yang dihasilkan otomatis oleh Intlayer, tambahkan berikut ini ke `.gitignore` Anda:
+Folder `.intlayer` dibuat oleh Intlayer, jadi jangan masukkan ke Git. Tambahkan ke `.gitignore` Anda:
 
 ```bash
 #  Abaikan file yang dihasilkan oleh Intlayer
@@ -481,7 +481,7 @@ Untuk menghindari commit file yang dihasilkan otomatis oleh Intlayer, tambahkan 
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
+Instal ekstensi Intlayer untuk VS Code:
 
 - [Pasang dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -491,6 +491,8 @@ Ekstensi ini menyediakan:
 - **Deteksi kesalahan waktu nyata** untuk terjemahan yang hilang.
 - **Pratinjau inline** dari konten terjemahan.
 - **Tindakan cepat** untuk dengan mudah membuat dan memperbarui terjemahan.
+
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
 

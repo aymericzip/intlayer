@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Angular 22 с Vite: типизированный контент рядом с компонентами, смена локали без отдельной сборки на язык и SEO."
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## Почему Intlayer лучше альтернатив?
 
-По сравнению с основными решениями, такими как ngx-translate или angular-l10n, Intlayer это решение со встроенными оптимизациями, такими как:
+Чем Intlayer отличается от `ngx-translate` и `angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="Полное покрытие Angular">
@@ -56,7 +56,7 @@ Intlayer оптимизирован для идеальной работы с An
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Контент объявляется отдельно для каждого компонента, а не в одном большом JSON-файле на язык, а `build.purge` удаляет из production-сборок поля, которые ваш код не читает.
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
@@ -75,7 +75,7 @@ Intlayer оптимизирован для идеальной работы с An
 </Accordion>
 <Accordion header="Автоматизация">
 
-Используйте автоматизацию для перевода в своем конвейере CI/CD, используя LLM по вашему выбору за счет вашего поставщика ИИ. Intlayer также предлагает **компилятор** для автоматизации извлечения контента, а также [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), которая помогает **переводить в фоновом режиме**.
+`intlayer fill` переводит недостающий контент, в том числе в CI/CD, с помощью выбранной вами LLM: вы платите только своему провайдеру ИИ. Компилятор извлекает текст из компонентов, а Intlayer Studio переводит в фоне:
 
 - [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
@@ -196,7 +196,7 @@ bun add intlayer angular-intlayer
 
 ### Архитектура
 
-В этой архитектуре `angular-intlayer` предоставляет `provideIntlayer()`, зарегистрированный в `src/app/app.config.ts`, чтобы каждый компонент мог читать свой контент через сигнал `useIntlayer`. Цели `build`, `serve` и `test` в `angular.json` используют сборщики `angular-intlayer`, которые запускают Angular CLI с плагином Intlayer для сборки и отслеживания объявлений контента. Объявления контента размещаются рядом с компонентами в `src/app/`.
+`provideIntlayer()`, зарегистрированный в `src/app/app.config.ts`, позволяет каждому компоненту читать свой контент через сигнал `useIntlayer`. Билдеры `angular-intlayer` в `angular.json` запускают Angular CLI с плагином Intlayer, который собирает и отслеживает объявления контента. Размещайте их рядом с компонентами в `src/app/`.
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ export class AppComponent {
 </Step>
 <Step number={7} title="Изменение языка контента" isOptional={true}>
 
-Чтобы изменить язык контента, вы можете использовать функцию `setLocale`, предоставляемую функцией `useLocale`. Это позволяет устанавливать локаль приложения и соответствующим образом обновлять контент.
+Чтобы сменить язык, вызовите `setLocale` из `useLocale`: контент обновится вместе с локалью.
 
 Создайте компонент для переключения между языками:
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-Добавьте `LocalizeHrefPipe` в `imports` вашего компонента, затем:
+Добавьте `RouterLink` и `LocalizeHrefPipe` в `imports` вашего компонента, затем:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ Intlayer использует расширение модулей (Module Augmen
 
 ### Конфигурация Git
 
-Рекомендуется игнорировать файлы, сгенерированные Intlayer. Это позволит вам не коммитить их в ваш Git-репозиторий.
+Рекомендуется игнорировать файлы, сгенерированные Intlayer.
 
 Для этого вы можете добавить следующие инструкции в файл `.gitignore`:
 
@@ -668,7 +668,7 @@ Intlayer использует расширение модулей (Module Augmen
 
 ### Расширение для VS Code
 
-Чтобы улучшить процесс разработки с Intlayer, вы можете установить официальное **Расширение Intlayer для VS Code**.
+Установите официальное **Расширение Intlayer для VS Code**:
 
 - [Установите из VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ Intlayer использует расширение модулей (Module Augmen
 - **Встроенный предварительный просмотр** переведенного контента.
 - **Быстрые действия** для удобного создания и обновления переводов.
 
+![F12 на useIntlayer в Home.tsx открывает файл контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Подробнее о том, как использовать расширение, см. [в документации к расширению Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
 
 - [в документации к расширению Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
@@ -686,6 +688,8 @@ Intlayer использует расширение модулей (Module Augmen
 ### Идти дальше
 
 Чтобы пойти дальше, вы можете реализовать [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) или экстернализовать свой контент с помощью [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
+
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
@@ -707,7 +711,7 @@ Intlayer использует расширение модулей (Module Augmen
 </Question>
 <Question title="Насколько i18n увеличивает размер бандла моего Angular?">
 
-Гораздо меньше, чем при подходе на основе пространств имён, потому что страница никогда не загружает каталог, который не отображает. Компилятор во время сборки заменяет вызовы `useIntlayer` точными записями словаря, которые использует компонент, поэтому неиспользуемые ключи и неиспользуемые языки отбрасываются, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) разделяют остальное по локалям. По сравнению с обычными альтернативами Intlayer сокращает размер бандла и страницы до 50%. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
+Билдеры Angular не переписывают вызовы `useIntlayer` так, чтобы загружался отдельный словарь на компонент и локаль, как это делают плагины Vite и Next.js, поэтому все объявленные локали поставляются вместе с вашим контентом. Включите `build.purge: true`, чтобы удалить поля, которые ваш код не читает. См. [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md), [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
 
 - [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 - [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
@@ -761,12 +765,12 @@ Intlayer использует расширение модулей (Module Augmen
 </Question>
 <Question title="Нужна ли мне отдельная сборка для каждого языка?">
 
-Нет. Это модель `@angular/localize`. С Intlayer единая сборка обслуживает каждую объявленную локаль, активный язык разрешается во время выполнения из URL, cookie или заголовка `Accept-Language`, и загружается только контент отрендеренной локали.
+Нет. Это модель `@angular/localize`. С Intlayer одна сборка обслуживает все объявленные локали, а активный язык определяется во время выполнения по URL, cookie или заголовку `Accept-Language`.
 
 </Question>
 <Question title="Как переключать язык во время выполнения?">
 
-Шаг 7 охватывает это. `useLocale` предоставляет активную локаль, объявленные локали и сеттер, который сохраняет выбор, а `getLocalizedUrl` переписывает текущий путь, поэтому пользователь остаётся на том же маршруте после переключения.
+Это описано в шагах 7 и 8. `useLocale` предоставляет активную локаль, объявленные локали и сеттер, который сохраняет выбор, а `getLocalizedUrl` переписывает текущий путь, поэтому пользователь остаётся на том же маршруте после переключения.
 
 </Question>
 <Question title="Как автоматически перевести приложение Angular с помощью ИИ?">

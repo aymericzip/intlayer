@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - Panduan Lengkap Menerjemahkan Aplikasi Anda"
 description: "Siapkan Intlayer di Remix 3: deteksi locale di middleware router, handler rute dan view terjemahan, serta URL terlokalisasi."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # Terjemahkan Situs Web Remix 3 Anda Menggunakan Intlayer
 
-Panduan ini menunjukkan cara mengintegrasikan **Intlayer** untuk internasionalisasi yang mulus dalam aplikasi **Remix 3** dengan perutean berbasis bahasa, deklarasi konten yang aman secara tipe, komponen JSX yang dirender di server, serta dukungan lintas runtime di Node.js, Bun, Deno, dan Cloudflare Workers.
+Siapkan i18n di aplikasi **Remix 3** dengan **Intlayer**: perutean sadar lokal, deklarasi konten yang type-safe, dan komponen JSX yang dirender di server, pada Node.js, Bun, Deno, dan Cloudflare Workers.
 
 ## Apa itu Remix 3?
 
-**Remix 3** mewakili perubahan arsitektur fundamental menuju **kerangka kerja web modular dan agnostik runtime yang dibangun sepenuhnya di atas standar web**. Alih-alih terikat pada bundler tertentu atau API server proprietary, Remix 3 didistribusikan sebagai paket modular serbaguna:
+**Remix 3** adalah **framework web yang dapat disusun, tidak bergantung pada runtime, dan dibangun sepenuhnya di atas standar web**. Ia tidak terikat pada bundler atau API server proprieter, dan didistribusikan sebagai paket bertujuan tunggal:
 
 - **`remix/fetch-router`** (atau `remix/router`): Perutean ringan yang mematuhi standar dan dibangun di atas Fetch API (`Request` dan `Response`).
 - **`remix/component`**: Model komponen JSX (`jsxImportSource: "remix/component"`). Sebuah komponen adalah fungsi setup yang mengembalikan fungsi render, menerima props melalui handle bertipe.
@@ -46,7 +46,7 @@ Panduan ini menunjukkan cara mengintegrasikan **Intlayer** untuk internasionalis
 - **`remix/node-fetch-server`**: Adapter server untuk Node.js dengan dukungan bawaan untuk Bun, Deno, dan runtime edge.
 - **`remix/cookie`**: Penguraian dan serialisasi cookie yang ditandatangani secara kriptografis.
 
-Dikombinasikan dengan **Intlayer** dan paket **`remix-intlayer`**, middleware lokal plus hook `useIntlayer` / `useDictionary` / `useLocale` yang sama dengan `react-intlayer`, yang terikat pada konteks permintaan Remix, Anda mendapatkan sistem internasionalisasi lengkap yang menghadirkan keamanan saat kompilasi, terjemahan otomatis AI, rendering server tanpa beban tambahan, dan perutean lokal yang lancar.
+**`remix-intlayer`** menambahkan middleware lokal serta hook `useIntlayer` / `useDictionary` / `useLocale` milik `react-intlayer`, yang terikat pada konteks permintaan Remix. Dengan **Intlayer**, Anda mendapat keamanan saat kompilasi, terjemahan otomatis AI, rendering server tanpa beban tambahan, dan perutean lokal.
 
 ## Daftar Isi
 
@@ -54,32 +54,36 @@ Dikombinasikan dengan **Intlayer** dan paket **`remix-intlayer`**, middleware lo
 
 ## Mengapa Memilih Intlayer Dibandingkan Alternatif Lain?
 
-Dibandingkan dengan solusi tradisional seperti `i18next` atau pemuat terjemahan kustom, Intlayer menawarkan pengalaman pengembang terintegrasi yang dioptimalkan untuk arsitektur web modern:
+Dibandingkan `i18next` atau loader terjemahan buatan sendiri, Intlayer menawarkan:
 
 <AccordionGroup>
 <Accordion header="Cakupan Penuh Remix 3 & Standar Web">
 
-Intlayer dirancang untuk bekerja secara mulus dengan standar web (`Request`, `Response`, `Headers`, dan `URL`). `remix-intlayer` terhubung ke perute Fetch Remix 3 sebagai middleware ringan, mengekstrak lokal dari jalur URL, cookie, atau header `Accept-Language` dan mengeksposnya ke sisa permintaan, penangan, tampilan, dan komponen `remix/component`, tanpa meneruskannya secara manual atau mengunci Anda ke runtime tertentu.
+`remix-intlayer` terpasang pada router Fetch Remix 3 sebagai middleware berbasis standar web (`Request`, `Response`, `Headers`, `URL`). Ia membaca lokal dari path URL, cookie, atau header `Accept-Language` dan menyediakannya bagi handler, tampilan, dan komponen `remix/component`, tanpa perlu diteruskan manual atau mengunci Anda pada satu runtime.
 
 </Accordion>
 <Accordion header="Deklarasi Konten yang Aman Secara Tipe">
 
-Ucapkan selamat tinggal pada kunci JSON yang longgar dan error runtime akibat kunci yang hilang. Intlayer menerapkan pemeriksaan TypeScript di semua bahasa yang dideklarasikan, memperingatkan Anda saat build jika ada terjemahan yang hilang atau tidak valid.
+Tidak ada key JSON longgar atau crash saat runtime akibat key hilang. TypeScript memeriksa setiap lokal yang dideklarasikan dan memperingatkan saat build bila terjemahan hilang atau tidak valid.
+
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="Nol Overhead Bundle di Server">
 
-Saat menggunakan komponen JSX yang dirender di server Remix 3, hanya teks yang diselesaikan untuk lokalitas yang diminta yang dialirkan ke output stream. Komponen berjalan sepenuhnya di server kecuali Anda secara eksplisit mengonfigurasi hidrasi klien melalui `clientEntry`. Secara default, tidak ada katalog terjemahan atau runtime hidrasi yang dikirim ke klien.
+Remix 3 merender JSX di server dan men-stream HTML, sehingga hanya teks lokal yang diminta yang sampai ke output. Bundle hidrasi atau katalog terjemahan tidak diperlukan kecuali komponen ditandai sebagai `clientEntry`.
 
 </Accordion>
 <Accordion header="Siap untuk Agen AI & Otomasi">
 
-Intlayer menempatkan deklarasi konten (`.content.ts`) bersama logika rute Anda, mengurangi konteks token yang dibutuhkan oleh Large Language Models (LLM). Perintah CLI bawaan seperti `intlayer fill` dan `intlayer test` memungkinkan Anda mengotomatiskan terjemahan dalam pipeline CI/CD dengan biaya langsung dari penyedia AI Anda.
+Deklarasi konten (`.content.ts`) berada di samping logika rute Anda, sehingga mengurangi konteks yang dibutuhkan Large Language Model (LLM). `intlayer fill` dan `intlayer test` mengotomatiskan terjemahan di CI/CD, dengan biaya penyedia AI Anda sendiri.
 
 </Accordion>
 <Accordion header="Editor Visual & Intlayer Studio">
 
-Di luar alur kerja berbasis kode, Intlayer menyediakan [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) mandiri dan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), memungkinkan editor dan penerjemah memperbarui konten tanpa harus menerapkan ulang kode.
+[Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) mandiri dan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) memungkinkan editor non-teknis, penerjemah, dan copywriter memperbarui konten tanpa menerapkan ulang kode.
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -122,19 +126,19 @@ Lihat [Template Aplikasi](https://github.com/aymericzip/intlayer-remix-3-templat
 Instal `intlayer`, `remix-intlayer`, dan `remix` (versi 3) menggunakan pengelola paket pilihan Anda:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: Mesin inti internasionalisasi yang menyediakan manajemen konfigurasi, deklarasi kamus (`t()`, `Dictionary`), alat CLI, dan penerjemah runtime.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### Arsitektur
 
-Dalam arsitektur ini, middleware `intlayer()` dari `remix-intlayer` didaftarkan di `createRouter()` sebelum middleware `render()`. Middleware ini menghapus awalan locale sebelum router mencocokkan, sehingga rute dideklarasikan sekali di `src/routes.ts` tanpa segmen `:locale`, dan menjalankan sisa permintaan di dalam cakupan `AsyncLocalStorage`, yang memungkinkan `useIntlayer` / `useLocale` membaca locale tanpa argumen di route handler dan tampilan `remix/component`. Deklarasi konten ditempatkan bersama tampilan Anda di `src/`:
+`intlayer()` didaftarkan di `createRouter()` sebelum `render()`. Ia menghapus prefiks lokal sebelum router mencocokkan, sehingga `src/routes.ts` mendeklarasikan tiap rute sekali, tanpa segmen `:locale`. Sisa permintaan berjalan dalam cakupan `AsyncLocalStorage`, sehingga `useIntlayer` / `useLocale` membaca lokal tanpa argumen. Deklarasi konten berada di samping tampilan Anda di `src/`:
 
 ```bash
 .
@@ -266,6 +270,8 @@ export default homeContent;
 
 - [Dokumentasi Deklarasi Konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="Bangun Kamus Intlayer">
 
@@ -294,13 +300,13 @@ Ini mengompilasi konten Anda ke dalam direktori artefak `.intlayer`, memungkinka
 
 Remix 3 menyediakan pipa middleware yang dapat disusun melalui `createRouter({ middleware: [...] })`.
 
-`remix-intlayer` menyediakan middleware `intlayer()`. Untuk setiap permintaan masuk, ia menyelesaikan lokal menggunakan:
+`remix-intlayer` menyediakan middleware `intlayer()`, padanan Remix untuk proxy `next-intlayer` dan `vite-intlayer`. Untuk setiap permintaan masuk, ia:
 
-1. URL, dalam setiap mode perutean kecuali `no-prefix`: awalan jalur (mis. `/id` atau `/en`) atau parameter pencarian `?locale=`.
-2. Lokal yang disimpan oleh klien: cookie penyimpanan (`INTLAYER_LOCALE`) atau header kustom (`x-intlayer-locale`).
-3. Negosiasi standar `Accept-Language`, kembali ke `defaultLocale` yang Anda konfigurasikan.
+1. **Merutekan lokal**, mengikuti `routing.mode` (bawaan `prefix-no-default`). URL tanpa prefiks lokal dialihkan ke URL terlokalisasi dari lokal yang terdeteksi (cookie penyimpanan `INTLAYER_LOCALE` atau header kustom `x-intlayer-locale`, lalu negosiasi standar `Accept-Language`, lalu `defaultLocale` Anda) kecuali lokal tersebut tidak memerlukan prefiks. URL berprefiks seperti `/fr/about` dilayani **dari rute `/about`** dalam bahasa Prancis, `/en/about` dialihkan ke `/about`, dan aturan `routing.rewrite` diterapkan dua arah (`/fr/about` → `/fr/a-propos`). Dalam mode `search-params`, URL membawa lokal sebagai `?locale=`. Aset statis dan, pada penyiapan `routing.domains`, domain lokal ditangani seperti pada integrasi lain.
+2. **Menentukan lokal** di konteks permintaan Remix sebagai `context.intlayer` (atau `context.get(Intlayer)`), dengan `locale`, `defaultLocale`, dan `availableLocales`.
+3. **Menyimpan lokal** melalui cookie / header yang dikonfigurasi, sehingga permintaan berikutnya menentukan lokal yang sama.
 
-Hasilnya disimpan dalam konteks permintaan Remix sebagai `context.intlayer` (atau `context.get(Intlayer)`), dengan `locale`, `defaultLocale`, dan `availableLocales`. Middleware kemudian menjalankan sisa permintaan di dalam cakupan `AsyncLocalStorage` yang terikat pada konteks tersebut, yang memungkinkan hook dari paket membaca lokal tanpa argumen, baik di penangan rute, tampilan, maupun komponen `remix/component`:
+Karena itu rute dideklarasikan sekali, tanpa segmen `:locale`, di semua mode perutean. Sisa permintaan berjalan dalam cakupan `AsyncLocalStorage` yang terikat pada konteks permintaan, sehingga hook membaca lokal tanpa argumen di penangan rute, tampilan, dan komponen `remix/component`:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -319,25 +325,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="Definisikan Rute yang Aman Secara Tipe">
 
-Definisikan rute aplikasi Anda menggunakan `route()` dari `remix/routes`:
+Definisikan rute aplikasi dengan `route()` dari `remix/routes`. Deklarasikan sekali, tanpa segmen lokal. Middleware melayani semua bahasa dari rute tersebut:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // Rute bahasa default
   home: "/",
-
-  // Rute terlokalisasi dengan segmen dinamis :locale
-  localizedHome: "/:locale",
 });
 ```
 
-Menggunakan `route()` memberikan pembuatan URL yang aman secara tipe di seluruh aplikasi Anda:
+`route()` memberi pembuatan URL yang type-safe di seluruh aplikasi, dan `getLocalizedPath` menerapkan mode perutean padanya:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "id" }); // "/id"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -374,17 +379,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-Kemudian buat halaman beranda. Halaman ini membaca kamus yang dilokalkan dengan `useIntlayer` dan merender pengalih bahasa:
+Kemudian buat halaman beranda. Halaman ini membaca kamus yang dilokalkan dengan `useIntlayer` dan merender pengalih bahasa dari prop `pathname`, yang diteruskan router pada langkah 8:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -428,7 +434,6 @@ export const HomePage = () => () => {
 Buat `src/router.tsx` untuk mendaftarkan middleware dan menentukan aksi rute. Gunakan `remix/middleware/render` untuk memasang utilitas `context.render()`, dan teruskan komponen JSX Anda secara langsung:
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -440,20 +445,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -471,13 +467,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Server HTTP Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`Server berjalan di http://localhost:${PORT}`);
+  });
+}
 
 // Ekspor Bun / Deno / Cloudflare Workers
 export default {
@@ -626,4 +624,4 @@ Konfigurasikan `tsconfig.json` untuk mengarahkan JSX ke runtime `remix/component
 
 ## Kesimpulan
 
-Dengan Remix 3 dan Intlayer, Anda memiliki tumpukan teknologi yang ramping, sepenuhnya bertipe, dan portabel yang mematuhi standar web terbuka. Aplikasi Anda dapat diskalakan dengan mudah dari halaman pemasaran lokal sederhana hingga layanan terdistribusi global yang dirender di edge.
+Remix 3 dan Intlayer memberi Anda stack yang ramping, bertipe penuh, portabel antar runtime, dan dibangun di atas standar web terbuka, dari halaman pemasaran terlokalisasi hingga layanan terdistribusi global yang dirender di edge.

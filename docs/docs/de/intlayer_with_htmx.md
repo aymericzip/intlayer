@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer mit htmx einrichten: übersetzte HTML-Fragmente auf dem Server rendern, Locale pro Request erkennen und Sprache ohne SPA wechseln."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Übersetzen Sie Ihre htmx-Anwendung mit Intlayer
 
-htmx rendert keinen eigenen Inhalt. Jedes Label, das ein Besucher liest, ist HTML, das Ihr Server produziert hat, und jeder Swap ist eine separate HTTP-Anfrage. Die Internationalisierung einer htmx-App ist daher eine Server-Aufgabe: Das Locale muss bei jeder Anfrage aufgelöst werden, und jedes Fragment muss in diesem Locale gerendert werden.
+htmx rendert keinen eigenen Inhalt: Ihr Server erzeugt jedes Label, und jeder Swap ist eine eigene HTTP-Anfrage. i18n ist in einer htmx-App also Aufgabe des Servers. Ermitteln Sie das Locale bei jeder Anfrage und rendern Sie jedes Fragment darin.
 
-Intlayer behandelt dies durch seine Backend-Integrationen, die das Locale pro Anfrage erkennen und Ihren deklarierten Inhalt dem Handler bereitstellen, der das HTML erstellt.
+Die Backend-Integrationen von Intlayer erkennen das Locale pro Anfrage und geben Ihre deklarierten Inhalte an den Handler weiter, der das HTML erzeugt.
 
 ## Inhaltsverzeichnis
 
@@ -41,19 +41,19 @@ Intlayer behandelt dies durch seine Backend-Integrationen, die das Locale pro An
 <AccordionGroup>
 <Accordion header="Das Locale muss bei jeder Anfrage aufgelöst werden, nicht nur bei der ersten">
 
-Eine einzelne Seite kann Dutzende von Swaps auslösen. Jeder ist eine neue Anfrage ohne Erinnerung an die Seite, die sie ausgelöst hat. Wenn das Locale in einer Variablen gespeichert ist, die während des initialen Renderings festgelegt wird, greift jedes Fragment danach auf die Standardsprache zurück.
+Eine Seite kann Dutzende Swaps auslösen, jeder davon eine neue Anfrage ohne Erinnerung an die Seite. Steht das Locale in einer Variable, die beim ersten Rendern gesetzt wurde, fallen spätere Fragmente auf die Standardsprache zurück.
 
 Die Intlayer-Middleware löst das Locale aus der Anfrage selbst auf, sodass ein Fragment, das in Minute zehn bereitgestellt wird, in der gleichen Sprache antwortet wie die Seite, die in Minute null bereitgestellt wurde.
 
 </Accordion>
 <Accordion header="Das Locale muss mit der Anfrage reisen">
 
-Zwei Träger funktionieren mit htmx. Ein Cookie (`INTLAYER_LOCALE`) wird vom Browser automatisch bei jeder Anfrage, einschließlich htmx-Anfragen, gesendet. Ein Header (`x-intlayer-locale`) kann htmx-Anfragen mit dem Attribut `hx-headers` angehängt werden. Beide werden standardmäßig gelesen.
+Der Browser sendet ein Cookie (`INTLAYER_LOCALE`) bei jeder Anfrage mit, auch bei htmx-Anfragen. Mit dem Attribut `hx-headers` können Sie zusätzlich einen Header (`x-intlayer-locale`) anhängen. Beide werden standardmäßig gelesen.
 
 </Accordion>
 <Accordion header="Ausgetauschte HTML ist immer noch HTML">
 
-Ein übersetzter Wert, der in ein Fragment interpoliert wird, ist Markup. Escape es genau wie jeden anderen dynamischen Wert, damit eine Übersetzung mit `<` das Dokument, in das es ausgetauscht wird, nicht beschädigen kann.
+Ein übersetzter Wert, der in ein Fragment interpoliert wird, ist Markup. Escapen Sie ihn wie jeden dynamischen Wert, damit eine Übersetzung mit `<` das Dokument nicht zerstört.
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> Express und Fastify lesen das Locale-Cookie über ihre eigenen Cookie-Parser, daher müssen diese parallel installiert werden. Hono und Elysia parsen Cookies nativ.
+> Installieren Sie bei Express und Fastify auch deren Cookie-Parser. Intlayer kann den rohen `Cookie`-Header auch ohne sie lesen, aber `reply.setCookie` in Schritt 7 benötigt `@fastify/cookie`. Hono und Elysia parsen Cookies nativ.
 
 htmx selbst ist ein einzelnes Script-Tag, das in Schritt 4 hinzugefügt wird.
 
@@ -243,8 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// Der Cookie-Parser muss zuerst ausgeführt werden: `express-intlayer` liest das Locale
-// Cookie über `req.cookies`.
+// Zuerst den Cookie-Parser ausführen, damit `express-intlayer` `req.cookies` liest.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -276,8 +275,9 @@ Das aufgelöste Locale ist auf `req.intlayer.locale`.
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -304,7 +304,7 @@ Standardmäßig wird die Locale aus dem `INTLAYER_LOCALE` Cookie entnommen, dann
 </Step>
 <Step number={5} title="Fragment mit der Request-Locale rendern">
 
-Schreiben Sie Ihre Fragment-Renderer als reine Funktionen einer Locale, und übergeben Sie die Locale, die die Middleware aufgelöst hat. Die explizite Übergabe hält ein Fragment an die Anfrage gebunden, die es angefordert hat, unabhängig davon, auf welchem Server Sie sich befinden.
+Schreiben Sie Fragment-Renderer als reine Funktionen eines Locales und übergeben Sie ihnen das von der Middleware ermittelte Locale. So bleibt jedes Fragment an seine Anfrage gebunden, auf jedem Server.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -406,7 +406,7 @@ Das gleiche Fragment antwortet nun auf Französisch für einen Besucher, dessen 
 </Step>
 <Step number={6} title="Die erste Seite bereitstellen">
 
-Rendern Sie den `<body>` allein, damit der Locale-Switcher in Schritt 7 ihn vollständig austauschen kann, dann wickeln Sie ihn in das Dokument, das htmx lädt:
+Rendern Sie den `<body>` separat für den Sprachumschalter (Schritt 7) und betten Sie ihn dann in das Dokument ein, das htmx lädt:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -415,8 +415,8 @@ export const renderBody = (locale: Locale, itemCount: number): string => {
   // Hole den Inhalt für die aktuelle Locale
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -441,7 +441,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="Sprache wechseln">
 
-Ein Sprachwechsel ist eine Anfrage wie jede andere. Der Server speichert die Auswahl im Cookie, den die Middleware liest, und gibt dann die Seite in den neuen Lokalisierungen neu gerendert zurück.
+Der Server speichert die Wahl in dem Cookie, das die Middleware liest, und gibt die Seite im neuen Locale zurück.
 
 Rendere den Wechsler als `select`, der sich selbst sendet und den ganzen `<body>` austauscht, sodass auch die statischen Bezeichnungen um deine Fragmente herum wechseln:
 
@@ -585,18 +585,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="Lang und dir nach einem Swap synchron halten" isOptional={true}>
 
-Ein Swap kann den `<body>` ersetzen, niemals das `<html>` um ihn herum. Render `lang` und `dir` auf dem ausgetauschten body und kopiere sie danach einmal vom head auf das root-Element zurück:
+htmx tauscht den Inhalt von `<body>` aus, nicht die Attribute von `<body>` oder `<html>`. Setzen Sie `lang` und `dir` auf `<main>` und kopieren Sie sie nach jedem Swap mit einem Skript im head auf das root-Element:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-Ohne dies wird ein Wechsel zu Arabisch innerhalb des body von rechts nach links gerendert, während das Dokument die vorherige Sprache gegenüber unterstützender Technologie und Crawlern weiterhin bewirbt.
+Ohne dies bleibt die Seite nach einem Wechsel zu Arabisch von links nach rechts ausgerichtet, und unterstützende Technologien und Crawler sehen weiterhin die vorherige Sprache.
 
 </Step>
 <Step number={9} title="Die Locale als Header statt als Cookie senden" isOptional={true}>
@@ -633,7 +633,9 @@ export default config;
 
 ### TypeScript konfigurieren
 
-Fügen Sie die autogenerierten Typen ein, damit ein nicht deklarierter Schlüssel ein Kompilierungsfehler ist statt einer leeren Zeichenkette zur Laufzeit.
+Binden Sie die automatisch generierten Typen ein, damit ein nicht deklarierter Schlüssel ein Kompilierfehler ist und kein leerer String zur Laufzeit.
+
+![TypeScript-Fehler in home.content.ts: Die Übersetzung en fehlt](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -647,7 +649,7 @@ Fügen Sie die autogenerierten Typen ein, damit ein nicht deklarierter Schlüsse
 
 ### Git-Konfiguration
 
-Es wird empfohlen, die von Intlayer generierten Dateien zu ignorieren:
+Ignorieren Sie die von Intlayer generierten Dateien:
 
 ```plaintext fileName=".gitignore"
 # Ignorieren Sie die von Intlayer generierten Dateien
@@ -656,7 +658,7 @@ Es wird empfohlen, die von Intlayer generierten Dateien zu ignorieren:
 
 ### VS Code Extension
 
-Um Ihre Entwicklungserfahrung mit Intlayer zu verbessern, können Sie die offizielle **Intlayer VS Code Extension** installieren.
+Installieren Sie die offizielle **Intlayer VS Code Extension**:
 
 - [Aus dem VS Code Marketplace installieren](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -667,15 +669,19 @@ Diese Erweiterung bietet:
 - **Inline-Vorschau** von übersetztem Inhalt.
 - **Schnellaktionen** zur einfachen Erstellung und Aktualisierung von Übersetzungen.
 
-Weitere Informationen zur Verwendung der Erweiterung finden Sie in der [Intlayer VS Code Extension-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md).
+![F12 auf useIntlayer in Home.tsx öffnet die Inhaltsdatei home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+Siehe die [Dokumentation zur Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md).
 
 - [Intlayer VS Code Extension-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md)
 
 ### Noch weiter gehen
 
-Um noch weiter zu gehen, können Sie Ihren Inhalt mit [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) externalisieren, damit Übersetzer Inhalte ohne Deployment ändern können.
+Lagern Sie Ihre Inhalte mit [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) aus, damit Übersetzer Texte ohne Deployment ändern.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
+
+![Visueller Editor: ein in der App ausgewählter Text mit seinen Werten auf Englisch, Französisch und Spanisch in einem Seitenpanel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Häufig gestellte Fragen
 
@@ -683,22 +689,22 @@ Um noch weiter zu gehen, können Sie Ihren Inhalt mit [Intlayer Studio](https://
 
 <Question title="Warum kommt mein ausgetauschtes Fragment in der falschen Sprache zurück?">
 
-Weil die Fragment-Anfrage keine Sprache mitgebracht hat. htmx-Anfragen sind unabhängig von der Seite, die sie ausgelöst hat, daher muss die Sprache bei jeder Anfrage über den `INTLAYER_LOCALE`-Cookie oder einen `x-intlayer-locale`-Header mitgegeben werden, der mit `hx-headers` gesetzt wird. Überprüfen Sie, dass der Cookie-Parser vor der Intlayer-Middleware auf Express und Fastify ausgeführt wird, sonst wird der Cookie nie gelesen und jede Anfrage fällt auf `Accept-Language` zurück.
+Die Fragment-Anfrage hat kein Locale mitgebracht. Jede htmx-Anfrage muss es mitführen, im `INTLAYER_LOCALE`-Cookie oder in einem mit `hx-headers` gesetzten `x-intlayer-locale`-Header. Fehlt beides, kommt das Locale aus `Accept-Language`.
 
 </Question>
 <Question title="Sollte ich die Sprache an `getIntlayer` übergeben oder mich auf den Request-Kontext verlassen?">
 
-Übergeben Sie es. Die Integrationen zeigen das aufgelöste Locale (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), und das Übergeben an `getIntlayer` macht jeden Renderer zu einer reinen Funktion eines Locales. Das ist leichter zu testen und hält Ihre Fragment-Renderer portabel, falls Sie den Server wechseln.
+Übergeben Sie es. Die Integrationen stellen das ermittelte Locale bereit (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), und wenn Sie es an `getIntlayer` übergeben, bleibt jeder Renderer eine reine Funktion eines Locales: leichter zu testen und auf einen anderen Server übertragbar.
 
 </Question>
 <Question title="Benötige ich eine Client-seitige i18n-Bibliothek neben htmx?">
 
-Nein. Alles, was ein Besucher sieht, wird vom Server erzeugt, es gibt also nichts, das im Browser übersetzt werden muss. Das ist auch der Grund, warum die Seitengewicht-Kosten von i18n in einer htmx-App nahe bei null liegen: Kein Katalog wird jemals an den Client verschickt.
+Nein. Alles, was ein Besucher sieht, erzeugt der Server. Es wird also kein Katalog an den Client ausgeliefert, und i18n fügt nahezu kein Seitengewicht hinzu.
 
 </Question>
 <Question title="Wie lokalisiere ich auch die URL für SEO?">
 
-Stellen Sie Ihre Seiten unter einem Locale-Präfix (`/fr/cart`) bereit und lesen Sie die Locale aus dem Pfad in Ihrem Route-Handler, anstatt aus dem Cookie, für das vollständige Seiten-Rendering. Fragmente können weiterhin das Cookie oder den Header verwenden. Siehe [Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md) für die Routing-Optionen und [benutzerdefinierte URL-Umschreibungen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/custom_url_rewrites.md).
+Stellen Sie Seiten unter einem Locale-Präfix bereit (`/fr/cart`). Lesen Sie beim Rendern der ganzen Seite das Locale im Route-Handler aus dem Pfad statt aus dem Cookie. Fragmente können weiter das Cookie oder den Header nutzen. Siehe [Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md) für die Routing-Optionen und [benutzerdefinierte URL-Rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/custom_url_rewrites.md).
 
 - [Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
 - [benutzerdefinierte URL-Umschreibungen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/custom_url_rewrites.md)
@@ -716,7 +722,7 @@ Ja, für alles, das du in einen Template-String interpolierst, genau wie für je
 </Question>
 <Question title="Kann derselbe Inhalt auch meine API-Antworten bedienen?">
 
-Ja. Die Backend-Integrationen stellen `t()` und `getIntlayer()` für jeden Handler zur Verfügung, sodass eine Fehlermeldung in einem Toast und ein Label in einem Fragment aus demselben deklarierten Content stammen. Siehe die Guides für [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_hono.md) und [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_elysia.md).
+Ja. Jeder Handler kann `t()` und `getIntlayer()` aufrufen, sodass eine Fehlermeldung im Toast und ein Label im Fragment aus demselben deklarierten Inhalt stammen. Siehe die Anleitungen für [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_hono.md) und [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_elysia.md).
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_fastify.md)
@@ -726,7 +732,7 @@ Ja. Die Backend-Integrationen stellen `t()` und `getIntlayer()` für jeden Handl
 </Question>
 <Question title="Muss ich meinen Content schlüsselweise verschieben?">
 
-Nein. Führe `npx intlayer extract` aus und Intlayer liest deine Quelldateien, extrahiert die benutzerdefinierten Strings und schreibt eine `.content`-Datei neben jede Datei, sodass du einen Diff überprüfst, anstatt Strings einzeln in einen Katalog zu kopieren. Siehe den [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md).
+Nein. `npx intlayer extract` zieht die für Nutzer sichtbaren Strings aus Ihren Quelldateien in eine `.content`-Datei neben jeder Datei, sodass Sie einen Diff prüfen, statt Strings einzeln zu kopieren. Siehe den [extract-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md).
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md)
 

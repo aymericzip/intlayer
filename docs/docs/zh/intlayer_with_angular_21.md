@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - 翻译你的应用的完整指南"
 description: "在使用 Vite 的 Angular 22 中配置 Intlayer：组件旁的类型化内容，无需为每种语言单独构建即可切换语言，以及 SEO。"
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与“ngx-translate”或“angular-l10n”等主要解决方案相比，Intlayer 是一个具有集成优化的解决方案，例如：
+Intlayer 与 `ngx-translate` 和 `angular-l10n` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的角度覆盖">
@@ -56,7 +56,7 @@ Intlayer 经过优化，可与 Angular 完美配合，提供**组件级内容范
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+内容按组件声明，而不是每种语言一个庞大的 JSON 文件，并且 `build.purge` 会从生产构建中移除代码从不读取的字段。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -75,7 +75,7 @@ Intlayer 经过优化，可与 Angular 完美配合，提供**组件级内容范
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -196,7 +196,7 @@ bun add intlayer angular-intlayer
 
 ### 架构
 
-在此架构中，`angular-intlayer` 提供 `provideIntlayer()`，并在 `src/app/app.config.ts` 中注册，以便每个组件都能通过 `useIntlayer` signal 读取其内容。`angular.json` 中的 `build`、`serve` 和 `test` 目标使用 `angular-intlayer` 构建器，它们在运行 Angular CLI 时加载 Intlayer 插件，以构建并监视你的内容声明。内容声明文件与组件一起放置在 `src/app/` 中。
+在 `src/app/app.config.ts` 中注册的 `provideIntlayer()` 让每个组件都能通过 `useIntlayer` 信号读取自己的内容。`angular.json` 中的 `angular-intlayer` 构建器会带着 Intlayer 插件运行 Angular CLI，由插件构建并监听内容声明。请将内容声明放在 `src/app/` 中组件旁边。
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ Intlayer 内容将作为 `Signal` 返回，因此您可以通过调用信号来�
 </Step>
 <Step number={7} title="更改内容的语言">
 
-要更改内容的语言，您可以使用 `useLocale` 函数提供的 `setLocale` 函数。这允许您设置应用程序的区域设置，并相应更新内容。
+要切换语言，请调用 `useLocale` 中的 `setLocale`：内容会随语言环境更新。
 
 创建一个用于切换语言的组件：
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-将 `LocalizeHrefPipe` 添加到组件的 `imports` 中，然后：
+将 `RouterLink`和 `LocalizeHrefPipe` 添加到组件的 `imports` 中，然后：
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 
 ### Git配置
 
-建议忽略由Intlayer生成的文件。这可以避免将它们提交到您的Git仓库。
+建议忽略 Intlayer 生成的文件。
 
 为此，您可以将以下说明添加到您的 `.gitignore` 文件中：
 
@@ -668,7 +668,7 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 
 ### VS Code 扩展
 
-为了提升您在Intlayer中的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+安装官方的 **Intlayer VS Code 扩展**：
 
 - [从VS Code应用市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 - 已翻译内容的**内联预览**。
 - 轻松创建和更新翻译的**快速操作**。
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展示例文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
 - [Intlayer VS Code 扩展示例文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
@@ -686,6 +688,8 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 ### 深入了解
 
 想要深入了解，您可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)外部化您的内容。
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -707,7 +711,7 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 </Question>
 <Question title="i18n 会给我的 Angular bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+与 Vite 和 Next.js 插件不同，Angular 构建器不会改写 `useIntlayer` 调用以按组件和语言环境加载词典，因此所有声明的语言环境都会随内容一起发布。设置 `build.purge: true` 可移除代码从不读取的字段。请参阅[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)、[Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -761,12 +765,12 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 </Question>
 <Question title="我是否需要为每种语言分别构建一个产物？">
 
-不需要。那是 `@angular/localize` 的模式。在 Intlayer 中，单次构建即可服务所有声明的语言环境，活动语言在运行时直接从 URL、Cookie 或 `Accept-Language` 请求头解析，并且仅下载当前渲染语言环境的内容。
+不需要。那是 `@angular/localize` 的模式。使用 Intlayer，单次构建即可服务所有声明的语言环境，当前语言在运行时根据 URL、Cookie 或 `Accept-Language` 请求头解析。
 
 </Question>
 <Question title="如何在运行时切换语言？">
 
-第 7 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
+第 7 步和第 8 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
 
 </Question>
 <Question title="如何使用 AI 自动翻译 Angular 应用？">

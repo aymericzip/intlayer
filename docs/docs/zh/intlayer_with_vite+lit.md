@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Lit i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Lit 应用中配置 Intlayer：通过响应式控制器翻译 Web Components，语言切换器和类型化内容。"
@@ -67,27 +67,27 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `lit-localize` 或 `i18next` 等主要解决方案相比，Intlayer 是一个具有集成优化的解决方案，例如：
+Intlayer 与 `lit-localize`、`i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="全照明覆盖">
 
-Intlayer 经过优化，可与 Lit 完美配合，提供 **Web 组件级内容范围**、**TypeScript 支持**以及扩展国际化 (i18n) 所需的所有功能。
+**按 Web Component 划分的内容**、**TypeScript 支持**，以及在 Lit 应用中扩展国际化 (i18n) 所需的功能。
 
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。
 
 </Accordion>
 <Accordion header="可维护性">
 
-将应用程序内容与组件就近维护在相应作用域内，**极大提升了大体量应用的可维护性**。您可以直接复制或删除单个功能目录，而无需承担检查整个全局内容代码库的认知负担。此外，Intlayer 提供 **完整的 TypeScript 类型支持**，确保内容的准确性与安全性。
+每个功能的内容都放在自己的文件夹中。复制或删除该文件夹，翻译也会随之变动。内容带有类型：错误的键会显示为类型错误。
 
 </Accordion>
 <Accordion header="AI Agent 支持">
 
-内容就近组织 (Co-location) **显著减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套完整工具链，例如用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI 智能体的开发体验 (DX) 更加流畅丝滑。
+Agent 可以在同一处找到组件及其文本，因此需要的上下文更少。CLI 会检查缺失的翻译，以下工具则为 Agent 提供文档和命令：
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -96,19 +96,19 @@ Intlayer 经过优化，可与 Lit 完美配合，提供 **Web 组件级内容�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="性能表现 (Performance)">
 
-将大型 JSON 文件全局挂载到各个组件容易导致渲染性能下降与响应迟滞。Intlayer 会在构建阶段自动优化内容加载。
+将大型 JSON 文件连接到组件可能会拖慢加载和重新渲染。Intlayer 在构建时就准备好内容。
 
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
 
-Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
+翻译人员和文案人员可以在可自行托管的可视化编辑器或 Intlayer Studio 中编辑文本。内容可以存储在您的仓库中、远程，或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -185,21 +185,22 @@ bun add vite-intlayer --dev
 ```
 
 - **intlayer**
+  核心包，提供国际化工具，用于配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、代码转换和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
 
   核心包，为配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、转译和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)提供国际化工具。
 
 - **lit-intlayer**
-  将 Intlayer 与 Lit 应用集成的包。它提供了基于 `ReactiveController` 的 Controller / Hook（`useIntlayer`、`useLocale` 等），使得 LitElement 在区域设置变化时自动重新渲染。
+  将 Intlayer 集成到 Lit：`useIntlayer(key).observe(this)` 和 `useLocale(this)` 会注册一个 `ReactiveController`，因此区域设置变化时 LitElement 会重新渲染。
 
 - **vite-intlayer**
-  包含用于将 Intlayer 与 [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Vite 插件，以及用于检测用户首选区域设置、管理 cookie 和处理 URL 重定向的中间件。
+  包含用于将 Intlayer 与 [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Vite 插件，以及用于检测用户首选语言环境、管理 cookie 和处理 URL 重定向的中间件。
 
 </Step>
 <Step number={3} title="配置你的项目">
 
 ### 架构
 
-在此架构中，`lit-intlayer` 提供自定义元素集成和响应式控制器，以管理 Web Components 内的翻译。内容声明文件与元素一起存放在 `src/` 中。
+`lit-intlayer` 提供响应式控制器，用于管理 Web Components 内的翻译。内容声明位于 `src/` 中，与元素放在一起。
 
 ```bash
 .
@@ -218,7 +219,7 @@ bun add vite-intlayer --dev
 
 ### 配置
 
-创建一个配置文件来配置应用的语言：
+创建一个配置文件以配置应用的语言：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -238,7 +239,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> 通过此配置文件，你可以设置本地化 URL、中间件重定向、cookie 名称、内容声明的位置和扩展名、在控制台禁用 Intlayer 日志等。有关可用参数的完整列表，请参阅[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> 通过此配置文件，你可以设置本地化 URL、中间件重定向、cookie 名称、内容声明的位置和扩展名、禁用控制台中的 Intlayer 日志等。有关可用参数的完整列表，请参考 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -263,12 +264,12 @@ export default defineConfig({
 });
 ```
 
-> `intlayer()` Vite 插件用于将 Intlayer 与 Vite 集成。它确保构建内容声明文件，并在开发模式下监视它们。它在 Vite 应用中定义 Intlayer 环境变量。此外，它提供别名以优化性能。
+> `intlayer()` Vite 插件用于将 Intlayer 与 Vite 集成。它确保内容声明文件的构建，并在开发模式下监视它们。它在 Vite 应用中定义 Intlayer 环境变量。此外，它提供别名以优化性能。
 
 </Step>
 <Step number={5} title="在入口点引导 Intlayer">
 
-在注册任何自定义元素**之前**调用 `installIntlayer()`，以便在第一个元素连接时全局区域设置单例已就绪。
+在自定义元素注册**之前**调用 `installIntlayer()`，这样第一个元素连接时区域设置已就绪。静态 import 会先执行，因此使用 `await import()`。
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
 import { installIntlayer } from "lit-intlayer";
@@ -277,27 +278,28 @@ import { installIntlayer } from "lit-intlayer";
 installIntlayer();
 
 // 导入并注册你的自定义元素。
-import "./my-element.js";
+await import("./my-element.js");
 ```
 
-如果你还使用 `md()` 内容声明（Markdown），也要安装 markdown 渲染器：
+如需为 `md()` 内容（Markdown）设置选项或自定义组件，请同时安装 markdown 渲染器：
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "lit-intlayer";
+import { installIntlayer } from "lit-intlayer";
+import { installIntlayerMarkdown } from "lit-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
 
-import "./my-element.js";
+await import("./my-element.js");
 ```
 
 </Step>
 <Step number={6} title="声明你的内容">
 
-创建并管理你的内容声明以存储翻译：
+创建并管理内容声明以存储翻译：
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
+import { insert, t, type Dictionary } from "intlayer";
 
 const appContent = {
   key: "app",
@@ -317,12 +319,14 @@ const appContent = {
       es: "Logo Lit",
     }),
 
-    count: t({
-      zh: "计数为 {{count}}",
-      en: "count is {{count}}",
-      fr: "le compte est {{count}}",
-      es: "el recuento es {{count}}",
-    }),
+    count: insert(
+      t({
+        zh: "计数为 {{count}}",
+        en: "count is {{count}}",
+        fr: "le compte est {{count}}",
+        es: "el recuento es {{count}}",
+      })
+    ),
 
     readTheDocs: t({
       zh: "点击 Vite 和 Lit 标志了解更多",
@@ -359,11 +363,13 @@ export default appContent;
       }
     },
     "count": {
-      "$t": {
-        "zh": "计数为 {{count}}",
-        "en": "count is {{count}}",
-        "fr": "le compte est {{count}}",
-        "es": "el recuento es {{count}}"
+      "$insert": {
+        "$t": {
+          "zh": "计数为 {{count}}",
+          "en": "count is {{count}}",
+          "fr": "le compte est {{count}}",
+          "es": "el recuento es {{count}}"
+        }
       }
     },
     "readTheDocs": {
@@ -380,14 +386,14 @@ export default appContent;
 
 > 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 >
-> 有关更多详细信息，请参阅[内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
+> 有关更多详细信息，请参考 [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
 <Step number={7} title="在 LitElement 中使用 Intlayer">
 
-在 `LitElement` 中使用 `useIntlayer`。它返回一个 `ReactiveController` 代理，该代理在活动区域设置更改时自动触发重新渲染 - 无需额外设置。
+在 `LitElement` 中调用 `useIntlayer` 并链式调用 `.observe(this)`：它会注册一个 `ReactiveController`，每次区域设置变化时重新渲染该元素。
 
 ```typescript fileName="src/my-element.ts" codeFormat="typescript"
 import { LitElement, html } from "lit";
@@ -422,7 +428,7 @@ export class MyElement extends LitElement {
 }
 ```
 
-> 当你需要在原生 HTML 属性中使用翻译字符串（例如 `alt`、`aria-label`、`title`）时，你可以通过多种方式使用翻译字符串：
+> 在原生 HTML 属性（例如 `alt`、`aria-label`、`title`）中，以下任一写法都能得到翻译后的字符串：
 >
 > ```typescript
 > html`<img alt=${content.viteLogo.value} />`;
@@ -516,18 +522,18 @@ export class MyElement extends LitElement {
 ```
 
 > [!TIP]
-> `String(content.editNote)` 在 `IntlayerNode` 上调用 `toString()`，它返回原始 Markdown 字符串。将其传递给 `compileMarkdown` 以获取 HTML 字符串，然后使用 Lit 的 `unsafeHTML` 指令进行渲染。
+> `String(content.editNote)` 返回原始 Markdown。将其传给 `compileMarkdown`，即可得到供 Lit 的 `unsafeHTML` 指令使用的 HTML 字符串。单独使用 `${content.editNote}` 也会渲染出 HTML。
 
 </Step>
 <Step number={10} title="为应用添加本地化路由" isOptional={true}>
 
-要为每种语言创建唯一的路由（对 SEO 有用），你可以使用客户端路由器以及 Intlayer 的 `localeMap` / `localeFlatMap` 帮助程序，以及用于服务器端区域设置检测的 `intlayerProxy` Vite 插件。
+如需为每种语言提供独立路由（有利于 SEO），可将客户端路由与 Intlayer 的 `localeMap` / `localeFlatMap` 辅助函数以及在服务器端检测区域设置的 `intlayerProxy` Vite 插件结合使用。
 
 首先，在 Vite 配置中添加 `intlayerProxy`：
 
 > 请注意，要在生产环境中使用 `intlayerProxy`，你需要将 `vite-intlayer` 从 `devDependencies` 移到 `dependencies`。
 
-> 从 Intlayer v9 开始，`intlayerProxy()` 直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项默认启用（默认为 `true`）。如下所示单独注册它现在是可选的，为了向后兼容性和需要控制插件顺序的设置而保留。设置 `routing.enableProxy: false` 以选择退出。请参阅 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 从 Intlayer v9 起，`intlayerProxy()` 已内置于 `intlayer()` 插件并默认启用。当未设置 `routing.enableProxy` 时（auto 模式），开发和预览服务器不会根据已存储的语言进行重定向。单独注册代理是可选的：保留它是为了向后兼容以及控制插件顺序。设置 `routing.enableProxy: false` 即可关闭。请参阅 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
@@ -549,12 +555,12 @@ export default defineConfig({
 </Step>
 <Step number={11} title="区域设置变化时更改 URL" isOptional={true}>
 
-要在区域设置更改时更新浏览器 URL，请使用 `useRewriteURL` 以及区域设置切换器：
+要在区域设置更改时更新浏览器 URL，请使用 `useRewriteURL` 以及区域设置切换器。它应用您的 `routing.rewrite` 规则，因此没有这些规则时不会执行任何操作。
 
 ```typescript fileName="src/locale-switcher.ts" codeFormat="typescript"
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
-import { getLocaleName, getLocalizedUrl } from "intlayer";
+import { getLocaleName } from "intlayer";
 import { useLocale, useRewriteURL } from "lit-intlayer";
 
 @customElement("locale-switcher")
@@ -598,12 +604,13 @@ import { useLocale } from "lit-intlayer";
 
 @customElement("my-element")
 export class MyElement extends LitElement {
-  private locale = useLocale(this, {
-    onLocaleChange: (loc) => {
-      document.documentElement.lang = loc;
-      document.documentElement.dir = getHTMLTextDir(loc);
-    },
-  });
+  private locale = useLocale(this);
+
+  // 在首次渲染以及每次区域设置变化后执行
+  override updated() {
+    document.documentElement.lang = this.locale.locale;
+    document.documentElement.dir = getHTMLTextDir(this.locale.locale);
+  }
 
   override render() {
     return html`<!-- 你的内容 -->`;
@@ -614,9 +621,9 @@ export class MyElement extends LitElement {
 </Step>
 <Step number={13} title="提取组件的内容" isOptional={true}>
 
-如果你有现有的 codebase，转换数千个文件可能很耗时。
+手动改造成千上万个现有文件很费时间。
 
-为了简化此过程，Intlayer 提供了[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) / [提取器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)来转换你的组件并提取内容。
+Intlayer 的[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) / [提取器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)会转换组件并提取其中的内容。
 
 - [编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [提取器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
@@ -787,7 +794,7 @@ Intlayer 提供 `generateSitemap` 与 `getMultilingualUrls`，可将面向爬虫
 
 Intlayer 的站点地图生成会尊重你的语言配置，并包含爬虫所需的元数据。
 
-> 生成的站点地图支持 `xhtml:link`（hreflang）。与只列出扁平 URL 不同，Intlayer 会在各语言版本之间建立双向关联（例如 `/about`、`/fr/about` 或 `/about?lang=fr`，取决于路由模式）。
+> 生成的站点地图支持 `xhtml:link`（hreflang）。与只列出扁平 URL 不同，Intlayer 会在各语言版本之间建立双向关联（例如 `/about`、`/fr/about` 或 `/about?locale=fr`，取决于路由模式）。
 
 #### Robots.txt
 
@@ -814,7 +821,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -828,7 +835,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -857,7 +864,7 @@ console.log("SEO files generated successfully.");
 
 ### 配置 TypeScript
 
-确保您的 TypeScript 配置包含自动生成的类型。
+引入生成的类型，即可为您的内容获得自动补全和类型错误提示。`intlayer init` 会自动完成此设置：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -872,11 +879,11 @@ console.log("SEO files generated successfully.");
 
 > Lit 的装饰器支持需要 `experimentalDecorators` 和 `useDefineForClassFields: false`。
 
+![翻译错误](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Git 配置
 
-建议忽略 Intlayer 生成的文件。这可以避免将它们提交到您的 Git 仓库。
-
-为此，您可以在 `.gitignore` 文件中添加以下说明：
+`.intlayer` 文件夹由您的内容文件生成，因此不要将其纳入 Git。`intlayer init` 会自动完成此设置：
 
 ```bash
 # 忽略 Intlayer 生成的文件
@@ -896,6 +903,8 @@ console.log("SEO files generated successfully.");
 - 翻译内容的**内联预览**。
 - 以方便地创建和更新翻译的**快速操作**。
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
@@ -903,6 +912,8 @@ console.log("SEO files generated successfully.");
 ### 深入了解
 
 要进一步深入，您可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外化您的内容。
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -927,7 +938,7 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Lit 生态：
 </Question>
 <Question title="i18n 会给我的 Lit bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)

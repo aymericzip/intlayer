@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 19 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Angular 19 với Angular CLI: nội dung có kiểu cạnh component, chuyển locale khi chạy và định tuyến bản địa hóa."
@@ -47,7 +47,7 @@ author: aymericzip
 
 ## Tại sao Intlayer thay thế các lựa chọn thay thế?
 
-So với các giải pháp chính như `ngx-translate` hay `angular-l10n`, Intlayer là giải pháp đi kèm với các tính năng tối ưu hóa tích hợp như:
+Intlayer khác `ngx-translate` và `angular-l10n` ở điểm nào:
 
 <AccordionGroup>
 <Accordion header="Bảo hiểm góc đầy đủ">
@@ -57,7 +57,7 @@ Intlayer được tối ưu hóa để hoạt động hoàn hảo với Angular 
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Nội dung được khai báo theo từng component thay vì trong một file JSON lớn cho mỗi ngôn ngữ, và bản build production loại bỏ mã của những loại node nội dung bạn không dùng.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
@@ -76,7 +76,7 @@ Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô h�
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch ở chế độ nền**.
+`intlayer fill` dịch nội dung còn thiếu, kể cả trong CI/CD, bằng LLM bạn chọn: bạn chỉ trả tiền cho nhà cung cấp AI của mình. Trình biên dịch trích xuất văn bản của các component, và Intlayer Studio dịch ở chế độ nền:
 
 - [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
@@ -161,7 +161,7 @@ Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có th�
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
-Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 4.
+Nếu bạn đã chạy `init`, các gói Intlayer và `intlayer.config.ts` đã sẵn sàng: kiểm tra các file được tạo, thêm các locale của bạn, cài đặt `@angular-builders/custom-webpack@19` (bước 2), rồi tiếp tục với bước 4.
 
 </Step>
 <Step number={2} title="Cài đặt các gói Intlayer">
@@ -203,7 +203,7 @@ bun add @angular-builders/custom-webpack@19 --dev
 
 ### Kiến trúc
 
-Trong kiến trúc này, `angular-intlayer` cung cấp `provideIntlayer()`, được đăng ký trong `src/app/app.config.ts` để mọi component đều có thể đọc nội dung của nó thông qua signal `useIntlayer`. Angular CLI được chuyển sang builder Webpack tùy chỉnh, và `webpack.config.ts` hợp nhất plugin Intlayer vào bản dựng để theo dõi và xây dựng lại các khai báo nội dung của bạn. Các khai báo nội dung được đặt cùng với các component trong `src/app/`.
+`provideIntlayer()`, được đăng ký trong `src/app/app.config.ts`, cho phép mọi component đọc nội dung của mình qua signal `useIntlayer`. Angular CLI chạy bằng builder Webpack tùy chỉnh, và `webpack.config.ts` gộp thêm plugin Intlayer, plugin này build và theo dõi các khai báo nội dung của bạn. Đặt chúng cạnh các component trong `src/app/`.
 
 ```bash
 .
@@ -251,7 +251,7 @@ export default config;
 </Step>
 <Step number={4} title="Tích hợp Intlayer vào cấu hình Angular của bạn">
 
-Để tích hợp Intlayer với Angular CLI, bạn cần sử dụng một trình xây dựng (builder) tùy chỉnh. Hướng dẫn này giả định bạn đang sử dụng Webpack (mặc định cho nhiều dự án Angular).
+Intlayer cần một builder tùy chỉnh trong Angular CLI. Hướng dẫn này chuyển CLI sang Webpack.
 
 Đầu tiên, sửa đổi tệp `angular.json` của bạn để sử dụng trình xây dựng Webpack tùy chỉnh. Cập nhật các cấu hình `build` và `serve`:
 
@@ -290,7 +290,7 @@ import { mergeConfig } from "angular-intlayer/webpack";
 export default mergeConfig({});
 ```
 
-> Hàm `mergeConfig` cấu hình Webpack với Intlayer. Nó chèn `IntlayerPlugin` (để xử lý các tệp khai báo nội dung) và thiết lập các biệt danh (aliases) để đạt hiệu suất tối ưu.
+> `mergeConfig` thêm `IntlayerPlugin`, plugin build và theo dõi các khai báo nội dung của bạn, cùng các alias để phân giải những từ điển được tạo ra.
 
 </Step>
 <Step number={5} title="Khai báo nội dung của bạn">
@@ -320,8 +320,8 @@ const appContent = {
     }),
     learnWithTutorials: t({
       en: "Learn with Tutorials",
-      fr: "Apprendre với các Tutoriels",
-      es: "Aprender với các Tutorios",
+      fr: "Apprendre avec les Tutoriels",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -397,7 +397,7 @@ Nội dung Intlayer được trả về dưới dạng một `Signal`, vì vậy
 </Step>
 <Step number={7} title="Thay đổi ngôn ngữ nội dung của bạn" isOptional={true}>
 
-Để thay đổi ngôn ngữ của nội dung, bạn có thể sử dụng hàm `setLocale` được cung cấp bởi hàm `useLocale`. Điều này cho phép bạn thiết lập ngôn ngữ của ứng dụng và cập nhật nội dung tương ứng.
+Để đổi ngôn ngữ, hãy gọi `setLocale` từ `useLocale`: nội dung cập nhật theo locale.
 
 Tạo một thành phần để chuyển đổi giữa các ngôn ngữ:
 
@@ -532,7 +532,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-Thêm `LocalizeHrefPipe` vào `imports` của component, rồi:
+Thêm `RouterLink` và `LocalizeHrefPipe` vào `imports` của component, rồi:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -613,7 +613,7 @@ Intlayer sử dụng tăng cường mô-đun (module augmentation) để tận d
 
 ### Cấu hình Git
 
-Khuyên dùng bỏ qua các tệp được tạo bởi Intlayer. Điều này giúp bạn tránh việc commit chúng vào kho lưu trữ Git của mình.
+Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer.
 
 Để thực hiện việc này, bạn có thể thêm các hướng dẫn sau vào tệp `.gitignore` của mình:
 
@@ -624,7 +624,7 @@ Khuyên dùng bỏ qua các tệp được tạo bởi Intlayer. Điều này gi
 
 ### Tiện ích mở rộng VS Code
 
-Để cải thiện trải nghiệm phát triển của bạn với Intlayer, bạn có thể cài đặt **Tiện ích mở rộng Intlayer cho VS Code** chính thức.
+Cài đặt **Intlayer VS Code Extension** chính thức:
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -635,6 +635,8 @@ Tiện ích mở rộng này cung cấp:
 - **Xem trước trực tiếp** nội dung đã dịch.
 - **Các hành động nhanh (Quick actions)** để dễ dàng tạo và cập nhật các bản dịch.
 
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, hãy tham khảo [tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
 
 - [tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
@@ -642,6 +644,8 @@ Tiện ích mở rộng này cung cấp:
 ### Đi xa hơn
 
 Để tìm hiểu thêm, bạn có thể triển khai [trình chỉnh sửa trực quan (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc xuất nội dung của bạn bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [trình chỉnh sửa trực quan (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -664,7 +668,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="i18n làm tăng kích thước bundle Angular của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Cấu hình Webpack không viết lại các lời gọi `useIntlayer` để tải một từ điển cho mỗi component và locale như các plugin Vite và Next.js, nên mọi locale đã khai báo đều được đóng gói cùng nội dung của bạn. Plugin Webpack cũng không áp dụng `build.purge`. Xem [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md), [tối ưu bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
@@ -713,7 +717,7 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Tôi có cần một bản build cho mỗi ngôn ngữ không?">
 
-Không. Đó là mô hình của `@angular/localize`, trong đó mỗi locale được biên dịch thành bundle riêng và triển khai riêng biệt. Với Intlayer, một bản build duy nhất phục vụ mọi locale đã khai báo, và ngôn ngữ đang hoạt động được xác định lúc runtime từ URL, cookie hoặc header `Accept-Language`.
+Không. Đó là mô hình của `@angular/localize`, trong đó mỗi locale được biên dịch thành một bundle riêng và triển khai riêng. Với Intlayer, một bản build duy nhất phục vụ mọi locale đã khai báo, và ngôn ngữ đang dùng được xác định lúc chạy từ URL (với các route bản địa hóa ở bước 8) hoặc từ locale lưu trong trình duyệt.
 
 </Question>
 <Question title="Intlayer có hỗ trợ Angular signals và standalone components không?">
@@ -723,12 +727,12 @@ Có. Nội dung được cung cấp thông qua signals, vì vậy template sẽ 
 </Question>
 <Question title="Làm cách nào để chuyển đổi ngôn ngữ lúc runtime?">
 
-Bước 7 đề cập đến điều này. `useLocale` cung cấp locale đang hoạt động, các locale đã khai báo và một setter lưu lại lựa chọn, còn `getLocalizedUrl` viết lại đường dẫn hiện tại để người dùng vẫn ở cùng route sau khi chuyển đổi.
+Bước 7 và 8 đề cập đến việc này. `useLocale` cung cấp locale đang hoạt động, các locale đã khai báo và một setter lưu lại lựa chọn, còn `getLocalizedUrl` viết lại đường dẫn hiện tại để người dùng vẫn ở cùng route sau khi chuyển đổi.
 
 </Question>
 <Question title="Nó có hoạt động với server side rendering của Angular Universal không?">
 
-Có. Locale được xác định trên server từ URL hoặc các header của request và được truyền cho provider, vì vậy HTML được render trên server đã ở đúng ngôn ngữ và client hydrate mà không cần chuyển đổi.
+Có. Với các route bản địa hóa ở bước 8, route guard đặt locale theo URL ngay cả trên server, nên HTML render phía server đã đúng ngôn ngữ. Nếu không có chúng, hãy truyền locale vào `provideIntlayer(locale)`, nếu không server sẽ render locale mặc định.
 
 </Question>
 <Question title="Làm cách nào tôi có thể dịch ứng dụng tự động bằng AI?">

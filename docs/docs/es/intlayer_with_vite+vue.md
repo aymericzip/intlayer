@@ -689,7 +689,7 @@ Paralelamente, también puede usar el `intlayerProxy` para agregar enrutamiento 
 
 > Tenga en cuenta que para usar `intlayerProxy` en producción, debe cambiar el paquete `vite-intlayer` de `devDependencies` a `dependencies`.
 
-> Desde Intlayer v9, `intlayerProxy()` está incluido directamente en el plugin `intlayer()` y habilitado por defecto a través de la opción `routing.enableProxy` (`true` por defecto). Registrarlo por separado como se muestra a continuación es ahora opcional, se mantiene para compatibilidad hacia atrás y para configuraciones que necesitan controlar el orden de los plugins. Establece `routing.enableProxy: false` para optar por no participar. Consulta las [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md).
+> Desde Intlayer v9, `intlayer()` incluye `intlayerProxy()`, controlado por `routing.enableProxy`. Sin definir (por defecto), funciona en modo auto: en los servidores de dev y preview el enrutamiento lo decide la URL, y en producción se comporta como `true`. Pon `false` para desactivarlo. Registrar el proxy por separado es opcional, por retrocompatibilidad y para ordenar los plugins. El ejemplo de abajo solo le pasa opciones, para ignorar las rutas `/api`. Consulta las [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md).
 
 - [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md)
 

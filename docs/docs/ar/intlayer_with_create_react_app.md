@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "i18n في Create React App: دليل الترجمة الكامل"
-description: "إعداد Intlayer في مشروع Create React App: محتوى مُنمَّط بجانب المكوّنات، ومبدّل لغة، وترجمات تُحمَّل حسب اللغة."
+description: "إعداد Intlayer في مشروع Create React App: محتوى مُنمَّط بجانب المكوّنات، ومبدّل لغة، ومسارات مترجمة."
 keywords:
   - التدويل
   - توثيق
@@ -55,12 +55,12 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="تغطية React كاملة">
 
-Intlayer مُحسَّن للعمل بشكل مثالي مع React من خلال توفير **نطاق محتوى على مستوى المكون**، و**الترجمات المحملة بطريقة كسولة**، وجميع الميزات المطلوبة لتوسيع التدويل (i18n).
+صُمّم Intlayer من أجل React، مع **محتوى محدد النطاق على مستوى المكوّن**، و**ترجمات تُحمَّل عند الحاجة (lazy loading)**، وكل ما يلزم لتوسيع التدويل (i18n).
 
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+حدّد نطاق المحتوى لكل مكوّن بدلاً من تحميل ملفات JSON ضخمة. مع `react-scripts-intlayer` تبقى كل القواميس ضمن الـ bundle: لتحميل ما تحتاجه الصفحة فقط يلزم استخدام [إضافات تحسين البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md).
 
 </Accordion>
 <Accordion header="قابلية الصيانة">
@@ -70,7 +70,7 @@ Intlayer مُحسَّن للعمل بشكل مثالي مع React من خلال 
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
 
-يؤدي وضع المحتوى إلى جانب المكونات (Co-location) إلى **تقليل السياق المطلوب** بواسطة نماذج اللغات الكبيرة (LLMs). كما يوفر Intlayer مجموعة أدوات متكاملة مثل **واجهة سطر الأوامر (CLI)** لفحص الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[مهارات الوكلاء (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لتوفير أفضل تجربة تطوير لوكلاء الذكاء الاصطناعي.
+وضع المحتوى بجوار المكوّنات **يقلل السياق** الذي تحتاجه النماذج اللغوية الكبيرة (LLM). يوفر Intlayer أيضاً أدوات لوكلاء الذكاء الاصطناعي: **CLI** لفحص الترجمات الناقصة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -91,7 +91,7 @@ Intlayer مُحسَّن للعمل بشكل مثالي مع React من خلال 
 </Accordion>
 <Accordion header="تمكين الفرق غير التقنية (Non-Developers)">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محررًا مرئيًا مستضافًا ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لإدارة المحتوى متعدد اللغات في **الوقت الفعلي**، مما يجعل التعاون مع المترجمين وكتاب المحتوى وأعضاء الفريق الآخرين سلسًا للغاية. يمكن تخزين المحتوى محليًا و/أو عن بعد.
+يمكن للمترجمين وكتّاب المحتوى وأعضاء الفريق إدارة المحتوى متعدد اللغات في **الوقت الفعلي** عبر **[المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) ذاتي الاستضافة** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)**. يمكن تخزين المحتوى محلياً أو عن بُعد أو كليهما.
 
 - [المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -137,7 +137,7 @@ bunx intlayer init --interactive
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
-إذا شغّلت `init`، فالخطوتان 2 و3 منجزتان: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 4.
+إذا شغّلت `init` فالخطوة 3 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`. لا يضيف `init` الحزمة `react-scripts-intlayer`: ثبّتها (الخطوة 2)، ثم تابع مع الخطوة 4.
 
 </Step>
 <Step number={2} title="تثبيت حزم Intlayer">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="دمج Intlayer في تكوين CRA الخاص بك">
 
-قم بتغيير السكربتات لاستخدام react-intlayer
+قم بتغيير السكربتات لاستخدام `react-scripts-intlayer`:
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ export default config;
   },
 ```
 
-> تعتمد سكربتات `react-scripts-intlayer` على [CRACO](https://craco.js.org/). يمكنك أيضًا تنفيذ إعدادك الخاص بناءً على مكون intlayer craco. [انظر المثال هنا](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> تعتمد سكربتات `react-scripts-intlayer` على [CRACO](https://craco.js.org/). يمكنك أيضًا تنفيذ إعدادك الخاص بناءً على مكون intlayer craco. [انظر المثال هنا](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="إعلان المحتوى الخاص بك">
@@ -333,7 +333,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       تغيير اللغة إلى الإنجليزية
     </button>
   );
@@ -356,15 +356,13 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> بشكل افتراضي، لا يتم تفضيل المسارات للغة الافتراضية. إذا كنت ترغب في تفضيل اللغة الافتراضية، يمكنك تعيين الخيار `routing.mode` إلى `'prefix-all'` في التكوين الخاص بك. راجع [توثيق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لمزيد من المعلومات.
+> بشكل افتراضي، لا تحمل اللغة الافتراضية بادئة. لإضافة بادئة لها أيضاً، اضبط `routing.mode` على `'prefix-all'` في إعداداتك. راجع [توثيق الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لمزيد من المعلومات.
 
 - [توثيق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 لإضافة التوجيه المحلي إلى تطبيقك، يمكنك إنشاء مكون `LocaleRouter` الذي يلتف حول مسارات التطبيق الخاصة بك ويتعامل مع التوجيه المستند إلى اللغة. فيما يلي مثال باستخدام [React Router](https://reactrouter.com/home):
 
-```tsx fileName="src/components/LocaleRouter.tsx"  codeFormat="typescript"
-// استيراد التبعيات والوظائف اللازمة
-tsx fileName="src/components/LocaleRouter.tsx"  codeFormat="typescript"
+```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // استيراد التبعيات والوظائف اللازمة
 import {
   type Locales,
@@ -413,7 +411,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // إعادة التوجيه إلى اللغة الافتراضية مع المسار المحدث
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // استبدال الإدخال الحالي في السجل بالإدخال الجديد
         />
       );
@@ -455,9 +453,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // نمط المسار لالتقاط اللغة (مثل /en/، /fr/) ومطابقة جميع المسارات اللاحقة
@@ -549,11 +545,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* اللغة في لغتها المحلية - مثال: Français */}
+              {/* اللغة في اللغة الحالية - مثال: Francés مع اللغة الحالية المحددة إلى Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* اللغة في اللغة الحالية - مثال: Francés مع اللغة الحالية المحددة إلى Locales.SPANISH */}
+              {/* اللغة في لغتها المحلية - مثال: Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -587,13 +583,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="تغيير سمات اللغة والاتجاه في HTML" isOptional={true}>
 
-عندما يدعم تطبيقك لغات متعددة، من الضروري تحديث سمات `lang` و`dir` في علامة `<html>` لتتوافق مع اللغة المحلية الحالية. يضمن ذلك:
+مع تعدد اللغات، يجب أن تطابق السمتان `lang` و`dir` في وسم `<html>` اللغة الحالية:
 
-- **إمكانية الوصول**: تعتمد قارئات الشاشة والتقنيات المساعدة على السمة الصحيحة `lang` لنطق وتفسير المحتوى بدقة.
-- **عرض النص**: تضمن خاصية `dir` (الاتجاه) عرض النص بالترتيب الصحيح (مثلًا من اليسار إلى اليمين للإنجليزية، ومن اليمين إلى اليسار للعربية أو العبرية)، وهو أمر ضروري لسهولة القراءة.
-- **تحسين محركات البحث (SEO)**: تستخدم محركات البحث خاصية `lang` لتحديد لغة الصفحة، مما يساعد في تقديم المحتوى المحلي المناسب في نتائج البحث.
-
-من خلال تحديث هذه السمات ديناميكيًا عند تغيير اللغة المحلية، تضمن تجربة متسقة وسهلة الوصول للمستخدمين عبر جميع اللغات المدعومة.
+- **إمكانية الوصول**: تعتمد قارئات الشاشة على `lang` لنطق المحتوى بشكل صحيح.
+- **عرض النص**: تحدد `dir` ترتيب القراءة (من اليسار إلى اليمين للإنجليزية، ومن اليمين إلى اليسار للعربية أو العبرية).
+- **SEO**: تستخدم محركات البحث `lang` لعرض الصفحة المترجمة الصحيحة في النتائج.
 
 ### تنفيذ الخطاف
 
@@ -601,7 +595,7 @@ const LocaleSwitcher: FC = () => {
 
 ```tsx fileName="src/hooks/useI18nHTMLAttributes.tsx" codeFormat={["typescript", "esm"]}
 import { useEffect } from "react";
-import { useLocale } from "react.intlayer";
+import { useLocale } from "react-intlayer";
 import { getHTMLTextDir } from "intlayer";
 
 /**
@@ -652,9 +646,9 @@ export default App;
 
 من خلال تطبيق هذه التغييرات، سيقوم تطبيقك بـ:
 
-- ضمان أن تعكس سمة **اللغة** (`lang`) اللغة الحالية بشكل صحيح، وهو أمر مهم لتحسين محركات البحث وسلوك المتصفح.
-- ضبط **اتجاه النص** (`dir`) وفقًا للغة، مما يعزز قابلية القراءة وسهولة الاستخدام للغات ذات اتجاهات قراءة مختلفة.
-- توفير تجربة أكثر **وصولًا**، حيث تعتمد تقنيات المساعدة على هذه السمات لتعمل بشكل مثالي.
+- يبقي سمة **اللغة** (`lang`) متوافقة مع اللغة الحالية، لأجل SEO وسلوك المتصفح.
+- يضبط **اتجاه النص** (`dir`) حسب ترتيب القراءة في اللغة.
+- يبقى **متاحاً للجميع**، لأن التقنيات المساعدة تعتمد على هاتين السمتين.
 </Step>
 
 <Step number={11} title="إنشاء مكون رابط محلي" isOptional={true}>
@@ -809,6 +803,8 @@ module.exports = {
 
 - [توثيق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### التوسع أكثر
 
 للتوسع أكثر، يمكنك تنفيذ [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو إخراج المحتوى الخاص بك باستخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
@@ -816,17 +812,19 @@ module.exports = {
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## الأسئلة الشائعة
 
 <FAQ>
 
 <Question title="ما هي الحلول المختلفة المتاحة لتدويل مشروع Create React App؟">
 
-- **`react-i18next` / `i18next`**: فضاءات أسماء JSON في وقت التشغيل.
-- **`react-intl`** و **`Lingui`**: حلول معتمدة على ICU.
-- **`Intlayer`**: ترجمة وقت البناء عبر `react-scripts-intlayer`، أنواع TypeScript صارمة، ترجمة بالذكاء الاصطناعي، ومحرر مرئي.
+- **`react-i18next` / `i18next`**: الأكثر انتشاراً، مع namespaces بصيغة JSON تُحمَّل أثناء التشغيل.
+- **`react-intl`** و**`Lingui`**: صيغة رسائل ICU، وتعتمد على الاستخراج.
+- **`Intlayer`**: الحل الأكثر تقدماً. محتوى يُعلَن في أي مكان من قاعدة الكود ([بجوار كل مكوّن أو مركزياً](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md))، يُجمَّع وقت البناء عبر `react-scripts-intlayer`، بأنواع كاملة، مع ترجمة بالذكاء الاصطناعي ومحرر مرئي وIntlayer Studio.
 
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
+يغلّف Create React App إعدادات webpack الخاصة به، لذا يتم الدمج عبر `react-scripts-intlayer`، البديل المباشر لـ `react-scripts`، وليس عبر إضافة تسجّلها بنفسك. راجع [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md) و[اختبار الأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 - [اختبار أداء مكتبات i18n: الحزمة والأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md)
@@ -834,7 +832,7 @@ module.exports = {
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة React لدي؟">
 
-أقل بكثير من الحلول القائمة على فضاءات الأسماء، لأن الصفحة لا تُحمل أبدًا كتالوجًا لا تعرضه. يستبدل مترجم وقت البناء استدعاءات `useIntlayer` بإدخالات القاموس الدقيقة التي يستخدمها المكون، وتفصل [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) الباقي حسب اللغة، مما يقلل الحزمة بنسبة تصل إلى 50%. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و [المقارنة المعيارية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
+مع الإعداد أعلاه، يقرأ كل استدعاء لـ `useIntlayer` من entry واحدة تحتوي على جميع قواميسك. تحذف إضافة webpack فقط الكود الخاص بأنواع المحتوى التي لا تستخدمها. أما إعادة كتابة هذه الاستدعاءات، وإزالة المفاتيح غير المستخدمة، وتقسيم المحتوى حسب اللغة عبر [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) فتتطلب `@intlayer/babel`، ولا تسجّلها `react-scripts-intlayer`. راجع [تحسين الـ bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و[اختبار الأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
@@ -863,11 +861,11 @@ module.exports = {
 
 لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا.
 
-لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
+لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح كود JSX و TSX و Vue و Svelte عند كل تغيير، وينشئ القواميس ويزامنها عبر استبدال الوحدات الساخن (HMR)، بحيث لا توجد مفاتيح للحفاظ عليها يدويًا على الإطلاق. لا تسجّل `react-scripts-intlayer` المُجمِّع، لذا استخدم `extract` مع هذا الإعداد.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 
-هناك حدان يجدر معرفتهما قبل تشغيل المترجم. إنه يعمل عن طريق التحليل الثابت، وبالتالي فإن السلاسل التي تظهر فقط في وقت التشغيل، مثل رموز أخطاء API أو حقول نظام إدارة المحتوى، تظل بعيدة عن متناوله. كما يتعين عليه التمييز بين النصوص الموجهة للمستخدم ومنطق التطبيق مثل `className="active"` أو رمز الحالة، الأمر الذي يتطلب بعض الملاحظات التوضيحية في قاعدة التعليمات البرمجية الكبيرة. يتجنب [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) كلا الأمرين من خلال إبقائك متحكمًا في العملية.
+للمُجمِّع حدّان. فهو يعتمد على التحليل الساكن، لذا تبقى السلاسل الموجودة أثناء التشغيل فقط (رموز أخطاء API، حقول CMS) خارج متناوله. كما تحتاج قاعدة الكود الكبيرة إلى بعض التعليقات التوضيحية للتمييز بين النص الموجه للمستخدم والمنطق مثل `className="active"` أو رمز الحالة. يتجنب [أمر extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) الأمرين لأنك تبقى متحكماً في العملية.
 
 - [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 
@@ -885,14 +883,14 @@ module.exports = {
 </Question>
 <Question title="لم يعد Create React App مدعومًا. هل يجب أن أنتقل إلى Vite أولاً؟">
 
-إذا كان الترحيل مخططًا له بالفعل، فافعل ذلك أولاً واتبع [دليل Vite و React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md). إذا لم يكن الأمر كذلك، فإن هذا الدليل يعمل بثبات وإعلانات المحتوى لا تتغير بين الإعدادات.
+إذا كنت تخطط للانتقال بالفعل، فقم به أولاً واتبع [دليل Vite و React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md): إضافة Vite هي المسار المدعوم بشكل أفضل وتمنحك إعادة بناء أسرع. وإن لم تكن مستعداً، فهذا الدليل يظل صالحاً، وإعلانات المحتوى لا تتغير بين الإعدادين، لذا فإن ترحيل البناء لاحقاً لا يعني إعادة كتابة i18n.
 
 - [دليل Vite و React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
 
 </Question>
 <Question title="كيف أقوم بإعداد التوجيه المترجم في Create React App؟">
 
-بالنسبة إلى React Router، راجع [دليل React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md). بالنسبة للتطبيقات التي لا تحتوي على موجه، اضبط `routing.mode` على `"no-prefix"` أو `"search-params"`.
+تغطي الخطوتان 8 و9 المسارات المترجمة وإعادة كتابة عنوان URL عند تغيير اللغة. إذا لم ترغب في وجود اللغة في المسار، فاضبط `routing.mode` على `"no-prefix"` أو `"search-params"`، وعندها تُحدَّد اللغة من cookie أو من معامل استعلام. راجع [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [تدويل TanStack Start - الدليل الكامل لترجمة تطبيقك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md)
 - [دليل React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md)

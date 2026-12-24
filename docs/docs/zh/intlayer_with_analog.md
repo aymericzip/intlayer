@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Analog i18n - 翻译你的应用的完整指南"
 description: "在 Analog 中配置 Intlayer：按组件的类型化内容、语言检测与切换，以及基于 Vite 的 Angular 本地化路由。"
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与“ngx-translate”或“angular-l10n”等主要解决方案相比，Intlayer 是一个具有集成优化的解决方案，例如：
+Intlayer 与 `ngx-translate` 和 `angular-l10n` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的模拟覆盖">
@@ -73,7 +73,7 @@ Intlayer 经过优化，可与 Analog 完美配合，提供**多语言路由**�
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+内容按组件声明，而不是每种语言一个庞大的 JSON 文件，并且 `build.purge` 会从生产构建中移除代码从不读取的字段。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -92,7 +92,7 @@ Intlayer 经过优化，可与 Analog 完美配合，提供**多语言路由**�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ Intlayer 内容作为 `Signal` 返回，所以你通过调用信号来访问值�
 </Step>
 <Step number={7} title="更改你的内容的语言" isOptional={true}>
 
-要更改内容的语言，你可以使用由 `useLocale` 函数提供的 `setLocale` 函数。这允许你设置应用的语言环境并相应地更新内容。
+要切换语言，请调用 `useLocale` 中的 `setLocale`：内容会随语言环境更新。
 
 创建一个用于切换语言的组件：
 
@@ -433,7 +433,7 @@ Intlayer 使用模块扩充 (module augmentation) 来利用 TypeScript 的优势
 
 ### Git 配置
 
-建议忽略 Intlayer 生成的文件。这可以避免将它们提交到您的 Git 仓库。
+建议忽略 Intlayer 生成的文件。
 
 为此，您可以将以下指令添加到 `.gitignore` 文件中：
 
@@ -444,7 +444,7 @@ Intlayer 使用模块扩充 (module augmentation) 来利用 TypeScript 的优势
 
 ### VS Code 扩展
 
-为了提升您的 Intlayer 开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+安装官方的 **Intlayer VS Code 扩展**：
 
 - [从 VS Code 市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ Intlayer 使用模块扩充 (module augmentation) 来利用 TypeScript 的优势
 - 翻译内容的**内联预览**。
 - 轻松创建和更新翻译的**快速操作**。
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 有关如何使用该扩展的更多详细信息，请参考 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
@@ -462,6 +464,8 @@ Intlayer 使用模块扩充 (module augmentation) 来利用 TypeScript 的优势
 ### 进一步探索
 
 要进一步探索，你可以实现 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外部化你的内容。
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -486,7 +490,7 @@ Analog 是基于 Vite 构建的 Angular 元框架，因此它继承了 Angular �
 </Question>
 <Question title="i18n 会给我的 Analog bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。服务端渲染的标记在服务端直接解析内容，构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+比基于命名空间的方案小得多：页面绝不会下载它不渲染的目录，服务器渲染的标记在服务器上解析内容。构建时，Vite 插件会改写 `useIntlayer` 调用，只导入组件用到的字典；`build.purge: true` 会移除代码从不读取的字段。使用 `importMode: 'dynamic'` 时，每个语言单独加载，[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)也是如此。参见 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -535,7 +539,7 @@ Analog 是基于 Vite 构建的 Angular 元框架，因此它继承了 Angular �
 </Question>
 <Question title="我是否需要为每种语言分别构建一个产物？">
 
-不需要。那是 `@angular/localize` 的模式，即每个语言环境都被编译为独立 bundle 并单独部署。而在 Intlayer 中，单次构建即可支持所有声明的语言环境，活动语言在运行时直接从 URL、Cookie 或 `Accept-Language` 请求头中解析。
+不需要。那是 `@angular/localize` 的模式：每个语言编译并部署一个 bundle。使用 Intlayer，一次构建即可服务所有声明的语言。语言在运行时根据已保存的 cookie 或你传给 `setLocale` 的语言确定。在 Vite 开发服务器上，Intlayer 代理还会读取 URL 和 `Accept-Language` 请求头。
 
 </Question>
 <Question title="Intlayer 是否支持 Angular signals 和独立组件 (standalone components)？">
@@ -550,7 +554,7 @@ Analog 是基于 Vite 构建的 Angular 元框架，因此它继承了 Angular �
 </Question>
 <Question title="它是否适用于 Analog 服务端渲染 (SSR) 和 Vite？">
 
-是的。`intlayer()` Vite 插件负责编译内容并在开发期间进行监听，语言环境在服务端直接解析，因此首次 HTML 响应就已经对应了正确的语言。预渲染路由则在构建时解析内容。
+是的。`intlayer()` Vite 插件会编译你的内容，并在开发时监听变化。要让首个 HTML 响应就是正确的语言，请在服务器渲染期间把路由的语言传给 `setLocale`：每次渲染都有自己的语言状态。预渲染的路由在构建时解析内容。
 
 </Question>
 <Question title="如何使用 AI 自动翻译应用？">

@@ -44,27 +44,27 @@ Consulta [Application Template](https://github.com/aymericzip/intlayer-lynx-temp
 
 ## Perché Intlayer rispetto alle alternative?
 
-Rispetto alle soluzioni principali come `react-native-localize` o `i18next`, Intlayer è una soluzione dotata di ottimizzazioni integrate come:
+Cosa fa Intlayer in modo diverso da `react-native-localize` e `i18next`:
 
 <AccordionGroup>
 <Accordion header="Copertura completa Lynx">
 
-Intlayer è ottimizzato per funzionare perfettamente con Lynx e React offrendo **ambito del contenuto a livello di componente**, **supporto TypeScript** e tutte le funzionalità necessarie per scalare l'internazionalizzazione (i18n).
+**Contenuti dichiarati per componente**, **supporto TypeScript** e tutto ciò che serve per far crescere l'internazionalizzazione (i18n) di app Lynx e React.
 
 </Accordion>
 <Accordion header="Dimensione del bundle">
 
-Invece di caricare enormi file JSON nelle tue pagine, carica solo il contenuto necessario. Intlayer aiuta a **ridurre le dimensioni del bundle e della pagina fino al 50%**.
+In fase di build, il plugin Lynx rimuove dal tuo bundle il codice Intlayer che i tuoi contenuti e la tua configurazione non usano.
 
 </Accordion>
 <Accordion header="Manutenibilità">
 
-L'ambito del contenuto dell'applicazione **facilita la manutenzione** per applicazioni su larga scala. Puoi duplicare o eliminare una singola cartella di funzionalità senza l'onere mentale di rivedere l'intera codebase dei contenuti. Inoltre, Intlayer è **completamente tipizzato (fully typed)** per garantire l'accuratezza dei tuoi contenuti.
+Ogni funzionalità tiene il proprio contenuto nella propria cartella. Duplica o elimina la cartella, e le traduzioni la seguono. Il contenuto è tipizzato: una chiave sbagliata appare come errore di tipo.
 
 </Accordion>
 <Accordion header="Agente IA">
 
-La co-localizzazione dei contenuti **riduce il contesto necessario** dai Large Language Models (LLM). Intlayer viene fornito anche con una suite di strumenti, come una **CLI** per verificare le traduzioni mancanti,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md)** e **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/agent_skills.md)**, per rendere l'esperienza dello sviluppatore (DX) ancora più fluida per gli agenti IA.
+Il tuo agente trova un componente e il suo testo uno accanto all'altro, quindi gli serve meno contesto. La CLI rileva le traduzioni mancanti, e questi strumenti danno all'agente la documentazione e i comandi:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md)
@@ -73,22 +73,24 @@ La co-localizzazione dei contenuti **riduce il contesto necessario** dai Large L
 </Accordion>
 <Accordion header="Automazione">
 
-Utilizza l'automazione per tradurre nella tua pipeline CI/CD utilizzando il LLM di tua scelta al costo del tuo provider di intelligenza artificiale. Intlayer offre anche un **compilatore** per automatizzare l'estrazione dei contenuti, nonché un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) per aiutare a **tradurre in background**.
+`intlayer fill` traduce il contenuto mancante, anche nella tua CI/CD, con l'LLM che preferisci: paghi solo il tuo provider di IA. Intlayer offre anche un **compilatore** per automatizzare l'estrazione dei contenuti, e Intlayer Studio traduce in background:
 
 - [piattaforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Prestazione">
 
-La connessione di enormi file JSON ai componenti può portare a problemi di prestazioni e reattività. Intlayer ottimizza il caricamento dei contenuti in fase di compilazione.
+File JSON di grandi dimensioni collegati ai componenti possono rallentare il caricamento e i re-render. Intlayer prepara il contenuto in fase di build.
 
 </Accordion>
 <Accordion header="Scalabilità con nessuno sviluppatore">
 
-Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)** self-hosted e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)** per aiutarti gestisci i tuoi contenuti multilingue in **tempo reale**, semplificando la collaborazione con traduttori, copywriter e altri membri del team. I contenuti possono essere archiviati localmente e/o in remoto.
+Traduttori e copywriter modificano il testo nell'editor visuale, che puoi ospitare tu stesso, o in Intlayer Studio. Il contenuto può stare nel tuo repository, in remoto o in entrambi. Possono collaborare in tempo reale con gli altri membri del team.
 
 - [editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
+
+![Editor visuale: un testo selezionato nell'app, con i suoi valori in inglese, francese e spagnolo in un pannello laterale](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
@@ -116,7 +118,7 @@ bunx intlayer init --interactive
 
 Rileva il tuo framework e il tuo package manager, poi:
 
-- installa i pacchetti Intlayer per il tuo stack
+- installa il pacchetto principale `intlayer`
 - crea il file di configurazione `intlayer.config.ts`
 - aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
 - registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
@@ -129,7 +131,7 @@ Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza ris
 
 - [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
 
-Se hai eseguito `init`, i passi 2 e 3 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 4.
+Se hai eseguito `init`, il passo 3 è già fatto: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`. `init` non installa `react-intlayer` né `lynx-intlayer`, quindi prosegui con il passo 2.
 
 </Step>
 <Step number={2} title="Installare i pacchetti Intlayer">
@@ -166,7 +168,7 @@ bun add intlayer react-intlayer lynx-intlayer
 </Step>
 <Step number={3} title="Crea una Configurazione Intlayer">
 
-Nella radice del tuo progetto (o in qualsiasi posizione comoda), crea un file di **configurazione Intlayer**. Potrebbe apparire così:
+Crea un file di **configurazione Intlayer** nella radice del progetto (o dove ti è più comodo):
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -213,9 +215,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Aggiungi il provider Intlayer">
 
-Per mantenere sincronizzata la lingua dell'utente in tutta l'applicazione, devi avvolgere il tuo componente radice con il componente `IntlayerProvider` di `react-intlayer`.
-
-Inoltre, devi aggiungere il file della funzione `intlayerPolyfill` per garantire che Intlayer funzioni correttamente.
+Avvolgi il componente radice con l'`IntlayerProvider` di `react-intlayer` per mantenere la lingua sincronizzata in tutta l'app, e chiama `intlayerPolyfill()` perché Intlayer funzioni in Lynx:
 
 ```tsx fileName="src/index.tsx"
 import { root } from "@lynx-js/react";
@@ -250,7 +250,6 @@ Crea file di **dichiarazione dei contenuti** ovunque nel tuo progetto (comunemen
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -368,6 +367,7 @@ export const App = () => {
   const [alterLogo, setAlterLogo] = useState(false);
   const { title, subtitle, description, hint } = useIntlayer("app");
   const onTap = useCallback(() => {
+    "background only";
     // solo sfondo
     setAlterLogo(!alterLogo);
   }, [alterLogo]);
@@ -404,7 +404,7 @@ export const App = () => {
 };
 ```
 
-> Quando utilizzi `content.someKey` in proprietà basate su stringhe (ad esempio, il `title` di un pulsante o il `children` di un componente `Text`), **chiama `content.someKey.value`** per ottenere la stringa effettiva.
+> `<text>` mostra il contenuto così com'è. Le props che accettano solo una stringa, come `accessibility-label`, richiedono `.value`, per esempio `accessibility-label={title.value}`.
 
 </Step>
 <Step number={8} title="Cambia la Lingua dell'App">
@@ -476,9 +476,11 @@ Questo abilita funzionalità come:
 - **Autocompletamento** per le chiavi del tuo dizionario.
 - **Controllo dei tipi** che avvisa se accedi a una chiave inesistente o se il tipo non corrisponde.
 
+![Errore TypeScript in home.content.ts: manca la traduzione en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ## Configurazione Git
 
-Per evitare di committare file auto-generati da Intlayer, aggiungi quanto segue al tuo `.gitignore`:
+La cartella `.intlayer` è generata da Intlayer: tienila fuori da Git. Aggiungila al tuo `.gitignore`:
 
 ```bash
 # Ignora i file generati da Intlayer
@@ -487,7 +489,7 @@ Per evitare di committare file auto-generati da Intlayer, aggiungi quanto segue 
 
 ### Estensione VS Code
 
-Per migliorare la tua esperienza di sviluppo con Intlayer, puoi installare la **Estensione ufficiale Intlayer per VS Code**.
+Installa l'estensione Intlayer per VS Code:
 
 - [Installa dal Marketplace di VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -497,6 +499,8 @@ Questa estensione fornisce:
 - **Rilevamento degli errori in tempo reale** per le traduzioni mancanti.
 - **Anteprime inline** del contenuto tradotto.
 - **Azioni rapide** per creare e aggiornare facilmente le traduzioni.
+
+![F12 su useIntlayer in Home.tsx apre il file di contenuto home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Per maggiori dettagli su come utilizzare l'estensione, consulta la [documentazione dell'estensione Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md).
 

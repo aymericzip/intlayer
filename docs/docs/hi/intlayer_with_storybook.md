@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Storybook में Intlayer सेट करें: बहुभाषी स्टोरी डेकोरेटर और लोकेल बदलना, आपके ऐप वाले ही टाइप्ड कंटेंट के साथ।"
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## विकल्पों पर इन्टलेयर क्यों?
 
-`स्टोरीबुक-रिएक्ट-आई18नेक्स्ट` या `आई18नेक्स्ट` जैसे मुख्य समाधानों की तुलना में, इंटलेयर एक ऐसा समाधान है जो एकीकृत अनुकूलन के साथ आता है जैसे:
+`storybook-react-i18next` या `i18next` की तुलना में, Intlayer में ये अनुकूलन पहले से शामिल हैं:
 
 <AccordionGroup>
 <Accordion header="पूर्ण स्टोरीबुक कवरेज">
 
-इंटरलेयर को **बहुभाषी स्टोरी डेकोरेटर**, **लोकेल स्विचिंग**, और आपके डिज़ाइन सिस्टम में अंतर्राष्ट्रीयकरण (i18n) को बढ़ाने के लिए आवश्यक सभी सुविधाओं की पेशकश करके स्टोरीबुक के साथ पूरी तरह से काम करने के लिए अनुकूलित किया गया है।
+**बहुभाषी स्टोरी डेकोरेटर**, **लोकेल स्विचिंग**, और पूरे डिज़ाइन सिस्टम में अंतर्राष्ट्रीयकरण (i18n) को बढ़ाने के लिए ज़रूरी सुविधाएँ।
 
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+पेज विशाल JSON फ़ाइलों के बजाय केवल ज़रूरी सामग्री लोड करते हैं, जिससे **बंडल और पेज आकार कम करने** में मदद मिलती है।
 
 </Accordion>
 <Accordion header="रखरखाव">
 
-आपके एप्लिकेशन की सामग्री का दायरा बड़े पैमाने के अनुप्रयोगों के लिए **रखरखाव की सुविधा प्रदान करता है**। आप अपने संपूर्ण सामग्री कोडबेस की समीक्षा करने के मानसिक बोझ के बिना किसी एक फीचर फ़ोल्डर की नकल कर सकते हैं या उसे हटा सकते हैं। इसके अतिरिक्त, आपकी सामग्री की सटीकता सुनिश्चित करने के लिए Intlayer **पूरी तरह से टाइप किया गया** है।
+सामग्री हर फीचर के दायरे में रहती है, जिससे बड़े एप्लिकेशन का **रखरखाव आसान** होता है: पूरे सामग्री कोडबेस की समीक्षा किए बिना फीचर फ़ोल्डर की नकल करें या उसे हटाएँ। सामग्री **पूरी तरह टाइप की गई** भी है।
 
 </Accordion>
 <Accordion header="AI Agent">
 
-सामग्री का सह-स्थानीकरण **बड़े भाषा मॉडल (एलएलएम) द्वारा आवश्यक संदर्भ को कम करता है**। इंटलेयर टूल के एक सूट के साथ भी आता है, जैसे **CLI** ताकि लापता अनुवादों का परीक्षण किया जा सके,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को और भी आसान बनाने के लिए।
+घटकों के पास रखी सामग्री किसी बड़े भाषा मॉडल (LLM) को **ज़रूरी संदर्भ घटाती है**। लापता अनुवादों की जाँच करने वाला **CLI**, साथ में **LSP**, **MCP** और **agent skills**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को आसान बनाते हैं।
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -67,33 +67,35 @@ author: aymericzip
 </Accordion>
 <Accordion header="स्वचालन">
 
-अपने एआई प्रदाता की कीमत पर अपनी पसंद के एलएलएम का उपयोग करके अपने सीआई/सीडी पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। इंटलेयर सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर** के साथ-साथ **पृष्ठभूमि में अनुवाद** में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+अपनी पसंद के LLM से, अपने AI प्रदाता की कीमत पर, CI/CD पाइपलाइन में अनुवाद करें। एक **कंपाइलर** सामग्री निष्कर्षण को स्वचालित करता है, और Intlayer Studio **पृष्ठभूमि में अनुवाद** करने में मदद करता है।
 
 - [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performance">
 
-बड़े पैमाने पर JSON फ़ाइलों को घटकों से जोड़ने से प्रदर्शन और प्रतिक्रियाशीलता संबंधी समस्याएं हो सकती हैं। इंटलेयर बिल्ड समय पर आपकी सामग्री लोडिंग को अनुकूलित करता है।
+घटकों से जुड़ी विशाल JSON फ़ाइलें प्रदर्शन और प्रतिक्रियाशीलता को नुकसान पहुँचा सकती हैं। Intlayer बिल्ड समय पर सामग्री लोडिंग को अनुकूलित करता है।
 
 </Accordion>
-<Accordion header="किसी भी देव के साथ स्केलिंग">
+<Accordion header="गैर-डेवलपर्स के साथ स्केलिंग">
 
-सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और एक **[पूर्ण] प्रदान करता है सीएमएस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
+**स्व-होस्टेड विज़ुअल एडिटर** और **Intlayer Studio** से अनुवादक, कॉपीराइटर और टीम के सदस्य आपके साथ बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित कर सकते हैं। सामग्री स्थानीय और/या दूरस्थ रूप से संग्रहीत की जा सकती है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## Storybook के साथ Intlayer का उपयोग क्यों करें?
 
-Storybook UI घटकों को अलग से विकसित करने और प्रलेखित करने के लिए उद्योग-मानक उपकरण है। इसे Intlayer के साथ जोड़ने से आपको ये सुविधाएं मिलती हैं:
+Storybook का उपयोग UI घटकों को अलग से विकसित और प्रलेखित करने के लिए होता है। Intlayer के साथ आप:
 
-- **प्रत्येक स्थानीय भाषा का पूर्वावलोकन करें** सीधे Storybook कैनवास के अंदर टूलबार स्विचर का उपयोग करके।
-- **छूटे हुए अनुवादों को पकड़ें** उत्पादन (production) तक पहुँचने से पहले।
-- **बहुभाषी घटकों को प्रलेखित करें** हार्ड-कोडेड स्ट्रिंग्स के बजाय वास्तविक, टाइप-सेफ सामग्री के साथ।
+- टूलबार स्विचर से कैनवास में **हर लोकेल का पूर्वावलोकन** कर सकते हैं।
+- प्रोडक्शन से पहले **छूटे हुए अनुवाद पकड़** सकते हैं।
+- हार्ड-कोडेड स्ट्रिंग्स के बजाय टाइप-सेफ सामग्री से **बहुभाषी घटक प्रलेखित** कर सकते हैं।
 
 ## चरण-दर-चरण सेटअप
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="Intlayer कॉन्फ़िगरेशन बनाएँ">
 
-अपने प्रोजेक्ट के रूट में (या अपने डिज़ाइन-सिस्टम पैकेज के अंदर) `intlayer.config.ts` बनाएँ:
+अपने प्रोजेक्ट (या डिज़ाइन-सिस्टम पैकेज) के रूट में `intlayer.config.ts` बनाएँ:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> विकल्पों की पूरी सूची के लिए [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+> सभी विकल्प कॉन्फ़िगरेशन संदर्भ में हैं।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Step>
 <Step number={3} title="Storybook में Vite प्लगइन जोड़ें">
 
-Storybook का `viteFinal` हुक आपको आंतरिक Vite कॉन्फ़िगरेशन को विस्तारित करने की अनुमति देता है। वहां `intlayer()` प्लगइन आयात करें और जोड़ें:
+`viteFinal` हुक के ज़रिए Storybook के Vite कॉन्फ़िगरेशन में `intlayer()` प्लगइन जोड़ें:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-`intlayer()` प्लगइन आपकी `*.content.ts` फ़ाइलों को देखता है और Storybook विकास के दौरान जब भी वे बदलते हैं, शब्दकोशों को स्वचालित रूप से फिर से बनाता है।
+`intlayer()` आपकी `*.content.ts` फ़ाइलों पर नज़र रखता है और उनके बदलने पर शब्दकोश फिर से बनाता है।
 
 </Step>
 <Step number={4} title="`IntlayerProvider` डेकोरेटर और एक स्थानीय टूलबार जोड़ें">
 
-Storybook की `preview` फ़ाइल प्रत्येक कहानी (story) को `IntlayerProvider` के साथ लपेटने और टूलबार में एक स्थानीय स्विचर को उजागर करने के लिए सही जगह है:
+`preview` फ़ाइल में हर कहानी को `IntlayerProvider` से लपेटें और टूलबार में लोकेल स्विचर जोड़ें:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="Storybook के Webpack को कॉन्फ़िगर करें">
 
-Webpack-आधारित Storybook सेटअप (जैसे `@storybook/react-webpack5`) के लिए, Intlayer उपनाम और लोडर जोड़ने के लिए `webpackFinal` के माध्यम से webpack कॉन्फ़िगरेशन का विस्तार करें:
+Webpack बिल्डर (जैसे `@storybook/react-webpack5`) के साथ, `webpackFinal` के ज़रिए Intlayer प्लगइन जोड़ें:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="`IntlayerProvider` डेकोरेटर और एक स्थानीय टूलबार जोड़ें">
 
-Vite सेटअप के समान - `.storybook/preview.tsx` में डेकोरेटर और वैश्विक स्थानीय प्रकार जोड़ें:
+वही डेकोरेटर और लोकेल ग्लोबल `.storybook/preview.tsx` में जोड़ें:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## सामग्री घोषित करना
 
-प्रत्येक घटक के बगल में एक `*.content.ts` फ़ाइल बनाएँ। Intlayer संकलन के दौरान इसे स्वचालित रूप से चुन लेता है।
+हर घटक के बगल में एक `*.content.ts` फ़ाइल बनाएँ। Intlayer उसे संकलन के समय पहचान लेता है।
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> अधिक सामग्री घोषणा प्रारूपों और सुविधाओं के लिए [सामग्री घोषणा प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) देखें।
+> बाकी प्रारूप और सुविधाएँ सामग्री घोषणा प्रलेखन में हैं।
 
 - [सामग्री घोषणा प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-`useIntlayer` निकटतम `IntlayerProvider` द्वारा प्रदान की गई वर्तमान स्थानीय भाषा के लिए संकलित शब्दकोश लौटाता है। Storybook टूलबार में स्थानीय भाषा बदलने से कहानी स्वचालित रूप से अद्यतन अनुवादों के साथ फिर से रेंडर हो जाती है।
+`useIntlayer` निकटतम `IntlayerProvider` के लोकेल का शब्दकोश लौटाता है। टूलबार में लोकेल बदलने पर कहानी उस अनुवाद के साथ फिर से रेंडर होती है।
 
 ## अंतर्राष्ट्रीयकृत घटकों के लिए कहानियाँ (Stories) लिखना
 
-`IntlayerProvider` डेकोरेटर के साथ, आपकी कहानियाँ पहले की तरह ही काम करती हैं। स्थानीय टूलबार पूरे कैनवास के लिए सक्रिय स्थानीय भाषा को नियंत्रित करता है:
+डेकोरेटर लग जाने के बाद कहानियों में कोई बदलाव नहीं चाहिए। टूलबार पूरे कैनवास का लोकेल तय करता है:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> प्रत्येक कहानी टूलबार से `locale` ग्लोबल को इनहेरिट करती है, इसलिए आप किसी भी कहानी कोड को बदले बिना प्रत्येक स्थानीय भाषा को सत्यापित कर सकते हैं।
+> कहानियाँ टूलबार का `locale` ग्लोबल इनहेरिट करती हैं, इसलिए आप कहानी कोड छुए बिना हर लोकेल जाँच सकते हैं।
 
 ## कहानियों में अनुवाद का परीक्षण करना
 
-यह सुनिश्चित करने के लिए Storybook के `play` फ़ंक्शंस का उपयोग करें कि किसी दिए गए स्थानीय भाषा के लिए सही अनुवादित पाठ रेंडर किया गया है:
+किसी दिए गए लोकेल के लिए रेंडर हुए अनूदित टेक्स्ट को जाँचने के लिए Storybook के `play` फ़ंक्शंस का उपयोग करें:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // सत्यापित करें कि बटन अक्षम नहीं है
     await expect(button).not.toBeDisabled();
     // कीबोर्ड पहुंच सत्यापित करें
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

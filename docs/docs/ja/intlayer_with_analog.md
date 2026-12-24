@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Analog i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Analog に Intlayer を導入：コンポーネント単位の型付きコンテンツ、ロケールの検出と切り替え、Vite を使った Angular のローカライズされたルート。"
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## なぜ他の選択肢ではなく Intlayer なのか？
 
-「ngx-translate」や「​​angular-l10n」などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
+Intlayer が `ngx-translate` や `angular-l10n` と異なる点：
 
 <AccordionGroup>
 <Accordion header="フルアナログカバレッジ">
@@ -73,7 +73,7 @@ Intlayer は、**多言語ルーティング**、**SSR サポート**、およ�
 </Accordion>
 <Accordion header="バンドルサイズ (Bundle Size)">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+コンテンツは言語ごとの巨大なJSONファイルではなくコンポーネントごとに宣言され、`build.purge`がコードで読み取られないフィールドを本番ビルドから削除します。
 
 </Accordion>
 <Accordion header="保守性">
@@ -92,7 +92,7 @@ Intlayer は、**多言語ルーティング**、**SSR サポート**、およ�
 </Accordion>
 <Accordion header="自動化">
 
-自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
+`intlayer fill` は、選んだ LLM で不足しているコンテンツを翻訳します。CI/CD でも使え、支払いは AI プロバイダーに対してのみです。コンパイラはコンポーネントのテキストを抽出し、Intlayer Studio はバックグラウンドで翻訳します：
 
 - [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ Intlayerのコンテンツは`Signal`として返されるため、シグナル�
 </Step>
 <Step number={7} title="コンテンツの言語を変更する" isOptional={true}>
 
-コンテンツの言語を変更するには、`useLocale`関数によって提供される`setLocale`関数を使用できます。これにより、アプリケーションのロケールを設定し、それに応じてコンテンツを更新できます。
+言語を切り替えるには、`useLocale`の`setLocale`を呼び出します。コンテンツはロケールに合わせて更新されます。
 
 言語を切り替えるためのコンポーネントを作成します：
 
@@ -433,7 +433,7 @@ TypeScriptの設定に自動生成された型が含まれていることを確�
 
 ### Gitの設定
 
-Intlayerによって生成されたファイルは無視することをお勧めします。これにより、Gitリポジトリへのコミットを避けることができます。
+Intlayerによって生成されたファイルを無視することをお勧めします。
 
 これを行うには、`.gitignore`ファイルに以下の指示を追加してください：
 
@@ -444,7 +444,7 @@ Intlayerによって生成されたファイルは無視することをお勧め
 
 ### VS Code拡張機能
 
-Intlayerでの開発体験を向上させるために、公式の**Intlayer VS Code Extension**をインストールできます。
+公式の**Intlayer VS Code拡張機能**をインストールします:
 
 - [VS Code Marketplaceからインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ Intlayerでの開発体験を向上させるために、公式の**Intlayer VS C
 - 翻訳されたコンテンツの**インラインプレビュー**。
 - 翻訳を簡単に作成・更新するための**クイックアクション**。
 
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 拡張機能の使用方法の詳細については、[Intlayer VS Code Extensionのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
 
 - [Intlayer VS Code Extensionのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
@@ -462,6 +464,8 @@ Intlayerでの開発体験を向上させるために、公式の**Intlayer VS C
 ### さらに進める
 
 さらに進めるために、[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装するか、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用してコンテンツを外部化することができます。
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
@@ -486,7 +490,7 @@ Angular固有のAPIについては、[Intlayerの利点](https://github.com/ayme
 </Question>
 <Question title="i18nはAnalogのバンドルサイズにどのくらい影響しますか？">
 
-名前空間ベースのセットアップよりもはるかに少ないです。なぜなら、ページはレンダリングしないカタログをダウンロードしないからです。サーバーレンダリングされたマークアップはサーバー上でコンテンツを解決し、ビルド時コンパイラは `useIntlayer` の呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーや未使用の言語は削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)が残りをロケールごとに分割します。一般的な代替案と比較して、Intlayerはbundleサイズとページサイズを最大50%削減します。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)および[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
+namespace ベースの構成よりずっと小さくなります。ページはレンダリングしないカタログをダウンロードすることがなく、サーバーレンダリングされたマークアップはサーバー上でコンテンツを解決します。ビルド時に Vite プラグインが `useIntlayer` の呼び出しを書き換え、コンポーネントが使う辞書だけをインポートします。`build.purge: true` はコードが一度も読まないフィールドを削除します。`importMode: 'dynamic'` では、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)も含め、各ロケールが個別に読み込まれます。[bundle の最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
@@ -535,7 +539,7 @@ Angular固有のAPIについては、[Intlayerの利点](https://github.com/ayme
 </Question>
 <Question title="言語ごとにビルドが必要ですか？">
 
-いいえ、必要ありません。それは `@angular/localize` のモデルであり、各ロケールが独自のbundleにコンパイルされ、個別にデプロイされます。Intlayerでは、単一のビルドで宣言されたすべてのロケールを提供し、アクティブな言語はURL、cookie、または `Accept-Language` headerからランタイムに解決されます。
+いいえ。それは `@angular/localize` のモデルで、ロケールごとに bundle をコンパイルしてデプロイします。Intlayer では、1 つのビルドが宣言されたすべてのロケールを提供します。言語は実行時に、保存された cookie か `setLocale` に渡したロケールから解決されます。Vite の開発サーバーでは、Intlayer の proxy が URL と `Accept-Language` ヘッダーも読み取ります。
 
 </Question>
 <Question title="IntlayerはAngular signalsとstandalone componentsをサポートしていますか？">
@@ -550,7 +554,7 @@ Angular固有のAPIについては、[Intlayerの利点](https://github.com/ayme
 </Question>
 <Question title="AnalogのサーバーサイドレンダリングとViteで動作しますか？">
 
-はい、動作します。`intlayer()` Vite pluginは開発中にコンテンツをコンパイルして監視し、ロケールはサーバー上で解決されるため、最初のHTMLレスポンスはすでに正しい言語で提供されます。プリレンダリングされたルートは、ビルド時にコンテンツを解決します。
+はい。`intlayer()` Vite プラグインがコンテンツをコンパイルし、開発中は監視します。最初の HTML レスポンスを正しい言語にするには、サーバーレンダリング中にルートのロケールを `setLocale` に渡してください。レンダリングごとに独自のロケール状態を持ちます。プリレンダリングされたルートは、ビルド時にコンテンツを解決します。
 
 </Question>
 <Question title="AIを使ってアプリを自動的に翻訳するにはどうすればよいですか？">

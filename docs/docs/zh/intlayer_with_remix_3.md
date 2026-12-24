@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - 完整的应用多语言国际化翻译指南"
 description: "在 Remix 3 中配置 Intlayer：在路由中间件中检测语言，翻译路由处理器和视图，并生成本地化 URL。"
@@ -34,11 +34,11 @@ author: aymericzip
 
 # 使用 Intlayer 翻译您的 Remix 3 网站
 
-本指南演示了如何将 **Intlayer** 集成到 **Remix 3** 应用中以实现无缝的国际化，涵盖基于语言的路由、类型安全的内容声明、服务端渲染的 JSX 组件以及对 Node.js、Bun、Deno 和 Cloudflare Workers 的跨运行时支持。
+使用 **Intlayer** 为 **Remix 3** 应用配置 i18n：语言环境感知路由、类型安全的内容声明和服务端渲染的 JSX 组件，支持 Node.js、Bun、Deno 和 Cloudflare Workers。
 
 ## 什么是 Remix 3？
 
-**Remix 3** 代表了一次根本性的架构演进，转向**完全构建在 Web 标准之上、可组合且与运行时解耦的 Web 框架**。Remix 3 不再与特定的打包器或专有服务器 API 绑定，而是以单一职责的可组合包形式发布：
+**Remix 3** 是一个**完全基于 Web 标准构建的、可组合且与运行时无关的 Web 框架**。它不绑定任何打包工具或专有服务器 API，以单一用途的软件包形式发布：
 
 - **`remix/fetch-router`** (或 `remix/router`): 基于 Fetch API (`Request` 与 `Response`) 构建的轻量且符合规范的路由。
 - **`remix/component`**: JSX 组件模型 (`jsxImportSource: "remix/component"`)。组件是一个接收 Handle 并返回渲染函数的设置函数，外观类似 React，但状态保存在纯 JavaScript 闭包中。
@@ -46,7 +46,7 @@ author: aymericzip
 - **`remix/node-fetch-server`**: Node.js 服务器适配器，原生支持 Bun、Deno 与边缘运行时。
 - **`remix/cookie`**: 具备加密安全性的 Cookie 解析与序列化工具。
 
-结合 **Intlayer** 和 **`remix-intlayer`** 软件包（包含语言环境中间件以及与 `react-intlayer` 相同的 `useIntlayer` / `useDictionary` / `useLocale` Hook，绑定到 Remix 请求上下文），你将获得一个完整的国际化系统，提供编译时安全性、自动化 AI 翻译、零开销服务端渲染以及流畅的语言环境路由。
+**`remix-intlayer`** 提供语言环境中间件，以及绑定到 Remix 请求上下文的 `react-intlayer` 的 `useIntlayer` / `useDictionary` / `useLocale` Hook。借助 **Intlayer**，你将获得编译时安全性、自动化 AI 翻译、零开销服务端渲染和语言环境路由。
 
 ## 目录
 
@@ -54,32 +54,36 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `i18next` 等传统方案或自定义翻译加载器相比，Intlayer 提供了专为现代 Web 架构优化的集成化开发者体验：
+与 `i18next` 或自定义翻译加载器相比，Intlayer 提供：
 
 <AccordionGroup>
 <Accordion header="全面支持 Remix 3 和 Web 标准">
 
-Intlayer 专为与 Web 标准（`Request`、`Response`、`Headers` 和 `URL`）无缝协作而构建。`remix-intlayer` 作为轻量级中间件插入 Remix 3 的 Fetch 路由器中，从 URL 路径、Cookie 或 `Accept-Language` 请求头中提取语言环境，并将其暴露给请求的其余部分、处理程序、视图和 `remix/component` 组件，无需手动传递参数，也不会将你锁定在特定运行时。
+`remix-intlayer` 作为基于 Web 标准（`Request`、`Response`、`Headers`、`URL`）的中间件接入 Remix 3 的 Fetch 路由器。它从 URL 路径、Cookie 或 `Accept-Language` 标头读取语言环境，并提供给处理程序、视图和 `remix/component` 组件，无需层层传递，也不会将你锁定在某个运行时。
 
 </Accordion>
 <Accordion header="类型安全的内容声明">
 
-彻底告别零散的 JSON 键和运行时的缺失键崩溃。Intlayer 在所有声明的语言中强制执行 TypeScript 静态类型检查，如果缺少翻译或内容不合法，会在构建时立即发出警告。
+没有松散的 JSON 键，也不会因缺少键而在运行时崩溃。TypeScript 会检查每个已声明的语言环境，并在翻译缺失或无效时于构建时发出警告。
+
+![home.content.ts 中的 TypeScript 错误：缺少 en 翻译](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="服务端零打包体积开销">
 
-Remix 3 在服务端渲染 JSX 组件并将 HTML 流式传输至客户端。仅会将对应请求语言解析后的纯文本写入输出流。除非组件被显式标记为 `clientEntry`，否则无需客户端注水包或笨重的翻译字典。
+Remix 3 在服务端渲染 JSX 并流式传输 HTML，因此输出中只包含所请求语言环境的文本。除非组件被标记为 `clientEntry`，否则无需水合包或翻译目录。
 
 </Accordion>
 <Accordion header="原生支持 AI 智能体与自动化">
 
-Intlayer 将内容声明 (`.content.ts`) 与路由业务逻辑就近同构，大幅减少了大语言模型 (LLM) 所需的 Token 上下文。内置的 CLI 命令如 `intlayer fill` 和 `intlayer test` 允许您在 CI/CD 流水线中以自有 AI 服务商的原始成本实现自动化翻译。
+内容声明（`.content.ts`）与路由逻辑放在一起，从而减少大语言模型（LLM）所需的上下文。`intlayer fill` 和 `intlayer test` 可在 CI/CD 中自动翻译，费用即你自己的 AI 提供商费用。
 
 </Accordion>
 <Accordion header="可视化编辑器与 Intlayer Studio">
 
-除了以代码为核心的工作流外，Intlayer 还提供了自托管的 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 和 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)，允许非技术编辑人员和翻译人员更新文案，无需重新部署代码。
+自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)和 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 让非技术编辑、翻译人员和文案无需重新部署代码即可更新内容。
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -122,23 +126,22 @@ Intlayer 将内容声明 (`.content.ts`) 与路由业务逻辑就近同构，大
 使用你喜欢的包管理器安装 `intlayer`、`remix-intlayer` 和 `remix`（版本 3）：
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: 核心国际化引擎，负责配置管理、字典声明 (`t()`, `Dictionary`)、CLI 工具和运行时解释器。
-- **`remix-intlayer`**：Remix 3 集成：解析每个请求语言环境的 `intlayer()` 路由器中间件，以及在下游任何位置读取它的 `useIntlayer`、`useDictionary` 和 `useLocale` Hook。
 - **`remix-intlayer`**：Remix 3 集成：解析每个请求语言环境的 `intlayer()` 路由器中间件，以及在下游任何位置读取它的 `useIntlayer`、`useDictionary` 和 `useLocale` Hook。
 - **`remix`**: 统一的 Remix 3 框架包，导出 `remix/router`、`remix/routes`、`remix/component`、`remix/middleware/render` 以及 `remix/node-fetch-server`。
 
@@ -147,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### 架构
 
-在此架构中，`remix-intlayer` 的 `intlayer()` 中间件在 `render()` 中间件之前注册到 `createRouter()` 中。它会在路由匹配前去除语言环境前缀，因此路由只需在 `src/routes.ts` 中声明一次，无需 `:locale` 段，并且它会在 `AsyncLocalStorage` 作用域内运行请求的其余部分，从而让 `useIntlayer` / `useLocale` 能够在路由处理函数和 `remix/component` 视图中无需参数读取语言环境。内容声明文件与你的视图一起放置在 `src/` 中：
+`intlayer()` 在 `createRouter()` 中注册于 `render()` 之前。它在路由匹配前去掉语言环境前缀，因此 `src/routes.ts` 中每条路由只需声明一次，无需 `:locale` 段。请求的其余部分在 `AsyncLocalStorage` 作用域内运行，`useIntlayer` / `useLocale` 无需参数即可读取语言环境。内容声明放在 `src/` 中的视图旁边：
 
 ```bash
 .
@@ -267,6 +270,8 @@ export default homeContent;
 
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="构建 Intlayer 字典">
 
@@ -295,13 +300,13 @@ bun x intlayer build
 
 Remix 3 通过 `createRouter({ middleware: [...] })` 提供可组合的中间件流水线。
 
-`remix-intlayer` 提供了 `intlayer()` 中间件。对于每个传入请求，它使用以下内容解析语言环境：
+`remix-intlayer` 提供 `intlayer()` 中间件，它是 `next-intlayer` 和 `vite-intlayer` 代理在 Remix 中的对应实现。对于每个传入请求，它会：
 
-1. 除 `no-prefix` 之外的所有路由模式下的 URL：路径前缀（例如 `/zh` 或 `/en`）或 `?locale=` 查询参数。
-2. 客户端持久化的语言环境：存储 Cookie（`INTLAYER_LOCALE`）或自定义标头（`x-intlayer-locale`）。
-3. 标准 `Accept-Language` 协商，回退到配置的 `defaultLocale`。
+1. 按照 `routing.mode`（默认 `prefix-no-default`）**路由语言环境**。没有语言前缀的 URL 会重定向到检测到的语言环境（存储 Cookie `INTLAYER_LOCALE` 或自定义标头 `x-intlayer-locale`，然后是标准 `Accept-Language` 协商，最后是 `defaultLocale`）的本地化 URL，除非该语言不需要前缀。`/fr/about` 这类带前缀的 URL 以法语**从 `/about` 路由**提供，`/en/about` 重定向到 `/about`，`routing.rewrite` 规则双向生效（`/fr/about` → `/fr/a-propos`）。在 `search-params` 模式下，URL 以 `?locale=` 携带语言环境。静态资源以及 `routing.domains` 配置下的语言域名，处理方式与其他集成相同。
+2. 将**解析出的语言环境**写入 Remix 请求上下文，即 `context.intlayer`（或 `context.get(Intlayer)`），包含 `locale`、`defaultLocale` 和 `availableLocales`。
+3. 通过配置的 Cookie / 标头**持久化语言环境**，使后续请求解析出相同的语言环境。
 
-结果作为 `context.intlayer`（或 `context.get(Intlayer)`）存储在 Remix 请求上下文中，包含 `locale`、`defaultLocale` 和 `availableLocales`。中间件随后在绑定到该上下文的 `AsyncLocalStorage` 作用域内运行请求的其余部分，使得该包的 Hook无需传递参数即可读取语言环境，无论是在路由处理程序、视图还是 `remix/component` 组件中：
+因此在任何路由模式下，路由都只需声明一次，无需 `:locale` 段。请求的其余部分在绑定到请求上下文的 `AsyncLocalStorage` 作用域内运行，Hook 在路由处理程序、视图和 `remix/component` 组件中无需参数即可读取语言环境：
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -320,25 +325,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="定义类型安全路由">
 
-使用 `remix/routes` 中的 `route()` 定义应用路由：
+使用 `remix/routes` 的 `route()` 定义应用路由。只需声明一次，不带语言段。中间件会基于它们提供所有语言：
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // 默认语言路由
   home: "/",
-
-  // 带有动态 :locale 片段的本地化路由
-  localizedHome: "/:locale",
 });
 ```
 
-使用 `route()` 可在整个应用中提供类型安全的 URL 生成支持：
+`route()` 在整个应用中提供类型安全的 URL 生成，`getLocalizedPath` 则对其应用路由模式：
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "zh" }); // "/zh"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -375,17 +379,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-然后创建主页。它使用 `useIntlayer` 读取本地化字典并渲染语言切换器：
+然后创建主页。它使用 `useIntlayer` 读取本地化字典，并根据路由器在第 8 步传入的 `pathname` 属性渲染语言切换器：
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -429,7 +434,6 @@ export const HomePage = () => () => {
 在 Intlayer 中间件旁添加来自 `remix/middleware/render` 的 `render()` 中间件。它会在每个请求上挂载 `context.render(node, init)`，将 JSX 树流式转换为 HTML `Response`（在最前添加 `<!DOCTYPE html>` 并设置 `Content-Type` 请求头）：
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -441,20 +445,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -472,13 +467,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`服务器运行在 http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`服务器运行在 http://localhost:${PORT}`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers
 export default {
@@ -627,4 +624,4 @@ bun x intlayer fill
 
 ## 结论
 
-借助 Remix 3 与 Intlayer，您拥有了一个精简、完全类型安全且具备跨运行时可移植性的现代化技术栈，严格契合开放 Web 标准。无论构建简单的本地化营销页，还是部署在边缘网络的全球分布式服务，您的应用都能轻松从容扩展。
+Remix 3 与 Intlayer 为你提供基于开放 Web 标准、精简、类型完备且可跨运行时移植的技术栈，从本地化营销页面到全球分布、边缘渲染的服务皆可胜任。

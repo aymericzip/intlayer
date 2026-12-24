@@ -695,7 +695,7 @@ import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 > 注意：要在生产环境中使用 `intlayerProxy`，需要将 `vite-intlayer` 包从 `devDependencies` 移到 `dependencies`。
 
-> 自 Intlayer v9 起，`intlayerProxy()` 已直接打包到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项默认启用（默认为 `true`）。如下所示单独注册它现在是可选的，它被保留用于向后兼容性以及需要控制插件顺序的设置。设置 `routing.enableProxy: false` 可退出。查看 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 自 Intlayer v9 起，`intlayer()` 内置 `intlayerProxy()`，由 `routing.enableProxy` 控制。未设置（默认）时为 auto 模式：dev 和 preview 服务器上由 URL 决定路由，生产环境中等同于 `true`。设为 `false` 可关闭。单独注册代理是可选的，用于向后兼容和控制插件顺序。下面的示例只是向它传入选项，以跳过 `/api` 路由。参见 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 

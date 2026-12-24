@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "ترجمة تطبيق htmx باستخدام Intlayer - دليل كامل"
 description: "استخدام Intlayer مع htmx: عرض أجزاء HTML مترجمة على الخادم، واكتشاف اللغة لكل طلب، وتبديل اللغة دون SPA."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # ترجمة تطبيق htmx باستخدام Intlayer
 
-htmx لا يعرض أي محتوى خاص به. كل تسمية يقرأها الزائر هي HTML أنتجها الخادم، وكل تبديل هو طلب HTTP منفصل. لذا فإن دولي (i18n) لتطبيق htmx يعتبر مسؤولية الخادم: يجب حل locale على كل طلب، وكل جزء يجب أن يتم تصييره في هذا locale.
+htmx لا يعرض أي محتوى خاص به: خادمك ينتج كل تسمية، وكل تبديل هو طلب HTTP منفصل. لذا فإن i18n في تطبيق htmx مهمة الخادم. حدّد locale في كل طلب واعرض كل جزء به.
 
-يغطي Intlayer هذا من خلال تكاملاته الخلفية، التي تكتشف locale لكل طلب وتعرض محتوى معلن عليه للمعالج الذي ينشئ HTML.
+تكتشف تكاملات Intlayer الخلفية الـ locale في كل طلب، وتمرر المحتوى المعلن إلى المعالج الذي يبني الـ HTML.
 
 ## جدول المحتويات
 
@@ -41,19 +41,19 @@ htmx لا يعرض أي محتوى خاص به. كل تسمية يقرأها ا�
 <AccordionGroup>
 <Accordion header="يجب حل locale على كل طلب، وليس فقط على الأول">
 
-صفحة واحدة يمكن أن تؤدي إلى عشرات عمليات الاستبدال. كل واحدة منها طلب جديد بدون ذاكرة عن الصفحة التي أصدرتها. إذا كانت اللغة موجودة في متغير تم تعيينه أثناء العرض الأولي، فإن كل جزء بعده سيعود إلى اللغة الافتراضية.
+يمكن لصفحة واحدة أن تطلق عشرات عمليات التبديل، كل منها طلب جديد لا يتذكر الصفحة. إذا كان الـ locale محفوظًا في متغير عُيّن عند العرض الأول، تعود الأجزاء اللاحقة إلى اللغة الافتراضية.
 
 يقوم middleware Intlayer بحل اللغة من الطلب نفسه، لذلك يجيب الجزء المقدم في الدقيقة العاشرة باللغة ذاتها التي تم تقديم الصفحة بها في الدقيقة الصفر.
 
 </Accordion>
 <Accordion header="يجب أن تسافر اللغة مع الطلب">
 
-يعمل حاملان مع htmx. يتم إرسال ملف تعريف الارتباط (`INTLAYER_LOCALE`) من قبل المتصفح تلقائياً في كل طلب، بما في ذلك طلبات htmx. يمكن إرفاق رأس (`x-intlayer-locale`) بطلبات htmx باستخدام السمة `hx-headers`. يتم قراءة كليهما بشكل افتراضي.
+يرسل المتصفح ملف تعريف الارتباط (`INTLAYER_LOCALE`) مع كل طلب، بما في ذلك طلبات htmx. يمكنك أيضًا إرفاق رأس (`x-intlayer-locale`) باستخدام السمة `hx-headers`. يُقرأ كلاهما افتراضيًا.
 
 </Accordion>
 <Accordion header="HTML المبدل لا يزال HTML">
 
-القيمة المترجمة المدرجة في مقطع هي markup. قم بـ escape لها، تماماً كما تفعل مع أي قيمة ديناميكية أخرى، لذلك لا يمكن لترجمة تحتوي على `<` أن تكسر المستند الذي يتم تبديله فيه.
+القيمة المترجمة المدرجة في جزء هي markup. طبّق عليها escape كأي قيمة ديناميكية، حتى لا تكسر ترجمة تحتوي على `<` المستند.
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> يقرأ Express و Fastify ملف تعريف الارتباط للمنطقة الزمنية من خلال معالجات الملفات الخاصة بهم، لذا يجب تثبيتها جنبًا إلى جنب. يحلل Hono و Elysia ملفات تعريف الارتباط بشكل أصلي.
+> في Express و Fastify، ثبّت محللات ملفات تعريف الارتباط الخاصة بهما أيضًا. يستطيع Intlayer قراءة رأس `Cookie` الخام بدونها، لكن `reply.setCookie` في الخطوة 7 يحتاج إلى `@fastify/cookie`. يحلل Hono و Elysia ملفات تعريف الارتباط بشكل أصلي.
 
 htmx نفسه عبارة عن وسم نصي واحد، مضاف في الخطوة 4.
 
@@ -240,8 +240,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// يجب تشغيل محلل الكوكيز أولاً: `express-intlayer` يقرأ كوكي اللغة
-// من خلال `req.cookies`.
+// شغّل محلل الكوكيز أولاً، ليقرأ `express-intlayer` من `req.cookies`.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -273,8 +272,9 @@ await fastify.register(intlayer);
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -301,7 +301,7 @@ const app = new Elysia().use(intlayer());
 </Step>
 <Step number={5} title="عرض الأجزاء مع locale الطلب">
 
-اكتب أداة عرض الأجزاء كدوال نقية لـ locale، وأرسل locale الذي حله الـ middleware. يحافظ تمريره بشكل صريح على ارتباط الجزء بالطلب الذي طلبه، أياً كان الخادم الذي تستخدمه.
+اكتب دوال عرض الأجزاء كدوال نقية لـ locale، ومرر لها الـ locale الذي حدده الـ middleware. هذا يربط كل جزء بطلبه، على أي خادم.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -403,7 +403,7 @@ app.post("/cart/items", ({ body, intlayer }) => {
 </Step>
 <Step number={6} title="خدمة الصفحة الأولى">
 
-قم بتصيير `<body>` بمفردها، بحيث يمكن لمحول اللغة في الخطوة 7 استبدالها بالكامل، ثم قم بلفها في المستند الذي يحمل htmx:
+اعرض `<body>` بشكل مستقل من أجل مبدّل اللغة (الخطوة 7)، ثم ضعه داخل المستند الذي يحمّل htmx:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -412,8 +412,8 @@ export const renderBody = (locale: Locale, itemCount: number): string => {
   // الحصول على محتوى التطبيق للغة المحددة
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -438,7 +438,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="تبديل اللغة">
 
-تبديل اللغة هو طلب مثل أي طلب آخر. يقوم الخادم بتخزين الاختيار في ملف تعريف الارتباط الذي يقرأه middleware، ثم يُرجع الصفحة معاد تصييرها باللغة الجديدة.
+يحفظ الخادم الاختيار في ملف تعريف الارتباط الذي يقرأه الـ middleware، ثم يعيد الصفحة بالـ locale الجديد.
 
 قم بتصيير محول اللغة كـ `select` الذي ينشر نفسه ويستبدل كل `<body>`، بحيث تتغير العلامات الثابتة حول أجزائك أيضاً:
 
@@ -584,20 +584,20 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="الحفاظ على lang و dir متزامنة بعد استبدال" isOptional={true}>
 
-يمكن للـ swap أن يستبدل `<body>`، لكن ليس العنصر `<html>` حوله. قم بتصيير `lang` و `dir` على الـ body المستبدل وانسخهما مرة أخرى إلى العنصر الجذر مرة واحدة، من الـ head:
+يبدّل htmx ما بداخل `<body>`، لا سمات `<body>` أو `<html>`. ضع `lang` و `dir` على `<main>`، وانسخهما إلى العنصر الجذر بعد كل تبديل، من سكربت في الـ head:
 
 ```html fileName="src/views.ts"
 <script>
   // استمع إلى حدث afterSwap من htmx
   document.addEventListener("htmx:afterSwap", () => {
     // انسخ خصائص lang و dir من body إلى العنصر الجذر html
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-بدون هذا، عند التبديل إلى اللغة العربية، سيتم العرض من اليمين إلى اليسار داخل الـ body بينما لا يزال المستند يعلن اللغة السابقة لتكنولوجيا المساعدة وللزحافات.
+بدون هذا، يبقى تخطيط الصفحة من اليسار إلى اليمين عند التبديل إلى العربية، وتستمر التقنيات المساعدة والزواحف في رؤية اللغة السابقة.
 
 </Step>
 <Step number={9} title="إرسال المنطقة الإقليمية كرأس بدلاً من ملف تعريف ارتباط" isOptional={true}>
@@ -634,7 +634,9 @@ export default config;
 
 ### تكوين TypeScript
 
-قم بتضمين الأنواع المولدة تلقائياً حتى يكون المفتاح غير المُعلَّن خطأ في وقت الترجمة بدلاً من سلسلة فارغة في وقت التشغيل.
+ضمّن الأنواع المولّدة تلقائيًا ليصبح المفتاح غير المعلن خطأ ترجمة، لا سلسلة فارغة وقت التشغيل.
+
+![خطأ TypeScript في home.content.ts: ترجمة en مفقودة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -648,7 +650,7 @@ export default config;
 
 ### تكوين Git
 
-يُنصح بتجاهل الملفات المولدة بواسطة Intlayer:
+تجاهل الملفات التي يولدها Intlayer:
 
 ```plaintext fileName=".gitignore"
 # تجاهل الملفات المولدة بواسطة Intlayer
@@ -657,7 +659,7 @@ export default config;
 
 ### إضافة VS Code
 
-لتحسين تجربة التطوير الخاصة بك مع Intlayer، يمكنك تثبيت **Intlayer VS Code Extension** الرسمية.
+ثبّت الإضافة الرسمية **Intlayer VS Code Extension**:
 
 - [التثبيت من VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -668,15 +670,19 @@ export default config;
 - **معاينات مضمنة** للمحتوى المترجم.
 - **إجراءات سريعة** لإنشاء وتحديث الترجمات بسهولة.
 
-للحصول على مزيد من التفاصيل حول كيفية استخدام الامتداد، راجع [وثائق امتداد Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+راجع [توثيق Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
 
 - [وثائق امتداد Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
 ### المزيد
 
-للمتابعة، يمكنك إضفاء طابع خارجي على محتواك باستخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)، حتى يتمكن المترجمون من تغيير النسخ دون نشر.
+أخرج محتواك من الشيفرة باستخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)، ليغيّر المترجمون النصوص دون نشر جديد.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## الأسئلة الشائعة
 
@@ -684,22 +690,22 @@ export default config;
 
 <Question title="لماذا يعود الجزء المتبادل الخاص بي بالغة الخاطئة؟">
 
-لأن طلب الجزء لم يحمل أي locale. طلبات htmx مستقلة عن الصفحة التي أصدرتها، لذا يجب أن ينتقل locale عليها، من خلال ملف تعريف الارتباط `INTLAYER_LOCALE` أو رأس `x-intlayer-locale` معين مع `hx-headers`. تحقق من أن محلل ملفات تعريف الارتباط يعمل قبل middleware الـ Intlayer على Express و Fastify، وإلا فلن يتم قراءة ملف تعريف الارتباط أبداً وسيعود كل طلب إلى `Accept-Language`.
+لأن طلب الجزء لم يحمل أي locale. يجب أن يحمله كل طلب htmx، في ملف تعريف الارتباط `INTLAYER_LOCALE` أو في رأس `x-intlayer-locale` معيّن عبر `hx-headers`. بدون أي منهما، يُؤخذ الـ locale من `Accept-Language`.
 
 </Question>
 <Question title="هل يجب أن أمرر locale إلى `getIntlayer` أم الاعتماد على سياق الطلب؟">
 
-مررها. التكاملات تكشف عن locale المحلول (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`)، وتمريره إلى `getIntlayer` يجعل كل renderer دالة نقية من locale. هذا أسهل للاختبار، ويحافظ على portability لـ fragment renderers الخاصة بك إذا قمت بتغيير الخادم.
+مرّره. تكشف التكاملات عن الـ locale المحدد (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`)، وتمريره إلى `getIntlayer` يبقي كل renderer دالة نقية لـ locale: أسهل في الاختبار، وقابلة للنقل إلى خادم آخر.
 
 </Question>
 <Question title="هل أحتاج إلى مكتبة i18n على جانب العميل بجانب htmx؟">
 
-لا. كل شيء يراه الزائر يتم إنتاجه بواسطة الخادم، لذا لا يوجد شيء للترجمة في المتصفح. هذا أيضاً هو السبب في أن تكلفة وزن الصفحة للـ i18n في تطبيق htmx قريبة جداً من الصفر: لا يتم إرسال أي كتالوج إلى العميل أبداً.
+لا. الخادم ينتج كل ما يراه الزائر، لذا لا يُرسل أي كتالوج إلى العميل ولا يضيف i18n وزنًا يُذكر للصفحة.
 
 </Question>
 <Question title="كيف أقوم بتحديد موقع جغرافي للـ URL أيضاً، لأغراض SEO؟">
 
-قدم صفحاتك تحت بادئة لغة (`/fr/cart`) واقرأ اللغة من المسار في معالج المسار الخاص بك، بدلاً من ملف تعريف الارتباط، لعرض الصفحة الكاملة. يمكن للأجزاء أن تستمر في استخدام ملف تعريف الارتباط أو رأس الطلب. انظر إلى [المكونات الإضافية للإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لخيارات التوجيه و[إعادات كتابة عناوين URL المخصصة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/custom_url_rewrites.md).
+قدّم الصفحات تحت بادئة locale (`/fr/cart`). عند عرض الصفحة كاملة، اقرأ الـ locale من المسار في route handler بدلًا من ملف تعريف الارتباط. يمكن للأجزاء الاستمرار في استخدام ملف تعريف الارتباط أو الرأس. راجع [الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لخيارات التوجيه و[إعادة كتابة عناوين URL المخصصة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/custom_url_rewrites.md).
 
 - [المكونات الإضافية للإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 - [إعادات كتابة عناوين URL المخصصة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/custom_url_rewrites.md)
@@ -717,7 +723,7 @@ export default config;
 </Question>
 <Question title="هل يمكن للمحتوى نفسه أن يخدم استجابات API الخاصة بي أيضاً؟">
 
-نعم. تعرض تكاملات الـ backend `t()` و `getIntlayer()` لأي معالج، لذلك رسالة خطأ معروضة في toast ونص معروض في fragment يأتيان من نفس المحتوى المُعلَّن. انظر إلى أدلة [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_express.md) و [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_fastify.md) و [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_hono.md) و [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_elysia.md).
+نعم. يستطيع أي معالج استدعاء `t()` و `getIntlayer()`، فتأتي رسالة الخطأ في toast والتسمية في الجزء من المحتوى المعلن نفسه. راجع أدلة [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_express.md) و[Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_fastify.md) و[Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_hono.md) و[Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_elysia.md).
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_fastify.md)
@@ -727,7 +733,7 @@ export default config;
 </Question>
 <Question title="هل يجب أن أنقل المحتوى الخاص بي مفتاحًا تلو الآخر؟">
 
-لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفات المصدر الخاصة بك، ويسحب السلاسل النصية الموجهة للمستخدم ويكتب ملف `.content` بجانب كل منها، بحيث تراجع diff بدلاً من نسخ السلاسل إلى كتالوج واحد تلو الآخر. انظر إلى [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md).
+لا. يستخرج `npx intlayer extract` النصوص التي يراها المستخدم من ملفات المصدر إلى ملف `.content` بجانب كل منها، فتراجع diff بدلًا من نسخ النصوص واحدًا تلو الآخر. راجع [أمر extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md).
 
 - [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 

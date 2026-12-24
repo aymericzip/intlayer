@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Remix 3'te Intlayer kurulumu: router middleware'inde locale algılama, çevrilmiş rota işleyicileri ve görünümler, yerelleştirilmiş URL'ler."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # Intlayer Kullanarak Remix 3 Web Sitenizi Çevirin
 
-Bu kılavuz, yerel ayara duyarlı yönlendirme, tip güvenli içerik bildirimleri, sunucu taraflı işlenen JSX bileşenleri ve Node.js, Bun, Deno ve Cloudflare Workers üzerinde çoklu çalışma zamanı desteği ile **Remix 3** uygulamalarında sorunsuz uluslararasılaştırma için **Intlayer**'ın nasıl entegre edileceğini göstermektedir.
+**Remix 3** uygulamanızda **Intlayer** ile i18n kurun: yerel ayara duyarlı yönlendirme, tip güvenli içerik bildirimleri ve sunucuda oluşturulan JSX bileşenleri, Node.js, Bun, Deno ve Cloudflare Workers üzerinde.
 
 ## Remix 3 Nedir?
 
-**Remix 3**, tamamen web standartları üzerine inşa edilmiş, **çalışma zamanından bağımsız, modüler bir web çatısına doğru temel bir mimari değişimi** temsil eder. Belirli paketleyicilere veya özel sunucu API'lerine bağlı kalmak yerine Remix 3, tek amaçlı modüler paketler olarak dağıtılır:
+**Remix 3**, **tamamen web standartları üzerine kurulu, birleştirilebilir ve çalışma zamanından bağımsız bir web framework'üdür**. Bir bundler'a ya da tescilli bir sunucu API'sine bağlı değildir ve tek amaçlı paketler halinde dağıtılır:
 
 - **`remix/fetch-router`** (veya `remix/router`): Fetch API (`Request` ve `Response`) üzerine inşa edilmiş hafif, standartlara uygun yönlendirme.
 - **`remix/component`**: Bir JSX bileşen modeli (`jsxImportSource: "remix/component"`). Bir bileşen, tipli bir tanıtıcı (handle) aracılığıyla propları alan ve bir render işlevi döndüren bir kurulum (setup) işlevidir.
@@ -46,7 +46,7 @@ Bu kılavuz, yerel ayara duyarlı yönlendirme, tip güvenli içerik bildirimler
 - **`remix/node-fetch-server`**: Node.js için sunucu bağdaştırıcıları ile Bun, Deno ve uç (edge) çalışma zamanları için yerel destek.
 - **`remix/cookie`**: Kriptografik olarak imzalanmış çerez ayrıştırma ve serileştirme.
 
-**Intlayer** ve **`remix-intlayer`** paketi (Remix istek bağlamına bağlı bir yerel ayar ara yazılımı ve `react-intlayer` ile aynı `useIntlayer` / `useDictionary` / `useLocale` hook'ları) ile birleştiğinde derleme zamanı güvenliği, yapay zeka ile otomatik çeviriler, sıfır ek yüklü sunucu oluşturma ve sorunsuz yerel ayar yönlendirmesi sunan eksiksiz bir uluslararasılaştırma sistemine sahip olursunuz.
+**`remix-intlayer`**, Remix istek bağlamına bağlı bir yerel ayar ara yazılımı ile `react-intlayer`'ın `useIntlayer` / `useDictionary` / `useLocale` hook'larını ekler. **Intlayer** ile derleme zamanı güvenliği, yapay zeka ile otomatik çeviriler, ek yüksüz sunucu oluşturma ve yerel ayar yönlendirmesi elde edersiniz.
 
 ## İçindekiler
 
@@ -54,32 +54,36 @@ Bu kılavuz, yerel ayara duyarlı yönlendirme, tip güvenli içerik bildirimler
 
 ## Neden Alternatifler Yerine Intlayer?
 
-`i18next` veya özel çeviri yükleyicileri gibi geleneksel çözümlerle karşılaştırıldığında Intlayer, modern web mimarisi için optimize edilmiş entegre bir geliştirici deneyimi sunar:
+`i18next` veya özel çeviri yükleyicilerine kıyasla Intlayer şunları sunar:
 
 <AccordionGroup>
 <Accordion header="Tam Remix 3 ve Web Standartları Uyumluluğu">
 
-Intlayer, web standartlarıyla (`Request`, `Response`, `Headers` ve `URL`) sorunsuz çalışacak şekilde tasarlanmıştır. `remix-intlayer`, hafif bir ara yazılım olarak Remix 3'ün Fetch yönlendiricisine bağlanır; URL yollarından, çerezlerden veya `Accept-Language` başlıklarından yerel ayarı çıkarır ve bunu elden ele aktarmaya gerek kalmadan isteğin geri kalanına, işleyicilere, görünümlere ve `remix/component` bileşenlerine sunar.
+`remix-intlayer`, Remix 3'ün Fetch router'ına web standartlarına (`Request`, `Response`, `Headers`, `URL`) dayalı bir ara yazılım olarak bağlanır. Yerel ayarı URL yolundan, çerezlerden veya `Accept-Language` başlığından okur ve elle aktarmanıza gerek kalmadan, sizi bir çalışma zamanına kilitlemeden işleyicilere, görünümlere ve `remix/component` bileşenlerine sunar.
 
 </Accordion>
 <Accordion header="Tip Güvenli İçerik Bildirimleri">
 
-Gevşek JSON anahtarlarına ve çalışma zamanındaki eksik anahtar çökmelerine veda edin. Intlayer, bildirilen tüm dillerde TypeScript denetimlerini zorunlu kılar ve bir çeviri eksik veya geçersiz olduğunda sizi derleme zamanında uyarır.
+Gevşek JSON anahtarları ve eksik anahtar yüzünden çalışma zamanı çökmeleri yok. TypeScript bildirilen her yerel ayarı denetler ve bir çeviri eksik veya geçersizse derleme sırasında uyarır.
+
+![home.content.ts içinde TypeScript hatası: en çevirisi eksik](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="Sunucuda Sıfır Paket Ek Yükü">
 
-Remix 3'ün sunucu taraflı işlenen JSX bileşenlerini kullanırken, çıktı akışına yalnızca istenen yerel ayar için çözümlenmiş metin yazılır. Bir `clientEntry` aracılığıyla istemci hidrasyonunu açıkça yapılandırmadığınız sürece bileşenler tamamen sunucuda çalışır. Varsayılan olarak istemciye hiçbir çeviri kataloğu veya hidrasyon çalışma zamanı gönderilmez.
+Remix 3, JSX'i sunucuda oluşturur ve HTML'i akış olarak gönderir; çıktıya yalnızca istenen yerel ayarın metni ulaşır. Bir bileşen `clientEntry` olarak işaretlenmedikçe hydration paketine veya çeviri kataloğuna gerek yoktur.
 
 </Accordion>
 <Accordion header="Yapay Zeka Ajanları ve Otomasyona Hazır">
 
-Intlayer, içerik bildirimlerini (`.content.ts`) doğrudan rota mantığınızla aynı yere yerleştirerek Büyük Dil Modelleri (LLM) için gereken belirteç (token) bağlamını azaltır. `intlayer fill` ve `intlayer test` gibi yerleşik CLI komutları, CI/CD süreçlerinde çevirileri doğrudan kendi yapay zeka sağlayıcınızın maliyetiyle otomatikleştirmenizi sağlar.
+İçerik bildirimleri (`.content.ts`) rota mantığınızın yanında durur; bu da bir büyük dil modelinin (LLM) ihtiyaç duyduğu bağlamı azaltır. `intlayer fill` ve `intlayer test`, çevirileri CI/CD'de kendi yapay zeka sağlayıcınızın maliyetiyle otomatikleştirir.
 
 </Accordion>
 <Accordion header="Görsel Editör ve Intlayer Studio">
 
-Kod odaklı iş akışlarının ötesinde Intlayer, kendi kendine barındırılabilen bir [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunarak teknik olmayan editörlerin ve çevirmenlerin kodu yeniden dağıtmadan içeriği güncellemesine olanak tanır.
+Kendi barındırdığınız [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md), teknik olmayan editörlerin, çevirmenlerin ve metin yazarlarının kodu yeniden dağıtmadan içeriği güncellemesini sağlar.
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -122,19 +126,19 @@ GitHub üzerindeki [Uygulama Şablonu](https://github.com/aymericzip/intlayer-re
 Tercih ettiğiniz paket yöneticisini kullanarak `intlayer`, `remix-intlayer` ve `remix` (sürüm 3) paketlerini yükleyin:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: Yapılandırma yönetimi, sözlük bildirimi (`t()`, `Dictionary`), CLI araçları ve çalışma zamanı yorumlayıcısı sağlayan çekirdek uluslararasılaştırma motoru.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### Mimari
 
-Bu mimaride, `remix-intlayer` kütüphanesinin `intlayer()` ara yazılımı `createRouter()` içinde `render()` ara yazılımından önce kaydedilir. Yönlendirici eşleşmesinden önce yerel ayar ön ekini kaldırır, böylece rotalar `src/routes.ts` içinde `:locale` segmenti olmadan bir kez bildirilir ve isteğin geri kalanını bir `AsyncLocalStorage` kapsamında çalıştırır; bu da `useIntlayer` / `useLocale` kancalarının rota işleyicilerinde ve `remix/component` görünümlerinde bağımsız değişken olmadan yerel ayarı okumasını sağlar. İçerik bildirimleri `src/` içinde görünümlerinizin yanında yer alır:
+`intlayer()`, `createRouter()` içinde `render()`'dan önce kaydedilir. Router eşleştirmeden önce yerel ayar önekini kaldırır; böylece `src/routes.ts` her rotayı `:locale` segmenti olmadan bir kez bildirir. İsteğin geri kalanı bir `AsyncLocalStorage` kapsamında çalışır, `useIntlayer` / `useLocale` da yerel ayarı bağımsız değişken olmadan okur. İçerik bildirimleri `src/` içinde görünümlerinizin yanında durur:
 
 ```bash
 .
@@ -266,6 +270,8 @@ export default homeContent;
 
 - [İçerik Bildirimi Dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="Intlayer Sözlüklerini Derleyin">
 
@@ -294,13 +300,13 @@ Bu işlem içeriğinizi `.intlayer` dizininde derleyerek tam TypeScript otomatik
 
 Remix 3, `createRouter({ middleware: [...] })` aracılığıyla birleştirilebilir bir ara yazılım ardışık düzeni sunar.
 
-`remix-intlayer`, `intlayer()` ara yazılımını sağlar. Gelen her istek için yerel ayarı şunları kullanarak çözümler:
+`remix-intlayer`, `next-intlayer` ve `vite-intlayer` proxy'lerinin Remix karşılığı olan `intlayer()` ara yazılımını sağlar. Gelen her istek için:
 
-1. `no-prefix` dışındaki tüm yönlendirme modlarında URL: yol ön eki (ör. `/tr` veya `/en`) veya `?locale=` arama parametresi.
-2. İstemci tarafından kalıcı hale getirilen yerel ayar: depolama çerezi (`INTLAYER_LOCALE`) veya özel başlık (`x-intlayer-locale`).
-3. Yapılandırdığınız `defaultLocale` değerine geri dönen standart `Accept-Language` anlaşması.
+1. `routing.mode`'a göre (varsayılan `prefix-no-default`) **yerel ayarı yönlendirir**. Yerel ayar öneki olmayan bir URL, o yerel ayar önek gerektirmiyorsa dışında, algılanan yerel ayarın (depolama çerezi `INTLAYER_LOCALE` veya özel başlık `x-intlayer-locale`, ardından standart `Accept-Language` anlaşması, ardından `defaultLocale`) yerelleştirilmiş URL'sine yönlendirilir. `/fr/about` gibi önekli bir URL Fransızca olarak **`/about` rotasından** sunulur, `/en/about` `/about`'a yönlendirilir ve `routing.rewrite` kuralları iki yönde de uygulanır (`/fr/about` → `/fr/a-propos`). `search-params` modunda URL yerel ayarı `?locale=` olarak taşır. Statik dosyalar ve `routing.domains` kurulumlarında yerel ayar alan adları diğer entegrasyonlardaki gibi işlenir.
+2. **Yerel ayarı çözümler** ve Remix istek bağlamına `locale`, `defaultLocale` ve `availableLocales` ile `context.intlayer` (veya `context.get(Intlayer)`) olarak koyar.
+3. Sonraki isteklerin aynı yerel ayarı çözmesi için yapılandırılmış çerez / başlık aracılığıyla **yerel ayarı kalıcı hale getirir**.
 
-Sonuç, `locale`, `defaultLocale` ve `availableLocales` ile birlikte Remix istek bağlamında `context.intlayer` (veya `context.get(Intlayer)`) olarak saklanır. Ara yazılım ardından isteğin geri kalanını bu bağlama bağlı bir `AsyncLocalStorage` kapsamında çalıştırır; bu da paketin hook'larının rota işleyicilerinde, görünümlerde ve `remix/component` bileşenlerinde bağımsız değişken olmadan yerel ayarı okumasını sağlar:
+Bu yüzden rotalar her yönlendirme modunda `:locale` segmenti olmadan bir kez bildirilir. İsteğin geri kalanı istek bağlamına bağlı bir `AsyncLocalStorage` kapsamında çalışır; hook'lar yerel ayarı rota işleyicilerinde, görünümlerde ve `remix/component` bileşenlerinde bağımsız değişken olmadan okur:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -319,25 +325,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="Tip Güvenli Rotalar Tanımlayın">
 
-`remix/routes` içinden `route()` kullanarak uygulama rotalarınızı tanımlayın:
+Uygulama rotalarınızı `remix/routes` içindeki `route()` ile tanımlayın. Onları yerel ayar segmenti olmadan bir kez bildirin. Ara yazılım her dili bunlardan sunar:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // Varsayılan yerel ayar rotası
   home: "/",
-
-  // Dinamik :locale segmentine sahip yerelleştirilmiş rota
-  localizedHome: "/:locale",
 });
 ```
 
-`route()` kullanımı uygulamanız genelinde tip güvenli URL üretimi sağlar:
+`route()`, uygulama genelinde tip güvenli URL üretimi sağlar, `getLocalizedPath` da yönlendirme modunu bunlara uygular:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "tr" }); // "/tr"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -374,17 +379,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-Ardından ana sayfayı oluşturun. `useIntlayer` ile yerelleştirilmiş sözlüğü okur ve bir dil değiştirici oluşturur:
+Ardından ana sayfayı oluşturun. `useIntlayer` ile yerelleştirilmiş sözlüğü okur ve router'ın 8. adımda geçtiği `pathname` prop'undan bir dil değiştirici oluşturur:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -428,7 +434,6 @@ export const HomePage = () => () => {
 Ara yazılımları kaydetmek ve rota eylemlerini tanımlamak için `src/router.tsx` dosyasını oluşturun. `context.render()` yardımcısını yüklemek için `remix/middleware/render` kullanın ve JSX bileşeninizi doğrudan iletin:
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -440,20 +445,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -471,13 +467,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js HTTP sunucusu
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`Sunucu http://localhost:${PORT} adresinde çalışıyor`);
-});
+  server.listen(PORT, () => {
+    console.log(`Sunucu http://localhost:${PORT} adresinde çalışıyor`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers dışa aktarımı
 export default {
@@ -626,4 +624,4 @@ JSX'i `remix/component` çalışma zamanına yönlendirmek ve oluşturulan `.int
 
 ## Sonuç
 
-Remix 3 ve Intlayer ile açık web standartlarına uyan yalın, tam tip korumalı ve çalışma zamanı taşınabilir bir teknoloji yığınına sahip olursunuz. Uygulamanız, basit yerelleştirilmiş pazarlama sayfalarından küresel olarak dağıtılmış ve uçta işlenen hizmetlere kadar zahmetsizce ölçeklenebilir.
+Remix 3 ve Intlayer, yerelleştirilmiş pazarlama sayfalarından küresel dağıtılmış, edge'de oluşturulan servislere kadar açık web standartlarına dayalı, yalın, tamamen tipli ve çalışma zamanları arasında taşınabilir bir stack sunar.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - Complete guide to translate your app"
 description: "Set up Intlayer with htmx: render translated HTML fragments on the server, detect the locale per request and switch languages without a SPA."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Translate your htmx application using Intlayer
 
-htmx renders no content of its own. Every label a visitor reads is HTML your server produced, and every swap is a separate HTTP request. Internationalising an htmx app is therefore a server concern: the locale has to be resolved on each request, and each fragment has to be rendered in that locale.
+htmx renders no content of its own: your server produces every label, and every swap is a separate HTTP request. So i18n in an htmx app is a server job. Resolve the locale on each request and render each fragment in it.
 
-Intlayer covers this through its backend integrations, which detect the locale per request and expose your declared content to the handler that builds the HTML.
+Intlayer's backend integrations detect the locale per request and give your declared content to the handler that builds the HTML.
 
 ## Table of Contents
 
@@ -41,19 +41,19 @@ Intlayer covers this through its backend integrations, which detect the locale p
 <AccordionGroup>
 <Accordion header="The locale must be resolved on every request, not just the first">
 
-A single page can trigger dozens of swaps. Each one is a fresh request with no memory of the page that issued it. If the locale lives in a variable set during the initial render, every fragment after it falls back to the default language.
+One page can trigger dozens of swaps, each a fresh request with no memory of the page. If the locale lives in a variable set at the first render, later fragments fall back to the default language.
 
 The Intlayer middleware resolves the locale from the request itself, so a fragment served at minute ten answers in the same language as the page served at minute zero.
 
 </Accordion>
 <Accordion header="The locale must travel with the request">
 
-Two carriers work with htmx. A cookie (`INTLAYER_LOCALE`) is sent by the browser automatically on every request, including htmx ones. A header (`x-intlayer-locale`) can be attached to htmx requests with the `hx-headers` attribute. Both are read by default.
+The browser sends a cookie (`INTLAYER_LOCALE`) on every request, htmx ones included. You can also attach a header (`x-intlayer-locale`) with the `hx-headers` attribute. Both are read by default.
 
 </Accordion>
 <Accordion header="Swapped HTML is still HTML">
 
-A translated value interpolated into a fragment is markup. Escape it, exactly as you would any other dynamic value, so a translation containing `<` cannot break the document it is swapped into.
+A translated value interpolated into a fragment is markup. Escape it like any dynamic value, so a translation containing `<` cannot break the document.
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> Express and Fastify read the locale cookie through their own cookie parsers, so those have to be installed alongside. Hono and Elysia parse cookies natively.
+> On Express and Fastify, install their cookie parsers too. Intlayer can read the raw `Cookie` header without them, but `reply.setCookie` in step 7 needs `@fastify/cookie`. Hono and Elysia parse cookies natively.
 
 htmx itself is a single script tag, added in step 4.
 
@@ -242,8 +242,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// The cookie parser has to run first: `express-intlayer` reads the locale
-// cookie through `req.cookies`.
+// Run the cookie parser first, so `express-intlayer` reads `req.cookies`.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -275,8 +274,9 @@ The resolved locale is on `req.intlayer.locale`.
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -303,7 +303,7 @@ By default the locale is taken from the `INTLAYER_LOCALE` cookie, then the `x-in
 </Step>
 <Step number={5} title="Render fragments with the request locale">
 
-Write your fragment renderers as pure functions of a locale, and pass the locale the middleware resolved. Passing it explicitly keeps a fragment tied to the request that asked for it, whichever server you are on.
+Write fragment renderers as pure functions of a locale, and pass them the locale the middleware resolved. This ties each fragment to its request, on any server.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -401,7 +401,7 @@ The same fragment now answers in French for a visitor whose cookie says `fr`, an
 </Step>
 <Step number={6} title="Serve the first page">
 
-Render the `<body>` on its own, so the locale switcher in step 7 can swap it whole, then wrap it in the document that loads htmx:
+Render the `<body>` on its own for the locale switcher (step 7), then wrap it in the document that loads htmx:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -410,8 +410,8 @@ export const renderBody = (locale: Locale, itemCount: number): string => {
   // Get the content for the specified locale
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -436,7 +436,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="Switch the language">
 
-Switching language is a request like any other. The server stores the choice in the cookie the middleware reads, then returns the page re-rendered in the new locale.
+The server stores the choice in the cookie the middleware reads, then returns the page in the new locale.
 
 Render the switcher as a `select` that posts itself and swaps the whole `<body>`, so the static labels around your fragments change too:
 
@@ -572,18 +572,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="Keep lang and dir in sync after a swap" isOptional={true}>
 
-A swap can replace the `<body>`, never the `<html>` around it. Render `lang` and `dir` on the swapped body and copy them back onto the root element once, from the head:
+htmx swaps what is inside `<body>`, not the attributes of `<body>` or `<html>`. Put `lang` and `dir` on `<main>`, and copy them to the root element after each swap, from a script in the head:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-Without this, a switch to Arabic renders right to left inside the body whilst the document still advertises the previous language to assistive technology and to crawlers.
+Without this, a switch to Arabic leaves the page laid out left to right, and assistive technology and crawlers still see the previous language.
 
 </Step>
 <Step number={9} title="Send the locale as a header instead of a cookie" isOptional={true}>
@@ -620,7 +620,9 @@ export default config;
 
 ### Configure TypeScript
 
-Include the autogenerated types so an undeclared key is a compile error rather than an empty string at runtime.
+Include the autogenerated types so an undeclared key is a compile error, not an empty string at runtime.
+
+![TypeScript error in home.content.ts: the en translation is missing](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -634,7 +636,7 @@ Include the autogenerated types so an undeclared key is a compile error rather t
 
 ### Git Configuration
 
-It is recommended to ignore the files generated by Intlayer:
+Ignore the files Intlayer generates:
 
 ```plaintext fileName=".gitignore"
 # Ignore the files generated by Intlayer
@@ -643,7 +645,7 @@ It is recommended to ignore the files generated by Intlayer:
 
 ### VS Code Extension
 
-To improve your development experience with Intlayer, you can install the official **Intlayer VS Code Extension**.
+Install the official **Intlayer VS Code Extension**:
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -654,15 +656,19 @@ This extension provides:
 - **Inline previews** of translated content.
 - **Quick actions** to easily create and update translations.
 
-For more details on how to use the extension, refer to the [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md).
+![F12 on useIntlayer in Home.tsx opens the content file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+See the [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md).
 
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md)
 
 ### Go Further
 
-To go further, you can externalise your content using [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md), so translators change copy without a deployment.
+Externalise your content with [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md), so translators change copy without a deployment.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Frequently Asked Questions
 
@@ -670,22 +676,22 @@ To go further, you can externalise your content using [Intlayer Studio](https://
 
 <Question title="Why does my swapped fragment come back in the wrong language?">
 
-Because the fragment request carried no locale. htmx requests are independent of the page that issued them, so the locale has to travel on each one, through the `INTLAYER_LOCALE` cookie or an `x-intlayer-locale` header set with `hx-headers`. Check that the cookie parser runs before the Intlayer middleware on Express and Fastify, otherwise the cookie is never read and every request falls back to `Accept-Language`.
+The fragment request carried no locale. Each htmx request has to carry it, in the `INTLAYER_LOCALE` cookie or an `x-intlayer-locale` header set with `hx-headers`. Without either, the locale comes from `Accept-Language`.
 
 </Question>
 <Question title="Should I pass the locale to `getIntlayer` or rely on the request context?">
 
-Pass it. The integrations expose the resolved locale (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), and handing it to `getIntlayer` makes each renderer a pure function of a locale. That is easier to test, and it keeps your fragment renderers portable if you change server.
+Pass it. The integrations expose the resolved locale (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), and passing it to `getIntlayer` keeps each renderer a pure function of a locale: easier to test, and portable to another server.
 
 </Question>
 <Question title="Do I need a client side i18n library alongside htmx?">
 
-No. Everything a visitor sees is produced by the server, so there is nothing to translate in the browser. That is also why the page weight cost of i18n in an htmx app is close to zero: no catalogue is ever shipped to the client.
+No. The server produces everything a visitor sees, so no catalog ships to the client and i18n adds close to zero page weight.
 
 </Question>
 <Question title="How do I localise the URL as well, for SEO?">
 
-Serve your pages under a locale prefix (`/fr/cart`) and read the locale from the path in your route handler, rather than from the cookie, for the full page render. Fragments can keep using the cookie or the header. See [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md) for the routing options and [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/custom_url_rewrites.md).
+Serve pages under a locale prefix (`/fr/cart`). For the full page render, read the locale from the path in your route handler instead of the cookie. Fragments can keep using the cookie or the header. See [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md) for the routing options and [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/custom_url_rewrites.md).
 
 - [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 - [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/custom_url_rewrites.md)
@@ -703,7 +709,7 @@ Yes, for anything you interpolate into a template string, exactly as for any oth
 </Question>
 <Question title="Can the same content serve my API responses too?">
 
-Yes. The backend integrations expose `t()` and `getIntlayer()` to any handler, so an error message shown in a toast and a label rendered into a fragment come from the same declared content. See the [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_hono.md) and [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_elysia.md) guides.
+Yes. Any handler can call `t()` and `getIntlayer()`, so a toast error and a fragment label come from the same declared content. See the [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_hono.md) and [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_elysia.md) guides.
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_fastify.md)
@@ -713,7 +719,7 @@ Yes. The backend integrations expose `t()` and `getIntlayer()` to any handler, s
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your source files, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. See the [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/extract.md).
+No. `npx intlayer extract` pulls the user facing strings from your source files into a `.content` file next to each one, so you review a diff instead of copying strings one at a time. See the [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/extract.md).
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/extract.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "מהדר Intlayer | חילוץ תוכן אוטומטי עבור i18n"
 description: "חלץ תוכן מהרכיבים שלך באופן אוטומטי באמצעות מהדר ה-Intlayer, עבור i18n מהיר יותר ב-Vite, ב-Next.js ועוד."
@@ -60,7 +60,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## מהו מהדר ה-Intlayer (Intlayer Compiler)?
 
-**מהדר ה-Intlayer** הוא כלי רב-עוצמה שנועד להפוך את תהליך הבינאום (i18n) באפליקציות שלך לאוטומטי. הוא סורק את קוד המקור שלך (JSX, TSX, Vue, Svelte) לאיתור הצהרות תוכן, מחלץ אותן ומייצר אוטומטית את קובצי המילון הנדרשים. הדבר מאפשר לך לשמור את התוכן שלך בצמוד לרכיבים (co-located) בעוד ש-Intlayer מטפל בניהול ובסנכרון של המילונים שלך.
+**מהדר ה-Intlayer** הופך את הבינאום (i18n) לאוטומטי. הוא סורק את קוד המקור (JSX, TSX, JS, TS, Vue, Svelte, Astro, ותבניות Angular דרך `intlayer extract`), מחלץ את התוכן ומייצר את קבצי המילונים. התוכן נשאר לצד הקומפוננטות, ו-Intlayer שומר על המילונים מסונכרנים.
+
+![מהדר ה-Intlayer הופך את הטקסט שב-Home.tsx לקובץ home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## מדוע להשתמש במהדר ה-Intlayer?
 
@@ -70,7 +72,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 - **חוויית מפתח**: שמירת הצהרות התוכן בדיוק במקום שבו הן בשימוש, מה שמשפר את יכולת התחזוקה.
 
-- **עדכונים חיים**: תמיכה ב-Hot Module Replacement (HMR) עבור משוב מיידי במהלך הפיתוח.
+- **עדכונים חיים**: מתחבר ל-Hot Module Replacement (HMR), כך שקומפוננטה שנערכה מחולצת מחדש במהלך הפיתוח.
 
 עיין במאמר הבלוג [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md) להשוואה מעמיקה יותר.
 
@@ -78,17 +80,17 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## מתי לא כדאי להשתמש במהדר ה-Intlayer?
 
-למרות שהמהדר מציע חוויית "זה פשוט עובד" מצוינת, הוא כולל גם מספר פשרות (trade-offs) שכדאי להכיר:
+המהדר עובד ישר מהקופסה, אך יש לו פשרות:
 
-- **עמימות יוריסטית**: המהדר נדרש לנחש מהו תוכן הפונה למשתמש לעומת לוגיקה של האפליקציה (למשל `className="active"`, קודי סטטוס, מזהי מוצר). בבסיסי קוד מורכבים, הדבר עלול להוביל לזיהויים חיוביים שגויים (false positives) או למחרוזות שהוחמצו, מה שדורש ביאורים ידניים (annotations) והחרגות.
+- **עמימות יוריסטית**: המהדר צריך לנחש מהו תוכן שהמשתמש רואה ומהי לוגיקה של האפליקציה (`className="active"`, קודי סטטוס, מזהי מוצרים). ב-codebase מורכב צפו לזיהויים שגויים או לסטרינגים שהוחמצו, שמתקנים בעזרת הערות וחריגים.
 
-- **חילוץ סטטי בלבד**: חילוץ מבוסס מהדר מסתמך על ניתוח סטטי. מחרוזות הקיימות רק בזמן ריצה (קודי שגיאה מ-API, שדות מ-CMS וכו') אינן ניתנות לגילוי או לתרגום על ידי המהדר בלבד, ולכן עדיין נדרשת אסטרטגיית i18n משלימה לזמן ריצה.
+- **חילוץ סטטי בלבד**: החילוץ מסתמך על ניתוח סטטי. סטרינגים שקיימים רק בזמן ריצה (קודי שגיאה מ-API, שדות CMS וכו') לא ניתנים לגילוי או לתרגום, ולכן עדיין צריך אסטרטגיית i18n בזמן ריצה עבורם.
 
 להשוואה ארכיטקטונית מעמיקה יותר, עיין במאמר הבלוג [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md).
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md)
 
-כחלופה, כדי להפוך את תהליך ה-i18n שלך לאוטומטי תוך שמירה על שליטה מלאה בתוכן שלך, Intlayer מספק גם פקודת חילוץ אוטומטית `intlayer extract` (ראה [תיעוד CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)), או את הפקודה `Intlayer: extract content to Dictionary` מתוך הרחבת Intlayer ל-VS Code (ראה [תיעוד הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)).
+כדי להפוך את ה-i18n לאוטומטי ולשמור על שליטה מלאה בתוכן, אפשר במקום זאת להריץ את הפקודה `intlayer extract` (ראו [תיעוד CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)), או את הפקודה `Intlayer: extract content to Dictionary` מתוסף Intlayer ל-VS Code (ראו [תיעוד התוסף ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)).
 
 - [תיעוד CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 - [תיעוד הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
@@ -102,7 +104,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ### Vite
 
-עבור אפליקציות מבוססות Vite (React, Vue, Svelte וכו'), המהדר מובנה ישירות בתוך התוסף הראשי `intlayer()` מתוך חבילת `vite-intlayer`. אין צורך לרשום תוסף נפרד.
+באפליקציות Vite (React, Vue, Svelte וכו'), המהדר הוא חלק מהתוסף `intlayer()` של `vite-intlayer`. אין תוסף נפרד לרשום.
 
 #### התקנה
 
@@ -141,14 +143,14 @@ export default defineConfig({
 
 - **Vue עם Pug** (`<template lang="pug">`): נקרא דרך החבילה `pug` שהפרויקט שלכם כבר מתקין כדי לקמפל אותו.
 
-אין צורך בחבילה נוספת: מחלצי Vue ו-Svelte כלולים ב-`vue-intlayer` וב-`svelte-intlayer`, שכבר מותקנים בפרויקט שלך.
+אין צורך בחבילה נוספת: שני המחלצים מגיעים עם חבילת ה-framework שכבר התקנתם.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-ב-Next.js המהדר רץ כ-loader של הבאנדלר, `next-intlayer/extractor-loader`. הפונקציה `withIntlayer` רושמת אותו עבורך **הן** ב-Turbopack והן ב-webpack. אין צורך לכתוב `babel.config.js`.
+ב-Next.js המהדר רץ כ-loader של ה-bundler, בשם `next-intlayer/extractor-loader`. `withIntlayer` רושם אותו **גם** ב-Turbopack **וגם** ב-webpack, ולכן אין צורך לכתוב `babel.config.js`.
 
 #### התקנה
 
@@ -158,7 +160,7 @@ npm install @intlayer/babel
 
 #### תצורה
 
-אין צורך להגדיר דבר. כל עוד ה-`next.config.ts` שלך עובר דרך `withIntlayer`, התקנת `@intlayer/babel` מספיקה כדי שה-loader יירשם:
+התקינו את `@intlayer/babel` ועטפו את `next.config.ts` ב-`withIntlayer`, שירשום את ה-loader:
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -166,7 +168,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-ה-loader רץ על קובצי `.tsx` ו-`.jsx`, לפני `next-swc-loader`, כך שהוא קורא את ה-JSX המקורי שלך. תוכן המוצהר ברכיבים שלך מחולץ לקובצי `.content` ונבנה לתוך `.intlayer` בעת הידור הקובץ.
+ה-loader רץ על קבצי `.tsx`, `.jsx` ו-`.js` (ב-Turbopack לפני Next.js 16 רק `.tsx` ו-`.jsx`), ולא על `.ts`. הוא רץ לפני `next-swc-loader` ולכן קורא את ה-JSX המקורי שלכם. בזמן הידור כל קובץ, התוכן שלו מחולץ לקבצי `.content` ונבנה אל `.intlayer`.
 
  </Tab>
 
@@ -205,7 +207,7 @@ module.exports = {
 };
 ```
 
-תצורה זו מבטיחה שתוכן המוצהר ברכיבים שלך יחולץ אוטומטית וישמש ליצירת מילונים במהלך תהליך הבנייה שלך.
+לאחר מכן התוכן של הקומפוננטות מחולץ למילונים במהלך ה-build.
 
  </Tab>
 </Tabs>
@@ -274,24 +276,24 @@ export default config;
 
 ### הפניה לתצורת המהדר (Compiler Configuration Reference)
 
-המאפיינים הבאים ניתנים להגדרה בבלוק ה-`compiler` של קובץ ה-`intlayer.config.ts` שלך:
+הגדירו את האפשרויות האלה בבלוק `compiler` של `intlayer.config.ts`:
 
 - **enabled**:
   - _סוג_: `boolean | 'build-only'`
-  - _ברירת מחדל_: `true`
+  - _ברירת מחדל_: `false`
   - _תיאור_: מציין אם יש להפעיל את המהדר.
 
 - **saveComponents**:
   - _סוג_: `boolean`
   - _ברירת מחדל_: `false`
   - _תיאור_: מציין אם יש לשמור את הרכיבים לאחר הטרנספורמציה.
-    - אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. השינוי יהיה קבוע, ולאחר מכן ניתן יהיה להסיר את המהדר.
-    - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לתוך הקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא שינוי. השינוי יתבצע בזיכרון בלבד.
+    - אם `true`, המהדר משכתב את קובץ הקומפוננטה בדיסק. השינוי קבוע, ולכן אפשר להסיר את המהדר לאחר מכן.
+    - אם `false`, הוא מזריק את הקריאה ל-`useIntlayer()` רק לפלט ה-build, בזיכרון. קבצי המקור נשארים ללא שינוי.
 
 - **extractAttributes**:
   - _סוג_: `string[]`
   - _ברירת מחדל_: `undefined`
-  - _תיאור_: מאפיינים שמחולצים מכל רכיב, בנוסף למאפיינים המובנים `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`. חל על רכיבי React, Vue ו-Svelte.
+  - _תיאור_: תכונות שמחולצות מכל אלמנט, בנוסף לתכונות המובנות `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`. חל על קומפוננטות React, Vue, Svelte ו-Angular.
   - _דוגמה_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -303,12 +305,12 @@ export default config;
 - **cache**:
   - _סוג_: `boolean`
   - _ברירת מחדל_: `true`
-  - _תיאור_: משתמש מחדש בחילוץ של רכיב כאשר לא קוד המקור שלו, לא תצורת המהדר ולא הצהרת התוכן שלו השתנו מאז הבנייה האחרונה, כך שבנייה שנייה אינה מחלצת שוב את אותם רכיבים. התוצאות נשמרות ב-`.intlayer/cache/compiler`.
+  - _תיאור_: משתמש מחדש בחילוץ של קומפוננטה אם קוד המקור, תצורת המהדר והצהרת התוכן שלה לא השתנו מאז ה-build האחרון. התוצאות נשמרות ב-`.intlayer/cache/compiler`.
   - _הערה_: עריכת רכיב, או קובץ התוכן שאליו הוא חולץ, מחלצת מחדש רק את הרכיב הזה. הגדירו `false` כדי לחלץ את כל הרכיבים בכל בנייה.
 
 ### מאפיינים שמחולצים
 
-בתבניות JSX, Vue ו-Svelte, המהדר מחלץ את ערך המחרוזת של המאפיינים הבאים בכל רכיב: `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.
+בתבניות JSX, Vue, Svelte ו-Angular, המהדר מחלץ את ערך הטקסט של התכונות האלה מכל אלמנט: `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -319,7 +321,7 @@ export default config;
 
 ### מחרוזות שמוצהרות ברמת המודול
 
-מחרוזות שמוצהרות מחוץ לרכיב (קבוע, מערך תצורה) נקראות בעת טעינת המודול. במקום זאת, המהדר קורא את המילון שלהן בכל גישה, כך שהן עוקבות אחר החלפת השפה:
+סטרינגים שמוצהרים מחוץ לקומפוננטה (קבוע, מערך תצורה) נקראים פעם אחת, בטעינת המודול. לכן המהדר קורא את המילון שלהם בכל גישה, והם עוקבים אחרי החלפת locale:
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -336,11 +338,11 @@ export const SETTINGS = [
 ];
 ```
 
-מאפייני אובייקט הופכים ל-getters, ופונקציות קוראות את המילון כשהן נקראות. ערך שמחושב פעם אחת ברמת המודול, כמו `const LABEL = "Theme"` או מחרוזת בתוך מערך, שומר על השפה של אותו רגע. הבנייה מציגה את המחרוזות האלה באזהרה. העבירו אותן לרכיב, לפונקציה או למאפיין של אובייקט כדי שיעקבו אחר השפה.
+מאפייני אובייקט הופכים ל-getters, ופונקציות קוראות את המילון כשקוראים להן. ערך שמחושב פעם אחת ברמת המודול (`const LABEL = "Theme"`, או סטרינג בתוך מערך) שומר על ה-locale של אותו רגע, וה-build מציג אותו באזהרה. העבירו אותו לקומפוננטה, לפונקציה או למאפיין אובייקט כדי שיעקוב אחרי ה-locale.
 
 ### החרגת מחרוזות מהחילוץ
 
-המהדר מחלץ כל מחרוזת שנראית כמו טקסט שמוצג למשתמש, כולל מילים בודדות כמו `Save`, `Settings` או `Counter`. הוא לא יכול להבדיל בין תווית לבין שם פרטי או שם מותג, לכן סמנו אותם בהנחיה בהערה:
+המהדר מחלץ כל סטרינג שנראה כמו טקסט למשתמש, גם מילים בודדות (`Save`, `Settings`, `Counter`). הוא לא יכול להבדיל בין תווית לשם פרטי או שם מותג, ולכן סמנו אותם בהנחיית הערה:
 
 - `intlayer-ignore-next-line`: מדלגת על המחרוזות של השורה הבאה. כשהיא ממוקמת מעל רכיב JSX, Vue או Svelte, היא מדלגת גם על הטקסט והמאפיינים של הרכיב.
 - `intlayer-ignore-line`: מדלגת על המחרוזות של השורה שלה עצמה.
@@ -362,7 +364,7 @@ export const Author = () => {
 
 בתבניות Vue, Svelte ו-Angular, השתמשו בהערת HTML: `<!-- intlayer-ignore-next-line -->`. בתבנית Pug, השתמשו ב-`//- intlayer-ignore-next-line`.
 
-[הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) כותבת את ההערות האלה בשבילכם: כל שורה עם טקסט קבוע בקוד מסתיימת ב-`Extract · Ignore`, בקובצי React, Vue, Svelte ו-Angular.
+[תוסף VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) כותב את ההערות האלה בשבילכם: בקבצי React, Vue, Svelte ו-Angular, כל שורה עם טקסט מקודד מסתיימת ב-`Extract · Ignore` (`Ignore` מופיע כשהמהדר מופעל).
 
 - [הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
@@ -376,7 +378,7 @@ export const Author = () => {
 
 ### השלמת תרגומים חסרים
 
-Intlayer מספק כלי CLI שיסייע לך להשלים תרגומים חסרים. תוכל להשתמש בפקודת `intlayer` כדי לבדוק ולהשלים תרגומים חסרים מתוך הקוד שלך.
+השתמשו ב-CLI כדי למצוא תרגומים חסרים, ואז להשלים אותם:
 
 ```bash packageManager="npm"
 npx intlayer test         # בדיקה אם ישנם תרגומים חסרים
@@ -412,7 +414,7 @@ bun x intlayer fill         # השלמת תרגומים חסרים
 
 ### חילוץ (Extract)
 
-Intlayer מספק כלי CLI לחילוץ תוכן מתוך הקוד שלך. תוכל להשתמש בפקודת `intlayer extract` כדי לחלץ תוכן מתוך הקוד שלך.
+כדי לחלץ תוכן מהקוד, הריצו:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -430,7 +432,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-בפרויקט Angular, `intlayer extract` כותב מחדש כל קומפוננטה יחד עם התבנית שלה, בתוך הקוד (`template`) או בקובץ `templateUrl`. המחלקה קוראת את התוכן שלה דרך שדה signal, `content = useIntlayer('key')`: בתבנית עם `content().title`, ובמתודות עם `this.content().title.value`. שדה טקסט הופך ל-getter כדי שיעקוב אחרי השפה; שדה שהקוד מבצע לו השמה מחדש שומר על הטקסט של השפה שבה נוצר.
+בפרויקט Angular, `intlayer extract` משכתב כל קומפוננטה יחד עם התבנית שלה, inline (`template`) או בקובץ `templateUrl`. המחלקה קוראת את התוכן דרך שדה signal, `content = useIntlayer('key')`: ‏`content().title` בתבנית, `this.content().title.value` במתודות. שדה טקסט הופך ל-getter כדי לעקוב אחרי ה-locale; שדה שהקוד מציב בו ערך שומר על ה-locale שבו נבנה.
 
 ### בדיקה ב-CI
 

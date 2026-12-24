@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Archivos de declaración de contenido (.content.ts)"
 description: "Declara tu contenido multilingüe en archivos .content junto a tus componentes: formatos soportados, extensiones y cómo los descubre Intlayer."
@@ -58,15 +58,17 @@ Los archivos de contenido son procesados por Intlayer para generar diccionarios.
 
 Los diccionarios serán el resultado final que tu aplicación importará usando el hook `useIntlayer`.
 
+![Una carpeta Home con el componente Home.tsx y su archivo de contenido home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### Conceptos Clave
 
 #### Diccionario
 
 Un diccionario es una colección estructurada de contenido organizada por claves. Cada diccionario contiene:
 
-- **Clave**: Un identificador único para el diccionario
-- **Contenido**: Los valores reales del contenido (texto, números, objetos, etc.)
-- **Metadatos**: Información adicional como título, descripción, etiquetas, etc.
+- Clave: Un identificador único para el diccionario
+- Contenido: Los valores reales del contenido (texto, números, objetos, etc.)
+- Metadatos: Información adicional como título, descripción, etiquetas, etc.
 
 #### Archivo de Contenido
 
@@ -85,6 +87,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -103,8 +106,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -134,8 +137,8 @@ export default {
       "-1": "Menos un coche",
       "0": "Sin coches",
       "1": "Un coche",
-      ">5": "Algunos coches",
       ">19": "Muchos coches",
+      ">5": "Algunos coches",
     }),
     pluralContent: plural({
       one: "One car",
@@ -161,7 +164,8 @@ export default {
       "login.button" // [Opcional] La ruta al contenido para anidar
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# Ejemplo de Markdown"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -200,8 +204,8 @@ export default {
         "1": "Un coche",
         "<-1": "Menos que menos un coche",
         "-1": "Menos un coche",
-        ">5": "Algunos coches",
         ">19": "Muchos coches",
+        ">5": "Algunos coches",
       },
     },
     "pluralContent": {
@@ -251,26 +255,26 @@ export default {
 
 Los nodos de contenido son los bloques de construcción del contenido del diccionario. Pueden ser:
 
-- **Valores primitivos**: cadenas, números, booleanos, null, undefined
-- **Nodos tipados**: Tipos especiales de contenido como traducciones, condiciones, markdown, etc.
-- **Funciones**: Contenido dinámico que puede evaluarse en runtime [ver Obtención de Funciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/function_fetching.md)
-- **Contenido Plural**: Ver Contenido Plural [Ver Contenido Plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md)
-- **Contenido anidado**: Referencias a otros diccionarios
+- Valores primitivos: cadenas, números, booleanos, null, undefined
+- Nodos tipados: Tipos especiales de contenido como traducciones, condiciones, markdown, etc.
+- Funciones: Contenido dinámico, ejecutado en el build [ver Obtención de Funciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/function_fetching.md)
+- Contenido anidado: Referencias a otros diccionarios
 
 #### Tipos de Contenido
 
 Intlayer soporta varios tipos de contenido a través de nodos tipados:
 
-- **Contenido de Traducción**: Texto multilingüe con valores específicos por localidad [ver Contenido de Traducción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md)
-- **Contenido Condicional**: Contenido condicional basado en expresiones booleanas [ver Contenido Condicional](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/condition.md)
-- **Contenido de Enumeración**: Contenido que varía según valores enumerados [ver Contenido de Enumeración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md)
-- **Contenido de Inserción**: Contenido que puede ser insertado en otro contenido [ver Contenido de Inserción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/insertion.md)
-- **Contenido Markdown**: Contenido de texto enriquecido en formato Markdown [ver Contenido Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/markdown.md)
-- **Contenido HTML**: Contenido HTML enriquecido con componentes personalizados opcionales [ver Contenido HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/html.md)
-- **Contenido Anidado**: Referencias a otros diccionarios [ver Contenido Anidado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/nesting.md)
-- **Contenido de Género**: Contenido que varía según el género [ver Contenido de Género](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/gender.md)
-- **Contenido Basado en Selección**: Contenido que varía según un valor de cadena arbitrario [ver Contenido Basado en Selección](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/select.md)
-- **Contenido de Archivo**: Referencias a archivos externos [ver Contenido de Archivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/file.md)
+- Contenido de Traducción: Texto multilingüe con valores específicos por localidad [ver Contenido de Traducción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md)
+- Contenido Condicional: Contenido condicional basado en expresiones booleanas [ver Contenido Condicional](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/condition.md)
+- Contenido de Enumeración: Contenido que varía según un número [ver Contenido de Enumeración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md)
+- Contenido Plural: Contenido que varía según las reglas de plural [Ver Contenido Plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md)
+- Contenido de Inserción: Strings con `{{placeholders}}` que se rellenan en tiempo de ejecución [ver Contenido de Inserción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/insertion.md)
+- Contenido Markdown: Contenido de texto enriquecido en formato Markdown [ver Contenido Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/markdown.md)
+- Contenido HTML: Contenido HTML enriquecido con componentes personalizados opcionales [ver Contenido HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/html.md)
+- Contenido Anidado: Referencias a otros diccionarios [ver Contenido Anidado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/nesting.md)
+- Contenido de Género: Contenido que varía según el género [ver Contenido de Género](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/gender.md)
+- Contenido Basado en Selección: Contenido que varía según un valor de cadena arbitrario [ver Contenido Basado en Selección](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/select.md)
+- Contenido de Archivo: Referencias a archivos externos [ver Contenido de Archivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/file.md)
 
 ## Estructura del Diccionario
 
@@ -288,17 +292,17 @@ El identificador del diccionario. Si varios diccionarios tienen la misma clave, 
 
 La propiedad `content` contiene los datos reales del diccionario y soporta:
 
-- **Valores primitivos**: cadenas, números, booleanos, null, undefined
-- **Nodos tipados**: Tipos de contenido especiales usando las funciones auxiliares de Intlayer
-- **Objetos anidados**: Estructuras de datos complejas
-- **Arrays**: Colecciones de contenido
-- **Funciones**: Evaluación dinámica de contenido
+- Valores primitivos: cadenas, números, booleanos, null, undefined
+- Nodos tipados: Tipos de contenido especiales usando las funciones auxiliares de Intlayer
+- Objetos anidados: Estructuras de datos complejas
+- Arrays: Colecciones de contenido
+- Funciones: Contenido dinámico, ejecutado en el build
 
 ### Propiedades Opcionales
 
 #### `title` (string)
 
-Título legible para humanos del diccionario que ayuda a identificarlo en editores y sistemas CMS. Esto es particularmente útil cuando se gestionan grandes cantidades de diccionarios o cuando se trabaja con interfaces de gestión de contenido.
+Nombre legible que identifica el diccionario en editores y sistemas CMS, útil cuando gestionas muchos.
 
 **Ejemplo:**
 
@@ -312,7 +316,7 @@ Título legible para humanos del diccionario que ayuda a identificarlo en editor
 
 #### `description` (string)
 
-Descripción detallada que explica el propósito del diccionario, las pautas de uso y cualquier consideración especial. Esta descripción también se utiliza como contexto para la generación de traducciones asistida por IA, lo que la hace valiosa para mantener la calidad y consistencia de las traducciones.
+Explica el propósito del diccionario, sus pautas de uso y los casos especiales. La traducción con IA lo usa como contexto, lo que mantiene la coherencia de las traducciones.
 
 **Ejemplo:**
 
@@ -331,7 +335,7 @@ Descripción detallada que explica el propósito del diccionario, las pautas de 
 
 #### `tags` (string[])
 
-Array de cadenas para categorizar y organizar diccionarios. Las etiquetas proporcionan contexto adicional y pueden usarse para filtrar, buscar u organizar diccionarios en editores y sistemas CMS.
+Strings para categorizar diccionarios. Aportan contexto y permiten filtrar, buscar y organizar diccionarios en editores y sistemas CMS.
 
 **Ejemplo:**
 
@@ -350,6 +354,8 @@ Especifica el formateador a utilizar para el contenido del diccionario. Esto per
 - `'intlayer'`: El formateador Intlayer por defecto.
 - `'icu'`: Usa el formateo de mensajes ICU.
 - `'i18next'`: Usa el formateo de mensajes i18next.
+- `'vue-i18n'`: Usa el formato de mensajes de vue-i18n.
+- `'po'`: Usa el formato PO de GNU gettext.
 
 **Ejemplo:**
 
@@ -371,8 +377,6 @@ Transforma el diccionario en un diccionario por localización donde cada campo d
 - Cada campo se convierte en un nodo de traducción para ese idioma específico
 - NO debes usar nodos de traducción (`t()`) en el contenido cuando uses esta propiedad
 - Si falta, el diccionario se tratará como un diccionario multilingüe
-
-> Consulta [Declaración de contenido por idioma en Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/per_locale_file.md) para más información.
 
 - [Declaración de contenido por idioma en Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/per_locale_file.md)
 
@@ -424,7 +428,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 Indica la ubicación del diccionario y controla cómo se sincroniza con el CMS:
 
@@ -445,32 +449,33 @@ Indica la ubicación del diccionario y controla cómo se sincroniza con el CMS:
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-Instrucciones para rellenar automáticamente el contenido del diccionario desde fuentes externas. Esto puede configurarse globalmente en `intlayer.config.ts` o por diccionario. Soporta múltiples formatos:
+Rellena automáticamente el contenido del diccionario. Se define por diccionario, o globalmente con el `fill` de una regla de contenido en `intlayer.config.ts`. Valores admitidos:
 
-- **`true`**: Habilita el auto-relleno para todas las locales
-- **`string`**: Ruta a un solo archivo o plantilla con variables
-- **`object`**: Rutas de archivos por localización
+- `true`: Rellenar todos los idiomas
+- `false`: Desactivar el relleno para todos los idiomas
+- `string`: Ruta a un único archivo, o plantilla con variables
+- `object`: Rutas de archivo por idioma
 
 **Ejemplos:**
 
 ```jsonc
-// Habilitar para todas las locales
+// Desactivar el relleno
 {
-  "autoFill": true
+  "fill": false
 }
 // Archivo único
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
 // Plantilla con variables
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// Configuración detallada por localización
+// Configuración por idioma
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -484,13 +489,11 @@ Instrucciones para rellenar automáticamente el contenido del diccionario desde 
 - `{{fileName}}` – Nombre del archivo (por ejemplo, `example`)
 - `{{key}}` – Clave del diccionario (por ejemplo, `example`)
 
-> Consulta [Configuración de Auto-Relleno en Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/autoFill.md) para más información.
-
 - [Configuración de Auto-Relleno en Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/autoFill.md)
 
 ##### `priority` (número)
 
-Indica la prioridad del diccionario para la resolución de conflictos. Cuando varios diccionarios tienen la misma clave, el diccionario con el número de prioridad más alto sobrescribirá a los demás. Esto es útil para gestionar jerarquías de contenido y sobreescrituras.
+Cuando varios diccionarios comparten clave, gana el que tiene el número de `priority` más alto. Úsalo para jerarquías de contenido y sobrescrituras.
 
 **Ejemplo:**
 
@@ -513,7 +516,7 @@ Indica la prioridad del diccionario para la resolución de conflictos. Cuando va
 
 #### `item` (número)
 
-Utilizado en conjunto con las Colecciones, este campo define la posición del elemento en una colección. Permite construir colecciones ordenadas de elementos localizados seleccionables por índice en tiempo de ejecución.
+Utilizado en conjunto con las [Colecciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/collections.md), este campo define la posición del elemento en una colección. Permite construir colecciones ordenadas de elementos localizados seleccionables por índice en tiempo de ejecución. El valor es una posición (a partir de 1) o un id de tipo string.
 
 - [Colecciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/collections.md)
 
@@ -530,13 +533,11 @@ Utilizado en conjunto con las Colecciones, este campo define la posición del el
 }
 ```
 
-> Consulta [Colecciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/collections.md) para más información.
-
 - [Colecciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/collections.md)
 
 #### `variant` (cadena)
 
-Utilizado en conjunto con las Variantes, este campo define alternativas de contenido nombradas. Permite cambiar entre diferentes variaciones de la misma clave de diccionario en tiempo de ejecución sin cambios de código (por ejemplo, para pruebas A/B, banners estacionales). Si no se proporciona, se considera como la variante predeterminada.
+Utilizado en conjunto con las [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/variants.md), este campo define alternativas de contenido nombradas. Permite cambiar entre diferentes variaciones de la misma clave de diccionario en tiempo de ejecución sin cambios de código (por ejemplo, para pruebas A/B, banners estacionales). Si no se proporciona, se considera como la variante predeterminada. El valor es un string, un objeto o un array de ellos.
 
 - [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/variants.md)
 
@@ -553,15 +554,13 @@ Utilizado en conjunto con las Variantes, este campo define alternativas de conte
 }
 ```
 
-> Consulta [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/variants.md) para más información.
-
 - [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/variants.md)
 
 ### Propiedades del CMS
 
 #### `version` (cadena)
 
-Identificador de versión para diccionarios remotos. Ayuda a rastrear qué versión del diccionario se está utilizando actualmente, especialmente útil cuando se trabaja con sistemas de gestión de contenido remotos.
+Versión del diccionario remoto en uso. Útil para hacer su seguimiento con un sistema remoto de gestión de contenido.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -571,7 +570,7 @@ El modo de importación determina cómo se importa tu diccionario en tu aplicaci
 - `'dynamic'`: El diccionario se importa dinámicamente en runtime usando la API de suspense.
 - `'fetch'`: El diccionario se importa dinámicamente usando la API de Live Content.
 
-Si se establece, esta propiedad anula el `importMode` global definido en `la propiedad `dictionary`de`intlayer.config.ts``.
+Si se establece, esta propiedad anula el `importMode` global definido en `dictionary.importMode` (`intlayer.config.ts`).
 
 ### Propiedades del Sistema (Generadas automáticamente)
 
@@ -605,7 +604,7 @@ La ruta del archivo del diccionario local, indicando de qué archivo `.content` 
 
 Para diccionarios remotos, este arreglo contiene todas las versiones disponibles del diccionario. Ayuda a rastrear qué versiones están disponibles para su uso.
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 Indica si el diccionario ha sido auto-rellenado desde fuentes externas. En caso de conflictos, los diccionarios base sobrescribirán a los diccionarios auto-rellenados.
 
@@ -628,8 +627,6 @@ multilingualContent: t({
 });
 ```
 
-> Ver [Contenido de Traducción (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md) para más información.
-
 - [Contenido de Traducción (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md)
 
 ### Contenido Condicional (`cond`)
@@ -645,27 +642,7 @@ conditionalContent: cond({
 });
 ```
 
-> Ver [Contenido Condicional (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/condition.md) para más información.
-
 - [Contenido Condicional (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/condition.md)
-
-### Contenido de Enumeración (`enu`)
-
-Contenido que varía según valores enumerados:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "Su solicitud está pendiente",
-  approved: "Su solicitud ha sido aprobada",
-  rejected: "Su solicitud ha sido rechazada",
-});
-```
-
-> Ver [Contenido de Enumeración (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md) para más información.
-
-- [Contenido de Enumeración (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md)
 
 ### Contenido Plural (`plural`)
 
@@ -680,21 +657,33 @@ pluralContent: plural({
 });
 ```
 
-> Ver [Contenido Plural Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md) para más información.
-
 - [Contenido Plural Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md)
+
+### Contenido de Enumeración (`enu`)
+
+Contenido que varía según un número:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "Ningún artículo",
+  "1": "Un artículo",
+  ">1": "Varios artículos",
+});
+```
+
+- [Contenido de Enumeración (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md)
 
 ### Contenido de Inserción (`insert`)
 
-Contenido que puede ser insertado en otro contenido:
+Strings con `{{placeholders}}` que se rellenan en tiempo de ejecución:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("Este texto puede ser insertado en cualquier lugar");
+insertionContent: insert("¡Hola {{name}}!");
 ```
-
-> Ver [Contenido de Inserción (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/insertion.md) para más información.
 
 - [Contenido de Inserción (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/insertion.md)
 
@@ -708,8 +697,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> Ver [Contenido Anidado (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/nesting.md) para más información.
-
 - [Contenido Anidado (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/nesting.md)
 
 ### Contenido Markdown (`md`)
@@ -717,14 +704,17 @@ nestedContent: nest("about-page");
 Contenido de texto enriquecido en formato Markdown:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# Bienvenido\n\nEste es un texto en **negrita** con [enlaces](https://example.com)"
 );
-```
 
-> Ver [Contenido Markdown (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/markdown.md) para más información.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  es: md(file("./content.es.md")),
+});
+```
 
 - [Contenido Markdown (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/markdown.md)
 
@@ -745,8 +735,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> Ver [Contenido HTML (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/html.md) para más información.
-
 - [Contenido HTML (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/html.md)
 
 ### Contenido según género (`gender`)
@@ -762,8 +750,6 @@ genderContent: gender({
   fallback: "Ellos son desarrolladores",
 });
 ```
-
-> Ver [Contenido según género (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/gender.md) para más información.
 
 - [Contenido según género (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/gender.md)
 
@@ -784,8 +770,6 @@ selectContent: select({
 
 Usa `select` cuando el discriminante no es una cantidad (`enu`), ni un booleano (`cond`), ni un género (`gender`). Prefiérelo antes que indexar un objeto simple con un valor de tiempo de ejecución: el compilador de Intlayer no puede resolver estáticamente un acceso computado dinámico.
 
-> Ver [Contenido Basado en Selección](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/select.md) para más información.
-
 - [Contenido Basado en Selección](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/select.md)
 
 ### Contenido de archivo (`file`)
@@ -797,8 +781,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> Ver [Contenido de archivo (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/file.md) para más información.
 
 - [Contenido de archivo (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/file.md)
 
@@ -997,7 +979,7 @@ export default {
 
 ## Extensiones de Archivos de Contenido
 
-Intlayer te permite personalizar las extensiones para tus archivos de declaración de contenido. Esta personalización ofrece flexibilidad para gestionar proyectos a gran escala y ayuda a evitar conflictos con otros módulos.
+Puedes cambiar la extensión de tus archivos de contenido, por ejemplo para evitar conflictos con otros módulos.
 
 ### Extensiones Predeterminadas
 
@@ -1011,33 +993,33 @@ Por defecto, Intlayer vigila todos los archivos con las siguientes extensiones p
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-Estas extensiones predeterminadas son adecuadas para la mayoría de las aplicaciones. Sin embargo, cuando tienes necesidades específicas, puedes definir extensiones personalizadas para optimizar el proceso de compilación y reducir el riesgo de conflictos con otros componentes.
+Las extensiones por defecto sirven para la mayoría de proyectos. Para usar otra, como `.i18n.ts`, declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) en el campo `content` de tu configuración de Intlayer.
 
-> Para personalizar las extensiones de archivo que Intlayer utiliza para identificar los archivos de declaración de contenido, puedes especificarlas en el archivo de configuración de Intlayer. Este enfoque es beneficioso para proyectos a gran escala donde limitar el alcance del proceso de vigilancia mejora el rendimiento de la compilación.
+> En proyectos grandes, limita lo que lee Intlayer con el `exclude` de una regla para mejorar el rendimiento del build.
 
 ## Conceptos Avanzados
 
 ### Fusión de Diccionarios
 
-Cuando múltiples diccionarios tienen la misma clave, Intlayer los fusiona automáticamente. El comportamiento de la fusión depende de varios factores:
+Los diccionarios con la misma clave se fusionan automáticamente. Los conflictos se resuelven en este orden:
 
-- **Prioridad**: Los diccionarios con valores de `priority` más altos sobrescriben a aquellos con valores más bajos
-- **Auto-relleno vs Base**: Los diccionarios base sobrescriben a los diccionarios auto-rellenados
-- **Ubicación**: Los diccionarios locales sobrescriben a los diccionarios remotos (cuando las prioridades son iguales)
+- Auto-relleno vs Base: Los diccionarios base sobrescriben a los diccionarios auto-rellenados
+- Prioridad: Los diccionarios con valores de `priority` más altos sobrescriben a aquellos con valores más bajos
+- Ubicación: por defecto, los diccionarios locales sobrescriben a los remotos (ver `studio.dictionaryPriorityStrategy`)
 
 ### Seguridad de Tipos
 
 Intlayer proporciona soporte completo de TypeScript para archivos de contenido:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // Define tu tipo de contenido
 interface WelcomePageContent {
   hero: {
@@ -1061,6 +1043,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1069,9 +1052,7 @@ export default {
 
 Puedes sin problema imbricar funciones dentro de otras.
 
-Ejemplo:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1177,17 +1158,17 @@ export default {
 
 ### Mejores Prácticas
 
-1. **Convenciones de Nomenclatura**:
+1. Convenciones de Nomenclatura:
    - Usa kebab-case para las claves del diccionario (`"about-page-meta"`)
    - Agrupa contenido relacionado bajo el mismo prefijo de clave
 
-2. **Organización del Contenido**:
+2. Organización del Contenido:
    - Mantén el contenido relacionado junto en el mismo diccionario
    - Usa objetos anidados para organizar estructuras de contenido complejas
    - Aprovecha las etiquetas para la categorización
-   - Usa `autoFill` para completar automáticamente las traducciones faltantes
+   - Usa `fill` para completar automáticamente las traducciones faltantes
 
-3. **Rendimiento**:
+3. Rendimiento:
    - Ajusta la configuración del contenido para limitar el alcance de los archivos observados
    - Usa diccionarios en vivo solo cuando sean necesarias actualizaciones en tiempo real (por ejemplo, pruebas A/B, etc.)
    - Asegúrate de que el plugin de transformación de compilación (`@intlayer/swc` o `@intlayer/babel`) esté habilitado para optimizar el diccionario en tiempo de compilación (build time)

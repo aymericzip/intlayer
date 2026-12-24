@@ -276,8 +276,8 @@ export default withIntlayer(nextConfig);
 > `withIntlayer()` 函数是一个 promise 函数。如果你想与其他插件一起使用它，可以 await 它。示例：
 >
 > ```tsx
-> const nextConfig = await withIntlayer(nextConfig);
-> const nextConfigWithOtherPlugins = withOtherPlugins(nextConfig);
+> const intlayerNextConfig = await withIntlayer(nextConfig);
+> const nextConfigWithOtherPlugins = withOtherPlugins(intlayerNextConfig);
 >
 > export default nextConfigWithOtherPlugins;
 > ```

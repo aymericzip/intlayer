@@ -44,27 +44,27 @@ author: aymericzip
 
 ## なぜ他の選択肢ではなく Intlayer なのか？
 
-「react-native-localize」や「i18next」などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
+Intlayer が `react-native-localize` や `i18next` と異なる点：
 
 <AccordionGroup>
 <Accordion header="Full Lynx coverage">
 
-Intlayer は、**コンポーネント レベルのコンテンツ スコープ**、**TypeScript サポート**、および国際化 (i18n) のスケーリングに必要なすべての機能を提供することにより、Lynx および React と完全に連携するように最適化されています。
+**コンポーネント単位のコンテンツ管理**、**TypeScript サポート**など、Lynx と React のアプリで国際化（i18n）をスケールさせるために必要な機能が揃っています。
 
 </Accordion>
 <Accordion header="バンドルサイズ (Bundle Size)">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+ビルド時に Lynx プラグインが、コンテンツと設定で使われていない Intlayer のコードをバンドルから削除します。
 
 </Accordion>
 <Accordion header="保守性">
 
-アプリケーションのコンテンツのスコープを設定すると、大規模なアプリケーションの **メンテナンスが容易になります**。コンテンツコードベース全体を確認するという認知的負荷を負うことなく、単一の機能フォルダーを複製または削除できます。さらに、Intlayer は**完全な型安全性（TypeScript 型定義）**を提供し、コンテンツの正確性を保証します。
+機能ごとに、コンテンツを同じフォルダーに置きます。フォルダーを複製または削除すれば、翻訳も一緒に付いてきます。コンテンツは型付きなので、誤ったキーは型エラーとして表示されます。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-コンテンツをコンポーネントと同一ディレクトリに配置（Co-location）すると、大規模言語モデル (LLM) によって **必要なコンテキストが削減**されます。 Intlayer には、翻訳の欠落をテストする **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)** などのツールスイートも付属しています。および **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)** により、AI エージェントの開発者エクスペリエンス (DX) がさらにスムーズになります。
+エージェントはコンポーネントとテキストを隣り合わせで見つけられるため、必要なコンテキストが減ります。CLI は不足している翻訳を検査し、次のツールはエージェントにドキュメントとコマンドを提供します：
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
@@ -73,22 +73,24 @@ Intlayer は、**コンポーネント レベルのコンテンツ スコープ*
 </Accordion>
 <Accordion header="自動化 (Automation)">
 
-自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
+`intlayer fill` は、選んだ LLM で不足しているコンテンツを翻訳します。Intlayer にはコンテンツ抽出を自動化する**コンパイラ**もあり、Intlayer Studio はバックグラウンドで翻訳します：
 
 - [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="パフォーマンス">
 
-大量の JSON ファイルをコンポーネントに接続すると、レンダリングパフォーマンスの低下や反応性の遅延を引き起こす可能性があります。 Intlayer は、ビルド時のコンテンツの読み込みを最適化します。
+大きな JSON ファイルをコンポーネントにつなぐと、読み込みと再レンダリングが遅くなることがあります。Intlayer はコンテンツをビルド時に準備します。
 
 </Accordion>
-<Accordion header="非エンジニアとの連携・スケール">
+<Accordion header="非開発者によるスケーリング">
 
-Intlayer は単なる i18n ソリューションではなく、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** を提供します。 **リアルタイム**で多言語コンテンツを管理できるようになり、翻訳者、コピーライター、その他のチームメンバーとのコラボレーションがシームレスになります。コンテンツはローカルおよび/またはリモートに保存できます。
+翻訳者やコピーライターは、セルフホストもできるビジュアルエディター、または Intlayer Studio でテキストを編集します。コンテンツはリポジトリ、リモート、またはその両方に保存できます。他のチームメンバーとリアルタイムで共同作業できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
@@ -116,7 +118,7 @@ bunx intlayer init --interactive
 
 フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-- スタックに合った Intlayer パッケージをインストールする
+- コアパッケージ `intlayer` をインストールする
 - 設定ファイル `intlayer.config.ts` を作成する
 - Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
 - プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
@@ -129,7 +131,7 @@ bunx intlayer init --interactive
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
-`init` を実行した場合、ステップ 2 と 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 4 に進んでください。
+`init` を実行した場合、ステップ 3 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してください。`init` は `react-intlayer` と `lynx-intlayer` をインストールしないため、ステップ 2 に進んでください。
 
 </Step>
 <Step number={2} title="Intlayer パッケージのインストール">
@@ -166,7 +168,7 @@ bun add intlayer react-intlayer lynx-intlayer
 </Step>
 <Step number={3} title="Intlayer設定を作成する">
 
-プロジェクトのルート（または便利な場所）に**Intlayer設定**ファイルを作成します。以下のようになります：
+プロジェクトのルート（または任意の場所）に**Intlayerの設定ファイル**を作成します：
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -213,9 +215,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Intlayerプロバイダーを追加する">
 
-アプリケーション全体でユーザーの言語を同期させるには、`react-intlayer`の`IntlayerProvider`コンポーネントでルートコンポーネントをラップする必要があります。
-
-また、Intlayerが正しく動作するようにするために、`intlayerPolyfill`関数ファイルを追加する必要があります。
+アプリ全体でロケールを同期するために、ルートコンポーネントを `react-intlayer` の `IntlayerProvider` でラップし、Lynx で Intlayer が動作するように `intlayerPolyfill()` を呼び出します：
 
 ```tsx fileName="src/index.tsx"
 import { root } from "@lynx-js/react";
@@ -250,7 +250,6 @@ if (import.meta.webpackHot) {
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -367,6 +366,7 @@ export const App = () => {
   const [alterLogo, setAlterLogo] = useState(false);
   const { title, subtitle, description, hint } = useIntlayer("app");
   const onTap = useCallback(() => {
+    "background only";
     // 背景のみ
     setAlterLogo(!alterLogo);
   }, [alterLogo]);
@@ -403,7 +403,7 @@ export const App = () => {
 };
 ```
 
-> 文字列ベースのプロパティ（例: ボタンの`title`や`Text`コンポーネントの`children`）で`content.someKey`を使用する場合、**`content.someKey.value`を呼び出して実際の文字列を取得してください**。
+> `<text>` はコンテンツをそのままレンダリングします。`accessibility-label` のように文字列のみを受け付けるプロパティには `.value` が必要です（例: `accessibility-label={title.value}`）。
 
 </Step>
 <Step number={8} title="アプリのロケールを変更する">
@@ -475,9 +475,11 @@ Intlayerは、自動補完を改善し翻訳エラーを検出するために、
 - **辞書キーの自動補完**。
 - 存在しないキーにアクセスしたり型が不一致の場合に警告する**型チェック**。
 
+![home.content.ts の TypeScript エラー: en の翻訳がありません](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ## Gitの設定
 
-Intlayerによって自動生成されたファイルをコミットしないようにするには、以下を`.gitignore`に追加します。
+`.intlayer`フォルダーはIntlayerが生成するため、Gitの管理対象外にします。`.gitignore`に追加してください：
 
 ```bash
 #  Intlayerによって生成されたファイルを無視
@@ -486,7 +488,7 @@ Intlayerによって自動生成されたファイルをコミットしないよ
 
 ### VS Code拡張機能
 
-Intlayerでの開発体験を向上させるために、公式の**Intlayer VS Code拡張機能**をインストールできます。
+VS Code 用の Intlayer 拡張機能をインストールします：
 
 - [VS Codeマーケットプレイスからインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -496,6 +498,8 @@ Intlayerでの開発体験を向上させるために、公式の**Intlayer VS C
 - 不足している翻訳の **リアルタイムエラー検出**。
 - 翻訳済みコンテンツの **インラインプレビュー**。
 - 翻訳を簡単に作成・更新するための **クイックアクション**。
+
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 拡張機能の使用方法の詳細については、[Intlayer VS Code Extension ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Ladeoptimierung - Dynamische Übersetzungen ohne Wartezeit anzeigen"
 description: "So lädt Intlayer dynamische Wörterbücher frühzeitig, damit Texte beim ersten Laden, bei der Navigation und beim Locale-Wechsel ohne Lade-Fallback erscheinen."
@@ -86,6 +86,8 @@ Diese Wartezeit kann in drei Situationen auftreten:
 | **Locale-Wechsel**                 | Vor dem Textwechsel müssen die Wörterbücher des neuen Locale geladen werden.                                                                                   |
 
 Die Ladeoptimierung beseitigt die ersten beiden Wartezeiten und hält die dritte möglichst kurz.
+
+![Ohne Ladeoptimierung lädt das Wörterbuch erst nach dem Rendern der Komponente, hinter einem Lade-Fallback. Mit ihr lädt es parallel zum JavaScript der Route, ohne Fallback](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Was Intlayer macht
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-Der Browser lädt sie parallel zum Routencode herunter, statt sie erst beim Ausführen dieses Codes zu entdecken. Wenn die Hydration die Wörterbücher liest, sind sie bereits da: kein zusätzlicher Roundtrip, kein Fallback. Das Browser-Bundle erhält dadurch kein zusätzliches JavaScript, nur das HTML enthält ein Tag pro Chunk.
+Der Browser lädt sie parallel zum Routencode, sodass die Hydration sie bereits vorfindet: kein zusätzlicher Roundtrip, kein Fallback. Die Kosten: ein HTML-Tag pro Chunk, kein zusätzliches Browser-JavaScript.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ Diese Frameworks basieren auf Vite und erhalten daher dieselben Build-Optimierun
 
 Der Browser lädt die Chunks zusammen mit dem JavaScript der Seite, sodass die Hydration nicht auf sie wartet.
 
-**Client-Navigation.** Nuxt und SolidStart laden jede Seite mit einem `import()`, das Intlayer umschließt: Die Seite rendert, sobald ihre Wörterbücher da sind. React Router lädt Routenmodule über seine eigene Runtime: Die Wörterbücher werden erst angefragt, wenn das Routenmodul ausgeführt wird, was der Navigation einen Roundtrip hinzufügt. React Router zeigt währenddessen weiter die vorherige Seite an, daher erscheint kein Fallback.
+**Client-Navigation.** Nuxt und SolidStart laden jede Seite mit einem `import()`, das Intlayer umschließt: Die Seite rendert mit ihren Wörterbüchern. React Router lädt Routenmodule über seine eigene Runtime, daher werden die Wörterbücher erst angefragt, wenn das Routenmodul läuft. Das kostet einen Roundtrip, währenddessen die vorherige Seite sichtbar bleibt: kein Fallback.
 
 > Astro baut den Server vor dem Client, daher kennt der Server die Namen der Client-Chunks nicht: Seine Seiten hydrieren wie bisher und laden die Wörterbücher, sobald der Code der Island läuft. SvelteKit hat noch keine serverseitige Ankündigung, aber seine Seiten warten vor der Hydration auf ihre Wörterbücher: Das kostet einen zusätzlichen Roundtrip, und der Text bleibt sichtbar.
 
@@ -316,7 +318,7 @@ Next.js wartet vor der Anzeige auf die Module der nächsten Seite, auch beim Pre
 
 Das Script enthält nur tatsächlich gelesene Inhalte im aktuellen Locale. Wörterbücher von Server-Komponenten fehlen, da deren Text bereits im HTML steht. Du sparst Anfragen, keine Bytes.
 
-> Bei Next.js 14 und 15 benötigen diese Optimierungen webpack. Ab Next.js 16 unterstützt Turbopack die von Intlayer benötigten browserspezifischen Regeln.
+> Diese Optimierungen benötigen Next.js 15 mit webpack oder Next.js 16 mit webpack oder Turbopack. Next.js 14 sowie Next.js 15 mit Turbopack erhalten keine davon.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Das Script enthält nur tatsächlich gelesene Inhalte im aktuellen Locale. Wört
 | **SolidStart**                                             |     ✅      |       ✅        |            ✅            |    ✅ (Chunk-Preload)    |
 | **Astro**                                                  |     ✅      |       ✅        |            ➖            |            ❌            |
 | **Next.js 16** (Turbopack und webpack)                     |     ➖      |       ✅        |            ✅            |   ✅ (Inhalt im HTML)    |
-| **Next.js 14 und 15** (webpack)                            |     ➖      |       ✅        |            ✅            |   ✅ (Inhalt im HTML)    |
-| **Next.js 14 und 15** (Turbopack)                          |     ➖      |       ❌        |            ❌            |            ❌            |
+| **Next.js 15** (webpack)                                   |     ➖      |       ✅        |            ✅            |   ✅ (Inhalt im HTML)    |
+| **Next.js 14** sowie **15** mit Turbopack                  |     ➖      |       ❌        |            ❌            |            ❌            |
 
 - ➖: nicht anwendbar. Vite-SPAs haben kein Server-Rendering, Astro-Sites navigieren zwischen vollständigen Seiten, und Next.js gruppiert Chunks selbst.
 - SvelteKit erhält die Build-Optimierungen aus dem Tab **Vite**, und seine Seiten hydrieren, sobald ihre Wörterbücher im Speicher liegen. Wie lange das dauert, wurde noch nicht gemessen.
@@ -361,7 +363,7 @@ Beim Locale-Wechsel lädt Intlayer die Wörterbücher des neuen Locale für die 
 
 Andere Locales werden nicht vorab geladen. Die meisten Besucher wechseln nie die Sprache. Alle Locales vorzuladen würde den Hauptvorteil des dynamischen Modus aufheben: nur das Locale des Besuchers herunterzuladen.
 
-Bei Next.js bleibt der für das vorherige Locale übertragene Inhalt im HTML, wird nach dem Wechsel aber nie angezeigt. Jedes übertragene Wörterbuch wird unter Schlüssel **und** Locale gespeichert (`about-page.fr`, `about-page.es`). Eine spanisch rendernde Komponente liest nur spanische Inhalte.
+Bei Next.js bleibt der für das vorherige Locale übertragene Inhalt im HTML, wird aber nie angezeigt: Jedes Wörterbuch wird unter Schlüssel **und** Locale gespeichert (`about-page.fr`, `about-page.es`), sodass eine spanische Komponente nur spanische Inhalte liest.
 
 ## Bewährte Vorgehensweisen
 
@@ -392,7 +394,7 @@ Etwas, aber nur um Inhalte, die der Browser ohnehin laden würde. Enthalten sind
 </Question>
 <Question title="Warum fragt meine Nuxt- oder TanStack-Start-Seite beim ersten Laden noch ihre Wörterbücher an?">
 
-Weil der Server sie ankündigt, statt ihren Inhalt zu senden: Der Browser lädt sie herunter, aber gleichzeitig mit dem JavaScript der Seite, sodass die Hydration nicht auf sie wartet. Den Inhalt im HTML zu senden (wie bei Next.js) würde voraussetzen, dass der Server genau den Chunk vorliegen hat, den der Browser liest, während Vite-Server-Builds stattdessen das vollständige Wörterbuch lesen.
+Der Server kündigt sie an, sendet aber ihren Inhalt nicht. Sie laden parallel zum JavaScript der Seite, sodass die Hydration nicht auf sie wartet. Den Inhalt wie bei Next.js im HTML zu senden, würde voraussetzen, dass der Server genau den Chunk hat, den der Browser liest, doch Vite-Server-Builds lesen das vollständige Wörterbuch.
 
 </Question>
 <Question title="Ist das dasselbe wie `getStaticProps`?">

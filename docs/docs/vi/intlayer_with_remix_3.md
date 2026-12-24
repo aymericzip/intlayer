@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Remix 3: nhận diện locale trong middleware của router, handler route và view đã dịch, URL bản địa hóa."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # Dịch trang web Remix 3 của bạn bằng Intlayer
 
-Hướng dẫn này minh họa cách tích hợp **Intlayer** để quốc tế hóa liền mạch trong các ứng dụng **Remix 3** với định tuyến theo ngôn ngữ, khai báo nội dung an toàn kiểu dữ liệu, các thành phần JSX kết xuất phía máy chủ và hỗ trợ đa môi trường thực thi trên Node.js, Bun, Deno và Cloudflare Workers.
+Thiết lập i18n cho ứng dụng **Remix 3** với **Intlayer**: định tuyến theo ngôn ngữ, khai báo nội dung an toàn kiểu và các thành phần JSX kết xuất phía máy chủ, trên Node.js, Bun, Deno và Cloudflare Workers.
 
 ## Remix 3 là gì?
 
-**Remix 3** đại diện cho một bước chuyển đổi kiến trúc cơ bản hướng tới một **framework web có thể kết hợp, độc lập với môi trường chạy (runtime-agnostic) và được xây dựng hoàn toàn dựa trên các tiêu chuẩn web**. Thay vì gắn liền với các công cụ đóng gói cụ thể hoặc API máy chủ độc quyền, Remix 3 được phân phối dưới dạng các gói đơn nhiệm có thể kết hợp:
+**Remix 3** là một **framework web có thể kết hợp, không phụ thuộc runtime và được xây dựng hoàn toàn trên các tiêu chuẩn web**. Nó không gắn với bundler hay API máy chủ độc quyền, và được phân phối dưới dạng các gói đơn mục đích:
 
 - **`remix/fetch-router`** (hoặc `remix/router`): Định tuyến nhẹ, tuân thủ tiêu chuẩn dựa trên Fetch API (`Request` và `Response`).
 - **`remix/component`**: Mô hình thành phần JSX (`jsxImportSource: "remix/component"`). Một thành phần là một hàm thiết lập (setup function) trả về một hàm kết xuất (render function), nhận props qua một handle có định kiểu.
@@ -46,7 +46,7 @@ Hướng dẫn này minh họa cách tích hợp **Intlayer** để quốc tế 
 - **`remix/node-fetch-server`**: Bộ điều hợp máy chủ cho Node.js, hỗ trợ nguyên bản cho Bun, Deno và các môi trường edge.
 - **`remix/cookie`**: Phân tích cú pháp và tuần tự hóa cookie được ký bằng mật mã.
 
-Kết hợp với **Intlayer** và gói **`remix-intlayer`**, một middleware ngôn ngữ cùng các hook `useIntlayer` / `useDictionary` / `useLocale` tương tự như `react-intlayer`, được liên kết với ngữ cảnh yêu cầu Remix, bạn sẽ có một hệ thống quốc tế hóa hoàn chỉnh mang lại sự an toàn kiểu tại thời điểm biên dịch, bản dịch AI tự động, kết xuất máy chủ không tốn chi phí và định tuyến ngôn ngữ mượt mà.
+**`remix-intlayer`** bổ sung một middleware ngôn ngữ và các hook `useIntlayer` / `useDictionary` / `useLocale` của `react-intlayer`, liên kết với ngữ cảnh yêu cầu Remix. Với **Intlayer**, bạn có an toàn kiểu lúc biên dịch, bản dịch AI tự động, kết xuất máy chủ không tốn chi phí và định tuyến ngôn ngữ.
 
 ## Mục lục
 
@@ -54,32 +54,36 @@ Kết hợp với **Intlayer** và gói **`remix-intlayer`**, một middleware n
 
 ## Tại sao nên chọn Intlayer thay vì các giải pháp khác?
 
-So với các giải pháp truyền thống như `i18next` hoặc các trình tải bản dịch tùy chỉnh, Intlayer mang lại trải nghiệm nhà phát triển tích hợp được tối ưu hóa cho kiến trúc web hiện đại:
+So với `i18next` hay các trình tải bản dịch tự viết, Intlayer mang lại:
 
 <AccordionGroup>
 <Accordion header="Hỗ trợ đầy đủ Remix 3 & Tiêu chuẩn Web">
 
-Intlayer được xây dựng để hoạt động liền mạch với các tiêu chuẩn web (`Request`, `Response`, `Headers` và `URL`). `remix-intlayer` cắm vào bộ định tuyến Fetch của Remix 3 dưới dạng một middleware nhẹ, trích xuất ngôn ngữ từ đường dẫn URL, cookie hoặc tiêu đề `Accept-Language` và hiển thị nó cho phần còn lại của yêu cầu, trình xử lý, chế độ xem và thành phần `remix/component`, mà không cần truyền thủ công hay ràng buộc bạn vào một runtime cụ thể.
+`remix-intlayer` cắm vào router Fetch của Remix 3 dưới dạng middleware dựa trên tiêu chuẩn web (`Request`, `Response`, `Headers`, `URL`). Nó đọc ngôn ngữ từ đường dẫn URL, cookie hoặc header `Accept-Language` và cung cấp cho trình xử lý, chế độ xem và thành phần `remix/component`, không cần truyền qua lại và không khóa bạn vào một runtime.
 
 </Accordion>
 <Accordion header="Khai báo nội dung an toàn kiểu dữ liệu">
 
-Tạm biệt các khóa JSON lỏng lẻo và các sự cố thiếu khóa khi chạy. Intlayer thực thi kiểm tra TypeScript trên tất cả các ngôn ngữ được khai báo, cảnh báo bạn ngay tại thời điểm xây dựng nếu bản dịch bị thiếu hoặc không hợp lệ.
+Không còn khóa JSON lỏng lẻo hay sự cố lúc chạy do thiếu khóa. TypeScript kiểm tra mọi ngôn ngữ đã khai báo và cảnh báo khi build nếu bản dịch bị thiếu hoặc không hợp lệ.
+
+![Lỗi TypeScript trong home.content.ts: thiếu bản dịch en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="Không phát sinh phụ phí gói bundle trên máy chủ">
 
-Khi sử dụng các thành phần JSX kết xuất phía máy chủ của Remix 3, chỉ văn bản đã phân giải cho ngôn ngữ được yêu cầu mới được ghi vào luồng xuất. Các thành phần chạy hoàn toàn trên máy chủ trừ khi bạn cấu hình rõ ràng việc hydrat hóa phía máy khách thông qua `clientEntry`. Theo mặc định, không có danh mục dịch hay môi trường chạy hydrat hóa nào được gửi tới máy khách.
+Remix 3 kết xuất JSX trên máy chủ và stream HTML, nên chỉ văn bản của ngôn ngữ được yêu cầu xuất hiện ở đầu ra. Không cần bundle hydration hay danh mục bản dịch, trừ khi thành phần được đánh dấu là `clientEntry`.
 
 </Accordion>
 <Accordion header="Sẵn sàng cho AI Agent & Tự động hóa">
 
-Intlayer sắp xếp các khai báo nội dung (`.content.ts`) cùng với logic định tuyến của bạn, giảm ngữ cảnh mã thông báo (token) cần thiết cho các Mô hình Ngôn ngữ Lớn (LLM). Các lệnh CLI tích hợp như `intlayer fill` và `intlayer test` cho phép bạn tự động hóa việc dịch trong các quy trình CI/CD với chi phí trực tiếp từ nhà cung cấp AI của bạn.
+Khai báo nội dung (`.content.ts`) nằm cạnh logic tuyến đường, giúp giảm ngữ cảnh mà mô hình ngôn ngữ lớn (LLM) cần. `intlayer fill` và `intlayer test` tự động hóa bản dịch trong CI/CD, với chi phí từ nhà cung cấp AI của riêng bạn.
 
 </Accordion>
 <Accordion header="Trình biên tập trực quan & Intlayer Studio">
 
-Vượt ra ngoài quy trình làm việc ưu tiên mã nguồn, Intlayer cung cấp một [Trình biên tập trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) tự lưu trữ và một [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), cho phép các biên tập viên và dịch giả cập nhật nội dung mà không cần triển khai lại mã.
+[Trình biên tập trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) tự lưu trữ và [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) cho phép biên tập viên không rành kỹ thuật, dịch giả và người viết nội dung cập nhật nội dung mà không cần triển khai lại mã.
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [Trình biên tập trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -122,19 +126,19 @@ Xem [Mẫu ứng dụng](https://github.com/aymericzip/intlayer-remix-3-template
 Cài đặt `intlayer`, `remix-intlayer` và `remix` (phiên bản 3) bằng trình quản lý gói ưa thích của bạn:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: Công cụ quốc tế hóa cốt lõi cung cấp quản lý cấu hình, khai báo từ điển (`t()`, `Dictionary`), các công cụ CLI và trình thông dịch lúc chạy.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### Kiến trúc
 
-Trong kiến trúc này, middleware `intlayer()` của `remix-intlayer` được đăng ký trong `createRouter()` trước middleware `render()`. Nó loại bỏ tiền tố locale trước khi router khớp, do đó các route chỉ được khai báo một lần trong `src/routes.ts` mà không có phân đoạn `:locale`, đồng thời chạy phần còn lại của yêu cầu bên trong phạm vi `AsyncLocalStorage`, cho phép `useIntlayer` / `useLocale` đọc locale mà không cần đối số trong các trình xử lý route và view `remix/component`. Các khai báo nội dung được đặt cùng với các view của bạn trong `src/`:
+`intlayer()` được đăng ký trong `createRouter()` trước `render()`. Nó loại bỏ tiền tố ngôn ngữ trước khi router so khớp, nên `src/routes.ts` chỉ khai báo mỗi tuyến một lần, không có đoạn `:locale`. Phần còn lại của yêu cầu chạy trong phạm vi `AsyncLocalStorage`, nên `useIntlayer` / `useLocale` đọc ngôn ngữ mà không cần đối số. Khai báo nội dung nằm cạnh các chế độ xem trong `src/`:
 
 ```bash
 .
@@ -266,6 +270,8 @@ export default homeContent;
 
 - [Tài liệu Khai báo Nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="Xây dựng từ điển Intlayer">
 
@@ -294,13 +300,13 @@ Thao tác này sẽ biên dịch nội dung của bạn vào thư mục tạo ph
 
 Remix 3 cung cấp quy trình middleware có thể kết hợp thông qua `createRouter({ middleware: [...] })`.
 
-`remix-intlayer` cung cấp middleware `intlayer()`. Đối với mỗi yêu cầu đến, nó phân giải ngôn ngữ bằng cách sử dụng:
+`remix-intlayer` cung cấp middleware `intlayer()`, phiên bản Remix của các proxy `next-intlayer` và `vite-intlayer`. Với mỗi yêu cầu đến, nó:
 
-1. URL, trong mọi chế độ định tuyến ngoại trừ `no-prefix`: tiền tố đường dẫn (ví dụ `/vi` hoặc `/en`) hoặc tham số tìm kiếm `?locale=`.
-2. Ngôn ngữ được lưu bởi máy khách: cookie lưu trữ (`INTLAYER_LOCALE`) hoặc tiêu đề tùy chỉnh (`x-intlayer-locale`).
-3. Thương lượng `Accept-Language` tiêu chuẩn, dự phòng về `defaultLocale` đã định cấu hình của bạn.
+1. **Định tuyến ngôn ngữ** theo `routing.mode` (mặc định `prefix-no-default`). URL không có tiền tố ngôn ngữ được chuyển hướng tới URL bản địa hóa của ngôn ngữ phát hiện được (cookie lưu trữ `INTLAYER_LOCALE` hoặc header tùy chỉnh `x-intlayer-locale`, sau đó là thương lượng `Accept-Language` chuẩn, rồi `defaultLocale` của bạn), trừ khi ngôn ngữ đó không cần tiền tố. URL có tiền tố như `/fr/about` được phục vụ **từ tuyến `/about`** bằng tiếng Pháp, `/en/about` được chuyển hướng tới `/about`, và các quy tắc `routing.rewrite` áp dụng theo cả hai chiều (`/fr/about` → `/fr/a-propos`). Ở chế độ `search-params`, URL mang ngôn ngữ dưới dạng `?locale=`. Tài nguyên tĩnh và, với `routing.domains`, tên miền theo ngôn ngữ được xử lý như trong các tích hợp khác.
+2. **Phân giải ngôn ngữ** vào ngữ cảnh yêu cầu Remix dưới dạng `context.intlayer` (hoặc `context.get(Intlayer)`), cùng `locale`, `defaultLocale` và `availableLocales`.
+3. **Lưu ngôn ngữ** qua cookie / header đã cấu hình, để các yêu cầu tiếp theo phân giải cùng ngôn ngữ.
 
-Kết quả được lưu trữ trong ngữ cảnh yêu cầu Remix dưới dạng `context.intlayer` (hoặc `context.get(Intlayer)`), cùng với `locale`, `defaultLocale` và `availableLocales`. Middleware sau đó chạy phần còn lại của yêu cầu bên trong phạm vi `AsyncLocalStorage` được liên kết với ngữ cảnh đó, cho phép các hook của gói đọc ngôn ngữ mà không cần đối số, trong các trình xử lý tuyến đường, chế độ xem cũng như các thành phần `remix/component`:
+Vì vậy các tuyến chỉ được khai báo một lần, không có đoạn `:locale`, ở mọi chế độ định tuyến. Phần còn lại của yêu cầu chạy trong phạm vi `AsyncLocalStorage` gắn với ngữ cảnh yêu cầu, nên các hook đọc ngôn ngữ không cần đối số trong trình xử lý tuyến đường, chế độ xem và thành phần `remix/component`:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -319,25 +325,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="Xác định các tuyến an toàn kiểu">
 
-Xác định các tuyến ứng dụng của bạn bằng `route()` từ `remix/routes`:
+Định nghĩa các tuyến của ứng dụng bằng `route()` từ `remix/routes`. Khai báo một lần, không có đoạn ngôn ngữ. Middleware phục vụ mọi ngôn ngữ từ các tuyến đó:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // Tuyến đường mặc định của ngôn ngữ
   home: "/",
-
-  // Tuyến đường được bản địa hóa với đoạn động :locale
-  localizedHome: "/:locale",
 });
 ```
 
-Việc sử dụng `route()` giúp bạn tạo URL an toàn về mặt kiểu dữ liệu trong toàn bộ ứng dụng của mình:
+`route()` cho phép tạo URL an toàn kiểu trên toàn ứng dụng, và `getLocalizedPath` áp dụng chế độ định tuyến cho chúng:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "vi" }); // "/vi"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -374,17 +379,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-Sau đó tạo trang chủ. Nó đọc từ điển bản địa hóa bằng `useIntlayer` và hiển thị bộ chuyển đổi ngôn ngữ:
+Sau đó tạo trang chủ. Nó đọc từ điển bản địa hóa bằng `useIntlayer` và hiển thị bộ chuyển đổi ngôn ngữ từ prop `pathname`, do router truyền vào ở bước 8:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -428,7 +434,6 @@ export const HomePage = () => () => {
 Tạo `src/router.tsx` để đăng ký middleware và định nghĩa các hành động định tuyến. Sử dụng `remix/middleware/render` để cài đặt trình trợ giúp `context.render()`, và truyền trực tiếp thành phần JSX của bạn:
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -440,20 +445,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -471,13 +467,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Máy chủ HTTP Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`Máy chủ đang chạy tại http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`Máy chủ đang chạy tại http://localhost:${PORT}`);
+  });
+}
 
 // Xuất cho Bun / Deno / Cloudflare Workers
 export default {
@@ -626,4 +624,4 @@ Cấu hình `tsconfig.json` để trỏ JSX đến runtime `remix/component` và
 
 ## Kết luận
 
-Với Remix 3 và Intlayer, bạn sở hữu một ngăn xếp công nghệ tinh gọn, được định kiểu hoàn chỉnh và có khả năng di chuyển linh hoạt trên nhiều môi trường chạy tuân thủ các tiêu chuẩn web mở. Ứng dụng của bạn có thể mở rộng dễ dàng từ các trang tiếp thị bản địa hóa đơn giản đến các dịch vụ kết xuất tại vùng biên (edge) phân tán trên toàn cầu.
+Remix 3 và Intlayer mang đến một stack gọn nhẹ, đầy đủ kiểu, chạy được trên nhiều runtime và dựa trên tiêu chuẩn web mở, từ các trang tiếp thị bản địa hóa đến dịch vụ phân tán toàn cầu kết xuất tại edge.

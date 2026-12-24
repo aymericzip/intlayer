@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer の仕組み：アーキテクチャ概要"
 description: Intlayerが内部でどのように機能するかを学びます。Intlayerを強力にするアーキテクチャとコンポーネントを理解しましょう。
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## 概要
 
-Intlayerの主なアイデアは、コンポーネントごとのコンテンツ管理を採用することです。そのため、Intlayerの背後にある考え方は、コンテンツをコードベースのどこにでも、例えばコンポーネントと同じディレクトリ内に宣言できるようにすることです。
+Intlayerはコンテンツをコンポーネント単位で管理します。コンテンツはコードベースのどこにでも宣言できます。たとえば、それを使うコンポーネントの隣です。
 
 ```bash
 .
@@ -48,42 +48,39 @@ Intlayerの主なアイデアは、コンポーネントごとのコンテンツ
         └── index.tsx
 ```
 
-これを実現するために、Intlayerの役割は、プロジェクト内に存在するさまざまな形式の`コンテンツ宣言ファイル`をすべて見つけ出し、それらから`辞書`を生成することです。
-
-したがって、主に2つのステップがあります：
+Intlayerは形式を問わずすべての`コンテンツ宣言ファイル`を見つけ、そこから`辞書`を生成します。処理は次の2ステップです。
 
 - ビルドステップ
 - 解釈ステップ
 
+![Intlayerのビルドフロー: コンテンツファイルは.intlayerフォルダにコンパイルされ、アプリはuseIntlayerで読み込みます](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
+
 ### 辞書のビルドステップ
 
-ビルドステップは以下の3つの方法で実行できます：
+ビルドの実行方法は3つあります。
 
-- CLIを使用して`npx intlayer build`を実行
-- [vscode拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を使用
-- [`vite-intlayer`パッケージ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/exports.md)などのアプリプラグインを使用、または[Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)用の同等のプラグインを使用。これらのプラグインのいずれかを使用すると、アプリケーションを開始（開発）またはビルド（本番）する際に、Intlayerが自動的に辞書をビルドします。
+- CLI: `npx intlayer build`
+- [VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
+- [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/exports.md)などのアプリ用プラグイン、または[Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)向けの同等品。アプリの起動時(dev)やビルド時(prod)に辞書をビルドします。
 
 1. コンテンツファイルの宣言
-   - コンテンツファイルは、TypeScript、ECMAScript、CommonJS、JSONなど、さまざまな形式で定義できます。
-   - コンテンツファイルはプロジェクト内のどこにでも定義でき、これによりメンテナンス性とスケーラビリティが向上します。コンテンツファイルの拡張子の規約を守ることが重要です。この拡張子はデフォルトで`*.content.{js|cjs|mjs|ts|tsx|json}`ですが、[設定ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)で変更できます。
+   - 対応形式にはTypeScript、JavaScript(ESMまたはCommonJS)、JSON、YAML、Markdownなどがあります。
+   - ファイルはプロジェクト内のどこにでも置けます。デフォルトのファイル名は`*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`です。読み込むファイルは[設定ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)の[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で変更できます。
 
 2. `辞書`の生成
-   - 辞書はコンテンツファイルから生成されます。デフォルトでは、Intlayer辞書はプロジェクトの`.intlayer/dictionaries`ディレクトリに生成されます。
-   - これらの辞書は、すべてのニーズに対応し、アプリケーションのパフォーマンスを最適化するために、さまざまな形式で生成されます。
+   - 辞書はコンテンツファイルから生成され、デフォルトでは`.intlayer/dictionary`に出力されます。
+   - あらゆる用途に対応しパフォーマンスを最適化するため、複数の形式で出力されます。
 
-3. 辞書型の生成
+3. 辞書の型の生成
 
-4. 辞書型の生成
-   `辞書`に基づいて、Intlayerはアプリケーションで使用可能な型を生成します。
+Intlayerは辞書から型を生成し、アプリで利用できるようにします。
 
-- 辞書型はIntlayerの`コンテンツ宣言ファイル`から生成されます。デフォルトでは、Intlayer辞書型はプロジェクトの`.intlayer/types`ディレクトリに生成されます。
-
-- Intlayerの[モジュール拡張](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)は、Intlayerに追加の型を定義できるTypeScriptの機能です。これにより、利用可能な引数や必要な引数を提案することで開発体験が向上します。
-  生成された型の中には、Intlayer辞書型や言語設定型が含まれ、`types/intlayer.d.ts`ファイルに追加され、他のパッケージで使用されます。これを行うには、`tsconfig.json`ファイルがプロジェクトの`types`ディレクトリを含むように設定されている必要があります。
+- 型は`コンテンツ宣言ファイル`から作られ、デフォルトでは`.intlayer/types`に書き出されます。
+- TypeScriptの機能である[module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)により、Intlayerは自身の型を拡張するため、エディタが利用可能な引数や必須の引数を提案します。辞書の型と言語設定の型は`types/intlayer.d.ts`に追加され、他のパッケージが利用します。`tsconfig.json`に`.intlayer/types`ディレクトリを含める必要があります。
 
 ### 辞書の解釈ステップ
 
-Intlayerを使用すると、`useIntlayer`フックを使ってアプリケーション内でコンテンツにアクセスできます。
+アプリでは`useIntlayer`フックでコンテンツを読み込みます。
 
 ```tsx
 const MyComponent = () => {
@@ -92,60 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-このフックはロケールの検出を管理し、現在のロケールに対応するコンテンツを返します。このフックを使用すると、Markdownの解釈、複数形の管理なども可能です。
+このフックはロケールを検出し、そのロケールのコンテンツを返します。markdownの解釈や複数形の処理なども行います。
 
-> Intlayerのすべての機能を見るには、[辞書ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
+> Intlayerの全機能は[辞書ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
 
 - [辞書ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 ## 遠隔コンテンツ
 
-Intlayerを使用すると、コンテンツをローカルで宣言し、それをStudioにエクスポートして非技術的なチームが編集できるようにすることができます。
+コンテンツをローカルで宣言してからStudioにエクスポートすると、非技術系のチームが編集できます。
 
-そのため、Gitでコードを操作するのと同様に、Studioからアプリケーションにコンテンツをプッシュおよびプルすることが可能です。
+コードでGitを使うのと同じように、Studioとアプリの間でコンテンツをpush/pullします。
 
-Studioを使用して外部化された辞書の場合、Intlayerは基本的なフェッチ操作を行い、遠隔の辞書を取得してローカルの辞書とマージします。プロジェクトで設定されている場合、Intlayerはアプリケーションの起動（開発）やビルド（本番）時にStudioからのコンテンツ取得を自動的に管理します。
+Studioに外部化した辞書は、Intlayerがリモートの辞書を取得してローカルの辞書とマージします。プロジェクトで設定されていれば、アプリの起動時(dev)やビルド時(prod)に行われます。
 
 ## ビジュアルエディタ
 
-Intlayerは、視覚的にコンテンツを編集できるビジュアルエディタも提供しています。この[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)は、外部の`intlayer-editor`パッケージで利用可能です。
+別パッケージ`intlayer-editor`で提供される[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を使うと、コンテンツを視覚的に編集できます。
 
 - [ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 
 ![ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- サーバーは、クライアントからのリクエストを受け取り、`dictionaries`やクライアント側でアクセス可能にするための設定など、アプリケーションのコンテンツを取得するシンプルなExpressアプリケーションです。
-- 一方、クライアントは視覚的なインターフェースを使ってコンテンツとやり取りするためのReactアプリケーションです。
-  `useIntlayer`を使ってコンテンツを呼び出し、エディタが有効になっている場合、文字列は自動的に`IntlayerNode`という名前のProxyオブジェクトでラップされます。このノードは、ビジュアルエディタのインターフェースを含むラップされたiframeと通信するために`window.postMessage`を使用します。
-  エディタ側では、これらのメッセージを受信してコンテンツとの実際のインタラクションをシミュレートし、アプリケーションのコンテキスト内で直接テキストを編集できるようにします。
+- サーバーはFastifyアプリケーションです。クライアントのリクエストに応答し、アプリのコンテンツ(`dictionaries`、設定)をクライアント側で利用できるようにします。
+- クライアントはPreactアプリケーションで、ビジュアルなインターフェースからコンテンツを操作します。
 
-`useIntlayer`を使用してコンテンツを呼び出し、エディタが有効になっている場合、文字列は`IntlayerNode`という名前のProxyオブジェクトで自動的にラップされます。このノードは`window.postMessage`を使用して、ビジュアルエディタインターフェースを含むラップされたiframeと通信します。
-エディタ側では、エディタはこれらのメッセージをリッスンし、コンテンツとの実際のインタラクションをシミュレートして、アプリケーションのコンテキスト内でテキストを直接編集できるようにします。
+エディタが有効な場合、`useIntlayer`は各文字列を`IntlayerNode`でラップします。このノードは`window.postMessage`でビジュアルエディタと通信し、エディタはアプリをiframe内に表示します。エディタはメッセージを受け取ってコンテンツとの実際の操作をシミュレートするため、アプリの文脈の中でテキストを編集できます。
 
 ## アプリビルドの最適化
 
-アプリケーションのバンドルサイズを最適化するために、Intlayerはアプリケーションのビルドを最適化するための2つのプラグイン(`@intlayer/babel`および`@intlayer/swc`プラグイン)を提供しています。
+バンドルサイズは2つのプラグイン、`@intlayer/babel`と`@intlayer/swc`で削減します。
 
-アプリケーションのバンドルサイズを最適化するために、Intlayerはアプリケーションのビルドを最適化するための2つのプラグインを提供しています：`@intlayer/babel`と`@intlayer/swc`プラグイン。
-BabelおよびSWCプラグインは、アプリケーションの抽象構文木（AST）を解析してIntlayer関数の呼び出しを最適化されたコードに置き換えることで動作します。このプロセスにより、実際に使用されている辞書のみがインポートされるようになり、チャンクの最適化とバンドルサイズの削減が行われるため、本番環境での最終バンドルが軽量化されます。
+アプリのAbstract Syntax Tree(AST)を解析し、Intlayer関数の呼び出しを最適化されたコードに置き換えます。本番バンドルは使用する辞書だけをインポートし、チャンク分割も改善されます。
 
-開発モードでは、Intlayerは辞書の集中型静的インポートを使用して開発体験を簡素化します。
+開発時は、Intlayerが辞書を一か所から静的にインポートするため、開発体験がシンプルになります。
 
-[設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)で`importMode = "dynamic"`オプションを有効にすると、Intlayerは動的インポートを使用して辞書をロードします。このオプションは、アプリケーションのレンダリング時に非同期処理を回避するためにデフォルトで無効になっています。
+[設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)の`dictionary`セクションで`importMode = "dynamic"`を指定すると、辞書を動的インポートで読み込みます。レンダリング中の非同期処理を避けるため、デフォルトでは無効です。
 
 - [設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
-> `@intlayer/babel`は`vite-intlayer`パッケージでデフォルトで利用可能です。
+> `@intlayer/babel`は`vite-intlayer`でデフォルトで利用できます。
 
-> `@intlayer/swc`は、Next.jsでSWCプラグインがまだ実験的であるため、`next-intlayer`パッケージにはデフォルトでインストールされていません。
+> SWCプラグインはNext.jsではまだ実験的なため、`@intlayer/swc`は`next-intlayer`にデフォルトではインストールされません。
 
-アプリケーションのビルドを設定する方法については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+ビルドの設定方法は[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 ## パッケージ
 
-Intlayerは、翻訳プロセスにおいて特定の役割を持つ複数のパッケージで構成されています。このパッケージの構造を示す図は以下の通りです：
+Intlayerは複数のパッケージで構成され、それぞれが翻訳プロセスで役割を持ちます。パッケージ構成の図は次のとおりです。
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -448,12 +441,11 @@ Intlayerに機能を追加したり、バンドルを最適化したりするオ
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-`intlayer-editor`パッケージは、ビジュアルエディターの使用を可能にするために使用されます。このパッケージはオプションであり、アプリケーションにインストールして`react-intlayer`パッケージによって使用されます。
-2つの部分で構成されています：サーバーとクライアント。
+オプションの`intlayer-editor`パッケージは、たとえば`react-intlayer`と組み合わせてビジュアルエディタを有効にします。サーバーとクライアントの2つで構成されます。
 
-クライアントには、`react-intlayer`で使用されるUI要素が含まれています。
+クライアントはエディタのインターフェースで、アプリはこれに接続します。
 
-Expressに基づいたサーバーは、ビジュアルエディターのリクエストを受信し、コンテンツファイルを管理または変更するために使用されます。
+Fastifyベースのサーバーはエディタのリクエストを受け取り、コンテンツファイルを管理または変更します。
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -539,8 +531,9 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 </Question>
 <Question title="既存のJSON翻訳ファイルを維持できますか？">
 
-はい。[sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)は、`/messages/{locale}/{namespace}.json` ファイルを信頼できる情報源として保持し、それらからIntlayer辞書を双方向に生成します。[sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)はgettextカタログに対しても同様の処理を行い、[ロケールごとのファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を使用すると、1つのファイルにロケールをグループ化する代わりに、言語ごとにコンテンツを分割できます。
+はい。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言すれば、`/messages/{locale}/{namespace}.json`ファイルが信頼できる唯一の情報源のままになります。[sync JSONプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)とgettextカタログ向けの[sync POプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)も引き続き動作しますが、v10で非推奨になりました。[ロケールごとのファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を使うと、複数のロケールを1ファイルにまとめず、言語ごとにコンテンツを分割できます。
 
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
 - [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)
 - [ロケールごとのファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)
@@ -575,7 +568,7 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 </Question>
 <Question title="アクティブなロケールはどのように決定されますか？">
 
-`routing.storage` にリストされているソースから、次の順序で決定されます: `routing.mode` がURL prefixを使用する場合のそれ、次にcookie、次に`Accept-Language` header、そしてデフォルトのロケールです。ユーザーが明示的に選択したロケールは永続化され、次回の訪問時にも維持されます。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+最初に、`routing.mode`がURL prefixを使う場合はそのprefixです。次に`routing.storage`のソースに保存されたロケール(デフォルトはcookie)、`Accept-Language` header、デフォルトのロケールの順です。ユーザーが明示的に選択したロケールは永続化され、次回の訪問時にも維持されます。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 

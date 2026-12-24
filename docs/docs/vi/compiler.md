@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Trình Biên Dịch Intlayer | Trích Xuất Nội Dung Tự Động cho i18n
 description: "Tự động trích xuất nội dung từ component bằng trình biên dịch Intlayer để làm i18n nhanh hơn trong Vite, Next.js và nhiều nền tảng khác."
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Trình Biên Dịch Intlayer là gì?
 
-**Trình Biên Dịch Intlayer** là một công cụ mạnh mẽ được thiết kế để tự động hóa quy trình quốc tế hóa (i18n) trong các ứng dụng của bạn. Nó quét mã nguồn của bạn (JSX, TSX, Vue, Svelte) để tìm các khai báo nội dung, trích xuất chúng và tự động tạo ra các tệp từ điển cần thiết. Điều này cho phép bạn giữ nội dung cùng vị trí với các component của mình trong khi Intlayer xử lý việc quản lý và đồng bộ hóa các từ điển đó.
+**Trình Biên Dịch Intlayer** tự động hóa quá trình quốc tế hóa (i18n). Nó quét mã nguồn của bạn (JSX, TSX, JS, TS, Vue, Svelte, Astro, cùng template Angular qua `intlayer extract`), trích xuất nội dung và tạo các file từ điển. Nội dung nằm cạnh component, còn Intlayer giữ các từ điển đồng bộ.
+
+![Trình Biên Dịch Intlayer chuyển văn bản trong Home.tsx thành file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## Tại sao nên sử dụng Trình Biên Dịch Intlayer?
-
-- **Automation**: Loại bỏ việc sao chép nội dung thủ công vào các từ điển.
-
-- **Speed**: Trích xuất nội dung được tối ưu hóa đảm bảo quy trình build của bạn vẫn nhanh chóng.
-
-- **Developer Experience**: Giữ các khai báo nội dung ngay tại nơi chúng được sử dụng, cải thiện khả năng bảo trì.
 
 - **Tự động hóa**: Loại bỏ việc sao chép thủ công nội dung vào từ điển.
 - **Tốc độ**: Tối ưu hóa việc trích xuất nội dung đảm bảo quá trình build của bạn vẫn nhanh.
 - **Trải nghiệm nhà phát triển**: Giữ các khai báo nội dung ngay tại nơi chúng được sử dụng, cải thiện khả năng bảo trì.
-- **Cập nhật trực tiếp**: Hỗ trợ Hot Module Replacement (HMR) để phản hồi ngay lập tức trong quá trình phát triển.
+- **Cập nhật trực tiếp**: Gắn vào Hot Module Replacement (HMR), nên component vừa sửa được trích xuất lại ngay trong quá trình phát triển.
 
 Xem bài viết blog [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md) để có sự so sánh sâu hơn.
 
@@ -73,18 +69,16 @@ Xem bài viết blog [Compiler vs. Declarative i18n](https://github.com/aymericz
 
 ## Tại sao không sử dụng Trình Biên Dịch Intlayer?
 
-Mặc dù trình biên dịch mang lại trải nghiệm "hoạt động ngay" tuyệt vời, nó cũng giới thiệu một số đánh đổi mà bạn nên biết:
+Trình biên dịch dùng được ngay, nhưng có những đánh đổi:
 
-- **Sự mơ hồ của heuristic**: Trình biên dịch phải đoán xem đâu là nội dung hướng đến người dùng so với logic ứng dụng (ví dụ: `className="active"`, mã trạng thái, ID sản phẩm). Trong các codebase phức tạp, điều này có thể dẫn đến dương tính giả hoặc các chuỗi bị bỏ sót cần chú thích thủ công và ngoại lệ.
-- **Chỉ trích xuất tĩnh**: Trích xuất dựa trên trình biên dịch dựa vào phân tích tĩnh. Các chuỗi chỉ tồn tại ở thời gian chạy (mã lỗi API, trường CMS, v.v.) không thể được phát hiện hoặc dịch bởi trình biên dịch một mình, vì vậy bạn vẫn cần một chiến lược i18n thời gian chạy bổ sung.
-
-- **Trích xuất chỉ tĩnh**: Trích xuất dựa trên trình biên dịch dựa vào phân tích tĩnh. Các chuỗi chỉ tồn tại trong thời gian chạy (mã lỗi API, các trường CMS, v.v.) không thể được phát hiện hoặc dịch bởi trình biên dịch một mình, vì vậy bạn vẫn cần một chiến lược i18n runtime bổ sung.
+- **Sự mơ hồ của heuristic**: Trình biên dịch phải đoán đâu là nội dung người dùng nhìn thấy, đâu là logic ứng dụng (`className="active"`, mã trạng thái, ID sản phẩm). Trong codebase phức tạp, sẽ có false positive hoặc string bị bỏ sót, cần sửa bằng chú thích và ngoại lệ.
+- **Chỉ trích xuất tĩnh**: Việc trích xuất dựa trên phân tích tĩnh. Các string chỉ tồn tại khi chạy (mã lỗi API, trường CMS, v.v.) không thể được phát hiện hay dịch, nên bạn vẫn cần một chiến lược i18n runtime cho chúng.
 
 Để có so sánh kiến trúc sâu hơn, xem bài viết blog [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md).
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)
 
-Như một giải pháp thay thế, để tự động hóa quy trình i18n của bạn trong khi vẫn giữ quyền kiểm soát hoàn toàn đối với nội dung của bạn, Intlayer cũng cung cấp lệnh tự động trích xuất `intlayer extract` (xem [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)), hoặc lệnh `Intlayer: extract content to Dictionary` từ tiện ích mở rộng Intlayer VS Code (xem [tài liệu tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)).
+Để tự động hóa i18n mà vẫn toàn quyền kiểm soát nội dung, bạn có thể chạy lệnh `intlayer extract` (xem [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)), hoặc lệnh `Intlayer: extract content to Dictionary` của extension Intlayer cho VS Code (xem [tài liệu extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)).
 
 - [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 - [tài liệu tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
@@ -98,7 +92,7 @@ Như một giải pháp thay thế, để tự động hóa quy trình i18n củ
 
 ### Vite
 
-Đối với các ứng dụng dựa trên Vite (React, Vue, Svelte, v.v.), cách dễ nhất để sử dụng trình biên dịch là thông qua plugin `vite-intlayer`.
+Với ứng dụng Vite (React, Vue, Svelte, v.v.), trình biên dịch nằm sẵn trong plugin `intlayer()` của `vite-intlayer`. Không cần đăng ký plugin riêng.
 
 #### Cài đặt
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > Plugin `intlayerCompiler()` độc lập vẫn được export cho các setup nâng cao. Đăng ký nó cùng với `intlayer()` là an toàn, compiler tự động loại bỏ các bản sao và chỉ chạy một lần.
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
+Xem hướng dẫn đầy đủ: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ Plugin Vite tự động phát hiện và xử lý các loại file khác nhau:
 
 - **Vue với Pug** (`<template lang="pug">`): được đọc qua gói `pug` mà dự án của bạn đã cài để biên dịch nó.
 
-Không cần cài thêm gói nào: bộ trích xuất cho Vue và Svelte được đi kèm trong `vue-intlayer` và `svelte-intlayer`, vốn đã được cài trong dự án của bạn.
+Không cần thêm package nào: cả hai extractor đi kèm package framework bạn đã cài.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-Trên Next.js, compiler chạy như một bundler loader, `next-intlayer/extractor-loader`. `withIntlayer` đăng ký nó cho bạn trên **cả** Turbopack và webpack, không cần phải viết `babel.config.js`.
+Trên Next.js, trình biên dịch chạy như một loader của bundler, `next-intlayer/extractor-loader`. `withIntlayer` đăng ký nó cho **cả** Turbopack lẫn webpack, nên không cần viết `babel.config.js`.
 
 #### Cài đặt
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### Cấu hình
 
-Không có gì để cấu hình. Miễn là `next.config.ts` của bạn đi qua `withIntlayer`, việc cài đặt `@intlayer/babel` là đủ để loader được đăng ký:
+Cài `@intlayer/babel` và bọc `next.config.ts` bằng `withIntlayer`, nó sẽ đăng ký loader:
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-Loader chạy trên các tệp `.tsx` và `.jsx`, trước `next-swc-loader`, do đó nó đọc JSX gốc của bạn. Nội dung được khai báo trong các component của bạn được trích xuất vào các tệp `.content` và được xây dựng vào `.intlayer` khi tệp được biên dịch.
+Loader chạy trên các file `.tsx`, `.jsx` và `.js` (chỉ `.tsx` và `.jsx` với Turbopack trước Next.js 16), không chạy trên `.ts`. Nó chạy trước `next-swc-loader` nên đọc được JSX gốc của bạn. Khi mỗi file được biên dịch, nội dung được trích xuất vào file `.content` và build vào `.intlayer`.
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-Cấu hình này đảm bảo rằng nội dung được khai báo trong các component của bạn será được tự động trích xuất và sử dụng để tạo từ điển trong quá trình build.
+Sau đó nội dung trong component được trích xuất vào từ điển trong quá trình build.
 
  </Tab>
 </Tabs>
@@ -267,22 +261,24 @@ export default config;
 
 ### Tham khảo cấu hình trình biên dịch
 
-Các thuộc tính sau có thể được cấu hình trong khối `compiler` của tệp `intlayer.config.ts` của bạn:
+Đặt các tùy chọn này trong khối `compiler` của `intlayer.config.ts`:
 
 - **enabled**:
   - _Loại_: `boolean | 'build-only'`
-  - _Mặc định_: `true`
+  - _Mặc định_: `false`
   - _Mô tả_: Cho biết trình biên dịch có nên được bật hay không.
 
 - **saveComponents**:
   - _Loại_: `boolean`
   - _Mặc định_: `false`
   - _Mô tả_: Cho biết liệu các component có nên được lưu sau khi được chuyển đổi hay không.
+    - Nếu `true`, trình biên dịch viết lại file component trên đĩa. Thay đổi là vĩnh viễn, nên sau đó bạn có thể gỡ trình biên dịch.
+    - Nếu `false`, nó chỉ chèn lời gọi `useIntlayer()` vào đầu ra build, trong bộ nhớ. File nguồn của bạn giữ nguyên.
 
 - **extractAttributes**:
   - _Loại_: `string[]`
   - _Mặc định_: `undefined`
-  - _Mô tả_: Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`. Áp dụng cho các component React, Vue và Svelte.
+  - _Mô tả_: Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`. Áp dụng cho component React, Vue, Svelte và Angular.
   - _Ví dụ_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -294,12 +290,12 @@ Các thuộc tính sau có thể được cấu hình trong khối `compiler` c�
 - **cache**:
   - _Loại_: `boolean`
   - _Mặc định_: `true`
-  - _Mô tả_: Tái sử dụng kết quả trích xuất của một component khi mã nguồn, cấu hình compiler và khai báo nội dung của nó đều không thay đổi kể từ lần build trước, nhờ đó lần build thứ hai không trích xuất lại các component giống nhau. Kết quả được lưu trong `.intlayer/cache/compiler`.
+  - _Mô tả_: Dùng lại kết quả trích xuất của component nếu mã nguồn, cấu hình trình biên dịch và khai báo nội dung không đổi kể từ lần build trước. Kết quả được lưu trong `.intlayer/cache/compiler`.
   - _Ghi chú_: Chỉnh sửa một component, hoặc file nội dung mà nó được trích xuất vào, chỉ trích xuất lại component đó. Đặt thành `false` để trích xuất mọi component ở mỗi lần build.
 
 ### Các thuộc tính được trích xuất
 
-Trong các template JSX, Vue và Svelte, compiler trích xuất giá trị chuỗi của các thuộc tính sau trên mọi phần tử: `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.
+Trong template JSX, Vue, Svelte và Angular, trình biên dịch trích xuất giá trị chuỗi của các thuộc tính này trên mọi phần tử: `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -310,7 +306,7 @@ Thêm các thuộc tính khác bằng `compiler.extractAttributes`, hoặc để
 
 ### Các chuỗi được khai báo ở cấp module
 
-Các chuỗi được khai báo bên ngoài component (một hằng số, một mảng cấu hình) được đọc khi module được tải. Thay vào đó, compiler đọc từ điển của chúng ở mỗi lần truy cập, nhờ vậy chúng cập nhật theo việc chuyển đổi ngôn ngữ:
+Các string khai báo ngoài component (hằng số, mảng cấu hình) chỉ được đọc một lần, khi module được tải. Vì vậy trình biên dịch đọc từ điển của chúng ở mỗi lần truy cập, và chúng thay đổi theo locale:
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -327,11 +323,11 @@ export const SETTINGS = [
 ];
 ```
 
-Các thuộc tính của object trở thành getter, và các hàm đọc từ điển khi được gọi. Một giá trị được tính một lần ở cấp module, chẳng hạn `const LABEL = "Theme"` hoặc một chuỗi bên trong mảng, sẽ giữ ngôn ngữ của thời điểm đó. Quá trình build liệt kê các chuỗi này trong một cảnh báo. Hãy chuyển chúng vào một component, một hàm hoặc một thuộc tính object để chúng theo ngôn ngữ hiện tại.
+Thuộc tính của object trở thành getter, còn hàm đọc từ điển khi được gọi. Giá trị tính một lần ở cấp module (`const LABEL = "Theme"`, hoặc một string trong mảng) giữ nguyên locale tại thời điểm đó, và build liệt kê nó trong một cảnh báo. Hãy chuyển nó vào component, hàm hoặc thuộc tính object để nó theo locale.
 
 ### Loại trừ chuỗi khỏi quá trình trích xuất
 
-Compiler trích xuất mọi chuỗi trông giống văn bản hiển thị cho người dùng, kể cả các từ đơn như `Save`, `Settings` hoặc `Counter`. Nó không phân biệt được nhãn với tên riêng hay tên thương hiệu, vì vậy hãy đánh dấu chúng bằng một chỉ thị trong comment:
+Trình biên dịch trích xuất mọi string trông giống văn bản cho người dùng, kể cả từ đơn (`Save`, `Settings`, `Counter`). Nó không phân biệt được nhãn với tên riêng hay tên thương hiệu, nên hãy đánh dấu chúng bằng chỉ thị trong comment:
 
 - `intlayer-ignore-next-line`: bỏ qua các chuỗi của dòng tiếp theo. Khi đặt phía trên một phần tử JSX, Vue hoặc Svelte, chỉ thị này cũng bỏ qua văn bản và thuộc tính của phần tử.
 - `intlayer-ignore-line`: bỏ qua các chuỗi trên chính dòng của nó.
@@ -353,7 +349,7 @@ export const Author = () => {
 
 Trong template Vue, Svelte và Angular, hãy dùng comment HTML: `<!-- intlayer-ignore-next-line -->`. Trong template Pug, hãy dùng `//- intlayer-ignore-next-line`.
 
-[tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) viết các comment này giúp bạn: mỗi dòng chứa văn bản được viết cứng kết thúc bằng `Extract · Ignore`, trong các file React, Vue, Svelte và Angular.
+[Extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) viết các comment này giúp bạn: trong file React, Vue, Svelte và Angular, mỗi dòng có văn bản hardcoded kết thúc bằng `Extract · Ignore` (`Ignore` hiện khi trình biên dịch được bật).
 
 - [tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
@@ -367,7 +363,7 @@ Quy tắc ESLint `intlayer/no-raw-text` đọc cùng các chỉ thị này, nên
 
 ### Điền các bản dịch còn thiếu
 
-Intlayer cung cấp một công cụ CLI để giúp bạn điền các bản dịch còn thiếu. Bạn có thể sử dụng lệnh `intlayer` để kiểm tra và điền các bản dịch còn thiếu từ mã của mình.
+Dùng CLI để tìm bản dịch còn thiếu, rồi điền vào:
 
 ```bash packageManager="npm"
 npx intlayer test         # Kiểm tra xem có thiếu bản dịch không
@@ -403,7 +399,7 @@ bun x intlayer fill         # Điền các bản dịch còn thiếu
 
 ### Trích xuất
 
-Intlayer cung cấp một công cụ CLI để giúp bạn trích xuất nội dung từ mã của mình. Bạn có thể sử dụng lệnh `intlayer extract` để trích xuất nội dung từ mã của mình.
+Để trích xuất nội dung từ mã của bạn, chạy:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -421,7 +417,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Trong dự án Angular, `intlayer extract` viết lại từng component cùng template của nó, inline (`template`) hoặc trong file `templateUrl`. Class đọc nội dung qua một field signal, `content = useIntlayer('key')`: template dùng `content().title`, các method dùng `this.content().title.value`. Field văn bản trở thành getter để theo locale; field mà code gán lại giữ văn bản của locale lúc nó được tạo.
+Trong dự án Angular, `intlayer extract` viết lại từng component cùng template của nó, inline (`template`) hoặc trong file `templateUrl`. Class đọc nội dung qua một trường signal, `content = useIntlayer('key')`: `content().title` trong template, `this.content().title.value` trong method. Trường văn bản trở thành getter để theo locale; trường được mã gán giá trị giữ locale tại lúc nó được tạo.
 
 ### Kiểm tra trong CI
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - Uygulamanızı çevirmek için kapsamlı rehber"
 description: "htmx ile Intlayer: çevrilmiş HTML parçalarını sunucuda render edin, her istekte locale algılayın ve SPA olmadan dil değiştirin."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Intlayer kullanarak htmx uygulamanızı çevirin
 
-htmx kendi içeriğini render etmez. Bir ziyaretçinin okuduğu her etiket sunucunuzun ürettiği HTML'dir ve her swap ayrı bir HTTP isteğidir. Bu nedenle, bir htmx uygulamasını uluslararasılaştırmak bir sunucu sorumluluğudur: locale her istekte çözülmeli ve her fragment o locale'de render edilmelidir.
+htmx kendi içeriğini render etmez: her etiketi sunucunuz üretir ve her swap ayrı bir HTTP isteğidir. Bu yüzden htmx uygulamasında i18n sunucunun işidir. Her istekte locale'i çözün ve her fragment'ı o locale ile render edin.
 
-Intlayer bunu backend entegrasyonları aracılığıyla kapsar ve bu entegrasyonlar her istekte locale'yi algılar ve bildirilen içeriğinizi HTML'yi oluşturan handler'a sunar.
+Intlayer'ın backend entegrasyonları locale'i her istekte algılar ve bildirdiğiniz içeriği HTML'i oluşturan handler'a verir.
 
 ## İçindekiler
 
@@ -41,19 +41,19 @@ Intlayer bunu backend entegrasyonları aracılığıyla kapsar ve bu entegrasyon
 <AccordionGroup>
 <Accordion header="Locale her istekte çözülmeli, sadece ilkinde değil">
 
-Tek bir sayfa düzinelerce swap tetikleyebilir. Her biri, onu başlatan sayfanın belleğine sahip olmayan yeni bir istek. Eğer yerel ayar, ilk render sırasında ayarlanan bir değişkende bulunuyorsa, sonraki her fragment varsayılan dile geri döner.
+Tek bir sayfa onlarca swap tetikleyebilir; her biri sayfayı hatırlamayan yeni bir istektir. Locale ilk render'da atanan bir değişkende tutulursa, sonraki fragment'lar varsayılan dile döner.
 
 Intlayer middleware, yerel ayarı istek kendisinden çözer, bu nedenle onuncu dakikada sunulan bir fragment, sıfırıncı dakikada sunulan sayfa ile aynı dilde cevap verir.
 
 </Accordion>
 <Accordion header="İstek ile yerel ayar seyahat etmelidir">
 
-htmx ile iki taşıyıcı çalışır. Bir cookie (`INTLAYER_LOCALE`), tarayıcı tarafından htmx olanlar da dahil olmak üzere her istek üzerinde otomatik olarak gönderilir. Bir başlık (`x-intlayer-locale`), `hx-headers` özniteliği ile htmx isteklerine eklenebilir. Her ikisi de varsayılan olarak okunur.
+Tarayıcı, htmx istekleri dahil her istekte bir cookie (`INTLAYER_LOCALE`) gönderir. `hx-headers` özniteliğiyle bir başlık (`x-intlayer-locale`) da ekleyebilirsiniz. İkisi de varsayılan olarak okunur.
 
 </Accordion>
 <Accordion header="Değiştirilen HTML hala HTML'dir">
 
-Bir parçaya interpole edilen çevrilmiş bir değer markup'tır. Bunu diğer dinamik değerler gibi tam olarak escape edin, böylece `<` içeren bir çeviri, değiştirildiği belgeyi bozamaz.
+Bir fragment'a yerleştirilen çeviri değeri markup'tır. `<` içeren bir çeviri belgeyi bozmasın diye onu her dinamik değer gibi escape edin.
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> Express ve Fastify, locale cookie'sini kendi cookie parser'ları aracılığıyla okurlar, bu nedenle bunlar yanında yüklenmelidir. Hono ve Elysia, cookie'leri yerel olarak ayrıştırırlar.
+> Express ve Fastify'de cookie parser'larını da yükleyin. Intlayer onlar olmadan ham `Cookie` başlığını okuyabilir, ancak 7. adımdaki `reply.setCookie` için `@fastify/cookie` gerekir. Hono ve Elysia cookie'leri yerel olarak ayrıştırır.
 
 htmx'in kendisi, adım 4'te eklenen tek bir script tag'idir.
 
@@ -243,8 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// Cookie parser önce çalışmalıdır: `express-intlayer` locale
-// cookie'sini `req.cookies` aracılığıyla okur.
+// `express-intlayer` `req.cookies` okuyabilsin diye önce cookie parser'ı çalıştırın.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -276,8 +275,9 @@ await fastify.register(intlayer);
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -304,7 +304,7 @@ Varsayılan olarak locale, `INTLAYER_LOCALE` cookie'sinden, sonra `x-intlayer-lo
 </Step>
 <Step number={5} title="İstek locale'i ile fragment'ları render edin">
 
-Fragment renderer'larınızı bir locale'in saf fonksiyonları olarak yazın ve middleware'in çözümlediği locale'i geçin. Bunu açık bir şekilde geçmek, fragment'ı hangi sunucuda olursa olsun, onu isteyen istekle bağlı tutar.
+Fragment renderer'larını locale'in saf fonksiyonları olarak yazın ve middleware'in çözdüğü locale'i onlara verin. Böylece her sunucuda her fragment kendi isteğine bağlı kalır.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -402,7 +402,7 @@ Aynı fragment artık `fr` diyen bir ziyaretçi için Fransızca, `ar` diyen bir
 </Step>
 <Step number={6} title="İlk sayfayı sunun">
 
-`<body>` öğesini kendi başına render edin, böylece 7. adımdaki locale anahtarı onu tamamen değiştirebilsin, sonra htmx yükleyen belgeyle sarın:
+Dil değiştirici (7. adım) için `<body>` öğesini ayrı render edin, sonra htmx'i yükleyen belgeye yerleştirin:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -410,8 +410,8 @@ import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
 export const renderBody = (locale: Locale, itemCount: number): string => {
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -436,7 +436,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="Dili değiştir">
 
-Dil değiştirmek diğer herhangi bir istek gibidir. Sunucu seçimi middleware'in okuduğu cookie'de depolar, ardından sayfayı yeni locale'de yeniden render ederek döndürür.
+Sunucu seçimi middleware'in okuduğu cookie'de saklar, ardından sayfayı yeni locale ile döndürür.
 
 Anahtarı bir `select` olarak işleyin ve tüm `<body>`'yi değiştirecek şekilde kendinizi gönderip takas edin, böylece statik etiketleriniz de değişsin:
 
@@ -576,18 +576,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="Swap sonrasında lang ve dir'i senkronize tut" isOptional={true}>
 
-Bir swap `<body>` öğesini değiştirebilir, etrafındaki `<html>` öğesini asla değiştiremez. Swap yapılan body öğesinde `lang` ve `dir` özniteliklerini render edin ve bunları başlık bölümünden kök öğeye bir kez geri kopyalayın:
+htmx `<body>` içindekileri değiştirir, `<body>` veya `<html>` özniteliklerini değil. `lang` ve `dir` özniteliklerini `<main>` üzerine koyun ve her swap'tan sonra head'deki bir script ile kök öğeye kopyalayın:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-Bunu yapmazsanız, Arapçaya geçiş body içinde sağdan sola doğru render olurken, belge hala önceki dili yardımcı teknolojilere ve tarayıcılara bildirir.
+Bunu yapmazsanız Arapçaya geçişte sayfa soldan sağa düzende kalır; yardımcı teknolojiler ve crawler'lar da önceki dili görmeye devam eder.
 
 </Step>
 <Step number={9} title="Cookie yerine locale'i header olarak gönder" isOptional={true}>
@@ -624,7 +624,9 @@ export default config;
 
 ### TypeScript'i Yapılandırın
 
-Otomatik olarak oluşturulan türleri ekleyerek, bildirilmemiş bir anahtarın runtime'da boş bir string yerine compile hatası olmasını sağlayın.
+Otomatik oluşturulan tipleri dahil edin; böylece bildirilmemiş bir anahtar çalışma zamanında boş string değil, derleme hatası olur.
+
+![home.content.ts içinde TypeScript hatası: en çevirisi eksik](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -638,7 +640,7 @@ Otomatik olarak oluşturulan türleri ekleyerek, bildirilmemiş bir anahtarın r
 
 ### Git Konfigürasyonu
 
-Intlayer tarafından oluşturulan dosyaları yok saymak önerilir:
+Intlayer'ın oluşturduğu dosyaları yok sayın:
 
 ```plaintext fileName=".gitignore"
 # Intlayer tarafından oluşturulan dosyaları yok sayın
@@ -647,7 +649,7 @@ Intlayer tarafından oluşturulan dosyaları yok saymak önerilir:
 
 ### VS Code Uzantısı
 
-Intlayer ile geliştirme deneyiminizi iyileştirmek için resmi **Intlayer VS Code Uzantısı**'nı yükleyebilirsiniz.
+Resmi **Intlayer VS Code Extension** eklentisini yükleyin:
 
 - [VS Code Marketplace'ten Yükleyin](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -658,15 +660,19 @@ Bu extension şunları sağlar:
 - **Çevrilmiş içeriğin satır içi önizlemeleri**.
 - **Çevirileri kolayca oluşturmak ve güncellemek için hızlı eylemler**.
 
-Extension'ın nasıl kullanılacağı hakkında daha fazla bilgi için [Intlayer VS Code Extension belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakın.
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+[Intlayer VS Code Extension dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakın.
 
 - [Intlayer VS Code Extension belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
 ### Daha İleri Gidin
 
-Daha ileri gitmek için, içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak dışsallaştırabilirsiniz, böylece çevirmenler bir deployment olmadan metni değiştirebilir.
+İçeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ile dışarı alın; çevirmenler metinleri deployment olmadan değiştirsin.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Sıkça Sorulan Sorular
 
@@ -674,22 +680,22 @@ Daha ileri gitmek için, içeriğinizi [Intlayer Studio](https://github.com/ayme
 
 <Question title="Değiştirilen fragmentim neden yanlış dilde geri geliyor?">
 
-Çünkü fragment isteği hiçbir locale taşımadı. htmx istekleri onu yayınlayan sayfadan bağımsızdır, bu nedenle locale her birinde seyahat etmelidir, `INTLAYER_LOCALE` cookie'si veya `hx-headers` ile ayarlanan `x-intlayer-locale` başlığı aracılığıyla. Cookie parser'ın Express ve Fastify'de Intlayer middleware'den önce çalıştığını kontrol edin, aksi takdirde cookie hiçbir zaman okunmaz ve her istek `Accept-Language`'e geri döner.
+Fragment isteği locale taşımıyordu. Her htmx isteği onu `INTLAYER_LOCALE` cookie'sinde veya `hx-headers` ile ayarlanan `x-intlayer-locale` başlığında taşımalıdır. İkisi de yoksa locale `Accept-Language`'den gelir.
 
 </Question>
 <Question title="Locale'i `getIntlayer`'e geçirmeli miyim yoksa request context'ine güvenmeli miyim?">
 
-Bunu geçin. Entegrasyonlar çözümlenmiş locale'i (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`) açığa çıkarır ve bunu `getIntlayer`'a vermek her renderer'ı bir locale'in saf fonksiyonu yapar. Bu test etmeyi kolaylaştırır ve sunucuyu değiştirirseniz fragment renderer'larınızı taşınabilir tutar.
+Verin. Entegrasyonlar çözülen locale'i sunar (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`) ve bunu `getIntlayer`'a vermek her renderer'ı bir locale'in saf fonksiyonu olarak tutar: test etmesi daha kolay, başka bir sunucuya taşınabilir.
 
 </Question>
 <Question title="htmx'in yanında client side i18n kütüphanesine ihtiyacım var mı?">
 
-Hayır. Ziyaretçinin gördüğü her şey sunucu tarafından üretilir, bu nedenle tarayıcıda çevirisi yapılacak bir şey yoktur. Bu ayrıca htmx uygulamasında i18n'nin sayfa ağırlığı maliyetinin neden sıfıra yakın olduğunun sebebidir: hiçbir katalog client'e gönderilmez.
+Hayır. Ziyaretçinin gördüğü her şeyi sunucu üretir; istemciye katalog gönderilmez ve i18n sayfa ağırlığına neredeyse hiçbir şey eklemez.
 
 </Question>
 <Question title="URL'yi de lokalize etmek için SEO açısından nasıl yapabilirim?">
 
-Sayfalarınızı bir yerel ön eki altında sunun (`/fr/cart`) ve tam sayfa renderi için yerel kodu yoldan okuyun, tanımlama bilgisinden değil, rota işleyicinizde. Parçalar tanımlama bilgisini veya başlığı kullanmaya devam edebilir. [konfigürasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) için yönlendirme seçeneklerine ve [özel URL yeniden yazımları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/custom_url_rewrites.md) bölümüne bakın.
+Sayfaları locale önekiyle (`/fr/cart`) sunun. Tam sayfa render'ında locale'i cookie yerine route handler'daki yoldan okuyun. Fragment'lar cookie veya başlığı kullanmaya devam edebilir. Yönlendirme seçenekleri için [yapılandırma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) ve [özel URL rewrite](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/custom_url_rewrites.md) sayfalarına bakın.
 
 - [konfigürasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 - [özel URL yeniden yazımları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/custom_url_rewrites.md)
@@ -707,7 +713,7 @@ Evet, bir şablon dizesine interpolate ettiğiniz herhangi bir şey için, diğe
 </Question>
 <Question title="Aynı içerik API yanıtlarıma da hizmet verebilir mi?">
 
-Evet. Backend integrations, `t()` ve `getIntlayer()` fonksiyonlarını herhangi bir handler'a expose eder, böylece bir toast'ta gösterilen bir hata mesajı ve bir fragment'e render edilen bir label aynı declared content'ten gelir. [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_hono.md) ve [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_elysia.md) rehberlerine bakın.
+Evet. Her handler `t()` ve `getIntlayer()` çağırabilir; böylece toast'taki hata ile fragment'taki etiket aynı bildirilmiş içerikten gelir. [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_hono.md) ve [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_elysia.md) kılavuzlarına bakın.
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_fastify.md)
@@ -717,7 +723,7 @@ Evet. Backend integrations, `t()` ve `getIntlayer()` fonksiyonlarını herhangi 
 </Question>
 <Question title="İçeriği key by key taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın ve Intlayer kaynak dosyalarınızı okuyup kullanıcı tarafından görünen stringleri çıkartarak her birinin yanına bir `.content` dosyası yazar, böylece kataloğa birer birer string kopyalamak yerine bir diff'i gözden geçirirsiniz. [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sayfasına bakınız.
+Hayır. `npx intlayer extract` kullanıcıya görünen string'leri kaynak dosyalarınızdan her birinin yanındaki bir `.content` dosyasına çıkarır; string'leri tek tek kopyalamak yerine bir diff incelersiniz. [extract komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) bakın.
 
 - [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 

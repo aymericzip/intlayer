@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - アプリを翻訳するための完全ガイド"
 description: "htmx で Intlayer を使う：翻訳済みの HTML フラグメントをサーバーで描画し、リクエストごとにロケールを検出、SPA なしで言語を切り替え。"
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Intlayerを使用してhtmxアプリケーションを翻訳する
 
-htmxはそれ自体のコンテンツをレンダリングしません。訪問者が読むすべてのラベルはサーバーが生成したHTMLであり、すべてのスワップは別のHTTPリクエストです。したがって、htmxアプリの国際化はサーバーの関心事です。ロケールは各リクエストで解決される必要があり、各フラグメントはそのロケールでレンダリングされる必要があります。
+htmx は独自のコンテンツをレンダリングしません。すべてのラベルはサーバーが生成し、すべてのスワップは別々の HTTP リクエストです。つまり htmx アプリの i18n はサーバーの仕事です。リクエストごとにロケールを解決し、そのロケールで各フラグメントをレンダリングします。
 
-Intlayerはバックエンド統合を通じてこれをカバーし、リクエストごとにロケールを検出し、HTMLを構築するハンドラーに対して宣言されたコンテンツを公開します。
+Intlayer のバックエンド統合は、リクエストごとにロケールを検出し、宣言したコンテンツを HTML を組み立てるハンドラーに渡します。
 
 ## 目次
 
@@ -41,19 +41,19 @@ Intlayerはバックエンド統合を通じてこれをカバーし、リクエ
 <AccordionGroup>
 <Accordion header="ロケールは最初のリクエストだけではなく、すべてのリクエストで解決される必要があります">
 
-A single page can trigger dozens of swaps. Each one is a fresh request with no memory of the page that issued it. If the locale lives in a variable set during the initial render, every fragment after it falls back to the default language.
+1つのページから数十回のスワップが発生することがあり、それぞれはページの記憶を持たない新しいリクエストです。最初のレンダリングで設定した変数にロケールを保持していると、以降のフラグメントはデフォルト言語に戻ります。
 
 The Intlayer middleware resolves the locale from the request itself, so a fragment served at minute ten answers in the same language as the page served at minute zero.
 
 </Accordion>
 <Accordion header="ロケールはリクエストと共に移動する必要があります">
 
-Two carriers work with htmx. A cookie (`INTLAYER_LOCALE`) is sent by the browser automatically on every request, including htmx ones. A header (`x-intlayer-locale`) can be attached to htmx requests with the `hx-headers` attribute. Both are read by default.
+ブラウザは htmx のリクエストを含むすべてのリクエストで cookie（`INTLAYER_LOCALE`）を送信します。`hx-headers` 属性でヘッダー（`x-intlayer-locale`）を付けることもできます。どちらもデフォルトで読み取られます。
 
 </Accordion>
 <Accordion header="交換されたHTMLはまだHTMLです">
 
-フラグメントに挿入された翻訳値はマークアップです。他の動的な値と同じように、それをエスケープしてください。そうすれば、`<` を含む翻訳が、それが交換されるドキュメントを破壊することはありません。
+フラグメントに埋め込まれる翻訳値はマークアップです。他の動的な値と同じようにエスケープし、`<` を含む翻訳がドキュメントを壊さないようにしてください。
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> ExpressとFastifyはそれぞれのcookieパーサーを通じてlocale cookieを読み取るため、これらと一緒にインストールする必要があります。HonoとElysiaはネイティブにcookieを解析します。
+> Express と Fastify では、それぞれの cookie パーサーもインストールします。なくても Intlayer は生の `Cookie` ヘッダーを読み取れますが、ステップ7の `reply.setCookie` には `@fastify/cookie` が必要です。Hono と Elysia は cookie をネイティブに解析します。
 
 htmx自体は単一のscriptタグであり、ステップ4で追加されます。
 
@@ -243,8 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// Cookie parserが最初に実行される必要があります: `express-intlayer`は
-// `req.cookies`を通じてlocale cookieを読み込みます。
+// `express-intlayer` が `req.cookies` を読めるように、先に cookie パーサーを実行します。
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -277,8 +276,9 @@ await fastify.register(intlayer);
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -305,7 +305,7 @@ const app = new Elysia().use(intlayer());
 </Step>
 <Step number={5} title="リクエストロケールでフラグメントをレンダリングする">
 
-フラグメントレンダラーをロケールの純粋な関数として記述し、ミドルウェアが解決したロケールを渡します。明示的に渡すことで、フラグメントがどのサーバー上にあるかに関わらず、それを要求したリクエストに関連付けられます。
+フラグメントのレンダラーはロケールの純粋関数として書き、ミドルウェアが解決したロケールを渡します。これにより、どのサーバーでも各フラグメントがそのリクエストに結び付きます。
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -407,7 +407,7 @@ app.post("/cart/items", ({ body, intlayer }) => {
 </Step>
 <Step number={6} title="最初のページを配信する">
 
-`<body>` を単独でレンダリングして、ステップ 7 のロケール切り替え機能でそれ全体をスワップできるようにしてから、htmx を読み込むドキュメントでラップします：
+言語スイッチャー（ステップ7）のために `<body>` を単独でレンダリングし、htmx を読み込むドキュメントで包みます:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -415,8 +415,8 @@ import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
 export const renderBody = (locale: Locale, itemCount: number): string => {
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -441,7 +441,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="言語を切り替える">
 
-言語の切り替えは、他のリクエストと同様です。サーバーはこの選択をミドルウェアが読み込むクッキーに保存し、その後、ページを新しいロケールで再レンダリングして返します。
+サーバーはミドルウェアが読む cookie に選択を保存し、新しいロケールでページを返します。
 
 `<select>`を使用してスイッチャーをレンダリングし、自身をpostして全体の`<body>`を置き換えるため、フラグメント周囲の静的ラベルも変更されます:
 
@@ -583,18 +583,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="スワップ後に lang と dir を同期させた状態に保つ" isOptional={true}>
 
-swapは`<body>`を置き換えることができますが、その周りの`<html>`は置き換えられません。swappedされたbodyに`lang`と`dir`をレンダリングし、headからroot要素に一度コピーして戻します:
+htmx がスワップするのは `<body>` の中身であり、`<body>` や `<html>` の属性ではありません。`lang` と `dir` は `<main>` に指定し、head のスクリプトでスワップのたびにルート要素へコピーします:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-これがない場合、アラビア語への切り替えはbody内で右から左へレンダリングされますが、ドキュメントは前の言語を支援技術とクローラーに引き続き広告します。
+これがないと、アラビア語に切り替えてもページは左から右のレイアウトのままで、支援技術やクローラーには前の言語が見え続けます。
 
 </Step>
 <Step number={9} title="localeをクッキーの代わりにヘッダーとして送信する" isOptional={true}>
@@ -632,7 +632,9 @@ export default config;
 
 ### TypeScriptの設定
 
-自動生成された型を含めることで、実行時に空の文字列になるのではなく、宣言されていないキーがコンパイルエラーになります。
+自動生成された型を含めると、未宣言のキーは実行時の空文字列ではなくコンパイルエラーになります。
+
+![home.content.ts の TypeScript エラー: en の翻訳がありません](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -646,7 +648,7 @@ export default config;
 
 ### Git 設定
 
-Intlayer によって生成されたファイルを無視することをお勧めします:
+Intlayer が生成するファイルは無視します:
 
 ```plaintext fileName=".gitignore"
 # Intlayer によって生成されたファイルを無視
@@ -655,7 +657,7 @@ Intlayer によって生成されたファイルを無視することをお勧�
 
 ### VS Code 拡張機能
 
-Intlayer を使用した開発体験を向上させるために、公式の **Intlayer VS Code Extension** をインストールできます。
+公式の **Intlayer VS Code Extension** をインストールします:
 
 - [VS Code Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -666,15 +668,19 @@ Intlayer を使用した開発体験を向上させるために、公式の **In
 - **翻訳済みコンテンツのインラインプレビュー**。
 - **翻訳を簡単に作成・更新するクイックアクション**。
 
-エクステンションの使用方法の詳細については、[Intlayer VS Code エクステンションのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+[Intlayer VS Code Extension のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
 
 - [Intlayer VS Code エクステンションのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
 ### さらに進める
 
-さらに進めるには、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用してコンテンツを外部化できます。これにより、翻訳者はデプロイメントなしでコピーを変更できます。
+[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) でコンテンツを外部化すると、翻訳者はデプロイなしで文言を変更できます。
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## よくある質問
 
@@ -682,22 +688,22 @@ Intlayer を使用した開発体験を向上させるために、公式の **In
 
 <Question title="なぜスワップされたフラグメントが間違った言語で戻ってくるのですか?">
 
-フラグメントリクエストにロケールが含まれていなかったため。htmxリクエストはそれを発行したページから独立しているため、`INTLAYER_LOCALE` cookieまたは`hx-headers`で設定された`x-intlayer-locale`ヘッダーを通じて、各リクエストにロケールを含める必要があります。ExpressおよびFastifyでcookie parserがIntlayer middlewareの前に実行されていることを確認してください。そうでない場合、cookieは読み込まれず、すべてのリクエストが`Accept-Language`にフォールバックします。
+フラグメントのリクエストにロケールが含まれていなかったためです。各 htmx リクエストは、`INTLAYER_LOCALE` cookie か、`hx-headers` で設定した `x-intlayer-locale` ヘッダーでロケールを運ぶ必要があります。どちらもない場合、ロケールは `Accept-Language` から決まります。
 
 </Question>
 <Question title="ロケールを`getIntlayer`に渡すべきか、それともリクエストコンテキストに依存すべきか?">
 
-それを渡してください。インテグレーションは解決されたロケール（`res.locals.locale`、`req.intlayer.locale`、`c.get("locale")`、`intlayer!.locale`）を公開しており、`getIntlayer`に渡すことで各レンダラーをロケールの純粋な関数にします。これはテストしやすく、サーバーを変更した場合でもフラグメントレンダラーをポータブルに保つことができます。
+渡してください。各統合は解決済みのロケール（`res.locals.locale`、`req.intlayer.locale`、`c.get("locale")`、`intlayer!.locale`）を公開しており、それを `getIntlayer` に渡せば各レンダラーはロケールの純粋関数のままになります。テストしやすく、別のサーバーへも移植できます。
 
 </Question>
 <Question title="htmxと一緒にクライアント側のi18nライブラリが必要ですか?">
 
-いいえ。訪問者が見るものはすべてサーバーによって生成されるため、ブラウザで翻訳するものはありません。これはまた、htmxアプリのi18nのページ重量コストがほぼゼロである理由です。カタログがクライアントに送信されることはありません。
+いいえ。訪問者が目にするものはすべてサーバーが生成するため、カタログはクライアントに配信されず、i18n によるページの重量増加はほぼゼロです。
 
 </Question>
 <Question title="SEO用にURLもローカライズするにはどうすればよいですか?">
 
-ロケールプレフィックス（`/fr/cart`）の下でページを提供し、Cookie ではなくルートハンドラーのパスからロケールを読み取ります。これはフルページレンダリングの場合です。フラグメントは引き続き Cookie またはヘッダーを使用できます。[configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)でルーティングオプションを、[custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/custom_url_rewrites.md)を参照してください。
+ロケールのプレフィックス（`/fr/cart`）の下でページを配信します。ページ全体のレンダリングでは、cookie ではなくルートハンドラーでパスからロケールを読み取ります。フラグメントは引き続き cookie かヘッダーを使えます。ルーティングのオプションは[設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)と[カスタム URL リライト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/custom_url_rewrites.md)を参照してください。
 
 - [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 - [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/custom_url_rewrites.md)
@@ -715,7 +721,7 @@ Intlayer を使用した開発体験を向上させるために、公式の **In
 </Question>
 <Question title="同じコンテンツをAPI応答にも使用できますか?">
 
-はい。バックエンド統合は `t()` と `getIntlayer()` をあらゆるハンドラーに公開するため、トーストに表示されるエラーメッセージとフラグメントにレンダリングされるラベルは、同じ宣言されたコンテンツから取得されます。[Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_express.md)、[Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_fastify.md)、[Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_hono.md)、[Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_elysia.md)ガイドを参照してください。
+はい。どのハンドラーも `t()` と `getIntlayer()` を呼び出せるため、トーストのエラーもフラグメントのラベルも同じ宣言済みコンテンツから取得されます。[Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_express.md)、[Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_fastify.md)、[Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_hono.md)、[Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_elysia.md) のガイドを参照してください。
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_fastify.md)
@@ -725,7 +731,7 @@ Intlayer を使用した開発体験を向上させるために、公式の **In
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか?">
 
-いいえ。`npx intlayer extract` を実行すると、Intlayer がソースファイルを読み込み、ユーザー向けの文字列を抽出して、各ファイルの隣に `.content` ファイルを書き込みます。これにより、カタログに文字列を 1 つずつコピーするのではなく、diff を確認できます。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)を参照してください。
+いいえ。`npx intlayer extract` はソースファイルからユーザー向けの文字列を取り出し、各ファイルの隣の `.content` ファイルに書き出すため、文字列を1つずつコピーせずに diff をレビューできます。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)を参照してください。
 
 - [extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## 概述
 
-Intlayer 的核心理念是采用每个组件的内容管理。因此，Intlayer 的理念是允许您在代码库中的任何地方声明内容，例如与组件位于同一目录中。
+Intlayer 按组件管理内容：你可以在代码库的任意位置声明内容，例如放在使用它的组件旁边。
 
 ```bash
 .
@@ -48,41 +48,39 @@ Intlayer 的核心理念是采用每个组件的内容管理。因此，Intlayer
         └── index.tsx
 ```
 
-为此，Intlayer 的作用是找到项目中所有的 `内容声明文件`，无论格式如何，然后从中生成 `字典`。
-
-因此，主要有两个步骤：
+Intlayer 会找到所有格式的 `内容声明文件`，并据此生成 `字典`。整个过程分两步：
 
 - 构建步骤
 - 解释步骤
 
+![Intlayer 构建流程：内容文件被编译到 .intlayer 文件夹，应用通过 useIntlayer 读取](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
+
 ### 字典的构建步骤
 
-构建步骤可以通过以下三种方式完成：
+构建可以通过三种方式执行：
 
-- 使用 CLI 命令 `npx intlayer build`
-- 使用 [vscode 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
-- 使用应用插件，例如 [`vite-intlayer` 包](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/exports.md)，或其在 [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/exports.md) 中的等价插件。当您使用这些插件之一时，Intlayer 会在启动（开发模式）或构建（生产模式）应用时自动构建您的字典。
+- CLI：`npx intlayer build`
+- [VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
+- 应用插件，例如 [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/exports.md)，或对应的 [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/exports.md) 版本。它会在应用启动 (dev) 或构建 (prod) 时构建字典。
 
-1. 内容文件的声明
-   - 内容文件可以以多种格式定义，例如 TypeScript、ECMAScript、CommonJS 或 JSON。
-   - 内容文件可以在项目中的任何地方定义，这有助于更好的维护和扩展性。重要的是要遵守内容文件的文件扩展名约定。默认扩展名为 `*.content.{js|cjs|mjs|ts|tsx|json}`，但可以在 [配置文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md) 中修改。
+1. 声明内容文件
+   - 支持的格式包括 TypeScript、JavaScript（ESM 或 CommonJS）、JSON、YAML 和 Markdown。
+   - 文件可以放在项目的任意位置，默认命名为 `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`。[配置文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)中的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)可以改变读取哪些文件。
 
-2. `字典` 的生成
-   - 字典是从内容文件生成的。默认情况下，Intlayer 字典生成在项目的 `.intlayer/dictionaries` 目录中。
-   - 这些字典以不同格式生成，以满足所有需求并优化应用性能。
+2. 生成 `字典`
+   - 字典由内容文件生成，默认位于 `.intlayer/dictionary`。
+   - 字典以多种格式输出，以满足各种需求并优化性能。
 
-3. 字典类型的生成
+3. 生成字典类型
 
-基于您的 `字典`，Intlayer 将生成类型以便在您的应用中使用。
+Intlayer 根据字典生成类型，供应用使用。
 
-- 字典类型是从 Intlayer 的 `内容声明文件` 生成的。默认情况下，Intlayer 字典类型生成在项目的 `.intlayer/types` 目录中。
-
-- Intlayer [模块增强](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) 是 TypeScript 的一个功能，允许您为 Intlayer 定义额外的类型。这使得开发体验更加轻松，通过建议可用参数或必需参数。
-  在生成的类型中，Intlayer 字典类型甚至语言配置类型会被添加到 `types/intlayer.d.ts` 文件中，并被其他包使用。为此，`tsconfig.json` 文件需要配置以包含项目的 `types` 目录。
+- 类型来自你的 `内容声明文件`，默认写入 `.intlayer/types`。
+- 借助 TypeScript 的[模块扩充](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)功能，Intlayer 可以扩展自身类型，编辑器因此能提示可用参数和必填参数。字典类型和语言配置类型会添加到 `types/intlayer.d.ts`，供其他包使用。你的 `tsconfig.json` 必须包含 `.intlayer/types` 目录。
 
 ### 字典的解释步骤
 
-使用 Intlayer，您可以通过 `useIntlayer` Hook在应用中访问您的内容。
+在应用中使用 `useIntlayer` Hook 读取内容。
 
 ```tsx
 const MyComponent = () => {
@@ -91,55 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-此Hook将为您管理语言环境检测，并返回当前语言环境的内容。通过此Hook，您还可以解释 markdown、管理复数化等。
+该 Hook 会检测语言环境并返回对应内容，还能解析 markdown、处理复数等。
 
-> 要查看 Intlayer 的所有功能，您可以阅读 [字典文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
+> 要查看 Intlayer 的全部功能，请阅读[字典文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
 - [字典文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 ## 远程内容
 
-Intlayer 允许您在本地声明内容，然后将其导出到 Studio，以便您的非技术团队可以编辑它。
+你可以在本地声明内容，再导出到 Studio，让非技术团队进行编辑。
 
-因此，您可以像使用 Git 管理代码一样，从 Studio 推送和拉取内容到您的应用。
+你可以在 Studio 和应用之间 push 和 pull 内容，就像用 Git 管理代码一样。
 
-对于使用 Studio 外部化的字典，Intlayer 会执行基本的获取操作以检索远程字典，并将其与本地字典合并。如果在您的项目中进行了配置，Intlayer 会在应用启动（开发环境）或构建（生产环境）时自动管理从 Studio 获取内容的过程。
+对于外置到 Studio 的字典，Intlayer 会获取远程字典并与本地字典合并。如果项目已做相应配置，该过程会在应用启动 (dev) 或构建 (prod) 时进行。
 
 ## 可视化编辑器
 
-Intlayer 还提供了一个可视化编辑器，允许您以可视化的方式编辑内容。此 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 可在外部 `intlayer-editor` 包中使用。
+独立包 `intlayer-editor` 提供的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)让你以可视化方式编辑内容。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
 ![可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- 服务器是一个简单的 Express 应用程序，监听来自客户端的请求并检索您的应用内容，例如 `dictionaries` 和配置，以便在客户端访问。
-- 另一方面，客户端是一个 React 应用程序，用于通过可视化界面与您的内容交互。
-  当您使用 `useIntlayer` 调用内容且编辑器已启用时，它会自动使用名为 `IntlayerNode` 的 Proxy 对象包装您的字符串。该节点使用 `window.postMessage` 与包含可视化编辑器界面的内嵌 iframe 通信。在编辑器端，编辑器监听这些消息并模拟与您的内容的真实交互，允许您直接在应用程序的上下文中编辑文本。
+- 服务器是一个 Fastify 应用。它响应客户端请求，让客户端可以访问应用的内容（`dictionaries` 和配置）。
+- 客户端是一个 Preact 应用，用可视化界面操作内容。
+
+启用编辑器后，`useIntlayer` 会用 `IntlayerNode` 包装每个字符串。它通过 `window.postMessage` 与可视化编辑器通信，编辑器在 iframe 中显示你的应用。编辑器监听这些消息并模拟与内容的真实交互，让你在应用的上下文中直接编辑文本。
 
 ## 应用构建优化
 
-为了优化应用的打包体积 (Bundle Size)，Intlayer 提供了两个插件来优化应用的构建：`@intlayer/babel` 和 `@intlayer/swc`。
+两个插件可以减小 bundle 体积：`@intlayer/babel` 和 `@intlayer/swc`。
 
-Babel 和 SWC 插件通过分析应用程序的抽象语法树（AST），将 Intlayer 函数调用替换为优化后的代码。此过程确保仅导入实际使用的字典、优化代码分块 (chunking)，从而显著减小生产环境中的最终包体积。
+它们分析应用的抽象语法树 (AST)，把 Intlayer 函数调用替换为优化后的代码。生产 bundle 因此只导入实际使用的字典，分块也更合理。
 
-在开发模式下，Intlayer 使用集中式静态导入字典以简化开发体验。
+开发环境下，Intlayer 从一个集中位置静态导入字典，让开发体验更简单。
 
-通过在[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)中激活选项 `importMode = "dynamic"`，Intlayer 将使用动态导入来加载字典。此选项默认禁用，以避免在渲染应用时进行异步处理。
+在[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)的 `dictionary` 部分设置 `importMode = "dynamic"`，即可通过动态导入加载字典。该选项默认关闭，以避免渲染时的异步处理。
 
 - [配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
-> `@intlayer/babel` 默认包含在 `vite-intlayer` 包中，
+> `@intlayer/babel` 在 `vite-intlayer` 中默认可用。
 
-> `@intlayer/swc` 默认未安装在 `next-intlayer` 包中，因为 SWC 插件在 Next.js 中仍然是实验性的。
+> 由于 SWC 插件在 Next.js 上仍处于实验阶段，`next-intlayer` 默认不安装 `@intlayer/swc`。
 
-要了解如何配置应用的构建，您可以阅读 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+构建配置请参阅[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 ## 包
 
-Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色。以下是此包结构的图形表示：
+Intlayer 由多个包组成，每个包在翻译流程中各司其职。下图展示了这些包：
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -442,12 +441,11 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-`intlayer-editor` 包用于支持可视化编辑器的使用。这个包是可选的，可以安装到应用程序中，并由 `react-intlayer` 包使用。
-它由两部分组成：服务器和客户端。
+可选包 `intlayer-editor` 用于启用可视化编辑器，例如配合 `react-intlayer` 使用。它分为服务器和客户端两部分。
 
-客户端包含由 `react-intlayer` 使用的 UI 元素。
+客户端是编辑器界面，你的应用连接到它。
 
-基于 Express 的服务器用于接收可视化编辑器的请求并管理或修改内容文件。
+服务器基于 Fastify，接收编辑器的请求，并管理或修改内容文件。
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -533,8 +531,9 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 </Question>
 <Question title="我可以保留现有的 JSON 翻译文件吗？">
 
-可以。[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 将您的 `/messages/{locale}/{namespace}.json` 文件作为单一真实来源（source of truth），并双向生成 Intlayer 字典。[PO 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 对 gettext 目录执行相同的操作，而 [按语言环境组织的文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md) 允许您按语言拆分内容，而不是将所有语言打包到一个文件中。
+可以。用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明它们，你的 `/messages/{locale}/{namespace}.json` 文件仍然是唯一事实来源。[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)和用于 gettext 目录的 [PO 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)仍可使用，但在 v10 中已弃用。[按语言区分的文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)让你按语言拆分内容，而不是把多个语言放在同一个文件里。
 
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
 - [PO 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
 - [按语言环境组织的文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)
@@ -569,7 +568,7 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 </Question>
 <Question title="活动语言环境是如何确定的？">
 
-通过 `routing.storage` 中列出的来源按顺序解析：当 `routing.mode` 启用前缀时首先读取 URL 前缀，其次是 Cookie，然后是 `Accept-Language` 请求头，最后回退到您的默认语言环境。用户明确选择的语言环境会被持久化，因此在下次访问时依然有效。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+当 `routing.mode` 使用前缀时，URL 前缀优先。其次是 `routing.storage` 来源中保存的语言环境（默认为 Cookie），然后是 `Accept-Language` 请求头，最后是默认语言环境。用户明确选择的语言环境会被持久化，因此在下次访问时依然有效。请参阅[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 

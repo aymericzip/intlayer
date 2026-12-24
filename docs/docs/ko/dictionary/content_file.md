@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "콘텐츠 선언 파일 (.content.ts)"
 description: "컴포넌트 옆의 .content 파일에 다국어 콘텐츠를 선언하세요: 지원 형식, 파일 확장자, Intlayer가 파일을 찾는 방식."
@@ -55,15 +55,17 @@ Intlayer에서 콘텐츠 파일은 사전 정의를 포함하는 파일입니다
 
 사전은 애플리케이션이 `useIntlayer` 훅을 사용하여 가져올 최종 결과물입니다.
 
+![컴포넌트 Home.tsx와 콘텐츠 파일 home.content.ts가 들어 있는 Home 폴더](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### 주요 개념
 
 #### 사전(Dictionary)
 
 사전은 키로 구성된 콘텐츠의 구조화된 모음입니다. 각 사전은 다음을 포함합니다:
 
-- **키(Key)**: 사전의 고유 식별자
-- **콘텐츠(Content)**: 실제 콘텐츠 값(텍스트, 숫자, 객체 등)
-- **메타데이터(Metadata)**: 제목, 설명, 태그 등 추가 정보
+- 키(Key): 사전의 고유 식별자
+- 콘텐츠(Content): 실제 콘텐츠 값(텍스트, 숫자, 객체 등)
+- 메타데이터(Metadata): 제목, 설명, 태그 등 추가 정보
 
 #### 콘텐츠 파일
 
@@ -82,6 +84,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -100,8 +103,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -132,8 +135,8 @@ export default {
       "-1": "마이너스 1대의 자동차",
       "0": "자동차 없음",
       "1": "자동차 1대",
-      ">5": "몇 대의 자동차",
       ">19": "많은 자동차",
+      ">5": "몇 대의 자동차",
     }),
     pluralContent: plural({
       one: "One car",
@@ -159,7 +162,8 @@ export default {
       "login.button" // [선택 사항] 중첩할 콘텐츠 경로
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# 마크다운 예제"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -198,8 +202,8 @@ export default {
         "1": "차 한 대",
         "<-1": "마이너스 1대 미만",
         "-1": "마이너스 1대",
-        ">5": "몇 대의 차",
         ">19": "많은 차",
+        ">5": "몇 대의 차",
       },
     },
     "pluralContent": {
@@ -259,26 +263,26 @@ export default {
 
 콘텐츠 노드는 사전 콘텐츠의 기본 구성 요소입니다. 다음과 같을 수 있습니다:
 
-- **원시 값**: 문자열, 숫자, 불리언, null, undefined
-- **타입이 지정된 노드**: 번역, 조건, 마크다운 등과 같은 특수 콘텐츠 유형
-- **함수**: 런타임에 평가될 수 있는 동적 콘텐츠 [함수 가져오기 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/function_fetching.md)
-- **복수형 콘텐츠**: 자세한 내용은 복수형 콘텐츠 [자세한 내용은 복수형 콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)
-- **중첩 콘텐츠**: 다른 사전에 대한 참조
+- 원시 값: 문자열, 숫자, 불리언, null, undefined
+- 타입이 지정된 노드: 번역, 조건, 마크다운 등과 같은 특수 콘텐츠 유형
+- 함수: 빌드 시점에 실행되는 동적 콘텐츠 [함수 가져오기 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/function_fetching.md)
+- 중첩 콘텐츠: 다른 사전에 대한 참조
 
 #### 콘텐츠 유형
 
 Intlayer는 타입이 지정된 노드를 통해 다양한 콘텐츠 유형을 지원합니다:
 
-- **번역 콘텐츠**: 로케일별 값이 포함된 다국어 텍스트 [번역 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md)
-- **조건 콘텐츠**: 불리언 표현식에 기반한 조건부 콘텐츠 [조건 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/condition.md)
-- **열거형 콘텐츠**: 열거된 값에 따라 달라지는 콘텐츠 [열거형 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)
-- **삽입 콘텐츠**: 다른 콘텐츠에 삽입할 수 있는 콘텐츠 [삽입 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md)
-- **Markdown Content**: 마크다운 형식의 리치 텍스트 콘텐츠 [Markdown Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)
-- **HTML Content**: 선택적 사용자 정의 컴포넌트가 있는 리치 HTML 콘텐츠 [HTML Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/html.md)
-- **Nested Content**: 다른 사전을 참조하는 콘텐츠 [Nested Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/nesting.md)
-- **Gender Content**: 성별에 따라 달라지는 콘텐츠 [Gender Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md)
-- **Select Content**: 임의의 문자열 값에 따라 달라지는 콘텐츠 [Select Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)
-- **File Content**: 외부 파일을 참조하는 콘텐츠 [File Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/file.md)
+- 번역 콘텐츠: 로케일별 값이 포함된 다국어 텍스트 [번역 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md)
+- 조건 콘텐츠: 불리언 표현식에 기반한 조건부 콘텐츠 [조건 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/condition.md)
+- 열거형 콘텐츠: 숫자에 따라 달라지는 콘텐츠 [열거형 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)
+- 복수형 콘텐츠: 복수형 규칙에 따라 달라지는 콘텐츠 [자세한 내용은 복수형 콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)
+- 삽입 콘텐츠: 런타임에 `{{placeholders}}`가 채워지는 문자열 [삽입 콘텐츠 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md)
+- Markdown Content: 마크다운 형식의 리치 텍스트 콘텐츠 [Markdown Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)
+- HTML Content: 선택적 사용자 정의 컴포넌트가 있는 리치 HTML 콘텐츠 [HTML Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/html.md)
+- Nested Content: 다른 사전을 참조하는 콘텐츠 [Nested Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/nesting.md)
+- Gender Content: 성별에 따라 달라지는 콘텐츠 [Gender Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md)
+- Select Content: 임의의 문자열 값에 따라 달라지는 콘텐츠 [Select Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)
+- File Content: 외부 파일을 참조하는 콘텐츠 [File Content 보기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/file.md)
 
 ## 사전 구조
 
@@ -296,17 +300,17 @@ Intlayer에서 사전은 `Dictionary` 타입으로 정의되며, 동작을 제�
 
 `content` 속성은 실제 사전 데이터를 포함하며 다음을 지원합니다:
 
-- **원시 값**: 문자열, 숫자, 불리언, null, undefined
-- **타입화된 노드**: Intlayer의 헬퍼 함수를 사용한 특수 콘텐츠 타입
-- **중첩 객체**: 복잡한 데이터 구조
-- **배열**: 콘텐츠 모음
-- **함수**: 동적 콘텐츠 평가
+- 원시 값: 문자열, 숫자, 불리언, null, undefined
+- 타입화된 노드: Intlayer의 헬퍼 함수를 사용한 특수 콘텐츠 타입
+- 중첩 객체: 복잡한 데이터 구조
+- 배열: 콘텐츠 모음
+- 함수: 빌드 시점에 실행되는 동적 콘텐츠
 
 ### 선택적 속성
 
 #### `title` (string)
 
-사람이 읽을 수 있는 사전의 제목으로, 편집기 및 CMS 시스템에서 사전을 식별하는 데 도움이 됩니다. 이는 많은 수의 사전을 관리하거나 콘텐츠 관리 인터페이스에서 작업할 때 특히 유용합니다.
+편집기와 CMS 시스템에서 사전을 식별하는 읽기 쉬운 이름입니다. 사전이 많을 때 유용합니다.
 
 **예시:**
 
@@ -320,7 +324,7 @@ Intlayer에서 사전은 `Dictionary` 타입으로 정의되며, 동작을 제�
 
 #### `description` (string)
 
-사전의 목적, 사용 지침 및 특별 고려 사항을 설명하는 상세한 설명입니다. 이 설명은 AI 기반 번역 생성의 컨텍스트로도 사용되어 번역 품질과 일관성을 유지하는 데 중요합니다.
+사전의 목적, 사용 지침, 특수한 경우를 설명합니다. AI 번역이 이를 컨텍스트로 사용해 번역의 일관성을 유지합니다.
 
 **예시:**
 
@@ -339,7 +343,7 @@ content: { /* ... */ }
 
 #### `tags` (string[])
 
-사전을 분류하고 조직하기 위한 문자열 배열입니다. 태그는 추가적인 문맥을 제공하며, 편집기나 CMS 시스템에서 필터링, 검색 또는 사전 조직에 사용될 수 있습니다.
+사전을 분류하는 문자열입니다. 컨텍스트를 더하고, 편집기와 CMS 시스템에서 사전을 필터링, 검색, 정리할 수 있게 해 줍니다.
 
 **예시:**
 
@@ -358,6 +362,8 @@ content: { /* ... */ }
 - `'intlayer'`: 기본 Intlayer 포맷터.
 - `'icu'`: ICU 메시지 포맷팅을 사용합니다.
 - `'i18next'`: i18next 메시지 포맷팅을 사용합니다.
+- `'vue-i18n'`: vue-i18n 메시지 포맷을 사용합니다.
+- `'po'`: GNU gettext PO 포맷을 사용합니다.
 
 **예시:**
 
@@ -379,8 +385,6 @@ content: { /* ... */ }
 - 각 필드는 해당 특정 로케일에 대한 번역 노드가 됩니다.
 - 이 속성을 사용할 때는 콘텐츠 내에서 번역 노드(`t()`)를 사용해서는 안 됩니다.
 - 이 속성이 없으면 사전은 다국어 사전으로 처리됩니다.
-
-> 자세한 내용은 [Intlayer의 로케일별 콘텐츠 선언](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 참조하세요.
 
 - [Intlayer의 로케일별 콘텐츠 선언](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)
 
@@ -432,7 +436,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 사전의 위치를 나타내고 CMS와의 동기화 방식을 제어합니다:
 
@@ -453,32 +457,33 @@ export default aboutPageMetaContent;
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-외부 소스에서 사전 내용을 자동으로 채우기 위한 지침입니다. 이는 `intlayer.config.ts`에서 전역으로 설정하거나 각 사전별로 설정할 수 있습니다. 여러 형식을 지원합니다:
+사전 콘텐츠를 자동으로 채웁니다. 사전별로 설정하거나 `intlayer.config.ts`의 콘텐츠 규칙 `fill`로 전역 설정합니다. 지원하는 값:
 
-- **`true`**: 모든 로케일에 대해 자동 채우기 활성화
-- **`string`**: 단일 파일 경로나 변수 템플릿
-- **`object`**: 로케일별 파일 경로
+- `true`: 모든 로케일 채우기
+- `false`: 모든 로케일의 채우기 비활성화
+- `string`: 단일 파일 경로 또는 변수가 포함된 템플릿
+- `object`: 로케일별 파일 경로
 
 **예시:**
 
 ```jsonc
-// 모든 로케일에 대해 활성화
+// 채우기 비활성화
 {
-  "autoFill": true
+  "fill": false
 }
 // 단일 파일
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
-// 변수 템플릿 사용
+// 변수를 사용하는 템플릿
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// 로케일별 세부 설정
+// 로케일별 설정
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -492,13 +497,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – 파일 이름 (예: `example`)
 - `{{key}}` – 사전 키 (예: `example`)
 
-> 자세한 내용은 [Intlayer의 자동 채우기 구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)을 참조하세요.
-
 - [Intlayer의 자동 채우기 구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)
 
 ##### `priority` (숫자)
 
-충돌 해결을 위한 사전의 우선순위를 나타냅니다. 여러 사전이 동일한 키를 가질 때, 우선순위 숫자가 가장 높은 사전이 다른 사전을 덮어씁니다. 이는 콘텐츠 계층 구조 및 덮어쓰기를 관리하는 데 유용합니다.
+여러 사전의 키가 같으면 `priority` 값이 가장 높은 사전이 우선합니다. 콘텐츠 계층 구조와 덮어쓰기에 사용하세요.
 
 **예시:**
 
@@ -521,7 +524,7 @@ export default aboutPageMetaContent;
 
 #### `item` (number)
 
-컬렉션(Collections)과 연동하여 사용되는 이 필드는 컬렉션 내 항목의 위치를 정의합니다. 실행 시 인덱스로 선택 가능한 로컬라이즈된 항목의 정렬된 컬렉션을 빌드할 수 있습니다.
+[컬렉션(Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/collections.md)과 연동하여 사용되는 이 필드는 컬렉션 내 항목의 위치를 정의합니다. 실행 시 인덱스로 선택 가능한 로컬라이즈된 항목의 정렬된 컬렉션을 빌드할 수 있습니다. 값은 위치(1부터 시작) 또는 문자열 id입니다.
 
 - [컬렉션](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/collections.md)
 
@@ -538,13 +541,11 @@ export default aboutPageMetaContent;
 }
 ```
 
-> 자세한 정보는 [컬렉션](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/collections.md)을 참조하세요.
-
 - [컬렉션](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/collections.md)
 
 #### `variant` (string)
 
-변형(Variants)과 연동하여 사용되는 이 필드는 이름이 지정된 콘텐츠 대안을 정의합니다. 코드 변경 없이 실행 시 동일한 사전 키의 다양한 변형 간에 전환할 수 있습니다(예: A/B 테스트, 시즌별 배너). 제공되지 않는 경우 기본 변형으로 간주됩니다.
+[변형(Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md)과 연동하여 사용되는 이 필드는 이름이 지정된 콘텐츠 대안을 정의합니다. 코드 변경 없이 실행 시 동일한 사전 키의 다양한 변형 간에 전환할 수 있습니다(예: A/B 테스트, 시즌별 배너). 제공되지 않는 경우 기본 변형으로 간주됩니다. 값은 문자열, 객체 또는 이들의 배열입니다.
 
 - [변형](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md)
 
@@ -561,15 +562,13 @@ export default aboutPageMetaContent;
 }
 ```
 
-> 자세한 정보는 [변형](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md)을 참조하세요.
-
 - [변형](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md)
 
 ### CMS 속성
 
 #### `version` (string)
 
-원격 사전의 버전 식별자입니다. 현재 사용 중인 사전의 버전을 추적하는 데 도움이 되며, 특히 원격 콘텐츠 관리 시스템 작업 시 유용합니다.
+현재 사용 중인 원격 사전의 버전입니다. 원격 콘텐츠 관리 시스템에서 추적할 때 유용합니다.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -613,7 +612,7 @@ export default aboutPageMetaContent;
 
 원격 사전의 경우, 이 배열에는 사전의 모든 사용 가능한 버전이 포함됩니다. 사용 가능한 버전을 추적하는 데 도움이 됩니다.
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 사전이 외부 소스에서 자동으로 채워졌는지 여부를 나타냅니다. 충돌이 발생할 경우, 기본 사전이 자동 채워진 사전을 덮어씁니다.
 
@@ -636,8 +635,6 @@ multilingualContent: t({
 });
 ```
 
-> 자세한 내용은 [번역 콘텐츠 (`t`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md) 를 참조하세요.
-
 - [번역 콘텐츠 (`t`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md)
 
 ### 조건 콘텐츠 (`cond`)
@@ -653,27 +650,7 @@ conditionalContent: cond({
 });
 ```
 
-> 자세한 내용은 [조건 콘텐츠 (`cond`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/condition.md) 를 참조하세요.
-
 - [조건 콘텐츠 (`cond`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/condition.md)
-
-### 열거형 콘텐츠 (`enu`)
-
-열거형 값에 따라 달라지는 콘텐츠:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "귀하의 요청이 보류 중입니다",
-  approved: "귀하의 요청이 승인되었습니다",
-  rejected: "귀하의 요청이 거부되었습니다",
-});
-```
-
-> 자세한 내용은 [열거형 콘텐츠 (`enu`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md) 를 참조하세요.
-
-- [열거형 콘텐츠 (`enu`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)
 
 ### 복수형 콘텐츠 (`plural`)
 
@@ -688,21 +665,33 @@ pluralContent: plural({
 });
 ```
 
-> 자세한 내용은 [복수형 콘텐츠 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md) 를 참조하세요.
-
 - [복수형 콘텐츠 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)
+
+### 열거형 콘텐츠 (`enu`)
+
+숫자에 따라 달라지는 콘텐츠:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "항목 없음",
+  "1": "항목 하나",
+  ">1": "여러 항목",
+});
+```
+
+- [열거형 콘텐츠 (`enu`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)
 
 ### 삽입 콘텐츠 (`insert`)
 
-다른 콘텐츠에 삽입할 수 있는 콘텐츠:
+런타임에 `{{placeholders}}`가 채워지는 문자열:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("이 텍스트는 어디에나 삽입할 수 있습니다");
+insertionContent: insert("안녕하세요 {{name}}!");
 ```
-
-> 자세한 내용은 [삽입 콘텐츠 (`insert`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md) 를 참조하세요.
 
 - [삽입 콘텐츠 (`insert`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md)
 
@@ -716,8 +705,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> 자세한 내용은 [중첩 콘텐츠 (`nest`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/nesting.md) 를 참조하세요.
-
 - [중첩 콘텐츠 (`nest`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/nesting.md)
 
 ### 마크다운 콘텐츠 (`md`)
@@ -725,14 +712,17 @@ nestedContent: nest("about-page");
 마크다운 형식의 리치 텍스트 콘텐츠:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# 환영합니다\n\n이것은 [링크](https://example.com)가 포함된 **굵은** 텍스트입니다"
 );
-```
 
-> 자세한 내용은 [마크다운 콘텐츠 (`md`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md) 를 참조하세요.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  ko: md(file("./content.ko.md")),
+});
+```
 
 - [마크다운 콘텐츠 (`md`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)
 
@@ -753,8 +743,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> 자세한 내용은 [HTML 콘텐츠 (`html`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/html.md) 를 참조하세요.
-
 - [HTML 콘텐츠 (`html`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/html.md)
 
 ### 성별에 따른 콘텐츠 (`gender`)
@@ -770,8 +758,6 @@ genderContent: gender({
   fallback: "그들은 개발자입니다",
 });
 ```
-
-> 자세한 내용은 [성별에 따른 콘텐츠 (`gender`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md) 를 참조하세요.
 
 - [성별에 따른 콘텐츠 (`gender`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md)
 
@@ -792,8 +778,6 @@ selectContent: select({
 
 판별자가 수량(`enu`), 불리언(`cond`), 성별(`gender`)이 아닌 경우 `select`를 사용하세요. 런타임 값을 사용하여 일반 객체를 인덱싱하는 것보다 `select`를 우선하세요: Intlayer 컴파일러는 동적 계산된 접근(dynamic computed access)을 정적으로 확인할 수 없습니다.
 
-> 자세한 내용은 [선택 기반 콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md) 를 참조하세요.
-
 - [선택 기반 콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)
 
 ### 파일 콘텐츠 (`file`)
@@ -805,8 +789,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> 자세한 내용은 [파일 콘텐츠 (`file`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/file.md) 를 참조하세요.
 
 - [파일 콘텐츠 (`file`) 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/file.md)
 
@@ -1006,7 +988,7 @@ export default {
 
 ## 콘텐츠 파일 확장자
 
-Intlayer는 콘텐츠 선언 파일의 확장자를 사용자 정의할 수 있도록 허용합니다. 이 사용자 정의는 대규모 프로젝트를 관리하는 데 유연성을 제공하며 다른 모듈과의 충돌을 방지하는 데 도움이 됩니다.
+다른 모듈과의 충돌을 피하는 경우처럼, 콘텐츠 파일의 확장자를 변경할 수 있습니다.
 
 ### 기본 확장자
 
@@ -1020,33 +1002,33 @@ Intlayer는 콘텐츠 선언 파일의 확장자를 사용자 정의할 수 있�
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-이 기본 확장자는 대부분의 애플리케이션에 적합합니다. 그러나 특정 요구 사항이 있는 경우, 빌드 프로세스를 간소화하고 다른 구성 요소와의 충돌 위험을 줄이기 위해 사용자 정의 확장자를 정의할 수 있습니다.
+기본 확장자는 대부분의 프로젝트에 적합합니다. `.i18n.ts` 같은 다른 확장자를 쓰려면 Intlayer 설정의 `content` 필드에 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 선언하세요.
 
-> Intlayer가 콘텐츠 선언 파일을 식별하는 데 사용하는 파일 확장자를 사용자 정의하려면 Intlayer 구성 파일에서 지정할 수 있습니다. 이 방법은 감시 프로세스의 범위를 제한하여 빌드 성능을 향상시키는 대규모 프로젝트에 유용합니다.
+> 대규모 프로젝트에서는 규칙의 `exclude`로 Intlayer가 읽는 범위를 좁히면 빌드 성능이 좋아집니다.
 
 ## 고급 개념
 
 ### 사전 병합
 
-여러 사전이 동일한 키를 가질 때, Intlayer는 자동으로 이를 병합합니다. 병합 동작은 여러 요인에 따라 달라집니다:
+키가 같은 사전은 자동으로 병합됩니다. 충돌은 다음 순서로 해결됩니다:
 
-- **우선순위**: `priority` 값이 높은 사전이 낮은 값을 가진 사전을 덮어씁니다
-- **자동 채우기 대 기본**: 기본 사전이 자동 채우기 사전을 덮어씁니다.
-- **위치**: 우선순위가 같을 때 로컬 사전이 원격 사전을 덮어씁니다.
+- 자동 채우기 대 기본: 기본 사전이 자동 채우기 사전을 덮어씁니다.
+- 우선순위: `priority` 값이 높은 사전이 낮은 값을 가진 사전을 덮어씁니다
+- 위치: 기본적으로 로컬 사전이 원격 사전을 덮어씁니다(`studio.dictionaryPriorityStrategy` 참조)
 
 ### 타입 안전성
 
 Intlayer는 콘텐츠 파일에 대해 완전한 TypeScript 지원을 제공합니다:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // 콘텐츠 타입 정의
 interface WelcomePageContent {
   hero: {
@@ -1070,6 +1052,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1078,9 +1061,7 @@ export default {
 
 함수들을 다른 함수 안에 문제없이 중첩할 수 있습니다.
 
-예시:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1189,17 +1170,17 @@ export default {
 
 ### 모범 사례
 
-1. **명명 규칙**:
+1. 명명 규칙:
    - 사전 키에는 케밥 케이스(kebab-case)를 사용하세요 (`"about-page-meta"`)
    - 관련된 콘텐츠는 동일한 키 접두사 아래에 그룹화하세요
 
-2. **콘텐츠 구성**:
+2. 콘텐츠 구성:
    - 관련된 콘텐츠는 같은 사전에 함께 보관하세요
    - 복잡한 콘텐츠 구조는 중첩 객체를 사용하여 구성하세요
    - 분류를 위해 태그를 활용하세요
-   - 누락된 번역은 `autoFill`을 사용하여 자동으로 채우세요
+   - 누락된 번역은 `fill`을 사용하여 자동으로 채우세요
 
-3. **성능**:
+3. 성능:
    - 감시 대상 파일의 범위를 제한하기 위해 콘텐츠 구성을 조정하세요.
    - 실시간 업데이트가 필요한 경우에만 라이브 사전을 사용하세요(예: A/B 테스트 등).
    - 빌드 시 사전을 최적화하기 위해 빌드 변환 플러그인(`@intlayer/swc` 또는 `@intlayer/babel`)이 활성화되어 있는지 확인하세요.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "בינאום (i18n) ב-Remix 3 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Remix 3: זיהוי שפה ב-router middleware, טיפול בנתיבים ותצוגות מתורגמות, וכתובות URL מותאמות לשפה."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # תרגום אתר ה-Remix 3 שלך באמצעות Intlayer
 
-מדריך זה מדגים כיצד לשלב את **Intlayer** עבור בינאום (i18n) חלק באפליקציות **Remix 3** עם ניתוב מודע לשפה (locale-aware routing), הגדרות תוכן מוגנות בטיפוסיות (type-safe content declarations), רכיבי JSX המרונדרים בשרת ותמיכה בריבוי סביבות ריצה כולל Node.js, Bun, Deno ו-Cloudflare Workers.
+הגדירו i18n באפליקציית **Remix 3** עם **Intlayer**: ניתוב מודע-שפה, הצהרות תוכן type-safe ורכיבי JSX המרונדרים בשרת, ב-Node.js, Bun, Deno ו-Cloudflare Workers.
 
 ## מה זה Remix 3?
 
-**Remix 3** מייצג שינוי ארכיטקטוני יסודי לעבר **framework רשת מודולרי (composable), בלתי תלוי בסביבת ריצה, שנבנה כולו על גבי תקני רשת (web standards)**. במקום להיות כבול לבאנדלרים ספציפיים או ל-APIs קנייניים של שרתים, Remix 3 מופץ כחבילות מודולריות בעלות ייעוד מוגדר:
+**Remix 3** היא **web framework מודולרית, שאינה תלויה ב-runtime ובנויה כולה על תקני web**. היא אינה קשורה ל-bundler או ל-API שרת קנייני, ומופצת כחבילות ייעודיות:
 
 - **`remix/fetch-router`** (או `remix/router`): ניתוב קל משקל ותואם תקנים שנבנה על גבי Fetch API (`Request` ו-`Response`).
 - **`remix/component`**: מודל רכיבי JSX (`jsxImportSource: "remix/component"`). רכיב הוא פונקציית setup שמחזירה פונקציית render, כך שהוא נראה כמו React אך שומר מצב (state) ב-closures רגילים של JavaScript.
@@ -46,7 +46,7 @@ author: aymericzip
 - **`remix/node-fetch-server`**: מתאמי שרת עבור Node.js, עם תמיכה טבעית ב-Bun, ב-Deno ובסביבות edge.
 - **`remix/cookie`**: ניתוח (parsing) וסריאליזציה של עוגיות מאובטחות קריפטוגרפית.
 
-בשילוב עם **Intlayer** וחבילת **`remix-intlayer`**, middleware לשפות ובנוסף אותם ה-hooks כמו `useIntlayer` / `useDictionary` / `useLocale` של `react-intlayer`, המחוברים להקשר הבקשה (request context) של Remix, מקבלים מערכת בינאום מלאה המספקת בטיחות בזמן הידור, תרגומי AI אוטומטיים, רינדור שרת ללא תקורה (zero-overhead) וניתוב שפות חלק.
+**`remix-intlayer`** מוסיפה middleware לשפות ואת ה-hooks `useIntlayer` / `useDictionary` / `useLocale` של `react-intlayer`, המחוברים להקשר הבקשה של Remix. עם **Intlayer** מקבלים בטיחות בזמן הידור, תרגומי AI אוטומטיים, רינדור שרת ללא תקורה וניתוב שפות.
 
 ## תוכן עניינים
 
@@ -54,32 +54,36 @@ author: aymericzip
 
 ## מדוע לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מסורתיים כמו `i18next` או טועני תרגומים מותאמים אישית, Intlayer מציעה חוויית פיתוח משולבת המותאמת לארכיטקטורת רשת מודרנית:
+בהשוואה ל-`i18next` או לטועני תרגום מותאמים אישית, Intlayer מציעה:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא של Remix 3 ותקני רשת">
 
-Intlayer נבנתה לעבודה חלקה עם תקני רשת (`Request`, `Response`, `Headers` ו-`URL`). החבילה `remix-intlayer` מתחברת ל-Fetch router של Remix 3 כ-middleware קל משקל, מחלצת את השפה מנתיבי ה-URL, מעוגיות או מכותרות `Accept-Language`, וחושפת אותה לשאר שלבי הבקשה (handlers, תצוגות ורכיבי `remix/component`) מבלי להעביר אותה ידנית ומבלי לכבול אתכם לסביבת ריצה מסוימת.
+`remix-intlayer` מתחברת ל-Fetch router של Remix 3 כ-middleware הבנוי על תקני web (‏`Request`,‏ `Response`,‏ `Headers`,‏ `URL`). היא קוראת את השפה מנתיב ה-URL, מעוגיות או מהכותרת `Accept-Language` וחושפת אותה ל-handlers, לתצוגות ולרכיבי `remix/component`, בלי להעביר אותה ידנית ובלי לנעול אתכם ל-runtime מסוים.
 
 </Accordion>
 <Accordion header="הגדרות תוכן מוגנות טיפוסיות (Type-Safe)">
 
-היפרדו ממפתחות JSON שבירים ומקריסות בזמן ריצה כתוצאה ממפתחות חסרים. Intlayer אוכפת בדיקות TypeScript על פני כל השפות המוצהרות, ומתריעה בזמן הבנייה אם תרגום חסר או אינו תקין.
+בלי מפתחות JSON רופפים ובלי קריסות בזמן ריצה בגלל מפתח חסר. TypeScript בודקת את כל השפות המוצהרות ומזהירה בזמן הבנייה כשתרגום חסר או לא תקין.
+
+![שגיאת TypeScript ב-home.content.ts: חסר תרגום en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="אפס תקורה ב-Bundle בצד השרת">
 
-Remix 3 מרנדר רכיבי JSX בשרת ומזרים את ה-HTML ללקוח. רק הטקסט שנבחר עבור השפה המבוקשת מגיע לזרם הפלט. אין צורך בחבילות הידרציה של לקוח או בקטלוגי תרגום כבדים, אלא אם רכיב מסומן במפורש כ-`clientEntry`.
+Remix 3 מרנדרת JSX בשרת ומזרימה את ה-HTML, כך שרק הטקסט של השפה המבוקשת מגיע לפלט. אין צורך ב-hydration bundle או בקטלוג תרגומים, אלא אם רכיב מסומן כ-`clientEntry`.
 
 </Accordion>
 <Accordion header="מוכן לסוכני AI ואוטומציה">
 
-Intlayer ממקמת את הגדרות התוכן (`.content.ts`) לצד לוגיקת הניתוב שלכם, מה שמפחית את הקשר הטוקנים הנדרש למודלי שפה גדולים (LLMs). פקודות CLI מובנות כגון `intlayer fill` ו-`intlayer test` מאפשרות להפוך תרגומים לאוטומטיים בצינורות CI/CD בעלות של ספק ה-AI שלכם.
+הצהרות התוכן (`.content.ts`) נמצאות ליד לוגיקת הנתיבים, מה שמקטין את ההקשר שמודל שפה גדול (LLM) צריך. `intlayer fill` ו-`intlayer test` מאפשרים תרגום אוטומטי ב-CI/CD, בעלות של ספק ה-AI שלכם.
 
 </Accordion>
 <Accordion header="עורך חזותי ו-Intlayer Studio">
 
-מעבר לתהליכי עבודה מוטי-קוד (code-first), Intlayer מספקת [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי ו-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המאפשרים לעורכים, מתרגמים ואנשי תוכן ללא רקע טכני לעדכן תכנים מבלי לפרוס מחדש את הקוד.
+ה[עורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי ו-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מאפשרים לעורכים, מתרגמים וכותבי תוכן ללא רקע טכני לעדכן תכנים מבלי לפרוס מחדש את הקוד.
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -122,19 +126,19 @@ Intlayer ממקמת את הגדרות התוכן (`.content.ts`) לצד לוגי
 התקינו את `intlayer`, `remix-intlayer` ו-`remix` (גרסה 3) באמצעות מנהל החבילות המועדף עליכם:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: מנוע הבינאום המרכזי המספק ניהול תצורה, הגדרת מילונים (`t()`, `Dictionary`), כלי CLI ומפענח זמן ריצה.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### ארכיטקטורה
 
-בארכיטקטורה זו, ה-middleware בשם `intlayer()` של `remix-intlayer` נרשם ב-`createRouter()` לפני ה-middleware בשם `render()`. הוא מסיר את קידומת השפה לפני התאמת הניתוב, כך שהנתיבים מוגדרים פעם אחת ב-`src/routes.ts` ללא מקטע `:locale`, והוא מריץ את המשך הבקשה בתוך תחום `AsyncLocalStorage`, מה שמאפשר ל-`useIntlayer` / `useLocale` לקרוא את השפה ללא צורך בארגומנטים ב-route handlers ובתצוגות `remix/component`. קובצי הגדרת התוכן ממוקמים לצד התצוגות שלכם ב-`src/`:
+`intlayer()` נרשם ב-`createRouter()` לפני `render()`. הוא מסיר את קידומת השפה לפני התאמת הראוטר, ולכן `src/routes.ts` מגדיר כל נתיב פעם אחת, ללא מקטע `:locale`. שאר הבקשה רצה בתוך תחום `AsyncLocalStorage`, כך ש-`useIntlayer` / `useLocale` קוראים את השפה ללא ארגומנטים. הצהרות התוכן נמצאות ליד התצוגות שלכם ב-`src/`:
 
 ```bash
 .
@@ -251,6 +255,8 @@ export default homeContent;
 
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="בניית מילוני Intlayer">
 
@@ -281,11 +287,11 @@ Remix 3 מספקת צינור middleware מודולרי באמצעות `createRo
 
 `remix-intlayer` מספקת את ה-middleware של `intlayer()`, המקבילה ב-Remix לפרוקסי של `next-intlayer` ו-`vite-intlayer`. עבור כל בקשה נכנסת הוא:
 
-1. **מנתב את השפה**, בהתאם ל-`routing.mode` (כברירת מחדל `prefix-no-default`). כתובת URL ללא קידומת שפה מנותבת מחדש לכתובת המקומית של השפה שזוהתה (עוגיית האחסון `INTLAYER_LOCALE` או כותרת מותאמת אישית `x-intlayer-locale`, לאחר מכן משא ומתן סטנדרטי לפי `Accept-Language`, ולבסוף ה-`defaultLocale` שלכם) אלא אם כן אותה שפה אינה דורשת קידומת. כתובת עם קידומת כגון `/fr/about` מוגשת **מנתיב `/about`** בצרפתית, `/en/about` מנותבת מחדש ל-`/about`, וכללי `routing.rewrite` מוחלים לשני הכיוונים (`/fr/about` ← `/fr/a-propos`). נכסים סטטיים, ובמערכי `routing.domains` דומיינים של שפות, מטופלים באותו אופן כמו בשאר האינטגרציות.
+1. **מנתב את השפה**, בהתאם ל-`routing.mode` (כברירת מחדל `prefix-no-default`). כתובת URL ללא קידומת שפה מנותבת מחדש לכתובת המקומית של השפה שזוהתה (עוגיית האחסון `INTLAYER_LOCALE` או כותרת מותאמת אישית `x-intlayer-locale`, לאחר מכן משא ומתן סטנדרטי לפי `Accept-Language`, ולבסוף ה-`defaultLocale` שלכם) אלא אם כן אותה שפה אינה דורשת קידומת. כתובת עם קידומת כגון `/fr/about` מוגשת **מנתיב `/about`** בצרפתית, `/en/about` מנותבת מחדש ל-`/about`, וכללי `routing.rewrite` מוחלים לשני הכיוונים (`/fr/about` ← `/fr/a-propos`). נכסים סטטיים, ובמערכי `routing.domains` דומיינים של שפות, מטופלים באותו אופן כמו בשאר האינטגרציות. במצב `search-params`, ה-URL נושא את השפה כ-`?locale=`.
 2. **פותר את השפה** לתוך הקשר הבקשה של Remix, כ-`context.intlayer` (או `context.get(Intlayer)`), עם `locale`, `defaultLocale` ו-`availableLocales`.
 3. **שומר על השפה** באמצעות העוגייה / הכותרת שהוגדרו, כך שבקשות עוקבות יפתרו את אותה השפה.
 
-מכיוון שקידומת השפה מוסרת לפני התאמת הראוטר, הנתיבים שלכם מוגדרים פעם אחת, ללא מקטע `:locale`, ללא תלות במצב הניתוב. ה-middleware מריץ לאחר מכן את שאר הבקשה בתוך תחום `AsyncLocalStorage` המחובר להקשר הבקשה, מה שמאפשר ל-hooks של החבילה לקרוא את השפה ללא ארגומנטים, ב-route handlers, בתצוגות וברכיבי `remix/component` כאחד:
+לכן הנתיבים מוגדרים פעם אחת, ללא מקטע `:locale`, בכל מצב ניתוב. שאר הבקשה רצה בתוך תחום `AsyncLocalStorage` המחובר להקשר הבקשה, כך שה-hooks קוראים את השפה ללא ארגומנטים ב-route handlers, בתצוגות וברכיבי `remix/component`:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -358,17 +364,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-לאחר מכן צרו את דף הבית. הוא קורא את המילון המתורגם באמצעות `useIntlayer` ומרנדר בורר שפות:
+לאחר מכן צרו את דף הבית. הוא קורא את המילון המתורגם באמצעות `useIntlayer` ומרנדר בורר שפות לפי ה-prop `pathname`, שהראוטר מעביר בשלב 8:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -427,7 +434,7 @@ export const router = createRouter({
 router.map(routes, {
   actions: {
     home(context) {
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -445,13 +452,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers
 export default {
@@ -600,4 +609,4 @@ bun x intlayer fill
 
 ## סיכום
 
-באמצעות Remix 3 ו-Intlayer, עומד לרשותכם מחסנית טכנולוגית רזה, מוגנת טיפוסיות לחלוטין וניידת בין סביבות ריצה הפועלת בהתאם לתקני רשת פתוחים. האפליקציה שלכם יכולה להתרחב בקלות מדפי נחיתה שיווקיים מתורגמים ועד לשירותים מבוזרים גלובלית המרונדרים ב-Edge.
+Remix 3 ו-Intlayer נותנות לכם stack רזה, מוקלד במלואו, נייד בין runtimes ובנוי על תקני web פתוחים, מדפי שיווק מתורגמים ועד שירותים מבוזרים גלובלית המרונדרים ב-edge.

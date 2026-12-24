@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - 앱을 번역하는 완벽한 가이드"
 description: "htmx에서 Intlayer 사용: 번역된 HTML 조각을 서버에서 렌더링하고, 요청마다 로케일을 감지하며, SPA 없이 언어를 전환합니다."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Intlayer를 사용하여 htmx 애플리케이션 번역
 
-htmx는 자체 콘텐츠를 렌더링하지 않습니다. 방문자가 읽는 모든 레이블은 서버가 생성한 HTML이며, 모든 swap은 별도의 HTTP 요청입니다. 따라서 htmx 앱을 국제화하는 것은 서버의 관심사입니다. 각 요청에서 locale을 결정해야 하고, 각 fragment를 해당 locale으로 렌더링해야 합니다.
+htmx는 자체 콘텐츠를 렌더링하지 않습니다. 모든 레이블은 서버가 생성하고, 모든 swap은 별도의 HTTP 요청입니다. 따라서 htmx 앱의 i18n은 서버의 일입니다. 요청마다 locale을 결정하고 그 locale로 각 fragment를 렌더링하세요.
 
-Intlayer는 백엔드 통합을 통해 이를 커버합니다. 백엔드 통합은 요청별로 locale을 감지하고 HTML을 빌드하는 handler에 선언된 콘텐츠를 노출합니다.
+Intlayer의 백엔드 통합은 요청마다 locale을 감지하고, 선언한 콘텐츠를 HTML을 만드는 handler에 전달합니다.
 
 ## 목차
 
@@ -41,19 +41,19 @@ Intlayer는 백엔드 통합을 통해 이를 커버합니다. 백엔드 통합�
 <AccordionGroup>
 <Accordion header="Locale은 첫 번째 요청뿐만 아니라 모든 요청에서 결정되어야 합니다">
 
-단일 페이지는 수십 개의 swap을 트리거할 수 있습니다. 각각은 그것을 발행한 페이지의 메모리가 없는 새로운 요청입니다. locale이 초기 렌더링 중에 설정된 변수에 존재한다면, 그 이후의 모든 fragment는 기본 언어로 폴백됩니다.
+한 페이지에서 수십 번의 swap이 발생할 수 있으며, 각각은 페이지를 기억하지 못하는 새 요청입니다. 첫 렌더링에서 설정한 변수에 locale을 두면, 이후 fragment는 기본 언어로 돌아갑니다.
 
 Intlayer middleware는 요청 자체에서 locale을 해결하므로, 10분에 서빙되는 fragment는 0분에 서빙되는 페이지와 동일한 언어로 응답합니다.
 
 </Accordion>
 <Accordion header="locale은 요청과 함께 이동해야 합니다">
 
-htmx와 함께 작동하는 두 가지 carrier가 있습니다. cookie (`INTLAYER_LOCALE`)는 htmx 요청을 포함한 모든 요청에서 브라우저에 의해 자동으로 전송됩니다. header (`x-intlayer-locale`)는 `hx-headers` attribute를 사용하여 htmx 요청에 첨부할 수 있습니다. 둘 다 기본적으로 읽혀집니다.
+브라우저는 htmx 요청을 포함한 모든 요청에 cookie(`INTLAYER_LOCALE`)를 보냅니다. `hx-headers` 속성으로 header(`x-intlayer-locale`)를 붙일 수도 있습니다. 둘 다 기본적으로 읽힙니다.
 
 </Accordion>
 <Accordion header="교환된 HTML은 여전히 HTML입니다">
 
-fragment로 보간된 번역 값은 마크업입니다. 다른 동적 값처럼 정확히 이스케이프하세요. 그래야 `<`를 포함하는 번역이 교환되는 문서를 손상시킬 수 없습니다.
+fragment에 삽입되는 번역 값은 마크업입니다. `<`가 포함된 번역이 문서를 깨뜨리지 않도록 다른 동적 값처럼 이스케이프하세요.
 
 </Accordion>
 </AccordionGroup>
@@ -154,7 +154,7 @@ bun add intlayer elysia-intlayer
   </Tab>
 </Tabs>
 
-> Express와 Fastify는 자신의 cookie parser를 통해 locale cookie를 읽으므로, 이들과 함께 설치해야 합니다. Hono와 Elysia는 기본적으로 cookies를 파싱합니다.
+> Express와 Fastify에서는 해당 cookie parser도 설치하세요. 없어도 Intlayer는 원시 `Cookie` header를 읽을 수 있지만, 7단계의 `reply.setCookie`에는 `@fastify/cookie`가 필요합니다. Hono와 Elysia는 cookie를 기본적으로 파싱합니다.
 
 htmx 자체는 step 4에서 추가되는 단일 script tag입니다.
 
@@ -243,8 +243,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// cookie parser가 먼저 실행되어야 합니다: `express-intlayer`는 `req.cookies`를 통해
-// locale cookie를 읽습니다.
+// `express-intlayer`가 `req.cookies`를 읽도록 cookie parser를 먼저 실행하세요.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -276,8 +275,9 @@ await fastify.register(intlayer);
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -304,7 +304,7 @@ const app = new Elysia().use(intlayer());
 </Step>
 <Step number={5} title="요청 locale으로 fragments 렌더링">
 
-fragment 렌더러를 locale의 순수 함수로 작성하고, 미들웨어가 해석한 locale을 전달합니다. 명시적으로 전달하면 fragment가 요청한 요청에 묶여 있으므로, 어느 server에 있든 상관없습니다.
+fragment renderer를 locale의 순수 함수로 작성하고, middleware가 결정한 locale을 전달하세요. 그러면 어떤 서버에서든 각 fragment가 해당 요청에 묶입니다.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -402,7 +402,7 @@ app.post("/cart/items", ({ body, intlayer }) => {
 </Step>
 <Step number={6} title="첫 페이지 제공">
 
-locale switcher가 step 7에서 전체를 바꿀 수 있도록 `<body>`를 단독으로 렌더링한 다음, htmx를 로드하는 document로 감싸세요:
+언어 전환기(7단계)를 위해 `<body>`를 따로 렌더링한 다음, htmx를 로드하는 문서로 감쌉니다:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -411,8 +411,8 @@ export const renderBody = (locale: Locale, itemCount: number): string => {
   // locale에 해당하는 컨텐츠를 가져옵니다
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -437,7 +437,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="언어 전환">
 
-언어 전환은 다른 요청과 같습니다. 서버는 선택을 미들웨어가 읽는 cookie에 저장한 다음 새로운 locale에서 다시 렌더링된 페이지를 반환합니다.
+서버는 middleware가 읽는 cookie에 선택을 저장한 뒤, 새 locale로 페이지를 반환합니다.
 
 `<select>` 태그를 사용하여 전체 `<body>`를 교체하도록 자신을 게시하는 스위처를 렌더링하면, 프래그먼트 주변의 정적 레이블도 변경됩니다:
 
@@ -578,18 +578,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="swap 후 lang과 dir을 동기화 유지" isOptional={true}>
 
-swap는 `<body>`를 바꿀 수 있지만, 그 주변의 `<html>`는 바꿀 수 없습니다. 바뀐 body에 `lang`과 `dir`을 렌더링하고, head에서 이들을 root 요소에 다시 복사합니다:
+htmx는 `<body>` 안의 내용을 교체하며, `<body>`나 `<html>`의 속성은 바꾸지 않습니다. `lang`과 `dir`을 `<main>`에 지정하고, head의 스크립트에서 swap 후마다 root 요소에 복사하세요:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-이렇게 하지 않으면, 아랍어로 전환할 때 body 내부는 오른쪽에서 왼쪽으로 렌더링되지만 문서는 여전히 보조 기술과 크롤러에 이전 언어를 알립니다.
+이렇게 하지 않으면 아랍어로 전환해도 페이지는 왼쪽에서 오른쪽 레이아웃을 유지하고, 보조 기술과 크롤러는 계속 이전 언어로 인식합니다.
 
 </Step>
 <Step number={9} title="쿠키 대신 헤더로 locale 전송" isOptional={true}>
@@ -626,7 +626,9 @@ export default config;
 
 ### TypeScript 구성
 
-자동 생성된 타입을 포함하여 선언되지 않은 키가 런타임에 빈 문자열이 아닌 컴파일 오류가 되도록 합니다.
+자동 생성된 타입을 포함하면, 선언되지 않은 key는 런타임의 빈 문자열이 아니라 컴파일 오류가 됩니다.
+
+![home.content.ts의 TypeScript 오류: en 번역이 없음](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -640,7 +642,7 @@ export default config;
 
 ### Git 구성
 
-Intlayer에서 생성된 파일을 무시하는 것이 권장됩니다:
+Intlayer가 생성하는 파일은 무시하세요:
 
 ```plaintext fileName=".gitignore"
 # Intlayer에서 생성된 파일 무시
@@ -649,7 +651,7 @@ Intlayer에서 생성된 파일을 무시하는 것이 권장됩니다:
 
 ### VS Code 확장
 
-Intlayer를 사용한 개발 경험을 향상시키기 위해 공식 **Intlayer VS Code Extension**을 설치할 수 있습니다.
+공식 **Intlayer VS Code Extension**을 설치하세요:
 
 - [VS Code Marketplace에서 설치](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -660,15 +662,19 @@ Intlayer를 사용한 개발 경험을 향상시키기 위해 공식 **Intlayer 
 - **번역된 콘텐츠의 인라인 미리보기**.
 - **번역을 쉽게 생성하고 업데이트하기 위한 빠른 작업**.
 
-확장을 사용하는 방법에 대한 자세한 내용은 [Intlayer VS Code Extension 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)를 참고하세요.
+![Home.tsx의 useIntlayer에서 F12를 누르면 콘텐츠 파일 home.content.ts가 열림](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+[Intlayer VS Code Extension 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)를 참고하세요.
 
 - [Intlayer VS Code Extension 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
 
 ### 더 나아가기
 
-더 나아가기 위해 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 사용하여 콘텐츠를 외부화할 수 있으므로 번역가가 배포 없이 복사본을 변경할 수 있습니다.
+[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)로 콘텐츠를 외부화하면 번역가가 배포 없이 문구를 바꿀 수 있습니다.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
+
+![비주얼 에디터: 앱에서 선택한 텍스트와 사이드 패널에 표시된 영어, 프랑스어, 스페인어 값](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 자주 묻는 질문
 
@@ -676,22 +682,22 @@ Intlayer를 사용한 개발 경험을 향상시키기 위해 공식 **Intlayer 
 
 <Question title="내 스왑된 프래그먼트가 잘못된 언어로 돌아오는 이유는 무엇인가요?">
 
-조각 요청에 로케일이 포함되지 않았기 때문입니다. htmx 요청은 요청을 발행한 페이지와 독립적이므로, `INTLAYER_LOCALE` 쿠키 또는 `hx-headers`로 설정된 `x-intlayer-locale` 헤더를 통해 각 요청에서 로케일이 전달되어야 합니다. Express 및 Fastify에서 쿠키 파서가 Intlayer 미들웨어보다 먼저 실행되는지 확인하세요. 그렇지 않으면 쿠키를 읽지 못하고 모든 요청이 `Accept-Language`로 폴백됩니다.
+fragment 요청에 locale이 없었기 때문입니다. 모든 htmx 요청은 `INTLAYER_LOCALE` cookie나 `hx-headers`로 설정한 `x-intlayer-locale` header에 locale을 담아야 합니다. 둘 다 없으면 locale은 `Accept-Language`에서 가져옵니다.
 
 </Question>
 <Question title="로케일을 `getIntlayer`에 전달해야 할까요, 아니면 요청 컨텍스트에 의존해야 할까요?">
 
-이를 전달하세요. integrations는 resolved locale (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`)을 노출하며, `getIntlayer`에 이를 전달하면 각 renderer가 locale의 순수 함수가 됩니다. 이는 테스트하기가 더 쉽고, 서버를 변경하는 경우 fragment renderer를 이식 가능하게 유지합니다.
+전달하세요. 통합은 결정된 locale(`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`)을 노출하며, 이를 `getIntlayer`에 전달하면 각 renderer가 locale의 순수 함수로 유지됩니다. 테스트하기 쉽고 다른 서버로 옮길 수 있습니다.
 
 </Question>
 <Question title="htmx와 함께 클라이언트 측 i18n 라이브러리가 필요한가요?">
 
-아니요. 방문자가 보는 모든 것은 서버에서 생성되므로 브라우저에서 번역할 항목이 없습니다. 이것이 또한 htmx 앱에서 i18n의 페이지 무게 비용이 거의 0에 가까운 이유입니다. catalog는 클라이언트에 전송되지 않습니다.
+아니요. 방문자가 보는 모든 것은 서버가 생성하므로 클라이언트에 카탈로그를 보내지 않으며, i18n이 늘리는 페이지 용량은 거의 0입니다.
 
 </Question>
 <Question title="SEO를 위해 URL도 localize하려면 어떻게 해야 하나요?">
 
-로케일 접두사(`/fr/cart`)로 페이지를 제공하고, 전체 페이지 렌더링을 위해 쿠키가 아닌 경로에서 로케일을 읽으십시오. 라우트 핸들러에서는 경로를 사용합니다. 프래그먼트는 쿠키나 헤더를 계속 사용할 수 있습니다. 라우팅 옵션은 [설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)을 참조하고 [사용자 정의 URL 재작성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/custom_url_rewrites.md)을 참조하세요.
+locale 접두사(`/fr/cart`) 아래에서 페이지를 제공하세요. 전체 페이지 렌더링에서는 cookie 대신 route handler의 경로에서 locale을 읽습니다. fragment는 계속 cookie나 header를 사용할 수 있습니다. 라우팅 옵션은 [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)과 [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/custom_url_rewrites.md)를 참고하세요.
 
 - [설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 - [사용자 정의 URL 재작성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/custom_url_rewrites.md)
@@ -709,7 +715,7 @@ Intlayer를 사용한 개발 경험을 향상시키기 위해 공식 **Intlayer 
 </Question>
 <Question title="동일한 콘텐츠를 API 응답에도 사용할 수 있나요?">
 
-예. 백엔드 통합은 모든 핸들러에 `t()`와 `getIntlayer()`를 노출하므로, 토스트에 표시되는 에러 메시지와 fragment로 렌더링되는 레이블이 동일한 선언된 콘텐츠에서 나옵니다. [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_hono.md) 및 [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_elysia.md) 가이드를 참조하세요.
+네. 어떤 handler든 `t()`와 `getIntlayer()`를 호출할 수 있으므로, toast의 오류 메시지와 fragment의 레이블이 같은 선언 콘텐츠에서 나옵니다. [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_hono.md), [Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_elysia.md) 가이드를 참고하세요.
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_fastify.md)
@@ -719,7 +725,7 @@ Intlayer를 사용한 개발 경험을 향상시키기 위해 공식 **Intlayer 
 </Question>
 <Question title="콘텐츠를 key별로 이동해야 하나요?">
 
-아니요. `npx intlayer extract`를 실행하면 Intlayer가 소스 파일을 읽고, 사용자 대면 문자열을 추출한 후 각 파일 옆에 `.content` 파일을 작성하므로, 카탈로그에 문자열을 하나씩 복사하는 대신 diff를 검토할 수 있습니다. [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)을 참조하세요.
+아니요. `npx intlayer extract`는 소스 파일에서 사용자에게 보이는 문자열을 추출해 각 파일 옆의 `.content` 파일에 넣으므로, 문자열을 하나씩 복사하는 대신 diff를 검토하면 됩니다. [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)을 참고하세요.
 
 - [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 

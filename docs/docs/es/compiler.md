@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Intlayer Compiler | Extracción Automática de Contenido para i18n
 description: "Extrae automáticamente el contenido de tus componentes con el compilador de Intlayer, para una i18n más rápida en Vite, Next.js y más."
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## ¿Qué es el Intlayer Compiler?
 
-El **Intlayer Compiler** es una herramienta poderosa diseñada para automatizar el proceso de internacionalización (i18n) en tus aplicaciones. Escanea tu código fuente (JSX, TSX, Vue, Svelte) en busca de declaraciones de contenido, las extrae y genera automáticamente los archivos de diccionario necesarios. Esto te permite mantener tu contenido junto a tus componentes mientras Intlayer se encarga de la gestión y sincronización de tus diccionarios.
+El **Intlayer Compiler** automatiza la internacionalización (i18n). Analiza tu código fuente (JSX, TSX, JS, TS, Vue, Svelte, Astro y plantillas Angular mediante `intlayer extract`), extrae el contenido y genera los archivos de diccionario. El contenido permanece junto a tus componentes e Intlayer mantiene sincronizados los diccionarios.
+
+![El Intlayer Compiler convierte el texto de Home.tsx en un archivo home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## ¿Por qué usar el Intlayer Compiler?
-
-- **Automatización**: Elimina la necesidad de copiar y pegar manualmente contenido en diccionarios.
-
-- **Speed**: Extracción de contenido optimizada asegurando que tu proceso de construcción siga siendo rápido.
-
-- **Developer Experience**: Mantén las declaraciones de contenido justo donde se usan, mejorando la mantenibilidad.
 
 - **Automatización**: Elimina el copiado manual de contenido en los diccionarios.
 - **Velocidad**: Extracción de contenido optimizada que asegura que tu proceso de build siga siendo rápido.
 - **Experiencia del desarrollador**: Mantén las declaraciones de contenido justo donde se usan, mejorando la mantenibilidad.
-- **Actualizaciones en vivo**: Soporta Hot Module Replacement (HMR) para retroalimentación instantánea durante el desarrollo.
+- **Actualizaciones en vivo**: se integra con Hot Module Replacement (HMR), así que un componente editado se vuelve a extraer durante el desarrollo.
 
 Consulta el artículo del blog [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/compiler_vs_declarative_i18n.md) para una comparación más profunda.
 
@@ -73,18 +69,16 @@ Consulta el artículo del blog [Compiler vs. Declarative i18n](https://github.co
 
 ## ¿Por qué no usar el Intlayer Compiler?
 
-Si bien el compilador ofrece una excelente experiencia de "funciona sin más", también introduce algunos compromisos de los que debes ser consciente:
+El compilador funciona sin más, pero tiene contrapartidas:
 
-- **Ambigüedad heurística**: El compilador debe adivinar qué es contenido orientado al usuario frente a la lógica de la aplicación (por ejemplo, `className="active"`, códigos de estado, IDs de productos). En bases de código complejas, esto puede llevar a falsos positivos o cadenas omitidas que requieren anotaciones manuales y excepciones.
-- **Extracción solo estática**: La extracción basada en compilador se basa en análisis estático. Las cadenas que solo existen en runtime (códigos de error de API, campos CMS, etc.) no pueden ser descubiertas o traducidas por el compilador solo, por lo que aún necesitas una estrategia i18n de tiempo de ejecución complementaria.
-
-- **Extracción solo estática**: La extracción basada en compilador se basa en análisis estático. Las cadenas que solo existen en tiempo de ejecución (códigos de error de API, campos de CMS, etc.) no pueden ser descubiertas ni traducidas por el compilador solo, por lo que aún necesitas una estrategia complementaria de i18n en tiempo de ejecución.
+- **Ambigüedad heurística**: el compilador tiene que adivinar qué es contenido visible para el usuario y qué es lógica de la aplicación (`className="active"`, códigos de estado, IDs de producto). En una codebase compleja, espera falsos positivos o strings omitidos, que se corrigen con anotaciones y excepciones.
+- **Extracción solo estática**: la extracción se basa en análisis estático. Los strings que solo existen en tiempo de ejecución (códigos de error de API, campos de CMS, etc.) no se pueden descubrir ni traducir, así que necesitas una estrategia i18n en runtime para ellos.
 
 Para una comparación arquitectónica más profunda, consulta el artículo del blog [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/compiler_vs_declarative_i18n.md).
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/compiler_vs_declarative_i18n.md)
 
-Como alternativa, para automatizar tu proceso i18n mientras mantienes el control total de tu contenido, Intlayer también proporciona un comando de auto-extracción `intlayer extract` (consulta la [documentación CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)), o el comando `Intlayer: extract content to Dictionary` de la extensión Intlayer VS Code (consulta la [documentación de la extensión VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)).
+Para automatizar la i18n manteniendo el control total de tu contenido, puedes ejecutar en su lugar el comando `intlayer extract` (ver la [documentación de la CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)), o el comando `Intlayer: extract content to Dictionary` de la extensión Intlayer para VS Code (ver la [documentación de la extensión VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)).
 
 - [documentación CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
 - [documentación de la extensión VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
@@ -98,7 +92,7 @@ Como alternativa, para automatizar tu proceso i18n mientras mantienes el control
 
 ### Vite
 
-Para aplicaciones basadas en Vite (React, Vue, Svelte, etc.), la forma más sencilla de usar el compilador es a través del plugin `vite-intlayer`.
+En aplicaciones Vite (React, Vue, Svelte, etc.), el compilador forma parte del plugin `intlayer()` de `vite-intlayer`. No hay que registrar ningún plugin aparte.
 
 #### Instalación
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > El plugin `intlayerCompiler()` independiente sigue siendo exportado para configuraciones avanzadas. Registrarlo junto con `intlayer()` es seguro, el compilador se deduplica a sí mismo y se ejecuta solo una vez.
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md)
+Consulta el tutorial completo: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ El plugin de Vite detecta y maneja automáticamente diferentes tipos de archivos
 
 - **Vue con Pug** (`<template lang="pug">`): se lee con el paquete `pug` que tu proyecto ya instala para compilarlo.
 
-No se necesita ningún paquete adicional: los extractores de Vue y Svelte se incluyen en `vue-intlayer` y `svelte-intlayer`, que su proyecto ya tiene instalados.
+No se necesita ningún paquete adicional: ambos extractores vienen con el paquete del framework que ya instalaste.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-En Next.js, el compilador se ejecuta como un bundler loader, `next-intlayer/extractor-loader`. `withIntlayer` lo registra por ti **tanto** en Turbopack como en webpack, no hay ningún `babel.config.js` que escribir.
+En Next.js, el compilador se ejecuta como un loader del bundler, `next-intlayer/extractor-loader`. `withIntlayer` lo registra en **ambos**, Turbopack y webpack, así que no hay ningún `babel.config.js` que escribir.
 
 #### Instalación
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### Configuración
 
-Nada que configurar. Siempre que tu `next.config.ts` pase por `withIntlayer`, instalar `@intlayer/babel` es suficiente para que el loader quede registrado:
+Instala `@intlayer/babel` y envuelve tu `next.config.ts` con `withIntlayer`, que entonces registra el loader:
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-El loader se ejecuta en archivos `.tsx` y `.jsx`, antes de `next-swc-loader`, por lo que lee tu JSX original. El contenido declarado en tus componentes se extrae en archivos `.content` y se compila en `.intlayer` a medida que se compila el archivo.
+El loader se ejecuta sobre archivos `.tsx`, `.jsx` y `.js` (solo `.tsx` y `.jsx` con Turbopack antes de Next.js 16), no sobre `.ts`. Se ejecuta antes que `next-swc-loader`, por lo que lee tu JSX original. Al compilar cada archivo, su contenido se extrae a archivos `.content` y se construye en `.intlayer`.
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-Esta configuración asegura que el contenido declarado en tus componentes se extraiga automáticamente y se utilice para generar diccionarios durante tu proceso de compilación.
+El contenido de tus componentes se extrae entonces a diccionarios durante el build.
 
  </Tab>
 </Tabs>
@@ -270,24 +264,24 @@ export default config;
 
 ### Referencia de configuración del compilador
 
-Las siguientes propiedades pueden configurarse en el bloque `compiler` de tu archivo `intlayer.config.ts`:
+Define estas opciones en el bloque `compiler` de `intlayer.config.ts`:
 
 - **enabled**:
   - _Tipo_: `boolean | 'build-only'`
-  - _Por defecto_: `true`
+  - _Por defecto_: `false`
   - _Descripción_: Indica si el compilador debe estar habilitado.
 
 - **saveComponents**:
   - _Tipo_: `boolean`
   - _Por defecto_: `false`
   - _Descripción_: Indica si los componentes deben guardarse después de ser transformados.
-    - Si es `true`, el compilador reescribirá el archivo del componente en el disco. La transformación será permanente y el compilador podrá ser eliminado.
-    - Si es `false`, el compilador inyectará la llamada a la función `useIntlayer()` en el código solo en la salida del build, y mantendrá intacta la base de código original. La transformación se realizará solo en memoria.
+    - Si es `true`, el compilador reescribe el archivo del componente en disco. El cambio es permanente, así que después puedes quitar el compilador.
+    - Si es `false`, inyecta la llamada `useIntlayer()` solo en la salida del build, en memoria. Tus archivos fuente quedan intactos.
 
 - **extractAttributes**:
   - _Tipo_: `string[]`
   - _Por defecto_: `undefined`
-  - _Descripción_: Atributos extraídos en cada elemento, además de los integrados `title`, `description`, `placeholder`, `alt`, `aria-label` y `label`. Se aplica a los componentes React, Vue y Svelte.
+  - _Descripción_: atributos extraídos en cada elemento, además de los integrados `title`, `description`, `placeholder`, `alt`, `aria-label` y `label`. Se aplica a componentes React, Vue, Svelte y Angular.
   - _Ejemplo_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -299,12 +293,12 @@ Las siguientes propiedades pueden configurarse en el bloque `compiler` de tu arc
 - **cache**:
   - _Tipo_: `boolean`
   - _Por defecto_: `true`
-  - _Descripción_: Reutiliza la extracción de un componente cuando ni su código fuente, ni la configuración del compilador, ni su declaración de contenido han cambiado desde el último build, de modo que un segundo build no vuelve a extraer los mismos componentes. Los resultados se guardan en `.intlayer/cache/compiler`.
+  - _Descripción_: reutiliza la extracción de un componente si su código fuente, la configuración del compilador y su declaración de contenido no han cambiado desde el último build. Los resultados se guardan en `.intlayer/cache/compiler`.
   - _Nota_: Editar un componente, o el archivo de contenido al que se extrajo, vuelve a extraer solo ese componente. Establécelo en `false` para extraer todos los componentes en cada build.
 
 ### Atributos extraídos
 
-En las plantillas JSX, Vue y Svelte, el compilador extrae el valor de cadena de estos atributos en cada elemento: `title`, `description`, `placeholder`, `alt`, `aria-label` y `label`.
+En plantillas JSX, Vue, Svelte y Angular, el compilador extrae el valor de texto de estos atributos en cada elemento: `title`, `description`, `placeholder`, `alt`, `aria-label` y `label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -315,7 +309,7 @@ Añade más atributos con `compiler.extractAttributes`, o deja que el compilador
 
 ### Cadenas declaradas a nivel de módulo
 
-Las cadenas declaradas fuera de un componente (una constante, un array de configuración) se leen cuando se carga el módulo. En su lugar, el compilador lee su diccionario en cada acceso, de modo que siguen un cambio de locale:
+Los strings declarados fuera de un componente (una constante, un array de configuración) se leen una sola vez, al cargar el módulo. Por eso el compilador lee su diccionario en cada acceso, y siguen el cambio de locale:
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -332,11 +326,11 @@ export const SETTINGS = [
 ];
 ```
 
-Las propiedades de objeto se convierten en getters, y las funciones leen el diccionario cuando se llaman. Un valor calculado una sola vez a nivel de módulo, como `const LABEL = "Theme"` o una cadena dentro de un array, conserva el locale de ese momento. El build enumera estas cadenas en una advertencia. Muévelas a un componente, una función o una propiedad de objeto para que sigan el locale.
+Las propiedades de objeto se convierten en getters, y las funciones leen el diccionario al llamarse. Un valor calculado una sola vez a nivel de módulo (`const LABEL = "Theme"`, o un string dentro de un array) conserva la locale de ese momento, y el build lo lista en una advertencia. Muévelo a un componente, una función o una propiedad de objeto para que siga la locale.
 
 ### Excluir cadenas de la extracción
 
-El compilador extrae toda cadena que parezca texto visible para el usuario, incluidas palabras sueltas como `Save`, `Settings` o `Counter`. No puede distinguir una etiqueta de un nombre propio o de una marca, así que márcalos con una directiva en un comentario:
+El compilador extrae todo string que parezca texto para el usuario, incluso palabras sueltas (`Save`, `Settings`, `Counter`). No distingue una etiqueta de un nombre propio o una marca, así que márcalos con una directiva en un comentario:
 
 - `intlayer-ignore-next-line`: omite las cadenas de la línea siguiente. Colocada encima de un elemento JSX, Vue o Svelte, también omite el texto y los atributos del elemento.
 - `intlayer-ignore-line`: omite las cadenas de su propia línea.
@@ -358,7 +352,7 @@ export const Author = () => {
 
 En las plantillas de Vue, Svelte y Angular, usa un comentario HTML: `<!-- intlayer-ignore-next-line -->`. En una plantilla Pug, usa `//- intlayer-ignore-next-line`.
 
-La [extensión de VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md) escribe estos comentarios por ti: cada línea con texto escrito a mano termina con `Extract · Ignore`, en archivos React, Vue, Svelte y Angular.
+La [extensión VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md) escribe estos comentarios por ti: en archivos React, Vue, Svelte y Angular, cada línea con texto hardcodeado termina con `Extract · Ignore` (`Ignore` aparece cuando el compilador está activado).
 
 - [extensión de VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
 
@@ -372,7 +366,7 @@ La regla de ESLint `intlayer/no-raw-text` lee las mismas directivas, así que la
 
 ### Rellenar traducciones faltantes
 
-Intlayer proporciona una herramienta CLI para ayudarte a rellenar las traducciones faltantes. Puedes usar el comando `intlayer` para probar y rellenar las traducciones faltantes de tu código.
+Usa la CLI para encontrar las traducciones que faltan y luego rellenarlas:
 
 ```bash packageManager="npm"
 npx intlayer test         # Probar si faltan traducciones
@@ -408,7 +402,7 @@ bun x intlayer fill         # Rellenar traducciones faltantes
 
 ### Extracción
 
-Intlayer proporciona una herramienta CLI para extraer contenido de tu código. Puedes usar el comando `intlayer extract` para extraer contenido de tu código.
+Para extraer el contenido de tu código, ejecuta:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -426,7 +420,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-En un proyecto Angular, `intlayer extract` reescribe cada componente junto con su plantilla, en línea (`template`) o en su archivo `templateUrl`. La clase lee su contenido mediante un campo signal, `content = useIntlayer('key')`: la plantilla con `content().title`, los métodos con `this.content().title.value`. Un campo de texto se convierte en getter para seguir el idioma; un campo que el código reasigna conserva el texto del idioma en el que se construyó.
+En un proyecto Angular, `intlayer extract` reescribe cada componente con su plantilla, inline (`template`) o en su archivo `templateUrl`. La clase lee su contenido mediante un campo signal, `content = useIntlayer('key')`: `content().title` en la plantilla, `this.content().title.value` en los métodos. Un campo de texto se convierte en un getter para seguir la locale; un campo que el código asigna conserva la locale con la que se construyó.
 
 ### Verificar en CI
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "로딩 최적화 - 기다림 없이 동적 번역 렌더링하기"
 description: "Intlayer가 동적 사전을 미리 로드해 첫 로딩, 클라이언트 탐색, 로케일 전환 시 로딩 폴백 없이 텍스트를 표시하는 방법을 알아보세요."
@@ -86,6 +86,8 @@ author: aymericzip
 | **로케일 전환**                 | 새 로케일 사전을 다운로드한 뒤에야 텍스트를 바꿀 수 있습니다.                                                                               |
 
 로딩 최적화는 앞의 두 대기를 없애고 세 번째를 최소화합니다.
+
+![로딩 최적화가 없으면 컴포넌트가 렌더링된 뒤에 딕셔너리를 다운로드하며 그동안 fallback이 표시됩니다. 최적화가 있으면 라우트 JavaScript와 함께 다운로드되어 fallback이 없습니다](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Intlayer가 하는 일
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-브라우저는 라우트 코드가 실행된 뒤에 사전을 발견하는 대신 라우트 코드와 병렬로 다운로드합니다. 하이드레이션이 사전을 읽을 때 이미 준비되어 있으므로 추가 라운드 트립도, 폴백도 없습니다. 브라우저 번들에 JavaScript가 추가되지 않으며, HTML에 청크당 태그 하나만 들어갑니다.
+브라우저가 라우트 코드와 병렬로 다운로드하므로 hydration 시점에는 이미 준비되어 있습니다. 추가 round trip도 fallback도 없습니다. 비용은 chunk당 HTML 태그 하나이며 브라우저 JavaScript는 늘지 않습니다.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ export const getRouter = () =>
 
 브라우저가 페이지 JavaScript와 함께 청크를 다운로드하므로 하이드레이션이 청크를 기다리지 않습니다.
 
-**클라이언트 탐색.** Nuxt와 SolidStart는 각 페이지를 `import()`로 로드하고 Intlayer가 이를 감싸므로, 사전이 준비된 뒤 페이지가 렌더링됩니다. React Router는 자체 런타임에서 라우트 모듈을 로드합니다. 사전은 라우트 모듈이 실행될 때 요청되므로 탐색에 라운드 트립이 한 번 추가됩니다. 그동안 React Router가 이전 페이지를 화면에 유지하므로 폴백은 표시되지 않습니다.
+**클라이언트 내비게이션.** Nuxt와 SolidStart는 Intlayer가 감싼 `import()`로 각 페이지를 로드하므로 페이지가 딕셔너리와 함께 렌더링됩니다. React Router는 자체 runtime에서 라우트 모듈을 로드하므로, 딕셔너리는 라우트 모듈이 실행될 때 요청됩니다. round trip이 한 번 늘어나지만 그동안 이전 페이지가 화면에 남아 fallback은 없습니다.
 
 > Astro는 클라이언트보다 서버를 먼저 빌드하므로 서버가 클라이언트 청크 이름을 알 수 없습니다. 페이지는 이전처럼 하이드레이션되며, 아일랜드 코드가 실행된 뒤 사전을 다운로드합니다. SvelteKit에는 아직 서버 측 알림 기능이 없지만, 페이지는 하이드레이션 전에 사전을 기다립니다. 왕복이 한 번 늘어나지만 텍스트는 화면에 유지됩니다.
 
@@ -316,7 +318,7 @@ Next.js는 프리페치에서도 다음 페이지의 모듈을 기다린 뒤 페
 
 스크립트에는 페이지가 실제로 읽은 현재 로케일 콘텐츠만 들어갑니다. 서버 컴포넌트의 사전은 텍스트가 이미 HTML에 있으므로 제외됩니다. 줄어드는 것은 요청 수이며 바이트 수는 아닙니다.
 
-> Next.js 14와 15에서는 webpack이 필요합니다. Intlayer가 사용하는 브라우저 전용 규칙은 Next.js 16부터 Turbopack에서 지원됩니다.
+> 이 최적화에는 webpack을 사용하는 Next.js 15, 또는 webpack이나 Turbopack을 사용하는 Next.js 16이 필요합니다. Next.js 14와 Turbopack을 사용하는 Next.js 15에는 아무것도 적용되지 않습니다.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Next.js는 프리페치에서도 다음 페이지의 모듈을 기다린 뒤 페
 | **SolidStart**                                           |   ✅   |      ✅       |         ✅          | ✅ (청크 프리로드)  |
 | **Astro**                                                |   ✅   |      ✅       |         ➖          |         ❌          |
 | **Next.js 16**(Turbopack 및 webpack)                     |   ➖   |      ✅       |         ✅          | ✅ (HTML 내 콘텐츠) |
-| **Next.js 14 및 15**(webpack)                            |   ➖   |      ✅       |         ✅          | ✅ (HTML 내 콘텐츠) |
-| **Next.js 14 및 15**(Turbopack)                          |   ➖   |      ❌       |         ❌          |         ❌          |
+| **Next.js 15**(webpack)                                  |   ➖   |      ✅       |         ✅          | ✅ (HTML 내 콘텐츠) |
+| **Next.js 14**, 및 Turbopack의 **15**                    |   ➖   |      ❌       |         ❌          |         ❌          |
 
 - ➖: 해당 없음. Vite SPA에는 서버 렌더링이 없고, Astro 사이트는 전체 페이지 단위로 이동하며, Next.js는 자체적으로 청크를 묶습니다.
 - SvelteKit은 **Vite** 탭의 빌드 최적화를 받으며, 사전이 메모리에 준비되면 페이지가 하이드레이션됩니다. 걸리는 시간은 아직 측정하지 않았습니다.
@@ -361,7 +363,7 @@ Vite 서버 프레임워크의 하이드레이션은 HTTP/2에서 측정했습�
 
 다른 로케일은 미리 로드하지 않습니다. 대부분의 방문자는 언어를 바꾸지 않습니다. 모든 로케일을 프리로드하면 방문자의 로케일만 다운로드한다는 동적 모드의 장점이 사라집니다.
 
-Next.js에서 이전 로케일의 전송 콘텐츠는 HTML에 남지만 전환 후 표시되지 않습니다. 각 사전은 키**와** 로케일(`about-page.fr`, `about-page.es`)로 저장되므로 스페인어 컴포넌트는 스페인어 콘텐츠만 읽습니다.
+Next.js에서는 이전 locale용으로 전송된 콘텐츠가 HTML에 남지만 표시되지는 않습니다. 각 딕셔너리는 키**와** locale(`about-page.fr`, `about-page.es`)로 저장되므로 스페인어 컴포넌트는 스페인어 콘텐츠만 읽습니다.
 
 ## 모범 사례
 
@@ -392,7 +394,7 @@ Next.js에서 이전 로케일의 전송 콘텐츠는 HTML에 남지만 전환 �
 </Question>
 <Question title="Nuxt나 TanStack Start 페이지가 첫 로딩 때 여전히 사전을 요청하는 이유는 무엇인가요?">
 
-서버가 사전 콘텐츠를 보내는 대신 알리기 때문입니다. 브라우저가 사전을 다운로드하지만 페이지 JavaScript와 동시에 받으므로 하이드레이션이 기다리지 않습니다. (Next.js처럼) HTML로 콘텐츠를 보내려면 서버가 브라우저가 읽는 청크와 정확히 같은 것을 가지고 있어야 하지만, Vite 서버 빌드는 대신 전체 사전을 읽습니다.
+서버는 딕셔너리를 미리 알려줄 뿐 내용은 보내지 않습니다. 페이지의 JavaScript와 함께 다운로드되므로 hydration이 기다리지 않습니다. Next.js처럼 HTML에 내용을 담아 보내려면 서버가 브라우저가 읽는 것과 똑같은 chunk를 가지고 있어야 하지만, Vite 서버 build는 전체 딕셔너리를 읽습니다.
 
 </Question>
 <Question title="`getStaticProps`와 같은 방식인가요?">

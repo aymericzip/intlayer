@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Next.js uygulamanızı Vite üzerinde çevirmek için eksiksiz rehber"
 description: "Intlayer'ı vinext ile kurun, yani Vite üzerindeki Next.js API'si: proxy.ts ile dil yönlendirme, Server ve Client Components, yerelleştirilmiş meta veriler, sitemap ve Cloudflare Workers dağıtımı."
 keywords:
@@ -45,7 +45,7 @@ Intlayer bu yapıya iki paketle dahil olur: bileşenlerinizin Next.js'te zaten k
 
 ## Neden alternatifler yerine Intlayer?
 
-`next-intl` veya `i18next` gibi çözümlerle karşılaştırıldığında Intlayer, yerleşik optimizasyonlarla birlikte gelir:
+Intlayer'ın `next-intl` ve `i18next`'ten farkı:
 
 <AccordionGroup>
 <Accordion header="Vite üzerinde Next.js API'si için geliştirildi">
@@ -55,7 +55,7 @@ Aynı `next-intlayer` kodu hem Next.js'te hem vinext'te çalışır. Server Comp
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza devasa JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Vite eklentisi her `useIntlayer` çağrısını bileşenin gerçekten kullandığı girdilerle değiştirir ve böylece **bundle ve sayfa boyutunu %50'ye kadar azaltır**.
+Bir sayfa, koca bir JSON dosyasını değil, yalnızca bileşenlerinin kullandığı içeriği yükler. Vite eklentisi her `useIntlayer` çağrısını bileşenin gerçekten kullandığı girdilerle değiştirir.
 
 </Accordion>
 <Accordion header="Bakım kolaylığı">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > `[locale]` segmenti dili tutar: `/en-US/about` yolu `en-US`'ye, `/fr/about` yolu `fr`'ye çözümlenir. Önceki `src/app/page.tsx` artık kullanılmaz ve silinebilir. Proxy (adım 7) varsayılan dili kökte sunar.
 
-> `generateStaticParams`, vinext'in her dil için her sayfayı önceden render etmesini sağlar. vinext ayrıca `dynamicParams` kuralını uygular, bu yüzden `export const dynamicParams = false` tanımladığınızda bilinmeyen bir dil 404 döndürür.
+> `generateStaticParams`, `[locale]` segmentinin dillerini listeler. Bu sayfaları önceden render etmek için `vite.config.ts` içinde `vinext({ prerender: { routes: "*" } })` ayarlayın. vinext ayrıca `dynamicParams` kuralını uygular, bu yüzden `export const dynamicParams = false` tanımladığınızda bilinmeyen bir dil 404 döndürür.
 
 </Tab>
 <Tab label="Dil yolu olmadan" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Anahtar otomatik tamamlama, eksik çeviri hataları, satır içi önizlemeler ve
 
 - [Eklenti dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Daha fazlası
 
 [Görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ekleyin veya içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ile dışarıya taşıyın.
 
 - [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Sıkça sorulan sorular
 

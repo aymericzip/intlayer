@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Intlayer 컴파일러란?
 
-**Intlayer 컴파일러**는 애플리케이션의 국제화(i18n) 프로세스를 자동화하도록 설계된 강력한 도구입니다. 소스 코드(JSX, TSX, Vue, Svelte)에서 콘텐츠 선언을 스캔하고 추출하여 필요한 사전(dictionary) 파일을 자동으로 생성합니다. 이를 통해 콘텐츠를 컴포넌트와 함께 위치시킬 수 있으며, Intlayer가 사전의 관리 및 동기화를 처리합니다.
+**Intlayer 컴파일러**는 국제화(i18n)를 자동화합니다. 소스 코드(JSX, TSX, JS, TS, Vue, Svelte, Astro, 그리고 `intlayer extract`를 통한 Angular 템플릿)를 스캔해 콘텐츠를 추출하고 사전 파일을 생성합니다. 콘텐츠는 컴포넌트 옆에 유지되고, Intlayer가 사전을 동기화합니다.
+
+![Intlayer 컴파일러가 Home.tsx의 텍스트를 home.content.ts 파일로 변환합니다](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## Intlayer 컴파일러를 사용하는 이유
-
-- **자동화**: 사전에 콘텐츠를 수동으로 복사-붙여넣기하는 작업을 제거합니다.
-
-- **Speed**: 최적화된 콘텐츠 추출로 빌드 프로세스를 빠르게 유지합니다.
-
-- **개발자 경험**: 콘텐츠 선언을 사용 위치에 가깝게 유지하여 유지보수성을 개선합니다.
 
 - **자동화**: 콘텐츠를 사전에 수동으로 복사하여 붙여넣는 작업을 제거합니다.
 - **속도**: 빌드 프로세스가 빠르게 유지되도록 최적화된 콘텐츠 추출을 제공합니다.
 - **개발자 경험**: 콘텐츠 선언을 사용되는 위치에 그대로 유지하여 유지보수성을 향상시킵니다.
-- **실시간 업데이트**: 개발 중 즉각적인 피드백을 위한 Hot Module Replacement(HMR)를 지원합니다.
+- **실시간 업데이트**: Hot Module Replacement(HMR)에 연결되어, 개발 중 수정한 컴포넌트를 다시 추출합니다.
 
 더 깊은 비교를 원한다면 [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/compiler_vs_declarative_i18n.md) 블로그 게시물을 참조하세요.
 
@@ -73,18 +69,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Intlayer 컴파일러를 사용하지 않는 이유
 
-컴파일러는 훌륭한 "바로 작동" 경험을 제공하지만, 인지해야 할 몇 가지 트레이드오프도 도입합니다:
+컴파일러는 바로 작동하지만 다음과 같은 트레이드오프가 있습니다.
 
-- **휴리스틱 모호성**: 컴파일러는 사용자 지향 콘텐츠와 애플리케이션 로직(예: `className="active"`, 상태 코드, 제품 ID)을 추측해야 합니다. 복잡한 코드베이스에서는 이것이 오탐지 또는 누락된 문자열로 이어질 수 있으며, 수동 주석 및 예외 처리가 필요합니다.
-- **정적 추출만**: 컴파일러 기반 추출은 정적 분석에 의존합니다. 런타임에만 존재하는 문자열(API 오류 코드, CMS 필드 등)은 컴파일러만으로는 발견하거나 번역할 수 없으므로 여전히 보완적인 런타임 i18n 전략이 필요합니다.
-
-- **정적 전용 추출**: 컴파일러 기반 추출은 정적 분석에 의존합니다. 런타임에만 존재하는 문자열(API 오류 코드, CMS 필드 등)은 컴파일러만으로는 발견하거나 번역할 수 없으므로, 여전히 보완적인 런타임 i18n 전략이 필요합니다.
+- **휴리스틱 모호성**: 컴파일러는 무엇이 사용자에게 보이는 콘텐츠이고 무엇이 애플리케이션 로직(`className="active"`, 상태 코드, 제품 ID)인지 추측해야 합니다. 복잡한 codebase에서는 오탐이나 누락된 문자열이 생길 수 있으며, 주석과 예외 처리로 바로잡습니다.
+- **정적 추출만**: 추출은 정적 분석에 의존합니다. 런타임에만 존재하는 문자열(API 에러 코드, CMS 필드 등)은 발견하거나 번역할 수 없으므로, 이를 위한 런타임 i18n 전략은 여전히 필요합니다.
 
 더 깊은 아키텍처 비교를 위해서는 블로그 게시물 [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/compiler_vs_declarative_i18n.md)을 참조하세요.
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/compiler_vs_declarative_i18n.md)
 
-대안으로, 콘텐츠에 대한 완전한 제어를 유지하면서 i18n 프로세스를 자동화하기 위해 Intlayer는 자동 추출 명령 `intlayer extract`([CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md) 참조) 또는 Intlayer VS Code 확장의 `Intlayer: extract content to Dictionary` 명령([VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md) 참조)도 제공합니다.
+콘텐츠를 완전히 제어하면서 i18n을 자동화하려면, 대신 `intlayer extract` 명령([CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md) 참조)이나 Intlayer VS Code 확장의 `Intlayer: extract content to Dictionary` 명령([VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md) 참조)을 실행할 수 있습니다.
 
 - [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 - [VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
@@ -98,7 +92,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ### Vite
 
-Vite 기반 애플리케이션(React, Vue, Svelte 등)의 경우, 컴파일러를 사용하는 가장 쉬운 방법은 `vite-intlayer` 플러그인을 사용하는 것입니다.
+Vite 앱(React, Vue, Svelte 등)에서 컴파일러는 `vite-intlayer`의 `intlayer()` 플러그인에 포함되어 있습니다. 따로 등록할 플러그인은 없습니다.
 
 #### 설치
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > 독립형 `intlayerCompiler()` 플러그인은 고급 설정을 위해 여전히 내보내집니다. `intlayer()`와 함께 등록하는 것은 안전합니다. 컴파일러는 자신을 중복 제거하고 한 번만 실행됩니다.
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
+전체 튜토리얼 보기: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ Vite 플러그인은 다양한 파일 유형을 자동으로 감지하고 처리
 
 - **Pug를 쓰는 Vue** (`<template lang="pug">`): 컴파일을 위해 프로젝트에 이미 설치된 `pug` 패키지로 읽습니다.
 
-추가 패키지는 필요하지 않습니다. Vue 및 Svelte 추출기는 프로젝트에 이미 설치된 `vue-intlayer`와 `svelte-intlayer`에 포함되어 있습니다.
+추가 패키지는 필요 없습니다. 두 추출기 모두 이미 설치한 프레임워크 패키지에 포함되어 있습니다.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-Next.js에서 컴파일러는 번들러 로더인 `next-intlayer/extractor-loader`로 실행됩니다. `withIntlayer`가 Turbopack과 webpack **모두**에 등록하므로 `babel.config.js`를 작성할 필요가 없습니다.
+Next.js에서 컴파일러는 번들러 로더 `next-intlayer/extractor-loader`로 실행됩니다. `withIntlayer`가 Turbopack과 webpack **모두**에 등록하므로 `babel.config.js`를 작성할 필요가 없습니다.
 
 #### 설치
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### 구성
 
-설정할 것이 없습니다. `next.config.ts`가 `withIntlayer`를 거치는 한, `@intlayer/babel`을 설치하는 것만으로 로더가 등록됩니다:
+`@intlayer/babel`을 설치하고 `next.config.ts`를 `withIntlayer`로 감싸면 로더가 등록됩니다.
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-로더는 `next-swc-loader`보다 먼저 `.tsx` 및 `.jsx` 파일에서 실행되므로 원래의 JSX를 읽습니다. 컴포넌트에 선언된 콘텐츠는 `.content` 파일로 추출되며 파일이 컴파일될 때 `.intlayer`로 빌드됩니다.
+로더는 `.tsx`, `.jsx`, `.js` 파일에서 실행되며(Next.js 16 이전의 Turbopack에서는 `.tsx`와 `.jsx`만), `.ts`에서는 실행되지 않습니다. `next-swc-loader`보다 먼저 실행되어 원본 JSX를 읽습니다. 각 파일이 컴파일될 때 콘텐츠가 `.content` 파일로 추출되고 `.intlayer`에 빌드됩니다.
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-이 구성은 컴포넌트 내에 선언된 콘텐츠가 자동으로 추출되어 빌드 과정 중에 사전 생성에 사용되도록 보장합니다.
+그러면 빌드 중에 컴포넌트의 콘텐츠가 사전으로 추출됩니다.
 
  </Tab>
 </Tabs>
@@ -267,22 +261,24 @@ export default config;
 
 ### 컴파일러 구성 참조
 
-다음 속성은 `intlayer.config.ts` 파일의 `compiler` 블록에서 구성할 수 있습니다.
+`intlayer.config.ts`의 `compiler` 블록에서 설정합니다.
 
 - **enabled**:
   - _형식_: `boolean | 'build-only'`
-  - _기본값_: `true`
+  - _기본값_: `false`
   - _설명_: 컴파일러 활성화 여부를 나타냅니다.
 
 - **saveComponents**:
   - _형식_: `boolean`
   - _기본값_: `false`
   - _설명_: 변환된 후 컴포넌트를 저장할지 여부를 나타냅니다.
+    - `true`이면 컴파일러가 디스크의 컴포넌트 파일을 다시 씁니다. 변경은 영구적이므로 이후에는 컴파일러를 제거할 수 있습니다.
+    - `false`이면 `useIntlayer()` 호출을 빌드 결과물에만 메모리상에서 주입합니다. 소스 파일은 그대로 유지됩니다.
 
 - **extractAttributes**:
   - _형식_: `string[]`
   - _기본값_: `undefined`
-  - _설명_: 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에 모든 요소에서 추출할 속성입니다. React, Vue, Svelte 컴포넌트에 적용됩니다.
+  - _설명_: 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에 모든 요소에서 추출할 속성입니다. React, Vue, Svelte, Angular 컴포넌트에 적용됩니다.
   - _예시_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -294,12 +290,12 @@ export default config;
 - **cache**:
   - _형식_: `boolean`
   - _기본값_: `true`
-  - _설명_: 마지막 빌드 이후 컴포넌트의 소스, 컴파일러 설정, 콘텐츠 선언이 모두 변경되지 않았다면 해당 컴포넌트의 추출 결과를 재사용하므로, 두 번째 빌드에서 같은 컴포넌트를 다시 추출하지 않습니다. 결과는 `.intlayer/cache/compiler`에 저장됩니다.
+  - _설명_: 마지막 빌드 이후 소스, 컴파일러 설정, 콘텐츠 선언이 바뀌지 않았다면 컴포넌트의 추출 결과를 재사용합니다. 결과는 `.intlayer/cache/compiler`에 저장됩니다.
   - _참고_: 컴포넌트나 그 추출 대상 콘텐츠 파일을 수정하면 해당 컴포넌트만 다시 추출됩니다. 빌드할 때마다 모든 컴포넌트를 추출하려면 `false`로 설정하세요.
 
 ### 추출되는 속성
 
-JSX, Vue, Svelte 템플릿에서 컴파일러는 모든 요소에서 다음 속성의 문자열 값을 추출합니다: `title`, `description`, `placeholder`, `alt`, `aria-label`, `label`.
+JSX, Vue, Svelte, Angular 템플릿에서 컴파일러는 모든 요소의 다음 속성에서 문자열 값을 추출합니다: `title`, `description`, `placeholder`, `alt`, `aria-label`, `label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -310,7 +306,7 @@ JSX, Vue, Svelte 템플릿에서 컴파일러는 모든 요소에서 다음 속�
 
 ### 모듈 수준에서 선언된 문자열
 
-컴포넌트 외부에서 선언된 문자열(상수, 설정 배열)은 모듈이 로드될 때 읽힙니다. 컴파일러는 대신 접근할 때마다 사전을 읽으므로, 이러한 문자열은 로케일 전환을 따릅니다:
+컴포넌트 밖에 선언된 문자열(상수, 설정 배열)은 모듈이 로드될 때 한 번만 읽힙니다. 그래서 컴파일러는 접근할 때마다 사전을 읽어 로케일 전환을 따르게 합니다.
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -327,11 +323,11 @@ export const SETTINGS = [
 ];
 ```
 
-객체 속성은 getter가 되고, 함수는 호출될 때 사전을 읽습니다. `const LABEL = "Theme"`나 배열 안의 문자열처럼 모듈 수준에서 한 번만 계산되는 값은 그 시점의 로케일을 유지합니다. 빌드는 이러한 문자열을 경고로 나열합니다. 로케일을 따르게 하려면 컴포넌트, 함수 또는 객체 속성으로 옮기세요.
+객체 속성은 getter가 되고, 함수는 호출될 때 사전을 읽습니다. 모듈 수준에서 한 번만 계산되는 값(`const LABEL = "Theme"` 또는 배열 안의 문자열)은 그 시점의 로케일을 유지하며, 빌드가 경고에 나열합니다. 로케일을 따르게 하려면 컴포넌트, 함수 또는 객체 속성으로 옮기세요.
 
 ### 추출에서 문자열 제외하기
 
-컴파일러는 사용자에게 보이는 텍스트로 보이는 모든 문자열을 추출합니다. `Save`, `Settings`, `Counter` 같은 단일 단어도 포함됩니다. 레이블과 고유명사나 브랜드 이름을 구분할 수 없으므로, 이런 문자열은 주석 지시어로 표시하세요:
+컴파일러는 `Save`, `Settings`, `Counter` 같은 단어 하나라도 사용자용 문구로 보이는 문자열은 모두 추출합니다. 레이블과 고유명사나 브랜드 이름은 구분하지 못하므로 주석 지시어로 표시하세요.
 
 - `intlayer-ignore-next-line`: 다음 줄의 문자열을 건너뜁니다. JSX, Vue, Svelte 요소 위에 두면 해당 요소의 텍스트와 속성도 건너뜁니다.
 - `intlayer-ignore-line`: 자신이 있는 줄의 문자열을 건너뜁니다.
@@ -353,7 +349,7 @@ export const Author = () => {
 
 Vue, Svelte, Angular 템플릿에서는 HTML 주석을 사용하세요: `<!-- intlayer-ignore-next-line -->`. Pug 템플릿에서는 `//- intlayer-ignore-next-line`을 사용하세요.
 
-[VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)이 이 주석을 대신 작성해 줍니다. React, Vue, Svelte, Angular 파일에서 하드코딩된 텍스트가 있는 각 줄 끝에 `Extract · Ignore`가 표시됩니다.
+[VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)이 이 주석을 대신 작성합니다. React, Vue, Svelte, Angular 파일에서 하드코딩된 텍스트가 있는 각 줄 끝에 `Extract · Ignore`가 표시됩니다(`Ignore`는 컴파일러가 활성화된 경우에 표시됩니다).
 
 - [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
 
@@ -367,7 +363,7 @@ ESLint 규칙 `intlayer/no-raw-text`도 같은 지시어를 읽으므로, 건너
 
 ### 누락된 번역 채우기
 
-Intlayer는 누락된 번역을 채우는 데 도움이 되는 CLI 도구를 제공합니다. `intlayer` 명령을 사용하여 코드에서 누락된 번역을 테스트하고 채울 수 있습니다.
+CLI로 누락된 번역을 찾은 다음 채우세요.
 
 ```bash packageManager="npm"
 npx intlayer test         # 누락된 번역이 있는지 테스트
@@ -403,7 +399,7 @@ bun x intlayer fill         # 누락된 번역 채우기
 
 ### 추출
 
-Intlayer는 코드에서 콘텐츠를 추출하는 데 도움이 되는 CLI 도구를 제공합니다. `intlayer extract` 명령을 사용하여 코드에서 콘텐츠를 추출할 수 있습니다.
+코드에서 콘텐츠를 추출하려면 다음을 실행하세요.
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -421,7 +417,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Angular 프로젝트에서 `intlayer extract`는 각 컴포넌트를 템플릿과 함께 다시 작성합니다. 템플릿은 인라인(`template`)이든 `templateUrl` 파일이든 상관없습니다. 클래스는 signal 필드 `content = useIntlayer('key')`로 콘텐츠를 읽습니다. 템플릿에서는 `content().title`, 메서드에서는 `this.content().title.value`입니다. 텍스트 필드는 로케일을 따르도록 getter가 되며, 코드가 다시 할당하는 필드는 생성 시점 로케일의 텍스트를 유지합니다.
+Angular 프로젝트에서 `intlayer extract`는 각 컴포넌트를 인라인(`template`) 또는 `templateUrl` 파일의 템플릿과 함께 다시 씁니다. 클래스는 signal 필드 `content = useIntlayer('key')`를 통해 콘텐츠를 읽습니다. 템플릿에서는 `content().title`, 메서드에서는 `this.content().title.value`입니다. 텍스트 필드는 로케일을 따르도록 getter가 되고, 코드가 값을 할당하는 필드는 생성 시점의 로케일을 유지합니다.
 
 ### CI에서 검사
 

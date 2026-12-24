@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Remix 3 i18n - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Remix 3: اكتشاف اللغة في وسيط الموجّه، ومعالجات مسارات وعروض مترجمة، وعناوين URL مترجمة."
@@ -34,11 +34,11 @@ author: aymericzip
 
 # ترجم موقع Remix 3 الخاص بك باستخدام Intlayer
 
-يوضح هذا الدليل كيفية دمج **Intlayer** للتدويل السلس في تطبيقات **Remix 3** مع التوجيه المدرك للغة، وتصريحات المحتوى الآمنة من حيث النوع، ومكونات JSX المعروضة على الخادم، ودعم بيئات التشغيل المتعددة عبر Node.js و Bun و Deno و Cloudflare Workers.
+أعدّ i18n في تطبيق **Remix 3** باستخدام **Intlayer**: توجيه يراعي اللغة، وإعلانات محتوى آمنة من حيث النوع، ومكونات JSX تُعرض على الخادم، على Node.js وBun وDeno وCloudflare Workers.
 
 ## ما هو Remix 3؟
 
-يمثل **Remix 3** تحولاً معماريًا جوهريًا نحو **إطار عمل ويب معياري ومستقل عن بيئة التشغيل ومبني بالكامل على معايير الويب**. بدلاً من الارتباط بحزم برمجية معينة أو واجهات برمجة تطبيقات خادم خاصة، يتم توزيع Remix 3 كحزم تركيبية أحادية الغرض:
+**Remix 3** هو **إطار عمل ويب قابل للتركيب، مستقل عن بيئة التشغيل ومبني بالكامل على معايير الويب**. لا يرتبط بأداة تجميع ولا بواجهة خادم خاصة، ويُوزَّع على شكل حزم أحادية الغرض:
 
 - **`remix/fetch-router`** (أو `remix/router`): توجيه خفيف ومتوافق مع المعايير مبني على Fetch API (`Request` و `Response`).
 - **`remix/component`**: نموذج مكونات JSX (`jsxImportSource: "remix/component"`). المكون عبارة عن دالة إعداد تستقبل Handle وتعيد دالة عرض، مما يجعله يشبه React ولكنه يحتفظ بالحالة في نطاقات إغلاق JavaScript عادية.
@@ -46,7 +46,7 @@ author: aymericzip
 - **`remix/node-fetch-server`**: محولات خادم لـ Node.js، مع دعم أصلي لـ Bun و Deno وبيئات الحافة (edge).
 - **`remix/cookie`**: تحليل وتسلسل ملفات تعريف الارتباط بطريقة مشفرة وآمنة.
 
-بالاقتران مع **Intlayer** وحزمة **`remix-intlayer`**، وهي وسيط برمجي للغة بالإضافة إلى نفس خطافات `useIntlayer` / `useDictionary` / `useLocale` الموجودة في `react-intlayer`، والمرتبطة بسياق طلب Remix، ستحصل على نظام تدويل متكامل يوفر أماناً أثناء وقت التجميع، وترجمات مؤتمتة بالذكاء الاصطناعي، وعرضاً على الخادم بدون أعباء إضافية، وتوجيهاً سلساً للغات.
+تضيف **`remix-intlayer`** وسيطًا للغة وخطافات `useIntlayer` / `useDictionary` / `useLocale` الخاصة بـ `react-intlayer`، مرتبطة بسياق طلب Remix. مع **Intlayer** تحصل على أمان وقت التجميع، وترجمات مؤتمتة بالذكاء الاصطناعي، وعرض على الخادم بدون أعباء إضافية، وتوجيه للغات.
 
 ## جدول المحتويات
 
@@ -54,32 +54,36 @@ author: aymericzip
 
 ## لماذا تختار Intlayer على البدائل؟
 
-مقارنة بالحلول التقليدية مثل `i18next` أو أدوات تحميل الترجمة المخصصة، يقدم Intlayer تجربة مطور متكاملة ومحسنة لمعمارية الويب الحديثة:
+مقارنةً بـ `i18next` أو محمّلات الترجمة المخصصة، يقدم Intlayer:
 
 <AccordionGroup>
 <Accordion header="تغطية كاملة لـ Remix 3 ومعايير الويب">
 
-تم تصميم Intlayer للعمل بسلاسة مع معايير الويب (`Request` و `Response` و `Headers` و `URL`). يتم توصيل `remix-intlayer` بموجّه Fetch في Remix 3 كوسيط برمجي خفيف الوزن، حيث يستخرج اللغة من مسارات URL أو ملفات تعريف الارتباط أو ترويسات `Accept-Language` ويكشفها لبقية الطلب والمعالجات والواجهات ومكونات `remix/component`، دون الحاجة إلى تمريرها يدوياً.
+ترتبط `remix-intlayer` بموجه Fetch في Remix 3 كوسيط مبني على معايير الويب (`Request` و`Response` و`Headers` و`URL`). تقرأ اللغة من مسار URL أو ملفات تعريف الارتباط أو ترويسة `Accept-Language` وتتيحها للمعالجات والعروض ومكونات `remix/component`، دون تمريرها يدويًا ودون تقييدك ببيئة تشغيل معينة.
 
 </Accordion>
 <Accordion header="تصريحات محتوى آمنة من حيث النوع">
 
-وداعًا لمفاتيح JSON الفضفاضة وأعطال وقت التشغيل الناتجة عن فقدان المفاتيح. يفرض Intlayer عمليات فحص TypeScript عبر جميع اللغات المصرح بها، مما يحذرك في وقت البناء إذا كانت الترجمة مفقودة أو غير صالحة.
+لا مفاتيح JSON سائبة ولا أعطال وقت التشغيل بسبب مفاتيح مفقودة. يتحقق TypeScript من كل لغة معلنة وينبهك وقت البناء عندما تكون ترجمة مفقودة أو غير صالحة.
+
+![خطأ TypeScript في home.content.ts: ترجمة en مفقودة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 </Accordion>
 <Accordion header="لا توجد أعباء حزمة إضافية على الخادم">
 
-يقوم Remix 3 بعرض مكونات JSX على الخادم وبث HTML إلى العميل. تتم كتابة النص المحلل للغة المطلوبة فقط في دفق الإخراج. لا حاجة لحزم ترطيب العميل أو كتالوجات الترجمة الضخمة إلا إذا تم تمييز المكون صراحةً كـ `clientEntry`.
+يعرض Remix 3 مكونات JSX على الخادم ويبث HTML، فلا يصل إلى المخرجات إلا نص اللغة المطلوبة. لا حاجة إلى حزمة hydration أو فهرس ترجمات ما لم يُعلَّم المكون بأنه `clientEntry`.
 
 </Accordion>
 <Accordion header="جاهز لوكلاء الذكاء الاصطناعي والأتمتة">
 
-يضع Intlayer تصريحات المحتوى (`.content.ts`) بجانب منطق المسار، مما يقلل سياق الرموز (Tokens) المطلوب للنماذج اللغوية الكبيرة (LLMs). تتيح لك أوامر CLI المضمنة مثل `intlayer fill` و `intlayer test` أتمتة الترجمات في خطوط أنابيب CI/CD بالتكلفة المباشرة لمزود الذكاء الاصطناعي الخاص بك.
+توجد إعلانات المحتوى (`.content.ts`) بجوار منطق المسارات، مما يقلل السياق الذي يحتاجه النموذج اللغوي الكبير (LLM). يؤتمت `intlayer fill` و`intlayer test` الترجمات في CI/CD بتكلفة مزود الذكاء الاصطناعي الخاص بك.
 
 </Accordion>
 <Accordion header="محرر مرئي وIntlayer Studio">
 
-بالإضافة إلى سير العمل المعتمد على الكود، يوفر Intlayer [محررًا مرئيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) مستضافًا ذاتيًا و [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) يسمح للمحررين والمترجمين بتحديث المحتوى دون إعادة نشر الكود.
+يتيح [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) المستضاف ذاتيًا و[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) للمحررين غير التقنيين والمترجمين وكتّاب المحتوى تحديث المحتوى دون إعادة نشر الكود.
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [محررًا مرئيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [نظام إدارة محتوى عن بُعد](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -122,19 +126,19 @@ author: aymericzip
 قم بتثبيت `intlayer` و `remix-intlayer` و `remix` (الإصدار 3) باستخدام مدير الحزم المفضل لديك:
 
 ```bash packageManager="npm"
-npm install intlayer remix-intlayer remix@next
+npm install intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer remix-intlayer remix@next
+pnpm add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer remix-intlayer remix@next
+yarn add intlayer remix-intlayer remix
 ```
 
 ```bash packageManager="bun"
-bun add intlayer remix-intlayer remix@next
+bun add intlayer remix-intlayer remix
 ```
 
 - **`intlayer`**: محرك التدويل الأساسي الذي يوفر إدارة التكوين، والتصريح عن القواميس (`t()`, `Dictionary`)، وأدوات CLI، ومفسر وقت التشغيل.
@@ -146,7 +150,7 @@ bun add intlayer remix-intlayer remix@next
 
 ### البنية
 
-في هذه البنية، يتم تسجيل برمجية `intlayer()` الوسيطة الخاصة بـ `remix-intlayer` في `createRouter()` قبل برمجية `render()` الوسيطة. وهي تقوم بإزالة بادئة اللغة قبل مطابقة الموجه، بحيث يتم التصريح عن المسارات مرة واحدة في `src/routes.ts` بدون مقطع `:locale`، وتشغل بقية الطلب داخل نطاق `AsyncLocalStorage`، وهو ما يتيح لـ `useIntlayer` / `useLocale` قراءة اللغة بدون وسيطات في معالجات المسار وعروض `remix/component`. توضع تصريحات المحتوى بجانب العروض الخاصة بك في `src/`:
+يُسجَّل `intlayer()` في `createRouter()` قبل `render()`. يزيل بادئة اللغة قبل أن يطابق الموجه، فيعلن `src/routes.ts` كل مسار مرة واحدة دون مقطع `:locale`. يعمل باقي الطلب داخل نطاق `AsyncLocalStorage`، فيقرأ `useIntlayer` / `useLocale` اللغة دون وسيطات. توضع إعلانات المحتوى بجوار العروض في `src/`:
 
 ```bash
 .
@@ -251,6 +255,8 @@ export default homeContent;
 
 - [وثائق التصريح عن المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 </Step>
 <Step number={4} title="بناء قواميس Intlayer">
 
@@ -279,13 +285,13 @@ bun x intlayer build
 
 يوفر Remix 3 مسار وسائط برمجية قابلاً للتكوين عبر `createRouter({ middleware: [...] })`.
 
-توفر `remix-intlayer` الوسيط البرمجي `intlayer()`. لكل طلب وارد، يحدد اللغة باستخدام:
+توفر `remix-intlayer` الوسيط البرمجي `intlayer()`، وهو نظير وكلاء `next-intlayer` و`vite-intlayer` في Remix. لكل طلب وارد:
 
-1. عنوان URL، في كل وضع توجيه باستثناء `no-prefix`: بادئة المسار (مثال: `/ar` أو `/en`) أو معلمة البحث `?locale=`.
-2. اللغة المحفوظة بواسطة العميل: ملف تعريف ارتباط التخزين (`INTLAYER_LOCALE`) أو الترويسة المخصصة (`x-intlayer-locale`).
-3. تفاوض `Accept-Language` القياسي، مع الرجوع إلى `defaultLocale` المكون لديك.
+1. **يوجّه اللغة** وفق `routing.mode` (القيمة الافتراضية `prefix-no-default`). يُعاد توجيه URL الخالي من بادئة اللغة إلى URL المترجم للغة المكتشفة (ملف تعريف التخزين `INTLAYER_LOCALE` أو الترويسة المخصصة `x-intlayer-locale`، ثم تفاوض `Accept-Language` القياسي، ثم `defaultLocale`) ما لم تكن تلك اللغة لا تحتاج إلى بادئة. يُخدَّم URL ذو البادئة مثل `/fr/about` **من المسار `/about`** بالفرنسية، ويُعاد توجيه `/en/about` إلى `/about`، وتُطبق قواعد `routing.rewrite` في الاتجاهين (`/fr/about` → `/fr/a-propos`). في وضع `search-params` يحمل URL اللغة على شكل `?locale=`. تُعامل الملفات الثابتة، ونطاقات اللغات عند استخدام `routing.domains`، كما في التكاملات الأخرى.
+2. **يحدد اللغة** في سياق طلب Remix على شكل `context.intlayer` (أو `context.get(Intlayer)`)، مع `locale` و`defaultLocale` و`availableLocales`.
+3. **يحفظ اللغة** عبر ملف تعريف الارتباط / الترويسة المهيأة، لتحدد الطلبات التالية اللغة نفسها.
 
-يتم تخزين النتيجة في سياق طلب Remix كـ `context.intlayer` (أو `context.get(Intlayer)`)، مع `locale` و `defaultLocale` و `availableLocales`. ثم يشغّل الوسيط بقية الطلب داخل نطاق `AsyncLocalStorage` المرتبط بهذا السياق، مما يتيح لخطافات الحزمة قراءة اللغة بدون وسيطات، في معالجات المسارات والعروض ومكونات `remix/component` على حد سواء:
+لذلك تُعلن المسارات مرة واحدة دون مقطع `:locale` في كل أوضاع التوجيه. يعمل باقي الطلب داخل نطاق `AsyncLocalStorage` مرتبط بسياق الطلب، فتقرأ الخطافات اللغة دون وسيطات في معالجات المسارات والعروض ومكونات `remix/component`:
 
 ```typescript
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -304,25 +310,24 @@ const { title } = useIntlayer("home");
 </Step>
 <Step number={6} title="تعريف مسارات آمنة من حيث النوع">
 
-حدد مسارات تطبيقك باستخدام `route()` من `remix/routes`:
+حدد مسارات تطبيقك باستخدام `route()` من `remix/routes`. أعلنها مرة واحدة دون مقطع لغة، ويخدّم الوسيط كل اللغات من خلالها:
 
 ```typescript fileName="src/routes.ts" codeFormat={["typescript", "esm"]}
 import { route } from "remix/routes";
 
 export const routes = route({
-  // مسار اللغة الافتراضية
   home: "/",
-
-  // مسار مترجم مع مقطع ديناميكي :locale
-  localizedHome: "/:locale",
 });
 ```
 
-يوفر استخدام `route()` إنشاء عناوين URL آمنة من حيث النوع في جميع أنحاء تطبيقك:
+يمنحك `route()` إنشاء عناوين URL آمنًا من حيث النوع في كامل التطبيق، ويطبق `getLocalizedPath` وضع التوجيه عليها:
 
 ```typescript
+import { getLocalizedPath } from "intlayer";
+
 routes.home.href(); // "/"
-routes.localizedHome.href({ locale: "ar" }); // "/ar"
+getLocalizedPath(routes.home.href(), "fr"); // "/fr"
+getLocalizedPath(routes.home.href(), "en"); // "/" (default locale)
 ```
 
 </Step>
@@ -359,17 +364,18 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
 };
 ```
 
-ثم أنشئ الصفحة الرئيسية. تقرأ القاموس المترجم باستخدام `useIntlayer` وتعرض محوّل لغات:
+ثم أنشئ الصفحة الرئيسية. تقرأ القاموس المترجم باستخدام `useIntlayer` وتعرض محوّل لغات اعتمادًا على الخاصية `pathname` التي يمررها الموجه في الخطوة 8:
 
 ```tsx fileName="src/views/home.tsx" codeFormat={["typescript", "esm"]}
 import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from "intlayer";
 import { useIntlayer, useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 import { Document } from "./document";
 
-export const HomePage = () => () => {
+export const HomePage = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
   const home = useIntlayer("home");
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <Document title={home.title}>
@@ -413,7 +419,6 @@ export const HomePage = () => () => {
 أضف البرمجية الوسيطة `render()` من `remix/middleware/render` بجانب برمجية Intlayer الوسيطة. حيث تقوم بتثبيت `context.render(node, init)` في كل طلب، مما يرسل شجرة JSX كاستجابة HTML `Response` (مع إضافة `<!DOCTYPE html>` في البداية وتعيين ترويسة `Content-Type`):
 
 ```tsx fileName="src/router.tsx" codeFormat={["typescript", "esm"]}
-import { isDeclaredLocale } from "intlayer";
 import { intlayer } from "remix-intlayer";
 import { render } from "remix/middleware/render";
 import { createRouter } from "remix/router";
@@ -425,20 +430,11 @@ export const router = createRouter({
   middleware: [intlayer(), render()],
 });
 
-// 2. Map route handlers
+// 2. Map route handlers: `/`, `/fr`, `/es`… → `home`
 router.map(routes, {
   actions: {
-    // Default locale route
     home(context) {
-      return context.render(<HomePage />);
-    },
-
-    // Localized route
-    localizedHome(context) {
-      if (!isDeclaredLocale(context.params.locale)) {
-        return new Response("Not Found", { status: 404 });
-      }
-      return context.render(<HomePage />);
+      return context.render(<HomePage pathname={context.url.pathname} />);
     },
   },
 });
@@ -456,13 +452,15 @@ import { router } from "./router";
 const PORT = Number(process.env.PORT || 3000);
 
 // Node.js
-const server = http.createServer(
-  createRequestListener((request) => router.fetch(request))
-);
+if (!process.versions.bun) {
+  const server = http.createServer(
+    createRequestListener((request) => router.fetch(request))
+  );
 
-server.listen(PORT, () => {
-  console.log(`الخادم يعمل على http://localhost:${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`الخادم يعمل على http://localhost:${PORT}`);
+  });
+}
 
 // Bun / Deno / Cloudflare Workers
 export default {
@@ -611,4 +609,4 @@ bun x intlayer fill
 
 ## الخاتمة
 
-مع Remix 3 و Intlayer، لديك بنية برمجية خفيفة الوزن ومكتوبة بالكامل من حيث الأنواع وقابلة للنقل عبر بيئات التشغيل المختلفة وتلتزم بمعايير الويب المفتوحة. يمكن لتطبيقك التوسع بسهولة من صفحات تسويقية محلية بسيطة إلى خدمات موزعة عالميًا ومعروضة على الحافة.
+يمنحك Remix 3 وIntlayer حزمة خفيفة ومكتوبة الأنواع بالكامل ومحمولة بين بيئات التشغيل ومبنية على معايير الويب المفتوحة، من صفحات التسويق المترجمة إلى الخدمات الموزعة عالميًا والمعروضة على الحافة.

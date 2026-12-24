@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Vite上のNext.jsアプリを翻訳するための完全ガイド"
 description: "ViteでNext.js APIを動かすvinextにIntlayerを設定します。proxy.tsによるロケールルーティング、Server/Client Components、ローカライズされたメタデータ、サイトマップ、Cloudflare Workersへのデプロイまで解説します。"
 keywords:
@@ -45,7 +45,7 @@ Intlayerは2つのパッケージでこの構成に組み込まれます。Next.
 
 ## なぜ他の選択肢ではなくIntlayerなのか？
 
-`next-intl`や`i18next`のようなソリューションと比べて、Intlayerには最適化が組み込まれています。
+Intlayer が `next-intl` や `i18next` と異なる点：
 
 <AccordionGroup>
 <Accordion header="ViteでNext.js APIのために作られています">
@@ -55,7 +55,7 @@ Intlayerは2つのパッケージでこの構成に組み込まれます。Next.
 </Accordion>
 <Accordion header="バンドルサイズ">
 
-巨大なJSONファイルをページに読み込む代わりに、必要なコンテンツだけを読み込みます。Viteプラグインが各`useIntlayer`呼び出しを、コンポーネントが実際に使うエントリに置き換えるため、**バンドルとページのサイズを最大50%削減**できます。
+ページが読み込むのは、コンポーネントが使うコンテンツだけです。JSON ファイル全体は読み込みません。Viteプラグインは各`useIntlayer`呼び出しを、コンポーネントが実際に使うエントリに置き換えます。
 
 </Accordion>
 <Accordion header="保守性">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > `[locale]`セグメントがロケールを保持します。`/en-US/about`は`en-US`、`/fr/about`は`fr`に解決されます。以前の`src/app/page.tsx`は使われなくなったため削除できます。プロキシ（ステップ7）がルートでデフォルトロケールを提供します。
 
-> `generateStaticParams`により、vinextはロケールごとにすべてのページをプリレンダリングします。vinextは`dynamicParams`も適用するため、`export const dynamicParams = false`を設定すると、未知のロケールは404を返します。
+> `generateStaticParams`は`[locale]`セグメントのロケールを列挙します。これらのページをプリレンダリングするには、`vite.config.ts`で`vinext({ prerender: { routes: "*" } })`を設定します。vinextは`dynamicParams`も適用するため、`export const dynamicParams = false`を設定すると、未知のロケールは404を返します。
 
 </Tab>
 <Tab label="ロケールパスなし" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayerが生成するファイルを無視します。
 
 - [拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### さらに進むには
 
 [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を追加するか、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)でコンテンツを外部化します。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## よくある質問
 

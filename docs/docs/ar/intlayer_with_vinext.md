@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - دليل كامل لترجمة تطبيق Next.js الخاص بك على Vite"
 description: "قم بإعداد Intlayer مع vinext، وهو واجهة Next.js البرمجية على Vite: توجيه اللغات عبر proxy.ts، ومكونات الخادم والعميل، وبيانات وصفية مترجمة، وخريطة الموقع، والنشر على Cloudflare Workers."
 keywords:
@@ -45,7 +45,7 @@ author: aymericzip
 
 ## لماذا Intlayer بدلاً من البدائل الأخرى؟
 
-مقارنةً بحلول مثل `next-intl` أو `i18next`، يأتي Intlayer بتحسينات مدمجة:
+ما يفعله Intlayer بشكل مختلف عن `next-intl` و`i18next`:
 
 <AccordionGroup>
 <Accordion header="مصمم لواجهة Next.js البرمجية على Vite">
@@ -55,7 +55,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة في صفحاتك، حمّل المحتوى الضروري فقط. يستبدل إضافة Vite كل استدعاء لـ `useIntlayer` بالمدخلات التي يستخدمها المكوّن فعلاً، مما **يقلل حجم الحزمة والصفحات حتى 50%**.
+تحمّل الصفحة المحتوى الذي تستخدمه مكوّناتها فقط، لا ملف JSON كاملاً. تستبدل إضافة Vite كل استدعاء لـ `useIntlayer` بالمدخلات التي يستخدمها المكوّن فعلاً.
 
 </Accordion>
 <Accordion header="سهولة الصيانة">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > يحمل الجزء `[locale]` اللغة: يتحول `/en-US/about` إلى `en-US`، و`/fr/about` إلى `fr`. لم يعد `src/app/page.tsx` السابق مستخدماً ويمكن حذفه. يقدّم الـ proxy (الخطوة 7) اللغة الافتراضية في الجذر.
 
-> يجعل `generateStaticParams` النظام vinext يعرض مسبقاً كل صفحة لكل لغة. كما يفرض vinext الخيار `dynamicParams`، لذا تُرجع اللغة غير المعروفة خطأ 404 عند تعيين `export const dynamicParams = false`.
+> يسرد `generateStaticParams` لغات المقطع `[locale]`. لعرض هذه الصفحات مسبقاً، عيّن `vinext({ prerender: { routes: "*" } })` في `vite.config.ts`. كما يفرض vinext الخيار `dynamicParams`، لذا تُرجع اللغة غير المعروفة خطأ 404 عند تعيين `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="بدون مسار اللغة" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ bun run build # Or bun run dev
 
 - [توثيق الامتداد](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### للمزيد
 
 أضف [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو اجعل محتواك خارجياً عبر [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [نظام إدارة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## الأسئلة الشائعة
 

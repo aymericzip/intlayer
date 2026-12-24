@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "i18n у Create React App: повний посібник з перекладу"
-description: "Налаштування Intlayer у проєкті Create React App: типізований контент поруч із компонентами, перемикач мови та переклади, що завантажуються за локаллю."
+description: "Налаштування Intlayer у проєкті Create React App: типізований контент поруч із компонентами, перемикач мови та локалізовані маршрути."
 keywords:
   - Інтернаціоналізація
   - Документація
@@ -48,19 +48,19 @@ author: aymericzip
 
 Дивіться [шаблон додатку](https://github.com/aymericzip/intlayer-react-cra-template) на GitHub.
 
-## Що таке Intlayer?
+## Чому варто обрати Intlayer, а не альтернативи?
 
-На відміну від основних рішень, таких як `react-i18next` або `i18next`, Intlayer це рішення, яке поставляється з вбудованими оптимізаціями, такими як:
+Порівняно з основними рішеннями, такими як `react-i18next` або `i18next`, Intlayer це рішення, яке має такі інтегровані оптимізації, як:
 
 <AccordionGroup>
 <Accordion header="Full React coverage">
 
-**Intlayer**, інноваційна open-source бібліотека для інтернаціоналізації (i18n), розроблена, щоб спростити багатомовну підтримку в сучасних веб-застосунках.
+Intlayer створено для React: **контент на рівні компонентів**, **ліниве завантаження перекладів** і все потрібне для масштабування інтернаціоналізації (i18n).
 
 </Accordion>
 <Accordion header="Розмір бандлу">
 
-Замість того, щоб завантажувати великі файли JSON на свої сторінки, завантажуйте лише необхідний вміст. Intlayer допомагає **зменшити розмір бандлу і сторінок до 50%**.
+Прив'язуйте контент до компонентів замість завантаження великих JSON-файлів. З `react-scripts-intlayer` у бандл усе одно потрапляють усі словники: щоб завантажувати лише те, що потрібно сторінці, необхідні [плагіни оптимізації збирання](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md).
 
 </Accordion>
 <Accordion header="Підтримуваність">
@@ -70,7 +70,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="Агент AI">
 
-Спільне розміщення вмісту **зменшує контекст, необхідний** для великих мовних моделей (LLM). Intlayer також постачається з набором інструментів, наприклад **CLI** для перевірки відсутніх перекладів,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)** і **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**, щоб зробити роботу розробника (DX) ще зручнішою для агентів ШІ.
+Колокація контенту **зменшує контекст**, потрібний великим мовним моделям (LLM). Intlayer також має інструменти для AI-агентів: **CLI** для пошуку відсутніх перекладів, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)** та **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)
@@ -79,7 +79,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="Автоматизація">
 
-Використовуйте автоматизацію для перекладу в конвеєрі CI/CD за допомогою LLM за вашим вибором за рахунок вашого постачальника штучного інтелекту. Intlayer також пропонує **компілятор** для автоматизації екстракція вмісту, а також [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), щоб допомогти **перекладати у фоновому режимі**.
+Використовуйте автоматизацію для перекладу в конвеєрі CI/CD за допомогою LLM за вашим вибором за рахунок вашого постачальника штучного інтелекту. Intlayer також пропонує **компілятор** для автоматизації вилучення контенту, а також [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), щоб допомогти **перекладати у фоновому режимі**.
 
 - [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
@@ -91,7 +91,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="Співпраця з не-розробниками">
 
-Більше ніж просто рішення i18n, Intlayer пропонує **власний [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** і **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)**, щоб допомогти вам керувати своїм багатомовним вмістом у **реальному часі**, спрощуючи співпрацю з перекладачами, копірайтерами та іншими членами команди. Контент можна зберігати локально та/або віддалено.
+Перекладачі, копірайтери та колеги можуть керувати багатомовним контентом у **реальному часі** за допомогою **self-hosted [візуального редактора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** та **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)**. Контент можна зберігати локально, віддалено або і так і так.
 
 - [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
@@ -137,7 +137,7 @@ bunx intlayer init --interactive
 
 - [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
 
-Якщо ви запустили `init`, кроки 2 і 3 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 4.
+Якщо ви запустили `init`, крок 3 виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`. `init` не додає `react-scripts-intlayer`: установіть його (крок 2) і переходьте до кроку 4.
 
 </Step>
 <Step number={2} title="Встановлення пакетів Intlayer">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="Інтегруйте Intlayer у конфігурацію CRA">
 
-Змініть ваші скрипти, щоб використовувати react-intlayer
+Змініть ваші скрипти, щоб використовувати `react-scripts-intlayer`:
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ export default config;
   },
 ```
 
-> `react-scripts-intlayer` scripts are based on [CRACO](https://craco.js.org/). You can also implement your own setup based on the intlayer craco plugin. [See example here](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> `react-scripts-intlayer` scripts are based on [CRACO](https://craco.js.org/). You can also implement your own setup based on the intlayer craco plugin. [See example here](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="Оголосіть свій вміст">
@@ -342,7 +342,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Change Language to English
     </button>
   );
@@ -365,7 +365,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> За замовчуванням маршрути не мають префікса для локалі за замовчуванням. Якщо ви хочете додати префікс і для локалі за замовчуванням, встановіть опцію `routing.mode` в `'prefix-all'` у вашій конфігурації. Див. [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md) для докладнішої інформації.
+> За замовчуванням локаль за замовчуванням не має префікса. Щоб додати префікс і їй, задайте в конфігурації `routing.mode` значення `'prefix-all'`. Докладніше в [документації з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
@@ -380,7 +380,6 @@ import {
   locales,
 } from "intlayer"; // Утиліти та типи з 'intlayer'
 import { routing } from "@intlayer/config/built";
-// Утиліти та типи з 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Типи React для функціональних компонентів та пропсів
 import { IntlayerProvider } from "react-intlayer"; // Провайдер контексту інтернаціоналізації
 import {
@@ -422,7 +421,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // Перенаправити на локаль за замовчуванням зі оновленим шляхом
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // Замінити поточний запис історії на новий
         />
       );
@@ -558,11 +557,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Назва мови у її власній локалі, напр. Français */}
+              {/* Назва мови у поточній локалі, напр. Francés, коли поточна локаль встановлена на Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Назва мови у поточній локалі, напр. Francés, коли поточна локаль встановлена на Locales.SPANISH */}
+              {/* Назва мови у її власній локалі, напр. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -596,13 +595,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="Змінити атрибути мови та напрямку HTML" isOptional={true}>
 
-Коли ваш застосунок підтримує кілька мов, важливо оновлювати атрибути `lang` та `dir` тега `<html>`, щоб вони відповідали поточній локалі. Це забезпечує:
+Якщо мов кілька, атрибути `lang` та `dir` тегу `<html>` мають відповідати поточній локалі:
 
-- **Доступність**: Екранні читачі та допоміжні технології покладаються на правильний атрибут `lang` для точного вимови та інтерпретації контенту.
-- **Відображення тексту**: Атрибут `dir` (напрямок) забезпечує правильний порядок відображення тексту (наприклад, зліва направо для англійської, справа наліво для арабської або івриту), що важливо для читабельності.
-- **SEO**: Пошукові системи використовують атрибут `lang` для визначення мови вашої сторінки, допомагаючи показувати правильний локалізований контент у результатах пошуку.
-
-Оновлюючи ці атрибути динамічно при зміні локалі, ви гарантуєте послідовний та доступний досвід для користувачів усіх підтримуваних мов.
+- **Доступність**: скринрідери спираються на `lang`, щоб правильно вимовляти контент.
+- **Відображення тексту**: `dir` задає порядок читання (зліва направо для англійської, справа наліво для арабської чи івриту).
+- **SEO**: пошуковики використовують `lang`, щоб показувати у видачі потрібну локалізовану сторінку.
 
 ### Реалізація хука
 
@@ -661,9 +658,9 @@ export default App;
 
 Застосувавши ці зміни, ваш застосунок буде:
 
-- Забезпечувати правильне відображення атрибута **мови** (`lang`) відповідно до поточної локалі, що важливо для SEO та поведінки браузера.
-- Налаштовувати **напрямок тексту** (`dir`) відповідно до локалі, покращуючи читабельність та зручність використання для мов з різним порядком читання.
-- Забезпечувати більш **доступний** досвід, оскільки допоміжні технології покладаються на ці атрибути для оптимальної роботи.
+- Тримає атрибут **мови** (`lang`) узгодженим із локаллю, що важливо для SEO та поведінки браузера.
+- Підлаштовує **напрямок тексту** (`dir`) під порядок читання локалі.
+- Залишається **доступним**, бо допоміжні технології залежать від цих атрибутів.
 </Step>
 
 <Step number={11} title="Створення локалізованого компонента Link" isOptional={true}>
@@ -818,6 +815,8 @@ Intlayer використовує module augmentation для отримання 
 
 - [документації розширення Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)
 
+![F12 на useIntlayer у Home.tsx відкриває файл контенту home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Піти далі
 
 Щоб піти далі, ви можете реалізувати [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) або винести ваш контент за допомогою [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
@@ -825,17 +824,19 @@ Intlayer використовує module augmentation для отримання 
 - [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
+![Візуальний редактор: вибраний у додатку текст і його значення англійською, французькою та іспанською в бічній панелі](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## Часто задавані запитання
 
 <FAQ>
 
 <Question title="Які є різні рішення для інтернаціоналізації проекту Create React App?">
 
-- **`react-i18next` / `i18next`**: простори імен JSON у runtime.
-- **`react-intl`** та **`Lingui`**: рішення на основі ICU.
-- **`Intlayer`**: компіляція під час збирання через `react-scripts-intlayer`, сувора типізація TypeScript, переклад AI та візуальний редактор.
+- **`react-i18next` / `i18next`**: найпоширеніше рішення, з JSON namespace, що завантажуються в рантаймі.
+- **`react-intl`** та **`Lingui`**: формат повідомлень ICU, на основі вилучення.
+- **`Intlayer`**: найпросунутіше рішення. Контент оголошується будь-де в кодовій базі ([поруч із кожним компонентом або централізовано](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/per-component_vs_centralized_i18n.md)), компілюється під час збірки через `react-scripts-intlayer`, повністю типізований, з AI-перекладом, візуальним редактором та Intlayer Studio.
 
-Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md).
+Create React App обгортає власну конфігурацію webpack, тому інтеграція йде через `react-scripts-intlayer`, пряму заміну `react-scripts`, а не через плагін, який ви реєструєте самі. Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md).
 
 - [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md)
 - [Бенчмарк i18n-бібліотек: бандл і продуктивність](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md)
@@ -843,7 +844,7 @@ Intlayer використовує module augmentation для отримання 
 </Question>
 <Question title="Скільки i18n додає до розміру бандла React?">
 
-Значно менше, ніж рішення на основі просторів імен, оскільки сторінка ніколи не завантажує каталог, який вона не рендерить. Компілятор часу збирання замінює виклики `useIntlayer` точними записами словника, а [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md) розділяють залишок за локалями, зменшуючи бандл до 50%. Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md).
+З наведеним вище налаштуванням кожен виклик `useIntlayer` читає з однієї entry, що містить усі ваші словники. Плагін webpack прибирає лише код типів вмісту, які ви не використовуєте. Щоб переписувати ці виклики, видаляти невикористані ключі та ділити вміст за локалями за допомогою [динамічних словників](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md), потрібен `@intlayer/babel`, який `react-scripts-intlayer` не реєструє. Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/index.md).
 
 - [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
 - [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
@@ -872,11 +873,11 @@ Intlayer використовує module augmentation для отримання 
 
 Ні. Запустіть `npx intlayer extract`, і Intlayer прочитає ваші файли, витягне призначені для користувача рядки і створить файл `.content` поруч із кожним компонентом, завдяки чому ви переглядаєте diff замість копіювання рядків у каталог вручну.
 
-Для повної автоматизації [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання: сканує код під час кожної зміни, генерує словники та синхронізує їх із HMR.
+Для повної автоматизації [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання: сканує код JSX, TSX, Vue та Svelte під час кожної зміни, генерує словники та синхронізує їх за допомогою HMR, тому взагалі немає ключів для ручного супроводу. `react-scripts-intlayer` не реєструє компілятор, тому в цій конфігурації використовуйте `extract`.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md)
 
-Варто знати два обмеження перед увімкненням компілятора. Він працює за допомогою статичного аналізу, тому рядки, які існують лише під час виконання, такі як коди помилок API або поля CMS, залишаються недосяжними. І він повинен відрізняти текст для користувача від логіки додатка, як-от `className="active"` або код статусу, що вимагає кількох анотацій у великій кодовій базі. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md) уникає обох проблем, тримаючи вас у курсі.
+Компілятор має два обмеження. Він працює на статичному аналізі, тому рядки, що існують лише в рантаймі (коди помилок API, поля CMS), йому недоступні. А у великій кодовій базі потрібні анотації, щоб відрізняти текст для користувача від логіки на кшталт `className="active"` чи коду статусу. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md) уникає обох, бо процес контролюєте ви.
 
 - [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md)
 
@@ -894,14 +895,14 @@ Intlayer використовує module augmentation для отримання 
 </Question>
 <Question title="Create React App більше не підтримується. Чи варто спершу перейти на Vite?">
 
-Якщо перехід уже заплановано, зробіть це в першу чергу та дотримуйтесь [посібника з Vite та React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md). Якщо ні, цей посібник працює надійно, а файли вмісту залишаться без змін.
+Якщо перехід уже заплановано, спершу виконайте його та дотримуйтесь [посібника з Vite та React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md): плагін Vite підтримується краще й перезбирає швидше. Якщо ви ще не готові, цей посібник і далі працює, а оголошення вмісту однакові в обох конфігураціях, тож пізніша міграція збирання не означає переписування i18n.
 
 - [посібника з Vite та React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md)
 
 </Question>
 <Question title="Як налаштувати локалізовану маршрутизацію у Create React App?">
 
-Для React Router див. [посібник із React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_react_router_v7.md). Для додатків без маршрутизатора можна встановити `routing.mode` у `"no-prefix"` або `"search-params"`.
+Кроки 8 і 9 описують локалізовані маршрути та зміну URL при зміні локалі. Якщо локаль не потрібна в шляху, задайте `routing.mode` як `"no-prefix"` або `"search-params"`: тоді вона визначається з cookie або параметра запиту. Див. [довідник із конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [TanStack Start i18n - Повний посібник з перекладу вашого застосунку](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_tanstack.md)
 - [посібник із React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_react_router_v7.md)

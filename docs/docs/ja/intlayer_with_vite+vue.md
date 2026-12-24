@@ -704,7 +704,7 @@ import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 同時に、`intlayerProxy` を使用してアプリケーションにサーバーサイドルーティングを追加することもできます。このプラグインはURLに基づいて現在のロケールを自動的に検出し、適切なロケールクッキーを設定します。ロケールが指定されていない場合、プラグインはユーザーのブラウザの言語設定に基づいて最適なロケールを判定します。ロケールが検出されない場合は、デフォルトのロケールにリダイレクトします。
 
-> Intlayer v9 以降、`intlayerProxy()` は `intlayer()` プラグインに直接バンドルされており、`routing.enableProxy` オプション（デフォルトは `true`）を通じてデフォルトで有効になっています。以下に示すように個別に登録することはオプションになりました。これは後方互換性と、プラグインの順序を制御する必要があるセットアップのために保持されています。`routing.enableProxy: false` を設定してオプトアウトできます。[v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)を参照してください。
+> Intlayer v9 以降、`intlayer()` には `intlayerProxy()` が含まれ、`routing.enableProxy` で制御します。未設定（デフォルト）の場合は auto モードで、dev と preview サーバーでは URL に従ってルーティングし、本番では `true` と同じ動作になります。無効にするには `false` にします。プロキシの個別登録は任意で、後方互換性やプラグインの順序制御のためのものです。下の例は `/api` ルートを除外するためのオプションを渡しているだけです。[v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)を参照してください。
 
 - [v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)
 

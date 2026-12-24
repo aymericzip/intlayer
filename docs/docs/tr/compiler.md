@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Intlayer Compiler | i18n için Otomatik İçerik Çıkarımı
 description: "Intlayer derleyicisiyle bileşenlerinizden içeriği otomatik çıkarın; Vite, Next.js ve daha fazlasında i18n'i hızlandırın."
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Intlayer Compiler Nedir?
 
-**Intlayer Compiler**, uygulamalarınızda uluslararasılaştırma (i18n) sürecini otomatikleştirmek için tasarlanmış güçlü bir araçtır. Kaynak kodunuzu (JSX, TSX, Vue, Svelte) içerik bildirimleri için tarar, bunları çıkarır ve gerekli sözlük dosyalarını otomatik olarak oluşturur. Bu sayede içeriğinizi bileşenlerinizle birlikte tutabilirken, Intlayer sözlüklerinizin yönetimi ve senkronizasyonunu üstlenir.
+**Intlayer Compiler**, uluslararasılaştırmayı (i18n) otomatikleştirir. Kaynak kodunuzu (JSX, TSX, JS, TS, Vue, Svelte, Astro ve `intlayer extract` ile Angular şablonları) tarar, içeriği çıkarır ve sözlük dosyalarını üretir. İçerik bileşenlerinizin yanında kalır, Intlayer da sözlükleri senkronize tutar.
+
+![Intlayer Compiler, Home.tsx içindeki metni bir home.content.ts dosyasına dönüştürür](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## Neden Intlayer Compiler Kullanmalısınız?
-
-- **Otomasyon**: Sözlüklere içerik el ile kopyalayıp yapıştırma işlemini ortadan kaldırır.
-
-- **Hız**: Optimize edilmiş içerik çıkarma, yapı işleminizin hızlı kalmasını sağlar.
-
-- **Developer Experience**: İçerik deklarasyonlarını kullanıldıkları yerde tutun, bakımı iyileştirin.
 
 - **Otomasyon**: İçeriğin sözlüklere manuel olarak kopyalanıp yapıştırılmasını ortadan kaldırır.
 - **Hız**: Derleme sürecinizin hızlı kalmasını sağlayan optimize edilmiş içerik çıkarımı.
 - **Geliştirici Deneyimi**: İçerik bildirimlerini kullanıldıkları yerde tutarak bakım kolaylığı sağlar.
-- **Canlı Güncellemeler**: Geliştirme sırasında anlık geri bildirim için Hot Module Replacement (HMR) desteği sağlar.
+- **Canlı Güncellemeler**: Hot Module Replacement'a (HMR) bağlanır; böylece düzenlenen bir bileşen geliştirme sırasında yeniden çıkarılır.
 
 Daha derin bir karşılaştırma için [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md) blog yazısına bakabilirsiniz.
 
@@ -73,18 +69,16 @@ Daha derin bir karşılaştırma için [Compiler vs. Declarative i18n](https://g
 
 ## Neden Intlayer Compiler Kullanmamalısınız?
 
-Derleyici mükemmel bir "hemen çalışır" deneyimi sunarken, aynı zamanda farkında olmanız gereken bazı ödünleşmeler de getirir:
+Derleyici kutudan çıktığı gibi çalışır, ancak bazı ödünleşimleri vardır:
 
-- **Sezgisel belirsizlik**: Derleyici, kullanıcıya yönelik içerik ile uygulama mantığı arasındaki farkı tahmin etmek zorundadır (örneğin, `className="active"`, durum kodları, ürün kimlikleri). Karmaşık kod tabanlarında, bu manuel açıklamalar ve istisnalar gerektiren yanlış pozitifler veya kaçırılan dizelerle sonuçlanabilir.
-- **Yalnızca statik çıkarım**: Derleyici tabanlı çıkarım statik analize dayanır. Yalnızca çalışma zamanında var olan dizeler (API hata kodları, CMS alanları vb.) derleyici tarafından tek başına keşfedilemez veya çevrilemez, bu nedenle hala tamamlayıcı bir çalışma zamanı i18n stratejisine ihtiyacınız vardır.
-
-- **Sadece statik çıkarma**: Derleyici tabanlı çıkarma, statik analize dayanır. Yalnızca çalışma zamanında var olan dizeler (API hata kodları, CMS alanları, vb.) derleyici tarafından tek başına keşfedilemez veya çevrilemez, bu nedenle yine de tamamlayıcı bir çalışma zamanı i18n stratejisine ihtiyacınız vardır.
+- **Sezgisel belirsizlik**: Derleyici neyin kullanıcıya görünen içerik, neyin uygulama mantığı olduğunu (`className="active"`, durum kodları, ürün ID'leri) tahmin etmek zorundadır. Karmaşık bir codebase'de, açıklamalar ve istisnalarla düzelteceğiniz yanlış pozitifler veya atlanan stringler bekleyin.
+- **Yalnızca statik çıkarım**: Çıkarım statik analize dayanır. Yalnızca çalışma zamanında var olan stringler (API hata kodları, CMS alanları vb.) keşfedilemez veya çevrilemez; bunlar için yine bir runtime i18n stratejisine ihtiyacınız vardır.
 
 Daha derin bir mimari karşılaştırma için [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md) blog yazısına bakın.
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md)
 
-Alternatif olarak, içeriğiniz üzerinde tam kontrolü korurken i18n sürecinizi otomatikleştirmek için, Intlayer ayrıca otomatik çıkarım komutu `intlayer extract` (bkz. [CLI dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)) veya Intlayer VS Code uzantısının `Intlayer: extract content to Dictionary` komutunu (bkz. [VS Code uzantı dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)) sağlar.
+İçeriğiniz üzerinde tam kontrolü koruyarak i18n'i otomatikleştirmek için bunun yerine `intlayer extract` komutunu ([CLI dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)) veya Intlayer VS Code eklentisinin `Intlayer: extract content to Dictionary` komutunu ([VS Code eklentisi dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)) çalıştırabilirsiniz.
 
 - [CLI dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 - [VS Code uzantı dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
@@ -98,7 +92,7 @@ Alternatif olarak, içeriğiniz üzerinde tam kontrolü korurken i18n süreciniz
 
 ### Vite
 
-Vite tabanlı uygulamalar (React, Vue, Svelte, vb.) için derleyiciyi kullanmanın en kolay yolu `vite-intlayer` eklentisidir.
+Vite uygulamalarında (React, Vue, Svelte vb.) derleyici, `vite-intlayer` paketindeki `intlayer()` plugin'inin parçasıdır. Ayrıca kaydedilecek bir plugin yoktur.
 
 #### Kurulum
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > Bağımsız `intlayerCompiler()` eklentisi, gelişmiş kurulumlar için hala dışa aktarılmaktadır. `intlayer()` ile birlikte kaydetmek güvenlidir, derleyici kendisini çoğaltmaz ve yalnızca bir kez çalışır.
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
+Tam eğitim: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ Vite eklentisi farklı dosya türlerini otomatik olarak algılar ve işler:
 
 - **Pug ile Vue** (`<template lang="pug">`): projenizin derlemek için zaten kurduğu `pug` paketi üzerinden okunur.
 
-Ek bir pakete gerek yoktur: Vue ve Svelte çıkarıcıları, projenizde zaten kurulu olan `vue-intlayer` ve `svelte-intlayer` ile birlikte gelir.
+Ek bir pakete gerek yok: her iki çıkarıcı da zaten kurduğunuz framework paketiyle gelir.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-Next.js'te derleyici bir paketleyici yükleyici (bundler loader) olan `next-intlayer/extractor-loader` olarak çalışır. `withIntlayer` bunu hem Turbopack hem de webpack üzerinde sizin için kaydeder, yazılacak bir `babel.config.js` yoktur.
+Next.js'te derleyici bir bundler loader'ı olarak çalışır: `next-intlayer/extractor-loader`. `withIntlayer` onu **hem** Turbopack hem de webpack için kaydeder; yazmanız gereken bir `babel.config.js` yoktur.
 
 #### Kurulum
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### Konfigürasyon
 
-Yapılandırılacak bir şey yok. `next.config.ts` dosyanız `withIntlayer` kullandığı sürece, `@intlayer/babel` yüklemek loader'ın kaydedilmesi için yeterlidir:
+`@intlayer/babel` paketini kurun ve `next.config.ts` dosyanızı `withIntlayer` ile sarın; loader'ı o kaydeder:
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-Loader, `next-swc-loader` öncesinde `.tsx` ve `.jsx` dosyalarında çalışır, bu nedenle orijinal JSX'inizi okur. Bileşenlerinizde bildirilen içerik `.content` dosyalarına çıkarılır ve dosya derlenirken `.intlayer` içine dahil edilir.
+Loader `.tsx`, `.jsx` ve `.js` dosyalarında çalışır (Next.js 16 öncesi Turbopack'te yalnızca `.tsx` ve `.jsx`), `.ts` dosyalarında çalışmaz. `next-swc-loader`'dan önce çalıştığı için orijinal JSX'inizi okur. Her dosya derlenirken içeriği `.content` dosyalarına çıkarılır ve `.intlayer` içine derlenir.
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-Bu yapılandırma, bileşenlerinizde beyan edilen içeriğin otomatik olarak çıkarılmasını ve derleme süreciniz sırasında sözlüklerin oluşturulmasında kullanılmasını sağlar.
+Ardından bileşenlerinizin içeriği build sırasında sözlüklere çıkarılır.
 
  </Tab>
 </Tabs>
@@ -261,26 +255,30 @@ const config: IntlayerConfig = {
     cache: true,
   },
 };
+
+export default config;
 ```
 
 ### Derleyici Yapılandırma Referansı
 
-Aşağıdaki özellikler `intlayer.config.ts` dosyanızın `compiler` bloğunda yapılandırılabilir:
+Bu seçenekleri `intlayer.config.ts` dosyasının `compiler` bloğunda ayarlayın:
 
 - **enabled**:
   - _Tip_: `boolean | 'build-only'`
-  - _Varsayılan_: `true`
+  - _Varsayılan_: `false`
   - _Açıklama_: Derleyicinin etkinleştirilip etkinleştirilmeyeceğini belirtir.
 
 - **saveComponents**:
   - _Tip_: `boolean`
   - _Varsayılan_: `false`
   - _Açıklama_: Bileşenlerin dönüştürüldükten sonra kaydedilip kaydedilmeyeceğini belirtir.
+    - `true` ise derleyici bileşen dosyasını diskte yeniden yazar. Değişiklik kalıcıdır; sonrasında derleyiciyi kaldırabilirsiniz.
+    - `false` ise `useIntlayer()` çağrısını yalnızca build çıktısına, bellekte ekler. Kaynak dosyalarınız değişmeden kalır.
 
 - **extractAttributes**:
   - _Tip_: `string[]`
   - _Varsayılan_: `undefined`
-  - _Açıklama_: Yerleşik `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label` özniteliklerine ek olarak her öğede çıkarılan öznitelikler. React, Vue ve Svelte bileşenleri için geçerlidir.
+  - _Açıklama_: Yerleşik `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label` özniteliklerine ek olarak her öğede çıkarılan öznitelikler. React, Vue, Svelte ve Angular bileşenleri için geçerlidir.
   - _Örnek_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -292,12 +290,12 @@ Aşağıdaki özellikler `intlayer.config.ts` dosyanızın `compiler` bloğunda 
 - **cache**:
   - _Tip_: `boolean`
   - _Varsayılan_: `true`
-  - _Açıklama_: Kaynak kodu, derleyici yapılandırması ve içerik bildirimi son build'den bu yana değişmemiş bir bileşenin çıkarımını yeniden kullanır; böylece ikinci bir build aynı bileşenleri yeniden çıkarmaz. Sonuçlar `.intlayer/cache/compiler` içinde saklanır.
+  - _Açıklama_: Kaynak kodu, derleyici yapılandırması ve içerik bildirimi son build'den beri değişmediyse bileşenin çıkarımını yeniden kullanır. Sonuçlar `.intlayer/cache/compiler` içinde saklanır.
   - _Not_: Bir bileşeni veya çıkarıldığı içerik dosyasını düzenlemek yalnızca o bileşeni yeniden çıkarır. Her build'de tüm bileşenleri çıkarmak için `false` olarak ayarlayın.
 
 ### Çıkarılan öznitelikler
 
-JSX, Vue ve Svelte şablonlarında derleyici, her öğedeki şu özniteliklerin dize değerini çıkarır: `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label`.
+JSX, Vue, Svelte ve Angular şablonlarında derleyici, her öğede şu özniteliklerin metin değerini çıkarır: `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -308,7 +306,7 @@ Daha fazla öznitelik eklemek için `compiler.extractAttributes` kullanın veya 
 
 ### Modül düzeyinde tanımlanan dizeler
 
-Bir bileşenin dışında tanımlanan dizeler (bir sabit, bir yapılandırma dizisi) modül yüklendiğinde okunur. Derleyici bunun yerine sözlüklerini her erişimde okur, böylece dil değişimini takip ederler:
+Bir bileşenin dışında tanımlanan stringler (bir sabit, bir yapılandırma dizisi) modül yüklenirken bir kez okunur. Bu yüzden derleyici sözlüklerini her erişimde okur ve bunlar locale değişimini takip eder:
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -325,11 +323,11 @@ export const SETTINGS = [
 ];
 ```
 
-Nesne özellikleri getter'a dönüşür ve fonksiyonlar sözlüğü çağrıldıklarında okur. `const LABEL = "Theme"` veya bir dizi içindeki bir dize gibi modül düzeyinde bir kez hesaplanan bir değer, o anki dili korur. Build bu dizeleri bir uyarıda listeler. Dili takip etmeleri için onları bir bileşene, bir fonksiyona veya bir nesne özelliğine taşıyın.
+Nesne özellikleri getter'a dönüşür, fonksiyonlar ise sözlüğü çağrıldıklarında okur. Modül düzeyinde bir kez hesaplanan bir değer (`const LABEL = "Theme"` veya dizi içindeki bir string) o anın locale'ini korur ve build bunu bir uyarıda listeler. Locale'i takip etmesi için onu bir bileşene, fonksiyona veya nesne özelliğine taşıyın.
 
 ### Metinleri çıkarma işleminden hariç tutma
 
-Derleyici, kullanıcıya görünen metin gibi duran her dizeyi çıkarır; `Save`, `Settings` veya `Counter` gibi tek kelimeler de buna dahildir. Bir etiketi özel isimden veya marka adından ayıramaz, bu yüzden bunları bir yorum direktifiyle işaretleyin:
+Derleyici, kullanıcıya yönelik metin gibi görünen her stringi, tek kelimeleri bile (`Save`, `Settings`, `Counter`) çıkarır. Bir etiketi özel isimden veya marka adından ayıramaz; bu yüzden onları bir yorum direktifiyle işaretleyin:
 
 - `intlayer-ignore-next-line`: sonraki satırdaki dizeleri atlar. Bir JSX, Vue veya Svelte öğesinin üstüne konduğunda öğenin metnini ve özniteliklerini de atlar.
 - `intlayer-ignore-line`: kendi satırındaki dizeleri atlar.
@@ -351,7 +349,7 @@ export const Author = () => {
 
 Vue, Svelte ve Angular şablonlarında bir HTML yorumu kullanın: `<!-- intlayer-ignore-next-line -->`. Pug şablonunda `//- intlayer-ignore-next-line` kullanın.
 
-[VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bu yorumları sizin yerinize yazar: kodun içine yazılmış metin içeren her satır, React, Vue, Svelte ve Angular dosyalarında `Extract · Ignore` ile biter.
+[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bu yorumları sizin için yazar: React, Vue, Svelte ve Angular dosyalarında sabit kodlanmış metin içeren her satır `Extract · Ignore` ile biter (`Ignore` derleyici etkinken görünür).
 
 - [VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
@@ -365,7 +363,7 @@ Vue, Svelte ve Angular şablonlarında bir HTML yorumu kullanın: `<!-- intlayer
 
 ### Eksik çevirileri doldur
 
-Intlayer, eksik çevirileri doldurmanıza yardımcı olacak bir CLI aracı sağlar. Kodunuzdaki eksik çevirileri test etmek ve doldurmak için `intlayer` komutunu kullanabilirsiniz.
+CLI ile eksik çevirileri bulun, ardından doldurun:
 
 ```bash packageManager="npm"
 npx intlayer test         # Eksik çeviri olup olmadığını test et
@@ -401,7 +399,7 @@ bun x intlayer fill         # Eksik çevirileri doldur
 
 ### Çıkarma
 
-Intlayer, kodunuzdan içerik çıkarmak için bir CLI aracı sağlar. Kodunuzdaki içeriği çıkarmak için `intlayer extract` komutunu kullanabilirsiniz.
+Kodunuzdan içerik çıkarmak için şunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -419,7 +417,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Bir Angular projesinde `intlayer extract`, her bileşeni şablonuyla birlikte yeniden yazar; şablon satır içi (`template`) ya da `templateUrl` dosyasında olabilir. Sınıf içeriğini bir signal alanı üzerinden okur, `content = useIntlayer('key')`: şablonda `content().title`, metotlarda `this.content().title.value`. Bir metin alanı, dili izlemesi için getter olur; kodun yeniden atadığı bir alan, oluşturulduğu dilin metnini korur.
+Bir Angular projesinde `intlayer extract`, her bileşeni inline (`template`) veya `templateUrl` dosyasındaki şablonuyla birlikte yeniden yazar. Sınıf, içeriğini bir signal alanı üzerinden okur, `content = useIntlayer('key')`: şablonda `content().title`, metotlarda `this.content().title.value`. Bir metin alanı locale'i takip etmek için getter olur; kodun atama yaptığı bir alan, oluşturulduğu locale'i korur.
 
 ### CI'da kontrol
 

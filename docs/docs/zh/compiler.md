@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Intlayer 编译器 | 用于 i18n 的自动内容提取
 description: "使用 Intlayer 编译器自动从组件中提取内容，让 Vite、Next.js 等项目的 i18n 更快完成。"
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 什么是 Intlayer 编译器？
 
-**Intlayer 编译器** 是一个强大的工具，旨在自动化您应用程序中的国际化（i18n）流程。它会扫描您的源代码（JSX、TSX、Vue、Svelte）中的内容声明，提取它们，并自动生成所需的字典文件。这使您能够将内容与组件放置在一起，而 Intlayer 则负责管理和同步您的字典。
+**Intlayer 编译器**用于自动化国际化（i18n）。它扫描源代码（JSX、TSX、JS、TS、Vue、Svelte、Astro，以及通过 `intlayer extract` 处理的 Angular 模板），提取内容并生成字典文件。内容仍与组件放在一起，Intlayer 负责保持字典同步。
+
+![Intlayer 编译器将 Home.tsx 中的文本转换为 home.content.ts 文件](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## 为什么使用 Intlayer 编译器？
-
-- **自动化**: 消除了手动将内容复制粘贴到字典中的需要。
-
-- **Speed**: 优化的内容提取，确保您的构建过程保持快速。
 
 - **自动化**：消除手动将内容复制粘贴到字典中的步骤。
 - **速度**：优化的内容提取，确保构建过程保持快速。
 - **开发者体验**：将内容声明保留在使用它们的位置，提高可维护性。
-- **实时更新**：支持模块热替换（HMR），在开发过程中即时反馈。
-
-- **Live Updates**: 支持 Hot Module Replacement (HMR)，在开发过程中提供即时反馈。
+- **实时更新**：接入模块热替换（HMR），开发过程中编辑过的组件会被重新提取。
 
 请参阅[Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/compiler_vs_declarative_i18n.md)博客文章，了解更深入的比较。
 
@@ -73,18 +69,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 为什么不使用 Intlayer 编译器？
 
-编译器虽然提供了一个优秀的"开箱即用"的体验，但它也引入了一些你应该了解的权衡：
+编译器开箱即用，但有一些取舍：
 
-虽然编译器提供了出色的"开箱即用"体验，但它也引入了一些您应该了解的权衡：
-
-- **启发式歧义**：编译器必须猜测什么是面向用户的内容，什么是应用程序逻辑（例如，`className="active"`、状态代码、产品 ID）。在复杂的代码库中，这可能导致误报或遗漏的字符串，需要手动注释和异常处理。
-- **仅静态提取**：基于编译器的提取依赖于静态分析。仅在运行时存在的字符串（API 错误代码、CMS 字段等）无法被编译器单独发现或翻译，因此您仍然需要补充的运行时 i18n 策略。
+- **启发式歧义**：编译器必须猜测哪些是用户可见的内容，哪些是应用逻辑（`className="active"`、状态码、产品 ID）。在复杂的代码库中，可能出现误报或遗漏的字符串，需要用注解和例外来修正。
+- **仅静态提取**：提取依赖静态分析。仅在运行时存在的字符串（API 错误码、CMS 字段等）无法被发现或翻译，因此仍需要为它们准备运行时 i18n 策略。
 
 有关更深入的架构比较，请参阅博客文章[Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/compiler_vs_declarative_i18n.md)。
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/compiler_vs_declarative_i18n.md)
 
-作为替代方案，为了在保持对内容的完全控制的同时自动化您的 i18n 流程，Intlayer 还提供了自动提取命令 `intlayer extract`（请参阅[CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)），或 Intlayer VS Code 扩展的 `Intlayer: extract content to Dictionary` 命令（请参阅[VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)）。
+如果想在完全掌控内容的同时实现 i18n 自动化，可以改用 `intlayer extract` 命令（参见 [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)），或 Intlayer VS Code 扩展的 `Intlayer: extract content to Dictionary` 命令（参见 [VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)）。
 
 - [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 - [VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
@@ -98,7 +92,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ### Vite
 
-对于基于 Vite 的应用（React、Vue、Svelte 等），使用编译器最简单的方法是通过 `vite-intlayer` 插件。
+在 Vite 应用（React、Vue、Svelte 等）中，编译器已包含在 `vite-intlayer` 的 `intlayer()` 插件里，无需单独注册插件。
 
 #### 安装
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > 独立的 `intlayerCompiler()` 插件仍然为高级设置导出。与 `intlayer()` 一起注册是安全的，编译器会自行去重并且只运行一次。
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
+查看完整教程： [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ Vite 插件会自动检测并处理不同的文件类型：
 
 - **使用 Pug 的 Vue**（`<template lang="pug">`）：通过项目为编译它而已安装的 `pug` 包读取。
 
-无需额外安装包：Vue 和 Svelte 的提取器已包含在项目中已安装的 `vue-intlayer` 和 `svelte-intlayer` 里。
+无需额外的包：两个提取器都随你已安装的框架包一起提供。
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-在 Next.js 中，编译器作为打包器加载器 `next-intlayer/extractor-loader` 运行。`withIntlayer` 会在 Turbopack 和 webpack **两者**中自动为您注册，无需编写 `babel.config.js`。
+在 Next.js 上，编译器作为打包器 loader `next-intlayer/extractor-loader` 运行。`withIntlayer` 会在 Turbopack 和 webpack **两者**上注册它，因此无需编写 `babel.config.js`。
 
 #### 安装
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### 配置
 
-无需任何配置。只要您的 `next.config.ts` 经过 `withIntlayer`，安装 `@intlayer/babel` 就足以注册该加载器：
+安装 `@intlayer/babel`，并用 `withIntlayer` 包装 `next.config.ts`，它会注册该 loader：
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-加载器在 `next-swc-loader` 之前运行于 `.tsx` 和 `.jsx` 文件上，因此它读取的是您原始的 JSX。组件中声明的内容会被提取到 `.content` 文件中，并在文件编译时构建到 `.intlayer` 中。
+loader 处理 `.tsx`、`.jsx` 和 `.js` 文件（Next.js 16 之前的 Turbopack 仅处理 `.tsx` 和 `.jsx`），不处理 `.ts`。它在 `next-swc-loader` 之前运行，因此读取的是原始 JSX。每个文件编译时，其内容会被提取到 `.content` 文件并构建到 `.intlayer`。
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-此配置确保在构建过程中，组件中声明的内容会被自动提取并用于生成字典。
+随后，组件中的内容会在构建时被提取到字典中。
 
  </Tab>
 </Tabs>
@@ -270,24 +264,24 @@ export default config;
 
 ### 编译器配置参考
 
-可以在 `intlayer.config.ts` 文件的 `compiler` 块中配置以下属性：
+在 `intlayer.config.ts` 的 `compiler` 块中设置以下选项：
 
 - **enabled**:
   - _类型_: `boolean | 'build-only'`
-  - _默认值_: `true`
+  - _默认值_: `false`
   - _描述_: 指示是否应启用编译器。
 
 - **saveComponents**:
   - _类型_: `boolean`
   - _默认值_: `false`
   - _描述_: 指示在转换后是否应保存组件。
-    - 如果为 `true`，编译器将重写磁盘中的组件文件。转换将是永久性的，编译器随后可以被移除。
-    - 如果为 `false`，编译器仅在构建输出中将 `useIntlayer()` 函数调用注入代码中，并保持基础代码库不变。转换将仅在内存中进行。
+    - 如果为 `true`，编译器会改写磁盘上的组件文件。修改是永久的，之后可以移除编译器。
+    - 如果为 `false`，仅在构建产物中（内存里）注入 `useIntlayer()` 调用，源文件保持不变。
 
 - **extractAttributes**:
   - _类型_: `string[]`
   - _默认值_: `undefined`
-  - _描述_: 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，在每个元素上额外提取的属性。适用于 React、Vue 和 Svelte 组件。
+  - _描述_：在每个元素上提取的属性，作为内置 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 的补充。适用于 React、Vue、Svelte 和 Angular 组件。
   - _示例_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -299,12 +293,12 @@ export default config;
 - **cache**:
   - _类型_: `boolean`
   - _默认值_: `true`
-  - _描述_: 当组件的源码、编译器配置及其内容声明自上次构建以来均未更改时，复用该组件的提取结果，因此第二次构建不会再次提取相同的组件。结果存储在 `.intlayer/cache/compiler` 中。
+  - _描述_：如果组件源码、编译器配置及其内容声明自上次构建以来没有变化，则复用其提取结果。结果保存在 `.intlayer/cache/compiler` 中。
   - _注意_: 编辑某个组件或其提取到的内容文件时，只会重新提取该组件。设为 `false` 可在每次构建时提取所有组件。
 
 ### 提取的属性
 
-在 JSX、Vue 和 Svelte 模板中，编译器会提取每个元素上以下属性的字符串值：`title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label`。
+在 JSX、Vue、Svelte 和 Angular 模板中，编译器会提取每个元素上以下属性的字符串值：`title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label`。
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -315,7 +309,7 @@ export default config;
 
 ### 在模块级别声明的字符串
 
-在组件外部声明的字符串（常量、配置数组）会在模块加载时被读取。编译器改为在每次访问时读取其字典，因此这些字符串会跟随语言切换：
+在组件外声明的字符串（常量、配置数组）只在模块加载时读取一次。因此编译器改为在每次访问时读取其字典，使它们跟随语言切换：
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -332,11 +326,11 @@ export const SETTINGS = [
 ];
 ```
 
-对象属性会变为 getter，函数会在被调用时读取字典。在模块级别只计算一次的值，例如 `const LABEL = "Theme"` 或数组中的字符串，会保留当时的语言。构建时会在警告中列出这些字符串。将它们移入组件、函数或对象属性中，即可让它们跟随语言切换。
+对象属性会变成 getter，函数在被调用时读取字典。在模块级只计算一次的值（`const LABEL = "Theme"` 或数组内的字符串）会保留当时的语言，构建时会在警告中列出它们。要让它跟随语言，请将其移到组件、函数或对象属性中。
 
 ### 从提取中排除字符串
 
-编译器会提取所有看起来像面向用户文本的字符串，包括 `Save`、`Settings` 或 `Counter` 这样的单个单词。它无法区分标签与专有名词或品牌名称，因此请用注释指令标记这些字符串：
+编译器会提取所有看起来是用户文案的字符串，哪怕只是单个单词（`Save`、`Settings`、`Counter`）。它无法区分标签与专有名词或品牌名，因此请用注释指令标记：
 
 - `intlayer-ignore-next-line`: 跳过下一行的字符串。放在 JSX、Vue 或 Svelte 元素上方时，也会跳过该元素的文本和属性。
 - `intlayer-ignore-line`: 跳过其所在行的字符串。
@@ -358,7 +352,7 @@ export const Author = () => {
 
 在 Vue、Svelte 和 Angular 模板中，使用 HTML 注释：`<!-- intlayer-ignore-next-line -->`。在 Pug 模板中，使用 `//- intlayer-ignore-next-line`。
 
-[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)会替您写入这些注释：在 React、Vue、Svelte 和 Angular 文件中，每个包含硬编码文本的行末尾都会显示 `Extract · Ignore`。
+[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md) 可以代你写入这些注释：在 React、Vue、Svelte 和 Angular 文件中，每个包含硬编码文本的行末尾都会显示 `Extract · Ignore`（启用编译器时显示 `Ignore`）。
 
 - [VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
@@ -372,7 +366,7 @@ ESLint 规则 `intlayer/no-raw-text` 读取相同的指令，因此被跳过的�
 
 ### 填充缺失的翻译
 
-Intlayer 提供了一个 CLI 工具来帮助您填充缺失的翻译。您可以使用 `intlayer` 命令来测试并从代码中填充缺失的翻译。
+用 CLI 找出缺失的翻译，然后补全：
 
 ```bash packageManager="npm"
 npx intlayer test         # 测试是否存在缺失的翻译
@@ -408,7 +402,7 @@ bun x intlayer fill         # 填充缺失的翻译
 
 ### 提取
 
-Intlayer 提供了一个 CLI 工具来从您的代码中提取内容。您可以使用 `intlayer extract` 命令从代码中提取内容。
+要从代码中提取内容，请运行：
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -426,7 +420,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-在 Angular 项目中，`intlayer extract` 会连同模板一起重写每个组件，模板可以是内联的（`template`）或位于 `templateUrl` 文件中。类通过 signal 字段 `content = useIntlayer('key')` 读取内容：模板使用 `content().title`，方法使用 `this.content().title.value`。文本字段会变成 getter 以跟随语言；代码重新赋值的字段则保留其创建时所用语言的文本。
+在 Angular 项目中，`intlayer extract` 会连同模板一起改写每个组件，无论模板是内联（`template`）还是位于 `templateUrl` 文件中。类通过 signal 字段 `content = useIntlayer('key')` 读取内容：模板中用 `content().title`，方法中用 `this.content().title.value`。文本字段会变成 getter 以跟随语言；由代码赋值的字段保留构建时的语言。
 
 ### 在 CI 中检查
 

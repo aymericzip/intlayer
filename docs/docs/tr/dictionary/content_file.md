@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "İçerik bildirim dosyaları (.content.ts)"
 description: "Çok dilli içeriği bileşenlerinizin yanındaki .content dosyalarında tanımlayın: desteklenen formatlar, dosya uzantıları ve Intlayer'ın bunları nasıl bulduğu."
@@ -55,15 +55,17 @@ Bu dosyalar, uygulamanızın metin içeriğini, çevirilerini ve kaynaklarını 
 
 Sözlükler, uygulamanızın `useIntlayer` kancasını kullanarak içe aktaracağı nihai sonuç olacaktır.
 
+![Home.tsx bileşenini ve home.content.ts içerik dosyasını barındıran bir Home klasörü](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### Temel Kavramlar
 
 #### Sözlük
 
 Sözlük, anahtarlar tarafından organize edilmiş yapılandırılmış bir içerik koleksiyonudur. Her sözlük şunları içerir:
 
-- **Anahtar**: Sözlük için benzersiz bir tanımlayıcı
-- **İçerik**: Gerçek içerik değerleri (metin, sayılar, nesneler, vb.)
-- **Meta Veriler**: Başlık, açıklama, etiketler gibi ek bilgiler
+- Anahtar: Sözlük için benzersiz bir tanımlayıcı
+- İçerik: Gerçek içerik değerleri (metin, sayılar, nesneler, vb.)
+- Meta Veriler: Başlık, açıklama, etiketler gibi ek bilgiler
 
 #### İçerik Dosyası
 
@@ -82,6 +84,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -100,8 +103,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -131,8 +134,8 @@ export default {
       "-1": "Eksi bir araba",
       "0": "Araba yok",
       "1": "Bir araba",
-      ">5": "Birkaç araba",
       ">19": "Birçok araba",
+      ">5": "Birkaç araba",
     }),
     pluralContent: plural({
       one: "One car",
@@ -158,7 +161,8 @@ export default {
       "login.button" // [İsteğe bağlı] İç içe yerleştirilecek içeriğin yolu
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# Markdown Örneği"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -197,8 +201,8 @@ export default {
         "1": "Bir araba",
         "<-1": "Eksi bir arabadan az",
         "-1": "Eksi bir araba",
-        ">5": "Birkaç araba",
         ">19": "Birçok araba",
+        ">5": "Birkaç araba",
       },
     },
     "pluralContent": {
@@ -258,26 +262,26 @@ export default {
 
 İçerik düğümleri, sözlük içeriğinin yapı taşlarıdır. Şunlar olabilirler:
 
-- **İlkel değerler**: stringler, sayılar, booleanlar, null, undefined
-- **Tiplenmiş düğümler**: Çeviriler, koşullar, markdown gibi özel içerik türleri
-- **Fonksiyonlar**: Çalışma zamanında değerlendirilebilen dinamik içerik [bkz. Fonksiyon Getirme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/function_fetching.md)
-- **Plural Content**: See Plural Content [See Plural Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
-- **İç içe içerik**: Diğer sözlüklere referanslar
+- İlkel değerler: stringler, sayılar, booleanlar, null, undefined
+- Tiplenmiş düğümler: Çeviriler, koşullar, markdown gibi özel içerik türleri
+- Fonksiyonlar: Build sırasında çalıştırılan dinamik içerik [bkz. Fonksiyon Getirme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/function_fetching.md)
+- İç içe içerik: Diğer sözlüklere referanslar
 
 #### İçerik Türleri
 
 Intlayer, tiplenmiş düğümler aracılığıyla çeşitli içerik türlerini destekler:
 
-- **Çeviri İçeriği**: Yerel dil değerlerine sahip çok dilli metinler [bkz. Çeviri İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/translation.md)
-- **Koşul İçeriği**: Boolean ifadelerine dayalı koşullu içerik [bkz. Koşul İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/condition.md)
-- **Numaralandırma İçeriği**: Numaralandırılmış değerlere göre değişen içerik [bkz. Numaralandırma İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md)
-- **Ekleme İçeriği**: Diğer içeriklere eklenebilen içerik [bkz. Ekleme İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md)
-- **Markdown İçeriği**: Markdown formatında zengin metin içeriği [bkz. Markdown İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md)
-- **HTML İçeriği**: İsteğe bağlı özel bileşenlerle zengin HTML içeriği [bkz. HTML İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/html.md)
-- **İç İçe İçerik**: Diğer sözlüklere referanslar [bkz. İç İçe İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/nesting.md)
-- **Cinsiyet İçeriği**: Cinsiyete göre değişen içerik [bkz. Cinsiyet İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)
-- **Seçime Dayalı İçerik**: Rastgele bir dize değerine göre değişen içerik [bkz. Seçime Dayalı İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md)
-- **Dosya İçeriği**: Harici dosyalara referanslar [bkz. Dosya İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/file.md)
+- Çeviri İçeriği: Yerel dil değerlerine sahip çok dilli metinler [bkz. Çeviri İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/translation.md)
+- Koşul İçeriği: Boolean ifadelerine dayalı koşullu içerik [bkz. Koşul İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/condition.md)
+- Numaralandırma İçeriği: Bir sayıya göre değişen içerik [bkz. Numaralandırma İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md)
+- Plural Content: Content that varies based on plural rules [See Plural Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
+- Ekleme İçeriği: Çalışma zamanında doldurulan `{{placeholders}}` içeren string'ler [bkz. Ekleme İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md)
+- Markdown İçeriği: Markdown formatında zengin metin içeriği [bkz. Markdown İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md)
+- HTML İçeriği: İsteğe bağlı özel bileşenlerle zengin HTML içeriği [bkz. HTML İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/html.md)
+- İç İçe İçerik: Diğer sözlüklere referanslar [bkz. İç İçe İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/nesting.md)
+- Cinsiyet İçeriği: Cinsiyete göre değişen içerik [bkz. Cinsiyet İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)
+- Seçime Dayalı İçerik: Rastgele bir dize değerine göre değişen içerik [bkz. Seçime Dayalı İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md)
+- Dosya İçeriği: Harici dosyalara referanslar [bkz. Dosya İçeriği](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/file.md)
 
 ## Sözlük Yapısı
 
@@ -295,17 +299,17 @@ Sözlüğün tanımlayıcısıdır. Birden fazla sözlük aynı anahtara sahipse
 
 `content` özelliği, gerçek sözlük verisini içerir ve aşağıdakileri destekler:
 
-- **İlkel değerler**: stringler, sayılar, booleanlar, null, undefined
-- **Tipli düğümler**: Intlayer'ın yardımcı fonksiyonlarıyla oluşturulan özel içerik türleri
-- **İç içe nesneler**: Karmaşık veri yapıları
-- **Diziler**: İçerik koleksiyonları
-- **Fonksiyonlar**: Dinamik içerik değerlendirmesi
+- İlkel değerler: stringler, sayılar, booleanlar, null, undefined
+- Tipli düğümler: Intlayer'ın yardımcı fonksiyonlarıyla oluşturulan özel içerik türleri
+- İç içe nesneler: Karmaşık veri yapıları
+- Diziler: İçerik koleksiyonları
+- Fonksiyonlar: Build sırasında çalıştırılan dinamik içerik
 
 ### İsteğe Bağlı Özellikler
 
 #### `title` (string)
 
-Sözlüğü tanımlayıcı, insan tarafından okunabilir başlık. Bu, özellikle çok sayıda sözlük yönetirken veya içerik yönetim arayüzleriyle çalışırken faydalıdır.
+Sözlüğü editörlerde ve CMS sistemlerinde tanımlayan okunabilir ad. Çok sayıda sözlük yönetirken işe yarar.
 
 **Örnek:**
 
@@ -319,7 +323,7 @@ Sözlüğü tanımlayıcı, insan tarafından okunabilir başlık. Bu, özellikl
 
 #### `description` (string)
 
-Sözlüğün amacını, kullanım yönergelerini ve özel hususları açıklayan ayrıntılı açıklama. Bu açıklama, yapay zeka destekli çeviri üretimi için bağlam olarak da kullanılır ve çeviri kalitesi ile tutarlılığının korunmasında değerlidir.
+Sözlüğün amacını, kullanım kurallarını ve özel durumları açıklar. Yapay zeka çevirisi bunu bağlam olarak kullanır, böylece çeviriler tutarlı kalır.
 
 **Örnek:**
 
@@ -338,7 +342,7 @@ Sözlüğün amacını, kullanım yönergelerini ve özel hususları açıklayan
 
 #### `tags` (string[])
 
-Sözlükleri kategorize etmek ve düzenlemek için kullanılan string dizisi. Etiketler, ek bağlam sağlar ve editörlerde veya içerik yönetim sistemlerinde filtreleme, arama veya düzenleme için kullanılabilir.
+Sözlükleri kategorize etmek için string'ler. Bağlam ekler ve editörlerde ve CMS sistemlerinde sözlükleri filtrelemenizi, aramanızı ve düzenlemenizi sağlar.
 
 **Örnek:**
 
@@ -357,6 +361,8 @@ Sözlük içeriği için kullanılacak formatörü belirtir. Bu, farklı mesaj f
 - `'intlayer'`: Varsayılan Intlayer formatörü.
 - `'icu'`: ICU mesaj formatlamasını kullanır.
 - `'i18next'`: i18next mesaj formatlamasını kullanır.
+- `'vue-i18n'`: vue-i18n mesaj biçimlendirmesini kullanır.
+- `'po'`: GNU gettext PO biçimlendirmesini kullanır.
 
 **Örnek:**
 
@@ -378,8 +384,6 @@ Sözlüğü, içerikte bildirilen her alanın otomatik olarak bir çeviri düğ�
 - Her alan, o belirli yerel dil için bir çeviri düğümü haline gelir
 - Bu özellik kullanılırken içerikte çeviri düğümleri (`t()`) kullanmamalısınız
 - Eğer belirtilmezse, sözlük çok dilli bir sözlük olarak işlenir
-
-> Daha fazla bilgi için [Intlayer'da Yerel Dil Bazlı İçerik Bildirimi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md) sayfasına bakınız.
 
 - [Intlayer'da Yerel Dil Bazlı İçerik Bildirimi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md)
 
@@ -431,7 +435,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 Sözlüğün konumunu belirtir ve CMS ile nasıl senkronize olduğunu kontrol eder:
 
@@ -452,32 +456,33 @@ Sözlüğün konumunu belirtir ve CMS ile nasıl senkronize olduğunu kontrol ed
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-Sözlük içeriğini harici kaynaklardan otomatik olarak doldurma talimatları. Bu, `intlayer.config.ts` içinde global olarak veya sözlük bazında yapılandırılabilir. Birden fazla formatı destekler:
+Sözlük içeriğini otomatik doldurur. Sözlük bazında veya `intlayer.config.ts` içindeki bir içerik kuralının `fill` alanıyla global olarak ayarlanır. Desteklenen değerler:
 
-- **`true`**: Tüm yerel diller için otomatik doldurmayı etkinleştirir
-- **`string`**: Tek bir dosya yolu veya değişkenlerle şablon
-- **`object`**: Yerel dil bazında dosya yolları
+- `true`: Tüm dilleri doldur
+- `false`: Tüm diller için doldurmayı kapat
+- `string`: Tek bir dosyanın yolu veya değişkenli şablon
+- `object`: Dil bazında dosya yolları
 
 **Örnekler:**
 
 ```jsonc
-// Tüm yerel diller için etkinleştir
+// Doldurmayı kapat
 {
-  "autoFill": true
+  "fill": false
 }
 // Tek dosya
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
-// Değişkenlerle şablon
+// Değişkenli şablon
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// Yerel dil bazında detaylı yapılandırma
+// Dil bazında yapılandırma
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -491,13 +496,11 @@ Sözlük içeriğini harici kaynaklardan otomatik olarak doldurma talimatları. 
 - `{{fileName}}` – Dosya adı (örneğin `example`)
 - `{{key}}` – Sözlük anahtarı (örneğin `example`)
 
-> Daha fazla bilgi için [Intlayer'da Otomatik Doldurma Yapılandırması](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) sayfasına bakınız.
-
 - [Intlayer'da Otomatik Doldurma Yapılandırması](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md)
 
 ##### `priority` (sayı)
 
-Çakışma çözümlemesi için sözlüğün önceliğini belirtir. Birden fazla sözlük aynı anahtara sahip olduğunda, en yüksek öncelik numarasına sahip sözlük diğerlerinin üzerine yazacaktır. Bu, içerik hiyerarşilerini ve geçersiz kılmaları yönetmek için faydalıdır.
+Sözlükler aynı anahtarı paylaştığında en yüksek `priority` değerine sahip olan kazanır. İçerik hiyerarşileri ve geçersiz kılmalar için kullanın.
 
 **Örnek:**
 
@@ -520,7 +523,7 @@ Sözlük içeriğini harici kaynaklardan otomatik olarak doldurma talimatları. 
 
 #### `item` (sayı)
 
-Koleksiyonlar (Collections) ile birlikte kullanılan bu alan, bir koleksiyondaki öğenin konumunu tanımlar. Çalışma zamanında dizine (index) göre seçilebilen yerelleştirilmiş öğelerden oluşan sıralı koleksiyonlar oluşturmanıza olanak tanır.
+[Koleksiyonlar (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md) ile birlikte kullanılan bu alan, bir koleksiyondaki öğenin konumunu tanımlar. Çalışma zamanında dizine (index) göre seçilebilen yerelleştirilmiş öğelerden oluşan sıralı koleksiyonlar oluşturmanıza olanak tanır. Değer bir konum (1'den başlar) veya string bir id'dir.
 
 - [Koleksiyonlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md)
 
@@ -537,13 +540,11 @@ Koleksiyonlar (Collections) ile birlikte kullanılan bu alan, bir koleksiyondaki
 }
 ```
 
-> Daha fazla bilgi için [Koleksiyonlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md) sayfasına bakın.
-
 - [Koleksiyonlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md)
 
 #### `variant` (string)
 
-Varyantlar (Variants) ile birlikte kullanılan bu alan, adlandırılmış içerik alternatiflerini tanımlar. Kod değişikliği yapmadan çalışma zamanında aynı sözlük anahtarının farklı varyasyonları arasında geçiş yapmanızı sağlar (örneğin A/B testi, mevsimsel afişler için). Sağlanmazsa, varsayılan varyant olarak kabul edilir.
+[Varyantlar (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md) ile birlikte kullanılan bu alan, adlandırılmış içerik alternatiflerini tanımlar. Kod değişikliği yapmadan çalışma zamanında aynı sözlük anahtarının farklı varyasyonları arasında geçiş yapmanızı sağlar (örneğin A/B testi, mevsimsel afişler için). Sağlanmazsa, varsayılan varyant olarak kabul edilir. Değer bir string, bir nesne veya bunlardan oluşan bir dizidir.
 
 - [Varyantlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md)
 
@@ -560,15 +561,13 @@ Varyantlar (Variants) ile birlikte kullanılan bu alan, adlandırılmış içeri
 }
 ```
 
-> Daha fazla bilgi için [Varyantlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md) sayfasına bakın.
-
 - [Varyantlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md)
 
 ### CMS Özellikleri
 
 #### `version` (string)
 
-Uzak sözlükler için sürüm tanımlayıcısı. Hangi sürümün kullanıldığını takip etmeye yardımcı olur, özellikle uzak içerik yönetim sistemleri ile çalışırken faydalıdır.
+Şu anda kullanılan uzak sözlüğün sürümü. Uzak bir içerik yönetim sistemiyle takip etmek için kullanışlıdır.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -612,7 +611,7 @@ Yerel sözlüğün dosya yolu, sözlüğün hangi `.content` dosyasından oluşt
 
 Uzak sözlükler için, bu dizi sözlüğün mevcut tüm sürümlerini içerir. Hangi sürümlerin kullanılabilir olduğunu takip etmeye yardımcı olur.
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 Sözlüğün dış kaynaklardan otomatik olarak doldurulup doldurulmadığını belirtir. Çakışma durumunda, temel sözlükler otomatik doldurulan sözlüklerin üzerine yazacaktır.
 
@@ -635,8 +634,6 @@ multilingualContent: t({
 });
 ```
 
-> See [Çeviri İçeriği (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/translation.md) for more information.
-
 - [Çeviri İçeriği (`t`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/translation.md)
 
 ### Koşul İçeriği (`cond`)
@@ -652,27 +649,7 @@ conditionalContent: cond({
 });
 ```
 
-> See [Koşul İçeriği (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/condition.md) for more information.
-
 - [Koşul İçeriği (`cond`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/condition.md)
-
-### Numaralandırma İçeriği (`enu`)
-
-Numaralandırılmış değerlere göre değişen içerik:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "İsteğiniz beklemede",
-  approved: "İsteğiniz onaylandı",
-  rejected: "İsteğiniz reddedildi",
-});
-```
-
-> See [Numaralandırma İçeriği (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md) for more information.
-
-- [Numaralandırma İçeriği (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md)
 
 ### Plural Content (`plural`)
 
@@ -687,21 +664,33 @@ pluralContent: plural({
 });
 ```
 
-> See [Plural Content Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md) for more information.
-
 - [Plural Content Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
+
+### Numaralandırma İçeriği (`enu`)
+
+Bir sayıya göre değişen içerik:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "Öğe yok",
+  "1": "Bir öğe",
+  ">1": "Birkaç öğe",
+});
+```
+
+- [Numaralandırma İçeriği (`enu`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md)
 
 ### Ekleme İçeriği (`insert`)
 
-Başka içeriklere eklenebilen içerik:
+Çalışma zamanında doldurulan `{{placeholders}}` içeren string'ler:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("Bu metin herhangi bir yere eklenebilir");
+insertionContent: insert("Merhaba {{name}}!");
 ```
-
-> See [Ekleme İçeriği (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md) for more information.
 
 - [Ekleme İçeriği (`insert`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md)
 
@@ -715,8 +704,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> See [İç İçe İçerik (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/nesting.md) for more information.
-
 - [İç İçe İçerik (`nest`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/nesting.md)
 
 ### Markdown İçeriği (`md`)
@@ -724,14 +711,17 @@ nestedContent: nest("about-page");
 Markdown formatında zengin metin içeriği:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# Hoşgeldiniz\n\nBu, [bağlantılar](https://example.com) içeren **kalın** metindir"
 );
-```
 
-> See [Markdown İçeriği (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md) for more information.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  tr: md(file("./content.tr.md")),
+});
+```
 
 - [Markdown İçeriği (`md`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md)
 
@@ -752,8 +742,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> See [HTML İçeriği (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/html.md) for more information.
-
 - [HTML İçeriği (`html`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/html.md)
 
 ### Cinsiyete Göre İçerik (`gender`)
@@ -769,8 +757,6 @@ genderContent: gender({
   fallback: "Onlar bir geliştiricidir",
 });
 ```
-
-> See [Cinsiyete Göre İçerik (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md) for more information.
 
 - [Cinsiyete Göre İçerik (`gender`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)
 
@@ -791,8 +777,6 @@ selectContent: select({
 
 Ayırt edici (discriminant) bir miktar (`enu`), bir boolean (`cond`) veya cinsiyet (`gender`) olmadığında `select` kullanın. Düzenli bir nesneyi çalışma zamanı değeriyle dizinlemek yerine bunu tercih edin: Intlayer derleyicisi dinamik olarak hesaplanan erişimi statik olarak çözemez.
 
-> See [Seçime Dayalı İçerik (`select`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md) for more information.
-
 - [Seçime Dayalı İçerik (`select`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md)
 
 ### Dosya İçeriği (`file`)
@@ -804,8 +788,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> See [Dosya İçeriği (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/file.md) for more information.
 
 - [Dosya İçeriği (`file`) Doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/file.md)
 
@@ -1004,7 +986,7 @@ export default {
 
 ## İçerik Dosyası Uzantıları
 
-Intlayer, içerik bildirim dosyalarınız için uzantıları özelleştirmenize olanak tanır. Bu özelleştirme, büyük ölçekli projeleri yönetmede esneklik sağlar ve diğer modüllerle çakışmaları önlemeye yardımcı olur.
+İçerik dosyalarınızın uzantısını değiştirebilirsiniz, örneğin diğer modüllerle çakışmayı önlemek için.
 
 ### Varsayılan Uzantılar
 
@@ -1018,33 +1000,33 @@ Varsayılan olarak, Intlayer içerik bildirimleri için aşağıdaki uzantılara
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-Bu varsayılan uzantılar çoğu uygulama için uygundur. Ancak, özel ihtiyaçlarınız olduğunda, derleme sürecini kolaylaştırmak ve diğer bileşenlerle çakışma riskini azaltmak için özel uzantılar tanımlayabilirsiniz.
+Varsayılan uzantılar çoğu projeye uyar. `.i18n.ts` gibi başka bir uzantı kullanmak için Intlayer yapılandırmanızın `content` alanında bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) tanımlayın.
 
-> Intlayer'ın içerik bildirim dosyalarını tanımlamak için kullandığı dosya uzantılarını özelleştirmek için, bunları Intlayer yapılandırma dosyasında belirtebilirsiniz. Bu yaklaşım, izleme işleminin kapsamını sınırlamanın derleme performansını artırdığı büyük ölçekli projeler için faydalıdır.
+> Büyük projelerde build performansını artırmak için Intlayer'ın okuduklarını bir kuralın `exclude` alanıyla sınırlayın.
 
 ## Gelişmiş Kavramlar
 
 ### Sözlük Birleştirme
 
-Birden fazla sözlük aynı anahtara sahip olduğunda, Intlayer bunları otomatik olarak birleştirir. Birleştirme davranışı birkaç faktöre bağlıdır:
+Aynı anahtara sahip sözlükler otomatik olarak birleştirilir. Çakışmalar şu sırayla çözülür:
 
-- **Öncelik**: Daha yüksek `priority` değerine sahip sözlükler, daha düşük değerlere sahip olanların yerine geçer
-- **Otomatik doldurma vs Temel**: Temel sözlükler, otomatik doldurulan sözlüklerin üzerine yazar
-- **Konum**: Yerel sözlükler, öncelikler eşit olduğunda uzak sözlüklerin üzerine yazar
+- Otomatik doldurma vs Temel: Temel sözlükler, otomatik doldurulan sözlüklerin üzerine yazar
+- Öncelik: Daha yüksek `priority` değerine sahip sözlükler, daha düşük değerlere sahip olanların yerine geçer
+- Konum: varsayılan olarak yerel sözlükler uzak sözlüklerin üzerine yazar (bkz. `studio.dictionaryPriorityStrategy`)
 
 ### Tür Güvenliği
 
 Intlayer, içerik dosyaları için tam TypeScript desteği sağlar:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // İçerik türünüzü tanımlayın
 interface WelcomePageContent {
   hero: {
@@ -1068,6 +1050,7 @@ export default {
       subtitle: "Harika uygulamalar geliştirin",
       cta: "Başlayın",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1076,9 +1059,7 @@ export default {
 
 Fonksiyonları sorunsuzca birbirinin içine yerleştirebilirsiniz.
 
-Örnek:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1184,17 +1165,17 @@ export default {
 
 ### En İyi Uygulamalar
 
-1. **İsimlendirme Kuralları**:
+1. İsimlendirme Kuralları:
    - Sözlük anahtarları için kebab-case kullanın (`"about-page-meta"`)
    - İlgili içeriği aynı anahtar ön eki altında gruplayın
 
-2. **İçerik Organizasyonu**:
+2. İçerik Organizasyonu:
    - İlgili içeriği aynı sözlükte birlikte tutun
    - Karmaşık içerik yapıları için iç içe nesneler kullanın
    - Kategorilendirme için etiketlerden yararlanın
-   - Eksik çevirileri otomatik doldurmak için `autoFill` kullanın
+   - Eksik çevirileri otomatik doldurmak için `fill` kullanın
 
-3. **Performans**:
+3. Performans:
    - İzlenen dosyaların kapsamını sınırlamak için içerik yapılandırmasını ayarlayın
    - Gerçek zamanlı güncellemeler gerektiğinde (örneğin A/B testi vb.) yalnızca canlı sözlükleri kullanın
    - Sözlüğü build zamanında optimize etmek için derleme dönüşüm eklentisinin (`@intlayer/swc` veya `@intlayer/babel`) etkin olduğundan emin olun

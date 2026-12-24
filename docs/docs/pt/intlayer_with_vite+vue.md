@@ -688,7 +688,7 @@ Paralelamente, você também pode usar o `intlayerProxy` para adicionar roteamen
 
 > Observe que para usar o `intlayerProxy` em produção, você precisa mover o pacote `vite-intlayer` de `devDependencies` para `dependencies`.
 
-> Desde o Intlayer v9, `intlayerProxy()` está agrupado diretamente no plugin `intlayer()` e ativado por padrão através da opção `routing.enableProxy` (`true` por padrão). Registrá-lo separadamente conforme mostrado abaixo agora é opcional, é mantido para compatibilidade com versões anteriores e para configurações que precisam controlar a ordem dos plugins. Defina `routing.enableProxy: false` para desativar. Veja as [notas de lançamento da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md).
+> Desde o Intlayer v9, o `intlayer()` inclui o `intlayerProxy()`, controlado por `routing.enableProxy`. Sem valor definido (padrão), ele roda em modo auto: nos servidores de dev e preview o roteamento segue a URL, e em produção age como `true`. Use `false` para desativar. Registrar o proxy separadamente é opcional, para retrocompatibilidade e ordem dos plugins. O exemplo abaixo apenas passa opções a ele, para ignorar as rotas `/api`. Veja as [notas de versão da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md).
 
 - [notas de lançamento da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md)
 

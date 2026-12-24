@@ -44,27 +44,27 @@ Xem [Application Template](https://github.com/aymericzip/intlayer-lynx-template)
 
 ## Tại sao Intlayer thay thế các lựa chọn thay thế?
 
-So với các giải pháp chính như `react-native-localize` hay `i18next`, Intlayer là giải pháp đi kèm với các tính năng tối ưu hóa tích hợp như:
+Intlayer khác `react-native-localize` và `i18next` ở điểm nào:
 
 <AccordionGroup>
 <Accordion header="Bảo hiểm Lynx đầy đủ">
 
-Intlayer được tối ưu hóa để hoạt động hoàn hảo với Lynx và React bằng cách cung cấp **phạm vi nội dung cấp thành phần**, **hỗ trợ TypeScript** và tất cả các tính năng cần thiết để mở rộng quy mô quốc tế hóa (i18n).
+**Nội dung khai báo theo từng component**, **hỗ trợ TypeScript** và mọi thứ cần thiết để mở rộng quốc tế hóa (i18n) trong ứng dụng Lynx và React.
 
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Khi build, plugin Lynx loại khỏi bundle của bạn phần mã Intlayer mà nội dung và cấu hình của bạn không dùng đến.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Xác định phạm vi nội dung ứng dụng của bạn **tạo điều kiện bảo trì** cho các ứng dụng quy mô lớn. Bạn có thể sao chép hoặc xóa một thư mục tính năng mà không phải lo lắng về việc xem lại toàn bộ cơ sở mã nội dung của mình. Ngoài ra, Intlayer **được nhập đầy đủ** để đảm bảo tính chính xác cho nội dung của bạn.
+Mỗi tính năng giữ nội dung trong thư mục riêng. Nhân bản hoặc xóa thư mục, bản dịch cũng đi theo. Nội dung có kiểu: khóa sai sẽ hiện thành lỗi kiểu.
 
 </Accordion>
 <Accordion header="Đại lý AI">
 
-Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô hình ngôn ngữ lớn (LLM). Intlayer cũng đi kèm một bộ công cụ, chẳng hạn như **CLI** để kiểm tra các bản dịch bị thiếu,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**, để giúp trải nghiệm của nhà phát triển (DX) trở nên mượt mà hơn nữa đối với các tác nhân AI.
+Agent tìm thấy component và văn bản của nó cạnh nhau, nên cần ít ngữ cảnh hơn. CLI kiểm tra các bản dịch còn thiếu, và các công cụ này cung cấp cho agent tài liệu cùng các lệnh:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
@@ -73,22 +73,24 @@ Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô h�
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch ở chế độ nền**.
+`intlayer fill` dịch nội dung còn thiếu, kể cả trong CI/CD, bằng LLM bạn chọn: bạn chỉ trả tiền cho nhà cung cấp AI của mình. Intlayer còn cung cấp **trình biên dịch** để tự động trích xuất nội dung, và Intlayer Studio dịch ở chế độ nền:
 
 - [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Hiệu suất">
 
-Việc kết nối các tệp JSON lớn với các thành phần có thể dẫn đến các vấn đề về hiệu suất và khả năng phản hồi. Intlayer tối ưu hóa việc tải nội dung của bạn tại thời điểm build.
+Các tệp JSON lớn gắn với component có thể làm chậm việc tải và re-render. Intlayer chuẩn bị nội dung lúc build.
 
 </Accordion>
 <Accordion header="Mở rộng quy mô không có nhà phát triển">
 
-Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+Người dịch và người viết nội dung sửa văn bản trong trình soạn thảo trực quan mà bạn có thể tự lưu trữ, hoặc trong Intlayer Studio. Nội dung có thể nằm trong repository, ở xa, hoặc cả hai. Họ có thể cộng tác theo thời gian thực với các thành viên khác trong nhóm.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
@@ -116,7 +118,7 @@ bunx intlayer init --interactive
 
 Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-- cài đặt các gói Intlayer phù hợp với stack của bạn
+- cài đặt gói lõi `intlayer`
 - tạo tệp cấu hình `intlayer.config.ts`
 - thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
 - đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
@@ -129,7 +131,7 @@ Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có th�
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
-Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 4.
+Nếu bạn đã chạy `init`, bước 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`. `init` không cài đặt `react-intlayer` hay `lynx-intlayer`, vì vậy hãy tiếp tục với bước 2.
 
 </Step>
 <Step number={2} title="Cài đặt các gói Intlayer">
@@ -154,7 +156,6 @@ bun add intlayer react-intlayer lynx-intlayer
 
 ### Các gói
 
-- **intlayer**
 - **intlayer**  
   Bộ công cụ i18n cốt lõi cho cấu hình, nội dung từ điển, tạo kiểu và các lệnh CLI.
 
@@ -167,7 +168,7 @@ bun add intlayer react-intlayer lynx-intlayer
 </Step>
 <Step number={3} title="Tạo cấu hình Intlayer">
 
-Trong thư mục gốc dự án của bạn (hoặc bất kỳ nơi nào thuận tiện), tạo một tệp **cấu hình Intlayer**. Nó có thể trông như sau:
+Tạo file **cấu hình Intlayer** ở thư mục gốc của dự án (hoặc nơi nào thuận tiện):
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -214,9 +215,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Thêm provider Intlayer">
 
-Để giữ đồng bộ ngôn ngữ người dùng trên toàn bộ ứng dụng của bạn, bạn cần bao bọc component gốc của bạn với component `IntlayerProvider` từ `react-intlayer`.
-
-Ngoài ra, bạn cần thêm file hàm `intlayerPolyfill` để đảm bảo Intlayer hoạt động đúng cách.
+Bọc component gốc bằng `IntlayerProvider` từ `react-intlayer` để đồng bộ locale trong toàn bộ ứng dụng, và gọi `intlayerPolyfill()` để Intlayer hoạt động trong Lynx:
 
 ```tsx fileName="src/index.tsx"
 import { root } from "@lynx-js/react";
@@ -251,7 +250,6 @@ Tạo các file **khai báo nội dung** ở bất kỳ đâu trong dự án c�
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -305,14 +303,14 @@ export default appContent;
     "title": "React",
     "subtitle": {
       "$t": {
-        "en": "trên Lynx",
+        "en": "on Lynx",
         "fr": "sur Lynx",
         "es": "en Lynx"
       }
     },
     "description": {
       "$t": {
-        "en": "Chạm vào logo và vui chơi!",
+        "en": "Tap the logo and have fun!",
         "fr": "Appuyez sur le logo et amusez-vous!",
         "es": "¡Toca el logo y diviértete!"
       }
@@ -320,7 +318,7 @@ export default appContent;
     "hint": [
       {
         "$t": {
-          "en": "Chỉnh sửa",
+          "en": "Edit",
           "fr": "Modifier",
           "es": "Editar"
         }
@@ -328,7 +326,7 @@ export default appContent;
       " src/App.tsx ",
       {
         "$t": {
-          "en": "để xem các cập nhật!",
+          "en": "to see updates!",
           "fr": "pour voir les mises à jour!",
           "es": "para ver actualizaciones!"
         }
@@ -362,7 +360,7 @@ export const App = () => {
   const { title, subtitle, description, hint } = useIntlayer("app");
 
   const onTap = useCallback(() => {
-    "chỉ nền";
+    "background only";
     setAlterLogo(!alterLogo);
   }, [alterLogo]);
 
@@ -398,7 +396,7 @@ export const App = () => {
 };
 ```
 
-> Khi sử dụng `content.someKey` trong các props dạng chuỗi (ví dụ, `title` của một nút hoặc `children` của một component `Text`), **hãy gọi `content.someKey.value`** để lấy chuỗi thực tế.
+> `<text>` hiển thị nội dung nguyên trạng. Các prop chỉ nhận chuỗi, chẳng hạn `accessibility-label`, cần `.value`, ví dụ `accessibility-label={title.value}`.
 
 </Step>
 <Step number={8} title="Thay đổi Locale của Ứng dụng" isOptional={true}>
@@ -470,9 +468,11 @@ Intlayer tạo các định nghĩa kiểu trong một thư mục ẩn (mặc đ�
 - **Tự động hoàn thành** cho các khóa trong từ điển của bạn.
 - **Kiểm tra kiểu** cảnh báo nếu bạn truy cập vào khóa không tồn tại hoặc không khớp kiểu.
 
+![Lỗi TypeScript trong home.content.ts: thiếu bản dịch en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ## Cấu hình Git
 
-Để tránh commit các file được tạo tự động bởi Intlayer, hãy thêm đoạn sau vào `.gitignore` của bạn:
+Thư mục `.intlayer` do Intlayer tạo ra, vì vậy đừng đưa nó vào Git. Thêm nó vào `.gitignore`:
 
 ```bash
 #  Bỏ qua các file được tạo bởi Intlayer
@@ -481,7 +481,7 @@ Intlayer tạo các định nghĩa kiểu trong một thư mục ẩn (mặc đ�
 
 ### Tiện ích mở rộng VS Code
 
-Để cải thiện trải nghiệm phát triển với Intlayer, bạn có thể cài đặt **Tiện ích mở rộng Intlayer cho VS Code** chính thức.
+Cài tiện ích Intlayer cho VS Code:
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -491,6 +491,8 @@ Tiện ích mở rộng này cung cấp:
 - **Phát hiện lỗi thời gian thực** cho các bản dịch bị thiếu.
 - **Xem trước nội dung dịch ngay trong dòng**.
 - **Hành động nhanh** để dễ dàng tạo và cập nhật bản dịch.
+
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, tham khảo [Tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
 

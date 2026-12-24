@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer कैसे काम करता है: आर्किटेक्चर का अवलोकन"
 description: जानें कि Intlayer आंतरिक रूप से कैसे काम करता है। समझें कि Intlayer को शक्तिशाली बनाने वाली संरचना और घटक क्या हैं।
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## अवलोकन
 
-Intlayer के पीछे मुख्य विचार यह है कि प्रति-कंपोनेंट सामग्री प्रबंधन को अपनाया जाए। तो Intlayer का विचार यह है कि आपको अपनी सामग्री को अपनी कोडबेस में कहीं भी घोषित करने की अनुमति दी जाए, जैसे कि आपके कंपोनेंट के समान डायरेक्टरी में।
+Intlayer सामग्री को प्रति-कंपोनेंट प्रबंधित करता है: आप इसे अपनी codebase में कहीं भी घोषित कर सकते हैं, जैसे उसे उपयोग करने वाले कंपोनेंट के पास।
 
 ```bash
 .
@@ -48,42 +48,39 @@ Intlayer के पीछे मुख्य विचार यह है क�
         └── index.tsx
 ```
 
-ऐसा करने के लिए, Intlayer की भूमिका आपके प्रोजेक्ट में मौजूद सभी विभिन्न प्रारूपों में आपकी `सामग्री घोषणा फ़ाइलों` को ढूंढना है, और फिर उनसे `डिक्शनरीज़` उत्पन्न करना है।
+Intlayer आपकी सभी `सामग्री घोषणा फ़ाइलें` खोजता है, चाहे उनका फ़ॉर्मेट कुछ भी हो, और उनसे `डिक्शनरी` बनाता है। यह दो चरणों में होता है:
 
-तो इसमें दो मुख्य चरण होते हैं:
-
-- निर्माण चरण
+- बिल्ड चरण
 - व्याख्या चरण
+
+![Intlayer बिल्ड प्रवाह: सामग्री फ़ाइलें .intlayer फ़ोल्डर में कंपाइल होती हैं, जिसे आपका ऐप useIntlayer से पढ़ता है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
 
 ### डिक्शनरीज़ निर्माण चरण
 
-निर्माण चरण तीन तरीकों से किया जा सकता है:
+बिल्ड तीन तरीकों से चलाया जा सकता है:
 
-- CLI का उपयोग करके `npx intlayer build` के साथ
-- [vscode एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) का उपयोग करके
-- ऐप प्लगइन्स का उपयोग करके जैसे [`vite-intlayer` पैकेज](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/exports.md), या उनके [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/next-intlayer/exports.md) के लिए समकक्ष। जब आप इन प्लगइन्स में से किसी एक का उपयोग करते हैं, तो Intlayer स्वचालित रूप से आपके डिक्शनरीज़ का निर्माण करेगा जब आप अपना एप्लिकेशन शुरू (डेव) या निर्माण (प्रोड) करेंगे।
+- CLI, `npx intlayer build` के साथ
+- [VS Code एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
+- [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/exports.md) जैसा ऐप plugin, या [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/next-intlayer/exports.md) के लिए उसका समकक्ष। यह एप्लिकेशन के शुरू (dev) या बिल्ड (prod) होने पर डिक्शनरी बनाता है।
 
 1. सामग्री फ़ाइलों की घोषणा
-   - सामग्री फ़ाइलें विभिन्न प्रारूपों में परिभाषित की जा सकती हैं, जैसे TypeScript, ECMAScript, CommonJS, या JSON।
-   - सामग्री फ़ाइलें प्रोजेक्ट में कहीं भी परिभाषित की जा सकती हैं, जो बेहतर रखरखाव और स्केलेबिलिटी की अनुमति देती हैं। सामग्री फ़ाइलों के लिए फ़ाइल एक्सटेंशन सम्मेलनों का पालन करना महत्वपूर्ण है। यह एक्सटेंशन डिफ़ॉल्ट रूप से `*.content.{js|cjs|mjs|ts|tsx|json}` है, लेकिन इसे [कॉन्फ़िगरेशन फ़ाइल](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) में संशोधित किया जा सकता है।
+   - फ़ॉर्मेट में TypeScript, JavaScript (ESM या CommonJS), JSON, YAML और Markdown शामिल हैं।
+   - फ़ाइलें प्रोजेक्ट में कहीं भी रह सकती हैं। डिफ़ॉल्ट रूप से उनका नाम `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}` होता है। [कॉन्फ़िगरेशन फ़ाइल](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) के [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बदलते हैं कि कौन सी फ़ाइलें पढ़ी जाएँ।
 
-2. `डिक्शनरीज़` का निर्माण
-   - डिक्शनरीज़ सामग्री फ़ाइलों से उत्पन्न होती हैं। डिफ़ॉल्ट रूप से, Intlayer डिक्शनरीज़ प्रोजेक्ट की `.intlayer/dictionaries` डायरेक्टरी में उत्पन्न होती हैं।
-   - ये डिक्शनरीज़ विभिन्न प्रारूपों में उत्पन्न होती हैं ताकि सभी आवश्यकताओं को पूरा किया जा सके और एप्लिकेशन के प्रदर्शन को अनुकूलित किया जा सके।
+2. `डिक्शनरी` का निर्माण
+   - डिक्शनरी सामग्री फ़ाइलों से बनती हैं, डिफ़ॉल्ट रूप से `.intlayer/dictionary` में।
+   - हर ज़रूरत पूरी करने और प्रदर्शन अनुकूलित करने के लिए वे कई फ़ॉर्मेट में बनाई जाती हैं।
 
-3. शब्दकोश प्रकार की पीढ़ी
+3. डिक्शनरी टाइप्स का निर्माण
 
-4. डिक्शनरी प्रकारों का निर्माण
-   आपके `डिक्शनरीज़` के आधार पर, Intlayer प्रकार उत्पन्न करेगा ताकि उन्हें आपके एप्लिकेशन में उपयोग किया जा सके।
+आपकी डिक्शनरी से Intlayer टाइप्स बनाता है ताकि आपका एप्लिकेशन उनका उपयोग कर सके।
 
-- डिक्शनरी प्रकार Intlayer `content declaration files` से उत्पन्न होते हैं। डिफ़ॉल्ट रूप से, Intlayer डिक्शनरी प्रकार प्रोजेक्ट की `.intlayer/types` डायरेक्टरी में उत्पन्न होते हैं।
-
-- Intlayer [मॉड्यूल वृद्धि](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) एक TypeScript सुविधा है जो आपको Intlayer के लिए अतिरिक्त प्रकार परिभाषित करने की अनुमति देती है। यह विकास अनुभव को आसान बनाता है उपलब्ध तर्कों या आवश्यक तर्कों का सुझाव देकर।
-  उत्पन्न प्रकारों में, Intlayer डिक्शनरी प्रकार या यहां तक कि भाषा कॉन्फ़िगरेशन प्रकार `types/intlayer.d.ts` फ़ाइल में जोड़े जाते हैं, और अन्य पैकेजों द्वारा उपयोग किए जाते हैं। ऐसा करने के लिए, यह आवश्यक है कि `tsconfig.json` फ़ाइल को प्रोजेक्ट की `types` डायरेक्टरी को शामिल करने के लिए कॉन्फ़िगर किया गया हो।
+- टाइप्स आपकी `सामग्री घोषणा फ़ाइलों` से आते हैं और डिफ़ॉल्ट रूप से `.intlayer/types` में लिखे जाते हैं।
+- TypeScript की [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) सुविधा से Intlayer अपने टाइप्स का विस्तार करता है, इसलिए आपका एडिटर उपलब्ध और आवश्यक आर्गुमेंट सुझाता है। डिक्शनरी टाइप्स और भाषा कॉन्फ़िगरेशन टाइप्स `types/intlayer.d.ts` में जाते हैं, जिसे अन्य पैकेज उपयोग करते हैं। आपकी `tsconfig.json` में `.intlayer/types` डायरेक्टरी शामिल होनी चाहिए।
 
 ### डिक्शनरीज़ की व्याख्या चरण
 
-Intlayer का उपयोग करके, आप अपने एप्लिकेशन में `useIntlayer` हुक का उपयोग करके अपनी सामग्री तक पहुंच सकते हैं।
+अपने एप्लिकेशन में `useIntlayer` हुक से सामग्री पढ़ें।
 
 ```tsx
 const MyComponent = () => {
@@ -92,60 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-यह हुक आपके लिए लोकेल का पता लगाने का प्रबंधन करेगा और वर्तमान लोकेल के लिए सामग्री लौटाएगा। इस हुक का उपयोग करके, आप मार्कडाउन की व्याख्या कर सकते हैं, बहुवचन प्रबंधन कर सकते हैं, और भी बहुत कुछ।
+हुक लोकेल पहचानता है और उसकी सामग्री लौटाता है। यह markdown की व्याख्या, बहुवचन का प्रबंधन और बहुत कुछ भी करता है।
 
-> Intlayer की सभी विशेषताओं को देखने के लिए, आप [डिक्शनरी दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) पढ़ सकते हैं।
+> Intlayer की सभी विशेषताओं के लिए [डिक्शनरी दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) पढ़ें।
 
 - [डिक्शनरी दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 ## दूरस्थ सामग्री
 
-Intlayer आपको सामग्री को स्थानीय रूप से घोषित करने और फिर उन्हें Studio में निर्यात करने की अनुमति देता है ताकि आपकी गैर-तकनीकी टीम द्वारा इसे संपादित किया जा सके।
+आप सामग्री को स्थानीय रूप से घोषित कर सकते हैं, फिर उसे Studio में निर्यात कर सकते हैं ताकि आपकी गैर-तकनीकी टीम उसे संपादित कर सके।
 
-इसलिए आप Studio से सामग्री को अपनी एप्लिकेशन में पुश और पुल कर सकेंगे, जैसे कि आप अपने कोड के लिए Git के साथ करते हैं।
+जैसे कोड के लिए Git उपयोग करते हैं, वैसे ही आप Studio और एप्लिकेशन के बीच सामग्री push और pull करते हैं।
 
-Studio का उपयोग करके बाहरी डिक्शनरीज़ के लिए, Intlayer एक बुनियादी फ़ेच ऑपरेशन करता है ताकि दूरस्थ डिक्शनरीज़ को पुनः प्राप्त किया जा सके और उन्हें आपकी स्थानीय डिक्शनरीज़ के साथ मर्ज किया जा सके। यदि आपके प्रोजेक्ट पर कॉन्फ़िगर किया गया है, तो Intlayer स्वचालित रूप से एप्लिकेशन शुरू होने (डेव) / निर्माण (प्रोड) के समय Studio से सामग्री प्राप्त करने का प्रबंधन करेगा।
+Studio में रखी डिक्शनरी के लिए Intlayer दूरस्थ डिक्शनरी लाता है और उन्हें आपकी स्थानीय डिक्शनरी के साथ मर्ज करता है। यदि प्रोजेक्ट इसके लिए कॉन्फ़िगर है, तो यह एप्लिकेशन के शुरू (dev) या बिल्ड (prod) होने पर होता है।
 
 ## दृश्य संपादक
 
-Intlayer एक दृश्य संपादक भी प्रदान करता है जो आपको अपनी सामग्री को दृश्य तरीके से संपादित करने की अनुमति देता है। यह [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) बाहरी `intlayer-editor` पैकेज में उपलब्ध है।
+अलग `intlayer-editor` पैकेज में मिलने वाला [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) आपको सामग्री दृश्य रूप से संपादित करने देता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 
 ![विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- सर्वर एक सरल Express एप्लीकेशन है जो क्लाइंट से अनुरोधों को सुनता है और आपकी एप्लीकेशन की सामग्री, जैसे `dictionaries` और कॉन्फ़िगरेशन को प्राप्त करता है ताकि इसे क्लाइंट साइड पर सुलभ बनाया जा सके।
-- दूसरी ओर, क्लाइंट एक React एप्लीकेशन है जिसका उपयोग विजुअल इंटरफेस का उपयोग करके आपकी सामग्री के साथ इंटरैक्ट करने के लिए किया जाता है।
+- सर्वर एक Fastify एप्लिकेशन है। यह क्लाइंट के अनुरोधों का उत्तर देता है और आपके एप्लिकेशन की सामग्री (`dictionaries`, कॉन्फ़िगरेशन) को क्लाइंट साइड पर उपलब्ध कराता है।
+- क्लाइंट एक Preact एप्लिकेशन है जिससे आप दृश्य इंटरफ़ेस में अपनी सामग्री के साथ काम करते हैं।
 
-- सर्वर एक सरल Express एप्लिकेशन है जो क्लाइंट से अनुरोध सुनता है और आपकी एप्लिकेशन की सामग्री, जैसे कि `dictionaries` और कॉन्फ़िगरेशन, को पुनः प्राप्त करता है ताकि इसे क्लाइंट साइड पर सुलभ बनाया जा सके।
-- दूसरी ओर, क्लाइंट एक React एप्लिकेशन है जिसका उपयोग दृश्य इंटरफ़ेस के माध्यम से आपकी सामग्री के साथ इंटरैक्ट करने के लिए किया जाता है।
-  जब आप `useIntlayer` का उपयोग करके अपनी सामग्री को कॉल करते हैं और संपादक सक्षम होता है, तो यह स्वचालित रूप से आपकी स्ट्रिंग्स को `IntlayerNode` नामक एक Proxy ऑब्जेक्ट के साथ लपेट देता है। यह नोड `window.postMessage` का उपयोग करता है ताकि एक रैप्ड iframe के साथ संवाद किया जा सके जिसमें विज़ुअल एडिटर इंटरफ़ेस होता है।  
-  संपादक की ओर, संपादक इन संदेशों को सुनता है और आपकी सामग्री के साथ वास्तविक इंटरैक्शन का अनुकरण करता है, जिससे आप सीधे अपने एप्लिकेशन के संदर्भ में टेक्स्ट संपादित कर सकते हैं।
+एडिटर सक्षम होने पर `useIntlayer` हर स्ट्रिंग को `IntlayerNode` में लपेटता है। यह `window.postMessage` से विज़ुअल एडिटर के साथ संवाद करता है, जो आपके एप्लिकेशन को iframe में दिखाता है। एडिटर इन संदेशों को सुनता है और सामग्री के साथ वास्तविक इंटरैक्शन का अनुकरण करता है, इसलिए आप अपने एप्लिकेशन के संदर्भ में टेक्स्ट संपादित करते हैं।
 
 ## ऐप निर्माण अनुकूलन
 
-आपके एप्लिकेशन के बंडल आकार को अनुकूलित करने के लिए, Intlayer दो प्लगइन्स प्रदान करता है: `@intlayer/babel` और `@intlayer/swc` प्लगइन्स।  
-Babel और SWC प्लगइन्स आपके एप्लिकेशन के Abstract Syntax Tree (AST) का विश्लेषण करके Intlayer फ़ंक्शंस के कॉल्स को अनुकूलित कोड से बदलते हैं। यह प्रक्रिया उत्पादन में आपके अंतिम बंडल को हल्का बनाती है क्योंकि यह सुनिश्चित करती है कि केवल वे डिक्शनरीज़ आयात हों जो वास्तव में उपयोग की जा रही हैं, चंकिंग को अनुकूलित करती है और बंडल का आकार कम करती है।
+दो plugin आपके bundle का आकार घटाते हैं: `@intlayer/babel` और `@intlayer/swc`।
 
-Babel और SWC plugins आपके एप्लिकेशन के Abstract Syntax Tree (AST) का विश्लेषण करके Intlayer फ़ंक्शन की कॉल को अनुकूलित कोड से बदलते हैं। यह प्रक्रिया आपके अंतिम bundle को production में हल्का करती है, यह सुनिश्चित करके कि केवल वे dictionaries import की जाती हैं जो वास्तव में उपयोग की जाती हैं, chunking को अनुकूलित करती हैं और bundle size को कम करती हैं।
+वे आपके एप्लिकेशन के Abstract Syntax Tree (AST) का विश्लेषण करते हैं और Intlayer फ़ंक्शन कॉल को अनुकूलित कोड से बदलते हैं। तब प्रोडक्शन bundle केवल उपयोग होने वाली डिक्शनरी आयात करते हैं, बेहतर chunking के साथ।
 
-डेवलपमेंट मोड में, Intlayer डिक्शनरीज़ के लिए केंद्रीकृत स्थिर आयात का उपयोग करता है ताकि विकास अनुभव को सरल बनाया जा सके।
+डेवलपमेंट में Intlayer डिक्शनरी को एक केंद्रीय जगह से स्थिर रूप से आयात करता है, जिससे डेवलपर अनुभव सरल रहता है।
 
-[कॉन्फ़िगरेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) में `importMode = "dynamic"` विकल्प को सक्रिय करके, Intlayer डिक्शनरीज़ को लोड करने के लिए डायनेमिक आयात का उपयोग करेगा। यह विकल्प डिफ़ॉल्ट रूप से अक्षम है ताकि एप्लिकेशन को रेंडर करते समय असिंक्रोनस प्रोसेसिंग से बचा जा सके।
+डिक्शनरी को डायनामिक import से लोड करने के लिए अपनी [कॉन्फ़िगरेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) के `dictionary` सेक्शन में `importMode = "dynamic"` सेट करें। रेंडरिंग के दौरान async प्रोसेसिंग से बचने के लिए यह डिफ़ॉल्ट रूप से बंद है।
 
 - [कॉन्फ़िगरेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
-> `@intlayer/babel` डिफ़ॉल्ट रूप से `vite-intlayer` पैकेज पर उपलब्ध है,
+> `@intlayer/babel` `vite-intlayer` में डिफ़ॉल्ट रूप से उपलब्ध है।
 
-> `@intlayer/swc` डिफ़ॉल्ट रूप से `next-intlayer` पैकेज पर स्थापित नहीं है क्योंकि SWC प्लगइन्स अभी भी Next.js पर प्रयोगात्मक हैं।
+> `@intlayer/swc` `next-intlayer` के साथ डिफ़ॉल्ट रूप से इंस्टॉल नहीं होता, क्योंकि Next.js पर SWC plugin अभी प्रयोगात्मक हैं।
 
-अपने एप्लिकेशन के निर्माण को कॉन्फ़िगर करने का तरीका देखने के लिए, आप [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) पढ़ सकते हैं।
+बिल्ड कॉन्फ़िगर करने के लिए [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 ## पैकेज
 
-Intlayer कई पैकेजों से बना है, जिनमें से प्रत्येक का अनुवाद प्रक्रिया में एक विशिष्ट भूमिका है। यहां इस पैकेज की संरचना का एक ग्राफिकल प्रतिनिधित्व है:
+Intlayer कई पैकेजों से बना है, हर एक की अनुवाद प्रक्रिया में अपनी भूमिका है। इन पैकेजों का चित्रात्मक निरूपण:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -447,12 +440,11 @@ Intlayer कई पैकेजों से बना है, जिनमे�
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-`intlayer-editor` पैकेज का उपयोग विज़ुअल एडिटर का उपयोग करने की अनुमति देने के लिए किया जाता है। यह पैकेज, वैकल्पिक, एप्लिकेशनों में इंस्टॉल किया जा सकता है और इसे `react-intlayer` पैकेज द्वारा उपयोग किया जाएगा।  
-यह दो भागों में विभाजित है: सर्वर और क्लाइंट।
+वैकल्पिक `intlayer-editor` पैकेज विज़ुअल एडिटर सक्षम करता है, जैसे `react-intlayer` के साथ। इसके दो भाग हैं: सर्वर और क्लाइंट।
 
-क्लाइंट में UI तत्व शामिल हैं जो `react-intlayer` द्वारा उपयोग किए जाएंगे।
+क्लाइंट एडिटर का इंटरफ़ेस है, जिससे आपका एप्लिकेशन जुड़ता है।
 
-सर्वर, जो Express पर आधारित है, विज़ुअल एडिटर अनुरोधों को प्राप्त करने और सामग्री फ़ाइलों को प्रबंधित या संशोधित करने के लिए उपयोग किया जाता है।
+Fastify पर बना सर्वर एडिटर के अनुरोध प्राप्त करता है और सामग्री फ़ाइलों का प्रबंधन या संशोधन करता है।
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -538,8 +530,9 @@ Plugins dictionary build में hook करते हैं। JSON या PO
 </Question>
 <Question title="क्या मैं अपनी मौजूदा JSON translation files को रख सकता हूं?">
 
-हाँ। [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपकी `/messages/{locale}/{namespace}.json` फ़ाइलों को सत्य का स्रोत बनाए रखता है और दोनों दिशाओं में उनसे Intlayer dictionaries बनाता है। [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) gettext catalogs के लिए भी ऐसा ही करता है, और [per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) आपको locales को एक फ़ाइल में समूहीकृत करने के बजाय भाषा के अनुसार content को विभाजित करने देते हैं।
+हाँ। उन्हें [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) से घोषित करें, और आपकी `/messages/{locale}/{namespace}.json` फ़ाइलें ही सत्य का स्रोत बनी रहती हैं। [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) और gettext कैटलॉग के लिए [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) अब भी काम करते हैं, पर v10 में deprecated हैं। [प्रति-लोकेल फ़ाइलें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) आपको सभी लोकेल एक फ़ाइल में रखने के बजाय सामग्री को भाषा के अनुसार बाँटने देती हैं।
 
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
 - [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)
 - [per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md)
@@ -574,7 +567,7 @@ Plugins dictionary build में hook करते हैं। JSON या PO
 </Question>
 <Question title="सक्रिय लोकेल कैसे निर्धारित किया जाता है?">
 
-`routing.storage` में सूचीबद्ध स्रोतों से, क्रम में: URL उपसर्ग जब `routing.mode` उसका उपयोग करता है, फिर कुकी, फिर `Accept-Language` हेडर, और फिर आपकी डिफ़ॉल्ट लोकेल। उपयोगकर्ता द्वारा स्पष्ट रूप से चुनी गई लोकेल सहेज ली जाती है, इसलिए वह अगली विज़िट में भी बनी रहती है। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+सबसे पहले URL उपसर्ग आता है, जब `routing.mode` उसका उपयोग करता है। फिर `routing.storage` स्रोतों में सहेजी गई लोकेल (डिफ़ॉल्ट रूप से कुकी), फिर `Accept-Language` हेडर, और अंत में आपकी डिफ़ॉल्ट लोकेल। उपयोगकर्ता द्वारा स्पष्ट रूप से चुनी गई लोकेल सहेज ली जाती है, इसलिए वह अगली विज़िट में भी बनी रहती है। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 

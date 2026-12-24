@@ -52,12 +52,12 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור Preact">
 
-Intlayer מותאם לפעול בצורה מושלמת עם Preact על ידי הצעת **תיחום תוכן ברמת הרכיב**, **תרגומים בטעינה עצלה (lazy-loaded)**, וכל התכונות הנדרשות להרחבת הבינאום (i18n).
+Intlayer נבנה עבור Preact: **תוכן ברמת הקומפוננטה**, **תרגומים בטעינה עצלה (lazy-loading)** וכל מה שצריך כדי להרחיב את הבינאום (i18n).
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייע **להפחית את גודל החבילה והדפים שלכם בעד 50%**.
+טענו רק את התוכן שהעמוד צריך, ולא קובצי JSON ענקיים.
 
 </Accordion>
 <Accordion header="תחזוקתיות (Maintainability)">
@@ -67,7 +67,7 @@ Intlayer מותאם לפעול בצורה מושלמת עם Preact על ידי �
 </Accordion>
 <Accordion header="סוכני בינה מלאכותית (AI Agents)">
 
-הצבת תוכן בסמיכות לקוד (co-locating) **מפחיתה את ההקשר (context) הנדרש** על ידי מודלי שפה גדולים (LLMs).‏ Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+תוכן שנמצא ליד הקומפוננטות **מצמצם את ההקשר** שמודלי שפה גדולים (LLM) צריכים. Intlayer מספק גם כלים לסוכני AI: ‏**CLI** לאיתור תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -88,7 +88,7 @@ Intlayer מותאם לפעול בצורה מושלמת עם Preact על ידי �
 </Accordion>
 <Accordion header="סקלביליות עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן מקומית ו/או מרחוק.
+מתרגמים, קופירייטרים וחברי צוות יכולים לנהל את התוכן הרב-לשוני ב**זמן אמת** בעזרת **[העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)**. אפשר לאחסן את התוכן מקומית, מרחוק או גם וגם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -218,8 +218,12 @@ bun add vite-intlayer --dev
 │   ├── app.css
 │   ├── app.tsx                       # רכיב האפליקציה הראשי של Preact
 │   ├── components
-│   │   ├── LocaleSwitcher.content.ts
+│   │   ├── Link.tsx
+│   │   ├── LocaleRouter.tsx
 │   │   └── LocaleSwitcher.tsx
+│   ├── hooks
+│   │   ├── useI18nHTMLAttributes.tsx
+│   │   └── useLocalizedLocation.ts
 │   ├── main.tsx                      # נקודת כניסה עם IntlayerProvider
 │   └── vite-env.d.ts
 ├── index.html
@@ -395,7 +399,7 @@ export default appContent;
       "$t": {
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",
-        "es": "Haga clic en los logotipos de Vite et Preact para obtener más información",
+        "es": "Haga clic en los logotipos de Vite y Preact para obtener más información",
         "he": "לחצו על סמלי הלוגו של Vite ו-Preact כדי ללמוד עוד"
       }
     }
@@ -450,12 +454,6 @@ const AppContent: FunctionalComponent = () => {
         </button>
         <p>{content.edit}</p>
       </div>
-      {/* תוכן Markdown */}
-      <div>{content.myMarkdownContent}</div>
-
-      {/* תוכן HTML */}
-      <div>{content.myHtmlContent}</div>
-
       <p class="read-the-docs">{content.readTheDocs}</p>
     </>
   );
@@ -546,7 +544,7 @@ export default LocaleSwitcher;
 - https://example.com/fr/about
 ```
 
-> כברירת מחדל, הנתיבים אינם כוללים קידומת עבור שפת ברירת המחדל. אם ברצונכם להוסיף קידומת גם לשפת ברירת המחדל, תוכלו להגדיר את האפשרות `routing.mode` ל-`"prefix-all"` בהגדרות שלכם. ראו את [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) למידע נוסף.
+> כברירת מחדל, ל-locale ברירת המחדל אין קידומת. כדי להוסיף קידומת גם לו, הגדירו `routing.mode` ל-`'prefix-all'` בתצורה. למידע נוסף ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -600,11 +598,11 @@ const App: FunctionalComponent = () => (
 export default App;
 ```
 
-במקביל, תוכלו גם להשתמש ב-`intlayerProxy` כדי להוסיף ניתוב צד-שרת לאפליקציה שלכם. תוסף זה יזהה אוטומטית את השפה הנוכחית על סמך כתובת ה-URL ויגדיר את קובץ ה-cookie המתאים של השפה. אם לא צוינה שפה, התוסף יקבע את השפה המתאימה ביותר על סמך העדפות השפה של הדפדפן של המשתמש. אם לא זוהתה שפה, הוא יפנה לשפת ברירת המחדל.
+`intlayerProxy` מוסיף ניתוב בצד השרת: הוא מזהה את ה-locale מה-URL ומגדיר את cookie ה-locale. אם אין locale ב-URL, הוא בוחר לפי העדפות השפה של הדפדפן, ואחרת מפנה ל-locale ברירת המחדל.
 
 > שימו לב שכדי להשתמש ב-`intlayerProxy` בייצור, עליכם להעביר את החבילה `vite-intlayer` מ-`devDependencies` ל-`dependencies`.
 
-> החל מ-Intlayer גרסה 9, `intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל באמצעות האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר עבור תאימות לאחור ולהגדרות הדורשות שליטה בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לבטל זאת. ראו את [הערות השחרור של גרסה 9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> מאז Intlayer v9, ‏`intlayer()` כולל את `intlayerProxy()`, שנשלט על ידי `routing.enableProxy`. כשלא מגדירים אותו (ברירת המחדל), הוא פועל במצב auto: בשרתי dev ו-preview הניתוב נקבע לפי ה-URL, ובפרודקשן הוא מתנהג כמו `true`. הגדירו `false` כדי לבטל. רישום נפרד של ה-proxy הוא אופציונלי, לתאימות לאחור ולסדר הפלאגינים. הדוגמה למטה רק מעבירה לו אפשרויות, כדי לדלג על נתיבי `/api`. ראו את [הערות הגרסה של v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
 
 - [הערות השחרור של גרסה 9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 
@@ -675,11 +673,11 @@ const LocaleSwitcher: FunctionalComponent = () => {
               {/* שפה - למשל FR */}
               {localeItem}
             </span>
-            <span>
+            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
               {/* השפה בשפת המקור שלה - למשל Français */}
               {getLocaleName(localeItem, localeItem)}
             </span>
-            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
+            <span>
               {/* השפה בשפה הנוכחית - למשל Francés כאשר השפה הנוכחית מוגדרת ל-Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
@@ -712,13 +710,11 @@ export default LocaleSwitcher;
 </Step>
 <Step number={10} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>
 
-כאשר האפליקציה שלכם תומכת במספר שפות, חיוני לעדכן את המאפיינים `lang` ו-`dir` של תגית `<html>` כדי שיתאימו לשפה הנוכחית. פעולה זו מבטיחה:
+כשיש כמה שפות, המאפיינים `lang` ו-`dir` של תגית `<html>` חייבים להתאים ל-locale הנוכחי:
 
-- **נגישות**: קוראי מסך וטכנולוגיות מסייעות מסתמכים על המאפיין `lang` הנכון כדי להגות ולפרש את התוכן במדויק.
-- **רינדור טקסט**: המאפיין `dir` (כיוון) מבטיח שהטקסט ירונדר בסדר הנכון (למשל משמאל לימין עבור אנגלית, ומימין לשמאל עבור ערבית או עברית), דבר החיוני לקריאות.
-- **SEO**: מנועי חיפוש משתמשים במאפיין `lang` כדי לקבוע את שפת הדף שלכם, מה שמסייע בהגשת התוכן המותאם הנכון בתוצאות החיפוש.
-
-על ידי עדכון דינמי של מאפיינים אלה כאשר השפה משתנה, אתם מבטיחים חוויה עקבית ונגישה למשתמשים בכל השפות הנתמכות.
+- **נגישות**: קוראי מסך מסתמכים על `lang` כדי להגות את התוכן נכון.
+- **הצגת טקסט**: `dir` קובע את כיוון הקריאה (משמאל לימין באנגלית, מימין לשמאל בערבית או בעברית).
+- **SEO**: מנועי חיפוש משתמשים ב-`lang` כדי להציג בתוצאות את העמוד המקומי הנכון.
 
 #### מימוש ה-Hook
 
@@ -778,9 +774,9 @@ export default App;
 
 על ידי יישום שינויים אלה, האפליקציה שלכם תבצע:
 
-- הבטחה שמאפיין ה**שפה** (`lang`) משקף במדויק את השפה הנוכחית, דבר החשוב ל-SEO ולהתנהגות הדפדפן.
-- התאמת **כיוון הטקסט** (`dir`) בהתאם לשפה, שיפור הקריאות וחוויית השימוש עבור שפות בעלות כיווני קריאה שונים.
-- מתן חוויה **נגישה** יותר, שכן טכנולוגיות מסייעות תלויות במאפיינים אלה כדי לפעול באופן מיטבי.
+- שומר על מאפיין **השפה** (`lang`) מסונכרן עם ה-locale, לטובת SEO והתנהגות הדפדפן.
+- מתאים את **כיוון הטקסט** (`dir`) לכיוון הקריאה של ה-locale.
+- נשאר **נגיש**, כי טכנולוגיות מסייעות תלויות במאפיינים האלה.
 
 </Step>
 <Step number={11} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
@@ -984,10 +980,12 @@ bun x intlayer extract
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
 import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
+    preact(),
     intlayer(),
     intlayerCompiler(), // הוספת תוסף הקומפיילר
   ],
@@ -1029,7 +1027,7 @@ Intlayer כולל מעצבים כגון `generateSitemap` ו-`getMultilingualUrl
 
 מחולל מפת האתר של Intlayer מכבד את הגדרות השפה שלכם וכולל את המטא-נתונים המקובלים עבור סורקים.
 
-> מפת האתר שנוצרת תומכת ב-namespace של `xhtml:link` (הרחבות XML של hreflang). בניגוד למחוללים בסיסיים שפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל גרסה מותאמת שפה של כל דף (לדוגמה `/about`, `/fr/about` או `/about?lang=fr`, בהתאם למצב הניתוב שלכם), מה שעוזר למנועי חיפוש לקשר בין כתובות URL מותאמות לשפה.
+> מפת האתר שנוצרת תומכת ב-namespace של `xhtml:link` (הרחבות XML של hreflang). בניגוד למחוללים בסיסיים שפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל גרסה מותאמת שפה של כל דף (לדוגמה `/about`, `/fr/about` או `/about?locale=fr`, בהתאם למצב הניתוב שלכם), מה שעוזר למנועי חיפוש לקשר בין כתובות URL מותאמות לשפה.
 
 #### Robots.txt
 
@@ -1056,7 +1054,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1070,7 +1068,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1099,7 +1097,7 @@ console.log("SEO files generated successfully.");
 
 ### הגדרת TypeScript
 
-Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeScript ולהפוך את בסיס הקוד שלכם לחזק יותר.
+Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי ליהנות מיתרונות TypeScript ולהפוך את בסיס הקוד שלכם לחזק יותר.
 
 <Columns>
   <Column>
@@ -1158,6 +1156,8 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 - **תצוגה מקדימה מוטמעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון פשוטים של תרגומים.
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 לפרטים נוספים על אופן השימוש בתוסף, עיינו ב-[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
@@ -1169,6 +1169,8 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## שאלות נפוצות
 
 <FAQ>
@@ -1179,9 +1181,9 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 
 - **`preact-i18n`**: ספרייה קטנה ייעודית ל-Preact עם מילון JSON.
 - **`react-i18next`** באמצעות `preact/compat`: בוגר, אך מושך את שכבת התאימות של React לתוך החבילה שלכם.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומקומפל על ידי תוסף Vite בזמן הבנייה, בעל טיפוסיות מלאה, עם תרגום באמצעות AI, עורך חזותי ו-Intlayer Studio.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)), מקומפל על ידי תוסף Vite בזמן הבנייה, בעל טיפוסיות מלאה, עם תרגום ב-AI, עורך חזותי ו-Intlayer Studio.
 
-היתרון הייחודי ל-Vite הוא שתרגומים מפוענחים ועוברים tree-shaking בזמן ההידור במקום להיטען כ-JSON בזמן ריצה, כך שדף שולח רק את הרשומות שהוא מרנדר. ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
+ב-Vite, ‏Intlayer משתלב ב-build: התרגומים נפתרים ועוברים tree shaking בזמן הקומפילציה, במקום להיטען כ-JSON בזמן ריצה. ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [ה-benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
 - [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md)
 - [מבחן ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md)
@@ -1189,7 +1191,7 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 </Question>
 <Question title="כמה משקל מוסיף i18n לגודל החבילה (bundle size) של Preact שלי?">
 
-הרבה פחות מהגדרה המבוססת על namespaces, מכיוון שדף לעולם אינו מוריד קטלוג שהוא אינו מרנדר. הקומפיילר בזמן הבנייה מחליף קריאות `useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן בשימוש מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל החבילה והדף בעד 50%. ראו [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
+הרבה פחות מאשר בהגדרה מבוססת namespaces: עמוד לעולם לא מוריד קטלוג שהוא לא מרנדר. בזמן ה-build, קריאות `useIntlayer` מחוברות למילונים שהקומפוננטה משתמשת בהם, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) יכולים לפצל אותם לפי locale. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [ה-benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -1221,7 +1223,7 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 
 - [קומפיילר Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 
-ישנן שתי מגבלות שכדאי להכיר לפני הפעלת הקומפיילר. הוא פועל באמצעות ניתוח סטטי, כך שמחרוזות שקיימות רק בזמן ריצה, כגון קודי שגיאה מ-API או שדות CMS, נשארות מחוץ להישג ידו. כמו כן, עליו להבדיל בין טקסט המוצג למשתמש לבין לוגיקת אפליקציה כגון `className="active"` או קוד סטטוס, מה שמצריך מעט הערות בבסיס קוד גדול. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת משתיהן על ידי השארתכם בתהליך הבקרה.
+לקומפיילר יש שתי מגבלות. הוא מסתמך על ניתוח סטטי, ולכן סטרינגים שקיימים רק בזמן ריצה (קודי שגיאה של API, שדות CMS) מחוץ להישג ידו. ו-codebase גדול דורש כמה אנוטציות כדי להבדיל בין טקסט שמוצג למשתמש לבין לוגיקה כמו `className="active"` או קוד סטטוס. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת משתיהן כי אתם נשארים בשליטה.
 
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
@@ -1244,7 +1246,7 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 </Question>
 <Question title="האם Intlayer עובד עם שרת הפיתוח של Vite ו-hot reload?">
 
-כן. תוסף ה-Vite `intlayer()` צופה בקובצי ה-`.content.ts` שלכם ובונה מחדש את המילונים המושפעים בעת שמירה, כך ששינויים מופיעים ללא צורך בהפעלה מחדש של שרת הפיתוח, והטיפוסים המיוצרים נוצרים מחדש באותו הזמן כך שההשלמה האוטומטית נשארת מסונכרנת.
+כן. פלאגין ה-Vite‏ `intlayer()` עוקב אחרי קובצי `.content.ts` ובונה מחדש את המילונים והטיפוסים שלהם בשמירה, בלי להפעיל מחדש את שרת הפיתוח.
 
 </Question>
 <Question title="כיצד להגדיר ניתוב מותאם לשפה?">
@@ -1285,7 +1287,7 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 </Question>
 <Question title="כיצד מתרגמים יכולים לערוך את התוכן מבלי לגעת בקוד?">
 
-באמצעות [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), הפועל על גבי התשתית שלכם ומאפשר לכל אחד לערוך טקסט ישירות על גבי האפליקציה הפועלת, או [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), המוציא את התוכן החוצה כך שיוכל להשתנות ללא פריסה מחדש (deployment).
+באמצעות [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי, המאפשר לכל אדם לערוך טקסט במקום באפליקציה הפועלת, או באמצעות [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) עבור תוכן שצריך להשתנות ללא פריסה מחדש.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)

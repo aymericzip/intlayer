@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "i18n Create React App: hướng dẫn dịch đầy đủ"
-description: "Thiết lập Intlayer trong dự án Create React App: nội dung có kiểu cạnh component, bộ chuyển ngôn ngữ và bản dịch được tải theo locale."
+description: "Thiết lập Intlayer trong dự án Create React App: nội dung có kiểu cạnh component, bộ chuyển ngôn ngữ và route theo ngôn ngữ."
 keywords:
   - Quốc tế hóa
   - Tài liệu
@@ -48,19 +48,19 @@ author: aymericzip
 
 Xem [Application Template](https://github.com/aymericzip/intlayer-react-cra-template) trên GitHub.
 
-## Intlayer là gì?
+## Tại sao Intlayer thay thế các lựa chọn thay thế?
 
-So với các giải pháp chính như `react-i18next` hoặc `i18next`, Intlayer là một giải pháp đi kèm với các tối ưu hóa tích hợp như:
+So với các giải pháp chính như `react-i18next` hay `i18next`, Intlayer là giải pháp đi kèm với các tính năng tối ưu hóa tích hợp như:
 
 <AccordionGroup>
 <Accordion header="Hỗ trợ đầy đủ React">
 
-**Intlayer** là một thư viện quốc tế hóa (i18n) mã nguồn mở, sáng tạo, được thiết kế để đơn giản hóa việc hỗ trợ đa ngôn ngữ trong các ứng dụng web hiện đại.
+Intlayer được xây dựng cho React, với **nội dung phạm vi theo từng component**, **bản dịch được lazy load** và mọi thứ cần thiết để mở rộng quốc tế hóa (i18n).
 
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Đặt nội dung theo từng component thay vì tải các tệp JSON lớn. Với `react-scripts-intlayer`, mọi từ điển vẫn nằm trong bundle: để chỉ tải những gì một trang cần, bạn phải dùng các [plugin tối ưu build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md).
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
@@ -70,7 +70,7 @@ Xác định phạm vi nội dung ứng dụng của bạn **tạo điều kiệ
 </Accordion>
 <Accordion header="Đại lý AI">
 
-Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô hình ngôn ngữ lớn (LLM). Intlayer cũng đi kèm một bộ công cụ, chẳng hạn như **CLI** để kiểm tra các bản dịch bị thiếu,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**, để giúp trải nghiệm của nhà phát triển (DX) trở nên mượt mà hơn nữa đối với các tác nhân AI.
+Đặt nội dung cạnh component giúp **giảm ngữ cảnh** mà các mô hình ngôn ngữ lớn (LLM) cần. Intlayer còn cung cấp công cụ cho AI agent: **CLI** để kiểm tra bản dịch còn thiếu, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
@@ -91,7 +91,7 @@ Việc kết nối các tệp JSON lớn với các thành phần có thể dẫ
 </Accordion>
 <Accordion header="Mở rộng quy mô không có nhà phát triển">
 
-Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+Dịch giả, người viết nội dung và đồng đội có thể quản lý nội dung đa ngôn ngữ theo **thời gian thực** bằng **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) self-hosted** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)**. Nội dung có thể lưu cục bộ, từ xa hoặc cả hai.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -137,7 +137,7 @@ Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có th�
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
-Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 4.
+Nếu bạn đã chạy `init`, bước 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`. `init` không thêm `react-scripts-intlayer`: hãy cài đặt nó (bước 2), sau đó tiếp tục với bước 4.
 
 </Step>
 <Step number={2} title="Cài đặt các gói Intlayer">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="Tích hợp Intlayer vào Cấu hình CRA của Bạn">
 
-Thay đổi các script của bạn để sử dụng react-intlayer
+Thay đổi các script của bạn để sử dụng `react-scripts-intlayer`:
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ Thay đổi các script của bạn để sử dụng react-intlayer
   },
 ```
 
-> Các script `react-scripts-intlayer` dựa trên [CRACO](https://craco.js.org/). Bạn cũng có thể tự thiết lập dựa trên plugin craco của intlayer. [Xem ví dụ tại đây](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> Các script `react-scripts-intlayer` dựa trên [CRACO](https://craco.js.org/). Bạn cũng có thể tự thiết lập dựa trên plugin craco của intlayer. [Xem ví dụ tại đây](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="Khai báo Nội dung của Bạn">
@@ -229,7 +229,7 @@ const appContent = {
     getStarted: t<ReactNode>({
       en: (
         <>
-          Chỉnh sửa <code>src/App.tsx</code> và lưu để tải lại
+          Edit <code>src/App.tsx</code> and save to reload
         </>
       ),
       fr: (
@@ -239,14 +239,14 @@ const appContent = {
       ),
       es: (
         <>
-          Chỉnh sửa <code>src/App.tsx</code> và lưu để tải lại
+          Edita <code>src/App.tsx</code> y guarda para recargar
         </>
       ),
     }),
     reactLink: {
       href: "https://reactjs.org",
       content: t({
-        en: "Học React",
+        en: "Learn React",
         fr: "Apprendre React",
         es: "Aprender React",
       }),
@@ -330,7 +330,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Change Language to English
     </button>
   );
@@ -353,7 +353,7 @@ Ví dụ:
 - https://example.com/fr/about
 ```
 
-> Theo mặc định, các đường dẫn không được thêm tiền tố cho locale mặc định. Nếu bạn muốn thêm tiền tố cho locale mặc định, bạn có thể đặt tùy chọn `routing.mode` thành `'prefix-all'` trong cấu hình của bạn. Xem thêm trong [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để biết thêm thông tin.
+> Mặc định, locale mặc định không có tiền tố. Để thêm tiền tố cho cả nó, hãy đặt `routing.mode` thành `'prefix-all'` trong cấu hình. Xem [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để biết thêm.
 
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
@@ -368,7 +368,6 @@ import {
   locales,
 } from "intlayer"; // Các hàm tiện ích và kiểu from 'intlayer'
 import { routing } from "@intlayer/config/built";
-// Các hàm tiện ích và kiểu từ 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Kiểu React cho các functional component và props
 import { IntlayerProvider } from "react-intlayer"; // Provider cho ngữ cảnh quốc tế hóa
 import {
@@ -409,7 +408,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // Chuyển hướng đến locale mặc định với đường dẫn đã cập nhật
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // Thay thế mục lịch sử hiện tại bằng mục mới
         />
       );
@@ -543,11 +542,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Ngôn ngữ trong chính ngôn ngữ đó - ví dụ: Français */}
+              {/* Ngôn ngữ trong ngôn ngữ hiện tại - ví dụ: Francés với ngôn ngữ hiện tại là Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Ngôn ngữ trong ngôn ngữ hiện tại - ví dụ: Francés với ngôn ngữ hiện tại là Locales.SPANISH */}
+              {/* Ngôn ngữ trong chính ngôn ngữ đó - ví dụ: Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -581,13 +580,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="Chuyển đổi Thuộc tính Ngôn ngữ và Hướng của HTML" isOptional={true}>
 
-Khi ứng dụng của bạn hỗ trợ nhiều ngôn ngữ, việc cập nhật các thuộc tính `lang` và `dir` của thẻ `<html>` để phù hợp với locale hiện tại là điều rất quan trọng. Việc này đảm bảo:
+Khi có nhiều ngôn ngữ, thuộc tính `lang` và `dir` của thẻ `<html>` phải khớp với locale hiện tại:
 
-- **Khả năng truy cập**: Trình đọc màn hình và các công nghệ hỗ trợ dựa vào thuộc tính `lang` chính xác để phát âm và diễn giải nội dung một cách chính xác.
-- **Hiển thị văn bản**: Thuộc tính `dir` (hướng) đảm bảo rằng văn bản được hiển thị theo đúng thứ tự (ví dụ: từ trái sang phải cho tiếng Anh, từ phải sang trái cho tiếng Ả Rập hoặc tiếng Do Thái), điều này rất quan trọng cho khả năng đọc.
-- **SEO**: Công cụ tìm kiếm sử dụng thuộc tính `lang` để xác định ngôn ngữ của trang, giúp cung cấp nội dung địa phương hóa phù hợp trong kết quả tìm kiếm.
-
-Bằng cách cập nhật các thuộc tính này một cách động khi locale thay đổi, bạn đảm bảo trải nghiệm nhất quán và dễ tiếp cận cho người dùng trên tất cả các ngôn ngữ được hỗ trợ.
+- **Khả năng tiếp cận**: trình đọc màn hình dựa vào `lang` để phát âm đúng nội dung.
+- **Hiển thị văn bản**: `dir` xác định hướng đọc (trái sang phải với tiếng Anh, phải sang trái với tiếng Ả Rập hoặc Do Thái).
+- **SEO**: công cụ tìm kiếm dùng `lang` để hiển thị đúng trang bản địa hóa trong kết quả.
 
 ### Triển khai Hook
 
@@ -646,9 +643,9 @@ export default App;
 
 Bằng cách áp dụng những thay đổi này, ứng dụng của bạn sẽ:
 
-- Đảm bảo thuộc tính **ngôn ngữ** (`lang`) phản ánh chính xác locale hiện tại, điều này quan trọng cho SEO và hành vi của trình duyệt.
-- Điều chỉnh **hướng văn bản** (`dir`) theo locale, nâng cao khả năng đọc và sử dụng cho các ngôn ngữ có thứ tự đọc khác nhau.
-- Cung cấp trải nghiệm **dễ tiếp cận** hơn, vì các công nghệ hỗ trợ phụ thuộc vào các thuộc tính này để hoạt động tối ưu.
+- Giữ thuộc tính **ngôn ngữ** (`lang`) đồng bộ với locale, phục vụ SEO và hành vi trình duyệt.
+- Điều chỉnh **hướng văn bản** (`dir`) theo hướng đọc của locale.
+- Vẫn đảm bảo **khả năng tiếp cận**, vì công nghệ hỗ trợ phụ thuộc vào các thuộc tính này.
 </Step>
 
 <Step number={11} title="Tạo Component Link Đa Ngôn Ngữ" isOptional={true}>
@@ -803,6 +800,8 @@ Tiện ích mở rộng này cung cấp:
 
 - [tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Đi xa hơn
 
 Để đi xa hơn, bạn có thể triển khai [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc tách nội dung của bạn ra bên ngoài bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
@@ -810,17 +809,19 @@ Tiện ích mở rộng này cung cấp:
 - [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## Các Câu Hỏi Thường Gặp
 
 <FAQ>
 
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa dự án Create React App?">
 
-- **`react-i18next` / `i18next`**: namespace JSON ở runtime.
-- **`react-intl`** và **`Lingui`**: các giải pháp dựa trên ICU.
-- **`Intlayer`**: biên dịch build time qua `react-scripts-intlayer`, kiểm tra kiểu TypeScript chặt chẽ, AI dịch thuật và visual editor.
+- **`react-i18next` / `i18next`**: phổ biến nhất, với các namespace JSON được tải lúc runtime.
+- **`react-intl`** và **`Lingui`**: định dạng thông điệp ICU, dựa trên trích xuất.
+- **`Intlayer`**: giải pháp tiên tiến nhất. Nội dung khai báo ở bất kỳ đâu trong codebase ([cạnh từng component hoặc tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)), được biên dịch lúc build qua `react-scripts-intlayer`, có kiểu đầy đủ, kèm dịch bằng AI, visual editor và Intlayer Studio.
 
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
+Create React App bọc cấu hình webpack của riêng nó, nên việc tích hợp đi qua `react-scripts-intlayer`, bản thay thế trực tiếp cho `react-scripts`, thay vì một plugin bạn tự đăng ký. Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 - [Benchmark thư viện i18n: bundle và hiệu năng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md)
@@ -828,7 +829,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="i18n làm tăng kích thước bundle React của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Với cấu hình ở trên, mọi lệnh gọi `useIntlayer` đều đọc từ một entry duy nhất chứa tất cả từ điển của bạn. Plugin webpack chỉ loại bỏ mã của các loại nội dung bạn không dùng. Việc viết lại các lệnh gọi đó, xóa key không dùng và tách nội dung theo locale bằng [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) cần `@intlayer/babel`, thứ mà `react-scripts-intlayer` không đăng ký. Xem [tối ưu bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
@@ -857,11 +858,11 @@ Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/do
 
 Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp nguồn của bạn, trích xuất các chuỗi dành cho người dùng và tạo tệp `.content` bên cạnh mỗi tệp, nhờ đó bạn xem lại diff thay vì sao chép chuỗi vào catalog thủ công.
 
-Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build: quét mã nguồn trên mỗi thay đổi, tạo từ điển và đồng bộ hóa với HMR.
+Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build: quét mã nguồn JSX, TSX, Vue và Svelte trên mỗi thay đổi, tạo từ điển và đồng bộ hóa với HMR, do đó hoàn toàn không có khóa nào cần duy trì thủ công. `react-scripts-intlayer` không đăng ký compiler, vì vậy hãy dùng `extract` với cấu hình này.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 
-Hai giới hạn đáng lưu ý trước khi bạn bật compiler. Nó hoạt động bằng phân tích tĩnh, do đó các chuỗi chỉ tồn tại khi runtime, chẳng hạn như mã lỗi API hoặc các trường CMS, nằm ngoài phạm vi tiếp cận. Và nó phải phân biệt văn bản hiển thị cho người dùng với logic ứng dụng như `className="active"` hoặc mã trạng thái, điều này cần một vài chú thích trong một codebase lớn. [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) tránh cả hai điều này bằng cách giữ bạn luôn kiểm soát.
+Compiler có hai giới hạn. Nó dựa trên phân tích tĩnh, nên các string chỉ tồn tại lúc runtime (mã lỗi API, trường CMS) nằm ngoài tầm với. Và codebase lớn cần vài chú thích để phân biệt văn bản hiển thị cho người dùng với logic như `className="active"` hay mã trạng thái. [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) tránh được cả hai vì bạn vẫn kiểm soát quá trình.
 
 - [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
@@ -879,14 +880,14 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Create React App không còn được duy trì nữa. Tôi có nên chuyển sang Vite trước không?">
 
-Nếu việc di chuyển đã được lên kế hoạch, hãy thực hiện trước và làm theo [hướng dẫn Vite và React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md). Nếu chưa, hướng dẫn này vẫn hoạt động đáng tin cậy và các khai báo nội dung sẽ không thay đổi giữa các cấu hình.
+Nếu bạn đã có kế hoạch di chuyển, hãy làm trước và theo [hướng dẫn Vite và React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md): plugin Vite được hỗ trợ tốt hơn và build lại nhanh hơn. Nếu chưa sẵn sàng, hướng dẫn này vẫn hoạt động, và khai báo nội dung giống nhau giữa hai cấu hình, nên chuyển build sau này không có nghĩa là viết lại i18n.
 
 - [hướng dẫn Vite và React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
 
 </Question>
 <Question title="Làm cách nào để thiết lập định tuyến được bản địa hóa trong Create React App?">
 
-Đối với React Router, xem [hướng dẫn React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_react_router_v7.md). Đối với ứng dụng không có router, đặt `routing.mode` thành `"no-prefix"` hoặc `"search-params"`.
+Bước 8 và 9 trình bày các route theo ngôn ngữ và việc viết lại URL khi locale thay đổi. Nếu không muốn có locale trong đường dẫn, hãy đặt `routing.mode` thành `"no-prefix"` hoặc `"search-params"`, khi đó locale được xác định từ cookie hoặc tham số truy vấn. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [TanStack Start i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_tanstack.md)
 - [hướng dẫn React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_react_router_v7.md)

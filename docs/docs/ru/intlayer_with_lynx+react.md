@@ -44,27 +44,27 @@ author: aymericzip
 
 ## Почему Intlayer лучше альтернатив?
 
-По сравнению с основными решениями, такими как «react-native-localize» или «i18next», Intlayer это решение со встроенными оптимизациями, такими как:
+Чем Intlayer отличается от `react-native-localize` и `i18next`:
 
 <AccordionGroup>
 <Accordion header="Полное покрытие Lynx">
 
-Intlayer оптимизирован для идеальной работы с Lynx и React, предлагая **охват контента на уровне компонентов**, **поддержку TypeScript** и все функции, необходимые для масштабирования интернационализации (i18n).
+**Контент на уровне компонентов**, **поддержка TypeScript** и всё необходимое, чтобы масштабировать интернационализацию (i18n) в приложениях на Lynx и React.
 
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Во время сборки плагин Lynx удаляет из бандла код Intlayer, который не используется вашим контентом и конфигурацией.
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
 
-Определение области содержимого вашего приложения **облегчает обслуживание** крупномасштабных приложений. Вы можете дублировать или удалить отдельную папку функций, не утруждав себя мысленным бременем проверки всей кодовой базы контента. Кроме того, Intlayer **полностью типизирован**, что обеспечивает точность вашего контента.
+Каждая функция хранит контент в своей папке. Скопируйте или удалите папку, и переводы последуют за ней. Контент типизирован: неверный ключ виден как ошибка типа.
 
 </Accordion>
 <Accordion header="Агент ИИ">
 
-Совместное размещение контента **уменьшает контекст, необходимый** для моделей большого языка (LLM). Intlayer также поставляется с набором инструментов, таких как **CLI** для проверки отсутствия переводов,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)**, и **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**, чтобы сделать работу разработчика (DX) еще более удобной для агентов ИИ.
+Агент находит компонент и его текст рядом, поэтому ему нужно меньше контекста. CLI проверяет, каких переводов не хватает, а эти инструменты дают агенту документацию и команды:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)
@@ -73,22 +73,24 @@ Intlayer оптимизирован для идеальной работы с Ly
 </Accordion>
 <Accordion header="Автоматизация">
 
-Используйте автоматизацию для перевода в своем конвейере CI/CD, используя LLM по вашему выбору за счет вашего поставщика ИИ. Intlayer также предлагает **компилятор** для автоматизации извлечения контента, а также [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), которая помогает **переводить в фоновом режиме**.
+`intlayer fill` переводит недостающий контент, в том числе в CI/CD, с помощью выбранной вами LLM: вы платите только своему провайдеру ИИ. Intlayer также предлагает **компилятор** для автоматического извлечения контента, а Intlayer Studio переводит в фоне:
 
 - [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Производительность">
 
-Подключение больших файлов JSON к компонентам может привести к проблемам с производительностью и реактивностью. Intlayer оптимизирует загрузку контента во время сборки (build time).
+Большие файлы JSON, подключённые к компонентам, могут замедлять загрузку и повторные рендеры. Intlayer подготавливает контент во время сборки.
 
 </Accordion>
-<Accordion header="Масштабирование с помощью не-разработчиками">
+<Accordion header="Масштабирование с не-разработчиками">
 
-Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+Переводчики и копирайтеры редактируют текст в визуальном редакторе, который можно разместить у себя, или в Intlayer Studio. Контент может храниться в репозитории, удалённо или и там, и там. Они могут работать вместе с другими членами команды в реальном времени.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
@@ -116,7 +118,7 @@ bunx intlayer init --interactive
 
 Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-- устанавливает пакеты Intlayer для вашего стека
+- устанавливает основной пакет `intlayer`
 - создаёт файл конфигурации `intlayer.config.ts`
 - добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
 - подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
@@ -129,7 +131,7 @@ bunx intlayer init --interactive
 
 - [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
 
-Если вы запустили `init`, шаги 2 и 3 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 4.
+Если вы запустили `init`, шаг 3 уже выполнен: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`. `init` не устанавливает `react-intlayer` и `lynx-intlayer`, поэтому переходите к шагу 2.
 
 </Step>
 <Step number={2} title="Установка пакетов Intlayer">
@@ -166,7 +168,7 @@ bun add intlayer react-intlayer lynx-intlayer
 </Step>
 <Step number={3} title="Создайте конфигурацию Intlayer">
 
-В корне вашего проекта (или в любом удобном месте) создайте файл **конфигурации Intlayer**. Он может выглядеть так:
+Создайте файл **конфигурации Intlayer** в корне проекта (или в другом удобном месте):
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -213,9 +215,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Добавьте провайдер Intlayer">
 
-Чтобы синхронизировать язык пользователя по всему приложению, вам нужно обернуть ваш корневой компонент в компонент `IntlayerProvider` из `react-intlayer`.
-
-Также вам нужно добавить файл функции `intlayerPolyfill`, чтобы Intlayer работал корректно.
+Оберните корневой компонент в `IntlayerProvider` из `react-intlayer`, чтобы локаль была синхронизирована во всём приложении, и вызовите `intlayerPolyfill()`, чтобы Intlayer работал в Lynx:
 
 ```tsx fileName="src/index.tsx"
 import { root } from "@lynx-js/react";
@@ -250,7 +250,6 @@ if (import.meta.webpackHot) {
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -268,8 +267,6 @@ const appContent = {
   content: {
     title: "React",
     subtitle: t({
-      ru: "на Lynx",
-      en: "on Lynx",
       ru: "на Lynx",
       en: "on Lynx",
       fr: "sur Lynx",
@@ -315,35 +312,35 @@ export default appContent;
         "fr": "sur Lynx",
         "es": "en Lynx"
       }
-    }
-  },
-  "description": {
-    "$t": {
-      "ru": "Нажмите на логотип и повеселитесь!",
-      "en": "Tap the logo and have fun!",
-      "fr": "Appuyez sur le logo et amusez-vous!",
-      "es": "¡Toca el logo y diviértete!"
-    }
-  },
-  "hint": [
-    {
+    },
+    "description": {
       "$t": {
-        "ru": "Редактировать",
-        "en": "Edit",
-        "fr": "Modifier",
-        "es": "Editar"
+        "ru": "Нажмите на логотип и повеселитесь!",
+        "en": "Tap the logo and have fun!",
+        "fr": "Appuyez sur le logo et amusez-vous!",
+        "es": "¡Toca el logo y diviértete!"
       }
     },
-    " src/App.tsx ",
-    {
-      "$t": {
-        "ru": "чтобы увидеть обновления!",
-        "en": "to see updates!",
-        "fr": "pour voir les mises à jour!",
-        "es": "para ver actualizaciones!"
+    "hint": [
+      {
+        "$t": {
+          "ru": "Редактировать",
+          "en": "Edit",
+          "fr": "Modifier",
+          "es": "Editar"
+        }
+      },
+      " src/App.tsx ",
+      {
+        "$t": {
+          "ru": "чтобы увидеть обновления!",
+          "en": "to see updates!",
+          "fr": "pour voir les mises à jour!",
+          "es": "para ver actualizaciones!"
+        }
       }
-    }
-  ]
+    ]
+  }
 }
 ```
 
@@ -370,6 +367,7 @@ export const App = () => {
   const [alterLogo, setAlterLogo] = useState(false);
   const { title, subtitle, description, hint } = useIntlayer("app");
   const onTap = useCallback(() => {
+    "background only";
     // только фон
     setAlterLogo(!alterLogo);
   }, [alterLogo]);
@@ -406,7 +404,7 @@ export const App = () => {
 };
 ```
 
-> При использовании `content.someKey` в строковых свойствах (например, `title` кнопки или `children` компонента `Text`), **вызывайте `content.someKey.value`**, чтобы получить строку.
+> `<text>` отображает контент как есть. Свойствам, которые принимают только строку, например `accessibility-label`, нужен `.value`: `accessibility-label={title.value}`.
 
 </Step>
 <Step number={8} title="Измените локаль приложения">
@@ -478,9 +476,11 @@ Intlayer генерирует определения типов в скрыто�
 - **Автозаполнение** для ключей вашего словаря.
 - **Проверка типов**, которая предупреждает, если вы обращаетесь к несуществующему ключу или несовместимому типу.
 
+![Ошибка TypeScript в home.content.ts: отсутствует перевод en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ## Конфигурация Git
 
-Чтобы избежать коммита автоматически сгенерированных файлов Intlayer, добавьте следующее в ваш `.gitignore`:
+Папку `.intlayer` генерирует Intlayer, поэтому не добавляйте её в Git. Внесите её в `.gitignore`:
 
 ```bash
 #  Игнорировать файлы, сгенерированные Intlayer
@@ -489,7 +489,7 @@ Intlayer генерирует определения типов в скрыто�
 
 ### Расширение VS Code
 
-Для улучшения вашего опыта разработки с Intlayer вы можете установить официальное **расширение Intlayer для VS Code**.
+Установите расширение Intlayer для VS Code:
 
 - [Установить из Marketplace VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -499,6 +499,8 @@ Intlayer генерирует определения типов в скрыто�
 - **Обнаружение ошибок в реальном времени** для отсутствующих переводов.
 - **Встроенный предпросмотр** переведенного контента.
 - **Быстрые действия** для легкого создания и обновления переводов.
+
+![F12 на useIntlayer в Home.tsx открывает файл контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Для получения более подробной информации о том, как использовать расширение, обратитесь к [документации Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
 

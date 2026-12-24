@@ -691,7 +691,7 @@ Song song đó, bạn cũng có thể sử dụng `intlayerProxy` để thêm ro
 
 > Lưu ý rằng để sử dụng `intlayerProxy` trong môi trường production, bạn cần chuyển gói `vite-intlayer` từ `devDependencies` sang `dependencies`.
 
-> Kể từ Intlayer v9, `intlayerProxy()` được gộp trực tiếp vào plugin `intlayer()` và được bật theo mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký nó riêng biệt như được hiển thị dưới đây hiện là tùy chọn, nó được giữ lại để tương thích ngược và cho các thiết lập cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để từ chối. Xem [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md).
+> Từ Intlayer v9, `intlayer()` đã bao gồm `intlayerProxy()`, được điều khiển bởi `routing.enableProxy`. Khi không đặt (mặc định), nó chạy ở chế độ auto: trên máy chủ dev và preview, định tuyến theo URL, còn ở production hoạt động như `true`. Đặt `false` để tắt. Việc đăng ký proxy riêng là tùy chọn, dành cho tương thích ngược và thứ tự plugin. Ví dụ dưới đây chỉ truyền tùy chọn cho nó, để bỏ qua các route `/api`. Xem [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md).
 
 - [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md)
 

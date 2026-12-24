@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - 在 Vite 上翻译 Next.js 应用的完整指南"
 description: "在 vinext（基于 Vite 的 Next.js API）中配置 Intlayer：通过 proxy.ts 进行语言路由、Server 与 Client Components、本地化元数据、站点地图以及部署到 Cloudflare Workers。"
 keywords:
@@ -45,7 +45,7 @@ Intlayer 通过两个包接入这一配置：`next-intlayer` 提供你的组件�
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `next-intl` 或 `i18next` 等方案相比，Intlayer 内置了多项优化：
+Intlayer 与 `next-intl` 和 `i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="为 Vite 上的 Next.js API 而生">
@@ -55,7 +55,7 @@ Intlayer 通过两个包接入这一配置：`next-intlayer` 提供你的组件�
 </Accordion>
 <Accordion header="Bundle 体积">
 
-不再把庞大的 JSON 文件加载到页面中，只加载必要的内容。Vite 插件会把每个 `useIntlayer` 调用替换为组件实际用到的条目，从而**将 bundle 和页面体积最多减少 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。Vite 插件会把每个 `useIntlayer` 调用替换为组件实际用到的条目。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > `[locale]` 段保存语言：`/en-US/about` 解析为 `en-US`，`/fr/about` 解析为 `fr`。原来的 `src/app/page.tsx` 不再使用，可以删除。代理（第 7 步）会在根路径提供默认语言。
 
-> `generateStaticParams` 会让 vinext 为每种语言预渲染所有页面。vinext 还会强制执行 `dynamicParams`，因此当你设置 `export const dynamicParams = false` 时，未知语言会返回 404。
+> `generateStaticParams` 列出 `[locale]` 段的所有语言。要预渲染这些页面，请在 `vite.config.ts` 中设置 `vinext({ prerender: { routes: "*" } })`。vinext 还会强制执行 `dynamicParams`，因此当你设置 `export const dynamicParams = false` 时，未知语言会返回 404。
 
 </Tab>
 <Tab label="不带语言路径" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayer 使用模块增强（module augmentation）为你的内容键和值提�
 
 - [扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### 进一步了解
 
 添加[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 将内容外部化。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 常见问题
 

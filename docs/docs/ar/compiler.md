@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## ما هو مترجم Intlayer؟
 
-يعد **مترجم Intlayer** أداة قوية مصممة لأتمتة عملية التدويل (i18n) في تطبيقاتك. يقوم بفحص شفرة المصدر الخاصة بك (JSX، TSX، Vue، Svelte) بحثًا عن إعلانات المحتوى، ويستخرجها، ويولد تلقائيًا ملفات القاموس اللازمة. يتيح لك هذا الاحتفاظ بالمحتوى بجانب مكوناتك بينما يتولى Intlayer إدارة ومزامنة قواميسك.
+يعمل **مترجم Intlayer** على أتمتة التدويل (i18n). يفحص الكود المصدري (JSX وTSX وJS وTS وVue وSvelte وAstro، إضافةً إلى قوالب Angular عبر `intlayer extract`)، ويستخرج المحتوى ويولّد ملفات القواميس. يبقى المحتوى بجوار مكوناتك، ويحافظ Intlayer على تزامن القواميس.
+
+![يحوّل مترجم Intlayer نص Home.tsx إلى ملف home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## لماذا تستخدم مترجم Intlayer؟
-
-- **التشغيل الآلي**: يلغي الحاجة إلى نسخ ولصق المحتوى يدويًا في القواميس.
-
-- **السرعة**: استخراج المحتوى المحسّن الذي يضمن بقاء عملية البناء لديك سريعة.
-
-- **تجربة المطور**: احتفظ بإعلانات المحتوى في مكان استخدامها، مما يحسن سهولة الصيانة.
 
 - **الأتمتة**: يلغي النسخ واللصق اليدوي للمحتوى في القواميس.
 - **السرعة**: استخراج المحتوى بشكل محسن لضمان بقاء عملية البناء سريعة.
 - **تجربة المطور**: احتفظ بإعلانات المحتوى في المكان الذي تُستخدم فيه، مما يحسن من سهولة الصيانة.
-- **التحديثات الحية**: يدعم استبدال الوحدات الساخنة (HMR) لتلقي ردود فعل فورية أثناء التطوير.
+- **التحديثات الحية**: يرتبط بـ Hot Module Replacement (HMR)، لذا يُعاد استخراج المكوّن المعدَّل أثناء التطوير.
 
 راجع منشور المدونة [المترجم مقابل i18n التصريحي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/compiler_vs_declarative_i18n.md) لمقارنة أعمق.
 
@@ -73,18 +69,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## لماذا لا تستخدم مترجم Intlayer؟
 
-بينما يوفر المترجم تجربة ممتازة "تعمل مباشرة"، فإنه يقدم أيضًا بعض المقايضات التي يجب أن تكون على دراية بها:
+يعمل المترجم مباشرةً دون إعداد معقد، لكن له مقابل:
 
-- **الغموض الاستدلالي**: يجب على المترجم تخمين ما هو المحتوى الموجه للمستخدم مقابل منطق التطبيق (على سبيل المثال، `className="active"`، رموز الحالة، معرفات المنتجات). في قواعد التعليمات البرمجية المعقدة، يمكن أن يؤدي هذا إلى إيجابيات خاطئة أو سلاسل مفقودة تتطلب تعليقات يدوية واستثناءات.
-- **الاستخراج الثابت فقط**: يعتمد الاستخراج القائم على المترجم على التحليل الثابت. لا يمكن اكتشاف السلاسل التي توجد فقط في وقت التشغيل (رموز أخطاء API، حقول CMS، إلخ) أو ترجمتها بواسطة المترجم وحده، لذلك لا يزال لديك حاجة إلى استراتيجية i18n وقت التشغيل التكميلية.
-
-- **استخراج ثابت فقط**: يعتمد الاستخراج القائم على المترجم على التحليل الثابت. لا يمكن اكتشاف أو ترجمة السلاسل النصية التي توجد فقط في وقت التشغيل (رموز خطأ API، حقول CMS، إلخ) بواسطة المترجم وحده، لذا تحتاج إلى استراتيجية i18n تشغيلية إضافية.
+- **الغموض الاستدلالي**: على المترجم أن يخمّن ما هو محتوى يراه المستخدم وما هو منطق التطبيق (`className="active"`، رموز الحالة، معرّفات المنتجات). في codebase معقدة، توقّع نتائج إيجابية خاطئة أو strings مفقودة، تُصلَح بالتعليقات التوضيحية والاستثناءات.
+- **الاستخراج الثابت فقط**: يعتمد الاستخراج على التحليل الثابت. لا يمكن اكتشاف أو ترجمة الـ strings التي لا توجد إلا وقت التشغيل (رموز أخطاء API، حقول CMS، إلخ)، لذا تظل بحاجة إلى استراتيجية i18n وقت التشغيل لها.
 
 لمقارنة معمارية أعمق، راجع منشور المدونة [المترجم مقابل i18n التصريحي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/compiler_vs_declarative_i18n.md).
 
 - [المترجم مقابل i18n التصريحي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/compiler_vs_declarative_i18n.md)
 
-كبديل، لأتمتة عملية i18n الخاصة بك مع الحفاظ على السيطرة الكاملة على المحتوى الخاص بك، يوفر Intlayer أيضًا أمر الاستخراج التلقائي `intlayer extract` (راجع [وثائق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md))، أو أمر `Intlayer: extract content to Dictionary` من امتداد Intlayer VS Code (راجع [وثائق امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)).
+لأتمتة i18n مع الاحتفاظ بالتحكم الكامل في المحتوى، يمكنك بدلاً من ذلك تشغيل الأمر `intlayer extract` (انظر [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md))، أو الأمر `Intlayer: extract content to Dictionary` من إضافة Intlayer لـ VS Code (انظر [توثيق إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)).
 
 - [وثائق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 - [وثائق امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
@@ -98,7 +92,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ### Vite
 
-بالنسبة للتطبيقات المبنية على Vite (React، Vue، Svelte، إلخ)، أسهل طريقة لاستخدام المترجم هي من خلال إضافة `vite-intlayer`.
+في تطبيقات Vite (React وVue وSvelte وغيرها)، المترجم جزء من plugin `intlayer()` في `vite-intlayer`. لا يوجد plugin منفصل لتسجيله.
 
 #### التثبيت
 
@@ -121,7 +115,7 @@ export default defineConfig({
 
 > إن plugin `intlayerCompiler()` المستقل لا يزال يتم تصديره للإعدادات المتقدمة. تسجيله جنباً إلى جنب مع `intlayer()` آمن، المترجم يزيل التكرار عن نفسه ويعمل مرة واحدة فقط.
 
-See complete tutorial: [ترجمة Vite و React باستخدام Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
+اطّلع على الدليل الكامل: [ترجمة Vite و React باستخدام Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
 
 - [ترجمة Vite و React باستخدام Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
 
@@ -137,14 +131,14 @@ See complete tutorial: [ترجمة Vite و React باستخدام Intlayer](http
 
 - **Vue مع Pug** (`<template lang="pug">`): يُقرأ عبر حزمة `pug` التي يثبّتها مشروعك أصلًا لتجميعه.
 
-لا حاجة إلى أي حزمة إضافية: مستخرِجا Vue وSvelte مضمّنان في `vue-intlayer` و`svelte-intlayer`، المثبّتتين بالفعل في مشروعك.
+لا حاجة إلى أي package إضافي: يأتي المستخرِجان مع package إطار العمل الذي ثبّته بالفعل.
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-في Next.js، يعمل المترجم كـ bundler loader، وهو `next-intlayer/extractor-loader`. يقوم `withIntlayer` بتسجيله لك على **كل من** Turbopack و webpack، ولا حاجة لكتابة أي ملف `babel.config.js`.
+في Next.js يعمل المترجم كـ loader للـ bundler، وهو `next-intlayer/extractor-loader`. يسجّله `withIntlayer` على Turbopack **و** webpack معًا، لذا لا يوجد `babel.config.js` لكتابته.
 
 #### التثبيت
 
@@ -154,7 +148,7 @@ npm install @intlayer/babel
 
 #### التهيئة
 
-لا شيء لتكوينه. طالما أن `next.config.ts` الخاص بك يمر عبر `withIntlayer`، فإن تثبيت `@intlayer/babel` كافٍ لتسجيل الـ loader:
+ثبّت `@intlayer/babel` وغلّف `next.config.ts` بـ `withIntlayer`، الذي يسجّل الـ loader عندئذ:
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -162,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-يعمل الـ loader على ملفات `.tsx` و `.jsx` قبل `next-swc-loader`، لذا فهو يقرأ الـ JSX الأصلي الخاص بك. يتم استخراج المحتوى المعلن في مكوناتك إلى ملفات `.content` وبناؤه في `.intlayer` أثناء تجميع الملف.
+يعمل الـ loader على ملفات `.tsx` و`.jsx` و`.js` (فقط `.tsx` و`.jsx` مع Turbopack قبل Next.js 16)، وليس على `.ts`. يعمل قبل `next-swc-loader`، لذا يقرأ JSX الأصلي. ومع تجميع كل ملف، يُستخرج محتواه إلى ملفات `.content` ويُبنى في `.intlayer`.
 
 </Tab>
 
@@ -201,7 +195,7 @@ module.exports = {
 };
 ```
 
-يضمن هذا التكوين استخراج المحتوى المعلن في مكوناتك تلقائيًا واستخدامه لتوليد القواميس أثناء عملية البناء.
+بعدها يُستخرج محتوى مكوناتك إلى قواميس أثناء البناء.
 
  </Tab>
 </Tabs>
@@ -267,22 +261,24 @@ export default config;
 
 ### مرجع تكوين المجمّع
 
-يمكن تكوين الخصائص التالية في كتلة `compiler` في ملف `intlayer.config.ts` الخاص بك:
+اضبط هذه الخيارات في كتلة `compiler` داخل `intlayer.config.ts`:
 
 - **enabled**:
   - _النوع_: `boolean | 'build-only'`
-  - _الافتراضي_: `true`
+  - _الافتراضي_: `false`
   - _الوصف_: يشير إلى ما إذا كان يجب تمكين المجمّع.
 
 - **saveComponents**:
   - _النوع_: `boolean`
   - _الافتراضي_: `false`
   - _الوصف_: يشير إلى ما إذا كان يجب حفظ المكونات بعد تحويلها.
+    - إذا كانت `true`، يعيد المترجم كتابة ملف المكوّن على القرص. التغيير دائم، لذا يمكنك إزالة المترجم بعدها.
+    - إذا كانت `false`، يحقن استدعاء `useIntlayer()` في مخرجات البناء فقط، في الذاكرة. تبقى ملفاتك المصدرية كما هي.
 
 - **extractAttributes**:
   - _النوع_: `string[]`
   - _الافتراضي_: `undefined`
-  - _الوصف_: السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`. ينطبق على مكونات React وVue وSvelte.
+  - _الوصف_: السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`. تنطبق على مكونات React وVue وSvelte وAngular.
   - _مثال_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -294,12 +290,12 @@ export default config;
 - **cache**:
   - _النوع_: `boolean`
   - _الافتراضي_: `true`
-  - _الوصف_: يعيد استخدام نتيجة استخراج المكوّن عندما لا يتغيّر مصدره ولا إعدادات المُصرّف ولا تصريح المحتوى الخاص به منذ آخر عملية بناء، فلا تعيد عملية البناء الثانية استخراج المكونات نفسها. تُخزَّن النتائج في `.intlayer/cache/compiler`.
+  - _الوصف_: يعيد استخدام استخراج المكوّن إذا لم يتغير مصدره ولا إعدادات المترجم ولا تصريح محتواه منذ آخر بناء. تُخزَّن النتائج في `.intlayer/cache/compiler`.
   - _ملاحظة_: تعديل مكوّن، أو ملف المحتوى الذي استُخرج إليه، يعيد استخراج ذلك المكوّن فقط. اضبطه على `false` لاستخراج جميع المكونات في كل عملية بناء.
 
 ### السمات المستخرجة
 
-في قوالب JSX وVue وSvelte، يستخرج المُصرِّف القيمة النصية لهذه السمات في كل عنصر: `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.
+في قوالب JSX وVue وSvelte وAngular، يستخرج المترجم القيمة النصية لهذه السمات من كل عنصر: `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -310,7 +306,7 @@ export default config;
 
 ### النصوص المعرّفة على مستوى الوحدة
 
-النصوص المعرّفة خارج المكوّن (ثابت، مصفوفة إعدادات) تُقرأ عند تحميل الوحدة. بدلًا من ذلك، يقرأ المُصرِّف قاموسها عند كل وصول، فتتبع تغيير اللغة:
+الـ strings المعرَّفة خارج المكوّن (ثابت، مصفوفة إعدادات) تُقرأ مرة واحدة عند تحميل الوحدة. لذلك يقرأ المترجم قاموسها عند كل وصول، فتتبع تغيير اللغة:
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -327,11 +323,11 @@ export const SETTINGS = [
 ];
 ```
 
-تصبح خصائص الكائنات دوال getter، وتقرأ الدوال القاموس عند استدعائها. أما القيمة المحسوبة مرة واحدة على مستوى الوحدة، مثل `const LABEL = "Theme"` أو نص داخل مصفوفة، فتحتفظ بلغة تلك اللحظة. يسرد البناء هذه النصوص في تحذير. انقلها إلى مكوّن أو دالة أو خاصية كائن لتتبع اللغة.
+تتحول خصائص الكائنات إلى getters، وتقرأ الدوال القاموس عند استدعائها. القيمة المحسوبة مرة واحدة على مستوى الوحدة (`const LABEL = "Theme"` أو string داخل مصفوفة) تحتفظ بلغة تلك اللحظة، ويدرجها البناء في تحذير. انقلها إلى مكوّن أو دالة أو خاصية كائن لتتبع اللغة.
 
 ### استبعاد النصوص من الاستخراج
 
-يستخرج المُصرِّف كل نص يبدو كنص موجّه للمستخدم، بما في ذلك الكلمات المفردة مثل `Save` أو `Settings` أو `Counter`. لا يمكنه التمييز بين التسمية واسم العلم أو اسم العلامة التجارية، لذا ضع عليها توجيهًا في تعليق:
+يستخرج المترجم كل string يبدو نصًا موجّهًا للمستخدم، حتى الكلمات المفردة (`Save` و`Settings` و`Counter`). لا يمكنه التمييز بين التسمية واسم العلم أو العلامة التجارية، لذا ميّزها بتوجيه في تعليق:
 
 - `intlayer-ignore-next-line`: يتخطى نصوص السطر التالي. عند وضعه فوق عنصر JSX أو Vue أو Svelte، يتخطى أيضًا نص العنصر وخصائصه.
 - `intlayer-ignore-line`: يتخطى نصوص السطر الذي يوجد فيه.
@@ -353,7 +349,7 @@ export const Author = () => {
 
 في قوالب Vue وSvelte وAngular، استخدم تعليق HTML: `<!-- intlayer-ignore-next-line -->`. وفي قالب Pug، استخدم `//- intlayer-ignore-next-line`.
 
-تكتب [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) هذه التعليقات نيابةً عنك: ينتهي كل سطر يحتوي على نص مكتوب مباشرة بـ `Extract · Ignore`، في ملفات React وVue وSvelte وAngular.
+تكتب [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) هذه التعليقات عنك: في ملفات React وVue وSvelte وAngular، ينتهي كل سطر يحوي نصًا مكتوبًا في الكود بـ `Extract · Ignore` (يظهر `Ignore` عندما يكون المترجم مفعّلاً).
 
 - [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
@@ -367,7 +363,7 @@ export const Author = () => {
 
 ### ملء الترجمات المفقودة
 
-يوفر Intlayer أداة CLI لمساعدتك في ملء الترجمات المفقودة. يمكنك استخدام أمر `intlayer` لاختبار وملء الترجمات المفقودة من الكود الخاص بك.
+استخدم CLI للعثور على الترجمات الناقصة، ثم أكملها:
 
 ```bash packageManager="npm"
 npx intlayer test         # اختبار ما إذا كانت هناك ترجمات مفقودة
@@ -403,7 +399,7 @@ bun x intlayer fill         # ملء الترجمات المفقودة
 
 ### الاستخراج
 
-يوفر Intlayer أداة CLI لاستخراج المحتوى من الكود الخاص بك. يمكنك استخدام أمر `intlayer extract` لاستخراج المحتوى من الكود الخاص بك.
+لاستخراج المحتوى من الكود، شغّل:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -421,7 +417,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-في مشروع Angular، يعيد `intlayer extract` كتابة كل مكوّن مع قالبه، سواء كان مضمّنًا (`template`) أو في ملف `templateUrl`. تقرأ الفئة محتواها عبر حقل signal، `content = useIntlayer('key')`: في القالب بـ `content().title`، وفي الدوال بـ `this.content().title.value`. يصبح حقل النص getter ليتبع اللغة؛ أما الحقل الذي يعيد الكود إسناده فيحتفظ بنص اللغة التي أُنشئ بها.
+في مشروع Angular، يعيد `intlayer extract` كتابة كل مكوّن مع قالبه، سواء كان مضمّنًا (`template`) أو في ملف `templateUrl`. تقرأ الفئة محتواها عبر حقل signal، `content = useIntlayer('key')`: ‏`content().title` في القالب و`this.content().title.value` في الدوال. يصبح الحقل النصي getter ليتبع اللغة؛ أما الحقل الذي يُسند إليه الكود قيمة فيحتفظ باللغة التي أُنشئ بها.
 
 ### التحقق في CI
 

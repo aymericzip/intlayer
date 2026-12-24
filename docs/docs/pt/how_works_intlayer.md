@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Como o Intlayer funciona: arquitetura"
 description: Aprenda como o Intlayer opera internamente. Compreenda a arquitetura e os componentes que tornam o Intlayer poderoso.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## Visão Geral
 
-A ideia principal por trás do Intlayer é adotar um gerenciamento de conteúdo por componente. Assim, a ideia do Intlayer é permitir que você declare seu conteúdo em qualquer lugar no seu código, como no mesmo diretório do seu componente.
+O Intlayer gerencia o conteúdo por componente: você pode declará-lo em qualquer lugar do seu codebase, por exemplo ao lado do componente que o usa.
 
 ```bash
 .
@@ -48,41 +48,39 @@ A ideia principal por trás do Intlayer é adotar um gerenciamento de conteúdo 
         └── index.tsx
 ```
 
-Para isso, o papel do Intlayer é encontrar todos os seus `arquivos de declaração de conteúdo`, em todos os formatos diferentes presentes no seu projeto, e então ele gerará os `dicionários` a partir deles.
+O Intlayer encontra todos os seus `arquivos de declaração de conteúdo`, seja qual for o formato, e gera `dicionários` a partir deles. Isso acontece em duas etapas:
 
-Portanto, existem duas etapas principais:
-
-- Etapa de construção
+- Etapa de build
 - Etapa de interpretação
+
+![Fluxo de build do Intlayer: os arquivos de conteúdo são compilados na pasta .intlayer, que sua aplicação lê com useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
 
 ### Etapa de construção dos dicionários
 
-A etapa de construção pode ser feita de três maneiras:
+O build pode ser executado de três formas:
 
-- usando a CLI com `npx intlayer build`
-- usando a [extensão do vscode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md)
-- usando os plugins de aplicativos, como o pacote [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vite-intlayer/exports.md), ou seus equivalentes para [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/next-intlayer/exports.md). Quando você usa um desses plugins, o Intlayer construirá automaticamente seus dicionários ao iniciar (dev) ou construir (prod) sua aplicação.
+- a CLI, com `npx intlayer build`
+- a [extensão do VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md)
+- um plugin de aplicação como [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vite-intlayer/exports.md), ou o equivalente para [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/next-intlayer/exports.md). Ele constrói os dicionários quando a aplicação inicia (dev) ou é construída (prod).
 
-1. Declaração de arquivos de conteúdo
-   - Os arquivos de conteúdo podem ser definidos em vários formatos, como TypeScript, ECMAScript, CommonJS ou JSON.
-   - Os arquivos de conteúdo podem ser definidos em qualquer lugar do projeto, o que permite uma melhor manutenção e escalabilidade. É importante respeitar as convenções de extensão de arquivo para arquivos de conteúdo. Essa extensão é por padrão `*.content.{js|cjs|mjs|ts|tsx|json}`, mas pode ser modificada no [arquivo de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+1. Declaração dos arquivos de conteúdo
+   - Os formatos incluem TypeScript, JavaScript (ESM ou CommonJS), JSON, YAML e Markdown.
+   - Os arquivos podem ficar em qualquer lugar do projeto. Por padrão, chamam-se `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`. As [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) no [arquivo de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) mudam quais arquivos são lidos.
 
-2. Geração de `dicionários`
-   - Os dicionários são gerados a partir dos arquivos de conteúdo. Por padrão, os dicionários do Intlayer são gerados no diretório `.intlayer/dictionaries` do projeto.
-   - Esses dicionários são gerados em diferentes formatos para atender a todas as necessidades e otimizar o desempenho da aplicação.
+2. Geração dos `dicionários`
+   - Os dicionários são gerados a partir dos arquivos de conteúdo, por padrão em `.intlayer/dictionary`.
+   - Eles são emitidos em vários formatos para atender a todas as necessidades e otimizar o desempenho.
 
-3. Geração de tipos de dicionários
+3. Geração dos tipos de dicionário
 
-Com base nos seus `dicionários`, o Intlayer gerará tipos para torná-los utilizáveis em sua aplicação.
+A partir dos seus dicionários, o Intlayer gera tipos para que sua aplicação possa usá-los.
 
-- Os tipos de dicionários são gerados a partir dos `arquivos de declaração de conteúdo` do Intlayer. Por padrão, os tipos de dicionários do Intlayer são gerados no diretório `.intlayer/types` do projeto.
-
-- A [ampliação de módulo](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) do Intlayer é um recurso do TypeScript que permite definir tipos adicionais para o Intlayer. Isso torna a experiência de desenvolvimento mais fácil, sugerindo argumentos disponíveis ou argumentos necessários.
-  Entre os tipos gerados, os tipos de dicionários do Intlayer ou até mesmo os tipos de configuração de idioma são adicionados ao arquivo `types/intlayer.d.ts` e usados por outros pacotes. Para isso, é necessário que o arquivo `tsconfig.json` esteja configurado para incluir o diretório `types` do projeto.
+- Os tipos vêm dos seus `arquivos de declaração de conteúdo` e são gravados por padrão em `.intlayer/types`.
+- A [module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), um recurso do TypeScript, permite ao Intlayer estender os próprios tipos, e seu editor sugere os argumentos disponíveis e obrigatórios. Os tipos de dicionário e de configuração de idiomas vão para `types/intlayer.d.ts`, usado por outros pacotes. Seu `tsconfig.json` deve incluir o diretório `.intlayer/types`.
 
 ### Etapa de interpretação dos dicionários
 
-Usando o Intlayer, você acessará seu conteúdo em sua aplicação usando o hook `useIntlayer`.
+Na sua aplicação, leia o conteúdo com o hook `useIntlayer`.
 
 ```tsx
 const MyComponent = () => {
@@ -91,60 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-Esse hook gerenciará a detecção de localidade para você e retornará o conteúdo para a localidade atual. Usando esse hook, você também poderá interpretar markdown, gerenciar pluralização e muito mais.
+O hook detecta o locale e retorna o conteúdo correspondente. Ele também interpreta markdown, lida com pluralização e mais.
 
-> Para ver todos os recursos do Intlayer, você pode ler a [documentação de dicionário](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
+> Para todos os recursos do Intlayer, leia a [documentação de dicionário](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
 
 - [documentação de dicionário](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 
 ## Conteúdo remoto
 
-O Intlayer permite que você declare conteúdo localmente e, em seguida, exporte-o para o Studio para torná-lo editável por sua equipe não técnica.
+Você pode declarar conteúdo localmente e exportá-lo para o Studio, para que sua equipe não técnica o edite.
 
-Assim, você poderá enviar e buscar conteúdo do Studio para sua aplicação, de maneira semelhante ao que você faz com o Git para seu código.
+Você faz push e pull de conteúdo entre o Studio e sua aplicação, como faz com o Git para o código.
 
-Para dicionários externalizados usando o Studio, o Intlayer realiza uma operação básica de busca para recuperar dicionários remotos e os mescla com os seus locais. Se configurado em seu projeto, o Intlayer gerenciará automaticamente a busca do conteúdo do Studio quando a aplicação iniciar (dev) / construir (prod).
+Para dicionários externalizados no Studio, o Intlayer busca os dicionários remotos e os combina com os locais. Se o projeto estiver configurado para isso, acontece quando a aplicação inicia (dev) ou é construída (prod).
 
 ## Editor visual
 
-O Intlayer também fornece um editor visual para permitir que você edite seu conteúdo de forma visual. Este [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) está disponível no pacote externo `intlayer-editor`.
+O [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md), distribuído no pacote separado `intlayer-editor`, permite editar o conteúdo visualmente.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
 
 ![editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- O servidor é uma aplicação Express simples que escuta requisições do cliente e recupera o conteúdo da sua aplicação, como os `dictionaries` e a configuração para torná-lo acessível no lado do cliente.
-- Por outro lado, o cliente é uma aplicação React que é usada para interagir com seu conteúdo usando uma interface visual.
+- O servidor é uma aplicação Fastify. Ele responde às requisições do cliente e torna o conteúdo da sua aplicação (`dictionaries`, configuração) acessível no lado do cliente.
+- O cliente é uma aplicação Preact que permite interagir com o conteúdo por uma interface visual.
 
-- O servidor é uma aplicação simples em Express que escuta requisições do cliente e recupera o conteúdo da sua aplicação, como os `dictionaries` e a configuração para torná-los acessíveis no lado do cliente.
-- Por outro lado, o cliente é uma aplicação React que é usada para interagir com seu conteúdo usando uma interface visual.
-  Quando você chama seu conteúdo usando `useIntlayer` e o editor está ativado, ele automaticamente envolve suas strings com um objeto Proxy chamado `IntlayerNode`. Esse nó usa `window.postMessage` para se comunicar com um iframe encapsulado que contém a interface do editor visual.  
-  No lado do editor, ele escuta essas mensagens e simula uma interação real com seu conteúdo, permitindo que você edite o texto diretamente no contexto da sua aplicação.
+Com o editor habilitado, `useIntlayer` envolve cada string em um `IntlayerNode`. Ele se comunica via `window.postMessage` com o editor visual, que exibe sua aplicação em um iframe. O editor escuta essas mensagens e simula uma interação real com o conteúdo, e você edita o texto no contexto da sua aplicação.
 
 ## Otimização da construção do aplicativo
 
-Para otimizar o tamanho do bundle da sua aplicação, o Intlayer fornece dois plugins para otimizar a construção da sua aplicação: os plugins `@intlayer/babel` e `@intlayer/swc`.
-Os plugins Babel e SWC funcionam analisando a Árvore de Sintaxe Abstrata (AST) da sua aplicação para substituir chamadas das funções do Intlayer por código otimizado. Esse processo torna o pacote final mais leve em produção, garantindo que apenas os dicionários realmente usados sejam importados, otimizando o particionamento e reduzindo o tamanho do bundle.
+Dois plugins reduzem o tamanho do bundle: `@intlayer/babel` e `@intlayer/swc`.
 
-Os plugins Babel e SWC funcionam analisando a Abstract Syntax Tree (AST) da sua aplicação para substituir chamadas de funções Intlayer por código otimizado. Este processo torna seu bundle final mais leve em produção, garantindo que apenas os dicionários que são realmente usados sejam importados, otimizando o chunking e reduzindo o tamanho do bundle.
+Eles analisam o Abstract Syntax Tree (AST) da sua aplicação e substituem as chamadas de funções do Intlayer por código otimizado. Assim, os bundles de produção importam apenas os dicionários usados, com melhor chunking.
 
-No modo de desenvolvimento, o Intlayer usa uma importação estática centralizada para os dicionários, simplificando a experiência de desenvolvimento.
+Em desenvolvimento, o Intlayer importa os dicionários de forma estática e centralizada, o que simplifica a experiência de desenvolvimento.
 
-Ao ativar a opção `importMode = "dynamic"` na [configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md), o Intlayer usará a importação dinâmica para carregar os dicionários. Essa opção está desativada por padrão para evitar processamento assíncrono ao renderizar a aplicação.
+Defina `importMode = "dynamic"` na seção `dictionary` da sua [configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) para carregar os dicionários com imports dinâmicos. Vem desativado por padrão, para evitar processamento assíncrono durante a renderização.
 
 - [configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
-> `@intlayer/babel` está disponível por padrão no pacote `vite-intlayer`,
+> `@intlayer/babel` está disponível por padrão no `vite-intlayer`.
 
-> `@intlayer/swc` não está instalado por padrão no pacote `next-intlayer`, pois os plugins SWC ainda são experimentais no Next.js.
+> `@intlayer/swc` não é instalado por padrão com o `next-intlayer`, pois os plugins SWC ainda são experimentais no Next.js.
 
-Para ver como configurar a construção de sua aplicação, você pode ler a [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+Para configurar o build, consulte a [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 ## Pacotes
 
-O Intlayer é composto por vários pacotes, cada um com um papel específico no processo de tradução. Aqui está uma representação gráfica da estrutura deste pacote:
+O Intlayer é composto por vários pacotes, cada um com seu papel no processo de tradução. Veja uma representação gráfica desses pacotes:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -446,12 +440,11 @@ Pacotes opcionais que adicionam funcionalidades ao Intlayer ou otimizam seu bund
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-O pacote `intlayer-editor` é usado para permitir o uso do editor visual. Este pacote, opcional, pode ser instalado em aplicações e será utilizado pelo pacote `react-intlayer`.
-Ele consiste em duas partes: o servidor e o cliente.
+O pacote opcional `intlayer-editor` habilita o editor visual, por exemplo com `react-intlayer`. Ele tem duas partes: um servidor e um cliente.
 
-O cliente contém elementos de interface do usuário que serão usados pelo `react-intlayer`.
+O cliente é a interface do editor, à qual sua aplicação se conecta.
 
-O servidor, baseado no Express, é usado para receber solicitações do editor visual e gerenciar ou modificar arquivos de conteúdo.
+O servidor, baseado em Fastify, recebe as requisições do editor e gerencia ou modifica os arquivos de conteúdo.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -537,8 +530,9 @@ Sim, e existem dois caminhos. Você pode migrar o conteúdo progressivamente com
 </Question>
 <Question title="Posso manter meus arquivos de tradução JSON existentes?">
 
-Sim. O [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-json.md) mantém seus arquivos `/messages/{locale}/{namespace}.json` como fonte de verdade e gera dicionários Intlayer a partir deles, em ambas as direções. O [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-po.md) faz o mesmo para catálogos gettext, e os [arquivos por locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/per_locale_file.md) permitem dividir o conteúdo por idioma em vez de agrupar todos os locales em um único arquivo.
+Sim. Declare-os com [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) e seus arquivos `/messages/{locale}/{namespace}.json` continuam sendo a fonte de verdade. O [plugin de sincronização JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-json.md) e o [plugin de sincronização PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-po.md) para catálogos gettext continuam funcionando, mas estão obsoletos na v10. Os [arquivos por locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/per_locale_file.md) permitem separar o conteúdo por idioma em vez de agrupar os locales em um único arquivo.
 
+- [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md)
 - [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-json.md)
 - [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-po.md)
 - [arquivos por locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/per_locale_file.md)
@@ -573,7 +567,7 @@ Ela contém a saída gerada: os dicionários compilados e as definições de tip
 </Question>
 <Question title="Como o locale ativo é determinado?">
 
-A partir das fontes listadas em `routing.storage`, em ordem: o prefixo da URL quando `routing.mode` o utiliza, depois cookies, depois o cabeçalho `Accept-Language`, recorrendo por fim ao locale padrão. A escolha feita explicitamente pelo usuário é persistida para que permaneça na próxima visita. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+Primeiro vem o prefixo da URL, quando `routing.mode` o utiliza. Depois o locale salvo nas fontes de `routing.storage` (um cookie por padrão), depois o cabeçalho `Accept-Language` e por fim o locale padrão. A escolha feita explicitamente pelo usuário é persistida para que permaneça na próxima visita. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 

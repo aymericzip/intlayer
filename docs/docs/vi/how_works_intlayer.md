@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -38,7 +38,7 @@ author: aymericzip
 
 ## Tổng Quan
 
-Ý tưởng chính đằng sau Intlayer là áp dụng quản lý nội dung theo từng thành phần. Vì vậy, ý tưởng của Intlayer là cho phép bạn khai báo nội dung ở bất cứ đâu trong codebase của bạn, ví dụ như trong cùng thư mục với thành phần của bạn.
+Intlayer quản lý nội dung theo từng thành phần: bạn có thể khai báo nội dung ở bất cứ đâu trong codebase, ví dụ cạnh thành phần sử dụng nó.
 
 ```bash
 .
@@ -48,41 +48,39 @@ author: aymericzip
         └── index.tsx
 ```
 
-Để làm được điều đó, vai trò của Intlayer là tìm tất cả các `file khai báo nội dung` của bạn, ở tất cả các định dạng khác nhau có trong dự án của bạn, sau đó nó sẽ tạo ra các `từ điển` từ chúng.
+Intlayer tìm tất cả `tệp khai báo nội dung` của bạn, dù ở định dạng nào, rồi tạo `từ điển` từ chúng. Quá trình gồm hai bước:
 
-Vì vậy, có hai bước chính:
-
-- Bước xây dựng
+- Bước build
 - Bước diễn giải
+
+![Luồng build của Intlayer: các tệp nội dung được biên dịch vào thư mục .intlayer, ứng dụng đọc bằng useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/build_flow.svg?raw=true)
 
 ### Bước xây dựng từ điển
 
-Bước xây dựng có thể được thực hiện theo ba cách:
+Có ba cách chạy build:
 
-- sử dụng CLI với lệnh `npx intlayer build`
-- sử dụng [extension vscode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
-- sử dụng các plugin của ứng dụng như [`gói vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/exports.md), hoặc các plugin tương đương cho [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/next-intlayer/exports.md). Khi bạn sử dụng một trong những plugin này, Intlayer sẽ tự động xây dựng các từ điển của bạn khi bạn khởi động (dev) hoặc xây dựng (prod) ứng dụng của mình.
+- CLI, với `npx intlayer build`
+- [tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
+- plugin ứng dụng như [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/exports.md), hoặc bản tương đương cho [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/next-intlayer/exports.md). Plugin build từ điển khi ứng dụng khởi động (dev) hoặc build (prod).
 
-1. Khai báo các file nội dung
-   - Các file nội dung có thể được định nghĩa dưới nhiều định dạng khác nhau, chẳng hạn như TypeScript, ECMAScript, CommonJS hoặc JSON.
-   - Các file nội dung có thể được định nghĩa ở bất cứ đâu trong dự án, điều này cho phép bảo trì và mở rộng tốt hơn. Việc tuân thủ quy ước phần mở rộng file cho các file nội dung là rất quan trọng. Phần mở rộng mặc định là `*.content.{js|cjs|mjs|ts|tsx|json}`, nhưng có thể được thay đổi trong [file cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+1. Khai báo tệp nội dung
+   - Các định dạng gồm TypeScript, JavaScript (ESM hoặc CommonJS), JSON, YAML và Markdown.
+   - Tệp có thể đặt ở bất cứ đâu trong dự án. Mặc định tên tệp là `*.content.{ts|tsx|js|jsx|mjs|cjs|json|jsonc|json5|yaml|yml|md|mdx}`. [Quy tắc nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trong [tệp cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) thay đổi các tệp được đọc.
 
-2. Tạo `dictionaries`
-   - Các từ điển được tạo ra từ các file nội dung. Theo mặc định, các từ điển Intlayer được tạo trong thư mục `.intlayer/dictionaries` của dự án.
-   - Các từ điển này được tạo ra ở nhiều định dạng khác nhau để đáp ứng mọi nhu cầu và tối ưu hiệu suất của ứng dụng.
+2. Tạo `từ điển`
+   - Từ điển được tạo từ các tệp nội dung, mặc định trong `.intlayer/dictionary`.
+   - Chúng được xuất ở nhiều định dạng để đáp ứng mọi nhu cầu và tối ưu hiệu năng.
 
-3. Tạo các kiểu cho từ điển
+3. Tạo kiểu cho từ điển
 
-Dựa trên các `dictionaries` của bạn, Intlayer sẽ tạo các kiểu để có thể sử dụng chúng trong ứng dụng của bạn.
+Từ các từ điển, Intlayer tạo kiểu để ứng dụng của bạn sử dụng được.
 
-- Các kiểu từ điển được tạo từ các `file khai báo nội dung` của Intlayer. Theo mặc định, các kiểu từ điển Intlayer được tạo trong thư mục `.intlayer/types` của dự án.
-
-- Intlayer [mở rộng module](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) là một tính năng của TypeScript cho phép bạn định nghĩa các kiểu bổ sung cho Intlayer. Điều này giúp trải nghiệm phát triển dễ dàng hơn bằng cách gợi ý các đối số có sẵn hoặc các đối số bắt buộc.
-  Trong số các kiểu được tạo ra, các kiểu từ điển Intlayer hoặc thậm chí các kiểu cấu hình ngôn ngữ được thêm vào file `types/intlayer.d.ts`, và được sử dụng bởi các package khác. Để làm được điều này, cần phải cấu hình file `tsconfig.json` để bao gồm thư mục `types` của dự án.
+- Kiểu được lấy từ `tệp khai báo nội dung` và mặc định ghi vào `.intlayer/types`.
+- [Module augmentation](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), một tính năng của TypeScript, cho phép Intlayer mở rộng kiểu của chính nó, nhờ đó trình soạn thảo gợi ý các đối số có sẵn và bắt buộc. Kiểu từ điển và kiểu cấu hình ngôn ngữ được thêm vào `types/intlayer.d.ts`, được các gói khác sử dụng. `tsconfig.json` của bạn phải bao gồm thư mục `.intlayer/types`.
 
 ### Bước diễn giải từ điển
 
-Sử dụng Intlayer, bạn sẽ truy cập nội dung trong ứng dụng của mình bằng cách sử dụng hook `useIntlayer`.
+Trong ứng dụng, đọc nội dung bằng hook `useIntlayer`.
 
 ```tsx
 const MyComponent = () => {
@@ -91,57 +89,56 @@ const MyComponent = () => {
 };
 ```
 
-Hook này sẽ quản lý việc phát hiện locale cho bạn và trả về nội dung cho locale hiện tại. Sử dụng hook này, bạn cũng có thể diễn giải markdown, quản lý số nhiều, và nhiều hơn nữa.
+Hook phát hiện locale và trả về nội dung tương ứng. Nó cũng diễn giải markdown, xử lý số nhiều và hơn thế nữa.
 
-> Để xem tất cả các tính năng của Intlayer, bạn có thể đọc [tài liệu từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md).
+> Để xem mọi tính năng của Intlayer, hãy đọc [tài liệu từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md).
 
 - [tài liệu từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 ## Nội dung từ xa
 
-Intlayer cho phép bạn khai báo nội dung cục bộ, sau đó xuất chúng sang Studio để đội ngũ không chuyên về kỹ thuật của bạn có thể chỉnh sửa.
+Bạn có thể khai báo nội dung cục bộ rồi xuất sang Studio để đội ngũ không chuyên kỹ thuật chỉnh sửa.
 
-Vì vậy, bạn sẽ có thể đẩy và kéo nội dung từ Studio về ứng dụng của mình, tương tự như cách bạn làm với Git cho mã nguồn của mình.
+Bạn push và pull nội dung giữa Studio và ứng dụng, giống như dùng Git cho mã nguồn.
 
-Đối với các từ điển được externalize sử dụng Studio, Intlayer thực hiện một thao tác fetch cơ bản để lấy các từ điển từ xa và hợp nhất chúng với các từ điển cục bộ của bạn. Nếu được cấu hình trong dự án, Intlayer sẽ tự động quản lý việc lấy nội dung từ Studio khi ứng dụng khởi động (dev) / build (prod).
+Với các từ điển được đưa ra ngoài lên Studio, Intlayer lấy từ điển từ xa và hợp nhất với từ điển cục bộ. Nếu dự án được cấu hình như vậy, việc này diễn ra khi ứng dụng khởi động (dev) hoặc build (prod).
 
 ## Trình chỉnh sửa trực quan
 
-Intlayer cũng cung cấp một trình soạn thảo trực quan để cho phép bạn chỉnh sửa nội dung một cách trực quan. [Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) này có trong gói bên ngoài `intlayer-editor`.
+[Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), nằm trong gói riêng `intlayer-editor`, cho phép chỉnh sửa nội dung một cách trực quan.
 
 - [Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 
 ![trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
-- Server là một ứng dụng Express đơn giản lắng nghe các yêu cầu từ client và lấy nội dung của ứng dụng của bạn, chẳng hạn như `dictionaries` và cấu hình để làm cho nó có thể truy cập được trên phía client.
-- Mặt khác, client là một ứng dụng React được sử dụng để tương tác với nội dung của bạn thông qua giao diện trực quan.
+- Server là một ứng dụng Fastify. Nó phản hồi yêu cầu của client và giúp nội dung ứng dụng (`dictionaries`, cấu hình) truy cập được ở phía client.
+- Client là một ứng dụng Preact để tương tác với nội dung qua giao diện trực quan.
 
-Khi bạn gọi nội dung của mình bằng cách sử dụng `useIntlayer` và trình soạn thảo được bật, nó sẽ tự động bao bọc các chuỗi của bạn bằng một đối tượng Proxy có tên là `IntlayerNode`. Node này sử dụng `window.postMessage` để giao tiếp với một iframe được bao bọc chứa giao diện trình soạn thảo trực quan.
-Ở phía trình soạn thảo, trình soạn thảo lắng nghe các thông điệp này và mô phỏng tương tác thực với nội dung của bạn, cho phép bạn chỉnh sửa văn bản trực tiếp trong ngữ cảnh ứng dụng của bạn.
+Khi bật trình soạn thảo, `useIntlayer` bọc mỗi chuỗi trong một `IntlayerNode`. Node này giao tiếp qua `window.postMessage` với trình soạn thảo trực quan, nơi hiển thị ứng dụng của bạn trong iframe. Trình soạn thảo lắng nghe các thông điệp và mô phỏng tương tác thật với nội dung, nên bạn sửa văn bản ngay trong ngữ cảnh ứng dụng.
 
 ## Tối ưu hóa build ứng dụng
 
-Để tối ưu kích thước bundle của ứng dụng của bạn, Intlayer cung cấp hai plugin để tối ưu quá trình build ứng dụng của bạn: các plugin `@intlayer/babel` và `@intlayer/swc`.
+Hai plugin giúp giảm kích thước bundle: `@intlayer/babel` và `@intlayer/swc`.
 
-Các plugin Babel và SWC hoạt động bằng cách phân tích Cây Cú Pháp Trừu Tượng (AST) của ứng dụng của bạn để thay thế các lời gọi hàm Intlayer bằng mã được tối ưu hóa. Quá trình này giúp gói cuối cùng của bạn nhẹ hơn trong môi trường production bằng cách đảm bảo chỉ những từ điển thực sự được sử dụng mới được nhập khẩu, tối ưu hóa việc chia nhỏ gói và giảm kích thước bundle.
+Chúng phân tích Abstract Syntax Tree (AST) của ứng dụng và thay các lời gọi hàm Intlayer bằng mã đã tối ưu. Nhờ đó bundle production chỉ import những từ điển được dùng, với chunking tốt hơn.
 
-Trong chế độ phát triển, Intlayer sử dụng việc nhập khẩu tĩnh tập trung cho các từ điển nhằm đơn giản hóa trải nghiệm phát triển.
+Khi phát triển, Intlayer import từ điển tĩnh từ một nơi tập trung, giúp trải nghiệm phát triển đơn giản.
 
-Bằng cách kích hoạt tùy chọn `importMode = "dynamic"` trong [cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md), Intlayer sẽ sử dụng import động để tải các từ điển. Tùy chọn này mặc định bị tắt để tránh xử lý bất đồng bộ khi render ứng dụng.
+Đặt `importMode = "dynamic"` trong phần `dictionary` của [cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để tải từ điển bằng dynamic import. Tùy chọn này mặc định tắt để tránh xử lý bất đồng bộ khi render.
 
 - [cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
-> `@intlayer/babel` có sẵn theo mặc định trong gói `vite-intlayer`,
+> `@intlayer/babel` có sẵn mặc định trong `vite-intlayer`.
 
-> `@intlayer/swc` không được cài đặt theo mặc định trong gói `next-intlayer` vì các plugin SWC vẫn đang trong giai đoạn thử nghiệm trên Next.js.
+> `@intlayer/swc` không được cài mặc định cùng `next-intlayer`, vì plugin SWC trên Next.js vẫn đang thử nghiệm.
 
-Để xem cách cấu hình quá trình build ứng dụng của bạn, bạn có thể đọc [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+Để cấu hình build, xem [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 ## Các gói
 
-Intlayer bao gồm nhiều gói, mỗi gói có một vai trò cụ thể trong quá trình dịch thuật. Dưới đây là biểu đồ thể hiện cấu trúc của các gói này:
+Intlayer gồm nhiều gói, mỗi gói có vai trò riêng trong quá trình dịch. Dưới đây là sơ đồ các gói:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -443,12 +440,11 @@ Các gói tùy chọn giúp bổ sung tính năng cho Intlayer hoặc tối ưu 
 <Tabs group="extensions">
   <Tab label="intlayer-editor" value="intlayer-editor">
 
-Gói `intlayer-editor` được sử dụng để cho phép sử dụng trình soạn thảo trực quan. Gói này là tùy chọn, có thể được cài đặt trong các ứng dụng và sẽ được gói `react-intlayer` sử dụng.
-Nó bao gồm hai phần: server và client.
+Gói tùy chọn `intlayer-editor` bật trình soạn thảo trực quan, ví dụ với `react-intlayer`. Gói gồm hai phần: server và client.
 
-Client chứa các thành phần giao diện người dùng sẽ được `react-intlayer` sử dụng.
+Client là giao diện trình soạn thảo, nơi ứng dụng của bạn kết nối tới.
 
-Server, dựa trên Express, được sử dụng để nhận các yêu cầu từ trình soạn thảo trực quan và quản lý hoặc chỉnh sửa các tệp nội dung.
+Server dựng trên Fastify nhận yêu cầu của trình soạn thảo và quản lý hoặc sửa đổi các tệp nội dung.
 
   </Tab>
   <Tab label="@intlayer/ai" value="ai">
@@ -534,8 +530,9 @@ Có, theo hai cách. Bạn có thể di chuyển nội dung dần dần bằng [
 </Question>
 <Question title="Tôi có thể giữ các tệp dịch JSON hiện có của mình không?">
 
-Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ cho các tệp `/messages/{locale}/{namespace}.json` của bạn là nguồn sự thật duy nhất và tạo các từ điển Intlayer từ chúng theo cả hai hướng. Plugin [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md) làm điều tương tự cho các catalog gettext, và [các tệp theo locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) cho phép bạn chia nội dung theo ngôn ngữ thay vì nhóm các locale trong một tệp.
+Có. Khai báo chúng bằng [quy tắc nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md), và các tệp `/messages/{locale}/{namespace}.json` vẫn là nguồn chân lý. [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) và [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md) cho danh mục gettext vẫn hoạt động, nhưng đã deprecated trong v10. [Tệp theo locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) cho phép tách nội dung theo ngôn ngữ thay vì gộp các locale trong một tệp.
 
+- [quy tắc nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
 - [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)
 - [các tệp theo locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md)
@@ -570,7 +567,7 @@ Thư mục này là đầu ra được tạo: các từ điển đã biên dịc
 </Question>
 <Question title="Locale hoạt động được xác định như thế nào?">
 
-Từ các nguồn được liệt kê trong `routing.storage`, theo thứ tự: tiền tố URL khi `routing.mode` sử dụng nó, sau đó là cookie, sau đó là tiêu đề `Accept-Language`, và cuối cùng là locale mặc định của bạn. Locale mà người dùng chọn một cách rõ ràng sẽ được lưu lại, vì vậy nó vẫn được giữ ở lần truy cập tiếp theo. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+Ưu tiên đầu tiên là tiền tố URL, khi `routing.mode` sử dụng nó. Sau đó là locale lưu trong các nguồn của `routing.storage` (mặc định là cookie), rồi tiêu đề `Accept-Language`, cuối cùng là locale mặc định của bạn. Locale mà người dùng chọn một cách rõ ràng sẽ được lưu lại, vì vậy nó vẫn được giữ ở lần truy cập tiếp theo. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 

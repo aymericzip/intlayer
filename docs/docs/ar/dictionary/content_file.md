@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "ملفات تعريف المحتوى (.content.ts)"
 description: "عرّف محتواك متعدد اللغات في ملفات .content بجانب مكوّناتك: الصيغ المدعومة، وامتدادات الملفات، وكيف يعثر عليها Intlayer."
@@ -58,15 +58,17 @@ author: aymericzip
 
 ستكون القواميس هي النتيجة النهائية التي سيستوردها تطبيقك باستخدام الخطاف `useIntlayer`.
 
+![مجلد Home يحتوي على المكوّن Home.tsx وملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
+
 ### المفاهيم الأساسية
 
 #### القاموس
 
 القاموس هو مجموعة منظمة من المحتوى مرتبة بواسطة المفاتيح. يحتوي كل قاموس على:
 
-- **المفتاح**: معرف فريد للقاموس
-- **المحتوى**: القيم الفعلية للمحتوى (نصوص، أرقام، كائنات، إلخ)
-- **البيانات الوصفية**: معلومات إضافية مثل العنوان، الوصف، العلامات، إلخ
+- المفتاح: معرف فريد للقاموس
+- المحتوى: القيم الفعلية للمحتوى (نصوص، أرقام، كائنات، إلخ)
+- البيانات الوصفية: معلومات إضافية مثل العنوان، الوصف، العلامات، إلخ
 
 #### ملف المحتوى
 
@@ -85,6 +87,7 @@ import {
   md,
   insert,
   file,
+  html,
   type Dictionary,
 } from "intlayer";
 
@@ -103,8 +106,8 @@ interface Content {
   conditionalContent: string;
   selectContent: string;
   genderContent: string;
-  markdownContent: never;
-  htmlContent: never;
+  markdownContent: string;
+  htmlContent: string;
   externalContent: string;
   insertionContent: string;
   nestedContent: string;
@@ -135,8 +138,8 @@ export default {
       "-1": "ناقص سيارة واحدة",
       "0": "لا سيارات",
       "1": "سيارة واحدة",
-      ">5": "بعض السيارات",
       ">19": "الكثير من السيارات",
+      ">5": "بعض السيارات",
     }),
     pluralContent: plural({
       one: "One car",
@@ -162,7 +165,8 @@ export default {
       "login.button" // [اختياري] مسار المحتوى للتضمين
     ),
     fileContent: file("./path/to/file.txt"),
-    externalContent: fetch("https://example.com").then((res) => res.json()),
+    externalContent: () =>
+      fetch("https://example.com").then((res) => res.json()),
     markdownContent: md("# مثال على ماركداون"),
     htmlContent: html("<p>Hello <strong>World</strong></p>"),
 
@@ -201,8 +205,8 @@ export default {
         "1": "سيارة واحدة",
         "<-1": "أقل من ناقص سيارة واحدة",
         "-1": "ناقص سيارة واحدة",
-        ">5": "بعض السيارات",
         ">19": "العديد من السيارات",
+        ">5": "بعض السيارات",
       },
     },
     "pluralContent": {
@@ -252,26 +256,26 @@ export default {
 
 عقد المحتوى هي اللبنات الأساسية لمحتوى القاموس. يمكن أن تكون:
 
-- **قيم بدائية**: سلاسل نصية، أرقام، قيم منطقية، null، undefined
-- **عقد ذات نوع**: أنواع محتوى خاصة مثل الترجمات، الشروط، الماركداون، إلخ.
-- **دوال**: محتوى ديناميكي يمكن تقييمه أثناء وقت التشغيل [انظر جلب الدوال](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/function_fetching.md)
-- **محتوى الجمع**: راجع محتوى الجمع [راجع محتوى الجمع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
-- **محتوى متداخل**: مراجع إلى قواميس أخرى
+- قيم بدائية: سلاسل نصية، أرقام، قيم منطقية، null، undefined
+- عقد ذات نوع: أنواع محتوى خاصة مثل الترجمات، الشروط، الماركداون، إلخ.
+- دوال: محتوى ديناميكي يُنفَّذ وقت الـ build [انظر جلب الدوال](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/function_fetching.md)
+- محتوى متداخل: مراجع إلى قواميس أخرى
 
 #### أنواع المحتوى
 
 يدعم Intlayer أنواع محتوى مختلفة من خلال العقد ذات النوع:
 
-- **محتوى الترجمة**: نص متعدد اللغات بقيم خاصة بكل لغة [انظر محتوى الترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md)
-- **محتوى الشرط**: محتوى شرطي يعتمد على تعبيرات منطقية [انظر محتوى الشرط](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/condition.md)
-- **محتوى التعداد**: محتوى يتغير بناءً على قيم معدودة [انظر محتوى التعداد](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md)
-- **محتوى الإدراج**: محتوى يمكن إدراجه داخل محتويات أخرى [انظر محتوى الإدراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)
-- **محتوى ماركداون**: محتوى نص غني بصيغة ماركداون [انظر محتوى ماركداون](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)
-- **محتوى HTML**: محتوى HTML غني مع مكونات مخصصة اختيارية [انظر محتوى HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/html.md)
-- **محتوى متداخل**: مراجع إلى قواميس أخرى [انظر المحتوى المتداخل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/nesting.md)
-- **محتوى حسب الجنس**: محتوى يختلف بناءً على الجنس [انظر محتوى الجنس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)
-- **محتوى يعتمد على الاختيار**: محتوى يتغير بناءً على قيمة نصية عشوائية [انظر المحتوى المعتمد على الاختيار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md)
-- **محتوى ملف**: مراجع إلى ملفات خارجية [انظر محتوى الملف](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/file.md)
+- محتوى الترجمة: نص متعدد اللغات بقيم خاصة بكل لغة [انظر محتوى الترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md)
+- محتوى الشرط: محتوى شرطي يعتمد على تعبيرات منطقية [انظر محتوى الشرط](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/condition.md)
+- محتوى التعداد: محتوى يتغير حسب رقم [انظر محتوى التعداد](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md)
+- محتوى الجمع: المحتوى الذي يختلف بناءً على قواعد الجمع [راجع محتوى الجمع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
+- محتوى الإدراج: نصوص تحتوي على `{{placeholders}}` تُملأ أثناء التشغيل [انظر محتوى الإدراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)
+- محتوى ماركداون: محتوى نص غني بصيغة ماركداون [انظر محتوى ماركداون](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)
+- محتوى HTML: محتوى HTML غني مع مكونات مخصصة اختيارية [انظر محتوى HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/html.md)
+- محتوى متداخل: مراجع إلى قواميس أخرى [انظر المحتوى المتداخل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/nesting.md)
+- محتوى حسب الجنس: محتوى يختلف بناءً على الجنس [انظر محتوى الجنس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)
+- محتوى يعتمد على الاختيار: محتوى يتغير بناءً على قيمة نصية عشوائية [انظر المحتوى المعتمد على الاختيار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md)
+- محتوى ملف: مراجع إلى ملفات خارجية [انظر محتوى الملف](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/file.md)
 
 ## هيكل القاموس
 
@@ -289,17 +293,17 @@ export default {
 
 خاصية `content` تحتوي على بيانات القاموس الفعلية وتدعم:
 
-- **القيم الأولية**: سلاسل نصية، أرقام، قيم منطقية، null، undefined
-- **العقد المطبقة**: أنواع محتوى خاصة باستخدام دوال مساعدة من Intlayer
-- **الكائنات المتداخلة**: هياكل بيانات معقدة
-- **المصفوفات**: مجموعات من المحتوى
-- **الدوال**: تقييم المحتوى الديناميكي
+- القيم الأولية: سلاسل نصية، أرقام، قيم منطقية، null، undefined
+- العقد المطبقة: أنواع محتوى خاصة باستخدام دوال مساعدة من Intlayer
+- الكائنات المتداخلة: هياكل بيانات معقدة
+- المصفوفات: مجموعات من المحتوى
+- الدوال: محتوى ديناميكي يُنفَّذ وقت الـ build
 
 ### الخصائص الاختيارية
 
 #### `title` (string)
 
-عنوان قابل للقراءة من قبل الإنسان للقاموس يساعد في التعرف عليه في المحررين وأنظمة إدارة المحتوى. هذا مفيد بشكل خاص عند إدارة أعداد كبيرة من القواميس أو عند العمل مع واجهات إدارة المحتوى.
+اسم مقروء يعرّف القاموس في المحررات وأنظمة إدارة المحتوى، وهو مفيد عند إدارة عدد كبير من القواميس.
 
 **مثال:**
 
@@ -313,7 +317,7 @@ export default {
 
 #### `description` (string)
 
-وصف تفصيلي يشرح غرض القاموس، إرشادات الاستخدام، وأي اعتبارات خاصة. يُستخدم هذا الوصف أيضًا كسياق لتوليد الترجمة المدعومة بالذكاء الاصطناعي، مما يجعله ذا قيمة للحفاظ على جودة الترجمة واتساقها.
+يشرح الغرض من القاموس وإرشادات استخدامه والحالات الخاصة. تستخدمه الترجمة بالذكاء الاصطناعي كسياق، مما يحافظ على اتساق الترجمات.
 
 **مثال:**
 
@@ -332,7 +336,7 @@ export default {
 
 #### `tags` (string[])
 
-مصفوفة من السلاسل النصية لتصنيف وتنظيم القواميس. توفر الوسوم سياقًا إضافيًا ويمكن استخدامها للتصفية أو البحث أو تنظيم القواميس في المحررات وأنظمة إدارة المحتوى.
+نصوص لتصنيف القواميس. تضيف سياقًا وتتيح تصفية القواميس والبحث فيها وتنظيمها في المحررات وأنظمة إدارة المحتوى.
 
 **مثال:**
 
@@ -351,6 +355,8 @@ export default {
 - `'intlayer'`: مُنسق Intlayer الافتراضي.
 - `'icu'`: يستخدم تنسيق رسائل ICU.
 - `'i18next'`: يستخدم تنسيق رسائل i18next.
+- `'vue-i18n'`: يستخدم تنسيق رسائل vue-i18n.
+- `'po'`: يستخدم تنسيق PO الخاص بـ GNU gettext.
 
 **مثال:**
 
@@ -372,8 +378,6 @@ export default {
 - يصبح كل حقل عقدة ترجمة لتلك اللغة المحددة
 - يجب ألا تستخدم عقد الترجمة (`t()`) في المحتوى عند استخدام هذه الخاصية
 - إذا لم تكن موجودة، سيتم التعامل مع القاموس كقاموس متعدد اللغات
-
-> راجع [إعلان المحتوى حسب اللغة في Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) لمزيد من المعلومات.
 
 - [إعلان المحتوى حسب اللغة في Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md)
 
@@ -425,7 +429,7 @@ const aboutPageMetaContent = {
 export default aboutPageMetaContent;
 ```
 
-#### `location` ('local' | 'remote' | 'hybrid' | string)
+#### `location` ('remote' | 'local' | 'hybrid' | 'plugin')
 
 يشير إلى موقع القاموس ويسيطر على كيفية مزامنته مع CMS:
 
@@ -446,32 +450,33 @@ export default aboutPageMetaContent;
 }
 ```
 
-#### `autoFill` (AutoFill)
+#### `fill` (Fill)
 
-تعليمات لملء محتوى القاموس تلقائيًا من مصادر خارجية. يمكن تكوين هذا عالميًا في `intlayer.config.ts` أو لكل قاموس على حدة. يدعم عدة تنسيقات:
+يملأ محتوى القاموس تلقائيًا. يُضبط لكل قاموس، أو بشكل عام عبر `fill` في قاعدة محتوى داخل `intlayer.config.ts`. القيم المدعومة:
 
-- **`true`**: تمكين الملء التلقائي لجميع اللغات
-- **`string`**: مسار لملف واحد أو قالب يحتوي على متغيرات
-- **`object`**: مسارات ملفات لكل لغة على حدة
+- `true`: ملء جميع اللغات
+- `false`: تعطيل الملء لجميع اللغات
+- `string`: مسار ملف واحد، أو قالب يحتوي على متغيرات
+- `object`: مسارات ملفات لكل لغة
 
 **أمثلة:**
 
 ```jsonc
-// تمكين لجميع اللغات
+// تعطيل الملء
 {
-  "autoFill": true
+  "fill": false
 }
 // ملف واحد
 {
-  "autoFill": "./translations/aboutPage.content.json"
+  "fill": "./translations/aboutPage.content.json"
 }
-// قالب يحتوي على متغيرات
+// قالب بمتغيرات
 {
-  "autoFill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
+  "fill": "/messages/{{locale}}/{{key}}/{{fileName}}.content.json"
 }
-// تكوين دقيق لكل لغة على حدة
+// إعداد لكل لغة
 {
-  "autoFill": {
+  "fill": {
     "en": "./translations/en/aboutPage.content.json",
     "fr": "./translations/fr/aboutPage.content.json",
     "es": "./translations/es/aboutPage.content.json"
@@ -485,13 +490,11 @@ export default aboutPageMetaContent;
 - `{{fileName}}` – اسم الملف (مثل `example`)
 - `{{key}}` – مفتاح القاموس (مثل `example`)
 
-> راجع [تكوين التعبئة التلقائية في Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) لمزيد من المعلومات.
-
 - [تكوين التعبئة التلقائية في Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md)
 
 ##### `priority` (عدد)
 
-يشير إلى أولوية القاموس لحل التعارضات. عندما تحتوي عدة قواميس على نفس المفتاح، فإن القاموس ذو الرقم الأعلى في الأولوية سيتجاوز الآخرين. هذا مفيد لإدارة تسلسل المحتوى والتجاوزات.
+عندما تشترك قواميس في المفتاح نفسه، يفوز صاحب أعلى رقم `priority`. استخدمه لتسلسلات المحتوى والتجاوزات.
 
 **مثال:**
 
@@ -514,7 +517,7 @@ export default aboutPageMetaContent;
 
 #### `item` (عدد)
 
-يُستخدم بالاقتران مع المجموعات (Collections)، ويحدد هذا الحقل موضع العنصر في المجموعة. يسمح لك ببناء مجموعات مرتبة من العناصر المترجمة القابلة للاختيار عن طريق الفهرس في وقت التشغيل.
+يُستخدم بالاقتران مع [المجموعات (Collections)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/collections.md)، ويحدد هذا الحقل موضع العنصر في المجموعة. يسمح لك ببناء مجموعات مرتبة من العناصر المترجمة القابلة للاختيار عن طريق الفهرس في وقت التشغيل. القيمة هي موضع (يبدأ من 1) أو معرّف نصي.
 
 - [المجموعات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/collections.md)
 
@@ -531,13 +534,11 @@ export default aboutPageMetaContent;
 }
 ```
 
-> انظر [المجموعات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/collections.md) لمزيد من المعلومات.
-
 - [المجموعات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/collections.md)
 
 #### `variant` (سلسلة نصية)
 
-يُستخدم بالاقتران مع المتغيرات (Variants)، ويحدد هذا الحقل بدائل المحتوى المسماة. يتيح لك التبديل بين الأشكال المختلفة لنفس مفتاح القاموس في وقت التشغيل دون تغيير الكود (على سبيل المثال، لاختبارات A/B، واللافتات الموسمية). إذا لم يتم تقديمه، فسيتم اعتباره المتغير الافتراضي.
+يُستخدم بالاقتران مع [المتغيرات (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md)، ويحدد هذا الحقل بدائل المحتوى المسماة. يتيح لك التبديل بين الأشكال المختلفة لنفس مفتاح القاموس في وقت التشغيل دون تغيير الكود (على سبيل المثال، لاختبارات A/B، واللافتات الموسمية). إذا لم يتم تقديمه، فسيتم اعتباره المتغير الافتراضي. القيمة نص أو كائن أو مصفوفة منها.
 
 - [المتغيرات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md)
 
@@ -554,15 +555,13 @@ export default aboutPageMetaContent;
 }
 ```
 
-> انظر [المتغيرات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md) لمزيد من المعلومات.
-
 - [المتغيرات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md)
 
 ### خصائص نظام إدارة المحتوى
 
 #### `version` (سلسلة نصية)
 
-معرف الإصدار للقواميس البعيدة. يساعد في تتبع أي إصدار من القاموس يتم استخدامه حاليًا، وهو مفيد بشكل خاص عند العمل مع أنظمة إدارة المحتوى البعيدة.
+إصدار القاموس البعيد المستخدم حاليًا. مفيد لتتبعه باستخدام نظام إدارة محتوى بعيد.
 
 #### `importMode` ('static' | 'dynamic' | 'fetch')
 
@@ -572,7 +571,7 @@ export default aboutPageMetaContent;
 - `'dynamic'`: يتم استيراد القاموس ديناميكيًا في وقت التشغيل باستخدام واجهة برمجة تطبيقات suspense.
 - `'fetch'`: يتم استيراد القاموس ديناميكيًا باستخدام واجهة برمجة تطبيقات Live Content.
 
-إذا تم تعيينه، فإن هذه الخاصية تتجاوز `importMode` العام المحدد في `the `dictionary`property of`intlayer.config.ts``.
+إذا تم تعيينه، فإن هذه الخاصية تتجاوز `importMode` العام المحدد في `dictionary.importMode` (`intlayer.config.ts`).
 
 ### خصائص النظام (تم إنشاؤها تلقائيًا)
 
@@ -606,7 +605,7 @@ export default aboutPageMetaContent;
 
 بالنسبة للقواميس البعيدة، تحتوي هذه المصفوفة على جميع الإصدارات المتاحة من القاموس. يساعد في تتبع الإصدارات المتوفرة للاستخدام.
 
-#### `autoFilled` (true)
+#### `filled` (true)
 
 يشير إلى ما إذا كان القاموس قد تم تعبئته تلقائيًا من مصادر خارجية. في حالة وجود تعارضات، ستتجاوز القواميس الأساسية القواميس المعبأة تلقائيًا.
 
@@ -629,8 +628,6 @@ multilingualContent: t({
 });
 ```
 
-> راجع [محتوى الترجمة (`t`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md) لمزيد من المعلومات.
-
 - [محتوى الترجمة (`t`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md)
 
 ### محتوى الشرط (`cond`)
@@ -646,27 +643,7 @@ conditionalContent: cond({
 });
 ```
 
-> راجع [محتوى الشرط (`cond`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/condition.md) لمزيد من المعلومات.
-
 - [محتوى الشرط (`cond`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/condition.md)
-
-### محتوى التعداد (`enu`)
-
-المحتوى الذي يختلف بناءً على القيم المعدودة:
-
-```typescript
-import { enu } from "intlayer";
-
-statusContent: enu({
-  pending: "طلبك قيد الانتظار",
-  approved: "تمت الموافقة على طلبك",
-  rejected: "تم رفض طلبك",
-});
-```
-
-> راجع [محتوى التعداد (`enu`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md) لمزيد من المعلومات.
-
-- [محتوى التعداد (`enu`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md)
 
 ### محتوى الجمع (`plural`)
 
@@ -681,21 +658,33 @@ pluralContent: plural({
 });
 ```
 
-> راجع [محتوى الجمع توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md) لمزيد من المعلومات.
-
 - [محتوى الجمع توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
+
+### محتوى التعداد (`enu`)
+
+محتوى يتغير حسب رقم:
+
+```typescript
+import { enu } from "intlayer";
+
+itemCountContent: enu({
+  "0": "لا توجد عناصر",
+  "1": "عنصر واحد",
+  ">1": "عدة عناصر",
+});
+```
+
+- [محتوى التعداد (`enu`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md)
 
 ### محتوى الإدراج (`insert`)
 
-محتوى يمكن إدراجه داخل محتويات أخرى:
+نصوص تحتوي على `{{placeholders}}` تُملأ أثناء التشغيل:
 
 ```typescript
 import { insert } from "intlayer";
 
-insertionContent: insert("يمكن إدراج هذا النص في أي مكان");
+insertionContent: insert("مرحبًا {{name}}!");
 ```
-
-> راجع [محتوى الإدراج (`insert`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md) لمزيد من المعلومات.
 
 - [محتوى الإدراج (`insert`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)
 
@@ -709,8 +698,6 @@ import { nest } from "intlayer";
 nestedContent: nest("about-page");
 ```
 
-> راجع [المحتوى المتداخل (`nest`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/nesting.md) لمزيد من المعلومات.
-
 - [المحتوى المتداخل (`nest`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/nesting.md)
 
 ### محتوى ماركداون (`md`)
@@ -718,14 +705,17 @@ nestedContent: nest("about-page");
 محتوى نص غني بصيغة ماركداون:
 
 ```typescript
-import { md } from "intlayer";
+import { md, file, t } from "intlayer";
 
 markdownContent: md(
   "# مرحبًا\n\nهذا نص **عريض** مع [روابط](https://example.com)"
 );
-```
 
-> راجع [محتوى ماركداون (`md`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md) لمزيد من المعلومات.
+localizedMarkdownContent: t({
+  en: md(file("./content.en.md")),
+  ar: md(file("./content.ar.md")),
+});
+```
 
 - [محتوى ماركداون (`md`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)
 
@@ -746,8 +736,6 @@ localizedHtmlContent: t({
 });
 ```
 
-> راجع [محتوى HTML (`html`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/html.md) لمزيد من المعلومات.
-
 - [محتوى HTML (`html`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/html.md)
 
 ### محتوى الجنس (`gender`)
@@ -763,8 +751,6 @@ genderContent: gender({
   fallback: "هم مطورون",
 });
 ```
-
-> راجع [محتوى الجنس (`gender`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md) لمزيد من المعلومات.
 
 - [محتوى الجنس (`gender`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)
 
@@ -785,8 +771,6 @@ selectContent: select({
 
 استخدم `select` عندما لا يكون المميّز عبارة عن كمية (`enu`)، ولا قيمة منطقية (`cond`)، ولا جنس (`gender`). تفضيله على فهرسة كائن بسيط باستخدام قيمة وقت التشغيل (runtime value): لا يستطيع مترجم (compiler) Intlayer تقييم الوصول المحسوب ديناميكيًا بشكل ثابت.
 
-> راجع [المحتوى المعتمد على الاختيار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md) لمزيد من المعلومات.
-
 - [المحتوى المعتمد على الاختيار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md)
 
 ### محتوى الملف (`file`)
@@ -798,8 +782,6 @@ import { file } from "intlayer";
 
 fileContent: file("./path/to/content.txt");
 ```
-
-> راجع [محتوى الملف (`file`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/file.md) لمزيد من المعلومات.
 
 - [محتوى الملف (`file`) توثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/file.md)
 
@@ -997,7 +979,7 @@ export default {
 
 ## امتدادات ملفات المحتوى
 
-تتيح Intlayer تخصيص امتدادات ملفات إعلان المحتوى الخاصة بك. توفر هذه التخصيصات مرونة في إدارة المشاريع واسعة النطاق وتساعد على تجنب التعارضات مع الوحدات الأخرى.
+يمكنك تغيير امتداد ملفات المحتوى، مثلًا لتجنب التعارض مع وحدات أخرى.
 
 ### الامتدادات الافتراضية
 
@@ -1011,33 +993,33 @@ export default {
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
-- `.content.cjx`
 - `.content.md`
 - `.content.mdx`
 - `.content.yaml`
 - `.content.yml`
 
-هذه الامتدادات الافتراضية مناسبة لمعظم التطبيقات. ومع ذلك، عندما تكون لديك احتياجات محددة، يمكنك تعريف امتدادات مخصصة لتبسيط عملية البناء وتقليل خطر التعارض مع المكونات الأخرى.
+الامتدادات الافتراضية تناسب معظم المشاريع. لاستخدام امتداد آخر مثل `.i18n.ts`، صرّح عن [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) في حقل `content` بإعدادات Intlayer.
 
-> لتخصيص امتدادات الملفات التي يستخدمها Intlayer لتحديد ملفات إعلان المحتوى، يمكنك تحديدها في ملف تكوين Intlayer. هذه الطريقة مفيدة للمشاريع واسعة النطاق حيث أن تحديد نطاق عملية المراقبة يحسن أداء البناء.
+> في المشاريع الكبيرة، ضيّق ما يقرؤه Intlayer باستخدام `exclude` في القاعدة لتحسين أداء الـ build.
 
 ## مفاهيم متقدمة
 
 ### دمج القواميس
 
-عندما تحتوي عدة قواميس على نفس المفتاح، يقوم Intlayer بدمجها تلقائيًا. يعتمد سلوك الدمج على عدة عوامل:
+تُدمج القواميس التي لها المفتاح نفسه تلقائيًا. تُحل التعارضات بهذا الترتيب:
 
-- **الأولوية**: القواميس ذات القيم الأعلى في `priority` تتجاوز تلك ذات القيم الأقل
-- **الملء التلقائي مقابل القاعدة**: القواميس الأساسية تتجاوز القواميس المملوءة تلقائيًا
-- **الموقع**: القواميس المحلية تتجاوز القواميس البعيدة (عندما تكون الأولويات متساوية)
+- الملء التلقائي مقابل القاعدة: القواميس الأساسية تتجاوز القواميس المملوءة تلقائيًا
+- الأولوية: القواميس ذات القيم الأعلى في `priority` تتجاوز تلك ذات القيم الأقل
+- الموقع: افتراضيًا تتجاوز القواميس المحلية القواميس البعيدة (انظر `studio.dictionaryPriorityStrategy`)
 
 ### أمان النوع
 
 يوفر Intlayer دعمًا كاملاً لـ TypeScript لملفات المحتوى:
 
 ```typescript
+import { type Dictionary } from "intlayer";
+
 // تعريف نوع المحتوى الخاص بك
 interface WelcomePageContent {
   hero: {
@@ -1061,6 +1043,7 @@ export default {
       subtitle: "Build amazing apps",
       cta: "Get Started",
     },
+    features: [],
   },
 } satisfies Dictionary<WelcomePageContent>;
 ```
@@ -1069,9 +1052,7 @@ export default {
 
 يمكنك بدون مشكلة تضمين الدوال داخل دوال أخرى.
 
-مثال:
-
-```javascript fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/example.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, enu, cond, nest, md, type Dictionary } from "intlayer";
 
 const getName = async () => "John Doe";
@@ -1180,17 +1161,17 @@ export default {
 
 ### أفضل الممارسات
 
-1. **تسمية المتغيرات**:
+1. تسمية المتغيرات:
    - استخدم نمط kebab-case لمفاتيح القاموس (`"about-page-meta"`)
    - اجمع المحتوى المرتبط تحت نفس بادئة المفتاح
 
-2. **تنظيم المحتوى**:
+2. تنظيم المحتوى:
    - احتفظ بالمحتوى المرتبط معًا في نفس القاموس
    - استخدم الكائنات المتداخلة لتنظيم هياكل المحتوى المعقدة
    - استغل الوسوم للتصنيف
-   - استخدم `autoFill` لملء الترجمات المفقودة تلقائيًا
+   - استخدم `fill` لملء الترجمات المفقودة تلقائيًا
 
-3. **الأداء**:
+3. الأداء:
    - ضبط تكوين المحتوى لتحديد نطاق الملفات المراقبة
    - استخدم القواميس الحية فقط عندما تكون التحديثات في الوقت الحقيقي ضرورية، (مثل اختبار A/B، إلخ)
    - تأكد من تمكين مكون تحويل البناء (`@intlayer/swc`، أو `@intlayer/babel`) لتحسين القاموس أثناء وقت البناء

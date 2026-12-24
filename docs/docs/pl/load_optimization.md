@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Optymalizacja ładowania - Dynamiczne tłumaczenia bez czekania"
 description: "Dowiedz się, jak Intlayer ładuje dynamiczne słowniki z wyprzedzeniem, by pokazywać tekst przy pierwszym wejściu, nawigacji i zmianie locale bez ekranu ładowania."
@@ -86,6 +86,8 @@ Oczekiwanie może wystąpić w trzech momentach:
 | **Zmiana locale**                       | Przed zmianą tekstu trzeba pobrać słowniki nowego locale.                                                                                              |
 
 Optymalizacja usuwa dwa pierwsze oczekiwania i maksymalnie skraca trzecie.
+
+![Bez optymalizacji ładowania słownik pobiera się po renderze komponentu, a w tym czasie widać fallback. Z optymalizacją pobiera się razem z JavaScriptem trasy, bez fallbacku](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Co robi Intlayer
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-Przeglądarka pobiera je równolegle z kodem trasy, zamiast odkrywać je dopiero po jego uruchomieniu. Gdy hydratacja odczytuje słowniki, są już na miejscu: bez dodatkowego round tripu i bez fallbacku. Bundle przeglądarki nie dostaje żadnego dodatkowego JavaScript; tylko HTML zawiera jeden tag na chunk.
+Przeglądarka pobiera je równolegle z kodem trasy, więc hydratacja ma je już na miejscu: bez dodatkowego round trip i bez fallbacku. Koszt to jeden tag HTML na chunk i zero JavaScriptu w przeglądarce.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ Te frameworki bazują na Vite, więc otrzymują te same optymalizacje builda co 
 
 Przeglądarka pobiera chunki razem z JavaScript strony, więc hydratacja na nie nie czeka.
 
-**Nawigacja klienta.** Nuxt i SolidStart ładują każdą stronę przez `import()` opakowany przez Intlayer, więc strona renderuje się, gdy jej słowniki są gotowe. React Router ładuje moduły tras własnym runtime'em: słowniki są żądane dopiero po uruchomieniu modułu trasy, co dodaje do nawigacji jeden round trip. W tym czasie React Router pozostawia na ekranie poprzednią stronę, więc fallback się nie pojawia.
+**Nawigacja po stronie klienta.** Nuxt i SolidStart ładują każdą stronę przez `import()` opakowany przez Intlayer, więc strona renderuje się razem ze słownikami. React Router ładuje moduły tras z własnego runtime, więc słowniki są pobierane dopiero po uruchomieniu modułu trasy. To dodaje jeden round trip, podczas którego na ekranie zostaje poprzednia strona: bez fallbacku.
 
 > Astro buduje serwer przed klientem, więc serwer nie zna nazw chunków klienta: jego strony hydratują jak dotąd, pobierając słowniki po uruchomieniu kodu wyspy. SvelteKit nie ma jeszcze ogłaszania po stronie serwera, ale jego strony czekają na słowniki przed hydratacją: kosztuje to jeden dodatkowy round trip, a tekst zostaje na ekranie.
 
@@ -316,7 +318,7 @@ Next.js czeka na moduły następnej strony przed jej pokazaniem, także przy pre
 
 Skrypt zawiera tylko rzeczywiście odczytaną treść bieżącego locale. Słowniki komponentów serwerowych są pomijane, bo ich tekst jest już w HTML. Oszczędzasz żądania, nie bajty.
 
-> W Next.js 14 i 15 potrzebny jest webpack. Turbopack obsługuje używane przez Intlayer reguły wyłącznie dla przeglądarki od Next.js 16.
+> Te optymalizacje wymagają Next.js 15 z webpackiem albo Next.js 16 z webpackiem lub Turbopackiem. Next.js 14 oraz Next.js 15 z Turbopackiem nie dostają żadnej z nich.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Skrypt zawiera tylko rzeczywiście odczytaną treść bieżącego locale. Słown
 | **SolidStart**                                             |     ✅     |         ✅         |           ✅            | ✅ (wstępne ładowanie chunków) |
 | **Astro**                                                  |     ✅     |         ✅         |           ➖            |               ❌               |
 | **Next.js 16** (Turbopack i webpack)                       |     ➖     |         ✅         |           ✅            |       ✅ (treść w HTML)        |
-| **Next.js 14 i 15** (webpack)                              |     ➖     |         ✅         |           ✅            |       ✅ (treść w HTML)        |
-| **Next.js 14 i 15** (Turbopack)                            |     ➖     |         ❌         |           ❌            |               ❌               |
+| **Next.js 15** (webpack)                                   |     ➖     |         ✅         |           ✅            |       ✅ (treść w HTML)        |
+| **Next.js 14** oraz **15** z Turbopackiem                  |     ➖     |         ❌         |           ❌            |               ❌               |
 
 - ➖: nie dotyczy. SPA Vite nie mają renderowania serwerowego, strony Astro nawigują między pełnymi stronami, a Next.js sam grupuje chunki.
 - SvelteKit otrzymuje optymalizacje builda z karty **Vite**, a jego strony hydratują, gdy słowniki są już w pamięci. Czas, jaki to zajmuje, nie został jeszcze zmierzony.
@@ -361,7 +363,7 @@ Po zmianie locale Intlayer pobiera słowniki nowego locale dla bieżącej strony
 
 Inne locale nie są pobierane wcześniej. Większość odwiedzających nie zmienia języka. Pobranie wszystkich zniwelowałoby główną zaletę trybu dynamicznego: pobieranie wyłącznie locale odwiedzającego.
 
-W Next.js treść przesłana dla poprzedniego locale pozostaje w HTML, ale nie jest pokazywana po zmianie. Słownik jest przechowywany według klucza **i** locale (`about-page.fr`, `about-page.es`), więc komponent po hiszpańsku czyta tylko hiszpańską treść.
+W Next.js treść przesłana dla poprzedniej locale zostaje w HTML, ale nigdy nie jest wyświetlana: każdy słownik jest zapisany pod kluczem **i** locale (`about-page.fr`, `about-page.es`), więc komponent po hiszpańsku czyta tylko hiszpańską treść.
 
 ## Dobre praktyki
 
@@ -392,7 +394,7 @@ Nieznacznie, o treść, którą przeglądarka i tak by pobrała. Dołączane są
 </Question>
 <Question title="Dlaczego moja strona Nuxt lub TanStack Start nadal żąda słowników przy pierwszym wejściu?">
 
-Ponieważ serwer je ogłasza zamiast wysyłać ich treść: przeglądarka je pobiera, ale równocześnie z JavaScript strony, więc hydratacja na nie nie czeka. Wysłanie treści w HTML (jak w Next.js) wymagałoby, by serwer miał dokładnie ten chunk, który czyta przeglądarka, a buildy serwerowe Vite odczytują zamiast tego pełny słownik.
+Serwer je zapowiada, ale nie wysyła ich treści. Pobierają się razem z JavaScriptem strony, więc hydratacja na nie nie czeka. Wysłanie treści w HTML, jak robi to Next.js, wymagałoby, aby serwer miał dokładnie ten chunk, który czyta przeglądarka, a serwerowe buildy Vite czytają pełny słownik.
 
 </Question>
 <Question title="Czy to to samo co `getStaticProps`?">

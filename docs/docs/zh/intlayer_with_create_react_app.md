@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "Create React App i18n：完整翻译指南"
-description: "在 Create React App 项目中配置 Intlayer：组件旁的类型化内容、语言切换器以及按语言加载的翻译。"
+description: "在 Create React App 项目中配置 Intlayer：组件旁的类型化内容、语言切换器以及本地化路由。"
 keywords:
   - 国际化
   - 文档
@@ -50,27 +50,27 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `react-i18next` 或 `i18next` 等主要解决方案相比，Intlayer 是一个集成了以下优化的解决方案：
+与 `react-i18next` 或 `i18next` 等主流解决方案相比，Intlayer 是一个自带多项集成的优化方案，例如：
 
 <AccordionGroup>
 <Accordion header="完整的 React 支持">
 
-Intlayer 针对 React 进行了优化，提供 **组件级内容作用域**、**延迟加载的翻译** 以及国际化 (i18n) 扩展所需的所有功能。
+Intlayer 专为 React 打造，提供**组件级内容作用域**、**延迟加载的翻译**，以及扩展国际化 (i18n) 所需的一切。
 
 </Accordion>
 <Accordion header="Bundle 大小">
 
-无需将庞大的 JSON 文件加载到页面中，只需加载必要的内容。Intlayer 可帮助 **将 bundle 和页面大小减少高达 50%**。
+按组件划分内容，而不是加载庞大的 JSON 文件。使用 `react-scripts-intlayer` 时，所有字典仍会打包进 bundle：若只想加载页面所需内容，需要使用[构建优化插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
 
 </Accordion>
 <Accordion header="可维护性">
 
-对应用程序内容的作用域划分 **便于大规模应用的维护**。您可以复制或删除单个功能文件夹，而无需审查整个内容代码库的负担。此外，Intlayer **完全类型化**，确保内容的准确性。
+将应用程序内容与组件就近维护在相应作用域内，**极大提升了大体量应用的可维护性**。您可以直接复制或删除单个功能目录，而无需承担检查整个全局内容代码库的认知负担。此外，Intlayer 提供 **完整的 TypeScript 类型支持**，确保内容的准确性与安全性。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-内容就近维护 (Co-location) **降低大语言模型 (LLM) 所需的上下文**。Intlayer 还提供了一套工具，例如 **CLI** 用于测试缺失的翻译、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，使 AI Agent 的开发者体验 (DX) 更加顺畅。
+内容与组件放在一起，可**减少大语言模型 (LLM) 所需的上下文**。Intlayer 还提供面向 AI 代理的工具：检查缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -79,19 +79,19 @@ Intlayer 针对 React 进行了优化，提供 **组件级内容作用域**、**
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中使用自动化翻译，使用您选择的 LLM，按照您的 AI 提供商的成本计费。Intlayer 还提供 **编译器** 以自动提取内容，以及 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 来帮助 **后台翻译**。
+在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="性能">
 
-将庞大的 JSON 文件连接到组件可能导致性能和响应性问题。Intlayer 在构建时优化您的内容加载。
+将大型 JSON 文件全局挂载到各个组件容易导致渲染性能下降与响应迟滞。Intlayer 会在构建阶段自动优化内容加载。
 
 </Accordion>
 <Accordion header="与非开发人员协作的扩展">
 
-Intlayer 不仅是一个 i18n 解决方案，还提供 **自托管 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 来帮助您 **实时** 管理多语言内容，使与翻译人员、文案撰写人员和其他团队成员的协作无缝进行。内容可以存储在本地和/或远程。
+译员、文案和团队成员可以通过**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** **实时**管理多语言内容。内容可存储在本地、远程或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -137,7 +137,7 @@ bunx intlayer init --interactive
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
-如果你运行了 `init`，第 2 步和第 3 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 4 步。
+如果你运行了 `init`，第 3 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale。`init` 不会添加 `react-scripts-intlayer`：请安装它（第 2 步），然后继续第 4 步。
 
 </Step>
 <Step number={2} title="安装 Intlayer 包">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="在 CRA 配置中集成 Intlayer">
 
-更改你的脚本以使用 react-intlayer
+更改你的脚本以使用 `react-scripts-intlayer`：
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ export default config;
   },
 ```
 
-> `react-scripts-intlayer` 脚本基于 [CRACO](https://craco.js.org/)。你也可以基于 intlayer craco 插件实现自己的设置。[在此查看示例](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js)。
+> `react-scripts-intlayer` 脚本基于 [CRACO](https://craco.js.org/)。你也可以基于 intlayer craco 插件实现自己的设置。[在此查看示例](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs)。
 
 </Step>
 <Step number={5} title="声明你的内容">
@@ -336,7 +336,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>更改语言为英文</button>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>更改语言为英文</button>
   );
 };
 ```
@@ -357,7 +357,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> 默认情况下，默认语言的路由没有前缀。如果你想为默认语言添加前缀，可以在配置中将 `routing.mode` 选项设置为 `'prefix-all'`。有关更多信息，请参考 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> 默认情况下，默认语言没有前缀。如需为它也添加前缀，请在配置中将 `routing.mode` 设为 `'prefix-all'`。更多信息见[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -372,7 +372,6 @@ import {
   locales,
 } from "intlayer"; // 来自 'intlayer' 的实用函数和类型
 import { routing } from "@intlayer/config/built";
-// 来自 'intlayer' 的实用函数和类型
 import type { FC, PropsWithChildren } from "react"; // React 函数组件和 props 的类型
 import { IntlayerProvider } from "react-intlayer"; // 国际化上下文的提供者
 import {
@@ -413,7 +412,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // 重定向到带有更新路径的默认语言
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // 用新项替换当前历史记录条目
         />
       );
@@ -547,11 +546,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* 该语言环境中的语言 - 例如 Français */}
+              {/* 当前语言环境中的语言 - 例如当前语言环境设置为 Locales.SPANISH 时的 Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 当前语言环境中的语言 - 例如当前语言环境设置为 Locales.SPANISH 时的 Francés */}
+              {/* 该语言环境中的语言 - 例如 Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -585,13 +584,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="切换 HTML 语言和方向属性" isOptional={true}>
 
-当你的应用支持多种语言时，更新 `<html>` 标签的 `lang` 和 `dir` 属性以匹配当前语言环境至关重要。这样做可以确保：
+支持多种语言时，`<html>` 标签的 `lang` 和 `dir` 属性必须与当前语言一致：
 
-- **可访问性**：屏幕阅读器和辅助技术依赖正确的 `lang` 属性来准确地发音和解释内容。
-- **文本呈现**：`dir`（方向）属性确保文本按正确的顺序呈现（例如英文的从左到右、阿拉伯语或希伯来语的从右到左），这对可读性至关重要。
-- **SEO**：搜索引擎使用 `lang` 属性来确定你页面的语言，帮助在搜索结果中提供正确的本地化内容。
-
-通过在语言环境更改时动态更新这些属性，你可以为所有支持的语言的用户保证一致和可访问的体验。
+- **无障碍**：屏幕阅读器依靠 `lang` 正确朗读内容。
+- **文本渲染**：`dir` 决定阅读顺序（英语从左到右，阿拉伯语或希伯来语从右到左）。
+- **SEO**：搜索引擎依据 `lang` 在结果中呈现正确的本地化页面。
 
 ### 实现Hook
 
@@ -650,9 +647,9 @@ export default App;
 
 通过应用这些更改，您的应用将：
 
-- 确保 **语言** (`lang`) 属性正确反映当前语言环境，这对 SEO 和浏览器行为非常重要。
-- 根据语言环境调整 **文本方向** (`dir`)，提升不同阅读顺序语言的可读性和可用性。
-- 提供更 **无障碍** 的体验，因为辅助技术依赖这些属性以实现最佳功能。
+- 让**语言**（`lang`）属性与当前语言保持一致，有利于 SEO 和浏览器行为。
+- 按该语言的阅读顺序调整**文本方向**（`dir`）。
+- 保持**无障碍**，因为辅助技术依赖这些属性。
 </Step>
 
 <Step number={11} title="创建本地化链接组件">
@@ -807,12 +804,16 @@ Intlayer 使用模块增强来利用 TypeScript 的优势，使您的代码库�
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### 深入了解
 
 要进一步了解，您可以实现 [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外部化您的内容。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 常见问题
 
@@ -832,7 +833,7 @@ Create React App 封装了自己的 webpack 配置，因此集成是通过 `reac
 </Question>
 <Question title="i18n 会给我的 React bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+按上述配置，每次 `useIntlayer` 调用都从包含全部字典的单一 entry 读取。webpack 插件只会移除你未使用的内容类型的代码。改写这些调用、清除未使用的键，以及借助[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)按 locale 拆分内容，需要 `@intlayer/babel`，而 `react-scripts-intlayer` 不会注册它。请参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -861,11 +862,11 @@ Create React App 封装了自己的 webpack 配置，因此集成是通过 `reac
 
 不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。
 
-如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
+如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。`react-scripts-intlayer` 不会注册编译器，因此在此配置下请使用 `extract`。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
-开启编译器前有两个限制值得了解：它通过静态分析工作，因此仅在运行时存在的字符串（如 API 错误代码或 CMS 字段）无法被捕获；此外它需要区分用户文本和应用程序逻辑（如 `className="active"` 或状态代码），在大型代码库中需要少量注解。而 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 则通过让您参与审查避免了这两个问题。
+编译器有两个限制。它依赖静态分析，因此只在运行时存在的字符串（API 错误码、CMS 字段）无法处理。另外，大型 codebase 需要少量注解，以区分面向用户的文本和 `className="active"` 或状态码这类逻辑。[extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)让你全程参与，可避开这两个问题。
 
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 

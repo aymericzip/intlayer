@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Analog i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Analog: contenuti tipizzati per componente, rilevamento e cambio di locale, route localizzate per Angular con Vite."
@@ -63,7 +63,7 @@ author: aymericzip
 
 ## Perché Intlayer rispetto alle alternative?
 
-Rispetto alle soluzioni principali come `ngx-translate` o `angular-l10n`, Intlayer è una soluzione dotata di ottimizzazioni integrate come:
+Cosa fa Intlayer in modo diverso da `ngx-translate` e `angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="Copertura analogica completa">
@@ -73,7 +73,7 @@ Intlayer è ottimizzato per funzionare perfettamente con Analog offrendo **routi
 </Accordion>
 <Accordion header="Dimensione del bundle">
 
-Invece di caricare enormi file JSON nelle tue pagine, carica solo il contenuto necessario. Intlayer aiuta a **ridurre le dimensioni del bundle e della pagina fino al 50%**.
+Il contenuto è dichiarato per componente invece che in un unico grande file JSON per lingua, e `build.purge` rimuove dalle build di produzione i campi che il tuo codice non legge mai.
 
 </Accordion>
 <Accordion header="Manutenibilità">
@@ -92,7 +92,7 @@ La co-localizzazione dei contenuti **riduce il contesto necessario** dai Large L
 </Accordion>
 <Accordion header="Automazione">
 
-Utilizza l'automazione per tradurre nella tua pipeline CI/CD utilizzando il LLM di tua scelta al costo del tuo provider di intelligenza artificiale. Intlayer offre anche un **compilatore** per automatizzare l'estrazione dei contenuti, nonché un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) per aiutare a **tradurre in background**.
+`intlayer fill` traduce il contenuto mancante, anche nella tua CI/CD, con l'LLM che preferisci: paghi solo il tuo provider di IA. Il compilatore estrae il testo dei tuoi componenti, e Intlayer Studio traduce in background:
 
 - [piattaforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
@@ -339,7 +339,7 @@ Il contenuto di Intlayer viene restituito come un `Signal`, quindi accedi ai val
 </Step>
 <Step number={7} title="Cambia la lingua del tuo contenuto" isOptional={true}>
 
-Per cambiare la lingua del tuo contenuto, puoi utilizzare la funzione `setLocale` fornita dalla funzione `useLocale`. Ciò ti consente di impostare la localizzazione dell'applicazione e aggiornare il contenuto di conseguenza.
+Per cambiare lingua, chiama `setLocale` da `useLocale`: il contenuto si aggiorna con la locale.
 
 Crea un componente per passare da una lingua all'altra:
 
@@ -433,7 +433,7 @@ Assicurati che la tua configurazione TypeScript includa i tipi generati automati
 
 ### Configurazione Git
 
-Si consiglia di ignorare i file generati da Intlayer. Ciò consente di evitare di caricarli nel repository Git.
+Si consiglia di ignorare i file generati da Intlayer.
 
 Per fare ciò, puoi aggiungere le seguenti istruzioni al tuo file `.gitignore`:
 
@@ -444,7 +444,7 @@ Per fare ciò, puoi aggiungere le seguenti istruzioni al tuo file `.gitignore`:
 
 ### Estensione VS Code
 
-Per migliorare la tua esperienza di sviluppo con Intlayer, puoi installare l'**Estensione Intlayer per VS Code** ufficiale.
+Installa l'**Estensione ufficiale Intlayer per VS Code**:
 
 - [Installa dal Marketplace di VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -455,6 +455,8 @@ Questa estensione fornisce:
 - **Anteprime in linea** del contenuto tradotto.
 - **Azioni rapide** per creare e aggiornare facilmente le traduzioni.
 
+![F12 su useIntlayer in Home.tsx apre il file di contenuto home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Per maggiori dettagli su come utilizzare l'estensione, consulta la [documentazione dell'estensione Intlayer per VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md).
 
 - [documentazione dell'estensione Intlayer per VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md)
@@ -462,6 +464,8 @@ Per maggiori dettagli su come utilizzare l'estensione, consulta la [documentazio
 ### Approfondimenti
 
 Per andare oltre, puoi implementare l'[editor visuale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) o esternalizzare i tuoi contenuti utilizzando [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md).
+
+![Editor visuale: un testo selezionato nell'app, con i suoi valori in inglese, francese e spagnolo in un pannello laterale](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visuale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
@@ -476,7 +480,7 @@ Analog è un meta framework Angular costruito su Vite, quindi eredita le opzioni
 
 - **`@angular/localize`**: estrazione XLIFF con una build compilata per locale, che si adatta male a un router basato su file e al rendering lato server.
 - **`ngx-translate`** e **`Transloco`**: cataloghi JSON a runtime attraverso un servizio, senza integrazione con il routing di Analog o il rendering lato server.
-- **`Intlayer`**: contenuto dichiarato accanto a ogni componente e compilato dal plugin Vite in fase di build, completamente tipizzato, con cambio di locale a runtime, traduzione AI, un editor visivo e Intlayer Studio.
+- **`Intlayer`**: la soluzione più avanzata. Contenuto dichiarato ovunque nella tua codebase ([accanto a ogni componente o centralizzato](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/per-component_vs_centralized_i18n.md)) e compilato dal plugin Vite in fase di build, completamente tipizzato, con cambio di locale a runtime, traduzione AI, un editor visivo e Intlayer Studio.
 
 Vedi [perché Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/interest_of_intlayer.md) e la [guida Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_angular_21.md) per le API specifiche di Angular.
 
@@ -486,7 +490,7 @@ Vedi [perché Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/do
 </Question>
 <Question title="Quanto aggiunge l'i18n alla dimensione del mio bundle Analog?">
 
-Molto meno di una configurazione basata su namespace, perché una pagina non scarica mai un catalogo che non renderizza. Il markup renderizzato lato server risolve i suoi contenuti sul server, e il compilatore in fase di build sostituisce le chiamate `useIntlayer` con le esatte voci del dizionario che un componente utilizza, quindi le chiavi e le lingue non utilizzate vengono eliminate, e i [dizionari dinamici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dynamic_dictionaries/index.md) suddividono il resto per locale. Misurato rispetto alle alternative abituali, Intlayer riduce la dimensione del bundle e delle pagine fino al 50%. Vedi [ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md) e il [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/index.md).
+Molto meno di una configurazione basata su namespace: una pagina non scarica mai un catalogo che non renderizza, e il markup renderizzato lato server risolve il suo contenuto sul server. In fase di build, il plugin Vite riscrive le chiamate `useIntlayer` per importare solo i dizionari usati da un componente, e `build.purge: true` elimina i campi che il tuo codice non legge mai. Con `importMode: 'dynamic'`, ogni locale viene caricato separatamente, anche per i [dizionari dinamici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dynamic_dictionaries/index.md). Vedi l'[ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md) e il [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/index.md).
 
 - [dizionari dinamici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dynamic_dictionaries/index.md)
 - [ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md)
@@ -535,7 +539,7 @@ Cinque componenti, tutti opzionali:
 </Question>
 <Question title="Ho bisogno di una build per lingua?">
 
-No. È il modello di `@angular/localize`, dove ogni locale è compilato nel proprio bundle e distribuito separatamente. Con Intlayer una singola build serve ogni locale dichiarato, e la lingua attiva è risolta a runtime dall'URL, un cookie o l'header `Accept-Language`.
+No. Quello è il modello di `@angular/localize`, con un bundle compilato e distribuito per ogni locale. Con Intlayer, un'unica build serve tutti i locale dichiarati. La lingua viene risolta a runtime dal cookie salvato o dal locale che passi a `setLocale`. Sul server di sviluppo Vite, il proxy Intlayer legge anche l'URL e l'header `Accept-Language`.
 
 </Question>
 <Question title="Intlayer supporta i signals di Angular e i componenti standalone?">
@@ -550,7 +554,7 @@ Lo copre il passo 7. `useLocale` espone la locale attiva, le locale dichiarate e
 </Question>
 <Question title="Funziona con il rendering lato server di Analog e con Vite?">
 
-Sì. Il plugin Vite `intlayer()` compila il tuo contenuto e lo osserva in sviluppo, e la locale è risolta sul server così la prima risposta HTML è già nella lingua giusta. Le rotte prerenderizzate risolvono il loro contenuto in fase di build.
+Sì. Il plugin Vite `intlayer()` compila il contenuto e lo osserva in sviluppo. Per avere la prima risposta HTML nella lingua giusta, passa il locale della route a `setLocale` durante il rendering lato server: ogni rendering ha il proprio stato del locale. Le route prerenderizzate risolvono il contenuto in fase di build.
 
 </Question>
 <Question title="Come traduco l'app automaticamente con l'AI?">

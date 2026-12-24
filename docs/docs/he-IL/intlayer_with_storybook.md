@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer ב-Storybook: decorators רב-לשוניים לסיפורים והחלפת שפות, תוך שימוש באותו תוכן בעל טיפוסיות מלאה כמו באפליקציה שלכם."
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## מדוע לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מובילים כמו `storybook-react-i18next` או `i18next`, ‏Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+בהשוואה ל-`storybook-react-i18next` או `i18next`, ‏Intlayer מגיע עם האופטימיזציות הבאות:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור Storybook">
 
-Intlayer מותאם לפעולה מושלמת עם Storybook על ידי מתן **decorators רב-לשוניים לסיפורים**, **החלפת שפות**, וכל התכונות הנדרשות להרחבת הבינאום (i18n) במערכת העיצוב (design system) שלכם.
+**decorators רב-לשוניים לסיפורים**, **החלפת שפות**, וכל מה שנדרש להרחבת הבינאום (i18n) על פני מערכת עיצוב שלמה.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON ענקיים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייע **להפחית את גודל החבילה והדפים שלכם בעד 50%**.
+במקום קובצי JSON ענקיים, הדפים טוענים רק את התוכן הנדרש, מה שמסייע **להפחית את גודל ה-bundle והדפים**.
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות בקנה מידה גדול. תוכלו לשכפל או למחוק תיקיית תכונה (feature) בודדת מבלי הנטל המחשבתי של סקירת כל קוד התוכן שלכם. בנוסף, Intlayer **בעל טיפוסיות מלאה** כדי להבטיח את דיוק התוכן שלכם.
+התוכן מתוחם לפי פיצ'ר, מה ש**מקל על התחזוקה** של אפליקציות גדולות: שכפלו או מחקו תיקיית פיצ'ר בלי לסקור את כל ה-codebase של התוכן. בנוסף, התוכן **בעל טיפוסיות מלאה**.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום התוכן לצד הקוד (co-location) **מפחית את ההקשר (context) הנדרש** עבור מודלי שפה גדולים (LLMs). ‏Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**, ו**[כישורי סוכנים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+תוכן שנמצא לצד הרכיבים **מפחית את ההקשר** שמודל שפה גדול (LLM) צריך. **CLI** לבדיקת תרגומים חסרים, לצד **LSP**, ‏**MCP** ו**agent skills**, הופכים את חוויית המפתח (DX) לחלקה יותר עבור סוכני AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -67,33 +67,35 @@ Intlayer מותאם לפעולה מושלמת עם Storybook על ידי מתן 
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה כדי לתרגם בצינור ה-CI/CD שלכם באמצעות מודל ה-LLM לבחירתכם בעלות ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
+תרגמו בצינור ה-CI/CD עם LLM לבחירתכם, בעלות ספק ה-AI שלכם. **מהדר (compiler)** מבצע אוטומציה של חילוץ התוכן, ו-Intlayer Studio מסייע **לתרגם ברקע**.
 
 - [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול לגרום לבעיות ביצועים ותגובתיות. Intlayer מבצע אופטימיזציה לטעינת התוכן שלכם בזמן הבנייה.
+קובצי JSON ענקיים המחוברים לרכיבים עלולים לפגוע בביצועים ובתגובתיות. Intlayer מבצע אופטימיזציה לטעינת התוכן בזמן הבנייה.
 
 </Accordion>
 <Accordion header="צמיחה ועבודה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, ‏Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** כדי לעזור לכם לנהל את התוכן הרב-לשוני שלכם **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לפשוט וזורם. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+**עורך ויזואלי באירוח עצמי** ו-**Intlayer Studio** מאפשרים למתרגמים, לכותבי תוכן ולחברי הצוות לנהל איתכם תוכן רב-לשוני **בזמן אמת**. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## מדוע להשתמש ב-Intlayer עם Storybook?
 
-Storybook הוא הכלי הסטנדרטי בתעשייה לפיתוח ולתיעוד רכיבי ממשק משתמש (UI) בבידוד. השילוב שלו עם Intlayer מאפשר לכם:
+Storybook משמש לפיתוח ולתיעוד של רכיבי UI בבידוד. עם Intlayer אפשר:
 
-- **תצוגה מקדימה של כל שפה** ישירות בתוך קנבס ה-Storybook באמצעות בורר בסרגל הכלים.
-- **תפיסת תרגומים חסרים** לפני שהם מגיעים לסביבת הייצור (production).
-- **תיעוד רכיבים רב-לשוניים** עם תוכן אמיתי ובטוח מבחינת טיפוסים (type-safe) במקום מחרוזות מקודדות (hard-coded).
+- **להציג תצוגה מקדימה של כל שפה** בקנבס באמצעות בורר בסרגל הכלים.
+- **לתפוס תרגומים חסרים** לפני הייצור (production).
+- **לתעד רכיבים רב-לשוניים** עם תוכן type-safe במקום מחרוזות hard-coded.
 
 ## הגדרה שלב אחר שלב
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="יצירת תצורת Intlayer">
 
-צרו קובץ `intlayer.config.ts` בתיקיית השורש של הפרויקט (או בתוך חבילת ה-design-system שלכם):
+צרו `intlayer.config.ts` בתיקיית השורש של הפרויקט (או של חבילת ה-design-system):
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> לרשימת האפשרויות המלאה, עיינו ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+> כל האפשרויות מופיעות במדריך התצורה.
 
 - [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
 <Step number={3} title="הוספת תוסף Vite ל-Storybook">
 
-ה-hook של Storybook בשם `viteFinal` מאפשר להרחיב את תצורת ה-Vite הפנימית. ייבאו והוסיפו את התוסף `intlayer()` שם:
+הרחיבו את תצורת ה-Vite של Storybook עם התוסף `intlayer()` דרך ה-hook ‏`viteFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-התוסף `intlayer()` עוקב אחר קובצי ה-`*.content.ts` שלכם ובונה מחדש את המילונים אוטומטית בכל פעם שהם משתנים במהלך הפיתוח ב-Storybook.
+`intlayer()` עוקב אחר קובצי ה-`*.content.ts` ובונה מחדש את המילונים כשהם משתנים.
 
 </Step>
 <Step number={4} title="הוספת Decorator של IntlayerProvider וסרגל שפות">
 
-קובץ ה-`preview` של Storybook הוא המקום הנכון לעטוף כל סיפור (story) ב-`IntlayerProvider` ולחשוף בורר שפות בסרגל הכלים:
+בקובץ ה-`preview`, עטפו כל סיפור ב-`IntlayerProvider` והוסיפו בורר שפות לסרגל הכלים:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="הגדרת תצורת Webpack של Storybook">
 
-עבור הגדרות Storybook המבוססות על Webpack (לדוגמה `@storybook/react-webpack5`), הרחיבו את תצורת ה-webpack דרך `webpackFinal` כדי להוסיף את הכינויים (aliases) וה-loader של Intlayer:
+עם builder של Webpack (לדוגמה `@storybook/react-webpack5`), הוסיפו את התוסף של Intlayer דרך `webpackFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="הוספת Decorator של IntlayerProvider וסרגל שפות">
 
-בדיוק כמו בהגדרת Vite - הוסיפו את ה-decorator ואת טיפוס השפה הגלובלי ב-`.storybook/preview.tsx`:
+הוסיפו את אותו decorator ואת אותו משתנה שפה גלובלי ב-`.storybook/preview.tsx`:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## הצהרת תוכן
 
-צרו קובץ `*.content.ts` לצד כל רכיב. Intlayer יקלוט אותו אוטומטית במהלך ההידור.
+צרו קובץ `*.content.ts` לצד כל רכיב. Intlayer קולט אותו בזמן ההידור.
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> למידע נוסף על פורמטים ותכונות של הצהרת תוכן, עיינו ב[תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
+> שאר הפורמטים והתכונות מופיעים בתיעוד הצהרת התוכן.
 
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-ה-hook ‏`useIntlayer` מחזיר את המילון המקומפל עבור השפה הנוכחית המסופקת על ידי ה-`IntlayerProvider` הקרוב ביותר. החלפת השפה בסרגל הכלים של Storybook מרנדרת מחדש אוטומטית את הסיפור עם התרגומים המעודכנים.
+`useIntlayer` מחזיר את המילון בשפה של ה-`IntlayerProvider` הקרוב ביותר. החלפת השפה בסרגל הכלים מרנדרת מחדש את הסיפור עם התרגום הזה.
 
 ## כתיבת Stories עבור רכיבים מבוססי בינאום
 
-כאשר ה-decorator של `IntlayerProvider` מוגדר, הסיפורים שלכם עובדים בדיוק כמו קודם. סרגל השפות שולט בשפה הפעילה עבור כל הקנבס:
+כשה-decorator מוגדר, אין צורך לשנות את הסיפורים. סרגל הכלים קובע את השפה של כל הקנבס:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> כל סיפור יורש את הגדרת ה-`locale` הגלובלית מסרגל הכלים, כך שתוכלו לאמת כל שפה מבלי לשנות אף שורת קוד בסיפור עצמו.
+> הסיפורים יורשים את המשתנה הגלובלי `locale` מסרגל הכלים, כך שאפשר לבדוק כל שפה בלי לגעת בקוד הסיפורים.
 
 ## בדיקת תרגומים ב-Stories
 
-השתמשו בפונקציות ה-`play` של Storybook כדי לאמת שהטקסט המתורגם הנכון מרונדר עבור שפה נתונה:
+השתמשו בפונקציות `play` של Storybook כדי לאמת את הטקסט המתורגם שמרונדר עבור שפה נתונה:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // וידוא שהכפתור אינו מושבת
     await expect(button).not.toBeDisabled();
     // וידוא נגישות מקלדת
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

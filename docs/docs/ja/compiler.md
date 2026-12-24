@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: Intlayer コンパイラー | i18n のための自動コンテンツ抽出
 description: "Intlayer コンパイラでコンポーネントからコンテンツを自動抽出し、Vite や Next.js などでの i18n をより速く。"
@@ -52,20 +52,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Intlayer コンパイラーとは？
 
-**Intlayer コンパイラー**は、アプリケーションの国際化（i18n）プロセスを自動化するために設計された強力なツールです。ソースコード（JSX、TSX、Vue、Svelte）内のコンテンツ宣言をスキャンし、それらを抽出して必要な辞書ファイルを自動的に生成します。これにより、コンテンツをコンポーネントと共に配置したままにでき、Intlayer が辞書の管理と同期を担当します。
+**Intlayer コンパイラー**は国際化（i18n）を自動化します。ソースコード（JSX、TSX、JS、TS、Vue、Svelte、Astro、および `intlayer extract` による Angular テンプレート）をスキャンしてコンテンツを抽出し、辞書ファイルを生成します。コンテンツはコンポーネントのそばに置いたまま、Intlayer が辞書を同期します。
+
+![Intlayer コンパイラーは Home.tsx のテキストを home.content.ts ファイルに変換します](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 ## なぜ Intlayer コンパイラーを使うのか？
 
 - **自動化**: コンテンツを辞書に手動でコピー＆ペーストする手間を排除します。
 - **高速化**: 最適化されたコンテンツ抽出により、ビルドプロセスの高速化を実現します。
 - **開発者体験**: コンテンツ宣言を使用箇所にそのまま保持し、保守性を向上させます。
-- **ライブアップデート**: 開発中に即時フィードバックを得られるホットモジュールリプレースメント（HMR）をサポートします。
-
-- **Speed**: 最適化されたコンテンツ抽出により、ビルドプロセスの速度が維持されます。
-
-- **Developer Experience**: コンテンツ宣言を使用される場所に保つことで、保守性を向上させます。
-
-- **ライブ更新**: 開発中の即座なフィードバックのための Hot Module Replacement (HMR) をサポートしています。
+- **ライブアップデート**：ホットモジュールリプレースメント（HMR）にフックし、編集したコンポーネントを開発中に再抽出します。
 
 より詳しい比較については、[Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md) のブログ記事をご覧ください。
 
@@ -73,18 +69,16 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Intlayer コンパイラーを使わない理由
 
-コンパイラーは優れた「そのまま動作する」体験を提供しますが、いくつかのトレードオフも導入します：
+コンパイラーはそのまま使えますが、次のトレードオフがあります。
 
-- **ヒューリスティックの曖昧さ**：コンパイラーは、ユーザー向けコンテンツとアプリケーションロジック（例：`className="active"`、ステータスコード、製品ID）を推測する必要があります。複雑なコードベースでは、これにより誤検出や見逃された文字列が発生し、手動での注釈と例外処理が必要になる場合があります。
-- **静的抽出のみ**：コンパイラーベースの抽出は静的解析に依存しています。実行時のみ存在する文字列（APIエラーコード、CMSフィールドなど）は、コンパイラー単独では発見または翻訳できないため、補完的なランタイムi18n戦略が必要です。
-
-- **静的のみの抽出**: コンパイラベースの抽出は静的分析に依存します。実行時にのみ存在する文字列（APIエラーコード、CMS フィールドなど）はコンパイラだけでは検出または翻訳できないため、補完的なランタイム i18n 戦略が必要です。
+- **ヒューリスティックの曖昧さ**：コンパイラーは、何がユーザーに表示されるコンテンツで何がアプリのロジックか（`className="active"`、ステータスコード、製品 ID など）を推測する必要があります。複雑なコードベースでは誤検出や抽出漏れが起こるため、アノテーションや例外指定で対処します。
+- **静的抽出のみ**：抽出は静的解析に依存します。実行時にしか存在しない文字列（API のエラーコード、CMS のフィールドなど）は検出も翻訳もできないため、それらにはランタイムの i18n 戦略が別途必要です。
 
 より深いアーキテクチャの比較については、ブログ記事[Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)を参照してください。
 
 - [Compiler vs. Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)
 
-代替として、コンテンツの完全な制御を維持しながらi18nプロセスを自動化するために、Intlayerは自動抽出コマンド `intlayer extract`（[CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)を参照）またはIntlayer VS Code拡張機能の `Intlayer: extract content to Dictionary` コマンド（[VS Code拡張機能ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照）も提供しています。
+コンテンツを完全に管理しながら i18n を自動化するには、代わりに `intlayer extract` コマンド（[CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)を参照）か、Intlayer VS Code 拡張機能の `Intlayer: extract content to Dictionary` コマンド（[VS Code 拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照）を実行できます。
 
 - [CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 - [VS Code拡張機能ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
@@ -98,7 +92,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ### Vite
 
-Viteベースのアプリケーション（React, Vue, Svelteなど）では、`vite-intlayer` プラグインを使うのが最も簡単な方法です。
+Vite アプリ（React、Vue、Svelte など）では、コンパイラーは `vite-intlayer` の `intlayer()` プラグインに含まれています。別途登録するプラグインはありません。
 
 #### インストール
 
@@ -121,15 +115,13 @@ export default defineConfig({
 
 > スタンドアロン `intlayerCompiler()` プラグインは、高度なセットアップのためにエクスポートされています。`intlayer()` と一緒に登録するのは安全です。コンパイラが自動的に重複を排除し、1 回だけ実行されます。
 
-See complete tutorial: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)
+チュートリアル全体はこちら： [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)
 
 #### フレームワークサポート
 
 Vite プラグインは異なるファイルタイプを自動的に検出して処理します:
-
-Viteプラグインは自動的に異なるファイルタイプを検出し処理します：
 
 - **React / JSX / TSX**: ネイティブに対応。
 
@@ -139,14 +131,14 @@ Viteプラグインは自動的に異なるファイルタイプを検出し処�
 
 - **Pug を使う Vue**（`<template lang="pug">`）: コンパイル用にプロジェクトがすでにインストールしている `pug` パッケージ経由で読み取ります。
 
-追加のパッケージは不要です。Vue と Svelte のエクストラクターは、プロジェクトに既にインストールされている `vue-intlayer` と `svelte-intlayer` に含まれています。
+追加のパッケージは不要です。どちらの抽出器も、インストール済みのフレームワークパッケージに同梱されています。
 
  </Tab>
  <Tab value='nextjs'>
 
 ### Next.js
 
-Next.js では、コンパイラはバンドラーローダー `next-intlayer/extractor-loader` として動作します。`withIntlayer` が Turbopack と webpack の**両方**に登録するため、`babel.config.js` を記述する必要はありません。
+Next.js では、コンパイラーはバンドラーのローダー `next-intlayer/extractor-loader` として動作します。`withIntlayer` が Turbopack と webpack の**両方**に登録するため、`babel.config.js` を書く必要はありません。
 
 #### インストール
 
@@ -156,7 +148,7 @@ npm install @intlayer/babel
 
 #### 設定
 
-設定は不要です。`next.config.ts` が `withIntlayer` を経由している限り、`@intlayer/babel` をインストールするだけでローダーが自動的に登録されます:
+`@intlayer/babel` をインストールし、`next.config.ts` を `withIntlayer` でラップするとローダーが登録されます。
 
 ```ts fileName="next.config.ts"
 import { withIntlayer } from "next-intlayer/server";
@@ -164,7 +156,7 @@ import { withIntlayer } from "next-intlayer/server";
 export default withIntlayer({});
 ```
 
-ローダーは `next-swc-loader` の前に `.tsx` および `.jsx` ファイルに対して実行されるため、オリジナルの JSX を読み取ります。コンポーネント内で宣言されたコンテンツは `.content` ファイルに抽出され、ファイルがコンパイルされる際に `.intlayer` にビルドされます。
+ローダーは `.tsx`、`.jsx`、`.js` ファイルに適用されます（Next.js 16 より前の Turbopack では `.tsx` と `.jsx` のみ）。`.ts` は対象外です。`next-swc-loader` より前に実行されるため、元の JSX を読み取ります。各ファイルのコンパイル時に、コンテンツが `.content` ファイルに抽出され、`.intlayer` にビルドされます。
 
 </Tab>
 
@@ -203,7 +195,7 @@ module.exports = {
 };
 ```
 
-この設定により、コンポーネント内で宣言されたコンテンツが自動的に抽出され、ビルドプロセス中に辞書の生成に使用されます。
+こうしてコンポーネントのコンテンツは、ビルド時に辞書へ抽出されます。
 
  </Tab>
 </Tabs>
@@ -269,22 +261,24 @@ export default config;
 
 ### コンパイラー設定リファレンス
 
-以下のプロパティは、`intlayer.config.ts`ファイルの`compiler`ブロックで設定できます。
+`intlayer.config.ts` の `compiler` ブロックで次の項目を設定します。
 
 - **enabled**:
   - _タイプ_: `boolean | 'build-only'`
-  - _デフォルト_: `true`
+  - _デフォルト_: `false`
   - _説明_: コンパイラーを有効にするかどうかを示します。
 
 - **saveComponents**:
   - _タイプ_: `boolean`
   - _デフォルト_: `false`
   - _説明_: 変換後にコンポーネントを保存するかどうかを示します。
+    - `true` の場合、コンパイラーはディスク上のコンポーネントファイルを書き換えます。変更は永続的なので、その後コンパイラーを削除できます。
+    - `false` の場合、`useIntlayer()` の呼び出しはビルド出力にのみ、メモリ上で注入されます。ソースファイルは変更されません。
 
 - **extractAttributes**:
   - _タイプ_: `string[]`
   - _デフォルト_: `undefined`
-  - _説明_: 組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、すべての要素で抽出する属性。React、Vue、Svelte のコンポーネントに適用されます。
+  - _説明_：組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、すべての要素から抽出する属性。React、Vue、Svelte、Angular のコンポーネントに適用されます。
   - _例_: `extractAttributes: ['subtitle', 'tooltip']`
 
 - **extractComponentProps**:
@@ -296,12 +290,12 @@ export default config;
 - **cache**:
   - _タイプ_: `boolean`
   - _デフォルト_: `true`
-  - _説明_: 前回のビルド以降、コンポーネントのソース、コンパイラーの設定、コンテンツ宣言のいずれも変更されていない場合、その抽出結果を再利用します。これにより、2 回目のビルドで同じコンポーネントが再び抽出されることはありません。結果は `.intlayer/cache/compiler` に保存されます。
+  - _説明_：ソース、コンパイラー設定、コンテンツ宣言が前回のビルドから変わっていなければ、コンポーネントの抽出結果を再利用します。結果は `.intlayer/cache/compiler` に保存されます。
   - _注_: コンポーネント、またはその抽出先のコンテンツファイルを編集すると、そのコンポーネントだけが再抽出されます。ビルドごとにすべてのコンポーネントを抽出するには `false` に設定してください。
 
 ### 抽出される属性
 
-JSX、Vue、Svelte のテンプレートでは、コンパイラーはすべての要素で次の属性の文字列値を抽出します: `title`、`description`、`placeholder`、`alt`、`aria-label`、`label`。
+JSX、Vue、Svelte、Angular のテンプレートでは、コンパイラーはすべての要素から次の属性の文字列値を抽出します：`title`、`description`、`placeholder`、`alt`、`aria-label`、`label`。
 
 ```tsx
 <SettingsRow title="Theme" description="Choose how the app looks" />
@@ -312,7 +306,7 @@ JSX、Vue、Svelte のテンプレートでは、コンパイラーはすべて�
 
 ### モジュールレベルで宣言された文字列
 
-コンポーネントの外で宣言された文字列 (定数や設定用の配列) は、モジュールの読み込み時に読み取られます。コンパイラーは代わりにアクセスのたびに辞書を読み取るため、これらの文字列はロケールの切り替えに追従します:
+コンポーネントの外で宣言された文字列（定数や設定配列）は、モジュールの読み込み時に一度だけ読まれます。そのためコンパイラーはアクセスのたびに辞書を読み、ロケールの切り替えに追従させます。
 
 ```ts fileName="src/settings/labels.ts"
 export const SETTINGS = [{ id: "theme", label: "Theme" }];
@@ -329,11 +323,11 @@ export const SETTINGS = [
 ];
 ```
 
-オブジェクトのプロパティはゲッターになり、関数は呼び出された時点で辞書を読み取ります。`const LABEL = "Theme"` や配列内の文字列のように、モジュールレベルで一度だけ計算される値は、その時点のロケールのままになります。ビルドはこれらの文字列を警告として一覧表示します。ロケールに追従させるには、コンポーネント、関数、またはオブジェクトのプロパティに移動してください。
+オブジェクトのプロパティは getter になり、関数は呼び出し時に辞書を読みます。モジュールレベルで一度だけ計算される値（`const LABEL = "Theme"` や配列内の文字列）はその時点のロケールのままになり、ビルドが警告に列挙します。ロケールに追従させるには、コンポーネント、関数、またはオブジェクトのプロパティに移してください。
 
 ### 抽出から文字列を除外する
 
-コンパイラは、ユーザーに表示されるテキストに見える文字列をすべて抽出します。`Save`、`Settings`、`Counter` のような単語ひとつの文字列も対象です。ラベルと固有名詞やブランド名を区別できないため、それらはコメントディレクティブで指定してください:
+コンパイラーは、`Save`、`Settings`、`Counter` のような単語 1 つであっても、ユーザー向けの文言に見える文字列をすべて抽出します。ラベルと固有名詞やブランド名は区別できないため、コメントディレクティブで指定してください。
 
 - `intlayer-ignore-next-line`: 次の行の文字列をスキップします。JSX、Vue、Svelte の要素の上に置くと、その要素のテキストと属性もスキップします。
 - `intlayer-ignore-line`: その行自身の文字列をスキップします。
@@ -355,7 +349,7 @@ export const Author = () => {
 
 Vue、Svelte、Angular のテンプレートでは HTML コメントを使います: `<!-- intlayer-ignore-next-line -->`。Pug テンプレートでは `//- intlayer-ignore-next-line` を使います。
 
-[VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)がこれらのコメントを代わりに書きます。React、Vue、Svelte、Angular のファイルで、ハードコードされたテキストを含む各行の末尾に `Extract · Ignore` が表示されます。
+[VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)がこれらのコメントを代わりに書きます。React、Vue、Svelte、Angular のファイルでは、ハードコードされたテキストを含む各行の末尾に `Extract · Ignore` が表示されます（`Ignore` はコンパイラーが有効な場合に表示されます）。
 
 - [VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
@@ -369,7 +363,7 @@ ESLint ルール `intlayer/no-raw-text` も同じディレクティブを読み�
 
 ### 欠落した翻訳を埋める
 
-Intlayerは、欠落した翻訳を埋めるためのCLIツールを提供しています。`intlayer`コマンドを使用して、コード内の欠落した翻訳をテストし、埋めることができます。
+CLI で不足している翻訳を検出し、補完します。
 
 ```bash packageManager="npm"
 npx intlayer test         # 欠落した翻訳があるかテストする
@@ -405,7 +399,7 @@ bun x intlayer fill         # 欠落した翻訳を埋める
 
 ### 抽出
 
-Intlayerは、コードからコンテンツを抽出するためのCLIツールを提供しています。`intlayer extract`コマンドを使用して、コードからコンテンツを抽出できます。
+コードからコンテンツを抽出するには、次を実行します。
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -423,7 +417,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Angular プロジェクトでは、`intlayer extract` は各コンポーネントをテンプレートごと書き換えます。テンプレートはインライン（`template`）でも `templateUrl` のファイルでも構いません。クラスは signal フィールド `content = useIntlayer('key')` でコンテンツを読み取ります。テンプレートでは `content().title`、メソッドでは `this.content().title.value` です。テキストフィールドは、ロケールに追従するよう getter になります。コードが再代入するフィールドは、作成時のロケールのテキストを保持します。
+Angular プロジェクトでは、`intlayer extract` は各コンポーネントを、インライン（`template`）または `templateUrl` ファイルのテンプレートと一緒に書き換えます。クラスは signal フィールド `content = useIntlayer('key')` を通じてコンテンツを読みます。テンプレートでは `content().title`、メソッドでは `this.content().title.value` です。テキストのフィールドはロケールに追従するよう getter になり、コードが代入するフィールドは生成時のロケールのままです。
 
 ### CI でのチェック
 

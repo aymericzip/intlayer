@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-23
 priority: 3
 title: "i18n Create React App: panduan terjemahan lengkap"
-description: "Siapkan Intlayer di proyek Create React App: konten bertipe di samping komponen, pengalih bahasa, dan terjemahan yang dimuat per locale."
+description: "Siapkan Intlayer di proyek Create React App: konten bertipe di samping komponen, pengalih bahasa, dan rute terlokalisasi."
 keywords:
   - Internasionalisasi
   - Dokumentasi
@@ -48,19 +48,19 @@ author: aymericzip
 
 Lihat [Application Template](https://github.com/aymericzip/intlayer-react-cra-template) di GitHub.
 
-## Apa itu Intlayer?
+## Mengapa Intlayer dibandingkan alternatif?
 
-Dibandingkan dengan solusi utama seperti `react-i18next` atau `i18next`, Intlayer adalah solusi yang dilengkapi dengan optimisasi terintegrasi seperti:
+Dibandingkan dengan solusi utama seperti `react-i18next` atau `i18next`, Intlayer adalah solusi yang hadir dengan pengoptimalan terintegrasi seperti:
 
 <AccordionGroup>
 <Accordion header="Cakupan React Lengkap">
 
-**Intlayer** adalah pustaka internasionalisasi (i18n) open-source yang inovatif, dirancang untuk menyederhanakan dukungan multibahasa dalam aplikasi web modern.
+Intlayer dibuat untuk React, dengan **cakupan konten per komponen**, **terjemahan yang di-lazy-load**, dan semua yang dibutuhkan untuk menskalakan internasionalisasi (i18n).
 
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Batasi konten per komponen alih-alih memuat file JSON yang sangat besar. Dengan `react-scripts-intlayer`, semua kamus tetap masuk ke bundle: untuk hanya memuat yang dibutuhkan sebuah halaman diperlukan [plugin optimasi build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
@@ -70,7 +70,7 @@ Mencakup konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi bers
 </Accordion>
 <Accordion header="Agen AI">
 
-Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model Bahasa Besar (LLM). Intlayer juga dilengkapi dengan serangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk menjadikan pengalaman pengembang (DX) lebih lancar bagi agen AI.
+Konten yang ditempatkan bersama komponen **mengurangi konteks** yang dibutuhkan Large Language Model (LLM). Intlayer juga menyediakan tool untuk agen AI: **CLI** untuk mencari terjemahan yang hilang, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)** dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -86,12 +86,12 @@ Gunakan otomatisasi untuk menerjemahkan dalam pipeline CI/CD Anda menggunakan LL
 </Accordion>
 <Accordion header="Performa">
 
-Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah kinerja dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
+Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah performa dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
 
 </Accordion>
 <Accordion header="Menskalakan tanpa pengembang">
 
-Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Penerjemah, copywriter, dan rekan tim dapat mengelola konten multibahasa secara **real-time** dengan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) self-hosted** dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)**. Konten dapat disimpan secara lokal, remote, atau keduanya.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -137,7 +137,7 @@ Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
-Jika Anda menjalankan `init`, langkah 2 dan 3 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 4.
+Jika Anda menjalankan `init`, langkah 3 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`. `init` tidak menambahkan `react-scripts-intlayer`: instal (langkah 2), lalu lanjutkan ke langkah 4.
 
 </Step>
 <Step number={2} title="Instal paket Intlayer">
@@ -202,7 +202,7 @@ export default config;
 </Step>
 <Step number={4} title="Integrasikan Intlayer dalam Konfigurasi CRA Anda">
 
-Ubah skrip Anda untuk menggunakan react-intlayer
+Ubah skrip Anda untuk menggunakan `react-scripts-intlayer`:
 
 ```json fileName="package.json"
   "scripts": {
@@ -212,7 +212,7 @@ Ubah skrip Anda untuk menggunakan react-intlayer
   },
 ```
 
-> Skrip `react-scripts-intlayer` didasarkan pada [CRACO](https://craco.js.org/). Anda juga dapat mengimplementasikan pengaturan Anda sendiri berdasarkan plugin craco intlayer. [Lihat contoh di sini](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
+> Skrip `react-scripts-intlayer` didasarkan pada [CRACO](https://craco.js.org/). Anda juga dapat mengimplementasikan pengaturan Anda sendiri berdasarkan plugin craco intlayer. [Lihat contoh di sini](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.cjs).
 
 </Step>
 <Step number={5} title="Deklarasikan Konten Anda">
@@ -229,7 +229,7 @@ const appContent = {
     getStarted: t<ReactNode>({
       en: (
         <>
-          Edit <code>src/App.tsx</code> dan simpan untuk memuat ulang
+          Edit <code>src/App.tsx</code> and save to reload
         </>
       ),
       fr: (
@@ -239,7 +239,7 @@ const appContent = {
       ),
       es: (
         <>
-          Edita <code>src/App.tsx</code> dan simpan untuk memuat ulang
+          Edita <code>src/App.tsx</code> y guarda para recargar
         </>
       ),
     }),
@@ -330,7 +330,7 @@ const LocaleSwitcher = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Ubah Bahasa ke Bahasa Inggris
     </button>
   );
@@ -353,7 +353,7 @@ Contoh:
 - https://example.com/fr/about
 ```
 
-> Secara default, rute tidak diberi prefix untuk locale default. Jika Anda ingin memberikan prefix pada locale default, Anda dapat mengatur opsi `routing.mode` ke `'prefix-all'` dalam konfigurasi Anda. Lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk informasi lebih lanjut.
+> Secara default, locale default tidak diberi prefiks. Untuk memberinya prefiks juga, atur `routing.mode` ke `'prefix-all'` di konfigurasi Anda. Lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk informasi lebih lanjut.
 
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -368,7 +368,6 @@ import {
   locales,
 } from "intlayer"; // Fungsi utilitas dan tipe dari 'intlayer'
 import { routing } from "@intlayer/config/built";
-// Fungsi utilitas dan tipe dari 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Tipe React untuk komponen fungsional dan props
 import { IntlayerProvider } from "react-intlayer"; // Provider untuk konteks internasionalisasi
 import {
@@ -409,7 +408,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
       // Redirect ke locale default dengan path yang diperbarui
       return (
         <Navigate
-          to={`/${defaultLocale}/${pathWithoutLocale}${search}`}
+          to={`/${defaultLocale}${pathWithoutLocale}${search}`}
           replace // Gantikan entri riwayat saat ini dengan yang baru
         />
       );
@@ -543,11 +542,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Bahasa dalam Locale-nya sendiri - misalnya Français */}
+              {/* Bahasa dalam Locale saat ini - misalnya Francés dengan locale saat ini disetel ke Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Bahasa dalam Locale saat ini - misalnya Francés dengan locale saat ini disetel ke Locales.SPANISH */}
+              {/* Bahasa dalam Locale-nya sendiri - misalnya Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -581,13 +580,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="Mengubah Atribut Bahasa dan Arah pada HTML" isOptional={true}>
 
-Ketika aplikasi Anda mendukung banyak bahasa, sangat penting untuk memperbarui atribut `lang` dan `dir` pada tag `<html>` agar sesuai dengan lokal saat ini. Melakukan hal ini memastikan:
+Dengan beberapa bahasa, atribut `lang` dan `dir` pada tag `<html>` harus sesuai dengan locale saat ini:
 
-- **Aksesibilitas**: Pembaca layar dan teknologi bantu mengandalkan atribut `lang` yang benar untuk mengucapkan dan menginterpretasikan konten dengan akurat.
-- **Perenderan Teks**: Atribut `dir` (arah) memastikan teks dirender dalam urutan yang tepat (misalnya, kiri-ke-kanan untuk bahasa Inggris, kanan-ke-kiri untuk bahasa Arab atau Ibrani), yang penting untuk keterbacaan.
-- **SEO**: Mesin pencari menggunakan atribut `lang` untuk menentukan bahasa halaman Anda, membantu menyajikan konten lokal yang tepat dalam hasil pencarian.
-
-Dengan memperbarui atribut ini secara dinamis saat locale berubah, Anda menjamin pengalaman yang konsisten dan dapat diakses bagi pengguna di semua bahasa yang didukung.
+- **Aksesibilitas**: pembaca layar mengandalkan `lang` untuk melafalkan konten dengan benar.
+- **Rendering teks**: `dir` menentukan arah baca (kiri ke kanan untuk bahasa Inggris, kanan ke kiri untuk Arab atau Ibrani).
+- **SEO**: mesin pencari memakai `lang` untuk menampilkan halaman terlokalisasi yang tepat di hasil pencarian.
 
 ### Mengimplementasikan Hook
 
@@ -646,9 +643,9 @@ export default App;
 
 Dengan menerapkan perubahan ini, aplikasi Anda akan:
 
-- Memastikan atribut **bahasa** (`lang`) mencerminkan locale saat ini dengan benar, yang penting untuk SEO dan perilaku browser.
-- Menyesuaikan **arah teks** (`dir`) sesuai dengan locale, meningkatkan keterbacaan dan kegunaan untuk bahasa dengan urutan baca yang berbeda.
-- Memberikan pengalaman yang lebih **aksesibel**, karena teknologi bantu bergantung pada atribut ini untuk berfungsi secara optimal.
+- Menjaga atribut **bahasa** (`lang`) sinkron dengan locale, untuk SEO dan perilaku browser.
+- Menyesuaikan **arah teks** (`dir`) dengan arah baca locale.
+- Tetap **aksesibel**, karena teknologi bantu bergantung pada atribut ini.
 </Step>
 
 <Step number={11} title="Membuat Komponen Link yang Dilokalkan" isOptional={true}>
@@ -803,6 +800,8 @@ Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokument
 
 - [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Melangkah Lebih Jauh
 
 Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau mengeksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
@@ -810,17 +809,19 @@ Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## Pertanyaan yang Sering Diajukan
 
 <FAQ>
 
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan proyek Create React App?">
 
-- **`react-i18next` / `i18next`**: namespace JSON di runtime.
-- **`react-intl`** dan **`Lingui`**: solusi berbasis ICU.
-- **`Intlayer`**: kompilasi build time via `react-scripts-intlayer`, typing TypeScript ketat, AI terjemahan, dan visual editor.
+- **`react-i18next` / `i18next`**: paling banyak dipakai, dengan namespace JSON yang dimuat saat runtime.
+- **`react-intl`** dan **`Lingui`**: format pesan ICU, berbasis ekstraksi.
+- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di mana saja dalam codebase ([di sebelah setiap komponen atau terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)), dikompilasi saat build melalui `react-scripts-intlayer`, bertipe penuh, dengan terjemahan AI, visual editor, dan Intlayer Studio.
 
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
+Create React App membungkus konfigurasi webpack-nya sendiri, sehingga integrasi dilakukan lewat `react-scripts-intlayer`, pengganti langsung `react-scripts`, bukan lewat plugin yang Anda daftarkan sendiri. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 - [Benchmark library i18n: bundle dan performa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md)
@@ -828,7 +829,7 @@ Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle React saya?">
 
-Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale, mengurangi bundle hingga 50%. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
+Dengan setup di atas, setiap pemanggilan `useIntlayer` membaca dari satu entry yang berisi semua kamus Anda. Plugin webpack hanya membuang kode tipe konten yang tidak Anda gunakan. Menulis ulang pemanggilan tersebut, membersihkan key yang tidak terpakai, dan memecah konten per locale dengan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) memerlukan `@intlayer/babel`, yang tidak didaftarkan oleh `react-scripts-intlayer`. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
 
 - [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
@@ -857,11 +858,11 @@ Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluarkan string yang dihadapi pengguna, dan menulis file `.content` di sebelah masing-masing, sehingga Anda meninjau diff alih-alih menyalin string ke dalam katalog satu per satu.
 
-Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time: memindai kode pada setiap perubahan, menghasilkan kamus, dan menyinkronkannya dengan HMR.
+Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time: memindai kode JSX, TSX, Vue dan Svelte pada setiap perubahan, menghasilkan kamus, dan menyinkronkannya dengan HMR, sehingga tidak ada kunci yang perlu dikelola secara manual. `react-scripts-intlayer` tidak mendaftarkan compiler, jadi gunakan `extract` pada setup ini.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
-Dua batasan perlu diketahui sebelum Anda mengaktifkan compiler. Ini bekerja dengan analisis statis, jadi string yang hanya ada saat runtime, seperti kode kesalahan API atau field CMS, tetap berada di luar jangkauan. Dan ini harus membedakan teks yang dilihat pengguna dari logika aplikasi seperti `className="active"` atau kode status, yang memerlukan beberapa anotasi di basis kode yang besar. [Perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) menghindari keduanya dengan menjaga Anda tetap memegang kendali.
+Compiler punya dua batasan. Ia mengandalkan analisis statis, sehingga string yang hanya ada saat runtime (kode error API, field CMS) tidak terjangkau. Dan codebase besar membutuhkan beberapa anotasi untuk membedakan teks bagi pengguna dari logika seperti `className="active"` atau kode status. [Perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) menghindari keduanya karena Anda tetap memegang kendali.
 
 - [Perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
@@ -879,14 +880,14 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Create React App sudah tidak dipelihara lagi. Haruskah saya beralih ke Vite terlebih dahulu?">
 
-Jika migrasi sudah direncanakan, lakukan terlebih dahulu dan ikuti [panduan Vite dan React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md). Jika belum, panduan ini tetap berjalan andal dan deklarasi konten tidak akan berubah antar-setup.
+Jika migrasi sudah direncanakan, lakukan dulu dan ikuti [panduan Vite dan React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md): plugin Vite adalah jalur yang lebih didukung dan memberi rebuild lebih cepat. Jika belum siap, panduan ini tetap berjalan, dan deklarasi konten sama di kedua setup, jadi memigrasikan build nanti tidak berarti menulis ulang i18n Anda.
 
 - [panduan Vite dan React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
 
 </Question>
 <Question title="Bagaimana cara mengatur routing terlokalisasi di Create React App?">
 
-Untuk React Router, lihat [panduan React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_react_router_v7.md). Untuk aplikasi tanpa router, atur `routing.mode` ke `"no-prefix"` atau `"search-params"`.
+Langkah 8 dan 9 membahas rute terlokalisasi dan penulisan ulang URL saat locale berubah. Jika Anda tidak ingin locale ada di path, atur `routing.mode` ke `"no-prefix"` atau `"search-params"`, lalu locale ditentukan dari cookie atau query parameter. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [TanStack Start i18n - Panduan lengkap menerjemahkan aplikasi Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_tanstack.md)
 - [panduan React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_react_router_v7.md)

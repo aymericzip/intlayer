@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Storybook: многоязычные декораторы историй и смена локали с тем же типизированным контентом, что и в приложении."
@@ -38,27 +38,27 @@ author: aymericzip
 
 ## Почему Intlayer лучше альтернатив?
 
-По сравнению с основными решениями, такими как «storybook-react-i18next» или «i18next», Intlayer это решение со встроенными оптимизациями, такими как:
+По сравнению с `storybook-react-i18next` или `i18next`, в Intlayer встроены такие оптимизации:
 
 <AccordionGroup>
-<Accordion header="Полный сборник рассказов">
+<Accordion header="Полная поддержка Storybook">
 
-Intlayer оптимизирован для идеальной работы с Storybook, предлагая **многоязычные декораторы историй**, **переключение языковых стандартов** и все функции, необходимые для масштабирования интернационализации (i18n) в вашей дизайн-системе.
+**Многоязычные декораторы историй**, **переключение языка** и всё, что нужно для масштабирования интернационализации (i18n) на всю дизайн-систему.
 
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Вместо огромных файлов JSON страницы загружают только нужный контент, что помогает **уменьшить размер бандла и страниц**.
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
 
-Определение области содержимого вашего приложения **облегчает обслуживание** крупномасштабных приложений. Вы можете дублировать или удалить отдельную папку функций, не утруждав себя мысленным бременем проверки всей кодовой базы контента. Кроме того, Intlayer **полностью типизирован**, что обеспечивает точность вашего контента.
+Контент разделён по фичам, что **облегчает поддержку** крупных приложений: дублируйте или удаляйте папку фичи, не проверяя всю кодовую базу контента. Кроме того, контент **полностью типизирован**.
 
 </Accordion>
 <Accordion header="Агент ИИ">
 
-Совместное размещение контента **уменьшает контекст, необходимый** для моделей большого языка (LLM). Intlayer также поставляется с набором инструментов, таких как **CLI** для проверки отсутствия переводов,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)**, и **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**, чтобы сделать работу разработчика (DX) еще более удобной для агентов ИИ.
+Размещение контента рядом с компонентами **уменьшает контекст**, нужный большой языковой модели (LLM). **CLI** для проверки отсутствующих переводов, а также **LSP**, **MCP** и **agent skills** делают работу (DX) для ИИ-агентов удобнее.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)
@@ -67,33 +67,35 @@ Intlayer оптимизирован для идеальной работы с St
 </Accordion>
 <Accordion header="Автоматизация">
 
-Используйте автоматизацию для перевода в своем конвейере CI/CD, используя LLM по вашему выбору за счет вашего поставщика ИИ. Intlayer также предлагает **компилятор** для автоматизации извлечения контента, а также [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), которая помогает **переводить в фоновом режиме**.
+Переводите в своем CI/CD-пайплайне с помощью выбранной LLM по тарифам вашего ИИ-провайдера. **Компилятор** автоматизирует извлечение контента, а Intlayer Studio помогает **переводить в фоновом режиме**.
 
 - [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Производительность">
 
-Подключение больших файлов JSON к компонентам может привести к проблемам с производительностью и реактивностью. Intlayer оптимизирует загрузку контента во время сборки (build time).
+Большие файлы JSON, подключенные к компонентам, могут ухудшать производительность и реактивность. Intlayer оптимизирует загрузку контента во время сборки.
 
 </Accordion>
-<Accordion header="Масштабирование с помощью не-разработчиками">
+<Accordion header="Масштабирование вместе с не-разработчиками">
 
-Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+**Визуальный редактор с самостоятельным хостингом** и **Intlayer Studio** позволяют переводчикам, копирайтерам и коллегам управлять многоязычным контентом вместе с вами в **реальном времени**. Контент может храниться локально и/или удаленно.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 </Accordion>
 </AccordionGroup>
 
 ## Зачем использовать Intlayer со Storybook?
 
-Storybook - это отраслевой стандарт для разработки и документирования компонентов пользовательского интерфейса в изоляции. Совмещение его с Intlayer позволяет:
+Storybook служит для разработки и документирования UI-компонентов в изоляции. С Intlayer вы можете:
 
-- **Предварительно просматривать каждый язык** прямо в Storybook с помощью переключателя в панели инструментов.
-- **Обнаруживать недостающие переводы** до того, как они попадут в продакшн.
-- **Документировать многоязычные компоненты** с использованием реального, типизированного контента вместо жестко закодированных строк.
+- **Просматривать каждый язык** прямо на холсте с помощью переключателя в панели инструментов.
+- **Находить недостающие переводы** до продакшна.
+- **Документировать многоязычные компоненты** с типизированным контентом вместо захардкоженных строк.
 
 ## Пошаговая настройка
 
@@ -132,7 +134,7 @@ bun add vite-intlayer --dev
 </Step>
 <Step number={2} title="Создание конфигурации Intlayer">
 
-Создайте `intlayer.config.ts` в корне вашего проекта (или внутри вашего пакета дизайн-системы):
+Создайте `intlayer.config.ts` в корне проекта (или вашего пакета дизайн-системы):
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,14 +156,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Полный список опций см. в [справочнике по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+> Все опции описаны в справочнике по конфигурации.
 
 - [справочнике по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
 <Step number={3} title="Добавление плагина Vite в Storybook">
 
-Хук `viteFinal` в Storybook позволяет расширить внутреннюю конфигурацию Vite. Импортируйте и добавьте туда плагин `intlayer()`:
+Расширьте конфигурацию Vite в Storybook плагином `intlayer()` через хук `viteFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-vite";
@@ -202,12 +204,12 @@ const config: StorybookConfig = {
 export default config;
 ```
 
-Плагин `intlayer()` отслеживает ваши файлы `*.content.ts` и автоматически перестраивает словари при любых изменениях во время разработки в Storybook.
+`intlayer()` отслеживает ваши файлы `*.content.ts` и пересобирает словари при их изменении.
 
 </Step>
 <Step number={4} title="Добавление декоратора `IntlayerProvider` и переключателя языков">
 
-Файл `preview` в Storybook - подходящее место для обертывания каждой истории в `IntlayerProvider` и добавления переключателя языков в панель инструментов:
+В файле `preview` оберните каждую историю в `IntlayerProvider` и добавьте переключатель языков в панель инструментов:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -308,7 +310,7 @@ export default config;
 </Step>
 <Step number={3} title="Настройка Webpack в Storybook">
 
-Для настроек Storybook на базе Webpack (например, `@storybook/react-webpack5`) расширьте конфигурацию webpack через `webpackFinal`, чтобы добавить алиасы и загрузчик Intlayer:
+Со сборщиком Webpack (например, `@storybook/react-webpack5`) добавьте плагин Intlayer через `webpackFinal`:
 
 ```typescript fileName=".storybook/main.ts" codeFormat="typescript"
 import type { StorybookConfig } from "@storybook/react-webpack5";
@@ -334,7 +336,7 @@ export default config;
 </Step>
 <Step number={4} title="Добавление декоратора `IntlayerProvider` и переключателя языков">
 
-Аналогично настройке Vite - добавьте декоратор и глобальный тип языка в `.storybook/preview.tsx`:
+Добавьте тот же декоратор и ту же глобальную переменную языка в `.storybook/preview.tsx`:
 
 ```tsx fileName=".storybook/preview.tsx" codeFormat="typescript"
 import type { Preview, StoryContext } from "@storybook/react";
@@ -380,7 +382,7 @@ export default preview;
 
 ## Объявление контента
 
-Создайте файл `*.content.ts` рядом с каждым компонентом. Intlayer автоматически подхватит его во время компиляции.
+Создайте файл `*.content.ts` рядом с каждым компонентом. Intlayer подхватит его при компиляции.
 
 ```typescript fileName="src/components/CopyButton/CopyButton.content.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -399,7 +401,7 @@ const copyButtonContent = {
 export default copyButtonContent;
 ```
 
-> Более подробную информацию о форматах объявлений контента и функциях см. в [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
+> Остальные форматы и функции описаны в документации по объявлению контента.
 
 - [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
@@ -430,11 +432,11 @@ export const CopyButton: FC<CopyButtonProps> = ({ content }) => {
 };
 ```
 
-`useIntlayer` возвращает скомпилированный словарь для текущего языка, предоставленного ближайшим `IntlayerProvider`. Переключение языка в панели инструментов Storybook автоматически перерисовывает историю с обновленными переводами.
+`useIntlayer` возвращает словарь для языка ближайшего `IntlayerProvider`. Смена языка в панели инструментов перерисовывает историю с этим переводом.
 
 ## Написание историй для интернационализированных компонентов
 
-С настроенным декоратором `IntlayerProvider` ваши истории работают так же, как и раньше. Панель инструментов управляет активным языком для всего холста:
+С настроенным декоратором истории менять не нужно. Панель инструментов задает язык всего холста:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -466,10 +468,9 @@ export const InsideCodeBlock: Story = {
       <pre style={{ background: "#1e1e1e", color: "#fff", padding: "1rem" }}>
         <code>{args.content}</code>
       </pre>
-      <CopyButton
-        content={args.content}
-        style={{ position: "absolute", top: 8, right: 8 }}
-      />
+      <div style={{ position: "absolute", top: 8, right: 8 }}>
+        <CopyButton content={args.content} />
+      </div>
     </div>
   ),
   args: {
@@ -478,11 +479,11 @@ export const InsideCodeBlock: Story = {
 };
 ```
 
-> Каждая история наследует глобальный параметр `locale` из панели инструментов, поэтому вы можете проверить каждый язык без изменения кода самой истории.
+> Истории наследуют глобальный параметр `locale` из панели инструментов, поэтому каждый язык можно проверить, не трогая код историй.
 
 ## Тестирование переводов в историях
 
-Используйте функции `play` в Storybook, чтобы подтвердить правильность отображения переведенного текста для заданного языка:
+Используйте функции `play` в Storybook, чтобы проверять переведенный текст, отображаемый для заданного языка:
 
 ```tsx fileName="src/components/CopyButton/CopyButton.stories.tsx" codeFormat="typescript"
 import type { Meta, StoryObj } from "@storybook/react";
@@ -509,7 +510,8 @@ export const AccessibleLabel: Story = {
     // Проверяем, что кнопка не отключена
     await expect(button).not.toBeDisabled();
     // Проверяем доступность клавиатуры
-    await expect(button).toHaveAttribute("tabindex", "0");
+    button.focus();
+    await expect(button).toHaveFocus();
   },
 };
 ```

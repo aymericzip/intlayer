@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Angular 22 dengan Vite: konten bertipe di samping komponen, ganti locale tanpa build per bahasa, dan SEO."
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## Mengapa Intlayer dibandingkan alternatif?
 
-Dibandingkan dengan solusi utama seperti `ngx-translate` atau `angular-l10n`, Intlayer adalah solusi yang hadir dengan pengoptimalan terintegrasi seperti:
+Yang dilakukan Intlayer secara berbeda dari `ngx-translate` dan `angular-l10n`:
 
 <AccordionGroup>
 <Accordion header="Cakupan Sudut Penuh">
@@ -56,7 +56,7 @@ Intlayer dioptimalkan agar berfungsi sempurna dengan Angular dengan menawarkan *
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Konten dideklarasikan per komponen, bukan dalam satu file JSON besar per bahasa, dan `build.purge` membuang field yang tidak pernah dibaca kode Anda dari build produksi.
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
@@ -75,7 +75,7 @@ Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model B
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Gunakan otomatisasi untuk menerjemahkan dalam pipeline CI/CD Anda menggunakan LLM pilihan Anda dengan biaya penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, sert[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk membantu **menerjemahkan di latar belakang**.
+`intlayer fill` menerjemahkan konten yang belum ada, termasuk di CI/CD, dengan LLM pilihan Anda: Anda hanya membayar penyedia AI Anda. Compiler mengekstrak teks komponen, dan Intlayer Studio menerjemahkan di latar belakang:
 
 - [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
@@ -196,7 +196,7 @@ bun add intlayer angular-intlayer
 
 ### Arsitektur
 
-Dalam arsitektur ini, `angular-intlayer` menyediakan `provideIntlayer()`, yang didaftarkan di `src/app/app.config.ts` sehingga setiap komponen dapat membaca kontennya melalui sinyal `useIntlayer`. Target `build`, `serve`, dan `test` di `angular.json` menggunakan builder `angular-intlayer`, yang menjalankan Angular CLI dengan plugin Intlayer untuk membangun dan memantau deklarasi konten Anda. Deklarasi konten ditempatkan bersama komponen di `src/app/`.
+`provideIntlayer()`, yang didaftarkan di `src/app/app.config.ts`, memungkinkan setiap komponen membaca kontennya melalui signal `useIntlayer`. Builder `angular-intlayer` di `angular.json` menjalankan Angular CLI dengan plugin Intlayer, yang membangun dan memantau deklarasi konten Anda. Letakkan deklarasi tersebut di samping komponen di `src/app/`.
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ Konten Intlayer dikembalikan sebagai `Signal`, jadi Anda mengakses nilai-nilainy
 </Step>
 <Step number={7} title="Ubah bahasa konten Anda" isOptional={true}>
 
-Untuk mengubah bahasa konten Anda, Anda dapat menggunakan fungsi `setLocale` yang disediakan oleh fungsi `useLocale`. Ini memungkinkan Anda untuk mengatur lokal aplikasi dan memperbarui konten sesuai dengan hal itu.
+Untuk berganti bahasa, panggil `setLocale` dari `useLocale`: konten diperbarui mengikuti locale.
 
 Buat komponen untuk beralih antara bahasa:
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-Tambahkan `LocalizeHrefPipe` ke `imports` komponen Anda, lalu:
+Tambahkan `RouterLink` dan `LocalizeHrefPipe` ke `imports` komponen Anda, lalu:
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ Pastikan konfigurasi TypeScript Anda menyertakan tipe yang dibuat secara otomati
 
 ### Konfigurasi Git
 
-Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer. Ini memungkinkan Anda untuk menghindari komit file tersebut ke repositori Git Anda.
+Disarankan untuk mengabaikan file-file yang dihasilkan oleh Intlayer.
 
 Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore` Anda:
 
@@ -668,7 +668,7 @@ Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi Intlayer VS Code** resmi.
+Pasang **Intlayer VS Code Extension** resmi:
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ Ekstensi ini menyediakan:
 - **Pratinjau sebaris** untuk konten yang diterjemahkan.
 - **Tindakan cepat** untuk membuat dan memperbarui terjemahan dengan mudah.
 
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, rujuk ke [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
 
 - [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
@@ -686,6 +688,8 @@ Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, rujuk ke [dokum
 ### Melangkah Lebih Jauh
 
 Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau mengeksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -696,18 +700,18 @@ Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https
 
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan aplikasi Angular?">
 
-- **Bawaan `@angular/localize`**: kompilasi terpisah per bahasa.
-- **`ngx-translate`** dan **`Transloco`**: katalog runtime.
-- **`Intlayer`**: Standalone components, Signal inputs, dan pipeline build baru berbasis Vite.
+- **`@angular/localize`**, i18n bawaan: pesan diekstrak ke XLIFF dan setiap locale dikompilasi menjadi build tersendiri, artinya satu artifact deployment per bahasa dan tanpa pergantian locale saat runtime.
+- **`ngx-translate`** dan **`Transloco`**: katalog JSON runtime yang dimuat melalui service, dengan pergantian locale tetapi tanpa typing saat build.
+- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di mana saja dalam codebase Anda ([di samping setiap komponen atau terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)) dan dikompilasi saat build, sepenuhnya typed, dengan pergantian locale saat runtime, terjemahan AI, editor visual, dan Intlayer Studio. Cocok dengan Standalone components, Signal inputs, dan pipeline build baru berbasis Vite.
 
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
+Alasan umum meninggalkan `@angular/localize` adalah model satu build per locale. Intlayer mempertahankan satu build dan mengganti bahasa saat runtime. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle Angular saya?">
 
-Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale, mengurangi bundle hingga 50%. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
+Builder Angular tidak menulis ulang pemanggilan `useIntlayer` untuk memuat satu kamus per komponen dan locale, seperti yang dilakukan plugin Vite dan Next.js, sehingga semua locale yang dideklarasikan ikut dikirim bersama konten Anda. Atur `build.purge: true` untuk membuang field yang tidak pernah dibaca kode Anda. Lihat [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md), [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md), dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
 
 - [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
@@ -738,7 +742,7 @@ Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluar
 
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
-Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time dan menghasilkan kamus pada setiap perubahan.
+Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time pada source JSX, TSX, Vue, dan Svelte, menghasilkan kamus pada setiap perubahan sehingga tidak ada key yang perlu dikelola manual. Compiler bekerja dengan analisis statis, jadi string yang hanya ada saat runtime tidak terjangkau, dan perlu beberapa anotasi untuk membedakan teks bagi pengguna dari logika aplikasi.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
@@ -747,11 +751,11 @@ Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/i
 
 Lima bagian, semuanya opsional:
 
-- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push dan pull dari command palette atau tab Intlayer.
-- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`.
-- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`.
-- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded.
+- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, serta jalankan build, fill, test, push, dan pull dari command palette atau tab Intlayer khusus.
+- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: kemampuan yang sama di editor apa pun yang mendukung LSP, dengan go to definition, find all references, pratinjau hover nilai terjemahan, pelengkapan otomatis kunci dan field, serta peringatan saat kunci tidak dideklarasikan di mana pun. Ia juga mengenali panggilan `i18next`, `react-i18next`, `next-intl`, dan `use-intl`, yang membantu selama migrasi.
+- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: menyediakan dokumentasi dan CLI Intlayer untuk Cursor, VS Code, Claude Desktop, Claude Code, dan ChatGPT, sehingga asisten menjawab dari dokumentasi terkini alih-alih menebak, dan dapat menjalankan perintah seperti `intlayer fill` sendiri.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: skill terfokus seperti `intlayer-config`, `intlayer-cli`, dan `intlayer-content`, ditambah satu per framework, yang mengajarkan agen pengaturan routing Anda dan jenis content node.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: `no-raw-text` menandai string hardcode, dengan aturan lain untuk kunci kamus statis dan konten yang tidak terpakai.
 
 </Question>
 <Question title="Apakah Intlayer mendukung Angular signals dan standalone components?">
@@ -761,12 +765,12 @@ Ya. Konten diekspos melalui signals, sehingga template dirender ulang ketika loc
 </Question>
 <Question title="Apakah saya memerlukan satu build per bahasa?">
 
-Tidak. Itu adalah model `@angular/localize`. Dengan Intlayer, satu build melayani semua locale yang dideklarasikan, bahasa aktif ditentukan saat runtime dari URL, cookie, atau header `Accept-Language`, dan hanya konten dari locale yang dirender yang diunduh.
+Tidak. Itu model `@angular/localize`. Dengan Intlayer, satu build melayani semua locale yang dideklarasikan, dan bahasa aktif ditentukan saat runtime dari URL, cookie, atau header `Accept-Language`.
 
 </Question>
 <Question title="Bagaimana cara mengganti bahasa saat runtime?">
 
-Langkah 7 membahasnya. `useLocale` mengekspos locale aktif, locale yang dideklarasikan, dan setter yang menyimpan pilihan, sementara `getLocalizedUrl` menulis ulang path saat ini sehingga pengguna tetap berada di rute yang sama setelah berganti bahasa.
+Langkah 7 dan 8 membahasnya. `useLocale` mengekspos locale aktif, locale yang dideklarasikan, dan setter yang menyimpan pilihan, sementara `getLocalizedUrl` menulis ulang path saat ini sehingga pengguna tetap berada di rute yang sama setelah berganti bahasa.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi Angular secara otomatis dengan AI?">

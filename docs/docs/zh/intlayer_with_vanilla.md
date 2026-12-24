@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vanilla JS i18n - 翻译你的应用的完整指南"
 description: "在不使用框架的原生 JavaScript 中配置 Intlayer：翻译静态 HTML 页面、切换语言并保持内容类型安全。"
@@ -64,27 +64,27 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与“i18next”或“i18n.js”等主要解决方案相比，Intlayer是一个具有集成优化的解决方案，例如：
+Intlayer 与 `i18next`、`i18n.js` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的 Vanilla JS 覆盖">
 
-Intlayer 经过优化，可与 Vanilla JavaScript 完美配合，提供**与框架无关的内容管理**、**TypeScript 支持**以及扩展国际化 (i18n) 所需的所有功能。
+提供**与框架无关的内容管理**、**TypeScript 支持**，以及在原生 JavaScript 中扩展国际化 (i18n) 所需的功能。
 
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。
 
 </Accordion>
 <Accordion header="可维护性">
 
-将应用程序内容与组件就近维护在相应作用域内，**极大提升了大体量应用的可维护性**。您可以直接复制或删除单个功能目录，而无需承担检查整个全局内容代码库的认知负担。此外，Intlayer 提供 **完整的 TypeScript 类型支持**，确保内容的准确性与安全性。
+每个功能的内容都放在自己的文件夹中。复制或删除该文件夹，翻译也会随之变动。内容带有类型：错误的键会显示为类型错误。
 
 </Accordion>
 <Accordion header="AI Agent 支持">
 
-内容就近组织 (Co-location) **显著减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套完整工具链，例如用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI 智能体的开发体验 (DX) 更加流畅丝滑。
+Agent 可以在同一处找到组件及其文本，因此需要的上下文更少。CLI 会检查缺失的翻译，以下工具则为 Agent 提供文档和命令：
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -93,19 +93,19 @@ Intlayer 经过优化，可与 Vanilla JavaScript 完美配合，提供**与框�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="性能表现 (Performance)">
 
-将大型 JSON 文件全局挂载到各个组件容易导致渲染性能下降与响应迟滞。Intlayer 会在构建阶段自动优化内容加载。
+将大型 JSON 文件连接到组件可能会拖慢加载和重新渲染。Intlayer 在构建时就准备好内容。
 
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
 
-Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
+翻译人员和文案人员可以在可自行托管的可视化编辑器或 Intlayer Studio 中编辑文本。内容可以存储在您的仓库中、远程，或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -121,60 +121,72 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 使用 npm 安装必要的软件包：
 
 ```bash packageManager="npm"
-# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
-# 此文件将被导入到您的 HTML 文件中
-npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+npm install intlayer vanilla-intlayer
 
 # 使用配置文件初始化 intlayer
 npx intlayer init --no-gitignore
 
 # 构建字典
 npx intlayer build
+
+# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
+# 此文件将被导入到您的 HTML 文件中
+# 每次修改内容后重新运行
+npx intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="pnpm"
-# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
-# 此文件将被导入到您的 HTML 文件中
-pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+pnpm add intlayer vanilla-intlayer
 
 # 使用配置文件初始化 intlayer
 pnpm intlayer init --no-gitignore
 
 # 构建字典
 pnpm intlayer build
+
+# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
+# 此文件将被导入到您的 HTML 文件中
+# 每次修改内容后重新运行
+pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="yarn"
-# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
-# 此文件将被导入到您的 HTML 文件中
-yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+yarn add intlayer vanilla-intlayer
 
 # 初始化 intlayer 配置文件、TypeScript（如果已设置）、环境变量
 yarn intlayer init --no-gitignore
 
 # 构建字典
 yarn intlayer build
+
+# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
+# 此文件将被导入到您的 HTML 文件中
+# 每次修改内容后重新运行
+yarn intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 ```bash packageManager="bun"
-# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
-# 此文件将被导入到您的 HTML 文件中
-bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
+bun add intlayer vanilla-intlayer
 
 # 使用配置文件初始化 intlayer
 bun x intlayer init --no-gitignore
 
 # 构建字典
 bun x intlayer build
+
+# 生成 intlayer 和 vanilla-intlayer 的独立打包产物
+# 此文件将被导入到您的 HTML 文件中
+# 每次修改内容后重新运行
+bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
 - **intlayer**
-  核心软件包，为配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、转译和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)提供国际化工具。
+  核心包，提供国际化工具，用于配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、代码转换和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
 
 - **vanilla-intlayer**
-  将 Intlayer 与纯 JavaScript / TypeScript 应用程序集成的软件包。它提供了一个 pub/sub 单例（`IntlayerClient`）和基于回调的辅助函数（`useIntlayer`、`useLocale` 等），使应用的任何部分都可以响应语言区域变化，而无需依赖 UI 框架。
+  将 Intlayer 与纯 JavaScript / TypeScript 应用集成的包。它提供一个 pub/sub 单例 (`IntlayerClient`) 和基于回调的辅助函数 (`useIntlayer`、`useLocale` 等)，使你的应用的任何部分都可以对语言环境变化做出反应，而无需依赖 UI 框架。
 
-> `intlayer standalone` CLI 的打包产物通过 Tree-shaking 摇树优化摇出未使用的软件包、语言区域以及特定于配置的非必要逻辑（如重定向或前缀），从而生成精简优化的生产构建。
+> `intlayer standalone` 会通过 tree-shaking 移除您的配置未使用的包、语言环境和逻辑（例如重定向或前缀）。
 
 </Step>
 <Step number={2} title="配置您的项目">
@@ -195,7 +207,7 @@ bun x intlayer build
 
 ### 配置
 
-创建一个配置文件来配置应用的语言：
+创建一个配置文件以配置应用的语言：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -215,7 +227,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> 通过此配置文件，您可以设置本地化的 URL、中间件重定向、cookie 名称、内容声明的位置和扩展名、禁用控制台中的 Intlayer 日志等。有关可用参数的完整列表，请参考[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> 通过此配置文件，你可以设置本地化 URL、中间件重定向、cookie 名称、内容声明的位置和扩展名、禁用控制台中的 Intlayer 日志等。有关可用参数的完整列表，请参考 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -233,7 +245,7 @@ export default config;
     <!-- 导入打包产物 -->
     <script src="./intlayer.js" defer></script>
     <!-- 导入您的主脚本 -->
-    <script src="./src/main.js" defer></script>
+    <script src="./src/main.js" type="module"></script>
   </head>
   <body>
     <h1 id="title"></h1>
@@ -256,19 +268,21 @@ const { installIntlayer } = window.VanillaIntlayer;
 installIntlayer();
 ```
 
-如果您还想使用 markdown 渲染器，请调用 `installIntlayerMarkdown()`：
+`md()` 内容无需任何设置即可渲染：`toHTML()` 返回其 HTML，对其他内容则返回转义后的文本。用于设置自定义组件或自定义渲染器的 `installIntlayerMarkdown()` 来自 `vanilla-intlayer/markdown`，不包含在全局对象 `window.VanillaIntlayer` 中。
 
 ```javascript fileName="src/main.js"
-const { installIntlayer, installIntlayerMarkdown } = window.VanillaIntlayer;
+const { installIntlayer, useIntlayer } = window.VanillaIntlayer;
 
 installIntlayer();
-installIntlayerMarkdown();
+
+const content = useIntlayer("app");
+document.querySelector("h1").innerHTML = content.title.toHTML();
 ```
 
 </Step>
 <Step number={5} title="声明您的内容">
 
-创建和管理您的内容声明以存储翻译：
+创建并管理内容声明以存储翻译：
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { insert, t, type Dictionary } from "intlayer";
@@ -344,7 +358,7 @@ export default appContent;
 
 > 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 >
-> 有关更多详细信息，请参考[内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
+> 有关更多详细信息，请参考 [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
@@ -386,12 +400,15 @@ document.querySelector(".read-the-docs").textContent = String(
 </Step>
 <Step number={7} title="更改您的内容的语言" isOptional={true}>
 
-要更改您的内容的语言，请使用由 `useLocale` 暴露的 `setLocale` 函数。
+要更改你的内容的语言，请使用 `useLocale` 公开的 `setLocale` 函数。
 
 ```javascript fileName="src/locale-switcher.js"
 const { getLocaleName } = window.Intlayer;
 const { useLocale } = window.VanillaIntlayer;
 
+// 在 src/main.js 中使用：
+// import { setupLocaleSwitcher } from "./locale-switcher.js";
+// setupLocaleSwitcher(document.body);
 export function setupLocaleSwitcher(container) {
   const { locale, availableLocales, setLocale, subscribe } = useLocale();
 
@@ -422,7 +439,7 @@ export function setupLocaleSwitcher(container) {
 </Step>
 <Step number={8} title="切换 HTML 语言和方向属性" isOptional={true}>
 
-更新 `<html>` 标签的 `lang` 和 `dir` 属性以匹配当前语言区域，以实现无障碍访问和 SEO。
+更新 `<html>` 标签的 `lang` 和 `dir` 属性以匹配当前语言环境，以实现可访问性和 SEO。
 
 ```javascript fileName="src/main.js"
 const { getHTMLTextDir } = window.Intlayer;
@@ -430,29 +447,37 @@ const { installIntlayer, useLocale } = window.VanillaIntlayer;
 
 installIntlayer();
 
-useLocale({
-  onLocaleChange: (locale) => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = getHTMLTextDir(locale);
-  },
-});
+const { locale, subscribe } = useLocale();
+
+const setHTMLAttributes = (currentLocale) => {
+  document.documentElement.lang = currentLocale;
+  document.documentElement.dir = getHTMLTextDir(currentLocale);
+};
+
+setHTMLAttributes(locale);
+subscribe(setHTMLAttributes);
 ```
 
 </Step>
 <Step number={9} title="按语言区域懒加载字典" isOptional={true}>
 
-如果您想按语言区域懒加载字典，可以使用 `useDictionaryDynamic`。这在您不想将所有翻译打包在初始 `intlayer.js` 文件中时很有用。
+在 `intlayer.config.ts` 中设置 `dictionary.importMode: "dynamic"` 后，构建会为每个语言环境写出一个 JSON 文件，`useDictionaryDynamic` 按需加载当前语言环境的文件。
 
 ```javascript fileName="src/app.js"
 const { installIntlayer, useDictionaryDynamic } = window.VanillaIntlayer;
 
 installIntlayer();
 
-const unsubscribe = useDictionaryDynamic(
+const loadLocale = (locale) => () =>
+  import(`../.intlayer/dynamic_dictionary/json/app/${locale}.json`, {
+    with: { type: "json" },
+  }).then((module) => module.default);
+
+const { unsubscribe } = useDictionaryDynamic(
   {
-    en: () => import("../.intlayer/dictionaries/en/app.mjs"),
-    fr: () => import("../.intlayer/dictionaries/fr/app.mjs"),
-    es: () => import("../.intlayer/dictionaries/es/app.mjs"),
+    en: loadLocale("en"),
+    fr: loadLocale("fr"),
+    es: loadLocale("es"),
   },
   "app"
 ).onChange((content) => {
@@ -460,7 +485,7 @@ const unsubscribe = useDictionaryDynamic(
 });
 ```
 
-> 注意：`useDictionaryDynamic` 要求字典作为单独的 ESM 文件可用。如果您有一个 Web 服务器提供字典，通常会使用此方法。
+> 这些文件由浏览器直接请求，因此您的 Web 服务器必须提供 `.intlayer` 文件夹。
 
 </Step>
 
@@ -481,16 +506,18 @@ const unsubscribe = useDictionaryDynamic(
 
 ### VS Code 扩展
 
-为了提升使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+为了改善您使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
 
 - [从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
-该扩展提供：
+此扩展提供：
 
 - 翻译键的**自动补全**。
 - 缺失翻译的**实时错误检测**。
 - 翻译内容的**内联预览**。
 - 轻松创建和更新翻译的**快速操作**。
+
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
@@ -499,6 +526,8 @@ const unsubscribe = useDictionaryDynamic(
 ### 深入了解
 
 若要深入了解，您可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外置您的内容。
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -514,7 +543,7 @@ const unsubscribe = useDictionaryDynamic(
 </Question>
 <Question title="i18n 会给我的页面增加多少体积？">
 
-远少于运行时目录方案，因为页面永远不会下载它不渲染的语言。内容由预先编译的字典直接解析，按语言环境进行的懒加载会使其他语言保留在初始载荷之外，直到访客主动切换语言。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)、[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+比运行时加载的翻译目录更少。内容来自提前编译的字典，配合按语言环境懒加载（第 9 步），页面只在访客切换时才下载另一种语言。请参阅[Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)、[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)和[性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
@@ -523,7 +552,7 @@ const unsubscribe = useDictionaryDynamic(
 </Question>
 <Question title="我可以从 i18next 迁移而无需重写脚本吗？">
 
-基本可以。请按照 [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md) 迁移内容。您也可以逐步迁移：[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 将现有的 JSON 目录作为单一真实来源（source of truth），并生成 Intlayer 字典，使两个层在逐个脚本迁移时保持同步。
+基本可以。请按照 [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md) 迁移内容。您也可以逐步迁移：[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 将现有的 JSON 目录作为单一真实来源（source of truth），并生成 Intlayer 字典，使两个层在逐个模块迁移时保持同步。
 
 - [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
@@ -578,14 +607,14 @@ const unsubscribe = useDictionaryDynamic(
 </Question>
 <Question title="如何检测访客的语言？">
 
-从 `routing.storage` 中列出的来源检测，通常优先读取 Cookie，然后是 `Accept-Language` 请求头，最后回退到您的默认语言环境。访客明确选择的语言会被持久化，以便在下次访问时保持。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+来自 `routing.storage` 中列出的来源，例如 cookie 或 `localStorage`，否则回退到默认语言环境。访客选择的语言会保存到下次访问。浏览器打包文件不会读取 `Accept-Language` 请求头，这需要服务器。请参阅[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="如何支持阿拉伯语或希伯来语等从右到左 (RTL) 的语言？">
 
-第 8 步对此进行了介绍。`getHTMLTextDir` 会为语言环境返回 `ltr`、`rtl` 或 `auto`，因此您可以在 `html` 元素上根据当前活动语言环境设置 `lang` 和 `dir`，并让 CSS 逻辑属性处理其余排版。
+第 8 步对此进行了介绍。`getHTMLTextDir` 会为特定语言环境返回 `ltr`、`rtl` 或 `auto`，因此您可以根据当前活动的语言环境在根元素上绑定 `lang` 和 `dir`，让 CSS 逻辑属性处理布局反转。
 
 </Question>
 <Question title="访客会下载每种语言吗？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Tối ưu tải - Hiển thị bản dịch động mà không phải chờ"
 description: "Tìm hiểu cách Intlayer tải sớm từ điển động để hiển thị văn bản ngay khi tải lần đầu, điều hướng phía client và đổi locale, không hiện fallback tải."
@@ -86,6 +86,8 @@ Có thể phải chờ ở ba thời điểm:
 | **Đổi locale**                    | Phải tải từ điển locale mới trước khi đổi văn bản.                                                                                        |
 
 Tối ưu tải loại bỏ hai lần chờ đầu và rút ngắn tối đa lần thứ ba.
+
+![Không có tối ưu tải, dictionary được tải sau khi component render, phía sau một fallback. Khi có, nó được tải cùng lúc với JavaScript của route và không hiện fallback](https://github.com/aymericzip/intlayer/blob/main/docs/assets/how_works/load_timeline.svg?raw=true)
 
 ## Intlayer làm gì
 
@@ -250,7 +252,7 @@ export const getRouter = () =>
 </head>
 ```
 
-Trình duyệt tải chúng song song với code route thay vì chỉ phát hiện ra khi code đó chạy. Khi hydration đọc từ điển, chúng đã có sẵn: không thêm round trip, không fallback. Cách này không thêm JavaScript nào vào bundle trình duyệt; chỉ HTML chứa một thẻ cho mỗi chunk.
+Trình duyệt tải chúng song song với code của route, nên khi hydration thì chúng đã sẵn: không thêm round trip, không fallback. Chi phí là một thẻ HTML cho mỗi chunk, không thêm JavaScript ở trình duyệt.
 
  </Tab>
  <Tab label="React Router, Nuxt, SolidStart" value="vite-ssr">
@@ -269,7 +271,7 @@ Các framework này dựa trên Vite nên có cùng tối ưu build của tab **
 
 Trình duyệt tải các chunk cùng với JavaScript của trang, nên hydration không phải chờ chúng.
 
-**Điều hướng phía client.** Nuxt và SolidStart tải mỗi trang bằng một `import()` được Intlayer bọc lại, nên trang render khi từ điển đã có. React Router tải module route từ runtime riêng: từ điển được yêu cầu khi module route chạy, thêm một round trip cho lần điều hướng. Trong lúc đó React Router giữ trang trước trên màn hình, nên không hiện fallback.
+**Điều hướng phía client.** Nuxt và SolidStart tải mỗi trang bằng một `import()` được Intlayer bọc lại, nên trang render cùng với dictionary của nó. React Router tải module route từ runtime riêng, nên dictionary được yêu cầu khi module route chạy. Việc này thêm một round trip, trong lúc đó trang trước vẫn hiển thị: không fallback.
 
 > Astro build server trước client nên server không biết tên chunk phía client: trang của nó vẫn hydrate như trước, tải từ điển khi code của island chạy. SvelteKit chưa có cơ chế thông báo từ server, nhưng trang của nó chờ từ điển trước khi hydrate: tốn thêm một round trip, và văn bản vẫn ở trên màn hình.
 
@@ -316,7 +318,7 @@ Next.js chờ module trang tiếp theo trước khi hiển thị, kể cả khi 
 
 Script chỉ chứa nội dung trang thực sự đọc, theo locale hiện tại. Không bao gồm từ điển do server component đọc vì văn bản đã có trong HTML. Bạn giảm request, không giảm byte.
 
-> Next.js 14 và 15 cần webpack cho các tối ưu này. Turbopack hỗ trợ quy tắc chỉ dành cho trình duyệt mà Intlayer dùng từ Next.js 16.
+> Các tối ưu này cần Next.js 15 với webpack, hoặc Next.js 16 với webpack hay Turbopack. Next.js 14, và Next.js 15 với Turbopack, không có tối ưu nào trong số đó.
 
  </Tab>
 </Tabs>
@@ -332,8 +334,8 @@ Script chỉ chứa nội dung trang thực sự đọc, theo locale hiện tạ
 | **SolidStart**                                             |    ✅    |   ✅    |            ✅             |     ✅ (preload chunk)     |
 | **Astro**                                                  |    ✅    |   ✅    |            ➖             |             ❌             |
 | **Next.js 16** (Turbopack và webpack)                      |    ➖    |   ✅    |            ✅             |  ✅ (nội dung trong HTML)  |
-| **Next.js 14 và 15** (webpack)                             |    ➖    |   ✅    |            ✅             |  ✅ (nội dung trong HTML)  |
-| **Next.js 14 và 15** (Turbopack)                           |    ➖    |   ❌    |            ❌             |             ❌             |
+| **Next.js 15** (webpack)                                   |    ➖    |   ✅    |            ✅             |  ✅ (nội dung trong HTML)  |
+| **Next.js 14**, và **15** với Turbopack                    |    ➖    |   ❌    |            ❌             |             ❌             |
 
 - ➖: không áp dụng. SPA Vite không có render server, site Astro điều hướng giữa các trang đầy đủ, còn Next.js tự gom chunk.
 - SvelteKit có các tối ưu build của tab **Vite**, và trang của nó hydrate khi từ điển đã có trong bộ nhớ. Thời gian cần cho việc này chưa được đo.
@@ -361,7 +363,7 @@ Khi khách đổi locale, Intlayer tải từ điển locale mới cho trang hi�
 
 Intlayer không tải trước locale khác. Đa số khách không đổi ngôn ngữ. Tải tất cả sẽ triệt tiêu lợi ích chính của chế độ động: chỉ tải locale của khách.
 
-Trên Next.js, nội dung locale cũ được truyền từ server vẫn ở trong HTML nhưng không hiện sau khi đổi. Từ điển lưu theo key **và** locale (`about-page.fr`, `about-page.es`), nên component tiếng Tây Ban Nha chỉ đọc nội dung tiếng Tây Ban Nha.
+Trên Next.js, nội dung đã chuyển cho locale trước vẫn nằm trong HTML nhưng không bao giờ được hiển thị: mỗi dictionary được lưu theo key **và** locale (`about-page.fr`, `about-page.es`), nên component tiếng Tây Ban Nha chỉ đọc nội dung tiếng Tây Ban Nha.
 
 ## Thực hành tốt
 
@@ -392,7 +394,7 @@ Tăng nhẹ, bằng phần nội dung trình duyệt dù sao cũng phải tải.
 </Question>
 <Question title="Vì sao trang Nuxt hoặc TanStack Start của tôi vẫn request từ điển khi tải lần đầu?">
 
-Vì server thông báo chúng thay vì gửi nội dung: trình duyệt vẫn tải chúng, nhưng cùng lúc với JavaScript của trang, nên hydration không phải chờ. Gửi nội dung trong HTML (như trên Next.js) đòi hỏi server giữ đúng chunk mà trình duyệt đọc, trong khi build server của Vite lại đọc toàn bộ từ điển.
+Server thông báo trước chúng nhưng không gửi nội dung. Chúng được tải cùng lúc với JavaScript của trang, nên hydration không phải chờ. Gửi nội dung trong HTML như Next.js sẽ đòi hỏi server giữ đúng chunk mà trình duyệt đọc, trong khi các bản build server của Vite đọc toàn bộ dictionary.
 
 </Question>
 <Question title="Có giống `getStaticProps` không?">

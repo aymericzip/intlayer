@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Повний посібник з перекладу вашого застосунку Next.js на Vite"
 description: "Налаштуйте Intlayer з vinext, API Next.js поверх Vite: маршрутизація за мовою через proxy.ts, Server і Client Components, локалізовані метадані, sitemap та розгортання на Cloudflare Workers."
 keywords:
@@ -45,7 +45,7 @@ Intlayer вбудовується в цю схему двома пакетами
 
 ## Чому Intlayer, а не альтернативи?
 
-Порівняно з рішеннями на кшталт `next-intl` чи `i18next`, Intlayer має вбудовані оптимізації:
+Чим Intlayer відрізняється від `next-intl` та `i18next`:
 
 <AccordionGroup>
 <Accordion header="Створено для API Next.js, на Vite">
@@ -55,7 +55,7 @@ Intlayer вбудовується в цю схему двома пакетами
 </Accordion>
 <Accordion header="Розмір бандла">
 
-Замість завантаження величезних JSON-файлів на сторінки ви завантажуєте лише потрібний контент. Плагін Vite замінює кожен виклик `useIntlayer` записами, які компонент справді використовує, що **зменшує розмір бандла і сторінок до 50 %**.
+Сторінка завантажує лише контент, який використовують її компоненти, а не цілий файл JSON. Плагін Vite замінює кожен виклик `useIntlayer` записами, які компонент справді використовує.
 
 </Accordion>
 <Accordion header="Зручність супроводу">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > Сегмент `[locale]` містить мову: `/en-US/about` розв'язується в `en-US`, `/fr/about` у `fr`. Попередній `src/app/page.tsx` більше не використовується і його можна видалити. Проксі (крок 7) віддає мову за замовчуванням у корені.
 
-> `generateStaticParams` змушує vinext пререндерити кожну сторінку для кожної мови. vinext також застосовує `dynamicParams`, тому невідома мова повертає 404, якщо встановити `export const dynamicParams = false`.
+> `generateStaticParams` перелічує мови сегмента `[locale]`. Щоб пререндерити ці сторінки, задайте `vinext({ prerender: { routes: "*" } })` у `vite.config.ts`. vinext також застосовує `dynamicParams`, тому невідома мова повертає 404, якщо встановити `export const dynamicParams = false`.
 
 </Tab>
 <Tab label="Без шляху мови" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayer використовує розширення модулів (module au
 
 - [Документація розширення](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)
 
+![F12 на useIntlayer у Home.tsx відкриває файл контенту home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Що далі
 
 Додайте [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) або винесіть контент назовні за допомогою [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
 
 - [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
+
+![Візуальний редактор: вибраний у додатку текст і його значення англійською, французькою та іспанською в бічній панелі](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Поширені запитання
 

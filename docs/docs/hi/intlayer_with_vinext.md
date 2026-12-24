@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 title: "vinext i18n - Vite पर अपने Next.js ऐप का अनुवाद करने की संपूर्ण गाइड"
 description: "vinext के साथ Intlayer सेट करें, जो Vite पर Next.js API है: proxy.ts के साथ लोकेल रूटिंग, Server और Client Components, स्थानीयकृत मेटाडेटा, sitemap और Cloudflare Workers पर डिप्लॉयमेंट।"
 keywords:
@@ -45,7 +45,7 @@ Intlayer इस सेटअप में दो पैकेज के सा�
 
 ## दूसरे विकल्पों की जगह Intlayer क्यों?
 
-`next-intl` या `i18next` जैसे समाधानों की तुलना में, Intlayer में ऑप्टिमाइज़ेशन पहले से शामिल हैं:
+Intlayer `next-intl` और `i18next` से क्या अलग करता है:
 
 <AccordionGroup>
 <Accordion header="Vite पर Next.js API के लिए बनाया गया">
@@ -55,7 +55,7 @@ Intlayer इस सेटअप में दो पैकेज के सा�
 </Accordion>
 <Accordion header="बंडल का आकार">
 
-अपने पेजों में बड़ी JSON फ़ाइलें लोड करने की जगह केवल ज़रूरी कंटेंट लोड करें। Vite प्लगइन हर `useIntlayer` कॉल को उन एंट्री से बदल देता है जिन्हें कंपोनेंट वास्तव में इस्तेमाल करता है, जिससे **बंडल और पेज का आकार 50% तक घट जाता है**।
+पेज सिर्फ़ वही content लोड करता है जो उसके components इस्तेमाल करते हैं, पूरी JSON फ़ाइल नहीं। Vite प्लगइन हर `useIntlayer` कॉल को उन एंट्री से बदल देता है जिन्हें कंपोनेंट वास्तव में इस्तेमाल करता है।
 
 </Accordion>
 <Accordion header="रखरखाव में आसानी">
@@ -323,8 +323,7 @@ export default RootLayout;
 
 ```tsx fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir } from "intlayer";
-import type { NextLayoutIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, type NextLayoutIntlayer } from "next-intlayer";
 
 export { generateStaticParams } from "next-intlayer";
 
@@ -347,7 +346,7 @@ export default LocaleLayout;
 
 > `[locale]` सेगमेंट लोकेल को रखता है: `/en-US/about` का मतलब `en-US` है, `/fr/about` का `fr`। पहले वाली `src/app/page.tsx` अब इस्तेमाल नहीं होती और हटाई जा सकती है। proxy (चरण 7) रूट पर डिफ़ॉल्ट लोकेल देता है।
 
-> `generateStaticParams` vinext को हर लोकेल के लिए हर पेज प्रीरेंडर करने देता है। vinext `dynamicParams` भी लागू करता है, इसलिए जब आप `export const dynamicParams = false` सेट करते हैं तो अज्ञात लोकेल 404 लौटाता है।
+> `generateStaticParams` `[locale]` सेगमेंट के लोकेल की सूची देता है। इन पेजों को प्रीरेंडर करने के लिए `vite.config.ts` में `vinext({ prerender: { routes: "*" } })` सेट करें। vinext `dynamicParams` भी लागू करता है, इसलिए जब आप `export const dynamicParams = false` सेट करते हैं तो अज्ञात लोकेल 404 लौटाता है।
 
 </Tab>
 <Tab label="लोकेल पाथ के बिना" value="without-locale-path">
@@ -363,12 +362,11 @@ import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
-  const { title, description, keywords } = getIntlayer("metadata", locale);
+  const { title, description } = getIntlayer("page-metadata", locale);
 
   return {
     title,
     description,
-    keywords,
   };
 };
 
@@ -727,11 +725,11 @@ export const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* Language in its own Locale - e.g. Français */}
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {/* Language in its own Locale - e.g. Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1023,12 +1021,16 @@ Intlayer द्वारा जनरेट की गई फ़ाइलों 
 
 - [एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### और आगे
 
 [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) जोड़ें या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) के साथ अपना कंटेंट बाहर रखें।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## अक्सर पूछे जाने वाले प्रश्न
 

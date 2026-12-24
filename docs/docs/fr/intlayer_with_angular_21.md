@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Angular 22 i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Angular 22 avec Vite : contenu typé à côté des composants, changement de locale sans un build par langue, et SEO."
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## Pourquoi Intlayer plutôt que des alternatives ?
 
-Par rapport aux solutions principales telles que `ngx-translate` ou `angular-l10n`, Intlayer est une solution dotée d'optimisations intégrées telles que :
+Ce qu'Intlayer fait différemment de `ngx-translate` et `angular-l10n` :
 
 <AccordionGroup>
 <Accordion header="Support complet d'Angular">
@@ -56,7 +56,7 @@ Intlayer est optimisé pour fonctionner parfaitement avec Angular en offrant une
 </Accordion>
 <Accordion header="Taille du bundle">
 
-Au lieu de charger de lourds fichiers JSON dans vos pages, ne chargez que le contenu strictement nécessaire. Intlayer vous aide à **réduire la taille de votre bundle et de vos pages jusqu'à 50 %**.
+Le contenu est déclaré composant par composant plutôt que dans un gros fichier JSON par langue, et `build.purge` retire des builds de production les champs que votre code ne lit jamais.
 
 </Accordion>
 <Accordion header="Maintenabilité">
@@ -75,7 +75,7 @@ La colocalisation du contenu **réduit le contexte nécessaire** aux grands mod�
 </Accordion>
 <Accordion header="Automatisation">
 
-Automatisez les traductions dans votre pipeline CI/CD en utilisant le LLM de votre choix au coût de votre propre fournisseur d'IA. Intlayer propose également un **compilateur** pour automatiser l'extraction de contenu, ainsi que [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md) pour vous aider à **traduire en arrière-plan**.
+`intlayer fill` traduit le contenu manquant, y compris dans votre CI/CD, avec le LLM de votre choix : vous ne payez que votre fournisseur d'IA. Le compilateur extrait le texte de vos composants, et Intlayer Studio traduit en arrière-plan :
 
 - [plateforme web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
@@ -196,7 +196,7 @@ bun add intlayer angular-intlayer
 
 ### Architecture
 
-Dans cette architecture, `angular-intlayer` fournit `provideIntlayer()`, enregistré dans `src/app/app.config.ts` afin que chaque composant puisse lire son contenu via le signal `useIntlayer`. Les cibles `build`, `serve` et `test` de `angular.json` utilisent les builders `angular-intlayer`, qui lancent l'Angular CLI avec le plugin Intlayer pour compiler et observer vos déclarations de contenu. Les déclarations de contenu sont placées aux côtés des composants dans `src/app/`.
+`provideIntlayer()`, enregistré dans `src/app/app.config.ts`, permet à chaque composant de lire son contenu via le signal `useIntlayer`. Les builders `angular-intlayer` de `angular.json` lancent l'Angular CLI avec le plugin Intlayer, qui construit et surveille vos déclarations de contenu. Placez-les à côté de vos composants dans `src/app/`.
 
 ```bash
 .
@@ -365,7 +365,7 @@ const appContent = {
     learnWithTutorials: t({
       en: "Learn with Tutorials",
       fr: "Apprendre avec les Tutoriels",
-      es: "Aprender con los Tutorios",
+      es: "Aprender con los Tutoriales",
     }),
     cliDocs: "CLI Docs",
     angularLanguageService: t({
@@ -441,7 +441,7 @@ Le contenu Intlayer est retourné sous forme de `Signal`, donc vous accédez aux
 </Step>
 <Step number={7} title="Changer la langue de votre contenu" isOptional={true}>
 
-Pour changer la langue de votre contenu, vous pouvez utiliser la fonction `setLocale` fournie par la fonction `useLocale`. Cela vous permet de définir la langue de l'application et de mettre à jour le contenu en conséquence.
+Pour changer de langue, appelez `setLocale` depuis `useLocale` : le contenu suit la locale.
 
 Créez un composant pour basculer entre les langues :
 
@@ -576,7 +576,7 @@ export class LocalizeHrefPipe implements PipeTransform {
 }
 ```
 
-Ajoutez `LocalizeHrefPipe` aux `imports` de votre composant, puis :
+Ajoutez `RouterLink` et `LocalizeHrefPipe` aux `imports` de votre composant, puis :
 
 ```html
 <a [routerLink]="'/about' | localizeHref">About</a>
@@ -657,7 +657,7 @@ Assurez-vous que votre configuration TypeScript inclut les types autogénérés.
 
 ### Configuration Git
 
-Il est recommandé d'ignorer les fichiers générés par Intlayer. Cela vous permet d'éviter de les commiter dans votre dépôt Git.
+Il est recommandé d'ignorer les fichiers générés par Intlayer.
 
 Pour ce faire, vous pouvez ajouter les instructions suivantes à votre fichier `.gitignore` :
 
@@ -668,7 +668,7 @@ Pour ce faire, vous pouvez ajouter les instructions suivantes à votre fichier `
 
 ### Extension VS Code
 
-Pour améliorer votre expérience de développement avec Intlayer, vous pouvez installer l'extension officielle **Intlayer VS Code Extension**.
+Installez l'extension officielle **Intlayer VS Code Extension** :
 
 - [Installer depuis le VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -679,6 +679,8 @@ Cette extension fournit :
 - **Des aperçus en ligne** du contenu traduit.
 - **Des actions rapides** pour créer et mettre à jour facilement les traductions.
 
+![F12 sur useIntlayer dans Home.tsx ouvre le fichier de contenu home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Pour plus de détails sur l'utilisation de l'extension, consultez la [documentation de l'extension VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/vs_code_extension.md).
 
 - [documentation de l'extension VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/vs_code_extension.md)
@@ -686,6 +688,8 @@ Pour plus de détails sur l'utilisation de l'extension, consultez la [documentat
 ### Aller plus loin
 
 Pour aller plus loin, vous pouvez implémenter l'[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) ou externaliser votre contenu en utilisant [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md).
+
+![Éditeur visuel : un texte sélectionné dans l'application, avec ses valeurs en anglais, français et espagnol dans un panneau latéral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
@@ -707,7 +711,7 @@ La raison habituelle de quitter `@angular/localize` est le modèle d'un build pa
 </Question>
 <Question title="Quel poids l'i18n ajoute-t-elle à la taille de mon bundle Angular ?">
 
-Bien moins qu'une configuration basée sur des espaces de noms, car une page ne télécharge jamais un catalogue qu'elle n'affiche pas. Le compilateur au moment du build remplace les appels `useIntlayer` par les entrées de dictionnaire exactes qu'un composant utilise, si bien que les clés inutilisées et les langues inutilisées sont éliminées, et les [dictionnaires dynamiques](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/index.md) répartissent le reste par locale. Mesuré face aux alternatives habituelles, Intlayer réduit la taille du bundle et des pages jusqu'à 50 %. Voir l'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) et le [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/benchmark/index.md).
+Les builders Angular ne réécrivent pas les appels `useIntlayer` pour charger un dictionnaire par composant et par locale, comme le font les plugins Vite et Next.js : toutes les locales déclarées sont donc livrées avec votre contenu. Activez `build.purge: true` pour retirer les champs que votre code ne lit jamais. Voir les [dictionnaires dynamiques](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/index.md), l'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md) et le [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/benchmark/index.md).
 
 - [dictionnaires dynamiques](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/index.md)
 - [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md)
@@ -761,12 +765,12 @@ Oui. Le contenu est exposé via des signals, si bien qu'un template se réaffich
 </Question>
 <Question title="Ai-je besoin d'un build par langue ?">
 
-Non. C'est le modèle de `@angular/localize`. Avec Intlayer, un seul build sert toutes les locales déclarées, la langue active est résolue à l'exécution à partir de l'URL, d'un cookie ou de l'en-tête `Accept-Language`, et seul le contenu de la locale affichée est téléchargé.
+Non. C'est le modèle de `@angular/localize`. Avec Intlayer, un seul build sert toutes les locales déclarées, et la langue active est résolue à l'exécution à partir de l'URL, d'un cookie ou de l'en-tête `Accept-Language`.
 
 </Question>
 <Question title="Comment changer la langue à l'exécution ?">
 
-L'étape 7 le couvre. `useLocale` expose la locale active, les locales déclarées et un setter qui persiste le choix, et `getLocalizedUrl` réécrit le chemin actuel afin que l'utilisateur reste sur la même route après le changement.
+Les étapes 7 et 8 le couvrent. `useLocale` expose la locale active, les locales déclarées et un setter qui persiste le choix, et `getLocalizedUrl` réécrit le chemin actuel afin que l'utilisateur reste sur la même route après le changement.
 
 </Question>
 <Question title="Comment traduire une application Angular automatiquement avec l'IA ?">

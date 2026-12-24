@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "htmx i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer עם htmx: רנדרו מקטעי (fragments) של HTML מתורגמים בשרת, זהו את השפה לכל בקשה והחליפו שפות ללא צורך ב-SPA."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # תרגום אפליקציית htmx באמצעות Intlayer
 
-htmx אינו מרנדר תוכן משל עצמו. כל תווית שגולש קורא היא HTML שהשרת שלכם ייצר, וכל החלפה (swap) היא בקשת HTTP נפרדת. לכן, בינאום אפליקציית htmx הוא משימה של צד השרת: יש לפענח את השפה (locale) בכל בקשה, ויש לרנדר כל מקטע (fragment) באותה שפה.
+htmx אינו מרנדר תוכן משל עצמו: השרת שלכם מייצר כל תווית, וכל swap הוא בקשת HTTP נפרדת. לכן i18n באפליקציית htmx הוא משימה של השרת. פענחו את ה-locale בכל בקשה ורנדרו כל fragment באותה שפה.
 
-Intlayer מטפל בכך באמצעות האינטגרציות שלו לצד-השרת, אשר מזהות את השפה לכל בקשה וחושפות את התוכן המוצהר שלכם בפני ה-handler שבונה את ה-HTML.
+אינטגרציות ה-backend של Intlayer מזהות את ה-locale בכל בקשה ומעבירות את התוכן המוצהר שלכם ל-handler שבונה את ה-HTML.
 
 ## תוכן עניינים
 
@@ -41,19 +41,19 @@ Intlayer מטפל בכך באמצעות האינטגרציות שלו לצד-ה�
 <AccordionGroup>
 <Accordion header="יש לפענח את השפה בכל בקשה ובקשה, לא רק בראשונה">
 
-דף יחיד יכול להפעיל עשרות החלפות (swaps). כל אחת מהן היא בקשה חדשה ללא זיכרון של הדף שהנפיק אותה. אם השפה מאוחסנת במשתנה שנקבע במהלך הרינדור הראשוני, כל מקטע (fragment) שלאחריו יחזור לשפת ברירת המחדל.
+דף אחד יכול להפעיל עשרות swaps, וכל אחד מהם הוא בקשה חדשה ללא זיכרון של הדף. אם ה-locale נשמר במשתנה שנקבע ברינדור הראשון, ה-fragments הבאים חוזרים לשפת ברירת המחדל.
 
 ה-middleware של Intlayer מפענח את השפה מתוך הבקשה עצמה, כך שמקטע שמוגש בדקה העשירית יענה באותה שפה כמו הדף שהוגש בדקה הראשונה.
 
 </Accordion>
 <Accordion header="השפה חייבת לעבור יחד עם הבקשה">
 
-שני נשאים עובדים עם htmx: עוגייה (`INTLAYER_LOCALE`) נשלחת על ידי הדפדפן אוטומטית בכל בקשה, כולל בקשות htmx. כותרת (`x-intlayer-locale`) ניתנת להצמדה לבקשות htmx באמצעות המאפיין `hx-headers`. שתי האפשרויות נקראות כברירת מחדל.
+הדפדפן שולח עוגייה (`INTLAYER_LOCALE`) בכל בקשה, כולל בקשות htmx. אפשר גם לצרף כותרת (`x-intlayer-locale`) באמצעות המאפיין `hx-headers`. שתיהן נקראות כברירת מחדל.
 
 </Accordion>
 <Accordion header="HTML שמוחלף הוא עדיין HTML">
 
-ערך מתורגם שמוטמע לתוך מקטע הוא קוד markup. בצעו לו escape (קידוד תווים מיוחדים), בדיוק כפי שהייתם עושים לכל ערך דינמי אחר, כך שתרגום המכיל `<` לא ישבור את המסמך שלתוכו הוא מוחלף.
+ערך מתורגם שמשובץ ב-fragment הוא markup. בצעו לו escape כמו לכל ערך דינמי, כדי שתרגום שמכיל `<` לא ישבור את המסמך.
 
 </Accordion>
 </AccordionGroup>
@@ -147,14 +147,14 @@ pnpm add intlayer elysia-intlayer
 yarn add intlayer elysia-intlayer
 ```
 
-```bash
+```bash packageManager="bun"
 bun add intlayer elysia-intlayer
 ```
 
   </Tab>
 </Tabs>
 
-> Express ו-Fastify קוראות את עוגיית השפה באמצעות מפענחי העוגיות שלהן, ולכן יש להתקין אותם לצידן. Hono ו-Elysia מפענחות עוגיות באופן טבעי.
+> ב-Express וב-Fastify התקינו גם את מפענחי העוגיות שלהן. Intlayer יכול לקרוא את כותרת ה-`Cookie` הגולמית בלעדיהם, אבל `reply.setCookie` בשלב 7 דורש את `@fastify/cookie`. Hono ו-Elysia מפענחות עוגיות באופן טבעי.
 
 htmx עצמה היא תגית סקריפט בודדת, שמתווספת בשלב 4.
 
@@ -240,8 +240,7 @@ import { intlayer } from "express-intlayer";
 
 const app = express();
 
-// מפענח העוגיות חייב לפעול קודם: `express-intlayer` קורא את עוגיית השפה
-// דרך `req.cookies`.
+// הריצו קודם את מפענח העוגיות, כדי ש-`express-intlayer` יקרא את `req.cookies`.
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(intlayer());
@@ -273,8 +272,9 @@ await fastify.register(intlayer);
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm"]}
 import { Hono } from "hono";
 import { intlayer } from "hono-intlayer";
+import type { Locale } from "intlayer";
 
-const app = new Hono();
+const app = new Hono<{ Variables: { locale: Locale } }>();
 
 app.use("*", intlayer());
 ```
@@ -301,7 +301,7 @@ const app = new Elysia().use(intlayer());
 </Step>
 <Step number={5} title="רינדור מקטעים (fragments) עם שפת הבקשה">
 
-כתבו את פונקציות הרינדור של המקטעים שלכם כפונקציות טהורות של שפה (locale), והעבירו את השפה שה-middleware פענח. העברתה במפורש שומרת על המקטע קשור לבקשה שביקשה אותו, ללא תלות בסוג השרת שלכם.
+כתבו את מרנדרי ה-fragments כפונקציות טהורות של locale, והעבירו להם את ה-locale שה-middleware פענח. כך כל fragment קשור לבקשה שלו, בכל שרת.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getIntlayer, type Locale } from "intlayer";
@@ -399,7 +399,7 @@ app.post("/cart/items", ({ body, intlayer }) => {
 </Step>
 <Step number={6} title="הגשת הדף הראשון">
 
-רנדרו את ה-`<body>` בנפרד, כדי שבורר השפות בשלב 7 יוכל להחליף אותו במלואו, ולאחר מכן עטפו אותו במסמך שטוען את htmx:
+רנדרו את ה-`<body>` בנפרד עבור בורר השפה (שלב 7), ואז עטפו אותו במסמך שטוען את htmx:
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
 import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
@@ -407,8 +407,8 @@ import { getHTMLTextDir, getIntlayer, type Locale } from "intlayer";
 export const renderBody = (locale: Locale, itemCount: number): string => {
   const content = getIntlayer("app", locale);
 
-  return `<body lang="${locale}" dir="${getHTMLTextDir(locale)}">
-  <main>
+  return `<body>
+  <main lang="${locale}" dir="${getHTMLTextDir(locale)}">
     <h1>${escapeHtml(String(content.pageTitle))}</h1>
     ${renderLocaleSwitcher(locale)}
     ${renderCart(locale, itemCount)}
@@ -433,7 +433,7 @@ ${renderBody(locale, itemCount)}
 </Step>
 <Step number={7} title="החלפת השפה">
 
-החלפת שפה היא בקשה כמו כל בקשה אחרת. השרת שומר את הבחירה בעוגייה שה-middleware קורא, ולאחר מכן מחזיר את הדף מרונדר מחדש בשפה החדשה.
+השרת שומר את הבחירה בעוגייה שה-middleware קורא, ואז מחזיר את הדף ב-locale החדש.
 
 רנדרו את הבורר בתור `select` שמבצע post לעצמו ומחליף את כל ה-`<body>`, כך שגם התוויות הסטטיות סביב המקטעים שלכם ישתנו:
 
@@ -569,18 +569,18 @@ app.post("/locale", ({ body, cookie, status }) => {
 </Step>
 <Step number={8} title="שמירה על סנכרון של lang ו-dir לאחר החלפה (swap)" isOptional={true}>
 
-פעולת swap יכולה להחליף את ה-`<body>`, אך לעולם לא את ה-`<html>` שעוטף אותו. רנדרו את `lang` ו-`dir` על ה-body המוחלף והעתיקו אותם בחזרה לרכיב השורש פעם אחת, מתוך ה-head:
+htmx מחליף את מה שבתוך `<body>`, לא את המאפיינים של `<body>` או של `<html>`. שימו את `lang` ו-`dir` על `<main>`, והעתיקו אותם לרכיב השורש אחרי כל swap, מתוך סקריפט ב-head:
 
 ```html fileName="src/views.ts"
 <script>
   document.addEventListener("htmx:afterSwap", () => {
-    document.documentElement.lang = document.body.lang;
-    document.documentElement.dir = document.body.dir;
+    const { lang, dir } = document.querySelector("main");
+    Object.assign(document.documentElement, { lang, dir });
   });
 </script>
 ```
 
-ללא שלב זה, מעבר לשפה הנכתבת מימין לשמאל (כמו עברית או ערבית) ירונדר מימין לשמאל בתוך גוף הדף, בעוד המסמך כולו עדיין יצהיר על השפה הקודמת בפני טכנולוגיות מסייעות ומנועי חיפוש.
+בלי זה, מעבר לערבית משאיר את הדף פרוס משמאל לימין, וטכנולוגיות מסייעות ו-crawlers ממשיכים לראות את השפה הקודמת.
 
 </Step>
 <Step number={9} title="שליחת השפה ככותרת (header) במקום עוגייה" isOptional={true}>
@@ -617,7 +617,9 @@ export default config;
 
 ### הגדרת TypeScript
 
-כללו את הטיפוסים שנוצרו אוטומטית כדי שמפתח שאינו מוצהר יהיה שגיאת קומפילציה במקום מחרוזת ריקה בזמן ריצה.
+כללו את הטיפוסים שנוצרים אוטומטית, כדי שמפתח שלא הוצהר יהיה שגיאת קומפילציה ולא מחרוזת ריקה בזמן ריצה.
+
+![שגיאת TypeScript ב-home.content.ts: חסר תרגום en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ```json5 fileName="tsconfig.json"
 {
@@ -631,7 +633,7 @@ export default config;
 
 ### הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרים על ידי Intlayer:
+התעלמו מהקבצים ש-Intlayer מייצר:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -640,7 +642,7 @@ export default config;
 
 ### תוסף ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **התוסף הרשמי של Intlayer ל-VS Code**.
+התקינו את התוסף הרשמי **Intlayer VS Code Extension**:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -651,15 +653,19 @@ export default config;
 - **תצוגה מקדימה מוטבעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
 
-לפרטים נוספים על אופן השימוש בתוסף, עיינו ב[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
+ראו את [התיעוד של Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
 ### הרחבה נוספת
 
-להרחבה נוספת, תוכלו להוציא את התוכן שלכם החוצה באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), כך שמתרגמים יוכלו לעדכן טקסטים ללא צורך בפריסה מחודשת (deployment).
+הוציאו את התוכן החוצה עם [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), כדי שמתרגמים ישנו טקסטים בלי deployment.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## שאלות נפוצות
 
@@ -667,22 +673,22 @@ export default config;
 
 <Question title="מדוע המקטע (fragment) המוחלף חוזר בשפה הלא נכונה?">
 
-מכיוון שבקשת המקטע לא כללה הגדרת שפה. בקשות htmx אינן תלויות בדף שהנפיק אותן, ולכן השפה חייבת לעבור בכל אחת מהן, דרך עוגיית `INTLAYER_LOCALE` או כותרת `x-intlayer-locale` המוגדרת באמצעות `hx-headers`. ודאו שמפענח העוגיות פועל לפני ה-middleware של Intlayer ב-Express וב-Fastify, אחרת העוגייה לא תיקרא לעולם וכל בקשה תחזור ל-`Accept-Language`.
+בקשת ה-fragment לא כללה locale. כל בקשת htmx חייבת לשאת אותו, בעוגיית `INTLAYER_LOCALE` או בכותרת `x-intlayer-locale` שמוגדרת באמצעות `hx-headers`. בלי אף אחד מהם, ה-locale נלקח מ-`Accept-Language`.
 
 </Question>
 <Question title="האם כדאי להעביר את השפה ל-`getIntlayer` או להסתמך על הקשר הבקשה?">
 
-העבירו אותה. האינטגרציות חושפות את השפה שפוענחה (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), והעברתה ל-`getIntlayer` הופכת כל פונקציית רינדור לפונקציה טהורה של שפה. קל יותר לבדוק זאת בטסטים, וזה שומר על פונקציות הרינדור שלכם ניידות אם תחליטו להחליף שרת.
+העבירו אותו. האינטגרציות חושפות את ה-locale שפוענח (`res.locals.locale`, `req.intlayer.locale`, `c.get("locale")`, `intlayer!.locale`), והעברתו ל-`getIntlayer` שומרת על כל renderer כפונקציה טהורה של locale: קל יותר לבדוק אותו ולהעביר אותו לשרת אחר.
 
 </Question>
 <Question title="האם דרושה ספריית i18n בצד הלקוח לצד htmx?">
 
-לא. כל מה שהגולש רואה מיוצר על ידי השרת, כך שאין מה לתרגם בדפדפן. זו גם הסיבה שתוספת המשקל לדף בעקבות i18n באפליקציית htmx היא אפסית: שום קטלוג תרגומים לא נשלח ללקוח.
+לא. השרת מייצר את כל מה שהגולש רואה, ולכן שום קטלוג לא נשלח ללקוח ו-i18n מוסיף כמעט אפס למשקל הדף.
 
 </Question>
 <Question title="כיצד ניתן לבצע לוקליזציה גם לכתובת ה-URL, עבור SEO?">
 
-הגישו את הדפים שלכם תחת קידומת שפה (לדוגמה `/he/cart` או `/fr/cart`) וקראו את השפה מתוך הנתיב ב-route handler שלכם, ולא מתוך העוגייה, עבור רינדור הדף המלא. מקטעים (fragments) יכולים להמשיך להשתמש בעוגייה או בכותרת. ראו [תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) עבור אפשרויות ניתוב ו[שכתוב כתובות URL מותאם אישית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_url_rewrites.md).
+הגישו את הדפים תחת קידומת locale (`/fr/cart`). ברינדור של הדף המלא, קראו את ה-locale מהנתיב ב-route handler ולא מהעוגייה. ה-fragments יכולים להמשיך להשתמש בעוגייה או בכותרת. ראו [תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) לאפשרויות הניתוב ו[שכתובי URL מותאמים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_url_rewrites.md).
 
 - [תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 - [שכתוב כתובות URL מותאם אישית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_url_rewrites.md)
@@ -700,7 +706,7 @@ export default config;
 </Question>
 <Question title="האם אותו התוכן יכול לשרת גם את תגובות ה-API שלי?">
 
-כן. האינטגרציות לצד-השרת חושפות את `t()` ואת `getIntlayer()` לכל handler, כך שהודעת שגיאה המוצגת ב-toast ותווית המרונדרת לתוך מקטע מגיעות מאותו תוכן מוצהר. ראו את המדריכים עבור [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_hono.md) ו-[Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_elysia.md).
+כן. כל handler יכול לקרוא ל-`t()` ול-`getIntlayer()`, כך ששגיאה ב-toast ותווית ב-fragment מגיעות מאותו תוכן מוצהר. ראו את המדריכים של [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_express.md), [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_fastify.md), [Hono](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_hono.md) ו-[Elysia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_elysia.md).
 
 - [Express](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_express.md)
 - [Fastify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_fastify.md)
@@ -710,7 +716,7 @@ export default config;
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את קובצי המקור שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל קובץ מקור, כך שתוכלו לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. ראו את [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md).
+לא. `npx intlayer extract` שולף את המחרוזות שהמשתמש רואה מקובצי המקור לקובץ `.content` ליד כל אחד מהם, כך שאתם בודקים diff במקום להעתיק מחרוזות אחת אחת. ראו את [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md).
 
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
