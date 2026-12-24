@@ -1,3 +1,4 @@
+export { SettingsBanner } from './SettingsBanner';
 export { DangerZoneCard, SettingsCard } from './SettingsCard';
 export {
   SettingsActions,

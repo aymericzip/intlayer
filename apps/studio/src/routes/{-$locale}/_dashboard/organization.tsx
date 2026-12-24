@@ -83,11 +83,10 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/organization')({
 
 function OrganizationPage() {
   const { title } = useIntlayer('organization-dashboard-page');
-  const { locale } = Route.useParams();
 
   return (
     <DashboardContentLayout title={title}>
-      <div className="flex w-full flex-1 flex-col items-center justify-center p-10">
+      <div className="flex w-full flex-1 flex-col items-center justify-center p-10 pb-20">
         <OrganizationForm />
       </div>
     </DashboardContentLayout>

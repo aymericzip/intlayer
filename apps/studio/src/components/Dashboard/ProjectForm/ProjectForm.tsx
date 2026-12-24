@@ -1,9 +1,7 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
-import { GitBranch } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { MemberAvatars } from '../Members/MemberAvatars';
 import {
   DangerZoneCard,
   isSettingsAdmin,
@@ -19,10 +17,10 @@ import { DeleteProjectModal } from './DeleteProjectModal';
 import { EnvironmentsForm } from './Environments/EnvironmentsForm';
 import { MembersForm } from './Members/MembersKeyForm';
 import { OpenRouterSettings } from './OpenRouter';
+import { ProjectBanner } from './ProjectBanner';
 import { ProjectDetailsSkeleton } from './ProjectDetailsSkeleton';
 import { ProjectEditionForm } from './ProjectEditionForm';
 import { ProjectList, ProjectListSkeleton } from './ProjectList';
-import { ProjectScreenshot } from './ProjectScreenshot';
 import { RepositoryLink } from './RepositoryLink';
 
 export const ProjectFormContent: FC = () => {
@@ -43,50 +41,6 @@ export const ProjectFormContent: FC = () => {
   } = useIntlayer('project-form');
 
   if (project) {
-    const nameAndUsers = (
-      <div className="flex flex-col gap-3">
-        <h3 className="text-2xl font-bold">{project.name}</h3>
-
-        <MemberAvatars membersIds={project.membersIds} />
-      </div>
-    );
-
-    const repositoryInfo = project.repository && (
-      <div className="flex shrink-0 items-center gap-4">
-        <div className="flex aspect-square size-12 items-center justify-center rounded-full bg-text/5">
-          <GitBranch className="size-5" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <a
-            href={project.repository.url || undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-medium underline"
-          >
-            {project.repository.owner}/{project.repository.repository}
-          </a>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-neutral">
-              <GitBranch className="size-3" />
-              {project.repository.branch}
-            </span>
-            <span className="rounded bg-text/10 px-2 py-0.5 text-xs">
-              {project.repository.configFilePath}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-
-    const projectImage = project.imageUrl && (
-      <ProjectScreenshot
-        imageUrl={project.imageUrl}
-        projectName={project.name}
-        canRegenerate={Boolean(isProjectAdmin)}
-        applicationURL={project.configuration?.editor?.applicationURL}
-      />
-    );
-
     const contents = {
       general: (
         <>
@@ -164,28 +118,10 @@ export const ProjectFormContent: FC = () => {
           </Container>
         )}
 
-        <Container
-          roundedSize="3xl"
-          padding="lg"
-          border
-          borderColor="neutral"
-          className="w-full"
-        >
-          {!project.imageUrl ? (
-            <div className="flex w-full flex-col gap-12 md:flex-row md:items-center md:justify-between">
-              {nameAndUsers}
-              {repositoryInfo}
-            </div>
-          ) : (
-            <div className="flex w-full flex-col gap-12 md:flex-row md:items-center">
-              {projectImage}
-              <div className="flex h-full flex-1 flex-col justify-between gap-4">
-                {nameAndUsers}
-                {repositoryInfo}
-              </div>
-            </div>
-          )}
-        </Container>
+        <ProjectBanner
+          project={project}
+          canRegenerateScreenshot={isProjectAdmin}
+        />
 
         <AccessKeySuggestion />
 

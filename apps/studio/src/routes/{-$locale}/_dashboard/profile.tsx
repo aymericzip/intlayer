@@ -89,7 +89,7 @@ function ProfilePage() {
 
   return (
     <DashboardContentLayout title={title}>
-      <div className="flex w-full flex-1 flex-col items-center p-10">
+      <div className="flex w-full flex-1 flex-col items-center p-10 pb-20">
         <ProfileForm />
       </div>
     </DashboardContentLayout>

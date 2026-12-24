@@ -5,6 +5,7 @@ import { cn } from '@intlayer/design-system/utils';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { iconMap } from '../DashboardSidebar/DashboardSidebar';
+import { SETTINGS_WIDTH_CLASS_NAME } from './SettingsBanner';
 import {
   getSettingsSections,
   type SettingsScope,
@@ -82,7 +83,7 @@ export const SettingsSectionLayout = <Scope extends SettingsScope>({
 
       <section
         aria-label={labels[activeSection.labelKey].value}
-        className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4"
+        className={cn(SETTINGS_WIDTH_CLASS_NAME, 'flex flex-col gap-4')}
       >
         {contents[activeSection.id]}
       </section>

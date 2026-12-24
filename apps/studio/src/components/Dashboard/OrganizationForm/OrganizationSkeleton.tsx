@@ -17,13 +17,8 @@ const UsageSkeleton: FC = () => (
 
 /** Placeholder with the layout of the settings of an organization. */
 export const OrganizationSkeleton: FC = () => (
-  <SettingsPageSkeleton>
-    <Skeleton className="h-7 w-48" />
-    <div className="ms-auto flex items-center gap-4">
-      <Skeleton className="h-7 w-20 rounded-full" />
-      <Skeleton className="h-4 w-52" />
-    </div>
-    <div className="flex w-full flex-wrap gap-x-12 gap-y-6 border-t border-neutral/20 pt-6">
+  <SettingsPageSkeleton aside={<Skeleton className="h-7 w-16 rounded-full" />}>
+    <div className="flex flex-wrap gap-x-12 gap-y-6">
       <UsageSkeleton />
       <UsageSkeleton />
     </div>

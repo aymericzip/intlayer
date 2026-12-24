@@ -9,7 +9,7 @@ type EntityLogoProps = {
   logo?: TechLogoName;
   /** Tooltip of the tile, e.g. the framework name. */
   title?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 };
 
@@ -17,6 +17,7 @@ const TILE_CLASS_NAMES = {
   sm: 'size-5 rounded-md text-[0.65rem]',
   md: 'size-7 rounded-lg text-xs',
   lg: 'size-10 rounded-xl text-base',
+  xl: 'size-16 rounded-2xl bg-background text-2xl',
 } as const satisfies Record<
   NonNullable<EntityLogoProps['size']>,
   `size-${string}`

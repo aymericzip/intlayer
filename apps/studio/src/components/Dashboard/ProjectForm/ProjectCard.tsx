@@ -6,6 +6,7 @@ import { type FC, useState } from 'react';
 import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { MemberAvatars } from '../Members/MemberAvatars';
 import { ProjectLogo } from './ProjectLogo';
+import { getDisplayedUrl } from './projectUrl';
 
 type ProjectCardProps = {
   project: ProjectAPI;
@@ -18,10 +19,6 @@ type ProjectCardProps = {
    */
   hasCover: boolean;
 };
-
-/** Host and path of a URL, without the protocol. */
-const getDisplayedUrl = (url: string): string =>
-  url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /**
  * Project of the list. The whole card opens the project; the links to the

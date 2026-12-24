@@ -135,6 +135,6 @@ describe('OrganizationBanner', () => {
     const banner = renderBanner();
 
     expect(banner.querySelectorAll('meter')).toHaveLength(0);
-    expect(banner.textContent).toBe('AcmeMembers2Admins1Projects3');
+    expect(banner.textContent).toBe('AAcmeMembers2Admins1Projects3');
   });
 });
