@@ -1,6 +1,6 @@
 'use client';
 
-import { inputVariants } from '@components/Input/Input';
+import { Input, inputVariants } from '@components/Input/Input';
 import { useControllableState } from '@hooks/useControllableState';
 import { usePresence } from '@hooks/usePresence';
 import { cn } from '@utils/cn';
@@ -45,7 +45,8 @@ const SCROLL_BUTTON_STEP = 16;
 
 const SCROLL_BUTTON_INTERVAL = 50;
 
-const OPTION_SELECTOR = '[role="option"]:not([data-disabled])';
+const OPTION_SELECTOR =
+  '[role="option"]:not([data-disabled]):not([data-filtered])';
 
 type Direction = 'ltr' | 'rtl';
 
@@ -426,7 +427,17 @@ const focusOption = (option: HTMLElement | undefined) => {
   option.scrollIntoView?.({ block: 'nearest' });
 };
 
-type SelectPopupProps = ComponentProps<'div'> & {
+export type SelectContentProps = ComponentProps<'div'> & {
+  /** Placeholder of the search field, which is shown only when set. */
+  searchPlaceholder?: string;
+  /** Shown when the search matches no option. */
+  searchEmptyLabel?: ReactNode;
+};
+
+/** Text typed in the search field of the open list. */
+const SelectSearchContext = createContext('');
+
+type SelectPopupProps = SelectContentProps & {
   presenceRef: (element: HTMLDivElement | null) => void;
 };
 
@@ -437,12 +448,18 @@ const SelectPopup: FC<SelectPopupProps> = ({
   style,
   presenceRef,
   onKeyDown,
+  searchPlaceholder,
+  searchEmptyLabel,
   ...props
 }) => {
   const context = useSelectContext();
   const typeahead = useTypeaheadSearch();
   const contentRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [hasMatches, setHasMatches] = useState(true);
+  const isSearchable = searchPlaceholder !== undefined;
   const [position, setPosition] = useState<ContentPosition | null>(null);
   const [scrollState, setScrollState] = useState({
     canScrollUp: false,
@@ -483,7 +500,7 @@ const SelectPopup: FC<SelectPopupProps> = ({
   // Measured before paint so the list never flashes at the wrong spot.
   useLayoutEffect(updatePosition, []);
 
-  // Focus the selected option (or the first one) once placed.
+  // Focus the search field, or the selected (else first) option, once placed.
   useLayoutEffect(() => {
     if (!position || !context.open) return;
 
@@ -491,8 +508,16 @@ const SelectPopup: FC<SelectPopupProps> = ({
     focusOption(
       options.find((option) => option.dataset.state === 'checked') ?? options[0]
     );
+    searchInputRef.current?.focus({ preventScroll: true });
     updateScrollState();
   }, [position === null]);
+
+  useLayoutEffect(() => {
+    if (!isSearchable) return;
+
+    setHasMatches(getOptions().length > 0);
+    updateScrollState();
+  }, [searchQuery, isSearchable]);
 
   // Hand focus back to the trigger when the list closes or unmounts.
   const restoreTriggerFocus = () => {
@@ -557,10 +582,36 @@ const SelectPopup: FC<SelectPopupProps> = ({
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    // Keys pressed while composing text (e.g. Japanese) belong to the input
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
 
     const options = getOptions();
     const activeIndex = options.indexOf(document.activeElement as HTMLElement);
+
+    if (isSearchable) {
+      const isInSearch = document.activeElement === searchInputRef.current;
+      const isTextKey =
+        event.key === 'Backspace' ||
+        (isTypeaheadKey(event) && (event.key !== ' ' || isInSearch));
+
+      if (isTextKey) {
+        // The focused field receives the character of the key being pressed
+        searchInputRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (isInSearch && ['Home', 'End'].includes(event.key)) return;
+      if (isInSearch && event.key === 'Enter') {
+        event.preventDefault();
+        if (searchQuery.trim()) options[0]?.click();
+        return;
+      }
+      if (event.key === 'ArrowUp' && activeIndex === 0) {
+        event.preventDefault();
+        searchInputRef.current?.focus({ preventScroll: true });
+        return;
+      }
+    }
+
     const isSpaceTypeahead = event.key === ' ' && typeahead.hasSearch();
 
     if (isTypeaheadKey(event) && (event.key !== ' ' || isSpaceTypeahead)) {
@@ -601,12 +652,17 @@ const SelectPopup: FC<SelectPopupProps> = ({
     }
   };
 
+  // A listbox only holds options: with a search field, it is the inner list
+  const listboxProps = {
+    id: context.contentId,
+    role: 'listbox',
+    tabIndex: -1,
+  } as const;
+
   return (
     <div
       ref={composeRefs(contentRef, presenceRef)}
-      id={context.contentId}
-      role="listbox"
-      tabIndex={-1}
+      {...(!isSearchable && listboxProps)}
       dir={context.dir}
       data-state={context.open ? 'open' : 'closed'}
       data-side={position?.side}
@@ -641,16 +697,38 @@ const SelectPopup: FC<SelectPopupProps> = ({
       onKeyDown={handleKeyDown}
       {...props}
     >
+      {isSearchable && (
+        <div className="shrink-0 p-1">
+          <Input
+            ref={searchInputRef}
+            size="sm"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+            aria-controls={context.contentId}
+            autoComplete="off"
+          />
+        </div>
+      )}
       {scrollState.canScrollUp && (
         <SelectScrollButton direction="up" viewportRef={viewportRef} />
       )}
       <div
         ref={viewportRef}
-        className="min-h-0 w-full min-w-(--select-trigger-width) flex-1 scrollbar-none overflow-y-auto p-1 [&::-webkit-scrollbar]:hidden"
+        {...(isSearchable && listboxProps)}
+        className="min-h-0 w-full min-w-(--select-trigger-width) flex-1 scrollbar-none overflow-y-auto p-1 outline-hidden [&::-webkit-scrollbar]:hidden"
         onScroll={updateScrollState}
       >
-        {children}
+        <SelectSearchContext.Provider value={searchQuery}>
+          {children}
+        </SelectSearchContext.Provider>
       </div>
+      {isSearchable && !hasMatches && (
+        <p role="status" className="px-3 pb-2 text-sm text-neutral">
+          {searchEmptyLabel}
+        </p>
+      )}
       {scrollState.canScrollDown && (
         <SelectScrollButton direction="down" viewportRef={viewportRef} />
       )}
@@ -664,14 +742,14 @@ const SelectCollectionContext = createContext(false);
 /**
  * The option list, portaled to `document.body` while open. While closed, its
  * items still render into a detached fragment so `Select.Value` can show the
- * selected label.
+ * selected label. Set `searchPlaceholder` to filter the options by typing.
  *
  * @example
  * <Select.Content>
  *   <Select.Item value="light">Light</Select.Item>
  * </Select.Content>
  */
-export const SelectContent: FC<ComponentProps<'div'>> = ({
+export const SelectContent: FC<SelectContentProps> = ({
   children,
   ...props
 }) => {
@@ -719,6 +797,8 @@ export type SelectItemProps = ComponentProps<'div'> & {
   disabled?: boolean;
   /** Text used by typeahead; defaults to the rendered text. */
   textValue?: string;
+  /** Other texts the search field finds this option by. */
+  keywords?: string[];
 };
 
 /**
@@ -732,6 +812,7 @@ const SelectItem: FC<SelectItemProps> = ({
   value,
   disabled = false,
   textValue,
+  keywords = [],
   className,
   children,
   onClick,
@@ -743,6 +824,12 @@ const SelectItem: FC<SelectItemProps> = ({
   const isInCollection = useContext(SelectCollectionContext);
   const textRef = useRef<HTMLSpanElement>(null);
   const isSelected = context.value === value;
+  const searchQuery = useContext(SelectSearchContext).trim().toLowerCase();
+  const isFiltered =
+    searchQuery !== '' &&
+    ![context.itemStore.get(value)?.textValue ?? '', ...keywords].some((text) =>
+      text.toLowerCase().includes(searchQuery)
+    );
 
   useLayoutEffect(() => {
     const record: SelectItemRecord = {
@@ -766,8 +853,10 @@ const SelectItem: FC<SelectItemProps> = ({
       tabIndex={disabled ? undefined : -1}
       data-state={isSelected ? 'checked' : 'unchecked'}
       data-disabled={disabled ? '' : undefined}
+      // Hidden rather than unmounted, to keep its label registered
+      data-filtered={isFiltered ? '' : undefined}
       className={cn(
-        'relative flex w-full cursor-pointer items-center rounded-lg py-1.5 ps-2 pe-8 text-sm outline-hidden select-none focus:bg-neutral/10 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'relative flex w-full cursor-pointer items-center rounded-lg py-1.5 ps-2 pe-8 text-sm outline-hidden select-none focus:bg-neutral/10 data-disabled:pointer-events-none data-disabled:opacity-50 data-filtered:hidden',
         className
       )}
       onClick={(event) => {

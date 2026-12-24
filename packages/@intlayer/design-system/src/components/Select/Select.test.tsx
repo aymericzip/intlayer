@@ -102,3 +102,80 @@ describe('Select', () => {
     });
   });
 });
+
+describe('Select with a search field', () => {
+  const openSearchableSelect = async (
+    onValueChange?: (value: string) => void
+  ) => {
+    render(
+      <Select defaultValue="cherry" onValueChange={onValueChange}>
+        <Select.Trigger aria-label="Fruit">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content searchPlaceholder="Search" searchEmptyLabel="No fruit">
+          <Select.Item value="apple" keywords={['pomme']}>
+            Apple
+          </Select.Item>
+          <Select.Item value="cherry">Cherry</Select.Item>
+        </Select.Content>
+      </Select>
+    );
+    fireEvent.click(getTrigger());
+
+    return screen.findByPlaceholderText('Search');
+  };
+
+  const search = (input: HTMLElement, value: string) =>
+    fireEvent.change(input, { target: { value } });
+
+  const getMatchingOptions = () =>
+    screen
+      .queryAllByRole('option')
+      .filter((option) => !option.hasAttribute('data-filtered'))
+      .map((option) => option.textContent);
+
+  test('focuses the search field and filters by label or keyword', async () => {
+    const input = await openSearchableSelect();
+    await waitFor(() => expect(document.activeElement).toBe(input));
+
+    search(input, 'CHE');
+    expect(getMatchingOptions()).toEqual(['Cherry']);
+
+    search(input, 'pomme');
+    expect(getMatchingOptions()).toEqual(['Apple']);
+    expect(getTrigger().textContent).toContain('Cherry');
+  });
+
+  test('selects the first match on Enter', async () => {
+    const onValueChange = vi.fn();
+    const input = await openSearchableSelect(onValueChange);
+
+    search(input, 'app');
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(onValueChange).toHaveBeenCalledWith('apple');
+  });
+
+  test('moves between the search field and the options', async () => {
+    const input = await openSearchableSelect();
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(document.activeElement?.textContent).toBe('Apple');
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(document.activeElement!, { key: 'a' });
+    expect(document.activeElement).toBe(input);
+  });
+
+  test('tells when nothing matches', async () => {
+    const input = await openSearchableSelect();
+    expect(screen.queryByText('No fruit')).toBeNull();
+
+    search(input, 'zzz');
+    expect(getMatchingOptions()).toEqual([]);
+    expect(screen.queryByText('No fruit')).not.toBeNull();
+  });
+});
