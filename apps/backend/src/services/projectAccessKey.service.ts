@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { OAuth2AccessTokenModel } from '@schemas/oAuth2.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { GenericError } from '@utils/errors';
 import type { Types } from 'mongoose';
@@ -132,6 +133,16 @@ export const deleteAccessKey = async (
   return projectAccess;
 };
 
+/**
+ * Replaces the secret of an access key and revokes the bearer tokens issued
+ * with the previous one: they renew themselves while used, so whoever stole
+ * the secret would otherwise keep access.
+ *
+ * @param clientId - The client ID of the key.
+ * @param projectId - The project holding the key.
+ * @param userId - The user refreshing the key, who must have created it.
+ * @returns The access key with its new secret.
+ */
 export const refreshAccessKey = async (
   clientId: string | Types.ObjectId,
   projectId: string | Types.ObjectId,
@@ -171,6 +182,8 @@ export const refreshAccessKey = async (
       projectId,
     });
   }
+
+  await OAuth2AccessTokenModel.deleteMany({ clientId: String(clientId) });
 
   const updatedProject = await getProjectById(projectId);
 

@@ -47,8 +47,9 @@ const withConfigurationPushFlag = (
 };
 
 /**
- * Whether the backend masked the secret of an access key: only members who
- * can manage the project's keys see it, so the key can't be sent to the CLI.
+ * Whether the backend masked the secret of an access key: only its creator,
+ * while allowed to manage the project's keys, sees it. A masked key can't be
+ * sent to the CLI.
  * The two-hour session login stays available to everyone.
  */
 const isAccessKeySecretMasked = (accessKey: OAuth2AccessAPI): boolean =>
@@ -72,7 +73,11 @@ const AccessKeySelector: FC<{
     select,
   } = useIntlayer('access-key-form');
 
-  const nbAccessKeys = project?.oAuth2Access.length ?? 0;
+  // The secrets of other members are never sent to this session
+  const ownAccessKeys = (project?.oAuth2Access ?? []).filter(
+    (accessKey) => String(accessKey.userId) === String(session?.user?.id)
+  );
+  const nbAccessKeys = ownAccessKeys.length;
 
   const handleSelect = async (accessKey: OAuth2AccessAPI) => {
     setLoadingKeyId(String(accessKey.id));
@@ -107,7 +112,7 @@ const AccessKeySelector: FC<{
       <div className="flex w-full flex-1 flex-col gap-6">
         <H3>{title}</H3>
         <span className="text-sm text-neutral">{description}</span>
-        {project?.oAuth2Access.map((accessKey) => (
+        {ownAccessKeys.map((accessKey) => (
           <Container
             key={String(accessKey.id)}
             roundedSize="3xl"

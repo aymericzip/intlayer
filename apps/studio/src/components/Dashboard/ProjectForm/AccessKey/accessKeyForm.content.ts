@@ -71,6 +71,30 @@ const accessKeyFormContent = {
       zh: '访问密钥用于认证您的项目。',
     }),
 
+    otherMemberKey: t({
+      en: 'Created by another member. Only its creator can see its secret, refresh it or delete it.',
+      ar: 'أنشأه عضو آخر. منشئ المفتاح وحده يمكنه رؤية السر أو تحديثه أو حذفه.',
+      de: 'Von einem anderen Mitglied erstellt. Nur diese Person kann das Secret sehen, den Schlüssel erneuern oder löschen.',
+      'en-GB':
+        'Created by another member. Only its creator can see its secret, refresh it or delete it.',
+      es: 'Creada por otro miembro. Solo su creador puede ver el secreto, renovarla o eliminarla.',
+      fr: 'Créée par un autre membre. Seul son créateur peut voir son secret, la renouveler ou la supprimer.',
+      'he-IL':
+        'נוצר על ידי חבר אחר. רק מי שיצר את המפתח יכול לראות את הסוד, לרענן או למחוק אותו.',
+      hi: 'किसी अन्य सदस्य ने बनाई है। केवल इसे बनाने वाला ही इसका सीक्रेट देख, रीफ़्रेश या हटा सकता है।',
+      id: 'Dibuat oleh anggota lain. Hanya pembuatnya yang dapat melihat secret, memperbarui, atau menghapusnya.',
+      it: 'Creata da un altro membro. Solo chi l’ha creata può vedere il segreto, rinnovarla o eliminarla.',
+      ja: '他のメンバーが作成したキーです。シークレットの表示、更新、削除は作成者のみが行えます。',
+      ko: '다른 멤버가 만든 키입니다. 만든 사람만 시크릿을 보거나 갱신하거나 삭제할 수 있습니다.',
+      pl: 'Utworzony przez innego członka. Tylko twórca może zobaczyć sekret, odświeżyć lub usunąć klucz.',
+      pt: 'Criada por outro membro. Só quem a criou pode ver o segredo, renová-la ou excluí-la.',
+      ru: 'Создан другим участником. Только создатель может видеть секрет, обновить или удалить ключ.',
+      tr: 'Başka bir üye oluşturdu. Gizli anahtarı yalnızca oluşturan kişi görebilir, yenileyebilir veya silebilir.',
+      uk: 'Створено іншим учасником. Лише автор може бачити секрет, оновити або видалити ключ.',
+      vi: 'Do thành viên khác tạo. Chỉ người tạo mới có thể xem mã bí mật, làm mới hoặc xóa khóa này.',
+      zh: '由其他成员创建。只有创建者可以查看密钥、刷新或删除它。',
+    }),
+
     labels: {
       addedOn: t({
         en: 'Added on',

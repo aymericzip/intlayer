@@ -51,11 +51,16 @@ describe('mapProjectToAPI', () => {
     expect(clientSecret.endsWith('*')).toBe(true);
   });
 
-  it('keeps the access key secrets when asked to reveal them', () => {
+  it('keeps the secrets of the given user only', () => {
     const accessKey = mapProjectToAPI(project, {
-      revealAccessKeySecrets: true,
+      revealAccessKeySecretsOf: '0123456789abcdef01234569',
     }).oAuth2Access[0];
 
+    const { clientSecret } = mapProjectToAPI(project, {
+      revealAccessKeySecretsOf: '0123456789abcdef0123456a',
+    }).oAuth2Access[0];
+
+    expect(clientSecret).not.toContain('client-secret');
     expect(accessKey.clientSecret).toBe('client-secret');
     expect(accessKey).not.toHaveProperty('accessToken');
   });

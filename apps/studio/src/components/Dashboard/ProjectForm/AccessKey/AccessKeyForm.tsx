@@ -22,7 +22,9 @@ import { getAccessKeySchema } from './AccessKeyFormSchema';
 const AccessKeyItem: FC<{
   value: OAuth2AccessAPI;
   hasProjectWritePermission: boolean;
-}> = ({ value: accessKey, hasProjectWritePermission }) => {
+  /** A key acts as its creator, who alone can read, refresh or delete it. */
+  isOwnKey: boolean;
+}> = ({ value: accessKey, hasProjectWritePermission, isOwnKey }) => {
   const formatDate = useDate();
   const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -30,7 +32,8 @@ const AccessKeyItem: FC<{
     useDeleteAccessKey();
   const { mutate: refreshAccessKey, isPending: isRefreshing } =
     useRefreshAccessKey();
-  const { rights, modal, labels } = useIntlayer('access-key-form');
+  const { rights, modal, labels, otherMemberKey } =
+    useIntlayer('access-key-form');
 
   const isLoading = isDeleting || isRefreshing;
 
@@ -221,34 +224,38 @@ const AccessKeyItem: FC<{
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap justify-end gap-3 max-sm:flex-col">
-          <FormButton
-            variant="outline"
-            label={labels.refreshButtonLabel.value}
-            color="text"
-            isFullWidth={false}
-            className="w-auto"
-            onClick={() => setIsUpdateModalOpen(true)}
-            Icon={RefreshCcw}
-            isLoading={isRefreshing}
-            disabled={isLoading || !hasProjectWritePermission}
-          >
-            {labels.refreshButtonText}
-          </FormButton>
-          <FormButton
-            variant="outline"
-            label={labels.deleteButtonLabel.value}
-            color="error"
-            isFullWidth={false}
-            className="w-auto"
-            onClick={() => setIsDeletionModalOpen(true)}
-            Icon={Trash}
-            isLoading={isDeleting}
-            disabled={isLoading || !hasProjectWritePermission}
-          >
-            {labels.deleteButtonText}
-          </FormButton>
-        </div>
+        {isOwnKey ? (
+          <div className="flex flex-wrap justify-end gap-3 max-sm:flex-col">
+            <FormButton
+              variant="outline"
+              label={labels.refreshButtonLabel.value}
+              color="text"
+              isFullWidth={false}
+              className="w-auto"
+              onClick={() => setIsUpdateModalOpen(true)}
+              Icon={RefreshCcw}
+              isLoading={isRefreshing}
+              disabled={isLoading || !hasProjectWritePermission}
+            >
+              {labels.refreshButtonText}
+            </FormButton>
+            <FormButton
+              variant="outline"
+              label={labels.deleteButtonLabel.value}
+              color="error"
+              isFullWidth={false}
+              className="w-auto"
+              onClick={() => setIsDeletionModalOpen(true)}
+              Icon={Trash}
+              isLoading={isDeleting}
+              disabled={isLoading || !hasProjectWritePermission}
+            >
+              {labels.deleteButtonText}
+            </FormButton>
+          </div>
+        ) : (
+          <p className="text-sm text-neutral">{otherMemberKey}</p>
+        )}
       </Container>
     </>
   );
@@ -306,6 +313,7 @@ export const AccessKeyForm: FC = () => {
             key={String(accessKey.id)}
             value={accessKey}
             hasProjectWritePermission={hasProjectWritePermission}
+            isOwnKey={String(accessKey.userId) === String(session?.user?.id)}
           />
         ))}
         {nbAccessKeys === 0 ? (

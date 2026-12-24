@@ -296,10 +296,14 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         let organizationAPI: OrganizationAPI | null = organizationData
           ? mapOrganizationToAPI(organizationData)
           : null;
-        // Secrets kept here: `mapSessionToAPI` masks them unless the session
-        // may manage the project's access keys
+        // Own secrets kept here: `mapSessionToAPI` masks them unless the
+        // session may manage the project's access keys
         let projectAPI: ProjectAPI | null = projectData
-          ? mapProjectToAPI(projectData, { revealAccessKeySecrets: true })
+          ? mapProjectToAPI(projectData, {
+              revealAccessKeySecretsOf: userData
+                ? String(userData.id)
+                : undefined,
+            })
           : null;
 
         // Resolve the active environment; null resolvedEnvironmentId = production

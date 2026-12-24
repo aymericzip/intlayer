@@ -88,13 +88,14 @@ export const mapEnvironmentToAPI = (
 /** Options of {@link mapProjectToAPI}. */
 type MapProjectToAPIOptions = {
   /**
-   * Keep the `clientSecret` of each access key readable. Only for a browser
-   * session allowed to manage the project's access keys (see
-   * `mapSessionToAPI`): every other response gets masked secrets.
+   * ID of the user whose own access keys keep a readable `clientSecret`. Only
+   * for a browser session allowed to manage the project's access keys (see
+   * `mapSessionToAPI`). A key acts as the user who created it, so the secrets
+   * of other members are always masked.
    *
-   * Default: `false`
+   * Default: every secret is masked.
    */
-  revealAccessKeySecrets?: boolean;
+  revealAccessKeySecretsOf?: string;
 };
 
 /** Characters of an access key secret left visible, to tell keys apart. */
@@ -115,13 +116,13 @@ export const maskAccessKeySecret = (clientSecret: string): string =>
 /**
  * Removes credentials that must never leave the server: the live bearer
  * tokens of each access key and the repo-scoped git provider token, and masks
- * the access key secrets unless `revealAccessKeySecrets` is set.
+ * the access key secrets, except those of `revealAccessKeySecretsOf`.
  * Also drops the internal expiration email bookkeeping of each access key.
  * Services needing them re-read the project from the DB.
  */
 const removeProjectCredentials = (
   project: ProjectAPI,
-  { revealAccessKeySecrets = false }: MapProjectToAPIOptions
+  { revealAccessKeySecretsOf }: MapProjectToAPIOptions
 ) => ({
   ...project,
   oAuth2Access: (project.oAuth2Access ?? []).map((accessKey) => {
@@ -131,7 +132,11 @@ const removeProjectCredentials = (
       'expirationNoticeSentAt',
     ]);
 
-    if (revealAccessKeySecrets || !accessKey.clientSecret) {
+    const isRevealed =
+      Boolean(revealAccessKeySecretsOf) &&
+      String(accessKey.userId) === revealAccessKeySecretsOf;
+
+    if (isRevealed || !accessKey.clientSecret) {
       return publicAccessKey;
     }
 
@@ -145,11 +150,11 @@ const removeProjectCredentials = (
 });
 
 /**
- * Maps a project to an API response. Access key secrets are masked unless
- * `options.revealAccessKeySecrets` is set.
+ * Maps a project to an API response. Access key secrets are masked, except
+ * those of the user given as `options.revealAccessKeySecretsOf`.
  *
  * @param project - The project to map.
- * @param options - Whether to keep the access key secrets readable.
+ * @param options - The user whose access key secrets stay readable.
  * @returns The project mapped to an API response.
  */
 export const mapProjectToAPI = <T extends Project | ProjectAPI | null>(

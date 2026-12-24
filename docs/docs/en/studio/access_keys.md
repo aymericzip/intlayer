@@ -94,9 +94,13 @@ You can only give a key the rights you have yourself.
 | `DATABASE RECORD`             | No                 | Read or write records                                                                                                              |
 | `ANALYTICS : READ`            | No                 | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example     |
 
+## Who can use a key
+
+A key acts as the member who created it. Only that member can see its client secret, refresh it or delete it. The other members of the project see its name, its rights and a masked secret, even project admins.
+
 ## Refresh a key
 
-Click **Refresh** on the key to generate a new client secret. The old secret stops working right away, so update every place that uses it. The client ID does not change.
+Click **Refresh** on the key to generate a new client secret. The old secret and the sessions opened with it stop working right away, so update every place that uses it. The client ID does not change.
 
 ## Delete a key
 
@@ -108,7 +112,7 @@ Click **Delete** on the key, then hold the button to confirm. This cannot be und
 
 <Question title="Why is the client secret hidden behind asterisks?">
 
-You do not have write access to the project. Only members who can manage its access keys see the full secret.
+Another member created the key, or you do not have write access to the project. Only the creator of a key sees its full secret. Create your own key instead.
 
 </Question>
 <Question title="Why is Create access key disabled?">

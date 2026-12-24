@@ -88,7 +88,19 @@ describe('mapSessionToAPI', () => {
     expect(projectAPI?.oAuth2Access[0]?.clientSecret).not.toBe('client-secret');
   });
 
-  it('keeps the access key secrets of a project admin session', () => {
+  it('masks the access keys created by another member, even for an admin', () => {
+    const { project: projectAPI } = mapSessionToAPI(
+      createSession(['project_admin'], {
+        user: { id: '0123456789abcdef0123456a', email: 'admin@example.org' },
+      } as unknown as Partial<Session>)
+    );
+
+    expect(projectAPI?.oAuth2Access[0]?.clientSecret).not.toContain(
+      'client-secret'
+    );
+  });
+
+  it('keeps the own access key secrets of a project admin session', () => {
     const { project: projectAPI } = mapSessionToAPI(
       createSession(['project_admin'])
     );
