@@ -79,7 +79,7 @@ Turn on **Use a custom mailer** to send invitations and notifications through SM
 ## Delete an organization
 
 > [!WARNING]
-> This cannot be undone.
+> This cannot be undone. The accounts of its members are kept.
 
 1. [Delete every project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#delete-a-project) of the organization first. An organization that still has projects cannot be deleted.
 2. Open [/organization#danger-zone](https://studio.intlayer.org/organization#danger-zone), click **Delete Organization**, then hold the button to confirm.

@@ -1,5 +1,6 @@
 'use client';
 
+import { CopyButton } from '@components/CopyButton';
 import { FormButton } from '@components/Form';
 import { Input } from '@components/Input';
 import { LongPressButton } from '@components/LongPressButton';
@@ -53,13 +54,13 @@ export type ConfirmModalProps = {
   typedConfirmations?: TypedConfirmation[];
 };
 
-/** One field of a typed confirmation. */
+/** One field of a typed confirmation, its expected text ready to be copied. */
 const TypedConfirmationField: FC<
   TypedConfirmation & { value: string; onChange: (value: string) => void }
 > = ({ expected, label, value, onChange }) => {
   const inputId = useId();
   const expectedText = (
-    <code dir="ltr" className="font-semibold">
+    <code dir="ltr" className="font-semibold wrap-anywhere">
       {expected}
     </code>
   );
@@ -75,13 +76,17 @@ const TypedConfirmationField: FC<
           </>
         )}
       </label>
-      <Input
-        id={inputId}
-        dir="ltr"
-        autoComplete="off"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <div className="flex items-center gap-2">
+        <Input
+          id={inputId}
+          dir="ltr"
+          autoComplete="off"
+          className="min-w-0 flex-1"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <CopyButton content={expected} />
+      </div>
     </div>
   );
 };

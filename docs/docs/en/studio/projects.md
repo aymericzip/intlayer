@@ -126,9 +126,16 @@ Organization admins can switch from **Project** to **Organization** to see every
 ## Delete a project
 
 > [!WARNING]
-> This cannot be undone. The configuration, the access keys and the data of the project are lost.
+> This cannot be undone. Everything in the project is deleted, in every environment: dictionaries, tags, assets and their files, database tables, feature flags, experiments, analytics, access keys and settings.
 
-Open [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone), click **Delete Project**, then hold the button to confirm. Only project admins see this section.
+Only project admins see this section.
+
+1. Open [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone) and click **Delete Project**.
+2. Check the list of what is deleted with the project.
+3. Type the project name, or copy it with the button and paste it.
+4. Hold **Delete** to confirm.
+
+A dictionary shared with other projects is kept. It is only removed from this one. The accounts of the project members are kept too.
 
 <StudioView page="projects#danger-zone" highlight="delete" />
 

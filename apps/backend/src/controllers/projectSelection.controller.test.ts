@@ -23,6 +23,10 @@ vi.mock('@services/session.service', () => ({ setActiveSessionContext }));
 vi.mock('@services/ci.service', () => ({}));
 vi.mock('@services/dictionary.service', () => ({}));
 vi.mock('@services/project/projectScreenshot.service', () => ({}));
+vi.mock('@services/projectDeletion.service', () => ({
+  deleteProjectAndData: vi.fn(),
+  getProjectDeletionImpact: vi.fn(),
+}));
 vi.mock('@services/user.service', () => ({}));
 vi.mock('@services/webhook.service', () => ({}));
 vi.mock('@schemas/session.schema', () => ({}));

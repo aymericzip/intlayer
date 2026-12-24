@@ -8,6 +8,7 @@ import type {
   DeleteAccessKeyBody,
   DeleteAccessKeyResponse,
   DeleteProjectResult,
+  GetProjectDeletionImpactResult,
   GetProjectInsightsResult,
   GetProjectsParams,
   GetProjectsResult,
@@ -49,6 +50,7 @@ const projectGroup = {
 const projectEndpoints = {
   getProjects: { method: 'GET', path: '/' },
   getProjectInsights: { method: 'GET', path: '/insights' },
+  getProjectDeletionImpact: { method: 'GET', path: '/deletion-impact' },
   addProject: { method: 'POST', path: '/' },
   updateProject: { method: 'PUT', path: '/' },
   updateProjectMembers: { method: 'PUT', path: '/members' },
@@ -111,6 +113,25 @@ export const getProjectAPI = (
       {
         cache: 'no-store',
         method: projectEndpoints.getProjectInsights.method,
+      }
+    );
+
+  /**
+   * Counts what the deletion of the currently selected project removes:
+   * dictionaries, tags, assets, database tables, flags and experiments.
+   */
+  const getProjectDeletionImpact = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<GetProjectDeletionImpactResult>(
+      buildRouteURL(
+        backendURL,
+        projectGroup,
+        projectEndpoints.getProjectDeletionImpact
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        cache: 'no-store',
+        method: projectEndpoints.getProjectDeletionImpact.method,
       }
     );
 
@@ -194,8 +215,7 @@ export const getProjectAPI = (
     );
 
   /**
-   * Deletes a project from the database by its ID.
-   * @param id - Project ID.
+   * Deletes the currently selected project and all its data.
    */
   const deleteProject = async (otherOptions: FetcherOptions = {}) =>
     await fetcher<DeleteProjectResult>(
@@ -208,7 +228,7 @@ export const getProjectAPI = (
     );
 
   /**
-   * Admin-only: Deletes any project from the database by its ID.
+   * Admin-only: Deletes any project and all its data.
    * @param projectId - Project ID.
    */
   const deleteProjectByIdAdmin = async (
@@ -443,6 +463,7 @@ export const getProjectAPI = (
   return {
     getProjects,
     getProjectInsights,
+    getProjectDeletionImpact,
     addProject,
     updateProject,
     updateProjectMembers,

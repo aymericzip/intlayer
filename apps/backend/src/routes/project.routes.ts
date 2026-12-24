@@ -3,6 +3,7 @@ import {
   deleteProject,
   deleteProjectByIdAdmin,
   getCIConfiguration,
+  getProjectDeletionImpact,
   getProjectInsights,
   getProjects,
   pushCIConfiguration,
@@ -31,6 +32,7 @@ export const projectRouter = async (fastify: FastifyInstance) => {
   registerContractRoutes(fastify, projectContract, {
     getProjects,
     getProjectInsights,
+    getProjectDeletionImpact,
     addProject,
     updateProject,
     updateProjectMembers,

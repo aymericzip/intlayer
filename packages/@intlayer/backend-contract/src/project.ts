@@ -253,6 +253,20 @@ export const projectInsightsSchema = z.object({
   applicationURL: z.nullable(z.string()),
 });
 
+/** What the deletion of a project removes, in all its environments. */
+export const projectDeletionImpactSchema = z.object({
+  /** Dictionaries of this project only, deleted with it. */
+  dictionaryCount: z.number(),
+  /** Dictionaries kept for the other projects using them. */
+  sharedDictionaryCount: z.number(),
+  tagCount: z.number(),
+  assetCount: z.number(),
+  databaseTableCount: z.number(),
+  databaseRecordCount: z.number(),
+  flagCount: z.number(),
+  experimentCount: z.number(),
+});
+
 /** CI configuration file status of the connected repository. */
 export const ciStatusSchema = z.object({
   exists: z.boolean(),
@@ -302,6 +316,14 @@ export const projectContract = defineRouteGroup({
       summary: 'Localization insights of the selected project',
       schemas: {
         response: { 200: responseDataSchema(projectInsightsSchema) },
+      },
+    }),
+    getProjectDeletionImpact: defineRoute({
+      method: 'GET',
+      path: '/deletion-impact',
+      summary: 'Count what the deletion of the selected project removes',
+      schemas: {
+        response: { 200: responseDataSchema(projectDeletionImpactSchema) },
       },
     }),
     addProject: defineRoute({
@@ -368,7 +390,7 @@ export const projectContract = defineRouteGroup({
     deleteProject: defineRoute({
       method: 'DELETE',
       path: '/',
-      summary: 'Delete the selected project',
+      summary: 'Delete the selected project and all its data',
       schemas: {
         response: { 200: responseDataSchema(projectSchema) },
       },
@@ -480,7 +502,7 @@ export const projectContract = defineRouteGroup({
     deleteProjectByIdAdmin: defineRoute({
       method: 'DELETE',
       path: '/:projectId/admin',
-      summary: 'Admin only: delete any project',
+      summary: 'Admin only: delete any project and all its data',
       schemas: {
         params: projectIdParamsSchema,
         response: { 200: responseDataSchema(projectSchema) },
@@ -526,6 +548,11 @@ export type CIStatus = z.output<typeof ciStatusSchema>;
 export type GetProjectsParams = RouteQuerystring<ProjectRoutes['getProjects']>;
 export type GetProjectsResult = PaginatedResponse<ProjectAPI>;
 export type GetProjectInsightsResult = ResponseData<ProjectInsights>;
+export type ProjectDeletionImpact = z.output<
+  typeof projectDeletionImpactSchema
+>;
+export type GetProjectDeletionImpactResult =
+  ResponseData<ProjectDeletionImpact>;
 export type AddProjectBody = RouteBodyInput<ProjectRoutes['addProject']>;
 export type AddProjectResult = ResponseData<ProjectAPI>;
 export type UpdateProjectBody = RouteBodyInput<ProjectRoutes['updateProject']>;

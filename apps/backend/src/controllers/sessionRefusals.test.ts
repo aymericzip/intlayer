@@ -98,6 +98,12 @@ vi.doMock('@services/project/projectScreenshot.service', () =>
     'regenerateProjectScreenshot'
   )
 );
+vi.doMock('@services/projectDeletion.service', () =>
+  createServiceModule('deleteProjectAndData', 'getProjectDeletionImpact')
+);
+vi.doMock('@services/organizationDeletion.service', () =>
+  createServiceModule('deleteOrganizationData')
+);
 vi.doMock('@services/projectAccessKey.service', () =>
   createServiceModule('deleteAccessKey', 'refreshAccessKey')
 );
@@ -325,6 +331,12 @@ const REFUSALS: Refusal[] = [
     'getProjectInsights',
     ['project', 'user'],
     ['dictionary:read', { targetDictionaries: document }],
+  ],
+  [
+    projectController,
+    'getProjectDeletionImpact',
+    ['user', 'project'],
+    ['project:admin', ownProjectId],
   ],
   [
     projectController,

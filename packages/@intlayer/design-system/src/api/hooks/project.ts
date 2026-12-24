@@ -15,7 +15,7 @@ import type {
 import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useProjectAPI } from '../useIntlayerAPI';
-import { type AppQueryOptions, useAppQuery } from './utils';
+import { type AppQueryOptions, useAppQuery, useAuthEnable } from './utils';
 
 export const useGetProjects = (
   filters?: GetProjectsParams,
@@ -42,6 +42,25 @@ export const useGetProjectInsights = (options?: AppQueryOptions) => {
     requireUser: true,
     requireOrganization: true,
     requireProject: true,
+    ...options,
+  });
+};
+
+/**
+ * Counts what the deletion of the selected project removes. Never read from a
+ * previous opening: the user confirms on these numbers.
+ */
+export const useGetProjectDeletionImpact = (options?: AppQueryOptions) => {
+  const projectAPI = useProjectAPI();
+  const { projectId } = useAuthEnable({ requireProject: true });
+
+  return useAppQuery({
+    queryKey: ['project', 'deletion-impact', projectId],
+    queryFn: ({ signal }) => projectAPI.getProjectDeletionImpact({ signal }),
+    requireUser: true,
+    requireProject: true,
+    staleTime: 0,
+    gcTime: 0,
     ...options,
   });
 };
@@ -141,14 +160,29 @@ export const useUpdateProjectMembers = () => {
   });
 };
 
+/** Deletes the selected project and its data, then leaves it. */
 export const useDeleteProject = () => {
   const projectAPI = useProjectAPI();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: ['projects'],
     mutationFn: () => projectAPI.deleteProject(),
     meta: {
-      invalidateQueries: [['projects']],
+      invalidateQueries: [
+        ['session'],
+        ['projects'],
+        ['dictionaries'],
+        ['tags'],
+      ],
+    },
+    onSuccess: () => {
+      const session = queryClient.getQueryData<SessionAPI>(['session']);
+
+      queryClient.setQueryData(['session'], {
+        ...(session ?? {}),
+        project: null,
+      });
     },
   });
 };

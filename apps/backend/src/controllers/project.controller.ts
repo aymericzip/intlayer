@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RouteBody } from '@intlayer/backend-contract/defineRoute';
 import type { ProjectRoutes } from '@intlayer/backend-contract/project';
-import { logger } from '@logger';
 import { SessionModel } from '@schemas/session.schema';
 import * as ciService from '@services/ci.service';
 import {
@@ -15,6 +14,10 @@ import {
   refreshApplicationCapture,
   regenerateProjectScreenshot as regenerateProjectScreenshotService,
 } from '@services/project/projectScreenshot.service';
+import {
+  deleteProjectAndData,
+  getProjectDeletionImpact as getProjectDeletionImpactService,
+} from '@services/projectDeletion.service';
 import { setActiveSessionContext } from '@services/session.service';
 import * as userService from '@services/user.service';
 import * as webhooksService from '@services/webhook.service';
@@ -54,6 +57,7 @@ import type {
   ProjectCreationData,
   ProjectData,
 } from '@/types/project.types';
+import type { ProjectDeletionImpact } from '@/types/projectDeletion.types';
 import type { ProjectInsights } from '@/types/projectInsights.types';
 import type { User } from '@/types/user.types';
 
@@ -1091,10 +1095,35 @@ export const triggerWebhook = async (
   }
 };
 
+export type GetProjectDeletionImpactResult =
+  ResponseData<ProjectDeletionImpact>;
+
+/**
+ * Counts what the deletion of the project of the session would remove.
+ */
+export const getProjectDeletionImpact = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { project } = requireSession(request, 'user', 'project');
+
+    assertPermission(request.session, 'project:admin', {
+      targetProjectIds: [String(project.id)],
+    });
+
+    const data = await getProjectDeletionImpactService(project.id);
+
+    return reply.send(formatResponse<ProjectDeletionImpact>({ data }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
 export type DeleteProjectResult = ResponseData<ProjectAPI>;
 
 /**
- * Deletes a project from the database by its ID.
+ * Deletes the project of the session with all its data.
  */
 export const deleteProject = async (
   _request: FastifyRequest,
@@ -1149,19 +1178,7 @@ export const deleteProject = async (
       );
     }
 
-    const deletedProject = await projectService.deleteProjectById(project.id);
-
-    if (!deletedProject) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PROJECT_NOT_DEFINED',
-        {
-          projectId: project.id,
-        }
-      );
-    }
-
-    logger.info(`Project deleted: ${String(deletedProject.id)}`);
+    const deletedProject = await deleteProjectAndData(project.id);
 
     const responseData = formatResponse<ProjectAPI>({
       message: t({
@@ -1209,17 +1226,6 @@ export const deleteProject = async (
       data: mapProjectToAPI(deletedProject),
     });
 
-    await SessionModel.updateOne(
-      { _id: session.id },
-      { $set: { activeProjectId: null } }
-    );
-
-    if (user) {
-      await userService.updateUserById(user.id, {
-        lastActiveProjectId: null,
-      });
-    }
-
     return reply.send(responseData);
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
@@ -1230,7 +1236,7 @@ export type DeleteProjectByIdAdminParams = { projectId: string };
 export type DeleteProjectByIdAdminResult = ResponseData<ProjectAPI>;
 
 /**
- * Admin-only: Deletes any project from the database by its ID.
+ * Admin-only: Deletes any project with all its data.
  */
 export const deleteProjectByIdAdmin = async (
   request: FastifyRequest<{ Params: DeleteProjectByIdAdminParams }>,
@@ -1256,15 +1262,7 @@ export const deleteProjectByIdAdmin = async (
       targetProjectIds: [String(project.id)],
     });
 
-    const deletedProject = await projectService.deleteProjectById(project.id);
-
-    if (!deletedProject) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PROJECT_NOT_DEFINED'
-      );
-    }
-
+    const deletedProject = await deleteProjectAndData(project.id);
     const formattedProject = mapProjectToAPI(deletedProject);
     const responseData = formatResponse<ProjectAPI>({
       message: t({

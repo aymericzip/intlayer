@@ -40,6 +40,7 @@ import type {
   EnvironmentAPI as ContractEnvironmentAPI,
   OAuth2AccessAPI as ContractOAuth2AccessAPI,
   ProjectAPI as ContractProjectAPI,
+  ProjectDeletionImpact as ContractProjectDeletionImpact,
   ProjectInsights as ContractProjectInsights,
   ProjectMemberGranularAccessAPI as ContractProjectMemberGranularAccessAPI,
 } from '@intlayer/backend-contract/project';
@@ -103,6 +104,7 @@ import type {
   ProjectAPI,
   ProjectMemberGranularAccessAPI,
 } from '@/types/project.types';
+import type { ProjectDeletionImpact } from '@/types/projectDeletion.types';
 import type { ProjectInsights } from '@/types/projectInsights.types';
 import type { PromoCodeAPI } from '@/types/promoCode.types';
 import type { TagAPI } from '@/types/tag.types';
@@ -133,6 +135,7 @@ export type WireCompatibility = [
     Serialized<ProjectMemberGranularAccessAPI>
   >,
   AssertWire<ContractProjectInsights, Serialized<ProjectInsights>>,
+  AssertWire<ContractProjectDeletionImpact, Serialized<ProjectDeletionImpact>>,
   AssertWire<ContractFlagAPI, Serialized<FlagAPI>>,
   AssertWire<ContractExperimentAPI, Serialized<ExperimentAPI>>,
   AssertWire<

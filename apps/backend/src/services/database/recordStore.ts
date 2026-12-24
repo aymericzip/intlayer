@@ -131,6 +131,22 @@ export const measureProjectTables = (
     .toArray();
 
 /**
+ * Deletes every record of projects, in all their environments, with their
+ * references and unique keys. The storage counters are left to the caller.
+ *
+ * @param projectIds - Projects being deleted.
+ */
+export const deleteProjectRecords = async (
+  projectIds: Types.ObjectId[]
+): Promise<void> => {
+  const filter = { projectId: { $in: projectIds } };
+
+  await getRecordsCollection().deleteMany(filter);
+  await getReferencesCollection().deleteMany(filter);
+  await getUniqueKeysCollection().deleteMany(filter);
+};
+
+/**
  * Named variants of a table in one scope: the variant keys of its records,
  * object variants (`sha256:`) excluded.
  *

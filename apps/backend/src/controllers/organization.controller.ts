@@ -2,6 +2,7 @@ import { logger } from '@logger';
 import { SessionModel } from '@schemas/session.schema';
 import { sendEmail } from '@services/email.service';
 import * as organizationService from '@services/organization.service';
+import { deleteOrganizationData } from '@services/organizationDeletion.service';
 import * as projectService from '@services/project.service';
 import { setActiveSessionContext } from '@services/session.service';
 import * as userService from '@services/user.service';
@@ -825,7 +826,7 @@ export const deleteOrganization = async (
   _request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { organization, session, roles, user } = _request.session || {};
+  const { organization, session, roles } = _request.session || {};
 
   if (!organization) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -882,23 +883,7 @@ export const deleteOrganization = async (
       );
     }
 
-    // Update session to set activeOrganizationId
-    await SessionModel.updateOne(
-      { _id: session.id },
-      {
-        $set: {
-          activeOrganizationId: null,
-          activeProjectId: null,
-        },
-      }
-    );
-
-    if (user) {
-      await userService.updateUserById(user.id, {
-        lastActiveOrganizationId: null,
-        lastActiveProjectId: null,
-      });
-    }
+    await deleteOrganizationData(organization.id);
 
     logger.info(`Organization deleted: ${String(deletedOrganization.id)}`);
 
@@ -968,7 +953,7 @@ export const deleteOrganizationByIdAdmin = async (
   const { organizationId } = request.params;
 
   try {
-    // Skips the checks of `deleteOrganization`: for the Intlayer team only
+    // Deletes any organization: for the Intlayer team only
     assertAdmin(request.session);
 
     const organization =
@@ -985,6 +970,16 @@ export const deleteOrganizationByIdAdmin = async (
       targetOrganizations: [organization],
     });
 
+    const projectCount = await projectService.countProjects({
+      organizationId: organization.id,
+    });
+
+    if (projectCount > 0) {
+      return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECTS_EXIST', {
+        organizationId: organization.id,
+      });
+    }
+
     if (organization.plan?.subscriptionId) {
       await cancelSubscriptionBeforeDeletion(organization.plan.subscriptionId);
     }
@@ -998,6 +993,8 @@ export const deleteOrganizationByIdAdmin = async (
         'ORGANIZATION_NOT_FOUND'
       );
     }
+
+    await deleteOrganizationData(organization.id);
 
     const formattedOrganization = mapOrganizationToAPI(deletedOrganization);
     const responseData = formatResponse<OrganizationAPI>({

@@ -1,29 +1,35 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { logger } from '@logger';
-import { SessionModel } from '@schemas/session.schema';
 import { deleteOrganizationById } from '@services/organization.service';
-import { updateUserById } from '@services/user.service';
+import { deleteOrganizationData } from '@services/organizationDeletion.service';
+import { countProjects, findProjects } from '@services/project.service';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Stripe from 'stripe';
-import { deleteOrganization } from './organization.controller';
+import {
+  deleteOrganization,
+  deleteOrganizationByIdAdmin,
+} from './organization.controller';
 
 vi.mock('@logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-vi.mock('@schemas/session.schema', () => ({
-  SessionModel: { updateOne: vi.fn() },
-}));
+vi.mock('@schemas/session.schema', () => ({ SessionModel: {} }));
 vi.mock('@services/email.service', () => ({ sendEmail: vi.fn() }));
 vi.mock('@services/session.service', () => ({
   setActiveSessionContext: vi.fn(),
 }));
 vi.mock('@services/organization.service', () => ({
   deleteOrganizationById: vi.fn(async (id: string) => ({ id })),
+  getOrganizationById: vi.fn(async (id: string) => ({ id })),
+}));
+vi.mock('@services/organizationDeletion.service', () => ({
+  deleteOrganizationData: vi.fn(),
 }));
 vi.mock('@services/project.service', () => ({
+  countProjects: vi.fn(async () => 0),
   findProjects: vi.fn(async () => []),
 }));
-vi.mock('@services/user.service', () => ({ updateUserById: vi.fn() }));
+vi.mock('@services/user.service', () => ({}));
 
 /** Exercise the controller with an empty organization and an admin session. */
 const requestDeletion = async (subscriptionId?: string) => {
@@ -69,8 +75,9 @@ describe('deleteOrganization', () => {
       expect(deleteOrganizationById).toHaveBeenCalledExactlyOnceWith(
         'organization'
       );
-      expect(SessionModel.updateOne).toHaveBeenCalledOnce();
-      expect(updateUserById).toHaveBeenCalledOnce();
+      expect(deleteOrganizationData).toHaveBeenCalledExactlyOnceWith(
+        'organization'
+      );
       expect(reply.send).toHaveBeenCalledWith(
         expect.objectContaining({ success: true })
       );
@@ -90,7 +97,7 @@ describe('deleteOrganization', () => {
       const reply = await requestDeletion('sub_missing');
 
       expect(deleteOrganizationById).not.toHaveBeenCalled();
-      expect(SessionModel.updateOne).not.toHaveBeenCalled();
+      expect(deleteOrganizationData).not.toHaveBeenCalled();
       expect(reply.send).toHaveBeenCalledWith(
         expect.objectContaining({ success: false })
       );
@@ -117,4 +124,35 @@ describe('deleteOrganization', () => {
       );
     }
   );
+
+  it('refuses while the organization has projects', async () => {
+    (findProjects as ReturnType<typeof vi.fn>).mockResolvedValueOnce([{}]);
+
+    const reply = await requestDeletion();
+
+    expect(deleteOrganizationById).not.toHaveBeenCalled();
+    expect(reply.send).toHaveBeenCalledWith(
+      expect.objectContaining({ success: false })
+    );
+  });
+});
+
+describe('deleteOrganizationByIdAdmin', () => {
+  it('refuses while the organization has projects', async () => {
+    (countProjects as ReturnType<typeof vi.fn>).mockResolvedValueOnce(1);
+    const reply = { code: vi.fn().mockReturnThis(), send: vi.fn() };
+
+    await deleteOrganizationByIdAdmin(
+      {
+        params: { organizationId: 'organization' },
+        session: { roles: ['admin'] },
+      } as unknown as Parameters<typeof deleteOrganizationByIdAdmin>[0],
+      reply as unknown as FastifyReply
+    );
+
+    expect(deleteOrganizationById).not.toHaveBeenCalled();
+    expect(reply.send).toHaveBeenCalledWith(
+      expect.objectContaining({ success: false })
+    );
+  });
 });

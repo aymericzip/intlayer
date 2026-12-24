@@ -19,6 +19,7 @@ vi.mock('intlayer', () => ({
 vi.mock('react-intlayer', () => ({
   useIntlayer: () => ({
     close: { value: 'Close' },
+    label: { value: 'Copy content' },
     cancel: Object.assign(['Cancel'], { value: 'Cancel' }),
     hold: 'Hold',
     release: 'Release',
@@ -175,6 +176,22 @@ describe('ConfirmModal', () => {
     fireEvent.change(input, { target: { value: 'blogPost' } });
     fireEvent.submit(form);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  test('copies the expected text without confirming', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    const { onConfirm } = renderModal({
+      typedConfirmations: [{ expected: 'blogPost', label: 'Type' }],
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy content' }));
+    });
+
+    expect(writeText).toHaveBeenCalledWith('blogPost');
+    expect(onConfirm).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   test('holds Enter from the field once the expected text is typed', () => {

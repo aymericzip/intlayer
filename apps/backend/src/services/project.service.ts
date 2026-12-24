@@ -143,20 +143,3 @@ export const updateProjectById = async (
 
   return await getProjectById(projectId);
 };
-
-/**
- * Deletes a project from the database by its ID.
- * @param projectId - The ID of the project to delete.
- * @returns The result of the deletion operation.
- */
-export const deleteProjectById = async (
-  projectId: string | Types.ObjectId
-): Promise<ProjectDocument> => {
-  const project = await ProjectModel.findByIdAndDelete(projectId);
-
-  if (!project) {
-    throw new GenericError('PROJECT_NOT_DEFINED', { projectId });
-  }
-
-  return project;
-};

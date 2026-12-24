@@ -1,7 +1,5 @@
 import { logger } from '@logger';
 import { AccountModel } from '@schemas/account.schema';
-import { AssetModel } from '@schemas/asset.schema';
-import { DictionaryModel } from '@schemas/dictionary.schema';
 import { DiscussionModel } from '@schemas/discussion.schema';
 import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
@@ -9,6 +7,7 @@ import { SessionModel } from '@schemas/session.schema';
 import { TagModel } from '@schemas/tag.schema';
 import { UserModel } from '@schemas/user.schema';
 import { createDemoDictionaries } from '@services/dictionary.service';
+import { deleteProjectsAndData } from '@services/projectDeletion.service';
 import { createUser, getUserByEmail } from '@services/user.service';
 import { getAuthSingleton } from '@utils/auth/getAuth';
 import { hashPassword } from 'better-auth/crypto';
@@ -178,9 +177,9 @@ const ensureDemoResources = async (): Promise<DemoResources> => {
 
 /**
  * Wipes everything visitors did with the shared demo account: the
- * organizations it created (with their projects, dictionaries, tags,
- * discussions and assets), its own discussions, its membership in any other
- * organization or project, and its sessions.
+ * organizations it created (with their projects and all their data), its own
+ * discussions, its membership in any other organization or project, and its
+ * sessions.
  *
  * The demo organization belongs to the demo admin, which nobody signs in as:
  * it is kept with its example projects, their content and their access keys.
@@ -216,21 +215,18 @@ const wipeDemoResources = async (): Promise<void> => {
     (project) => new Types.ObjectId(String(project._id))
   );
 
-  const visitorResourcesFilter = [
-    { organizationId: { $in: visitorOrganizationIds } },
-    { projectId: { $in: visitorProjectIds } },
-  ];
+  await deleteProjectsAndData(visitorProjectIds);
 
   await Promise.all([
-    DictionaryModel.deleteMany({ projectIds: { $in: visitorProjectIds } }),
-    TagModel.deleteMany({ $or: visitorResourcesFilter }),
+    TagModel.deleteMany({ organizationId: { $in: visitorOrganizationIds } }),
     DiscussionModel.deleteMany({
-      $or: [...visitorResourcesFilter, { userId: demoUserId }],
+      $or: [
+        { organizationId: { $in: visitorOrganizationIds } },
+        { userId: demoUserId },
+      ],
     }),
-    AssetModel.deleteMany({ projectId: { $in: visitorProjectIds } }),
   ]);
 
-  await ProjectModel.deleteMany({ _id: { $in: visitorProjectIds } });
   await OrganizationModel.deleteMany({ _id: { $in: visitorOrganizationIds } });
 
   // Organizations and projects of other users only lose the demo user. The
