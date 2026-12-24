@@ -25,6 +25,12 @@ export interface HideShowProps {
   /** Reveal duration in ms before auto-hiding. Default: 10000 (10s) */
   revealDurationMs?: number;
 
+  /**
+   * Keeps the text on one scrollable line, so revealing it never moves the
+   * layout. Default: false
+   */
+  isSingleLine?: boolean;
+
   /** Copy error callback */
   onCopyError?: (error: Error) => void;
 }
@@ -39,6 +45,7 @@ export const HideShow: FC<HideShowProps> = ({
   visiblePrefixChars = 6,
   maskChar = '•',
   revealDurationMs = 10000,
+  isSingleLine = false,
 }) => {
   const [isRevealed, setIsRevealed] = useState(false);
   const hideTimerRef = useRef<number | null>(null);
@@ -100,7 +107,14 @@ export const HideShow: FC<HideShowProps> = ({
       role="button"
       tabIndex={0}
     >
-      <span className="min-w-0 break-all">
+      <span
+        className={cn(
+          'min-w-0',
+          isSingleLine
+            ? '[scrollbar-width:none] overflow-x-auto text-ellipsis whitespace-nowrap'
+            : 'break-all'
+        )}
+      >
         {isRevealed ? text : maskedText}
       </span>
       <IconComponent className="ms-1 ms-auto size-4 min-w-4 shrink-0" />

@@ -7,7 +7,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
-import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { CopyButton } from '@intlayer/design-system/copy-button';
 import { HideShow } from '@intlayer/design-system/hide-show';
 import { Modal } from '@intlayer/design-system/modal';
 import { Plus, RefreshCcw, Trash } from 'lucide-react';
@@ -18,6 +18,19 @@ import { EmptyState } from '#components/EmptyState/EmptyState';
 import { SettingsDetail, SettingsHeader } from '../../SettingsSectionLayout';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { AccessKeyGrants } from './AccessKeyGrants';
+
+/** Masked credential on one line, with its reveal and copy icons at the end. */
+const AccessKeyCredential: FC<{ text: string }> = ({ text }) => (
+  <div className="flex items-center gap-1">
+    <HideShow
+      text={text}
+      visiblePrefixChars={6}
+      isSingleLine
+      className="min-w-0 flex-1 hover:bg-transparent"
+    />
+    <CopyButton content={text} />
+  </div>
+);
 
 const AccessKeyItem: FC<{
   value: OAuth2AccessAPI;
@@ -120,29 +133,14 @@ const AccessKeyItem: FC<{
         </div>
 
         <dl className="divide-y divide-neutral/20 border-t border-neutral/20">
-          <SettingsDetail
-            label={
-              <CopyToClipboard text={accessKey.clientId}>
-                {labels.clientId}
-              </CopyToClipboard>
-            }
-          >
-            <HideShow text={accessKey.clientId} visiblePrefixChars={6} />
+          <SettingsDetail label={labels.clientId}>
+            <AccessKeyCredential text={accessKey.clientId} />
           </SettingsDetail>
-          <SettingsDetail
-            label={
-              <CopyToClipboard
-                text={accessKey.clientSecret}
-                disable={isSecretMasked}
-              >
-                {labels.clientSecret}
-              </CopyToClipboard>
-            }
-          >
+          <SettingsDetail label={labels.clientSecret}>
             {isSecretMasked ? (
               accessKey.clientSecret
             ) : (
-              <HideShow text={accessKey.clientSecret} visiblePrefixChars={6} />
+              <AccessKeyCredential text={accessKey.clientSecret} />
             )}
           </SettingsDetail>
           <SettingsDetail label={rights.title}>
