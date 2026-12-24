@@ -106,6 +106,19 @@ describe('refreshApplicationCapture', () => {
     ).resolves.toEqual({ framework: 'nextjs' });
   });
 
+  it('replaces the stored framework when the URL changed', async () => {
+    await expect(
+      refreshApplicationCapture({
+        projectId,
+        applicationUrl,
+        previousProject: {
+          ...storedProject,
+          configuration: { editor: { applicationURL: 'http://1.1.1.1/' } },
+        },
+      })
+    ).resolves.toMatchObject({ framework: 'nextjs' });
+  });
+
   it('opens nothing when the capture is up to date', async () => {
     await refreshApplicationCapture({
       projectId,

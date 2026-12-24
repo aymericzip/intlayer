@@ -63,7 +63,7 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
           className="min-h-8 max-w-56 gap-1.5 rounded-lg! px-2! py-1! text-sm font-medium"
         >
           <span className="flex min-w-0 items-center gap-2">
-            <ProjectLogo project={project} size="sm" isColored />
+            <ProjectLogo project={project} size="sm" />
             <span className="truncate">{project.name}</span>
           </span>
         </DropDown.Trigger>
@@ -74,7 +74,7 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
             items={listedProjects.map((listedProject) => ({
               id: String(listedProject.id),
               name: listedProject.name,
-              icon: <ProjectLogo project={listedProject} isColored />,
+              icon: <ProjectLogo project={listedProject} />,
             }))}
             selectedId={String(project.id)}
             pendingId={
