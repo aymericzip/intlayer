@@ -86,6 +86,14 @@ describe('pushDictionaries', () => {
     expect(triggerAll).not.toHaveBeenCalled();
   });
 
+  it('clears a stored field sent as null, once', async () => {
+    const cleared = { id: 'home-id', key: 'home', content, variant: null };
+    expect((await push([cleared])).upToDateDictionaries).toHaveLength(1);
+
+    getDictionaryById.mockResolvedValue({ ...storedDictionary, variant: 'a' });
+    expect((await push([cleared])).updatedDictionaries).toHaveLength(1);
+  });
+
   it('updates a dictionary whose sent field changed', async () => {
     const result = await push([
       { id: 'home-id', key: 'home', content, title: 'Welcome' },

@@ -276,8 +276,16 @@ const pickDictionaryFields = (
     )
   );
 
+/** Optional fields a client removes by sending `null`. */
+const CLEARABLE_FIELDS = [
+  'variant',
+  'item',
+  'importMode',
+] as const satisfies (keyof Dictionary)[];
+
 /**
- * Updates an existing dictionary in the database by its ID.
+ * Updates an existing dictionary in the database by its ID. The clearable
+ * fields sent as `null` are removed: filters read whether they exist.
  * @param dictionaryId - The ID of the dictionary to update.
  * @param dictionary - The updated dictionary data.
  * @returns The updated dictionary.
@@ -300,9 +308,23 @@ export const updateDictionaryById = async (
     });
   }
 
+  const clearedFields = CLEARABLE_FIELDS.filter(
+    (field) => dictionaryToUpdate[field] === null
+  );
+  const fieldsToSet = Object.fromEntries(
+    Object.entries(dictionaryToUpdate).filter(
+      ([field]) => !(clearedFields as string[]).includes(field)
+    )
+  );
+
   const result = await DictionaryModel.updateOne(
     { _id: dictionaryId },
-    { $set: dictionaryToUpdate }
+    {
+      $set: fieldsToSet,
+      ...(clearedFields.length > 0 && {
+        $unset: Object.fromEntries(clearedFields.map((field) => [field, ''])),
+      }),
+    }
   );
 
   if (result.matchedCount === 0) {

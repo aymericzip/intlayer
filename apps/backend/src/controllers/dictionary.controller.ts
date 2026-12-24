@@ -780,7 +780,11 @@ export const pushDictionaries = async (
       const isSameMetadata = PUSHED_METADATA_FIELDS.every(
         (field) =>
           dictionaryDataEl[field] === undefined ||
-          isDeepStrictEqual(remoteDictionary[field], dictionaryDataEl[field])
+          // `null` clears the field: already the case when it is not stored
+          isDeepStrictEqual(
+            remoteDictionary[field] ?? null,
+            dictionaryDataEl[field]
+          )
       );
 
       if (isSameContent && isSameMetadata) {

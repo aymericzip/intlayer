@@ -47,6 +47,28 @@ describe('updateDictionaryById', () => {
       { $set: { title: 'Home' } }
     );
   });
+
+  it('removes the clearable fields sent as null', async () => {
+    mockAggregation();
+    const updateOne = vi
+      .spyOn(DictionaryModel, 'updateOne')
+      .mockResolvedValue({ matchedCount: 1 } as never);
+
+    await updateDictionaryById(dictionaryId, {
+      title: 'Home',
+      environmentId: null,
+      variant: null,
+      importMode: null,
+    } as unknown as Partial<Dictionary>);
+
+    expect(updateOne).toHaveBeenCalledExactlyOnceWith(
+      { _id: dictionaryId },
+      {
+        $set: { title: 'Home', environmentId: null },
+        $unset: { variant: '', importMode: '' },
+      }
+    );
+  });
 });
 
 describe('getDictionariesByTags', () => {
