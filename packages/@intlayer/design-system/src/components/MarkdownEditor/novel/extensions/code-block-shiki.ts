@@ -54,10 +54,12 @@ const renderDecorations = ({
   const loadedLangs = highlighter.getLoadedLanguages();
   const loadedThemes = highlighter.getLoadedThemes();
 
+  // The highlighter comes before its themes, and cannot colour without one
+  const [fallbackTheme] = loadedThemes;
+  if (!fallbackTheme) return DecorationSet.empty;
+
   const resolveTheme = (themeName: string) =>
-    loadedThemes.includes(themeName)
-      ? themeName
-      : (loadedThemes[0] ?? 'github-light');
+    loadedThemes.includes(themeName) ? themeName : fallbackTheme;
 
   findChildren(doc, (node) => node.type.name === name).forEach((block) => {
     let from = block.pos + 1;
