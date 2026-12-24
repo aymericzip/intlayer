@@ -1,3 +1,4 @@
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -29,7 +30,7 @@ export const MetricTabs: FC<MetricTabsProps> = ({
   label,
   isLarge = false,
 }) => (
-  <div className="overflow-x-auto">
+  <ScrollFade orientation="horizontal">
     <TabSelector
       aria-label={label}
       selectedChoice={selectedMetricId}
@@ -67,5 +68,5 @@ export const MetricTabs: FC<MetricTabsProps> = ({
         </button>
       ))}
     />
-  </div>
+  </ScrollFade>
 );
