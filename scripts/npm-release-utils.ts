@@ -203,6 +203,35 @@ export const canStageVersion = async (
 };
 
 /**
+ * Tells whether npm knows the package but not this version. Registry errors and
+ * packages never published (their first upload is manual) do not count.
+ */
+export const isVersionMissing = async (
+  { name, version }: PackageVersion,
+  { registryUrl = getRegistryUrl(), fetchRequest = fetch }: RegistryOptions = {}
+): Promise<boolean> => {
+  /** Requests a registry path and returns only its status. */
+  const getStatus = async (path: string): Promise<number> => {
+    const response = await fetchRequest(`${registryUrl}/${path}`, {
+      headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+      signal: AbortSignal.timeout(30_000),
+    });
+    await response.body?.cancel();
+    return response.status;
+  };
+
+  try {
+    const encodedName = encodeURIComponent(name);
+    return (
+      (await getStatus(`${encodedName}/${version}`)) === 404 &&
+      (await getStatus(`-/package/${encodedName}/dist-tags`)) === 200
+    );
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Metadata alone is insufficient: installers also need the tarball to be available.
  * @param {PackageVersion} packageVersion
  * @param {{ registryUrl?: string; fetchRequest?: typeof fetch }} options

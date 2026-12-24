@@ -16,6 +16,10 @@ on:
         description: Skip the build while still reporting it as skipped
         type: boolean
         default: false
+      skip-tests:
+        description: Only build, without lint nor tests
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +38,7 @@ jobs:
           node-version: lts/*
       - uses: ./.github/actions/install-workspaces
       - name: 📝 Lint
+        if: ${{ !inputs.skip-tests }}
         run: bun lint
       - name: Check formatting of pull request changes
         if: github.event_name == 'pull_request'
@@ -43,8 +48,10 @@ jobs:
       - name: 🏗️ Build workspaces
         run: bun run build:ci
       - name: 🧪 Test packages
+        if: ${{ !inputs.skip-tests }}
         run: bun run test
       - name: 🧪 Test npm release workflow
+        if: ${{ !inputs.skip-tests }}
         run: |
           bun check -p scripts/tsconfig.json
           bun test scripts/npm-release.test.ts scripts/check-version-alignment.test.ts scripts/check-extension-releases.test.ts scripts/deploy-template-apps.test.ts

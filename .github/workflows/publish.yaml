@@ -73,6 +73,13 @@
 # Their browser-facing VITE_* URLs keep the localhost defaults, so they are
 # reached on http://localhost:3000 (docs/docs/en/self_hosting.md).
 #
+# Every push to main compares the version with npm, not only with the previous
+# push: when a release failed, the next push publishes it.
+#
+# Pre-releases are published as soon as they build. Lint, tests and examples
+# still run next to the publication (`check-prerelease`,
+# `test-examples-prerelease`) and turn the run red without holding it back.
+#
 # Pre-release versions (9.6.0-canary.1) only publish the npm packages: the
 # crate, extensions, Tauri app, self-host images, Chinese website and template
 # apps wait for the stable version. The Tauri app and the self-host images can
@@ -80,18 +87,16 @@
 #
 # Release targets are plain jobs, not reusable workflows: GitHub never resolves
 # the jobs of a skipped reusable-workflow call and draws them as "Waiting for
-# pending jobs" forever. `validate` is the only reusable call left: it is
-# always called and skips from the inside.
+# pending jobs" forever. `validate` and `check-prerelease` are the only reusable
+# calls left: they are always called and skip from the inside.
 
 name: 📦 Build, test and release
 
 on:
   push:
+    # No `paths` filter: the fix of a failed release can touch any file.
     branches: [main]
     tags: ['v*']
-    paths:
-      - package.json
-      - 'apps/website/**'
   workflow_dispatch:
     inputs:
       target:
@@ -133,8 +138,13 @@ jobs:
   targets:
     if: github.repository_owner == 'aymericzip'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # find the previous run, to diff the website against it
     outputs:
       version: ${{ steps.check.outputs.version }}
+      # npm release of a pre-release version: published without waiting for tests.
+      prerelease: ${{ steps.release.outputs.npm == 'true' && contains(steps.check.outputs.version, '-') }}
       version-release: ${{ steps.release.outputs.full }}
       npm: ${{ steps.release.outputs.npm }}
       crate: ${{ steps.release.outputs.crate }}
@@ -152,15 +162,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 🔎 Check version change
+      - name: 🥡 Setup bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      # `changed`: the version has to be released, because this push bumps it
+      # (`bumped`) or because npm still misses it after a failed release.
+      - name: 🔎 Check version to release
         id: check
-        run: bash .github/scripts/check-version-change.sh
+        run: |
+          npm install --prefix "$RUNNER_TEMP/release-tools" --no-audit --no-fund "turbo@$(jq -er '.devDependencies.turbo' package.json)"
+          RELEASE_TURBO_PATH="$RUNNER_TEMP/release-tools/node_modules/.bin/turbo" bash .github/scripts/check-version-change.sh
         env:
           EVENT_NAME: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
           BEFORE_SHA: ${{ github.event.before }}
 
-      # A version bump on main releases every target, or only npm for a
+      # A version to release on main releases every target, or only npm for a
       # pre-release; a manual run releases its own, `all` covering the targets
       # that skip what is already out.
       - name: 🎯 Resolve release targets
@@ -192,40 +211,52 @@ jobs:
             echo "$target=$selected" | tee -a "$GITHUB_OUTPUT"
           done
 
-      - name: 🥡 Setup bun for release validation
-        if: steps.check.outputs.changed == 'true'
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.5.0
-
       - name: 🔎 Check release version alignment
         if: steps.check.outputs.changed == 'true'
         run: bun scripts/check-version-alignment.ts
 
       # Every version bump edits apps/website/package.json: a pre-release bump
       # must not redeploy the website.
+      #
+      # The queue only keeps the newest waiting run: diff from the last run that
+      # was not replaced there, so the website changes of dropped runs count.
       - name: Check website changes in the push
         id: website
-        if: github.event_name == 'push' && github.ref_type == 'branch' && !(steps.check.outputs.changed == 'true' && contains(steps.check.outputs.version, '-'))
+        if: github.event_name == 'push' && github.ref_type == 'branch' && !(steps.check.outputs.bumped == 'true' && contains(steps.check.outputs.version, '-'))
         env:
           BEFORE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then BEFORE_SHA=$(git hash-object -t tree /dev/null); fi
-          changed_files=$(git diff --name-only "$BEFORE_SHA" HEAD -- apps/website)
+          base_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yaml/runs?branch=$GITHUB_REF_NAME&event=push&status=completed&per_page=50" \
+            --jq '[.workflow_runs[] | select(.conclusion != "cancelled")][0].head_sha // empty') || base_sha=
+          if ! git merge-base --is-ancestor "${base_sha:-missing}" HEAD 2>/dev/null; then base_sha=$BEFORE_SHA; fi
+          if [[ "$base_sha" =~ ^0+$ ]]; then base_sha=$(git hash-object -t tree /dev/null); fi
+          changed_files=$(git diff --name-only "$base_sha" HEAD -- apps/website)
           if [[ -n "$changed_files" ]]; then
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
 
   # Every job needing `validate` is gated on `targets` outputs that imply
   # `validate == 'true'`, so a skipped build never lets a release through
-  # untested.
+  # untested. Pre-releases are the exception: only built here, they are tested by
+  # `check-prerelease`.
   validate:
     needs: targets
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/build_and_test.yaml
     with:
       skip: ${{ needs.targets.outputs.validate != 'true' }}
+      skip-tests: ${{ needs.targets.outputs.prerelease == 'true' }}
       build-context: ${{ (needs.targets.outputs.version-release == 'true' || inputs.target == 'all') && 'release' || inputs.target == 'selfhost' && 'none' || inputs.target || github.ref_type == 'tag' && 'tauri' || 'china' }}
+
+  # Informative for the npm pre-release, which does not wait for it. The website
+  # does.
+  check-prerelease:
+    needs: targets
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/build_and_test.yaml
+    with:
+      skip: ${{ needs.targets.outputs.prerelease != 'true' }}
 
   check-npm:
     needs: targets
@@ -307,9 +338,30 @@ jobs:
   # Runs next to `build-packages`, on the same tested outputs, and holds the npm
   # release back: an example that no longer builds or answers blocks `publish`.
   test-examples:
-    needs: [validate, check-npm]
-    if: inputs.dry-run || needs.check-npm.outputs.needed == 'true'
+    needs: [targets, validate, check-npm]
+    if: needs.targets.outputs.prerelease != 'true' && (inputs.dry-run || needs.check-npm.outputs.needed == 'true')
     name: 🧩 Test examples (${{ matrix.os }}, ${{ matrix.shard }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        shard: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@v4
+
+      - name: 🧪 Build, start and request the examples
+        uses: ./.github/actions/test-examples
+        with:
+          shard: ${{ matrix.shard }}
+
+  # Same tests for a pre-release, as information: `publish` does not need it.
+  test-examples-prerelease:
+    needs: [targets, validate, check-npm]
+    if: needs.targets.outputs.prerelease == 'true' && (inputs.dry-run || needs.check-npm.outputs.needed == 'true')
+    name: 🧩 Test pre-release examples (${{ matrix.os }}, ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -330,8 +382,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    needs: [build-packages, test-examples]
-    if: ${{ !cancelled() && needs.build-packages.result == 'success' && needs.test-examples.result == 'success' }}
+    needs: [targets, build-packages, test-examples]
+    if: ${{ !cancelled() && needs.build-packages.result == 'success' && (needs.test-examples.result == 'success' || needs.targets.outputs.prerelease == 'true') }}
     name: 📦 Publish to npm
     runs-on: ubuntu-latest
     environment: npm
@@ -508,8 +560,8 @@ jobs:
         run: cargo publish --allow-dirty ${{ inputs.dry-run && '--dry-run' || '' }}
 
   china:
-    needs: [targets, validate]
-    if: needs.targets.outputs.china == 'true'
+    needs: [targets, validate, check-prerelease]
+    if: ${{ !cancelled() && needs.targets.outputs.china == 'true' && needs.validate.result == 'success' && (needs.check-prerelease.result == 'success' || needs.targets.outputs.prerelease != 'true') }}
     name: 🇨🇳 Deploy Chinese website
     runs-on: ubuntu-latest
     # Push and manual `china` runs sit in different release groups: queue their
@@ -1229,6 +1281,7 @@ jobs:
         check-npm,
         build-packages,
         test-examples,
+        test-examples-prerelease,
         publish,
         promote,
         china,

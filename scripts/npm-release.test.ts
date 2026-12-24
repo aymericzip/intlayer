@@ -17,6 +17,7 @@ import {
   getDistTagFromVersion,
   getUploadDistTagFromVersion,
   isPublished,
+  isVersionMissing,
   mapConcurrent,
   readReleaseManifest,
   rootDirectory,
@@ -123,6 +124,25 @@ describe('npm release validation', () => {
         }
       )
     ).toBe(false);
+  });
+
+  test.each([
+    ['a version npm does not have', 404, 200, true],
+    ['a published version', 200, 200, false],
+    ['a package never published', 404, 404, false],
+    ['a registry error', 503, 200, false],
+  ])('detects %s', async (_label, versionStatus, distTagsStatus, isMissing) => {
+    const fetchRequest = async (url: string) =>
+      new Response(null, {
+        status: url.endsWith('/dist-tags') ? distTagsStatus : versionStatus,
+      });
+
+    expect(
+      await isVersionMissing(
+        { name: '@intlayer/example', version },
+        { fetchRequest }
+      )
+    ).toBe(isMissing);
   });
 
   test('bounds concurrency and preserves result order', async () => {

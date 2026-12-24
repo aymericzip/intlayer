@@ -39,9 +39,11 @@ echo "Current version:  '$CURR_VERSION'"
 if [ -n "$CURR_VERSION" ] && [ "$PREV_VERSION" != "$CURR_VERSION" ]; then
   echo "Version changed from '$PREV_VERSION' to '$CURR_VERSION'. Triggering workflow."
   echo "changed=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+  echo "bumped=true" >> "${GITHUB_OUTPUT:-/dev/null}"
   echo "version=$CURR_VERSION" >> "${GITHUB_OUTPUT:-/dev/null}"
 else
-  echo "Version has not changed. Skipping workflow."
-  echo "changed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+  # An earlier push may have bumped the version without managing to publish it.
+  echo "Version has not changed. Checking that npm serves it."
+  bun scripts/check-pending-release.ts
   echo "version=$CURR_VERSION" >> "${GITHUB_OUTPUT:-/dev/null}"
 fi
