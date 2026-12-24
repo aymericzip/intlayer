@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/use-intl",
-  "version": "10.0.0-canary.0",
+  "version": "10.0.0-canary.1",
   "private": false,
   "description": "use-intl API adapter for intlayer — useTranslations, useLocale, useFormatter, IntlProvider, createTranslator backed by react-intlayer",
   "keywords": [

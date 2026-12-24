@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/cli",
-  "version": "10.0.0-canary.0",
+  "version": "10.0.0-canary.1",
   "private": false,
   "description": "Intlayer command-line interface: build, audit, fill, push and pull dictionaries. Also bundled with the intlayer package.",
   "keywords": [
