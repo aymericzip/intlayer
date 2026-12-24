@@ -70,6 +70,7 @@ See [Manage your account](https://github.com/aymericzip/intlayer/blob/main/docs/
 | Create, migrate or delete an environment      | [/projects#general](https://studio.intlayer.org/projects#general)             |
 | Use my own AI key, turn on auto-fill          | [/projects#ai](https://studio.intlayer.org/projects#ai)                       |
 | Connect a Git repository, CI or webhooks      | [/projects#repository](https://studio.intlayer.org/projects#repository)       |
+| See AI usage per day, and storage             | [/projects#usage](https://studio.intlayer.org/projects#usage)                 |
 | Delete a project                              | [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone)     |
 
 See [Manage projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md) and [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md).
@@ -82,7 +83,6 @@ See [Manage projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 | Invite or remove a member, change a role | [/organization#members](https://studio.intlayer.org/organization#members)         |
 | Change plan, see invoices                | [/organization#plan](https://studio.intlayer.org/organization#plan)               |
 | See AI credits and storage               | [/organization#plan](https://studio.intlayer.org/organization#plan)               |
-| See AI usage day by day                  | [/ai-usage](https://studio.intlayer.org/ai-usage)                                 |
 | Set up SSO                               | [/organization#security](https://studio.intlayer.org/organization#security)       |
 | Send emails from my own provider         | [/organization#email](https://studio.intlayer.org/organization#email)             |
 | Delete the organization                  | [/organization#danger-zone](https://studio.intlayer.org/organization#danger-zone) |

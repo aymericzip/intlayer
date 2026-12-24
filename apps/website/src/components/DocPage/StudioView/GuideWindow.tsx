@@ -55,6 +55,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { PlanPage } from './pages/PlanPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RepositoryPage } from './pages/RepositoryPage';
+import { UsagePage } from './pages/UsagePage';
 import { ORGANIZATION_MEMBERS } from './sampleMembers';
 import {
   getDisplayedUrl,
@@ -73,6 +74,7 @@ const SECTION_ICONS: Record<ProjectSection | OrganizationSection, LucideIcon> =
     configuration: SlidersHorizontal,
     ai: Sparkles,
     repository: GitBranch,
+    usage: BarChart3,
     plan: CreditCard,
     'danger-zone': TriangleAlert,
   };
@@ -246,6 +248,7 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
       configuration: sections.configuration,
       ai: sections.ai,
       repository: sections.repository,
+      usage: sections.usage,
       plan: sections.plan,
       'danger-zone': sections.dangerZone,
     };
@@ -273,6 +276,7 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
     'projects#configuration': () => <ConfigurationPage />,
     'projects#ai': () => <AutoFillPage />,
     'projects#repository': () => <RepositoryPage />,
+    'projects#usage': () => <UsagePage />,
     'projects#danger-zone': () => (
       <DangerZone
         title={sections.dangerZone.value}

@@ -2,6 +2,8 @@ import { useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { AIUsageReport } from '#components/AICredits/AIUsageReport';
+import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
   DangerZoneCard,
   isSettingsAdmin,
@@ -21,6 +23,7 @@ import { ProjectBanner } from './ProjectBanner';
 import { ProjectDetailsSkeleton } from './ProjectDetailsSkeleton';
 import { ProjectEditionForm } from './ProjectEditionForm';
 import { ProjectList, ProjectListSkeleton } from './ProjectList';
+import { ProjectStorage } from './ProjectStorage';
 import { RepositoryLink } from './RepositoryLink';
 
 export const ProjectFormContent: FC = () => {
@@ -85,6 +88,15 @@ export const ProjectFormContent: FC = () => {
           <SettingsCard>
             <BuildSettings />
           </SettingsCard>
+        </>
+      ),
+      usage: (
+        <>
+          <SettingsCard>
+            <AIUsageReport />
+          </SettingsCard>
+          {/* Self-hosted instances have no storage limit */}
+          {!IS_SELF_HOSTED && <ProjectStorage projectId={project.id} />}
         </>
       ),
       'danger-zone': (

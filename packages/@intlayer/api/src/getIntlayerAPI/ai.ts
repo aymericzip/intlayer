@@ -22,6 +22,8 @@ import type {
   GetAICreditUsageParams,
   GetAICreditUsageResult,
   GetAIStatsResult,
+  GetAIUsageParams,
+  GetAIUsageResult,
   GetDiscussionsParams,
   GetDiscussionsResult,
   TranslateJSONBody,
@@ -115,6 +117,7 @@ const aiEndpoints = {
   getAIStats: { method: 'GET', path: '/stats' },
   getAICredits: { method: 'GET', path: '/credits' },
   getAICreditUsage: { method: 'GET', path: '/credits/usage' },
+  getAIUsage: { method: 'GET', path: '/usage' },
 } as const satisfies RouteEndpoints<AIRoutes>;
 
 export const getAiAPI = (
@@ -477,6 +480,24 @@ export const getAiAPI = (
       }
     );
 
+  /**
+   * Retrieves the AI usage of the selected project, or of its organization,
+   * per day, feature, model, access key and member.
+   */
+  const getAIUsage = async (
+    params?: GetAIUsageParams,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetAIUsageResult>(
+      buildRouteURL(backendURL, aiGroup, aiEndpoints.getAIUsage),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: aiEndpoints.getAIUsage.method,
+        params,
+      }
+    );
+
   return {
     customQuery,
     translateJSON,
@@ -491,6 +512,7 @@ export const getAiAPI = (
     getAIStats,
     getAICredits,
     getAICreditUsage,
+    getAIUsage,
   };
 };
 

@@ -17,6 +17,7 @@ export const aiCreditUsageSchema = new Schema<AICreditUsageSchema>(
     },
     projectId: { type: Schema.Types.ObjectId, ref: 'Project' },
     userId: { type: Schema.Types.ObjectId, ref: 'User' },
+    accessKeyId: { type: String },
     feature: { type: String, enum: AI_CREDIT_FEATURES, required: true },
     tokens: { type: Number, required: true, min: 0 },
     provider: { type: String },
@@ -28,6 +29,7 @@ export const aiCreditUsageSchema = new Schema<AICreditUsageSchema>(
 );
 
 aiCreditUsageSchema.index({ organizationId: 1, createdAt: -1 });
+aiCreditUsageSchema.index({ projectId: 1, createdAt: -1 });
 aiCreditUsageSchema.index(
   { createdAt: 1 },
   { expireAfterSeconds: AI_CREDIT_USAGE_RETENTION_SECONDS }

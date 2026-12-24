@@ -53,6 +53,7 @@ export const translateDictionaries = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'translation',
       aiOptionSources: [await getProjectAIOptions(project)],
     });
@@ -131,6 +132,7 @@ export const translateDictionaries = async (
       dictionaryTargets,
       projectId: String(project.id),
       userId: String(user.id),
+      accessKeyId: request.session?.accessKeyId,
       mode,
     });
 

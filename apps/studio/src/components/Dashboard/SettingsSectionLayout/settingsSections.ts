@@ -5,6 +5,7 @@ type SettingsSectionLabelKey =
   | 'configuration'
   | 'ai'
   | 'repository'
+  | 'usage'
   | 'plan'
   | 'security'
   | 'email'
@@ -47,6 +48,7 @@ export const SETTINGS_SECTIONS = {
     },
     { id: 'ai', labelKey: 'ai', icon: 'Sparkles' },
     { id: 'repository', labelKey: 'repository', icon: 'GitBranch' },
+    { id: 'usage', labelKey: 'usage', icon: 'BarChart3' },
     DANGER_ZONE_SECTION,
   ],
   organization: [

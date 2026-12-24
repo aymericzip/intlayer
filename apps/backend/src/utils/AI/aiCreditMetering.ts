@@ -17,6 +17,8 @@ export type AICreditMeter = {
   organizationId: string;
   projectId?: string;
   userId?: string;
+  /** Public id (`clientId`) of the access key that made the call. */
+  accessKeyId?: string;
   feature: AICreditFeature;
   /** `true` when the call runs on Intlayer's key and draws from the credits. */
   isBilled: boolean;
@@ -28,6 +30,8 @@ export type ResolveAICreditMeterParams = {
   organization?: IdentifiedEntity;
   project?: (IdentifiedEntity & { organizationId?: unknown }) | null;
   user?: IdentifiedEntity;
+  /** `accessKeyId` of the session, set when an access key made the call. */
+  accessKeyId?: string;
   feature: AICreditFeature;
   /** AI option sources, lowest precedence first (as passed to `getAIConfig`). */
   aiOptionSources: readonly (AIOptions | undefined)[];
@@ -56,6 +60,7 @@ export const resolveAICreditMeter = ({
   organization,
   project,
   user,
+  accessKeyId,
   feature,
   aiOptionSources,
 }: ResolveAICreditMeterParams): AICreditMeter | null => {
@@ -66,6 +71,7 @@ export const resolveAICreditMeter = ({
     organizationId: String(organizationId),
     projectId: project?.id ? String(project.id) : undefined,
     userId: user?.id ? String(user.id) : undefined,
+    accessKeyId,
     feature,
     isBilled: !isSelfHosted() && isUsingPlatformAIKey(aiOptionSources),
   };

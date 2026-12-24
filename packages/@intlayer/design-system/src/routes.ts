@@ -79,7 +79,6 @@ export const App_Dashboard_IDE_Path = '/ide' as const;
 export const App_Dashboard_Scanner_Path = '/scanner' as const;
 export const App_Dashboard_Assets_Path = '/assets' as const;
 export const App_Dashboard_Analytics_Path = '/analytics' as const;
-export const App_Dashboard_AI_Usage_Path = '/ai-usage' as const;
 export const App_Dashboard_Database_Path = '/database' as const;
 
 export const App_Pricing_Path = '/pricing' as const;
@@ -197,8 +196,6 @@ export const App_Dashboard_Scanner =
   `${Studio_Origin}${App_Dashboard_Scanner_Path}` as const;
 export const App_Dashboard_Analytics =
   `${Studio_Origin}${App_Dashboard_Analytics_Path}` as const;
-export const App_Dashboard_AI_Usage =
-  `${Studio_Origin}${App_Dashboard_AI_Usage_Path}` as const;
 export const App_Dashboard_Database =
   `${Studio_Origin}${App_Dashboard_Database_Path}` as const;
 

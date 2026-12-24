@@ -13,6 +13,7 @@ describe('getSettingsSections', () => {
       'configuration',
       'ai',
       'repository',
+      'usage',
     ]);
     expect(getSectionIds('organization')).toEqual([
       'general',

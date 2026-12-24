@@ -59,6 +59,8 @@ export const addTranslationJob = async (data: {
   dictionaryTargets: DictionaryTranslationTarget[];
   projectId: string;
   userId: string;
+  /** `clientId` of the access key that started the job. */
+  accessKeyId?: string;
   mode?: 'complete' | 'review';
 }) => {
   try {

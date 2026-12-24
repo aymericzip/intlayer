@@ -4,7 +4,7 @@ import type {
 } from '@intlayer/backend-contract/ai';
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { App_Dashboard_AI_Usage_Path } from '@intlayer/design-system/routes';
+import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import { BarChart3 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -106,7 +106,9 @@ export const AICredits: FC<AICreditsProps> = ({
               variant="outline"
               size="sm"
               Icon={BarChart3}
-              onClick={() => navigate({ to: App_Dashboard_AI_Usage_Path })}
+              onClick={() =>
+                navigate({ to: App_Dashboard_Projects_Path, hash: 'usage' })
+              }
             >
               {usageDetailsButton.text}
             </Button>

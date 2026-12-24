@@ -1,7 +1,7 @@
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import {
-  App_Dashboard_AI_Usage_Path,
+  App_Dashboard_Projects_Path,
   App_Pricing_Path,
 } from '@intlayer/design-system/routes';
 import { BarChart3, ChevronsUp, Sparkles } from 'lucide-react';
@@ -67,7 +67,9 @@ export const AICreditsQuotaSection: FC = () => {
               variant="outline"
               Icon={BarChart3}
               size="sm"
-              onClick={() => navigate({ to: App_Dashboard_AI_Usage_Path })}
+              onClick={() =>
+                navigate({ to: App_Dashboard_Projects_Path, hash: 'usage' })
+              }
             >
               {usageDetailsButton.text}
             </Button>

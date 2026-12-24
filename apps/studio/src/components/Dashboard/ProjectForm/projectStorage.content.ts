@@ -1,0 +1,51 @@
+import { type Dictionary, t } from 'intlayer';
+
+const projectStorageContent = {
+  key: 'project-storage',
+  content: {
+    title: t({
+      en: 'Storage',
+      ar: 'التخزين',
+      de: 'Speicher',
+      'en-GB': 'Storage',
+      es: 'Almacenamiento',
+      fr: 'Stockage',
+      'he-IL': 'אחסון',
+      hi: 'स्टोरेज',
+      id: 'Penyimpanan',
+      it: 'Archiviazione',
+      ja: 'ストレージ',
+      ko: '스토리지',
+      pl: 'Pamięć',
+      pt: 'Armazenamento',
+      ru: 'Хранилище',
+      tr: 'Depolama',
+      uk: 'Сховище',
+      vi: 'Lưu trữ',
+      zh: '存储',
+    }),
+    projectTotal: t({
+      en: 'Used by this project',
+      ar: 'المستخدم في هذا المشروع',
+      de: 'Von diesem Projekt belegt',
+      'en-GB': 'Used by this project',
+      es: 'Usado por este proyecto',
+      fr: 'Utilisé par ce projet',
+      'he-IL': 'בשימוש הפרויקט הזה',
+      hi: 'इस प्रोजेक्ट द्वारा उपयोग किया गया',
+      id: 'Digunakan proyek ini',
+      it: 'Usato da questo progetto',
+      ja: 'このプロジェクトの使用量',
+      ko: '이 프로젝트 사용량',
+      pl: 'Użyte przez ten projekt',
+      pt: 'Usado por este projeto',
+      ru: 'Использовано этим проектом',
+      tr: 'Bu projenin kullandığı',
+      uk: 'Використано цим проєктом',
+      vi: 'Dự án này đã dùng',
+      zh: '此项目已用',
+    }),
+  },
+} satisfies Dictionary;
+
+export default projectStorageContent;

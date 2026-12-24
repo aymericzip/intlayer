@@ -57,6 +57,8 @@ type TranslationJobData = {
   }[];
   projectId: string;
   userId: string;
+  /** `clientId` of the access key that started the job. */
+  accessKeyId?: string;
   mode?: 'complete' | 'review';
 };
 
@@ -117,6 +119,7 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
     targetLocales,
     projectId,
     userId,
+    accessKeyId,
     mode = 'complete',
   } = job.data;
 
@@ -154,6 +157,7 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
   const creditMeter = resolveAICreditMeter({
     project,
     user,
+    accessKeyId,
     feature: 'translation',
     aiOptionSources: [projectAIOptions],
   });

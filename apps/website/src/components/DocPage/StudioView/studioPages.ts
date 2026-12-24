@@ -20,6 +20,7 @@ export const PROJECT_SECTIONS = [
   'configuration',
   'ai',
   'repository',
+  'usage',
   'danger-zone',
 ] as const;
 

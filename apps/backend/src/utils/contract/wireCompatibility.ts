@@ -10,6 +10,7 @@ import type {
   AICreditDailyUsage as ContractAICreditDailyUsage,
   AIOptions as ContractAIOptions,
   AIStats as ContractAIStats,
+  AIUsageReport as ContractAIUsageReport,
   DiscussionAPI as ContractDiscussionAPI,
 } from '@intlayer/backend-contract/ai';
 import type {
@@ -77,6 +78,7 @@ import type { AffiliateInvitationAPI } from '@/types/affiliateInvitation.types';
 import type {
   AICreditBalance,
   AICreditDailyUsage,
+  AIUsageReport,
 } from '@/types/aiCreditUsage.types';
 import type { AIStats } from '@/types/aiStats.types';
 import type {
@@ -157,6 +159,7 @@ export type WireCompatibility = [
   AssertWire<ContractAIStats, Serialized<AIStats>>,
   AssertWire<ContractAICreditBalance, Serialized<AICreditBalance>>,
   AssertWire<ContractAICreditDailyUsage, Serialized<AICreditDailyUsage>>,
+  AssertWire<ContractAIUsageReport, Serialized<AIUsageReport>>,
   AssertWire<ContractGitHubRepository, Serialized<GitHubRepository>>,
   AssertWire<ContractGitLabProject, Serialized<GitLabProject>>,
   AssertWire<ContractBitbucketRepository, Serialized<BitbucketRepository>>,

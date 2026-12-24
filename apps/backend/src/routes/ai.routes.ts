@@ -10,6 +10,7 @@ import {
   getAICredits,
   getAICreditUsage,
   getAIStats,
+  getAIUsage,
   getDiscussions,
   translateJSON,
 } from '@controllers/ai.controller';
@@ -59,6 +60,7 @@ export const aiRouter = async (fastify: FastifyInstance) => {
     getAICredits,
     // The daily series only covers billed credits; self-hosted has none
     getAICreditUsage: isSelfHosted() ? null : getAICreditUsage,
+    getAIUsage,
     // Registered below, behind the chatbot rate limiter
     ask: null,
     chat: null,
@@ -86,6 +88,7 @@ export const aiRouter = async (fastify: FastifyInstance) => {
     getAIStats: null,
     getAICredits: null,
     getAICreditUsage: null,
+    getAIUsage: null,
     // The doc assistant relies on the doc embeddings, which self-hosted
     // deployments do not ship (see utils/AI/askDocQuestion).
     ask: isSelfHosted() ? null : askDocQuestion,

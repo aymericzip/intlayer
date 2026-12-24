@@ -17,6 +17,7 @@ import {
   getAICreditBalance,
   getAICreditDailyUsage,
 } from '@services/aiCredit.service';
+import { getAIUsageReport } from '@services/aiUsageReport.service';
 import { createComponentContextLoader } from '@services/componentContext.service';
 import {
   findDictionaries,
@@ -58,11 +59,17 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import {
+  assertPermission,
+  assertProjectInOrganization,
+  requireSession,
+} from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Types } from 'mongoose';
 import type {
   AICreditBalance,
   AICreditDailyUsage,
+  AIUsageReport,
 } from '@/types/aiCreditUsage.types';
 import type { AIStats } from '@/types/aiStats.types';
 import type { Dictionary } from '@/types/dictionary.types';
@@ -126,6 +133,7 @@ export const customQuery = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'custom_query',
       aiOptionSources: [
         customQueryUtil.aiDefaultOptions,
@@ -232,6 +240,7 @@ export const translateJSON = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'translate_json',
       aiOptionSources: [
         translateJSONUtil.aiDefaultOptions,
@@ -321,6 +330,7 @@ export const auditContentDeclaration = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'audit_dictionary',
       aiOptionSources: [
         auditContentDeclarationUtil.aiDefaultOptions,
@@ -405,6 +415,7 @@ export const auditContentDeclarationField = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'audit_dictionary_field',
       aiOptionSources: [
         auditContentDeclarationFieldUtil.aiDefaultOptions,
@@ -485,6 +496,7 @@ export const auditContentDeclarationMetadata = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'audit_dictionary_metadata',
       aiOptionSources: [
         auditContentDeclarationMetadataUtil.aiDefaultOptions,
@@ -563,6 +575,7 @@ export const auditTag = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'audit_tag',
       aiOptionSources: [
         auditTagUtil.aiDefaultOptions,
@@ -853,6 +866,7 @@ export const chat = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'chat',
       aiOptionSources: [projectAIOptions],
     });
@@ -1026,6 +1040,7 @@ export const autocomplete = async (
       organization,
       project,
       user,
+      accessKeyId: request.session?.accessKeyId,
       feature: 'autocomplete',
       aiOptionSources: [
         autocompleteUtil.aiDefaultOptions,
@@ -1289,6 +1304,64 @@ export const getAICreditUsage = async (
     );
 
     return reply.send(formatResponse<AICreditDailyUsage>({ data: dailyUsage }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Returns the AI usage of the session project, or of its organization, over
+ * the last `days` days: per day, feature, model and access key. The usage per
+ * member and the organization scope are for admins only.
+ */
+export const getAIUsage = async (
+  request: ContractRequest<AIRoutes['getAIUsage']>,
+  reply: FastifyReply
+): Promise<void> => {
+  const { scope = 'project', days } = request.query;
+
+  try {
+    const session = requireSession(request, 'user', 'organization');
+    const { user, organization, project } = session;
+    const dayCount = parseAICreditUsageDays(days);
+    let report: AIUsageReport;
+
+    if (scope === 'organization') {
+      assertPermission(session, 'organization:admin', {
+        targetOrganizations: [organization],
+      });
+
+      report = await getAIUsageReport({
+        organizationId: String(organization.id),
+        viewer: { userId: String(user.id), isAdmin: true },
+        dayCount,
+      });
+    } else {
+      if (!project) throw new GenericError('PROJECT_NOT_DEFINED');
+
+      assertProjectInOrganization({ project, organization });
+      assertPermission(session, 'project:read', {
+        targetProjects: [project],
+        targetProjectIds: [project.id],
+      });
+
+      report = await getAIUsageReport({
+        organizationId: String(organization.id),
+        projectId: String(project.id),
+        viewer: {
+          userId: String(user.id),
+          isAdmin: Boolean(
+            hasPermission(
+              session.roles,
+              'project:admin'
+            )({ ...session, targetProjectIds: [project.id] })
+          ),
+        },
+        dayCount,
+      });
+    }
+
+    return reply.send(formatResponse<AIUsageReport>({ data: report }));
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }

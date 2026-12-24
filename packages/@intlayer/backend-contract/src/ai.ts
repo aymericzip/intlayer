@@ -219,6 +219,65 @@ export const aiCreditDailyUsageSchema = z.object({
   ),
 });
 
+const aiUsageCountsSchema = z.object({
+  /** Tokens (input + output), own AI key included. */
+  tokens: z.number(),
+  /** Credits deducted from the plan: calls on Intlayer's key only. */
+  credits: z.number(),
+  requestCount: z.number(),
+});
+
+export const aiUsageScopeSchema = z.enum(['project', 'organization']);
+
+/** AI usage of a project or an organization over the last days (UTC days). */
+export const aiUsageReportSchema = z.object({
+  scope: aiUsageScopeSchema,
+  /** First day of the series, `YYYY-MM-DD`. */
+  from: z.string(),
+  /** Last day of the series (inclusive), `YYYY-MM-DD`. */
+  to: z.string(),
+  /** One entry per day, days without usage included. */
+  days: z.array(z.extend(aiUsageCountsSchema, { date: z.string() })),
+  byFeature: z.array(
+    z.extend(aiUsageCountsSchema, { feature: aiCreditFeatureSchema })
+  ),
+  byModel: z.array(
+    z.extend(aiUsageCountsSchema, {
+      provider: z.optional(z.string()),
+      model: z.optional(z.string()),
+      isOwnKey: z.boolean(),
+    })
+  ),
+  /**
+   * `accessKeyId` is `null` for the calls made without a key, `name` once the
+   * key is deleted. Members only get the keys they created.
+   */
+  byAccessKey: z.array(
+    z.extend(aiUsageCountsSchema, {
+      accessKeyId: z.nullable(z.string()),
+      name: z.nullable(z.string()),
+    })
+  ),
+  /** `null` unless the session administers the project or organization. */
+  byMember: z.nullable(
+    z.array(
+      z.extend(aiUsageCountsSchema, {
+        userId: z.nullable(z.string()),
+        name: z.nullable(z.string()),
+      })
+    )
+  ),
+  /** `null` in the `project` scope. */
+  byProject: z.nullable(
+    z.array(
+      z.extend(aiUsageCountsSchema, {
+        projectId: z.nullable(z.string()),
+        name: z.nullable(z.string()),
+      })
+    )
+  ),
+});
+
 const aiOptionsShape = { aiOptions: z.optional(aiOptionsSchema) };
 const tagsKeysShape = { tagsKeys: z.optional(z.array(z.string())) };
 const conversationSchema = z.object({
@@ -420,6 +479,21 @@ export const aiContract = defineRouteGroup({
         response: { 200: responseDataSchema(aiCreditDailyUsageSchema) },
       },
     }),
+    getAIUsage: defineRoute({
+      method: 'GET',
+      path: '/usage',
+      summary:
+        'AI usage per day, feature, model, access key and member (admins)',
+      schemas: {
+        querystring: z.object({
+          /** Number of days to return, ending today (default 30, max 366). */
+          days: z.optional(z.string()),
+          /** `organization` is for organization admins (default `project`). */
+          scope: z.optional(aiUsageScopeSchema),
+        }),
+        response: { 200: responseDataSchema(aiUsageReportSchema) },
+      },
+    }),
   },
 });
 
@@ -439,6 +513,9 @@ export type AIStats = z.output<typeof aiStatsSchema>;
 export type AICreditFeature = z.output<typeof aiCreditFeatureSchema>;
 export type AICreditBalance = z.output<typeof aiCreditBalanceSchema>;
 export type AICreditDailyUsage = z.output<typeof aiCreditDailyUsageSchema>;
+export type AIUsageCounts = z.output<typeof aiUsageCountsSchema>;
+export type AIUsageScope = z.output<typeof aiUsageScopeSchema>;
+export type AIUsageReport = z.output<typeof aiUsageReportSchema>;
 
 export type CustomQueryBody = RouteBodyInput<AIRoutes['customQuery']>;
 export type CustomQueryResult = ResponseData<
@@ -507,3 +584,5 @@ export type GetAICreditUsageParams = RouteQuerystring<
   AIRoutes['getAICreditUsage']
 >;
 export type GetAICreditUsageResult = ResponseData<AICreditDailyUsage>;
+export type GetAIUsageParams = RouteQuerystring<AIRoutes['getAIUsage']>;
+export type GetAIUsageResult = ResponseData<AIUsageReport>;

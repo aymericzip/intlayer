@@ -654,6 +654,8 @@ export type TranslationRequester = {
   project: Project | ProjectAPI;
   user: ResolveAICreditMeterParams['user'];
   organization: ResolveAICreditMeterParams['organization'];
+  /** `clientId` of the access key that requested the translation. */
+  accessKeyId?: string;
 };
 
 /**
@@ -666,6 +668,7 @@ const prepareTranslationAI = async ({
   project,
   user,
   organization,
+  accessKeyId,
 }: TranslationRequester): Promise<{
   aiConfig: AIConfig;
   creditMeter: AICreditMeter | null;
@@ -679,6 +682,7 @@ const prepareTranslationAI = async ({
     organization,
     project,
     user,
+    accessKeyId,
     feature: 'translation',
     aiOptionSources,
   });
@@ -768,6 +772,8 @@ export const processRecordTranslationJob = async (
       project: scopeContext.project,
       user: await getUserById(job.input.requestedById),
       organization: scopeContext.organization,
+      accessKeyId:
+        job.createdBy?.kind === 'accessKey' ? job.createdBy.id : undefined,
     });
   } catch (error) {
     await failJob(job._id, getErrorCode(error) ?? 'AI_ACCESS_DENIED');

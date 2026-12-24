@@ -108,6 +108,19 @@ You can also:
 
 See [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md).
 
+## Follow the usage of a project
+
+**Where:** [/projects#usage](https://studio.intlayer.org/projects#usage)
+
+- **AI usage**: credits, tokens and requests of the last 7, 30 or 90 days, day by day. Calls on your own AI key count in the tokens, not in the credits.
+- **Features**, **Models** and **Access keys** split this usage. Members only see the access keys they created.
+- **Members** shows the usage of each member, to admins only.
+- **Storage**: size of the database tables and assets of the project, and what is left on the plan of the organization. A self-hosted instance has no storage limit, so it is hidden.
+
+Organization admins can switch from **Project** to **Organization** to see every project together.
+
+<StudioView page="projects#usage" />
+
 ## Delete a project
 
 > [!WARNING]

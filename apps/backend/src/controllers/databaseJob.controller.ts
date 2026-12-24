@@ -7,7 +7,10 @@ import type {
 } from '@intlayer/backend-contract/database';
 import { DatabaseTableModel } from '@schemas/databaseTable.schema';
 import { ProjectModel } from '@schemas/project.schema';
-import { getOrganizationAssetsBytes } from '@services/asset.service';
+import {
+  getOrganizationAssetsBytes,
+  getProjectAssetsBytes,
+} from '@services/asset.service';
 import {
   controlJob as updateJobStatus,
   getJob as findJob,
@@ -141,6 +144,9 @@ export const getOrganizationStorage = async (
         data: {
           usedBytes: databaseBytes,
           assetsBytes,
+          projectAssetsBytes: session.project
+            ? await getProjectAssetsBytes(session.project.id)
+            : undefined,
           limitBytes: getStorageLimitBytes(
             organization as Parameters<typeof getStorageLimitBytes>[0]
           ),

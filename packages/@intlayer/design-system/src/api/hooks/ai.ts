@@ -9,6 +9,7 @@ import type {
   AutocompleteBody,
   CustomQueryBody,
   GetAICreditUsageParams,
+  GetAIUsageParams,
   TranslateJSONBody,
 } from '@intlayer/backend-contract/ai';
 import { useMutation } from '@tanstack/react-query';
@@ -152,6 +153,26 @@ export const useGetAICreditUsage = (
     queryFn: ({ signal }) => aiAPI.getAICreditUsage(params, { signal }),
     requireUser: true,
     requireOrganization: true,
+    ...options,
+  });
+};
+
+/**
+ * AI usage of the session project, or of its organization, per day, feature,
+ * model, access key and member (admins).
+ */
+export const useGetAIUsage = (
+  params?: GetAIUsageParams,
+  options?: AppQueryOptions
+) => {
+  const aiAPI = useAiAPI();
+
+  return useAppQuery({
+    queryKey: [...AI_CREDITS_QUERY_KEY, 'report', params],
+    queryFn: ({ signal }) => aiAPI.getAIUsage(params, { signal }),
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
     ...options,
   });
 };

@@ -101,6 +101,8 @@ export type ConsumeAICreditsParams = {
   organizationId: string;
   projectId?: string;
   userId?: string;
+  /** Public id (`clientId`) of the access key that made the call. */
+  accessKeyId?: string;
   feature: AICreditFeature;
   tokens: number;
   provider?: string;
@@ -118,6 +120,7 @@ export const consumeAICredits = async ({
   organizationId,
   projectId,
   userId,
+  accessKeyId,
   feature,
   tokens,
   provider,
@@ -142,6 +145,7 @@ export const consumeAICredits = async ({
       organizationId: organizationObjectId,
       projectId: projectId ? new Types.ObjectId(projectId) : undefined,
       userId: userId ? new Types.ObjectId(userId) : undefined,
+      accessKeyId,
       feature,
       tokens: usedTokens,
       provider,

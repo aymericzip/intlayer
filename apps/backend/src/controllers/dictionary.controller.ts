@@ -958,6 +958,7 @@ export const pushDictionaries = async (
                 }),
                 projectId: String(project.id),
                 userId: String(user.id),
+                accessKeyId: request.session?.accessKeyId,
                 mode: 'complete',
               });
               logger.info(

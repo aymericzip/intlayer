@@ -124,6 +124,18 @@ export const deleteAsset = async (
   return { s3Key: (asset as unknown as Asset).s3Key };
 };
 
+/** Total size, in bytes, of the assets of some projects. */
+const sumAssetsBytes = async (
+  projectIds: Types.ObjectId[]
+): Promise<number> => {
+  const [total] = await AssetModel.aggregate<{ sizeBytes: number }>([
+    { $match: { projectId: { $in: projectIds } } },
+    { $group: { _id: null, sizeBytes: { $sum: '$size' } } },
+  ]);
+
+  return Math.max(total?.sizeBytes ?? 0, 0);
+};
+
 /**
  * Total size, in bytes, of the assets uploaded to the projects of an
  * organization.
@@ -140,10 +152,14 @@ export const getOrganizationAssetsBytes = async (
 
   if (projects.length === 0) return 0;
 
-  const [total] = await AssetModel.aggregate<{ sizeBytes: number }>([
-    { $match: { projectId: { $in: projects.map((project) => project._id) } } },
-    { $group: { _id: null, sizeBytes: { $sum: '$size' } } },
-  ]);
-
-  return Math.max(total?.sizeBytes ?? 0, 0);
+  return sumAssetsBytes(projects.map((project) => project._id));
 };
+
+/**
+ * Total size, in bytes, of the assets uploaded to a project.
+ *
+ * @param projectId - Project owning the assets.
+ */
+export const getProjectAssetsBytes = (
+  projectId: Types.ObjectId | string
+): Promise<number> => sumAssetsBytes([new Types.ObjectId(String(projectId))]);
