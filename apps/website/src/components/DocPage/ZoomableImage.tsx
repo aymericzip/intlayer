@@ -55,7 +55,6 @@ export const ZoomableImage: FC<ZoomableImageProps> = ({
           onClose={() => setIsOpen(false)}
           size="unset"
           padding="sm"
-          roundedSize="2xl"
           hasCloseButton
           className="bg-background"
           aria-label={alt || enlargeImage.value}

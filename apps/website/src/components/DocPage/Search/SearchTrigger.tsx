@@ -72,9 +72,6 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
         title={searchButton.text.value}
         size="lg"
         className="h-[80vh] max-h-[80vh]"
-        border
-        borderColor="neutral"
-        roundedSize="3xl"
       >
         {isModalOpen && (
           <div className="flex min-h-0 flex-1 flex-col px-4 pt-2">
