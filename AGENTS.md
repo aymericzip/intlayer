@@ -88,7 +88,7 @@ Format: `<type>(<scope>): <subject>` — enforced by commitlint + husky.
 
 - **type**: `feat|fix|refactor|style|chore|doc|test|perf|build|ci`
 - **scope**: package/app name (optional, lower-case)
-- **subject**: imperative, no capital start, no trailing period
+- **subject**: imperative, no capital start, no trailing period, in english
 - Header ≤100 chars; body/footer lines ≤100 chars
 
 ## Tooling
