@@ -173,6 +173,7 @@ Intlayer를 시작하고 프로젝트에 통합하는 방법을 배우려면 종
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Intlayer 제품</summary>
 <ul>
+  <li><a href="https://intlayer.org/ko/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/ko/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/ko/ab-testing" rel=''>A/B 테스트</a></li>
   <li><a href="https://intlayer.org/ko/database" rel=''>데이터베이스</a></li>

@@ -173,6 +173,7 @@ Esplora la nostra documentazione esaustiva per iniziare con Intlayer e imparare 
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Prodotti Intlayer</summary>
 <ul>
+  <li><a href="https://intlayer.org/it/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/it/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/it/ab-testing" rel=''>Test A/B</a></li>
   <li><a href="https://intlayer.org/it/database" rel=''>Database</a></li>

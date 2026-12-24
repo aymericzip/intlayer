@@ -173,6 +173,7 @@ Explore nuestra documentación completa para comenzar con Intlayer y aprender c�
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Productos de Intlayer</summary>
 <ul>
+  <li><a href="https://intlayer.org/es/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/es/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/es/ab-testing" rel=''>Prueba A/B</a></li>
   <li><a href="https://intlayer.org/es/database" rel=''>Base de datos</a></li>

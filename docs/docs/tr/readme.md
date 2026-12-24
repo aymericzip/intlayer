@@ -173,6 +173,7 @@ Intlayer ile başlamanıza yardımcı olacak kapsamlı dokümantasyonumuzu keşf
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Intlayer ürünleri</summary>
 <ul>
+  <li><a href="https://intlayer.org/tr/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/tr/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/tr/ab-testing" rel=''>A/B testi</a></li>
   <li><a href="https://intlayer.org/tr/database" rel=''>Veritabanı</a></li>

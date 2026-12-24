@@ -174,6 +174,7 @@ const HomePage = () => {
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 המוצרים של Intlayer</summary>
 <ul>
+  <li><a href="https://intlayer.org/he-IL/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/he-IL/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/he-IL/ab-testing" rel=''>בדיקת A/B</a></li>
   <li><a href="https://intlayer.org/he-IL/database" rel=''>מסד נתונים</a></li>

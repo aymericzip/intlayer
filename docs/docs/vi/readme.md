@@ -173,6 +173,7 @@ Khám phá tài liệu toàn diện của chúng tôi để bắt đầu với I
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Sản phẩm Intlayer</summary>
 <ul>
+  <li><a href="https://intlayer.org/vi/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/vi/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/vi/ab-testing" rel=''>Kiểm thử A/B</a></li>
   <li><a href="https://intlayer.org/vi/database" rel=''>Cơ sở dữ liệu</a></li>

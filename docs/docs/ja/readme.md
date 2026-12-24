@@ -173,6 +173,7 @@ Intlayer の包括的なドキュメントを探索し、Intlayer の使い始�
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Intlayer の製品</summary>
 <ul>
+  <li><a href="https://intlayer.org/ja/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/ja/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/ja/ab-testing" rel=''>A/B テスト</a></li>
   <li><a href="https://intlayer.org/ja/database" rel=''>データベース</a></li>

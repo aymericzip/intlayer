@@ -165,6 +165,7 @@ Explore our comprehensive documentation to get started with Intlayer and learn h
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Intlayer products</summary>
 <ul>
+  <li><a href="https://intlayer.org/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/ab-testing" rel=''>A/B test</a></li>
   <li><a href="https://intlayer.org/database" rel=''>Database</a></li>

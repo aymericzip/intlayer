@@ -173,6 +173,7 @@ const HomePage = () => {
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Продукты Intlayer</summary>
 <ul>
+  <li><a href="https://intlayer.org/ru/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/ru/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/ru/ab-testing" rel=''>A/B-тест</a></li>
   <li><a href="https://intlayer.org/ru/database" rel=''>База данных</a></li>

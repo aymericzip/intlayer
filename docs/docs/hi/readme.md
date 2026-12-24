@@ -173,6 +173,7 @@ Intlayer के साथ शुरुआत करने और इसे अ�
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Intlayer उत्पाद</summary>
 <ul>
+  <li><a href="https://intlayer.org/hi/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/hi/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/hi/ab-testing" rel=''>A/B परीक्षण</a></li>
   <li><a href="https://intlayer.org/hi/database" rel=''>डेटाबेस</a></li>

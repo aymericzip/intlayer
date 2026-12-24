@@ -173,6 +173,7 @@ Jelajahi dokumentasi lengkap kami untuk memulai dengan Intlayer dan pelajari car
 <details open>
 <summary style="font-size:16px; font-weight:bold;">🧩 Produk Intlayer</summary>
 <ul>
+  <li><a href="https://intlayer.org/id/studio" rel=''>Studio</a></li>
   <li><a href="https://intlayer.org/id/tms" rel=''>TMS</a></li>
   <li><a href="https://intlayer.org/id/ab-testing" rel=''>Tes A/B</a></li>
   <li><a href="https://intlayer.org/id/database" rel=''>Database</a></li>
