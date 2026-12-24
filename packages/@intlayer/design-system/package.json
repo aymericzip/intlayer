@@ -366,6 +366,11 @@
       "import": "./dist/esm/components/Navbar/index.mjs",
       "default": "./dist/esm/components/Navbar/index.mjs"
     },
+    "./not-found": {
+      "types": "./dist/types/components/NotFound/index.d.ts",
+      "import": "./dist/esm/components/NotFound/index.mjs",
+      "default": "./dist/esm/components/NotFound/index.mjs"
+    },
     "./pagination": {
       "types": "./dist/types/components/Pagination/index.d.ts",
       "import": "./dist/esm/components/Pagination/index.mjs",

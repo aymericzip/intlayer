@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
-import { createSquareCanvas, type SquareCanvasOptions } from './squareCanvas';
+import {
+  createSquareCanvas,
+  type SquareCanvasOptions,
+  type SquarePlacement,
+} from './squareCanvas';
 
 const CELL_SIZE = 10;
 
@@ -181,5 +185,23 @@ describe('createSquareCanvas', () => {
     runFrames();
 
     expect(Math.max(...paintedColumns)).toBeLessThan(4);
+  });
+
+  it('gets the size of its cells from its width', () => {
+    const placements: SquarePlacement[] = [];
+    createCanvas({
+      cellSize: (canvasWidth) => canvasWidth / 10,
+      createSquare: (placement) => {
+        placements.push(placement);
+        return { fadeDuration: 200 };
+      },
+    });
+
+    expect(placements).toHaveLength(50);
+    expect(placements[0]).toMatchObject({
+      cellSize: 20,
+      columnCount: 10,
+      rowCount: 5,
+    });
   });
 });

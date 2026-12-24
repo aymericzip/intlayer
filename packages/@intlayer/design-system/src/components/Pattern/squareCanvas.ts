@@ -19,6 +19,11 @@ export type SquarePlacement = {
   /** Position of its center in reading direction, in [0, 1]. */
   xRatio: number;
   yRatio: number;
+  /** Size of the grid, in squares. */
+  columnCount: number;
+  rowCount: number;
+  /** Distance between two squares, in pixels. */
+  cellSize: number;
 };
 
 /** What a pattern has to know about a square to draw it. */
@@ -43,8 +48,8 @@ type Square<Seed extends SquareSeed> = {
 };
 
 export type SquareCanvasOptions<Seed extends SquareSeed> = {
-  /** Distance between two squares, in pixels. */
-  cellSize: number;
+  /** Distance between two squares, in pixels, or how to get it from the width. */
+  cellSize: number | ((canvasWidth: number) => number);
   /** Distance at which the pointer stops having an effect, in pixels. */
   radius: number;
   /** Whether the pointer has an effect from outside of the canvas. */
@@ -80,7 +85,7 @@ export const SQUARE_CANVAS_CLASS_NAME =
 export const createSquareCanvas = <Seed extends SquareSeed>(
   canvas: HTMLCanvasElement,
   {
-    cellSize,
+    cellSize: cellSizeOption,
     radius,
     isReachableFromOutside,
     createSquare,
@@ -99,6 +104,7 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
 
   let width = 0;
   let height = 0;
+  let cellSize = typeof cellSizeOption === 'number' ? cellSizeOption : 1;
   let columnCount = 0;
   let rowCount = 0;
   /** Squares by cell, row after row. */
@@ -282,9 +288,11 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
 
     const previousSquares = squares;
     const previousColumnCount = columnCount;
+    const previousCellSize = cellSize;
 
     width = clientWidth;
     height = clientHeight;
+    if (typeof cellSizeOption === 'function') cellSize = cellSizeOption(width);
     columnCount = Math.ceil(width / cellSize);
     rowCount = Math.ceil(height / cellSize);
     activeSquares.clear();
@@ -299,12 +307,15 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
         row,
         xRatio: Math.min(1, centerX / width),
         yRatio: Math.min(1, centerY / height),
+        columnCount,
+        rowCount,
+        cellSize,
       });
       if (!seed) return null;
 
       // Keeps the effect of the pointer: it would flash off otherwise.
       const previousSquare =
-        column < previousColumnCount
+        cellSize === previousCellSize && column < previousColumnCount
           ? previousSquares[row * previousColumnCount + column]
           : null;
       const square: Square<Seed> = {

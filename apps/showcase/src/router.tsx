@@ -1,8 +1,8 @@
 import { Loader } from '@intlayer/design-system/loader';
 import { getQueryClient } from '@intlayer/design-system/providers';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
+import { NotFoundComponent } from '#components/NotFoundComponent';
 import { ErrorComponent } from './components/ErrorComponent';
-import { NotFoundComponent } from './routes/{-$locale}/404';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {

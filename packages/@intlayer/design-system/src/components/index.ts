@@ -46,6 +46,7 @@ export * from './MaxHeightSmoother';
 export * from './MaxWidthSmoother';
 export * from './Modal';
 export * from './Navbar';
+export * from './NotFound';
 export * from './Pagination';
 export * from './Pattern';
 export * from './Popover';
