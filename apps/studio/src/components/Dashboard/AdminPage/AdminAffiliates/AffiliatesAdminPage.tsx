@@ -11,7 +11,6 @@ import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminAffiliateRoute } from '@intlayer/design-system/routes';
-import { Handshake } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -243,7 +242,7 @@ export const AffiliatesAdminPage: FC = () => {
           isPending={isPending}
           isError={isError}
           onRetry={() => refetch()}
-          Icon={Handshake}
+          glyph="link"
           emptyTitle={content.noAffiliatesYet}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined

@@ -2,7 +2,6 @@ import { useDeleteUser, useGetUserById } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
 import { toast } from '@intlayer/design-system/toaster';
-import { UserX } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DangerZoneCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
@@ -84,6 +83,6 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
       </ConfirmModal>
     </DangerZoneCard>
   ) : (
-    <EmptyState Icon={UserX} title={userNotFound} />
+    <EmptyState glyph="userOff" title={userNotFound} />
   );
 };

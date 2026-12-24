@@ -8,7 +8,7 @@ import { Button } from '@intlayer/design-system/button';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import type { RowSelectionState } from '@tanstack/react-table';
-import { ArrowRight, Plus, Trash2, Tags } from 'lucide-react';
+import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { type FC, type MouseEvent, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -239,7 +239,7 @@ export const TagList: FC = () => {
               />
             ) : (
               <EmptyState
-                Icon={Tags}
+                glyph="tag"
                 title={noTagView.title}
                 description={noTagView.description}
               />

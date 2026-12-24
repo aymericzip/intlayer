@@ -15,7 +15,7 @@ import {
   groupVisitorsByPlace,
   type LiveMapPlace,
 } from '@intlayer/design-system/world-map';
-import { ArrowLeft, FileText, Users, X } from 'lucide-react';
+import { ArrowLeft, FileText, X } from 'lucide-react';
 import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -427,7 +427,7 @@ export const LiveVisitorMap: FC<LiveVisitorMapProps> = ({
               />
             </>
           ) : (
-            <EmptyState size="sm" Icon={Users} title={content.noVisitors} />
+            <EmptyState size="sm" glyph="users" title={content.noVisitors} />
           )}
         </div>
       </aside>

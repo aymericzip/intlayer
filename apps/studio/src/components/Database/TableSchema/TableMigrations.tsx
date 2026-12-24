@@ -8,7 +8,7 @@ import { Container } from '@intlayer/design-system/container';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
-import { History, Pause, Play, Undo2 } from 'lucide-react';
+import { Pause, Play, Undo2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -206,7 +206,7 @@ export const TableMigrations: FC<TableMigrationsProps> = ({ table }) => {
       ) : migrationsQuery.isError ? (
         <PageError onRetry={() => migrationsQuery.refetch()} />
       ) : migrations.length === 0 ? (
-        <EmptyState size="sm" Icon={History} title={content.empty} />
+        <EmptyState size="sm" glyph="clock" title={content.empty} />
       ) : (
         <div className="flex flex-col gap-2">
           {migrations.map((migration) => (

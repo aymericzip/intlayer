@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { ListRestart, SearchX } from 'lucide-react';
+import { ListRestart } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from './EmptyState';
@@ -13,7 +13,7 @@ type NoResultsProps = {
 export const NoResults: FC<NoResultsProps> = ({ title, onReset }) => {
   const { clearFilters } = useIntlayer('no-results');
   return (
-    <EmptyState Icon={SearchX} title={title}>
+    <EmptyState glyph="searchOff" title={title}>
       {onReset && (
         <Button
           color="text"

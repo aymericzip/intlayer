@@ -1,10 +1,14 @@
+import {
+  SquareGlyph,
+  type SquareGlyphName,
+} from '@intlayer/design-system/square-glyph';
 import { cn } from '@intlayer/design-system/utils';
-import type { ComponentType, FC, ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import { UPPER_THIRD_CLASS_NAME } from './upperThird';
 
 type EmptyStateProps = {
-  /** Icon or logo shown above the title. */
-  Icon: ComponentType<{ className?: string }>;
+  /** Icon drawn in squares above the title. */
+  glyph: SquareGlyphName;
   title: ReactNode;
   description?: ReactNode;
   /** Actions shown under the description: buttons, commands. */
@@ -18,11 +22,11 @@ type EmptyStateProps = {
 };
 
 /**
- * Shared empty state: icon, title, description, actions. It never draws its own
+ * Shared empty state: glyph, title, description, actions. It never draws its own
  * frame, so do not wrap it in a bordered container.
  */
 export const EmptyState: FC<EmptyStateProps> = ({
-  Icon,
+  glyph,
   title,
   description,
   children,
@@ -38,9 +42,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
       className
     )}
   >
-    <span className="mb-2 text-neutral" aria-hidden>
-      <Icon className={size === 'sm' ? 'size-6' : 'size-8'} />
-    </span>
+    <div className="mb-2">
+      <SquareGlyph name={glyph} size={size} />
+    </div>
     <p
       className={cn(
         'max-w-xl font-medium text-balance text-text',

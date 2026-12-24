@@ -11,7 +11,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -74,7 +74,7 @@ export const ExperimentContentView: FC<{ experiment: ExperimentAPI }> = ({
   }
 
   if (dictionaryKeys.length + tableNames.length === 0) {
-    return <EmptyState Icon={BookOpen} title={content.noTargets} />;
+    return <EmptyState glyph="book" title={content.noTargets} />;
   }
 
   const variantsByKey = new Map<string, Set<string>>();

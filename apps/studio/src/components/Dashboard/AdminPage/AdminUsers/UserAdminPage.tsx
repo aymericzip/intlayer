@@ -14,7 +14,6 @@ import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import type { RowSelectionState } from '@tanstack/react-table';
-import { Users } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -297,7 +296,7 @@ export const UsersAdminPageContent: FC = () => {
           isError={isError}
           onRetry={() => refetch()}
           errorTitle={errorMessages.loadingError}
-          Icon={Users}
+          glyph="users"
           emptyTitle={noUsersMessage}
           onReset={
             params.search || params.organizationId !== 'all'

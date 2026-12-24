@@ -24,7 +24,7 @@ import { ConfigPreviewModal } from './ConfigPreviewModal';
 import { ConfigSelectionModal } from './ConfigSelectionModal';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
 import { useProviderLink } from './hooks/useProviderLink';
-import { PROVIDER_LOGOS, PROVIDER_NAMES, ProviderLogo } from './providers';
+import { PROVIDER_NAMES, ProviderLogo } from './providers';
 import { ProviderSelector } from './ProviderSelector';
 import { RepositoryBranchForm } from './RepositoryBranchForm';
 import { RepositoryList } from './RepositoryList';
@@ -250,7 +250,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
           {selectedProvider && isProviderLinked === false && (
             <EmptyState
               size="sm"
-              Icon={PROVIDER_LOGOS[selectedProvider]}
+              glyph="branch"
               title={content.connectTitle({
                 provider: PROVIDER_NAMES[selectedProvider],
               })}

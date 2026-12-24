@@ -1,10 +1,13 @@
+import {
+  SquareGlyph,
+  type SquareGlyphName,
+} from '@intlayer/design-system/square-glyph';
 import { cn } from '@intlayer/design-system/utils';
-import type { LucideIcon } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 
 type EmptyStateProps = {
-  /** Icon shown above the title. */
-  Icon: LucideIcon;
+  /** Icon drawn in squares above the title. */
+  glyph: SquareGlyphName;
   title: ReactNode;
   description?: ReactNode;
   /** Actions shown under the description: buttons, commands. */
@@ -12,9 +15,9 @@ type EmptyStateProps = {
   className?: string;
 };
 
-/** Shared empty state of a page or a list: icon, title, description, actions. */
+/** Shared empty state of a page or a list: glyph, title, description, actions. */
 export const EmptyState: FC<EmptyStateProps> = ({
-  Icon,
+  glyph,
   title,
   description,
   children,
@@ -26,7 +29,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
       className
     )}
   >
-    <Icon className="mb-2 size-8 text-neutral" aria-hidden />
+    <div className="mb-2">
+      <SquareGlyph name={glyph} />
+    </div>
     <p className="text-lg font-medium">{title}</p>
     {description && (
       <p className="max-w-xl text-sm text-neutral">{description}</p>

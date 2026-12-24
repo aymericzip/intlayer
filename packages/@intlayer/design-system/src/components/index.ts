@@ -58,6 +58,7 @@ export * from './ScanReport';
 export * from './ScrollFade';
 export * from './Select';
 export * from './SocialNetworks';
+export * from './SquareGlyph';
 export * from './Steps';
 export * from './SwitchSelector';
 export * from './Tab';

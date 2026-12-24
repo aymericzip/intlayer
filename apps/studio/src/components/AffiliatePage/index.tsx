@@ -3,7 +3,6 @@ import {
   useGetAffiliateStats,
 } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
-import { Handshake } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -34,7 +33,7 @@ export const AffiliatePage: FC = () => {
   if (!affiliate) {
     return (
       <EmptyState
-        Icon={Handshake}
+        glyph="link"
         title={content.affiliateProgram}
         description={content.youHaventBeenInvitedTo}
       />

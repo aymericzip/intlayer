@@ -12,7 +12,7 @@ import { Container } from '@intlayer/design-system/container';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { Table } from '@intlayer/design-system/table';
-import { ChartBar, ScanSearch, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -137,7 +137,7 @@ export const ScansAdminPageContent: FC = () => {
         </div>
 
         {technologyUsage.length === 0 && !technologyUsageQuery.isFetching ? (
-          <EmptyState size="sm" Icon={ChartBar} title={noData} />
+          <EmptyState size="sm" glyph="chartBar" title={noData} />
         ) : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
             {technologyUsageQuery.isPending &&
@@ -212,7 +212,7 @@ export const ScansAdminPageContent: FC = () => {
         </div>
 
         {scannedHosts.length === 0 && !scannedHostsQuery.isFetching ? (
-          <EmptyState Icon={ScanSearch} title={noData} />
+          <EmptyState glyph="scan" title={noData} />
         ) : (
           <Container
             roundedSize="2xl"

@@ -1,5 +1,4 @@
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
-import { Globe } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -12,7 +11,7 @@ export const NoApplicationURLView: FC = () => {
 
   return (
     <div className="flex flex-1 items-center justify-center">
-      <EmptyState Icon={Globe} title={title} description={description}>
+      <EmptyState glyph="globe" title={title} description={description}>
         <Link
           label={documentationLink.label.value}
           to={`${Website_Doc_IntlayerStudio}#configuration`}

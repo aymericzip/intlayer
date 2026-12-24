@@ -1,7 +1,6 @@
 import type { AIUsageScope } from '@intlayer/backend-contract/ai';
 import { useGetAIUsage, useSession } from '@intlayer/design-system/api';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Sparkles } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
@@ -115,7 +114,7 @@ export const AIUsageReport: FC = () => {
       {isPending && <AIUsageReportSkeleton />}
 
       {report && !hasUsage && (
-        <EmptyState Icon={Sparkles} title={noUsage} size="sm" />
+        <EmptyState glyph="sparkles" title={noUsage} size="sm" />
       )}
 
       {report && hasUsage && (

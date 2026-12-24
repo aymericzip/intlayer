@@ -23,7 +23,6 @@ import {
   ExternalLink,
   EyeOff,
   Heart,
-  MessageSquare,
   MessageSquareReply,
   Trash2,
   X,
@@ -384,7 +383,7 @@ export const BlogCommentsAdminPageContent: FC = () => {
       </div>
 
       {comments.length === 0 && !commentsQuery.isFetching ? (
-        <EmptyState Icon={MessageSquare} title={noComments} />
+        <EmptyState glyph="message" title={noComments} />
       ) : (
         <ul className="flex flex-col gap-3">
           {commentsQuery.isPending &&

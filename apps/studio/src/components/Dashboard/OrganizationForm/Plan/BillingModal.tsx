@@ -7,7 +7,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
-import { CreditCard, Info, Receipt } from 'lucide-react';
+import { CreditCard, Info } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -133,7 +133,7 @@ export const BillingModal: FC<BillingModalProps> = ({ isOpen, onClose }) => {
                   <td colSpan={4}>
                     <EmptyState
                       size="sm"
-                      Icon={Receipt}
+                      glyph="receipt"
                       title={billingModal.noInvoices}
                     />
                   </td>

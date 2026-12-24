@@ -3,7 +3,6 @@ import type {
   ExperimentHistoryEntry,
 } from '@intlayer/backend-contract/experiment';
 import { useGetExperimentHistory } from '@intlayer/design-system/api';
-import { History } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import {
@@ -102,7 +101,7 @@ export const ExperimentHistoryView: FC<{ experiment: ExperimentAPI }> = ({
   );
 
   if (entries.length === 0) {
-    return <EmptyState Icon={History} title={history.empty} />;
+    return <EmptyState glyph="clock" title={history.empty} />;
   }
 
   return (

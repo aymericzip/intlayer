@@ -14,9 +14,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
 import {
   Bot,
-  FolderOpen,
   GitBranch,
-  History,
   Languages,
   Layers,
   MessageSquare,
@@ -113,7 +111,7 @@ export const DashboardOverview: FC = () => {
   if (!hasProject) {
     return (
       <div className="flex flex-1 items-center justify-center p-10">
-        <EmptyState Icon={FolderOpen} title={content.noProjectSelected} />
+        <EmptyState glyph="folder" title={content.noProjectSelected} />
       </div>
     );
   }
@@ -284,7 +282,7 @@ export const DashboardOverview: FC = () => {
           className={INSIGHTS_COLUMN_CLASS_NAME}
         >
           {insights.recentlyUpdated.length === 0 ? (
-            <EmptyState size="sm" Icon={History} title={content.noActivity} />
+            <EmptyState size="sm" glyph="clock" title={content.noActivity} />
           ) : (
             <ul className="flex flex-col">
               {insights.recentlyUpdated.map((item) => (

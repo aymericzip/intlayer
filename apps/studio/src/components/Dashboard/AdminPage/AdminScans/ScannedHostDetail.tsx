@@ -1,7 +1,6 @@
 import type { GetScannedHostResult } from '@intlayer/backend-contract/scan';
 import { useGetScannedHost } from '@intlayer/design-system/api';
 import { Table } from '@intlayer/design-system/table';
-import { ScanSearch } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -30,7 +29,7 @@ export const ScannedHostDetail: FC<{ host: string }> = ({ host }) => {
         className="p-4"
       />
     ) : (
-      <EmptyState size="sm" Icon={ScanSearch} title={noData} />
+      <EmptyState size="sm" glyph="scan" title={noData} />
     );
   }
 

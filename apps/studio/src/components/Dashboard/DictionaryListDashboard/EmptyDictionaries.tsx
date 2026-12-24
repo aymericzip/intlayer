@@ -1,4 +1,3 @@
-import { BookOpen } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { CommandEmptyState } from '#components/CommandEmptyState/CommandEmptyState';
@@ -16,7 +15,7 @@ export const EmptyDictionaries: FC<{ kind?: DictionaryListKind }> = ({
 
   return (
     <CommandEmptyState
-      Icon={BookOpen}
+      glyph="book"
       title={
         kind === 'collection'
           ? collection

@@ -21,7 +21,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
-  History,
   Languages,
   type LucideIcon,
   Pause,
@@ -765,7 +764,7 @@ export const TranslationStatusAside: FC = () => {
               {!isProcessing ? (
                 <EmptyState
                   size="sm"
-                  Icon={Languages}
+                  glyph="languages"
                   title={content.noCurrentActivity}
                   description={content.noCurrentActivityDescription}
                 />
@@ -974,7 +973,7 @@ export const TranslationStatusAside: FC = () => {
               {recentItems.length === 0 ? (
                 <EmptyState
                   size="sm"
-                  Icon={History}
+                  glyph="clock"
                   title={content.noRecentActivity}
                 />
               ) : (

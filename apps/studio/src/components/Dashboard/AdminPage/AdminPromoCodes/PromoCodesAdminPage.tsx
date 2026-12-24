@@ -9,7 +9,7 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
-import { TicketPercent, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -184,7 +184,7 @@ export const PromoCodesAdminPage: FC = () => {
           isPending={isPending}
           isError={isError}
           onRetry={() => refetch()}
-          Icon={TicketPercent}
+          glyph="ticket"
           emptyTitle={content.noPromoCodesYet}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined

@@ -7,7 +7,6 @@ import {
   getAppVariantRoute,
 } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
-import { Flag } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -49,7 +48,7 @@ export const TargetStep: FC<TargetStepProps> = ({ draft, flags, onChange }) => {
   };
 
   if (flags.length === 0) {
-    return <EmptyState size="sm" Icon={Flag} title={wizard.target.noFlags} />;
+    return <EmptyState size="sm" glyph="flag" title={wizard.target.noFlags} />;
   }
 
   return (

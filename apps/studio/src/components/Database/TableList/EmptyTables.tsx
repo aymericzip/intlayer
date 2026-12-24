@@ -1,4 +1,3 @@
-import { Table2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -27,7 +26,7 @@ export const EmptyTables: FC = () => {
   const { emptyTables } = useIntlayer('database-tables-page');
 
   return (
-    <EmptyState Icon={Table2} title={emptyTables.title}>
+    <EmptyState glyph="table" title={emptyTables.title}>
       <SetupSteps
         steps={[
           { title: emptyTables.install.value, code: INSTALL_DB_COMMAND },

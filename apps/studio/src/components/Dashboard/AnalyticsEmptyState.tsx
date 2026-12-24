@@ -1,10 +1,10 @@
-import type { LucideIcon } from 'lucide-react';
+import type { SquareGlyphName } from '@intlayer/design-system/square-glyph';
 import type { FC, ReactNode } from 'react';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { CopyableCode } from '#components/EmptyState/SetupSteps';
 
 type AnalyticsEmptyStateProps = {
-  Icon: LucideIcon;
+  glyph: SquareGlyphName;
   title: ReactNode;
   description: ReactNode;
   code: string;
@@ -13,13 +13,13 @@ type AnalyticsEmptyStateProps = {
 
 /** Shared installation and tracking examples for empty analytics reports. */
 export const AnalyticsEmptyState: FC<AnalyticsEmptyStateProps> = ({
-  Icon,
+  glyph,
   title,
   description,
   code,
   lang,
 }) => (
-  <EmptyState Icon={Icon} title={title} description={description}>
+  <EmptyState glyph={glyph} title={title} description={description}>
     <CopyableCode
       code={code}
       lang={lang}

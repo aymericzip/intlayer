@@ -12,13 +12,7 @@ import { useToast } from '@intlayer/design-system/toaster';
 import { useMutation } from '@tanstack/react-query';
 import { createDefu } from 'defu';
 import { getLocaleName, type Locale } from 'intlayer';
-import {
-  GitBranch,
-  Info,
-  Pencil,
-  SlidersHorizontal,
-  Upload,
-} from 'lucide-react';
+import { GitBranch, Info, Pencil, Upload } from 'lucide-react';
 import {
   type FC,
   type PropsWithChildren,
@@ -141,7 +135,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
 
         <EmptyState
           size="sm"
-          Icon={SlidersHorizontal}
+          glyph="sliders"
           title={noConfig.title}
           description={noConfig.description}
         >

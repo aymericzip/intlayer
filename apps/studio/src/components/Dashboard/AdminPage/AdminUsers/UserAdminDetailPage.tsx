@@ -15,7 +15,7 @@ import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import type { Locale } from '@intlayer/types/allLocales';
-import { Settings, UserX } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -339,7 +339,9 @@ export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
 
   // One empty state instead of an error in every section
   if (!userResponse?.data) {
-    return <EmptyState Icon={UserX} title={userNotFound} className="flex-1" />;
+    return (
+      <EmptyState glyph="userOff" title={userNotFound} className="flex-1" />
+    );
   }
 
   return (

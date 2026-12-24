@@ -3,7 +3,6 @@ import {
   useSelectProject,
   useSession,
 } from '@intlayer/design-system/api';
-import { FolderOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectForm } from '#components/Dashboard/ProjectForm';
@@ -42,7 +41,7 @@ export const ProjectAdminDetailPage = ({
   return project ? (
     <ProjectForm />
   ) : (
-    <EmptyState Icon={FolderOpen} title={noProjectFound} />
+    <EmptyState glyph="folder" title={noProjectFound} />
   );
 };
 

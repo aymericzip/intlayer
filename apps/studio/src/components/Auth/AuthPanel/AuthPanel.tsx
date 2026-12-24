@@ -1,8 +1,10 @@
 import { Container } from '@intlayer/design-system/container';
+import {
+  SquareGlyph,
+  type SquareGlyphName,
+} from '@intlayer/design-system/square-glyph';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, type ReactNode, useEffect, useRef } from 'react';
-import { SquareGlyph } from './SquareGlyph';
-import type { SquareGlyphName } from './squareGlyph.utils';
 
 type AuthPanelProps = {
   glyph: SquareGlyphName;

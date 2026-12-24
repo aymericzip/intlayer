@@ -1,7 +1,7 @@
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
-import { CheckCircle, Clock, Globe, Star, UserCheck } from 'lucide-react';
+import { CheckCircle, Clock, Globe, Star } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useCurrency, useNumber } from 'react-intlayer/format';
@@ -73,7 +73,7 @@ export const AdminReviewerDetailPage: FC<AdminReviewerDetailPageProps> = ({
   if (!profile) {
     return (
       <EmptyState
-        Icon={UserCheck}
+        glyph="userCheck"
         title={reviewerNotFound}
         className="flex-1"
       />

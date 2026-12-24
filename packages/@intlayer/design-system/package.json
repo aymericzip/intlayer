@@ -421,6 +421,11 @@
       "import": "./dist/esm/components/SocialNetworks/index.mjs",
       "default": "./dist/esm/components/SocialNetworks/index.mjs"
     },
+    "./square-glyph": {
+      "types": "./dist/types/components/SquareGlyph/index.d.ts",
+      "import": "./dist/esm/components/SquareGlyph/index.mjs",
+      "default": "./dist/esm/components/SquareGlyph/index.mjs"
+    },
     "./steps": {
       "types": "./dist/types/components/Steps/index.d.ts",
       "import": "./dist/esm/components/Steps/index.mjs",

@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { Building2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -19,7 +19,7 @@ export const NoOrganizationView: FC<NoOrganizationViewProps> = ({
 
   return (
     <EmptyState
-      Icon={Building2}
+      glyph="building"
       title={createOrganizationTitle}
       description={createOrganizationDescription}
     >

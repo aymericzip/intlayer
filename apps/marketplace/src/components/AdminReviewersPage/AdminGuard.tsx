@@ -1,6 +1,5 @@
 import { useAuth } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
-import { ShieldAlert } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -24,7 +23,7 @@ export const AdminGuard: FC<{ children: ReactNode }> = ({ children }) => {
 
   if (session?.user?.role !== 'admin') {
     return (
-      <EmptyState Icon={ShieldAlert} title={adminOnly} className="flex-1" />
+      <EmptyState glyph="shieldAlert" title={adminOnly} className="flex-1" />
     );
   }
 

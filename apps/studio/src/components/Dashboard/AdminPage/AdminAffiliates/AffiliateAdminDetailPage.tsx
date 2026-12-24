@@ -15,7 +15,7 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
-import { Handshake, Unlink } from 'lucide-react';
+import { Unlink } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -103,11 +103,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
 
   if (!affiliate) {
     return (
-      <EmptyState
-        Icon={Handshake}
-        title={affiliateNotFound}
-        className="flex-1"
-      />
+      <EmptyState glyph="link" title={affiliateNotFound} className="flex-1" />
     );
   }
 

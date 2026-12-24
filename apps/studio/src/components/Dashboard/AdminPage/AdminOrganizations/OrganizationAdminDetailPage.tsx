@@ -3,7 +3,6 @@ import {
   useSelectOrganization,
   useSession,
 } from '@intlayer/design-system/api';
-import { Building2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { OrganizationForm } from '#components/Dashboard/OrganizationForm';
@@ -43,7 +42,7 @@ export const OrganizationAdminDetailPage = ({
   return organization ? (
     <OrganizationForm />
   ) : (
-    <EmptyState Icon={Building2} title={noOrganizationFound} />
+    <EmptyState glyph="building" title={noOrganizationFound} />
   );
 };
 

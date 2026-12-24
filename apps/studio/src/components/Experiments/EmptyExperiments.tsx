@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { FlaskConical, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -19,7 +19,7 @@ export const EmptyExperiments: FC<EmptyExperimentsProps> = ({
 
   return (
     <EmptyState
-      Icon={FlaskConical}
+      glyph="flask"
       title={list.emptyState.title}
       description={list.emptyState.description}
     >

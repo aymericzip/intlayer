@@ -45,7 +45,7 @@ import type {
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { ArrowRight, ArrowUp, Languages, Plus, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUp, Plus, Zap } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { type Components, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
@@ -808,7 +808,7 @@ const TranslateDashboardList: FC = () => {
           />
         ) : hasLoadedDictionaries ? (
           <EmptyState
-            Icon={Languages}
+            glyph="languages"
             title={noTranslatableContent.title}
             description={noTranslatableContent.description}
           />

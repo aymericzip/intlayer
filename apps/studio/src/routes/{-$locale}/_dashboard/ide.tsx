@@ -15,7 +15,6 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { FolderOpen, GitBranch } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
@@ -132,10 +131,10 @@ function IDEPage() {
     <DashboardContentLayout title={title}>
       <div className="flex w-full flex-1 flex-col items-center p-2">
         {!project ? (
-          <EmptyState Icon={FolderOpen} title={noProject} />
+          <EmptyState glyph="folder" title={noProject} />
         ) : !isGithub || !connectedRepository ? (
           <EmptyState
-            Icon={GitBranch}
+            glyph="branch"
             title={noGithubRepo}
             description={noGithubRepoDescription}
           >

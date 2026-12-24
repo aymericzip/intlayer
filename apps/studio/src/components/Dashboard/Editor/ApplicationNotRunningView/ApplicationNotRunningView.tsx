@@ -4,7 +4,7 @@ import {
   PopoverTrigger,
 } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerVisualEditor } from '@intlayer/design-system/routes';
-import { CircleQuestionMark, MonitorOff } from 'lucide-react';
+import { CircleQuestionMark } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -45,7 +45,7 @@ export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
 
   return (
     <div className="flex flex-1 items-center justify-center p-4">
-      <EmptyState Icon={MonitorOff} title={title} description={description}>
+      <EmptyState glyph="monitorOff" title={title} description={description}>
         {applicationUrl && (
           <p className="text-sm text-neutral">
             {urlLabel}{' '}

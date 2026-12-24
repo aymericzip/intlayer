@@ -23,7 +23,7 @@ import {
   WORLD_MAP_WIDTH,
 } from '@intlayer/design-system/world-map';
 import { getLocaleName } from 'intlayer';
-import { ChartLine, ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
+import { ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
 import {
   type FC,
   lazy,
@@ -738,7 +738,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   if (!hasData && !isLoading) {
     return (
       <AnalyticsEmptyState
-        Icon={ChartLine}
+        glyph="chartLine"
         title={content.noData.title}
         description={content.noData.description}
         code={INSTALL_ANALYTICS_COMMAND}

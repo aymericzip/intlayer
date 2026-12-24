@@ -15,7 +15,7 @@ import {
 } from '@intlayer/design-system/routes';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { useQueryClient } from '@tanstack/react-query';
-import { Lock, Pin, PinOff } from 'lucide-react';
+import { Pin, PinOff } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
@@ -143,7 +143,7 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
         <div className="flex h-full min-h-0 w-full flex-1 flex-col">
           {!dictionary && (isError || !isPending) && (
             <EmptyState
-              Icon={Lock}
+              glyph="lock"
               title={notAccessible.title}
               description={notAccessible.description}
             >

@@ -1,4 +1,3 @@
-import { Flag } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -25,7 +24,7 @@ export const EmptyFlags: FC = () => {
   const { emptyState } = useIntlayer('flags-dashboard');
 
   return (
-    <EmptyState Icon={Flag} title={emptyState.title}>
+    <EmptyState glyph="flag" title={emptyState.title}>
       <SetupSteps
         steps={[
           {

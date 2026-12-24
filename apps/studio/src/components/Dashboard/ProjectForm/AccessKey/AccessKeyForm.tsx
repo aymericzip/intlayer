@@ -10,7 +10,7 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { HideShow } from '@intlayer/design-system/hide-show';
 import { Modal } from '@intlayer/design-system/modal';
-import { KeyRound, Plus, RefreshCcw, Trash } from 'lucide-react';
+import { Plus, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -217,7 +217,7 @@ export const AccessKeyForm: FC = () => {
           }
         />
         {accessKeys.length === 0 ? (
-          <EmptyState size="sm" Icon={KeyRound} title={noAccessKeys} />
+          <EmptyState size="sm" glyph="key" title={noAccessKeys} />
         ) : (
           <>
             {accessKeys.map((accessKey) => (

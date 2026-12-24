@@ -13,7 +13,7 @@ import {
   App_Admin_PromoCodes_Path,
   getAppAdminAffiliateRoute,
 } from '@intlayer/design-system/routes';
-import { TicketPercent, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -55,7 +55,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   if (!promoCode) {
     return (
       <EmptyState
-        Icon={TicketPercent}
+        glyph="ticket"
         title={content.promoCodeNotFound}
         className="flex-1"
       />

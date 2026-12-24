@@ -4,7 +4,7 @@ import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Select } from '@intlayer/design-system/select';
-import { Trash2, Users } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -132,7 +132,7 @@ export const MembersTable = <Role extends string>({
       ) : (
         <>
           {members.length === 0 && (
-            <EmptyState size="sm" Icon={Users} title={noMembers} />
+            <EmptyState size="sm" glyph="users" title={noMembers} />
           )}
 
           <ul className="flex flex-col divide-y divide-neutral/20">

@@ -1,6 +1,5 @@
 import { useAddPasskey, useDeletePasskey } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { Fingerprint } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -59,7 +58,7 @@ export const PasskeyManagement: FC<PasskeyManagementProps> = ({
       {passkeys.length === 0 ? (
         <EmptyState
           size="sm"
-          Icon={Fingerprint}
+          glyph="fingerprint"
           title={noPasskeysTitle}
           description={noPasskeysDescription}
         />

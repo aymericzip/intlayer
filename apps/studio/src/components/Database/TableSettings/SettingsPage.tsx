@@ -68,7 +68,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
       {variantsQuery.isPending ? (
         <SkeletonText lines={3} />
       ) : summaries.length === 0 ? (
-        <EmptyState size="sm" Icon={Layers} title={content.empty} />
+        <EmptyState size="sm" glyph="layers" title={content.empty} />
       ) : (
         <div className="overflow-x-auto">
           <DatabaseTable>

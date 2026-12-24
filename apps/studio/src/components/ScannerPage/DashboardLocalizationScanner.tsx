@@ -9,7 +9,6 @@ import {
   useSiteScan,
 } from '@intlayer/design-system/scan-report';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { Globe, ScanSearch } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -28,7 +27,7 @@ const PublicUrlRequired: FC<{ url?: string }> = ({ url }) => {
 
   return (
     <EmptyState
-      Icon={Globe}
+      glyph="globe"
       title={publicUrlRequired}
       className="min-w-0 px-4"
       description={
@@ -106,7 +105,7 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
             />
           </ScanReport>
         ) : (
-          !error && <EmptyState Icon={ScanSearch} title={selectUrlPrompt} />
+          !error && <EmptyState glyph="scan" title={selectUrlPrompt} />
         )}
       </ScrollFade>
     </div>

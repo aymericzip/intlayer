@@ -1,5 +1,6 @@
+import type { SquareGlyphName } from '@intlayer/design-system/square-glyph';
 import type { RowData } from '@tanstack/react-table';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { PageError } from '#components/PageStates/PageStates';
@@ -22,7 +23,8 @@ type AdminDataTableProps<TData extends RowData> = {
   onRetry: () => void;
   /** Title of the error state. */
   errorTitle?: ReactNode;
-  Icon: ComponentProps<typeof EmptyState>['Icon'];
+  /** Icon of the empty state. */
+  glyph: SquareGlyphName;
   emptyTitle: ReactNode;
   /** Clears the search and the filters. Left out when none is applied. */
   onReset?: () => void;
@@ -36,7 +38,7 @@ export const AdminDataTable = <TData extends RowData>({
   isError,
   onRetry,
   errorTitle,
-  Icon,
+  glyph,
   emptyTitle,
   onReset,
   onRowClick,
@@ -53,7 +55,7 @@ export const AdminDataTable = <TData extends RowData>({
         onReset ? (
           <NoResults title={emptyTitle} onReset={onReset} />
         ) : (
-          <EmptyState Icon={Icon} title={emptyTitle} />
+          <EmptyState glyph={glyph} title={emptyTitle} />
         )
       }
     />

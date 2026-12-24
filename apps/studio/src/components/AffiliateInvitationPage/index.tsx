@@ -7,7 +7,6 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { CalendarX2, MailX } from 'lucide-react';
 import type { FC } from 'react';
 import { useCallback, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -70,7 +69,7 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
   if (!invitation) {
     return (
       <EmptyState
-        Icon={MailX}
+        glyph="envelopeOff"
         title={content.invitationNotFound}
         description={content.thisInvitationLinkIsInvalid}
       />
@@ -131,7 +130,7 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
   if (invitation.status === 'expired') {
     return (
       <EmptyState
-        Icon={CalendarX2}
+        glyph="calendarOff"
         title={content.invitationExpired}
         description={content.thisInvitationLinkHasExpired}
       />

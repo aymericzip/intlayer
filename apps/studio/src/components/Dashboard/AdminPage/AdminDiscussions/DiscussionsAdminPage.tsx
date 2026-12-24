@@ -10,7 +10,7 @@ import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
-import { ChevronLeft, ChevronRight, MessagesSquare } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -320,7 +320,7 @@ export const DiscussionsAdminPageContent: FC = () => {
           isError={isError}
           onRetry={() => refetch()}
           errorTitle={errorMessages.loadingError}
-          Icon={MessagesSquare}
+          glyph="message"
           emptyTitle={noDiscussions}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined

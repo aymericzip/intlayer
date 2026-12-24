@@ -9,7 +9,6 @@ import {
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
 import type { RowSelectionState } from '@tanstack/react-table';
-import { Building2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -173,7 +172,7 @@ export const OrganizationsAdminPageContent: FC = () => {
           isError={isError}
           onRetry={() => refetch()}
           errorTitle={errorMessages.loadingError}
-          Icon={Building2}
+          glyph="building"
           emptyTitle={noOrganizations}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined

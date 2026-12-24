@@ -2,7 +2,7 @@ import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { Marketplace_Admin_Reviewer_Path } from '@intlayer/design-system/routes';
-import { CheckCircle, Globe, UserCheck } from 'lucide-react';
+import { CheckCircle, Globe } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useCurrency } from 'react-intlayer/format';
@@ -81,7 +81,7 @@ export const AdminReviewersPage: FC = () => {
             <Loader />
           </div>
         ) : reviewers.length === 0 ? (
-          <EmptyState Icon={UserCheck} title={noReviewers} />
+          <EmptyState glyph="userCheck" title={noReviewers} />
         ) : (
           <ul className="flex flex-col gap-3">
             {reviewers.map((reviewer) => (

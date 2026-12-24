@@ -9,7 +9,6 @@ import { Container } from '@intlayer/design-system/container';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
 import { toast } from '@intlayer/design-system/toaster';
-import { UserX } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -222,6 +221,6 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
       </div>
     </div>
   ) : (
-    <EmptyState Icon={UserX} title={userNotFound} />
+    <EmptyState glyph="userOff" title={userNotFound} />
   );
 };

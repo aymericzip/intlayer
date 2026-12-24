@@ -16,15 +16,7 @@ import {
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
-import {
-  CheckCircle,
-  Pencil,
-  Play,
-  Plus,
-  Trash,
-  Webhook as WebhookIcon,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle, Pencil, Play, Plus, Trash, XCircle } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
@@ -345,7 +337,7 @@ export const BuildSettings: FC = () => {
             {webhooksList.length === 0 ? (
               <EmptyState
                 size="sm"
-                Icon={WebhookIcon}
+                glyph="webhook"
                 title={webhooksSection.noWebhooks}
               />
             ) : (

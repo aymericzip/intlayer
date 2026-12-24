@@ -19,7 +19,7 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { Images, Pencil, Trash2, Upload } from 'lucide-react';
+import { Pencil, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
@@ -209,7 +209,7 @@ function AssetsPage() {
           <PageError onRetry={() => refetch()} />
         ) : assets.length === 0 ? (
           <EmptyState
-            Icon={Images}
+            glyph="image"
             title={emptyStateTitle}
             description={emptyStateDescription}
             className="flex-1"
