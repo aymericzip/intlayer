@@ -1,18 +1,20 @@
-import FluentVueLogo from './logo/fluent-vue.webp';
-import FormatJSLogo from './logo/format-js.webp';
-import GTLogo from './logo/general-translation.webp';
-import I18nextLogo from './logo/i18next.webp';
-import LingoDevLogo from './logo/lingo-dev.webp';
-import LinguiLogo from './logo/lingui.webp';
-import NextInternationalLogo from './logo/next-international.webp';
-import NextIntlLogo from './logo/next-intl.webp';
-import NextTranslateLogo from './logo/next-translate.webp';
-import ParaglideJSLogo from './logo/paraglide.webp';
-import SolidPrimitivesI18nLogo from './logo/solid-primitives.webp';
-import SvelteI18nLogo from './logo/svelte-i18n.webp';
-import TolgeeLogo from './logo/tolgee.webp';
-import VueI18nLogo from './logo/vue-i18n.webp';
-import WuchaleLogo from './logo/wuchale.webp';
+// `?no-inline`: as base64, these logos weigh 26 KiB in the JS of every doc
+// page that shows a chart.
+import FluentVueLogo from './logo/fluent-vue.webp?no-inline';
+import FormatJSLogo from './logo/format-js.webp?no-inline';
+import GTLogo from './logo/general-translation.webp?no-inline';
+import I18nextLogo from './logo/i18next.webp?no-inline';
+import LingoDevLogo from './logo/lingo-dev.webp?no-inline';
+import LinguiLogo from './logo/lingui.webp?no-inline';
+import NextInternationalLogo from './logo/next-international.webp?no-inline';
+import NextIntlLogo from './logo/next-intl.webp?no-inline';
+import NextTranslateLogo from './logo/next-translate.webp?no-inline';
+import ParaglideJSLogo from './logo/paraglide.webp?no-inline';
+import SolidPrimitivesI18nLogo from './logo/solid-primitives.webp?no-inline';
+import SvelteI18nLogo from './logo/svelte-i18n.webp?no-inline';
+import TolgeeLogo from './logo/tolgee.webp?no-inline';
+import VueI18nLogo from './logo/vue-i18n.webp?no-inline';
+import WuchaleLogo from './logo/wuchale.webp?no-inline';
 
 /** Frameworks covered by the benchmark reports. */
 export type FrameworkKey =

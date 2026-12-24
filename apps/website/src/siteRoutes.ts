@@ -182,6 +182,7 @@ export const staticPrerenderPaths: string[] = [
   Website_VueI18nFormatter_Path,
   Website_POFormatter_Path,
   Website_Doc_Path,
+  Website_Blog_Path,
   Website_FrequentQuestions_Path,
   Website_Contributors_Path,
 ];

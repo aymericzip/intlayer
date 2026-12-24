@@ -31,6 +31,8 @@ const LibLogoImage: FC<{ id: string }> = ({ id }) => {
       alt=""
       width={96}
       height={96}
+      loading="lazy"
+      decoding="async"
       className="size-full object-contain"
     />
   );

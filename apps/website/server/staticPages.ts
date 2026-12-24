@@ -82,7 +82,7 @@ const RESERVED_PATH_PREFIXES = ['/_serverFn/', '/api/'] as const;
  * Routes whose response depends on a search param. Their prerendered file only
  * holds the param-less variant, so a request carrying the param must reach the
  * SSR catch-all instead. `/markdown` is the landing page, but `/markdown?url=…`
- * renders the remote document at that URL.
+ * renders the remote document at that URL. `/blog?search=…` prefills the search.
  */
 const SEARCH_DRIVEN_ROUTES: readonly {
   pathPattern: RegExp;
@@ -91,6 +91,10 @@ const SEARCH_DRIVEN_ROUTES: readonly {
   {
     pathPattern: /^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/markdown\/?$/,
     searchParam: 'url',
+  },
+  {
+    pathPattern: /^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/blog\/?$/,
+    searchParam: 'search',
   },
 ];
 
@@ -309,7 +313,15 @@ export default async (event: H3EventLike): Promise<Response | void> => {
     // hand one visitor's locale to everyone.
     headers.append('Vary', 'Accept-Encoding');
     if (!headers.has('Cache-Control')) {
-      headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      headers.set(
+        'Cache-Control',
+        // `no-transform` stops Cloudflare from recompressing the page at a
+        // lower level. Only on a compressed variant: it also disables
+        // Cloudflare's own compression.
+        negotiated
+          ? 'public, max-age=0, must-revalidate, no-transform'
+          : 'public, max-age=0, must-revalidate'
+      );
     }
     if (negotiated) headers.set('Content-Encoding', negotiated.encoding.token);
 

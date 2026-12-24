@@ -27,6 +27,7 @@ type StaticPagesHandler = (
 
 const HOME_PAGE_HTML = `<!doctype html><title>home</title>${'padding'.repeat(300)}`;
 const DOC_PAGE_HTML = `<!doctype html><title>doc</title>${'padding'.repeat(300)}`;
+const BLOG_INDEX_HTML = '<!doctype html><title>blog</title>';
 const MARKDOWN_LANDING_HTML = '<!doctype html><title>markdown</title>';
 
 /** Stands in for a `staticFunctionMiddleware` cache entry, seroval payload included. */
@@ -100,6 +101,8 @@ beforeAll(async () => {
     join(publicDirectory, 'ru', 'markdown', 'index.html'),
     MARKDOWN_LANDING_HTML
   );
+  await mkdir(join(publicDirectory, 'blog'), { recursive: true });
+  await writeFile(join(publicDirectory, 'blog', 'index.html'), BLOG_INDEX_HTML);
   await writeFile(join(publicDirectory, 'robots.txt'), 'User-agent: *');
   await writeFile(
     join(publicDirectory, '__tsr', 'staticServerFnCache', STATIC_CACHE_NAME),
@@ -229,6 +232,20 @@ describe('staticPages middleware', () => {
     );
   });
 
+  it('forbids CDN recompression only on a compressed variant', async () => {
+    const compressed = await handleStaticPage(
+      createEvent({ url: '/', requestHeaders: { 'accept-encoding': 'br' } })
+    );
+    const identity = await handleStaticPage(createEvent({ url: '/' }));
+
+    expect(compressed?.headers.get('Cache-Control')).toBe(
+      'public, max-age=0, must-revalidate, no-transform'
+    );
+    expect(identity?.headers.get('Cache-Control')).toBe(
+      'public, max-age=0, must-revalidate'
+    );
+  });
+
   it('serves the brotli variant when the client accepts it', async () => {
     const response = await handleStaticPage(
       createEvent({
@@ -345,6 +362,16 @@ describe('staticPages middleware', () => {
         expect(response).toBeUndefined();
       }
     );
+
+    it('serves the blog index, but leaves its searches to the server', async () => {
+      const index = await handleStaticPage(createEvent({ url: '/blog' }));
+      const search = await handleStaticPage(
+        createEvent({ url: '/blog?search=react' })
+      );
+
+      expect(await index?.text()).toBe(BLOG_INDEX_HTML);
+      expect(search).toBeUndefined();
+    });
 
     it('still serves the landing page when an unrelated param is present', async () => {
       const response = await handleStaticPage(

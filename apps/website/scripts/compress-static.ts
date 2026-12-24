@@ -51,22 +51,17 @@ const readIntEnv = (name: string, fallback: number): number => {
  * the `__tsr/staticServerFnCache` JSON payloads, together tens of thousands of
  * files and several gigabytes.
  *
- * Brotli's step from 9 to 10 turns on a much more expensive context-modelling
- * pass. Measured on a 440 KiB prerendered page: quality 9 took 12 ms, quality
- * 10 took 155 ms, quality 11 431 ms — 13× the CPU at quality 10 to shave a
- * further ~1 point off the ratio (11.7 % → 10.8 % of raw). Over this output
- * that is the difference between a ~30 s `postbuild` and one measured in
- * minutes. Quality 9 still beats gzip by ~35 %, and the HTML is re-rendered on
- * every deploy, so a slower permanent copy is never worth it. `BROTLI_QUALITY`
- * overrides it.
+ * The top quality is ~10 % smaller than 9 on a page, and affordable because
+ * this pass runs on Bun: 23 ms for the 700 KiB landing page on Bun 1.5, against
+ * 620 ms on Node 22. Set `BROTLI_QUALITY=9` when running it on Node.
  */
-const BROTLI_QUALITY = Math.min(11, readIntEnv('BROTLI_QUALITY', 9));
+const BROTLI_QUALITY = Math.min(11, readIntEnv('BROTLI_QUALITY', 11));
 
 /**
  * Brotli quality for the content-hashed, year-immutable assets (`assets/*.js`
  * and `*.css`). There are only a few hundred, every visitor downloads them, and
  * a hashed filename means one compression lasts until the file's contents
- * change — so the top quality earns its one-time cost here, unlike the HTML.
+ * change — so the top quality always earns its one-time cost here.
  * `BROTLI_QUALITY_ASSETS` overrides it.
  */
 const BROTLI_QUALITY_ASSETS = Math.min(
