@@ -6,6 +6,7 @@ import clientComponentI18nEs from './content/client-component-i18n-es.md';
 import clientComponentI18nFr from './content/client-component-i18n-fr.md';
 import clientComponent from './content/client-component.md';
 import componentAngular from './content/component-angular.md';
+import componentContent from './content/component-content.md';
 import componentLit from './content/component-lit.md';
 import componentNextClient from './content/component-next-client.md';
 import componentNextServer from './content/component-next-server.md';
@@ -73,7 +74,7 @@ const getPerComponentTabs = (framework: Framework) => {
   return [
     {
       path: 'src/components/component.content.ts',
-      content: clientComponent,
+      content: componentContent,
       isOpen: true,
     },
     {

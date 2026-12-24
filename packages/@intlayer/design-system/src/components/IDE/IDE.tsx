@@ -7,6 +7,11 @@ import { Container } from '../Container';
 import { ScrollFade } from '../ScrollFade';
 import { TechLogo, type TechLogoName } from '../TechLogo';
 import { WithResizer } from '../WithResizer';
+import {
+  type Definition,
+  getDefinitionPath,
+  linkDefinitions,
+} from './definitionLink';
 import { FileTree } from './FileTree';
 import { getFileLogo } from './getFileLogo';
 import { MarkdownRenderer } from './MarkDownRender';
@@ -18,6 +23,8 @@ export type IDEProps = {
     isOpen?: boolean;
     /** Logo of the tab. Defaults to the one read from the path and the code. */
     logo?: TechLogoName;
+    /** Keys of the code that open the file declaring them on click. */
+    definitions?: readonly Definition[];
   }[];
   activeTab?: number;
 } & HTMLAttributes<HTMLDivElement>;
@@ -59,7 +66,7 @@ export const IDE: FC<IDEProps> = ({
     setActiveTab(defaultActiveTab ?? firstTabIndex);
   }, [initialPages, defaultActiveTab]);
 
-  const { content, path } = pages[activeTab] ?? {};
+  const { content, path, definitions } = pages[activeTab] ?? {};
   const filePaths = initialPages.map(({ path: title }) => title);
 
   const handleClickFile = (title: string) => {
@@ -145,7 +152,17 @@ export const IDE: FC<IDEProps> = ({
               </WithResizer>
             </div>
 
-            <div className="size-full flex-1 overflow-auto bg-background text-xs">
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- shortcut for the pointer: the tabs open the same files */}
+            <div
+              className="size-full flex-1 overflow-auto bg-background text-xs"
+              onPointerOver={({ target }) => {
+                if (definitions) linkDefinitions(target, definitions);
+              }}
+              onClick={({ target }) => {
+                const definitionPath = getDefinitionPath(target);
+                if (definitionPath) handleClickFile(definitionPath);
+              }}
+            >
               {content && (
                 <MarkdownRenderer codeClassName="bg-background rounded-none">
                   {content}

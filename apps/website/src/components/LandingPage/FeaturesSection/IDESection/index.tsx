@@ -3,6 +3,7 @@ import { type FC, useMemo } from 'react';
 import { type Framework, useFramework } from '../FrameworkContext';
 import clientComponent from './content/client-component.md';
 import componentAngular from './content/component-angular.md';
+import componentContent from './content/component-content.md';
 import componentLit from './content/component-lit.md';
 import componentNextClient from './content/component-next-client.md';
 import componentNextServer from './content/component-next-server.md';
@@ -47,6 +48,12 @@ const getTabs = (framework: Framework) => {
         path: 'src/components/server/Component.tsx',
         content: componentNextServer,
         isOpen: true,
+        definitions: [
+          {
+            key: 'server-component',
+            path: 'src/components/server/component.content.ts',
+          },
+        ],
       },
       {
         path: 'src/components/client/component.content.ts',
@@ -57,6 +64,12 @@ const getTabs = (framework: Framework) => {
         path: 'src/components/client/Component.tsx',
         content: componentNextClient,
         isOpen: false,
+        definitions: [
+          {
+            key: 'client-component',
+            path: 'src/components/client/component.content.ts',
+          },
+        ],
       },
       {
         path: 'intlayer.config.ts',
@@ -69,13 +82,16 @@ const getTabs = (framework: Framework) => {
   return [
     {
       path: 'src/components/component.content.ts',
-      content: clientComponent,
+      content: componentContent,
       isOpen: true,
     },
     {
       path: frameworkComponent[framework].path,
       content: frameworkComponent[framework].content,
       isOpen: true,
+      definitions: [
+        { key: 'component', path: 'src/components/component.content.ts' },
+      ],
     },
     {
       path: 'intlayer.config.ts',

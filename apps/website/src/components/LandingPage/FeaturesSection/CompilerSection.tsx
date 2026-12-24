@@ -41,6 +41,7 @@ export const CompilerSection: FC = () => {
             ? framework
             : undefined,
         isOpen: true,
+        definitions: [{ key: sample.dictionaryKey, path: sample.contentPath }],
       },
       {
         path: sample.contentPath,

@@ -11,6 +11,9 @@ const toCodeFence = (lang: string, code: string): string =>
 /** Tab of the bundler configuration, after the component and its messages. */
 const BUNDLER_TAB = 2;
 
+/** Namespace of the messages in every sample. */
+const MESSAGES_KEY = 'booking';
+
 /** Project already translated: its own files, and the change to make. */
 export const CompatSection: FC = () => {
   const { framework, library } = useCompatSelection();
@@ -25,6 +28,10 @@ export const CompatSection: FC = () => {
         path,
         content: toCodeFence(lang, code),
         isOpen: true,
+        definitions:
+          path === component.path
+            ? [{ key: MESSAGES_KEY, path: messages.path }]
+            : undefined,
       })),
       {
         path: 'intlayer.config.ts',

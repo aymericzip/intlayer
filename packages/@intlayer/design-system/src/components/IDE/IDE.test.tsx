@@ -1,6 +1,12 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { PropsWithChildren } from 'react';
 import { IDE } from './IDE';
+
+// Reads its labels from the dictionaries, which the tests do not build
+vi.mock('../ExpandCollapse', () => ({
+  ExpandCollapse: ({ children }: PropsWithChildren) => children,
+}));
 
 const PAGES = [
   { path: 'closed.json', content: 'closed code' },
@@ -40,5 +46,31 @@ describe('IDE', () => {
 
     expect(getTabs(3).map(isActive)).toEqual([false, true, false]);
     expect(screen.getByText('other code')).toBeDefined();
+  });
+
+  it('opens the file declaring the clicked key', async () => {
+    render(
+      <IDE
+        pages={[
+          {
+            path: 'Card.tsx',
+            content: '```tsx\nuseTranslation("booking");\n```',
+            isOpen: true,
+            definitions: [{ key: 'booking', path: 'en.json' }],
+          },
+          { path: 'en.json', content: 'messages' },
+        ]}
+      />
+    );
+
+    // Highlighted by Shiki, which loads on demand
+    const token = await screen.findByText('"booking"', undefined, {
+      timeout: 4000,
+    });
+    fireEvent.pointerOver(token);
+    fireEvent.click(screen.getByText('booking'));
+
+    expect(getTabs(2).map(isActive)).toEqual([false, true]);
+    expect(screen.getByText('messages')).toBeDefined();
   });
 });
