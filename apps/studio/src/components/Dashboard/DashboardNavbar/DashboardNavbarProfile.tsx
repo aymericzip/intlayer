@@ -60,7 +60,8 @@ export const DashboardNavbarProfile: FC = () => {
         >
           <AccountSwitcher />
 
-          <hr className="my-1.5 border-neutral/10" />
+          {/* First child when the account switcher renders nothing */}
+          <hr className="my-1.5 border-neutral/10 first:hidden" />
 
           <Link
             to={App_Dashboard_Profile_Path}
