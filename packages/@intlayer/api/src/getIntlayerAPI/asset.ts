@@ -53,12 +53,14 @@ export const getAssetAPI = (
    * Retrieves all assets for the current session project, paginated.
    * @param page - Page number (1-based).
    * @param pageSize - Number of items per page.
+   * @param search - Text searched in the names, the alt text and the caption.
    * @returns Paginated list of assets.
    */
   const getAssets = async (
     page?: number,
     pageSize?: number,
-    otherOptions: FetcherOptions = {}
+    otherOptions: FetcherOptions = {},
+    search?: string
   ) =>
     await fetcher<GetAssetsResult>(
       buildRouteURL(backendURL, assetGroup, assetEndpoints.getAssets),
@@ -69,6 +71,7 @@ export const getAssetAPI = (
         params: {
           ...(page !== undefined && { page: String(page) }),
           ...(pageSize !== undefined && { pageSize: String(pageSize) }),
+          ...(search && { search }),
         },
       }
     );

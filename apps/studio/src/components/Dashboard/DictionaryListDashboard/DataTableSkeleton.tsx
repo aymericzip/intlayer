@@ -70,11 +70,13 @@ export const DataTableSkeletonRows: FC<DataTableSkeletonRowsProps> = ({
   ));
 
 /** Cards of a data table still loading, in grid mode. */
-export const DataTableSkeletonCards: FC<{ cardCount?: number }> = ({
-  cardCount = 8,
-}) => (
+export const DataTableSkeletonCards: FC<{
+  cardCount?: number;
+  /** Classes of the grid, merged over the default columns. */
+  className?: string;
+}> = ({ cardCount = 8, className }) => (
   <SkeletonGroup>
-    <ResponsiveCardGrid className="px-10 pb-2">
+    <ResponsiveCardGrid className={cn('px-10 pb-2', className)}>
       {Array.from({ length: cardCount }, (_, cardIndex) => (
         <div
           // oxlint-disable-next-line react/no-array-index-key -- static placeholder

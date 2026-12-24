@@ -58,7 +58,7 @@ const refreshAssetsBytes = async (
 
 export const getAssets = async (
   request: FastifyRequest<{
-    Querystring: { page?: string; pageSize?: string };
+    Querystring: { page?: string; pageSize?: string; search?: string };
   }>,
   reply: FastifyReply
 ): Promise<void> => {
@@ -68,10 +68,11 @@ export const getAssets = async (
       targetProjects: [project],
     });
 
-    const { page, pageSize } = request.query;
+    const { page, pageSize, search } = request.query;
 
     const result = await assetService.findAssets({
       projectId: project.id.toString(),
+      search,
       page: page ? Number(page) : 1,
       pageSize: pageSize ? Number(pageSize) : 20,
     });

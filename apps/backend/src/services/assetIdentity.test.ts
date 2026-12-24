@@ -3,6 +3,7 @@ import { AssetModel } from '@schemas/asset.schema';
 import { Types } from 'mongoose';
 import type { AssetLocalizedFile } from '@/types/asset.types';
 import {
+  findAssets,
   getAssetById,
   removeAssetLocalizedFile,
   setAssetLocalizedFile,
@@ -136,5 +137,25 @@ describe('localized files of an asset', () => {
     expect(findOneAndUpdate.mock.calls[0]?.[1]).toMatchObject({
       $pull: { localizedFiles: { locale: 'fr' } },
     });
+  });
+});
+
+describe('findAssets', () => {
+  it('searches the text literally, in the localized names too', async () => {
+    const countDocuments = vi
+      .spyOn(AssetModel, 'countDocuments')
+      .mockResolvedValue(0 as never);
+    vi.spyOn(AssetModel, 'find').mockReturnValue({
+      sort: () => ({ skip: () => ({ limit: async () => [] }) }),
+    } as never);
+
+    await findAssets({ projectId: 'project', search: ' logo (1) ' });
+    await findAssets({ projectId: 'project', search: ' ' });
+
+    const [searchQuery] = countDocuments.mock.calls[0] ?? [];
+    expect(searchQuery?.$or).toContainEqual({
+      'localizedFiles.originalName': /logo \(1\)/i,
+    });
+    expect(countDocuments.mock.calls[1]?.[0]).toEqual({ projectId: 'project' });
   });
 });

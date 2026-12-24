@@ -2,6 +2,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { AssetModel } from '@schemas/asset.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { GenericError } from '@utils/errors';
+import { createSearchPattern } from '@utils/filtersAndPagination/createSearchPattern';
 import { Types } from 'mongoose';
 import type {
   Asset,
@@ -23,6 +24,8 @@ export type CreateAssetData = Pick<
 
 export type FindAssetsFilters = {
   projectId: string;
+  /** Text searched in the names, the alt text and the caption. */
+  search?: string;
   page?: number;
   pageSize?: number;
 };
@@ -47,9 +50,20 @@ export const findAssets = async (
   totalItems: number;
   totalPages: number;
 }> => {
-  const { projectId, page = 1, pageSize = 20 } = filters;
+  const { projectId, search, page = 1, pageSize = 20 } = filters;
 
-  const query = { projectId };
+  const searchPattern = search?.trim() && createSearchPattern(search.trim());
+  const query = {
+    projectId,
+    ...(searchPattern && {
+      $or: [
+        { originalName: searchPattern },
+        { 'localizedFiles.originalName': searchPattern },
+        { alt: searchPattern },
+        { caption: searchPattern },
+      ],
+    }),
+  };
   const totalItems = await AssetModel.countDocuments(query);
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
 

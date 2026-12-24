@@ -7,11 +7,9 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
-import { Container } from '@intlayer/design-system/container';
-import { CopyButton } from '@intlayer/design-system/copy-button';
-import { Input } from '@intlayer/design-system/input';
-import { PopoverHint } from '@intlayer/design-system/popover';
+import { SearchInput } from '@intlayer/design-system/input';
 import { App_Dashboard_Assets_Path } from '@intlayer/design-system/routes';
+import { keepPreviousData } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
@@ -19,32 +17,28 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { Languages, Maximize2, Pencil, Trash2, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import {
-  ACCEPTED_ASSET_TYPES,
-  formatAssetSize,
-} from '#components/Assets/assetFile';
+import { ACCEPTED_ASSET_TYPES } from '#components/Assets/assetFile';
+import { AssetList } from '#components/Assets/AssetList';
 import { AssetLocalesModal } from '#components/Assets/AssetLocalesModal';
 import { AssetPreviewModal } from '#components/Assets/AssetPreviewModal';
-import { AssetThumbnail } from '#components/Assets/AssetThumbnail';
-import { getAssetPreviewUrl } from '#components/Assets/assetUrl';
 import { useAssetLocales } from '#components/Assets/useAssetLocales';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
-import { Skeleton, SkeletonGroup } from '#components/Skeleton';
+import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { useViewMode } from '#hooks/useViewMode';
 
 const searchParams = {
   page: { type: 'number', fallbackValue: 1 },
   pageSize: { type: 'number', fallbackValue: 20 },
+  search: { type: 'string', fallbackValue: '' },
 } as const;
-
-const ASSET_GRID_CLASS_NAME =
-  'mt-10 grid grid-cols-2 gap-4 px-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/assets')({
   staticData: { accessRule: 'project-required' },
@@ -95,6 +89,8 @@ function AssetsPage() {
     emptyStateTitle,
     emptyStateDescription,
     uploading,
+    searchPlaceholder,
+    noResults,
   } = useIntlayer('assets-dashboard-page');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,10 +104,20 @@ function AssetsPage() {
 
   const {
     data: assetsResponse,
-    isLoading,
+    isPending,
     isError,
     refetch,
-  } = useGetAssets(params.page, params.pageSize);
+  } = useGetAssets(
+    params.page,
+    params.pageSize,
+    // Keeps the list in place while typing a search
+    { placeholderData: keepPreviousData },
+    params.search
+  );
+  const [viewMode, setViewMode] = useViewMode(
+    'intlayer:view-mode:assets',
+    'grid'
+  );
   const uploadMutation = useUploadAsset();
   const deleteMutation = useDeleteAsset();
   const updateMutation = useUpdateAsset();
@@ -149,6 +155,7 @@ function AssetsPage() {
     if (!pendingDeleteId) return;
 
     deleteMutation.mutate(pendingDeleteId, {
+      onSuccess: () => setAssetToPreview(null),
       onSettled: () => setPendingDeleteId(null),
     });
   };
@@ -162,34 +169,108 @@ function AssetsPage() {
 
   return (
     <DashboardContentLayout title={title}>
-      <div className="flex w-full flex-1 flex-col gap-6 p-6 md:p-10">
-        {/* Upload bar */}
-        <div className="flex items-center justify-between">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={ACCEPTED_ASSET_TYPES}
-            className="hidden"
-            onChange={handleFileChange}
-          />
-          <Button
-            variant="default"
-            size="md"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploadMutation.isPending}
-            label={
-              uploadMutation.isPending
+      <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-10">
+          <div className="w-full max-w-md">
+            <SearchInput
+              name="search"
+              placeholder={searchPlaceholder.value}
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={ACCEPTED_ASSET_TYPES}
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <Button
+              variant="default"
+              size="md"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadMutation.isPending}
+              label={
+                uploadMutation.isPending
+                  ? String(uploading)
+                  : String(uploadButton)
+              }
+              Icon={Upload}
+            >
+              {uploadMutation.isPending
                 ? String(uploading)
-                : String(uploadButton)
-            }
-            Icon={Upload}
-          >
-            {uploadMutation.isPending
-              ? String(uploading)
-              : String(uploadButton)}
-          </Button>
+                : String(uploadButton)}
+            </Button>
+          </div>
         </div>
 
+        {isError ? (
+          <PageError onRetry={() => refetch()} />
+        ) : (
+          <>
+            <AssetList
+              assets={assets}
+              isPending={isPending}
+              viewMode={viewMode}
+              deletingAssetId={
+                deleteMutation.isPending ? deleteMutation.variables : undefined
+              }
+              renamingAssetId={
+                updateMutation.isPending
+                  ? updateMutation.variables?.assetId
+                  : undefined
+              }
+              onDelete={handleDeleteRequest}
+              onRename={handleRename}
+              onLocalize={setAssetToLocalize}
+              onPreview={setAssetToPreview}
+              emptyState={
+                params.search ? (
+                  <NoResults
+                    title={noResults}
+                    onReset={() => setParams({ search: '', page: 1 })}
+                  />
+                ) : (
+                  <EmptyState
+                    glyph="image"
+                    title={emptyStateTitle}
+                    description={emptyStateDescription}
+                    className="flex-1"
+                  />
+                )
+              }
+            />
+            <ListPagination
+              page={params.page}
+              pageSize={params.pageSize}
+              totalItems={assetsResponse?.total_items ?? 0}
+              totalPages={assetsResponse?.total_pages ?? 1}
+              onPageChange={(page) => setParam('page', page)}
+              onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+              className="px-10"
+            />
+          </>
+        )}
+
+        <AssetLocalesModal
+          asset={assetToLocalize}
+          onClose={() => setAssetToLocalize(null)}
+          onAssetChange={setAssetToLocalize}
+        />
+
+        <AssetPreviewModal
+          asset={assetToPreview}
+          onClose={() => setAssetToPreview(null)}
+          onAssetChange={setAssetToPreview}
+          onDelete={handleDeleteRequest}
+        />
+
+        {/* After the preview, which can open it */}
         <ConfirmModal
           isOpen={pendingDeleteId !== null}
           onClose={() => setPendingDeleteId(null)}
@@ -203,254 +284,7 @@ function AssetsPage() {
             <p className="truncate text-sm text-neutral">{pendingDeleteName}</p>
           )}
         </ConfirmModal>
-
-        <AssetLocalesModal
-          asset={assetToLocalize}
-          onClose={() => setAssetToLocalize(null)}
-          onAssetChange={setAssetToLocalize}
-        />
-
-        <AssetPreviewModal
-          asset={assetToPreview}
-          onClose={() => setAssetToPreview(null)}
-        />
-
-        {/* Asset grid */}
-        {isLoading ? (
-          <SkeletonGroup className={ASSET_GRID_CLASS_NAME}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((assetIndex) => (
-              <Container
-                key={assetIndex}
-                border
-                borderColor="neutral"
-                roundedSize="2xl"
-                className="w-full overflow-hidden p-0.5"
-              >
-                <Skeleton className="h-36 rounded-xl" />
-                <div className="flex flex-col gap-2 p-2">
-                  <Skeleton className="h-3 w-3/4" />
-                  <Skeleton className="h-3 w-1/3" />
-                </div>
-              </Container>
-            ))}
-          </SkeletonGroup>
-        ) : isError ? (
-          <PageError onRetry={() => refetch()} />
-        ) : assets.length === 0 ? (
-          <EmptyState
-            glyph="image"
-            title={emptyStateTitle}
-            description={emptyStateDescription}
-            className="flex-1"
-          />
-        ) : (
-          <>
-            <div className={ASSET_GRID_CLASS_NAME}>
-              {assets.map((asset) => {
-                const assetId = String(asset.id);
-                return (
-                  <AssetCard
-                    key={assetId}
-                    asset={asset}
-                    isDeleting={
-                      deleteMutation.isPending &&
-                      deleteMutation.variables === assetId
-                    }
-                    isRenaming={
-                      updateMutation.isPending &&
-                      updateMutation.variables?.assetId === assetId
-                    }
-                    onDelete={handleDeleteRequest}
-                    onRename={handleRename}
-                    onLocalize={setAssetToLocalize}
-                    onPreview={setAssetToPreview}
-                  />
-                );
-              })}
-            </div>
-
-            <ListPagination
-              page={params.page}
-              pageSize={params.pageSize}
-              totalItems={assetsResponse?.total_items ?? 0}
-              totalPages={assetsResponse?.total_pages ?? 1}
-              onPageChange={(page) => setParam('page', page)}
-              onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-              className="mt-6"
-            />
-          </>
-        )}
       </div>
     </DashboardContentLayout>
   );
 }
-
-type AssetCardProps = {
-  asset: AssetAPI;
-  isDeleting: boolean;
-  isRenaming: boolean;
-  onDelete: (assetId: string) => void;
-  onRename: (assetId: string, originalName: string) => void;
-  onLocalize: (asset: AssetAPI) => void;
-  onPreview: (asset: AssetAPI) => void;
-};
-
-const AssetCard = ({
-  asset,
-  isDeleting,
-  isRenaming,
-  onDelete,
-  onRename,
-  onLocalize,
-  onPreview,
-}: AssetCardProps) => {
-  const {
-    previewLabel,
-    renameLabel,
-    deleteLabel,
-    copyUrlDetails,
-    renameDetails,
-    languagesDetails,
-    deleteDetails,
-  } = useIntlayer('assets-dashboard-page');
-  const { title: languagesLabel } = useIntlayer('asset-locales-modal');
-
-  const assetId = String(asset.id);
-  const localizedFilesCount = asset.localizedFiles?.length ?? 0;
-
-  const [renameValue, setRenameValue] = useState(asset.originalName);
-  const [isEditingName, setIsEditingName] = useState(false);
-
-  const handleRenameSubmit = useCallback(() => {
-    const trimmed = renameValue.trim();
-    if (trimmed && trimmed !== asset.originalName) {
-      onRename(assetId, trimmed);
-    }
-    setIsEditingName(false);
-  }, [renameValue, asset.originalName, onRename, assetId]);
-
-  const handleRenameKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') handleRenameSubmit();
-      if (event.key === 'Escape') {
-        setRenameValue(asset.originalName);
-        setIsEditingName(false);
-      }
-    },
-    [handleRenameSubmit, asset.originalName]
-  );
-
-  return (
-    <Container
-      border
-      borderColor="neutral"
-      roundedSize="2xl"
-      className="w-full overflow-hidden p-0.5 transition-shadow hover:shadow-md"
-    >
-      {/* Thumbnail */}
-      <Container
-        roundedSize="xl"
-        transparency="none"
-        className="relative flex h-36 items-center justify-center overflow-hidden bg-neutral-50 dark:bg-neutral-900"
-      >
-        <AssetThumbnail
-          src={getAssetPreviewUrl(asset)}
-          alt={asset.alt ?? asset.originalName}
-          mimeType={asset.mimeType}
-        />
-        <PopoverHint
-          hint={previewLabel}
-          xAlign="end"
-          className="absolute inset-e-1 top-1"
-        >
-          <Button
-            variant="hoverable"
-            color="custom"
-            size="icon-md"
-            Icon={Maximize2}
-            label={previewLabel.value}
-            // Fixed colors, as the image behind does not follow the theme.
-            // Important, or the transparent background of the variant wins.
-            className="bg-black/45! text-white backdrop-blur-sm hover:bg-black/65!"
-            onClick={() => onPreview(asset)}
-          />
-        </PopoverHint>
-      </Container>
-
-      {/* Info */}
-      <div className="flex flex-col gap-1 px-1 pt-2 pb-0">
-        {isEditingName ? (
-          <Input
-            autoFocus
-            value={renameValue}
-            size="sm"
-            variant="invisible"
-            className="w-full truncate text-xs font-medium"
-            onChange={(event) => setRenameValue(event.target.value)}
-            onBlur={handleRenameSubmit}
-            onKeyDown={handleRenameKeyDown}
-          />
-        ) : (
-          <div className="flex items-center gap-1">
-            <p
-              className="min-w-0 truncate text-xs font-medium"
-              title={asset.originalName}
-            >
-              {isRenaming ? renameValue : asset.originalName}
-            </p>
-            <PopoverHint hint={renameDetails} className="shrink-0">
-              <Button
-                variant="hoverable"
-                color="text"
-                size="icon-md"
-                Icon={Pencil}
-                label={String(renameLabel)}
-                isLoading={isRenaming}
-                onClick={() => setIsEditingName(true)}
-              />
-            </PopoverHint>
-          </div>
-        )}
-        <div className="dark:text-neutral-dark flex items-center justify-between text-xs text-neutral">
-          {formatAssetSize(asset.size)}
-          <PopoverHint hint={languagesDetails} xAlign="end">
-            <Button
-              variant="hoverable"
-              color="text"
-              size="icon-md"
-              label={languagesLabel.value}
-              onClick={() => onLocalize(asset)}
-            >
-              <span className="flex items-center gap-1 text-xs">
-                {localizedFilesCount > 0 && localizedFilesCount + 1}
-                <Languages className="size-4" aria-hidden />
-              </span>
-            </Button>
-          </PopoverHint>
-        </div>
-      </div>
-      <div className="flex items-center justify-between px-1 pb-1">
-        <PopoverHint hint={copyUrlDetails}>
-          <CopyButton
-            content={asset.publicUrl}
-            title={undefined}
-            variant="hoverable"
-            color="text"
-            size="icon-md"
-          />
-        </PopoverHint>
-        <PopoverHint hint={deleteDetails}>
-          <Button
-            variant="hoverable"
-            color="error"
-            size="icon-md"
-            Icon={Trash2}
-            label={String(deleteLabel)}
-            isLoading={isDeleting}
-            onClick={() => onDelete(assetId)}
-          />
-        </PopoverHint>
-      </div>
-    </Container>
-  );
-};

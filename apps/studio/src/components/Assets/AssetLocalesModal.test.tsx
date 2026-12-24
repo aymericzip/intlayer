@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
 import { AssetLocalesModal } from './AssetLocalesModal';
+import { AssetPreviewModal } from './AssetPreviewModal';
 
 const uploadFile = { mutate: vi.fn(), isPending: false };
 const deleteFile = { mutate: vi.fn(), isPending: false };
@@ -59,7 +60,15 @@ const asset: AssetAPI = {
   ],
 };
 
-const renderModal = async () => {
+const renderModal = async (
+  modalElement = (
+    <AssetLocalesModal
+      asset={asset}
+      onClose={vi.fn()}
+      onAssetChange={vi.fn()}
+    />
+  )
+) => {
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
   onTestFinished(() => {
@@ -67,15 +76,7 @@ const renderModal = async () => {
     container.remove();
   });
   flushSync(() =>
-    root.render(
-      <IntlayerProvider locale="en">
-        <AssetLocalesModal
-          asset={asset}
-          onClose={vi.fn()}
-          onAssetChange={vi.fn()}
-        />
-      </IntlayerProvider>
-    )
+    root.render(<IntlayerProvider locale="en">{modalElement}</IntlayerProvider>)
   );
   // The modal is rendered in a portal
   const modal = within(document.body);
@@ -98,8 +99,10 @@ it('uploads the image of the chosen locale', async () => {
   const image = new File(['image'], 'logo-de.png', { type: 'image/png' });
 
   fireEvent.click(modal.getByRole('button', { name: 'Add image (German)' }));
-  const input = document.querySelector('input[type="file"]');
-  fireEvent.change(input as HTMLInputElement, { target: { files: [image] } });
+  fireEvent.change(
+    modal.getByLabelText('Add image (German)', { selector: 'input' }),
+    { target: { files: [image] } }
+  );
 
   expect(uploadFile.mutate.mock.calls[0]?.[0]).toEqual({
     assetId: 'asset',
@@ -117,4 +120,35 @@ it('locks the locales outside of the access of the member', async () => {
 
   expect(isDisabled('Add image (German)')).toBe(true);
   expect(isDisabled('Replace image (French)')).toBe(false);
+});
+
+it('previews the default image, then its translations', async () => {
+  const onDelete = vi.fn();
+  const modal = await renderModal(
+    <AssetPreviewModal
+      asset={asset}
+      onClose={vi.fn()}
+      onAssetChange={vi.fn()}
+      onDelete={onDelete}
+    />
+  );
+  const sources = [...document.querySelectorAll('figure img')].map((image) =>
+    image.getAttribute('src')
+  );
+
+  expect(sources).toEqual([
+    `${asset.publicUrl}?locale=default`,
+    'https://api.example.com/s3/assets/project/fr.png',
+  ]);
+  expect(modal.getByText('Default image')).toBeTruthy();
+  expect(modal.getByText('French')).toBeTruthy();
+  expect(
+    modal.getByLabelText('Replace image (French)', { selector: 'button' })
+  ).toBeTruthy();
+  expect(
+    modal.getByLabelText('Remove image (French)', { selector: 'button' })
+  ).toBeTruthy();
+
+  fireEvent.click(modal.getByRole('button', { name: 'Delete' }));
+  expect(onDelete).toHaveBeenCalledWith('asset');
 });

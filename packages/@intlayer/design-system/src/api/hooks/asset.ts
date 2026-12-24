@@ -14,19 +14,21 @@ import { useAssetAPI } from '../useIntlayerAPI';
 import { useAuthEnable } from './utils';
 
 /**
- * Query hook — returns all assets for the current session project.
+ * Query hook — returns the assets of the current session project, optionally
+ * the ones matching a search.
  */
 export const useGetAssets = (
   page?: number,
   pageSize?: number,
-  options?: Partial<UseQueryOptions<GetAssetsResult>>
+  options?: Partial<UseQueryOptions<GetAssetsResult>>,
+  search?: string
 ) => {
   const assetAPI = useAssetAPI();
   const { enable } = useAuthEnable({ requireUser: true });
 
   return useQuery<GetAssetsResult>({
-    queryKey: ['assets', page, pageSize],
-    queryFn: () => assetAPI.getAssets(page, pageSize),
+    queryKey: ['assets', page, pageSize, search],
+    queryFn: () => assetAPI.getAssets(page, pageSize, {}, search),
     enabled: options?.enabled === false ? false : enable,
     ...options,
   });

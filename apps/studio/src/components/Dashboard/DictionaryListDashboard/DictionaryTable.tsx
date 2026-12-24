@@ -30,6 +30,8 @@ type DataTableProps<TData extends RowData> = {
   viewMode?: ViewMode;
   /** Card of a row, shown in grid mode. Click and keyboard open the row. */
   renderCard?: (row: DataTableRow<TData>) => ReactNode;
+  /** Classes of the card grid, merged over the default columns. */
+  gridClassName?: string;
   /** Classes of the table, merged over the default spacing. */
   className?: string;
 };
@@ -42,6 +44,7 @@ const DataTableComponent = <TData extends RowData>({
   onRowClick,
   viewMode = 'list',
   renderCard,
+  gridClassName,
   className,
 }: DataTableProps<TData>) => {
   const notifyScroll = useDashboardScroll();
@@ -57,11 +60,11 @@ const DataTableComponent = <TData extends RowData>({
       aria-busy={isPending || undefined}
     >
       {isPending && viewMode === 'grid' && renderCard ? (
-        <DataTableSkeletonCards />
+        <DataTableSkeletonCards className={gridClassName} />
       ) : !isPending && table.getRowModel().rows.length === 0 ? (
         (emptyState ?? <NoResults title={noDataFound} />)
       ) : viewMode === 'grid' && renderCard ? (
-        <ResponsiveCardGrid className="px-10 pb-2">
+        <ResponsiveCardGrid className={cn('px-10 pb-2', gridClassName)}>
           {table.getRowModel().rows.map((row) => (
             <div
               key={row.id}

@@ -2,28 +2,17 @@ import type {
   AssetAPI,
   AssetLocalizedFileAPI,
 } from '@intlayer/backend-contract/asset';
-import {
-  useDeleteAssetLocalizedFile,
-  useUploadAssetLocalizedFile,
-} from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
-import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Modal } from '@intlayer/design-system/modal';
 import { PopoverHint } from '@intlayer/design-system/popover';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { getLocaleName } from 'intlayer';
-import { Trash2, Upload } from 'lucide-react';
-import {
-  type ChangeEvent,
-  type FC,
-  type ReactNode,
-  useRef,
-  useState,
-} from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ACCEPTED_ASSET_TYPES, formatAssetSize } from './assetFile';
+import { formatAssetSize } from './assetFile';
+import { AssetLocaleActions } from './AssetLocaleActions';
 import { AssetThumbnail } from './AssetThumbnail';
 import { getAssetLocaleUrl } from './assetUrl';
 import { useAssetLocales } from './useAssetLocales';
@@ -70,74 +59,25 @@ export const AssetLocalesModal: FC<AssetLocalesModalProps> = ({
   onClose,
   onAssetChange,
 }) => {
-  const {
-    title,
-    description,
-    defaultImage,
-    usesDefaultImage,
-    addImage,
-    replaceImage,
-    removeImage,
-    removeConfirmDescription,
-    copyLocaleUrl,
-    noLocales,
-  } = useIntlayer('asset-locales-modal');
+  const { title, description, defaultImage, usesDefaultImage, noLocales } =
+    useIntlayer('asset-locales-modal');
   const { copyUrlDetails } = useIntlayer('assets-dashboard-page');
   const { locale: interfaceLocale } = useLocale();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const uploadLocaleRef = useRef<Locale | null>(null);
-  const [localeToRemove, setLocaleToRemove] = useState<Locale | null>(null);
-  const { getLocales, canEditLocale } = useAssetLocales();
-  const uploadMutation = useUploadAssetLocalizedFile();
-  const deleteMutation = useDeleteAssetLocalizedFile();
+  const { getLocales } = useAssetLocales();
 
   const localizedFiles = asset?.localizedFiles ?? [];
   const locales = getLocales(localizedFiles);
-  const isPending = uploadMutation.isPending || deleteMutation.isPending;
-
-  const handleUploadRequest = (locale: Locale) => {
-    uploadLocaleRef.current = locale;
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    const locale = uploadLocaleRef.current;
-    event.target.value = '';
-
-    if (!file || !locale || !asset) return;
-
-    uploadMutation.mutate(
-      { assetId: asset.id, locale, file },
-      { onSuccess: ({ data }) => data && onAssetChange(data) }
-    );
-  };
-
-  const handleRemoveConfirm = () => {
-    if (!asset || !localeToRemove) return;
-
-    deleteMutation.mutate(
-      { assetId: asset.id, locale: localeToRemove },
-      {
-        onSuccess: ({ data }) => data && onAssetChange(data),
-        onSettled: () => setLocaleToRemove(null),
-      }
-    );
-  };
 
   const renderLocaleRow = (locale: Locale) => {
     if (!asset) return null;
 
     const localizedFile: AssetLocalizedFileAPI | undefined =
       localizedFiles.find((file) => file.locale === locale);
-    const localeName = getLocaleName(locale, interfaceLocale);
-    const uploadLabel = localizedFile ? replaceImage : addImage;
-    const isEditable = canEditLocale(locale);
 
     return (
       <AssetFileRow
         key={locale}
-        name={localeName}
+        name={getLocaleName(locale, interfaceLocale)}
         details={
           localizedFile ? (
             <bdi>
@@ -157,112 +97,64 @@ export const AssetLocalesModal: FC<AssetLocalesModalProps> = ({
           />
         }
       >
-        <PopoverHint hint={copyLocaleUrl}>
-          <CopyButton
-            content={getAssetLocaleUrl(asset.publicUrl, locale)}
-            title={undefined}
-            size="icon-md"
-            label={`${copyLocaleUrl.value} (${localeName})`}
-          />
-        </PopoverHint>
-        <PopoverHint hint={uploadLabel}>
-          <Button
-            variant="hoverable"
-            color="text"
-            size="icon-md"
-            Icon={Upload}
-            label={`${uploadLabel.value} (${localeName})`}
-            disabled={!isEditable || isPending}
-            isLoading={
-              uploadMutation.isPending &&
-              uploadMutation.variables?.locale === locale
-            }
-            onClick={() => handleUploadRequest(locale)}
-          />
-        </PopoverHint>
-        {localizedFile && (
-          <PopoverHint hint={removeImage}>
-            <Button
-              variant="hoverable"
-              color="error"
-              size="icon-md"
-              Icon={Trash2}
-              label={`${removeImage.value} (${localeName})`}
-              disabled={!isEditable || isPending}
-              onClick={() => setLocaleToRemove(locale)}
-            />
-          </PopoverHint>
-        )}
+        <AssetLocaleActions
+          asset={asset}
+          locale={locale}
+          onAssetChange={onAssetChange}
+        />
       </AssetFileRow>
     );
   };
 
   return (
-    <>
-      <Modal
-        isOpen={asset !== null}
-        onClose={onClose}
-        title={title}
-        description={description}
-        size="md"
-        padding="md"
-      >
-        {asset && (
-          <>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={ACCEPTED_ASSET_TYPES}
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <ul className="flex flex-col divide-y divide-neutral/20">
-              <AssetFileRow
-                name={defaultImage}
-                details={
-                  <bdi>
-                    {asset.originalName} · {formatAssetSize(asset.size)}
-                  </bdi>
-                }
-                thumbnail={
-                  <AssetThumbnail
-                    src={getAssetLocaleUrl(asset.publicUrl)}
-                    mimeType={asset.mimeType}
-                    alt=""
-                  />
-                }
-              >
-                <PopoverHint hint={copyUrlDetails}>
-                  <CopyButton
-                    content={asset.publicUrl}
-                    size="icon-md"
-                    title={undefined}
-                  />
-                </PopoverHint>
-              </AssetFileRow>
-              {locales.map(renderLocaleRow)}
-            </ul>
-            {locales.length === 0 && (
-              <p className="pt-3 text-sm text-neutral">{noLocales}</p>
-            )}
-          </>
-        )}
-      </Modal>
-
-      <ConfirmModal
-        isOpen={localeToRemove !== null}
-        onClose={() => setLocaleToRemove(null)}
-        onConfirm={handleRemoveConfirm}
-        title={
-          localeToRemove
-            ? `${removeImage.value} (${getLocaleName(localeToRemove, interfaceLocale)})`
-            : removeImage
-        }
-        description={removeConfirmDescription}
-        confirmLabel={removeImage.value}
-        isDestructive
-        isLoading={deleteMutation.isPending}
-      />
-    </>
+    <Modal
+      isOpen={asset !== null}
+      onClose={onClose}
+      title={title}
+      description={description}
+      size="md"
+      padding="md"
+    >
+      {asset && (
+        <>
+          <ul className="border-b border-neutral/20">
+            <AssetFileRow
+              name={defaultImage}
+              details={
+                <bdi>
+                  {asset.originalName} · {formatAssetSize(asset.size)}
+                </bdi>
+              }
+              thumbnail={
+                <AssetThumbnail
+                  src={getAssetLocaleUrl(asset.publicUrl)}
+                  mimeType={asset.mimeType}
+                  alt=""
+                />
+              }
+            >
+              <PopoverHint hint={copyUrlDetails}>
+                <CopyButton
+                  content={asset.publicUrl}
+                  size="icon-md"
+                  title={undefined}
+                />
+              </PopoverHint>
+            </AssetFileRow>
+          </ul>
+          {locales.length > 0 ? (
+            // Scrolled on its own, so the default image stays in view.
+            // As wide as the modal, whose padding it takes over.
+            <ScrollFade className="-mx-6 max-h-[50dvh] px-6">
+              <ul className="flex flex-col divide-y divide-neutral/20">
+                {locales.map(renderLocaleRow)}
+              </ul>
+            </ScrollFade>
+          ) : (
+            <p className="pt-3 text-sm text-neutral">{noLocales}</p>
+          )}
+        </>
+      )}
+    </Modal>
   );
 };

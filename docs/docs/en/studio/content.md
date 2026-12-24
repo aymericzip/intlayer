@@ -102,9 +102,13 @@ These pages can be hidden from the sidebar. See [Show a hidden section](https://
 
 Open [/assets](https://studio.intlayer.org/assets), click **Upload image**, then **Copy URL** to use the image in your content.
 
+Use the search bar to find an image by name, and **Display mode** to switch between a grid and a list.
+
 ### Show a different image per language
 
 If the project has several languages, **Languages** opens after each upload. For an existing image, click the **Languages** icon on its card. Click **Add image** next to a language to set its image.
+
+Click **See larger** on an image to browse its versions: the default image first, then each language, which you can replace or remove from there.
 
 The URL you use in your content does not change. The image is picked in this order:
 

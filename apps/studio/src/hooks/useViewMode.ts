@@ -10,14 +10,16 @@ export type { ViewMode };
 
 /**
  * List / grid choice of a table, persisted in `localStorage` under
- * `storageKey`. SSR-safe: the server and the hydration render use `list`.
+ * `storageKey`. SSR-safe: the server and the hydration render use
+ * `defaultViewMode`.
  */
 export const useViewMode = (
-  storageKey: string
+  storageKey: string,
+  defaultViewMode: ViewMode = DEFAULT_VIEW_MODE
 ): [ViewMode, (viewMode: ViewMode) => void] => {
   const [storedValue, setStoredValue] = usePersistedStore<ViewMode>(
     storageKey,
-    DEFAULT_VIEW_MODE
+    defaultViewMode
   );
 
   const setViewMode = useCallback(

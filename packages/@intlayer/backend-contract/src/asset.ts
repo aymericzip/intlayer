@@ -78,7 +78,11 @@ export const assetContract = defineRouteGroup({
       path: '/',
       summary: 'List the assets of the selected project',
       schemas: {
-        querystring: z.object(paginationQueryShape),
+        querystring: z.object({
+          ...paginationQueryShape,
+          /** Text searched in the names, the alt text and the caption. */
+          search: z.optional(z.string()),
+        }),
         response: { 200: paginatedResponseSchema(assetSchema) },
       },
     }),
