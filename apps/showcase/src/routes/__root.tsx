@@ -16,7 +16,6 @@ import { Footer } from '#/components/Footer';
 import Header from '#/components/Header';
 import { IntlayerMarkdownProvider } from '#/components/IntlayerMarkdownProvider';
 import { ThemeProvider } from '#/components/ThemeProvider';
-import PostHogProvider from '#/integrations/posthog/provider';
 import {
   getOgImageUrl,
   SITE_DESCRIPTION,
@@ -129,15 +128,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <Toaster />
           <ThemeProvider>
             <IntlayerMarkdownProvider>
-              <PostHogProvider>
-                <ReactQueryProvider client={queryClient}>
-                  <BackgroundLayout>
-                    <Header />
-                    {children}
-                    <Footer />
-                  </BackgroundLayout>
-                </ReactQueryProvider>
-              </PostHogProvider>
+              <ReactQueryProvider client={queryClient}>
+                <BackgroundLayout>
+                  <Header />
+                  {children}
+                  <Footer />
+                </BackgroundLayout>
+              </ReactQueryProvider>
             </IntlayerMarkdownProvider>
           </ThemeProvider>
         </IntlayerProvider>
