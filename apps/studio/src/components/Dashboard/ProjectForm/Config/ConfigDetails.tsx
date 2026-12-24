@@ -75,7 +75,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
     pushConfigDocLink,
     title,
     i18nSection,
-    editorSection,
+    authSection,
     aiSection,
   } = useIntlayer('project-config-detail');
   const { editButton, uploadFileButton, loadFromRepoButton } = useIntlayer(
@@ -142,6 +142,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
           <Link
             label={pushConfigDocLink.label.value}
             to={`${Website_Doc_IntlayerStudio}#using-studio`}
+            isExternalLink
             color="text"
           >
             {pushConfigDocLink.text}
@@ -271,28 +272,16 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
         </SettingsDetail>
       </ConfigSection>
 
-      <ConfigSection title={editorSection.title}>
-        <SettingsDetail label={editorSection.applicationURL.title}>
+      <ConfigSection title={authSection.title}>
+        <SettingsDetail label={authSection.applicationURL.title}>
           {editor?.applicationURL ? (
             <Link
               to={editor.applicationURL}
-              label={editorSection.applicationURL.label.value}
+              label={authSection.applicationURL.label.value}
+              isExternalLink
               color="text"
             >
               <bdi dir="ltr">{editor.applicationURL}</bdi>
-            </Link>
-          ) : (
-            notSet
-          )}
-        </SettingsDetail>
-        <SettingsDetail label={editorSection.cmsURL.title}>
-          {editor?.cmsURL ? (
-            <Link
-              to={editor.cmsURL}
-              label={editorSection.cmsURL.label.value}
-              color="text"
-            >
-              <bdi dir="ltr">{editor.cmsURL}</bdi>
             </Link>
           ) : (
             notSet
@@ -348,6 +337,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
         <Link
           label={pushConfigDocLink.label.value}
           to={`${Website_Doc_IntlayerStudio}#using-studio`}
+          isExternalLink
           color="text"
         >
           {pushConfigDocLink.text}

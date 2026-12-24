@@ -1,6 +1,7 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import { FileCode, GitBranch } from 'lucide-react';
 import type { FC } from 'react';
+import { Link } from '#components/Link/Link';
 import { MemberAvatars } from '../Members/MemberAvatars';
 import { SettingsBanner } from '../SettingsSectionLayout';
 import { ProjectLogo } from './ProjectLogo';
@@ -41,15 +42,16 @@ export const ProjectBanner: FC<ProjectBannerProps> = ({
       }
       description={
         applicationURL && (
-          <a
-            href={applicationURL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to={applicationURL}
+            label={getDisplayedUrl(applicationURL)}
+            isExternalLink
             dir="ltr"
-            className="max-w-full self-start truncate text-sm text-neutral hover:text-text hover:underline"
+            color="neutral"
+            className="max-w-full self-start truncate text-sm hover:text-text"
           >
             {getDisplayedUrl(applicationURL)}
-          </a>
+          </Link>
         )
       }
       aside={<MemberAvatars membersIds={membersIds} />}

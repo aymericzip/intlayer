@@ -68,7 +68,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
     session?.roles?.includes('admin');
   const { mutate: pushProjectConfiguration, isPending } =
     usePushProjectConfiguration();
-  const { title, i18nSection, editorSection, aiSection, saveButton } =
+  const { title, i18nSection, authSection, aiSection, saveButton } =
     useIntlayer('config-edition-form');
 
   const configSchema = useConfigFormSchema();
@@ -225,13 +225,13 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
           </FormSelect>
         </ConfigFieldset>
 
-        <ConfigFieldset title={editorSection.title}>
+        <ConfigFieldset title={authSection.title}>
           <FormInput
             name="applicationURL"
             toolParamDescription="URL of the application, used by the visual editor."
-            label={editorSection.applicationURLInput.label.value}
-            placeholder={editorSection.applicationURLInput.placeholder.value}
-            description={editorSection.applicationURLInput.description.value}
+            label={authSection.applicationURLInput.label.value}
+            placeholder={authSection.applicationURLInput.placeholder.value}
+            description={authSection.applicationURLInput.description.value}
             disabled={!isProjectAdmin}
           />
         </ConfigFieldset>
