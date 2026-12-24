@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { getDragHandleShift } from './drag-handle';
+import { getDragHandleShift, getFirstLineShift } from './drag-handle';
 
 /** Handle placed at (40, 200) whose origin on screen is `origin`. */
 const createHandle = (origin: { left: number; top: number }) => {
@@ -40,5 +40,40 @@ describe('getDragHandleShift', () => {
     document.body.append(dialog);
 
     expect(getDragHandleShift(handle)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+/** View whose closest text block has its first line between two ordinates. */
+const createView = (
+  firstLine: { top: number; bottom: number },
+  isTextblock = true
+) =>
+  ({
+    state: {
+      doc: { resolve: () => ({ parent: { isTextblock }, start: () => 1 }) },
+    },
+    posAtCoords: () => ({ pos: 1, inside: 0 }),
+    coordsAtPos: () => ({ ...firstLine, left: 0, right: 0 }),
+  }) as unknown as Parameters<typeof getFirstLineShift>[0];
+
+describe('getFirstLineShift', () => {
+  const handleRect = { top: 100, height: 24 };
+
+  it('centers the handle on the first line of the text', () => {
+    const view = createView({ top: 105, bottom: 125 });
+
+    expect(getFirstLineShift(view, handleRect, 0)).toBe(3);
+  });
+
+  it('ignores a line that is not beside the handle', () => {
+    const view = createView({ top: 140, bottom: 160 });
+
+    expect(getFirstLineShift(view, handleRect, 0)).toBe(0);
+  });
+
+  it('ignores a block without text', () => {
+    const view = createView({ top: 105, bottom: 125 }, false);
+
+    expect(getFirstLineShift(view, handleRect, 0)).toBe(0);
   });
 });

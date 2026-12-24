@@ -1,4 +1,5 @@
 import { Plugin, PluginKey } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import GlobalDragHandle from 'tiptap-extension-global-drag-handle';
 
 /** Distance to move the handle by, in pixels. */
@@ -29,6 +30,37 @@ export const getDragHandleShift = (handle: HTMLElement): HandleShift => {
   };
 };
 
+/** Horizontal distance from the pointer to the block it targets, in pixels. */
+const POINTER_TO_BLOCK_OFFSET = 70;
+
+/**
+ * Vertical shift that centers the handle on the first line of its block.
+ *
+ * The base extension reads the line height of the block itself, which differs
+ * from the one of its text in a list item, a quote or a code block.
+ */
+export const getFirstLineShift = (
+  view: Pick<EditorView, 'state' | 'posAtCoords' | 'coordsAtPos'>,
+  handleRect: Pick<DOMRect, 'top' | 'height'>,
+  pointerX: number
+): number => {
+  const handleCenter = handleRect.top + handleRect.height / 2;
+  const position = view.posAtCoords({
+    left: pointerX + POINTER_TO_BLOCK_OFFSET,
+    top: handleCenter,
+  });
+  if (!position) return 0;
+
+  const resolvedPosition = view.state.doc.resolve(position.pos);
+  if (!resolvedPosition.parent.isTextblock) return 0;
+
+  const firstLine = view.coordsAtPos(resolvedPosition.start(), 1);
+  // Beside an image or a divider, the closest text belongs to another block
+  if (handleCenter < firstLine.top || handleCenter > firstLine.bottom) return 0;
+
+  return (firstLine.top + firstLine.bottom) / 2 - handleCenter;
+};
+
 /** Drag handle that stays beside its block inside any container. */
 export const DragHandle = GlobalDragHandle.extend({
   addProseMirrorPlugins() {
@@ -39,7 +71,7 @@ export const DragHandle = GlobalDragHandle.extend({
         key: new PluginKey('dragHandleShift'),
         props: {
           handleDOMEvents: {
-            mousemove: (view) => {
+            mousemove: (view, event) => {
               const handle = view.dom.parentElement?.querySelector<HTMLElement>(
                 ':scope > .drag-handle'
               );
@@ -47,6 +79,13 @@ export const DragHandle = GlobalDragHandle.extend({
 
               const { x, y } = getDragHandleShift(handle);
               handle.style.translate = `${x}px ${y}px`;
+
+              const lineShift = getFirstLineShift(
+                view,
+                handle.getBoundingClientRect(),
+                event.clientX
+              );
+              handle.style.translate = `${x}px ${y + lineShift}px`;
               return false;
             },
           },
