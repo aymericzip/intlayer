@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Gender-Based Content in Intlayer"
 description: "Adapt messages to the reader's gender with Intlayer's gender() node: male, female and fallback variants declared in one place."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$gender` key, which replaces `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Introduce gender based content"
@@ -38,7 +41,7 @@ To set up gender-based content in your Intlayer project, create a content module
 import { gender, type Dictionary } from "intlayer";
 
 const myGenderContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     myGender: gender({
       male: "my content for male users",
@@ -54,11 +57,10 @@ export default myGenderContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "my content for male users",
         "female": "my content for female users",
         "fallback": "my content when gender is not specified", // Optional
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, the `$gender` key declares a gender node, as `gender()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 > If no fallback is declared, the last key declared will be taken as a fallback if the gender is not specified or doesn't match any defined gender.
 
@@ -82,7 +86,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const GenderComponent: FC = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -141,7 +145,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const GenderComponent: FC = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -163,7 +167,7 @@ To utilize gender-based content in Vue components, retrieve it via the `useIntla
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { myGender } = useIntlayer("my_key");
+const { myGender } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -183,7 +187,7 @@ To utilize gender-based content in Svelte components, retrieve it via the `useIn
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -202,7 +206,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const GenderComponent: FC = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -225,7 +229,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const GenderComponent: Component = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -257,7 +261,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class GenderComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -271,7 +275,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("gender-male")!.textContent =
     newContent.myGender("male");
   document.getElementById("gender-female")!.textContent =

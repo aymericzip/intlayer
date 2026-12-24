@@ -45,15 +45,11 @@ console.log(content.title.raw); // Render as raw
 
 [Vue Documentation](references/packages_vue-intlayer_exports.md)
 
-## Bundle Optimization
-
-Read content fields by name (dot access or destructuring) so the build can purge and minify the dictionary. Never index content at runtime (`content.statuses[status]`, use `select()`), and call `useIntlayer` in each child component instead of passing content as a prop. See the `intlayer-bundle-optimization` skill.
-
 ## Compiler
 
 The [Intlayer Compiler](references/compiler.md) can extract all your content keys from your components, using one CLI command (`npx intlayer extract`) or automatically at app build.
 
-It activates once `compiler.enabled` and `compiler.output` are set: `.svelte` files additionally require `@intlayer/vue-compiler`.
+It activates once `compiler.enabled` is set: `.vue` files are handled by `@intlayer/vue-compiler`, which `vue-intlayer` installs.
 
 ## References
 

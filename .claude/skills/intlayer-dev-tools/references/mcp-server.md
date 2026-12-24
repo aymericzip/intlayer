@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -16,18 +16,18 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Add session login, access key and configuration push tools"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Add analytics tools and access key authentication on the remote server"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "Add set up of ChatGPT"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Add set up of Claude Desktop"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Add Streamable HTTP transport and distant server"
+    changes: "Add set up of ChatGPT. Add set up of Claude Desktop. Add Streamable HTTP transport and distant server"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -56,6 +56,9 @@ By enabling the Intlayer MCP Server in your IDE, you unlock:
 
   > View the full list of commands and options in the [Intlayer CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 
+- **Studio and Analytics Access**
+  Once signed in, your AI assistant can set up your Intlayer Studio project, manage its dictionaries and analyze its audience: traffic per locale and page, content exposure, conversions and A/B tests.
+
 ## Local server (stdio) vs Remote server (Streamable HTTP)
 
 The MCP server can be used in two ways:
@@ -73,7 +76,7 @@ This server is the recommended way to use the MCP server. As it integrates all t
 
 The MCP server can also be used remotely, using the Streamable HTTP transport method. This server is hosted by Intlayer, and is available at https://mcp.intlayer.org. This server can be accessed publicly, without any authentication, and is free to use.
 
-Note that the remote server does not integrate CLI tools, AI autocompletion, etc. The distant server is only for interaction with the documentation to help your AI assistant with the Intlayer ecosystem.
+Note that the remote server does not integrate CLI tools, AI autocompletion, etc. Without credentials, it exposes the documentation tools only. Send an access key to also use Studio and analytics tools, see [Analytics tools](#analytics-tools).
 
 > Due to server hosting costs, the availability of the remote server cannot be guaranteed. We limit the number of simultaneous connections. We recommend using the local server (stdio) transport method for the most reliable experience.
 
@@ -289,3 +292,91 @@ npm install -g @intlayer/mcp
 # Or use directly with npx (recommended)
 npx @intlayer/mcp
 ```
+
+## Set up Intlayer Studio from your assistant
+
+On the local server, your assistant can sign in as you, then connect your application to Intlayer Studio. Ask for example:
+
+> Sign me in to Intlayer Studio, create a project for this application, connect it, then push its configuration and content.
+
+| Tool                                             | Use it for                                                                        |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Sign in through the browser. The session lasts 2 hours and is shared with the CLI |
+| `intlayer-session-get`                           | Show the signed-in user and the selected organization, project and environment    |
+| `intlayer-organization-select`                   | Work in another organization                                                      |
+| `intlayer-cms-project-create`, `-select`         | Create or select the project                                                      |
+| `intlayer-cms-environment-create`, `-select`     | Create or select an environment                                                   |
+| `intlayer-access-key-create`, `-list`, `-delete` | Manage the access keys of the project                                             |
+| `intlayer-config-push`                           | Publish the local configuration: locales, editor, feature flags                   |
+| `intlayer-push`                                  | Publish the local content                                                         |
+| `intlayer-logout`                                | Remove the session from your machine                                              |
+
+`intlayer-access-key-create` writes `INTLAYER_CLIENT_ID` and `INTLAYER_CLIENT_SECRET` to the environment file of your application, adds that file to `.gitignore` and enables the credentials in `intlayer.config`. The secret is not shown in the conversation. By default the key can read and write content, configuration and feature flags, but not delete them.
+
+The organization, project and environment selected this way only apply to the session: your dashboard does not change. The CLI shares the session, so `intlayer push` uses the environment selected last. Pass `--env production` to go back to production.
+
+> The session has the same rights as your account, except deleting projects and organizations.
+
+On the remote server, `intlayer-login` is not available. Send the session token as an `Authorization: Bearer <session-token>` header, or use an access key. `intlayer-access-key-create` then returns the secret in the conversation.
+
+## Analytics tools
+
+The MCP server can answer questions such as "which locales grew this month?", "which pages do French visitors land on?" or "why did conversions drop last week?" using the analytics collected by your Intlayer Studio project.
+
+| Tool                                     | Use it for                                                                                    |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | List the available dimensions and metrics, data retention, locales and A/B experiments        |
+| `intlayer-analytics-run-report`          | Page views, visitors, landing pages, content exposure and conversions by date, locale, page…  |
+| `intlayer-analytics-run-realtime-report` | Activity of the last 60 minutes                                                               |
+| `intlayer-analytics-list-annotations`    | Dated events explaining a change: content edits, repository commits, new locales, experiments |
+| `intlayer-analytics-page-flow`           | Navigation paths from a page                                                                  |
+
+Reports only contain aggregated, anonymous data. All dates are in UTC.
+
+### Authentication
+
+On the local server, sign in with `intlayer-login`. For a lasting access, create an access key in the dashboard of your project (**Project settings > Access keys**) and enable the **ANALYTICS : READ** right. Keep only the rights your assistant needs.
+
+<Tabs>
+  <Tab label="Local server (stdio)" value="local-server">
+
+Set the credentials as environment variables of the server:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Remote server (Streamable HTTP)" value="remote-server">
+
+Send the credentials as headers:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> Avoid pasting your client secret in the chat: it would be stored in the conversation history.

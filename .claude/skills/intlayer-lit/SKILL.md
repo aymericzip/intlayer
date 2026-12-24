@@ -57,7 +57,7 @@ Call `installIntlayer()` from `lit-intlayer` before any custom element is regist
 ## useIntlayer Controller
 
 > [!IMPORTANT]
-> Call `useIntlayer("key").observe(this)` in a Lit element. The binding registers a `ReactiveController` on the host so the element re-renders when the locale changes.
+> In Lit, `useIntlayer` takes the host element as first argument. It registers itself as a `ReactiveController`, so the element re-renders automatically when the locale changes.
 
 ```typescript
 import { LitElement, html } from "lit";
@@ -88,10 +88,6 @@ private locale = useLocale(this);
 
 // this.locale.locale, this.locale.availableLocales, this.locale.setLocale("fr")
 ```
-
-## Bundle Optimization
-
-Read content fields by name (dot access or destructuring) so the build can purge and minify the dictionary. Never index content at runtime (`content.statuses[status]`, use `select()`), and call `useIntlayer` in each child component instead of passing content as a prop. See the `intlayer-bundle-optimization` skill.
 
 ## Compiler
 

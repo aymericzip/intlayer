@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Preact i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Preact app: typed per-component content, a locale switcher, localized routes and small bundles."
@@ -16,14 +16,11 @@ slugs:
   - environment
   - vite-and-preact
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
-applicationShowcase: https://intlayer-vite-preact-template.vercel.app
+applicationShowcase: https://vite-preact.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Document the root `<Suspense>` that `importMode: 'dynamic'` needs"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+    changes: "Document the root `<Suspense>` that `importMode: 'dynamic'` needs. Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Use `localize` for localized links and navigation"
@@ -121,7 +118,7 @@ More than just an i18n solution, Intlayer provides a **self-hosted [visual edito
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-preact-template.vercel.app"
+  src="https://vite-preact.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-vite-preact-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
@@ -346,48 +343,42 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "preactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Preact logo",
         "fr": "Logo Preact",
         "es": "Logo Preact"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite + Preact",
         "fr": "Vite + Preact",
         "es": "Vite + Preact"
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is ",
         "fr": "le compte est ",
         "es": "el recuento es "
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Edit src/app.tsx and save to test HMR",
         "fr": "Éditez src/app.tsx et enregistrez pour tester HMR",
         "es": "Edita src/app.tsx y guarda para probar HMR"
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite y Preact para obtener más información"
@@ -693,14 +684,15 @@ export default LocaleSwitcher;
 
 > Documentation references:
 >
-> > - [`useLocale` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md) (API is similar for `preact-intlayer`)> - [`getLocaleName` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)> - [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)> - [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)> - [`hreflang` attribute](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)> - [`lang` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)> - [`dir` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)> - [`aria-current` attribute](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)> - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
-
-- [`useLocale` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md)
-- [`getLocaleName` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)
-- [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)
-- [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)
-
-Below is the updated **Step 10** with added explanations and refined code examples:
+> - [`useLocale` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md) (API is similar for `preact-intlayer`)
+> - [`getLocaleName` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)
+> - [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)
+> - [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)
+> - [`hreflang` attribute](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)
+> - [`lang` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
+> - [`dir` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
+> - [`aria-current` attribute](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
+> - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
 
 </Step>
 <Step number={10} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
@@ -1095,9 +1087,18 @@ Adjust if you use pnpm or yarn. You can also invoke the same script from CI or a
 
 Intlayer use module augmentation to get benefits of TypeScript and make your codebase stronger.
 
+<Columns>
+  <Column>
+
 ![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
+  </Column>
+  <Column>
+
 ![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 Ensure your TypeScript configuration includes the autogenerated types.
 

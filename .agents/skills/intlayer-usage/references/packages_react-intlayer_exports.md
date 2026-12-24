@@ -17,13 +17,10 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Remove the deprecated exports"
+    changes: "Remove the deprecated exports. Add usePathname utility"
   - version: 9.4.0
     date: 2026-08-22
     changes: "Update to Next.js >= 9.4.0 architecture"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "Add usePathname utility"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Unified documentation for all exports"

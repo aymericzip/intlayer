@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Svelte i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Svelte app: translated content through stores, a locale switcher, localized routes and typed dictionaries."
@@ -16,8 +16,17 @@ slugs:
   - environment
   - vite-and-svelte
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
-applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
+applicationShowcase: https://vite-svelte.intlayer.org
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Use `localize` for localized links and navigation"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Update the examples to Svelte 5 syntax and fix broken snippets"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -50,7 +59,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-svelte-template.vercel.app"
+  src="https://vite-svelte.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-vite-svelte-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
@@ -107,10 +116,10 @@ Connecting massive JSON files to components can lead to performance and reactivi
 </Accordion>
 <Accordion header="Scaling with none-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
-- [full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -120,9 +129,9 @@ More than just an i18n solution, Intlayer provides a **self-hosted [visual edito
 See [Application Template](https://github.com/aymericzip/intlayer-vite-svelte-template) on GitHub.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using npm:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,9 +149,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` plugin to `vite.config.ts`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -175,7 +203,7 @@ bun add vite-intlayer --save-dev
   Includes the Vite plugin for integrating Intlayer with the [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), as well as middleware for detecting the user's preferred locale, managing cookies, and handling URL redirection.
 
 </Step>
-<Step number={2} title="Configuration of your project">
+<Step number={3} title="Configuration of your project">
 
 ### Architecture
 
@@ -227,7 +255,7 @@ export default config;
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer in Your Vite Configuration">
+<Step number={4} title="Integrate Intlayer in Your Vite Configuration">
 
 Add the intlayer plugin into your configuration.
 
@@ -245,7 +273,7 @@ export default defineConfig({
 > The `intlayer()` Vite plugin is used to integrate Intlayer with Vite. It ensures the building of content declaration files and monitors them in development mode. It defines Intlayer environment variables within the Vite application. Additionally, it provides aliases to optimize performance.
 
 </Step>
-<Step number={4} title="Declare Your Content">
+<Step number={5} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -272,8 +300,7 @@ export default appContent;
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola mundo"
@@ -283,29 +310,28 @@ export default appContent;
 }
 ```
 
-> Your content declarations can be defined anywhere in your application as soon they are included into the `contentDir` directory (by default, `./src`). And match the content declaration file extension (by default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Your content declarations can be defined anywhere in your application: every `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` file of the project is read. To restrict where they are searched, use [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
 > For more details, refer to the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md).
 
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilize Intlayer in Your Code">
+<Step number={6} title="Utilize Intlayer in Your Code">
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- Render content as simple content  -->
 <h1>{$content.title}</h1>
 <!-- To render the content editable using the editor -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- To render the content as a string -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -318,7 +344,7 @@ export default appContent;
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md)
 
 </Step>
-<Step number={6} title="Change the language of your content" isOptional={true}>
+<Step number={7} title="Change the language of your content" isOptional={true}>
 
 ```svelte fileName="src/App.svelte"
 <script lang="ts">
@@ -337,7 +363,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -348,47 +374,51 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="Render Markdown and HTML" isOptional={true}>
+<Step number={8} title="Render Markdown and HTML" isOptional={true}>
 
 Intlayer supports rendering Markdown and HTML content in Svelte.
 
-By default, Intlayer treats Markdown and HTML as interactive components or strings. To render them in Svelte, you can use the `{@const Component = ...}<Component />` for components or `{@html ...}` for plain strings.
+By default, Intlayer treats Markdown and HTML as interactive components or strings. To render them in Svelte, assign the node to a `$derived` variable and render it as `<Component />`, or use `{@html ...}` for plain strings.
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
+  );
 </script>
 
 <!-- Render Markdown as a Component -->
-{@const MyMarkdownContent = $content.myMarkdownContent}<MyMarkdownContent />
+<MyMarkdownContent />
 
 <!-- Render HTML Content -->
 {@html $content.myHtmlContent.toString()}
 
 <!-- Render with custom component overrides -->
-{@const MyMarkdownContent = $content.myMarkdownContent.use({
-    h1: (props) => {
-      const h1 = document.createElement('h1');
-      h1.style.color = 'red';
-      h1.textContent = props.children;
-      return h1;
-    },
-    MyCustomComponent: () => {
-       const div = document.createElement('div');
-       div.textContent = 'Custom Logic';
-       return div;
-    }
-  })}
-<MyMarkdownContent />
+<MyStyledMarkdownContent />
 ```
 
 > [!TIP]
 > You can also access your markdown front-matter data using the `$content.markdownContent.metadata.xxx` property.
 
 </Step>
-<Step number={8} title="Set up the intlayer editor / CMS" isOptional={true}>
+<Step number={9} title="Set up the visual editor and Intlayer Studio" isOptional={true}>
 
 To set up the intlayer editor, you must follow the [intlayer editor documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md).
 
@@ -399,7 +429,7 @@ To set up Intlayer Studio, you must follow [Intlayer Studio documentation](https
 - [Intlayer Studio documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Step>
-<Step number={7} title="Add localized Routing to your application" isOptional={true}>
+<Step number={10} title="Add localized Routing to your application" isOptional={true}>
 
 To handle localized routing in your Svelte application, you can use `svelte-spa-router` along with Intlayer's `localeFlatMap` to generate routes for each locale.
 
@@ -473,9 +503,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -516,7 +546,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Change the URL when the locale changes" isOptional={true}>
+<Step number={11} title="Change the URL when the locale changes" isOptional={true}>
 
 To allow users to switch languages and update the URL accordingly, you can create a `LocaleSwitcher` component. This component will use `getLocalizedUrl` from `intlayer` and `push` from `svelte-spa-router`.
 
@@ -526,7 +556,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // Get locale information
 const { locale, availableLocales } = useLocale();
@@ -553,29 +583,65 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="Internationalized Links" isOptional={true}>
+<Step number={12} title="Internationalized Links" isOptional={true}>
 
 For SEO, it is recommended to prefix your routes with the locale (e.g., `/about`, `/fr/about`).
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
-  import { getLocalizedUrl } from "intlayer";
+  import type { Snippet } from "svelte";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Helper to prefix URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
+External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+From code, localize the destination the same way. With the hook below, `localizedPush("/about")` goes to `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+To navigate from code, wrap `push` from `svelte-spa-router` with `localize`: `localizedPush("/about")` goes to `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={10} title="Extract the content of your components" isOptional={true}>
+<Step number={13} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -598,11 +664,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Indicates if the components should be saved after being transformed.
      *
      * - If `true`, the compiler will rewrite the component file in the disk. So the transformation will be permanent, and the compiler will skip the transformation for the next process. That way, the compiler can transform the app, and then it can be removed.
@@ -610,11 +671,6 @@ const config: IntlayerConfig = {
      * - If `false`, the compiler will inject the `useIntlayer()` function call into the code in the build output only, and keep the base codebase intact. The transformation will be done only in memory.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 
@@ -815,7 +871,7 @@ Vite has no opinion on i18n, so the choice comes from the Svelte ecosystem:
 
 - **`svelte-i18n`** and **`typesafe-i18n`**: store based message catalogs registered globally.
 - **`Paraglide`**: compiled messages, focused on the message layer only.
-- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled by the Vite plugin at build time, fully typed, with AI translation, a visual editor and a CMS.
+- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled by the Vite plugin at build time, fully typed, with AI translation, a visual editor and Intlayer Studio.
 
 The Vite specific gain is that translations are resolved and tree shaken at compile time instead of being fetched as JSON at runtime, so a page ships only the entries it renders. See [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/index.md).
 
@@ -851,7 +907,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 10 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 13 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -875,7 +931,7 @@ Five pieces, all optional:
 </Question>
 <Question title="How do I use translated content in a Svelte component?">
 
-Call `useIntlayer` in your component and read the returned content. The value is reactive, so changing the locale re-renders the components that use it without a page reload. Step 5 shows the component, and step 7 covers rendering Markdown and HTML content.
+Call `useIntlayer` in your component and read the returned content. The value is reactive, so changing the locale re-renders the components that use it without a page reload. Step 6 shows the component, and step 8 covers rendering Markdown and HTML content.
 
 </Question>
 <Question title="Does Intlayer work with the Vite dev server and hot reload?">
@@ -885,14 +941,14 @@ Yes. The `intlayer()` Vite plugin watches your `.content.ts` files and rebuilds 
 </Question>
 <Question title="How do I set up localized routing?">
 
-Steps 7 and 8 cover the localized routes and rewriting the URL when the locale changes, and step 9 covers internationalized links. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+Steps 10 and 11 cover the localized routes and rewriting the URL when the locale changes, and step 12 covers internationalized links. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Question>
 <Question title="How do I support right to left languages such as Arabic or Hebrew?">
 
-Step 9 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
+Use `getHTMLTextDir`: it returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
 
 </Question>
 <Question title="How do I handle SEO metadata in a client rendered Vite app?">

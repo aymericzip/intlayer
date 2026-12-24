@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-23
 priority: 6
 title: Official VS Code Extension
 description: Learn how to use the Intlayer extension in VS Code to enhance your development workflow. Quickly navigate between localized content and manage your dictionaries efficiently.
@@ -17,6 +17,9 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Warn when the installed Intlayer version is not compatible with the extension"
   - version: 7.3.0
     date: 2025-11-25
     changes: "Add extract content command"
@@ -41,38 +44,38 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) is the official Visual Studio Code extension for **Intlayer**, designed to improve the developer experience when working with localized content in your projects.
 
-![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.gif?raw=true)
+![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 Extension link: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
 ## Features
 
-![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
+![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Extract Content** – Extract content from your React / Vue / Svelte components
+- **Extract Content** – Extract content from your React / Vue / Svelte / Angular components, all at once or one text at a time with the `Extract · Ignore` hints at the end of each line
 
-![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
+![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
 - **Instant Navigation** – Quickly jump to the correct content file when clicking on a `useIntlayer` key.
 - **Fill Dictionaries** – Fill dictionaries with content from your project.
 
-![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.gif?raw=true)
+![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 - **Easy access to Intlayer Commands** – Build, push, pull, fill, test content dictionaries with ease.
 
-![Create content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.gif?raw=true)
+![Create content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
 - **Content Declaration Generator** – Create dictionary content files in various formats (`.ts`, `.esm`, `.cjs`, `.json`).
 
-![Test dictionaties](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.gif?raw=true)
+![Test dictionaties](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
 - **Test Dictionaries** – Test dictionaries for missing translations.
 
-![Rebuild dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.gif?raw=true)
+![Rebuild dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
 - **Keep your dictionaries up to date** – Keep your dictionaries up to date with the latest content from your project.
 
-![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.gif?raw=true)
+![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
 - **Intlayer Tab (Activity Bar)** – Browse and search dictionaries from a dedicated side tab with toolbar and context actions (Build, Pull, Push, Fill, Refresh, Test, Create File).
 
@@ -112,6 +115,15 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **Fill Dictionaries**
 - **Test Dictionaries**
 - **Create Dictionary File**
+
+### Version compatibility
+
+The extension follows the major version of Intlayer. When your project uses an older major version (for example Intlayer v9 with the v10 extension), the content file format, the configuration and the language server differ, so the extension shows a warning with two actions:
+
+- **Run intlayer upgrade** – Runs the [`upgrade` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/upgrade.md) of the new version in a terminal. It upgrades the packages, then migrates the configuration and content files.
+- **Migration guide** – Opens the release notes of each major version to migrate through.
+
+The command migrates files from the previous major version only. From an older version, such as v6, follow the migration guides in order. The extension also points to them when the upgrade does not complete.
 
 ### Loading Environment Variables
 

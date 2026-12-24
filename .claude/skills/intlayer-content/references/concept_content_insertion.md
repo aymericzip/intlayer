@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Insertion: Variables in Translated Content"
 description: "Insert dynamic values into translated strings with Intlayer's insert() node and {{placeholders}}, typed from your content declaration."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$insert` key, which replaces `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Automatic decoration of insertion content"
@@ -47,7 +50,7 @@ To set up insertion content in your Intlayer project, create a content module th
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert(
           "Hello, my name is {{name}} and I am {{age}} years old!"
@@ -62,11 +65,10 @@ To set up insertion content in your Intlayer project, create a content module th
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Hello, my name is {{name}} and I am {{age}} years old!",
+          "$insert": "Hello, my name is {{name}} and I am {{age}} years old!",
         },
       },
     }
@@ -80,7 +82,7 @@ To set up insertion content in your Intlayer project, create a content module th
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "Hello, my name is {{name}} and I am {{age}} years old!",
       },
@@ -92,7 +94,7 @@ To set up insertion content in your Intlayer project, create a content module th
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "Hello, my name is {{name}} and I am {{age}} years old!",
       },
@@ -101,6 +103,8 @@ To set up insertion content in your Intlayer project, create a content module th
 
   </Tab>
 </Tabs>
+
+> In `.content.json` and `.content.yaml` files, the `$insert` key declares an insertion, as `insert()` does in TypeScript. Its value is a string or a node that produces one, such as `{ "$insert": { "$t": { … } } }`. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 ## Using Insertion Content with React Intlayer
 
@@ -111,7 +115,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

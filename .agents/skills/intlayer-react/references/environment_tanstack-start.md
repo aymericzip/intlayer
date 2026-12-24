@@ -19,21 +19,15 @@ slugs:
   - environment
   - tanstack-start
 applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-template
-applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
+applicationShowcase: https://tanstack-start.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Answer unknown prefixes and paths with a real 404 status"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+    changes: "Answer unknown prefixes and paths with a real 404 status. Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Read metadata with `await getIntlayer`, which replaces the deprecated `getIntlayerAsync`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Use `localize` for localized links and navigation"
+    changes: "Read metadata with `await getIntlayer`, which replaces the deprecated `getIntlayerAsync`. Use `localize` for localized links and navigation"
   - version: 9.8.2
     date: 2026-11-17
     changes: "Keep relative destinations and params reducers in LocalizedLink, ignore modified clicks in the locale switcher"
@@ -151,7 +145,7 @@ More than just an i18n solution, Intlayer provides a **self-hosted [visual edito
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-tanstack-start-template.vercel.app"
+  src="https://tanstack-start.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-tanstack-start-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

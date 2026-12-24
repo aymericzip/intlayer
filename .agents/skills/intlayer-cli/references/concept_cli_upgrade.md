@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 5
 title: CLI - Upgrade Intlayer packages
-description: Learn how to use the Intlayer CLI upgrade command to list every Intlayer package of your project or monorepo and upgrade them to the latest version.
+description: Learn how to use the Intlayer CLI upgrade command to upgrade every Intlayer package of your project or monorepo, and migrate its configuration and content files.
 keywords:
   - CLI
   - Upgrade
@@ -18,8 +18,8 @@ slugs:
   - upgrade
 history:
   - version: 10.0.0
-    date: 2026-12-19
-    changes: "Migrate the configuration files to v10"
+    date: 2026-12-23
+    changes: "Remove the deprecated Intlayer packages. Convert the content declaration files to the `$` syntax. Migrate the configuration files to v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Install and register the lint / Prettier plugins, refresh the MCP server entries"
@@ -47,14 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-The `upgrade` command lists the Intlayer packages declared in every `package.json` of your project, including monorepo workspaces, and upgrades them to the latest published version: framework integrations, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` and every other `@intlayer/*` package. It then migrates your configuration files and brings the tooling around them up to date.
+The `upgrade` command lists the Intlayer packages declared in every `package.json` of your project, including monorepo workspaces, and upgrades them to the latest published version: framework integrations, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` and every other `@intlayer/*` package. It then migrates your configuration and content declaration files, and brings the tooling around them up to date.
 
-> **Upgrading from v9 to v10?** Run `npx intlayer@latest upgrade`. Without `@latest`, your installed v9 CLI runs, and it does not migrate the configuration. See the [v10 migration notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v10.md#migrate-with-one-command).
+> **Upgrading from v9 to v10?** Run `npx intlayer@latest upgrade`. Without `@latest`, your installed v9 CLI runs, and it migrates neither the configuration nor the content files. See the [v10 migration notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v10.md#migrate-with-one-command).
 
 ## Arguments:
 
 - `--project-root [projectRoot]` - Optional. The project root directory. By default, the command starts from the nearest `package.json` above the current working directory.
-- `--dry-run` - Optional. Lists the packages with their target version, and the configuration keys to migrate, without modifying any file.
+- `--dry-run` - Optional. Lists the packages with their target version, the configuration keys and the content files to migrate, without modifying any file.
 - `--tag <tag>` - Optional. The npm dist-tag to upgrade to (for example `canary`). Defaults to `latest`.
 - `--no-eslint` - Optional. Do not install or register the Intlayer lint rules.
 - `--no-prettier` - Optional. Do not install or register the Intlayer Prettier plugin.
@@ -63,7 +63,7 @@ The `upgrade` command lists the Intlayer packages declared in every `package.jso
 
 1. **Lists the Intlayer packages** - Scans every `package.json` of the project (skipping `node_modules` and build outputs) for `intlayer`, `@intlayer/*`, `*-intlayer` and `intlayer-*` dependencies and dev dependencies.
 2. **Fetches the target version** - Reads the version of the selected dist-tag (`latest` by default) of each package from the npm registry.
-3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation.
+3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation. A dist-tag (`latest`, `canary`) is replaced with a caret range: npm keeps any version already installed or cached for a tag, so the previous packages could stay in place on your CI. Packages that are no longer part of Intlayer, such as `@intlayer/dictionaries-entry`, `@intlayer/chokidar` or `intlayer-cli`, are removed from `package.json`: `intlayer` already ships what they provided.
 4. **Installs once** - Runs a single install from the workspace root (the nearest directory with a lock file), using the package manager that owns the lock file:
 
 | Lock file                      | Command        |
@@ -78,8 +78,9 @@ If there is no lock file, the `packageManager` field of `package.json` (for exam
 Ranges that do not point to the registry, such as `workspace:*`, `file:`, `link:`, `catalog:` or git URLs, are never modified.
 
 5. **Configuration files** - Migrates the `intlayer.config.*` or `.intlayerrc` file of the project and of each workspace to the current keys, as [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md#migrate-configuration) does.
-6. **Lint and Prettier plugins** - When the project lints with ESLint / oxlint or formats with Prettier, installs `eslint-plugin-intlayer` / `prettier-plugin-intlayer` if missing and registers them: `...intlayer.configs.recommended` in the ESLint flat config, the rules in `.oxlintrc.json`, and the plugin in the Prettier config (JSON, YAML, JavaScript or TypeScript). A config whose shape cannot be edited safely gets the snippet to paste instead.
-7. **MCP server** - Points the stdio Intlayer MCP entries of the project (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) at `@intlayer/mcp@<tag>`, so `npx` starts the upgraded server instead of a cached copy.
+6. **Content declarations** - Converts the content nodes of every `.content.json`, `.jsonc`, `.json5`, `.yaml` and `.yml` file that your content rules read, from the v9 `nodeType` form to the [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v10.md#content-nodes-use-the-dollar-syntax): `{ "nodeType": "translation", "translation": { … } }` becomes `{ "$t": { … } }`. Comments and key order are kept. Objects written by hand with `nodeType` in a `.content.ts` or `.content.js` file are listed with their file and line, not rewritten: replace them with the matching function (`t()`, `enu()`…). Files already in the `$` syntax are left unchanged.
+7. **Lint and Prettier plugins** - When the project lints with ESLint / oxlint or formats with Prettier, installs `eslint-plugin-intlayer` / `prettier-plugin-intlayer` if missing and registers them: `...intlayer.configs.recommended` in the ESLint flat config, the rules in `.oxlintrc.json`, and the plugin in the Prettier config (JSON, YAML, JavaScript or TypeScript). A config whose shape cannot be edited safely gets the snippet to paste instead.
+8. **MCP server** - Points the stdio Intlayer MCP entries of the project (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) at `@intlayer/mcp@<tag>`, so `npx` starts the upgraded server instead of a cached copy.
 
 ## Examples:
 
@@ -136,5 +137,6 @@ Running bun install...
 ## Notes:
 
 - Run the command from the root of your repository to upgrade every workspace. Run it from a workspace to upgrade that workspace only.
+- If your own code imports a deprecated package directly, update that import: the package is removed without checking your source files.
 - Packages whose version cannot be fetched (offline, private or unpublished package) are listed and left unchanged.
 - If the install fails, the upgraded ranges are kept in `package.json`. Run your package manager's install command manually.

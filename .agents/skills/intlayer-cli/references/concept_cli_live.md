@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 5
 title: "intlayer live: Sync Studio Content at Runtime"
 description: "Use Intlayer Live Content to push content changes made in Studio to your running application without rebuilding or redeploying it."
@@ -31,6 +31,16 @@ Live Content lets your app reflect Studio content changes at runtime. No rebuild
 ```
 
 ## Arguments:
+
+- **`[ports]`**: Public port and port of your app, such as `3000:4143`. `intlayer live` serves your app and the live routes on the first port. See [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+
+- **`--with`**: Command starting your app. `intlayer live` stops when it stops, with the same exit code.
+
+  > Example: `npx intlayer live 3000:4143 --with 'next start'`
+
+- **`--snapshot <path>`**: File keeping the Studio content between two runs. It is served at startup while Studio cannot be reached, and ignored when older than the build.
+
+  > Example: `npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'`
 
 **Configuration options:**
 

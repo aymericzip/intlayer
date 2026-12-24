@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Replace the `system` folders (`dictionariesDir`, `mainDir`, `cacheDir`…) with `system.dir`: every generated folder is derived from it. Run `npx intlayer config migrate` to update a configuration file"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Replace `system.codeDir` and `system.excludedPath` with the `code` and `exclude` of the content rules"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Move `codeDir`, `excludedPath` and `outputFormat` to `system`, rename `liveSync` to `liveContent`. `excludedPath` leaves out `out` and the other build outputs by default, reads names like a `.gitignore` and also applies to extraction. Document `flags`, `experiments` and `database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Replace `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` and the sync plugins with content rules. `codeDir` and `excludedPath` move to `system`, `watch` and `formatCommand` to `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Split `editor` into `auth`, `editor`, `studio` and `liveContent`: the credentials and `applicationURL` move to `auth`, `cmsURL` and `backendURL` to `studio`, the `liveSync*` fields to `liveContent`, and `editorURL` becomes `editor.url`. Run `npx intlayer config migrate` to update a configuration file"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` is optional and takes an origin only: the live routes are under `/_intlayer`, on the origin of the page when unset. `liveSyncPort` defaults to the port of `liveSyncURL`"
+    changes: "Replace the `system` folders (`dictionariesDir`, `mainDir`, `cacheDir`…) with `system.dir`: every generated folder is derived from it. Run `npx intlayer config migrate` to update a configuration file. Replace `system.codeDir` and `system.excludedPath` with the `code` and `exclude` of the content rules. Move `codeDir`, `excludedPath` and `outputFormat` to `system`, rename `liveSync` to `liveContent`. `excludedPath` leaves out `out` and the other build outputs by default, reads names like a `.gitignore` and also applies to extraction. Document `flags`, `experiments` and `database`. Replace `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` and the sync plugins with content rules. `codeDir` and `excludedPath` move to `system`, `watch` and `formatCommand` to `build`. Split `editor` into `auth`, `editor`, `studio` and `liveContent`: the credentials and `applicationURL` move to `auth`, `cmsURL` and `backendURL` to `studio`, the `liveSync*` fields to `liveContent`, and `editorURL` becomes `editor.url`. Run `npx intlayer config migrate` to update a configuration file. `liveSyncURL` is optional and takes an origin only: the live routes are under `/_intlayer`, on the origin of the page when unset. `liveSyncPort` defaults to the port of `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Exclude test and spec files by default in `excludedPath`"
@@ -56,10 +41,7 @@ history:
     changes: "Make `routing.enableProxy` tri-state: unset (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "Add `analytics` configuration"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "Add `analytics` configuration. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "Add `format` option to the dictionary configuration"
@@ -68,10 +50,7 @@ history:
     changes: "Add support for LM Studio provider"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "Add `prune` and `minify` options to the build configuration"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "Add `currentDomain` option"
+    changes: "Add `prune` and `minify` options to the build configuration. Add `currentDomain` option"
   - version: 8.4.0
     date: 2026-03-20
     changes: "Add object per-locale notation for 'compiler.output' and 'dictionary.fill'"
@@ -95,19 +74,7 @@ history:
     changes: "Add `dataSerialization` to the AI configuration"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Move `importMode` build configuration to `dictionary` configuration."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Add `rewrite` option to the routing configuration"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Separate system configuration from content configuration. Move internal paths to `system` property. Add `codeDir` to separate content files from code transformation."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Add `location` and `schema` dictionary options"
+    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism. Move `importMode` build configuration to `dictionary` configuration. Add `rewrite` option to the routing configuration. Separate system configuration from content configuration. Move internal paths to `system` property. Add `codeDir` to separate content files from code transformation. Add `location` and `schema` dictionary options"
   - version: 7.5.1
     date: 2026-01-10
     changes: "Add support for JSON5 and JSONC file formats"
@@ -116,13 +83,7 @@ history:
     changes: "Add `buildMode` option"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "Add `dictionary` configuration"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "Replace `middleware` by `routing` configuration"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "Add `formatCommand` option"
+    changes: "Add `dictionary` configuration. Replace `middleware` by `routing` configuration. Add `formatCommand` option"
   - version: 6.2.0
     date: 2025-10-12
     changes: "Update `excludedPath` option"
@@ -131,13 +92,7 @@ history:
     changes: "Add `outputFormat` option"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "Remove `dictionaryOutput` field and `i18nextResourcesDir` field"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "Add `live` import mode"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "Replace `hotReload` field by `liveSync` and add `liveSyncPort` and `liveSyncURL` fields"
+    changes: "Remove `dictionaryOutput` field and `i18nextResourcesDir` field. Add `live` import mode. Replace `hotReload` field by `liveSync` and add `liveSyncPort` and `liveSyncURL` fields"
   - version: 5.6.1
     date: 2025-07-25
     changes: "Replace `activateDynamicImport` with `importMode` option"
@@ -777,7 +732,7 @@ Settings that control routing behavior, including URL structure, locale storage,
 | `mode`        | URL routing mode for locale handling.                                                                                                                                        | `'prefix-no-default'` &#124; <br/> `'prefix-all'` &#124; <br/> `'no-prefix'` &#124; <br/> `'search-params'`                                                                                                  | `'prefix-no-default'`  | `'prefix-no-default'`: `/dashboard` (en) or `/fr/dashboard` (fr). `'prefix-all'`: `/en/dashboard`. `'no-prefix'`: locale handled via other means. `'search-params'`: `/dashboard?locale=fr` | Does not impact cookie or locale storage management.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `enableProxy` | Enables the Intlayer locale-routing proxy (middleware).                                                                                                                      | `boolean` &#124; <br/> `undefined`                                                                                                                                                                           | `undefined` (auto)     | `true`                                                                                                                                                                                      | • Unset (auto): the proxy runs, but development and preview servers ignore the locale stored in cookies/headers as a redirect source. Locale prefixes still resolve (`/en` → `/`), the locale is still persisted, and `Accept-Language` detection still applies. Production behaves like `true`.<br/>• `true`: full behaviour in every environment, storage-driven redirects included.<br/>• `false`: no locale routing; handle it yourself. On Next.js, the `intlayerProxy` middleware becomes a pass-through. |
 | `storage`     | Configuration for storing the locale in the client.                                                                                                                          | `false` &#124; <br/> `'cookie'` &#124; <br/> `'localStorage'` &#124; <br/> `'sessionStorage'` &#124; <br/> `'header'` &#124; <br/> `CookiesAttributes` &#124; <br/> `StorageAttributes` &#124; <br/> `Array` | `['cookie', 'header']` | `'localStorage'` <br/> `[{ type: 'cookie', name: 'custom-locale', secure: true }]`                                                                                                          | See Storage Options table below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `basePath`    | The base path for the application URLs.                                                                                                                                      | `string`                                                                                                                                                                                                     | `''`                   | `'/my-app'`                                                                                                                                                                                 | If app is at `https://example.com/my-app, basePath is `'/my-app'`and URLs become`https://example.com/my-app/en`.                                                                                                                                                                                                                                                                                                                                                                                                |
+| `basePath`    | The base path for the application URLs.                                                                                                                                      | `string`                                                                                                                                                                                                     | `''`                   | `'/my-app'`                                                                                                                                                                                 | • If the app is at `https://example.com/my-app`, `basePath` is `'/my-app'` and URLs become `https://example.com/my-app/en`.<br/>• Set the same value in your framework (`basePath` in Next.js, `base` in Vite, `basepath` in TanStack Router…).<br/>• `usePathname()` returns the path without the base path nor the locale.<br/>• `getLocalizedUrl()` keeps the base path of a URL that carries it, and does not add it to a relative path, as routers do it themselves.                                       |
 | `rewrite`     | Custom URL rewriting rules that override the default routing mode for specific paths. Supports `[param]` dynamic parameters.                                                 | `Record<string, StrictModeLocaleMap<string>>`                                                                                                                                                                | `undefined`            | See example below                                                                                                                                                                           | • Rewrite rules take precedence over `mode`.<br/>• Works with Next.js and Vite.<br/>• `getLocalizedUrl()` automatically applies matching rules.<br/>• See [Custom URL Rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/custom_url_rewrites.md).                                                                                                                                                                                                                                          |
 | `domains`     | Maps locales to domain hostnames for domain-based routing. When set, URLs for a locale use that domain as the base (absolute URL) and no locale prefix is added to the path. | `Partial<Record<Locale, string>>`                                                                                                                                                                            | `undefined`            | `{ zh: 'intlayer.zh', fr: 'intlayer.org' }`                                                                                                                                                 | • Protocol defaults to `https://` when not included in the hostname.<br/>• The domain itself identifies the locale, so no `/zh/` prefix is added.<br/>• `getLocalizedUrl('/', 'zh')` returns `https://intlayer.zh/`.                                                                                                                                                                                                                                                                                            |
 

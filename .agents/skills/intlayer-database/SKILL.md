@@ -89,7 +89,7 @@ export const db = createDB({
 
 ## References
 
-- [Intlayer Database](https://intlayer.org/doc/concept/database.md)
-- [Auto Fill](https://intlayer.org/doc/concept/auto-fill.md)
-- [Studio](https://intlayer.org/doc/concept/studio.md)
-- [Configuration](https://intlayer.org/doc/concept/configuration.md)
+- [Intlayer Database](references/concept_database.md)
+- [Auto Fill](references/concept_auto-fill.md)
+- [Studio](references/concept_studio.md)
+- [Configuration](references/concept_configuration.md)

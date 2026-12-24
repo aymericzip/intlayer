@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Nesting: Reuse Content Across Dictionaries"
 description: "Reference one dictionary from another with Intlayer's nest() node to reuse shared content without duplicating translations."
@@ -18,6 +18,9 @@ slugs:
   - content
   - nesting
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$nest` key, which replaces `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -42,7 +45,7 @@ Below is an example of a base dictionary to nest in another dictionary:
 import { type Dictionary } from "intlayer";
 
 const firstDictionary = {
-  key: "key_of_my_first_dictionary",
+  key: "key-of-my-first-dictionary",
   content: {
     content: "content",
     subContent: {
@@ -58,7 +61,7 @@ export default firstDictionary;
 ```json fileName="firstDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "key_of_my_first_dictionary",
+  "key": "key-of-my-first-dictionary",
   "content": {
     "content": "content",
     "subContent": {
@@ -77,13 +80,13 @@ Now, create another content module that uses the `nest` function to reference th
 import { nest, type Dictionary } from "intlayer";
 
 const myNestingContent = {
-  key: "key_of_my_second_dictionary",
+  key: "key-of-my-second-dictionary",
   content: {
     // References the entire dictionary:
-    fullNestedContent: nest("key_of_my_first_dictionary"),
+    fullNestedContent: nest("key-of-my-first-dictionary"),
     // References a specific nested value:
     partialNestedContent: nest(
-      "key_of_my_first_dictionary",
+      "key-of-my-first-dictionary",
       "subContent.contentNumber"
     ),
   },
@@ -95,24 +98,18 @@ export default myNestingContent;
 ```json fileName="secondDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "key_of_my_second_dictionary",
+  "key": "key-of-my-second-dictionary",
   "content": {
-    "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key_of_my_first_dictionary"
-      }
-    },
+    "fullNestedContent": { "$nest": "key-of-my-first-dictionary" },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key_of_my_first_dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, `$nest` holds the key of the referenced dictionary and the optional `$path` attribute the path of the value. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 As second parameter, you can specify a path to a nested value within that content. When no path is provided, the entire content of the referenced dictionary is returned.
 
@@ -129,7 +126,7 @@ import { useIntlayer } from "react-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -156,7 +153,7 @@ import { useIntlayer } from "next-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -180,7 +177,7 @@ To use nested content in Vue components, retrieve it via the `useIntlayer` hook.
 import { useIntlayer } from "vue-intlayer";
 
 const { fullNestedContent, partialNestedContent } = useIntlayer(
-  "key_of_my_second_dictionary"
+  "key-of-my-second-dictionary"
 );
 </script>
 
@@ -201,7 +198,7 @@ To use nested content in Svelte components, retrieve it via the `useIntlayer` ho
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("key_of_my_second_dictionary");
+const content = useIntlayer("key-of-my-second-dictionary");
 </script>
 
 <div>
@@ -221,7 +218,7 @@ import { useIntlayer } from "preact-intlayer";
 
 const NestComponent: FC = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -246,7 +243,7 @@ import { useIntlayer } from "solid-intlayer";
 
 const NestComponent: Component = () => {
   const { fullNestedContent, partialNestedContent } = useIntlayer(
-    "key_of_my_second_dictionary"
+    "key-of-my-second-dictionary"
   );
 
   return (
@@ -281,7 +278,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class NestComponent {
-  content = useIntlayer("key_of_my_second_dictionary");
+  content = useIntlayer("key-of-my-second-dictionary");
   JSON = JSON;
 }
 ```
@@ -296,7 +293,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("key_of_my_second_dictionary").onChange(
+const content = useIntlayer("key-of-my-second-dictionary").onChange(
   (newContent) => {
     document.getElementById("nested")!.textContent =
       newContent.partialNestedContent;

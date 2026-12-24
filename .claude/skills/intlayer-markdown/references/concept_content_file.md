@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "File Content: Embed External Files"
 description: "Embed external files such as markdown or text into your Intlayer dictionaries with the file() function, kept in sync with the source file."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$file` key, which replaces `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -40,7 +43,7 @@ To embed file content in your Intlayer project, use the `file` function in a con
 import { file, type Dictionary } from "intlayer";
 
 const myFileContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     myFile: file("./path/to/file.txt"),
   },
@@ -52,15 +55,14 @@ export default myFileContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
-    "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
-    },
+    "myFile": { "$file": "./path/to/file.txt" },
   },
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, the `$file` key holds the path of the file, as `file()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 ## Using File Content
 
@@ -74,7 +76,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const FileComponent: FC = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -98,7 +100,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const FileComponent: FC = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -119,7 +121,7 @@ To use embedded file content in Vue components, retrieve it via the `useIntlayer
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { myFile } = useIntlayer("my_key");
+const { myFile } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -138,7 +140,7 @@ To use embedded file content in Svelte components, retrieve it via the `useIntla
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -156,7 +158,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const FileComponent: FC = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -178,7 +180,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const FileComponent: Component = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -208,7 +210,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class FileComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -222,7 +224,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("file-content")!.textContent = newContent.myFile;
 });
 
@@ -241,7 +243,7 @@ To support multilingual editable Markdown files, you can use `file` in combinati
 import { file, t, md, type Dictionary } from "intlayer";
 
 const myMultilingualContent = {
-  key: "my_multilingual_key",
+  key: "my-multilingual-key",
   content: {
     myContent: md(
       t({

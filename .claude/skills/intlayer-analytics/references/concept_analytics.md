@@ -1,0 +1,456 @@
+---
+createdAt: 2026-07-08
+updatedAt: 2026-12-23
+priority: 8
+title: "Intlayer Analytics: Content Exposure and A/B Tests"
+description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
+keywords:
+  - Analytics
+  - A/B Testing
+  - Audience
+  - Internationalization
+  - Documentation
+  - Intlayer
+  - Next.js
+  - JavaScript
+  - React
+slugs:
+  - doc
+  - concept
+  - analytics
+history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "`useTracker()` replaces `useConversion()` and `useExperiment()`: experiments come from flags, goals are attributed automatically. Analytics exports moved to the `/analytics` entry point (e.g. `react-intlayer/analytics`) and removed from the package root"
+  - version: 9.3.3
+    date: 2026-08-22
+    changes: "Enable analytics by default, active as soon as `@intlayer/analytics` is installed"
+  - version: 9.0.0
+    date: 2026-07-08
+    changes: "Init doc, @intlayer/analytics package, provider/node-level tracking, A/B testing, dashboard"
+author: aymericzip
+---
+
+# Intlayer Analytics Documentation
+
+`@intlayer/analytics` is an optional companion package that tells you **which content is actually shown** to your visitors (which page, in which locale, and which specific piece of translated content) so you can understand your audience and run **A/B tests on content**.
+
+## Table of Contents
+
+<TOC/>
+
+## What it tracks
+
+`@intlayer/analytics` batches three kinds of anonymous events:
+
+| Event              | Captured where                                   | What it tells you                                                                                                        |
+| ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `page_view`        | Provider level (the Intlayer provider)           | Which page and locale a session viewed, on first load, route change, or locale switch.                                   |
+| `content_exposure` | Node level (`useIntlayer` / interpreter plugins) | Which dictionary key / key path was actually resolved and displayed, and, when part of an experiment, which **variant**. |
+| `conversion`       | Wherever you call `track()`                      | A goal reached (signup, click, purchase…), also counted for the arm of each running experiment.                          |
+
+Events are collected in memory and sent as a **single batched request roughly every 20 seconds**, never on every keystroke or render, so analytics never impacts first render time or adds a request per interaction.
+
+## How it powers A/B testing on content
+
+[Experiments](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md) decide which value of a flag, and so which [variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/variants.md) of your content, each visitor gets. Analytics closes the loop with no extra code:
+
+1. Every page view records the arm of each experiment the visitor takes part in.
+2. Each visitor who reaches a `track()` goal counts once for those arms, whatever the page.
+3. The experiment page of the dashboard compares the arms and tells you when one wins.
+
+- [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)
+
+## Why use Intlayer Analytics instead of Google Analytics?
+
+Google Analytics counts traffic. Intlayer Analytics also tells you which content and which translation each visitor saw, in the platform where you edit that content.
+
+<AccordionGroup>
+<Accordion header="Lightweight">
+
+The client weighs **about 3.5 KB gzipped**, is loaded lazily from your own bundle, and sends **one batched request every ~20 seconds**. Google Analytics loads `gtag.js` from a third-party domain: about 150 KB compressed, 450 KB of JavaScript to parse (measured in December 2026).
+
+</Accordion>
+<Accordion header="All-in-one platform">
+
+Content, translations, variants, A/B tests, conversions and analytics live in **one dashboard and one API**. Google Analytics has had no A/B testing since Google Optimize shut down in September 2023, so it needs a second tool and the code that connects both.
+
+</Accordion>
+<Accordion header="Built for multilingual apps">
+
+Intlayer records **the locale your app actually served**, while the Language dimension of Google Analytics reports the browser setting. Locale and country are separate reports, since French speakers do not all live in France. Each exposure names the dictionary key, locale and variant displayed, so you see which translation performs.
+
+</Accordion>
+<Accordion header="Privacy">
+
+**No cookies**, where Google Analytics sets `_ga` cookies that last two years. The session id is per tab and rotating; the backend stores only its SHA-256 hash, never an IP address, and locates visitors by country only. Nothing is shared with Google, and you can [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) the backend to keep the data on your own infrastructure. Flag rollouts and experiments add a single anonymous cookie, `INTLAYER_VISITOR`, which keeps each visitor in the same arm.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+No script tag, no tag manager, no event code. Install `@intlayer/analytics`: the Intlayer provider you already mount records page views, locale switches and content exposure, using your existing `editor` configuration.
+
+</Accordion>
+<Accordion header="Long-term history">
+
+Daily totals of page views, content exposure and conversions **never expire**, so you can compare year over year. Active users cover the last 400 days. On standard Google Analytics 4 properties, event-level data used in explorations is kept 14 months at most.
+
+</Accordion>
+<Accordion header="AI agents">
+
+With an access key, the [Intlayer MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) gives your AI agent both the analytics and the dictionaries. It can spot the locale that underperforms, rewrite its translation or call to action, then read the A/B test results.
+
+</Accordion>
+</AccordionGroup>
+
+## Installation
+
+`@intlayer/analytics` is an **optional dependency** of every framework package (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), so most projects already have it. Install it explicitly if your setup skips optional dependencies (`npm install --no-optional`, `NODE_ENV=production` installs of some package managers, …):
+
+```bash packageManager="npm"
+npm install @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/analytics
+```
+
+Installing the package is all it takes to turn analytics on: `analytics.enabled` defaults to `true`, and Intlayer resolves it to `false` whenever the package cannot be found in your project. If you don't install it, every integration point resolves to a no-op. See [Zero-cost when not installed](#zero-cost-when-not-installed) below.
+
+## Configuration
+
+Analytics needs no configuration to start: it is **enabled by default** and **reuses the existing `editor` configuration block** for its endpoint and project key.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    clientId: "your-client-id", // Also used as the analytics project key
+    clientSecret: "your-client-secret",
+  },
+  studio: {
+    backendURL: "https://back.intlayer.org", // Also used as the analytics ingestion endpoint
+  },
+};
+
+export default config;
+```
+
+- `studio.backendURL`: the base URL analytics events are sent to (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: the **public** project key. It identifies the project when the SDK requests an ingest token, and acts as an **enable switch**: analytics stays fully disabled (and tree-shaken, see below) until `clientId` is configured.
+- `auth.clientSecret`: **never used by analytics, and never sent to the browser.** It is a server-only credential.
+
+If you self-host Intlayer, analytics automatically points at your own instance since it shares `studio.backendURL`.
+
+### Opting out
+
+The optional `analytics` block tunes, or turns off, the collection:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    enabled: false, // Default: true, opts the whole integration out of the bundle
+    flushInterval: 20_000, // Milliseconds between two batched flushes
+    sampleRate: 1, // Fraction of sessions to record, from 0 (none) to 1 (all)
+  },
+};
+
+export default config;
+```
+
+Uninstalling `@intlayer/analytics` has the same effect as `enabled: false`. See the [Configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#analytics-configuration) for the full field list.
+
+- [Configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#analytics-configuration)
+
+## Usage
+
+### Automatic provider-level tracking
+
+No code changes are required. Once `@intlayer/analytics` is installed and `auth.clientId` is configured, the Intlayer provider you already mount automatically:
+
+- initializes the analytics client on mount,
+- records a `page_view` on initial load,
+- records a `page_view` on every locale change,
+- starts the ~20s flush loop and flushes any remaining events on unmount / tab close (via `navigator.sendBeacon`, falling back to `fetch(..., { keepalive: true })`).
+
+The entry point differs per framework, but in every case it is the same one you already use to set Intlayer up, so there is nothing extra to add:
+
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+    `IntlayerProvider` mounts the analytics provider internally.
+
+    ```tsx fileName="App.tsx"
+    import { IntlayerProvider } from "react-intlayer";
+
+    const App = () => (
+      <IntlayerProvider>
+        <Router />
+      </IntlayerProvider>
+    );
+    ```
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+    `next-intlayer` re-exports React's `IntlayerProvider`, so analytics is wired the same way.
+
+    ```tsx fileName="app/[locale]/layout.tsx"
+    import { IntlayerProvider } from "next-intlayer";
+
+    const LocaleLayout = ({ children }) => (
+      <IntlayerProvider>{children}</IntlayerProvider>
+    );
+
+    export default LocaleLayout;
+    ```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+    The `intlayer` plugin registers the analytics hooks on the root component's lifecycle.
+
+    ```javascript fileName="main.js"
+    import { createApp } from "vue";
+    import { intlayer } from "vue-intlayer";
+    import App from "./App.vue";
+
+    const app = createApp(App);
+
+    app.use(intlayer);
+
+    app.mount("#app");
+    ```
+
+    > With Nuxt, `nuxt-intlayer` installs the plugin for you, nothing to do.
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+    `setupIntlayer()` starts analytics from the component that sets Intlayer up.
+
+    ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
+    <script lang="ts">
+      import { setupIntlayer } from "svelte-intlayer";
+      import type { Snippet } from "svelte";
+
+      let { children, data }: { children: Snippet, data: LayoutData } = $props();
+
+      $effect(() => {
+        setupIntlayer(data.locale);
+      });
+    </script>
+
+    {@render children()}
+    ```
+
+  </Tab>
+  <Tab label="Preact" value="preact">
+
+    `IntlayerProvider` mounts the analytics provider internally.
+
+    ```tsx fileName="app.tsx"
+    import { IntlayerProvider } from "preact-intlayer";
+
+    const App = () => (
+      <IntlayerProvider>
+        <Router />
+      </IntlayerProvider>
+    );
+    ```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+    `IntlayerProvider` lazily mounts the analytics provider, so the chunk stays off the critical path.
+
+    ```tsx fileName="App.tsx"
+    import { IntlayerProvider } from "solid-intlayer";
+
+    const App = () => (
+      <IntlayerProvider>
+        <Router />
+      </IntlayerProvider>
+    );
+    ```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+    `provideIntlayer()` already includes `provideIntlayerAnalytics()`.
+
+    ```ts fileName="app.config.ts"
+    import { provideIntlayer } from "angular-intlayer";
+    import type { ApplicationConfig } from "@angular/core";
+
+    export const appConfig: ApplicationConfig = {
+      providers: [provideIntlayer()],
+    };
+    ```
+
+    > Use `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) on its own only if you manage providers individually.
+
+  </Tab>
+</Tabs>
+
+### Automatic node-level tracking
+
+Every time `useIntlayer` resolves a piece of content for display, the interpreter reports a `content_exposure` event for that exact `dictionaryKey` + key path + locale, again, no code changes required. Repeated exposures of the same node within a flush window are coalesced into a single event with a `count`, so a list re-rendering 50 times doesn't send 50 events.
+
+### Tracking goals
+
+Call `track()` where a visitor reaches a goal: a sign-up, a click on a call to action, a purchase. `useTracker()` is exported from every framework package, with the same signature:
+
+<Tabs group="framework">
+  <Tab label="React" value="react">
+
+    ```tsx fileName="CTAButton.tsx"
+    import { useTracker } from "react-intlayer/analytics";
+
+    export const CTAButton = () => {
+      const { track } = useTracker();
+
+      return <button onClick={() => track("cta_click")}>Get started</button>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Next.js" value="nextjs">
+
+    ```tsx fileName="CTAButton.tsx"
+    "use client";
+
+    import { useTracker } from "next-intlayer/analytics";
+
+    export const CTAButton = () => {
+      const { track } = useTracker();
+
+      return <button onClick={() => track("cta_click")}>Get started</button>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+    ```vue fileName="CTAButton.vue"
+    <script setup lang="ts">
+    import { useTracker } from "vue-intlayer/analytics";
+
+    const { track } = useTracker();
+    </script>
+
+    <template>
+      <button @click="track('cta_click')">Get started</button>
+    </template>
+    ```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+    ```svelte fileName="CTAButton.svelte"
+    <script lang="ts">
+      import { useTracker } from "svelte-intlayer/analytics";
+
+      const { track } = useTracker();
+    </script>
+
+    <button onclick={() => track("cta_click")}>Get started</button>
+    ```
+
+  </Tab>
+  <Tab label="Preact" value="preact">
+
+    ```tsx fileName="CTAButton.tsx"
+    import { useTracker } from "preact-intlayer/analytics";
+
+    export const CTAButton = () => {
+      const { track } = useTracker();
+
+      return <button onClick={() => track("cta_click")}>Get started</button>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+
+    ```tsx fileName="CTAButton.tsx"
+    import { useTracker } from "solid-intlayer/analytics";
+
+    export const CTAButton = () => {
+      const { track } = useTracker();
+
+      return <button onClick={() => track("cta_click")}>Get started</button>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+
+    ```typescript fileName="cta-button.component.ts"
+    import { Component } from "@angular/core";
+    import { useTracker } from "angular-intlayer/analytics";
+
+    @Component({
+      selector: "app-cta-button",
+      template: `<button (click)="tracker.track('cta_click')">Get started</button>`,
+    })
+    export class CTAButtonComponent {
+      tracker = useTracker();
+    }
+    ```
+
+  </Tab>
+</Tabs>
+
+Pass a value to sum it per goal, such as revenue: `track("purchase", { value: 49 })`.
+
+Each goal appears in the **Signals** section of the Analytics page. When the visitor takes part in an [experiment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md), the goal is also counted for the arm they were served: there is nothing to pass.
+
+- [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)
+
+## Privacy & performance
+
+- **Anonymous by design**: sessions are identified by a rotating id; the backend only ever stores a **SHA-256 hash** of that id, never the raw id, never an IP address.
+- **Experiments**: the `INTLAYER_VISITOR` id is sent only with experiment exposures and goals, so each visitor counts once.
+- **Location is coarse**: only a country code, derived from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …), no IP is read or stored.
+- **URLs exclude search params** by default, so query strings are never captured.
+- **Sampling**: `sampleRate` lets you keep only a fraction of content-exposure events on high-traffic apps.
+- **Batched**: one request roughly every 20 seconds (`flushInterval`), or earlier if the buffer fills up (`maxBufferSize`), never one request per event.
+
+### Zero-cost when not installed
+
+Without `@intlayer/analytics` installed, with `analytics.enabled: false`, or without `auth.clientId`, the integration is removed from your bundle at build time: no extra code, no request, no error.
+
+Sessions inside the Intlayer visual editor are never counted.
+
+## Dashboard: Analytics page
+
+Once your project has collected events, the **Analytics** page in [Intlayer Studio](https://studio.intlayer.org/analytics) (visible in the sidebar once a project is selected) shows:
+
+- **Active users**: distinct visitors over the selected rolling window (7 / 30 / 90 days).
+- **Users today** and **users over the last 7 days**.
+- **Page views** over the selected window.
+- An **evolution graph** of daily distinct visitors.
+- **Locales** and **Location** breakdown tabs, ranking your audience by locale and by country.
+- **Signals**: each goal sent with `track()`, per day, and the experiments that counted it.
+
+<StudioView page="analytics" />
+
+## Useful links
+
+- [Dynamic Dictionaries - Collections & Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
+- [Configuration Reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
+- [Self-Hosting Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)

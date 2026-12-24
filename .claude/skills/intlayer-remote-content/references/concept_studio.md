@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Translations, databases and analytics"
 description: "Manage translations and databases, and track project analytics in Intlayer Studio."
@@ -22,13 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "Move Live Sync section to its own page (live-sync.md), keep a short intro + link here"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "Add Self-Hosting section: Docker Compose bootstrap, service inventory, SDK configuration, optional features, and upgrade notes"
-  - version: 9.0.0
-    date: 2026-06-29
-    changes: "Add @intlayer/api SDK (createIntlayerCMS) section for programmatic CMS access"
+    changes: "Move Live Sync section to its own page (live-sync.md), keep a short intro + link here. Add Self-Hosting section: Docker Compose bootstrap, service inventory, SDK configuration, optional features, and upgrade notes. Add @intlayer/api SDK (createIntlayerCMS) section for programmatic CMS access"
   - version: 6.0.1
     date: 2025-09-22
     changes: "Add live sync documentation"
@@ -52,6 +46,20 @@ Edit translations in the multilingual CMS, manage database records and track sit
 ## Table of Contents
 
 <TOC/>
+
+## Find your way in Studio
+
+| Guide                                                                                                | Covers                                                             |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)     | Which URL to open for each task                                    |
+| [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)   | Create, refresh and delete a client ID and client secret           |
+| [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Invite your team, choose roles, limit access                       |
+| [Projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)         | Configuration, environments, Git repository, AI settings, deletion |
+| [Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Dictionaries, translations, visual editor, tags, images            |
+| [Organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | Plan, invoices, AI credits, SSO, deletion                          |
+| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
+
+<StudioView page="overview" />
 
 ## Understanding distant dictionaries
 
@@ -180,7 +188,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * Optional
      *
@@ -298,6 +306,8 @@ This command uploads your initial content dictionaries, making them available fo
 
 Then you will be able to see and manage your dictionary in [Intlayer Studio](https://studio.intlayer.org/dictionary).
 
+<StudioView page="dictionary" />
+
 ## Programmatic access with the `@intlayer/api` SDK
 
 Beyond the CLI and the visual editor, Intlayer ships a typed SDK in the [`@intlayer/api`](https://www.npmjs.com/package/@intlayer/api) package. It lets you treat Studio as a **headless content database**: you can fetch projects, fetch dictionaries, and push or update them directly from your own application, scripts, or CI pipeline.
@@ -353,7 +363,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // Optional, for self-hosted backends:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -452,13 +462,13 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Live sync
+## Live Content
 
-Live Sync lets your app reflect Studio content changes at runtime, no rebuild or redeploy required. When enabled, updates are streamed to a Live Sync server that refreshes the dictionaries your application reads.
+Live Content lets your app reflect Studio content changes at runtime, no rebuild or redeploy required. When enabled, updates are streamed to a Live Content server that refreshes the dictionaries your application reads.
 
-For the full setup guide (configuration, starting the Live Sync server, the local development workflow, and constraints), see the [Live Sync documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+For the full setup guide (configuration, starting the Live Content server, the local development workflow, and constraints), see the [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
 
-- [Live Sync documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md)
+- [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md)
 
 ## Self-Hosting
 
@@ -568,9 +578,9 @@ Yes. Studio can run on your own infrastructure, which is the usual answer when c
 </Question>
 <Question title="Do content editors need a developer to publish a change?">
 
-No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) applying the update at runtime instead of waiting for a build.
+No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) applying the update at runtime instead of waiting for a build.
 
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 
 </Question>
 <Question title="Can I automate Studio instead of using the interface?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vanilla JS i18n - Complete guide to translate your app"
 description: "Set up Intlayer in plain JavaScript with no framework: translate a static HTML page, switch locales and keep content typed."
@@ -17,7 +17,7 @@ slugs:
   - environment
   - vanilla
 applicationTemplate: https://github.com/aymericzip/intlayer-vanilla-template
-applicationShowcase: https://intlayer-vanilla-template.vercel.app
+applicationShowcase: https://vanilla.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -48,7 +48,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vanilla-template.vercel.app"
+  src="https://vanilla.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-vanilla-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
@@ -310,18 +310,15 @@ export default appContent;
   "content": {
     "title": "Vite + Vanilla",
     "viteLogoLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite Logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "count": {
-      "nodeType": "insertion",
-      "insertion": {
-        "nodeType": "translation",
-        "translation": {
+      "$insert": {
+        "$t": {
           "en": "count is {{count}}",
           "fr": "le compte est {{count}}",
           "es": "el recuento es {{count}}"
@@ -329,8 +326,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite logo to learn more",
         "fr": "Cliquez sur le logo Vite pour en savoir plus",
         "es": "Haga clic en el logotipo de Vite para obtener más información"

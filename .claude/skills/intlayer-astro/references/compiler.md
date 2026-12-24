@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Automated Content Extraction for i18n
 description: "Extract content from your components automatically with the Intlayer Compiler, for faster i18n in Vite, Next.js and more."
@@ -21,6 +21,18 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Choose where extracted content goes with content rules. `compiler.output`, `compiler.noMetadata` and `compiler.dictionaryKeyPrefix` are replaced. Extraction works without an output path, and into next-intl, i18next, vue-i18n, react-intl or Lingui message files. Extract Angular templates and Vue Pug templates, skip `translate="no"`, parse Flow files, add `intlayer extract --check`'
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Fix the `intlayer init --interactive` compiler setup hint"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
+  - version: 9.7.4
+    date: 2026-11-12
+    changes: "Extract single capitalized words, add intlayer-ignore comment directives"
   - version: 9.0.0
     date: 2026-06-24
     changes: "Add change regarding Intlayer v9"
@@ -34,9 +46,12 @@ history:
     date: 2025-11-27
     changes: "Release Compiler"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer Compiler: Automated Content Extraction for i18n
+
+<iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## What is the Intlayer Compiler?
 
@@ -75,7 +90,7 @@ As an alternative, to automate your i18n process while keeping full control of y
 
 ## Usage
 
-> The quickest way to wire the compiler in is the interactive setup: run `npx intlayer init --interactive` and select **Compiler**. On Next.js and Vite, it activates automatically once `compiler.enabled` is set and a `compiler.output` path is configured.
+> The quickest way to wire the compiler in is `npx intlayer init --interactive`: when it asks how you declare your content, pick a layout and it writes the matching content rule. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md). On Next.js and Vite, the compiler activates once `compiler.enabled` is set. Without any rule, extracted content goes to `./{{fileName}}.content.ts` next to each component.
 
 <Tabs>
  <Tab value='vite'>
@@ -92,7 +107,7 @@ npm install vite-intlayer
 
 #### Configuration
 
-The `intlayer()` plugin already includes the compiler. It activates automatically once `compiler.enabled` is set and a `compiler.output` path is configured in your `intlayer.config.ts` (see [Custom config](#custom-config) below):
+The `intlayer()` plugin already includes the compiler. It activates once `compiler.enabled` is set in your `intlayer.config.ts` (see [Custom config](#custom-config) below):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -115,19 +130,13 @@ The Vite plugin automatically detects and handles different file types:
 
 - **React / JSX / TSX**: Handled natively.
 
-- **Vue**: Requires `@intlayer/vue-compiler`.
+- **Vue**: Handled by `@intlayer/vue-compiler`, included in `vue-intlayer`.
 
-- **Svelte**: Requires `@intlayer/svelte-compiler`.
+- **Svelte**: Handled by `@intlayer/svelte-compiler`, included in `svelte-intlayer`.
 
-Make sure to install the appropriate compiler package for your framework:
+- **Vue with Pug** (`<template lang="pug">`): read through the `pug` package your project already installs to compile it.
 
-```bash
-# For Vue
-npm install @intlayer/vue-compiler
-
-# For Svelte
-npm install @intlayer/svelte-compiler
-```
+No extra package is needed: the Vue and Svelte extractors ship with `vue-intlayer` and `svelte-intlayer`, which your project already installs.
 
  </Tab>
  <Tab value='nextjs'>
@@ -198,58 +207,34 @@ This configuration ensures that content declared in your components is automatic
 
 ### Custom config
 
-To customize the compiler behavior, you can update the `intlayer.config.ts` file in the root of your project.
+To customize the compiler behavior, update the `intlayer.config.ts` file at the root of your project. Where the content of each component goes, its dictionary key and the target format are set by [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md). Run `npx intlayer config explain <component>` to see the rule applied to a component.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Where extracted content is written: the most precise `code` glob wins.
+   * Without a rule, `./{{fileName}}.content.ts` next to each component.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Pages go to next-intl message files, one key per component
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Indicates if the compiler should be enabled.
      * Set to 'build-only' to skip the compiler during development and speed up start times.
      */
     enabled: true,
-
-    /**
-     * Defines the output files path. Replaces `outputDir`.
-     *
-     * - `./` paths are resolved relative to the component directory.
-     * - `/` paths are resolved relative to the project root (`baseDir`).
-     *
-     * - Including the `{{locale}}` variable in the path will trigger the generation of separate dictionaries per locale.
-     *
-     * Example:
-     * ```ts
-     * {
-     *   // Create Multilingual .content.ts files close to the component
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Equivalent using template string
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Create centralize per-locale JSON at the root of the project
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-     * }
-     * ```
-     *
-     * Variable list:
-     *   - `fileName`: The name of the file.
-     *   - `key`: The key of the content.
-     *   - `locale`: The locale of the content.
-     *   - `extension`: The extension of the file.
-     *   - `componentFileName`: The name of the component file.
-     *   - `componentExtension`: The extension of the component file.
-     *   - `format`: The format of the dictionary.
-     *   - `componentFormat`: The format of the component dictionary.
-     *   - `componentDirPath`: The directory path of the component.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
 
     /**
      * Indicates if the components should be saved after being transformed.
@@ -261,21 +246,26 @@ const config: IntlayerConfig = {
     saveComponents: false,
 
     /**
-     * Inset only content into the generated file. Useful for per-locale i18next or ICU MessageFormat JSON outputs.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
+     * Attributes extracted on every element, on top of the built-in
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`.
      */
-    noMetadata: false,
+    extractAttributes: ["subtitle", "tooltip"],
 
     /**
-     * Dictionary key prefix
+     * Also extract the prose-like string props of components
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
      */
-    dictionaryKeyPrefix: "", // Add an optional prefix for the extracted dictionary keys
+    extractComponentProps: false,
+
+    /**
+     * Reuse the extraction of unchanged components between builds.
+     */
+    cache: true,
   },
 };
 
 export default config;
-````
+```
 
 ### Compiler Configuration Reference
 
@@ -286,57 +276,98 @@ The following properties can be configured in the `compiler` block of your `intl
   - _Default_: `true`
   - _Description_: Indicates if the compiler should be enabled.
 
-- **dictionaryKeyPrefix**:
-  - _Type_: `string`
-  - _Default_: `''`
-  - _Description_: Prefix for the extracted dictionary keys.
-
-- **transformPattern**:
-  - _Type_: `string | string[]`
-  - _Default_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Description_: (Deprecated: use `build.traversePattern` instead) Patterns to traverse the code to optimize.
-
-- **excludePattern**:
-  - _Type_: `string | string[]`
-  - _Default_: `['**/node_modules/**']`
-  - _Description_: (Deprecated: use `build.traversePattern` instead) Patterns to exclude from the optimization.
-
-- **output**:
-  - _Type_: `FilePathPattern`
-  - _Default_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Description_: Defines the output files path. Replaces `outputDir`. Handles dynamic variables like `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, `{{componentFormat}}`. Can be set as a string using `'my/{{var}}/path'` format, or as a function.
-  - _Note_: `./**/*` Path are resolved relatively to the component. `/**/*` path are resolved relatively to the Intlayer `baseDir`.
-  - _Note_: If locale is set in the path, it will generate per-locale dictionaries.
-  - _Example_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Type_: `boolean`
-  - _Default_: `false`
-  - _Description_: Indicates if the metadata should be saved in the file. If true, the compiler will not save the metadata of the dictionaries (key, content wrapper). Useful for per-locale i18next or ICU MessageFormat JSON outputs.
-  - _Note_: Useful if used with `loadJSON` plugin.
-  - _Example_:
-    If `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    If `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
-
 - **saveComponents**:
   - _Type_: `boolean`
   - _Default_: `false`
   - _Description_: Indicates if the components should be saved after being transformed.
     - If `true`, the compiler will rewrite the component file in the disk. The transformation will be permanent, and the compiler can then be removed.
     - If `false`, the compiler will inject the `useIntlayer()` function call into the code in the build output only, and keep the base codebase intact. The transformation will be done only in memory.
+
+- **extractAttributes**:
+  - _Type_: `string[]`
+  - _Default_: `undefined`
+  - _Description_: Attributes extracted on every element, on top of the built-in `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`. Applies to React, Vue and Svelte components.
+  - _Example_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Type_: `boolean`
+  - _Default_: `false`
+  - _Description_: Also extracts the prose-like string props of components, such as `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Note_: Only applies to capitalized elements (`SettingsRow`, `Menu.Item`) and to values of two words or more. Identifier and style props are never extracted: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Type_: `boolean`
+  - _Default_: `true`
+  - _Description_: Reuses the extraction of a component when neither its source, the compiler configuration nor its content declaration changed since the last build, so a second build does not extract the same components again. Results are stored in `.intlayer/cache/compiler`.
+  - _Note_: Editing a component, or the content file it extracted to, re-extracts that component only. Set it to `false` to extract every component on each build.
+
+### Extracted attributes
+
+In JSX, Vue and Svelte templates, the compiler extracts the string value of these attributes on every element: `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Add more attributes with `compiler.extractAttributes`, or let the compiler pick the prose-like props of your components with `compiler.extractComponentProps`. To keep one value out of the dictionary, mark it with `intlayer-ignore-next-line` (see below).
+
+### Strings declared at module level
+
+Strings declared outside a component (a constant, a config array) are read when the module loads. The compiler reads their dictionary on each access instead, so they follow a locale switch:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Object properties become getters, and functions read the dictionary when they are called. A value computed once at module level, such as `const LABEL = "Theme"` or a string inside an array, keeps the locale of that moment. The build lists these strings in a warning. Move them into a component, a function or an object property to make them follow the locale.
+
+### Exclude strings from extraction
+
+The compiler extracts every string that reads as user-facing copy, including single words such as `Save`, `Settings` or `Counter`. It cannot tell a label from a proper noun or a brand name, so mark those with a comment directive:
+
+- `intlayer-ignore-next-line`: skips the strings of the next line. Placed above a JSX, Vue or Svelte element, it also skips the element's text and attributes.
+- `intlayer-ignore-line`: skips the strings of its own line.
+- `intlayer-ignore-file`: skips the whole file. Place it at the top of the file.
+
+```tsx fileName="src/components/Author.tsx"
+export const Author = () => {
+  const brand = "Intlayer"; // intlayer-ignore-line
+
+  return (
+    <div>
+      {/* intlayer-ignore-next-line */}
+      <p title="John Doe">John Doe</p>
+      <p>Written with {brand}</p>
+    </div>
+  );
+};
+```
+
+In Vue, Svelte and Angular templates, use an HTML comment: `<!-- intlayer-ignore-next-line -->`. In a Pug template, use `//- intlayer-ignore-next-line`.
+
+The [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md) writes these comments for you: each line holding hardcoded text ends with `Extract · Ignore`, in React, Vue, Svelte and Angular files.
+
+- [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)
+
+An element marked `translate="no"` keeps its text and attributes as written, in JSX, Vue, Svelte and Angular templates alike:
+
+```html
+<span translate="no">Intlayer</span>
+```
+
+The `intlayer/no-raw-text` ESLint rule reads the same directives, so ignored strings are not reported either.
 
 ### Fill missing translation
 
@@ -392,6 +423,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+In an Angular project, `intlayer extract` rewrites each component with its template, inline (`template`) or in its `templateUrl` file. The class reads its content through a signal field, `content = useIntlayer('key')`: the template as `content().title`, the methods as `this.content().title.value`. A text field becomes a getter so that it follows the locale; a field the code assigns keeps the text of the locale it was built in.
+
+### Check in CI
+
+`intlayer extract --check` extracts every component in memory and writes nothing. It exits with code 1 when a text is missing from its dictionary (extraction at build time), or when a component still holds text to extract (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > For more details, refer to the [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)

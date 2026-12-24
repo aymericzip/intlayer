@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init infra: Self-Host Intlayer Studio"
 description: "Install the Intlayer desktop app or self-host Intlayer Studio with Docker, as an all-in-one container or a Docker Compose stack."

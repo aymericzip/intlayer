@@ -22,10 +22,7 @@ slugs:
 history:
   - version: 8.0.0
     date: 2026-08-19
-    changes: "Apply the locale prefix, and narrow the return type from the declared rewrite rules"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Implement custom URL rewrites"
+    changes: "Apply the locale prefix, and narrow the return type from the declared rewrite rules. Implement custom URL rewrites"
 author: aymericzip
 ---
 

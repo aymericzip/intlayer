@@ -73,15 +73,11 @@ In Svelte, `useIntlayer` returns a **store**. You must use the `$` prefix to acc
 </div>
 ```
 
-## Bundle Optimization
-
-Read content fields by name (dot access or destructuring) so the build can purge and minify the dictionary. Never index content at runtime (`content.statuses[status]`, use `select()`), and call `useIntlayer` in each child component instead of passing content as a prop. See the `intlayer-bundle-optimization` skill.
-
 ## Compiler
 
 The [Intlayer Compiler](references/compiler.md) can extract all your content keys from your components, using one CLI command (`npx intlayer extract`) or automatically at app build.
 
-Enable the compiler with `compiler.enabled`. For `.svelte` files, also install `@intlayer/svelte-compiler`.
+It activates once `compiler.enabled` is set: `.svelte` files are handled by `@intlayer/svelte-compiler`, which `svelte-intlayer` installs.
 
 ## References
 

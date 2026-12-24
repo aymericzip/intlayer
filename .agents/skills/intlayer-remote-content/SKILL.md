@@ -16,7 +16,7 @@ metadata:
 
 Intlayer Studio includes a multilingual CMS for managing remote dictionaries, plus databases, feature flags and analytics.
 
-- [Intlayer Studio Documentation](references/studio.md)
+- [Intlayer Studio](https://studio.intlayer.org)
 
 ## References
 

@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Choose where extracted content goes with content rules. `compiler.output`, `compiler.noMetadata` and `compiler.dictionaryKeyPrefix` are replaced. Extraction works without an output path, and into next-intl, i18next, vue-i18n, react-intl or Lingui message files"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Extract Angular templates and Vue Pug templates, skip `translate="no"`, parse Flow files, add `intlayer extract --check`'
+    changes: 'Choose where extracted content goes with content rules. `compiler.output`, `compiler.noMetadata` and `compiler.dictionaryKeyPrefix` are replaced. Extraction works without an output path, and into next-intl, i18next, vue-i18n, react-intl or Lingui message files. Extract Angular templates and Vue Pug templates, skip `translate="no"`, parse Flow files, add `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Fix the `intlayer init --interactive` compiler setup hint"

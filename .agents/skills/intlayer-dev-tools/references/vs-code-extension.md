@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 6
 title: Official VS Code Extension
 description: Learn how to use the Intlayer extension in VS Code to enhance your development workflow. Quickly navigate between localized content and manage your dictionaries efficiently.
@@ -17,6 +17,9 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Warn when the installed Intlayer version is not compatible with the extension"
   - version: 7.3.0
     date: 2025-11-25
     changes: "Add extract content command"
@@ -112,6 +115,15 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **Fill Dictionaries**
 - **Test Dictionaries**
 - **Create Dictionary File**
+
+### Version compatibility
+
+The extension follows the major version of Intlayer. When your project uses an older major version (for example Intlayer v9 with the v10 extension), the content file format, the configuration and the language server differ, so the extension shows a warning with two actions:
+
+- **Run intlayer upgrade** – Runs the [`upgrade` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/upgrade.md) of the new version in a terminal. It upgrades the packages, then migrates the configuration and content files.
+- **Migration guide** – Opens the release notes of each major version to migrate through.
+
+The command migrates files from the previous major version only. From an older version, such as v6, follow the migration guides in order. The extension also points to them when the upgrade does not complete.
 
 ### Loading Environment Variables
 

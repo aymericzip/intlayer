@@ -47,7 +47,7 @@ Register the `intlayer()` [router middleware](references/packages_remix-intlayer
 
 ## Hooks
 
-`useIntlayer`, `useDictionary` and `useLocale` read the request locale with no argument, anywhere downstream of the middleware (route handlers and `remix/ui` views).
+`useIntlayer`, `useDictionary` and `useLocale` read the request locale with no argument, anywhere downstream of the middleware (route handlers and `remix/component` views).
 
 ```tsx
 import { useIntlayer, useLocale } from "remix-intlayer";
@@ -63,10 +63,6 @@ export const HomePage = () => () => {
 > - `useIntlayer("home", "fr")` overrides the request locale for one call.
 > - Remix JSX is not React: `class` is written as-is, and re-renders are triggered with `handle.update()`.
 > - Outside of a request, the hooks fall back to the default locale.
-
-## Bundle Optimization
-
-Read content fields by name (dot access or destructuring) so the build can purge and minify the dictionary. Never index content at runtime (`content.statuses[status]`, use `select()`), and call `useIntlayer` in each child component instead of passing content as a prop. See the `intlayer-bundle-optimization` skill.
 
 ## Compiler
 

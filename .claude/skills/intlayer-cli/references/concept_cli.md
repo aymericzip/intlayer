@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer CLI: All Commands for Multilingual Apps"
 description: Discover how to use the Intlayer CLI to manage your multilingual website. Follow the steps in this online documentation to set up your project in a few minutes.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` removed, install the CLI with `@intlayer/cli`"
   - version: 9.5.8
     date: 2026-09-23
     changes: "Add upgrade command"
@@ -35,10 +38,7 @@ history:
     changes: "Add standalone command"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Add CI command"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Add projects list command"
+    changes: "Add CI command. Add projects list command"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Add init command"
@@ -59,10 +59,7 @@ history:
     changes: "Add version command"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Set verbose option to default to true using CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Add watch command and with option"
+    changes: "Set verbose option to default to true using CLI. Add watch command and with option"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Add editor command"
@@ -89,26 +86,26 @@ author: aymericzip
 Install the necessary packages using npm:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > If `intlayer` package is already installed, the cli is automatically installed. You can skip this step.
 
-## intlayer-cli package
+## @intlayer/cli package
 
-`intlayer-cli` package intend to transpile your [intlayer declarations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md) into dictionaries.
+`@intlayer/cli` package intend to transpile your [intlayer declarations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md) into dictionaries.
 
 - [intlayer declarations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md)
 
@@ -173,10 +170,10 @@ To see how to configure available locales, or other parameters, refer to the [co
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/doc-review.md)
 
-### Editor & Live Sync
+### Editor & Live Content
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 
 ### Auditing & Diagnostics
 
@@ -185,7 +182,6 @@ To see how to configure available locales, or other parameters, refer to the [co
 ### Development Tools
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/debug.md)
 
 ## Use intlayer commands in your `package.json`
 

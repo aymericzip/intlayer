@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer push: Push Dictionaries to Studio"
 description: "Upload your local Intlayer dictionaries to the visual editor and Studio so translators and content managers can edit them."
@@ -84,13 +84,15 @@ If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 **Output options:**
 
-- **`-r`, `--delete-locale-dictionary`**: Skip the question that asking to delete the locales directories once the dictionaries are pushed, and remove them. By default, if the dictionary is defined locally, it will overwrite distant dictionaries content.
+Dictionaries are hybrid by default. The command keeps the local file and syncs it with Studio. It only offers to delete a local file after successfully creating or updating a dictionary with `location: "remote"`.
+
+- **`-r`, `--delete-locale-dictionary`**: Delete the local files for those `remote` dictionaries without asking for confirmation.
 
   > Example: `npx intlayer dictionary push -r`
 
   > Example: `npx intlayer dictionary push --delete-locale-dictionary`
 
-- **`-k`, `--keep-locale-dictionary`**: Skip the question that asking to delete the locales directories once the dictionaries are pushed, and keep them. By default, is the dictionary is defined locally, it will overwrite distant dictionaries content.
+- **`-k`, `--keep-locale-dictionary`**: Keep all local files without asking for confirmation.
 
   > Example: `npx intlayer dictionary push -k`
 

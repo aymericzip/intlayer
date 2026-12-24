@@ -81,10 +81,6 @@ export class MyComponent {
 }
 ```
 
-## Bundle Optimization
-
-Read content fields by name (dot access or destructuring) so the build can purge and minify the dictionary. Never index content at runtime (`content.statuses[status]`, use `select()`), and call `useIntlayer` in each child component instead of passing content as a prop. See the `intlayer-bundle-optimization` skill.
-
 ## Compiler
 
 The [Intlayer Compiler](references/compiler.md) can extract all your content keys from your components, using one CLI command (`npx intlayer extract`) or automatically at app build.
@@ -112,3 +108,4 @@ The [Intlayer Compiler](references/compiler.md) can extract all your content key
 - [Angular Intlayer Exports](references/packages_angular-intlayer_exports.md)
 - [Intlayer Exports](references/packages_intlayer_exports.md)
 - [angular-intlayer usePathname](references/packages_angular-intlayer_usePathname.md)
+- [angular-intlayer useTrustedHTML](references/packages_angular-intlayer_useTrustedHTML.md)

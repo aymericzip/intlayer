@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Svelte i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Svelte app: translated content through stores, a locale switcher, localized routes and typed dictionaries."
@@ -16,7 +16,7 @@ slugs:
   - environment
   - vite-and-svelte
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
-applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
+applicationShowcase: https://vite-svelte.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -59,7 +59,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-svelte-template.vercel.app"
+  src="https://vite-svelte.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-vite-svelte-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
@@ -300,8 +300,7 @@ export default appContent;
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola mundo"

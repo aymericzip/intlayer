@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Select-Based Content in Intlayer"
 description: "Pick content from an arbitrary string value with Intlayer's select node, a switch-like alternative for statuses, roles or variants."
@@ -20,6 +20,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$select` key, which replaces `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Introduce select based content"
@@ -69,8 +72,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -80,6 +82,8 @@ export default myPostContent;
   },
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, the `$select` key declares a select node, as `select()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 > If no `fallback` is declared, the last key declared will be taken as a fallback when the provided value matches no declared case, the same contract as `cond()` and `gender()`.
 
@@ -358,14 +362,28 @@ Messages using the ICU `select` argument are imported as `select` nodes:
 becomes
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-The ICU `other` case is renamed to `fallback`, which is Intlayer's canonical name for a catch-all. The second argument records the ICU variable name so the message round-trips back to the exact same ICU string when exported.
+The ICU `other` case is renamed to `fallback`, which is Intlayer's canonical name for a catch-all. The second argument of `select()`, or the `$variable` attribute in a `.content.json` file, records the ICU variable name, so the message round-trips back to the exact same ICU string when exported:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > An ICU `select` whose cases are gender values (`male` / `female` / `other`) is imported as a [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/gender.md) node instead.
 

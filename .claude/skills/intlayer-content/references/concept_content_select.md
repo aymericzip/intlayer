@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Select-Based Content in Intlayer"
 description: "Pick content from an arbitrary string value with Intlayer's select node, a switch-like alternative for statuses, roles or variants."
@@ -20,6 +20,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$select` key, which replaces `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Introduce select based content"
@@ -49,7 +52,7 @@ To set up select-based content in your Intlayer project, create a content module
 import { select, type Dictionary } from "intlayer";
 
 const myPostContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     publishStatus: select({
       draft: "This post is a draft",
@@ -66,11 +69,10 @@ export default myPostContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -80,6 +82,8 @@ export default myPostContent;
   },
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, the `$select` key declares a select node, as `select()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 > If no `fallback` is declared, the last key declared will be taken as a fallback when the provided value matches no declared case, the same contract as `cond()` and `gender()`.
 
@@ -96,7 +100,7 @@ It is tempting to declare a plain object and index it with the runtime value:
 
 ```tsx
 // ❌ Do not do this
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 
 return <p>{publishStatus[publishType]}</p>;
 ```
@@ -107,7 +111,7 @@ With `select()`, the case resolution happens inside a function call rather than 
 
 ```tsx
 // ✅ Do this
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 
 return <p>{publishStatus(publishType)}</p>;
 ```
@@ -124,7 +128,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -165,7 +169,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -187,7 +191,7 @@ To utilize select-based content in Vue components, retrieve it via the `useIntla
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -207,7 +211,7 @@ To utilize select-based content in Svelte components, retrieve it via the `useIn
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -226,7 +230,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -249,7 +253,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const PostStatus: Component = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -281,7 +285,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class PostStatusComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -295,7 +299,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("status")!.textContent =
     newContent.publishStatus("draft");
 });
@@ -315,7 +319,7 @@ Each case holds a full content node, so `select` composes with `t()`, `insert()`
 import { insert, select, t, type Dictionary } from "intlayer";
 
 const myPostContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     publishStatus: select({
       draft: insert(
@@ -358,14 +362,28 @@ Messages using the ICU `select` argument are imported as `select` nodes:
 becomes
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-The ICU `other` case is renamed to `fallback`, which is Intlayer's canonical name for a catch-all. The second argument records the ICU variable name so the message round-trips back to the exact same ICU string when exported.
+The ICU `other` case is renamed to `fallback`, which is Intlayer's canonical name for a catch-all. The second argument of `select()`, or the `$variable` attribute in a `.content.json` file, records the ICU variable name, so the message round-trips back to the exact same ICU string when exported:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > An ICU `select` whose cases are gender values (`male` / `female` / `other`) is imported as a [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/gender.md) node instead.
 

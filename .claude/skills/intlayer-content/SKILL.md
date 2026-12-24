@@ -16,6 +16,8 @@ metadata:
 
 Define rich and dynamic content using Intlayer functions. Use the reference below for each node type.
 
+Where content files live (`.content.*` files, library message files such as `messages/{{locale}}.json`) is set by the `content` rules of `intlayer.config.ts`: see [Content rules](references/concept_content-rules.md). Message files in a library format hold only what that library can read.
+
 ## Translation (`t`)
 
 Define multilingual content mapped to locales.
@@ -223,7 +225,7 @@ const publishStatus = select({
 // Usage: publishStatus(post.status)
 ```
 
-> Prefer `select()` over indexing a plain object (`content[status]`): dynamic property access prevents the compiler from pruning and minifying the content.
+> Prefer `select()` over indexing a plain object (`content.statuses[status]`): dynamic property access prevents the compiler from pruning and minifying the content, and the build warns `Opaque field`.
 
 ### Choosing a node by discriminant
 
@@ -380,7 +382,7 @@ const content = {
         es: "Aprobado",
       }),
       rejected: t({
-        en: "Rejeté",
+        en: "Rejected",
         fr: "Rejeté",
         es: "Rechazado",
       }),
@@ -516,6 +518,7 @@ Behaviorals Settings
 - [Nesting](references/concept_content_nesting.md)
 - [File](references/concept_content_file.md)
 - [Function Fetching](references/concept_content_function-fetching.md)
+- [Schema](references/concept_content_schema.md)
 
 ### Packages
 

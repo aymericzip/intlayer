@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 8
 title: "Formatters: Numbers, Dates and Currency by Locale"
 description: "Format numbers, percentages, currency, dates, relative time and units by locale with Intlayer's cached Intl helpers."
@@ -20,6 +20,12 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Import the formatters from `intlayer/format`, their exports from `intlayer` are deprecated"
+  - version: 9.6.0
+    date: 2026-10-02
+    changes: "Formatters fall back to the request locale, then the stored locale, when no locale is passed"
   - version: 9.4.0
     date: 2026-08-22
     changes: "Update to Next.js >= 9.4.0 architecture"
@@ -31,26 +37,14 @@ history:
     changes: "Remove getIntlayerAsync from formatters"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Add vue formatters"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Add formatters documentation"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add list formatter documentation"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add additional Intl utilities (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add locale utilities (getLocaleName, getLocaleLang, getLocaleFromPath, etc.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add content handling utilities (getContent, getTranslation, getIntlayer, etc.)"
+    changes: "Add vue formatters. Add formatters documentation. Add list formatter documentation. Add additional Intl utilities (DisplayNames, Collator, PluralRules). Add locale utilities (getLocaleName, getLocaleLang, getLocaleFromPath, etc.). Add content handling utilities (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Intlayer Formatters
+
+<iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Table of Contents
 
@@ -62,15 +56,36 @@ Intlayer provides locale-aware formatting utilities built on top of the native `
 
 **For React, Vue, and other frameworks**, use the framework-specific hooks/composables that automatically bind to your app's locale context:
 
-| Framework                | Import                                      |
-| ------------------------ | ------------------------------------------- |
-| **React** (client)       | `react-intlayer/format`                     |
-| **React** (server)       | `react-intlayer/server/format`              |
-| **Next.js** (client)     | `next-intlayer/client/format`               |
-| **Next.js** (server)     | `next-intlayer/server/format`               |
-| **Vue**                  | `vue-intlayer/format`                       |
-| **Preact**               | `preact-intlayer/format`                    |
-| **Vanilla JS / Node.js** | `intlayer` (requires manual locale passing) |
+| Framework                | Import                                 |
+| ------------------------ | -------------------------------------- |
+| **React** (client)       | `react-intlayer/format`                |
+| **React** (server)       | `react-intlayer/server/format`         |
+| **Next.js** (client)     | `next-intlayer/client/format`          |
+| **Next.js** (server)     | `next-intlayer/server/format`          |
+| **Vue**                  | `vue-intlayer/format`                  |
+| **Preact**               | `preact-intlayer/format`               |
+| **Vanilla JS / Node.js** | `intlayer/format` (no provider needed) |
+
+## Which locale is used?
+
+When you pass a `locale` option, it always wins. Otherwise, the formatters, their hooks (`useNumber`, `useDate`, `useList`…) and `useIntl` resolve it in this order:
+
+1. **The locale of the provider** (`IntlayerProvider`), for hooks and composables.
+2. **The locale of the current request**, on the server, when an Intlayer integration handles it (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
+3. **The locale stored in the browser** (cookie, `localStorage`, `sessionStorage`), the one your locale switcher persists.
+4. **The `defaultLocale`** of your configuration.
+
+```ts
+import { number, list } from "intlayer/format";
+
+// Stored locale: fr
+number(1234.5); // "1 234,5"
+list(["apple", "banana"]); // "apple et banana"
+```
+
+Outside of a provider or a server integration, the server formats with the `defaultLocale` while the browser uses the stored locale, which can cause a hydration mismatch. For server-rendered pages, use a provider or pass the `locale` explicitly.
+
+- [Can I use Intlayer without a global provider?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/en/use_without_provider.md)
 
 ## React Formatters
 
@@ -315,7 +330,7 @@ const languageName = displayNames.of("fr");
 
 ## Vanilla JS / Node.js Formatters
 
-For non-framework contexts, import formatters directly from `intlayer`. Note that you must pass the locale manually.
+For non-framework contexts, import formatters directly from `intlayer/format`. The `locale` option is optional: without it, the request locale, then the stored locale, then the `defaultLocale` is used.
 
 ### Import
 
@@ -330,7 +345,7 @@ import {
   compact,
   list,
   Intl,
-} from "intlayer";
+} from "intlayer/format";
 ```
 
 ### Formatter Functions
@@ -443,10 +458,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-The exported `Intl` from `intlayer` is a cached wrapper around the global `Intl`. It memoizes formatter instances (`NumberFormat`, `DateTimeFormat`, etc.) to avoid repeatedly constructing them, improving performance.
+The exported `Intl` from `intlayer/format` is a cached wrapper around the global `Intl`. It memoizes formatter instances (`NumberFormat`, `DateTimeFormat`, etc.) to avoid repeatedly constructing them, improving performance.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Number formatting
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -476,7 +491,7 @@ pluralRules.select(2); // "other"
 For localized names of languages, regions, currencies, and scripts:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -490,7 +505,7 @@ regionNames.of("US"); // "États-Unis"
 For locale-aware string comparison and sorting:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -506,7 +521,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 For determining plural forms in different locales:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -526,8 +541,8 @@ Gets the localized name of a locale:
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`

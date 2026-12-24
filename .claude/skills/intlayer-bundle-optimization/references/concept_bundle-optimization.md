@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-09-16
+updatedAt: 2026-12-22
 priority: 8
 title: Optimizing i18n Bundle Size & Performance
 description: Reduce application bundle size by optimizing internationalization (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -17,36 +17,54 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Await `getIntlayer` to apply the import mode to content read outside of components"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link to the Load Optimization doc from the dynamic mode section"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` and `minify` now work on Next.js through `@intlayer/swc`, no `babel.config.js` required"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "Add `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarify plugin pipeline"
+    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables. Add `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarify plugin pipeline"
   - version: 8.7.0
     date: 2026-04-08
     changes: "Add `minify` and `purge` options to the build configuration"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # Optimizing i18n Bundle Size & Performance
 
+<iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
 One of the most common challenges with traditional i18n solutions relying on JSON files is managing content size. If developers do not manually separate content into namespaces, users often end up downloading translations for every page and potentially every language just to view a single page.
-
-For example, an application with 10 pages translated into 10 languages might result in a user downloading the content of 100 pages, even though they only need **one** (the current page in the current language). This leads to wasted bandwidth and slower load times.
-
-The graph below estimates that cost for a theoretical app of 1 to 10 pages translated into 1 to 10 locales, with about 30 KB of text per page. Dynamic imports remove the locale axis, scoping content per component removes the page axis, and only the combination keeps the payload flat.
-
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
 **Intlayer solves this problem through build-time optimization.** It analyzes your code to detect which dictionaries are actually used per component and reinjects only the necessary content into your bundle.
 
 ## Table of Contents
 
 <TOC />
+
+## Problems to keep in mind
+
+An i18n solution adds weight to your bundle in five ways. Intlayer addresses each of them:
+
+1. **Library code.** Intlayer keeps its functions small, shares logic between them, and stays tree-shakable: any function you do not use is dropped by your bundler.
+
+2. **Content from other pages and locales.** An average i18n library weighs 5 KB to 25 KB, while the text content of a page in a JS chunk weighs 20 KB to 60 KB. The real cost is content leakage: an app with 10 pages in 10 locales can ship the content of 100 pages when only **one** is needed. Intlayer transforms your code at build time (Babel / SWC / Vite plugins) to load only the content of the current page in the current locale.
+
+   ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
+
+   The graph estimates that cost for 1 to 10 pages in 1 to 10 locales, with about 30 KB of text per page. Dynamic imports remove the locale axis, per-component content removes the page axis, and only the combination keeps the payload flat.
+
+3. **Unused features.** Cookies, local storage, URL prefixes, content fallback, ICU message format: each feature adds logic. Instead of generating code into your codebase (as Paraglide does), Intlayer injects environment variables at build time from your configuration, so the bundler can remove every feature you do not use.
+
+4. **Unused and verbose content.** On Vite and Next.js, Intlayer [purges](#purging-unused-field-removal) the dictionary fields your code never reads and [minifies](#minification-field-key-renaming) the remaining keys.
+
+5. **Duplicated content.** Dictionaries sharing the same key, whether they come from multiple `.content` files or from local and remote ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)) sources, are merged into a single dictionary.
 
 ## How It Works
 
@@ -72,7 +90,7 @@ Next.js requires the `@intlayer/swc` plugin, because Next.js uses SWC for builds
 
 > This plugin is not installed by default because SWC plugins are still experimental for Next.js. It may change in the future.
 
-> **Next.js 16.1.0 is the minimum version.** It is the first release built on SWC's forward-compatible Wasm plugin ABI; earlier releases reject the plugin. `withIntlayer` reads your Next.js version and simply does not register the plugin below 16.1.0. Those builds still succeed, they just run without bundle optimization.
+> **Next.js 14.2.x, or 15.2.0 and later, is required.** A Wasm plugin only loads in a Next.js version whose SWC speaks its format, so `@intlayer/swc` ships one build per range and `withIntlayer` picks the right one. On other versions (below 14.2, 15.0 and 15.1), the plugin is not registered. Those builds still succeed, they just run without bundle optimization.
 
 <Tabs>
  <Tab value="npm">
@@ -350,7 +368,7 @@ export default config;
 
 > Minification is skipped when `optimize` is `false`. When `editor.enabled` is `true` it still runs, but without the field-renaming step, the visual editor resolves edits by `keyPath`, so the original field names have to survive.
 
-> On Next.js, minification is also skipped when `@intlayer/swc` is not installed or cannot be loaded (Next.js below 16.1.0). The plugin is the half that rewrites the source accesses, so renaming the dictionaries without it would leave your code reading field names that no longer exist.
+> On Next.js, minification is also skipped when `@intlayer/swc` is not installed or cannot be loaded (Next.js < 14.2, 15.0, 15.1). The plugin is the half that rewrites the source accesses, so renaming the dictionaries without it would leave your code reading field names that no longer exist.
 
 > Minification is also skipped for dictionaries loaded via `importMode: 'fetch'` because their JSON is served from a remote API using the original field names, renaming the client-side keys would break the server/client contract.
 
@@ -447,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       fr: "Mon titre",
     },
@@ -484,11 +501,13 @@ const content = useDictionaryAsync({
 });
 ```
 
+> In production builds, Intlayer starts these downloads early and waits for them before showing a page, so dynamic mode renders without a loading fallback. See [Load Optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/load_optimization.md).
+
 > When using `importMode: 'dynamic'`, if you have 100 components using `useIntlayer` on a single page, the browser will attempt 100 separate fetches. To avoid this "waterfall" of requests, group content into fewer `.content` files (e.g., one dictionary per page section) rather than one per atom component. You can also use multiple `.content` files using the same key. Intlayer will merge them into a single dictionary.
 
 ### 3. Fetch Mode
 
-Behaves similarly to Dynamic mode but attempts to fetch dictionaries from the Intlayer Live Sync API first. If the API call fails or the content is not marked for live updates, it falls back to the dynamic import.
+Behaves similarly to Dynamic mode but attempts to fetch dictionaries from the Intlayer Live Content API first. If the API call fails or the content is not marked for live updates, it falls back to the dynamic import.
 
 **Transformed Code Example:**
 
@@ -514,6 +533,12 @@ const content = useDictionaryAsync({
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 > In fetch mode, purge and minification are not applied because the JSON is served from a remote API using the original field names.
+
+### Reading content outside of components
+
+To optimize the content loaded by client-side functions, turn `getIntlayer("my-key", locale)` into an async call, `await getIntlayer("my-key", locale)`. In `dynamic` and `fetch` modes, it then loads only the needed content.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getIntlayer.md#awaiting-the-content)
 
 ## Summary: Static vs Dynamic
 

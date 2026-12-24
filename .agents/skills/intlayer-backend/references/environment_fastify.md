@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Fastify: detect the locale per request with the plugin, translate API responses and error messages, typed end to end."
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "Add init command"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "Initial history"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",
@@ -230,6 +226,12 @@ const start = async () => {
 
 start();
 ```
+
+### Deploy to production
+
+The plugin builds the dictionaries when the server starts, and the first requests wait for them if none exist yet. Ship your content declaration files (`.content.*`) with the server.
+
+> On a read-only file system, such as a hardened container, the dictionaries are built in memory at each start. To skip this step, run `npx intlayer build` when building the image and copy the `.intlayer` directory into it.
 
 ### Compatibility
 

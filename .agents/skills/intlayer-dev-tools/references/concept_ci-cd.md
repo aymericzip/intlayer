@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer CI/CD Integration for Translations"
 description: Learn how to integrate Intlayer into your CI/CD pipeline for automated content management and deployment.
@@ -9,6 +9,9 @@ keywords:
   - Continuous Integration
   - Continuous Deployment
   - Automation
+  - GitHub Actions
+  - GitLab CI
+  - Bitbucket Pipelines
   - Internationalization
   - Documentation
   - Intlayer
@@ -34,6 +37,8 @@ Intlayer allows the automatic generation of translations for your content declar
 ## Using Studio
 
 With Intlayer, you can adopt a workflow where only a single locale is declared locally, while all translations are managed remotely through Studio. This allows content and translations to be completely detached from the codebase, offering more flexibility for content editors and enabling Live Content (no need to rebuild the application to apply changes).
+
+<StudioView page="translate" />
 
 ### Example Configuration
 
@@ -117,92 +122,64 @@ npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## Using GitHub Actions
+## In your CI pipeline
 
-Intlayer provides a CLI command to autofill and review dictionary content. This can be integrated into your CI/CD workflow using GitHub Actions.
+`intlayer init ci` writes two jobs, run on every pull or merge request:
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: Intlayer Auto-Fill
-# Trigger conditions for this workflow
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill** translates the missing content of the pull request with AI, then commits it to the branch.
+- **test** fails when required locales are missing translations.
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # Step 1: Get the latest code from the repository
-      - name: ⬇️ Checkout repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # Keep credentials for creating PRs
-          fetch-depth: 0 # Get full git history for diff analysis
-
-      # Step 2: Set up Node.js environment
-      - name: 🟢 Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # Use Node.js 20 LTS for stability
-
-      # Step 3: Install project dependencies
-      - name: 📦 Install dependencies
-        run: npm install
-
-      # Step 4: Install Intlayer CLI globally for translation management
-      - name: 📦 Install Intlayer
-        run: npm install -g @intlayer/cli
-
-      # Step 5: Build the Intlayer project to generate translation files
-      - name: ⚙️ Build Intlayer project
-        run: npx intlayer build
-
-      # Step 6: Use AI to automatically fill missing translations
-      - name: 🤖 Auto-fill missing translations
-        run: npx intlayer fill --git-diff --mode complete --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # Step 7: Check if there are changes and commit them
-      - name: 🔍 Check for changes
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # Step 8: Commit and push changes if any exist
-      - name: 📤 Commit and push changes
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: auto-fill missing translations [skip ci]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-To set up the environment variables, go to GitHub → Settings → Secrets and variables → Actions and add the secret .
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> Same as for Husky, in the case of a monorepo, you can use the `--base-dir` argument to sequentially treat each app.
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> By default, the `--git-diff` argument filters dictionaries that include changes from base (default `origin/main`) to current branch (default: `HEAD`).
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> For more information about Intlayer CLI commands and their usage, refer to the [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
+The provider comes from your `origin` remote. Set it with `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| Provider                        | Files                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions                  | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, self-hosted included | `.gitlab/intlayer.gitlab-ci.yml`, included from `.gitlab-ci.yml`               |
+| Bitbucket Pipelines             | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)      | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+An existing `.gitlab-ci.yml` or `bitbucket-pipelines.yml` is never changed: the command prints the lines to add.
+
+### Give the pipeline access to AI
+
+Add one of these to the secrets or variables of your repository:
+
+- `AI_API_KEY`: your own AI provider key. `AI_PROVIDER` and `AI_MODEL` select the model.
+- `INTLAYER_CLIENT_ID` and `INTLAYER_CLIENT_SECRET`: your [Studio access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md). On GitHub and Codeberg, also uncomment these lines in the workflow.
+
+Where to add them:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. Leave "Protect variable" unchecked.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### Let GitLab push the translations
+
+The GitLab job needs the right to push. Either allow Git push requests in Settings → CI/CD → Job token permissions, or add an `INTLAYER_GIT_TOKEN` variable holding a project access token with the `write_repository` scope.
+
+### Component code as context
+
+The job runs in a checkout of your code, so `intlayer fill` sends the source of the components extracted by the [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) to the AI, as it does locally. Editing a component is enough to select its dictionary. Add `--no-component-context` to the command to turn it off.
+
+> In a monorepo, `--ci` runs each command in every Intlayer project of the repository.
+
+> `--git-diff` only selects the content changed since the target branch, set with `--git-diff-base` (default `origin/main`).
 
 - [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)

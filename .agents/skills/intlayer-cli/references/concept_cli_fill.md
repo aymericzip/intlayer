@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-23
 priority: 5
 title: "intlayer fill: Translate Dictionaries with AI"
 description: "Fill missing translations, audit existing ones and translate your Intlayer dictionaries with AI from the CLI, locally or in CI."
@@ -174,7 +174,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--skip-metadata`**: Skip filling missing metadata (description, title, tags) for dictionaries.
 
-- **`--no-component-context`**: Do not send the source component of compiler-extracted dictionaries to the AI. By default, the component code (truncated to 30,000 characters) is attached to the translation request as context.
+- **`--no-component-context`**: Do not send the source component of compiler-extracted dictionaries to the AI. By default, the component code (truncated to 30,000 characters) is attached to the translation request as context. Studio does the same for its own translations when a Git repository is [connected to the project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md).
 
 **Log options:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 5
 title: "intlayer scan: Audit a Website's i18n and SEO"
 description: Learn how to use the Intlayer CLI scan command to measure page size and audit the i18n/SEO health of any website.
@@ -19,6 +19,9 @@ slugs:
   - cli
   - scan
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Add indexability and translated title / description checks"
   - version: 9.5.11
     date: 2026-09-26
     changes: "Detect the routing strategy and the i18n stack (libraries, TMS); add hreflang reciprocity, og:locale and language switcher checks; follow robots.txt sitemaps, sitemap indexes and gzipped sitemaps"
@@ -83,9 +86,11 @@ Checks:
   ✓ locale signals consistent (lang, URL, hreflang)
   ⚠ og:locale meta tag
       Missing <meta property="og:locale">: social previews default to en_US
+  ✓ page open to indexing
   ✓ canonical link
   ✓ hreflang tags
   ✓ x-default hreflang
+  ✓ title and description translated
   ✓ hreflang alternates link back
   ✓ unused bundle locale content
   ✓ localized internal links
@@ -158,26 +163,28 @@ Frameworks, i18n libraries (Intlayer, i18next, react-i18next, next-i18next, next
 
 ## What is checked
 
-| Check                           | Description                                                                                 | Score weight |
-| ------------------------------- | ------------------------------------------------------------------------------------------- | ------------ |
-| `html lang`                     | `<html lang>` is present and a valid BCP 47 tag                                             | 9            |
-| `html dir`                      | `dir="rtl"` is set for right-to-left languages (`ltr` is the default)                       | 3            |
-| `locale signals consistent`     | `<html lang>`, the URL locale and the self hreflang entry agree                             | 5            |
-| `og:locale`                     | `og:locale` is set and matches `<html lang>`                                                | 3            |
-| `canonical`                     | A canonical link exists and does not point to another locale version                        | 10           |
-| `hreflang`                      | hreflang tags exist, with valid codes, absolute URLs, no duplicates and a self reference    | 9            |
-| `x-default hreflang`            | An `x-default` hreflang alternate exists                                                    | 7            |
-| `hreflang alternates link back` | Alternates answer with a 200, are not redirected, link back and declare the language        | 8            |
-| `localized links`               | Internal links point to the page locale                                                     | 8            |
-| `all links keep the locale`     | No internal link switches or drops the locale                                               | 6            |
-| `language switcher`             | Crawlable `<a href>` links to the other locale versions exist                               | 6            |
-| `robots.txt present`            | `/robots.txt` returns a 200 response                                                        | 10           |
-| `robots.txt localized URLs`     | Neither the site nor its localized URLs are blocked for Googlebot                           | 8            |
-| `sitemap present`               | A sitemap is found (robots.txt `Sitemap:` directives, `/sitemap.xml`, `/sitemap_index.xml`) | 10           |
-| `sitemap locale coverage`       | Every locale is listed, and entries with alternates list themselves                         | 9            |
-| `sitemap alternates`            | The sitemap contains `hreflang` alternate links                                             | 8            |
-| `sitemap x-default`             | The sitemap contains an `x-default` hreflang                                                | 7            |
-| `unused bundle content`         | The main JS bundle does not ship translations of other locales                              | 8            |
+| Check                              | Description                                                                                    | Score weight |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- | ------------ |
+| `html lang`                        | `<html lang>` is present and a valid BCP 47 tag                                                | 9            |
+| `html dir`                         | `dir="rtl"` is set for right-to-left languages (`ltr` is the default)                          | 3            |
+| `locale signals consistent`        | `<html lang>`, the URL locale and the self hreflang entry agree                                | 5            |
+| `og:locale`                        | `og:locale` is set and matches `<html lang>`                                                   | 3            |
+| `page open to indexing`            | No `noindex` or `none` directive in the `robots` and `googlebot` meta tags                     | 10           |
+| `title and description translated` | Title and description differ from the ones of the other languages (skipped without alternates) | 6            |
+| `canonical`                        | A canonical link exists and does not point to another locale version                           | 10           |
+| `hreflang`                         | hreflang tags exist, with valid codes, absolute URLs, no duplicates and a self reference       | 9            |
+| `x-default hreflang`               | An `x-default` hreflang alternate exists                                                       | 7            |
+| `hreflang alternates link back`    | Alternates answer with a 200, are not redirected, link back and declare the language           | 8            |
+| `localized links`                  | Internal links point to the page locale                                                        | 8            |
+| `all links keep the locale`        | No internal link switches or drops the locale                                                  | 6            |
+| `language switcher`                | Crawlable `<a href>` links to the other locale versions exist                                  | 6            |
+| `robots.txt present`               | `/robots.txt` returns a 200 response                                                           | 10           |
+| `robots.txt localized URLs`        | Neither the site nor its localized URLs are blocked for Googlebot                              | 8            |
+| `sitemap present`                  | A sitemap is found (robots.txt `Sitemap:` directives, `/sitemap.xml`, `/sitemap_index.xml`)    | 10           |
+| `sitemap locale coverage`          | Every locale is listed, and entries with alternates list themselves                            | 9            |
+| `sitemap alternates`               | The sitemap contains `hreflang` alternate links                                                | 8            |
+| `sitemap x-default`                | The sitemap contains an `x-default` hreflang                                                   | 7            |
+| `unused bundle content`            | The main JS bundle does not ship translations of other locales                                 | 8            |
 
 A warning earns half of the weight. The final score is the weighted sum of the checks that ran, expressed as a percentage (0–100). Failing checks print the first issues found; use `--json` for the full details.
 

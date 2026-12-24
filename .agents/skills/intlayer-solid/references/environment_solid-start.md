@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Solid Start i18n - Complete guide to translate your app"
 description: "Set up Intlayer in SolidStart: server-rendered locale routing, reactive translated content, hreflang and a multilingual sitemap."
@@ -19,7 +19,7 @@ slugs:
   - environment
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
-applicationShowcase: https://intlayer-solid-start-template.vercel.app
+applicationShowcase: https://solid-start.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -62,7 +62,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-solid-start-template.vercel.app"
+  src="https://solid-start.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo Intlayer Solid Start Template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
@@ -311,8 +311,7 @@ export default homeContent;
   "key": "home-page",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello world!",
         "fr": "Bonjour le monde !",
         "es": "¡Hola mundo!"
@@ -320,16 +319,14 @@ export default homeContent;
     },
     "metaTitle": "SolidStart + Intlayer",
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "A SolidStart application internationalized with Intlayer.",
         "fr": "Une application SolidStart internationalisée avec Intlayer.",
         "es": "Una aplicación SolidStart internacionalizada con Intlayer."
       }
     },
     "documentation": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Visit start.solidjs.com to learn how to build SolidStart apps.",
         "fr": "Visitez start.solidjs.com pour apprendre à créer des applications SolidStart.",
         "es": "Visita start.solidjs.com para aprender a crear aplicaciones SolidStart."

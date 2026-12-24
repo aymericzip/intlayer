@@ -16,14 +16,11 @@ slugs:
   - environment
   - sveltekit
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
-applicationShowcase: https://intlayer-sveltekit-template.vercel.app
+applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Run the locale proxy in `hooks.server.ts` with `createIntlayerWebProxyHandler` and update the guide to SvelteKit 3"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+    changes: "Run the locale proxy in `hooks.server.ts` with `createIntlayerWebProxyHandler` and update the guide to SvelteKit 3. Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Use `localize` for localized links and navigation"
@@ -59,7 +56,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-sveltekit-template.vercel.app"
+  src="https://sveltekit.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-sveltekit-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

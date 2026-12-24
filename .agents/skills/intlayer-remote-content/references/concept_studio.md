@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Translations, databases and analytics"
 description: "Manage translations and databases, and track project analytics in Intlayer Studio."
@@ -22,13 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "Move Live Sync section to its own page (live-sync.md), keep a short intro + link here"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "Add Self-Hosting section: Docker Compose bootstrap, service inventory, SDK configuration, optional features, and upgrade notes"
-  - version: 9.0.0
-    date: 2026-06-29
-    changes: "Add @intlayer/api SDK (createIntlayerCMS) section for programmatic CMS access"
+    changes: "Move Live Sync section to its own page (live-sync.md), keep a short intro + link here. Add Self-Hosting section: Docker Compose bootstrap, service inventory, SDK configuration, optional features, and upgrade notes. Add @intlayer/api SDK (createIntlayerCMS) section for programmatic CMS access"
   - version: 6.0.1
     date: 2025-09-22
     changes: "Add live sync documentation"
@@ -52,6 +46,20 @@ Edit translations in the multilingual CMS, manage database records and track sit
 ## Table of Contents
 
 <TOC/>
+
+## Find your way in Studio
+
+| Guide                                                                                                | Covers                                                             |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)     | Which URL to open for each task                                    |
+| [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)   | Create, refresh and delete a client ID and client secret           |
+| [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Invite your team, choose roles, limit access                       |
+| [Projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)         | Configuration, environments, Git repository, AI settings, deletion |
+| [Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Dictionaries, translations, visual editor, tags, images            |
+| [Organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | Plan, invoices, AI credits, SSO, deletion                          |
+| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
+
+<StudioView page="overview" />
 
 ## Understanding distant dictionaries
 
@@ -297,6 +305,8 @@ This command uploads your initial content dictionaries, making them available fo
 ### Edit the dictionary
 
 Then you will be able to see and manage your dictionary in [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Programmatic access with the `@intlayer/api` SDK
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: Optimizing i18n Bundle Size & Performance
 description: Reduce application bundle size by optimizing internationalization (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -28,10 +28,7 @@ history:
     changes: "`purge` and `minify` now work on Next.js through `@intlayer/swc`, no `babel.config.js` required"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "Add `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarify plugin pipeline"
+    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables. Add `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarify plugin pipeline"
   - version: 8.7.0
     date: 2026-04-08
     changes: "Add `minify` and `purge` options to the build configuration"
@@ -93,7 +90,7 @@ Next.js requires the `@intlayer/swc` plugin, because Next.js uses SWC for builds
 
 > This plugin is not installed by default because SWC plugins are still experimental for Next.js. It may change in the future.
 
-> **Next.js 16.1.0 is the minimum version.** It is the first release built on SWC's forward-compatible Wasm plugin ABI; earlier releases reject the plugin. `withIntlayer` reads your Next.js version and simply does not register the plugin below 16.1.0. Those builds still succeed, they just run without bundle optimization.
+> **Next.js 14.2.x, or 15.2.0 and later, is required.** A Wasm plugin only loads in a Next.js version whose SWC speaks its format, so `@intlayer/swc` ships one build per range and `withIntlayer` picks the right one. On other versions (below 14.2, 15.0 and 15.1), the plugin is not registered. Those builds still succeed, they just run without bundle optimization.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +368,7 @@ export default config;
 
 > Minification is skipped when `optimize` is `false`. When `editor.enabled` is `true` it still runs, but without the field-renaming step, the visual editor resolves edits by `keyPath`, so the original field names have to survive.
 
-> On Next.js, minification is also skipped when `@intlayer/swc` is not installed or cannot be loaded (Next.js below 16.1.0). The plugin is the half that rewrites the source accesses, so renaming the dictionaries without it would leave your code reading field names that no longer exist.
+> On Next.js, minification is also skipped when `@intlayer/swc` is not installed or cannot be loaded (Next.js < 14.2, 15.0, 15.1). The plugin is the half that rewrites the source accesses, so renaming the dictionaries without it would leave your code reading field names that no longer exist.
 
 > Minification is also skipped for dictionaries loaded via `importMode: 'fetch'` because their JSON is served from a remote API using the original field names, renaming the client-side keys would break the server/client contract.
 
@@ -468,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       fr: "Mon titre",
     },
