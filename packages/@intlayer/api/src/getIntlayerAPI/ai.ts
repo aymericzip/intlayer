@@ -249,19 +249,20 @@ export const getAiAPI = (
    * Asks a question to the AI related to the documentation **and streams the
    * answer as Server‑Sent Events (SSE)**.
    *
-   * The function **returns immediately** with a handle exposing:
-   * - `promise` → resolves when the stream completes (or rejects on error)
-   * - `abort()` → allows canceling the request on demand
+   * Resolves when the stream completes, or rejects on error. Pass a `signal`
+   * to cancel the request on demand.
    *
    * Usage example:
    * ```ts
-   * const { promise, abort } = ai.askDocQuestion({
-   *   ...body,
-   *   onMessage: console.log,
-   *   onDone: (full) => console.log("✔", full),
-   * });
-   * // later → abort();
-   * await promise; // waits for completion if desired
+   * const controller = new AbortController();
+   * await ai.askDocQuestion(
+   *   {
+   *     ...body,
+   *     onMessage: console.log,
+   *     onDone: (full) => console.log("✔", full),
+   *   },
+   *   { signal: controller.signal }
+   * );
    * ```
    */
   const askDocQuestion = async (
@@ -271,7 +272,6 @@ export const getAiAPI = (
     if (!body) return;
 
     const { onMessage, onReasoning, onDone, ...rest } = body;
-    const abortController = new AbortController();
 
     try {
       const response = await fetch(
@@ -289,7 +289,7 @@ export const getAiAPI = (
             ...authAPIOptions.body,
             ...otherOptions.body,
           }),
-          signal: abortController.signal,
+          signal: otherOptions.signal,
           credentials: 'include',
         }
       );
@@ -340,7 +340,6 @@ export const getAiAPI = (
     if (!body) return;
 
     const { onMessage, onDone, onAction, ...rest } = body;
-    const abortController = new AbortController();
 
     try {
       const response = await fetch(
@@ -358,7 +357,7 @@ export const getAiAPI = (
             ...authAPIOptions.body,
             ...otherOptions.body,
           }),
-          signal: abortController.signal,
+          signal: otherOptions.signal,
           credentials: 'include',
         }
       );
