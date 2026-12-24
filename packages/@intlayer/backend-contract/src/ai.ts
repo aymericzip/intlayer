@@ -401,7 +401,12 @@ export const aiContract = defineRouteGroup({
       method: 'POST',
       path: '/ask',
       summary: 'Ask the documentation assistant (server-sent events stream)',
-      schemas: { body: conversationSchema },
+      schemas: {
+        body: z.extend(conversationSchema, {
+          /** Page the visitor asks from, given to the model as context. */
+          pageUrl: z.optional(z.string().check(z.maxLength(2048))),
+        }),
+      },
     }),
     chat: defineRoute({
       method: 'POST',

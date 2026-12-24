@@ -12,6 +12,12 @@ import { getBlogs, getDocs, getFrequentQuestions } from '@intlayer/docs';
 import { logger } from '@logger';
 import { isSelfHosted } from '@utils/isSelfHosted';
 import { OpenAI } from 'openai';
+import {
+  type CurrentPage,
+  formatCurrentPage,
+  getCurrentPage,
+  isDocOfCurrentPage,
+} from './currentPage';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -61,6 +67,7 @@ const vectorStore: VectorStoreEl[] = [];
  */
 const MAX_RELEVANT_CHUNKS_NB: number = 15; // Maximum number of relevant chunks to attach to chatGPT context
 const MIN_RELEVANT_CHUNKS_SIMILARITY: number = 0.42; // Minimum similarity required for a chunk to be considered relevant
+const MAX_CURRENT_PAGE_CHUNKS_NB: number = 4; // Chunks of the page the visitor reads, attached whatever their similarity
 const DEFAULT_DOC_PRIORITY: number = 5; // Priority assumed for a file without `priority` front matter
 const PRIORITY_SIMILARITY_WEIGHT: number = 0.04; // Similarity bonus of a priority 10 file, kept low so relevance still leads
 
@@ -277,12 +284,15 @@ const getRankingScore = (
  * Utilizes cosine similarity to find the closest matching embeddings.
  *
  * @param query - The search query provided by the user
+ * @param currentPage - Page the visitor reads: its best chunks come first, even
+ *   under `minSimilarity`, to answer questions such as "what is this page about?"
  * @returns An array of the top matching document chunks' content
  */
 export const searchChunkReference = async (
   query: string,
   maxResults: number = MAX_RELEVANT_CHUNKS_NB,
-  minSimilarity: number = MIN_RELEVANT_CHUNKS_SIMILARITY
+  minSimilarity: number = MIN_RELEVANT_CHUNKS_SIMILARITY,
+  currentPage?: CurrentPage
 ): Promise<VectorStoreEl[]> => {
   // Generate an embedding for the user's query
   const queryEmbedding = await generateEmbedding(query);
@@ -299,12 +309,22 @@ export const searchChunkReference = async (
         rankingScore: getRankingScore(similarity, chunk.priority),
       };
     })
-    .filter(({ similarity }) => similarity > minSimilarity)
-    .sort((chunkA, chunkB) => chunkB.rankingScore - chunkA.rankingScore)
-    .slice(0, maxResults);
+    .sort((chunkA, chunkB) => chunkB.rankingScore - chunkA.rankingScore);
+
+  const currentPageChunks = rankedChunks
+    .filter(({ chunk }) => isDocOfCurrentPage(chunk.docUrl, currentPage))
+    .slice(0, MAX_CURRENT_PAGE_CHUNKS_NB);
+
+  const relevantChunks = rankedChunks.filter(
+    (rankedChunk) =>
+      rankedChunk.similarity > minSimilarity &&
+      !currentPageChunks.includes(rankedChunk)
+  );
 
   // Best match first, so callers deduplicating by file keep the ranking
-  return rankedChunks.map(({ chunk }) => chunk);
+  return [...currentPageChunks, ...relevantChunks]
+    .slice(0, maxResults)
+    .map(({ chunk }) => chunk);
 };
 
 /**
@@ -333,6 +353,8 @@ export type AskDocQuestionOptions = {
   onMessage?: (chunk: string) => void;
   /** Receives the summarized reasoning of the model as it streams. */
   onReasoning?: (chunk: string) => void;
+  /** URL of the page the visitor asks from. */
+  pageUrl?: string;
 };
 
 /**
@@ -354,11 +376,18 @@ export const askDocQuestion = async (
     .join('\n');
 
   // Find relevant documents based on the user's question
-  const relevantFilesReferences = await searchChunkReference(query);
+  const currentPage = getCurrentPage(options?.pageUrl);
+  const relevantFilesReferences = await searchChunkReference(
+    query,
+    MAX_RELEVANT_CHUNKS_NB,
+    MIN_RELEVANT_CHUNKS_SIMILARITY,
+    currentPage
+  );
 
   // Integrate the relevant documents into the initial system prompt
   // Single pass: doc chunks may contain `$&` or `{{…}}`
   const systemPrompt = fillPromptTemplate(initPrompt.content, {
+    currentPage: formatCurrentPage(currentPage),
     relevantFilesReferences:
       relevantFilesReferences.length === 0
         ? 'Not relevant file found related to the question.'

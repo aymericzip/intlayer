@@ -634,6 +634,7 @@ const isAIAuthenticationError = (error: unknown): boolean => {
 export type AskDocQuestionBody = {
   messages: ChatCompletionRequestMessage[];
   discussionId: string;
+  pageUrl?: string;
 };
 export type AskDocQuestionResult =
   ResponseData<askDocQuestionUtil.AskDocQuestionResult>;
@@ -642,7 +643,7 @@ export const askDocQuestion = async (
   request: ContractRequest<AIRoutes['ask']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { messages = [], discussionId } = request.body;
+  const { messages = [], discussionId, pageUrl } = request.body;
   const { user, project, organization } = request.session || {};
 
   // Hijack response
@@ -708,6 +709,7 @@ export const askDocQuestion = async (
       messages,
       aiConfig,
       {
+        pageUrl,
         onMessage: (chunk) => {
           if (!reply.raw.writableEnded) {
             reply.raw.write(`data: ${JSON.stringify({ chunk })}\n\n`);

@@ -7,6 +7,7 @@ import { InfoIcon } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
+import { getCurrentPageUrl } from '~/utils/getCurrentPageUrl';
 import { FileReference } from './FileReference';
 import { FormSection } from './FormSection';
 import {
@@ -130,6 +131,8 @@ export const ChatBot: FC<ChatBotProps> = ({
       {
         messages: newMessages,
         discussionId: newDiscussionId,
+        // Read on send: the panel stays mounted from one page to the next
+        pageUrl: getCurrentPageUrl(),
         onMessage: (chunk: string) =>
           setCurrentResponse((prev) => prev + chunk),
         onReasoning: (chunk: string) =>

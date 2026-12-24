@@ -49,6 +49,8 @@ export type AutocompleteBody = {
 export type AskDocQuestionBody = {
   messages: ChatCompletionRequestMessage[];
   discussionId: string;
+  /** URL of the page the user asks from, given to the assistant as context. */
+  pageUrl?: string;
   onMessage?: (chunk: string) => void;
   /** Receives the summarized reasoning of the model as it streams. */
   onReasoning?: (chunk: string) => void;
