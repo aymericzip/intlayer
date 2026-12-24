@@ -201,10 +201,11 @@ function DashboardLayout() {
     if (!isPageOpen || !session?.[scope]) return undefined;
 
     return getSettingsSections(scope, session.roles).map(
-      ({ id, labelKey, icon }) => ({
+      ({ id, labelKey, icon, tone }) => ({
         key: `${scope}-${id}`,
         href: `${path}#${id}`,
         icon,
+        tone,
         label: settingsSectionLabels[labelKey].value,
         title: settingsSectionLabels[labelKey].value,
       })

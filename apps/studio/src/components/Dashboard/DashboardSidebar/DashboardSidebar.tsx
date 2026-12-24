@@ -182,6 +182,8 @@ export type SidebarNavigationItem = {
   label: string;
   title: string;
   description?: string;
+  /** `danger` renders the entry in the error color. */
+  tone?: 'danger';
   items?: SidebarNavigationItem[];
 };
 
@@ -634,7 +636,10 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             variant="invisible-link"
             preload="viewport"
             className={cn(
-              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 text-text/80 group-data-[active=true]/sidebar-item:font-medium group-data-[active=true]/sidebar-item:text-text aria-[current]:bg-current/0',
+              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 group-data-[active=true]/sidebar-item:font-medium aria-[current]:bg-current/0',
+              item.tone === 'danger'
+                ? 'text-error/80 group-data-[active=true]/sidebar-item:text-error hover:text-error'
+                : 'text-text/80 group-data-[active=true]/sidebar-item:text-text',
               dropPlacement === 'inside' &&
                 'bg-text/10 ring-1 ring-text/30 ring-inset',
               !isCollapsed && 'justify-start gap-3 px-4'

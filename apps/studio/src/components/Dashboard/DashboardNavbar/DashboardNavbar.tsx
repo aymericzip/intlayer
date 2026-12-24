@@ -257,7 +257,8 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                   className={cn(
                     'flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-text/5',
                     activeKey === item.key && 'bg-text/10 font-bold',
-                    isChild && 'ps-10'
+                    isChild && 'ps-10',
+                    item.tone === 'danger' && 'text-error'
                   )}
                   aria-current={activeKey === item.key ? 'page' : undefined}
                 >
