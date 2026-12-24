@@ -69,13 +69,17 @@ export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
           <section
             key={key}
             data-story-step
-            className="flex flex-col justify-center gap-4 py-12 md:py-16 lg:min-h-[90svh] lg:py-10"
+            className="flex flex-col justify-center gap-3 py-10 md:gap-4 md:py-16 lg:min-h-[90svh] lg:py-10"
           >
-            {name && <p className="text-base text-muted-foreground">{name}</p>}
-            <h2 className="text-3xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground lg:text-4xl lg:leading-[1.1]">
+            {name && (
+              <p className="text-sm text-muted-foreground lg:text-base">
+                {name}
+              </p>
+            )}
+            <h2 className="text-[1.75rem] leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-3xl lg:text-4xl lg:leading-[1.1]">
               {title}
             </h2>
-            <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+            <p className="max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
               <InlineCommands>{description}</InlineCommands>
             </p>
             {/* Kept empty until the width is known: the space is reserved */}

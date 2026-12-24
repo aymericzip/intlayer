@@ -18,7 +18,7 @@ const RuleCard: FC<RuleCardProps> = ({ title, audience, children }) => {
       <span className="font-medium">{title}</span>
       <span className="text-xs text-muted-foreground">{audience}</span>
       {children}
-      <span className="flex items-center justify-between border-t border-neutral/20 pt-2.5 text-xs">
+      <span className="flex items-center justify-between border-t border-neutral/20 pt-2.5 text-xs max-md:hidden">
         <span className="text-muted-foreground">{servesLabel}</span>
         <span className="font-medium">{onLabel}</span>
       </span>

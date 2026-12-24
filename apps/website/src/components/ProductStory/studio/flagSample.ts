@@ -30,6 +30,9 @@ export const SAMPLE_FLAGS = {
 
 export type FlagKey = keyof typeof SAMPLE_FLAGS;
 
+/** Flag left out of the list on phones, for larger rows. */
+export const PHONE_HIDDEN_FLAG: FlagKey = 'search-engine';
+
 export const FLAG_KEYS = Object.keys(SAMPLE_FLAGS) as FlagKey[];
 
 /** Flags changing the sample shop, in the order of its switches. */

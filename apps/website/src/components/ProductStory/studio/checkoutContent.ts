@@ -3,6 +3,9 @@ export const SAMPLE_LOCALES = ['en', 'fr', 'de', 'ja'] as const;
 
 export type SampleLocale = (typeof SAMPLE_LOCALES)[number];
 
+/** Language left out on phones, for larger columns. */
+export const PHONE_HIDDEN_LOCALE: SampleLocale = 'de';
+
 type SampleField = {
   key: string;
   label: string;
@@ -81,6 +84,12 @@ export const CHECKOUT_FIELDS = [
 ] as const satisfies readonly SampleField[];
 
 export type FieldKey = (typeof CHECKOUT_FIELDS)[number]['key'];
+
+/** Texts left out of the grid on phones, for larger rows. */
+export const PHONE_HIDDEN_FIELDS: readonly FieldKey[] = [
+  'payment.title',
+  'payment.secure',
+];
 
 /** Texts typed over the ones of the project, by cell. */
 export type CheckoutEdits = Partial<Record<string, string>>;

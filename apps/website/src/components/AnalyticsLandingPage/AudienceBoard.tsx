@@ -95,9 +95,9 @@ export const AudienceBoard: FC = () => {
   const isEmpty = board.visitors === 0;
 
   return (
-    <section className="px-4 py-24 sm:px-6 md:px-8 md:py-32">
+    <section className="px-4 py-16 sm:px-6 md:px-8 md:py-32">
       <Reveal>
-        <h2 className="mx-auto max-w-4xl text-center text-4xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl">
+        <h2 className="mx-auto max-w-4xl text-center text-3xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl">
           {content.title}
         </h2>
       </Reveal>
@@ -232,7 +232,11 @@ export const AudienceBoard: FC = () => {
           />
         </BoardTile>
 
-        <BoardTile title={content.viewsPerDay} className="lg:col-span-5">
+        <BoardTile
+          title={content.viewsPerDay}
+          // The opening chart of the page already shows them
+          className="max-md:hidden lg:col-span-5"
+        >
           <div
             dir="ltr"
             aria-hidden="true"

@@ -10,12 +10,13 @@ import {
   type FlagKey,
   type FlagValues,
   getFlagValue,
+  PHONE_HIDDEN_FLAG,
   SAMPLE_FLAGS,
   STORY_FLAG_KEY,
 } from './flagSample';
 
 const ROW_GRID =
-  'grid grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_4.5rem] items-center gap-3 px-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_5rem]';
+  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_5rem]';
 
 type FlagListProps = {
   /** Whether the row of the story is the one being changed. */
@@ -91,7 +92,7 @@ export const FlagList: FC<FlagListProps> = ({
         >
           <span>{keyColumn}</span>
           <span>{valueColumn}</span>
-          <span>{rulesColumn}</span>
+          <span className="max-md:hidden">{rulesColumn}</span>
           <span className="hidden md:block">{updatedColumn}</span>
         </div>
         {FLAG_KEYS.map((key) => {
@@ -107,7 +108,8 @@ export const FlagList: FC<FlagListProps> = ({
               className={cn(
                 ROW_GRID,
                 'h-13 border-t border-neutral/20 transition-colors duration-300 md:h-16',
-                isActive && isStoryFlag && 'bg-text/10'
+                isActive && isStoryFlag && 'bg-text/10',
+                key === PHONE_HIDDEN_FLAG && 'max-md:hidden'
               )}
             >
               <span className="flex min-w-0 gap-2.5">
@@ -155,7 +157,7 @@ export const FlagList: FC<FlagListProps> = ({
                   type="button"
                   onClick={onOpenRules}
                   className={cn(
-                    'w-fit cursor-pointer text-start text-xs tabular-nums underline decoration-neutral/50 underline-offset-4 hover:decoration-current',
+                    'w-fit cursor-pointer text-start text-xs tabular-nums underline decoration-neutral/50 underline-offset-4 hover:decoration-current max-md:hidden',
                     flagRuleCount === 0 && 'text-muted-foreground'
                   )}
                 >
@@ -164,7 +166,7 @@ export const FlagList: FC<FlagListProps> = ({
               ) : (
                 <span
                   className={cn(
-                    'text-xs tabular-nums',
+                    'text-xs tabular-nums max-md:hidden',
                     flagRuleCount === 0 && 'text-muted-foreground'
                   )}
                 >

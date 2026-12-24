@@ -43,7 +43,11 @@ export const InlineStage: FC<InlineStageProps> = ({
   }, [isVisible, isMotionReduced, position, stepIndex]);
 
   return (
-    <div ref={containerRef} className="size-full">
+    <div
+      ref={containerRef}
+      // Phones have no room for the line numbers of the code
+      className="size-full max-md:[&_.line]:before:hidden! max-md:[&_pre.shiki]:text-[11px]"
+    >
       {isNear ? renderStage(position) : <WindowSkeleton className="h-full" />}
     </div>
   );

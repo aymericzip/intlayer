@@ -11,6 +11,8 @@ import {
   countCells,
   type FieldKey,
   getCell,
+  PHONE_HIDDEN_FIELDS,
+  PHONE_HIDDEN_LOCALE,
   SAMPLE_LOCALES,
   type SampleLocale,
 } from './checkoutContent';
@@ -18,7 +20,7 @@ import { EditableValue } from './EditableValue';
 import { TextCaret } from './TextCaret';
 
 const ROW_GRID =
-  'grid grid-cols-4 items-center md:grid-cols-[minmax(0,0.8fr)_repeat(4,minmax(0,1fr))]';
+  'grid grid-cols-3 items-center md:grid-cols-[minmax(0,0.8fr)_repeat(4,minmax(0,1fr))]';
 
 const LOCALE_NAMES: Record<SampleLocale, string> = {
   en: 'English',
@@ -94,7 +96,13 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
       >
         <span className="hidden md:block" />
         {SAMPLE_LOCALES.map((locale) => (
-          <span key={locale} className="truncate px-2 text-muted-foreground">
+          <span
+            key={locale}
+            className={cn(
+              'truncate px-2 text-muted-foreground',
+              locale === PHONE_HIDDEN_LOCALE && 'max-md:hidden'
+            )}
+          >
             <span className="me-1.5 font-mono font-bold text-foreground uppercase">
               {locale}
             </span>
@@ -121,7 +129,12 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
                 {group}
               </div>
             )}
-            <div className={ROW_GRID}>
+            <div
+              className={cn(
+                ROW_GRID,
+                PHONE_HIDDEN_FIELDS.includes(field.key) && 'max-md:hidden'
+              )}
+            >
               <span
                 className={cn(
                   'hidden truncate px-3 text-muted-foreground md:block',
@@ -143,7 +156,8 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
                       'flex h-10 min-w-0 items-center gap-2 rounded-lg px-2 transition-[background-color,box-shadow] duration-300 ring-inset',
                       !isMobile &&
                         'focus-within:bg-text/5 focus-within:ring-2 focus-within:ring-text/40 hover:bg-text/5',
-                      isEdited && 'bg-text/5 ring-2 ring-text/40'
+                      isEdited && 'bg-text/5 ring-2 ring-text/40',
+                      locale === PHONE_HIDDEN_LOCALE && 'max-md:hidden'
                     )}
                   >
                     <StatusMarker status={status} />

@@ -27,12 +27,12 @@ export const StoryHero: FC<StoryHeroProps> = ({
   const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
 
   return (
-    <section className="relative isolate flex flex-col items-center overflow-x-clip px-4 pt-16 pb-20 sm:px-6 md:px-12 md:pt-24 md:pb-28">
+    <section className="relative isolate flex flex-col items-center overflow-x-clip px-4 pt-14 pb-14 sm:px-6 md:px-12 md:pt-24 md:pb-28">
       <BackgroundLayout />
-      <h1 className="max-w-4xl text-center text-5xl leading-[1.02] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-7xl">
+      <h1 className="max-w-4xl text-center text-[2.5rem] leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-7xl">
         {title}
       </h1>
-      <p className="mt-6 max-w-2xl text-center text-lg leading-relaxed text-balance text-muted-foreground md:text-xl">
+      <p className="mt-6 max-w-2xl text-center text-base leading-relaxed text-balance text-muted-foreground md:text-xl">
         {description}
       </p>
       <div className="mt-8 flex flex-col gap-3 max-sm:w-full sm:flex-row">

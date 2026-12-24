@@ -49,7 +49,7 @@ const getLinePoints = (rates: readonly number[]): string =>
     .join(' ');
 
 const RESULT_GRID =
-  'grid grid-cols-[minmax(0,1.7fr)_repeat(4,minmax(0,1fr))] items-center gap-3 px-3 md:px-4';
+  'grid grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))] md:grid-cols-[minmax(0,1.7fr)_repeat(4,minmax(0,1fr))] items-center gap-3 px-3 md:px-4';
 const LOCALE_GRID =
   'grid grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] items-center gap-3 px-3 md:px-4';
 
@@ -123,7 +123,11 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
         roundedSize="lg"
         background="none"
         border
-        className="shrink-0 overflow-hidden border-neutral/20"
+        className={cn(
+          'shrink-0 overflow-hidden border-neutral/20',
+          // Phones only have room for the detail of the step
+          detail !== 'chart' && 'max-md:hidden'
+        )}
       >
         <div
           className={cn(
@@ -132,7 +136,7 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
           )}
         >
           <span>{armColumn}</span>
-          <span>{exposedColumn}</span>
+          <span className="max-md:hidden">{exposedColumn}</span>
           <span>{rateColumn}</span>
           <span>{liftColumn}</span>
           <span className="truncate">{chanceColumn}</span>
@@ -151,7 +155,7 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
               )}
             >
               <ArmName arm={arm} />
-              <span>
+              <span className="max-md:hidden">
                 {numberFormat.format(getCountedResult(total).exposed)}
               </span>
               <span>

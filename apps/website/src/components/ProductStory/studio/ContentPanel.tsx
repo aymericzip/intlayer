@@ -35,7 +35,7 @@ export const ContentPanel: FC<ContentPanelProps> = ({
     <>
       <PanelHeader onClose={onClose}>{panelTitle}</PanelHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden p-3">
-        <div className="mb-2 flex flex-col items-center gap-1">
+        <div className="mb-2 flex flex-col items-center gap-1 max-md:hidden">
           <span className="text-base font-medium">Checkout</span>
           <span
             dir="ltr"

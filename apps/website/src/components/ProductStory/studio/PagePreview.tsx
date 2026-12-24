@@ -59,8 +59,8 @@ export const PagePreview: FC<PagePreviewProps> = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col p-2.5 md:p-4">
       <BrowserFrame url="storefront.example/checkout">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-5 md:gap-6">
-          <div className="flex flex-col gap-5.5 md:gap-1.5">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-2 px-5 md:gap-6">
+          <div className="flex flex-col gap-4 md:gap-1.5">
             <button
               type="button"
               {...getFieldProps('title')}
@@ -90,13 +90,13 @@ export const PagePreview: FC<PagePreviewProps> = ({
             {PRODUCTS.map(({ key, price }) => (
               <span
                 key={key}
-                className="flex items-center gap-4 border-t border-text/10 py-2.5 md:py-3.5"
+                className="flex items-center gap-4 border-t border-text/10 py-1.5 md:py-3.5"
               >
                 <span className="flex-1">{productNames[key]}</span>
                 <span className="tabular-nums">{formatPrice(price)}</span>
               </span>
             ))}
-            <span className="flex border-t border-text/10 py-2.5 font-medium md:py-3.5">
+            <span className="flex border-t border-text/10 py-1.5 font-medium md:py-3.5">
               <span className="flex-1">{totalLabel}</span>
               <span className="tabular-nums">
                 {formatPrice(

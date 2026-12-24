@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { useLocale } from 'react-intlayer';
 import type { BoardRow } from './sampleAudience';
 
+/** Rows shown on phones, besides the selected one. */
+const PHONE_ROW_COUNT = 4;
+
 type BoardRankingProps<Key extends string> = {
   rows: readonly BoardRow<Key>[];
   selectedKey?: Key;
@@ -26,12 +29,17 @@ export const BoardRanking = <Key extends string>({
 
   return (
     <ul className="-mx-2 flex flex-col">
-      {rows.map(({ key, value }) => {
+      {rows.map(({ key, value }, index) => {
         const isSelected = selectedKey === key;
         const isDimmed = selectedKey !== undefined && !isSelected;
 
         return (
-          <li key={key}>
+          <li
+            key={key}
+            className={cn(
+              index >= PHONE_ROW_COUNT && !isSelected && 'max-md:hidden'
+            )}
+          >
             {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- named by its row label and value */}
             <button
               type="button"
@@ -61,7 +69,7 @@ export const BoardRanking = <Key extends string>({
         );
       })}
       {remainder && remainder.value > 0 && (
-        <li className="flex justify-between gap-3 px-2 py-1.5 text-sm text-muted-foreground">
+        <li className="flex justify-between gap-3 px-2 py-1.5 text-sm text-muted-foreground max-md:hidden">
           <span>{remainder.label}</span>
           <span className="tabular-nums">
             {numberFormat.format(remainder.value)}
