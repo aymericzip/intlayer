@@ -15,6 +15,6 @@ type Story = StoryObj<typeof LongPressButton>;
 export const Default: Story = {};
 
 /** Longer hold, for what cannot be recovered. */
-export const Sensitive: Story = { args: { durationMs: 2000 } };
+export const Sensitive: Story = { args: { durationMs: 1200 } };
 
 export const Disabled: Story = { args: { disabled: true } };

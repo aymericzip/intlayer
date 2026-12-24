@@ -144,9 +144,9 @@ describe('ConfirmModal', () => {
     });
 
     fireEvent.pointerDown(getConfirmButton(), { button: 0 });
-    advance(1500);
+    advance(1100);
     expect(getConfirmButton().dataset.phase).toBe('pressing');
-    advance(500);
+    advance(100);
     fireEvent.pointerUp(getConfirmButton());
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });

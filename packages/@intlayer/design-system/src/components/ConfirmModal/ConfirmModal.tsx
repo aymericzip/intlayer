@@ -14,7 +14,7 @@ import {
 } from 'react';
 
 /** Time to hold the confirm button of a critical deletion. */
-const SENSITIVE_HOLD_DURATION_MS = 2000;
+const SENSITIVE_HOLD_DURATION_MS = 1200;
 
 /** Text the user must type before confirming. */
 export type TypedConfirmation = {
