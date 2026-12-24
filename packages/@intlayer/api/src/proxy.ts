@@ -77,12 +77,6 @@ const sectionFactories: SectionFactories = {
   status: getStatusAPI,
 };
 
-// The OAuth2 token endpoint must never receive an injected Bearer token —
-// it is the call that issues one.
-const AUTH_FREE_SECTIONS: ReadonlySet<SectionKey> = new Set<SectionKey>([
-  'oAuth',
-]);
-
 /**
  * Builds the **complete** auto-authenticated Intlayer API as a single lazy
  * object. Every domain is reachable through it, so it pulls every domain client
@@ -113,14 +107,22 @@ export const getIntlayerAPIProxy = (
   // `(opts, config) => IntlayerAPI[Key]` signature rather than the union of all
   // factory signatures (which would not be callable).
   const buildSection = <Key extends SectionKey>(key: Key): IntlayerAPI[Key] => {
+    if (key === 'oAuth') {
+      // Issuing a token needs no bearer, but the project lookup does, even
+      // when it is the first request made with an access key.
+      const oAuth = cms.bindSection(getOAuthAPI, { skipAuth: true });
+      return {
+        ...oAuth,
+        getCliSessionMe: cms.withAuth(oAuth.getCliSessionMe),
+      } as IntlayerAPI[Key];
+    }
+
     const factory = sectionFactories[key] as (
       fetcherOptions: FetcherOptions,
       intlayerConfig: IntlayerConfig
     ) => Record<string, unknown>;
 
-    return cms.bindSection(factory, {
-      skipAuth: AUTH_FREE_SECTIONS.has(key) ? true : undefined,
-    }) as IntlayerAPI[Key];
+    return cms.bindSection(factory) as IntlayerAPI[Key];
   };
 
   return new Proxy({} as IntlayerAPI, {

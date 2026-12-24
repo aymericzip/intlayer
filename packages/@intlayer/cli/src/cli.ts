@@ -1,12 +1,13 @@
 import { dirname as pathDirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AIOptions as BaseAIOptions } from '@intlayer/ai';
-import { setPrefix } from '@intlayer/config/logger';
+import { getAppLogger, setPrefix } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
   getConfiguration,
   pauseConfigurationValidation,
 } from '@intlayer/config/node';
+import { extractErrorMessage } from '@intlayer/config/utils';
 import type { DiffMode, ListGitFilesOptions } from '@intlayer/engine/cli';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { Command, Option } from 'commander';
@@ -1031,12 +1032,17 @@ export const createProgram = (): Command => {
   applyConfigOptions(configPushCmd);
   configPushCmd.action(async (options) => {
     const { pushConfig } = await import('./pushConfig');
-    pushConfig({
-      ...options,
-      dryRun: options.dryRun === true,
-      force: options.force === true,
-      configOptions: extractConfigOptions(options),
-    });
+    try {
+      await pushConfig({
+        ...options,
+        dryRun: options.dryRun === true,
+        force: options.force === true,
+        configOptions: extractConfigOptions(options),
+      });
+    } catch (error) {
+      getAppLogger()(extractErrorMessage(error), { level: 'error' });
+      process.exitCode = 1;
+    }
   });
 
   /**

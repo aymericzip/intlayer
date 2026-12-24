@@ -1,6 +1,7 @@
 import type { IntlayerAPIProxy } from '@intlayer/api';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import { extractErrorMessage } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /**
@@ -10,14 +11,14 @@ import type { IntlayerConfig } from '@intlayer/types/config';
  * When the target environment is the project's default, the session is reset to
  * null, which only takes an API call if it had another environment selected.
  *
- * No-op when `environmentName` is undefined.
+ * Returns false if the requested environment could not be selected.
  */
 export const selectCmsEnvironment = async (
   environmentName: string | undefined,
   intlayerAPI: IntlayerAPIProxy,
   config: IntlayerConfig
-): Promise<void> => {
-  if (!environmentName) return;
+): Promise<boolean> => {
+  if (!environmentName) return true;
 
   const appLogger = getAppLogger(config);
 
@@ -28,33 +29,35 @@ export const selectCmsEnvironment = async (
     if (!project) {
       appLogger(
         `Cannot resolve environment "${environmentName}": no project selected in session.`,
-        { level: 'warn' }
+        { level: 'error' }
       );
-      return;
+      return false;
     }
 
-    const projectEnvironments: any[] = (project as any).environments ?? [];
+    const projectEnvironments = project.environments ?? [];
 
-    if (projectEnvironments.length === 0) {
-      // No environments stored — everything is implicitly production; nothing to select
-      return;
-    }
+    // Older projects without any environments only have implicit production.
+    if (
+      !projectEnvironments.length &&
+      environmentName.toLowerCase() === 'production'
+    )
+      return true;
 
     const targetEnvironment = projectEnvironments.find(
-      (environment: any) =>
+      (environment) =>
         environment.name.toLowerCase() === environmentName.toLowerCase() ||
         String(environment.id) === environmentName
     );
 
     if (!targetEnvironment) {
-      const availableNames = projectEnvironments
-        .map((environment: any) => environment.name)
-        .join(', ');
+      const availableNames =
+        projectEnvironments.map((environment) => environment.name).join(', ') ||
+        'production';
       appLogger(
         `Environment "${environmentName}" not found in project. Available: ${colorize(availableNames, ANSIColors.BLUE)}.`,
         { level: 'error' }
       );
-      return;
+      return false;
     }
 
     // Production / default env → null convention
@@ -68,7 +71,7 @@ export const selectCmsEnvironment = async (
       appLogger(
         `Using environment: ${colorize(targetEnvironment.name, ANSIColors.CYAN)} (default)`
       );
-      return;
+      return true;
     }
 
     await intlayerAPI.environment.selectEnvironment(
@@ -78,9 +81,14 @@ export const selectCmsEnvironment = async (
     appLogger(
       `Using environment: ${colorize(targetEnvironment.name, ANSIColors.CYAN)}`
     );
+    return true;
   } catch (error) {
-    appLogger(`Failed to select environment "${environmentName}": ${error}`, {
-      level: 'warn',
-    });
+    appLogger(
+      `Failed to select environment "${environmentName}": ${extractErrorMessage(error)}`,
+      {
+        level: 'error',
+      }
+    );
+    return false;
   }
 };

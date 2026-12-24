@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'bun:test';
+import { gunzipSync } from 'node:zlib';
+import compress from '@fastify/compress';
 import { projectContract } from '@intlayer/backend-contract/project';
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import { rewriteS3UrlsOnSend } from '@utils/s3/s3Url';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import {
   pushProjectConfiguration,
   type PushProjectConfigurationBody,
@@ -37,13 +40,15 @@ vi.mock('@services/webhook.service', () => ({}));
 vi.mock('@schemas/session.schema', () => ({}));
 vi.mock('@logger', () => ({ logger: {} }));
 
+const session = {
+  user: { id: 'member' },
+  organization: { id: 'organization' },
+  project,
+};
+
 const push = async (body: PushProjectConfigurationBody) => {
   const request = {
-    session: {
-      user: { id: 'member' },
-      organization: { id: 'organization' },
-      project,
-    },
+    session,
     body: projectContract.routes.pushProjectConfiguration.schemas.body.parse(
       body
     ),
@@ -57,6 +62,34 @@ describe('pushProjectConfiguration', () => {
   const configuration = {
     internationalization: { locales: ['en'] },
   } satisfies PushProjectConfigurationBody;
+
+  it('finishes sending the compressed project before the handler resolves', async () => {
+    const application = Fastify();
+    application.addHook('onSend', rewriteS3UrlsOnSend);
+    await application.register(compress, { threshold: 1, syncThreshold: 0 });
+    application.addHook('preHandler', async (request) => {
+      Object.assign(request, { session });
+    });
+    application.put('/configuration', pushProjectConfiguration);
+
+    try {
+      const response = await application.inject({
+        method: 'PUT',
+        url: '/configuration',
+        headers: { 'accept-encoding': 'gzip' },
+        payload: configuration,
+      });
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-encoding']).toBe('gzip');
+      expect(
+        JSON.parse(gunzipSync(response.rawPayload).toString())
+      ).toMatchObject({
+        data: { configuration },
+      });
+    } finally {
+      await application.close();
+    }
+  });
 
   it('stores all three defaults with a server-generated push ID and returns the updated project', async () => {
     const sidebarSections = { database: true, flags: false, variants: true };

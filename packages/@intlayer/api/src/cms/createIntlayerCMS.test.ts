@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { dictionaryEndpoint } from '../getIntlayerAPI/dictionary';
+import { getIntlayerAPIProxy } from '../proxy';
 import { clearAccessTokenCache, createAuthManager } from './createAuthManager';
 import { createIntlayerCMS } from './createIntlayerCMS';
 
@@ -73,6 +74,45 @@ describe('createIntlayerCMS', () => {
     expect(getAuthorizationHeader(dictionaryCall?.init)).toBe(
       'Bearer access-token'
     );
+  });
+
+  it('authenticates the first CLI project lookup with an access key', async () => {
+    const { fetchMock, calls } = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const api = getIntlayerAPIProxy({}, config);
+    await api.oAuth.getCliSessionMe();
+    await api.project.pushProjectConfiguration({});
+
+    expect(calls.map(({ url }) => url)).toEqual([
+      `${BACKEND_URL}/oauth2/token`,
+      `${BACKEND_URL}/api/cli-session/me`,
+      `${BACKEND_URL}/api/project/configuration`,
+    ]);
+    expect(calls.map(({ init }) => getAuthorizationHeader(init))).toEqual([
+      undefined,
+      'Bearer access-token',
+      'Bearer access-token',
+    ]);
+  });
+
+  it('does not repeat a configuration push after an empty HTTP 200', async () => {
+    const { fetchMock, calls } = createFetchMock();
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      const result = await fetchMock(url, init);
+      return url.endsWith('/configuration') ? new Response(null) : result;
+    });
+
+    const api = getIntlayerAPIProxy({}, config);
+    await expect(
+      api.project.pushProjectConfiguration({})
+    ).rejects.toMatchObject({
+      name: 'FetcherError',
+      status: 200,
+    });
+    expect(
+      calls.filter(({ url }) => url.endsWith('/configuration'))
+    ).toHaveLength(1);
   });
 
   it('reuses the cached token across multiple calls', async () => {

@@ -1,7 +1,7 @@
 import { intlayerVersionHeaders } from './intlayerVersion';
 
 /**
- * Error thrown when the backend answers with a non-ok response.
+ * Error thrown for a non-ok response or an unreadable JSON body.
  *
  * Carries the HTTP status and the backend error code alongside the message, so
  * callers can tell a transient failure (5xx, network) from a deterministic one
@@ -227,5 +227,15 @@ export const fetcher = async <T>(
       }
     );
   }
-  return await response.json();
+  try {
+    return await response.json();
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+
+    // Preserve the HTTP status so auth refresh never replays a completed write.
+    throw new FetcherError(
+      `Expected a JSON response to ${method} ${url.split('?')[0]} (HTTP ${response.status}).`,
+      { status: response.status }
+    );
+  }
 };

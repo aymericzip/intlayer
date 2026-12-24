@@ -42,7 +42,15 @@ export const pushConfig = async (options?: PushOptions) => {
 
   const intlayerAPI = await getAuthenticatedAPI(config);
 
-  await selectCmsEnvironment(options?.configOptions?.env, intlayerAPI, config);
+  const environmentSelected = await selectCmsEnvironment(
+    options?.configOptions?.env,
+    intlayerAPI,
+    config
+  );
+  if (!environmentSelected) {
+    process.exitCode = 1;
+    return;
+  }
 
   // A dry run only reports the table changes (spec §5.1)
   if (options?.dryRun) {

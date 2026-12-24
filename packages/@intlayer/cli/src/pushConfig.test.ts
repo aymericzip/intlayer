@@ -9,6 +9,13 @@ let configuration: Partial<
   Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'studio' | 'system'>
 >;
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
+const getCliSessionMe = vi.fn(async () => ({
+  data: {
+    project: {
+      environments: [{ id: 'production', name: 'production', isDefault: true }],
+    },
+  },
+}));
 
 vi.mock('@intlayer/config/node', () => ({
   getConfiguration: () => configuration,
@@ -22,15 +29,13 @@ vi.mock('@intlayer/engine/cli', () => ({ logConfigDetails: vi.fn() }));
 vi.mock('./utils/checkAccess', () => ({
   checkCMSAuth: async () => true,
   getAuthenticatedAPI: async () => ({
+    oAuth: { getCliSessionMe },
     project: { pushProjectConfiguration },
     flag: { pushFlagDeclarations: async () => ({ data: [] }) },
   }),
 }));
 vi.mock('./utils/getProjectFramework', () => ({
   getProjectFramework: () => 'nextjs',
-}));
-vi.mock('./utils/selectCmsEnvironment', () => ({
-  selectCmsEnvironment: vi.fn(),
 }));
 vi.mock('./utils/pushDatabaseSchemas', () => ({
   hasDatabaseTables: () => Boolean(configuration.database?.tables),
@@ -121,5 +126,22 @@ describe('config push sidebar defaults', () => {
   it('leaves project defaults untouched on a dry run', async () => {
     await pushConfig({ dryRun: true });
     expect(pushProjectConfiguration).not.toHaveBeenCalled();
+  });
+
+  it('pushes the configuration when production is already selected', async () => {
+    await pushConfig({ configOptions: { env: 'production' } });
+    expect(pushProjectConfiguration).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops before writing when the project lookup fails', async () => {
+    const originalExitCode = process.exitCode;
+    getCliSessionMe.mockRejectedValueOnce(new Error('PROJECT_NOT_DEFINED'));
+    try {
+      await pushConfig({ configOptions: { env: 'production' } });
+      expect(process.exitCode).toBe(1);
+      expect(pushProjectConfiguration).not.toHaveBeenCalled();
+    } finally {
+      process.exitCode = originalExitCode;
+    }
   });
 });

@@ -326,7 +326,7 @@ export const addProject = async (
       data: formattedProject,
     });
 
-    reply.send(responseData);
+    await reply.send(responseData);
 
     // Create mock data once it's done
     try {
@@ -487,7 +487,7 @@ export const updateProject = async (
       data: formattedProject,
     });
 
-    reply.send(responseData);
+    await reply.send(responseData);
 
     // Same URL: only a missing screenshot or framework is captured, without
     // holding the response
@@ -797,7 +797,8 @@ export const pushProjectConfiguration = async (
       data: mapProjectToAPI(updatedProject),
     });
 
-    reply.send(responseData);
+    // Fastify can otherwise end the response while compression is streaming.
+    await reply.send(responseData);
 
     // Same URL: only a missing screenshot or framework is captured, without
     // holding the response
