@@ -16,6 +16,7 @@ import {
   MAIN_PROVIDERS,
 } from '../ExternalsLoginButtons';
 import { MagicLinkPanel } from '../MagicLink';
+import { PasskeyButton } from '../PassKeyButton';
 import { Separator } from '../Separator';
 import { SSOPanel } from '../SSO';
 import { VerifyEmail } from '../VerifyEmail';
@@ -143,17 +144,18 @@ export const SignInForm: FC<SignInFormProps> = ({ callbackUrl, title }) => {
         </>
       }
     >
-      {!IS_SELF_HOSTED && (
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            <ExternalsLoginButtons
-              providers={MAIN_PROVIDERS}
-              callbackUrl={targetUrl}
-            />
-          </div>
-          <Separator />
-        </>
-      )}
+      <div className="grid grid-cols-2 gap-3">
+        {!IS_SELF_HOSTED && (
+          <ExternalsLoginButtons
+            providers={MAIN_PROVIDERS}
+            callbackUrl={targetUrl}
+          />
+        )}
+        <div className="col-span-2">
+          <PasskeyButton callbackUrl={targetUrl} />
+        </div>
+      </div>
+      <Separator />
       <SignInFormUI
         form={form}
         onSubmitSuccess={handleSubmit}

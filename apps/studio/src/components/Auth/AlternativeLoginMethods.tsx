@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Building2, Mail } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -7,7 +8,7 @@ import {
   ExternalsLoginButtons,
   OTHER_PROVIDERS,
 } from './ExternalsLoginButtons';
-import { PasskeyButton } from './PassKeyButton';
+import { Separator } from './Separator';
 
 type AlternativeLoginMethodsProps = {
   callbackUrl?: string;
@@ -28,40 +29,46 @@ export const AlternativeLoginMethods: FC<AlternativeLoginMethodsProps> = ({
   const [isUnfolded, setIsUnfolded] = useState(IS_SELF_HOSTED);
 
   return (
-    <div className="flex flex-col gap-3">
-      {isUnfolded && (
-        <div className="grid grid-cols-2 gap-3">
-          <PasskeyButton callbackUrl={callbackUrl} />
-          <Button
-            variant="fade"
-            color="text"
-            isFullWidth
-            textAlign="center"
-            Icon={Mail}
-            label={magicLink.ariaLabel.value}
-            onClick={onSelectMagicLink}
-          >
-            {magicLink.text}
-          </Button>
-          <Button
-            variant="fade"
-            color="text"
-            isFullWidth
-            textAlign="center"
-            Icon={Building2}
-            label={sso.ariaLabel.value}
-            onClick={onSelectSSO}
-          >
-            {sso.text}
-          </Button>
-          {!IS_SELF_HOSTED && (
-            <ExternalsLoginButtons
-              providers={OTHER_PROVIDERS}
-              callbackUrl={callbackUrl}
-            />
-          )}
-        </div>
-      )}
+    <div className="flex flex-col">
+      {/* Wider than its content, so the hover rings are not clipped */}
+      <div className="-mx-2">
+        <MaxHeightSmoother isHidden={!isUnfolded}>
+          {/* Stays mounted for the animation, out of reach while folded */}
+          <div className="flex flex-col gap-3 px-2 pb-3" inert={!isUnfolded}>
+            <Separator />
+            <div className="grid grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2">
+              <Button
+                variant="fade"
+                color="text"
+                isFullWidth
+                textAlign="center"
+                Icon={Mail}
+                label={magicLink.ariaLabel.value}
+                onClick={onSelectMagicLink}
+              >
+                {magicLink.text}
+              </Button>
+              <Button
+                variant="fade"
+                color="text"
+                isFullWidth
+                textAlign="center"
+                Icon={Building2}
+                label={sso.ariaLabel.value}
+                onClick={onSelectSSO}
+              >
+                {sso.text}
+              </Button>
+              {!IS_SELF_HOSTED && (
+                <ExternalsLoginButtons
+                  providers={OTHER_PROVIDERS}
+                  callbackUrl={callbackUrl}
+                />
+              )}
+            </div>
+          </div>
+        </MaxHeightSmoother>
+      </div>
       {!IS_SELF_HOSTED && (
         <Button
           variant="link"

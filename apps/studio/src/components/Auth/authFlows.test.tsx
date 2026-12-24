@@ -31,6 +31,7 @@ const user = { id: 'user-1', email: 'ada@example.org' };
 vi.mock('@intlayer/design-system/api', () => ({
   useVerifyBackupCode: () => verifyBackupCode,
   useVerifyTotp: createMutation,
+  useSignInSocial: createMutation,
   useResetPassword: () => resetPassword,
   useAskResetPassword: () => askResetPassword,
   useChangePassword: createMutation,
@@ -52,6 +53,7 @@ vi.mock('#hooks/useAuthNavigation', () => ({
   }),
 }));
 
+const { AlternativeLoginMethods } = await import('./AlternativeLoginMethods');
 const { TotpForm } = await import('./TotpForm');
 const { DefinePasswordForm } = await import('./DefinePassword');
 const { AskResetPasswordForm } = await import('./AskResetPassword');
@@ -90,6 +92,21 @@ beforeEach(() => {
   completeSignIn.mockClear();
   goToAuthPage.mockClear();
   askResetPassword.mutateAsync.mockClear();
+});
+
+describe('more login options', () => {
+  it('keeps the options out of reach until unfolded', () => {
+    const { screen, click } = renderPanel(
+      <AlternativeLoginMethods
+        onSelectSSO={vi.fn()}
+        onSelectMagicLink={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('or').closest('[inert]')).toBeTruthy();
+    click('Show more login options');
+    expect(screen.getByText('or').closest('[inert]')).toBeNull();
+  });
 });
 
 describe('two-factor sign-in', () => {

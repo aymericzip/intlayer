@@ -5,7 +5,11 @@ import { useIntlayer } from 'react-intlayer';
 import { useOAuthCallbackError } from '#hooks/useOAuthCallbackError.ts';
 import { getAuthCallbackUrl } from '#utils/getAuthCallbackUrl';
 import { LastUsedIndicator } from '../LastUsedIndicator';
-import { SOCIAL_PROVIDERS, type SocialProviderName } from './providers';
+import {
+  SOCIAL_PROVIDERS,
+  type SocialProvider,
+  type SocialProviderName,
+} from './providers';
 
 type SocialLoginButtonProps = {
   provider: SocialProviderName;
@@ -18,7 +22,8 @@ const SocialLoginButton: FC<SocialLoginButtonProps> = ({
 }) => {
   const content = useIntlayer('externals-login-buttons');
   const { mutateAsync: signInSocial, isPending } = useSignInSocial();
-  const { id, name, Icon, ...options } = SOCIAL_PROVIDERS[provider];
+  const { id, name, Icon, iconClassName, scopes }: SocialProvider =
+    SOCIAL_PROVIDERS[provider];
 
   const button = (
     <Button
@@ -28,11 +33,12 @@ const SocialLoginButton: FC<SocialLoginButtonProps> = ({
       textAlign="center"
       label={content[provider].label.value}
       Icon={Icon}
+      iconClassName={iconClassName}
       isLoading={isPending}
       onClick={() =>
         signInSocial({
           provider: id,
-          ...options,
+          scopes,
           callbackURL: getAuthCallbackUrl(callbackUrl),
           errorCallbackURL: getAuthCallbackUrl(),
         })
