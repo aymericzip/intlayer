@@ -133,6 +133,7 @@ export const IframeController: FunctionComponent<{
         <Browser
           initialUrl={`${auth.applicationURL}${applicationPath}`}
           path={iframePath}
+          framePath={iframePath}
           domainRestriction={auth.applicationURL}
           className="size-full"
           sandbox="allow-scripts allow-same-origin"

@@ -19,11 +19,18 @@ import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';
 import { ClickOutsideDiv } from '../ClickOutsideDiv';
 import { DropDown } from '../DropDown';
+import { getFormWebMCPAttributes } from '../Form/FormBase';
 import { Input, inputVariants } from '../Input';
 
 export type BrowserProps = {
   initialUrl?: string;
   path?: string;
+  /**
+   * Path the application inside the frame last reported. When `path` equals it,
+   * the frame is already there: only the address bar and the history follow.
+   * Needed for cross-origin frames, whose location cannot be read.
+   */
+  framePath?: string;
   className?: string;
   style?: CSSProperties;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -66,9 +73,19 @@ const getUrlPath = (url: string) => {
   }
 };
 
+/** Normalizes a URL the way the `src` property of an iframe does. */
+const toAbsoluteUrl = (url: string): string => {
+  try {
+    return new URL(url, window.location.href).href;
+  } catch {
+    return url;
+  }
+};
+
 export const Browser = ({
   initialUrl = 'https://example.com',
   path,
+  framePath,
   className,
   style,
   size = 'md',
@@ -90,6 +107,8 @@ export const Browser = ({
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const internalIframeRef = useRef<HTMLIFrameElement>(null);
+  /** URL the frame displays, as far as known: requested here or reported by it. */
+  const frameUrlRef = useRef(initialUrl);
 
   // Sitemap explorer state
   const [sitemapOpen, setSitemapOpen] = useState(false);
@@ -103,10 +122,22 @@ export const Browser = ({
   useImperativeHandle(ref, () => internalIframeRef.current!, []);
   const content = useIntlayer('browser');
 
+  /**
+   * Loads a URL in the frame. The `src` property is set directly: the frame may
+   * have left the last requested URL on its own, which the state ignores.
+   */
+  const navigateFrame = (url: string) => {
+    frameUrlRef.current = url;
+    setCurrentUrl(url);
+
+    if (internalIframeRef.current) internalIframeRef.current.src = url;
+  };
+
   // --- Effects ---------------------------------------------------------------
 
   // Reset everything if initialUrl changes completely
   useEffect(() => {
+    frameUrlRef.current = initialUrl;
     setInputUrl(initialUrl);
     setCurrentUrl(initialUrl);
     setHistory([initialUrl]);
@@ -132,22 +163,20 @@ export const Browser = ({
       // Update Input (Always update the visual bar)
       setInputUrl(fullUrl);
 
-      // Check internal iframe state to avoid reload if already there
-      let isAlreadyAtUrl = false;
-      if (internalIframeRef.current?.contentWindow) {
+      if (path === framePath) {
+        frameUrlRef.current = fullUrl;
+      } else {
         try {
-          const currentIframeHref =
-            internalIframeRef.current.contentWindow.location.href;
-          if (new URL(currentIframeHref).href === new URL(fullUrl).href) {
-            isAlreadyAtUrl = true;
-          }
+          const frameHref =
+            internalIframeRef.current?.contentWindow?.location.href;
+          if (frameHref) frameUrlRef.current = frameHref;
         } catch {
           // Cross-origin access ignored
         }
       }
 
-      // Update History Stack regardless of isAlreadyAtUrl so arrow navigation is always correct
-      if (history[currentIndex] !== fullUrl) {
+      // Update History Stack even when the frame is already there, so arrow navigation is always correct
+      if (toAbsoluteUrl(history[currentIndex] ?? '') !== fullUrl) {
         setHistory((prev) => {
           const newHistory = prev.slice(0, currentIndex + 1);
           newHistory.push(fullUrl);
@@ -157,8 +186,8 @@ export const Browser = ({
       }
 
       // Navigate only if NOT already there to avoid refreshing on internal iframe navigation
-      if (!isAlreadyAtUrl) {
-        setCurrentUrl(fullUrl);
+      if (toAbsoluteUrl(frameUrlRef.current) !== toAbsoluteUrl(fullUrl)) {
+        navigateFrame(fullUrl);
       }
 
       setError(null);
@@ -167,17 +196,6 @@ export const Browser = ({
     }
   }, [path, domainRestriction, initialUrl]); // Removed currentIndex dependency to prevent loops
 
-  // Imperatively keep the iframe src in sync with currentUrl.
-  // React's attribute reconciliation can be unreliable for cross-origin iframes after
-  // internal navigation, so this effect is the source of truth for navigation.
-  useEffect(() => {
-    const iframe = internalIframeRef.current;
-    if (!iframe) return;
-    if (iframe.src !== currentUrl) {
-      iframe.src = currentUrl;
-    }
-  }, [currentUrl]);
-
   // --- Navigation Logic ------------------------------------------------------
 
   const handleNavigateTo = (url: string) => {
@@ -185,12 +203,12 @@ export const Browser = ({
       const validated = normalizeUrl(url);
 
       // If we are navigating to the exact same URL, just reload
-      if (validated === currentUrl) {
+      if (validated === toAbsoluteUrl(frameUrlRef.current)) {
         handleReload();
         return;
       }
 
-      setCurrentUrl(validated);
+      navigateFrame(validated);
       setInputUrl(validated);
       setError(null);
 
@@ -220,7 +238,7 @@ export const Browser = ({
       const newIndex = currentIndex - 1;
       const prevUrl = history[newIndex] ?? '';
       setCurrentIndex(newIndex);
-      setCurrentUrl(prevUrl);
+      navigateFrame(prevUrl);
       setInputUrl(prevUrl);
       setError(null);
     }
@@ -231,7 +249,7 @@ export const Browser = ({
       const newIndex = currentIndex + 1;
       const nextUrl = history[newIndex] ?? '';
       setCurrentIndex(newIndex);
-      setCurrentUrl(nextUrl);
+      navigateFrame(nextUrl);
       setInputUrl(nextUrl);
       setError(null);
     }
@@ -246,7 +264,7 @@ export const Browser = ({
   const handleReload = () => {
     const iframe = internalIframeRef.current;
     if (!iframe) return;
-    const src = iframe.src;
+    const src = toAbsoluteUrl(frameUrlRef.current);
     iframe.src = '';
     setTimeout(() => {
       if (internalIframeRef.current) internalIframeRef.current.src = src;
@@ -386,6 +404,11 @@ export const Browser = ({
         <form
           onSubmit={handleSubmit}
           noValidate
+          {...getFormWebMCPAttributes({
+            toolName: 'updatePreviewUrl',
+            toolDescription:
+              'Fill the address bar of the embedded website preview. The user submits it to load the page.',
+          })}
           className={cn(
             inputVariants(),
             'flex w-full gap-2 rounded-xl p-0.5! supports-[corner-shape:squircle]:rounded-2xl',
@@ -397,6 +420,7 @@ export const Browser = ({
           </label>
           <Input
             id="browser-url"
+            name="url"
             type="text"
             inputMode="url"
             spellCheck={false}
@@ -537,7 +561,8 @@ export const Browser = ({
       <div className="relative z-0 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-b-xl bg-background">
         <iframe
           ref={internalIframeRef}
-          src={currentUrl}
+          // Later URLs are loaded by `navigateFrame`
+          src={initialUrl}
           title={content.iframeTitle.value}
           className="size-full flex-1"
           sandbox={sandbox ?? undefined}

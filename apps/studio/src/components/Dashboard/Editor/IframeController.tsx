@@ -62,6 +62,7 @@ export const IframeController: FC<{
     <div className="relative flex size-full flex-1 overflow-hidden rounded-lg">
       <Browser
         path={params.path || iframePath}
+        framePath={iframePath}
         initialUrl={auth.applicationURL}
         domainRestriction={auth.applicationURL}
         className="size-full flex-1 overflow-hidden rounded-lg"
