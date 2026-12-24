@@ -16,6 +16,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { SettingsDetail, SettingsHeader } from '../../SettingsSectionLayout';
+import { AccessKeyConfigurationHelp } from './AccessKeyConfigurationHelp';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { AccessKeyGrants } from './AccessKeyGrants';
 
@@ -226,8 +227,14 @@ export const AccessKeyForm: FC = () => {
               />
             ))}
             <ul className="flex flex-col gap-1 text-sm text-neutral">
-              {tuto.map((instruction: (typeof tuto)[number]) => (
-                <li key={instruction.value}>{instruction}</li>
+              {tuto.map((instruction: (typeof tuto)[number], index: number) => (
+                <li
+                  key={instruction.value}
+                  className="flex items-center gap-1.5"
+                >
+                  <span>{instruction}</span>
+                  {index === tuto.length - 1 && <AccessKeyConfigurationHelp />}
+                </li>
               ))}
             </ul>
             <p className="text-sm text-error">{warningMessage}</p>
