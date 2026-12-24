@@ -12,6 +12,7 @@ import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { type FC, type MouseEvent, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
@@ -118,7 +119,7 @@ export const TagList: FC = () => {
         row.original.name ? (
           <div className="font-medium">{row.original.name}</div>
         ) : (
-          <span className="text-neutral">-</span>
+          <EmptyCell />
         ),
     },
     {
@@ -130,7 +131,7 @@ export const TagList: FC = () => {
             {row.original.description}
           </div>
         ) : (
-          <span className="text-neutral">-</span>
+          <EmptyCell />
         ),
     },
     {

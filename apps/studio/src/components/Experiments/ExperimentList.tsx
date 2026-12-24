@@ -14,6 +14,7 @@ import { type FC, type MouseEvent, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
+import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { ColumnsPopover } from '#components/Database/ColumnsPopover';
 import { NoResults } from '#components/EmptyState/NoResults';
@@ -133,8 +134,7 @@ const ExperimentRows: FC<ExperimentRowsProps> = ({
           ...(content?.tables ?? []),
         ];
 
-        if (targets.length === 0)
-          return <span className="text-neutral">-</span>;
+        if (targets.length === 0) return <EmptyCell />;
 
         return (
           <span dir="ltr" className="line-clamp-2 max-w-48 whitespace-normal">
@@ -175,7 +175,7 @@ const ExperimentRows: FC<ExperimentRowsProps> = ({
             {formatCount(row.original.summary.exposed, locale)}
           </span>
         ) : (
-          <span className="text-neutral">-</span>
+          <EmptyCell />
         ),
     },
     {

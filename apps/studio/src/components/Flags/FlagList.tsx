@@ -16,6 +16,7 @@ import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
+import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
 import { NoResults } from '#components/EmptyState/NoResults';
@@ -258,7 +259,7 @@ const FlagRows: FC<FlagRowsProps> = ({
         const tables = row.original.content?.tables ?? [];
 
         if (dictionaries.length + tables.length === 0) {
-          return <span className="text-neutral">—</span>;
+          return <EmptyCell />;
         }
 
         return (

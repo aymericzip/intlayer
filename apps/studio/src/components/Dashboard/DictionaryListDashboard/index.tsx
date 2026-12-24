@@ -30,6 +30,7 @@ import {
 import { DictionaryModals } from './DictionaryModals';
 import { DictionaryTable } from './DictionaryTable';
 import { DictionaryToolbar } from './DictionaryToolbar';
+import { EmptyCell } from './EmptyCell';
 import { EmptyDictionaries } from './EmptyDictionaries';
 import { SortHeader } from './SortHeader';
 import { SourceSyncStatus } from './SourceSyncStatus';
@@ -121,8 +122,7 @@ export const DictionaryListDashboardContent: FC<
                 row.original.variant
               );
 
-              if (variantTagLabels.length === 0)
-                return <span className="text-neutral">-</span>;
+              if (variantTagLabels.length === 0) return <EmptyCell />;
 
               return (
                 <div className="flex flex-wrap gap-1" dir="ltr">
@@ -144,7 +144,7 @@ export const DictionaryListDashboardContent: FC<
             header: content.tableHeaders.item.value,
             cell: ({ row }) =>
               row.original.item === undefined ? (
-                <span className="text-neutral">-</span>
+                <EmptyCell />
               ) : (
                 <Tag color="neutral" size="xs">
                   {row.original.item}
@@ -168,7 +168,7 @@ export const DictionaryListDashboardContent: FC<
         row.original.title ? (
           <div className="font-medium">{row.original.title}</div>
         ) : (
-          <span className="text-neutral">-</span>
+          <EmptyCell />
         ),
     },
     {
@@ -180,7 +180,7 @@ export const DictionaryListDashboardContent: FC<
             {row.original.description}
           </div>
         ) : (
-          <span className="text-neutral">-</span>
+          <EmptyCell />
         ),
     },
     {
@@ -188,17 +188,16 @@ export const DictionaryListDashboardContent: FC<
       header: content.tableHeaders.tags.value,
       cell: ({ row }) => {
         const tags = (row.original as any).tags;
+
+        if (!tags?.length) return <EmptyCell />;
+
         return (
           <div className="flex flex-wrap gap-1">
-            {tags && tags.length > 0 ? (
-              tags.map((tag: string) => (
-                <Tag key={tag} color="neutral" size="xs">
-                  {tag}
-                </Tag>
-              ))
-            ) : (
-              <span className="text-neutral">-</span>
-            )}
+            {tags.map((tag: string) => (
+              <Tag key={tag} color="neutral" size="xs">
+                {tag}
+              </Tag>
+            ))}
           </div>
         );
       },
@@ -220,8 +219,7 @@ export const DictionaryListDashboardContent: FC<
         if (dictionary.locale !== undefined)
           qualifiers.push({ key: 'perLocale', color: 'success' });
 
-        if (qualifiers.length === 0)
-          return <span className="text-neutral">-</span>;
+        if (qualifiers.length === 0) return <EmptyCell />;
 
         return (
           <div className="flex flex-wrap gap-1">
@@ -259,13 +257,12 @@ export const DictionaryListDashboardContent: FC<
           label={content.tableHeaders.createdAt.value}
         />
       ),
-      cell: ({ row }) => (
-        <div className="text-neutral">
-          {(row.original as any).createdAt
-            ? formatDate((row.original as any).createdAt)
-            : null}
-        </div>
-      ),
+      cell: ({ row }) =>
+        (row.original as any).createdAt ? (
+          <div className="text-neutral">
+            {formatDate((row.original as any).createdAt)}
+          </div>
+        ) : null,
     },
     {
       accessorKey: 'updatedAt',
@@ -278,13 +275,12 @@ export const DictionaryListDashboardContent: FC<
           label={content.tableHeaders.updatedAt.value}
         />
       ),
-      cell: ({ row }) => (
-        <div className="text-neutral">
-          {(row.original as any).updatedAt
-            ? formatDate((row.original as any).updatedAt)
-            : null}
-        </div>
-      ),
+      cell: ({ row }) =>
+        (row.original as any).updatedAt ? (
+          <div className="text-neutral">
+            {formatDate((row.original as any).updatedAt)}
+          </div>
+        ) : null,
     },
     {
       id: 'actions',
@@ -456,8 +452,14 @@ export const DictionaryListDashboardContent: FC<
           <DataTableCard
             row={row}
             titleColumnId="key"
-            bodyColumnIds={['title', 'tags']}
-            footerColumnIds={['type', 'location', 'updatedAt']}
+            bodyColumnIds={['title', 'description', 'tags']}
+            footerColumnIds={[
+              'type',
+              'item',
+              'variant',
+              'location',
+              'updatedAt',
+            ]}
           />
         )}
       />
