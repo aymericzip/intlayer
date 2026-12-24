@@ -33,12 +33,12 @@ export const WhyToChoseIntlayerSection: FC = () => {
                 <span className="flex aspect-square size-12 items-center justify-center rounded-full border text-2xl">
                   <Icon className="size-5 text-foreground" />
                 </span>
-                <h3 className="text-md w-full text-start leading-6">
+                <h3 className="text-md w-full leading-6 md:text-start">
                   {asset.title}
                 </h3>
               </div>
               <AnimatedDiv>
-                <p className="text-start text-sm leading-5 text-muted-foreground">
+                <p className="text-sm leading-5 text-muted-foreground md:text-start">
                   {asset.description}
                 </p>
               </AnimatedDiv>

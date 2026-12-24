@@ -191,3 +191,16 @@
     animation: none;
   }
 }
+
+/* Registered so WebKit resolves `cqw` to pixels before `atan2` reads it */
+@property --studio-frame-width {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Scales a window laid out at `--studio-width` down to its `@container` */
+@utility studio-scale {
+  --studio-frame-width: 100cqw;
+  transform: scale(tan(atan2(var(--studio-frame-width), var(--studio-width))));
+}

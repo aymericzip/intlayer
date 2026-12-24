@@ -76,10 +76,7 @@ export const StudioFrame: FC<StudioFrameProps> = ({
       aria-label={demoLabel.value}
       className="@container relative aspect-5/4 w-full overflow-hidden rounded-xl border border-text/10 bg-background shadow-lg select-none [--studio-width:520px] md:aspect-1440/860 md:rounded-2xl md:[--studio-width:960px]"
     >
-      <div
-        className="absolute top-0 left-0 flex aspect-5/4 w-(--studio-width) origin-top-left flex-col text-sm text-foreground md:aspect-1440/860"
-        style={{ transform: 'scale(tan(atan2(100cqw, var(--studio-width))))' }}
-      >
+      <div className="studio-scale absolute top-0 left-0 flex aspect-5/4 w-(--studio-width) origin-top-left flex-col text-sm text-foreground md:aspect-1440/860">
         <header className="flex h-12 shrink-0 items-center gap-3 border-b border-neutral/20 px-4 md:h-14">
           <Logo className="size-5 shrink-0" />
           <span className="flex items-center gap-1.5 text-muted-foreground md:ms-4">

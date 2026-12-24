@@ -125,7 +125,7 @@ export const LanguageSkeleton: FC = () => (
 );
 
 export const AuditSkeleton: FC = () => (
-  <div className="border-b border-neutral px-20 py-20">
+  <div className="border-b border-neutral px-4 py-20 md:px-20">
     <SkeletonGroup className="flex flex-col items-center gap-16">
       <div className="flex w-full flex-col items-center gap-3 py-1 sm:gap-4">
         <Skeleton className="h-8 w-full max-w-lg sm:h-11" />

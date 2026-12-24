@@ -352,10 +352,7 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
       aria-label={demoLabel.value}
       className="@container relative aspect-4/5 w-full overflow-hidden rounded-xl border border-text/10 bg-background shadow-lg select-none [--studio-width:440px] md:aspect-880/690 md:rounded-2xl md:[--studio-width:880px]"
     >
-      <div
-        className="absolute top-0 left-0 flex aspect-4/5 w-(--studio-width) origin-top-left flex-col text-sm leading-normal text-foreground md:aspect-880/690"
-        style={{ transform: 'scale(tan(atan2(100cqw, var(--studio-width))))' }}
-      >
+      <div className="studio-scale absolute top-0 left-0 flex aspect-4/5 w-(--studio-width) origin-top-left flex-col text-sm leading-normal text-foreground md:aspect-880/690">
         <div className="flex h-9 shrink-0 items-center justify-center border-b border-neutral/20 bg-card px-4">
           <span
             dir="ltr"

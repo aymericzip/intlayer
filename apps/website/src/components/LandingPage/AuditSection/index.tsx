@@ -17,7 +17,7 @@ export const AuditSection: FC = () => {
   };
 
   return (
-    <section className="flex w-full flex-col gap-16 overflow-hidden border-b border-neutral px-20 py-20">
+    <section className="flex w-full flex-col gap-8 overflow-hidden border-b border-neutral px-4 py-20 md:gap-16 md:px-20">
       <h2 className="mx-auto max-w-3xl text-center text-3xl leading-tight font-bold text-foreground sm:text-5xl md:text-5xl lg:text-5xl">
         {title}
       </h2>
