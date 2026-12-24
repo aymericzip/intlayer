@@ -14,14 +14,14 @@
     "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
-    "@angular/common": "22.3.4",
-    "@angular/compiler": "22.3.4",
-    "@angular/core": "22.3.4",
-    "@angular/forms": "22.3.4",
-    "@angular/platform-browser": "22.3.4",
-    "@angular/platform-server": "22.3.4",
-    "@angular/router": "22.3.4",
-    "@angular/ssr": "22.3.2",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-server": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@angular/ssr": "^22.3.2",
     "@intlayer/analytics": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
@@ -29,19 +29,19 @@
     "angular-intlayer": "workspace:*",
     "intlayer": "workspace:*",
     "rxjs": "~7.8.2",
-    "shiki": "4.8.2",
-    "tslib": "2.9.1",
-    "zod": "4.6.7"
+    "shiki": "^4.8.2",
+    "tslib": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@angular/build": "22.3.2",
-    "@angular/cli": "22.3.2",
-    "@angular/compiler-cli": "22.3.4",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@intlayer/ai": "workspace:*",
-    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
     "intlayer-editor": "workspace:*",
-    "postcss": "8.5.35",
-    "tailwindcss": "4.3.5",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3"
   }
 }

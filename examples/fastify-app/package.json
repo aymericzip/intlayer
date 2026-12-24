@@ -30,7 +30,7 @@
     "test": ""
   },
   "dependencies": {
-    "fastify": "5.12.10",
+    "fastify": "^5.12.10",
     "fastify-intlayer": "workspace:*",
     "intlayer": "workspace:*"
   },
@@ -39,7 +39,7 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2"
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
   }
 }

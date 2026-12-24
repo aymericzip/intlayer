@@ -20,26 +20,26 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
-    "@solidjs/web": "2.0.5",
+    "@solidjs/web": "^2.0.5",
     "@tanstack/solid-router": "2.0.0-rc.12",
     "@tanstack/solid-start": "2.0.0-rc.12",
-    "i18next": "27.2.16",
+    "i18next": "^27.2.16",
     "intlayer": "workspace:*",
-    "shiki": "4.8.2",
+    "shiki": "^4.8.2",
     "solid-intlayer": "workspace:*",
-    "solid-js": "2.0.5",
-    "zod": "4.6.7"
+    "solid-js": "^2.0.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
-    "@solidjs/vite-plugin": "3.0.1",
-    "@tailwindcss/vite": "4.3.5",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26",
     "intlayer-editor": "workspace:*",
-    "nitro": "latest",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2",
-    "vite": "8.4.5",
+    "nitro": "^3.0.261221-rc",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

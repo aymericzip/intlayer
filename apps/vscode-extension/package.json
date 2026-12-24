@@ -92,10 +92,10 @@
     "watch": "tsdown --watch"
   },
   "dependencies": {
-    "esbuild": "0.28.2",
-    "fast-glob": "3.3.3",
+    "esbuild": "^0.28.2",
+    "fast-glob": "^3.3.3",
     "oxc-parser": "0.164.0",
-    "picocolors": "1.1.1"
+    "picocolors": "^1.1.1"
   },
   "devDependencies": {
     "@intlayer/api": "workspace:*",
@@ -110,21 +110,21 @@
     "@intlayer/types": "workspace:*",
     "@intlayer/vue-compiler": "workspace:*",
     "@types/bun": "1.5.0",
-    "@types/mocha": "10.0.10",
+    "@types/mocha": "^10.0.10",
     "@types/node": ">=26",
     "@types/vscode": "1.96.0",
-    "@typescript-eslint/eslint-plugin": "8.77.0",
-    "@typescript-eslint/parser": "8.77.0",
-    "@vscode/test-cli": "0.0.16",
-    "@vscode/test-electron": "4.0.0",
-    "@vscode/vsce": "4.1.1",
-    "dotenv": "18.0.10",
-    "fuse.js": "7.5.0",
-    "ovsx": "1.5.0",
-    "svelte": "5.63.0",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2",
-    "vscode-languageclient": "12.0.0"
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "dotenv": "^18.0.10",
+    "fuse.js": "^7.5.0",
+    "ovsx": "^1.5.0",
+    "svelte": "^5.63.0",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vscode-languageclient": "^12.0.0"
   },
   "optionalDependencies": {
     "@oxc-parser/binding-darwin-arm64": "0.164.0",

@@ -17,21 +17,21 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
-    "i18next": "27.2.16",
+    "i18next": "^27.2.16",
     "intlayer": "workspace:*",
-    "lit": "3.3.3",
+    "lit": "^3.3.3",
     "lit-intlayer": "workspace:*",
-    "shiki": "4.8.2",
-    "zod": "4.6.7"
+    "shiki": "^4.8.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
-    "@lit-labs/ssr": "3.3.1",
-    "@tailwindcss/vite": "4.3.5",
+    "@lit-labs/ssr": "^3.3.1",
+    "@tailwindcss/vite": "^4.3.5",
     "intlayer-editor": "workspace:*",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2",
-    "vite": "8.4.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

@@ -18,25 +18,25 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/svelte-i18n": "workspace:*",
-    "dompurify": "3.5.2",
+    "dompurify": "^3.5.2",
     "intlayer": "workspace:*",
-    "shiki": "4.8.2",
+    "shiki": "^4.8.2",
     "svelte-intlayer": "workspace:*",
-    "zod": "4.6.7"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
     "@sveltejs/ts-content-mapper": "^0.2.2",
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
-    "@tailwindcss/vite": "4.3.5",
-    "@tsconfig/svelte": "5.0.9",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26",
     "intlayer-editor": "workspace:*",
-    "svelte": "5.63.0",
-    "svelte-check": "4.8.1",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2",
-    "vite": "8.4.5",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

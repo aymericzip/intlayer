@@ -102,7 +102,7 @@ index d7c090b..e4ffdcd 100644
          return;
        handleSuspended(fiber, thenable);
 diff --git a/dist/dom/features/suspense-hydration/full.js b/dist/dom/features/suspense-hydration/full.js
-index 8343e11..c69d9a3 100644
+index 8343e11..e309045 100644
 --- a/dist/dom/features/suspense-hydration/full.js
 +++ b/dist/dom/features/suspense-hydration/full.js
 @@ -1,7 +1,7 @@
@@ -128,17 +128,13 @@ index 8343e11..c69d9a3 100644
      try {
        setHydrationCursor(fiber, new HydrationCursor(parent, startMark.nextSibling, endMark));
        reconcileRaw(fiber, props.children);
-@@ -114,9 +121,16 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
+@@ -114,9 +121,12 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
          });
          throw e;
        } else
 -        recoverBoundaryHydration(fiber, props.children, parent, startMark, endMark);
-+        // Patched (intlayer): client-render the mismatched boundary through
-+        // renderSuspense, like a "$!" boundary. A plain reconcile has no
-+        // suspend handler, so a child suspending there escaped hydration as a
-+        // RenderSuspenseCapture and left the boundary empty.
-+        // https://github.com/TanStack/redact/pull/208 is expected to merge
-+        // for the next release. Drop this change once we use that release.
++        // Backport https://github.com/TanStack/redact/pull/208 (absent in 0.5.0).
++        // Retry through Suspense so a pending child can show its fallback.
 +        recoverBoundaryHydration(fiber, props.children, parent, startMark, endMark, true);
      } finally {
        clearHydrationCursor(fiber);
@@ -166,7 +162,7 @@ index 482ebca..9383c48 100644
  };
  //# sourceMappingURL=stub.js.map
 diff --git a/dist/dom/features/suspense/full.js b/dist/dom/features/suspense/full.js
-index 8592dd8..c4d073c 100644
+index 2597e66..ded5e89 100644
 --- a/dist/dom/features/suspense/full.js
 +++ b/dist/dom/features/suspense/full.js
 @@ -121,6 +121,15 @@ function renderSuspense(fiber) {
@@ -194,7 +190,7 @@ index 8592dd8..c4d073c 100644
      }
      return;
 diff --git a/dist/dom/reconcile.js b/dist/dom/reconcile.js
-index 4818ac6..8318a26 100644
+index 870421c..278e039 100644
 --- a/dist/dom/reconcile.js
 +++ b/dist/dom/reconcile.js
 @@ -15,7 +15,7 @@ import { deferHydration } from "./features/hydration/index.js";
@@ -206,7 +202,7 @@ index 4818ac6..8318a26 100644
  import { commitFragmentRef, placeFragmentCommits, updateFragmentHost, refreshFragmentInstances } from "./features/fragment-refs/index.js";
  import { isObject } from "../core/functions.js";
  import { createFiber, REACT_ELEMENT_TYPE, REACT_LEGACY_ELEMENT_TYPE, REACT_FRAGMENT_TYPE } from "../core/index.js";
-@@ -936,7 +936,11 @@ function renderNode(fiber) {
+@@ -945,7 +945,11 @@ function renderNode(fiber) {
      renderPendingChildren(fiber);
      return;
    }
@@ -219,7 +215,7 @@ index 4818ac6..8318a26 100644
      fiber.g = false;
    fiber.r ||= currentRoot || findRoot2(fiber);
    if (fiber.r?.sp && fiber.p?.ld && fiber.m === null)
-@@ -1152,8 +1156,11 @@ function handleSuspended(fiber, thenable) {
+@@ -1161,8 +1165,11 @@ function handleSuspended(fiber, thenable) {
      defaultHandleSuspended(fiber, thenable);
      return;
    }
@@ -233,7 +229,7 @@ index 4818ac6..8318a26 100644
  }
  function scheduleUpdate(fiber) {
 diff --git a/dist/dom/transitions.js b/dist/dom/transitions.js
-index 520687f..a4bd74d 100644
+index 9e9b533..e1d3722 100644
 --- a/dist/dom/transitions.js
 +++ b/dist/dom/transitions.js
 @@ -5,6 +5,7 @@ import { checkpointCommit, rewindCommit, queueCommitEffects } from "./commit.js"
@@ -244,7 +240,7 @@ index 520687f..a4bd74d 100644
  const p = (fiber) => !!fiber.r?.tr?.has(fiber);
  function q(hook, fiber, action) {
    const scope = ReactSharedInternals.T && ReactSharedInternals.B;
-@@ -64,6 +65,8 @@ function t(root, render) {
+@@ -69,6 +70,8 @@ function t(root, render) {
        scope.n?.(scope);
      if (pending.w !== error) {
        pending.w = error;
@@ -253,7 +249,7 @@ index 520687f..a4bd74d 100644
        const retry = () => transitionScope(() => {
          for (const fiber of pending)
            scheduleUpdate(fiber);
-@@ -74,6 +77,17 @@ function t(root, render) {
+@@ -79,6 +82,17 @@ function t(root, render) {
      a = false;
    }
  }
@@ -271,7 +267,7 @@ index 520687f..a4bd74d 100644
  function complete(work) {
    for (const scope of work) {
      scope.v--;
-@@ -143,6 +157,7 @@ export {
+@@ -148,6 +162,7 @@ export {
    r,
    s,
    t,

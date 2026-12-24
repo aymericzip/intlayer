@@ -112,9 +112,9 @@
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@ai-sdk/mcp": "2.0.121",
-    "@fastify/cors": "11.4.3",
-    "@fastify/helmet": "13.2.1",
+    "@ai-sdk/mcp": "^2.0.122",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
     "@intlayer/api": "workspace:*",
     "@intlayer/backend-contract": "workspace:*",
     "@intlayer/cli": "workspace:*",
@@ -122,9 +122,9 @@
     "@intlayer/docs": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "dotenv": "18.0.10",
-    "fastify": "5.12.10",
-    "zod": "4.6.7"
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.10",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@intlayer/types": "workspace:*",
@@ -132,9 +132,9 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2"
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=14.18"

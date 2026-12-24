@@ -22,19 +22,19 @@
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "i18next": "27.2.16",
+    "i18next": "^27.2.16",
     "intlayer": "workspace:*",
-    "remix": "3.5.0",
+    "remix": "^3.5.0",
     "remix-intlayer": "workspace:*",
-    "shiki": "4.8.2",
-    "zod": "4.6.7"
+    "shiki": "^4.8.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
-    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/cli": "^4.3.5",
     "@types/bun": "1.5.0",
     "@types/node": "^26",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
   }
 }

@@ -13,18 +13,18 @@
   "dependencies": {
     "@intlayer/i18next": "workspace:*",
     "@intlayer/react-i18next": "workspace:*",
-    "i18next": "27.2.16",
+    "i18next": "^27.2.16",
     "intlayer": "workspace:*",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-i18next": "18.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.4",
     "react-intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.4.0",
-    "typescript": "7.1.2",
-    "vite": "8.4.5"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }

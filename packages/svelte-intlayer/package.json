@@ -114,19 +114,19 @@
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/adapter-auto": "10.0.0",
-    "@sveltejs/package": "3.0.3",
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@sveltejs/adapter-auto": "^10.0.0",
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.6",
-    "svelte": "5.63.0",
-    "svelte-check": "4.8.1",
-    "tsdown": "0.23.11",
-    "typescript": "6.0.3",
-    "vite": "8.4.5"
+    "rimraf": "^6.1.6",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "tsdown": "^0.23.12",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
   },
   "peerDependencies": {
     "svelte": ">=5.0.0"

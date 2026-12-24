@@ -9,12 +9,12 @@
     "start": "bun run build/server.js"
   },
   "dependencies": {
-    "@adonisjs/core": "6.19.3",
+    "@adonisjs/core": "^6.19.3",
     "adonis-intlayer": "workspace:*",
     "intlayer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26",
-    "typescript": "7.1.2"
+    "typescript": "^7.1.2"
   }
 }

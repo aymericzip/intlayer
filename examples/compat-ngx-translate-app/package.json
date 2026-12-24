@@ -10,30 +10,30 @@
     "test": "ng test"
   },
   "dependencies": {
-    "@angular/common": "22.3.4",
-    "@angular/compiler": "22.3.4",
-    "@angular/core": "22.3.4",
-    "@angular/forms": "22.3.4",
-    "@angular/platform-browser": "22.3.4",
-    "@angular/router": "22.3.4",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "@intlayer/ngx-translate": "workspace:*",
-    "@ngx-translate/core": "18.2.0",
+    "@ngx-translate/core": "^18.2.0",
     "angular-intlayer": "workspace:*",
     "intlayer": "workspace:*",
     "rxjs": "~7.8.2",
-    "tslib": "2.9.1"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/build": "22.3.2",
-    "@angular/cli": "22.3.2",
-    "@angular/compiler-cli": "22.3.4",
-    "@tailwindcss/postcss": "4.3.5",
-    "jsdom": "31.3.0",
-    "postcss": "8.5.35",
-    "prettier": "3.10.3",
-    "tailwindcss": "4.3.5",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@tailwindcss/postcss": "^4.3.5",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "^5.1.2"
   },
   "packageManager": "npm@12.0.2"
 }

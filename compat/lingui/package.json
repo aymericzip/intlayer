@@ -128,16 +128,16 @@
     "@lingui/core": "^6.13.0",
     "@lingui/react": "^6.13.0",
     "@types/node": "^26",
-    "@types/react": "19.3.4",
+    "@types/react": "^19.3.4",
     "@utils/compat-api-parity": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "react-dom": "19.3.1",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2",
-    "vite": "8.4.5"
+    "react-dom": "^19.3.1",
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   },
   "peerDependencies": {
     "@lingui/core": ">=6.3.0",

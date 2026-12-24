@@ -86,10 +86,10 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "elysia": "1.4.34",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2"
+    "elysia": "^1.4.34",
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "elysia": ">=1.0.0"

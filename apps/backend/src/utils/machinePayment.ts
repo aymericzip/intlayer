@@ -77,7 +77,7 @@ export type MachinePaymentServer = Mppx.Mppx<
 const createMppx = (): MachinePaymentServer =>
   Mppx.create({
     methods: [
-      stripe.charge({
+      stripe.spt({
         client: new Stripe(process.env.STRIPE_SECRET_KEY ?? ''),
         networkId: process.env.STRIPE_PROFILE_ID ?? '',
         paymentMethodTypes: ['card'],

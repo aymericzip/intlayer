@@ -17,23 +17,23 @@
     "@intlayer/db": "workspace:*",
     "@intlayer/vue-i18n": "workspace:*",
     "intlayer": "workspace:*",
-    "nuxt": "4.7.1",
-    "shiki": "4.8.2",
-    "vue": "3.5.48",
-    "vue-i18n": "11.5.3",
+    "nuxt": "^4.7.1",
+    "shiki": "^4.8.2",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.5.3",
     "vue-intlayer": "workspace:*",
-    "vue-router": "5.7.6",
-    "zod": "4.6.7"
+    "vue-router": "^5.7.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
     "@intlayer/nuxtjs-i18n": "workspace:*",
-    "@tailwindcss/vite": "4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26",
     "intlayer-editor": "workspace:*",
     "nuxt-intlayer": "workspace:*",
-    "tailwindcss": "4.3.5",
-    "typescript": "6.0.3",
-    "vue-tsc": "3.4.3"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.3"
   }
 }

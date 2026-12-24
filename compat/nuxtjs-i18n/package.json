@@ -78,20 +78,20 @@
     "vue-intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@nuxt/kit": "4.7.1",
-    "@nuxt/schema": "4.7.1",
+    "@nuxt/kit": "^4.7.1",
+    "@nuxt/schema": "^4.7.1",
     "@nuxtjs/i18n": "^10.8.0",
     "@types/node": "^26",
     "@utils/compat-api-parity": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2",
-    "vue": "3.5.48",
-    "vue-i18n": "11.5.3",
-    "vue-router": "5.7.6"
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.5.3",
+    "vue-router": "^5.7.6"
   },
   "peerDependencies": {
     "@nuxt/kit": ">=3.0.0",

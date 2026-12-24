@@ -10,11 +10,11 @@
   "module": "./tsdown-config.mjs",
   "scripts": {},
   "dependencies": {
-    "fast-glob": "3.3.3",
-    "tsdown": "0.23.11"
+    "fast-glob": "^3.3.3",
+    "tsdown": "^0.23.12"
   },
   "devDependencies": {
     "@types/node": "^26",
-    "typescript": "7.1.2"
+    "typescript": "^7.1.2"
   }
 }

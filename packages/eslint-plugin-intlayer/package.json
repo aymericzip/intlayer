@@ -83,21 +83,21 @@
     "fast-glob": "3.3.3"
   },
   "devDependencies": {
-    "@angular-eslint/template-parser": "22.8.0",
-    "@types/estree": "1.0.11",
+    "@angular-eslint/template-parser": "^22.8.0",
+    "@types/estree": "^1.0.11",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "astro-eslint-parser": "3.2.0",
-    "eslint": "10.17.0",
-    "rimraf": "6.1.6",
-    "svelte": "5.63.0",
-    "svelte-eslint-parser": "1.13.0",
-    "tsdown": "0.23.11",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
-    "vue-eslint-parser": "10.5.1"
+    "astro-eslint-parser": "^3.2.0",
+    "eslint": "^10.17.0",
+    "rimraf": "^6.1.6",
+    "svelte": "^5.63.0",
+    "svelte-eslint-parser": "^1.13.0",
+    "tsdown": "^0.23.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vue-eslint-parser": "^10.5.1"
   },
   "peerDependencies": {
     "eslint": ">=9.0.0"

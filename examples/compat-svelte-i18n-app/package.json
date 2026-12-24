@@ -12,15 +12,15 @@
   "dependencies": {
     "@intlayer/svelte-i18n": "workspace:*",
     "intlayer": "workspace:*",
-    "svelte-i18n": "4.0.1"
+    "svelte-i18n": "^4.0.1"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
-    "@tsconfig/svelte": "5.0.9",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26",
-    "svelte": "5.63.0",
-    "svelte-check": "4.8.1",
-    "typescript": "6.0.3",
-    "vite": "8.4.5"
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
   }
 }

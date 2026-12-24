@@ -149,25 +149,25 @@
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@intlayer/vue-compiler": "workspace:*",
-    "@vue/compiler-sfc": ">=3.0.0",
-    "@vue/devtools-api": "^8.2.1",
-    "@vue/devtools-kit": "^8.2.1"
+    "@vue/compiler-sfc": "3.5.48",
+    "@vue/devtools-api": "8.2.1",
+    "@vue/devtools-kit": "8.2.1"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "@vitejs/plugin-vue": "6.1.2",
-    "ajv": "8.20.0",
-    "fast-glob": "3.3.3",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "6.0.3",
-    "vite": "8.4.5",
-    "vite-plugin-dts": "5.1.2",
-    "vue-router": "5.7.6",
-    "vue-tsc": "3.4.3"
+    "@vitejs/plugin-vue": "^6.1.2",
+    "ajv": "^8.20.0",
+    "fast-glob": "^3.3.3",
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vite-plugin-dts": "^5.1.2",
+    "vue-router": "^5.7.6",
+    "vue-tsc": "^3.4.3"
   },
   "peerDependencies": {
     "intlayer": "workspace:*",

@@ -77,17 +77,17 @@
   "dependencies": {
     "@intlayer/config": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "magic-string": "1.5.2"
+    "magic-string": "1.5.3"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.6",
-    "svelte": "5.63.0",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2"
+    "rimraf": "^6.1.6",
+    "svelte": "^5.63.0",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "svelte": ">=5.0.0"

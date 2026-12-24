@@ -142,7 +142,7 @@
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@babel/core": "^8.1.9",
+    "@babel/core": "8.1.9",
     "@babel/plugin-syntax-import-attributes": "7.29.7",
     "@babel/preset-env": "8.1.5",
     "@intlayer/babel": "workspace:*",
@@ -156,20 +156,20 @@
     "defu": "6.1.7"
   },
   "devDependencies": {
-    "@angular-devkit/architect": "0.2203.2",
-    "@angular/build": "22.3.2",
-    "@angular/common": "22.3.4",
-    "@angular/core": "22.3.4",
-    "@angular/platform-browser": "22.3.4",
+    "@angular-devkit/architect": "^0.2203.2",
+    "@angular/build": "^22.3.2",
+    "@angular/common": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
     "@types/node": "^26",
-    "@types/webpack": "5.28.5",
+    "@types/webpack": "^5.28.5",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "esbuild": "0.28.2",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2"
+    "esbuild": "^0.28.2",
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "@angular/build": ">=18",

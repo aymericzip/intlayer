@@ -14,22 +14,22 @@
     "start:editor": "intlayer-editor start --with 'next dev'"
   },
   "dependencies": {
-    "fuse.js": "7.5.0",
+    "fuse.js": "^7.5.0",
     "intlayer": "workspace:*",
-    "next": "16.5.3",
+    "next": "^16.5.3",
     "next-intlayer": "workspace:*",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@intlayer/swc": "workspace:*",
-    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "eslint-config-next": "16.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint-config-next": "^16.5.3",
     "intlayer-editor": "workspace:*",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
   }
 }

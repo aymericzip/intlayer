@@ -184,19 +184,19 @@
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
-    "@craco/types": "7.1.0",
-    "@tanstack/react-router": "1.171.0",
-    "@testing-library/react": "16.3.3",
+    "@craco/types": "^7.1.0",
+    "@tanstack/react-router": "^1.172.1",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26",
     "@types/react": ">=16.0.0",
     "@types/react-dom": ">=16.0.0",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "react-router": "8.5.5",
-    "rimraf": "6.1.6",
-    "tsdown": "0.23.11",
-    "typescript": "7.1.2"
+    "react-router": "^8.5.5",
+    "rimraf": "^6.1.6",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
