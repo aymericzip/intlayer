@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "מדריך התחלה עם Intlayer: בינאום (i18n) עבור כל Framework"
 description: גלו כיצד Intlayer פועל. ראו את השלבים ש-Intlayer מבצע באפליקציה שלכם ומה תפקידן של החבילות השונות.
@@ -149,32 +149,20 @@ Intlayer מציע מגוון תכונות המותאמות לצרכים של פ�
 
 ארגנו את התוכן הרב-לשוני שלכם בסמוך לקוד כדי לשמור על עקביות ותחזוקתיות קלה.
 
-- **[מדריך התחלה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)**  
-  למדו את היסודות להגדרת התוכן שלכם ב-Intlayer.
-
-- **[תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)**  
-  הבינו כיצד תרגומים נוצרים, נשמרים ומשמשים באפליקציה שלכם.
-
-- **[ספירה (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)**  
-  נהלו בקלות סטים קבועים או חוזרים של נתונים בשפות שונות (למשל צורות רבים).
-
-- **[תנאי (Condition)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)**  
-  למדו כיצד להשתמש בלוגיקה מותנית ב-Intlayer ליצירת תוכן דינמי.
-
-- **[הטמעה (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)**  
-  גלו כיצד להטמיע ערכים בתוך מחרוזות באמצעות מצייני מיקום (placeholders).
-
-- **[שליפת פונקציה (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/function_fetching.md)**  
-  ראו כיצד לשלוף תוכן באופן דינמי עם לוגיקה מותאמת אישית שתואמת את זרימת העבודה של הפרויקט שלכם.
-
-- **[Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)**  
-  למדו כיצד להשתמש ב-Markdown ב-Intlayer כדי ליצור תוכן עשיר.
-
-- **[הטמעת קבצים (File embeddings)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)**  
-  גלו כיצד להטמיע קבצים חיצוניים ב-Intlayer כדי להשתמש בהם בעורך התוכן.
-
-- **[קינון (Nesting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)**  
-  הבינו כיצד לקנן תוכן ב-Intlayer כדי ליצור מבנים מורכבים.
+- [מדריך התחלה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
+- [תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)
+- [רבים (Plural)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md)
+- [בחירה (Select)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md)
+- [ספירה (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)
+- [תנאי (Condition)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/condition.md)
+- [מגדר (Gender)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)
+- [הטמעה (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)
+- [הטמעת קבצים (File embeddings)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)
+- [קינון (Nesting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/nesting.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/html.md)
+- [שליפת פונקציה (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/function_fetching.md)
+- [אימות סכמה (Schema)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/schema.md)
 
 ### סביבות ואינטגרציות
 

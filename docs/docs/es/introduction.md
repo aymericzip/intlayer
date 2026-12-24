@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Empieza con Intlayer: i18n para cualquier framework"
 description: Descubre cómo funciona Intlayer. Conoce los pasos que utiliza Intlayer en tu aplicación. Descubre qué hacen los diferentes paquetes.
@@ -147,32 +147,20 @@ Intlayer ofrece una variedad de características adaptadas a las necesidades del
 
 Organiza tu contenido multilingüe cerca de tu código para mantener todo consistente y mantenible.
 
-- **[Comenzar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)**  
-  Aprende los conceptos básicos para declarar tu contenido en Intlayer.
-
-- **[Traducción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md)**  
-  Comprende cómo se generan, almacenan y utilizan las traducciones en tu aplicación.
-
-- **[Enumeración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md)**  
-  Administra fácilmente conjuntos de datos repetidos o fijos en varios idiomas.
-
-- **[Condición](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/condition.md)**  
-  Aprende a usar la lógica condicional en Intlayer para crear contenido dinámico.
-
-- **[Inserción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/insertion.md)**  
-  Descubre cómo insertar valores en una cadena de texto utilizando marcadores de posición de inserción.
-
-- **[Recuperación de Funciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/function_fetching.md)**  
-  Observa cómo recuperar contenido dinámicamente con lógica personalizada para que coincida con el flujo de trabajo de tu proyecto.
-
-- **[Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/markdown.md)**  
-  Aprende a usar Markdown en Intlayer para crear contenido enriquecido.
-
-- **[Integraciones de archivos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/file.md)**  
-  Descubre cómo integrar archivos externos en Intlayer para usarlos en el editor de contenido.
-
-- **[Anidamiento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/nesting.md)**  
-  Comprende cómo anidar contenido en Intlayer para crear estructuras complejas.
+- [Comenzar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
+- [Traducción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md)
+- [Plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md)
+- [Selección (Select)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/select.md)
+- [Enumeración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/enumeration.md)
+- [Condición](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/condition.md)
+- [Género](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/gender.md)
+- [Inserción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/insertion.md)
+- [Integraciones de archivos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/file.md)
+- [Anidamiento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/nesting.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/html.md)
+- [Recuperación de Funciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/function_fetching.md)
+- [Validación con esquemas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/schema.md)
 
 ### Entornos e Integraciones
 

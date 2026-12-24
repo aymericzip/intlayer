@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Intlayer 入门：适用于任意框架的 i18n"
 description: 了解 Intlayer 的工作原理。查看 Intlayer 在您的应用程序中使用的步骤。了解不同的包各自的功能。
@@ -149,32 +149,20 @@ Intlayer 提供了多种功能，旨在满足现代 Web 开发的需求。以下
 
 将多语言内容整理到离代码较近的位置，以保持所有内容的一致性和可维护性。
 
-- **[快速入门](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)**  
-  学习在 Intlayer 中声明内容的基础知识。
-
-- **[翻译](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)**  
-  了解在应用程序中如何生成、存储和利用翻译。
-
-- **[枚举](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)**  
-  轻松管理各种语言中重复或固定的数据集。
-
-- **[条件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/condition.md)**  
-  了解如何在 Intlayer 中使用条件逻辑来创建动态内容。
-
-- **[插入](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)**
-  探索如何使用插入占位符将值插入字符串中。
-
-- **[函数获取](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/function_fetching.md)**  
-  查看如何使用自定义逻辑动态获取内容，以符合您的项目工作流。
-
-- **[Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)**  
-  了解如何在 Intlayer 中使用 Markdown 来创建富文本内容。
-
-- **[文件嵌入](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md)**  
-  发现如何在 Intlayer 中嵌入外部文件，以便在内容编辑器中使用。
-
-- **[嵌套](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/nesting.md)**  
-  了解如何在 Intlayer 中嵌套内容以创建复杂的结构。
+- [快速入门](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
+- [翻译](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)
+- [复数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)
+- [选择 (Select)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)
+- [枚举](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)
+- [条件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/condition.md)
+- [性别](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md)
+- [插入](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)
+- [文件嵌入](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md)
+- [嵌套](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/nesting.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/html.md)
+- [函数获取](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/function_fetching.md)
+- [Schema 校验](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/schema.md)
 
 ### 环境与集成
 

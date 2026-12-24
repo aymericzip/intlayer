@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Get Started with Intlayer: i18n for Any Framework"
 description: Discover how Intlayer works. See the steps used by Intlayer in your application. See what the different packages do.
@@ -149,32 +149,20 @@ Intlayer offers a variety of features tailored to meet the needs of modern web d
 
 Organise your multilingual content close to your code to keep everything consistent and maintainable.
 
-- **[Get Started](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)**  
-  Learn the basics of declaring your content in Intlayer.
-
-- **[Translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/translation.md)**  
-  Understand how translations are generated, stored, and utilised in your application.
-
-- **[Enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/enumeration.md)**  
-  Easily manage repeated or fixed sets of data across various languages.
-
-- **[Condition](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/condition.md)**  
-  Learn how to use conditional logic in Intlayer to create dynamic content.
-
-- **[Insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/insertion.md)**
-  Discover how to insert values into a string using insertion placeholders.
-
-- **[Function Fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/function_fetching.md)**  
-  See how to dynamically fetch content with custom logic to match your project’s workflow.
-
-- **[Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/markdown.md)**  
-  Learn how to use Markdown in Intlayer to create rich content.
-
-- **[File embeddings](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/file.md)**  
-  Discover how to embed external files into Intlayer to use them in the content editor.
-
-- **[Nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/nesting.md)**  
-  Understand how to nest content in Intlayer to create complex structures.
+- [Get Started](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)
+- [Translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/translation.md)
+- [Plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/plurial.md)
+- [Select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/select.md)
+- [Enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/enumeration.md)
+- [Condition](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/condition.md)
+- [Gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/gender.md)
+- [Insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/insertion.md)
+- [File embeddings](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/file.md)
+- [Nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/nesting.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/html.md)
+- [Function Fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/function_fetching.md)
+- [Schema validation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/schema.md)
 
 ### Environments & Integrations
 

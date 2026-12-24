@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Начало работы с Intlayer: i18n для любого фреймворка"
 description: Узнайте, как работает Intlayer. Ознакомьтесь с этапами, которые использует Intlayer в вашем приложении. Узнайте, для чего предназначены различные пакеты.
@@ -149,32 +149,20 @@ Intlayer предлагает множество функций, адаптир�
 
 Организуйте свой многоязычный контент рядом с кодом, чтобы все было согласованно и удобно для обслуживания.
 
-- **[Начало работы](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)**  
-  Изучите основы объявления вашего контента в Intlayer.
-
-- **[Перевод (Translation)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md)**  
-  Поймите, как переводы генерируются, хранятся и используются в вашем приложении.
-
-- **[Перечисление (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md)**  
-  Легко управляйте повторяющимися или фиксированными наборами данных на разных языках.
-
-- **[Условие (Condition)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/condition.md)**  
-  Узнайте, как использовать условную логику в Intlayer для создания динамического контента.
-
-- **[Вставка (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md)**  
-  Узнайте, как вставлять значения в строку с помощью плейсхолдеров (маркеров вставки).
-
-- **[Получение с помощью функций (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/function_fetching.md)**  
-  Посмотрите, как динамически получать контент с помощью пользовательской логики, чтобы соответствовать рабочему процессу вашего проекта.
-
-- **[Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/markdown.md)**  
-  Узнайте, как использовать Markdown в Intlayer для создания богатого контента.
-
-- **[Встраивание файлов (File embeddings)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/file.md)**  
-  Узнайте, как встраивать внешние файлы в Intlayer для их использования в редакторе контента.
-
-- **[Вложенность (Nesting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/nesting.md)**  
-  Поймите, как вкладывать контент в Intlayer для создания сложных структур.
+- [Начало работы](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
+- [Перевод (Translation)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md)
+- [Множественное число (Plural)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/plurial.md)
+- [Выбор (Select)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md)
+- [Перечисление (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md)
+- [Условие (Condition)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/condition.md)
+- [Пол (Gender)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md)
+- [Вставка (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md)
+- [Встраивание файлов (File embeddings)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/file.md)
+- [Вложенность (Nesting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/nesting.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/html.md)
+- [Получение с помощью функций (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/function_fetching.md)
+- [Валидация по схеме (Schema)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/schema.md)
 
 ### Окружения и интеграции
 

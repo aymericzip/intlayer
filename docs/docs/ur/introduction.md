@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 10
 title: تعارف
 description: دریافت کریں کہ Intlayer کیسے کام کرتا ہے۔ وہ اقدامات دیکھیں جو Intlayer آپ کی ایپلیکیشن میں استعمال کرتا ہے۔ جانیں कि مختلف پیکجز کیا کرتے ہیں۔
@@ -149,32 +149,20 @@ Intlayer جدید ویب ڈیولپمنٹ کی ضروریات کو پورا کر
 
 اپنے کثیر لسانی مواد کو اپنے کوڈ کے قریب منظم کریں تاکہ ہر چیز مطابقت پذیر اور قابل انتظام رہے۔
 
-- **[شروعات کریں (Get Started)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/content_file.md)**  
-  Intlayer میں اپنا مواد ڈیکلیئر کرنے کی بنیادی باتیں سیکھیں۔
-
-- **[ترجمہ (Translation)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/translation.md)**  
-  سمجھیں کہ آپ کی ایپلیکیشن میں ترجمے کیسے بنائے، محفوظ کیے اور استعمال کیے جاتے ہیں۔
-
-- **[شماریات (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/enumeration.md)**  
-  مختلف زبانوں میں دہرائے گئے یا مقررہ ڈیٹا سیٹس کو آسانی سے منظم کریں۔
-
-- **[شرط (Condition)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/condition.md)**  
-  متحرک مواد بنانے کے لیے Intlayer میں مشروط منطق کا استعمال سیکھیں۔
-
-- **[اندراج (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/insertion.md)**  
-  اندراج پلیس ہولڈرز کا استعمال کرتے ہوئے سٹرنگ میں اقدار شامل کرنے کا طریقہ دریافت کریں۔
-
-- **[فنکشن لانا (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/function_fetching.md)**  
-  دیکھیں کہ آپ کے پروجیکٹ کے ورک فلو سے ملنے کے لیے حسب ضرورت منطق کے ساتھ متحرک طور پر مواد کیسے لایا جائے۔
-
-- **[مارک ڈاؤن (Markdown)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/markdown.md)**  
-  بھرپور مواد بنانے کے لیے Intlayer میں مارک ڈاؤن کا استعمال سیکھیں۔
-
-- **[فائل ایمبیڈنگ (File embeddings)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/file.md)**  
-  کنٹینٹ ایڈیٹر میں استعمال کرنے کے لیے Intlayer میں بیرونی فائلوں کو ایمبیڈ کرنے کا طریقہ دریافت کریں۔
-
-- **[نیسٹنگ (Nesting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/nesting.md)**  
-  پیچیدہ ڈھانچے بنانے کے لیے Intlayer میں مواد کو نیسٹ کرنا سمجھیں۔
+- [شروعات کریں (Get Started)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/content_file.md)
+- [ترجمہ (Translation)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/translation.md)
+- [جمع (Plural)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/plurial.md)
+- [انتخاب (Select)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/select.md)
+- [شماریات (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/enumeration.md)
+- [شرط (Condition)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/condition.md)
+- [جنس (Gender)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/gender.md)
+- [اندراج (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/insertion.md)
+- [فائل ایمبیڈنگ (File embeddings)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/file.md)
+- [نیسٹنگ (Nesting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/nesting.md)
+- [مارک ڈاؤن (Markdown)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/html.md)
+- [فنکشن لانا (Function Fetching)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/function_fetching.md)
+- [اسکیما کی توثیق (Schema)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/dictionary/schema.md)
 
 ### ماحولیات اور انضمام (Environments & Integrations)
 

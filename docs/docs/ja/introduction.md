@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Intlayer を始める：あらゆるフレームワークの i18n"
 description: Intlayerの仕組みを学びましょう。アプリケーションでIntlayerが使用するステップを確認します。異なるパッケージが何を行うかを発見します。
@@ -149,32 +149,20 @@ Intlayerは、最新のWeb開発のニーズに合わせたさまざまな機能
 
 コードの近くに多言語コンテンツを整理し、すべてを一貫性があり保守可能に保ちます。
 
-- **[始め方](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)**  
-  Intlayerでコンテンツを宣言するための基本を学びます。
-
-- **[翻訳](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)**  
-  翻訳がアプリケーションでどのように生成、保存、利用されるかを理解します。
-
-- **[列挙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md)**  
-  さまざまな言語で繰り返しまたは固定されたデータセットを簡単に管理します。
-
-- **[条件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/condition.md)**  
-  Intlayerで条件論理を使用してダイナミックコンテンツを作成する方法を学びます。
-
-- **[挿入](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)**
-  挿入プレースホルダーを使用して文字列に値を挿入する方法を発見します。
-
-- **[関数フェッチ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/function_fetching.md)**  
-  プロジェクトのワークフローに合わせて、カスタムロジックで動的にコンテンツをフェッチする方法を確認します。
-
-- **[Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)**  
-  IntlayerでMarkdownを使用してリッチコンテンツを作成する方法を学びます。
-
-- **[ファイル埋め込み](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/file.md)**  
-  コンテンツエディターで使用するために、Intlayerに外部ファイルを埋め込む方法を発見します。
-
-- **[ネスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/nesting.md)**  
-  Intlayerでコンテンツをネストして複雑な構造を作成する方法を理解します。
+- [始め方](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
+- [翻訳](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)
+- [複数形](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)
+- [選択 (Select)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md)
+- [列挙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md)
+- [条件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/condition.md)
+- [性別](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md)
+- [挿入](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)
+- [ファイル埋め込み](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/file.md)
+- [ネスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/nesting.md)
+- [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)
+- [HTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/html.md)
+- [関数フェッチ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/function_fetching.md)
+- [スキーマ検証](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/schema.md)
 
 ### 環境と統合
 
