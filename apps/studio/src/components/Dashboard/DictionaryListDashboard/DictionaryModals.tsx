@@ -1,6 +1,7 @@
 import { Modal } from '@intlayer/design-system/modal';
 import { type FC, lazy, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { DictionaryListKind } from './dictionaryFilterType';
 import type { useDictionaryDashboard } from './useDictionaryDashboard';
 
 const DictionaryCreationForm = lazy(() =>
@@ -31,6 +32,13 @@ const MergeDictionariesModal = lazy(() =>
   }))
 );
 
+/** Type of the dictionaries created from each list. */
+const CREATED_QUALIFIER_TYPE = {
+  dictionary: 'none',
+  collection: 'item',
+  variant: 'variant',
+} as const satisfies Record<DictionaryListKind, string>;
+
 type DictionaryModalsProps = {
   dashboard: ReturnType<typeof useDictionaryDashboard>;
 };
@@ -49,6 +57,9 @@ export const DictionaryModals: FC<DictionaryModalsProps> = ({ dashboard }) => {
       >
         <Suspense>
           <DictionaryCreationForm
+            qualifierType={
+              dashboard.kind && CREATED_QUALIFIER_TYPE[dashboard.kind]
+            }
             onDictionaryCreated={() => {
               state.setIsCreationModalOpen(false);
               actions.refetch();

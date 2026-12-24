@@ -1,18 +1,17 @@
 'use client';
 
-import { useAddDictionary, useGetProjects } from '@api/index';
+import { useAddDictionary } from '@api/index';
 import { useSession } from '@api/useAuth';
 import {
   Form,
   FormButton,
   FormInput,
-  FormMultiSelect,
   FormSelect,
   useForm,
   useWatch,
 } from '@components/Form';
 import { ModalActions } from '@components/Modal';
-import { MultiSelect, Select } from '@components/Select';
+import { Select } from '@components/Select';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
 import { AnimatePresence, m } from 'framer-motion';
 import type { FC } from 'react';
@@ -26,17 +25,18 @@ import {
 
 type DictionaryCreationFormProps = {
   onDictionaryCreated?: () => void;
+  /** Type of the created dictionary. When omitted, the user picks it. */
+  qualifierType?: QualifierType;
 };
 
 /** Rendered inside `<Form>` so `useWatch` reads its context. */
 const DictionaryCreationFormFields: FC<{
   isPending: boolean;
-  projectsData: ReturnType<typeof useGetProjects>['data'];
-}> = ({ isPending, projectsData }) => {
+  hasTypeSelect: boolean;
+}> = ({ isPending, hasTypeSelect }) => {
   const {
     keyInput,
     createDictionaryButton,
-    projectInput,
     qualifierTypeSelect,
     itemInput,
     variantInput,
@@ -55,45 +55,24 @@ const DictionaryCreationFormFields: FC<{
         isRequired
       />
 
-      <FormMultiSelect name="projectIds" label={projectInput.label.value}>
-        <MultiSelect.Trigger
-          getBadgeValue={(value) =>
-            projectsData?.data?.find((project) => String(project.id) === value)
-              ?.name ?? value
-          }
+      {hasTypeSelect && (
+        <FormSelect
+          name="qualifierType"
+          label={qualifierTypeSelect.label.value}
+          description={qualifierTypeSelect.description.value}
         >
-          <MultiSelect.Input placeholder={projectInput.placeholder.value} />
-        </MultiSelect.Trigger>
-        <MultiSelect.Content>
-          <MultiSelect.List>
-            {projectsData?.data?.map((project) => (
-              <MultiSelect.Item
-                key={String(project.id)}
-                value={String(project.id)}
-              >
-                {project.name}
-              </MultiSelect.Item>
+          <Select.Trigger>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Content>
+            {QUALIFIER_TYPES.map((type) => (
+              <Select.Item key={type} value={type}>
+                {qualifierTypeSelect[type]}
+              </Select.Item>
             ))}
-          </MultiSelect.List>
-        </MultiSelect.Content>
-      </FormMultiSelect>
-
-      <FormSelect
-        name="qualifierType"
-        label={qualifierTypeSelect.label.value}
-        description={qualifierTypeSelect.description.value}
-      >
-        <Select.Trigger>
-          <Select.Value />
-        </Select.Trigger>
-        <Select.Content>
-          {QUALIFIER_TYPES.map((type) => (
-            <Select.Item key={type} value={type}>
-              {qualifierTypeSelect[type]}
-            </Select.Item>
-          ))}
-        </Select.Content>
-      </FormSelect>
+          </Select.Content>
+        </FormSelect>
+      )}
 
       <AnimatePresence mode="wait">
         {qualifierType === 'item' && (
@@ -111,6 +90,7 @@ const DictionaryCreationFormFields: FC<{
               label={itemInput.label.value}
               placeholder={itemInput.placeholder.value}
               description={itemInput.description.value}
+              isRequired
             />
           </m.div>
         )}
@@ -130,6 +110,7 @@ const DictionaryCreationFormFields: FC<{
               label={variantInput.label.value}
               placeholder={variantInput.placeholder.value}
               description={variantInput.description.value}
+              isRequired
             />
           </m.div>
         )}
@@ -151,33 +132,34 @@ const DictionaryCreationFormFields: FC<{
 
 export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
   onDictionaryCreated,
+  qualifierType,
 }) => {
   const { session } = useSession();
   const { project } = session ?? {};
   const { mutate: addDictionary, isPending } = useAddDictionary();
-  const { data: projectsData } = useGetProjects();
-  const DictionarySchema = useDictionarySchema(String(project?.id));
+  const DictionarySchema = useDictionarySchema();
   const form = useForm(DictionarySchema, {
     defaultValues: {
-      projectIds: [project?.id],
-      qualifierType: 'none',
+      qualifierType: qualifierType ?? 'none',
     },
   });
 
   const onSubmitSuccess = (data: DictionaryFormData) => {
     const qualifiers: Record<string, unknown> = {};
     const itemId = data.item?.trim();
+    const variant = data.variant?.trim();
     if (data.qualifierType === 'item' && itemId) {
       qualifiers.item = parseItemId(itemId);
-    } else if (data.qualifierType === 'variant' && data.variant) {
-      qualifiers.variant = data.variant;
+    } else if (data.qualifierType === 'variant' && variant) {
+      qualifiers.variant = variant;
     }
 
     addDictionary(
       {
         dictionary: {
           key: data.key,
-          projectIds: data.projectIds,
+          // Other projects can be linked later, from the dictionary page
+          projectIds: project?.id ? [String(project.id)] : [],
           ...qualifiers,
         },
       },
@@ -192,14 +174,14 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
   return (
     <Form
       toolName="createDictionary"
-      toolDescription="Fill the form creating a content dictionary. The user picks the projects and the dictionary type, then creates it."
+      toolDescription="Fill the form creating a content dictionary. The user reviews it, then creates it in the current project."
       onSubmitSuccess={onSubmitSuccess}
       className="m-auto w-full max-w-100"
       form={form}
     >
       <DictionaryCreationFormFields
         isPending={isPending}
-        projectsData={projectsData}
+        hasTypeSelect={!qualifierType}
       />
     </Form>
   );
