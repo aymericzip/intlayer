@@ -9,8 +9,8 @@ type LayersCanvasProps = {
 };
 
 /**
- * Decorative 3D logo behind the story. The flat logo stands in until three.js
- * is loaded, and stays when WebGL is unavailable.
+ * Decorative 3D logo behind the story. The flat logo stands in until the scene
+ * is loaded, and stays when the canvas is unavailable.
  */
 export const LayersCanvas: FC<LayersCanvasProps> = ({ storyRef }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);

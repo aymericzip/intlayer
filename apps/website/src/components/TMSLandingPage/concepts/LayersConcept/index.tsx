@@ -48,7 +48,7 @@ const StoryStep: FC<StoryStepProps> = ({ title, description, children }) => (
   </section>
 );
 
-/** TMS concept A: the logo opens into one layer per language, in three.js. */
+/** TMS concept A: the logo opens into one layer per language. */
 export const LayersConcept: FC = () => {
   const storyRef = useRef<HTMLDivElement>(null);
   const { layers } = useIntlayer('tms-concepts');
