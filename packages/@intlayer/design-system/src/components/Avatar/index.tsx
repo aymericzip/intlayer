@@ -1,7 +1,7 @@
 import { cn } from '@utils/cn';
 import { User } from 'lucide-react';
 import type { ComponentProps, FC, HTMLAttributes } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Loader } from '../Loader';
 
 /**
@@ -109,7 +109,9 @@ export const Avatar: FC<AvatarProps> = ({
   hoverable = false,
   ...props
 }) => {
-  const isImageDefined = Boolean(src);
+  // Compared to `src`: a new image is tried again
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const isImageDefined = Boolean(src) && src !== failedSrc;
   const isNameDefined = Boolean((fullname ?? '').length > 0);
   const capitals = fullname ? getCapitals(fullname) : undefined;
 
@@ -201,6 +203,7 @@ export const Avatar: FC<AvatarProps> = ({
               height={59}
               loading="lazy"
               draggable={false}
+              onError={() => setFailedSrc(src)}
             />
           )}
 
