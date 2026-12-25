@@ -5,27 +5,40 @@ import { getConfigurationOptions } from '../utils/getConfiguration';
 import { prefix } from '../utils/logFunctions';
 import { showFillResult } from '../utils/showFillResult';
 import type { IntlayerTreeNode } from './dictionaryExplorer';
+import { withExplorerProgress } from './withExplorerProgress';
 
-/** Fill the content declaration file of a tree file node. */
+/** Content declaration files of a tree node, relative to its project. */
+const getNodeFilePaths = (node: IntlayerTreeNode | undefined): string[] => {
+  if (node?.type === 'dictionary') return node.filePaths;
+  if (node?.type === 'file') return [node.filePath];
+
+  return [];
+};
+
+/** Fill the content declaration files of a tree dictionary or file node. */
 export const fillDictionary = async (node?: IntlayerTreeNode) => {
-  if (node?.type !== 'file') {
+  const filePaths = getNodeFilePaths(node);
+
+  if (!node || filePaths.length === 0) {
     window.showWarningMessage(
-      `${prefix}Fill is only available for unmerged dictionary files.`
+      `${prefix}Fill is only available for dictionaries with a content file.`
     );
     return;
   }
 
-  const { projectDir, filePath } = node;
-
   try {
-    window.showInformationMessage(`${prefix}Filling ${filePath}…`);
+    const fillResult = await withExplorerProgress(async () =>
+      fill({
+        configOptions: await getConfigurationOptions(node.projectDir),
+        file: filePaths,
+      })
+    );
 
-    const fillResult = await fill({
-      configOptions: await getConfigurationOptions(projectDir),
-      file: filePath,
-    });
-
-    await showFillResult(fillResult, 'Fill', filePath);
+    await showFillResult(
+      fillResult,
+      'Fill',
+      node.type === 'dictionary' ? node.key : filePaths.join(', ')
+    );
   } catch (error) {
     await window.showErrorMessage(
       `${prefix}Fill failed: ${extractErrorMessage(error)}`

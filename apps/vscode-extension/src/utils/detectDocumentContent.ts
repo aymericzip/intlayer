@@ -13,6 +13,9 @@ import { findProjectRoot } from './findProjectRoot';
 import { getCachedConfig, isContentDeclarationFile } from './intlayerCache';
 import { isDocumentInCodeDir } from './isDocumentInCodeDir';
 
+/** A source file, open in an editor or read from disk. */
+type SourceDocument = Pick<TextDocument, 'uri' | 'getText'>;
+
 /** JSX components, read by the Babel extractor itself. */
 const JSX_EXTENSIONS = new Set(['.tsx', '.jsx']);
 
@@ -38,7 +41,7 @@ export const EXTRACTABLE_EXTENSIONS = new Set([
  * `content.exclude`.
  */
 export const detectDocumentContent = async (
-  document: TextDocument
+  document: SourceDocument
 ): Promise<ExtractableContent[]> => {
   const filePath = document.uri.fsPath;
   const extension = extname(filePath).toLowerCase();
@@ -78,7 +81,7 @@ export const detectDocumentContent = async (
  * (`saveComponents: false`) leaves the strings it extracted in the source.
  */
 export const detectUnextractedContent = async (
-  document: TextDocument
+  document: SourceDocument
 ): Promise<ExtractableContent[]> => {
   const detectedContent = await detectDocumentContent(document);
   const projectDir = findProjectRoot(dirname(document.uri.fsPath));

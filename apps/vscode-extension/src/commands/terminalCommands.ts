@@ -114,6 +114,94 @@ export const initGitHubActionsCommand = createTerminalCommand({
   forwardEnvironment: false,
 });
 
+/** `intlayer init packages`: install the missing Intlayer packages. */
+export const initPackagesCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project whose packages to install',
+  terminalName: 'Intlayer init packages',
+  args: ['init', 'packages'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init ai`: pick the AI provider and model, and store its key. */
+export const initAICommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to set up AI translation in',
+  terminalName: 'Intlayer init ai',
+  args: ['init', 'ai'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init prettier`: add the Intlayer Prettier plugin. */
+export const initPrettierCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to set up Prettier in',
+  terminalName: 'Intlayer init prettier',
+  args: ['init', 'prettier'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init studio`: log in and store the credentials in `.env`. */
+export const initStudioCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to connect to Studio',
+  terminalName: 'Intlayer init studio',
+  args: ['init', 'studio'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init repository`: connect the git repository to its Studio project. */
+export const initRepositoryCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project whose repository to connect',
+  terminalName: 'Intlayer init repository',
+  args: ['init', 'repository'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init editor`: install and enable the visual editor. */
+export const initEditorCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to set up the visual editor in',
+  terminalName: 'Intlayer init editor',
+  args: ['init', 'editor'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init analytics`: install `@intlayer/analytics`. */
+export const initAnalyticsCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to set up analytics in',
+  terminalName: 'Intlayer init analytics',
+  args: ['init', 'analytics'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init database`: install `@intlayer/db`. */
+export const initDatabaseCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to set up the database in',
+  terminalName: 'Intlayer init database',
+  args: ['init', 'database'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init infra`: set up a self-hosted Intlayer. */
+export const initInfraCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to run the setup from',
+  terminalName: 'Intlayer init infra',
+  args: ['init', 'infra'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init extension`: install the Chrome or Firefox extension. */
+export const initBrowserExtensionCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to run the setup from',
+  terminalName: 'Intlayer init extension',
+  args: ['init', 'extension'],
+  forwardEnvironment: false,
+});
+
+/** `intlayer init vscode-extension`: recommend this extension in `.vscode`. */
+export const initVSCodeExtensionCommand = createTerminalCommand({
+  placeHolder: 'Select the Intlayer project to recommend the extension in',
+  terminalName: 'Intlayer init vscode-extension',
+  args: ['init', 'vscode-extension'],
+  forwardEnvironment: false,
+});
+
 /** `intlayer scan <url>`: audit the page size and i18n / SEO of a website. */
 export const scanCommand = async (source?: CommandSource): Promise<void> => {
   const projectDir = await resolveProjectDirOrPick(

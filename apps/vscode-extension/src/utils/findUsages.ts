@@ -43,7 +43,7 @@ export interface UsageLocation {
  * Script content of a source file, Angular component templates (inline or
  * `templateUrl`) rewritten into expressions the analyzer can trace.
  */
-const extractScriptContentWithAngularTemplate = async (
+export const extractScriptContentWithAngularTemplate = async (
   text: string,
   fileUri: Uri
 ): Promise<string> => {

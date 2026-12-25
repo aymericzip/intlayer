@@ -16,7 +16,7 @@ import {
  * `document`, i.e. whose `componentFilePath` is this document.
  */
 export const getDocumentCompilerTextFields = async (
-  document: TextDocument,
+  document: Pick<TextDocument, 'uri'>,
   projectDir: string
 ): Promise<CompilerTextField[]> => {
   const configuration = await getCachedConfig(projectDir);

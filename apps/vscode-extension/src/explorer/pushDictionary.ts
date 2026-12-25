@@ -5,6 +5,7 @@ import { pushCommand } from '../commands/pushCommand';
 import { getConfigurationOptions } from '../utils/getConfiguration';
 import { prefix } from '../utils/logFunctions';
 import type { IntlayerTreeNode } from './dictionaryExplorer';
+import { withExplorerProgress } from './withExplorerProgress';
 
 /** Push a tree dictionary (or project) node to the CMS. */
 export const pushDictionary = async (node?: IntlayerTreeNode) => {
@@ -24,13 +25,12 @@ export const pushDictionary = async (node?: IntlayerTreeNode) => {
   const { projectDir, key } = node;
 
   try {
-    // Not awaited: it resolves only once the notification is closed
-    window.showInformationMessage(`${prefix}Pushing ${key}…`);
-
-    await push({
-      configOptions: await getConfigurationOptions(projectDir),
-      dictionaries: [key],
-    });
+    await withExplorerProgress(async () =>
+      push({
+        configOptions: await getConfigurationOptions(projectDir),
+        dictionaries: [key],
+      })
+    );
 
     await window.showInformationMessage(`${prefix}Pushed ${key}`);
   } catch (error) {

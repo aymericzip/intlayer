@@ -1,6 +1,6 @@
 import { installMCP, type MCPTransport } from '@intlayer/engine/cli';
 import { ProgressLocation, window } from 'vscode';
-import { findProjectRoot } from '../utils/findProjectRoot';
+import { resolveProjectDirOrPick } from '../utils/findProjectRoot';
 import { formatResult } from '../utils/formatResult';
 import {
   getPlatformQuickPickItems,
@@ -22,12 +22,11 @@ const TRANSPORT_QUICK_PICK_ITEMS: QuickPickItemWithValue<MCPTransport>[] = [
 ];
 
 export const initMCP = async () => {
-  const projectDir = findProjectRoot();
+  const projectDir = await resolveProjectDirOrPick(
+    'Select the Intlayer project to set up MCP in'
+  );
 
-  if (!projectDir) {
-    await window.showErrorMessage('Could not find project root.');
-    return;
-  }
+  if (!projectDir) return;
 
   const selectedPlatform = await window.showQuickPick(
     getPlatformQuickPickItems(),

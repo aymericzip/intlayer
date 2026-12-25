@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 6
 title: Official VS Code Extension
 description: Learn how to use the Intlayer extension in VS Code to enhance your development workflow. Quickly navigate between localized content and manage your dictionaries efficiently.
@@ -17,6 +17,9 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Show missing translations in the Intlayer tab, and search by text"
   - version: 10.0.0
     date: 2026-12-23
     changes: "Warn when the installed Intlayer version is not compatible with the extension"
@@ -77,7 +80,7 @@ Extension link: [https://marketplace.visualstudio.com/items?itemName=Intlayer.in
 
 ![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **Intlayer Tab (Activity Bar)** – Browse and search dictionaries from a dedicated side tab with toolbar and context actions (Build, Pull, Push, Fill, Refresh, Test, Create File).
+- **Intlayer Tab (Activity Bar)** – See which dictionaries miss translations, fill them, and search your content by key or by text from a dedicated side tab.
 
 ## Usage
 
@@ -97,9 +100,15 @@ Extension link: [https://marketplace.visualstudio.com/items?itemName=Intlayer.in
 
 Use the side tab to browse and manage dictionaries:
 
-- Open the Intlayer icon in the Activity Bar.
-- In **Search**, type to filter dictionaries and entries in real time.
-- In **Dictionaries**, browse environments, dictionaries, and files. Use the toolbar for Build, Pull, Push, Fill, Refresh, Test, and Create Dictionary File. Right‑click for context actions (Pull/Push on dictionaries, Fill on files). The current editor file auto‑reveals in the tree when applicable.
+- Open the Intlayer icon in the Activity Bar. Its badge counts the dictionaries with missing translations.
+- **Actions** starts with your Studio account: click it to log in, open Studio or log out. Below, it runs every Intlayer command: content (Fill, Review, Test, Build, Extract), Studio (Pull, Push), tools, and setup (AI provider, MCP server, agent skills, language server, lint rules, CI…).
+- **Active File** lists the dictionaries used or declared by the open file, with the text of each field. Click a field to open its declaration. When the file holds hard-coded texts, extract them from there.
+- **Missing Translations** lists the incomplete dictionaries and the locales they lack. A missing locale is a warning, or an error when it is one of your `requiredLocales`.
+- **All Dictionaries** lists every dictionary with its state. Hover a row to preview its translations, and click it to open the content file. The content file open in the editor is selected.
+- **Not Extracted** lists the components whose texts are still hard-coded. Unfold it to scan the project, then extract a component from its row.
+- **Unused Content** lists the dictionaries your code never uses. Unfold it to scan the project.
+- Use the magnifying glass of **All Dictionaries** (**Intlayer: Search Dictionaries**) to find a dictionary by key, or a field by the text your app displays.
+- Use the wand of a row to fill its missing translations. Right-click a row to pull or push it.
 
 ### Accessing the commands
 

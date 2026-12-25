@@ -158,6 +158,11 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "intlayer.searchDictionaries",
+        "title": "Intlayer: Search Dictionaries",
+        "icon": "$(search)"
+      },
+      {
         "command": "intlayer.refreshDictionaries",
         "title": "Intlayer: Refresh Dictionaries",
         "icon": "$(refresh)"
@@ -185,6 +190,22 @@
       {
         "command": "intlayer.extract",
         "title": "Intlayer: Extract Content to Dictionary",
+        "icon": {
+          "light": "extract-icon-light.svg",
+          "dark": "extract-icon-dark.svg"
+        }
+      },
+      {
+        "command": "intlayer.extractActiveFile",
+        "title": "Intlayer: Extract Active File",
+        "icon": {
+          "light": "extract-icon-light.svg",
+          "dark": "extract-icon-dark.svg"
+        }
+      },
+      {
+        "command": "intlayer.extractComponent",
+        "title": "Intlayer: Extract Component",
         "icon": {
           "light": "extract-icon-light.svg",
           "dark": "extract-icon-dark.svg"
@@ -282,6 +303,11 @@
         "icon": "$(gear)"
       },
       {
+        "command": "intlayer.account",
+        "title": "Intlayer: Studio Account",
+        "icon": "$(account)"
+      },
+      {
         "command": "intlayer.login",
         "title": "Intlayer: Login",
         "icon": "$(account)"
@@ -355,6 +381,61 @@
         "icon": "$(gear)"
       },
       {
+        "command": "intlayer.initPackages",
+        "title": "Intlayer: Install Packages",
+        "icon": "$(package)"
+      },
+      {
+        "command": "intlayer.initAI",
+        "title": "Intlayer: Setup AI Provider",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "intlayer.initPrettier",
+        "title": "Intlayer: Setup Prettier Plugin",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "intlayer.initStudio",
+        "title": "Intlayer: Setup Studio",
+        "icon": "$(cloud)"
+      },
+      {
+        "command": "intlayer.initRepository",
+        "title": "Intlayer: Connect Git Repository",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "intlayer.initEditor",
+        "title": "Intlayer: Setup Visual Editor",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "intlayer.initAnalytics",
+        "title": "Intlayer: Setup Analytics",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "intlayer.initDatabase",
+        "title": "Intlayer: Setup Database",
+        "icon": "$(database)"
+      },
+      {
+        "command": "intlayer.initInfra",
+        "title": "Intlayer: Setup Self-Hosted Infrastructure",
+        "icon": "$(server)"
+      },
+      {
+        "command": "intlayer.initBrowserExtension",
+        "title": "Intlayer: Setup Browser Extension",
+        "icon": "$(browser)"
+      },
+      {
+        "command": "intlayer.initVSCodeExtension",
+        "title": "Intlayer: Recommend VS Code Extension",
+        "icon": "$(extensions)"
+      },
+      {
         "command": "intlayer.initProject",
         "title": "Intlayer: Initialize Project",
         "icon": "$(rocket)"
@@ -365,6 +446,10 @@
         {
           "command": "intlayer.renameDictionaryKey",
           "when": "intlayer.onDictionaryKey"
+        },
+        {
+          "command": "intlayer.extractComponent",
+          "when": "false"
         }
       ],
       "editor/context": [
@@ -408,104 +493,171 @@
       ],
       "view/title": [
         {
+          "command": "intlayer.account",
+          "when": "view == intlayer.actions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "intlayer.searchDictionaries",
+          "when": "view == intlayer.dictionaries",
+          "group": "navigation@1"
+        },
+        {
+          "command": "extension.fillDictionaries",
+          "when": "view == intlayer.missingTranslations",
+          "group": "navigation@1"
+        },
+        {
           "command": "intlayer.refreshDictionaries",
-          "when": "view == intlayer.searchBar",
-          "group": "navigation@0"
+          "when": "view =~ /^intlayer\\.(missingTranslations|dictionaries|notExtracted|unusedContent)$/",
+          "group": "navigation@3"
         },
         {
-          "command": "intlayer.initSkills",
-          "when": "view == intlayer.dictionaries",
-          "group": "navigation@99"
+          "command": "intlayer.extractActiveFile",
+          "when": "view == intlayer.activeFile && intlayer.activeFileExtractable",
+          "group": "navigation@1"
         },
         {
-          "command": "intlayer.initMCP",
-          "when": "view == intlayer.dictionaries",
-          "group": "navigation@98"
+          "command": "intlayer.extract",
+          "when": "view == intlayer.notExtracted",
+          "group": "navigation@1"
         }
       ],
       "view/item/context": [
         {
           "command": "intlayer.fillDictionary",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.file",
+          "when": "viewItem == intlayer.dictionary.incomplete",
+          "group": "inline@1"
+        },
+        {
+          "command": "intlayer.fillDictionary",
+          "when": "viewItem == intlayer.file",
+          "group": "inline@1"
+        },
+        {
+          "command": "intlayer.fillDictionary",
+          "when": "viewItem =~ /^intlayer\\.dictionary\\.(incomplete|complete)$/",
+          "group": "1_dictionary@1"
+        },
+        {
+          "command": "intlayer.pullDictionary",
+          "when": "viewItem =~ /^intlayer\\.dictionary\\./",
+          "group": "2_sync@1"
+        },
+        {
+          "command": "intlayer.pushDictionary",
+          "when": "viewItem =~ /^intlayer\\.dictionary\\.(incomplete|complete)$/",
+          "group": "2_sync@2"
+        },
+        {
+          "command": "extension.fillDictionaries",
+          "when": "viewItem == intlayer.environment",
           "group": "inline@1"
         },
         {
           "command": "extension.buildDictionaries",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "inline@1"
+          "when": "viewItem == intlayer.environment",
+          "group": "inline@2"
         },
         {
           "command": "extension.fillDictionaries",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "inline@2"
+          "when": "viewItem == intlayer.environment",
+          "group": "1_dictionaries@1"
         },
         {
-          "command": "intlayer.reviewDictionaries",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "context@1"
+          "command": "extension.buildDictionaries",
+          "when": "viewItem == intlayer.environment",
+          "group": "1_dictionaries@2"
         },
         {
           "command": "extension.testDictionaries",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "inline@3"
+          "when": "viewItem == intlayer.environment",
+          "group": "1_dictionaries@3"
+        },
+        {
+          "command": "intlayer.reviewDictionaries",
+          "when": "viewItem == intlayer.environment",
+          "group": "1_dictionaries@4"
         },
         {
           "command": "intlayer.pullDictionary",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "inline@4"
+          "when": "viewItem == intlayer.environment",
+          "group": "2_sync@1"
         },
         {
           "command": "intlayer.pushDictionary",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "inline@5"
-        },
-        {
-          "command": "intlayer.selectEnvironment",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "inline@6"
-        },
-        {
-          "command": "intlayer.pullDictionary",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.dictionary",
-          "group": "inline@1"
-        },
-        {
-          "command": "intlayer.pushDictionary",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.dictionary",
-          "group": "inline@2"
-        },
-        {
-          "command": "intlayer.login",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "context@2"
+          "when": "viewItem == intlayer.environment",
+          "group": "2_sync@2"
         },
         {
           "command": "intlayer.pushConfiguration",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "context@3"
+          "when": "viewItem == intlayer.environment",
+          "group": "2_sync@3"
+        },
+        {
+          "command": "intlayer.login",
+          "when": "viewItem == intlayer.environment",
+          "group": "2_sync@4"
+        },
+        {
+          "command": "intlayer.selectEnvironment",
+          "when": "viewItem == intlayer.environment",
+          "group": "3_project@1"
         },
         {
           "command": "intlayer.startEditor",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "context@4"
+          "when": "viewItem == intlayer.environment",
+          "group": "3_project@2"
         },
         {
           "command": "intlayer.upgrade",
-          "when": "view == intlayer.dictionaries && viewItem == intlayer.environment",
-          "group": "context@5"
+          "when": "viewItem == intlayer.environment",
+          "group": "3_project@3"
+        },
+        {
+          "command": "intlayer.extractComponent",
+          "when": "viewItem == intlayer.component",
+          "group": "inline@1"
         }
       ]
     },
     "views": {
       "intlayer": [
         {
-          "type": "webview",
-          "id": "intlayer.searchBar",
-          "name": "Search"
+          "id": "intlayer.actions",
+          "name": "Actions",
+          "visibility": "visible",
+          "initialSize": 4
+        },
+        {
+          "id": "intlayer.activeFile",
+          "name": "Active File",
+          "visibility": "visible",
+          "initialSize": 3
+        },
+        {
+          "id": "intlayer.missingTranslations",
+          "name": "Missing Translations",
+          "visibility": "visible",
+          "initialSize": 2
         },
         {
           "id": "intlayer.dictionaries",
-          "name": "Dictionaries"
+          "name": "All Dictionaries",
+          "visibility": "visible",
+          "initialSize": 4
+        },
+        {
+          "id": "intlayer.notExtracted",
+          "name": "Not Extracted",
+          "visibility": "collapsed",
+          "initialSize": 2
+        },
+        {
+          "id": "intlayer.unusedContent",
+          "name": "Unused Content",
+          "visibility": "collapsed",
+          "initialSize": 2
         }
       ]
     },
@@ -532,7 +684,29 @@
           "markdownDescription": "Show `upgrade → ^x.y.z` at the end of the Intlayer dependencies of `package.json` files that are older than their latest npm version, and `deprecated → remove` on the packages Intlayer no longer publishes. Clicking a hint upgrades the outdated packages and removes the deprecated ones."
         }
       }
-    }
+    },
+    "viewsWelcome": [
+      {
+        "view": "intlayer.activeFile",
+        "when": "!intlayer.activeFileExtractable",
+        "contents": "The active file uses no dictionary."
+      },
+      {
+        "view": "intlayer.activeFile",
+        "when": "intlayer.activeFileExtractable",
+        "contents": "The active file has hard-coded texts.\n[Extract Content](command:intlayer.extractActiveFile)"
+      },
+      {
+        "view": "intlayer.dictionaries",
+        "when": "intlayer.emptyExplorerReason == noProject",
+        "contents": "No Intlayer project found in this workspace.\n[Initialize Project](command:intlayer.initProject)\n[Read the documentation](https://intlayer.org/doc)"
+      },
+      {
+        "view": "intlayer.dictionaries",
+        "when": "intlayer.emptyExplorerReason == notBuilt",
+        "contents": "Your dictionaries are not built yet.\n[Build Dictionaries](command:extension.buildDictionaries)"
+      }
+    ]
   },
   "activationEvents": [
     "onLanguage:astro",

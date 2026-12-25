@@ -303,12 +303,6 @@ export default defineConfig((inlineConfig) => {
           async writeBundle() {
             const destRoot = resolve('dist/assets');
 
-            // Copy your local HTML (not flattened, stays in dist root as per your request)
-            await cp(
-              resolve('src/explorer/searchInput.html'),
-              resolve('dist/searchInput.html')
-            ).catch(() => {});
-
             // Copy dependencies into namespaced folders to avoid collisions
             await copyPackageAssets('@intlayer/engine', 'engine', destRoot);
             await copyPackageAssets('@intlayer/cli', 'cli', destRoot);

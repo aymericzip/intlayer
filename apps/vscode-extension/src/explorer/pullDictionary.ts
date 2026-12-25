@@ -5,6 +5,7 @@ import { pullCommand } from '../commands/pullCommand';
 import { getConfigurationOptions } from '../utils/getConfiguration';
 import { prefix } from '../utils/logFunctions';
 import type { IntlayerTreeNode } from './dictionaryExplorer';
+import { withExplorerProgress } from './withExplorerProgress';
 
 /** Pull the remote version of a tree dictionary (or project) node. */
 export const pullDictionary = async (node?: IntlayerTreeNode) => {
@@ -24,13 +25,12 @@ export const pullDictionary = async (node?: IntlayerTreeNode) => {
   const { projectDir, key } = node;
 
   try {
-    // Not awaited: it resolves only once the notification is closed
-    window.showInformationMessage(`${prefix}Pulling ${key}…`);
-
-    await pull({
-      configOptions: await getConfigurationOptions(projectDir),
-      dictionaries: [key],
-    });
+    await withExplorerProgress(async () =>
+      pull({
+        configOptions: await getConfigurationOptions(projectDir),
+        dictionaries: [key],
+      })
+    );
 
     await window.showInformationMessage(`${prefix}Pulled ${key}`);
   } catch (error) {

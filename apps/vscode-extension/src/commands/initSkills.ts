@@ -8,7 +8,7 @@ import {
   type Skill,
 } from '@intlayer/engine/cli';
 import { ProgressLocation, window } from 'vscode';
-import { findProjectRoot } from '../utils/findProjectRoot';
+import { resolveProjectDirOrPick } from '../utils/findProjectRoot';
 import { formatResult } from '../utils/formatResult';
 import { getPlatformQuickPickItems } from '../utils/platformQuickPick';
 
@@ -28,12 +28,11 @@ const readProjectDependencies = async (
 };
 
 export const initSkills = async () => {
-  const projectDir = findProjectRoot();
+  const projectDir = await resolveProjectDirOrPick(
+    'Select the Intlayer project to install skills in'
+  );
 
-  if (!projectDir) {
-    await window.showErrorMessage('Could not find project root.');
-    return;
-  }
+  if (!projectDir) return;
 
   const selectedPlatform = await window.showQuickPick(
     getPlatformQuickPickItems(),

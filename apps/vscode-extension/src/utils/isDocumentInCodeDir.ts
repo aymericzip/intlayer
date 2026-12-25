@@ -21,7 +21,7 @@ const isInsideDirectory = (filePath: string, directory: string): boolean => {
  * take back what a closer one leaves out.
  */
 export const isDocumentInCodeDir = (
-  document: TextDocument,
+  document: Pick<TextDocument, 'uri'>,
   configuration: IntlayerConfig
 ): boolean => {
   const filePath = document.uri.fsPath;

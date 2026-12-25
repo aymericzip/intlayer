@@ -1,10 +1,4 @@
-import {
-  commands,
-  type ExtensionContext,
-  languages,
-  window,
-  workspace,
-} from 'vscode';
+import { commands, type ExtensionContext, languages, workspace } from 'vscode';
 import { startCmsSync } from './cms/cmsSync';
 import { buildCommand } from './commands/buildAllCommand';
 import { extractCommand } from './commands/extractCommand';
@@ -26,8 +20,18 @@ import {
   renameDictionaryKeyCommand,
   watchDictionaryKeyContext,
 } from './commands/renameDictionaryKeyCommand';
-import { selectEnvironment } from './commands/selectEnvironment';
 import {
+  initPackagesCommand,
+  initAICommand,
+  initPrettierCommand,
+  initStudioCommand,
+  initRepositoryCommand,
+  initEditorCommand,
+  initAnalyticsCommand,
+  initDatabaseCommand,
+  initInfraCommand,
+  initBrowserExtensionCommand,
+  initVSCodeExtensionCommand,
   initESLintCommand,
   initGitHubActionsCommand,
   initLSPCommand,
@@ -50,14 +54,7 @@ import { buildActiveDictionary } from './editor/buildActiveDictionary';
 import { createDictionaryFile } from './editor/createDictionaryFile';
 import { fillActiveDictionary } from './editor/fillActiveDictionary';
 import { registerEditorPanel } from './editorPanel/editorPanel';
-import {
-  DictionaryTreeDataProvider,
-  type IntlayerTreeNode,
-} from './explorer/dictionaryExplorer';
-import { fillDictionary } from './explorer/fillDictionary';
-import { pullDictionary } from './explorer/pullDictionary';
-import { pushDictionary } from './explorer/pushDictionary';
-import { SearchBarViewProvider } from './explorer/searchBarViewProvider';
+import { registerDictionaryExplorer } from './explorer/registerDictionaryExplorer';
 import { startLSPClient } from './lsp/client';
 import { promptCompatSetup } from './prompts/compatSetupPrompt';
 import { promptIntlayerUpgrade } from './prompts/upgradePrompt';
@@ -72,20 +69,11 @@ import { intlayerHoverProvider } from './providers/intlayerHoverProvider';
 import { intlayerUnusedDecorationProvider } from './providers/intlayerUnusedDecoration';
 import { intlayerUpgradeInlayHintsProvider } from './providers/intlayerUpgradeInlayHints';
 import { remoteDictionaryContentProvider } from './providers/remoteDictionaryContentProvider';
-import {
-  invalidateConfigurationCaches,
-  onDidChangeConfiguration,
-  onDidChangeDictionaries,
-  watchCacheInvalidation,
-} from './utils/cacheInvalidation';
+import { watchCacheInvalidation } from './utils/cacheInvalidation';
 import { initializeEnvironmentStore } from './utils/envStore';
 import type { CommandSource } from './utils/findProjectRoot';
-import { isContentDeclarationFile } from './utils/intlayerCache';
 import { REMOTE_DICTIONARY_SCHEME } from './utils/remoteDictionaryDocument';
 import { contentFileSaveWatcher } from './watchers/contentFileSaveWatcher';
-
-/** Delay before revealing the active content file in the dictionaries tree. */
-const REVEAL_DEBOUNCE_DELAY = 500;
 
 /** Formats with a dedicated `extension.createDictionaryFile.<format>` command. */
 const CONTENT_FILE_FORMATS: ContentFileFormat[] = [
@@ -190,6 +178,23 @@ const registerCommands = (context: ExtensionContext): void => {
       'intlayer.initGitHubActions',
       initGitHubActionsCommand
     ),
+    commands.registerCommand('intlayer.initPackages', initPackagesCommand),
+    commands.registerCommand('intlayer.initAI', initAICommand),
+    commands.registerCommand('intlayer.initPrettier', initPrettierCommand),
+    commands.registerCommand('intlayer.initStudio', initStudioCommand),
+    commands.registerCommand('intlayer.initRepository', initRepositoryCommand),
+    commands.registerCommand('intlayer.initEditor', initEditorCommand),
+    commands.registerCommand('intlayer.initAnalytics', initAnalyticsCommand),
+    commands.registerCommand('intlayer.initDatabase', initDatabaseCommand),
+    commands.registerCommand('intlayer.initInfra', initInfraCommand),
+    commands.registerCommand(
+      'intlayer.initBrowserExtension',
+      initBrowserExtensionCommand
+    ),
+    commands.registerCommand(
+      'intlayer.initVSCodeExtension',
+      initVSCodeExtensionCommand
+    ),
     commands.registerCommand('intlayer.extract', extractCommand),
     commands.registerCommand('intlayer.initSkills', initSkills),
     commands.registerCommand('intlayer.initMCP', initMCP),
@@ -200,89 +205,6 @@ const registerCommands = (context: ExtensionContext): void => {
     ),
     // Scopes the Ctrl+R / F2 rename keybindings to dictionary keys
     ...watchDictionaryKeyContext()
-  );
-};
-
-/**
- * The dictionaries tree and its search bar. The active content file is
- * selected in the tree — revealed right away when the tree is visible, else
- * once it becomes visible.
- */
-const registerDictionaryExplorer = (context: ExtensionContext): void => {
-  const treeDataProvider = new DictionaryTreeDataProvider();
-  const treeView = window.createTreeView('intlayer.dictionaries', {
-    treeDataProvider,
-    showCollapseAll: true,
-  });
-
-  let pendingRevealNode: IntlayerTreeNode | undefined;
-  let revealTimeout: NodeJS.Timeout | undefined;
-
-  const revealNode = async (node: IntlayerTreeNode): Promise<void> => {
-    try {
-      await treeView.reveal(node, { select: true, focus: false, expand: true });
-    } catch {
-      // Best effort: the node may be gone after a refresh
-    }
-  };
-
-  const revealActiveContentFile = async (filePath: string): Promise<void> => {
-    if (!isContentDeclarationFile(filePath)) return;
-
-    const fileNode =
-      await treeDataProvider.findFileNodeByAbsolutePath(filePath);
-
-    if (!fileNode) return;
-
-    if (treeView.visible) {
-      pendingRevealNode = undefined;
-      await revealNode(fileNode);
-    } else {
-      pendingRevealNode = fileNode;
-    }
-  };
-
-  context.subscriptions.push(
-    treeView,
-    // Also the manual escape hatch for changes no watcher sees
-    // (e.g. a file imported by the configuration)
-    commands.registerCommand('intlayer.refreshDictionaries', () => {
-      invalidateConfigurationCaches();
-      treeDataProvider.refresh();
-    }),
-    onDidChangeConfiguration(() => treeDataProvider.refresh()),
-    onDidChangeDictionaries(() => treeDataProvider.refresh()),
-    commands.registerCommand(
-      'intlayer.selectEnvironment',
-      (node?: IntlayerTreeNode) =>
-        selectEnvironment(node?.projectDir, treeDataProvider)
-    ),
-    commands.registerCommand('intlayer.fillDictionary', fillDictionary),
-    commands.registerCommand('intlayer.pullDictionary', pullDictionary),
-    commands.registerCommand('intlayer.pushDictionary', pushDictionary),
-    window.registerWebviewViewProvider(
-      'intlayer.searchBar',
-      new SearchBarViewProvider(context.extensionUri, treeDataProvider)
-    ),
-    treeView.onDidChangeVisibility(async ({ visible }) => {
-      if (!visible || !pendingRevealNode) return;
-
-      const node = pendingRevealNode;
-
-      pendingRevealNode = undefined;
-      await revealNode(node);
-    }),
-    window.onDidChangeActiveTextEditor((editor) => {
-      clearTimeout(revealTimeout);
-
-      if (!editor) return;
-
-      revealTimeout = setTimeout(
-        () => void revealActiveContentFile(editor.document.uri.fsPath),
-        REVEAL_DEBOUNCE_DELAY
-      );
-    }),
-    { dispose: () => clearTimeout(revealTimeout) }
   );
 };
 
