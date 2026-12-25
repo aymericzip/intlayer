@@ -1,10 +1,9 @@
 import { FormButton } from '@intlayer/design-system/form';
-import { Loader } from '@intlayer/design-system/loader';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { CheckCircle2, Circle, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { StatusIcon } from '#components/StatusIcon';
+import { StepList, type StepStatus } from '#components/StepList';
 import type { AllStep } from './useProjectSubmit';
 
 interface ModalStatusProps {
@@ -27,14 +26,12 @@ const STEP_ORDER: AllStep[] = [
   'SUCCESS',
 ];
 
-type StepStatus = 'pending' | 'active' | 'done' | 'error';
-
-function getStepStatus(
+export const getStepStatus = (
   current: AllStep | null,
   isError: boolean,
   startStep: AllStep,
   doneStep: AllStep
-): StepStatus {
+): StepStatus => {
   if (!current) return 'pending';
 
   const currentIdx = STEP_ORDER.indexOf(current);
@@ -45,19 +42,6 @@ function getStepStatus(
   if (currentIdx >= doneIdx) return 'done';
   if (currentIdx >= startIdx) return 'active';
   return 'pending';
-}
-
-const StepIcon: FC<{ status: StepStatus }> = ({ status }) => {
-  if (status === 'done')
-    return <CheckCircle2 className="size-5 shrink-0 text-success" />;
-
-  if (status === 'active')
-    return <Loader isLoading className="size-5 flex-initial shrink-0" />;
-
-  if (status === 'error')
-    return <XCircle className="size-5 shrink-0 text-error" />;
-
-  return <Circle className="size-5 shrink-0 text-neutral/30" />;
 };
 
 export const ModalStatus: FC<ModalStatusProps> = ({
@@ -121,9 +105,9 @@ export const ModalStatus: FC<ModalStatusProps> = ({
               type="submit"
               color="text"
               onClick={onSuccess}
-              label={content.modal.goToDashboardButton.value}
+              label={content.modal.viewProjectButton.value}
             >
-              {content.modal.goToDashboardButton}
+              {content.modal.viewProjectButton}
             </FormButton>
           </ModalActions>
         </>
@@ -142,31 +126,13 @@ export const ModalStatus: FC<ModalStatusProps> = ({
           </ModalActions>
         </>
       ) : (
-        <ol className="mt-2 w-full space-y-3">
-          {visualSteps.map((step) => {
-            const status = getStepStatus(
-              submitStep,
-              isError,
-              step.start,
-              step.done
-            );
-            return (
-              <li
-                key={step.start}
-                className={`flex items-center gap-3 text-sm ${
-                  status === 'pending'
-                    ? 'text-neutral/40'
-                    : status === 'error'
-                      ? 'text-error'
-                      : 'text-text'
-                }`}
-              >
-                <StepIcon status={status} />
-                <span>{step.label}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <StepList
+          steps={visualSteps.map(({ label, start, done }) => ({
+            id: start,
+            label,
+            status: getStepStatus(submitStep, isError, start, done),
+          }))}
+        />
       )}
     </Modal>
   );

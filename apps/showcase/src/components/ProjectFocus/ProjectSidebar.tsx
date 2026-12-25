@@ -2,30 +2,21 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { FormButton } from '@intlayer/design-system/form';
-import { Loader } from '@intlayer/design-system/loader';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Showcase_Root_Path } from '@intlayer/design-system/routes';
-import {
-  Badge,
-  Calendar,
-  Check,
-  Circle,
-  Layers,
-  Pencil,
-  RefreshCw,
-  ThumbsDown,
-  ThumbsUp,
-  Trash2,
-  Zap,
-} from 'lucide-react';
+import { Tag } from '@intlayer/design-system/tag';
+import { Pencil, RefreshCw, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { getStepStatus } from '#/components/SubmitProjectForm/ModalStatus';
 import { useLocalizedNavigate } from '#/hooks/useLocalizedNavigate';
 import { useShowcaseLike } from '#/hooks/useShowcaseLike';
 import { useDeleteShowcaseProject } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
+import { Link } from '#components/Link/Link';
 import { StatusIcon } from '#components/StatusIcon';
+import { StepList } from '#components/StepList';
 import { EditProjectModal } from './EditProjectModal';
 import { useScanProject } from './useScanProject';
 
@@ -34,48 +25,10 @@ interface ProjectSidebarProps {
   formatDate: (dateStr?: string) => string;
 }
 
-const ScanStepItem: FC<{
-  label: string;
-  isCurrent: boolean;
-  isDone: boolean;
-}> = ({ label, isCurrent, isDone }) => (
-  <li className="flex items-center gap-2">
-    <span className="flex size-6 items-center justify-center">
-      {isDone ? (
-        <Check className="h-4 w-4 text-success" />
-      ) : isCurrent ? (
-        <Loader className="h-4 w-4" />
-      ) : (
-        <Circle className="size-5 shrink-0 text-neutral/30" />
-      )}
-    </span>
-    <span
-      className={!isDone && !isCurrent ? 'animate-pulse text-neutral/50' : ''}
-    >
-      {label}
-    </span>
-  </li>
-);
-
-const InfoItem = ({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: ReactNode;
-  value: ReactNode;
-}) => (
-  <div className="flex items-center gap-3">
-    <Container roundedSize="xl" padding="sm" transparency="lg">
-      {icon}
-    </Container>
-    <div className="flex flex-col">
-      <span className="mb-1 text-xs leading-none font-bold tracking-widest text-neutral uppercase">
-        {label}
-      </span>
-      <span className="text-sm font-semibold text-text">{value}</span>
-    </div>
+const Fact: FC<{ label: ReactNode; value: ReactNode }> = ({ label, value }) => (
+  <div className="flex items-baseline justify-between gap-4 py-3">
+    <dt className="text-sm text-muted-foreground">{label}</dt>
+    <dd className="text-end text-sm font-medium text-text">{value}</dd>
   </div>
 );
 
@@ -85,6 +38,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
 }) => {
   const content = useIntlayer('project-sidebar');
   const submitFormContent = useIntlayer('submit-project-form');
+  const { editProject } = useIntlayer('edit-project-modal');
   const appContent = useIntlayer('showcase-index');
   const navigate = useLocalizedNavigate();
   const {
@@ -125,7 +79,9 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
       await deleteShowcaseProject(initialProject.id);
       navigate({ to: Showcase_Root_Path });
     } catch (error) {
-      setDeleteError((error as Error).message ?? 'Failed to delete project');
+      setDeleteError(
+        error instanceof Error ? error.message : content.deleteFailed.value
+      );
     }
   };
 
@@ -134,9 +90,46 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
 
   const packageEntries = Object.entries(project.packageDetails ?? {});
 
+  const { steps } = submitFormContent.modal;
+  const scanSteps = [
+    {
+      id: 'bundle',
+      label: steps.verifyBundle,
+      status: getStepStatus(
+        scanStep,
+        false,
+        'SCANNING_START',
+        'SCANNING_SUCCESS'
+      ),
+    },
+    ...(initialProject.githubUrl
+      ? [
+          {
+            id: 'github',
+            label: steps.verifyGithub,
+            status: getStepStatus(
+              scanStep,
+              false,
+              'VERIFY_GITHUB_START',
+              'VERIFY_GITHUB_SUCCESS'
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'screenshot',
+      label: steps.screenshotAndSave,
+      status: getStepStatus(
+        scanStep,
+        false,
+        'SCREENSHOT_START',
+        'SCREENSHOT_SUCCESS'
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Scan Progress Modal */}
+    <div className="flex flex-col gap-8">
       <Modal
         isOpen={scanStep !== null}
         onClose={isScanRunning ? cancelScan : resetScan}
@@ -170,160 +163,189 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
             </ModalActions>
           </>
         ) : (
-          <>
-            <Loader isLoading={true} />
-
-            <div className="my-4 flex w-full max-w-md flex-col gap-4 border-s border-s-neutral/30 ps-4">
-              <ul className="space-y-3 text-sm text-neutral">
-                <ScanStepItem
-                  label={submitFormContent.modal.steps.verifyBundle.value}
-                  isCurrent={scanStep === 'SCANNING_START'}
-                  isDone={[
-                    'SCANNING_SUCCESS',
-                    'VERIFY_GITHUB_START',
-                    'VERIFY_GITHUB_SUCCESS',
-                    'SCREENSHOT_START',
-                    'SCREENSHOT_SUCCESS',
-                  ].includes(scanStep as string)}
-                />
-                {initialProject.githubUrl && (
-                  <ScanStepItem
-                    label={submitFormContent.modal.steps.verifyGithub.value}
-                    isCurrent={scanStep === 'VERIFY_GITHUB_START'}
-                    isDone={[
-                      'VERIFY_GITHUB_SUCCESS',
-                      'SCREENSHOT_START',
-                      'SCREENSHOT_SUCCESS',
-                    ].includes(scanStep as string)}
-                  />
-                )}
-                <ScanStepItem
-                  label={submitFormContent.modal.steps.screenshotAndSave.value}
-                  isCurrent={scanStep === 'SCREENSHOT_START'}
-                  isDone={scanStep === 'SCREENSHOT_SUCCESS'}
-                />
-              </ul>
-            </div>
-          </>
+          <StepList steps={scanSteps} />
         )}
       </Modal>
 
-      <Container
-        border
-        borderColor="neutral"
-        padding="xl"
-        roundedSize="3xl"
-        transparency="lg"
-      >
-        <div className="flex items-start gap-4">
+      <header className="flex flex-col gap-5">
+        <div className="flex items-center gap-4">
           {project.logoUrl && (
             <Container
-              roundedSize="3xl"
-              transparency="lg"
-              className="shrink-0 overflow-hidden shadow-md"
+              roundedSize="xl"
+              border
+              borderColor="neutral"
+              className="size-12 shrink-0 overflow-hidden p-2"
             >
               <img
                 src={project.logoUrl}
                 alt=""
-                className="size-8 bg-text/10 object-cover"
+                className="size-full object-contain"
               />
             </Container>
           )}
-          <h1 className="text-2xl font-bold text-text md:text-3xl">
+          <h1 className="min-w-0 text-4xl leading-[1.05] font-medium text-balance wrap-break-word text-foreground md:text-5xl">
             {project.title}
           </h1>
         </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {(project.tags ?? []).map((tag) => (
-            <Badge
-              key={tag}
-              color="neutral"
-              className="py-0.5 text-xs font-semibold"
-            >
-              {tag}
-            </Badge>
-          ))}
-        </div>
-
-        <p className="text-base leading-relaxed whitespace-pre-wrap text-neutral/90">
+        <p className="text-lg leading-relaxed text-pretty whitespace-pre-wrap text-muted-foreground">
           {project.description}
         </p>
-      </Container>
+        {project.tags?.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {project.tags.map((tag) => (
+              <li key={tag}>
+                <Tag size="xs" color="neutral">
+                  {tag}
+                </Tag>
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
 
-      <Container
-        border
-        borderColor="neutral"
-        className="flex flex-col"
-        roundedSize="3xl"
-        padding="lg"
-        gap="md"
-        transparency="lg"
-      >
-        <InfoItem
-          icon={<Calendar className="size-4" />}
-          label={content.published}
-          value={formatDate(project.createdAt)}
-        />
-        <InfoItem
-          icon={<Zap className="size-4" />}
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          to={project.websiteUrl}
+          color="text"
+          variant="button"
+          roundedSize="full"
+          label={content.visitWebsite.value}
+          isExternalLink
+        >
+          {content.visitWebsite}
+        </Link>
+        {project.githubUrl && (
+          <Link
+            to={project.githubUrl}
+            isExternalLink
+            variant="button-outlined"
+            color="text"
+            roundedSize="full"
+            label={content.githubRepo.value}
+          >
+            {content.githubRepo}
+          </Link>
+        )}
+      </div>
+
+      <dl className="flex flex-col divide-y divide-text/10 border-y border-text/10">
+        <Fact label={content.published} value={formatDate(project.createdAt)} />
+        <Fact
           label={content.lastScan}
           value={formatDate(project.lastScanDate)}
         />
-        <InfoItem
-          icon={<Layers className="size-4" />}
+        <Fact
           label={content.intlayerVersion}
-          value={project.intlayerVersion || content.stable}
+          value={
+            project.intlayerVersion ? (
+              <bdi dir="ltr" className="font-mono">
+                {project.intlayerVersion}
+              </bdi>
+            ) : (
+              content.stable
+            )
+          }
         />
-      </Container>
+      </dl>
 
-      {/* Owner-only actions */}
-      {initialProject.isOwner && (
-        <Container
-          border
-          borderColor="neutral"
-          className="flex flex-col"
-          roundedSize="3xl"
-          padding="md"
-          gap="md"
-          transparency="lg"
-        >
+      <section className="flex items-center justify-between gap-4">
+        <h2 className="text-base font-medium text-text">
+          {content.rateThisProject}
+        </h2>
+        <div className="flex items-center gap-1">
           <Button
             type="button"
             variant="hoverable"
             color="text"
-            label="Scan project"
+            size="icon-md"
+            label={appContent.showcase.upvote.label.value}
+            Icon={ThumbsUp}
+            onClick={handleUpvote}
+            disabled={isVoteDisabled}
+            isActive={isUpvoted}
+          />
+          <span className="min-w-8 text-center font-medium text-text tabular-nums">
+            {score}
+          </span>
+          <Button
+            type="button"
+            variant="hoverable"
+            color="text"
+            size="icon-md"
+            label={appContent.showcase.downvote.label.value}
+            Icon={ThumbsDown}
+            onClick={handleDownvote}
+            disabled={isVoteDisabled}
+            isActive={isDownVoted}
+          />
+        </div>
+      </section>
+
+      {packageEntries.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-base font-medium text-text">
+            {content.libsUsed}
+          </h2>
+          <ul
+            dir="ltr"
+            className="flex flex-col divide-y divide-text/10 font-mono text-sm"
+          >
+            {packageEntries.map(([packageName, version]) => (
+              <li
+                key={packageName}
+                className="flex items-baseline justify-between gap-4 py-2"
+              >
+                <span className="min-w-0 truncate text-text">
+                  {packageName}
+                </span>
+                <span className="shrink-0 text-muted-foreground">
+                  {version}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Owner-only actions */}
+      {initialProject.isOwner && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-text/10 pt-6">
+          <Button
+            type="button"
+            variant="outline"
+            color="text"
+            roundedSize="full"
+            label={content.scanProject.value}
             Icon={RefreshCw}
             isLoading={isScanRunning}
             disabled={isScanRunning}
             onClick={() => scanProject(project.id)}
-            className="mt-2 w-full"
           >
-            {isScanRunning ? 'Scanning…' : 'Scan Project'}
+            {content.scanProject}
           </Button>
           <Button
             type="button"
-            variant="hoverable"
+            variant="outline"
             color="text"
-            label="Edit project"
+            roundedSize="full"
+            label={editProject.value}
             Icon={Pencil}
             disabled={isScanRunning}
             onClick={() => {
               setEditCount((count) => count + 1);
               setEditModalOpen(true);
             }}
-            className="w-full"
           >
-            Edit Project
+            {editProject}
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="hoverable"
             color="error"
             label={content.deleteProject.value}
             Icon={Trash2}
             disabled={isScanRunning}
             onClick={() => setDeleteConfirmOpen(true)}
-            className="w-full"
           >
             {content.deleteProject}
           </Button>
@@ -361,86 +383,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
               </p>
             )}
           </ConfirmModal>
-        </Container>
-      )}
-
-      {/* Rating Section inside Sidebar */}
-      <Container
-        border
-        borderColor="neutral"
-        className="flex flex-col"
-        roundedSize="3xl"
-        padding="lg"
-        gap="md"
-        transparency="lg"
-      >
-        <div className="items-top flex justify-between">
-          <span className="block text-xs font-bold tracking-widest text-neutral uppercase">
-            {content.rateThisProject}
-          </span>
-          <Container className="flex aspect-square size-10 items-center justify-center rounded-full text-lg font-bold text-text/70">
-            {score}
-          </Container>
         </div>
-
-        <div className="flex items-center justify-between gap-4">
-          <Button
-            type="button"
-            variant="hoverable"
-            color="text"
-            label={appContent.showcase.upvote.label.value}
-            Icon={ThumbsUp}
-            className="flex-1"
-            onClick={handleUpvote}
-            disabled={isVoteDisabled}
-            isActive={isUpvoted}
-          />
-          <Button
-            type="button"
-            variant="hoverable"
-            color="text"
-            label={appContent.showcase.downvote.label.value}
-            Icon={ThumbsDown}
-            className="flex-1"
-            onClick={handleDownvote}
-            disabled={isVoteDisabled}
-            isActive={isDownVoted}
-          />
-        </div>
-      </Container>
-
-      {/* Package Details Section */}
-      {packageEntries.length > 0 && (
-        <Container
-          border
-          borderColor="neutral"
-          className="flex flex-col"
-          roundedSize="3xl"
-          padding="lg"
-          gap="md"
-          transparency="lg"
-        >
-          <span className="block text-xs font-bold tracking-widest text-neutral uppercase">
-            {content.libsUsed}
-          </span>
-          <div className="flex flex-col gap-1.5">
-            {packageEntries.map(([pkg, version]) => (
-              <div
-                key={pkg}
-                className="flex items-center justify-between gap-2"
-              >
-                <span className="text-xs font-medium text-text">{pkg}</span>
-                {version && (
-                  <Container roundedSize="xl" transparency="lg" padding="sm">
-                    <span className="font-mono text-xs text-neutral">
-                      v{version}
-                    </span>
-                  </Container>
-                )}
-              </div>
-            ))}
-          </div>
-        </Container>
       )}
     </div>
   );

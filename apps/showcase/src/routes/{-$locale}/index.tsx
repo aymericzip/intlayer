@@ -9,6 +9,7 @@ import {
   Showcase_Root_Path,
   Website_Home,
 } from '@intlayer/design-system/routes';
+import { SquareGlyph } from '@intlayer/design-system/square-glyph';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl } from 'intlayer';
@@ -21,7 +22,6 @@ import { ShowcaseHeader } from '#/components/ShowcaseHeader';
 import { useSearchParamState } from '#/hooks/useSearchParamState';
 import { useGetShowcaseProjects } from '#/hooks/useShowcaseProjects';
 import { getOgImageUrl } from '#/lib/site';
-import type { ShowcaseProject } from '#/utils/projectActions/types';
 import { getAbsoluteUrl, getHreflangLinks } from '#/utils/seo';
 
 type ProjectSearchParams = {
@@ -157,7 +157,7 @@ function App() {
   };
 
   return (
-    <div className="flex w-full flex-1 flex-col px-6">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 md:px-6">
       <ShowcaseHeader />
 
       <FiltersBar
@@ -176,22 +176,20 @@ function App() {
         }}
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="py-8">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {isPending ? (
-            Array.from({ length: 5 }, (_, i) => (
+            Array.from({ length: 6 }, (_, i) => (
               <ProjectCardSkeleton key={`skeleton-${i}`} />
             ))
           ) : projects.length > 0 ? (
-            projects.map((project: any) => (
-              <ProjectCard
-                key={project._id}
-                project={project as unknown as ShowcaseProject}
-              />
+            projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
             ))
           ) : (
-            <div className="col-span-full flex flex-col items-center justify-center gap-4 py-12 text-center text-sm text-neutral">
-              <p>
+            <div className="col-span-full flex flex-col items-center justify-center gap-6 py-20 text-center">
+              <SquareGlyph name="building" />
+              <p className="max-w-xl text-lg font-medium text-balance text-text">
                 {isFiltering
                   ? content.showcase.noProjectsWithFilters
                   : content.showcase.noProjects}
@@ -199,6 +197,7 @@ function App() {
               {isFiltering && (
                 <Button
                   variant="outline"
+                  roundedSize="full"
                   color="text"
                   onClick={clearFilters}
                   label={content.showcase.clearFilters.value}
@@ -211,8 +210,8 @@ function App() {
         </div>
       </div>
 
-      <div className="mx-auto mt-8 mb-12 w-full max-w-7xl px-4">
-        <div className="flex w-full flex-row items-end justify-between gap-4">
+      {totalItems > 0 && (
+        <div className="mt-4 mb-16 flex w-full flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-4">
             <ShowingResultsNumberItems
               currentPage={params.page}
@@ -234,7 +233,7 @@ function App() {
             }}
           />
         </div>
-      </div>
-    </div>
+      )}
+    </main>
   );
 }

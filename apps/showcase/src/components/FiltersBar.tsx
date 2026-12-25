@@ -30,21 +30,22 @@ export const FiltersBar = ({
     <Container
       border
       borderColor="neutral"
-      className="sticky top-20 z-10 mx-auto my-3 w-full max-w-5xl shadow"
-      roundedSize="3xl"
+      className="sticky top-20 z-10 mx-auto w-full max-w-7xl bg-background/80 backdrop-blur-xl"
+      roundedSize="2xl"
       padding="sm"
-      transparency="lg"
     >
-      <div className="flex flex-wrap items-center gap-1.5">
-        <SearchInput
-          color="text"
-          placeholder={content.showcase.searchPlaceholder.value}
-          defaultValue={searchQuery}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            onSearchChange(e.target.value)
-          }
-          type="text"
-        />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-60 flex-1">
+          <SearchInput
+            color="text"
+            placeholder={content.showcase.searchPlaceholder.value}
+            defaultValue={searchQuery}
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              onSearchChange(e.target.value)
+            }
+            type="text"
+          />
+        </div>
 
         <PopoverStatic identifier="use-case-filter">
           <Button
@@ -53,10 +54,10 @@ export const FiltersBar = ({
             color="text"
             label={content.showcase.filters.useCase.value}
           >
-            <span className="flex flex-row items-center gap-1.5 rounded-md px-3 py-1.5 text-xs">
-              <SlidersHorizontal className="size-3.5" />
+            <span className="flex items-center gap-2 text-sm">
+              <SlidersHorizontal aria-hidden className="size-3.5" />
               <span>{content.showcase.filters.useCase}</span>
-              <ChevronDown className="size-3.5" />
+              <ChevronDown aria-hidden className="size-3.5" />
             </span>
           </Button>
 
@@ -65,41 +66,34 @@ export const FiltersBar = ({
             xAlign="start"
             isFocusable
             isOverable
+            className="bg-background"
           >
-            <Container
-              border
-              borderColor="neutral"
-              className="min-w-45"
-              roundedSize="xl"
-              padding="sm"
-            >
-              <div className="z-50 flex flex-col gap-2">
-                {useCasesList.map((uc) => (
-                  <Checkbox
-                    key={uc}
-                    name={uc}
-                    label={uc}
-                    size="sm"
-                    checked={selectedUseCases.includes(uc)}
-                    onChange={() => {
-                      const newSelected = selectedUseCases.includes(uc)
-                        ? selectedUseCases.filter((item) => item !== uc)
-                        : [...selectedUseCases, uc];
+            <div className="flex min-w-48 flex-col gap-3 p-4">
+              {useCasesList.map((uc) => (
+                <Checkbox
+                  key={uc}
+                  name={uc}
+                  label={uc}
+                  size="sm"
+                  checked={selectedUseCases.includes(uc)}
+                  onChange={() => {
+                    const newSelected = selectedUseCases.includes(uc)
+                      ? selectedUseCases.filter((item) => item !== uc)
+                      : [...selectedUseCases, uc];
 
-                      onUseCasesChange(newSelected);
-                    }}
-                  />
-                ))}
-              </div>
-            </Container>
+                    onUseCasesChange(newSelected);
+                  }}
+                />
+              ))}
+            </div>
           </PopoverStatic.Detail>
         </PopoverStatic>
-        <div className="py-0">
+        <div className="shrink-0">
           <Checkbox
             name="opensource"
             color="text"
-            size="xs"
-            labelClassName="text-xs"
+            size="sm"
+            labelClassName="text-sm"
             label={content.showcase.filters.openSource}
             checked={isOpenSource}
             onChange={(e: ChangeEvent<HTMLInputElement>) =>

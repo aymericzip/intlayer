@@ -1,10 +1,11 @@
 import { Container } from '@intlayer/design-system/container';
+import { NotFound } from '@intlayer/design-system/not-found';
 import { Showcase_Root_Path } from '@intlayer/design-system/routes';
-import { ArrowLeft, Code } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
-import { Link as DSLink, Link } from '#components/Link/Link';
+import { Link } from '#components/Link/Link';
 import { MoreProjects } from './MoreProjects';
 import { ProjectReadme } from './ProjectReadme';
 import { ProjectScanDetails } from './ProjectScanDetails';
@@ -16,7 +17,6 @@ interface ProjectFocusProps {
 
 export const ProjectFocus = ({ project }: ProjectFocusProps) => {
   const content = useIntlayer('project-focus');
-  const contentSidebar = useIntlayer('project-sidebar');
   const formatUserDate = useDate();
 
   const formatDate = (dateStr?: string) => {
@@ -34,108 +34,62 @@ export const ProjectFocus = ({ project }: ProjectFocusProps) => {
 
   if (!project) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4 px-6 py-20 text-center">
-        <h1 className="text-3xl font-bold text-text">
-          {content.projectNotFound.title}
-        </h1>
-        <p className="text-neutral">{content.projectNotFound.description}</p>
+      <NotFound
+        title={content.projectNotFound.title}
+        description={content.projectNotFound.description}
+      >
         <Link
-          to="/"
+          to={Showcase_Root_Path}
           color="text"
           variant="button"
+          roundedSize="full"
           label={content.projectNotFound.backToGallery.value}
         >
           {content.projectNotFound.backToGallery}
         </Link>
-      </div>
+      </NotFound>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl py-8">
-      {/* Back Link */}
-      <Link
-        to={Showcase_Root_Path}
-        color="text"
-        label={content.backToShowcase.value}
-        className="group mb-6 inline-flex items-center gap-2 text-sm text-neutral transition-colors hover:text-text"
-      >
-        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-        {content.backToShowcase}
-      </Link>
+    <div className="flex flex-col gap-16 pt-10 pb-20 md:gap-24">
+      <div className="flex flex-col gap-10">
+        <Link
+          to={Showcase_Root_Path}
+          color="text"
+          label={content.backToShowcase.value}
+          className="inline-flex items-center gap-2 self-start text-sm text-muted-foreground transition-colors hover:text-text"
+        >
+          <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
+          {content.backToShowcase}
+        </Link>
 
-      {/* Main Layout Grid */}
-      <div className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left Column: Image and Description */}
-        <div className="relative size-full lg:col-span-7">
-          <div className="relative sticky top-40 flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
             <Container
-              className="group aspect-video overflow-hidden bg-card shadow-lg"
+              className="aspect-video sticky top-24 overflow-hidden"
               roundedSize="3xl"
-              transparency="lg"
+              border
+              borderColor="neutral"
             >
               <img
                 src={project.imageUrl}
-                alt={project.title}
+                alt=""
+                width={1280}
+                height={720}
                 className="size-full object-cover"
               />
             </Container>
-            <div className="flex items-center gap-3">
-              {project.githubUrl && (
-                <Container
-                  roundedSize="2xl"
-                  transparency="lg"
-                  className="group h-full flex-1 shadow-sm transition-all"
-                >
-                  <DSLink
-                    to={project.githubUrl}
-                    isExternalLink
-                    variant="button-outlined"
-                    className="flex-1 py-3 text-sm"
-                    color="text"
-                    label={contentSidebar.githubRepo.value}
-                  >
-                    <Code className="size-4 text-text" />
-                    <span className="text-sm font-medium">
-                      {contentSidebar.githubRepo}
-                    </span>
-                  </DSLink>
-                </Container>
-              )}
-              <DSLink
-                to={project.websiteUrl}
-                color="text"
-                variant="button"
-                label={contentSidebar.visitWebsite.value}
-                isExternalLink
-                className="flex-1 py-3 text-sm"
-              >
-                {contentSidebar.visitWebsite}
-              </DSLink>
-            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <ProjectSidebar project={project} formatDate={formatDate} />
           </div>
         </div>
-        {/* Right Column: Sidebar Info */}
-        <div className="lg:col-span-5">
-          <ProjectSidebar project={project} formatDate={formatDate} />
-        </div>
       </div>
 
-      {/* README Section */}
+      <ProjectScanDetails project={project} />
       {project.githubUrl && <ProjectReadme githubUrl={project.githubUrl} />}
-
-      {/* Bottom Sections: More Projects & Scan Details */}
-      <div className="grid grid-cols-1 gap-12 border-t border-neutral/10 pt-12 lg:grid-cols-12">
-        {/* Left Column: More Projects */}
-        <div className="lg:col-span-5">
-          <MoreProjects excludeId={project.id} />
-        </div>
-
-        {/* Right Column: Scan Details (SEO) */}
-        <div className="lg:col-span-7">
-          <ProjectScanDetails project={project} />
-        </div>
-      </div>
+      <MoreProjects excludeId={project.id} />
     </div>
   );
 };

@@ -5,14 +5,11 @@ import {
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl } from 'intlayer';
-import { useIntlayer } from 'react-intlayer';
 import { ProjectFocus } from '#/components/ProjectFocus/ProjectFocus';
-import { ShowcaseHeader } from '#/components/ShowcaseHeader';
 import { getOgImageUrl } from '#/lib/site';
 import { getShowcaseProject } from '#/serverFunctions/getShowcaseProject';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 import { getAbsoluteUrl, getHreflangLinks } from '#/utils/seo';
-import { Link } from '#components/Link/Link';
 
 export const Route = createFileRoute('/{-$locale}/project/$projectId')({
   /**
@@ -105,36 +102,10 @@ export const Route = createFileRoute('/{-$locale}/project/$projectId')({
 
 function ProjectPage() {
   const { project } = Route.useLoaderData();
-  const content = useIntlayer('project-focus');
-
-  if (!project) {
-    return (
-      <div className="flex min-h-screen flex-col px-10">
-        <ShowcaseHeader />
-        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-          <h2 className="mb-4 text-2xl font-bold">
-            {content.projectNotFound.title}
-          </h2>
-          <p className="mb-8 text-neutral">
-            {content.projectNotFound.description}
-          </p>
-          <Link
-            to="/"
-            color="text"
-            variant="button"
-            label={content.projectNotFound.backToGallery.value}
-          >
-            {content.projectNotFound.backToGallery}
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
-    <div className="flex min-h-screen flex-col px-10">
-      <ShowcaseHeader />
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 md:px-6">
       <ProjectFocus project={project} />
-    </div>
+    </main>
   );
 }

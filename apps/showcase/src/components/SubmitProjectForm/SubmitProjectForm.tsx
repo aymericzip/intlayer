@@ -66,40 +66,44 @@ export const SubmitProjectForm: FC = () => {
       setSubmitError(null);
     } else {
       cancelSubmit();
-      setSubmitError('Submission cancelled by user.');
+      setSubmitError(content.modal.cancelled.value);
     }
   };
 
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- just for form saving logic
-    <div className="mx-auto max-w-2xl px-4 py-12" onBlur={handleBlur}>
+    <main
+      className="mx-auto w-full max-w-2xl flex-1 px-4 pt-10 pb-20"
+      onBlur={handleBlur}
+    >
       {/* Back Link */}
       <Link
         to="/"
         label={content.backToShowcase.value}
-        className="group mb-6 inline-flex items-center gap-2 text-sm text-neutral transition-colors hover:text-text"
+        className="group mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-text"
       >
-        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+        <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
         {content.backToShowcase}
       </Link>
 
-      <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+      <h1 className="text-4xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-5xl">
         {content.title}
       </h1>
-      <p className="mt-2 text-neutral">{content.description}</p>
+      <p className="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">
+        {content.description}
+      </p>
 
       <Container
-        className="mt-8 min-h-100"
+        className="mt-10 min-h-100 bg-background"
         roundedSize="3xl"
-        padding="lg"
+        padding="xl"
         border
         borderColor="neutral"
-        transparency="md"
       >
         <Loader isLoading={!isHydrated}>
           <Form
             onSubmitSuccess={submitProject}
-            className="space-y-1"
+            className="flex flex-col gap-2"
             form={form}
           >
             <ProjectFormFields />
@@ -108,6 +112,7 @@ export const SubmitProjectForm: FC = () => {
               {!session?.user ? (
                 <FormButton
                   className="w-full"
+                  roundedSize="full"
                   type="button"
                   color="text"
                   label={content.signInButton.label.value}
@@ -124,6 +129,7 @@ export const SubmitProjectForm: FC = () => {
               ) : (
                 <FormButton
                   className="w-full"
+                  roundedSize="full"
                   type="submit"
                   color="text"
                   isLoading={
@@ -163,6 +169,6 @@ export const SubmitProjectForm: FC = () => {
           }
         />
       </Container>
-    </div>
+    </main>
   );
 };

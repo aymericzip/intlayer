@@ -1,31 +1,32 @@
-import { H1 } from '@intlayer/design-system/headers';
 import { Showcase_Submit_Path } from '@intlayer/design-system/routes';
-import { Plus } from 'lucide-react';
+import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 
-export const ShowcaseHeader = () => {
-  const content = useIntlayer('showcase-index');
+/** Title of the gallery, with the entry to submit a project. */
+export const ShowcaseHeader: FC = () => {
+  const {
+    showcase: { title, description, submitButton },
+  } = useIntlayer('showcase-index');
 
   return (
-    <div className="flex w-full max-w-7xl flex-col gap-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:py-16">
-      <div>
-        <H1 className="text-4xl font-bold text-text">
-          {content.showcase.title}
-        </H1>
-        <p className="mt-2 text-lg text-neutral-500">
-          {content.showcase.description}
-        </p>
-      </div>
+    <header className="flex flex-col items-center gap-6 pt-16 pb-12 text-center md:pt-24 md:pb-16">
+      <h1 className="text-5xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-7xl">
+        {title}
+      </h1>
+      <p className="max-w-xl text-lg leading-relaxed text-balance text-muted-foreground">
+        {description}
+      </p>
       <Link
         to={Showcase_Submit_Path}
         variant="button"
         color="text"
-        label={content.showcase.submitButton.value}
+        size="lg"
+        roundedSize="full"
+        label={submitButton.value}
       >
-        <Plus className="h-5 w-5" />
-        <span>{content.showcase.submitButton}</span>
+        {submitButton}
       </Link>
-    </div>
+    </header>
   );
 };

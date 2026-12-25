@@ -1,38 +1,44 @@
 import { useDevice, useIsMounted } from '@intlayer/design-system/hooks';
-import { GridPattern } from '@intlayer/design-system/pattern';
+import {
+  GridPattern,
+  type SquarePatternSide,
+} from '@intlayer/design-system/pattern';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, lazy, type PropsWithChildren, Suspense } from 'react';
 
-const GridDistortionPattern = lazy(() =>
-  import('@intlayer/design-system/pattern').then((m) => ({
-    default: m.GridDistortionPattern,
+const SquarePattern = lazy(() =>
+  import('@intlayer/design-system/pattern').then((module) => ({
+    default: module.SquarePattern,
   }))
 );
 
-export const BackgroundLayout: FC<
-  PropsWithChildren<{ className?: string }>
-> = ({ children, className }) => {
+const GRID_SIZE = 70;
+
+/** Divides the grid evenly, so that the squares line up with its lines. */
+const SQUARE_CELL_SIZE = GRID_SIZE / 5;
+
+type BackgroundLayoutProps = PropsWithChildren<{
+  /** Side holding the squares, the other one stays blank for the text. */
+  squaresSide?: SquarePatternSide;
+  className?: string;
+}>;
+
+export const BackgroundLayout: FC<BackgroundLayoutProps> = ({
+  children,
+  squaresSide,
+  className,
+}) => {
   const isMounted = useIsMounted();
   const { isMobile } = useDevice();
-
-  const showHeavyPattern = isMounted && !isMobile;
 
   return (
     <>
       <div className={cn('absolute inset-0 z-[-1] overflow-hidden', className)}>
-        {showHeavyPattern ? (
-          <Suspense
-            fallback={<GridPattern width={70} height={70} radius={360} />}
-          >
-            <GridDistortionPattern
-              width={70}
-              height={70}
-              radius={360}
-              strength={0.12}
-            />
+        <GridPattern width={GRID_SIZE} height={GRID_SIZE} />
+        {isMounted && !isMobile && (
+          <Suspense fallback={null}>
+            <SquarePattern cellSize={SQUARE_CELL_SIZE} side={squaresSide} />
           </Suspense>
-        ) : (
-          <GridPattern width={70} height={70} radius={360} />
         )}
       </div>
       {children}

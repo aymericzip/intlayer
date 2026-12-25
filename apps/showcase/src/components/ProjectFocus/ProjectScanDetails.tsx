@@ -21,19 +21,23 @@ export const ProjectScanDetails: FC<ProjectScanDetailsProps> = ({
   if (Object.keys(checks).length === 0) return null;
 
   return (
-    <Container
-      border
-      borderColor="neutral"
-      roundedSize="3xl"
-      className="@container overflow-hidden"
-    >
-      <div className="bg-background">
-        <header className="flex flex-col gap-1 p-6 @3xl:px-10 @3xl:py-8">
-          <h2 className="text-xl font-medium text-text">{seoHeader}</h2>
-          <p className="text-sm text-muted-foreground">{seoDescription}</p>
-        </header>
+    <section className="flex flex-col gap-8">
+      <header className="flex flex-col gap-3">
+        <h2 className="text-3xl leading-tight font-medium text-balance text-text md:text-4xl">
+          {seoHeader}
+        </h2>
+        <p className="max-w-2xl leading-relaxed text-pretty text-muted-foreground">
+          {seoDescription}
+        </p>
+      </header>
+      <Container
+        border
+        borderColor="neutral"
+        roundedSize="3xl"
+        className="@container overflow-hidden bg-background"
+      >
         <CheckGroups checks={checks} />
-      </div>
-    </Container>
+      </Container>
+    </section>
   );
 };

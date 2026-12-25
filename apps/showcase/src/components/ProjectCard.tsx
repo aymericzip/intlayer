@@ -1,9 +1,9 @@
-import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import {
   Container,
   type ContainerProps,
 } from '@intlayer/design-system/container';
+import { Tag } from '@intlayer/design-system/tag';
 import { Link } from '@tanstack/react-router';
 import { ExternalLink, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
@@ -14,10 +14,17 @@ import type { ShowcaseProject } from '#/utils/projectActions/types';
 
 type ProjectCardProps = {
   project: ShowcaseProject;
+  /** Heading level of the title, below the one of the list. */
+  titleAs?: 'h2' | 'h3';
 } & ContainerProps;
 
-export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
+export const ProjectCard = ({
+  project,
+  titleAs: Title = 'h2',
+  ...props
+}: ProjectCardProps) => {
   const content = useIntlayer('showcase-index');
+  const { visitWebsite } = useIntlayer('project-sidebar');
   const {
     score,
     isUpvoted,
@@ -36,10 +43,8 @@ export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
     <Container
       border
       borderColor="neutral"
-      key={project.id}
-      className="group relative h-full overflow-hidden shadow-lg transition-all [-webkit-mask-image:-webkit-radial-gradient(white,black)] hover:shadow-xl"
+      className="group relative h-full overflow-hidden bg-background"
       roundedSize="3xl"
-      transparency="lg"
       {...props}
     >
       <Link
@@ -50,16 +55,16 @@ export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
         preload="intent"
         className="flex flex-1 flex-col"
       >
-        <div className="aspect-video relative overflow-hidden bg-background">
+        <div className="aspect-video relative overflow-hidden border-b border-text/10 bg-card">
           {/* Main Image Skeleton */}
           {!isImageLoaded && (
-            <div className="absolute inset-0 animate-pulse bg-neutral/20" />
+            <div className="absolute inset-0 animate-pulse bg-text/8 motion-reduce:animate-none" />
           )}
           <img
-            alt={`${project.title} screenshot`}
+            alt=""
             width={1280}
             height={720}
-            className={`size-full object-cover transition-all duration-500 ease-out group-hover:scale-105 ${
+            className={`size-full object-cover transition-[opacity,scale] duration-500 ease-out group-hover:scale-102 motion-reduce:transition-none ${
               isImageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             src={project.imageUrl}
@@ -69,16 +74,17 @@ export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
           {faviconUrl && (
             <Container
               roundedSize="xl"
-              transparency="lg"
-              className="absolute inset-s-3 bottom-3 size-5 shrink-0 overflow-hidden bg-background shadow-md"
+              border
+              borderColor="neutral"
+              className="absolute inset-s-4 bottom-4 size-8 shrink-0 overflow-hidden bg-background p-1.5"
             >
               {/* Favicon Skeleton */}
               {!isFaviconLoaded && (
-                <div className="absolute inset-0 animate-pulse bg-neutral/20" />
+                <div className="absolute inset-0 animate-pulse bg-text/8 motion-reduce:animate-none" />
               )}
               <img
-                alt={`${project.title} favicon`}
-                className={`size-full object-cover transition-opacity duration-300 ${
+                alt=""
+                className={`size-full object-contain transition-opacity duration-300 ${
                   isFaviconLoaded ? 'opacity-100' : 'opacity-0'
                 }`}
                 src={faviconUrl}
@@ -87,38 +93,35 @@ export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
             </Container>
           )}
         </div>
-        <div className="flex-1 p-4">
-          <h3 className="text-lg font-bold text-text transition-colors group-hover:text-text/70">
+        <div className="flex flex-1 flex-col gap-2 p-6 pb-4">
+          <Title className="text-xl leading-tight font-medium text-text">
             {project.title}
-          </h3>
-          <p className="mt-1 line-clamp-2 text-sm text-neutral-500">
+          </Title>
+          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
             {project.description}
           </p>
         </div>
       </Link>
 
-      <div className="absolute inset-e-3 top-3 flex gap-2">
+      <div className="absolute inset-e-4 top-4 flex gap-2">
         <a
           href={project.websiteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-background/90 p-2 shadow-sm transition-colors hover:bg-card"
-          title="Visit site"
+          className="flex size-9 items-center justify-center rounded-full bg-background/90 transition-colors hover:bg-background"
+          aria-label={`${visitWebsite.value} ${project.title}`}
         >
-          <ExternalLink className="size-4 text-text" />
+          <ExternalLink aria-hidden className="size-4 text-text" />
         </a>
       </div>
 
-      <div className="mt-auto px-4 pb-4">
-        <div className="flex items-end justify-between gap-2">
+      <div className="mt-auto px-6 pb-5">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap gap-1.5">
             {(project.tags ?? []).map((tag: string) => (
-              <Badge
-                key={tag}
-                className="border-none bg-neutral/10 text-neutral/80 hover:bg-neutral/10"
-              >
+              <Tag key={tag} size="xs" color="neutral">
                 {tag}
-              </Badge>
+              </Tag>
             ))}
           </div>
           <div className="flex shrink-0 items-center gap-1">
@@ -133,7 +136,7 @@ export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
               disabled={isDisabled}
               isActive={isUpvoted}
             />
-            <span className="min-w-6 text-center text-sm font-medium text-text">
+            <span className="min-w-6 text-center text-sm font-medium text-text tabular-nums">
               {score}
             </span>
             <Button

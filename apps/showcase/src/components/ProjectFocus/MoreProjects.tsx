@@ -1,12 +1,12 @@
-import { Carousel } from '@intlayer/design-system/carousel';
-import { Container } from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCard } from '#/components/ProjectCard';
 import { ProjectCardSkeleton } from '#/components/ProjectCardSkeleton';
 import { useGetOtherShowcaseProjects } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
+
+/** One row of the grid on a wide screen. */
+const PROJECT_COUNT = 3;
 
 interface MoreProjectsProps {
   excludeId: string;
@@ -17,61 +17,36 @@ export const MoreProjects: FC<MoreProjectsProps> = ({ excludeId }) => {
 
   const { data: response, isPending } = useGetOtherShowcaseProjects({
     excludeId,
-    limit: 8,
+    limit: PROJECT_COUNT,
   });
 
   const otherProjects = response?.data ?? [];
 
+  if (!isPending && otherProjects.length === 0) return null;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-1">
-        <H2 className="text-xl font-bold text-text">{content.moreProjects}</H2>
-        <p className="text-xs text-neutral">
+    <section className="flex flex-col gap-8">
+      <header className="flex flex-col gap-3">
+        <h2 className="text-3xl leading-tight font-medium text-balance text-text md:text-4xl">
+          {content.moreProjects}
+        </h2>
+        <p className="max-w-2xl leading-relaxed text-pretty text-muted-foreground">
           {content.moreProjectsDescription}
         </p>
-      </div>
-      <Container
-        className="relative w-full"
-        roundedSize="3xl"
-        background="none"
-        border
-        borderColor="neutral"
-      >
-        {isPending ? (
-          <div className="flex flex-col gap-6">
-            <Carousel>
-              {Array.from({ length: 4 }, (_, i) => (
-                <Carousel.Item key={`skeleton-${i}`} className="shadow-lg">
-                  <ProjectCardSkeleton />
-                </Carousel.Item>
-              ))}
-            </Carousel>
-          </div>
-        ) : otherProjects.length === 0 ? (
-          <Container
-            border
-            borderColor="neutral"
-            roundedSize="3xl"
-            transparency="lg"
-            className="size-full min-h-36 flex-col items-center justify-center"
-          >
-            <p className="text-sm text-neutral italic">
-              {content.noProjectsFound}
-            </p>
-          </Container>
-        ) : (
-          <div className="flex flex-col gap-6">
-            <Carousel>
-              {otherProjects.map((project: ShowcaseProject) => (
-                <Carousel.Item key={project.id} className="shadow-lg">
-                  <ProjectCard project={project} transparency="sm" />
-                </Carousel.Item>
-              ))}
-              <Carousel.Indicators />
-            </Carousel>
-          </div>
-        )}
-      </Container>
-    </div>
+      </header>
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {isPending
+          ? Array.from({ length: PROJECT_COUNT }, (_, index) => (
+              <li key={index}>
+                <ProjectCardSkeleton />
+              </li>
+            ))
+          : otherProjects.map((project: ShowcaseProject) => (
+              <li key={project.id}>
+                <ProjectCard project={project} titleAs="h3" />
+              </li>
+            ))}
+      </ul>
+    </section>
   );
 };

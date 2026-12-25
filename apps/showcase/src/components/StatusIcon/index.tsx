@@ -6,7 +6,7 @@ type StatusIconProps = {
   status: 'success' | 'error';
 };
 
-/** Large round icon telling how an operation ended. */
+/** Large tile telling how an operation ended. */
 export const StatusIcon: FC<StatusIconProps> = ({ status }) => {
   const Icon = status === 'success' ? Check : X;
 
@@ -14,13 +14,13 @@ export const StatusIcon: FC<StatusIconProps> = ({ status }) => {
     <div
       aria-hidden="true"
       className={cn(
-        'm-auto my-4 aspect-square w-fit rounded-full p-5',
+        'mx-auto my-6 w-fit rounded-2xl p-4 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl',
         status === 'success'
           ? 'bg-success/15 text-success'
           : 'bg-error/15 text-error'
       )}
     >
-      <Icon size={40} />
+      <Icon size={32} />
     </div>
   );
 };

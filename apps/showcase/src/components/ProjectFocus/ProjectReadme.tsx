@@ -1,9 +1,9 @@
 import { Container } from '@intlayer/design-system/container';
-import { H2, H3, H4, H5, H6 } from '@intlayer/design-system/headers';
+import { H3, H4, H5, H6 } from '@intlayer/design-system/headers';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { cn } from '@intlayer/design-system/utils';
 import { useQuery } from '@tanstack/react-query';
-import React, { type HTMLProps, memo } from 'react';
+import { type HTMLAttributes, type HTMLProps, memo } from 'react';
 
 const parseGithubRawUrl = (githubUrl: string): string | null => {
   try {
@@ -25,10 +25,11 @@ const fetchReadme = async (rawUrl: string): Promise<string> => {
 };
 
 const markdownComponents = {
-  h1: H2,
-  h2: H3,
-  h3: H4,
-  h4: H5,
+  // Headings sit under the title of the section
+  h1: H3,
+  h2: H4,
+  h3: H5,
+  h4: H6,
   h5: H6,
   // Use div instead of p to avoid invalid nesting (e.g. <p align="center"> inside a markdown <p>)
   p: ({ children, ...props }: HTMLProps<HTMLElement>) => (
@@ -36,8 +37,12 @@ const markdownComponents = {
   ),
 };
 
-const MarkdownWrapper = ({ className, children, ...props }: any) => (
-  <div className={cn('flex flex-col gap-4 p-10', className)} {...props}>
+const MarkdownWrapper = ({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('flex flex-col gap-4 p-6 md:p-10', className)} {...props}>
     {children}
   </div>
 );
@@ -57,7 +62,7 @@ interface ProjectReadmeProps {
   githubUrl: string;
 }
 
-export const ProjectReadme = React.memo(({ githubUrl }: ProjectReadmeProps) => {
+export const ProjectReadme = memo(({ githubUrl }: ProjectReadmeProps) => {
   const rawUrl = parseGithubRawUrl(githubUrl);
 
   const { data: readme, isPending } = useQuery({
@@ -76,7 +81,7 @@ export const ProjectReadme = React.memo(({ githubUrl }: ProjectReadmeProps) => {
         {['s1', 's2', 's3', 's4', 's5', 's6'].map((key, i) => (
           <div
             key={key}
-            className="h-4 animate-pulse rounded bg-neutral/20"
+            className="h-4 animate-pulse rounded-md bg-text/8 motion-reduce:animate-none"
             style={{ width: `${85 - (i % 3) * 15}%` }}
           />
         ))}
@@ -87,16 +92,18 @@ export const ProjectReadme = React.memo(({ githubUrl }: ProjectReadmeProps) => {
   if (!readme) return null;
 
   return (
-    <>
-      <H2 className="py-10 ps-10">Readme</H2>
+    <section className="flex flex-col gap-8">
+      <h2 className="text-3xl leading-tight font-medium text-text md:text-4xl">
+        <bdi>README</bdi>
+      </h2>
       <Container
-        roundedSize="2xl"
+        roundedSize="3xl"
         border
         borderColor="neutral"
-        className="max-h-[80vh] overflow-scroll bg-text-opposite"
+        className="max-h-[80vh] overflow-auto bg-background"
       >
         <MemoizedMarkdown content={readme} />
       </Container>
-    </>
+    </section>
   );
 });

@@ -83,9 +83,17 @@ export const EditProjectModal = ({
           </ModalActions>
         </>
       ) : (
-        <Form onSubmitSuccess={onSubmit} className="space-y-1" form={form}>
+        <Form
+          onSubmitSuccess={onSubmit}
+          className="flex flex-col gap-2"
+          form={form}
+        >
           <ProjectFormFields />
-          {error && <p className="text-sm text-error">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-error">
+              {error}
+            </p>
+          )}
           <ModalActions>
             <FormButton
               type="submit"
