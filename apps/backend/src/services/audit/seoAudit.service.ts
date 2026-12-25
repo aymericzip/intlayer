@@ -20,7 +20,13 @@ const USER_AGENT =
 const FETCH_TIMEOUT_MS = 15_000;
 
 /** Resource types never needed by the audit. */
-const SKIPPED_RESOURCE_TYPES = new Set(['image', 'media', 'font', 'websocket']);
+const SKIPPED_RESOURCE_TYPES = new Set([
+  'image',
+  'media',
+  'font',
+  'websocket',
+  'eventsource',
+]);
 
 const gotoWithRetries = async (
   page: Page,

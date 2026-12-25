@@ -9,7 +9,10 @@ import { saveAuditHostScan } from '@services/audit/scannedHost.service';
 import { runSingleAudit } from '@services/audit/seoAudit.service';
 import type { AuditEvent } from '@services/audit/types';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
-import { createDisconnectSignal } from '@utils/serverSentEvents';
+import {
+  createDisconnectSignal,
+  startHeartbeat,
+} from '@utils/serverSentEvents';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 const sendSSE = (res: FastifyReply, data: AuditEvent) => {
@@ -71,6 +74,7 @@ export const auditGetHandler = async (
   }
 
   res.raw.write(': connected\n\n');
+  startHeartbeat(res);
 
   const {
     url: targetUrl,

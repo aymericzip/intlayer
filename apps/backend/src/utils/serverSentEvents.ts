@@ -54,3 +54,20 @@ export const createDisconnectSignal = (reply: FastifyReply): AbortSignal => {
 
   return controller.signal;
 };
+
+/** Shorter than the idle timeout of the proxies in front of the API. */
+const HEARTBEAT_INTERVAL_MS = 15_000;
+
+/**
+ * Sends a comment at regular intervals until the response closes, so proxies
+ * do not cut a stream that stays silent during a long step.
+ *
+ * @param reply - The Fastify reply streaming the response.
+ */
+export const startHeartbeat = (reply: FastifyReply): void => {
+  const interval = setInterval(() => {
+    if (!reply.raw.writableEnded) reply.raw.write(': keep-alive\n\n');
+  }, HEARTBEAT_INTERVAL_MS);
+
+  reply.raw.once('close', () => clearInterval(interval));
+};

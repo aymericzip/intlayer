@@ -17,17 +17,23 @@ export type RuntimeSignals = {
   storageKeys: string[];
 };
 
+/** Longest wait for the bodies still downloading once the page is loaded. */
+const PENDING_BODIES_TIMEOUT_MS = 5_000;
+
 /**
  * Records the responses of a page.
  *
  * @param page - The page, before its first navigation.
  * @param origin - Origin whose scripts are kept: third-party ones (analytics,
  * CDN) cause false positives.
- * @returns A function that waits for the responses received so far.
+ * @param pendingBodiesTimeout - Longest wait for unfinished bodies, in ms.
+ * @returns A function that waits for the responses received so far. Bodies that
+ * never end (event streams, streamed fetches) are left out.
  */
 export const trackPageResponses = (
   page: Page,
-  origin: string
+  origin: string,
+  pendingBodiesTimeout = PENDING_BODIES_TIMEOUT_MS
 ): (() => Promise<PageResponses>) => {
   const responses: PageResponses = {
     scripts: new Map(),
@@ -43,6 +49,9 @@ export const trackPageResponses = (
       if (response.status() !== 200) return;
 
       const contentType = response.headers()['content-type'] ?? '';
+      // Stays open as long as the page: its body never ends
+      if (contentType.includes('text/event-stream')) return;
+
       const isJavaScript =
         contentType.includes('javascript') ||
         /\.(js|mjs|cjs)(\?|$)/.test(responseUrl);
@@ -63,7 +72,15 @@ export const trackPageResponses = (
   });
 
   return async () => {
-    await Promise.allSettled(pendingResponses);
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      Promise.allSettled(pendingResponses),
+      new Promise((resolve) => {
+        timeout = setTimeout(resolve, pendingBodiesTimeout);
+      }),
+    ]);
+    clearTimeout(timeout);
+
     return responses;
   };
 };
