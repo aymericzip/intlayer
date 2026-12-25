@@ -1,4 +1,5 @@
 ---
+import ContentNode from '../ui/ContentNode.astro';
 import { useIntlayer, useLocale } from 'astro-intlayer';
 import { getLocaleName, getLocalizedUrl, type LocalesValues } from 'intlayer';
 import { featureCards } from '../../features/featureCards';
@@ -32,14 +33,14 @@ const currentLineIndex =
 /** The content file of the title, with the value of the visible locales. */
 const titleSnippet = [
   'hero: {',
-  '  title: insert(t({',
+  '  title: insert(html(t({',
   ...visibleLocales.map(
     // A locale as second argument overrides the locale of the request
     (locale) =>
       `    ${toObjectKey(locale)}: '${useIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
   ),
   ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-  '  })),',
+  '  }))),',
   '}',
 ].join('\n');
 ---
@@ -51,23 +52,20 @@ const titleSnippet = [
 >
   <div>
     <p class="font-mono text-xs text-neutral">
-      {hero.framework} · {
-        hero.featureCount({ count: featureCards.length })
-      }
+      <ContentNode node={hero.framework} /> · <ContentNode node={hero.featureCount({ count: featureCards.length })} />
     </p>
     <h1
       class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
-      set:html={String(hero.title({ framework: FRAMEWORK_NAME }))}
-    />
+      ><ContentNode node={hero.title({ framework: FRAMEWORK_NAME })} /></h1>
     <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
-      {hero.description}
+      <ContentNode node={hero.description} />
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a
         href="#locale"
         class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
       >
-        {hero.browse}
+        <ContentNode node={hero.browse} />
         <ArrowRightIcon />
       </a>
       <a
@@ -79,7 +77,7 @@ const titleSnippet = [
         rel="noopener"
         class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
       >
-        {header.documentation}
+        <ContentNode node={header.documentation} />
         <ArrowUpRightIcon />
       </a>
     </div>
@@ -112,7 +110,7 @@ const titleSnippet = [
         <CodeBlock inline code="useIntlayer('showcase').hero.title({ framework })" />
         <span class="text-neutral">
           {/* Astro drops the line break between an expression and a tag */}
-          {`${hero.rendered.value} `}
+          <ContentNode node={hero.rendered} />{' '}
           <span class="text-foreground">{getLocaleName(currentLocale)}</span>
         </span>
       </div>

@@ -1,0 +1,13 @@
+---
+/** A node read from `useIntlayer`, or a plain text. */
+export type ContentNodeValue = string | number | { toHTML: () => string };
+
+type Props = {
+  node: ContentNodeValue;
+};
+
+const { node } = Astro.props;
+---
+
+{/* `{node}` only prints the text: its HTML is selectable in the visual editor */}
+{typeof node === 'object' ? <Fragment set:html={node.toHTML()} /> : node}

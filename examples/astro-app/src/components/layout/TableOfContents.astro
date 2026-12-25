@@ -1,4 +1,5 @@
 ---
+import ContentNode from '../ui/ContentNode.astro';
 import { useIntlayer } from 'astro-intlayer';
 import { featureCards } from '../../features/featureCards';
 
@@ -10,7 +11,7 @@ const { cards, tableOfContents } = useIntlayer('showcase');
   `aria-current`, and the classes follow that attribute.
 */}
 <nav aria-label={tableOfContents.value} data-table-of-contents>
-  <div class="mb-2 px-3 text-xs text-neutral">{tableOfContents}</div>
+  <div class="mb-2 px-3 text-xs text-neutral"><ContentNode node={tableOfContents} /></div>
   <ol class="flex flex-col gap-0.5">
     {
       featureCards.map(({ id }, cardIndex) => (
@@ -23,7 +24,7 @@ const { cards, tableOfContents } = useIntlayer('showcase');
             <span class="w-5 font-mono text-xs text-neutral/70 tabular-nums group-aria-current:text-accent">
               {String(cardIndex + 1).padStart(2, '0')}
             </span>
-            {cards[id].title}
+            <ContentNode node={cards[id].title} />
           </a>
         </li>
       ))

@@ -1,10 +1,12 @@
 ---
+import ContentNode from './ContentNode.astro';
 import CodeBlock from './CodeBlock.astro';
+import type { ContentNodeValue } from './ContentNode.astro';
 import type { CodeLanguage } from './highlighter';
 
 /** One step of a setup: what to do, and the code or command it takes. */
 export type SetupStep = {
-  label: string;
+  label: ContentNodeValue;
   code?: string;
   language?: CodeLanguage;
 };
@@ -25,7 +27,7 @@ const { steps } = Astro.props;
           {stepIndex + 1}
         </span>
         <div class="min-w-0">
-          <p class="leading-5">{label}</p>
+          <p class="leading-5"><ContentNode node={label} /></p>
           {code && (
             <CodeBlock
               code={code}

@@ -1,9 +1,11 @@
 ---
+import ContentNode from './ContentNode.astro';
+import type { ContentNodeValue } from './ContentNode.astro';
 import { cn } from './cn';
 
 type Props = {
   /** Small heading of the panel, usually the API it demonstrates. */
-  title?: string;
+  title?: ContentNodeValue;
   class?: string;
 };
 
@@ -12,6 +14,6 @@ const { title, class: className } = Astro.props;
 
 {/* Same markup as Panel.tsx, for the parts of a card rendered by Astro */}
 <div class={cn('rounded-xl border border-border bg-card p-4', className)}>
-  {title && <div class="mb-3 text-xs font-medium text-neutral">{title}</div>}
+  {title && <div class="mb-3 text-xs font-medium text-neutral"><ContentNode node={title} /></div>}
   <slot />
 </div>

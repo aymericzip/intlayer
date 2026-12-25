@@ -28,20 +28,20 @@ const { locale } = useLocale();
   {/* `client:idle`: subscribes to Studio updates without waiting for a scroll */}
   <LiveDemo client:idle transition:persist locale={locale} />
 
-  <Panel title={setup.title.value}>
+  <Panel title={setup.title}>
     <SetupSteps
       steps={[
         {
-          label: setup.enable.value,
+          label: setup.enable,
           code: LIVE_CONFIG_SNIPPET,
           language: 'typescript',
         },
         {
-          label: setup.start.value,
+          label: setup.start,
           code: LIVE_START_COMMAND,
           language: 'shellscript',
         },
-        { label: setup.open.value },
+        { label: setup.open },
       ]}
     />
   </Panel>

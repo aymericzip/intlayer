@@ -1,4 +1,5 @@
 ---
+import ContentNode from '../ui/ContentNode.astro';
 import { useIntlayer, useLocale } from 'astro-intlayer';
 import { getLocalizedUrl } from 'intlayer';
 import { ArrowUpRightIcon, AstroMark, IntlayerMark } from '../ui/icons';
@@ -29,7 +30,7 @@ const { locale } = useLocale();
         rel="noopener"
         class="hidden h-8 items-center gap-1 rounded-full px-3 text-sm text-neutral transition-colors hover:bg-card-hover hover:text-foreground sm:inline-flex"
       >
-        {header.documentation}
+        <ContentNode node={header.documentation} />
         <ArrowUpRightIcon width={14} height={14} />
       </a>
       <LocaleSwitcher />

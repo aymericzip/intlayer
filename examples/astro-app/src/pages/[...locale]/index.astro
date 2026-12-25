@@ -1,4 +1,5 @@
 ---
+import ContentNode from '../../components/ui/ContentNode.astro';
 import { useIntlayer, useLocale } from 'astro-intlayer';
 import {
   getLocalizedUrl,
@@ -142,7 +143,7 @@ const pathname = getLocalizedUrl(
       </div>
 
       <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
-        {footer}
+        <ContentNode node={footer} />
       </footer>
     </div>
   </div>

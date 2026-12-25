@@ -23,25 +23,25 @@ const { locale } = useLocale();
   {/* `client:idle`: the editor connects to the islands as soon as the page is idle */}
   <EditorDemo client:idle transition:persist locale={locale} />
 
-  <Panel title={setup.title.value}>
+  <Panel title={setup.title}>
     <SetupSteps
       steps={[
         {
-          label: setup.install.value,
+          label: setup.install,
           code: 'bun add -d intlayer-editor',
           language: 'shellscript',
         },
         {
-          label: setup.configure.value,
+          label: setup.configure,
           code: EDITOR_CONFIG_SNIPPET,
           language: 'typescript',
         },
         {
-          label: setup.start.value,
+          label: setup.start,
           code: "intlayer-editor start --with 'astro dev'",
           language: 'shellscript',
         },
-        { label: setup.open.value },
+        { label: setup.open },
       ]}
     />
   </Panel>

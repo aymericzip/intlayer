@@ -1,4 +1,5 @@
 ---
+import ContentNode from '../../components/ui/ContentNode.astro';
 import { useIntlayer, useLocale } from 'astro-intlayer';
 import IslandPanel from './IslandPanel.astro';
 import {
@@ -23,23 +24,23 @@ const { description, counter, increment, directives } =
   passes it the locale. The directive says when its JavaScript runs.
 */}
 <div class="flex flex-col gap-5">
-  <p class="max-w-2xl text-sm leading-relaxed text-neutral">{description}</p>
+  <p class="max-w-2xl text-sm leading-relaxed text-neutral"><ContentNode node={description} /></p>
 
   <div class="grid gap-4 md:grid-cols-2">
     <IslandPanel
       framework="Astro"
       packageName="astro-intlayer"
       code="{counter({ count: 0 })}"
-      description={directives.none.value}
+      description={directives.none}
     >
-      <div class={ISLAND_CLASS_NAME}>{counter({ count: 0 })}</div>
+      <div class={ISLAND_CLASS_NAME}><ContentNode node={counter({ count: 0 })} /></div>
     </IslandPanel>
 
     <IslandPanel
       framework="React"
       packageName="react-intlayer"
       code="<ReactIsland client:load locale={locale} />"
-      description={directives.load.value}
+      description={directives.load}
       hasStatus
     >
       <ReactIsland client:load locale={locale} />
@@ -49,7 +50,7 @@ const { description, counter, increment, directives } =
       framework="Preact"
       packageName="preact-intlayer"
       code="<PreactIsland client:idle locale={locale} />"
-      description={directives.idle.value}
+      description={directives.idle}
       hasStatus
     >
       <PreactIsland client:idle locale={locale} />
@@ -59,7 +60,7 @@ const { description, counter, increment, directives } =
       framework="Vue"
       packageName="vue-intlayer"
       code="<VueIsland client:visible locale={locale} />"
-      description={directives.visible.value}
+      description={directives.visible}
       hasStatus
     >
       <VueIsland client:visible locale={locale} />
@@ -69,7 +70,7 @@ const { description, counter, increment, directives } =
       framework="Svelte"
       packageName="svelte-intlayer"
       code="<SvelteIsland client:visible locale={locale} />"
-      description={directives.visible.value}
+      description={directives.visible}
       hasStatus
     >
       <SvelteIsland client:visible locale={locale} />
@@ -79,7 +80,7 @@ const { description, counter, increment, directives } =
       framework="Solid"
       packageName="solid-intlayer"
       code={'<SolidIsland client:only="solid-js" locale={locale} />'}
-      description={directives.only.value}
+      description={directives.only}
       hasStatus
     >
       <SolidIsland client:only="solid-js" locale={locale}>
@@ -91,7 +92,7 @@ const { description, counter, increment, directives } =
       framework="Lit"
       packageName="lit-intlayer"
       code="<lit-island locale={locale} />"
-      description={directives.element.value}
+      description={directives.element}
     >
       <lit-island class="block min-h-9" locale={locale}></lit-island>
     </IslandPanel>
@@ -100,7 +101,7 @@ const { description, counter, increment, directives } =
       framework="JavaScript"
       packageName="astro-intlayer"
       code="<vanilla-island data-locale={locale}>"
-      description={directives.script.value}
+      description={directives.script}
     >
       <vanilla-island data-locale={locale} class={ISLAND_CLASS_NAME}>
         <output>{counter({ count: 0 })}</output>
