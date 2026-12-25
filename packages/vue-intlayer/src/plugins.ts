@@ -7,6 +7,7 @@ import {
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   type InsertValues,
   type MergedTextFields,
+  type NodeProps,
   type Plugins,
   splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
@@ -170,11 +171,30 @@ const joinInsertion: InsertValues = (template, values) => {
   return isSimple ? parts : h(Fragment, null, parts as VNodeChild[]);
 };
 
+/**
+ * Wraps the whole sentence in the editor selector. The fragment is rebuilt on
+ * every render: Vue replaces the children it mounts in their own array.
+ */
+const renderInsertion = (
+  fragment: VNode,
+  { dictionaryKey, keyPath }: NodeProps
+): VNode =>
+  process.env.INTLAYER_EDITOR_ENABLED !== 'false' && editor.enabled
+    ? h(
+        LazyContentSelector,
+        { dictionaryKey, keyPath },
+        {
+          default: () =>
+            h(Fragment, null, [...(fragment.children as VNodeChild[])]),
+        }
+      )
+    : fragment;
+
 /** Insertion plugin for Vue. Handles component/node insertion. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion, renderInsertion);
 
 /**
  * MARKDOWN PLUGIN
