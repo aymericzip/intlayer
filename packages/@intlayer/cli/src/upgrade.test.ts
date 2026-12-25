@@ -4,6 +4,10 @@ const engine = vi.hoisted(() => ({
   upgradeIntlayerPackages: vi.fn(),
   migrateConfigFiles: vi.fn(),
   migrateContentDeclarations: vi.fn(),
+  removeUnusedSyncPlugins: vi.fn(async () => ({
+    removals: [],
+    hasInstallFailed: false,
+  })),
   initIntlayer: vi.fn(),
   upgradeMCPConfigs: vi.fn(async () => []),
   upgradeSkills: vi.fn(async () => ({
@@ -47,6 +51,21 @@ describe('upgrade', () => {
     );
     expect(engine.migrateConfigFiles.mock.invocationCallOrder[0]).toBeLessThan(
       engine.migrateContentDeclarations.mock.invocationCallOrder[0]!
+    );
+  });
+
+  it('removes the converted sync plugins after the configuration', async () => {
+    const configResults = [
+      { movedKeys: [], removedPackages: ['@intlayer/sync-json-plugin'] },
+    ];
+    engine.migrateConfigFiles.mockResolvedValueOnce(configResults);
+
+    await upgrade(projectRoot);
+
+    expect(engine.removeUnusedSyncPlugins).toHaveBeenCalledWith(
+      projectRoot,
+      configResults,
+      { dryRun: undefined, skipInstall: false }
     );
   });
 

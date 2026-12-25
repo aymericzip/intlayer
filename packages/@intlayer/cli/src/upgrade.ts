@@ -8,6 +8,7 @@ import {
   type MigrateContentDeclarationsResult,
   migrateConfigFiles,
   migrateContentDeclarations,
+  removeUnusedSyncPlugins,
   type UpgradeIntlayerPackagesOptions,
   type UpgradeIntlayerPackagesResult,
   upgradeIntlayerPackages,
@@ -102,7 +103,7 @@ const upgradeInstalledSkills = async (
  * `@intlayer/mcp`…) to the given dist-tag, removes the deprecated ones, then
  * brings the tooling around them up to date: configuration files migrated to the current keys and
  * content files to the `$` content syntax (every workspace of a monorepo
- * included), lint / Prettier plugins installed and registered when the project lints or formats,
+ * included), sync plugins converted to content rules uninstalled, lint / Prettier plugins installed and registered when the project lints or formats,
  * MCP entries pointed at the same dist-tag, and installed Intlayer skills refreshed.
  *
  * Stops before writing any file when the target versions cannot be fetched.
@@ -118,7 +119,7 @@ export const upgrade = async (
   const distTag = options?.distTag ?? 'latest';
 
   const packagesResult = await upgradeIntlayerPackages(root, options);
-  const hasInstallFailed = packagesResult?.failure === 'install-failed';
+  let hasInstallFailed = packagesResult?.failure === 'install-failed';
 
   if (packagesResult?.failure) process.exitCode = 1;
 
@@ -128,6 +129,17 @@ export const upgrade = async (
   const configResults = await migrateConfigFiles(root, {
     dryRun: options?.dryRun,
   });
+
+  // Sync plugins converted to content rules
+  const syncPluginsResult = await removeUnusedSyncPlugins(root, configResults, {
+    dryRun: options?.dryRun,
+    skipInstall: hasInstallFailed,
+  });
+
+  if (syncPluginsResult.hasInstallFailed) {
+    hasInstallFailed = true;
+    process.exitCode = 1;
+  }
 
   // The issues left after the migration are reported by the next steps
   pauseConfigurationValidation(false);

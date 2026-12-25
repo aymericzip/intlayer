@@ -16,6 +16,7 @@ export {
 } from './init/studio';
 export * from './init/index';
 export * from './init/migrateConfig';
+export * from './init/removeUnusedSyncPlugins';
 export * from './init/upgradeIntlayerPackages';
 export type { RoutingMode } from './init/utils';
 export { CI_PROVIDERS, type CIProvider } from './init/utils/ciPipelines';

@@ -112,7 +112,7 @@ export const migrateConfigFile = async (
 
   for (const packageName of migration.removedPackages) {
     logger(
-      `${v} ${colorize(packageName, ANSIColors.BLUE)} is no longer used: remove it from the dependencies of the project`
+      `${v} ${colorize(packageName, ANSIColors.BLUE)} is no longer used by ${colorizePath(displayPath)}: it can be removed from the dependencies`
     );
   }
 
