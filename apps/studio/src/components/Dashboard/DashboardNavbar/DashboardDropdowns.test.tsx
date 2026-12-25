@@ -217,6 +217,29 @@ it.each([
   expect(document.activeElement).toBe(screen.getByLabelText('Search'));
 });
 
+it('forgets the previous search when the menu opens again', () => {
+  projects = Array.from({ length: 12 }, (_, index) => ({
+    id: `project-${index}`,
+    name: `App ${index}`,
+  }));
+  renderComponent(<ProjectDropdown />);
+  const trigger = screen.getByRole('button', { name: 'Projects' });
+  const searchInput = screen.getByLabelText<HTMLInputElement>('Search');
+
+  flushSync(() => fireEvent.click(trigger));
+  flushSync(() =>
+    fireEvent.change(searchInput, { target: { value: 'app 11' } })
+  );
+  // Moving inside the menu keeps the search
+  flushSync(() => screen.getByRole('button', { name: 'App 11' }).focus());
+  flushSync(() => searchInput.focus());
+  expect(searchInput.value).toBe('app 11');
+
+  flushSync(() => fireEvent.click(trigger));
+  expect(searchInput.value).toBe('');
+  screen.getByRole('button', { name: 'App 1' });
+});
+
 it('moves through the rows with the arrow keys and selects with Enter', () => {
   projects = Array.from({ length: 12 }, (_, index) => ({
     id: `project-${index}`,

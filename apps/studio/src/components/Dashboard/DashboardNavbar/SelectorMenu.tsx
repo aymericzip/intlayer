@@ -3,7 +3,13 @@ import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Check, Plus } from 'lucide-react';
-import { type FC, type KeyboardEvent, type ReactNode, useState } from 'react';
+import {
+  type FC,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useState,
+} from 'react';
 
 /** The search field appears from this number of items. */
 const MIN_ITEMS_WITH_SEARCH = 5;
@@ -96,6 +102,14 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
     onSelect(id);
   };
 
+  /** Starts from an empty search when the focus comes from the trigger. */
+  const handleFocus = ({
+    currentTarget: menu,
+    relatedTarget: previousElement,
+  }: FocusEvent<HTMLElement>) => {
+    if (previousElement && !menu.contains(previousElement)) setQuery('');
+  };
+
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
 
@@ -110,6 +124,7 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
       padding="none"
       roundedSize="xl"
       onKeyDown={handleMenuNavigation}
+      onFocus={handleFocus}
       className="group/selector w-72 max-w-[calc(100vw-1rem)] gap-1 border border-neutral/15 p-1.5 shadow-lg"
     >
       {hasSearch ? (
