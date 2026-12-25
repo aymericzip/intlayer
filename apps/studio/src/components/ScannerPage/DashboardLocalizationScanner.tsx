@@ -1,4 +1,7 @@
-import { useSession } from '@intlayer/design-system/api';
+import {
+  useSession,
+  getSessionApplicationURL,
+} from '@intlayer/design-system/api';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import {
@@ -55,19 +58,23 @@ const PublicUrlRequired: FC<{ url?: string }> = ({ url }) => {
   );
 };
 
-type ProjectScannerProps = { projectId: string; applicationURL: string };
+type ProjectScannerProps = {
+  /** Project, with its environment when it has its own URL. */
+  scopeId: string;
+  applicationURL: string;
+};
 
 /** Pages of the project on one side, the report of the chosen one beside. */
 const ProjectScanner: FC<ProjectScannerProps> = ({
-  projectId,
+  scopeId,
   applicationURL,
 }) => {
   const { selectUrlPrompt } = useIntlayer('dashboard-localization-scanner');
   const { result, progress, error, scan } = useSiteScan(
-    `site-scan-result-${projectId}`
+    `site-scan-result-${scopeId}`
   );
   const [storedUrls, setStoredUrls] = usePersistedStore<string[] | null>(
-    `scanner-urls-${projectId}`,
+    `scanner-urls-${scopeId}`,
     null
   );
   const urls = Array.isArray(storedUrls) ? storedUrls : [];
@@ -115,17 +122,24 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
 export const DashboardLocalizationScanner: FC = () => {
   const { session } = useSession();
   const project = session?.project;
-  const applicationURL = project?.configuration?.editor?.applicationURL;
+  const applicationURL = getSessionApplicationURL(session);
 
   if (!project || !applicationURL || isLocalUrl(applicationURL)) {
     return <PublicUrlRequired url={applicationURL} />;
   }
 
+  const hasOwnURL =
+    applicationURL !== project.configuration?.editor?.applicationURL;
+  const scopeId = [
+    project.id,
+    ...(hasOwnURL && session.environment ? [session.environment.id] : []),
+  ].join('-');
+
   return (
     <ProjectScanner
       // Another project has its own pages and result.
-      key={String(project.id)}
-      projectId={String(project.id)}
+      key={scopeId}
+      scopeId={scopeId}
       applicationURL={applicationURL}
     />
   );

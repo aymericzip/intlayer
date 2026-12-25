@@ -7,6 +7,7 @@ import { getStorageLimitBytes } from '@services/database/databaseStorage.service
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
 import { setActiveEnvironment } from '@services/session.service';
+import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { assertEnvironmentAllowed } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import { keepStoredAPIKey } from '@utils/keepStoredAPIKey';
@@ -22,7 +23,11 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import { Types } from 'mongoose';
 import type { Dictionary } from '@/types/dictionary.types';
-import type { EnvironmentAPI, EnvironmentData } from '@/types/project.types';
+import type {
+  EnvironmentAPI,
+  EnvironmentData,
+  ProjectConfiguration,
+} from '@/types/project.types';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -452,6 +457,24 @@ export const resetToProductionEnvironment = async (
   }
 };
 
+/**
+ * Configuration copied from an environment to another, which stays served on
+ * its own URL.
+ */
+const copyConfiguration = (
+  source: ProjectConfiguration,
+  target: ProjectConfiguration | undefined
+): ProjectConfiguration => {
+  const { editor, ...configuration } = ensureMongoDocumentToObject(
+    source
+  ) as ProjectConfiguration;
+
+  return {
+    ...configuration,
+    editor: { ...editor, applicationURL: target?.editor?.applicationURL },
+  };
+};
+
 // ─── Migrate ──────────────────────────────────────────────────────────────────
 
 export type MigrateEnvironmentBody = {
@@ -684,9 +707,10 @@ export const migrateEnvironment = async (
       targetEnvironment.id &&
       (sourceEnvironment as any).configuration
     ) {
-      (targetEnvironment as any).configuration = (
-        sourceEnvironment as any
-      ).configuration;
+      (targetEnvironment as any).configuration = copyConfiguration(
+        (sourceEnvironment as any).configuration,
+        (targetEnvironment as any).configuration
+      );
       await projectDoc.save();
       configurationMigrated = true;
     }

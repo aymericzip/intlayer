@@ -35,7 +35,6 @@ type ProjectConfigInternationalization = Partial<
  */
 type ProjectConfigEditor = {
   applicationURL?: IntlayerConfig['auth']['applicationURL'];
-  additionalApplicationURLs?: IntlayerConfig['auth']['additionalApplicationURLs'];
   cmsURL?: IntlayerConfig['studio']['url'];
 };
 

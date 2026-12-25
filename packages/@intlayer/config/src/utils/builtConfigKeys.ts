@@ -51,10 +51,7 @@ export type BuiltConfiguration = Omit<
   Pick<IntlayerConfig, BuiltConfigKey>,
   'auth' | 'ai'
 > & {
-  auth: Omit<
-    IntlayerConfig['auth'],
-    'clientSecret' | 'additionalApplicationURLs'
-  >;
+  auth: Omit<IntlayerConfig['auth'], 'clientSecret'>;
   ai?: Omit<Partial<AiConfig>, 'apiKey'>;
 };
 
@@ -68,8 +65,7 @@ export type BuiltConfiguration = Omit<
  * keeps every export. A secret written there would therefore reach the
  * browser: `auth.clientSecret` grants project-wide API access and `ai.apiKey`
  * bills the AI provider. Server code reads the client secret from
- * `@intlayer/config/secrets` instead. `auth.additionalApplicationURLs` is left
- * out too: only the backend and `intlayer live` check it.
+ * `@intlayer/config/secrets` instead.
  *
  * `built.ts` applies it too, so the configuration reads the same whether the
  * alias is installed or not.
@@ -80,11 +76,7 @@ export type BuiltConfiguration = Omit<
 export const toBuiltConfiguration = (
   configuration: IntlayerConfig
 ): BuiltConfiguration => {
-  const {
-    clientSecret: _clientSecret,
-    additionalApplicationURLs: _additionalApplicationURLs,
-    ...auth
-  } = configuration.auth ?? {};
+  const { clientSecret: _clientSecret, ...auth } = configuration.auth ?? {};
   const { apiKey: _apiKey, ...ai } = configuration.ai ?? {};
 
   const sections = Object.fromEntries(

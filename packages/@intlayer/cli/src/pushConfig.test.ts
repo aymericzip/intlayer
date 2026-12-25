@@ -9,10 +9,17 @@ let configuration: Partial<
   Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'studio' | 'system'>
 >;
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
+const updateEnvironment = vi.fn(async () => ({ data: [] }));
+const selectEnvironment = vi.fn(async () => ({}));
+const staging = { id: 'staging-id', name: 'staging', isDefault: false };
 const getCliSessionMe = vi.fn(async () => ({
   data: {
+    environment: undefined as object | undefined,
     project: {
-      environments: [{ id: 'production', name: 'production', isDefault: true }],
+      environments: [
+        { id: 'production', name: 'production', isDefault: true },
+        staging,
+      ],
     },
   },
 }));
@@ -31,6 +38,7 @@ vi.mock('./utils/checkAccess', () => ({
   getAuthenticatedAPI: async () => ({
     oAuth: { getCliSessionMe },
     project: { pushProjectConfiguration },
+    environment: { updateEnvironment, selectEnvironment },
     flag: { pushFlagDeclarations: async () => ({ data: [] }) },
   }),
 }));
@@ -111,7 +119,6 @@ describe('config push sidebar defaults', () => {
 
     expect(body.editor).toEqual({
       applicationURL: 'http://localhost:3000',
-      additionalApplicationURLs: [],
       cmsURL: 'https://cms.example.com',
     });
     expect(JSON.stringify(body)).not.toContain('client-secret');
@@ -132,6 +139,28 @@ describe('config push sidebar defaults', () => {
   it('pushes the configuration when production is already selected', async () => {
     await pushConfig({ configOptions: { env: 'production' } });
     expect(pushProjectConfiguration).toHaveBeenCalledTimes(1);
+  });
+
+  it('pushes to the selected environment, without changing the project', async () => {
+    const session = await getCliSessionMe();
+    getCliSessionMe.mockResolvedValueOnce(session).mockResolvedValueOnce({
+      data: { ...session.data, environment: staging },
+    });
+    configuration.auth = {
+      applicationURL: 'https://staging.example.com',
+    } as IntlayerConfig['auth'];
+
+    await pushConfig({ configOptions: { env: 'staging' } });
+
+    expect(selectEnvironment).toHaveBeenCalledWith('staging-id');
+    expect(updateEnvironment).toHaveBeenCalledWith('staging-id', {
+      configuration: expect.objectContaining({
+        editor: expect.objectContaining({
+          applicationURL: 'https://staging.example.com',
+        }),
+      }),
+    });
+    expect(pushProjectConfiguration).not.toHaveBeenCalled();
   });
 
   it('stops before writing when the project lookup fails', async () => {

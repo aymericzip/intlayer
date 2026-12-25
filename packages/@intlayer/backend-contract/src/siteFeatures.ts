@@ -34,7 +34,7 @@ const siteProjectSchema = z.object({
   backendURL: z.string(),
   /** `liveContent.url`; `null` when the site serves the live routes itself. */
   liveContentURL: z.nullable(z.string()),
-  /** Environments the user may open. */
+  /** Environments the user may open, the one serving the site first. */
   environments: z.array(siteEnvironmentSchema),
   features: siteFeaturesSchema,
 });

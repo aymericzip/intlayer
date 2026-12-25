@@ -7,7 +7,7 @@ vi.mock('@logger', () => ({
 const { getAnalyticsSetupStatus } =
   await import('./analyticsSetupCheck.service');
 
-const APPLICATION_URLS = ['https://example.com', 'https://example.fr'];
+const APPLICATION_URLS = ['https://example.com', 'https://my-app.vercel.app'];
 const CLIENT_IDS = ['project_key'];
 const WORKING_APPLICATION = {
   isReachable: true,
@@ -18,7 +18,6 @@ const WORKING_APPLICATION = {
 describe('getAnalyticsSetupStatus', () => {
   it.each([
     ['working', {}],
-    ['working', { origin: 'https://example.fr' }],
     ['unreachable', { isReachable: false }],
     ['notDetected', { clientId: undefined }],
     ['unknownAccessKey', { clientId: 'other_key' }],

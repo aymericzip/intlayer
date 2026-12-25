@@ -8,6 +8,7 @@ import {
   useGetAnalyticsAudience,
   useGetPageMetadata,
   useSession,
+  getSessionApplicationURL,
 } from '@intlayer/design-system/api';
 import { BreakdownList } from '@intlayer/design-system/breakdown-list';
 import {
@@ -601,8 +602,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   const content = useIntlayer('dashboard-audience');
   const { locale } = useLocale();
   const { session } = useSession();
-  const applicationURL =
-    session?.project?.configuration?.editor?.applicationURL ?? null;
+  const applicationURL = getSessionApplicationURL(session) ?? null;
   const [range, setRange] = useState<AudienceRange>('30d');
   const [tab, setTab] = useState<BreakdownTab>('locales');
   const [liveSelection, setLiveSelection] = useState<LiveVisitorSelection>(

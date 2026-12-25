@@ -9,7 +9,6 @@ import {
   buildConfigurationFields,
   pauseConfigurationValidation,
 } from './buildConfigurationFields';
-import { authSchema } from './configurationSchema';
 import { validateConfiguration } from './validateConfiguration';
 
 describe('Configuration Validation', () => {
@@ -418,22 +417,6 @@ describe('Configuration Validation', () => {
         expect(message).toContain('npx intlayer upgrade');
       }
     });
-  });
-
-  it('accepts several application URLs', async () => {
-    expect(
-      authSchema.safeParse({
-        clientId: 'client-id',
-        applicationURL: ['https://example.com', 'https://example.fr'],
-      }).success
-    ).toBe(true);
-    expect(
-      authSchema.safeParse({ clientId: 'client-id', applicationURL: [''] })
-        .success
-    ).toBe(false);
-    expect(
-      authSchema.safeParse({ applicationURL: ['example.com'] }).success
-    ).toBe(false);
   });
 
   it('requires `auth.applicationURL` with a client id', async () => {

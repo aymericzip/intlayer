@@ -74,15 +74,20 @@ const getScopes = async (origin?: string): Promise<string[] | undefined> => {
 
 beforeEach(() => {
   ingestEvents.mockClear();
-  applicationURLs = ['https://example.com', 'https://example.fr'];
+  applicationURLs = ['https://example.com', 'https://my-app.vercel.app'];
 });
 
 describe('createPublicBrowserToken', () => {
-  it('gives every scope to the application domain only', async () => {
+  it('gives every scope to the domains of the environments only', async () => {
     expect(await getScopes('https://example.com')).toContain(
       'analytics:ingest'
     );
-    expect(await getScopes('https://example.fr')).toContain('analytics:ingest');
+    expect(await getScopes('https://fr.example.com')).toContain(
+      'analytics:ingest'
+    );
+    expect(await getScopes('https://my-app.vercel.app')).toContain(
+      'analytics:ingest'
+    );
     expect(await getScopes('https://evil.com')).toEqual([]);
   });
 
@@ -108,10 +113,11 @@ describe('ingestAnalyticsEvents', () => {
   ] as const;
 
   for (const [name, credential] of credentials) {
-    it(`stores events of the application domain, with a ${name}`, async () => {
+    it(`stores events of the domain of each environment, with a ${name}`, async () => {
       expect(await ingest(credential, 'https://example.com')).toBe(1);
-      expect(await ingest(credential, 'https://example.fr')).toBe(1);
-      expect(ingestEvents).toHaveBeenCalledTimes(2);
+      expect(await ingest(credential, 'https://fr.example.com')).toBe(1);
+      expect(await ingest(credential, 'https://my-app.vercel.app')).toBe(1);
+      expect(ingestEvents).toHaveBeenCalledTimes(3);
     });
 
     it(`drops events of any other origin, with a ${name}`, async () => {

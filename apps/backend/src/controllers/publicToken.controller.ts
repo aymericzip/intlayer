@@ -1,4 +1,4 @@
-import { isFromApplicationDomain, isLocalURL } from '@intlayer/config/utils';
+import { isLocalURL } from '@intlayer/config/utils';
 import * as analyticsService from '@services/analytics.service';
 import {
   type PublicBrowserScope,
@@ -6,6 +6,7 @@ import {
 } from '@utils/crypto/publicBrowserToken';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import { isBotRequest } from '@utils/isBotRequest';
+import { isFromProjectDomain } from '@utils/projectApplicationURLs';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
@@ -45,8 +46,8 @@ type TokenPayload = {
  * leaves the server.
  *
  * Since the browser holds no secret, the exchange is authorised by the
- * request's `Origin`, which must be on the domain of the project's application
- * URL: a project without one gets no token. Local pages (development) and
+ * request's `Origin`, which must be on the domain of the application URL of the
+ * project or of one of its environments: a project without any gets no token. Local pages (development) and
  * callers without an origin (native apps) get a read-only token.
  *
  * `Origin` is enforced by browsers but freely set by any other HTTP client, so
@@ -79,10 +80,7 @@ export const createPublicBrowserToken = async (
 
     const origin = request.headers.origin;
 
-    const isApplication = isFromApplicationDomain(
-      origin,
-      project.applicationURLs
-    );
+    const isApplication = isFromProjectDomain(origin, project.applicationURLs);
     const isReader = !origin || isLocalURL(origin);
 
     if (project.applicationURLs.length === 0 || (!isApplication && !isReader)) {

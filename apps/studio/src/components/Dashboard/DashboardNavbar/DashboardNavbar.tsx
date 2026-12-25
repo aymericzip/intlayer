@@ -1,4 +1,7 @@
-import { useSession } from '@intlayer/design-system/api';
+import {
+  useSession,
+  getSessionApplicationURL,
+} from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
@@ -71,7 +74,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
   const { session } = useSession();
   const { organization, project, roles } = session ?? {};
   const hasSeveralEnvironments = (project?.environments?.length ?? 0) > 1;
-  const applicationURL = project?.configuration?.editor?.applicationURL;
+  const applicationURL = getSessionApplicationURL(session);
   const { isCollapsed } = useDashboardSidebar();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);

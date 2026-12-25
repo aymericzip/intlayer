@@ -18,6 +18,8 @@ const session = {
 };
 
 vi.mock('@intlayer/design-system/api', () => ({
+  getSessionApplicationURL: (current: any) =>
+    current?.project?.configuration?.editor?.applicationURL,
   useSession: () => ({ session }),
 }));
 

@@ -15,7 +15,18 @@ const project = {
   memberAccess: [
     { userId: 'limited', allowedEnvironmentIds: [STAGING_ID] },
   ] as object[],
-  environments: [{ id: STAGING_ID, name: 'staging', isDefault: false }],
+  environments: [
+    {
+      id: STAGING_ID,
+      name: 'staging',
+      isDefault: false,
+      configuration: {
+        editor: { applicationURL: 'https://staging-shop.dev' },
+        studio: {},
+        analytics: { enabled: true },
+      },
+    },
+  ],
   configuration: {
     editor: { applicationURL: 'https://shop.com' },
     liveContent: { enabled: true },
@@ -162,6 +173,23 @@ describe('getSiteProjects', () => {
         },
       },
     ]);
+  });
+});
+
+describe('getSiteProjects of an environment', () => {
+  it('puts the environment serving the site first, with its settings', async () => {
+    const { body } = await call(getSiteProjects, 'member', {
+      query: { url: 'https://staging-shop.dev' },
+    });
+
+    expect(body.data[0]).toMatchObject({
+      applicationURL: 'https://staging-shop.dev',
+      environments: [
+        { id: STAGING_ID, name: 'staging' },
+        { id: null, name: 'Production' },
+      ],
+      features: { analytics: true, liveContent: true },
+    });
   });
 });
 

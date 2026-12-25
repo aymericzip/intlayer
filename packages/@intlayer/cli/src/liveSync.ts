@@ -13,7 +13,6 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
-import { getApplicationURLs } from '@intlayer/config/utils';
 import {
   LIVE_BOOT_SNAPSHOT_ENVIRONMENT_VARIABLE,
   LIVE_ROUTE_PREFIX,
@@ -144,7 +143,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   };
 
   const handleLiveRequest = (req: IncomingMessage, res: ServerResponse) => {
-    if (!isAllowedLiveOrigin(req, getApplicationURLs(configuration.auth))) {
+    if (!isAllowedLiveOrigin(req, configuration.auth.applicationURL)) {
       // Never cached: a CDN would serve it to the application too
       res.writeHead(403, {
         'Content-Type': 'text/plain; charset=utf-8',

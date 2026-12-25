@@ -73,10 +73,6 @@ const projectConfigSchema = new Schema<Project['configuration']>(
       applicationURL: {
         type: String,
       },
-      additionalApplicationURLs: {
-        type: [String],
-        default: undefined,
-      },
       cmsURL: {
         type: String,
       },

@@ -8,10 +8,6 @@ import type {
   AnalyticsSetupProject,
 } from '@intlayer/backend-contract/analytics';
 import { ANALYTICS_ANNOTATION_TYPES } from '@intlayer/backend-contract/analytics';
-import {
-  getApplicationURLs,
-  isFromApplicationDomain,
-} from '@intlayer/config/utils';
 import * as analyticsService from '@services/analytics.service';
 import * as analyticsProjectAccessService from '@services/analyticsProjectAccess.service';
 import * as analyticsReportService from '@services/analyticsReport.service';
@@ -21,6 +17,12 @@ import { verifyPublicBrowserTokenScope } from '@utils/crypto/publicBrowserToken'
 import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import { isBotRequest } from '@utils/isBotRequest';
 import { hasPermission } from '@utils/permissions';
+import {
+  findSiteApplication,
+  getEnvironmentApplicationURL,
+  getProjectApplicationURLs,
+  isFromProjectDomain,
+} from '@utils/projectApplicationURLs';
 import { resolveRequestGeo } from '@utils/requestGeo';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import { requireSession } from '@utils/sessionGuards';
@@ -151,7 +153,7 @@ export const ingestAnalyticsEvents = async (
 
     if (
       !project ||
-      !isFromApplicationDomain(request.headers.origin, project.applicationURLs)
+      !isFromProjectDomain(request.headers.origin, project.applicationURLs)
     ) {
       // Silently accept — do not reveal whether the key exists.
       return reply
@@ -281,21 +283,21 @@ export const getAnalyticsAudience = async (
 };
 
 /**
- * Whether a URL belongs to an origin of the project's application. Metadata is only
+ * Whether a URL belongs to an application origin of the project. Metadata is only
  * fetched for the project's own pages, never for arbitrary hosts.
  *
  * @param url - Absolute page URL.
- * @param applicationUrls - The project's configured application URLs.
+ * @param applicationURLs - URLs the project and its environments are served on.
  */
 export const isProjectPageUrl = (
   url: string,
-  applicationUrls: readonly string[]
+  applicationURLs: readonly string[]
 ): boolean =>
   URL.canParse(url) &&
-  applicationUrls.some(
-    (applicationUrl) =>
-      URL.canParse(applicationUrl) &&
-      new URL(url).origin === new URL(applicationUrl).origin
+  applicationURLs.some(
+    (applicationURL) =>
+      URL.canParse(applicationURL) &&
+      new URL(url).origin === new URL(applicationURL).origin
   );
 
 /** Longest starting page accepted — matches the ingested url cap. */
@@ -334,7 +336,7 @@ export const getPageMetadata = async (
   request: FastifyRequest<{ Querystring: { url?: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
+  const { project, environment } = request.session ?? {};
 
   if (!project) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
@@ -355,7 +357,7 @@ export const getPageMetadata = async (
 
   let targetUrl = rawUrl;
   if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
-    const applicationUrl = project.configuration?.editor?.applicationURL;
+    const applicationUrl = getEnvironmentApplicationURL(project, environment);
     if (applicationUrl) {
       try {
         targetUrl = new URL(targetUrl, applicationUrl).href;
@@ -375,12 +377,7 @@ export const getPageMetadata = async (
     }
   }
 
-  if (
-    !isProjectPageUrl(
-      targetUrl,
-      getApplicationURLs(project.configuration?.editor)
-    )
-  ) {
+  if (!isProjectPageUrl(targetUrl, getProjectApplicationURLs(project))) {
     return reply
       .status(200)
       .send(
@@ -530,13 +527,12 @@ export const getAnalyticsSetupProjects = async (
         session,
         request.query.url
       );
-    const data = projects.map<AnalyticsSetupProject>(
-      ({ id, name, configuration }) => ({
-        id: String(id),
-        name,
-        applicationURL: configuration?.editor?.applicationURL ?? '',
-      })
-    );
+    const data = projects.map<AnalyticsSetupProject>((project) => ({
+      id: String(project.id),
+      name: project.name,
+      applicationURL:
+        findSiteApplication(project, request.query.url)?.applicationURL ?? '',
+    }));
 
     return reply
       .status(200)
@@ -549,7 +545,7 @@ export const getAnalyticsSetupProjects = async (
 /**
  * Authenticated — visits the application of a project (default: the active
  * one) to check it sends analytics events, and tells when Studio last
- * received some.
+ * received some. Visits the environment serving `url`, else the active one.
  */
 export const checkAnalyticsSetup = async (
   request: ContractRequest<AnalyticsRoutes['checkAnalyticsSetup']>,
@@ -564,9 +560,16 @@ export const checkAnalyticsSetup = async (
         )
       : requireReadableProject(request);
 
+    const applicationURL =
+      (url && findSiteApplication(project, url)?.applicationURL) ||
+      getEnvironmentApplicationURL(
+        project,
+        projectId ? null : request.session?.environment
+      );
+
     const status = await analyticsSetupCheckService.checkAnalyticsSetup(
       String(project.id),
-      url
+      applicationURL
     );
     // Read after the visit, which leaves time for pending events to arrive
     const lastEventDate = await analyticsService.getLastEventDate(

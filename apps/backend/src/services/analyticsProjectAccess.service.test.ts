@@ -8,18 +8,26 @@ const organizations = [
 const createProject = (
   id: string,
   organizationId: string,
-  applicationURL: string,
-  additionalApplicationURLs?: string[]
+  applicationURL: string
 ) => ({
   id,
   organizationId,
-  configuration: { editor: { applicationURL, additionalApplicationURLs } },
+  configuration: { editor: { applicationURL } },
 });
 const projects = [
   createProject('current', 'mine', 'https://current.com'),
-  createProject('sibling', 'mine', 'https://www.example.com', [
-    'https://example.fr',
-  ]),
+  createProject('sibling', 'mine', 'https://www.example.com'),
+  {
+    ...createProject('staged', 'mine', 'https://staged.com'),
+    environments: [
+      {
+        id: 'staging',
+        configuration: {
+          editor: { applicationURL: 'https://my-app.vercel.app' },
+        },
+      },
+    ],
+  },
   createProject('foreign', 'other', 'https://example.com'),
 ];
 const findProjects = vi.fn(async () => projects);
@@ -83,8 +91,9 @@ describe('findAnalyticsProjectsByURL', () => {
     ]);
   });
 
-  it('finds a project from any of its domains', async () => {
-    expect(await findIds('https://example.fr')).toEqual(['sibling']);
+  it('finds a project from the URL of one of its environments', async () => {
+    expect(await findIds('https://my-app.vercel.app/en')).toEqual(['staged']);
+    expect(await findIds('https://other.vercel.app')).toEqual([]);
   });
 
   it('finds nothing for another domain or an invalid URL', async () => {

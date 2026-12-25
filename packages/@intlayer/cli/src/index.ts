@@ -34,7 +34,4 @@ export * from './translateDoc/translateDoc';
 export { checkCMSAuth, getAuthenticatedAPI } from './utils/checkAccess';
 export { checkConfigConsistency } from './utils/checkConfigConsistency';
 export { getProjectFramework } from './utils/getProjectFramework';
-export {
-  toProjectConfiguration,
-  withAdditionalApplicationURLs,
-} from './utils/toProjectConfiguration';
+export { toProjectConfiguration } from './utils/toProjectConfiguration';

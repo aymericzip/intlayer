@@ -10,16 +10,16 @@ const getFirstValue = (
     ?.trim() || undefined;
 
 /**
- * Whether a page may read the live routes: the origin serving them, a domain
- * of `auth.applicationURL`, or a local page. A request without `Origin` is a
+ * Whether a page may read the live routes: the origin serving them, the
+ * domain of `auth.applicationURL`, or a local page. A request without `Origin` is a
  * same-origin read or the application server, so it is accepted.
  *
  * @param request - Request of a live route.
- * @param applicationURLs - URLs of `auth.applicationURL`.
+ * @param applicationURL - `auth.applicationURL` of the configuration.
  */
 export const isAllowedLiveOrigin = (
   { headers }: Pick<IncomingMessage, 'headers'>,
-  applicationURLs: readonly string[]
+  applicationURL: string | undefined
 ): boolean => {
   const { origin } = headers;
 
@@ -31,6 +31,6 @@ export const isAllowedLiveOrigin = (
     origin === `https://${host}` ||
     origin === `http://${host}` ||
     isLocalURL(origin) ||
-    isFromApplicationDomain(origin, applicationURLs)
+    isFromApplicationDomain(origin, applicationURL)
   );
 };

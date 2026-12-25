@@ -2,7 +2,6 @@ import type {
   AnalyticsConfig,
   AuthConfig,
   StudioConfig,
-  CustomAuthConfig,
   CustomIntlayerConfig,
   CustomRoutingConfig,
   EditorConfig,
@@ -40,7 +39,6 @@ import {
   STUDIO_URL,
   DICTIONARY_PRIORITY_STRATEGY,
 } from '../defaultValues/studio';
-import { splitApplicationURL } from '../utils/applicationDomain';
 import { getStorageAttributes } from '../utils/getStorageAttributes';
 
 // ---------------------------------------------------------------------------
@@ -76,14 +74,10 @@ export type BrowserIntlayerConfig = {
 /**
  * {@link AuthConfig} without `clientSecret`: what may reach a public asset.
  */
-export type PublicAuthConfig = Omit<
-  AuthConfig,
-  'clientSecret' | 'additionalApplicationURLs'
->;
+export type PublicAuthConfig = Omit<AuthConfig, 'clientSecret'>;
 
 /**
- * Drops `clientSecret`, and the URLs only the backend and `intlayer live`
- * check, from an auth section.
+ * Drops `clientSecret` from an auth section.
  *
  * Destructured rather than picked so that any future public field of
  * {@link AuthConfig} is carried over, while the secret stays excluded by
@@ -93,11 +87,7 @@ export type PublicAuthConfig = Omit<
  * @returns The auth section without its secret.
  */
 export const toPublicAuthConfig = (auth: AuthConfig): PublicAuthConfig => {
-  const {
-    clientSecret: _clientSecret,
-    additionalApplicationURLs: _additionalApplicationURLs,
-    ...publicAuth
-  } = auth;
+  const { clientSecret: _clientSecret, ...publicAuth } = auth;
 
   return publicAuth;
 };
@@ -313,17 +303,11 @@ const getExplicitPort = (url: string | undefined): number | undefined => {
  * @returns A fully-defaulted {@link AuthConfig}.
  */
 export const buildAuthFields = (
-  customConfiguration?: Partial<AuthConfig> | CustomAuthConfig
+  customConfiguration?: Partial<AuthConfig>
 ): AuthConfig => ({
   clientId: customConfiguration?.clientId,
   clientSecret: customConfiguration?.clientSecret,
-  applicationURL: APPLICATION_URL,
-  ...splitApplicationURL([
-    ...[customConfiguration?.applicationURL ?? []].flat(),
-    // Set when the configuration is already resolved
-    ...((customConfiguration as Partial<AuthConfig> | undefined)
-      ?.additionalApplicationURLs ?? []),
-  ]),
+  applicationURL: customConfiguration?.applicationURL || APPLICATION_URL,
 });
 
 /**

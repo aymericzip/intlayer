@@ -162,27 +162,6 @@ const projectConfigDetailsContent = {
     },
 
     authSection: {
-      additionalApplicationURLs: t({
-        en: 'Other application URLs',
-        ar: 'عناوين URL الأخرى للتطبيق',
-        de: 'Weitere Anwendungs-URLs',
-        'en-GB': 'Other application URLs',
-        es: 'Otras URL de la aplicación',
-        fr: "Autres URL de l'application",
-        'he-IL': 'כתובות נוספות של האפליקציה',
-        hi: 'एप्लीकेशन के अन्य URL',
-        id: 'URL aplikasi lainnya',
-        it: "Altri URL dell'applicazione",
-        ja: 'アプリケーションのその他の URL',
-        ko: '기타 애플리케이션 URL',
-        pl: 'Inne adresy URL aplikacji',
-        pt: 'Outras URLs do aplicativo',
-        ru: 'Другие URL-адреса приложения',
-        tr: "Diğer uygulama URL'leri",
-        uk: 'Інші URL застосунку',
-        vi: 'Các URL khác của ứng dụng',
-        zh: '其他应用程序 URL',
-      }),
       applicationURL: {
         label: t({
           en: "Click to navigate to the application's URL",

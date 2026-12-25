@@ -1,3 +1,4 @@
+import type { EnvironmentAPI, IntlayerAPIProxy } from '@intlayer/api';
 import { CYAN, GREY_DARK } from '@intlayer/config/colors';
 import {
   colorize,
@@ -9,6 +10,7 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { logConfigDetails } from '@intlayer/engine/cli';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import { checkCMSAuth, getAuthenticatedAPI } from './utils/checkAccess';
 import {
   findFlagContentConflicts,
@@ -25,6 +27,85 @@ import { toProjectConfiguration } from './utils/toProjectConfiguration';
 
 type PushOptions = PushDatabaseSchemasOptions & {
   configOptions?: GetConfigurationOptions;
+};
+
+/** Prints the settings Studio stored. */
+const logPushedSettings = (
+  appLogger: ReturnType<typeof getAppLogger>,
+  settings: object
+): void => {
+  const separator = colorize('--------------------------------', GREY_DARK);
+
+  appLogger(separator);
+  appLogger(colorizeObject(settings));
+  appLogger(separator);
+};
+
+/** Pushes the configuration of production, shared by the whole project. */
+const pushProjectConfiguration = async (
+  intlayerAPI: IntlayerAPIProxy,
+  config: IntlayerConfig
+): Promise<void> => {
+  const appLogger = getAppLogger(config);
+
+  const pushConfigurationResult =
+    await intlayerAPI.project.pushProjectConfiguration({
+      ...toProjectConfiguration(config),
+      sidebarSections: {
+        database: config.database !== undefined,
+        variants: Object.values(config.database?.tables ?? {}).some((table) =>
+          Boolean(table.variants)
+        ),
+        flags: config.flags !== undefined,
+      },
+      framework: getProjectFramework(config.system.baseDir),
+    });
+
+  if (!pushConfigurationResult.data) {
+    appLogger(
+      `Error pushing project configuration. Run ${colorize('npx intlayer login', CYAN)} command to authenticate.`,
+      {
+        level: 'error',
+      }
+    );
+    throw new Error('Error pushing project configuration');
+  }
+
+  const { configuration, sidebarSections, framework } =
+    pushConfigurationResult.data;
+
+  appLogger('Project configuration pushed successfully');
+  logPushedSettings(appLogger, { configuration, sidebarSections, framework });
+};
+
+/**
+ * Pushes the configuration of an environment, as its application URL. The
+ * settings of the project, which are those of production, do not change.
+ */
+const pushEnvironmentConfiguration = async (
+  environment: EnvironmentAPI,
+  intlayerAPI: IntlayerAPIProxy,
+  config: IntlayerConfig
+): Promise<void> => {
+  const appLogger = getAppLogger(config);
+  const environmentId = String(environment.id);
+
+  const { data: environments } =
+    await intlayerAPI.environment.updateEnvironment(environmentId, {
+      configuration: toProjectConfiguration(config),
+    });
+
+  if (!environments) {
+    throw new Error('Error pushing environment configuration');
+  }
+
+  appLogger(
+    `Configuration of the environment ${colorize(environment.name, CYAN)} pushed successfully`
+  );
+  logPushedSettings(appLogger, {
+    configuration: environments.find(({ id }) => String(id) === environmentId)
+      ?.configuration,
+  });
 };
 
 export const pushConfig = async (options?: PushOptions) => {
@@ -56,41 +137,14 @@ export const pushConfig = async (options?: PushOptions) => {
   if (options?.dryRun) {
     appLogger('Dry run: the project configuration is not pushed.');
   } else {
-    // Push the project configuration
-    const pushConfigurationResult =
-      await intlayerAPI.project.pushProjectConfiguration({
-        ...toProjectConfiguration(config),
-        sidebarSections: {
-          database: config.database !== undefined,
-          variants: Object.values(config.database?.tables ?? {}).some((table) =>
-            Boolean(table.variants)
-          ),
-          flags: config.flags !== undefined,
-        },
-        framework: getProjectFramework(config.system.baseDir),
-      });
+    const { data: cliSession } = await intlayerAPI.oAuth.getCliSessionMe();
+    const environment = cliSession?.environment;
 
-    if (!pushConfigurationResult.data) {
-      appLogger(
-        `Error pushing project configuration. Run ${colorize('npx intlayer login', CYAN)} command to authenticate.`,
-        {
-          level: 'error',
-        }
-      );
-      throw new Error('Error pushing project configuration');
+    if (environment && !environment.isDefault) {
+      await pushEnvironmentConfiguration(environment, intlayerAPI, config);
+    } else {
+      await pushProjectConfiguration(intlayerAPI, config);
     }
-
-    appLogger('Project configuration pushed successfully');
-
-    appLogger(colorize('--------------------------------', GREY_DARK));
-    appLogger(
-      colorizeObject({
-        configuration: pushConfigurationResult.data.configuration,
-        sidebarSections: pushConfigurationResult.data.sidebarSections,
-        framework: pushConfigurationResult.data.framework,
-      })
-    );
-    appLogger(colorize('--------------------------------', GREY_DARK));
   }
 
   // The flags of `flags`, on the same environment

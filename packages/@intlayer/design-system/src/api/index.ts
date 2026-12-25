@@ -1,4 +1,5 @@
 export * from './getPushableDictionaries';
+export * from './getSessionApplicationURL';
 export * from './hooks/ai';
 export * from './hooks/analytics';
 export * from './hooks/asset';

@@ -9,6 +9,7 @@ import {
   useResetToProductionEnvironment,
   useSelectEnvironment,
   useSession,
+  useUpdateEnvironment,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
@@ -18,10 +19,12 @@ import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { SettingsHeader, SettingsRows } from '../../SettingsSectionLayout';
+import { getDisplayedUrl } from '../projectUrl';
+import { EnvironmentURLModal } from './EnvironmentURLModal';
 
 const PRODUCTION_SENTINEL_ID = 'production';
 
@@ -30,6 +33,8 @@ type EnvironmentEntry = {
   name: string;
   isDefault: boolean;
   isVirtual: boolean;
+  /** URL of its own, none when it uses the one of the project. */
+  applicationURL?: string;
 };
 
 const buildEnvironmentEntries = (
@@ -61,6 +66,7 @@ const buildEnvironmentEntries = (
       name: env.name,
       isDefault: false,
       isVirtual: false,
+      applicationURL: env.configuration?.editor?.applicationURL,
     })),
   ];
 };
@@ -82,6 +88,8 @@ export const EnvironmentsForm: FC = () => {
   const { mutate: addEnvironment, isPending: isAdding } = useAddEnvironment();
   const { mutate: deleteEnvironment, isPending: isDeleting } =
     useDeleteEnvironment();
+  const { mutate: updateEnvironment, isPending: isUpdating } =
+    useUpdateEnvironment();
   const { mutate: selectEnvironment, isPending: isSelectingEnvironment } =
     useSelectEnvironment();
   const { mutate: resetToProduction, isPending: isResettingToProduction } =
@@ -104,6 +112,8 @@ export const EnvironmentsForm: FC = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [environmentToDelete, setEnvironmentToDelete] =
+    useState<EnvironmentEntry | null>(null);
+  const [environmentToEdit, setEnvironmentToEdit] =
     useState<EnvironmentEntry | null>(null);
   const [migrateModal, setMigrateModal] = useState<MigrateModalState>(null);
   const [migrateStrategy, setMigrateStrategy] = useState<
@@ -139,6 +149,26 @@ export const EnvironmentsForm: FC = () => {
     deleteEnvironment(environmentToDelete.id, {
       onSettled: () => setEnvironmentToDelete(null),
     });
+  };
+
+  const handleSaveApplicationURL = (applicationURL: string | undefined) => {
+    if (!environmentToEdit) return;
+
+    const configuration = projectEnvironments.find(
+      ({ id }) => String(id) === environmentToEdit.id
+    )?.configuration;
+
+    updateEnvironment(
+      {
+        environmentId: environmentToEdit.id,
+        // The configuration is replaced as a whole
+        configuration: {
+          ...configuration,
+          editor: { ...configuration?.editor, applicationURL },
+        },
+      },
+      { onSuccess: () => setEnvironmentToEdit(null) }
+    );
   };
 
   const handleAddEnvironment = () => {
@@ -247,6 +277,11 @@ export const EnvironmentsForm: FC = () => {
                   {content.defaultBadge}
                 </Tag>
               )}
+              {entry.applicationURL && (
+                <bdi dir="ltr" className="truncate text-sm text-neutral">
+                  {getDisplayedUrl(entry.applicationURL)}
+                </bdi>
+              )}
             </>
           );
 
@@ -283,21 +318,43 @@ export const EnvironmentsForm: FC = () => {
               )}
 
               {!entry.isDefault && (
-                <Button
-                  variant="hoverable"
-                  color="text"
-                  className="hover:text-error"
-                  size="icon-sm"
-                  Icon={Trash2}
-                  label={content.deleteName({ name: entry.name }).value}
-                  onClick={() => setEnvironmentToDelete(entry)}
-                  disabled={!isProjectAdmin || isDeleting}
-                />
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="hoverable"
+                    color="text"
+                    size="icon-sm"
+                    Icon={Pencil}
+                    label={content.editUrl({ name: entry.name }).value}
+                    onClick={() => setEnvironmentToEdit(entry)}
+                    disabled={!isProjectAdmin}
+                  />
+                  <Button
+                    variant="hoverable"
+                    color="text"
+                    className="hover:text-error"
+                    size="icon-sm"
+                    Icon={Trash2}
+                    label={content.deleteName({ name: entry.name }).value}
+                    onClick={() => setEnvironmentToDelete(entry)}
+                    disabled={!isProjectAdmin || isDeleting}
+                  />
+                </div>
               )}
             </div>
           );
         })}
       </SettingsRows>
+
+      {environmentToEdit && (
+        <EnvironmentURLModal
+          environmentName={environmentToEdit.name}
+          applicationURL={environmentToEdit.applicationURL}
+          projectURL={project?.configuration?.editor?.applicationURL}
+          isSaving={isUpdating}
+          onSave={handleSaveApplicationURL}
+          onClose={() => setEnvironmentToEdit(null)}
+        />
+      )}
 
       <ConfirmModal
         isOpen={environmentToDelete !== null}

@@ -117,7 +117,12 @@ export const pull = async (
   try {
     logConfigDetails(options?.configOptions);
 
-    const hasCMSAuth = await checkCMSAuth(config);
+    const hasCMSAuth = await checkCMSAuth(
+      config,
+      true,
+      true,
+      options?.configOptions?.env
+    );
 
     if (!hasCMSAuth) {
       process.exitCode = 1;

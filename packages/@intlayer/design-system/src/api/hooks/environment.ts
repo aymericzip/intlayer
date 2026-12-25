@@ -42,10 +42,15 @@ export const useUpdateEnvironment = () => {
       ...body
     }: UpdateEnvironmentBody & { environmentId: string }) =>
       environmentAPI.updateEnvironment(environmentId, body),
-    onSuccess: (data) => {
+    onSuccess: (data, { environmentId }) => {
       const session = queryClient.getQueryData<SessionAPI>(['session']);
       queryClient.setQueryData(['session'], {
         ...(session ?? {}),
+        ...(String(session?.environment?.id) === environmentId && {
+          environment: data.data?.find(
+            ({ id }) => String(id) === environmentId
+          ),
+        }),
         project: {
           ...((session as any)?.project ?? {}),
           environments: data.data,

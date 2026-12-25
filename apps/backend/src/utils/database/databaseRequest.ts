@@ -59,9 +59,12 @@ const FALLBACK_LOCALE = 'en' as Locale;
 
 /** Locales of the project, from the environment or the project configuration. */
 const getProjectLocales = (session: Session): ProjectLocales => {
-  const internationalization =
-    session.environment?.configuration?.internationalization ??
-    session.project?.configuration?.internationalization;
+  const environmentLocales =
+    session.environment?.configuration?.internationalization;
+  // Mongoose stores empty locales on an environment that only sets its URL
+  const internationalization = environmentLocales?.locales?.length
+    ? environmentLocales
+    : session.project?.configuration?.internationalization;
   const defaultLocale =
     internationalization?.defaultLocale ??
     internationalization?.locales?.[0] ??

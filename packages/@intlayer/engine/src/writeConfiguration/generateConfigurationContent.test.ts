@@ -92,22 +92,6 @@ describe('generateConfigurationContent', () => {
     }
   });
 
-  it('keeps the other application URLs out of the browser', () => {
-    const content = generateConfigurationContent(
-      {
-        ...configuration,
-        auth: {
-          applicationURL: 'https://example.com',
-          additionalApplicationURLs: ['https://example.fr'],
-        },
-      } as unknown as IntlayerConfig,
-      'esm'
-    );
-
-    expect(content).toContain('https://example.com');
-    expect(content).not.toContain('https://example.fr');
-  });
-
   it('leaves the source configuration object untouched', () => {
     const withCredentials = {
       ...configuration,

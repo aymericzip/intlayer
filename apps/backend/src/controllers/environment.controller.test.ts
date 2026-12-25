@@ -10,7 +10,16 @@ const staging = {
   id: 'staging',
   name: 'staging',
   isDefault: false,
-  configuration: { ai: { apiKey: 'sk-secret-key-123456789' } },
+  configuration: {
+    ai: { apiKey: 'sk-secret-key-123456789' },
+    editor: { applicationURL: 'https://staging.dev' },
+  },
+};
+const preview = {
+  id: 'preview',
+  name: 'preview',
+  isDefault: false,
+  configuration: { editor: { applicationURL: 'https://preview.dev' } },
 };
 
 vi.mock('@logger', () => ({
@@ -22,7 +31,10 @@ vi.mock('@services/dictionary.service', () => ({
   deleteDictionaryById,
 }));
 vi.mock('@services/project.service', () => ({
-  getProjectById: async () => ({ environments: [staging], save: saveProject }),
+  getProjectById: async () => ({
+    environments: [staging, preview],
+    save: saveProject,
+  }),
 }));
 vi.mock('@services/session.service', () => ({ setActiveEnvironment: vi.fn() }));
 vi.mock('@services/database/databaseEnvironmentCopy.service', () => ({}));
@@ -116,6 +128,25 @@ describe('migrateEnvironment', () => {
     );
 
     expect(response.data.configurationMigrated).toBe(false);
+  });
+});
+
+describe('migrateEnvironment configuration', () => {
+  it('keeps the application URL of the target', async () => {
+    const response = await migrate(
+      {},
+      {
+        targetEnvironmentId: 'preview',
+        migrateContent: false,
+        migrateConfiguration: true,
+      }
+    );
+
+    expect(response.data.configurationMigrated).toBe(true);
+    expect(preview.configuration).toMatchObject({
+      ai: staging.configuration.ai,
+      editor: { applicationURL: 'https://preview.dev' },
+    });
   });
 });
 

@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/analytics';
-import { getApplicationURLs } from '@intlayer/config/utils';
 import {
   AnalyticsLiveActivityModel,
   AnalyticsPageTransitionModel,
@@ -11,6 +10,10 @@ import {
 import { ProjectModel } from '@schemas/project.schema';
 import { recordExperimentActivity } from '@services/experiment/experimentParticipation.service';
 import { fetchPublicHttpUrl, UnsafeUrlError } from '@utils/isPublicUrl';
+import {
+  APPLICATION_URL_FIELDS,
+  getProjectApplicationURLs,
+} from '@utils/projectApplicationURLs';
 import { load } from 'cheerio';
 import type { AnyBulkWriteOperation, Types } from 'mongoose';
 import type {
@@ -155,12 +158,13 @@ const DEDUP_SEPARATOR = '';
 /** A project resolved from a public credential. */
 export type AnalyticsIngestProject = {
   id: Types.ObjectId;
-  /** Declared application URLs, the only sites events may come from. */
+  /** Declared application URL, the only site events may come from. */
+  /** Domains its pages are accepted from. */
   applicationURLs: string[];
 };
 
 /**
- * Resolves the project behind a public credential, with its application URLs.
+ * Resolves the project behind a public credential, with the URLs of its environments.
  *
  * @param credential - Project id of a verified token, or public client id.
  * @returns The project, or `null` when unknown.
@@ -173,16 +177,14 @@ export const resolveIngestProject = async (
       ? { _id: credential.projectId }
       : { 'oAuth2Access.clientId': credential.clientId }
   )
-    .select(
-      '_id configuration.editor.applicationURL configuration.editor.additionalApplicationURLs'
-    )
+    .select(`_id ${APPLICATION_URL_FIELDS}`)
     .lean();
 
   if (!project) return null;
 
   return {
     id: project._id,
-    applicationURLs: getApplicationURLs(project.configuration?.editor),
+    applicationURLs: getProjectApplicationURLs(project),
   };
 };
 

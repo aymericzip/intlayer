@@ -31,9 +31,11 @@ export const getScopeLocales = (
         (candidate) => String(candidate.id) === environmentId.toHexString()
       )
     : undefined;
-  const internationalization =
-    environment?.configuration?.internationalization ??
-    project.configuration?.internationalization;
+  const environmentLocales = environment?.configuration?.internationalization;
+  // Mongoose stores empty locales on an environment that only sets its URL
+  const internationalization = environmentLocales?.locales?.length
+    ? environmentLocales
+    : project.configuration?.internationalization;
   const defaultLocale = (internationalization?.defaultLocale ??
     internationalization?.locales?.[0] ??
     FALLBACK_LOCALE) as Locale;

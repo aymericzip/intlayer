@@ -55,9 +55,6 @@ export const projectConfigurationSchema = z.looseObject({
   editor: z.optional(
     z.looseObject({
       applicationURL: z.optional(typedStringSchema<URLType>()),
-      additionalApplicationURLs: z.optional(
-        z.array(typedStringSchema<URLType>())
-      ),
       cmsURL: z.optional(typedStringSchema<URLType>()),
     })
   ),

@@ -18,7 +18,7 @@ import {
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { MultiSelect, Select } from '@intlayer/design-system/select';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
-import { AiProviders, type URLType } from '@intlayer/types/config';
+import { AiProviders } from '@intlayer/types/config';
 import { getLocaleName, type Locale } from 'intlayer';
 import { Save } from 'lucide-react';
 import {
@@ -32,7 +32,6 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { formatMaskedAPIKey } from '#utils/formatMaskedAPIKey';
 import {
   type ConfigFormData,
-  parseURLLines,
   useConfigFormSchema,
 } from './useConfigFormSchema';
 
@@ -80,8 +79,6 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       defaultLocale: projectConfig?.internationalization
         ?.defaultLocale as Locale,
       applicationURL: projectConfig?.editor?.applicationURL,
-      additionalApplicationURLs:
-        projectConfig?.editor?.additionalApplicationURLs?.join('\n') ?? '',
       // AI Configuration
       aiProvider:
         (projectConfig?.ai?.provider as string | undefined) ?? undefined,
@@ -132,9 +129,6 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       },
       editor: {
         applicationURL: data.applicationURL!,
-        additionalApplicationURLs: parseURLLines(
-          data.additionalApplicationURLs
-        ) as URLType[],
         cmsURL: projectConfig.editor?.cmsURL,
       },
       ai: Object.keys(aiConfig).length > 0 ? aiConfig : undefined,
@@ -238,19 +232,6 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
             label={authSection.applicationURLInput.label.value}
             placeholder={authSection.applicationURLInput.placeholder.value}
             description={authSection.applicationURLInput.description.value}
-            disabled={!isProjectAdmin}
-          />
-          <FormAutoSizedTextArea
-            name="additionalApplicationURLs"
-            dir="ltr"
-            toolParamDescription="Other URLs serving the same application, one per line."
-            label={authSection.additionalApplicationURLsInput.label.value}
-            placeholder={
-              authSection.additionalApplicationURLsInput.placeholder.value
-            }
-            description={
-              authSection.additionalApplicationURLsInput.description.value
-            }
             disabled={!isProjectAdmin}
           />
         </ConfigFieldset>

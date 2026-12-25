@@ -283,9 +283,7 @@ const isOriginURL = (value: string): boolean => {
 };
 
 /** URL field accepting an empty string, which falls back to the default. */
-const urlOrEmptySchema = z.union([z.url(), z.literal('')]);
-
-const optionalURLSchema = z.optional(urlOrEmptySchema);
+const optionalURLSchema = z.optional(z.union([z.url(), z.literal('')]));
 
 /** Network port field. */
 const optionalPortSchema = z.optional(
@@ -296,17 +294,17 @@ export const authSchema = z
   .object({
     clientId: z.optional(z.string()),
     clientSecret: z.optional(z.string()),
-    applicationURL: z.union([optionalURLSchema, z.array(urlOrEmptySchema)]),
+    applicationURL: optionalURLSchema,
   })
   .check(
     z.superRefine(({ clientId, applicationURL }, context) => {
-      if (!clientId || [applicationURL].flat().some(Boolean)) return;
+      if (!clientId || applicationURL) return;
 
       context.addIssue({
         code: 'custom',
         input: applicationURL,
         message:
-          'Required with `auth.clientId`: analytics, Live Content and Intlayer Database only answer the pages of its domains',
+          'Required with `auth.clientId`: analytics, Live Content and Intlayer Database only answer the pages of its domain',
         path: ['applicationURL'],
       });
     })

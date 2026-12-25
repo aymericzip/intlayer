@@ -1,4 +1,7 @@
-import { useSession } from '@intlayer/design-system/api';
+import {
+  useSession,
+  getSessionApplicationURL,
+} from '@intlayer/design-system/api';
 import {
   EditorProvider as EditorProviderComponent,
   getProjectEditorConfiguration,
@@ -27,9 +30,18 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
   configuration,
 }) => {
   const { session } = useSession();
+  const projectConfiguration = session?.project?.configuration;
   const intlayerConfig =
     configuration ??
-    getProjectEditorConfiguration(session?.project?.configuration);
+    getProjectEditorConfiguration(
+      projectConfiguration && {
+        ...projectConfiguration,
+        editor: {
+          ...projectConfiguration.editor,
+          applicationURL: getSessionApplicationURL(session),
+        },
+      }
+    );
   const applicationURL = intlayerConfig?.auth?.applicationURL;
 
   // Health check for the application URL using react-query

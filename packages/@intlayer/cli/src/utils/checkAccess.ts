@@ -1,5 +1,9 @@
 import type { AIOptions } from '@intlayer/ai';
-import type { IntlayerAPIProxy } from '@intlayer/api';
+import type {
+  EnvironmentAPI,
+  IntlayerAPIProxy,
+  ProjectAPI,
+} from '@intlayer/api';
 import { getIntlayerAPIProxy } from '@intlayer/api';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
@@ -8,10 +12,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { login } from '../auth/login';
 import { type CliSessionData, readCliSessionToken } from '../auth/sessionToken';
 import { checkConfigConsistency } from './checkConfigConsistency';
-import {
-  toProjectConfiguration,
-  withAdditionalApplicationURLs,
-} from './toProjectConfiguration';
+import { toProjectConfiguration } from './toProjectConfiguration';
 
 export const getAuthenticatedAPI = async (
   configuration?: IntlayerConfig
@@ -24,6 +25,33 @@ export const getAuthenticatedAPI = async (
   }
 
   return getIntlayerAPIProxy(undefined, configuration, sessionData?.token);
+};
+
+/**
+ * Configuration Studio stores for an environment: its own one, else the one of
+ * the project.
+ *
+ * @param project - Project of the session.
+ * @param sessionEnvironment - Environment selected in the session.
+ * @param environmentName - Environment of `--env`, which wins.
+ */
+const getRemoteConfiguration = (
+  project: ProjectAPI,
+  sessionEnvironment: EnvironmentAPI | null | undefined,
+  environmentName: string | undefined
+): ProjectAPI['configuration'] => {
+  const environment = environmentName
+    ? project.environments?.find(
+        ({ name, id }) =>
+          name.toLowerCase() === environmentName.toLowerCase() ||
+          String(id) === environmentName
+      )
+    : sessionEnvironment;
+
+  return (
+    (!environment?.isDefault && environment?.configuration) ||
+    project.configuration
+  );
 };
 
 const checkProjectConfigConsistency = (
@@ -45,7 +73,7 @@ const checkProjectConfigConsistency = (
     }
 
     checkConfigConsistency(
-      withAdditionalApplicationURLs(remoteConfigToCheck),
+      remoteConfigToCheck,
       toProjectConfiguration(configuration)
     );
   } catch {
@@ -70,7 +98,8 @@ const checkProjectConfigConsistency = (
 export const checkCMSAuth = async (
   configuration: IntlayerConfig,
   shouldCheckConfigConsistency: boolean = true,
-  shouldAutoLogin: boolean = true
+  shouldAutoLogin: boolean = true,
+  environmentName?: string
 ): Promise<boolean> => {
   const appLogger = getAppLogger(configuration);
 
@@ -96,7 +125,17 @@ export const checkCMSAuth = async (
       }
 
       if (project && shouldCheckConfigConsistency) {
-        checkProjectConfigConsistency(project, configuration, appLogger);
+        checkProjectConfigConsistency(
+          {
+            configuration: getRemoteConfiguration(
+              project,
+              environment,
+              environmentName
+            ),
+          },
+          configuration,
+          appLogger
+        );
       }
 
       return true;
@@ -132,7 +171,12 @@ export const checkCMSAuth = async (
         { level: 'warn' }
       );
       await login({ exitAfter: false });
-      return checkCMSAuth(configuration, shouldCheckConfigConsistency, false);
+      return checkCMSAuth(
+        configuration,
+        shouldCheckConfigConsistency,
+        false,
+        environmentName
+      );
     }
 
     appLogger(
@@ -171,7 +215,17 @@ export const checkCMSAuth = async (
     }
 
     if (shouldCheckConfigConsistency) {
-      checkProjectConfigConsistency(project, configuration, appLogger);
+      checkProjectConfigConsistency(
+        {
+          configuration: getRemoteConfiguration(
+            project,
+            undefined,
+            environmentName
+          ),
+        },
+        configuration,
+        appLogger
+      );
     }
   } catch (error) {
     const message = extractErrorMessage(error);

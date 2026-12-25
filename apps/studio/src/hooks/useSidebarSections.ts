@@ -1,5 +1,8 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
-import { useSession } from '@intlayer/design-system/api';
+import {
+  useSession,
+  getSessionApplicationURL,
+} from '@intlayer/design-system/api';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { isLocalUrl } from '#components/ScannerPage/isLocalUrl';
 import { useSessionScopeId } from './useScopedSidebarEntries';
@@ -27,7 +30,7 @@ export const useSidebarSections = () => {
   );
   const usage = useSectionUsage();
   const project = session?.project;
-  const applicationURL = project?.configuration?.editor?.applicationURL;
+  const applicationURL = getSessionApplicationURL(session);
   const defaults = project?.sidebarSections;
   const overrides = preferences.pushId === defaults?.pushId ? preferences : {};
 

@@ -1,8 +1,4 @@
 import {
-  getApplicationURLs,
-  isFromApplicationDomain,
-} from '@intlayer/config/utils';
-import {
   findOrganizations,
   getOrganizationById,
 } from '@services/organization.service';
@@ -10,6 +6,7 @@ import { findProjects, getProjectById } from '@services/project.service';
 import { GenericError } from '@utils/errors';
 import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import { getSessionRoles, hasPermission } from '@utils/permissions';
+import { findSiteApplication } from '@utils/projectApplicationURLs';
 import type { Organization } from '@/types/organization.types';
 import type { Project } from '@/types/project.types';
 import type { SessionContext } from '@/types/session.types';
@@ -92,8 +89,8 @@ export const getApplicationURLPattern = (hostname: string): RegExp => {
 };
 
 /**
- * Finds the projects a page belongs to, from their `auth.applicationURL`,
- * among those whose analytics the session may read. Every organization of the
+ * Finds the projects a page belongs to, from the application URL of the
+ * project or of one of its environments, among those whose analytics the session may read. Every organization of the
  * user is searched, not only the selected one.
  *
  * @param session - Session of the request.
@@ -113,7 +110,7 @@ export const findAnalyticsProjectsByURL = async (
     {
       $or: [
         { 'configuration.editor.applicationURL': pattern },
-        { 'configuration.editor.additionalApplicationURLs': pattern },
+        { 'environments.configuration.editor.applicationURL': pattern },
       ],
     },
     0,
@@ -121,10 +118,7 @@ export const findAnalyticsProjectsByURL = async (
     { updatedAt: -1 }
   );
   const projects = candidates.filter((project) =>
-    isFromApplicationDomain(
-      url,
-      getApplicationURLs(project.configuration?.editor)
-    )
+    findSiteApplication(project, url)
   );
 
   if (projects.length === 0) return [];

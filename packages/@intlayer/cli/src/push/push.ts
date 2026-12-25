@@ -86,7 +86,12 @@ export const push = async (options?: PushOptions): Promise<void> => {
       );
     }
 
-    const hasCMSAuth = await checkCMSAuth(config);
+    const hasCMSAuth = await checkCMSAuth(
+      config,
+      true,
+      true,
+      options?.configOptions?.env
+    );
 
     if (!hasCMSAuth) {
       process.exitCode = 1;

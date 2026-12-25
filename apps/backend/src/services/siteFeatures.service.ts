@@ -20,20 +20,25 @@ import {
   computeEffectivePermission,
   getSessionRoles,
 } from '@utils/permissions';
-import type { Project } from '@/types/project.types';
+import { findSiteApplication } from '@utils/projectApplicationURLs';
+import type { Project, ProjectConfiguration } from '@/types/project.types';
 import type { Session } from '@/types/session.types';
 
 const PRODUCTION_ENVIRONMENT_NAME = 'Production';
 
+type SiteSettings = Pick<
+  ProjectConfiguration,
+  'studio' | 'liveContent' | 'analytics'
+>;
+
 /**
- * Features of a project: those of its pushed configuration, and those already
+ * Features of a project: those of the pushed settings, and those already
  * created in Studio, for a project that did not push it again since.
  */
-const getProjectFeatures = async ({
-  id: projectId,
-  configuration,
-  sidebarSections,
-}: Project): Promise<SiteFeatures> => {
+const getProjectFeatures = async (
+  { id: projectId, sidebarSections }: Project,
+  settings: SiteSettings
+): Promise<SiteFeatures> => {
   const [flag, experiment, table] = await Promise.all([
     FlagModel.exists({ projectId }),
     ExperimentModel.exists({ projectId }),
@@ -41,8 +46,8 @@ const getProjectFeatures = async ({
   ]);
 
   return {
-    analytics: configuration?.analytics?.enabled === true,
-    liveContent: configuration?.liveContent?.enabled === true,
+    analytics: settings.analytics?.enabled === true,
+    liveContent: settings.liveContent?.enabled === true,
     flags: Boolean(sidebarSections?.flags || flag),
     experiments: Boolean(experiment),
     database: Boolean(sidebarSections?.database || table),
@@ -82,8 +87,31 @@ const getAllowedEnvironments = async (
 };
 
 /**
- * Projects of the user whose application URL covers a site, with the features
- * they use.
+ * Settings of a site: those its environment pushed, else the project ones.
+ *
+ * @param project - Configuration of the project.
+ * @param environment - Configuration of the environment serving the site.
+ */
+const getSiteSettings = (
+  project: ProjectConfiguration | undefined,
+  environment: ProjectConfiguration | undefined
+): SiteSettings => ({
+  studio: environment?.studio?.backendURL
+    ? environment.studio
+    : project?.studio,
+  liveContent:
+    environment?.liveContent?.enabled === undefined
+      ? project?.liveContent
+      : environment.liveContent,
+  analytics:
+    environment?.analytics?.enabled === undefined
+      ? project?.analytics
+      : environment.analytics,
+});
+
+/**
+ * Projects of the user served on a site, with the features they use. The
+ * environment that serves the site comes first and its settings win.
  *
  * @param session - Session of the request.
  * @param url - Absolute URL of the site.
@@ -96,16 +124,28 @@ export const findSiteProjects = async (
 
   return Promise.all(
     projects.map(async (project): Promise<SiteProject> => {
-      const { configuration } = project;
+      const site = findSiteApplication(project, url);
+      const siteEnvironmentId = site?.environment
+        ? String(site.environment.id)
+        : null;
+      const settings = getSiteSettings(
+        project.configuration,
+        site?.environment?.configuration
+      );
+      const environments = await getAllowedEnvironments(session, project);
 
       return {
         id: String(project.id),
         name: project.name,
-        applicationURL: configuration?.editor?.applicationURL ?? '',
-        backendURL: configuration?.studio?.backendURL ?? BACKEND_URL,
-        liveContentURL: configuration?.liveContent?.url || null,
-        environments: await getAllowedEnvironments(session, project),
-        features: await getProjectFeatures(project),
+        applicationURL: site?.applicationURL ?? '',
+        backendURL: settings.studio?.backendURL ?? BACKEND_URL,
+        liveContentURL: settings.liveContent?.url || null,
+        environments: environments.toSorted(
+          (first, second) =>
+            Number(second.id === siteEnvironmentId) -
+            Number(first.id === siteEnvironmentId)
+        ),
+        features: await getProjectFeatures(project, settings),
       };
     })
   );
