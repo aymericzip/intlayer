@@ -3,8 +3,43 @@ import type {
   RateLimitPluginOptions,
 } from '@fastify/rate-limit';
 import type { FastifyRequest } from 'fastify';
-import { ErrorHandler } from './errors';
+import { ErrorHandler, type ErrorCodes } from './errors';
 import { getRequestRateLimitKey } from './getRequestClientIp';
+
+/**
+ * Builds the answer of an exceeded limit. The client, route and user agent go
+ * to the logs only: they tell which client sends too many requests. The route
+ * is its pattern, as a URL may carry a token.
+ *
+ * @param period - Window of the limit, as shown to the client.
+ */
+const createErrorResponseBuilder =
+  (
+    errorCode: ErrorCodes,
+    period: string
+  ): NonNullable<RateLimitOptions['errorResponseBuilder']> =>
+  (request, context) => {
+    const errorResponse = ErrorHandler.formatGenericErrorResponse(
+      errorCode,
+      {
+        limit: `${context.max} per ${period}`,
+        // context.ttl is already the remaining time in milliseconds
+        retryAfter: Math.ceil(context.ttl / 1000),
+      },
+      undefined,
+      {
+        client: getRequestRateLimitKey(request),
+        method: request.method,
+        route: request.routeOptions?.url,
+        userAgent: request.headers['user-agent'],
+      }
+    );
+
+    return {
+      statusCode: errorResponse.status,
+      ...errorResponse,
+    };
+  };
 
 // -------------------------------------------------------------
 // Create the rate-limiter instances once at module load-time so
@@ -17,21 +52,20 @@ export const ipLimiter: RateLimitOptions = {
   enableDraftSpec: true,
   // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
   keyGenerator: getRequestRateLimitKey,
-  errorResponseBuilder: (_request: FastifyRequest, context) => {
-    // context.ttl is already the remaining time in milliseconds
-    const retryAfter = Math.ceil(context.ttl / 1000);
-    const errorResponse = ErrorHandler.formatGenericErrorResponse(
-      'RATE_LIMIT_EXCEEDED',
-      {
-        limit: `${context.max} per minute`,
-        retryAfter,
-      }
-    );
-    return {
-      statusCode: errorResponse.status,
-      ...errorResponse,
-    };
-  },
+  errorResponseBuilder: createErrorResponseBuilder(
+    'RATE_LIMIT_EXCEEDED',
+    'minute'
+  ),
+};
+
+/**
+ * Limiter for the session reads, counted apart from the other requests: a busy
+ * client must not look signed out. The limit is higher because the servers of
+ * the web apps read the sessions of all their visitors from one address.
+ */
+export const sessionReadLimiter: RateLimitOptions = {
+  ...ipLimiter,
+  max: 3000, // 3000 requests
 };
 
 /**
@@ -53,21 +87,10 @@ export const unauthenticatedChatBotLimiter: RateLimitPluginOptions = {
   },
   // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
   keyGenerator: getRequestRateLimitKey,
-  errorResponseBuilder: (_request: FastifyRequest, context) => {
-    // context.ttl is already the remaining time in milliseconds
-    const retryAfter = Math.ceil(context.ttl / 1000);
-    const errorResponse = ErrorHandler.formatGenericErrorResponse(
-      'RATE_LIMIT_EXCEEDED_UNAUTHENTICATED',
-      {
-        limit: `${context.max} per day`,
-        retryAfter,
-      }
-    );
-    return {
-      statusCode: errorResponse.status,
-      ...errorResponse,
-    };
-  },
+  errorResponseBuilder: createErrorResponseBuilder(
+    'RATE_LIMIT_EXCEEDED_UNAUTHENTICATED',
+    'day'
+  ),
 };
 
 /**
@@ -82,21 +105,10 @@ export const analyticsIngestLimiter: RateLimitOptions = {
   enableDraftSpec: true,
   // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
   keyGenerator: getRequestRateLimitKey,
-  errorResponseBuilder: (_request: FastifyRequest, context) => {
-    // context.ttl is already the remaining time in milliseconds
-    const retryAfter = Math.ceil(context.ttl / 1000);
-    const errorResponse = ErrorHandler.formatGenericErrorResponse(
-      'RATE_LIMIT_EXCEEDED',
-      {
-        limit: `${context.max} per minute`,
-        retryAfter,
-      }
-    );
-    return {
-      statusCode: errorResponse.status,
-      ...errorResponse,
-    };
-  },
+  errorResponseBuilder: createErrorResponseBuilder(
+    'RATE_LIMIT_EXCEEDED',
+    'minute'
+  ),
 };
 
 /** Limiter for the analytics setup check: each one opens a browser. */
@@ -113,18 +125,8 @@ export const blogCommentSubmissionLimiter: RateLimitOptions = {
   ...analyticsIngestLimiter,
   max: 5,
   timeWindow: 10 * 60 * 1000, // 10-minute window
-  errorResponseBuilder: (_request: FastifyRequest, context) => {
-    const retryAfter = Math.ceil(context.ttl / 1000);
-    const errorResponse = ErrorHandler.formatGenericErrorResponse(
-      'RATE_LIMIT_EXCEEDED',
-      {
-        limit: `${context.max} per 10 minutes`,
-        retryAfter,
-      }
-    );
-    return {
-      statusCode: errorResponse.status,
-      ...errorResponse,
-    };
-  },
+  errorResponseBuilder: createErrorResponseBuilder(
+    'RATE_LIMIT_EXCEEDED',
+    '10 minutes'
+  ),
 };

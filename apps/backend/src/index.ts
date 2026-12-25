@@ -88,14 +88,19 @@ import { corsOptions } from '@utils/cors';
 import { startIpGeolocation } from '@utils/ipGeolocation';
 import { isSelfHosted } from '@utils/isSelfHosted';
 import { connectDB } from '@utils/mongoDB/connectDB';
-import { ipLimiter } from '@utils/rateLimiter';
+import { ipLimiter, sessionReadLimiter } from '@utils/rateLimiter';
 import { connectRedis } from '@utils/redis/connectRedis';
 import { rewriteS3UrlsOnSend } from '@utils/s3/s3Url';
 // Webhooks
 import { stripeWebhook } from '@webhooks/stripe.webhook';
 // Libraries
 import dotenv from 'dotenv';
-import Fastify, { type FastifyInstance, LogController } from 'fastify';
+import Fastify, {
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest,
+  LogController,
+} from 'fastify';
 import { intlayer, t } from 'fastify-intlayer';
 import { z } from 'zod/mini';
 import englishLocale from 'zod/v4/locales/en.js';
@@ -262,10 +267,14 @@ const startServer = async () => {
     );
   });
 
-  // Health check endpoint
-  app.get('/health', async (_request, reply) => {
-    return reply.status(200).send({ status: 'ok' });
-  });
+  // Health check endpoint, never limited: a refused probe looks like an outage
+  app.get(
+    '/health',
+    { config: { rateLimit: false } },
+    async (_request, reply) => {
+      return reply.status(200).send({ status: 'ok' });
+    }
+  );
 
   // OAuth discovery documents. Registered before the auth hooks below so they
   // stay publicly readable — a client must be able to read them precisely
@@ -276,65 +285,78 @@ const startServer = async () => {
   const auth = initializeAuth(dbClient as any);
 
   // Better Auth handler - Using Fetch API approach for Fastify compatibility
+  const handleAuthRequest = async (
+    request: FastifyRequest,
+    reply: FastifyReply
+  ) => {
+    try {
+      // This respects the X-Forwarded-Proto header from Coolify
+      const protocol = request.protocol;
+      const host = request.headers.host;
+
+      // Construct request URL using the detected protocol
+      const url = new URL(request.url, `${protocol}://${host}`);
+
+      const headers = new Headers();
+      Object.entries(request.headers).forEach(([key, value]) => {
+        if (value) headers.append(key, String(value));
+      });
+
+      // Create Fetch API-compatible request
+      const req = new Request(url.toString(), {
+        method: request.method,
+        headers,
+        ...(request.body ? { body: JSON.stringify(request.body) } : {}),
+      });
+
+      // Process authentication request
+      const response = await auth.handler(req);
+
+      // Forward response to client
+      reply.status(response.status);
+
+      // Forward headers, specifically handling multiple Set-Cookie headers
+      // which response.headers.forEach would otherwise mangle into a single
+      // comma-separated string.
+      if (typeof response.headers.getSetCookie === 'function') {
+        const setCookies = response.headers.getSetCookie();
+        if (setCookies.length > 0) {
+          reply.header('set-cookie', setCookies);
+        }
+      }
+
+      response.headers.forEach((value, key) => {
+        if (key.toLowerCase() !== 'set-cookie') {
+          reply.header(key, value);
+        } else if (typeof response.headers.getSetCookie !== 'function') {
+          // Fallback for environments where getSetCookie is unavailable
+          reply.header(key, value);
+        }
+      });
+
+      const responseBody = response.body ? await response.text() : null;
+      return reply.send(responseBody);
+    } catch (error) {
+      logger.error('Authentication Error:', error);
+      return reply.status(500).send({
+        error: 'Internal authentication error',
+        code: 'AUTH_FAILURE',
+      });
+    }
+  };
+
   app.route({
     method: ['GET', 'POST'],
     url: '/api/auth/*',
-    async handler(request, reply) {
-      try {
-        // This respects the X-Forwarded-Proto header from Coolify
-        const protocol = request.protocol;
-        const host = request.headers.host;
+    handler: handleAuthRequest,
+  });
 
-        // Construct request URL using the detected protocol
-        const url = new URL(request.url, `${protocol}://${host}`);
-
-        const headers = new Headers();
-        Object.entries(request.headers).forEach(([key, value]) => {
-          if (value) headers.append(key, String(value));
-        });
-
-        // Create Fetch API-compatible request
-        const req = new Request(url.toString(), {
-          method: request.method,
-          headers,
-          ...(request.body ? { body: JSON.stringify(request.body) } : {}),
-        });
-
-        // Process authentication request
-        const response = await auth.handler(req);
-
-        // Forward response to client
-        reply.status(response.status);
-
-        // Forward headers, specifically handling multiple Set-Cookie headers
-        // which response.headers.forEach would otherwise mangle into a single
-        // comma-separated string.
-        if (typeof response.headers.getSetCookie === 'function') {
-          const setCookies = response.headers.getSetCookie();
-          if (setCookies.length > 0) {
-            reply.header('set-cookie', setCookies);
-          }
-        }
-
-        response.headers.forEach((value, key) => {
-          if (key.toLowerCase() !== 'set-cookie') {
-            reply.header(key, value);
-          } else if (typeof response.headers.getSetCookie !== 'function') {
-            // Fallback for environments where getSetCookie is unavailable
-            reply.header(key, value);
-          }
-        });
-
-        const responseBody = response.body ? await response.text() : null;
-        return reply.send(responseBody);
-      } catch (error) {
-        logger.error('Authentication Error:', error);
-        return reply.status(500).send({
-          error: 'Internal authentication error',
-          code: 'AUTH_FAILURE',
-        });
-      }
-    },
+  // Counted apart: see `sessionReadLimiter`
+  app.route({
+    method: ['GET', 'POST'],
+    url: '/api/auth/get-session',
+    config: { rateLimit: sessionReadLimiter },
+    handler: handleAuthRequest,
   });
 
   // Register session decorator so Fastify can pre-shape the request object (V8 optimisation)

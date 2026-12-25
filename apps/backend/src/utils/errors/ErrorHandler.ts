@@ -170,18 +170,25 @@ export const handleCustomErrorResponse = (
  * @param errorKey - A key representing the specific error.
  * @param errorDetails - Optional error details to include.
  * @param statusCode - Optional HTTP status code.
+ * @param logDetails - Optional details written to the logs, never sent.
  * @returns Formatted error response object.
  */
 export const formatGenericErrorResponse = (
   errorKey: ErrorCodes,
   errorDetails?: object,
-  statusCode?: HttpStatusCodes
+  statusCode?: HttpStatusCodes,
+  logDetails?: object
 ) => {
   const error = errorData[errorKey];
   const status = statusCode ?? error.statusCode;
   const errorTitle = t(error.title, Locales.ENGLISH);
   const errorMessage = t(error.message, Locales.ENGLISH);
-  logger.error(errorKey, { message: errorMessage, status, ...errorDetails });
+  logger.error(errorKey, {
+    message: errorMessage,
+    status,
+    ...errorDetails,
+    ...logDetails,
+  });
 
   return formatResponse<UserAPI>({
     error: {
