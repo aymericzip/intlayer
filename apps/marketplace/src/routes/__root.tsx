@@ -17,7 +17,7 @@ import { PostHogProvider } from '#/providers/PostHogProvider';
 import { ThemeProvider, ThemeScript } from '#/providers/ThemeProvider';
 import { ErrorComponent } from '#components/ErrorComponent';
 import { ServiceWorkerSubscriber } from '#components/ServiceWorker/ServiceWorkerSubscriber';
-import { sessionQueryOptions } from '#utils/auth.tsx';
+import { readSession } from '#utils/auth.tsx';
 import { getOgImageUrl } from '#utils/ogImage';
 import { getRootStructuredDataScripts } from '#utils/structuredData';
 import appCss from '#/styles.css?url';
@@ -40,7 +40,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   errorComponent: ErrorComponent,
   loader: async ({ context: { queryClient } }) => {
     const [, structuredDataScripts] = await Promise.all([
-      queryClient.query(sessionQueryOptions),
+      readSession(queryClient),
       getRootStructuredDataScripts(),
     ]);
 
