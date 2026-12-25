@@ -38,7 +38,7 @@ bun run db:seed        # create the demo blog posts
 
 | Concern            | Where                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Locale routes      | `app/[locale]/`: `generateStaticParams` of `next-intlayer`, `dynamicParams = false`; `proxy.tsx` (`intlayerProxy`)                                                                        |
+| Locale routes      | `app/[locale]/`: `generateStaticParams` of `next-intlayer`, `dynamicParams = false`; `proxy.ts` (`intlayerProxy`)                                                                         |
 | Page               | `app/[locale]/page.tsx` and one folder per card in `features/` (list in `featureCards.ts`)                                                                                                |
 | Localized `<head>` | `generateMetadata` in `app/[locale]/page.tsx`, with `getIntlayer` of `intlayer` (plain strings)                                                                                           |
 | `lang` and `dir`   | `components/layout/Document.tsx`, the `<html>` of the locale layout and of the 404 page                                                                                                   |
@@ -60,7 +60,7 @@ Pitfalls:
   fallback.
 - The proxy rewrites `/` to `/en`: build links with
   `getLocalizedUrl('/', locale)`, not with the `usePathname` of Next.js.
-- `proxy.tsx` must exclude `_intlayer`, the routes of `intlayer live`.
+- `proxy.ts` must exclude `_intlayer`, the routes of `intlayer live`.
 - `HTMLProvider` and `HTMLRenderer` come from `react-intlayer/html`:
   `next-intlayer` has no `/html` entry.
 - The 404 is `global-not-found.tsx`, rendered as a page: a `notFound()` thrown

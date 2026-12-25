@@ -1,6 +1,3 @@
-// `.tsx` on purpose: Vercel deploys a root `proxy.ts` on its own, in front of
-// the container that already runs it (`Dockerfile.vercel`): `/` would loop.
-
 import { intlayerProxy } from 'next-intlayer/proxy';
 
 export const proxy = intlayerProxy;
