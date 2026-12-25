@@ -60,7 +60,7 @@ export const LandingList: FC = () => {
         <div
           key={`${contentKey}-${pass}`}
           aria-hidden={pass === 2 ? true : undefined}
-          className="mx-6 py-0.5 sm:mx-12 md:mx-16"
+          className="mx-6 sm:mx-12 md:mx-16"
         >
           <Link
             to={route}
@@ -70,8 +70,13 @@ export const LandingList: FC = () => {
             isExternalLink={false}
             color="custom"
             className={cn(
-              'font-mono text-xs tracking-wider uppercase transition-colors duration-200 sm:text-sm md:text-base',
-              isActive ? 'text-text' : 'text-text/60 hover:text-text'
+              'relative block py-2 font-mono text-xs tracking-wider uppercase transition-colors duration-200 hover:no-underline sm:text-sm md:text-base',
+              // Same line as the design system tabs, but one per link: a single
+              // sliding one would cross the whole strip between its two passes
+              'after:absolute after:-inset-x-3 after:bottom-0 after:h-0.5 after:bg-text after:transition-transform after:duration-300 after:ease-in-out motion-reduce:after:transition-none',
+              isActive
+                ? 'text-text'
+                : 'text-text/60 after:scale-x-0 hover:text-text hover:after:scale-x-100 focus-visible:after:scale-x-100'
             )}
           >
             {label}
