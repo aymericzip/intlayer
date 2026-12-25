@@ -6,17 +6,18 @@ import {
   useGetCIConfig,
   useSession,
   useTriggerBuild,
+  useTriggerWebhook,
   useUpdateProject,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
-import { CheckCircle, Pencil, Play, Plus, Trash, XCircle } from 'lucide-react';
+import { useToast } from '@intlayer/design-system/toaster';
+import { Play, Plus } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
@@ -28,74 +29,8 @@ import {
   SettingsRows,
 } from '../../SettingsSectionLayout';
 import { CIWorkflowModal } from './CIWorkflowModal';
+import { WebhookItem } from './WebhookItem';
 import { WebhookModal } from './WebhookModal';
-
-type WebhookItemProps = {
-  webhook: Webhook;
-  index: number;
-  isProjectAdmin: boolean;
-  onEdit: (index: number) => void;
-  onDelete: (index: number) => void;
-};
-
-const WebhookItem: FC<WebhookItemProps> = ({
-  webhook,
-  index,
-  isProjectAdmin,
-  onEdit,
-  onDelete,
-}) => {
-  const { webhooksSection } = useIntlayer('build-settings');
-
-  return (
-    <Container
-      roundedSize="2xl"
-      border={true}
-      background="none"
-      borderColor="neutral"
-      className="flex-row justify-between px-4 py-3"
-    >
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{webhook.name}</span>
-          {webhook.enabled ? (
-            <span className="flex items-center gap-1 rounded-full bg-text/10 px-2 py-0.5 text-xs font-medium text-text">
-              <CheckCircle size={12} /> {webhooksSection.list.enabled}
-            </span>
-          ) : (
-            <span className="flex items-center gap-1 rounded-full bg-neutral/10 px-2 py-0.5 text-xs font-medium text-neutral">
-              <XCircle size={12} /> {webhooksSection.list.disabled}
-            </span>
-          )}
-        </div>
-        <span className="block truncate text-xs text-neutral">
-          {webhook.url}
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="hoverable"
-          color="text"
-          size="icon-sm"
-          disabled={!isProjectAdmin}
-          onClick={() => onEdit(index)}
-          label={webhooksSection.list.edit.value}
-          Icon={Pencil}
-        />
-        <Button
-          variant="hoverable"
-          color="text"
-          className="hover:text-error"
-          size="icon-sm"
-          disabled={!isProjectAdmin}
-          onClick={() => onDelete(index)}
-          label={webhooksSection.list.delete.value}
-          Icon={Trash}
-        />
-      </div>
-    </Container>
-  );
-};
 
 // Only validation needed here is for the global toggles
 const buildSettingsSchema = z.object({
@@ -115,6 +50,12 @@ export const BuildSettings: FC = () => {
 
   const { mutate: updateProject, isPending: isUpdating } = useUpdateProject();
   const { mutate: triggerBuild, isPending: isBuilding } = useTriggerBuild();
+  const {
+    mutate: triggerWebhook,
+    isPending: isTriggeringWebhook,
+    variables: triggeredIndex,
+  } = useTriggerWebhook();
+  const { toast } = useToast();
 
   const {
     title,
@@ -126,6 +67,7 @@ export const BuildSettings: FC = () => {
   } = useIntlayer('build-settings');
 
   // We keep a local state for the webhooks list that syncs with DB
+  const savedWebhooks: Webhook[] = project?.webhooks?.webhooks ?? [];
   const [webhooksList, setWebhooksList] = useState<Webhook[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -167,6 +109,22 @@ export const BuildSettings: FC = () => {
     setIsModalOpen(true);
   };
 
+  /** Shows the new list and saves it right away. */
+  const saveWebhooks = (newList: Webhook[], onError?: () => void) => {
+    setWebhooksList(newList);
+    updateProject(
+      {
+        webhooks: {
+          autoTriggerBuilds: form.getValues('autoTriggerBuilds'),
+          autoCommitDictionaries: form.getValues('autoCommitDictionaries'),
+          includeComponentContext: form.getValues('includeComponentContext'),
+          webhooks: newList,
+        },
+      },
+      { onError }
+    );
+  };
+
   const handleModalConfirm = (data: Webhook) => {
     const newList = [...webhooksList];
     if (editingIndex !== null) {
@@ -176,18 +134,33 @@ export const BuildSettings: FC = () => {
       // Add new
       newList.push(data);
     }
-    setWebhooksList(newList);
+    saveWebhooks(newList);
+  };
 
-    // Auto-save to backend
-    updateProject({
-      webhooks: {
-        autoTriggerBuilds: form.getValues('autoTriggerBuilds'),
-        autoCommitDictionaries: form.getValues('autoCommitDictionaries'),
-        includeComponentContext: form.getValues('includeComponentContext'),
-        webhooks: newList,
+  const handleToggle = (index: number, isEnabled: boolean) => {
+    const previousList = webhooksList;
+
+    saveWebhooks(
+      webhooksList.map((webhook, webhookIndex) =>
+        webhookIndex === index ? { ...webhook, enabled: isEnabled } : webhook
+      ),
+      () => setWebhooksList(previousList)
+    );
+  };
+
+  const handleTrigger = (savedIndex: number) =>
+    triggerWebhook(savedIndex, {
+      onSuccess: ({ data }) => {
+        // The request succeeds even when the called service refuses it
+        if (!data || data.success) return;
+
+        toast({
+          title: webhooksSection.list.triggerFailed.value,
+          description: data.message,
+          variant: 'error',
+        });
       },
     });
-  };
 
   const handleDelete = (index: number) => {
     setWebhooksList((prev) => prev.filter((_, i) => i !== index));
@@ -341,16 +314,35 @@ export const BuildSettings: FC = () => {
                 title={webhooksSection.noWebhooks}
               />
             ) : (
-              webhooksList.map((webhook, index) => (
-                <WebhookItem
-                  key={index}
-                  webhook={webhook}
-                  index={index}
-                  isProjectAdmin={!!isProjectAdmin}
-                  onEdit={handleOpenEdit}
-                  onDelete={handleDelete}
-                />
-              ))
+              webhooksList.map((webhook, index) => {
+                // The backend runs a webhook by its position in the saved list
+                const savedIndex = savedWebhooks.indexOf(webhook);
+                const isSaved = savedIndex !== -1;
+
+                return (
+                  <WebhookItem
+                    key={index}
+                    webhook={webhook}
+                    isProjectAdmin={Boolean(isProjectAdmin)}
+                    isSaving={isUpdating}
+                    isTriggerable={
+                      isSaved &&
+                      Boolean(webhook.enabled) &&
+                      !isUpdating &&
+                      !isTriggeringWebhook
+                    }
+                    isTriggering={
+                      isSaved &&
+                      isTriggeringWebhook &&
+                      triggeredIndex === savedIndex
+                    }
+                    onToggle={(isEnabled) => handleToggle(index, isEnabled)}
+                    onTrigger={() => handleTrigger(savedIndex)}
+                    onEdit={() => handleOpenEdit(index)}
+                    onDelete={() => handleDelete(index)}
+                  />
+                );
+              })
             )}
           </div>
         </div>
