@@ -3,6 +3,9 @@ export { FullSiteAudit } from './FullSiteAudit';
 export { getUrlPath } from './getUrlPath';
 export { ScanErrorMessage } from './ScanErrorMessage';
 export { ScanReport } from './ScanReport';
+export { ScoreSquares } from './ScoreSquares';
+export { StatusMark } from './StatusMark';
+export { TechnologyMark } from './TechnologyMark';
 export { getCheckId, toScanChecks } from './scanResult';
 export type {
   ScanCheckId,

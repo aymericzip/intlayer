@@ -1,38 +1,9 @@
-import type { DetectedTechnology } from '@intlayer/backend-contract/scan';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { Logo } from '../Logo';
-import { TechLogo } from '../TechLogo';
-import { getTechnologyLogo } from './technologyLogos';
+import { TechnologyMark } from './TechnologyMark';
 import type { ScanResult } from './types';
 
 const LOADING_TILE_COUNT = 3;
-
-const TechnologyMark: FC<Pick<DetectedTechnology, 'id' | 'name'>> = ({
-  id,
-  name,
-}) => {
-  const logo = getTechnologyLogo(id);
-
-  return (
-    <span
-      aria-hidden
-      className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-text/10 bg-text/4 text-lg font-medium text-text [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl"
-    >
-      {id.startsWith('intlayer') ? (
-        <Logo className="size-5" />
-      ) : logo ? (
-        <TechLogo
-          name={logo}
-          className="size-6"
-          fallback={<span className="size-6" />}
-        />
-      ) : (
-        name.replace(/^@/, '').charAt(0).toUpperCase()
-      )}
-    </span>
-  );
-};
 
 type SiteStackProps = {
   site: ScanResult['site'];
