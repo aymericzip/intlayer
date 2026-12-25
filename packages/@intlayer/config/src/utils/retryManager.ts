@@ -4,8 +4,11 @@ import { extractErrorMessage } from './extractErrorMessage';
 export type RetryManagerOptions = {
   /** maximum number of retries before giving up */
   maxRetry?: number;
-  /** delay between attempts, in milliseconds */
-  delay?: number;
+  /**
+   * delay between attempts, in milliseconds. A function receives the error, to
+   * wait as long as it asks for (ex: a `429`)
+   */
+  delay?: number | ((error: unknown) => number);
   /**
    * Decides whether a given error is worth another attempt. Returning `false`
    * gives up immediately, which avoids replaying a request that can only fail
@@ -88,8 +91,10 @@ export const retryManager =
         }
 
         // Wait before retrying
-        if (delay > 0) {
-          await new Promise((res) => setTimeout(res, delay));
+        const retryDelay = typeof delay === 'function' ? delay(err) : delay;
+
+        if (retryDelay > 0) {
+          await new Promise((res) => setTimeout(res, retryDelay));
         }
       }
     }

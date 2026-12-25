@@ -3,13 +3,14 @@ import { dictionaryEndpoint } from '@intlayer/api/dictionary';
 import { getAppLogger, x } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
 import { chunkArray, parallelize, retryManager } from '@intlayer/config/utils';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { DictionariesStatus } from './loadDictionaries';
 
 /**
  * Number of dictionaries requested per HTTP call. Must stay under the batch
  * limit enforced by the backend (`MAX_DICTIONARY_KEYS_PER_REQUEST`).
  */
-const DEFAULT_DICTIONARIES_PER_REQUEST = 3;
+const DEFAULT_DICTIONARIES_PER_REQUEST = 10;
 
 /** Number of batch requests kept in flight at the same time. */
 const DEFAULT_PARALLEL_REQUESTS = 5;
@@ -19,6 +20,9 @@ const DEFAULT_MAX_RETRY = 2;
 
 /** Delay between two attempts of a failing batch request, in milliseconds. */
 const DEFAULT_RETRY_DELAY = 250;
+
+/** Longest wait before another attempt, whatever the backend asks for. */
+const MAX_RETRY_DELAY = 60_000;
 
 /** HTTP statuses worth another attempt despite being client errors. */
 const RETRYABLE_CLIENT_ERROR_STATUSES = new Set([408, 425, 429]);
@@ -39,6 +43,19 @@ const isRetryableError = (error: unknown): boolean => {
 };
 
 /**
+ * Wait the backend asks for before another attempt, in milliseconds: an
+ * exceeded rate limit comes with its remaining time (`retryAfter`, in seconds).
+ */
+const getRequestedDelay = (error: unknown): number => {
+  const retryAfter = (error as { data?: { retryAfter?: unknown } } | undefined)
+    ?.data?.retryAfter;
+
+  return typeof retryAfter === 'number' && Number.isFinite(retryAfter)
+    ? Math.min(retryAfter * 1000, MAX_RETRY_DELAY)
+    : 0;
+};
+
+/**
  * A backend that predates the batch endpoint routes `/dictionary/by-keys` to
  * its `/dictionary/:dictionaryKey` handler, which answers `404` - either as an
  * unknown dictionary or as an unknown route. Both mean the same thing here:
@@ -49,11 +66,13 @@ const isBatchEndpointUnsupported = (error: unknown): boolean =>
 
 type FetchDistantDictionariesOptions = {
   dictionaryKeys: string[];
+  /** Project to read. Defaults to the configuration of the current directory. */
+  configuration?: IntlayerConfig;
   newDictionariesPath?: string;
   logPrefix?: string;
   /**
    * Number of dictionaries fetched by a single request.
-   * @default 3
+   * @default 10
    */
   dictionariesPerRequest?: number;
   /**
@@ -67,7 +86,8 @@ type FetchDistantDictionariesOptions = {
    */
   maxRetry?: number;
   /**
-   * Delay between two attempts of a failing batch request, in milliseconds.
+   * Shortest delay between two attempts of a failing batch request, in
+   * milliseconds. A rate-limited request waits as long as the backend asks for.
    * @default 250
    */
   retryDelay?: number;
@@ -77,8 +97,8 @@ type FetchDistantDictionariesOptions = {
  * Fetch distant dictionaries and update the logger with their statuses.
  *
  * Keys are grouped into batches fetched by a single request each, and those
- * requests are kept in flight together — by default 5 concurrent requests of 3
- * dictionaries, so 15 dictionaries travel at any given time. A slot is refilled
+ * requests are kept in flight together — by default 5 concurrent requests of 10
+ * dictionaries, so 50 dictionaries travel at any given time. A slot is refilled
  * as soon as its request settles, so no batch waits for the whole wave.
  * Failing requests are retried before their keys are reported as errors.
  */
@@ -86,7 +106,7 @@ export const fetchDistantDictionaries = async (
   options: FetchDistantDictionariesOptions,
   onStatusUpdate?: (status: DictionariesStatus[]) => void
 ): Promise<DictionaryAPI[]> => {
-  const config = getConfiguration();
+  const config = options.configuration ?? getConfiguration();
   const appLogger = getAppLogger(config);
   try {
     const dictionary = dictionaryEndpoint(createIntlayerCMS(config));
@@ -172,7 +192,7 @@ export const fetchDistantDictionaries = async (
       },
       {
         maxRetry,
-        delay: retryDelay,
+        delay: (error) => Math.max(retryDelay, getRequestedDelay(error)),
         shouldRetry: isRetryableError,
         onError: ({ error, attempt }) =>
           appLogger(

@@ -45,4 +45,18 @@ describe('retryManager', () => {
     expect(fn).toHaveBeenCalledTimes(maxRetry + 1);
     expect(onError).toHaveBeenCalledTimes(maxRetry);
   });
+
+  it('should compute the delay from the error', async () => {
+    const error = new Error('first fail');
+    const fn = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce('success');
+    const delay = vi.fn(() => 30);
+    const startTime = performance.now();
+
+    expect(await retryManager(fn, { delay })()).toBe('success');
+    expect(delay).toHaveBeenCalledWith(error);
+    expect(performance.now() - startTime).toBeGreaterThanOrEqual(25);
+  });
 });
