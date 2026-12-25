@@ -6,7 +6,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, type UrlSegment } from '@angular/router';
-import { INTLAYER_TOKEN, useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  INTLAYER_TOKEN,
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import {
   defaultLocale,
   getLocaleFromPath,
@@ -28,7 +33,7 @@ const getUrlLocale = (segments: UrlSegment[]): LocalesValues =>
  */
 @Component({
   selector: 'app-not-found',
-  imports: [Header, RouterLink],
+  imports: [Header, IntlayerNodeComponent, RouterLink],
   template: `
     <app-header />
 
@@ -36,14 +41,16 @@ const getUrlLocale = (segments: UrlSegment[]): LocalesValues =>
       <div>
         <p class="font-mono text-xs text-neutral">404</p>
         <h1 class="mt-4 text-4xl font-medium tracking-[-0.02em]">
-          {{ content().title }}
+          <intlayer-node [node]="content().title" />
         </h1>
-        <p class="mt-5 text-neutral">{{ content().description }}</p>
+        <p class="mt-5 text-neutral">
+          <intlayer-node [node]="content().description" />
+        </p>
         <a
           [routerLink]="homeUrl()"
           class="mt-8 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
         >
-          {{ content().backHome }}
+          <intlayer-node [node]="content().backHome" />
         </a>
       </div>
     </main>

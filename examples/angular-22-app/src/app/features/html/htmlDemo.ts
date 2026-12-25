@@ -5,11 +5,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { useIntlayer } from 'angular-intlayer';
-import {
-  provideIntlayerHTMLComponents,
-  useTrustedHTML,
-} from 'angular-intlayer/html';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
+import { provideIntlayerHTMLComponents } from 'angular-intlayer/html';
 import { renderHTMLWithComponents } from '../../components/html/renderHTMLWithComponents';
 import { CodeBlock } from '../../components/ui/codeBlock';
 import { CodeEditor } from '../../components/ui/codeEditor';
@@ -23,9 +20,9 @@ const RENDERING_MODES = ['auto', 'provider', 'use', 'raw', 'renderer'] as const;
 type RenderingMode = (typeof RENDERING_MODES)[number];
 
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
-  auto: '<div [innerHTML]="renderHTML(content().notice)"></div>',
+  auto: '<div><intlayer-node [node]="content().notice" /></div>',
   provider:
-    'providers: [provideIntlayerHTMLComponents({ Badge, PlanLink })]\n\n<div [innerHTML]="renderHTML(content().notice)"></div>',
+    'providers: [provideIntlayerHTMLComponents({ Badge, PlanLink })]\n\n<div><intlayer-node [node]="content().notice" /></div>',
   use: "content().notice.use({\n  strong: { class: 'rounded bg-warning/30 px-1' },\n  Badge: { class: 'rounded-md bg-accent/12 px-1.5 text-accent' },\n})",
   raw: 'content().notice.value',
   renderer:
@@ -51,14 +48,13 @@ const SAMPLE_HTML =
 /** Renders a node with the components of its own scope. */
 @Component({
   selector: 'app-html-provider-output',
+  imports: [IntlayerNodeComponent],
   providers: [provideIntlayerHTMLComponents({ Badge, PlanLink })],
-  template: `<div [innerHTML]="renderHTML(node())"></div>`,
+  template: `<div><intlayer-node [node]="node()" /></div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class HtmlProviderOutput {
   readonly node = input.required<unknown>();
-
-  protected readonly renderHTML = useTrustedHTML();
 }
 
 /** Renders the same HTML node in every mode. */
@@ -68,6 +64,7 @@ class HtmlProviderOutput {
     CodeBlock,
     CodeEditor,
     HtmlProviderOutput,
+    IntlayerNodeComponent,
     Panel,
     SegmentedControl,
     TrustedHtmlPipe,
@@ -81,7 +78,7 @@ class HtmlProviderOutput {
     @for (renderingMode of renderingModes; track renderingMode) {
       <div [hidden]="renderingMode !== mode()" class="flex flex-col gap-4">
         <p class="text-sm leading-relaxed text-neutral">
-          {{ content().modes[renderingMode].description }}
+          <intlayer-node [node]="content().modes[renderingMode].description" />
         </p>
         <pre
           appCodeBlock
@@ -91,13 +88,13 @@ class HtmlProviderOutput {
         <app-panel class="prose-content">
           @switch (renderingMode) {
             @case ('auto') {
-              <div [innerHTML]="renderHTML(content().notice)"></div>
+              <div><intlayer-node [node]="content().notice" /></div>
             }
             @case ('provider') {
               <app-html-provider-output [node]="content().notice" />
             }
             @case ('use') {
-              <div [innerHTML]="renderHTML(styledNotice())"></div>
+              <div><intlayer-node [node]="styledNotice()" /></div>
             }
             @case ('raw') {
               <pre
@@ -131,8 +128,6 @@ export class HtmlDemo {
 
   protected readonly renderingModes = RENDERING_MODES;
   protected readonly modeSnippets = MODE_SNIPPETS;
-  /** Renders the HTML nodes of our dictionaries. */
-  protected readonly renderHTML = useTrustedHTML();
   protected readonly mode = signal<RenderingMode>('auto');
   protected readonly htmlSource = signal(SAMPLE_HTML);
 

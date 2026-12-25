@@ -5,7 +5,11 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import { getLocalizedUrl } from 'intlayer';
 import type showcaseContent from '../showcase.content';
 import { CodeViewer, type SourceFile } from './codeViewer';
@@ -29,7 +33,7 @@ const formatPosition = (position: number): string =>
  */
 @Component({
   selector: 'app-feature-card',
-  imports: [CodeViewer, Icon, SegmentedControl],
+  imports: [CodeViewer, Icon, IntlayerNodeComponent, SegmentedControl],
   template: `
     <section
       [id]="cardId()"
@@ -44,10 +48,10 @@ const formatPosition = (position: number): string =>
             {{ position() }} / {{ totalPosition() }}
           </p>
           <h2 [id]="cardId() + '-title'" class="mt-2 text-2xl font-medium">
-            {{ cardContent().title }}
+            <intlayer-node [node]="cardContent().title" />
           </h2>
           <p class="mt-3 text-sm leading-6 text-neutral">
-            {{ cardContent().description }}
+            <intlayer-node [node]="cardContent().description" />
           </p>
         </div>
 
@@ -63,7 +67,7 @@ const formatPosition = (position: number): string =>
             rel="noopener"
             class="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm text-neutral transition-colors hover:bg-card-hover hover:text-foreground"
           >
-            {{ content().card.docs }}
+            <intlayer-node [node]="content().card.docs" />
             <svg appIcon="arrowUpRight" [size]="14"></svg>
           </a>
         </div>

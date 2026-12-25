@@ -7,7 +7,12 @@ import {
   inject,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { INTLAYER_TOKEN, useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  INTLAYER_TOKEN,
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import {
   defaultLocale,
   getHTMLTextDir,
@@ -23,7 +28,7 @@ import { Header } from './header';
  */
 @Component({
   selector: 'app-not-found',
-  imports: [Header],
+  imports: [Header, IntlayerNodeComponent],
   template: `
     <app-header />
 
@@ -32,16 +37,16 @@ import { Header } from './header';
     >
       <p class="font-mono text-sm text-accent">404</p>
       <h1 class="text-3xl font-semibold tracking-tight text-balance">
-        {{ content().notFound.title }}
+        <intlayer-node [node]="content().notFound.title" />
       </h1>
       <p class="max-w-prose text-neutral">
-        {{ content().notFound.description }}
+        <intlayer-node [node]="content().notFound.description" />
       </p>
       <a
         [href]="showcaseUrl()"
         class="mt-2 inline-flex h-9 items-center rounded-full border border-border px-4 text-sm transition-colors hover:bg-card-hover"
       >
-        {{ content().notFound.backHome }}
+        <intlayer-node [node]="content().notFound.backHome" />
       </a>
     </main>
   `,

@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import { getLocalizedUrl } from 'intlayer';
 import { AngularMark, Icon, IntlayerMark } from '../ui/icon';
 import { LocaleSwitcher } from './localeSwitcher';
@@ -11,7 +15,14 @@ export const ANALOG_DOCS_URL = 'https://intlayer.org/doc/environment/analog';
 /** Sticky bar with the logo, the framework, the docs, the locale and the theme. */
 @Component({
   selector: 'app-header',
-  imports: [AngularMark, Icon, IntlayerMark, LocaleSwitcher, ThemeToggle],
+  imports: [
+    AngularMark,
+    Icon,
+    IntlayerMark,
+    IntlayerNodeComponent,
+    LocaleSwitcher,
+    ThemeToggle,
+  ],
   template: `
     <div class="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
       <a href="#top" class="flex items-center gap-2">
@@ -31,7 +42,7 @@ export const ANALOG_DOCS_URL = 'https://intlayer.org/doc/environment/analog';
           rel="noopener"
           class="hidden h-8 items-center gap-1 rounded-full px-3 text-sm text-neutral transition-colors hover:bg-card-hover hover:text-foreground sm:inline-flex"
         >
-          {{ content().header.documentation }}
+          <intlayer-node [node]="content().header.documentation" />
           <svg appIcon="arrowUpRight" [size]="14"></svg>
         </a>
         <app-locale-switcher />

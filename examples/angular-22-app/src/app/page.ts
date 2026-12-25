@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { INTLAYER_TOKEN, useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  INTLAYER_TOKEN,
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import type { LocalesValues } from 'intlayer';
 import { Header } from './components/layout/header';
 import { Hero } from './components/layout/hero';
@@ -53,6 +58,7 @@ import { injectShowcaseHead } from './utils/injectShowcaseHead';
     Hero,
     HtmlDemo,
     ImportModesDemo,
+    IntlayerNodeComponent,
     LiveDemo,
     LocaleDemo,
     MarkdownDemo,
@@ -285,7 +291,7 @@ import { injectShowcaseHead } from './utils/injectShowcaseHead';
       </div>
 
       <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
-        {{ content().footer }}
+        <intlayer-node [node]="content().footer" />
       </footer>
     </div>
   `,

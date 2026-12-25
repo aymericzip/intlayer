@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { IntlayerNodeComponent } from 'angular-intlayer';
 
 /** A bordered sub-section of a card, with a small heading. */
 @Component({
   selector: 'app-panel',
+  imports: [IntlayerNodeComponent],
   template: `
     @if (heading()) {
-      <div class="mb-3 text-xs font-medium text-neutral">{{ heading() }}</div>
+      <div class="mb-3 text-xs font-medium text-neutral">
+        <intlayer-node [node]="heading()" />
+      </div>
     }
     <ng-content />
   `,

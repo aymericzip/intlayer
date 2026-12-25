@@ -9,7 +9,11 @@ import {
   signal,
 } from '@angular/core';
 import { isEnabled as isAnalyticsEnabled } from '@intlayer/analytics/isEnabled';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import { useTracker } from 'angular-intlayer/analytics';
 import { useDate } from 'angular-intlayer/format';
 import { CodeBlock } from '../../components/ui/codeBlock';
@@ -35,13 +39,15 @@ const GOALS: readonly Goal[] = [
 /** Automatic events, goals tracked with `useTracker`, and the visit log. */
 @Component({
   selector: 'app-analytics-demo',
-  imports: [CodeBlock, Notice, Panel],
+  imports: [CodeBlock, IntlayerNodeComponent, Notice, Panel],
   template: `
     <app-notice [tone]="isRecording() ? 'success' : 'warning'">
-      {{ isRecording() ? content().enabled : content().disabled }}
+      <intlayer-node
+        [node]="isRecording() ? content().enabled : content().disabled"
+      />
       @if (sessionId(); as sessionId) {
         <span class="mt-1 block font-mono text-xs">
-          {{ content().sessionId }}: {{ sessionId }}
+          <intlayer-node [node]="content().sessionId" />: {{ sessionId }}
         </span>
       }
     </app-notice>

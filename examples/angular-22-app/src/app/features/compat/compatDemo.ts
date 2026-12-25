@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { provideTranslateService } from '@intlayer/ngx-translate';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import { CodeBlock, InlineCode } from '../../components/ui/codeBlock';
 import { Notice } from '../../components/ui/notice';
 import { Panel } from '../../components/ui/panel';
@@ -49,6 +49,7 @@ const STEPPER_BUTTON_CLASS_NAME =
   imports: [
     CodeBlock,
     InlineCode,
+    IntlayerNodeComponent,
     NgxTranslateDemo,
     Notice,
     Panel,
@@ -65,7 +66,9 @@ const STEPPER_BUTTON_CLASS_NAME =
         [options]="adapterOptions"
       />
       <div class="flex items-center gap-2 text-sm">
-        <span class="text-neutral">{{ content().counter.label }}</span>
+        <span class="text-neutral"
+          ><intlayer-node [node]="content().counter.label"
+        /></span>
         <div
           class="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-1"
         >
@@ -100,7 +103,7 @@ const STEPPER_BUTTON_CLASS_NAME =
       @let setup = adapterSetups[adapterName];
       <div [hidden]="adapterName !== adapter()" class="flex flex-col gap-5">
         <p class="text-sm leading-relaxed text-neutral">
-          {{ content().libraries[adapterName] }}
+          <intlayer-node [node]="content().libraries[adapterName]" />
         </p>
 
         @switch (adapterName) {
@@ -132,12 +135,14 @@ const STEPPER_BUTTON_CLASS_NAME =
             [code]="setup.messagesFile"
             class="text-xs"
           ></code>
-          · {{ content().messagesDescription }}
+          · <intlayer-node [node]="content().messagesDescription" />
         </p>
       </div>
     }
 
-    <app-notice>{{ content().directImportNote }}</app-notice>
+    <app-notice
+      ><intlayer-node [node]="content().directImportNote"
+    /></app-notice>
   `,
   host: { class: 'flex flex-col gap-5' },
   changeDetection: ChangeDetectionStrategy.OnPush,

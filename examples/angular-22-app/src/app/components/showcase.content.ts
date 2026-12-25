@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, html, insert, t } from 'intlayer';
 
 /**
  * Texts of the page shell: header, hero, card chrome and the title and
@@ -120,28 +120,31 @@ const showcaseContent = {
         'he-IL': 'דוגמה של Angular',
         de: 'Angular-Beispiel',
       }),
+      // The inserted framework name is HTML
       title: insert(
-        t({
-          en: 'Every Intlayer feature, running in {{framework}}',
-          fr: 'Toutes les fonctionnalités d’Intlayer, dans une app {{framework}}',
-          es: 'Todas las funciones de Intlayer, en una app {{framework}}',
-          ru: 'Все возможности Intlayer в приложении на {{framework}}',
-          ja: 'Intlayer のすべての機能を {{framework}} で',
-          ko: '{{framework}}로 실행되는 Intlayer의 모든 기능',
-          zh: 'Intlayer 的全部功能，在 {{framework}} 中运行',
-          ar: 'كل ميزات Intlayer تعمل في {{framework}}',
-          it: 'Tutte le funzionalità di Intlayer, in {{framework}}',
-          'en-GB': 'Every Intlayer feature, running in {{framework}}',
-          pt: 'Todos os recursos do Intlayer, rodando em {{framework}}',
-          hi: 'Intlayer की हर सुविधा, {{framework}} में चलती हुई',
-          tr: 'Intlayer’ın tüm özellikleri, {{framework}}’da çalışırken',
-          pl: 'Wszystkie funkcje Intlayer w aplikacji {{framework}}',
-          id: 'Semua fitur Intlayer, berjalan di {{framework}}',
-          vi: 'Mọi tính năng của Intlayer, chạy trong {{framework}}',
-          uk: 'Усі можливості Intlayer у застосунку на {{framework}}',
-          'he-IL': 'כל היכולות של Intlayer, רצות ב-{{framework}}',
-          de: 'Alle Intlayer-Funktionen, in {{framework}}',
-        })
+        html(
+          t({
+            en: 'Every Intlayer feature, running in {{framework}}',
+            fr: 'Toutes les fonctionnalités d’Intlayer, dans une app {{framework}}',
+            es: 'Todas las funciones de Intlayer, en una app {{framework}}',
+            ru: 'Все возможности Intlayer в приложении на {{framework}}',
+            ja: 'Intlayer のすべての機能を {{framework}} で',
+            ko: '{{framework}}로 실행되는 Intlayer의 모든 기능',
+            zh: 'Intlayer 的全部功能，在 {{framework}} 中运行',
+            ar: 'كل ميزات Intlayer تعمل في {{framework}}',
+            it: 'Tutte le funzionalità di Intlayer, in {{framework}}',
+            'en-GB': 'Every Intlayer feature, running in {{framework}}',
+            pt: 'Todos os recursos do Intlayer, rodando em {{framework}}',
+            hi: 'Intlayer की हर सुविधा, {{framework}} में चलती हुई',
+            tr: 'Intlayer’ın tüm özellikleri, {{framework}}’da çalışırken',
+            pl: 'Wszystkie funkcje Intlayer w aplikacji {{framework}}',
+            id: 'Semua fitur Intlayer, berjalan di {{framework}}',
+            vi: 'Mọi tính năng của Intlayer, chạy trong {{framework}}',
+            uk: 'Усі можливості Intlayer у застосунку на {{framework}}',
+            'he-IL': 'כל היכולות של Intlayer, רצות ב-{{framework}}',
+            de: 'Alle Intlayer-Funktionen, in {{framework}}',
+          })
+        )
       ),
       description: t({
         en: 'One section per feature: a live demo, its code and its docs.',

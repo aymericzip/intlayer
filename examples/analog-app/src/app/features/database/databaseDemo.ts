@@ -17,7 +17,11 @@ import {
   isDatabaseError,
   type RecordVariantValue,
 } from '@intlayer/db';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import { useDate } from 'angular-intlayer/format';
 import { compileMarkdown } from 'angular-intlayer/markdown';
 import { db } from '../../../db';
@@ -69,7 +73,7 @@ const formatVariant = (
 /** Shows the code of a `DatabaseError`, branching on `code`, never on `message`. */
 @Component({
   selector: 'app-database-error',
-  imports: [Notice],
+  imports: [IntlayerNodeComponent, Notice],
   template: `
     <app-notice tone="error">
       @if (databaseError(); as databaseError) {
@@ -79,7 +83,9 @@ const formatVariant = (
         {{ errorText() }}
       }
       @if (!isServerOnly()) {
-        <div class="mt-1 text-xs text-neutral">{{ content().errorHint }}</div>
+        <div class="mt-1 text-xs text-neutral">
+          <intlayer-node [node]="content().errorHint" />
+        </div>
       }
     </app-notice>
   `,
@@ -103,14 +109,16 @@ export class DatabaseErrorMessage {
 /** The latest posts of the locale and the A/B test group. */
 @Component({
   selector: 'app-latest-posts',
-  imports: [DatabaseErrorMessage, Panel],
+  imports: [DatabaseErrorMessage, IntlayerNodeComponent, Panel],
   template: `
     <app-panel [heading]="content().latestPosts">
       @if (latestPosts.error(); as error) {
         <app-database-error [error]="error" />
       } @else if (latestPosts.hasValue()) {
         @if (latestPosts.value().items.length === 0) {
-          <p class="text-sm text-neutral">{{ content().noPosts }}</p>
+          <p class="text-sm text-neutral">
+            <intlayer-node [node]="content().noPosts" />
+          </p>
         } @else {
           <ul class="space-y-1">
             @for (post of latestPosts.value().items; track post._id) {
@@ -135,7 +143,10 @@ export class DatabaseErrorMessage {
                     class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-neutral"
                   >
                     @if (post.author) {
-                      {{ content().byAuthor({ name: post.author.name }) }} ·
+                      <intlayer-node
+                        [node]="content().byAuthor({ name: post.author.name })"
+                      />
+                      ·
                     }
                     {{
                       formatDate()(post.publishedAt, {
@@ -143,7 +154,10 @@ export class DatabaseErrorMessage {
                         timeZone: 'UTC',
                       })
                     }}
-                    · {{ content().commentCount(post.comments.count) }}
+                    ·
+                    <intlayer-node
+                      [node]="content().commentCount(post.comments.count)"
+                    />
                     @for (tag of post.tags; track tag._id) {
                       <span
                         class="rounded-md border border-border px-1.5 py-0.5 text-xs text-neutral"
@@ -158,7 +172,9 @@ export class DatabaseErrorMessage {
           </ul>
         }
       } @else {
-        <p class="text-sm text-neutral">{{ content().loading }}</p>
+        <p class="text-sm text-neutral">
+          <intlayer-node [node]="content().loading" />
+        </p>
       }
     </app-panel>
   `,
@@ -189,19 +205,19 @@ export class LatestPosts {
 /** A post: its content, author, comments, translation status and titles. */
 @Component({
   selector: 'app-post-detail',
-  imports: [DatabaseErrorMessage, Panel],
+  imports: [DatabaseErrorMessage, IntlayerNodeComponent, Panel],
   template: `
     <app-panel>
       <div
         class="mb-3 flex items-center justify-between gap-2 text-xs font-medium text-neutral"
       >
-        {{ content().post.title }}
+        <intlayer-node [node]="content().post.title" />
         <button
           type="button"
           (click)="closePost.emit()"
           class="cursor-pointer rounded-lg border border-border px-2 py-0.5 text-xs hover:bg-card-hover"
         >
-          {{ content().post.close }}
+          <intlayer-node [node]="content().post.close" />
         </button>
       </div>
 
@@ -212,7 +228,7 @@ export class LatestPosts {
           <article>
             <h3 class="text-lg font-medium">{{ post.title }}</h3>
             <div class="mt-1 text-xs text-neutral">
-              {{ content().abTest.servedVariant }}:
+              <intlayer-node [node]="content().abTest.servedVariant" />:
               <code dir="ltr" class="font-mono">{{ servedVariant() }}</code>
             </div>
 
@@ -230,7 +246,7 @@ export class LatestPosts {
             }
 
             <div class="mt-4 mb-2 text-xs font-medium text-neutral">
-              {{ content().post.latestComments }}
+              <intlayer-node [node]="content().post.latestComments" />
             </div>
             <ul class="space-y-1 text-sm">
               @for (comment of post.comments.items; track comment._id) {
@@ -242,7 +258,7 @@ export class LatestPosts {
             </ul>
 
             <div class="mt-4 mb-2 text-xs font-medium text-neutral">
-              {{ content().post.translationStatus }}
+              <intlayer-node [node]="content().post.translationStatus" />
             </div>
             <div class="flex flex-wrap gap-1.5">
               @for (status of translationStatuses(); track status.field) {
@@ -256,7 +272,7 @@ export class LatestPosts {
 
             @if (titles().visibleTitles.length > 0) {
               <div class="mt-4 mb-2 text-xs font-medium text-neutral">
-                {{ content().post.titleInEveryLocale }}
+                <intlayer-node [node]="content().post.titleInEveryLocale" />
               </div>
               <ul class="space-y-1 text-sm">
                 @for (title of titles().visibleTitles; track title.locale) {
@@ -276,10 +292,14 @@ export class LatestPosts {
             }
           </article>
         } @else {
-          <p class="text-sm text-neutral">{{ content().post.notFound }}</p>
+          <p class="text-sm text-neutral">
+            <intlayer-node [node]="content().post.notFound" />
+          </p>
         }
       } @else {
-        <p class="text-sm text-neutral">{{ content().loading }}</p>
+        <p class="text-sm text-neutral">
+          <intlayer-node [node]="content().loading" />
+        </p>
       }
     </app-panel>
   `,
@@ -358,11 +378,17 @@ export class PostDetailView {
  */
 @Component({
   selector: 'app-database-demo',
-  imports: [LatestPosts, Panel, PostDetailView, SegmentedControl],
+  imports: [
+    IntlayerNodeComponent,
+    LatestPosts,
+    Panel,
+    PostDetailView,
+    SegmentedControl,
+  ],
   template: `
     <app-panel [heading]="content().abTest.title">
       <p class="mb-3 text-sm text-neutral">
-        {{ content().abTest.description }}
+        <intlayer-node [node]="content().abTest.description" />
       </p>
       <app-segmented-control
         [label]="content().abTest.title.value"
@@ -388,7 +414,9 @@ export class PostDetailView {
         />
       } @else {
         <app-panel>
-          <p class="text-sm text-neutral">{{ content().selectPost }}</p>
+          <p class="text-sm text-neutral">
+            <intlayer-node [node]="content().selectPost" />
+          </p>
         </app-panel>
       }
     </div>

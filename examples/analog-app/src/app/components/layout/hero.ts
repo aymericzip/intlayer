@@ -4,7 +4,12 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { getIntlayer, useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  getIntlayer,
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import {
   getLocaleName,
   getLocalizedUrl,
@@ -33,13 +38,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: insert(t({',
+    '  title: insert(html(t({',
     ...visibleLocales.map(
       (locale) =>
         `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  })),',
+    '  }))),',
     '}',
   ].join('\n');
 
@@ -50,26 +55,31 @@ const getTitleSnippet = (
  */
 @Component({
   selector: 'app-hero',
-  imports: [CodeBlock, Icon, InlineCode],
+  imports: [CodeBlock, Icon, InlineCode, IntlayerNodeComponent],
   template: `
     <div>
       <p class="font-mono text-xs text-neutral">
-        {{ content().hero.framework }} ·
-        {{ content().hero.featureCount({ count: featureCount() }) }}
+        <intlayer-node [node]="content().hero.framework" /> ·
+        <intlayer-node
+          [node]="content().hero.featureCount({ count: featureCount() })"
+        />
       </p>
       <h1
         class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
-        [innerHTML]="content().hero.title({ framework: frameworkName })"
-      ></h1>
+      >
+        <intlayer-node
+          [node]="content().hero.title({ framework: frameworkName })"
+        />
+      </h1>
       <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
-        {{ content().hero.description }}
+        <intlayer-node [node]="content().hero.description" />
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           href="#locale"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
         >
-          {{ content().hero.browse }}
+          <intlayer-node [node]="content().hero.browse" />
           <svg appIcon="arrowRight"></svg>
         </a>
         <a
@@ -78,7 +88,7 @@ const getTitleSnippet = (
           rel="noopener"
           class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
         >
-          {{ content().header.documentation }}
+          <intlayer-node [node]="content().header.documentation" />
           <svg appIcon="arrowUpRight"></svg>
         </a>
       </div>
@@ -105,7 +115,7 @@ const getTitleSnippet = (
             code="useIntlayer('showcase')().hero.title({ framework })"
           ></code>
           <span class="text-neutral">
-            {{ content().hero.rendered }}
+            <intlayer-node [node]="content().hero.rendered" />
             <span class="text-foreground">{{ localeName() }}</span>
           </span>
         </div>

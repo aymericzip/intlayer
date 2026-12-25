@@ -4,6 +4,7 @@ import {
   input,
   model,
 } from '@angular/core';
+import { IntlayerNodeComponent } from 'angular-intlayer';
 
 /** One choice of a {@link SegmentedControl}. */
 export type SegmentedOption<Value extends string> = {
@@ -18,6 +19,7 @@ export type SegmentedOption<Value extends string> = {
  */
 @Component({
   selector: 'app-segmented-control',
+  imports: [IntlayerNodeComponent],
   template: `
     <fieldset
       [attr.aria-label]="label()"
@@ -35,7 +37,7 @@ export type SegmentedOption<Value extends string> = {
               : 'text-neutral hover:text-foreground'
           "
         >
-          {{ option.label }}
+          <intlayer-node [node]="option.label" />
         </button>
       }
     </fieldset>

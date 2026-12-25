@@ -4,7 +4,11 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import {
   useCompact,
   useCurrency,
@@ -61,7 +65,7 @@ const STACK = ['TypeScript', 'Analog', 'Intlayer'];
 /** The same values formatted with each formatting API of Intlayer. */
 @Component({
   selector: 'app-formatting-demo',
-  imports: [DemoRow, SegmentedControl],
+  imports: [DemoRow, IntlayerNodeComponent, SegmentedControl],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-4">
       <app-segmented-control
@@ -70,7 +74,9 @@ const STACK = ['TypeScript', 'Analog', 'Intlayer'];
         [options]="apiOptions()"
       />
       <label class="flex items-center gap-2 text-sm">
-        <span class="text-neutral">{{ content().amountLabel }}</span>
+        <span class="text-neutral"
+          ><intlayer-node [node]="content().amountLabel"
+        /></span>
         <input
           type="number"
           [value]="amount()"
@@ -84,7 +90,7 @@ const STACK = ['TypeScript', 'Analog', 'Intlayer'];
     @for (formattingApi of formattingApis; track formattingApi) {
       <div [hidden]="formattingApi !== api()" class="flex flex-col gap-5">
         <p class="text-sm leading-relaxed text-neutral">
-          {{ content().apis[formattingApi].description }}
+          <intlayer-node [node]="content().apis[formattingApi].description" />
         </p>
 
         <div>

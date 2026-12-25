@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { IntlayerNodeComponent } from 'angular-intlayer';
 import { CodeBlock } from './codeBlock';
 
 /** One line of a demo: the API on the left, its live result on the right. */
 @Component({
   selector: 'app-demo-row',
-  imports: [CodeBlock],
+  imports: [CodeBlock, IntlayerNodeComponent],
   template: `
     <div class="min-w-0">
-      <code dir="ltr" class="font-mono text-xs font-medium">{{ api() }}</code>
+      <code dir="ltr" class="font-mono text-xs font-medium"
+        ><intlayer-node [node]="api()"
+      /></code>
       @if (call(); as call) {
         <pre
           appCodeBlock

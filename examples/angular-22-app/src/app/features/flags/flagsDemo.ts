@@ -5,7 +5,7 @@ import {
   inject,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import {
   type FlagRegistryValues,
   type FlagValueOf,
@@ -36,7 +36,7 @@ const ACCENT_CLASS_NAMES: Record<FlagValueOf<'card-accent'>, string> = {
 /** Reads typed flags with `useFlag`, and forces their values from the URL. */
 @Component({
   selector: 'app-flags-demo',
-  imports: [CodeBlock, Panel],
+  imports: [CodeBlock, IntlayerNodeComponent, Panel],
   template: `
     <div
       class="flex flex-col justify-between gap-6 rounded-xl border p-6"
@@ -45,30 +45,38 @@ const ACCENT_CLASS_NAMES: Record<FlagValueOf<'card-accent'>, string> = {
       <div>
         <pre appCodeBlock [code]="snippet()" class="mb-3"></pre>
         <div class="text-lg font-medium text-foreground">
-          {{
-            isNewCheckout()
-              ? content().checkout.newTitle
-              : content().checkout.classicTitle
-          }}
+          <intlayer-node
+            [node]="
+              isNewCheckout()
+                ? content().checkout.newTitle
+                : content().checkout.classicTitle
+            "
+          />
         </div>
         <p class="mt-1 text-sm text-neutral">
-          {{
-            isNewCheckout()
-              ? content().checkout.newDescription
-              : content().checkout.classicDescription
-          }}
+          <intlayer-node
+            [node]="
+              isNewCheckout()
+                ? content().checkout.newDescription
+                : content().checkout.classicDescription
+            "
+          />
         </p>
       </div>
       <button
         type="button"
         class="self-start rounded-lg bg-current px-4 py-2 text-sm font-medium"
       >
-        <span class="text-background">{{ content().checkout.pay }}</span>
+        <span class="text-background"
+          ><intlayer-node [node]="content().checkout.pay"
+        /></span>
       </button>
     </div>
 
     <app-panel [heading]="content().valuesTitle">
-      <p class="mb-3 text-sm text-neutral">{{ content().forceDescription }}</p>
+      <p class="mb-3 text-sm text-neutral">
+        <intlayer-node [node]="content().forceDescription" />
+      </p>
       <dl class="space-y-3">
         @for (flag of flagLinks(); track flag.key) {
           <div class="flex flex-wrap items-center gap-2">
@@ -84,7 +92,7 @@ const ACCENT_CLASS_NAMES: Record<FlagValueOf<'card-accent'>, string> = {
                       : 'border-border text-neutral hover:text-foreground'
                   "
                 >
-                  {{ option.label }}
+                  <intlayer-node [node]="option.label" />
                 </a>
               }
             </dd>
@@ -96,7 +104,7 @@ const ACCENT_CLASS_NAMES: Record<FlagValueOf<'card-accent'>, string> = {
         (click)="resetForcedFlags()"
         class="mt-4 cursor-pointer text-xs text-neutral underline underline-offset-2 hover:text-foreground"
       >
-        {{ content().reset }}
+        <intlayer-node [node]="content().reset" />
       </button>
     </app-panel>
   `,

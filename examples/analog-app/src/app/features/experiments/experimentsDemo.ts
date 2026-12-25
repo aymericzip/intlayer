@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import { useTracker } from 'angular-intlayer/analytics';
 import { useFlag, useFlags } from 'angular-intlayer/flags';
 import { InlineCode } from '../../components/ui/codeBlock';
@@ -18,30 +18,34 @@ const ARMS = ['default', 'urgent'] as const;
 /** A call to action whose copy is A/B tested. */
 @Component({
   selector: 'app-experiments-demo',
-  imports: [InlineCode, Panel],
+  imports: [InlineCode, IntlayerNodeComponent, Panel],
   template: `
     <div class="flex flex-col gap-4">
       <div class="rounded-xl border border-border bg-card p-8">
         <span
           class="rounded-md border border-border px-1.5 py-0.5 font-mono text-xs text-neutral"
         >
-          {{ content().yourArm({ arm: arm() }) }}
+          <intlayer-node [node]="content().yourArm({ arm: arm() })" />
         </span>
-        <div class="mt-4 text-2xl font-medium">{{ cta().headline }}</div>
+        <div class="mt-4 text-2xl font-medium">
+          <intlayer-node [node]="cta().headline" />
+        </div>
         <button
           type="button"
           (click)="trackClick()"
           class="mt-5 h-10 cursor-pointer rounded-full bg-foreground px-5 text-sm font-medium text-background transition-[opacity,transform] hover:opacity-85 active:scale-[0.98]"
         >
-          {{ cta().label }}
+          <intlayer-node [node]="cta().label" />
         </button>
         <div class="mt-3 text-xs text-neutral">
-          {{ content().clicks(clickCount()) }} ·
+          <intlayer-node [node]="content().clicks(clickCount())" /> ·
           <code appInlineCode code="track('cta_click')"></code>
         </div>
       </div>
       <div class="flex items-center gap-2 text-sm">
-        <span class="text-neutral">{{ content().forceArm }}:</span>
+        <span class="text-neutral"
+          ><intlayer-node [node]="content().forceArm" />:</span
+        >
         @for (armLink of armLinks(); track armLink.arm) {
           <a
             [href]="armLink.url"
@@ -61,7 +65,7 @@ const ARMS = ['default', 'urgent'] as const;
     <app-panel [heading]="content().howTitle">
       <ol class="list-decimal space-y-3 ps-5 text-sm">
         @for (step of content().how; track step.value) {
-          <li>{{ step }}</li>
+          <li><intlayer-node [node]="step" /></li>
         }
       </ol>
     </app-panel>

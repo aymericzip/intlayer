@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {
   INTLAYER_TOKEN,
+  IntlayerNodeComponent,
   IntlayerProvider,
   useIntlayer,
 } from 'angular-intlayer';
@@ -40,10 +41,12 @@ const toOptions = <Value extends string>(values: readonly Value[]) =>
 /** A named variant per file declaring the `hero` key. */
 @Component({
   selector: 'app-named-variants',
-  imports: [CodeBlock, Panel, SegmentedControl],
+  imports: [CodeBlock, IntlayerNodeComponent, Panel, SegmentedControl],
   template: `
     <app-panel [heading]="content().named.title">
-      <p class="mb-3 text-sm text-neutral">{{ content().named.description }}</p>
+      <p class="mb-3 text-sm text-neutral">
+        <intlayer-node [node]="content().named.description" />
+      </p>
       <app-segmented-control
         [label]="content().variantLabel.value"
         [(value)]="variant"
@@ -58,13 +61,17 @@ const toOptions = <Value extends string>(values: readonly Value[]) =>
         class="mt-3 rounded-lg border p-5 transition-colors"
         [class]="heroStyles[variant()]"
       >
-        <div class="font-mono text-xs text-neutral">{{ hero().eyebrow }}</div>
-        <div class="mt-1 text-lg font-medium">{{ hero().headline }}</div>
+        <div class="font-mono text-xs text-neutral">
+          <intlayer-node [node]="hero().eyebrow" />
+        </div>
+        <div class="mt-1 text-lg font-medium">
+          <intlayer-node [node]="hero().headline" />
+        </div>
         <button
           type="button"
           class="mt-3 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background"
         >
-          {{ hero().cta }}
+          <intlayer-node [node]="hero().cta" />
         </button>
       </div>
     </app-panel>
@@ -90,11 +97,11 @@ export class NamedVariants {
 /** An object variant: the file whose fields match the selector. */
 @Component({
   selector: 'app-object-variants',
-  imports: [CodeBlock, Panel, SegmentedControl],
+  imports: [CodeBlock, IntlayerNodeComponent, Panel, SegmentedControl],
   template: `
     <app-panel [heading]="content().object.title">
       <p class="mb-3 text-sm text-neutral">
-        {{ content().object.description }}
+        <intlayer-node [node]="content().object.description" />
       </p>
       <app-segmented-control
         [label]="content().variantLabel.value"
@@ -111,8 +118,12 @@ export class NamedVariants {
           class="mt-3 flex items-center justify-between gap-4 rounded-lg border border-border p-4"
         >
           <div>
-            <div class="font-medium">{{ product.name }}</div>
-            <div class="text-sm text-neutral">{{ product.pitch }}</div>
+            <div class="font-medium">
+              <intlayer-node [node]="product.name" />
+            </div>
+            <div class="text-sm text-neutral">
+              <intlayer-node [node]="product.pitch" />
+            </div>
           </div>
           <div class="font-mono text-lg">
             {{ formatCurrency()(product.price.value, { currency: 'EUR' }) }}
@@ -164,12 +175,12 @@ const provideScopedIntlayer = () => ({
 /** The ambient variant: `useIntlayer` without a selector follows the provider. */
 @Component({
   selector: 'app-ambient-variant',
-  imports: [CodeBlock, Panel, SegmentedControl],
+  imports: [CodeBlock, IntlayerNodeComponent, Panel, SegmentedControl],
   providers: [provideScopedIntlayer()],
   template: `
     <app-panel [heading]="content().ambient.title">
       <p class="mb-3 text-sm text-neutral">
-        {{ content().ambient.description }}
+        <intlayer-node [node]="content().ambient.description" />
       </p>
       <app-segmented-control
         [label]="content().variantLabel.value"
@@ -182,12 +193,12 @@ const provideScopedIntlayer = () => ({
         class="mt-3 wrap-break-word whitespace-pre-wrap"
       ></pre>
       <div class="mt-3 rounded-lg border border-border p-4">
-        <p class="text-sm">{{ message().greeting }}</p>
+        <p class="text-sm"><intlayer-node [node]="message().greeting" /></p>
         <button
           type="button"
           class="mt-2 rounded-lg border border-border px-3 py-1 text-xs"
         >
-          {{ message().action }}
+          <intlayer-node [node]="message().action" />
         </button>
       </div>
     </app-panel>

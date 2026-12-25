@@ -5,12 +5,11 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import {
   compileMarkdown,
   type IntlayerHTMLComponents,
   provideIntlayerMarkdownComponents,
-  useTrustedHTML,
 } from 'angular-intlayer/markdown';
 import { renderHTMLWithComponents } from '../../components/html/renderHTMLWithComponents';
 import { Callout } from '../../components/markdown/callout';
@@ -33,9 +32,9 @@ type RenderingMode = (typeof RENDERING_MODES)[number];
 
 /** Code of each mode, shown above its output. */
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
-  auto: '<div [innerHTML]="renderHTML(content().article)"></div>',
+  auto: '<div><intlayer-node [node]="content().article" /></div>',
   provider:
-    'providers: [provideIntlayerMarkdownComponents({ h2, a, Callout })]\n\n<div [innerHTML]="renderHTML(content().article)"></div>',
+    'providers: [provideIntlayerMarkdownComponents({ h2, a, Callout })]\n\n<div><intlayer-node [node]="content().article" /></div>',
   use: "content().article.use({\n  h2: { class: 'font-mono text-accent' },\n  blockquote: { class: 'rounded-lg bg-foreground px-4 py-3' },\n})",
   raw: 'content().article.value',
   renderer:
@@ -68,14 +67,13 @@ const PROVIDER_COMPONENTS: IntlayerHTMLComponents = {
 /** Renders a node with the components of its own scope. */
 @Component({
   selector: 'app-markdown-provider-output',
+  imports: [IntlayerNodeComponent],
   providers: [provideIntlayerMarkdownComponents(PROVIDER_COMPONENTS)],
-  template: `<div [innerHTML]="renderHTML(node())"></div>`,
+  template: `<div><intlayer-node [node]="node()" /></div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class MarkdownProviderOutput {
   readonly node = input.required<unknown>();
-
-  protected readonly renderHTML = useTrustedHTML();
 }
 
 /** Shows a front matter value as text. */
@@ -90,6 +88,7 @@ const toText = (value: unknown): string =>
   imports: [
     CodeBlock,
     CodeEditor,
+    IntlayerNodeComponent,
     MarkdownProviderOutput,
     Panel,
     SegmentedControl,
@@ -104,7 +103,7 @@ const toText = (value: unknown): string =>
     @for (renderingMode of renderingModes; track renderingMode) {
       <div [hidden]="renderingMode !== mode()" class="flex flex-col gap-4">
         <p class="text-sm leading-relaxed text-neutral">
-          {{ content().modes[renderingMode].description }}
+          <intlayer-node [node]="content().modes[renderingMode].description" />
         </p>
         <pre
           appCodeBlock
@@ -114,13 +113,13 @@ const toText = (value: unknown): string =>
         <app-panel class="prose-content">
           @switch (renderingMode) {
             @case ('auto') {
-              <div [innerHTML]="renderHTML(content().article)"></div>
+              <div><intlayer-node [node]="content().article" /></div>
             }
             @case ('provider') {
               <app-markdown-provider-output [node]="content().article" />
             }
             @case ('use') {
-              <div [innerHTML]="renderHTML(styledArticle())"></div>
+              <div><intlayer-node [node]="styledArticle()" /></div>
             }
             @case ('raw') {
               <pre
@@ -164,8 +163,6 @@ export class MarkdownDemo {
 
   protected readonly renderingModes = RENDERING_MODES;
   protected readonly modeSnippets = MODE_SNIPPETS;
-  /** Renders the Markdown nodes of our dictionaries with their components. */
-  protected readonly renderHTML = useTrustedHTML();
   protected readonly mode = signal<RenderingMode>('auto');
   protected readonly markdown = signal(this.content().rendererSample.value);
 

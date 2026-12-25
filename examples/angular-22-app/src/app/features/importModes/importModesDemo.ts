@@ -6,7 +6,11 @@ import {
   isDevMode,
   signal,
 } from '@angular/core';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import {
   getIntlayer,
   getLocaleName,
@@ -36,7 +40,7 @@ type ModeDictionaryKey = keyof typeof REQUEST_MATCHERS;
 /** One import mode: its content, and the requests that loaded it. */
 @Component({
   selector: 'app-mode-panel',
-  imports: [InlineCode, Panel],
+  imports: [InlineCode, IntlayerNodeComponent, Panel],
   template: `
     <app-panel>
       <div class="mb-3 text-xs font-medium text-neutral">
@@ -44,9 +48,13 @@ type ModeDictionaryKey = keyof typeof REQUEST_MATCHERS;
       </div>
       <ng-content />
       <div class="mt-4 border-t border-border pt-3">
-        <div class="mb-1.5 text-xs text-neutral">{{ content().requests }}</div>
+        <div class="mb-1.5 text-xs text-neutral">
+          <intlayer-node [node]="content().requests" />
+        </div>
         @if (requestPaths().length === 0) {
-          <div class="text-xs text-neutral">{{ content().noRequest }}</div>
+          <div class="text-xs text-neutral">
+            <intlayer-node [node]="content().noRequest" />
+          </div>
         } @else {
           <ul class="space-y-1 font-mono text-xs">
             @for (path of requestPaths(); track path) {
@@ -72,11 +80,11 @@ export class ModePanel {
 /** Loads a dictionary from an event handler, for any locale. */
 @Component({
   selector: 'app-outside-component',
-  imports: [Panel],
+  imports: [IntlayerNodeComponent, Panel],
   template: `
     <app-panel [heading]="content().outsideTitle">
       <p class="mb-3 text-sm text-neutral">
-        {{ content().outsideDescription }}
+        <intlayer-node [node]="content().outsideDescription" />
       </p>
       <div class="flex flex-wrap gap-2">
         @for (locale of visibleLocales(); track locale) {
@@ -85,13 +93,14 @@ export class ModePanel {
             (click)="loadDescription(locale)"
             class="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-card-hover"
           >
-            {{ content().load }} {{ getLocaleName(locale) }}
+            <intlayer-node [node]="content().load" />
+            {{ getLocaleName(locale) }}
           </button>
         }
       </div>
       @if (loadedDescription(); as loadedDescription) {
         <p class="mt-3 rounded-lg bg-background px-4 py-3 text-sm">
-          {{ loadedDescription }}
+          <intlayer-node [node]="loadedDescription" />
         </p>
       }
     </app-panel>
@@ -125,20 +134,28 @@ export class OutsideComponent {
  */
 @Component({
   selector: 'app-import-modes-demo',
-  imports: [ModePanel, Notice, OutsideComponent],
+  imports: [IntlayerNodeComponent, ModePanel, Notice, OutsideComponent],
   template: `
     @if (isDevMode) {
-      <app-notice tone="warning">{{ content().devNotice }}</app-notice>
+      <app-notice tone="warning"
+        ><intlayer-node [node]="content().devNotice"
+      /></app-notice>
     }
     <div class="grid gap-4 lg:grid-cols-3">
       <app-mode-panel mode="static" dictionaryKey="import-mode-static">
-        <p class="text-sm">{{ staticContent().description }}</p>
+        <p class="text-sm">
+          <intlayer-node [node]="staticContent().description" />
+        </p>
       </app-mode-panel>
       <app-mode-panel mode="dynamic" dictionaryKey="import-mode-dynamic">
-        <p class="text-sm">{{ dynamicContent().description }}</p>
+        <p class="text-sm">
+          <intlayer-node [node]="dynamicContent().description" />
+        </p>
       </app-mode-panel>
       <app-mode-panel mode="fetch" dictionaryKey="import-mode-fetch">
-        <p class="text-sm">{{ fetchContent().description }}</p>
+        <p class="text-sm">
+          <intlayer-node [node]="fetchContent().description" />
+        </p>
       </app-mode-panel>
     </div>
     <app-outside-component />

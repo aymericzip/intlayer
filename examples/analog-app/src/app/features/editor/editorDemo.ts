@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { useIntlayer } from 'angular-intlayer';
-import { useTrustedHTML } from 'angular-intlayer/markdown';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import { injectBrowserValue } from '../../components/ui/browserValue';
 import { Panel } from '../../components/ui/panel';
 import { SetupSteps } from '../../components/ui/setupSteps';
@@ -18,7 +17,7 @@ const readIsInsideEditor = (): boolean => window.self !== window.top;
 /** Explains how to open the app in the visual editor. */
 @Component({
   selector: 'app-editor-demo',
-  imports: [Panel, SetupSteps],
+  imports: [IntlayerNodeComponent, Panel, SetupSteps],
   template: `
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-2 text-sm">
@@ -27,14 +26,19 @@ const readIsInsideEditor = (): boolean => window.self !== window.top;
           class="inline-block size-2 shrink-0 rounded-full"
           [class]="isInsideEditor() ? 'bg-success' : 'bg-neutral/50'"
         ></span>
-        {{ isInsideEditor() ? content().inEditor : content().outsideEditor }}
+        <intlayer-node
+          [node]="
+            isInsideEditor() ? content().inEditor : content().outsideEditor
+          "
+        />
       </div>
       <div class="rounded-xl border border-dashed border-border p-6">
-        <div class="text-xl font-medium">{{ content().sample.title }}</div>
-        <div
-          class="prose-content mt-2 text-neutral"
-          [innerHTML]="renderHTML(content().sample.body)"
-        ></div>
+        <div class="text-xl font-medium">
+          <intlayer-node [node]="content().sample.title" />
+        </div>
+        <div class="prose-content mt-2 text-neutral">
+          <intlayer-node [node]="content().sample.body" />
+        </div>
       </div>
     </div>
 
@@ -46,9 +50,6 @@ const readIsInsideEditor = (): boolean => window.self !== window.top;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditorDemo {
-  /** Renders the Markdown nodes of our dictionaries with their components. */
-  protected readonly renderHTML = useTrustedHTML();
-
   protected readonly content = useIntlayer('editor-card');
   protected readonly isInsideEditor = injectBrowserValue(
     readIsInsideEditor,

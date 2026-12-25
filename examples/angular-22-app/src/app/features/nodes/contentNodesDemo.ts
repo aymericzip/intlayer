@@ -4,7 +4,7 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import { DemoRow } from '../../components/ui/demoRow';
 import { Panel } from '../../components/ui/panel';
 import { SegmentedControl } from '../../components/ui/segmentedControl';
@@ -22,12 +22,14 @@ type PostStatus = (typeof POST_STATUSES)[number];
  */
 @Component({
   selector: 'app-content-nodes-demo',
-  imports: [DemoRow, Panel, SegmentedControl],
+  imports: [DemoRow, IntlayerNodeComponent, Panel, SegmentedControl],
   template: `
     <app-panel class="h-fit lg:sticky lg:top-24">
       <div class="flex flex-col gap-5">
         <div class="flex flex-col gap-1.5">
-          <span class="text-xs text-neutral">{{ controls().count }}</span>
+          <span class="text-xs text-neutral"
+            ><intlayer-node [node]="controls().count"
+          /></span>
           <div class="flex items-center gap-3">
             <button
               type="button"
@@ -61,7 +63,9 @@ type PostStatus = (typeof POST_STATUSES)[number];
         </div>
 
         <label class="flex flex-col gap-1.5">
-          <span class="text-xs text-neutral">{{ controls().name }}</span>
+          <span class="text-xs text-neutral"
+            ><intlayer-node [node]="controls().name"
+          /></span>
           <input
             type="text"
             [value]="name()"
@@ -71,7 +75,9 @@ type PostStatus = (typeof POST_STATUSES)[number];
         </label>
 
         <div class="flex flex-col gap-1.5">
-          <span class="text-xs text-neutral">{{ controls().online }}</span>
+          <span class="text-xs text-neutral"
+            ><intlayer-node [node]="controls().online"
+          /></span>
           <button
             type="button"
             role="switch"
@@ -89,7 +95,9 @@ type PostStatus = (typeof POST_STATUSES)[number];
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <span class="text-xs text-neutral">{{ controls().gender }}</span>
+          <span class="text-xs text-neutral"
+            ><intlayer-node [node]="controls().gender"
+          /></span>
           <app-segmented-control
             [label]="controls().gender.value"
             [(value)]="gender"
@@ -98,7 +106,9 @@ type PostStatus = (typeof POST_STATUSES)[number];
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <span class="text-xs text-neutral">{{ controls().status }}</span>
+          <span class="text-xs text-neutral"
+            ><intlayer-node [node]="controls().status"
+          /></span>
           <app-segmented-control
             [label]="controls().status.value"
             [(value)]="status"
@@ -110,46 +120,50 @@ type PostStatus = (typeof POST_STATUSES)[number];
 
     <div>
       <app-demo-row api="t()" call="content().title">
-        {{ content().title }}
+        <intlayer-node [node]="content().title" />
       </app-demo-row>
       <app-demo-row
         api="insert()"
         [call]="'content().welcome({ name: \\'' + name() + '\\' })'"
       >
-        {{ content().welcome({ name: name() }) }}
+        <intlayer-node [node]="content().welcome({ name: name() })" />
       </app-demo-row>
       <app-demo-row api="plural()" [call]="'content().inbox(' + count() + ')'">
-        {{ content().inbox(count()) }}
+        <intlayer-node [node]="content().inbox(count())" />
       </app-demo-row>
       <app-demo-row
         api="plural() + insert"
         [call]="'content().inboxSummary({ count: ' + count() + ', name })'"
       >
-        {{ content().inboxSummary({ count: count(), name: name() }) }}
+        <intlayer-node
+          [node]="content().inboxSummary({ count: count(), name: name() })"
+        />
       </app-demo-row>
       <app-demo-row api="enu()" [call]="'content().stock(' + count() + ')'">
-        {{ content().stock(count()) }}
+        <intlayer-node [node]="content().stock(count())" />
       </app-demo-row>
       <app-demo-row
         api="cond()"
         [call]="'content().availability(' + isOnline() + ')'"
       >
-        {{ content().availability(isOnline()) }}
+        <intlayer-node [node]="content().availability(isOnline())" />
       </app-demo-row>
       <app-demo-row
         api="gender() + insert()"
         [call]="'content().profileUpdate(\\'' + gender() + '\\')({ name })'"
       >
-        {{ content().profileUpdate(gender())({ name: name() }) }}
+        <intlayer-node
+          [node]="content().profileUpdate(gender())({ name: name() })"
+        />
       </app-demo-row>
       <app-demo-row
         api="select()"
         [call]="'content().postStatus(\\'' + status() + '\\')'"
       >
-        {{ content().postStatus(status()) }}
+        <intlayer-node [node]="content().postStatus(status())" />
       </app-demo-row>
       <app-demo-row api="nest()" call="nest('showcase', 'cards.nodes.title')">
-        {{ content().nestedTitle }}
+        <intlayer-node [node]="content().nestedTitle" />
       </app-demo-row>
       <app-demo-row
         api="arrays & objects"
@@ -158,8 +172,10 @@ type PostStatus = (typeof POST_STATUSES)[number];
         <ul class="flex flex-wrap gap-2">
           @for (member of content().team; track member.name.value) {
             <li class="rounded-md border border-border px-2 py-0.5 text-xs">
-              {{ member.name }} ·
-              <span class="text-neutral">{{ member.role }}</span>
+              <intlayer-node [node]="member.name" /> ·
+              <span class="text-neutral"
+                ><intlayer-node [node]="member.role"
+              /></span>
             </li>
           }
         </ul>

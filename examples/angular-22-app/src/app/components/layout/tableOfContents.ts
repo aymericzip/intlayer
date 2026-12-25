@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import type { FeatureCardId } from '../ui/featureCard';
 
 /**
@@ -17,10 +17,11 @@ import type { FeatureCardId } from '../ui/featureCard';
  */
 @Component({
   selector: 'app-table-of-contents',
+  imports: [IntlayerNodeComponent],
   template: `
     <nav [attr.aria-label]="content().tableOfContents.value">
       <div class="mb-2 px-3 text-xs text-neutral">
-        {{ content().tableOfContents }}
+        <intlayer-node [node]="content().tableOfContents" />
       </div>
       <ol class="flex flex-col gap-0.5">
         @for (cardId of cardIds(); track cardId; let index = $index) {
@@ -43,7 +44,7 @@ import type { FeatureCardId } from '../ui/featureCard';
               >
                 {{ (index + 1).toString().padStart(2, '0') }}
               </span>
-              {{ content().cards[cardId].title }}
+              <intlayer-node [node]="content().cards[cardId].title" />
             </a>
           </li>
         }

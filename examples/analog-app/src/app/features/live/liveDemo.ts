@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { useIntlayer } from 'angular-intlayer';
+import { IntlayerNodeComponent, useIntlayer } from 'angular-intlayer';
 import { useDate } from 'angular-intlayer/format';
 import { Panel } from '../../components/ui/panel';
 import { SetupSteps } from '../../components/ui/setupSteps';
@@ -59,7 +59,7 @@ const injectIsBehindLiveProxy = () => {
 /** Shows the `live-demo` dictionary and flashes when Studio updates it. */
 @Component({
   selector: 'app-live-demo',
-  imports: [Panel, SetupSteps],
+  imports: [IntlayerNodeComponent, Panel, SetupSteps],
   template: `
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-2 text-sm">
@@ -68,7 +68,11 @@ const injectIsBehindLiveProxy = () => {
           class="inline-block size-2 shrink-0 rounded-full"
           [class]="isBehindLiveProxy() ? 'bg-success' : 'bg-neutral/50'"
         ></span>
-        {{ isBehindLiveProxy() ? content().connected : content().disconnected }}
+        <intlayer-node
+          [node]="
+            isBehindLiveProxy() ? content().connected : content().disconnected
+          "
+        />
       </div>
       <!-- A new element per update replays the flash animation -->
       @for (changeIndex of [changeCount()]; track changeIndex) {
@@ -76,12 +80,18 @@ const injectIsBehindLiveProxy = () => {
           class="rounded-xl border border-border bg-card p-6"
           [class.animate-flash]="changeIndex > 0"
         >
-          <div class="text-xl font-medium">{{ liveDemo().headline }}</div>
-          <p class="mt-2 text-sm text-neutral">{{ liveDemo().message }}</p>
+          <div class="text-xl font-medium">
+            <intlayer-node [node]="liveDemo().headline" />
+          </div>
+          <p class="mt-2 text-sm text-neutral">
+            <intlayer-node [node]="liveDemo().message" />
+          </p>
         </div>
       }
       <div class="text-xs text-neutral">
-        {{ content().updates(changeCount()) }}{{ lastUpdate() }}
+        <intlayer-node [node]="content().updates(changeCount())" />{{
+          lastUpdate()
+        }}
       </div>
     </div>
 

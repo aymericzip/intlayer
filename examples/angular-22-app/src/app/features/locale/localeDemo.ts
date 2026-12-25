@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { useIntlayer, useLocaleStorage } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocaleStorage,
+} from 'angular-intlayer';
 import {
   getHTMLTextDir,
   getLocaleLang,
@@ -16,7 +20,7 @@ import { getVisibleLocales } from '../../components/ui/visibleLocales';
 /** Reads the current locale, switches it, and lists the localized URLs. */
 @Component({
   selector: 'app-locale-demo',
-  imports: [CodeBlock, Panel],
+  imports: [CodeBlock, IntlayerNodeComponent, Panel],
   template: `
     <app-panel [heading]="content().currentLocaleTitle">
       <dl>
@@ -24,7 +28,9 @@ import { getVisibleLocales } from '../../components/ui/visibleLocales';
           <div
             class="flex items-baseline justify-between gap-4 border-b border-border py-2 last:border-b-0"
           >
-            <dt class="text-sm text-neutral">{{ fact.label }}</dt>
+            <dt class="text-sm text-neutral">
+              <intlayer-node [node]="fact.label" />
+            </dt>
             <dd class="text-end font-mono text-sm">{{ fact.value }}</dd>
           </div>
         }
@@ -34,7 +40,7 @@ import { getVisibleLocales } from '../../components/ui/visibleLocales';
     <div class="grid gap-4">
       <app-panel [heading]="content().switchTitle">
         <p class="mb-3 text-sm text-neutral">
-          {{ content().switchDescription }}
+          <intlayer-node [node]="content().switchDescription" />
         </p>
         <!-- The first locales and the current one: the header lists them all -->
         <div class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2">
@@ -65,7 +71,9 @@ import { getVisibleLocales } from '../../components/ui/visibleLocales';
       </app-panel>
 
       <app-panel [heading]="content().urlsTitle">
-        <p class="mb-3 text-sm text-neutral">{{ content().urlsDescription }}</p>
+        <p class="mb-3 text-sm text-neutral">
+          <intlayer-node [node]="content().urlsDescription" />
+        </p>
         <pre
           appCodeBlock
           language="html"

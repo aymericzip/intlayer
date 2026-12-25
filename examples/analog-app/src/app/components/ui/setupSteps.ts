@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { IntlayerNodeComponent } from 'angular-intlayer';
 import { CodeBlock } from './codeBlock';
 import type { CodeLanguage } from './highlighter';
 
@@ -14,7 +15,7 @@ export type SetupStep = {
 /** Numbered setup steps, each with its highlighted code. */
 @Component({
   selector: 'app-setup-steps',
-  imports: [CodeBlock],
+  imports: [CodeBlock, IntlayerNodeComponent],
   template: `
     <ol class="flex flex-col gap-4">
       @for (step of steps(); track step.id; let stepIndex = $index) {
@@ -23,7 +24,7 @@ export type SetupStep = {
             {{ stepIndex + 1 }}
           </span>
           <div class="min-w-0">
-            <p class="leading-5">{{ step.label }}</p>
+            <p class="leading-5"><intlayer-node [node]="step.label" /></p>
             @if (step.code) {
               <pre
                 appCodeBlock

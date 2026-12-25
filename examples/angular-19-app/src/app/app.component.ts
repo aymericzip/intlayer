@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { useIntlayer, useLocale } from 'angular-intlayer';
+import {
+  IntlayerNodeComponent,
+  useIntlayer,
+  useLocale,
+} from 'angular-intlayer';
 import {
   useCompact,
   useCurrency,
@@ -18,7 +22,12 @@ import { LocaleSwitcherComponent } from './locale-switcher.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, LocaleSwitcherComponent],
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    IntlayerNodeComponent,
+    LocaleSwitcherComponent,
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })

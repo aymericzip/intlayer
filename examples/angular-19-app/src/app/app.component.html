@@ -26,28 +26,30 @@
   </div>
 
   <hr style="margin: 20px 0" />
-  <h1>{{ content().title }}</h1>
-  <p>{{ content().subtitle }}</p>
+  <h1><intlayer-node [node]="content().title" /></h1>
+  <p><intlayer-node [node]="content().subtitle" /></p>
 
   <hr style="margin: 20px 0" />
   <h2>Markdown</h2>
-  <div [innerHTML]="content().markdownContent"></div>
+  <div><intlayer-node [node]="content().markdownContent" /></div>
 
-  <div [innerHTML]="content().markdownContent"></div>
+  <div><intlayer-node [node]="content().markdownContent" /></div>
 
   <hr style="margin: 20px 0" />
   <h2>HTML</h2>
-  <div [innerHTML]="content().htmlContent"></div>
+  <div><intlayer-node [node]="content().htmlContent" /></div>
 
-  <div [innerHTML]="content().htmlContent"></div>
+  <div><intlayer-node [node]="content().htmlContent" /></div>
 
   <hr style="margin: 20px 0" />
   <h2>Enumeration</h2>
-  <p>Count 0: {{ content().enumeration(0) }}</p>
-  <p>Count 1: {{ content().enumeration(1) }}</p>
+  <p>Count 0: <intlayer-node [node]="content().enumeration(0)" /></p>
+  <p>Count 1: <intlayer-node [node]="content().enumeration(1)" /></p>
 
   <hr style="margin: 20px 0" />
   <h2>Insertion</h2>
-  <p>Insertion 0: {{ content().insertion({ count: 0 }) }}</p>
+  <p>
+    Insertion 0: <intlayer-node [node]="content().insertion({ count: 0 })" />
+  </p>
 </div>
 <router-outlet></router-outlet>
