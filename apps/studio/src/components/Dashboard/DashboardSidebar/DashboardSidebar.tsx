@@ -1002,19 +1002,14 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
       )}
     >
       <Container
-        className={cn(
-          'flex h-full flex-col bg-background p-2 transition-all duration-300',
-          !isCollapsed && 'pe-0'
-        )}
+        className="flex h-full flex-col bg-background p-2 transition-all duration-300"
         roundedSize="none"
         transparency="full"
       >
         <div
           className={cn(
             'flex shrink-0 gap-1',
-            isCollapsed
-              ? 'flex-col items-center py-1'
-              : 'me-2 h-10 items-center'
+            isCollapsed ? 'flex-col items-center py-1' : 'h-10 items-center'
           )}
         >
           <SidebarBackButton isCollapsed={isCollapsed} />
@@ -1026,7 +1021,8 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
           aria-label={sidebarNavigation.value}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <ScrollFade className={cn('flex-1', !isCollapsed && 'pe-5')}>
+          {/* Bleeds over the end padding, so the scrollbar stays off the items */}
+          <ScrollFade className="-me-2 flex-1 pe-2">
             <TabSelector
               selectedChoice={activeKey}
               key={flatNavItems.length}
