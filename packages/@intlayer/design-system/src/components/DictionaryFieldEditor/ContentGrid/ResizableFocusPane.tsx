@@ -58,7 +58,7 @@ export const ResizableFocusPane: FC<
         isFullWidth && 'w-full! [&>[role=slider]]:hidden'
       )}
     >
-      <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral/20">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden ps-2">
         <TranslationColumnsContext.Provider value={columnsLayout}>
           <FocusPane
             row={row}

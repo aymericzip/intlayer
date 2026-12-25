@@ -1,3 +1,4 @@
+import { getEmptyNode } from '@intlayer/core/dictionaryManipulator';
 import type { TranslationContent } from '@intlayer/core/transpiler';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -21,7 +22,9 @@ export const TranslationWrapper: FC<TranslationWrapperProps> = (props) => {
 
   const translations = NodeTypes.getNodeContent(section, NodeTypes.TRANSLATION);
   const subSection =
-    translations[locale as unknown as keyof typeof translations]!;
+    translations[locale as unknown as keyof typeof translations] ??
+    // Not translated yet: an empty field of the same type to fill
+    getEmptyNode(Object.values(translations)[0] as ContentNode);
 
   return <NodeWrapper {...props} keyPath={newKeyPath} section={subSection} />;
 };

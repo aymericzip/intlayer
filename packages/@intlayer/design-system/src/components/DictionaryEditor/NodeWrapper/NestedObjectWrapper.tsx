@@ -1,9 +1,11 @@
 import { camelCaseToSentence } from '@intlayer/config/client';
+import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
 import { isSameKeyPath } from '@intlayer/core/utils';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { type FC, memo, useMemo } from 'react';
+import { getNodePreview } from '../getNodePreview';
 import { ItemLayout } from '../ItemLayout';
 import { NodeWrapper, type NodeWrapperProps, traceKeys } from './index';
 
@@ -13,7 +15,14 @@ type NestedObjectWrapperProps = Omit<NodeWrapperProps, 'section'> & {
 
 export const NestedObjectWrapper: FC<NestedObjectWrapperProps> = memo(
   (props) => {
-    const { keyPath, section, focusedKeyPath = [], onFocusKeyPath } = props;
+    const {
+      keyPath,
+      section,
+      focusedKeyPath = [],
+      onFocusKeyPath,
+      editedContent,
+      locale,
+    } = props;
 
     const sectionKeys = useMemo(
       () =>
@@ -32,7 +41,16 @@ export const NestedObjectWrapper: FC<NestedObjectWrapperProps> = memo(
           level={keyPath.length}
           key={key}
           title={camelCaseToSentence(key)}
-          description=""
+          // Closed, the field still tells what it says
+          description={
+            isSelected
+              ? ''
+              : getNodePreview(
+                  getContentNodeByKeyPath(editedContent, newKeyPath) ??
+                    section[key],
+                  String(locale)
+                )
+          }
           isSelected={isSelected}
           onClick={(e) => {
             e.stopPropagation();

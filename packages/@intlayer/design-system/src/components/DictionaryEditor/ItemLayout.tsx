@@ -34,14 +34,12 @@ export const ItemLayout: FC<ItemWrapperProps> = ({
       isOpen={isSelected}
       label={title}
       header={
-        <div className="flex w-full">
+        <div className="flex w-full min-w-0 flex-col gap-0.5 text-start">
           <div className="flex w-full items-center justify-between">
             <span
               className={cn(
-                level === 0 && 'text-lg',
-                level === 1 && 'text-md',
-                level === 2 && 'text-md',
-                level >= 3 && 'text-base'
+                'font-medium',
+                level === 0 ? 'text-base' : 'text-sm'
               )}
             >
               {title}
@@ -53,7 +51,9 @@ export const ItemLayout: FC<ItemWrapperProps> = ({
             )}
           </div>
           {description && (
-            <p className="text-card-foreground ps-3 text-sm">{description}</p>
+            <p dir="auto" className="truncate text-sm font-normal text-neutral">
+              {description}
+            </p>
           )}
         </div>
       }

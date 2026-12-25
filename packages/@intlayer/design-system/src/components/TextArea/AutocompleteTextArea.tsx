@@ -4,6 +4,7 @@ import {
   type ChangeEvent,
   type FC,
   type KeyboardEvent,
+  type RefObject,
   useEffect,
   useRef,
   useState,
@@ -35,6 +36,8 @@ export type AutocompleteTextAreaProps = AutoSizedTextAreaProps & {
   isActive?: boolean;
   /** Manual suggestion text to display as ghost text after the cursor */
   suggestion?: string;
+  /** Gives access to the caret and to `insertText`. */
+  editorRef?: RefObject<ContentEditableTextAreaHandle | null>;
 };
 
 /**
@@ -62,12 +65,14 @@ export type AutocompleteTextAreaProps = AutoSizedTextAreaProps & {
 export const AutoCompleteTextarea: FC<AutocompleteTextAreaProps> = ({
   isActive = true,
   suggestion: suggestionProp,
+  editorRef: editorRefProp,
   ...props
 }) => {
   const defaultValue = String(props.value ?? props.defaultValue ?? '');
   const [text, setText] = useState(defaultValue);
   const [suggestion, setSuggestion] = useState('');
-  const editorRef = useRef<ContentEditableTextAreaHandle>(null);
+  const internalEditorRef = useRef<ContentEditableTextAreaHandle>(null);
+  const editorRef = editorRefProp ?? internalEditorRef;
 
   useEffect(() => {
     if (typeof props.value === 'undefined') return;

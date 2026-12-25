@@ -41,9 +41,11 @@ import { useDictionarySave } from './useDictionarySave';
 /** Stable empty change set, so memoized consumers skip re-rendering. */
 const EMPTY_CHANGE_SET: ChangeSetEntry[] = [];
 
-/** Capped in a row; full width once the form is stacked (`flex-col`). */
-const ACTION_BUTTON_CLASS_NAME =
-  'max-w-2xs flex-1 group-[.flex-col]/save-form:w-full group-[.flex-col]/save-form:max-w-none';
+/**
+ * Stacked in a narrow container, such as the resizable drawer of the visual
+ * editor, and in a row once it is wide enough.
+ */
+const ACTION_BUTTON_CLASS_NAME = 'w-full @xl:w-auto';
 
 type DictionaryDetailsProps = {
   dictionary: Dictionary;
@@ -253,104 +255,111 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
           {dictionary.key}
         </p>
       </ConfirmModal>
-      <form
-        className={cn(
-          'group/save-form flex flex-row flex-row-reverse flex-wrap items-end justify-start gap-2',
-          className
-        )}
-        {...props}
-      >
-        {mode.includes('remote') &&
-          isAuthenticated &&
-          isDistantDictionary &&
-          isEdited &&
-          saveChangesButtonElement}
+      <div className={cn('@container w-full', className)}>
+        <form
+          className="flex flex-col gap-2 @xl:flex-row-reverse @xl:flex-wrap @xl:items-center"
+          {...props}
+        >
+          {mode.includes('remote') &&
+            isAuthenticated &&
+            isDistantDictionary &&
+            isEdited &&
+            saveChangesButtonElement}
 
-        {mode.includes('local') && dictionary.filePath && (
-          <span
-            className="me-auto truncate font-mono text-xs text-muted-foreground"
-            dir="ltr"
-          >
-            {writesTo({ filePath: dictionary.filePath })}
-          </span>
-        )}
-        {canLoginToPush && !isDistantDictionary && (
-          <FormButton
-            label={publishButton.label.value}
-            disabled={isLoading}
-            Icon={ArrowUpFromLine}
-            color="text"
-            className={ACTION_BUTTON_CLASS_NAME}
-            isLoading={isPushAwaitingLogin}
-            onClick={handleLoginToPush}
-          >
-            {publishButton.text}
-          </FormButton>
-        )}
-
-        {mode.includes('remote') && isAuthenticated && !isDistantDictionary && (
-          <FormButton
-            label={publishButton.label.value}
-            disabled={isLoading || !hasDictionaryWritePermission}
-            Icon={ArrowUpFromLine}
-            color="text"
-            className={ACTION_BUTTON_CLASS_NAME}
-            isLoading={isPushing}
-            onClick={handlePushDictionary}
-          >
-            {publishButton.text}
-          </FormButton>
-        )}
-
-        {mode.includes('local') && (
-          <FormButton
-            label={saveToFileButton.label.value}
-            disabled={!isEdited || isLoading}
-            Icon={FileDown}
-            color="text"
-            variant={isAuthenticated || canLoginToPush ? 'outline' : 'default'}
-            className={ACTION_BUTTON_CLASS_NAME}
-            isLoading={isWriting}
-            onClick={() => setIsFormatAlertModalOpen(true)}
-          >
-            {saveToFileButton.text}
-          </FormButton>
-        )}
-
-        {isEdited && (
-          <FormButton
-            label={discardButton.label.value}
-            disabled={!isEdited}
-            Icon={RotateCcw}
-            variant="outline"
-            color="text"
-            className={ACTION_BUTTON_CLASS_NAME}
-            onClick={() => restoreEditedContent(dictionary.localId!)}
-          >
-            {changeCount > 0
-              ? discardButton.text({ count: changeCount })(changeCount)
-              : discardButton.textWithoutCount}
-          </FormButton>
-        )}
-
-        {mode.includes('remote') &&
-          isDistantDictionary &&
-          onDelete &&
-          isAuthenticated && (
+          {canLoginToPush && !isDistantDictionary && (
             <FormButton
-              label={deleteButton.label.value}
-              Icon={Trash}
-              color="error"
-              variant="outline"
+              label={publishButton.label.value}
+              disabled={isLoading}
+              Icon={ArrowUpFromLine}
+              color="text"
               className={ACTION_BUTTON_CLASS_NAME}
-              isLoading={isDeleting}
-              onClick={() => setIsDeleteModalOpen(true)}
-              disabled={!hasDictionaryDeletePermission}
+              isLoading={isPushAwaitingLogin}
+              onClick={handleLoginToPush}
             >
-              {deleteButton.text}
+              {publishButton.text}
             </FormButton>
           )}
-      </form>
+
+          {mode.includes('remote') &&
+            isAuthenticated &&
+            !isDistantDictionary && (
+              <FormButton
+                label={publishButton.label.value}
+                disabled={isLoading || !hasDictionaryWritePermission}
+                Icon={ArrowUpFromLine}
+                color="text"
+                className={ACTION_BUTTON_CLASS_NAME}
+                isLoading={isPushing}
+                onClick={handlePushDictionary}
+              >
+                {publishButton.text}
+              </FormButton>
+            )}
+
+          {mode.includes('local') && (
+            <FormButton
+              label={saveToFileButton.label.value}
+              disabled={!isEdited || isLoading}
+              Icon={FileDown}
+              color="text"
+              variant={
+                isAuthenticated || canLoginToPush ? 'outline' : 'default'
+              }
+              className={ACTION_BUTTON_CLASS_NAME}
+              isLoading={isWriting}
+              onClick={() => setIsFormatAlertModalOpen(true)}
+            >
+              {saveToFileButton.text}
+            </FormButton>
+          )}
+
+          {isEdited && (
+            <FormButton
+              label={discardButton.label.value}
+              disabled={!isEdited}
+              Icon={RotateCcw}
+              variant="hoverable"
+              color="text"
+              className={ACTION_BUTTON_CLASS_NAME}
+              onClick={() => restoreEditedContent(dictionary.localId!)}
+            >
+              {changeCount > 0
+                ? discardButton.text({ count: changeCount })(changeCount)
+                : discardButton.textWithoutCount}
+            </FormButton>
+          )}
+
+          {/* Away from the save button, and quieter: it is the rare action */}
+          <div className="flex min-w-0 flex-col items-center gap-x-3 gap-y-2 @xl:me-auto @xl:flex-row">
+            {mode.includes('remote') &&
+              isDistantDictionary &&
+              onDelete &&
+              isAuthenticated && (
+                <FormButton
+                  label={deleteButton.label.value}
+                  Icon={Trash}
+                  color="error"
+                  variant="hoverable"
+                  className={ACTION_BUTTON_CLASS_NAME}
+                  isLoading={isDeleting}
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  disabled={!hasDictionaryDeletePermission}
+                >
+                  {deleteButton.text}
+                </FormButton>
+              )}
+            {mode.includes('local') && dictionary.filePath && (
+              <span
+                className="max-w-full truncate font-mono text-xs text-neutral"
+                dir="ltr"
+                title={dictionary.filePath}
+              >
+                {writesTo({ filePath: dictionary.filePath })}
+              </span>
+            )}
+          </div>
+        </form>
+      </div>
     </>
   );
 };

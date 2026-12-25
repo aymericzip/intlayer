@@ -52,7 +52,12 @@ import * as NodeTypes from '@intlayer/types/nodeType';
 import { Plus, Trash, WandSparkles } from 'lucide-react';
 import { type FC, Fragment, memo, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { getTypedContent } from '../ContentGrid/flattenContentRows';
 import { EnumKeyInput } from '../EnumKeyInput';
+import {
+  InsertionScopeProvider,
+  InsertionVariables,
+} from '../InsertionVariables';
 import { parseNumberInput } from '../parseNumberInput';
 import { SafeHtmlRenderer } from './SafeHtmlRenderer';
 import {
@@ -104,6 +109,8 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
   return (
     <ContentEditorTextAreaBase
       variant="default"
+      isCommittedOnBlur
+      StartActions={InsertionVariables}
       onContentChange={(newValue) =>
         addEditedContent(dictionary.localId!, newValue, keyPath)
       }
@@ -112,7 +119,7 @@ const ContentEditorTextArea: FC<ContentEditorTextAreaProps> = ({
           <Button
             Icon={WandSparkles}
             label={fill.value}
-            variant="outline"
+            variant="hoverable"
             color="neutral"
             size="sm"
             roundedSize="md"
@@ -193,6 +200,7 @@ const ContentEditorInput: FC<ContentEditorInputProps> = ({
   return (
     <ContentEditorInputBase
       variant="default"
+      isCommittedOnBlur
       onContentChange={handleContentChange}
       validate={
         props.type === 'number'
@@ -898,7 +906,7 @@ const HtmlTextEditor: FC<TextEditorProps> = ({
   ) as ContentNode;
 
   return (
-    <div className="flex w-full flex-col justify-center gap-6 p-2">
+    <div className="flex w-full flex-col justify-center gap-3">
       <SwitchSelector
         choices={toggleContent}
         value={mode}
@@ -958,7 +966,7 @@ const MarkdownTextEditor: FC<TextEditorProps> = ({
   );
 
   return (
-    <div className="flex w-full flex-col justify-center gap-6 p-2">
+    <div className="flex w-full flex-col justify-center gap-3">
       <MarkdownViewModeSelector
         value={mode}
         onChange={setMode}
@@ -988,7 +996,7 @@ const InsertionTextEditor: FC<TextEditorProps> = ({
   );
 
   return (
-    <div className="flex w-full flex-col justify-center gap-6 p-2">
+    <div className="flex w-full flex-col justify-center gap-3">
       <TextEditorContainer
         section={content}
         keyPath={childKeyPath}
@@ -1013,7 +1021,7 @@ const FileTextEditor: FC<TextEditorProps> = ({
     NodeTypes.getNodeAttribute<string>(section as FileContent, 'content') ?? '';
 
   return (
-    <div className="flex w-full flex-col justify-center gap-6 p-2">
+    <div className="flex w-full flex-col justify-center gap-3">
       <span className="text-sm text-neutral">{fileUrl} </span>
       <TextEditorContainer
         section={content}
@@ -1086,12 +1094,12 @@ const NestedTextEditor: FC<TextEditorProps> = ({
   );
 };
 
-export const TextEditor = memo<TextEditorProps>(function TextEditor({
+const TextEditorNode: FC<TextEditorProps> = ({
   section,
   keyPath,
   dictionary,
   renderSection,
-}) {
+}) => {
   const { tsxNotEditable } = useIntlayer('navigation-view');
   const nodeType = getNodeType(section);
 
@@ -1249,7 +1257,7 @@ export const TextEditor = memo<TextEditorProps>(function TextEditor({
 
   if (nodeType === NodeTypes.NUMBER) {
     return (
-      <div className="w-full p-2">
+      <div className="w-full">
         <ContentEditorInput
           dictionary={dictionary}
           keyPath={keyPath}
@@ -1264,9 +1272,12 @@ export const TextEditor = memo<TextEditorProps>(function TextEditor({
 
   if (nodeType === NodeTypes.TEXT) {
     return (
-      <div className="w-full p-2">
+      <div className="flex w-full flex-col gap-2">
         {typeof renderSection === 'function' ? (
-          renderSection(section as string, keyPath)
+          <>
+            {renderSection(section as string, keyPath)}
+            <InsertionVariables text={section as string} />
+          </>
         ) : (
           <ContentEditorTextArea
             variant="default"
@@ -1283,7 +1294,7 @@ export const TextEditor = memo<TextEditorProps>(function TextEditor({
 
   if (nodeType === NodeTypes.BOOLEAN) {
     return (
-      <div className="w-full p-2">
+      <div className="w-full">
         <ContentEditorToggle
           dictionary={dictionary}
           keyPath={keyPath}
@@ -1301,10 +1312,30 @@ export const TextEditor = memo<TextEditorProps>(function TextEditor({
       NodeType : {nodeType}
     </div>
   );
+};
+
+/** Editor of any content node, down to the text of each of its leaves. */
+export const TextEditor = memo<TextEditorProps>(function TextEditor(props) {
+  return (
+    <InsertionScopeProvider section={props.section}>
+      <TextEditorNode {...props} />
+    </InsertionScopeProvider>
+  );
 });
 
+/** Frames nodes holding several editors. A single value has its own field. */
 export const TextEditorContainer = memo<TextEditorProps>(
   function TextEditorContainer(props) {
+    // An insertion only adds variables to the value it holds
+    const value =
+      getNodeType(props.section) === NodeTypes.INSERTION
+        ? getTypedContent(props.section)
+        : props.section;
+
+    if (value === null || typeof value !== 'object') {
+      return <TextEditor {...props} />;
+    }
+
     return (
       <Container
         border

@@ -1,8 +1,8 @@
 'use client';
 
 import { useGetDictionaries } from '@api/index';
-import { Container } from '@components/Container';
 import { CopyToClipboard } from '@components/CopyToClipboard';
+import { useModalContext } from '@components/Modal';
 import {
   useConfiguration,
   useDictionariesRecordActions,
@@ -19,6 +19,7 @@ import { Button } from '../Button';
 import { preloadMonaco } from '../IDE/MonacoCode';
 import { LocaleSwitcherContentProvider } from '../LocaleSwitcherContentDropDown';
 import { ScrollFade } from '../ScrollFade';
+import { SwitchSelector, type SwitchSelectorChoices } from '../SwitchSelector';
 import { TabSelector } from '../TabSelector';
 import { ContentGrid } from './ContentGrid/ContentGrid';
 import { ContentGridProvider } from './ContentGrid/ContentGridContext';
@@ -144,6 +145,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
   const { setLocaleDictionary } = useDictionariesRecordActions();
   const { containerRef, isNarrow } = useIsNarrowContainer();
   const isRemote = mode.includes('remote');
+  const isInModal = useModalContext() !== null;
 
   const [storedTab, setStoredTab] = usePersistedStore<DictionaryEditorTab>(
     TAB_STORAGE_KEY,
@@ -251,18 +253,23 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
     }
   };
 
-  const viewChoices: { content: string; value: DictionaryEditorView }[] = [
+  const viewChoices: SwitchSelectorChoices<DictionaryEditorView> = [
     ...(isMarkdownDocument
       ? [{ content: documentView.value, value: 'document' as const }]
       : []),
     { content: gridView.value, value: 'grid' },
     { content: treeView.value, value: 'tree' },
     { content: structureView.value, value: 'structure' },
-    { content: jsonView.value, value: 'json' },
+    {
+      content: jsonView.value,
+      value: 'json',
+      onPointerEnter: preloadMonaco,
+      onFocus: preloadMonaco,
+    },
   ];
 
   const tabClassName =
-    'cursor-pointer whitespace-nowrap rounded-md px-4 py-1 font-medium text-sm transition-colors focus:outline-none';
+    'cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-text/40';
 
   return (
     <LocaleSwitcherContentProvider
@@ -275,23 +282,16 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
         <UnsavedChangesGuard dictionary={activeDictionary} />
         <div
           ref={containerRef}
-          className="relative flex h-full min-h-0 w-full flex-1 flex-col md:overflow-hidden"
-        >
-          {showReturnButton && (
-            <Button
-              onClick={onClickDictionaryList}
-              variant="hoverable"
-              className="z-10 ms-5 me-auto mb-6 shrink-0"
-              color="text"
-              Icon={ArrowLeft}
-              label={returnToDictionaryList.label.value}
-            >
-              {returnToDictionaryList.text}
-            </Button>
+          className={cn(
+            'relative flex h-full min-h-0 w-full flex-1 flex-col md:overflow-hidden',
+            // Painted by the sticky parts of the grid
+            isInModal
+              ? '[--grid-surface:var(--color-card)]'
+              : '[--grid-surface:var(--color-background)]'
           )}
-
+        >
           <DictionarySiblingSwitcher
-            className="mx-9 mb-3 shrink-0"
+            className="mx-4 mb-3 shrink-0"
             dictionaryKey={dictionary.key}
             siblings={siblings}
             selectedItem={activeSelection.item}
@@ -300,9 +300,20 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
             isCompact={isNarrow}
           />
 
-          <div className="mb-22 flex min-h-0 flex-1 flex-col overflow-hidden">
-            {/* Tab headers */}
-            <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-x-16 gap-y-3 rounded-xl bg-background/20 p-3 pb-4">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {/* Sections on the start side, ways to show the content on the end */}
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-neutral/20 px-4 pb-2">
+              {showReturnButton && (
+                <Button
+                  onClick={onClickDictionaryList}
+                  variant="hoverable"
+                  color="text"
+                  size="icon-md"
+                  Icon={ArrowLeft}
+                  label={returnToDictionaryList.label.value}
+                  title={returnToDictionaryList.text.value}
+                />
+              )}
               <TabSelector
                 selectedChoice={activeTab}
                 tabs={[
@@ -326,40 +337,28 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                   </button>,
                 ]}
                 hoverable
+                indicator="underline"
                 color="text"
-                className="w-auto"
+                className="h-auto w-auto"
               />
 
-              {activeTab === 'content' && (
-                <ScrollFade
-                  orientation="horizontal"
-                  title={viewSwitcherLabel.value}
-                >
-                  <TabSelector
-                    selectedChoice={activeView}
-                    tabs={viewChoices.map(({ content: viewLabel, value }) => (
-                      <button
-                        key={value}
-                        className={tabClassName}
-                        data-active={activeView === value}
-                        onClick={() => selectView(value)}
-                        onPointerEnter={
-                          value === 'json' ? preloadMonaco : undefined
-                        }
-                        onFocus={value === 'json' ? preloadMonaco : undefined}
-                        type="button"
-                      >
-                        {viewLabel}
-                      </button>
-                    ))}
-                    hoverable
-                    color="text"
-                    className="w-auto"
-                  />
-                </ScrollFade>
-              )}
+              <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
+                {activeTab === 'content' && (
+                  <ScrollFade
+                    orientation="horizontal"
+                    title={viewSwitcherLabel.value}
+                  >
+                    <SwitchSelector
+                      choices={viewChoices}
+                      value={activeView}
+                      onChange={selectView}
+                      color="text"
+                      size="sm"
+                      aria-label={viewSwitcherLabel.value}
+                    />
+                  </ScrollFade>
+                )}
 
-              <div className="ms-auto flex items-center justify-end">
                 {rightContent}
               </div>
             </div>
@@ -367,7 +366,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
             {/* Tab content — only the active panel is mounted */}
             <ScrollFade
               className={cn(
-                'min-h-0 flex-1 p-6',
+                'min-h-0 flex-1 p-4',
                 activeTab === 'content' &&
                   activeView === 'grid' &&
                   'flex min-h-0 flex-col overflow-hidden'
@@ -388,14 +387,25 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                   />
                 )}
                 {activeTab === 'details' && (
-                  <DictionaryDetailsForm
-                    dictionary={activeDictionary}
-                    mode={mode}
-                    onSelectSibling={activateSibling}
-                    siblings={siblings}
-                    onOpenDictionary={onOpenDictionary}
-                    onOpenTag={onOpenTag}
-                  />
+                  <>
+                    {activeDictionary.id && (
+                      <CopyToClipboard
+                        text={activeDictionary.id}
+                        className="self-start font-mono text-xs text-nowrap text-neutral"
+                        size={9}
+                      >
+                        {activeDictionary.id}
+                      </CopyToClipboard>
+                    )}
+                    <DictionaryDetailsForm
+                      dictionary={activeDictionary}
+                      mode={mode}
+                      onSelectSibling={activateSibling}
+                      siblings={siblings}
+                      onOpenDictionary={onOpenDictionary}
+                      onOpenTag={onOpenTag}
+                    />
+                  </>
                 )}
                 {activeTab === 'content' && (
                   <>
@@ -421,33 +431,17 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
             </ScrollFade>
           </div>
 
-          <div className="absolute bottom-3 z-20 w-full p-2">
-            <Container
-              color="card"
-              roundedSize="2xl"
-              padding="sm"
-              className="w-full shrink-0 flex-row flex-wrap items-center justify-end gap-x-10 gap-y-2 bg-background/20 md:bottom-0"
-            >
-              {activeDictionary.id && (
-                <CopyToClipboard
-                  text={activeDictionary.id}
-                  className="font-mono text-sm text-nowrap text-muted-foreground"
-                  size={9}
-                >
-                  {activeDictionary.id}
-                </CopyToClipboard>
-              )}
-              <SaveForm
-                dictionary={activeDictionary}
-                mode={mode}
-                className="flex-1"
-                onDelete={() => {
-                  setFocusedContent(null);
-                  onDelete?.();
-                }}
-                onSave={onSave}
-              />
-            </Container>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-t border-neutral/20 px-4 py-3">
+            <SaveForm
+              dictionary={activeDictionary}
+              mode={mode}
+              className="min-w-0 flex-1"
+              onDelete={() => {
+                setFocusedContent(null);
+                onDelete?.();
+              }}
+              onSave={onSave}
+            />
           </div>
         </div>
       </ContentGridProvider>

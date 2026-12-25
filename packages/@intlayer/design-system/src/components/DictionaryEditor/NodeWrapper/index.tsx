@@ -44,7 +44,10 @@ export type NodeWrapperProps = {
   keyPath: KeyPath[];
   dictionary: Dictionary;
   section: ContentNode;
-  onContentChange: (content: { keyPath: KeyPath[]; newValue: string }) => void;
+  onContentChange: (content: {
+    keyPath: KeyPath[];
+    newValue: string | number | boolean;
+  }) => void;
   locale: Locale;
   editedContent: ContentNode;
   focusedKeyPath: KeyPath[] | undefined;

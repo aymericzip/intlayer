@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useConfiguration,
   useEditedContent,
   useEditorLocale,
   useFocusUnmergedDictionary,
@@ -19,7 +20,11 @@ export const DictionaryEditor: FC<DictionaryEditorProps> = ({
   dictionary,
   ...props
 }) => {
-  const locale = useEditorLocale();
+  const editorLocale = useEditorLocale();
+  const configuration = useConfiguration();
+  // The locale stays unknown until the application sends its own
+  const locale =
+    editorLocale ?? configuration?.internationalization?.defaultLocale;
   const { editedContent, addEditedContent } = useEditedContent();
   const { focusedContent, setFocusedContentKeyPath } =
     useFocusUnmergedDictionary();

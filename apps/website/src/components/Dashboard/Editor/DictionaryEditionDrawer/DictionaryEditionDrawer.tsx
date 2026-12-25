@@ -15,7 +15,7 @@ import {
   useRightDrawerActions,
 } from '@intlayer/design-system/right-drawer';
 import { Tag } from '@intlayer/design-system/tag';
-import { PencilRuler } from 'lucide-react';
+import { Maximize2 } from 'lucide-react';
 import { type FC, useDeferredValue, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { dictionaryListDrawerIdentifier } from '../DictionaryListDrawer/dictionaryListDrawerIdentifier';
@@ -33,7 +33,7 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
   dictionaryKey,
   isDarkMode,
 }) => {
-  const { backButtonText, openDictionaryEditor, modalTitle } = useIntlayer(
+  const { backButtonText, openDictionaryEditor } = useIntlayer(
     'dictionary-edition-drawer'
   );
   const id = getDrawerIdentifier(dictionaryKey);
@@ -116,8 +116,8 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
       }}
       header={
         <>
-          <header className="mb-5 flex w-full px-3">
-            <h3 className="w-full text-center text-lg">
+          <header className="flex w-full items-start gap-2">
+            <h3 className="min-w-0 flex-1 text-lg font-medium wrap-break-word">
               {dictionary.title ? dictionary.title : dictionary.key}
             </h3>
 
@@ -126,7 +126,7 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
                 variant="hoverable"
                 color="text"
                 size="icon-md"
-                IconRight={PencilRuler}
+                IconRight={Maximize2}
                 label={openDictionaryEditor.label.value}
                 onClick={() => setEditionModalOpen(true)}
               />
@@ -138,7 +138,7 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
             </Popover>
           </header>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-dotted border-text/20 pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-neutral/20 pb-3">
             <Tag color="text" roundedSize="full" size="xs">
               {dictionary.key}
             </Tag>
@@ -160,7 +160,7 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
           <SaveForm
             dictionary={dictionary}
             mode={['remote']}
-            className="mb-4 flex-col px-3"
+            className="border-t border-neutral/20 p-3"
             onDelete={handleOnBack}
           />
         )
@@ -171,11 +171,11 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
           <Modal
             isOpen={editionModalOpen}
             onClose={() => setEditionModalOpen(false)}
-            title={modalTitle}
+            title={dictionary.title || dictionary.key}
             size="xl"
             className="h-full"
           >
-            <div className="flex h-full min-h-0 w-full flex-1 flex-col px-3 pt-5">
+            <div className="flex h-full min-h-0 w-full flex-1 flex-col pt-3">
               <DictionaryFieldEditor
                 dictionary={dictionary}
                 onClickDictionaryList={onClickDictionaryList}

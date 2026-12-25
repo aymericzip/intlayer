@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@utils/cn';
-import { Check, Lock, WandSparkles } from 'lucide-react';
+import { Lock, WandSparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { CellStatus } from './cellStatus';
@@ -25,7 +25,8 @@ export const AI_SURFACE_CLASS_NAME = 'bg-text/5';
 
 /**
  * One attention marker per status. Each status has its own shape, so the
- * marker still reads without colour (colour-blind users, greyscale).
+ * marker still reads without colour (colour-blind users, greyscale). A value
+ * that needs nothing shows no marker: only its label, for screen readers.
  */
 export const StatusDot: FC<StatusDotProps> = ({ status, className }) => {
   const {
@@ -52,16 +53,12 @@ export const StatusDot: FC<StatusDotProps> = ({ status, className }) => {
     switch (status) {
       case 'missing':
         return (
-          <span className="block size-2.5 rounded-full border-2 border-warning bg-text-opposite" />
+          <span className="block size-2.5 rounded-full border-2 border-warning" />
         );
       case 'edited':
-        return (
-          <span className="block size-2.5 rounded-full border-2 border-warning bg-text-opposite" />
-        );
+        return <span className="block size-2 rounded-full bg-warning" />;
       case 'ai':
         return <WandSparkles className={cn('size-3.5', AI_TEXT_CLASS_NAME)} />;
-      case 'done':
-        return <Check className="size-3.5 text-text" />;
       case 'identical':
         return (
           <span className="font-mono text-xs leading-none font-bold text-warning">
@@ -76,6 +73,7 @@ export const StatusDot: FC<StatusDotProps> = ({ status, className }) => {
   };
 
   if (status === 'readonly') return null;
+  if (status === 'done') return <span className="sr-only">{labels.done}</span>;
 
   return (
     <span

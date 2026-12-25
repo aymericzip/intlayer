@@ -5,11 +5,11 @@ import {
   type ChangeEventHandler,
   type FC,
   type ReactNode,
-  useEffect,
   useState,
 } from 'react';
 import { Button } from '../Button';
 import { Input, type InputProps } from '../Input';
+import { useCommitOnBlur } from './useCommitOnBlur';
 
 /** Props for the ContentEditorInput component */
 export type ContentEditorInputProps = {
@@ -23,57 +23,44 @@ export type ContentEditorInputProps = {
   validate?: (content: InputProps['value']) => boolean;
   /** Additional buttons to display alongside edit actions */
   additionalButtons?: ReactNode;
+  /**
+   * Saves the draft when the focus leaves the editor, instead of waiting for
+   * the save button.
+   */
+  isCommittedOnBlur?: boolean;
 } & Omit<InputProps, 'children'>;
 
-/**
- * ContentEditorInput Component
- *
- * An inline editing component for single-line text input with validation,
- * cancel/save functionality, and support for additional action buttons.
- *
- * ## Features
- * - **Inline Input Editing**: Edit single-line content with immediate feedback
- * - **Validation Support**: Optional content validation with visual feedback
- * - **Action Buttons**: Built-in save/cancel with support for additional buttons
- * - **Keyboard Shortcuts**: Enter to save, Escape to cancel
- * - **Accessibility**: Full ARIA support and keyboard navigation
- * - **State Management**: Handles editing states and validation
- *
- * ## Accessibility
- * - Proper ARIA labels and descriptions for all controls
- * - Keyboard navigation (Tab, Enter, Escape)
- * - Screen reader support for validation states
- * - Focus management and visual indicators
- *
- * @param children - Current input value
- * @param onContentChange - Callback when content is saved
- * @param disabled - Whether the editor is disabled
- * @param validate - Optional validation function
- * @param additionalButtons - Extra buttons to display
- * @param props - Additional Input component props
- */
-export const ContentEditorInput: FC<ContentEditorInputProps> = ({
+const ContentEditorInputDraft: FC<ContentEditorInputProps> = ({
   children,
   onContentChange,
   disabled,
   validate,
   additionalButtons,
+  isCommittedOnBlur = false,
   ...props
 }) => {
+  const { trackDraft, clearDraft, handleBlur } = useCommitOnBlur({
+    isEnabled: isCommittedOnBlur && !disabled,
+    onCommit: onContentChange,
+    validate,
+  });
   const [newValue, setNewValue] = useState<InputProps['value']>(children);
   const [resetIncrementor, setResetIncrementor] = useState<number>(0); // To reset the div on cancel
   const isEdited: boolean = newValue !== children;
 
   const handleCancel = () => {
+    clearDraft();
     setNewValue(children);
     setResetIncrementor((prev) => prev + 1);
   };
 
   const handleValid = () => {
+    clearDraft();
     onContentChange(newValue);
   };
 
   const handleOnContentChange: ChangeEventHandler<HTMLInputElement> = (e) => {
+    trackDraft(e.currentTarget.value);
     setNewValue(e.currentTarget.value);
   };
 
@@ -87,20 +74,14 @@ export const ContentEditorInput: FC<ContentEditorInputProps> = ({
     }
   };
 
-  useEffect(() => {
-    setNewValue(children);
-    // Force input to reset when children changes externally
-    setResetIncrementor((prev) => prev + 1);
-  }, [children]);
-
   const isValid = validate?.(newValue) ?? true;
 
   return (
-    <div
-      className="flex size-full flex-col items-center justify-between gap-2"
-      key={String(children)}
-      role="group"
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- blur bubbling from the fields inside
+    <fieldset
+      className="flex size-full min-w-0 flex-col items-center justify-between gap-2"
       aria-label="Content editor input"
+      onBlur={handleBlur}
     >
       <Input
         onChange={handleOnContentChange}
@@ -120,10 +101,9 @@ export const ContentEditorInput: FC<ContentEditorInputProps> = ({
         {...props}
       />
       {(isEdited || additionalButtons) && (
-        <div
+        <fieldset
           id="content-editor-input-actions"
-          className="flex w-full items-center justify-end gap-2"
-          role="group"
+          className="flex w-full min-w-0 items-center justify-end gap-2"
           aria-label="Edit actions"
         >
           {isEdited && (
@@ -152,8 +132,40 @@ export const ContentEditorInput: FC<ContentEditorInputProps> = ({
             </>
           )}
           {additionalButtons}
-        </div>
+        </fieldset>
       )}
-    </div>
+    </fieldset>
   );
 };
+
+/**
+ * ContentEditorInput Component
+ *
+ * An inline editing component for single-line text input with validation,
+ * cancel/save functionality, and support for additional action buttons.
+ *
+ * ## Features
+ * - **Inline Input Editing**: Edit single-line content with immediate feedback
+ * - **Validation Support**: Optional content validation with visual feedback
+ * - **Action Buttons**: Built-in save/cancel with support for additional buttons
+ * - **Keyboard Shortcuts**: Enter to save, Escape to cancel
+ * - **Accessibility**: Full ARIA support and keyboard navigation
+ * - **State Management**: Handles editing states and validation
+ *
+ * ## Accessibility
+ * - Proper ARIA labels and descriptions for all controls
+ * - Keyboard navigation (Tab, Enter, Escape)
+ * - Screen reader support for validation states
+ * - Focus management and visual indicators
+ *
+ * @param children - Current input value
+ * @param onContentChange - Callback when content is saved
+ * @param disabled - Whether the editor is disabled
+ * @param validate - Optional validation function
+ * @param additionalButtons - Extra buttons to display
+ * @param props - Additional Input component props
+ */
+export const ContentEditorInput: FC<ContentEditorInputProps> = (props) => (
+  // Starts a new draft when the value changes from outside
+  <ContentEditorInputDraft key={String(props.children)} {...props} />
+);

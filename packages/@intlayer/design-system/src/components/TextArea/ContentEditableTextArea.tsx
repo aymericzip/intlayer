@@ -550,10 +550,29 @@ export const useContentEditable = ({
     e.preventDefault();
   };
 
+  /** Inserts at the caret, or at the end when the caret is elsewhere. */
+  const insertText = (inserted: string) => {
+    if (disabled) return;
+
+    const currentText = linesRef.current.join('\n');
+    const hasCaret = getCaretPosition() !== null;
+    const { start, end } = (hasCaret && getSelectionOffsets()) || {
+      start: currentText.length,
+      end: currentText.length,
+    };
+
+    containerRef.current?.focus();
+    applyTextChange(
+      currentText.slice(0, start) + inserted + currentText.slice(end),
+      start + inserted.length
+    );
+  };
+
   return {
     lines,
     containerRef,
     getText,
+    insertText,
     handleInput,
     handleBeforeInput,
     handleKeyDown,
@@ -597,6 +616,8 @@ export type ContentEditableTextAreaHandle = {
   focus: () => void;
   getCursorOffset: () => number;
   setCursorAtOffset: (offset: number) => void;
+  /** Inserts at the caret, or at the end when the caret is elsewhere. */
+  insertText: (text: string) => void;
 };
 
 export type ContentEditableTextAreaProps = Omit<
@@ -641,6 +662,7 @@ export const ContentEditableTextArea: FC<ContentEditableTextAreaProps> = ({
   ghostLine,
   ghostOffset,
   onClick,
+  onKeyDown,
   className,
   dir = 'auto',
   ref,
@@ -650,6 +672,7 @@ export const ContentEditableTextArea: FC<ContentEditableTextAreaProps> = ({
     lines,
     containerRef,
     getText,
+    insertText,
     handleInput,
     handleBeforeInput,
     handleKeyDown,
@@ -674,6 +697,7 @@ export const ContentEditableTextArea: FC<ContentEditableTextAreaProps> = ({
     getText,
     focus: () => elRef.current?.focus(),
     getCursorOffset,
+    insertText,
     setCursorAtOffset: (offset: number) => {
       setCaretPosition(caretFromFlatOffset(offset, lines));
     },
@@ -721,7 +745,11 @@ export const ContentEditableTextArea: FC<ContentEditableTextAreaProps> = ({
         dir={dir}
         onInput={handleInput}
         onBeforeInput={handleBeforeInput}
-        onKeyDown={handleKeyDown}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          // Handled by the caller: shortcut, accepted suggestion…
+          if (!event.defaultPrevented) handleKeyDown(event);
+        }}
         onCut={handleCut}
         onPaste={handlePaste}
         onDrop={handleDrop}

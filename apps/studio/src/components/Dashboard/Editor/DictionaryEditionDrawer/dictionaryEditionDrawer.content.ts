@@ -47,28 +47,6 @@ const dictionaryEditionDrawerContent = {
       zh: '没有聚焦的词典',
     }),
 
-    modalTitle: t({
-      en: 'Edit dictionary',
-      ar: 'تحرير قاموس',
-      de: 'Wörterbuch bearbeiten',
-      'en-GB': 'Edit dictionary',
-      es: 'Editar el diccionario',
-      fr: 'Modifier le dictionnaire',
-      'he-IL': 'עריכת מילון',
-      hi: 'शब्दकोश संपादित करें',
-      id: 'Edit dictionary',
-      it: 'Modifica dizionario',
-      ja: '辞書を編集',
-      ko: '사전 편집',
-      pl: 'Edytuj słownik',
-      pt: 'Editar dicionário',
-      ru: 'Редактировать словарь',
-      tr: 'Sözlüğü düzenle',
-      uk: 'Редагувати словник',
-      vi: 'Chỉnh sửa từ điển',
-      zh: '编辑词典',
-    }),
-
     noDictionaryFocused: t({
       en: 'No dictionary focused',
       ar: 'لا يوجد قاموس مرتبط',

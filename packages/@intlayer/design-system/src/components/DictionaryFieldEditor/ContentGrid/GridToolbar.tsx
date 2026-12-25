@@ -53,10 +53,7 @@ const TranslateMissingButton: FC<TranslateMissingButtonProps> = ({
   const content = useIntlayer('content-grid');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const isDisabled = targets.length === 0;
-  const label = isDisabled
-    ? content.fillAllContent.value
-    : `${content.fillAllContent.value} → ${formatLocaleList(targetLocales)}`;
+  const label = `${content.fillAllContent.value} → ${formatLocaleList(targetLocales)}`;
 
   return (
     <ClickOutsideDiv
@@ -74,7 +71,7 @@ const TranslateMissingButton: FC<TranslateMissingButtonProps> = ({
           roundedSize="md"
           Icon={WandSparkles}
           isLoading={isTranslating}
-          disabled={isDisabled || isTranslating}
+          disabled={isTranslating}
           onClick={() => setIsConfirmOpen((isOpen) => !isOpen)}
         >
           <span dir="ltr">{label}</span>
@@ -165,6 +162,7 @@ export const GridToolbar: FC<GridToolbarProps> = ({
     getMissingTargets,
     aiCellIds,
     acceptAllAICells,
+    isTranslating,
   } = useContentGrid();
   const content = useIntlayer('content-grid');
 
@@ -203,89 +201,96 @@ export const GridToolbar: FC<GridToolbarProps> = ({
     },
   ];
 
+  // An empty status is not worth a tab, unless it is the active one
+  const visibleFilters = filters.filter(
+    ({ filter, count }) =>
+      filter === 'all' || filter === statusFilter || Boolean(count)
+  );
+
   return (
-    <div className="flex shrink-0 flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <div className="max-w-md min-w-48 flex-1">
-          <SearchInput
-            value={query}
-            onChange={(event) => onQueryChange(event.currentTarget.value)}
-            placeholder={content.searchPlaceholder.value}
-            aria-label={content.searchPlaceholder.value}
-          />
-        </div>
+    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="max-w-sm min-w-48 flex-1">
+        <SearchInput
+          value={query}
+          onChange={(event) => onQueryChange(event.currentTarget.value)}
+          placeholder={content.searchPlaceholder.value}
+          aria-label={content.searchPlaceholder.value}
+        />
+      </div>
+      {visibleFilters.length > 1 && (
         <div className="flex flex-wrap items-center gap-2">
-          {!isNarrow && (
-            <LocaleSwitcherContent
-              size="sm"
-              variant="outline"
+          <TabSelector
+            selectedChoice={statusFilter}
+            hoverable
+            color="text"
+            className="w-auto"
+            tabs={visibleFilters.map(({ filter, label, count, status }) => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={statusFilter === filter}
+                data-active={statusFilter === filter}
+                onClick={() => onStatusFilterChange(filter)}
+                className="flex cursor-pointer items-center gap-2 rounded-md px-4 py-1 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none"
+              >
+                {status && <StatusDot status={status} />}
+                <span>{label}</span>
+                {count !== undefined && (
+                  <span className="font-mono opacity-70">{count}</span>
+                )}
+              </button>
+            ))}
+          />
+          {onJumpToMissing && statusCounts.missing > 0 && (
+            <Button
+              label={content.jumpToMissing.value}
+              variant="hoverable"
               color="neutral"
-              roundedSize="2xl"
+              size="sm"
+              roundedSize="md"
+              Icon={CornerDownRight}
+              onClick={onJumpToMissing}
+            >
+              {content.jumpToMissing}
+            </Button>
+          )}
+          {onJumpToMissing && statusCounts.missing > 0 && (
+            <KeyboardShortcut
+              shortcut="J"
+              size="sm"
+              onTriggered={onJumpToMissing}
             />
           )}
+        </div>
+      )}
+      <div className="ms-auto flex flex-wrap items-center gap-2">
+        {!isNarrow && (
+          <LocaleSwitcherContent
+            size="sm"
+            variant="outline"
+            color="neutral"
+            roundedSize="2xl"
+          />
+        )}
+        {(targets.length > 0 || isTranslating) && (
           <TranslateMissingButton
             targets={targets}
             targetLocales={targetLocales}
             skippedLocales={skippedLocales}
           />
-          {aiCellIds.size > 0 && (
-            <Button
-              label={content.acceptAll.value}
-              variant="hoverable"
-              color="text"
-              size="sm"
-              roundedSize="md"
-              Icon={Check}
-              onClick={acceptAllAICells}
-            >
-              {content.acceptAll}
-            </Button>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 py-3">
-        <TabSelector
-          selectedChoice={statusFilter}
-          hoverable
-          color="text"
-          className="w-auto"
-          tabs={filters.map(({ filter, label, count, status }) => (
-            <button
-              key={filter}
-              type="button"
-              aria-pressed={statusFilter === filter}
-              data-active={statusFilter === filter}
-              onClick={() => onStatusFilterChange(filter)}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-4 py-1 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none"
-            >
-              {status && <StatusDot status={status} />}
-              <span>{label}</span>
-              {count !== undefined && (
-                <span className="font-mono opacity-70">{count}</span>
-              )}
-            </button>
-          ))}
-        />
-        {onJumpToMissing && statusCounts.missing > 0 && (
+        )}
+        {aiCellIds.size > 0 && (
           <Button
-            label={content.jumpToMissing.value}
+            label={content.acceptAll.value}
             variant="hoverable"
-            color="neutral"
+            color="text"
             size="sm"
             roundedSize="md"
-            Icon={CornerDownRight}
-            className="ms-auto"
-            onClick={onJumpToMissing}
+            Icon={Check}
+            onClick={acceptAllAICells}
           >
-            {content.jumpToMissing}
+            {content.acceptAll}
           </Button>
-        )}
-        {onJumpToMissing && statusCounts.missing > 0 && (
-          <KeyboardShortcut
-            shortcut="J"
-            size="sm"
-            onTriggered={onJumpToMissing}
-          />
         )}
       </div>
     </div>

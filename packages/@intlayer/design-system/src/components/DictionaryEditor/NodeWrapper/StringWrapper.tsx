@@ -38,8 +38,8 @@ export const StringWrapper: FC<StringWrapperProps> = ({
   const content = String(editedContentValue ?? section);
 
   return (
-    <button
-      type="button"
+    <div
+      role="presentation"
       className={cn(
         'w-full rounded-md p-2 text-start transition',
         'hover:bg-card/30 [&:has(.section:hover)]:bg-transparent',
@@ -61,6 +61,6 @@ export const StringWrapper: FC<StringWrapperProps> = ({
           onCancel={() => null}
         />
       )}
-    </button>
+    </div>
   );
 };

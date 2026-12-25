@@ -119,7 +119,7 @@ describe('ContentGrid', () => {
     const cellTexts = screen
       .getAllByRole('gridcell')
       .map((cell) => cell.textContent);
-    expect(cellTexts).toContain('statusDonea\n\nb');
+    expect(cellTexts).toContain('a\n\nbstatusDone');
   });
 
   it('escapes a new field starting with $', () => {

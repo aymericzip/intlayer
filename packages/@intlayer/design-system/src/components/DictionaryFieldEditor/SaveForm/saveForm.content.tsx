@@ -188,7 +188,7 @@ export const saveDictionaryContent = {
             de: '{{count}} Änderungen verwerfen',
             'en-GB': 'Discard {{count}} changes',
             es: 'Descartar {{count}} cambios',
-            fr: 'Annuler {{count}} modification(s)',
+            fr: 'Annuler {{count}} modifications',
             'he-IL': 'ביטול {{count}} שינויים',
             hi: '{{count}} परिवर्तन त्यागें',
             id: 'Buang {{count}} perubahan',

@@ -3,9 +3,11 @@
 import { Input } from '@components/Input';
 import { SwitchSelector } from '@components/SwitchSelector';
 import { AutoSizedTextArea } from '@components/TextArea';
+import { getInsertionValues } from '@intlayer/core/transpiler';
 import type { ContentNode } from '@intlayer/types/dictionary';
+import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, TriangleAlert } from 'lucide-react';
 import {
   type FC,
   type KeyboardEvent,
@@ -15,6 +17,10 @@ import {
   useState,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import {
+  getMissingVariables,
+  HighlightedInsertions,
+} from '../InsertionVariables';
 import { parseNumberInput } from '../parseNumberInput';
 import { useContentGrid } from './ContentGridContext';
 import type { ContentRow, LeafKind } from './flattenContentRows';
@@ -111,8 +117,9 @@ const TextCellEditor: FC<TextCellEditorProps> = ({
  */
 export const ContentGridCell: FC<ContentGridCellProps> = memo(
   ({ row, cellKey, onOpenEditor, position, showStatus = true, className }) => {
-    const { getStatus, setCellValue } = useContentGrid();
+    const { getStatus, setCellValue, sourceLocale } = useContentGrid();
     const content = useIntlayer('content-grid');
+    const { missingVariable } = useIntlayer('insertion-variables');
     const [isEditing, setIsEditing] = useState(false);
     const cellRef = useRef<HTMLDivElement>(null);
 
@@ -122,6 +129,22 @@ export const ContentGridCell: FC<ContentGridCellProps> = memo(
     const isReadonly = row.leafKind === 'readonly';
     const isRich = getIsRichRow(row);
     const value: ContentNode = cell?.value;
+
+    // Read on the path: a plural form is a text of the insertion around it
+    const isInsertion = Boolean(
+      cell?.keyPath.some((segment) => segment.type === NodeTypes.INSERTION)
+    );
+    const sourceValue = row.cells[sourceLocale]?.value;
+    // Compared with the same text of the source locale, plural form included
+    const missingVariables =
+      isInsertion &&
+      typeof value === 'string' &&
+      typeof sourceValue === 'string'
+        ? getMissingVariables(value, getInsertionValues(sourceValue))
+        : [];
+    const missingVariablesLabel = `${missingVariable.value}: ${missingVariables
+      .map((variable) => `{{${variable}}}`)
+      .join(', ')}`;
 
     const commit = (newValue: ContentNode) =>
       setCellValue(row, cellKey, newValue);
@@ -224,7 +247,8 @@ export const ContentGridCell: FC<ContentGridCellProps> = memo(
           )}
           title={isRich ? preview : undefined}
         >
-          {preview === '' ? content.emptyValue : preview}
+          {preview === '' && content.emptyValue}
+          {isInsertion ? <HighlightedInsertions text={preview} /> : preview}
         </span>
       );
     };
@@ -248,8 +272,22 @@ export const ContentGridCell: FC<ContentGridCellProps> = memo(
           className
         )}
       >
-        {showStatus && <StatusDot status={status} className="mt-0.5" />}
         {renderValue()}
+        {missingVariables.length > 0 && !isEditing && (
+          <span
+            className="ms-auto mt-0.5 shrink-0 text-warning"
+            title={missingVariablesLabel}
+          >
+            <TriangleAlert className="size-3.5" aria-hidden />
+            <span className="sr-only">{missingVariablesLabel}</span>
+          </span>
+        )}
+        {showStatus && (
+          <StatusDot
+            status={status}
+            className={cn('mt-0.5', missingVariables.length === 0 && 'ms-auto')}
+          />
+        )}
         {isRich && !isLocked && (
           <Maximize2
             className="mt-0.5 size-3.5 shrink-0 text-neutral"

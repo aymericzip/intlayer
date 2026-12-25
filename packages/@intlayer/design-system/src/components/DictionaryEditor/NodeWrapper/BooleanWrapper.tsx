@@ -41,8 +41,8 @@ export const BooleanWrapper: FC<BooleanWrapperProps> = ({
   const value = editedContentValue ?? section;
 
   return (
-    <button
-      type="button"
+    <div
+      role="presentation"
       className={cn(
         'w-full rounded-md p-2 text-start transition',
         'hover:bg-card/30 [&:has(.section:hover)]:bg-transparent',
@@ -56,10 +56,8 @@ export const BooleanWrapper: FC<BooleanWrapperProps> = ({
     >
       <SwitchSelector
         value={value}
-        onChange={(newValue) =>
-          onContentChange({ keyPath, newValue: String(newValue) })
-        }
+        onChange={(newValue) => onContentChange({ keyPath, newValue })}
       />
-    </button>
+    </div>
   );
 };

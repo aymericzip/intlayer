@@ -11,7 +11,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import { ChevronRight, Lock, WandSparkles } from 'lucide-react';
+import { ChevronRight, Lock, WandSparkles, X } from 'lucide-react';
 import {
   type FC,
   type FocusEvent,
@@ -464,17 +464,32 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
     <div
       ref={containerRef}
       className={cn(
-        'flex h-full min-h-0 w-full min-w-0 flex-col gap-6',
+        'flex h-full min-h-0 w-full min-w-0 flex-col gap-4',
         className
       )}
     >
       {!(isNarrow && focusedRow) && (
-        <div className="flex flex-col gap-4">
-          <KeyPathBreadcrumb
-            dictionaryKey={model.dictionary.key}
-            keyPath={focusedKeyPath ?? []}
-            onClickKeyPath={setFocusedContentKeyPath}
-          />
+        <div className="flex shrink-0 flex-col gap-3">
+          {/* The focused field filters the grid: say so, and offer the way out */}
+          {hasFocusedKeyPath && (
+            <div className="flex flex-wrap items-center gap-2">
+              <KeyPathBreadcrumb
+                dictionaryKey={model.dictionary.key}
+                keyPath={focusedKeyPath ?? []}
+                onClickKeyPath={setFocusedContentKeyPath}
+              />
+              <Button
+                label={content.showAllFields.value}
+                variant="hoverable"
+                color="neutral"
+                size="sm"
+                Icon={X}
+                onClick={() => setFocusedContentKeyPath([])}
+              >
+                {content.showAllFields}
+              </Button>
+            </div>
+          )}
           <GridToolbar
             query={query}
             onQueryChange={setQuery}
@@ -558,7 +573,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
               {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells */}
               <div
                 role="row"
-                className="sticky top-0 z-20 grid min-w-full border-b border-neutral/10 bg-background"
+                className="sticky top-0 z-20 grid min-w-full border-b border-neutral/10 bg-[var(--grid-surface,var(--color-background))]"
                 style={{ gridTemplateColumns }}
               >
                 {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells */}

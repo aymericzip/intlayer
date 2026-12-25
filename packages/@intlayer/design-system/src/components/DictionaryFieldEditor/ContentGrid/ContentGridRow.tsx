@@ -43,9 +43,13 @@ export const getIndentStyle = (depth: number) => ({
   paddingInlineStart: `${BASE_INDENT_REM + depth * INDENT_REM}rem`,
 });
 
-/** Classes of the sticky path column shared by header, rows and add lines. */
+/**
+ * Classes of the sticky path column shared by header, rows and add lines. It
+ * covers the cells scrolled under it, so it paints the surface of the editor
+ * (`--grid-surface`): a page and a modal do not share the same one.
+ */
 export const PATH_COLUMN_CLASS_NAME =
-  'sticky start-0 z-10 flex min-w-0 rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl items-start gap-2 bg-background py-2.5 pe-3';
+  'sticky start-0 z-10 flex min-w-0 items-start gap-2 self-stretch bg-[var(--grid-surface,var(--color-background))] py-2.5 pe-3';
 
 export type IndentGuidesProps = {
   depth: number;
@@ -113,12 +117,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
 
     const renderCells = () => {
       if (isGroup) {
-        return (
-          <div
-            className="self-stretch rounded-lg bg-text/3 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl"
-            style={{ gridColumn: `span ${localeKeys.length}` }}
-          />
-        );
+        return <div style={{ gridColumn: `span ${localeKeys.length}` }} />;
       }
 
       if (!row.isLocalized) {
@@ -132,7 +131,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
             />
             {localeKeys.length > 1 && (
               <div
-                className="flex items-center gap-2 px-2 py-1.5 text-xs text-neutral"
+                className="flex flex-wrap items-center gap-x-2 px-3 py-1.5 text-xs text-neutral"
                 style={{ gridColumn: `span ${localeKeys.length - 1}` }}
               >
                 <span className="italic">{content.sameForAllLocales}</span>
@@ -184,6 +183,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
         className={cn(
           'group/row grid min-w-full items-start',
           isGroup && row.depth === 0 && 'mt-2',
+          isGroup && 'bg-text/3',
           isFocused && 'bg-text/5',
           dropZoneProps && VERTICAL_DROP_ZONE_CLASS_NAME,
           dragHandleProps?.['data-dragging'] && 'opacity-40'
@@ -197,9 +197,9 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
           className={cn(
             PATH_COLUMN_CLASS_NAME,
             isGroup &&
-              'bg-[color-mix(in_oklab,var(--color-text)_3%,var(--color-background))]',
+              'bg-[color-mix(in_oklab,var(--color-text)_3%,var(--grid-surface,var(--color-background)))]',
             isFocused &&
-              'bg-[color-mix(in_oklab,var(--color-text)_5%,var(--color-background))]'
+              'bg-[color-mix(in_oklab,var(--color-text)_5%,var(--grid-surface,var(--color-background)))]'
           )}
           style={getIndentStyle(row.depth)}
         >
@@ -229,7 +229,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
               color="neutral"
               size="custom"
               roundedSize="sm"
-              className="mt-1 hover:text-text"
+              className="mt-1 w-3.5 shrink-0 hover:text-text"
               onClick={() => onToggleCollapse(row.id)}
             />
           ) : (
