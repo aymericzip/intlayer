@@ -21,12 +21,22 @@ import type { AnalyticsIngestBody } from './types';
  * @param options.token - Ingest token, sent as a bearer on the `fetch` path.
  *   `sendBeacon` cannot set headers, which is why the token is also carried in
  *   the body.
+ * @param options.onSettled - Called when a `fetch` ends: `true` once the
+ *   backend answered, `false` when the request never reached it.
  * @returns `true` when a send was dispatched, `false` otherwise.
  */
 export const sendEvents = (
   endpoint: string,
   body: AnalyticsIngestBody,
-  { useBeacon = false, token }: { useBeacon?: boolean; token?: string } = {}
+  {
+    useBeacon = false,
+    token,
+    onSettled,
+  }: {
+    useBeacon?: boolean;
+    token?: string;
+    onSettled?: (isDelivered: boolean) => void;
+  } = {}
 ): boolean => {
   try {
     const payload = JSON.stringify(body);
@@ -54,9 +64,11 @@ export const sendEvents = (
         // Analytics is best-effort; never send credentials.
         credentials: 'omit',
         mode: 'cors',
-      }).catch(() => {
-        /* swallow — best-effort delivery */
-      });
+      }).then(
+        () => onSettled?.(true),
+        // Swallowed — best-effort delivery
+        () => onSettled?.(false)
+      );
       return true;
     }
 

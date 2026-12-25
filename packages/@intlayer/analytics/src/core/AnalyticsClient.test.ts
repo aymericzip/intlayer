@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   createAnalyticsClient,
   DEFAULT_FLUSH_INTERVAL,
+  MAX_CONSECUTIVE_FAILURES,
   MAX_EVENTS_PER_SEND,
 } from './AnalyticsClient';
 import { sendEvents } from './transport';
@@ -54,6 +55,72 @@ describe('createAnalyticsClient', () => {
     ) as ContentExposureEvent[];
     expect(events).toHaveLength(1);
     expect(events[0].count).toBe(1);
+  });
+
+  describe('when the requests fail', () => {
+    /** Sends one goal, whose request ends as given. */
+    const sendGoal = (
+      client: ReturnType<typeof createAnalyticsClient>,
+      isDelivered: boolean
+    ) => {
+      sendEventsMock.mockClear();
+      client.track('signup');
+      sendEventsMock.mock.calls[0]?.[2]?.onSettled?.(isDelivered);
+
+      return sendEventsMock.mock.calls.length;
+    };
+
+    it('stops sending after repeated failures (content blocker)', () => {
+      const client = createAnalyticsClient(config);
+
+      for (let index = 0; index < MAX_CONSECUTIVE_FAILURES; index += 1) {
+        expect(sendGoal(client, false)).toBe(1);
+      }
+
+      expect(sendGoal(client, false)).toBe(0);
+      client.trackPageView({ url: '/next' });
+      client.flush(true);
+      expect(sendEventsMock).not.toHaveBeenCalled();
+    });
+
+    it('counts the requests of one flush as a single failure', () => {
+      const client = createAnalyticsClient(config);
+
+      for (let index = 0; index <= MAX_EVENTS_PER_SEND; index += 1) {
+        client.trackContentExposure(exposure({ keyPath: `node-${index}` }));
+      }
+      client.flush();
+      expect(sendEventsMock).toHaveBeenCalledTimes(2);
+
+      for (const [, , options] of sendEventsMock.mock.calls) {
+        options?.onSettled?.(false);
+      }
+
+      expect(sendGoal(client, true)).toBe(1);
+    });
+
+    it('keeps sending after an isolated failure', () => {
+      const client = createAnalyticsClient(config);
+
+      for (const isDelivered of [false, true, false, true]) {
+        expect(sendGoal(client, isDelivered)).toBe(1);
+      }
+
+      expect(sendGoal(client, true)).toBe(1);
+    });
+
+    it('keeps sending once a visitor is back online', () => {
+      const onLine = vi
+        .spyOn(navigator, 'onLine', 'get')
+        .mockReturnValue(false);
+      const client = createAnalyticsClient(config);
+
+      for (let index = 0; index <= MAX_CONSECUTIVE_FAILURES; index += 1) {
+        expect(sendGoal(client, false)).toBe(1);
+      }
+
+      onLine.mockRestore();
+    });
   });
 
   it('records the same node again after a new page view', () => {

@@ -52,6 +52,12 @@ export const DEFAULT_SAMPLE_RATE = 1;
  * reject bodies over ~64KB, so large batches are split into multiple sends.
  */
 export const MAX_EVENTS_PER_SEND = 200;
+/**
+ * Failed flushes in a row after which nothing is sent until the next page
+ * load. A content blocker refuses every request, and the browser logs an error
+ * for each one.
+ */
+export const MAX_CONSECUTIVE_FAILURES = 2;
 /** Identifies the producing SDK in the ingest envelope. */
 const SDK_VERSION = 'intlayer-analytics/1';
 
@@ -154,8 +160,34 @@ export const createAnalyticsClient = (
   // once during this page view".
   let seenExposureKeys = new Set<string>();
 
+  let consecutiveFailures = 0;
+
+  /** Follows the requests of one flush, which count as a single failure. */
+  const createSendListener = (): ((isDelivered: boolean) => void) => {
+    let hasFailed = false;
+
+    return (isDelivered) => {
+      if (isDelivered) {
+        consecutiveFailures = 0;
+        return;
+      }
+      // A visitor who is offline comes back: not a blocked request
+      const isOffline =
+        typeof navigator !== 'undefined' && navigator.onLine === false;
+
+      if (hasFailed || isOffline) return;
+
+      hasFailed = true;
+      consecutiveFailures += 1;
+    };
+  };
+
   const flush = (useBeacon = false): void => {
     const events = buffer.drain();
+
+    if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) return;
+
+    const onSettled = createSendListener();
 
     // Read synchronously: the flush-on-hide path runs during `pagehide` and
     // cannot await the exchange. Until it resolves, the public `clientId` is
@@ -178,7 +210,7 @@ export const createAnalyticsClient = (
           sdkVersion: SDK_VERSION,
           events: chunk,
         },
-        { useBeacon, token }
+        { useBeacon, token, onSettled }
       );
     }
   };
