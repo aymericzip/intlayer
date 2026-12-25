@@ -15,12 +15,21 @@ import { getCachedIntl } from '../utils/intl';
 export const currency = (
   value: string | number,
   options?: Intl.NumberFormatOptions & { locale?: LocalesValues }
-): string =>
-  getCachedIntl('NumberFormat', options?.locale, {
+): string => {
+  // A single bound must not contradict the default of the other one: `Intl`
+  // throws when the minimum is above the maximum.
+  const minimumFractionDigits =
+    options?.minimumFractionDigits ??
+    Math.min(2, options?.maximumFractionDigits ?? 2);
+  const maximumFractionDigits =
+    options?.maximumFractionDigits ?? Math.max(2, minimumFractionDigits);
+
+  return getCachedIntl('NumberFormat', options?.locale, {
     style: 'currency',
     currency: options?.currency ?? 'USD',
     currencyDisplay: options?.currencyDisplay ?? 'symbol',
-    minimumFractionDigits: options?.minimumFractionDigits ?? 2,
-    maximumFractionDigits: options?.maximumFractionDigits ?? 2,
     ...options,
+    minimumFractionDigits,
+    maximumFractionDigits,
   }).format(Number(value));
+};
