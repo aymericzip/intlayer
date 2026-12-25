@@ -368,7 +368,6 @@ export default defineConfig(async ({ mode }) => {
       'htmlpreview.github.io',
       'github.com',
       '*.github.com',
-      '*.vercel.app',
       domain ? `*.${domain}` : '',
     ].filter(Boolean),
     'frame-ancestors': [
