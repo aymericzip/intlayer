@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../ui/ContentNode.svelte';
 import { getLocalizedUrl } from 'intlayer';
 import { useIntlayer } from 'svelte-intlayer';
 import { useLocale } from 'svelte-intlayer';
@@ -32,7 +33,7 @@ const { header } = $derived($dictionary);
               'https://intlayer.org/doc/environment/vite-and-svelte',
               $locale
             )} target="_blank" rel="noopener" class="hidden h-8 items-center gap-1 rounded-full px-3 text-sm text-neutral transition-colors hover:bg-card-hover hover:text-foreground sm:inline-flex">
-            {header.documentation}
+            <ContentNode node={header.documentation} />
             <Icon name="ArrowUpRightIcon" width={14} height={14} />
           </a>
           <LocaleSwitcher />

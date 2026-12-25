@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../ui/ContentNode.svelte';
 import {untrack} from "svelte";
 import { useIntlayer } from 'svelte-intlayer';
 import { cn } from '../ui/cn';
@@ -40,7 +41,7 @@ const { cards, tableOfContents } = $derived($dictionary);
 
 </script>
 <nav aria-label={tableOfContents.value}>
-      <div class="mb-2 px-3 text-xs text-neutral">{tableOfContents}</div>
+      <div class="mb-2 px-3 text-xs text-neutral"><ContentNode node={tableOfContents} /></div>
       <ol class="flex flex-col gap-0.5">
         {#each props.cardIds as cardId, index}<li>
             <a href={`#${cardId}`} aria-current={cardId === activeId ? 'true' : undefined} class={cn(
@@ -55,7 +56,7 @@ const { cards, tableOfContents } = $derived($dictionary);
                 )}>
                 {String(index + 1).padStart(2, '0')}
               </span>
-              {cards[cardId].title}
+              <ContentNode node={cards[cardId].title} />
             </a>
           </li>{/each}
       </ol>

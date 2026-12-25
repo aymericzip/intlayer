@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../ui/ContentNode.svelte';
 import { getLocalizedUrl } from 'intlayer';
 import { useIntlayer, useLocale } from 'svelte-intlayer';
 import ErrorHead from './ErrorHead.svelte';
@@ -20,16 +21,16 @@ const isNotFound = $derived(status === 404);
     <div>
       <p class="font-mono text-xs text-neutral">{status}</p>
       <h1 class="mt-4 text-4xl font-medium tracking-[-0.02em]">
-        {isNotFound ? $notFound.title : $notFound.errorTitle}
+        <ContentNode node={isNotFound ? $notFound.title : $notFound.errorTitle} />
       </h1>
       <p class="mt-5 text-neutral">
-        {isNotFound ? $notFound.description : $notFound.errorDescription}
+        <ContentNode node={isNotFound ? $notFound.description : $notFound.errorDescription} />
       </p>
       <a
         href={getLocalizedUrl('/', $locale)}
         class="mt-8 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
       >
-        {$notFound.backHome}
+        <ContentNode node={$notFound.backHome} />
       </a>
     </div>
   </main>

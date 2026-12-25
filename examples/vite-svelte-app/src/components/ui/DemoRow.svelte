@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from './ContentNode.svelte';
 import CodeBlock from './CodeBlock.svelte';
 import type { Snippet } from 'svelte';
 type DemoRowProps = {
@@ -15,7 +16,7 @@ let props: DemoRowProps = $props();
 <div class="grid gap-1 border-b border-border py-3 last:border-b-0 sm:grid-cols-[minmax(0,20rem)_1fr] sm:gap-6">
     <div class="min-w-0">
       {#if typeof props.api === 'string'}<CodeBlock inline class="text-xs font-medium" code={props.api} />{:else}<code dir="ltr" class="font-mono text-xs font-medium">
-          {props.api}
+          <ContentNode node={props.api} />
         </code>{/if}
       {#if props.call}<CodeBlock code={props.call} class="mt-1 wrap-break-word whitespace-pre-wrap" />{/if}
     </div>

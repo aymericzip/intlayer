@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from './ContentNode.svelte';
 import CodeBlock from './CodeBlock.svelte';
 import { type CodeLanguage } from './highlighter';
 type SetupStep = {
@@ -18,7 +19,7 @@ let props: { steps: readonly SetupStep[] } = $props();
           {stepIndex + 1}
         </span>
         <div class="min-w-0">
-          <p class="leading-5">{label}</p>
+          <p class="leading-5"><ContentNode node={label} /></p>
           {#if code}<CodeBlock code={code} language={language} class="mt-2 overflow-x-auto rounded-lg border border-border bg-background px-3 py-2 leading-5" />{/if}
         </div>
       </li>{/each}

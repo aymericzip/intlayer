@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { useDate } from 'svelte-intlayer/format';
 import { cn } from '../../components/ui/cn';
@@ -22,7 +23,7 @@ import ChangelogEntry from './ChangelogEntry.svelte';
 <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div class="flex flex-col gap-4">
         <Panel title={$content.metadataTitle}>
-          <p class="mb-2 text-sm text-neutral">{$content.metadataDescription}</p>
+          <p class="mb-2 text-sm text-neutral"><ContentNode node={$content.metadataDescription} /></p>
           <CodeBlock code={"useIntlayer('changelog', { metadataOnly: true })"} class="mb-3 wrap-break-word whitespace-pre-wrap" />
           <ol class="relative space-y-1 border-s border-border ps-4">
             {#each entries as entry}<li>
@@ -54,10 +55,10 @@ import ChangelogEntry from './ChangelogEntry.svelte';
 
         <Panel title={$content.allTitle}>
           <p class="mb-2 text-sm text-neutral">
-            {$content.allDescription({ count: $allEntries.length })}
+            <ContentNode node={$content.allDescription({ count: $allEntries.length })} />
           </p>
           <ul class="list-disc space-y-1 ps-5 text-sm">
-            {#each $allEntries as entry}<li>{entry.title}</li>{/each}
+            {#each $allEntries as entry}<li><ContentNode node={entry.title} /></li>{/each}
           </ul>
         </Panel>
       </div>

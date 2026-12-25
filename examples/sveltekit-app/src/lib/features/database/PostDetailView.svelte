@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { type DatabaseLocale } from '@intlayer/db';
 import { type Id } from '@intlayer/db';
 import { type RecordVariantValue } from '@intlayer/db';
@@ -44,23 +45,23 @@ const {
 </script>
 <Panel>{#snippet heading()}
           <span class="flex items-center justify-between gap-2">
-            {postContent.title}
+            <ContentNode node={postContent.title} />
             <button
               type="button"
               onclick={props.onClose}
               class="cursor-pointer rounded-lg border border-border px-2 py-0.5 text-xs hover:bg-card-hover"
             >
-              {postContent.close}
+              <ContentNode node={postContent.close} />
             </button>
           </span>{/snippet}
-        {#if postDetail.status === 'loading'}<p class="text-sm text-neutral">{loading}</p>{/if}
-        {#if postDetail.status === 'offline'}<Notice tone="warning">{errorHint}</Notice>{/if}
+        {#if postDetail.status === 'loading'}<p class="text-sm text-neutral"><ContentNode node={loading} /></p>{/if}
+        {#if postDetail.status === 'offline'}<Notice tone="warning"><ContentNode node={errorHint} /></Notice>{/if}
         {#if postDetail.status === 'error'}<DatabaseErrorMessage error={postDetail.error} />{/if}
-        {#if postDetail.status === 'success' && !postDetail.data}<p class="text-sm text-neutral">{postContent.notFound}</p>{/if}
+        {#if postDetail.status === 'success' && !postDetail.data}<p class="text-sm text-neutral"><ContentNode node={postContent.notFound} /></p>{/if}
         {#if postDetail.status === 'success' && postDetail.data}<article>
             <h3 class="text-lg font-medium">{postDetail.data.title}</h3>
             <div class="mt-1 text-xs text-neutral">
-              {abTest.servedVariant}:{' '}
+              <ContentNode node={abTest.servedVariant} />:{' '}
               <code dir="ltr" class="font-mono">
                 {formatVariant(
                   postDetail.data._variant,
@@ -80,14 +81,14 @@ const {
                 {postDetail.data.author.bio}
               </p>{/if}
 
-            <SubTitle>{postContent.latestComments}</SubTitle>
+            <SubTitle><ContentNode node={postContent.latestComments} /></SubTitle>
             <ul class="space-y-1 text-sm">
               {#each postDetail.data.comments.items as comment}<li>
                   <strong>{comment.authorName}</strong>: {comment.body}
                 </li>{/each}
             </ul>
 
-            <SubTitle>{postContent.translationStatus}</SubTitle>
+            <SubTitle><ContentNode node={postContent.translationStatus} /></SubTitle>
             <div class="flex flex-wrap gap-1.5">
               {#each Object.entries(postDetail.data._translation) as [field, status]}<Chip>
                     {field}: {status}

@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
   import { useIntlayer } from 'svelte-intlayer';
   import { HTMLProvider, HTMLRenderer } from 'svelte-intlayer/html';
   import CodeBlock from '../../components/ui/CodeBlock.svelte';
@@ -51,7 +52,7 @@
   {#each RENDERING_MODES as renderingMode (renderingMode)}
     <TabPanel isActive={renderingMode === mode} class="flex flex-col gap-4">
       <p class="text-sm leading-relaxed text-neutral">
-        {$content.modes[renderingMode].description}
+        <ContentNode node={$content.modes[renderingMode].description} />
       </p>
       <CodeBlock
         code={SNIPPETS[renderingMode]}

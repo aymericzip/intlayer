@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { useLocale } from 'svelte-intlayer';
 import Panel from '../../components/ui/Panel.svelte';
@@ -65,7 +66,7 @@ const { abTest, selectPost } = $derived($dictionary);
 </script>
 <div class="flex flex-col gap-4">
       <Panel title={abTest.title}>
-        <p class="mb-3 text-sm text-neutral">{abTest.description}</p>
+        <p class="mb-3 text-sm text-neutral"><ContentNode node={abTest.description} /></p>
         <SegmentedControl label={abTest.title.value} value={group()} onChange={selectGroup} options={AB_TEST_GROUPS.map((abTestGroup) => ({
             value: abTestGroup,
             label: groupLabels[abTestGroup],
@@ -75,7 +76,7 @@ const { abTest, selectPost } = $derived($dictionary);
       <div class="grid gap-4 lg:grid-cols-2">
         <LatestPosts locale={$locale} group={group()} selectedPostId={selectedPostId} onSelect={selectPostId} />
         {#if selectedPostId}<PostDetailView postId={selectedPostId} locale={$locale} group={group()} onClose={() => selectPostId(null)} />{:else}<Panel>
-              <p class="text-sm text-neutral">{selectPost}</p>
+              <p class="text-sm text-neutral"><ContentNode node={selectPost} /></p>
             </Panel>{/if}
       </div>
     </div>

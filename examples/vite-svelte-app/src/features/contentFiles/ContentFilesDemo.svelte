@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import {compileMarkdown} from 'svelte-intlayer/markdown';
 import FilePanel from './FilePanel.svelte';
@@ -18,17 +19,17 @@ const MAX_MESSAGE_COUNT = 3;
 </script>
 <div class="grid gap-4 md:grid-cols-2">
       <FilePanel title={$content.perLocale} path={"$perLocale.{en,fr,es}.content.ts"}>
-        <div class="text-sm font-medium">{$perLocale.title}</div>
-        <p class="mt-1 text-sm text-neutral">{$perLocale.description}</p>
+        <div class="text-sm font-medium"><ContentNode node={$perLocale.title} /></div>
+        <p class="mt-1 text-sm text-neutral"><ContentNode node={$perLocale.description} /></p>
       </FilePanel>
 
       <FilePanel title={$content.markdownFile} path={"guide.{en,fr,es}.content.md"}>
         <div class="mb-1 flex gap-2 text-xs text-neutral">
-          <span>{$markdownFile.metadata.title}</span>·
+          <span><ContentNode node={$markdownFile.metadata.title} /></span>·
           <span>
-            {$content.readingTime({
+            <ContentNode node={$content.readingTime({
               minutes: $markdownFile.metadata.readingTime.value,
-            })}
+            })} />
           </span>
         </div>
         <div class="prose-content">{@html compileMarkdown($markdownFile.value)}</div>
@@ -41,29 +42,29 @@ const MAX_MESSAGE_COUNT = 3;
       <FilePanel title={$content.schema} path="schema: 'profile'">
         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
           <dt class="text-neutral">name</dt>
-          <dd>{$profile.name}</dd>
+          <dd><ContentNode node={$profile.name} /></dd>
           <dt class="text-neutral">role</dt>
-          <dd>{$profile.role}</dd>
-          <dt class="text-neutral">{$content.yearsOfExperience}</dt>
-          <dd>{$profile.yearsOfExperience}</dd>
+          <dd><ContentNode node={$profile.role} /></dd>
+          <dt class="text-neutral"><ContentNode node={$content.yearsOfExperience} /></dt>
+          <dd><ContentNode node={$profile.yearsOfExperience} /></dd>
         </dl>
       </FilePanel>
 
       <FilePanel title={$content.icu} path={"locales/icu-messages/{locale}.json"}>
-        <p class="text-sm">{$icuMessages.greeting({ name: 'Ada' })}</p>
+        <p class="text-sm"><ContentNode node={$icuMessages.greeting({ name: 'Ada' })} /></p>
         <div class="mt-2 flex items-center gap-3 text-sm">
           <label class="flex items-center gap-2 text-xs text-neutral">
-            {$content.messages}
+            <ContentNode node={$content.messages} />
             <input type="range" min={0} max={MAX_MESSAGE_COUNT} value={messageCount} oninput={(event) =>
                 (messageCount = Number(event.currentTarget.value))
               } class="w-20 accent-(--accent)" />
           </label>
-          {$icuMessages.inbox(messageCount)}
+          <ContentNode node={$icuMessages.inbox(messageCount)} />
         </div>
       </FilePanel>
 
       <FilePanel title={$content.po} path={"locale-po/po-messages.{locale}.po"}>
-        <div class="text-sm font-medium">{$poMessages.headline}</div>
-        <p class="mt-1 text-sm text-neutral">{$poMessages.tooling}</p>
+        <div class="text-sm font-medium"><ContentNode node={$poMessages.headline} /></div>
+        <p class="mt-1 text-sm text-neutral"><ContentNode node={$poMessages.tooling} /></p>
       </FilePanel>
     </div>

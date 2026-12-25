@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { type DatabaseLocale } from '@intlayer/db';
 import { type Id } from '@intlayer/db';
 import { useIntlayer } from 'svelte-intlayer';
@@ -26,10 +27,10 @@ let props: {
 
 </script>
 <Panel title={$content.latestPosts}>
-        {#if latestPosts.status === 'loading'}<p class="text-sm text-neutral">{$content.loading}</p>{/if}
-        {#if latestPosts.status === 'offline'}<Notice tone="warning">{$content.errorHint}</Notice>{/if}
+        {#if latestPosts.status === 'loading'}<p class="text-sm text-neutral"><ContentNode node={$content.loading} /></p>{/if}
+        {#if latestPosts.status === 'offline'}<Notice tone="warning"><ContentNode node={$content.errorHint} /></Notice>{/if}
         {#if latestPosts.status === 'error'}<DatabaseErrorMessage error={latestPosts.error} />{/if}
-        {#if latestPosts.status === 'success'}{#if latestPosts.data.items.length === 0}<p class="text-sm text-neutral">{$content.noPosts}</p>{:else}<ul class="space-y-1">
+        {#if latestPosts.status === 'success'}{#if latestPosts.data.items.length === 0}<p class="text-sm text-neutral"><ContentNode node={$content.noPosts} /></p>{:else}<ul class="space-y-1">
               {#each latestPosts.data.items as post}<PostListItem post={post} isSelected={post._id === props.selectedPostId} onSelect={props.onSelect} />{/each}
             </ul>{/if}{/if}
       </Panel>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { isEnabled as isAnalyticsEnabled } from '@intlayer/analytics/isEnabled';
 import { useIntlayer } from 'svelte-intlayer';
 import { useLocale } from 'svelte-intlayer';
@@ -52,9 +53,9 @@ import { onMount, untrack } from 'svelte';
 </script>
 <div class="flex flex-col gap-4">
       <Notice tone={$enabled ? 'success' : 'warning'}>
-        {$enabled ? $content.enabled : $content.disabled}
+        <ContentNode node={$enabled ? $content.enabled : $content.disabled} />
         {#if sessionId}<span class="mt-1 block font-mono text-xs">
-            {$content.sessionId}: {sessionId}
+            <ContentNode node={$content.sessionId} />: {sessionId}
           </span>{/if}
       </Notice>
 

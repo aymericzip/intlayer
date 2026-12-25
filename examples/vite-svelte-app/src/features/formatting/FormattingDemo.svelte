@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { compact } from 'intlayer';
 import { Intl as CachedIntl } from 'intlayer';
 import { currency } from 'intlayer';
@@ -280,14 +281,14 @@ const STACK = ['TypeScript', 'Svelte', 'Intlayer'];
             label: apiLabels[formattingApi],
           }))} />
         <label class="flex items-center gap-2 text-sm">
-          <span class="text-neutral">{$content.amountLabel}</span>
+          <span class="text-neutral"><ContentNode node={$content.amountLabel} /></span>
           <input type="number" value={amount} step={0.5} oninput={(event) => (amount = Number(event.currentTarget.value))} class="w-32 rounded-lg border border-border bg-background px-3 py-1.5 font-mono outline-none focus:border-accent" />
         </label>
       </div>
 
       {#each FORMATTING_APIS as formattingApi}<TabPanel isActive={formattingApi === api} class="flex flex-col gap-5">
           <p class="text-sm leading-relaxed text-neutral">
-            {apiDescriptions[formattingApi]}
+            <ContentNode node={apiDescriptions[formattingApi]} />
           </p>
 
           <div>

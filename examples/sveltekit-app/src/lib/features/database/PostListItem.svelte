@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { type Id } from '@intlayer/db';
 import { useIntlayer } from 'svelte-intlayer';
 import { useDate } from 'svelte-intlayer/format';
@@ -27,9 +28,9 @@ let props: {
           {props.post.excerpt}
         </span>
         <span class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-neutral">
-          {#if props.post.author}{$content.byAuthor({ name: props.post.author.name })}{/if}{' '}
+          {#if props.post.author}<ContentNode node={$content.byAuthor({ name: props.post.author.name })} />{/if}{' '}
           · {$formatDate(props.post.publishedAt, { dateStyle: 'medium', timeZone: 'UTC' })} ·{' '}
-          {$content.commentCount(props.post.comments.count)}
+          <ContentNode node={$content.commentCount(props.post.comments.count)} />
           {#each props.post.tags as tag}<Chip>{tag.label}</Chip>{/each}
         </span>
       </button>

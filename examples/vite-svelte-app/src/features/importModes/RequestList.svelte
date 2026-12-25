@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { type RequestMatcher } from './useDictionaryRequests.svelte';
 import { useDictionaryRequests } from './useDictionaryRequests.svelte';
@@ -26,8 +27,8 @@ const { requests, noRequest } = $derived($dictionary);
 
 </script>
 <div class="mt-4 border-t border-border pt-3">
-      <div class="mb-1.5 text-xs text-neutral">{requests}</div>
-      {#if requestPaths().length === 0}<div class="text-xs text-neutral">{noRequest}</div>{:else}<ul class="space-y-1 font-mono text-xs">
+      <div class="mb-1.5 text-xs text-neutral"><ContentNode node={requests} /></div>
+      {#if requestPaths().length === 0}<div class="text-xs text-neutral"><ContentNode node={noRequest} /></div>{:else}<ul class="space-y-1 font-mono text-xs">
           {#each requestPaths() as path}<li class="wrap-break-word">GET {path}</li>{/each}
         </ul>{/if}
     </div>

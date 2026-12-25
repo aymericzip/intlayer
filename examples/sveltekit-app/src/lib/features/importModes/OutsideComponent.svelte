@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { getIntlayer } from 'intlayer';
 import { getLocaleName } from 'intlayer';
 import { localeMap } from 'intlayer';
@@ -19,7 +20,7 @@ import { getVisibleLocales } from '../../components/ui/visibleLocales';
 
 </script>
 <Panel title={$content.outsideTitle}>
-      <p class="mb-3 text-sm text-neutral">{$content.outsideDescription}</p>
+      <p class="mb-3 text-sm text-neutral"><ContentNode node={$content.outsideDescription} /></p>
       <div class="flex flex-wrap gap-2">
         {#each visibleLocales as locale}<button type="button" onclick={async () => {
               const { description } = await getIntlayer(
@@ -28,10 +29,10 @@ import { getVisibleLocales } from '../../components/ui/visibleLocales';
               );
               (loadedDescription = description);
             }} class="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-card-hover">
-            {$content.load} {getLocaleName(locale)}
+            <ContentNode node={$content.load} /> {getLocaleName(locale)}
           </button>{/each}
       </div>
       {#if loadedDescription}<p class="mt-3 rounded-lg bg-background px-4 py-3 text-sm">
-          {loadedDescription}
+          <ContentNode node={loadedDescription} />
         </p>{/if}
     </Panel>

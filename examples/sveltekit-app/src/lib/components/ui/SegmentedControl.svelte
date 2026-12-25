@@ -1,4 +1,5 @@
 <script lang="ts" generics="Value extends string">
+import ContentNode from './ContentNode.svelte';
 import { cn } from './cn';
 type SegmentedOption<Value extends string> = {
   value: Value;
@@ -26,6 +27,6 @@ let props: SegmentedControlProps<Value> = $props();
             ? 'bg-foreground/10 text-foreground'
             : 'text-neutral hover:text-foreground'
         )}>
-        {option.label}
+        <ContentNode node={option.label} />
       </button>{/each}
   </fieldset>

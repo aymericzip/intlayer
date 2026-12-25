@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import CodeBlock from '../../components/ui/CodeBlock.svelte';
 import Notice from '../../components/ui/Notice.svelte';
@@ -27,10 +28,10 @@ let count = $state(0);
 <div class="flex flex-col gap-5">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <p class="max-w-xl text-sm leading-relaxed text-neutral">
-      {$content.description}
+      <ContentNode node={$content.description} />
     </p>
     <div class="flex items-center gap-2 text-sm">
-      <span class="text-neutral">{$content.counter.label}</span>
+      <span class="text-neutral"><ContentNode node={$content.counter.label} /></span>
       <div class="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-1">
         <button
           type="button"
@@ -69,8 +70,8 @@ let count = $state(0);
 
   <p class="text-sm leading-relaxed text-neutral">
     <CodeBlock inline class="text-xs" code={MESSAGES_FILE} /> ·
-    {$content.messagesDescription}
+    <ContentNode node={$content.messagesDescription} />
   </p>
 
-  <Notice>{$content.directImportNote}</Notice>
+  <Notice><ContentNode node={$content.directImportNote} /></Notice>
 </div>

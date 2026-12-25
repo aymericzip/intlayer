@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
  import {getLocalizedUrl} from 'intlayer';
  import {useLocale} from 'svelte-intlayer';
  import {useBrowserValue} from '../../components/ui/useBrowserValue';
@@ -45,21 +46,21 @@ const { checkout, valuesTitle, forceDescription, reset } = $derived($dictionary)
         <div>
           <CodeBlock code={`const checkout = useFlag('new-checkout') // ${$isNewCheckout}\nconst accent = useFlag('card-accent')  // '${$cardAccent}'`} class="mb-3 wrap-break-word whitespace-pre-wrap" />
           <div class="text-lg font-medium text-foreground">
-            {$isNewCheckout ? checkout.newTitle : checkout.classicTitle}
+            <ContentNode node={$isNewCheckout ? checkout.newTitle : checkout.classicTitle} />
           </div>
           <p class="mt-1 text-sm text-neutral">
-            {$isNewCheckout
+            <ContentNode node={$isNewCheckout
               ? checkout.newDescription
-              : checkout.classicDescription}
+              : checkout.classicDescription} />
           </p>
         </div>
         <button type="button" class="self-start rounded-lg bg-current px-4 py-2 text-sm font-medium">
-          <span class="text-background">{checkout.pay}</span>
+          <span class="text-background"><ContentNode node={checkout.pay} /></span>
         </button>
       </div>
 
       <Panel title={valuesTitle}>
-        <p class="mb-3 text-sm text-neutral">{forceDescription}</p>
+        <p class="mb-3 text-sm text-neutral"><ContentNode node={forceDescription} /></p>
         <dl class="space-y-3">
           {#each Object.entries(FLAG_OPTIONS) as [flagKey, options]}<div class="flex flex-wrap items-center gap-2">
               <dt class="w-32 font-mono text-xs">{flagKey}</dt>
@@ -80,7 +81,7 @@ const { checkout, valuesTitle, forceDescription, reset } = $derived($dictionary)
             </div>{/each}
         </dl>
         <button type="button" onclick={resetForcedFlags} class="mt-4 cursor-pointer text-xs text-neutral underline underline-offset-2 hover:text-foreground">
-          {reset}
+          <ContentNode node={reset} />
         </button>
       </Panel>
     </div>

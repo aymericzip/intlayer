@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import Panel from '../../components/ui/Panel.svelte';
 import SetupSteps from '../../components/ui/SetupSteps.svelte';
@@ -21,12 +22,12 @@ const readIsInsideEditor = (): boolean => window.self !== window.top;
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-2 text-sm">
           <StatusDot isActive={$isInsideEditor} />
-          {$isInsideEditor ? $content.inEditor : $content.outsideEditor}
+          <ContentNode node={$isInsideEditor ? $content.inEditor : $content.outsideEditor} />
         </div>
         <div class="rounded-xl border border-dashed border-border p-6">
-          <div class="text-xl font-medium">{$content.sample.title}</div>
+          <div class="text-xl font-medium"><ContentNode node={$content.sample.title} /></div>
           <div class="prose-content mt-2 text-neutral">
-            {$content.sample.body}
+            <ContentNode node={$content.sample.body} />
           </div>
         </div>
       </div>

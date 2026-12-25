@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { cn } from '../../components/ui/cn';
 import DemoRow from '../../components/ui/DemoRow.svelte';
@@ -78,36 +79,36 @@ const stepperButtonClassName =
 
       <div>
         <DemoRow api="t()" call="$content.title">
-          {$content.title}
+          <ContentNode node={$content.title} />
         </DemoRow>
         <DemoRow api="insert()" call={`$content.welcome({ name: '${name}' })`}>
-          {$content.welcome({ name: name })}
+          <ContentNode node={$content.welcome({ name: name })} />
         </DemoRow>
         <DemoRow api="plural()" call={`$content.inbox(${count})`}>
-          {$content.inbox(count)}
+          <ContentNode node={$content.inbox(count)} />
         </DemoRow>
         <DemoRow api="plural() + insert" call={`$content.inboxSummary({ count: ${count}, name })`}>
-          {$content.inboxSummary({ count: count, name: name })}
+          <ContentNode node={$content.inboxSummary({ count: count, name: name })} />
         </DemoRow>
         <DemoRow api="enu()" call={`$content.stock(${count})`}>
-          {$content.stock(count)}
+          <ContentNode node={$content.stock(count)} />
         </DemoRow>
         <DemoRow api="cond()" call={`$content.availability(${isOnline})`}>
-          {$content.availability(isOnline)}
+          <ContentNode node={$content.availability(isOnline)} />
         </DemoRow>
         <DemoRow api="gender + insert()" call={`$content.profileUpdate('${gender}')({ name })`}>
-          {$content.profileUpdate(gender)({ name: name })}
+          <ContentNode node={$content.profileUpdate(gender)({ name: name })} />
         </DemoRow>
         <DemoRow api="select()" call={`$content.postStatus('${status}')`}>
-          {$content.postStatus(status)}
+          <ContentNode node={$content.postStatus(status)} />
         </DemoRow>
         <DemoRow api="nest()" call="nest('showcase', 'cards.nodes.title')">
-          {$content.nestedTitle}
+          <ContentNode node={$content.nestedTitle} />
         </DemoRow>
         <DemoRow api="arrays & objects" call="$content.team.map(…)">
           <ul class="flex flex-wrap gap-2">
             {#each $content.team as member}<li class="rounded-md border border-border px-2 py-0.5 text-xs">
-                {member.name} · <span class="text-neutral">{member.role}</span>
+                <ContentNode node={member.name} /> · <span class="text-neutral"><ContentNode node={member.role} /></span>
               </li>{/each}
           </ul>
         </DemoRow>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { useDate } from 'svelte-intlayer/format';
 import { cn } from '../../components/ui/cn';
@@ -44,17 +45,17 @@ import {onMount} from 'svelte';
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-2 text-sm">
           <StatusDot isActive={isBehindLiveProxy} />
-          {isBehindLiveProxy ? $content.connected : $content.disconnected}
+          <ContentNode node={isBehindLiveProxy ? $content.connected : $content.disconnected} />
         </div>
         {#key changeCount}<div class={cn(
                 'rounded-xl border border-border bg-card p-6',
                 changeCount > 0 && 'animate-flash'
               )}>
-              <div class="text-xl font-medium">{$liveDemo.headline}</div>
-              <p class="mt-2 text-sm text-neutral">{$liveDemo.message}</p>
+              <div class="text-xl font-medium"><ContentNode node={$liveDemo.headline} /></div>
+              <p class="mt-2 text-sm text-neutral"><ContentNode node={$liveDemo.message} /></p>
             </div>{/key}
         <div class="text-xs text-neutral">
-          {$content.updates(changeCount)}
+          <ContentNode node={$content.updates(changeCount)} />
           {#if lastChangeDate}{`, ${
                 $content.lastUpdate({
                   time: $formatDate(lastChangeDate, { timeStyle: 'medium' }),

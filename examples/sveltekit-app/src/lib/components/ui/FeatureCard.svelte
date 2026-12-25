@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from './ContentNode.svelte';
 import { getLocalizedUrl } from 'intlayer';
 import { useIntlayer } from 'svelte-intlayer';
 import { useLocale } from 'svelte-intlayer';
@@ -42,9 +43,9 @@ const { cards, card } = $derived($dictionary);
             {formatPosition(props.index)} / {formatPosition(props.total)}
           </p>
           <h2 id={`${props.id}-title`} class="mt-2 text-2xl font-medium">
-            {title}
+            <ContentNode node={title} />
           </h2>
-          <p class="mt-3 text-sm leading-6 text-neutral">{description}</p>
+          <p class="mt-3 text-sm leading-6 text-neutral"><ContentNode node={description} /></p>
         </div>
 
         <div class="flex items-center gap-2">
@@ -56,7 +57,7 @@ const { cards, card } = $derived($dictionary);
               `https://intlayer.org/${props.docsPath}`,
               $locale
             )} target="_blank" rel="noopener" class="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm text-neutral transition-colors hover:bg-card-hover hover:text-foreground">
-            {card.docs}
+            <ContentNode node={card.docs} />
             <Icon name="ArrowUpRightIcon" width={14} height={14} />
           </a>
         </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../lib/components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { MarkdownProvider } from 'svelte-intlayer/markdown';
 import Header from '#lib/components/layout/Header.svelte';
@@ -35,7 +36,7 @@ const showcase = useIntlayer('showcase');
         </main>
       </div>
       <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
-        {$showcase.footer}
+        <ContentNode node={$showcase.footer} />
       </footer>
     </div>
   </div>

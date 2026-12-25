@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { getHTMLTextDir } from 'intlayer';
 import { getLocaleLang } from 'intlayer';
 import { getLocaleName } from 'intlayer';
@@ -40,14 +41,14 @@ import Fact from './Fact.svelte';
             {getHTMLTextDir($locale)}
           </Fact>
           <Fact label={$content.facts.stored}>
-            {storedLocale ?? $content.nothingStored}
+            <ContentNode node={storedLocale ?? $content.nothingStored} />
           </Fact>
         </dl>
       </Panel>
 
       <div class="grid gap-4">
         <Panel title={$content.switchTitle}>
-          <p class="mb-3 text-sm text-neutral">{$content.switchDescription}</p>
+          <p class="mb-3 text-sm text-neutral"><ContentNode node={$content.switchDescription} /></p>
           
           <div class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2">
             {#each visibleLocales as optionLocale}<button type="button" lang={optionLocale} onclick={() => setLocale(optionLocale)} class={cn(
@@ -67,7 +68,7 @@ import Fact from './Fact.svelte';
         </Panel>
 
         <Panel title={$content.urlsTitle}>
-          <p class="mb-3 text-sm text-neutral">{$content.urlsDescription}</p>
+          <p class="mb-3 text-sm text-neutral"><ContentNode node={$content.urlsDescription} /></p>
           <CodeBlock language="html" code={[
               ...visibleLocales.map(
                 (urlLocale) =>

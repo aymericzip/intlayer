@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import ToneMessage from './ToneMessage.svelte';
 import CodeBlock from '../../components/ui/CodeBlock.svelte';
@@ -16,7 +17,7 @@ const { ambient, variantLabel } = $derived($dictionary);
 
 </script>
 <Panel title={ambient.title}>
-      <p class="mb-3 text-sm text-neutral">{ambient.description}</p>
+      <p class="mb-3 text-sm text-neutral"><ContentNode node={ambient.description} /></p>
       <SegmentedControl label={variantLabel.value} value={tone} onChange={(value) => tone = value} options={TONES.map((toneOption) => ({
           value: toneOption,
           label: toneOption,

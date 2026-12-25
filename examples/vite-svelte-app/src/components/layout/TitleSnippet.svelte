@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../ui/ContentNode.svelte';
 import { getLocaleName } from 'intlayer';
 import { type LocalesValues } from 'intlayer';
 import { localeMap } from 'intlayer';
@@ -56,7 +57,7 @@ const { hero } = $derived($dictionary);
         <div class="flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-xs">
           <CodeBlock inline code={"$showcase.hero.title({ framework })"} />
           <span class="text-neutral">
-            {hero.rendered}{' '}
+            <ContentNode node={hero.rendered} />{' '}
             <span class="text-foreground">
               {getLocaleName($currentLocale)}
             </span>

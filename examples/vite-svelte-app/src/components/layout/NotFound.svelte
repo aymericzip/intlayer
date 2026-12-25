@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../ui/ContentNode.svelte';
 import { getLocalizedUrl } from 'intlayer';
 import { useIntlayer, useLocale } from 'svelte-intlayer';
 import Header from './Header.svelte';
@@ -17,14 +18,14 @@ const { locale } = useLocale();
     <div>
       <p class="font-mono text-xs text-neutral">404</p>
       <h1 class="mt-4 text-4xl font-medium tracking-[-0.02em]">
-        {$notFound.title}
+        <ContentNode node={$notFound.title} />
       </h1>
-      <p class="mt-5 text-neutral">{$notFound.description}</p>
+      <p class="mt-5 text-neutral"><ContentNode node={$notFound.description} /></p>
       <a
         href={getLocalizedUrl('/', $locale)}
         class="mt-8 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
       >
-        {$notFound.backHome}
+        <ContentNode node={$notFound.backHome} />
       </a>
     </div>
   </main>

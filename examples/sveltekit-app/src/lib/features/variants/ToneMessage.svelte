@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import {untrack} from "svelte";
 import { getIntlayerContext,setIntlayerContext,useIntlayer } from 'svelte-intlayer';
 
@@ -11,8 +12,8 @@ import { getIntlayerContext,setIntlayerContext,useIntlayer } from 'svelte-intlay
 
 </script>
 <div class="mt-3 rounded-lg border border-border p-4">
-      <p class="text-sm">{$message.greeting}</p>
+      <p class="text-sm"><ContentNode node={$message.greeting} /></p>
       <button type="button" class="mt-2 rounded-lg border border-border px-3 py-1 text-xs">
-        {$message.action}
+        <ContentNode node={$message.action} />
       </button>
     </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import ContentNode from '../../components/ui/ContentNode.svelte';
 import { type Id } from '@intlayer/db';
 import { useIntlayer } from 'svelte-intlayer';
 import { useLocale } from 'svelte-intlayer';
@@ -21,7 +22,7 @@ const titles=$derived(postTitles.status==='success'?postTitles.data?.title:undef
   const {visibleLocales,hiddenCount}=$derived(getVisibleLocales(Object.keys(titles??{}),$locale));
   </script>
 {#if titles}
-        <SubTitle>{postContent.titleInEveryLocale}</SubTitle>
+        <SubTitle><ContentNode node={postContent.titleInEveryLocale} /></SubTitle>
         <ul class="space-y-1 text-sm">
           {#each visibleLocales as titleLocale}<li>
               <code dir="ltr" class="me-2 font-mono text-xs text-neutral">
