@@ -132,7 +132,8 @@ export const generateDictionaryContent = async (format: ContentFileFormat) => {
 
   runFormatCommand(absolutePath, configuration);
 
-  await window.showInformationMessage(`Dictionary created: ${relativePath}`);
+  // Not awaited: it resolves once dismissed, which would delay the opening
+  void window.showInformationMessage(`Dictionary created: ${relativePath}`);
 
   // Open the newly created file in VS Code
   const document = await workspace.openTextDocument(absolutePath);
