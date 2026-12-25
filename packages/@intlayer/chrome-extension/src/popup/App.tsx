@@ -1,5 +1,4 @@
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import {
   useRemoteMcpTools,
   useWebMCPTools,
@@ -10,10 +9,11 @@ import { Logo } from '@intlayer/design-system/logo';
 import { Website_Scanner } from '@intlayer/design-system/routes';
 import { getHTMLTextDir } from 'intlayer';
 import { Settings } from 'lucide-react';
-import type { ComponentChildren, FunctionComponent } from 'preact';
+import type { FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
 import { useEffect, useState } from 'preact/hooks';
 import { useAccount } from '../auth/useAccount';
+import { useSiteFeatures } from '../features/useSiteFeatures';
 import {
   readStudioInstance,
   type StudioInstance,
@@ -23,13 +23,14 @@ import { getMigrationDocLinks } from '../migration/getMigrationDocLinks';
 import { useSitemapPages } from '../navigation/useSitemapPages';
 import { reportHostDetection } from '../scan/scanClient';
 import { AccountMenu } from './components/AccountMenu';
-import { AnalyticsCheck } from './components/AnalyticsCheck';
 import { AuditSection } from './components/AuditSection';
 import { I18nTagsSection } from './components/I18nTagsSection';
 import { LocalesSection } from './components/LocalesSection';
 import { MigrationSuggestion } from './components/MigrationSuggestion';
 import { PageNavigator } from './components/PageNavigator';
+import { PanelSection } from './components/PanelSection';
 import { ShowcaseSuggestion } from './components/ShowcaseSuggestion';
+import { SiteFeaturesSection } from './components/SiteFeaturesSection';
 import { SwitchThemeSwitcher } from './components/SwitchThemeSwitcher';
 import { TechnologyList } from './components/TechnologyList';
 import {
@@ -51,25 +52,6 @@ const getScannerPageUrl = (tabUrl: string | null): string => {
   return scannerPageUrl.toString();
 };
 
-const Section: FunctionComponent<{
-  title: ComponentChildren;
-  children: ComponentChildren;
-}> = ({ title, children }) => (
-  <Container
-    roundedSize="xl"
-    background="with"
-    border
-    borderColor="neutral"
-    padding="sm"
-    className="min-w-0"
-  >
-    <h2 className="mt-0 mb-2 text-[11px] font-semibold tracking-wider text-neutral uppercase">
-      {title}
-    </h2>
-    {children}
-  </Container>
-);
-
 /** Side panel root: local page detection + on-demand backend audit. */
 export const App: FunctionComponent = () => {
   const {
@@ -83,7 +65,13 @@ export const App: FunctionComponent = () => {
   } = useActiveTabDetection();
   const scan = useAuditScan();
   const [instance, setInstance] = useState(readStudioInstance);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const accountState = useAccount(instance.backendUrl);
+  const siteFeatures = useSiteFeatures(
+    tabUrl && new URL(tabUrl).origin,
+    instance.backendUrl,
+    accountState.account?.email
+  );
   const sitemap = useSitemapPages(tabId, tabUrl);
   const { locale, availableLocales, setLocale } = useLocale();
   const {
@@ -161,74 +149,103 @@ export const App: FunctionComponent = () => {
     : [];
 
   return (
-    <main className="flex min-h-screen min-w-0 flex-col gap-3 p-3.5">
-      <header className="flex items-center gap-2.5">
+    <main className="flex min-h-screen min-w-0 flex-col">
+      <header className="flex items-center gap-3 p-4">
         <Logo className="size-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h1 className="sr-only">{title}</h1>
           {hostname && (
-            <span className="block truncate text-sm font-semibold" dir="ltr">
+            <bdi
+              dir="ltr"
+              className="block truncate text-sm font-medium text-text"
+            >
               {hostname}
-            </span>
+            </bdi>
           )}
-          <span className="block text-xs text-neutral" dir="ltr">
+          <bdi dir="ltr" className="block text-xs text-muted-foreground">
             v{chrome.runtime.getManifest().version}
-          </span>
+          </bdi>
         </div>
-        <AccountMenu
-          accountState={accountState}
-          instance={instance}
-          onInstanceChange={changeInstance}
-        />
-        <details className="relative">
-          <summary
-            aria-label={settings.value}
-            className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg text-neutral hover:bg-card hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <Settings size={18} aria-hidden="true" />
-          </summary>
-          <div className="absolute inset-e-0 z-10 mt-2 flex items-center gap-3 rounded-xl border border-text/10 bg-card p-3 shadow-lg">
-            <SwitchThemeSwitcher />
-            <LocaleSwitcher
-              locale={locale}
-              localeList={availableLocales}
-              setLocale={setLocale}
-              fullLocaleName={false}
-              size="sm"
-            />
-          </div>
-        </details>
+        <div className="flex items-center gap-1">
+          <AccountMenu
+            accountState={accountState}
+            instance={instance}
+            onInstanceChange={changeInstance}
+          />
+          <Button
+            label={settings.value}
+            Icon={Settings}
+            variant="hoverable"
+            color="text"
+            size="icon-md"
+            aria-expanded={isSettingsOpen}
+            aria-controls="panel-settings"
+            onClick={() => setIsSettingsOpen((isOpen) => !isOpen)}
+          />
+        </div>
       </header>
 
-      {isLoading && <p className="m-0 text-neutral">{analyzing}</p>}
-      {error && (
-        <p className="m-0 text-error">
-          {errors(error.code)}
-          {error.detail && (
-            <span className="block text-xs text-neutral">{error.detail}</span>
-          )}
+      {/* Not a floating menu: the locale list is one, and cannot be nested */}
+      {isSettingsOpen && (
+        <div
+          id="panel-settings"
+          className="mb-4 flex items-center justify-between gap-3 border-y border-text/10 px-4 py-3"
+        >
+          <SwitchThemeSwitcher />
+          <LocaleSwitcher
+            locale={locale}
+            localeList={availableLocales}
+            setLocale={setLocale}
+            fullLocaleName={false}
+            size="sm"
+          />
+        </div>
+      )}
+
+      {isLoading && (
+        <p role="status" className="m-0 px-4 py-2 text-muted-foreground">
+          {analyzing}
         </p>
       )}
-      {error?.code === 'accessRequired' &&
-        lastKnownTabUrl &&
-        lastKnownHostname && (
-          <Button
-            label={grantSiteAccess({ hostname: lastKnownHostname }).value}
-            isFullWidth
-            onClick={() => void requestSiteAccess(lastKnownTabUrl)}
+      {error && (
+        <div className="flex flex-1 flex-col gap-6 px-4 before:flex-1 after:flex-2">
+          <p
+            role="alert"
+            className="m-0 text-center text-base leading-snug font-medium text-balance text-text"
           >
-            {grantSiteAccess({ hostname: lastKnownHostname })}
-          </Button>
-        )}
-      {error?.code === 'accessRequired' && (
-        <Button
-          label={grantAllSitesAccess.value}
-          variant={lastKnownHostname ? 'outline' : undefined}
-          isFullWidth
-          onClick={() => void requestAllSitesAccess()}
-        >
-          {grantAllSitesAccess}
-        </Button>
+            {errors(error.code)}
+            {error.detail && (
+              <span className="mt-2 block text-sm font-normal text-muted-foreground">
+                {error.detail}
+              </span>
+            )}
+          </p>
+          {error.code === 'accessRequired' && (
+            <div className="flex flex-col gap-3">
+              {lastKnownTabUrl && lastKnownHostname && (
+                <Button
+                  label={grantSiteAccess({ hostname: lastKnownHostname }).value}
+                  color="text"
+                  roundedSize="full"
+                  isFullWidth
+                  onClick={() => void requestSiteAccess(lastKnownTabUrl)}
+                >
+                  {grantSiteAccess({ hostname: lastKnownHostname })}
+                </Button>
+              )}
+              <Button
+                label={grantAllSitesAccess.value}
+                variant={lastKnownHostname ? 'outline' : undefined}
+                color="text"
+                roundedSize="full"
+                isFullWidth
+                onClick={() => void requestAllSitesAccess()}
+              >
+                {grantAllSitesAccess}
+              </Button>
+            </div>
+          )}
+        </div>
       )}
 
       {detection && (
@@ -237,59 +254,51 @@ export const App: FunctionComponent = () => {
             <MigrationSuggestion links={migrationDocLinks} />
           )}
 
-          <Section title={sectionTitles.technologies}>
+          <PanelSection title={sectionTitles.technologies}>
             <TechnologyList technologies={detection.technologies} />
-            {isIntlayerDetected && (
-              <AnalyticsCheck
-                // A result describes one site, read by one account
-                key={[
-                  new URL(detection.url).origin,
-                  instance.backendUrl,
-                  accountState.account?.email,
-                ].join()}
-                pageUrl={detection.url}
-                accountState={accountState}
-                instance={instance}
-              />
-            )}
-          </Section>
+          </PanelSection>
 
-          <Section
-            title={
-              <>
-                {sectionTitles.locales} &amp; {sectionTitles.navigation}
-              </>
-            }
-          >
-            <div className="flex min-w-0 flex-col gap-3">
-              <LocalesSection detection={detection} />
-              <PageNavigator
-                detection={detection}
-                sitemap={sitemap}
-                onNavigate={navigateTab}
-              />
-            </div>
-          </Section>
+          {isIntlayerDetected && (
+            <SiteFeaturesSection
+              siteFeatures={siteFeatures}
+              accountState={accountState}
+              instance={instance}
+              onInstanceChange={changeInstance}
+              tabId={tabId}
+              pageUrl={tabUrl ?? detection.url}
+              onNavigate={navigateTab}
+            />
+          )}
 
-          <Section title={sectionTitles.seoTags}>
+          <PanelSection title={sectionTitles.locales}>
+            <LocalesSection detection={detection} onNavigate={navigateTab} />
+          </PanelSection>
+
+          <PanelSection title={sectionTitles.sitemap}>
+            <PageNavigator
+              currentUrl={detection.url}
+              sitemap={sitemap}
+              onNavigate={navigateTab}
+            />
+          </PanelSection>
+
+          <PanelSection title={sectionTitles.seoTags}>
             <I18nTagsSection detection={detection} />
-          </Section>
+          </PanelSection>
 
-          <Section title={sectionTitles.audit}>
+          <PanelSection title={sectionTitles.audit}>
             <AuditSection scan={scan} tabUrl={tabUrl} />
-            <div className="mt-3 text-center">
-              <Link
-                href={getScannerPageUrl(tabUrl)}
-                label={fullReport.value}
-                isExternalLink
-                color="neutral"
-                underlined={false}
-                className="text-xs hover:text-text"
-              >
-                {fullReport}
-              </Link>
-            </div>
-          </Section>
+            <Link
+              href={getScannerPageUrl(tabUrl)}
+              label={fullReport.value}
+              isExternalLink
+              color="neutral"
+              underlined={false}
+              className="self-center text-xs hover:text-text"
+            >
+              {fullReport}
+            </Link>
+          </PanelSection>
 
           {isIntlayerDetected && <ShowcaseSuggestion detection={detection} />}
         </>

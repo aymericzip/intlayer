@@ -1,3 +1,5 @@
+import { Button } from '@intlayer/design-system/button';
+import { Link } from '@intlayer/design-system/link';
 import {
   App_Auth_SignIn_Path,
   App_Dashboard_Profile_Path,
@@ -7,6 +9,7 @@ import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import type { AccountState } from '../../auth/useAccount';
 import type { StudioInstance } from '../../instance/studioInstance';
+import { HeaderMenu } from './HeaderMenu';
 import { InstanceSettings } from './InstanceSettings';
 
 /** Account entry backed by the same session as Intlayer Studio. */
@@ -19,54 +22,58 @@ export const AccountMenu: FunctionComponent<{
   const content = useIntlayer('extension-account-menu');
 
   return (
-    <details className="relative">
-      <summary
-        aria-label={content.account.value}
-        className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg text-neutral hover:bg-card hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        <UserRound size={18} aria-hidden="true" />
-      </summary>
-      <div className="absolute inset-e-0 z-20 mt-2 flex min-w-52 flex-col gap-2 rounded-xl border border-text/10 bg-card p-3 text-sm shadow-lg">
+    <HeaderMenu
+      identifier="account"
+      label={content.account.value}
+      Icon={UserRound}
+    >
+      <div className="flex w-60 flex-col gap-3">
         {status === 'loading' && <span>{content.loading}</span>}
         {status === 'error' && (
           <>
             <span>{content.error}</span>
-            <button
-              type="button"
-              className="text-start underline"
+            <Button
+              label={content.retry.value}
+              variant="outline"
+              color="text"
+              size="sm"
+              roundedSize="full"
               onClick={() => void refresh()}
             >
               {content.retry}
-            </button>
+            </Button>
           </>
         )}
         {status === 'ready' && account && (
           <>
             {account.name && (
-              <span className="font-semibold">{account.name}</span>
+              <span className="font-medium text-text">{account.name}</span>
             )}
-            <span className="text-xs break-all text-neutral" dir="ltr">
+            <span
+              className="-mt-2 text-xs break-all text-muted-foreground"
+              dir="ltr"
+            >
               {account.email}
             </span>
-            <a
-              className="underline"
+            <Link
               href={`${instance.studioUrl}${App_Dashboard_Profile_Path}`}
-              target="_blank"
-              rel="noreferrer"
+              label={content.profile.value}
+              isExternalLink
+              color="text"
             >
               {content.profile}
-            </a>
+            </Link>
           </>
         )}
         {status === 'ready' && !account && (
-          <a
-            className="underline"
+          <Link
             href={`${instance.studioUrl}${App_Auth_SignIn_Path}`}
-            target="_blank"
-            rel="noreferrer"
+            label={content.signIn.value}
+            isExternalLink
+            color="text"
           >
             {content.signIn}
-          </a>
+          </Link>
         )}
         <InstanceSettings
           key={instance.backendUrl}
@@ -74,6 +81,6 @@ export const AccountMenu: FunctionComponent<{
           onInstanceChange={onInstanceChange}
         />
       </div>
-    </details>
+    </HeaderMenu>
   );
 };

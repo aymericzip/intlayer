@@ -66,3 +66,19 @@ export const applyAuditEvent = (
 
   return next;
 };
+
+/**
+ * State once the stream of `/api/scan` has ended. A stream cut before the last
+ * step is an error: its partial score would be misleading.
+ */
+export const completeAuditScan = (state: AuditScanState): AuditScanState => {
+  if (state.error !== null || state.isDone) {
+    return { ...state, isScanning: false };
+  }
+
+  return {
+    ...state,
+    isScanning: false,
+    error: 'The connection closed before the end of the audit.',
+  };
+};

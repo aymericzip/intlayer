@@ -33,7 +33,7 @@ describe('checkPageAnalytics', () => {
     });
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       'https://back.example.org/api/analytics/setup-check/projects?url=https%3A%2F%2Fexample.com',
-      'https://back.example.org/api/analytics/setup-check?projectId=one',
+      'https://back.example.org/api/analytics/setup-check?projectId=one&url=https%3A%2F%2Fexample.com',
     ]);
     expect(fetchMock.mock.calls[0]?.[1]?.credentials).toBe('include');
   });

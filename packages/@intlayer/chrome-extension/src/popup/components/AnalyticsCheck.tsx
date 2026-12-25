@@ -1,5 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
+import { StatusMark } from '@intlayer/design-system/scan-report';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -10,7 +11,6 @@ import {
 import type { AccountState } from '../../auth/useAccount';
 import { formatElapsedTime } from '../../format/formatElapsedTime';
 import type { StudioInstance } from '../../instance/studioInstance';
-import { StatusIcon } from './StatusIcon';
 
 type CheckState =
   | { step: 'idle' | 'checking' | 'failed' }
@@ -27,7 +27,7 @@ const CheckResult: FunctionComponent<{ result: AnalyticsCheckResult }> = ({
   if (!result.project) {
     return (
       <>
-        <StatusIcon status="warning" />
+        <StatusMark status="warning" />
         <span>{noProject}</span>
       </>
     );
@@ -38,7 +38,7 @@ const CheckResult: FunctionComponent<{ result: AnalyticsCheckResult }> = ({
   if (status !== 'working') {
     return (
       <>
-        <StatusIcon status="error" />
+        <StatusMark status="error" />
         <span>{statuses[status]}</span>
       </>
     );
@@ -46,7 +46,7 @@ const CheckResult: FunctionComponent<{ result: AnalyticsCheckResult }> = ({
 
   return (
     <>
-      <StatusIcon status={lastEventAt ? 'success' : 'warning'} />
+      <StatusMark status={lastEventAt ? 'success' : 'warning'} />
       <span>
         {lastEventAt
           ? received({ time: formatElapsedTime(lastEventAt, locale) })
@@ -107,16 +107,15 @@ export const AnalyticsCheck: FunctionComponent<{
     state.step === 'done' || state.step === 'failed' ? checkAgain : checkButton;
 
   return (
-    <div className="mt-2.5 flex flex-col gap-1.5 border-t border-text/10 pt-2.5">
+    <div className="flex flex-col gap-3 border-t border-text/10 pt-4">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="m-0 text-[10px] font-semibold tracking-wide text-neutral uppercase">
-          {label}
-        </h4>
+        <h3 className="m-0 text-sm font-medium text-text">{label}</h3>
         {account ? (
           <Button
             variant="outline"
             color="text"
             size="sm"
+            roundedSize="full"
             label={buttonLabel.value}
             isLoading={state.step === 'checking'}
             onClick={() => void runCheck()}
@@ -128,6 +127,7 @@ export const AnalyticsCheck: FunctionComponent<{
             variant="outline"
             color="text"
             size="sm"
+            roundedSize="full"
             label={signInButton.value}
             isLoading={status === 'loading'}
             onClick={openSignIn}
@@ -137,13 +137,13 @@ export const AnalyticsCheck: FunctionComponent<{
         )}
       </div>
       {!account && status !== 'loading' && (
-        <p className="m-0 text-xs text-neutral">{signInDescription}</p>
+        <p className="m-0 text-xs text-muted-foreground">{signInDescription}</p>
       )}
-      <output className="flex gap-1.5 text-xs text-neutral empty:hidden">
+      <output className="flex gap-3 text-xs leading-relaxed text-muted-foreground empty:hidden">
         {state.step === 'checking' && checking}
         {state.step === 'failed' && (
           <>
-            <StatusIcon status="error" />
+            <StatusMark status="error" />
             <span>{failed}</span>
           </>
         )}

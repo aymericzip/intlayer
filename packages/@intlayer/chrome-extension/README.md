@@ -19,8 +19,11 @@ i18n/SEO audit through the backend.
 - **Full audit** — streams the backend audit (`GET /api/scan`, SSE, same as
   the [intlayer.org scanner](https://intlayer.org/i18n-seo-scanner)) and
   renders the live score and every check.
-- **Analytics check** — on sites built with Intlayer, tells the signed-in user
-  whether the analytics of the site reach their project in Studio.
+- **Intlayer features** — on sites built with Intlayer, once signed in to Studio:
+  tests the analytics and each link of `intlayer live`, changes the feature
+  flags, previews the arms of the A/B tests and lists the database tables. The
+  features come from the project configuration stored in Studio; the unused ones
+  are listed apart.
 
 ## How it works
 
@@ -45,9 +48,21 @@ i18n/SEO audit through the backend.
   then opens that URL in a server-side browser to see which access key the SDK
   uses, and returns when Studio last stored a page view. The visit itself is
   never counted.
+- The features section calls `GET /api/site-features?url=…`, which returns the
+  projects of the user whose `auth.applicationURL` covers the site, with the
+  features their stored configuration uses.
+- The live content test asks Studio for a check (`/live-check`). The backend
+  sends its id to the connected `intlayer live` servers, and the page reads it
+  back on `/_intlayer/health`. It then opens `/_intlayer/events` from the page:
+  when the stream does not open, `/_intlayer/state` tells a buffering proxy from
+  a missing live server.
+- Flags are read with a write token, bound to the user and the project for one
+  hour. A change sends it back along with the session, so another site cannot
+  forge the request.
+- An arm is previewed with `?intlayer_force=flag:value`, in the current tab only.
 - **Studio instance**, in the account menu, connects the panel to a self-hosted
   Studio: enter its `STUDIO_URL` and `BACKEND_URL`. The browser asks for access
-  to the API host. The account and the analytics check then use that instance;
+  to the API host. The account and the Intlayer features then use that instance;
   the full audit keeps using `back.intlayer.org`.
 
 ## Development

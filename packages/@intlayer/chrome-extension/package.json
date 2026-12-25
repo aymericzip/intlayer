@@ -49,6 +49,9 @@
     "zip:source": "git -C ../../.. archive --format=zip -o packages/@intlayer/chrome-extension/intlayer-extension-source.zip HEAD"
   },
   "dependencies": {
+    "@intlayer/api": "workspace:*",
+    "@intlayer/backend-contract": "workspace:*",
+    "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/design-system": "workspace:*",
     "@intlayer/engine": "workspace:*",

@@ -2139,6 +2139,9 @@
       "name": "@intlayer/chrome-extension",
       "version": "10.0.0-canary.1",
       "dependencies": {
+        "@intlayer/api": "workspace:*",
+        "@intlayer/backend-contract": "workspace:*",
+        "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
         "@intlayer/design-system": "workspace:*",
         "@intlayer/engine": "workspace:*",

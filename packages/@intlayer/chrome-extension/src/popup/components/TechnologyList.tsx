@@ -1,6 +1,6 @@
-import { cn } from '@intlayer/design-system/utils';
+import { TechnologyMark } from '@intlayer/design-system/scan-report';
 import type { TechnologyCategory } from '@intlayer/engine/scan/detection';
-import type { ComponentChildren, FunctionComponent } from 'preact';
+import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import type { DetectedTechnology } from '../../detector/types';
 import { DetailsPopover } from './DetailsPopover';
@@ -14,16 +14,9 @@ const CATEGORY_ORDER: readonly TechnologyCategory[] = [
   'cms',
 ];
 
-/** Categories always listed, with an explicit "none detected" row. */
-const ALWAYS_LISTED_CATEGORIES = new Set<TechnologyCategory>([
-  'i18n-library',
-  'tms',
-]);
-
 /**
- * Detected technologies grouped by category. The i18n library and the TMS are
- * always listed (with a "none detected" row); each technology opens a popover
- * with its version and the signal it was detected from.
+ * Detected technologies, by category. Each one shows its version and the signal
+ * it was detected from in a popover. A missing i18n library or TMS is told.
  */
 export const TechnologyList: FunctionComponent<{
   technologies: DetectedTechnology[];
@@ -31,93 +24,73 @@ export const TechnologyList: FunctionComponent<{
   const { categories, noI18nLibrary, noTms, versionLabel, evidenceLabel } =
     useIntlayer('technology-list');
 
-  const noneDetectedLabels: Partial<
-    Record<TechnologyCategory, ComponentChildren>
-  > = { 'i18n-library': noI18nLibrary, tms: noTms };
-
   const getCategoryLabel = (category: TechnologyCategory) =>
     category in categories
       ? categories[category as keyof typeof categories]
       : category;
 
+  const hasCategory = (category: TechnologyCategory): boolean =>
+    technologies.some((technology) => technology.category === category);
+
+  const sortedTechnologies = CATEGORY_ORDER.flatMap((category) =>
+    technologies.filter((technology) => technology.category === category)
+  );
+
   return (
-    <div className="flex flex-col gap-2.5">
-      {CATEGORY_ORDER.map((category) => {
-        const categoryTechnologies = technologies.filter(
-          (technology) => technology.category === category
-        );
-
-        if (
-          categoryTechnologies.length === 0 &&
-          !ALWAYS_LISTED_CATEGORIES.has(category)
-        ) {
-          return null;
-        }
-
-        const isTranslationStack = ALWAYS_LISTED_CATEGORIES.has(category);
-
-        return (
-          <div key={category}>
-            <h4 className="mt-0 mb-1 text-[10px] font-semibold tracking-wide text-neutral uppercase">
-              {getCategoryLabel(category)}
-            </h4>
-
-            {categoryTechnologies.length === 0 ? (
-              <p className="m-0 text-xs text-neutral">
-                {noneDetectedLabels[category]}
-              </p>
-            ) : (
-              <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                {categoryTechnologies.map((technology) => (
-                  <li key={technology.id}>
-                    <DetailsPopover
-                      identifier={`technology-${technology.id}`}
-                      trigger={
-                        <div className="flex cursor-help items-center gap-1.5 rounded-md px-1 hover:bg-text/5">
-                          <span
-                            className={cn(
-                              'font-semibold',
-                              isTranslationStack ? 'text-text' : 'text-text/80'
-                            )}
-                          >
-                            {technology.name}
-                          </span>
-                          {technology.version && (
-                            <span className="text-xs text-neutral">
-                              {technology.version}
-                            </span>
+    <div className="flex flex-col gap-3">
+      {sortedTechnologies.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          {sortedTechnologies.map(
+            ({ id, name, version, category, evidence }) => (
+              <li key={id}>
+                <DetailsPopover
+                  identifier={`technology-${id}`}
+                  trigger={
+                    <span className="flex items-center gap-3 py-1">
+                      <TechnologyMark id={id} name={name} size="sm" />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate font-medium text-text">
+                          {name}
+                        </span>
+                        <span className="flex gap-2 truncate text-xs text-muted-foreground">
+                          {getCategoryLabel(category)}
+                          {version && (
+                            <bdi dir="ltr" className="font-mono">
+                              {version}
+                            </bdi>
                           )}
-                        </div>
-                      }
-                    >
-                      <p className="m-0 font-semibold">
-                        {technology.name}
-                        <span className="ms-1.5 font-normal text-neutral">
-                          {getCategoryLabel(technology.category)}
                         </span>
-                      </p>
-                      {technology.version && (
-                        <p className="m-0">
-                          <span className="text-neutral">{versionLabel}: </span>
-                          <code className="font-mono">
-                            {technology.version}
-                          </code>
-                        </p>
-                      )}
-                      <p className="m-0">
-                        <span className="text-neutral">{evidenceLabel}: </span>
-                        <span className="font-mono text-[11px] break-all">
-                          {technology.evidence}
-                        </span>
-                      </p>
-                    </DetailsPopover>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
-      })}
+                      </span>
+                    </span>
+                  }
+                >
+                  <p className="m-0 font-medium text-text">{name}</p>
+                  {version && (
+                    <p className="m-0 text-muted-foreground">
+                      {versionLabel}{' '}
+                      <bdi dir="ltr" className="font-mono text-text">
+                        {version}
+                      </bdi>
+                    </p>
+                  )}
+                  <p className="m-0 text-muted-foreground">
+                    {evidenceLabel}{' '}
+                    <bdi dir="ltr" className="font-mono break-all text-text">
+                      {evidence}
+                    </bdi>
+                  </p>
+                </DetailsPopover>
+              </li>
+            )
+          )}
+        </ul>
+      )}
+      {!hasCategory('i18n-library') && (
+        <p className="m-0 text-xs text-muted-foreground">{noI18nLibrary}</p>
+      )}
+      {!hasCategory('tms') && (
+        <p className="m-0 text-xs text-muted-foreground">{noTms}</p>
+      )}
     </div>
   );
 };

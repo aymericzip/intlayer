@@ -1,21 +1,19 @@
+import { StatusMark } from '@intlayer/design-system/scan-report';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import type { PageDetectionResult } from '../../detector/types';
-import { StatusIcon } from './StatusIcon';
 
 const TagRow: FunctionComponent<{
   label: ComponentChildren;
   isValid: boolean;
-  value?: ComponentChildren;
+  value: ComponentChildren;
 }> = ({ label, isValid, value }) => (
-  <li className="flex items-baseline gap-2">
-    <StatusIcon status={isValid ? 'success' : 'error'} />
-    <span className="font-medium">{label}</span>
-    {value !== undefined && (
-      <span className="ms-auto max-w-[55%] truncate text-xs text-neutral">
-        {value}
-      </span>
-    )}
+  <li className="flex min-w-0 items-center gap-3">
+    <StatusMark status={isValid ? 'success' : 'error'} />
+    <bdi className="shrink-0 text-text">{label}</bdi>
+    <span className="ms-auto truncate text-xs text-muted-foreground">
+      <bdi>{value}</bdi>
+    </span>
   </li>
 );
 
@@ -27,7 +25,7 @@ export const I18nTagsSection: FunctionComponent<{
     useIntlayer('i18n-tags-section');
 
   return (
-    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
       <TagRow
         label="html lang"
         isValid={Boolean(detection.htmlLang)}

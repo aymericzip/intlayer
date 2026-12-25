@@ -6,25 +6,37 @@ import {
 import type { Modes } from '@intlayer/design-system/theme-switcher-drop-down';
 import { MoonIcon, SunIcon } from 'lucide-react';
 import type { FunctionComponent } from 'preact';
+import { useIntlayer } from 'preact-intlayer';
 
-const themeChoices = [
-  {
-    content: (
-      <SunIcon size={13} data-mode="light" aria-label="Switch to light mode" />
-    ),
-    value: 'light',
-  },
-  {
-    content: (
-      <MoonIcon size={13} data-mode="dark" aria-label="Switch to dark mode" />
-    ),
-    value: 'dark',
-  },
-] as SwitchSelectorChoices<Modes>;
-
-/** Light / dark toggle, mirroring the dashboard's `SwitchThemeSwitcher`. */
+/** Light / dark toggle, same as the one of Intlayer Studio. */
 export const SwitchThemeSwitcher: FunctionComponent = () => {
+  const { switchToLightMode, switchToDarkMode } = useIntlayer(
+    'switch-theme-switcher'
+  );
   const { resolvedTheme, setTheme } = useTheme();
+
+  const themeChoices = [
+    {
+      content: (
+        <SunIcon
+          size={13}
+          data-mode="light"
+          aria-label={switchToLightMode.value}
+        />
+      ),
+      value: 'light',
+    },
+    {
+      content: (
+        <MoonIcon
+          size={13}
+          data-mode="dark"
+          aria-label={switchToDarkMode.value}
+        />
+      ),
+      value: 'dark',
+    },
+  ] as SwitchSelectorChoices<Modes>;
 
   return (
     <SwitchSelector

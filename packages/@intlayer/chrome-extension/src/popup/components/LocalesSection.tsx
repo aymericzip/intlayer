@@ -1,5 +1,8 @@
-import type { FunctionComponent } from 'preact';
+import { Button } from '@intlayer/design-system/button';
+import { getLocalizedPages } from '@intlayer/engine/scan/detection';
+import type { ComponentChildren, FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
+import { useMemo } from 'preact/hooks';
 import type {
   PageDetectionResult,
   RoutingDetection,
@@ -22,68 +25,117 @@ const getUrlLocaleMarker = ({
   return null;
 };
 
-/** Locales discovered on the page + locale cookies/storage entries. */
+const Code: FunctionComponent = ({ children }) => (
+  <code
+    dir="ltr"
+    className="rounded-md bg-text/6 px-1.5 py-0.5 font-mono text-[11px] wrap-anywhere text-text"
+  >
+    {children}
+  </code>
+);
+
+const Fact: FunctionComponent<{
+  label: ComponentChildren;
+  title?: string;
+}> = ({ label, title, children }) => (
+  <div className="flex flex-col gap-1.5" title={title}>
+    <dt className="text-xs text-muted-foreground">{label}</dt>
+    <dd className="m-0 flex flex-wrap items-center gap-1.5 text-text">
+      {children}
+    </dd>
+  </div>
+);
+
+/**
+ * Locales found on the page, each one opening its version of the page when
+ * there is one, then how the site routes and stores the locale.
+ */
 export const LocalesSection: FunctionComponent<{
   detection: PageDetectionResult;
-}> = ({ detection }) => {
-  const { empty, urlLocalePrefix } = useIntlayer('locales-section');
-  const hasLocales = detection.detectedLocales.length > 0;
-  const hasStorage = detection.localeStorageEntries.length > 0;
-  const { routing } = detection;
-  const urlLocaleMarker = getUrlLocaleMarker(routing);
+  onNavigate: (url: string) => void;
+}> = ({ detection, onNavigate }) => {
+  const { empty, noLocalizedPages, goTo } = useIntlayer('locales-section');
+  const { routingTitle, defaultLocale, strategies } =
+    useIntlayer('site-stack-section');
+  const { detectedLocales, hreflangs, localeStorageEntries, routing, url } =
+    detection;
 
-  if (!hasLocales && !hasStorage && routing.strategy === 'unknown') {
-    return <p className="m-0 text-neutral">{empty}</p>;
+  const localizedPages = useMemo(
+    () => getLocalizedPages(hreflangs, url),
+    [hreflangs, url]
+  );
+  const localesWithoutPage = detectedLocales.filter(
+    (locale) =>
+      !localizedPages.some(
+        ({ hreflang }) => hreflang.toLowerCase() === locale.toLowerCase()
+      )
+  );
+  const isRoutingDetected = routing.strategy !== 'unknown';
+  const urlLocaleMarker = getUrlLocaleMarker(routing);
+  const hasLocales = localizedPages.length + localesWithoutPage.length > 0;
+
+  if (!hasLocales && !isRoutingDetected && localeStorageEntries.length === 0) {
+    return <p className="m-0 text-muted-foreground">{empty}</p>;
   }
 
   return (
-    <div>
+    <>
       {hasLocales && (
-        <div className="mb-1.5 flex flex-wrap gap-1.5">
-          {detection.detectedLocales.map((locale) => (
-            <span
+        <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+          {localizedPages.map(({ hreflang, url: pageUrl, isCurrent }) => (
+            <li key={pageUrl}>
+              <Button
+                label={`${goTo.value} ${pageUrl}`}
+                title={pageUrl}
+                variant={isCurrent ? 'default' : 'fade'}
+                color="text"
+                size="sm"
+                roundedSize="full"
+                aria-current={isCurrent ? 'page' : undefined}
+                onClick={() => {
+                  if (!isCurrent) onNavigate(pageUrl);
+                }}
+              >
+                {hreflang}
+              </Button>
+            </li>
+          ))}
+          {localesWithoutPage.map((locale) => (
+            <li
               key={locale}
-              className="rounded-full bg-text/10 px-2 py-0.5 text-xs font-semibold"
+              className="flex min-h-7 items-center rounded-full bg-text/6 px-3 text-xs text-muted-foreground"
             >
               {locale}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-      {routing.strategy !== 'unknown' && (
-        <div
-          className="mt-1 text-xs wrap-anywhere text-neutral"
-          title={routing.evidence}
-        >
-          {urlLocaleMarker && (
-            <>
-              {urlLocalePrefix}{' '}
-              <code className="font-mono text-[11px]">
-                {urlLocaleMarker}
-              </code>{' '}
-            </>
-          )}
-          <code className="font-mono text-[11px]">
-            routing: {routing.strategy}
-          </code>
-          {routing.defaultLocale && (
-            <code className="font-mono text-[11px]">
-              {' '}
-              (default: {routing.defaultLocale})
-            </code>
-          )}
-        </div>
+      {localizedPages.length === 0 && (
+        <p className="m-0 text-xs text-muted-foreground">{noLocalizedPages}</p>
       )}
-      {detection.localeStorageEntries.map((entry) => (
-        <div
-          key={`${entry.source}-${entry.name}`}
-          className="mt-1 text-xs wrap-anywhere text-neutral"
-        >
-          {entry.source}:{' '}
-          <code className="font-mono text-[11px]">{entry.name}</code> ={' '}
-          <code className="font-mono text-[11px]">{entry.value}</code>
-        </div>
-      ))}
-    </div>
+
+      {(isRoutingDetected || localeStorageEntries.length > 0) && (
+        <dl className="m-0 flex flex-col gap-4">
+          {isRoutingDetected && (
+            <Fact label={routingTitle} title={routing.evidence}>
+              <span>{strategies[routing.strategy]}</span>
+              {urlLocaleMarker && <Code>{urlLocaleMarker}</Code>}
+            </Fact>
+          )}
+          {isRoutingDetected && routing.defaultLocale && (
+            <Fact label={defaultLocale}>
+              <Code>{routing.defaultLocale}</Code>
+            </Fact>
+          )}
+          {localeStorageEntries.map(({ source, name, value }) => (
+            <Fact key={`${source}-${name}`} label={source}>
+              <Code>
+                {name}={value}
+              </Code>
+            </Fact>
+          ))}
+        </dl>
+      )}
+    </>
   );
 };

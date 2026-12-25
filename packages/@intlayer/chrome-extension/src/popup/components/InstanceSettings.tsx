@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { Input } from '@intlayer/design-system/input';
 import type { FunctionComponent, TargetedSubmitEvent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import { useState } from 'preact/hooks';
@@ -10,9 +11,6 @@ import {
   normalizeInstanceUrl,
   type StudioInstance,
 } from '../../instance/studioInstance';
-
-const INPUT_CLASS_NAME =
-  'w-full rounded-lg border border-text/15 bg-transparent px-2 py-1 text-xs focus-visible:outline-2';
 
 /** Connects the panel to a self-hosted Studio, or back to the hosted one. */
 export const InstanceSettings: FunctionComponent<{
@@ -59,8 +57,8 @@ export const InstanceSettings: FunctionComponent<{
   };
 
   return (
-    <details className="border-t border-text/10 pt-2">
-      <summary className="cursor-pointer text-xs text-neutral">
+    <details className="border-t border-text/10 pt-3">
+      <summary className="cursor-pointer text-xs text-muted-foreground">
         {title}
         {': '}
         <span dir="ltr">
@@ -68,14 +66,14 @@ export const InstanceSettings: FunctionComponent<{
         </span>
       </summary>
       <form
-        className="mt-2 flex flex-col gap-2"
+        className="mt-3 flex flex-col gap-3"
         noValidate
         onSubmit={(event) => void handleSubmit(event)}
       >
-        <label className="flex flex-col gap-1 text-xs">
+        <label className="flex flex-col gap-1.5 text-xs">
           {studioUrl}
-          <input
-            className={INPUT_CLASS_NAME}
+          <Input
+            size="sm"
             type="url"
             name="studioUrl"
             dir="ltr"
@@ -83,10 +81,10 @@ export const InstanceSettings: FunctionComponent<{
             defaultValue={isCloud ? '' : instance.studioUrl}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs">
+        <label className="flex flex-col gap-1.5 text-xs">
           {backendUrl}
-          <input
-            className={INPUT_CLASS_NAME}
+          <Input
+            size="sm"
             type="url"
             name="backendUrl"
             dir="ltr"
@@ -102,19 +100,23 @@ export const InstanceSettings: FunctionComponent<{
         <Button
           type="submit"
           size="sm"
+          color="text"
+          roundedSize="full"
           label={connect.value}
           isLoading={isConnecting}
         >
           {connect}
         </Button>
         {!isCloud && (
-          <button
-            type="button"
-            className="cursor-pointer text-start text-xs underline"
+          <Button
+            label={useCloud.value}
+            variant="link"
+            color="text"
+            size="sm"
             onClick={() => onInstanceChange(CLOUD_INSTANCE)}
           >
             {useCloud}
-          </button>
+          </Button>
         )}
       </form>
     </details>

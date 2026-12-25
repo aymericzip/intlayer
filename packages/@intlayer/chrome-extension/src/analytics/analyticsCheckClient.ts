@@ -82,7 +82,7 @@ export const checkPageAnalytics = async ({
 
   for (const project of projects.slice(0, MAX_CHECKED_PROJECTS)) {
     const check = await getAnalyticsData<AnalyticsSetupCheck>(
-      `${setupCheckUrl}?${new URLSearchParams({ projectId: project.id })}`,
+      `${setupCheckUrl}?${new URLSearchParams({ projectId: project.id, url: origin })}`,
       signal
     );
 

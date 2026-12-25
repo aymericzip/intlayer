@@ -1,4 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
+import {
+  ScanErrorMessage,
+  ScoreSquares,
+  StatusMark,
+} from '@intlayer/design-system/scan-report';
 import { splitCheckDetails } from '@intlayer/engine/scan/detection';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
@@ -13,8 +18,6 @@ import {
 import type { MergedAuditData } from '../../scan/types';
 import type { AuditScan } from '../useAuditScan';
 import { DetailsPopover } from './DetailsPopover';
-import { ScoreRing } from './ScoreRing';
-import { StatusIcon } from './StatusIcon';
 
 const sectionOrder = ['page', 'domain', 'robots', 'sitemap'] as const;
 
@@ -27,7 +30,10 @@ const CheckDetails: FunctionComponent<{ details: unknown }> = ({ details }) => {
 
   if (!message && links.length === 0 && items.length === 0) {
     return (
-      <pre className="m-0 font-mono text-[11px] break-all whitespace-pre-wrap">
+      <pre
+        dir="ltr"
+        className="m-0 font-mono text-[11px] break-all whitespace-pre-wrap"
+      >
         {JSON.stringify(details, null, 2)}
       </pre>
     );
@@ -35,9 +41,12 @@ const CheckDetails: FunctionComponent<{ details: unknown }> = ({ details }) => {
 
   return (
     <>
-      {message && <p className="m-0 font-semibold">{message}</p>}
+      {message && <p className="m-0 font-medium text-text">{message}</p>}
       {links.length > 0 && (
-        <pre className="m-0 rounded-lg bg-text/5 p-2 font-mono text-[11px] break-all whitespace-pre-wrap">
+        <pre
+          dir="ltr"
+          className="m-0 rounded-lg bg-text/5 p-3 font-mono text-[11px] break-all whitespace-pre-wrap"
+        >
           {links.join('\n')}
         </pre>
       )}
@@ -79,8 +88,8 @@ const groupCheckTypes = (mergedData: MergedAuditData) => {
 };
 
 /**
- * Backend audit results: run button, live progress, score ring and the
- * streamed checks grouped by section.
+ * Backend audit results: run button, live progress, score and the streamed
+ * checks grouped by section.
  */
 export const AuditSection: FunctionComponent<{
   scan: AuditScan;
@@ -91,6 +100,7 @@ export const AuditSection: FunctionComponent<{
     runAgain,
     cancel,
     scoreTitle,
+    scoreLabel,
     localesDiscovered,
     sectionTitles,
     checkLabels,
@@ -110,11 +120,85 @@ export const AuditSection: FunctionComponent<{
 
   const runButtonLabel = hasResults ? runAgain : runAudit;
 
+  const displayedValue = scan.isScanning ? scan.progress : scan.score;
+
   return (
-    <div>
-      {!scan.isScanning && (
+    <div className="flex flex-col gap-6">
+      {(scan.isScanning || hasResults) && (
+        <div className="flex items-center gap-5">
+          <ScoreSquares
+            value={displayedValue}
+            isGrowing={scan.isScanning}
+            className="w-24 shrink-0 gap-0.5"
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <p
+              dir="ltr"
+              className="m-0 flex items-baseline gap-1 rtl:justify-end"
+            >
+              <span
+                aria-hidden
+                className="text-5xl leading-none font-medium tracking-tight text-text tabular-nums"
+              >
+                {displayedValue}
+              </span>
+              <span aria-hidden className="text-sm text-muted-foreground">
+                {scan.isScanning ? '%' : '/100'}
+              </span>
+              {!scan.isScanning && (
+                <span className="sr-only">
+                  {scoreLabel({ score: scan.score })}
+                </span>
+              )}
+            </p>
+            <div
+              aria-live="polite"
+              className="flex flex-col gap-0.5 text-xs text-muted-foreground"
+            >
+              {scan.isScanning ? (
+                <bdi>{scan.stepMessage}</bdi>
+              ) : (
+                <>
+                  <span>{scoreTitle}</span>
+                  {discoveredLocaleCount > 0 && (
+                    <span>
+                      {localesDiscovered({ count: discoveredLocaleCount })}
+                    </span>
+                  )}
+                  {scan.cachedAt && (
+                    <span>{formatElapsedTime(scan.cachedAt, locale)}</span>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {scan.error && (
+        <ScanErrorMessage
+          error={{ origin: 'request', message: scan.error }}
+          className="m-0 text-start"
+        />
+      )}
+
+      {scan.isScanning ? (
+        <Button
+          label={cancel.value}
+          variant="outline"
+          color="text"
+          roundedSize="full"
+          isFullWidth
+          onClick={scan.cancelScan}
+        >
+          {cancel}
+        </Button>
+      ) : (
         <Button
           label={runButtonLabel.value}
+          variant={hasResults ? 'outline' : 'default'}
+          color="text"
+          roundedSize="full"
           isFullWidth
           disabled={!tabUrl}
           // "Run again" bypasses the one-hour backend cache.
@@ -126,107 +210,57 @@ export const AuditSection: FunctionComponent<{
         </Button>
       )}
 
-      {scan.isScanning && (
-        <div className="flex flex-col gap-1.5">
-          <div className="h-1.5 overflow-hidden rounded-full bg-text/10">
-            <div
-              className="h-full rounded-full bg-text transition-[width] duration-300"
-              style={{ width: `${scan.progress}%` }}
-            />
+      {sectionOrder.map((section) => {
+        const checkTypes = groups[section];
+
+        if (!checkTypes || checkTypes.length === 0) return null;
+
+        return (
+          <div key={section} className="flex flex-col gap-2">
+            <h3 className="m-0 text-sm font-medium text-text">
+              {sectionTitles[section]}
+            </h3>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {checkTypes.map((type) => {
+                const check = scan.mergedData[type];
+                const [issueLine] = getCheckIssueLines(check);
+                const details = getCheckDetails(check);
+
+                const row = (
+                  <span className="flex items-start gap-3 py-1.5">
+                    <StatusMark status={check?.status} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-text">
+                        {getCheckLabel(type)}
+                      </span>
+                      {issueLine && (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          <bdi>{issueLine}</bdi>
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                );
+
+                return (
+                  <li key={type}>
+                    {details === undefined ? (
+                      row
+                    ) : (
+                      <DetailsPopover
+                        identifier={`audit-check-${type.replace(/[^\w-]/g, '-')}`}
+                        trigger={row}
+                      >
+                        <CheckDetails details={details} />
+                      </DetailsPopover>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-xs text-neutral">
-              {scan.stepMessage}
-            </span>
-            <Button
-              label={cancel.value}
-              variant="link"
-              color="neutral"
-              size="sm"
-              onClick={scan.cancelScan}
-            >
-              {cancel}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {scan.error && <p className="mt-2 mb-0 text-error">{scan.error}</p>}
-
-      {hasResults && (
-        <div className="mt-3 flex flex-col gap-2.5">
-          <div className="flex items-center gap-3">
-            <ScoreRing score={scan.score} />
-            <div>
-              <div className="font-semibold">{scoreTitle}</div>
-              {discoveredLocaleCount > 0 && (
-                <div className="text-xs text-neutral">
-                  {localesDiscovered({ count: discoveredLocaleCount })}
-                </div>
-              )}
-              {scan.cachedAt && (
-                <div className="text-xs text-neutral">
-                  🕘 {formatElapsedTime(scan.cachedAt, locale)}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {sectionOrder.map((section) => {
-            const checkTypes = groups[section];
-
-            if (!checkTypes || checkTypes.length === 0) return null;
-
-            return (
-              <div key={section}>
-                <h3 className="mt-0 mb-1.5 text-xs font-semibold text-neutral">
-                  {sectionTitles[section]}
-                </h3>
-                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                  {checkTypes.map((type) => {
-                    const check = scan.mergedData[type];
-                    const issueLines = getCheckIssueLines(check);
-                    const details = getCheckDetails(check);
-
-                    const row = (
-                      <div className="flex items-baseline gap-2">
-                        <StatusIcon status={check?.status} />
-                        <div className="min-w-0">
-                          <span>{getCheckLabel(type)}</span>
-                          {issueLines[0] && (
-                            <span className="block truncate text-xs text-neutral">
-                              {issueLines[0]}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-
-                    return (
-                      <li key={type}>
-                        {details === undefined ? (
-                          row
-                        ) : (
-                          <DetailsPopover
-                            identifier={`audit-check-${type.replace(/[^\w-]/g, '-')}`}
-                            trigger={
-                              <div className="cursor-help rounded-md hover:bg-text/5">
-                                {row}
-                              </div>
-                            }
-                          >
-                            <CheckDetails details={details} />
-                          </DetailsPopover>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      )}
+        );
+      })}
     </div>
   );
 };

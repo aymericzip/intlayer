@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'preact/hooks';
 import {
   type AuditScanState,
   applyAuditEvent,
+  completeAuditScan,
   initialAuditScanState,
 } from '../scan/auditScanState';
 import { scanUrl } from '../scan/scanClient';
@@ -73,11 +74,7 @@ export const useAuditScan = (): AuditScan => {
           onMessage: (event) => commit(applyAuditEvent(scanState, event)),
         });
 
-        commit({
-          ...scanState,
-          isScanning: false,
-          isDone: scanState.error === null,
-        });
+        commit(completeAuditScan(scanState));
       } catch (scanError) {
         if ((scanError as Error).name === 'AbortError') {
           return { ...scanState, isScanning: false };
