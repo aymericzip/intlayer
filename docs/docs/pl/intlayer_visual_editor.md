@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Edytor wizualny Intlayer: edycja treści w kontekście"
 description: Odkryj, jak korzystać z Intlayer Editor do zarządzania swoją wielojęzyczną stroną internetową. Postępuj zgodnie z krokami w tej dokumentacji online, aby skonfigurować swój projekt w kilka minut.
@@ -46,11 +46,13 @@ Intlayer Visual Editor to narzędzie, które otacza Twoją stronę internetową,
 
 Pakiet `intlayer-editor` jest oparty na Intlayer i jest dostępny dla aplikacji JavaScript, takich jak React (Create React App), Vite + React oraz Next.js.
 
-## Edytor wizualny a CMS
+## Edytor wizualny a Studio
 
 Intlayer Visual Editor to narzędzie, które pozwala zarządzać zawartością w edytorze wizualnym dla lokalnych słowników. Po dokonaniu zmiany zawartość zostanie zastąpiona w bazie kodu. Oznacza to, że aplikacja zostanie przebudowana, a strona przeładowana, aby wyświetlić nową zawartość.
 
-W przeciwieństwie do tego, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) to narzędzie, które pozwala zarządzać zawartością w edytorze wizualnym dla zdalnych słowników. Po dokonaniu zmiany zawartość **nie** wpłynie na bazę kodu. Strona internetowa automatycznie wyświetli zmienioną zawartość.
+Z kolei [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) zarządza zdalnymi słownikami w edytorze wizualnym. Zmiany **nie** dotykają bazy kodu, a przy włączonym [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) strona wyświetla je automatycznie.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
@@ -80,11 +82,11 @@ Aby zintegrować z Vite + React, zapoznaj się z [przewodnikiem konfiguracji](ht
 
 Edytor wizualny w aplikacji obejmuje dwie rzeczy:
 
-- Aplikację frontendową, która wyświetli Twoją stronę internetową w iframe. Jeśli Twoja strona korzysta z Intlayer, edytor wizualny automatycznie wykryje Twoją zawartość i pozwoli Ci z nią interagować. Po dokonaniu modyfikacji będziesz mógł pobrać swoje zmiany.
+- Aplikację frontendową, która wyświetli Twoją stronę internetową w iframe. Jeśli Twoja strona korzysta z Intlayer, edytor wizualny automatycznie wykryje Twoją zawartość i pozwoli Ci z nią interagować. Po dokonaniu modyfikacji kliknij **Zapisz do pliku**.
 
-- Po kliknięciu przycisku pobierania, edytor wizualny wyśle żądanie do serwera, aby zastąpić pliki deklaracji zawartości nową zawartością (w miejscach, gdzie te pliki są zadeklarowane w Twoim projekcie).
+- Następnie edytor prosi swój serwer o zapisanie nowej zawartości w plikach deklaracji zawartości, niezależnie od tego, gdzie są zadeklarowane w Twoim projekcie.
 
-> Zauważ, że Intlayer Editor zapisze Twoje pliki deklaracji zawartości jako JSON, jeśli rozszerzenie pliku to `.json`. Jeśli rozszerzenie pliku to `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, zapisze plik jako plik JavaScript, używając transformera babel.
+> Pliki z rozszerzeniem `.json` są zapisywane jako JSON. Pliki `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` i `.cjs` są zapisywane jako JavaScript za pomocą transformera babel.
 
 ## Instalacja
 
@@ -139,16 +141,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Opcjonalne
-     * Domyślnie `true`. Jeśli `false`, edytor jest nieaktywny i nie można uzyskać do niego dostępu.
+     * Domyślnie `false`. Jeśli `false`, edytor jest nieaktywny i nie można uzyskać do niego dostępu.
      * Może być używane do wyłączenia edytora w określonych środowiskach ze względów bezpieczeństwa, takich jak produkcja.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Opcjonalne
      * Domyślnie `8000`.
      * Port serwera edytora.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Opcjonalne
      * Domyślnie "http://localhost:8000"
@@ -191,7 +193,7 @@ export default config;
 
    ![Najazd kursorem na zawartość](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. Jeśli Twoja zawartość jest obrysowana, możesz przytrzymać ją dłużej, aby wyświetlić panel edycji.
+3. Kliknij obrysowaną zawartość, aby otworzyć panel edycji. Kliknięcie linku lub przycisku zachowuje zwykłe działanie: zamiast tego przytrzymaj go dłużej lub użyj ⌘ / Ctrl + kliknięcie.
 
 ## Konfiguracja środowiska
 
@@ -235,17 +237,17 @@ Jeśli napotkasz jakiekolwiek problemy z edytorem wizualnym, sprawdź następuj�
 
 - Konfiguracja [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#editor-configuration) jest poprawnie ustawiona w Twoim pliku konfiguracyjnym Intlayer.
   - Wymagane pola:
-- URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji (`auth.applicationURL`).
+    - URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji (`auth.applicationURL`).
 
-- Edytor wizualny używa iframe do wyświetlania Twojej strony internetowej. Upewnij się, że Polityka Bezpieczeństwa Treści (CSP) Twojej strony pozwala na adres URL Studio jako `frame-ancestors` (domyślnie `http://localhost:8000`). Sprawdź konsolę edytora pod kątem błędów.
+- Edytor wizualny używa iframe do wyświetlania Twojej strony internetowej. Upewnij się, że Polityka Bezpieczeństwa Treści (CSP) Twojej strony pozwala na adres URL edytora w `frame-ancestors` (domyślnie `http://localhost:8000`). Sprawdź konsolę edytora pod kątem błędów.
 
 ## Często Zadawane Pytania
 
 <FAQ>
 
-<Question title="Jaka jest różnica między edytorem wizualnym a CMS?">
+<Question title="Jaka jest różnica między edytorem wizualnym a Studio?">
 
-Edytor wizualny edytuje lokalne słowniki i zapisuje zmiany z powrotem w Twoim codebase, więc przechodzą one przez standardowy proces review i wdrożenia. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) edytuje zdalne słowniki, które zmieniają się na działającej stronie bez wdrożenia. Edytor sprawdza się przy treściach zarządzanych przez programistów; Studio przy treściach zarządzanych przez zespół marketingu.
+Edytor wizualny edytuje lokalne słowniki i zapisuje zmiany z powrotem w Twoim codebase, więc przechodzą one przez standardowy proces review i wdrożenia. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) edytuje zdalne słowniki, które przy włączonym Live Content zmieniają się na działającej stronie bez wdrożenia. Edytor sprawdza się przy treściach zarządzanych przez programistów; Studio przy treściach zarządzanych przez zespół marketingu.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 

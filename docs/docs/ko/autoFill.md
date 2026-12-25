@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: 누락된 콘텐츠를 자동 번역"
 description: "Intlayer의 auto fill로 소스 로케일에서 누락된 번역을 생성하고 올바른 콘텐츠 파일에 기록합니다."
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`dictionary.fill`을 콘텐츠 규칙의 `fill`로 대체. 메시지 파일(next-intl, i18next…)도 채워집니다"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "`autoFill`을 `fill`로 이름 변경하고 동작 업데이트"
   - version: 6.0.0
     date: 2025-09-20
     changes: "전역 구성 추가. `{{fileName}}` 변수 추가"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # 콘텐츠 선언 파일 번역 채우기
 
-**CI에서 콘텐츠 선언 파일 자동 채우기**는 개발 워크플로우를 가속화하는 방법입니다.
+CI에서 콘텐츠 선언 파일을 자동으로 채워 개발 속도를 높이세요.
+
+![npx intlayer fill 명령어가 제목을 영어, 프랑스어, 스페인어로 번역하는 모습](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## 동작 이해하기
 
-`fill` 명령은 두 가지 모드를 포함합니다:
+`fill` 명령에는 `--mode`로 지정하는 두 가지 모드가 있습니다:
 
-- **Complete**: 각 로케일에 대해 누락된 모든 콘텐츠를 자동으로 채우고 현재 파일을 편집하거나, 지정된 경우 다른 파일을 편집합니다. 즉, complete 모드는 이미 번역된 경우 기존 콘텐츠의 번역을 건너뜁니다.
-- **Review**: 각 로케일에 대해 **모든** 콘텐츠를 자동으로 채우고 특정 파일에 대해 생성하거나, 지정된 경우 다른 파일을 생성합니다.
+- **Complete** (기본값): 각 로케일에서 누락된 콘텐츠만 현재 파일 또는 지정한 파일에 채웁니다. 기존 번역은 건너뜁니다.
+- **Review**: 각 로케일의 **모든** 콘텐츠를 현재 파일 또는 지정한 파일에 채웁니다.
 
-`fill` 명령은 모든 로케일 콘텐츠 선언 파일을 처리합니다. 즉, Studio의 원격 콘텐츠는 처리하지 않습니다. Studio는 자체 번역 관리를 포함합니다.
+`fill` 명령은 로컬 콘텐츠 선언 파일을 처리합니다. 번역을 자체적으로 관리하는 Studio의 원격 콘텐츠는 처리하지 않습니다.
 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 읽는 메시지 파일(next-intl, i18next, vue-i18n, react-intl, Lingui…)도 각자의 형식으로 채워집니다.
 
-새로 생성된 파일에는 사전 메타데이터로 `filled` 지시사항이 포함됩니다. 이 지시사항은 Intlayer가 파일이 자동으로 채워졌는지 여부를 알고, 존재하는 경우 이 파일을 다시 번역하지 않도록 건너뛰는 데 사용됩니다.
+콘텐츠 선언 옆에 생성된 파일은 사전 메타데이터에 `filled`를 가집니다. Intlayer는 이런 파일을 다시 번역하지 않습니다.
 
-Intlayer는 자동 채우기를 위해 다음 지시사항도 고려합니다:
+Intlayer는 다음 순서로 자동 채우기 지시사항을 읽습니다:
 
 - `.content.{ts|js|json}` → `fill` 지시사항
 - 설정 파일 `intlayer.config.ts`에서 → 파일의 콘텐츠 규칙에 있는 `fill`
@@ -55,37 +60,39 @@ Intlayer는 자동 채우기를 위해 다음 지시사항도 고려합니다:
 
 ## Default Behavior
 
-기본적으로 `fill`은 전역적으로 `true`로 설정되어 있으며, 이는 Intlayer가 모든 콘텐츠 파일을 자동으로 채우고 파일 자체를 편집한다는 의미입니다. 이 동작은 여러 방법으로 사용자 정의할 수 있습니다:
+`fill`의 기본값은 `true`입니다. 콘텐츠 규칙이 다른 곳을 지정하지 않는 한 `intlayer fill`은 번역을 콘텐츠 파일 자체에 작성합니다. 이 동작은 바꿀 수 있습니다:
 
 ### 글로벌 구성 옵션
 
 1. **`fill: true` (기본값)** - 모든 로케일을 자동으로 채우고 현재 파일을 편집합니다
 2. **`fill: false`** - 이 콘텐츠 파일에 대한 자동 채우기를 비활성화합니다
-3. **`fill: "./relative/path/to/file"`** - 현재 파일을 편집하지 않고 현재 파일의 위치를 기반으로 해석되는 상대 경로를 가리켜 지정된 파일을 만들거나 업데이트합니다
-4. **`fill: "/absolute/path/to/file"`** - 현재 파일을 편집하지 않고 기본 디렉토리의 위치를 기반으로 해석되는 상대 경로를 가리켜 지정된 파일을 만들거나 업데이트합니다 (구성 파일 `.intlayer.config.ts`의 `baseDir` 필드)
-5. **`fill: "C:\\absolute\path\to\file"`** - 현재 파일을 편집하지 않고 운영 체제를 기반으로 해석되는 절대 경로를 가리켜 지정된 파일을 만들거나 업데이트합니다
+3. **`fill: "./relative/path/to/file"`** - 이 파일에 작성합니다. 경로는 현재 파일을 기준으로 해석되며 현재 파일은 그대로 둡니다
+4. **`fill: "/absolute/path/to/file"`** - 이 파일에 작성합니다. 경로는 프로젝트 루트(`intlayer.config.ts`의 `baseDir`)를 기준으로 해석됩니다
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - 프로젝트 안에 있는, 운영 체제의 이 절대 경로에 작성합니다
 6. **`fill: { [key in Locales]?: string }`** - 각 로케일에 대해 지정된 파일을 만들거나 업데이트합니다
 
 ### v7 동작 변경 사항
 
-v7에서는 `fill` 명령 동작이 업데이트되었습니다:
+v7에서 `autoFill`의 이름이 `fill`로 바뀌고 동작도 변경되었습니다:
 
 - **`fill: true`** - 현재 파일을 모든 로케일의 채워진 콘텐츠로 다시 작성합니다
 - **`fill: "path/to/file"`** - 현재 파일을 수정하지 않고 지정된 파일을 채웁니다
 - **`fill: false`** - 자동 채우기를 완전히 비활성화합니다
 
-다른 파일에 쓰기 위해 경로 옵션을 사용할 때, fill 메커니즘은 콘텐츠 선언 파일 간의 _master-slave_ 관계를 통해 작동합니다. 메인(master) 파일이 소스 오브 트루스 역할을 하며, 업데이트될 때 Intlayer는 경로로 지정된 파생(filled) 선언 파일에 자동으로 그 변경 사항을 적용합니다.
+경로를 사용하면 콘텐츠 선언 파일은 _master-slave_ 관계가 됩니다. 메인(master) 파일이 소스 오브 트루스입니다. 메인 파일을 수정한 뒤 `intlayer fill`을 실행해 파생(filled) 파일에 변경 사항을 반영하세요.
 
 ### 로케일별 커스터마이제이션
 
 객체를 사용하여 각 로케일의 동작을 커스터마이즈할 수도 있습니다:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // t 함수에서 Property 'pl' is missing in type '{ en: string; xxx }' 오류를 피하기 위해 권장됨
+    requiredLocales: [Locales.ENGLISH], // 권장: t()에서 "Property 'pl' is missing" 타입 오류를 방지합니다
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-이를 통해 동일한 프로젝트 내에서 다양한 로케일에 대해 다른 fill 동작을 가질 수 있습니다.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-다음은 `fill` 명령어를 사용하는 [로케일별 콘텐츠 선언 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)입니다.
+위 파일은 `fill` 지시사항을 사용하는 [로케일별 콘텐츠 선언 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)입니다.
 
 - [로케일별 콘텐츠 선언 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)
 
-그런 다음 다음 명령어를 실행할 때:
+실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayer는 `src/components/example/example.content.json`에서 파생 선언 �
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayer는 `src/components/example/example.content.json`에서 파생 선언 �
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // 여기에 내용을 작성하세요
   },
@@ -223,14 +232,14 @@ src/components/example/example.filled.content.ts
 
 ## 절대 경로
 
-`autoFill` 필드는 절대 경로도 지원합니다.
+`fill` 필드는 프로젝트 루트(`baseDir`)를 기준으로 해석되는 절대 경로도 지원합니다.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
-    // 여기에 콘텐츠 작성
+    // 여기에 내용을 작성하세요
   },
 };
 ```
@@ -243,17 +252,17 @@ const exampleContent = {
 
 ## 로케일별 콘텐츠 선언 파일 자동 생성
 
-`autoFill` 필드는 **로케일별** 콘텐츠 선언 파일 생성을 지원합니다.
+`fill` 필드는 **로케일별** 콘텐츠 선언 파일 생성을 지원합니다.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
   content: {
-    // 귀하의 콘텐츠
+    // 여기에 내용을 작성하세요
   },
 };
 ```
@@ -267,16 +276,16 @@ const exampleContent = {
 
 ## 특정 로케일 자동 채우기 필터링
 
-`autoFill` 필드에 객체를 사용하면 필터를 적용하여 특정 로케일 파일만 생성할 수 있습니다.
+`fill` 필드에 객체를 사용하면 필터를 적용하여 특정 로케일 파일만 생성할 수 있습니다.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
-    // 귀하의 콘텐츠
+    // 여기에 내용을 작성하세요
   },
 };
 ```
@@ -285,7 +294,7 @@ const exampleContent = {
 
 ## 경로 변수
 
-`autoFill` 경로 내에서 변수를 사용하여 생성된 파일의 대상 경로를 동적으로 해결할 수 있습니다.
+`fill` 경로 내에서 변수를 사용하여 생성된 파일의 대상 경로를 동적으로 해결할 수 있습니다.
 
 **사용 가능한 변수:**
 
@@ -296,7 +305,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // 여기에 내용을 작성하세요
   },
@@ -311,7 +320,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // 여기에 내용을 작성하세요
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 이 코드는 다음 파일들을 생성합니다:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-22
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | Update your app's content in production without a rebuild
 description: Update the content of a running application, in production too, from Intlayer Studio or the visual editor, without rebuilding or redeploying it.
@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "TanStack Start, React Router, Nuxt, SvelteKit and SolidStart render the new content on the server, `--snapshot` option, `intlayer live` stops with your app. Rename the `liveSync` configuration to `liveContent`. Proxy mode (`intlayer live 3000:4143`), live routes under `/_intlayer`, `liveSyncURL` optional (origin only), pages update without a reload in every import mode, nothing written to `.intlayer`"
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit and SolidStart render the new content on the server, `/_intlayer/health` route, `--snapshot` option, `intlayer live` stops with your app. Rename the `liveSync` configuration to `liveContent`. Proxy mode (`intlayer live 3000:4143`), live routes under `/_intlayer`, `liveSyncURL` optional (origin only), pages update without a reload in every import mode, nothing written to `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Extracted from the Intlayer CMS documentation into its own page"
@@ -167,6 +167,33 @@ Open your app and save a change in Studio: the components that display this dict
 </Step>
 </Steps>
 
+## Two ways to run intlayer live
+
+|                            | Behind `intlayer live` (proxy)                | On its own port                                                            |
+| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| Command                    | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                        |
+| `liveContent.url`          | Not set                                       | Public origin of `intlayer live`                                           |
+| Public ports               | One                                           | Two: your app and `intlayer live`                                          |
+| `connect-src` of your CSP  | No change                                     | Must allow `liveContent.url`                                               |
+| If `intlayer live` is down | Your site is down too                         | Your site keeps the content it last received                               |
+| Choose it when             | You start the server of your app              | Your app is static on a CDN, on a device, or already behind your own proxy |
+
+### Behind intlayer live
+
+![Proxy mode: the browser only talks to intlayer live, which forwards its requests to your web server and receives the changes from Studio](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` connects to Studio with your access key and receives each change.
+2. It forwards every request to your web server, except those under `/_intlayer`.
+3. The browser gets the pages and the changes from the same origin.
+
+### On its own port
+
+![Own port: the browser gets the pages from your web server and the changes from intlayer live, which listens on another port](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` connects to Studio with your access key and receives each change.
+2. Your web server reads the changed content from `intlayer live` to render the pages.
+3. The browser gets the pages from your site, and the changes from `liveContent.url`.
+
 ## How content updates
 
 ```
@@ -241,10 +268,53 @@ A file older than the build is ignored.
 </Step>
 </Steps>
 
+## Checking that it works
+
+### With the browser extension
+
+The [Intlayer extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/chrome_extension.md#test-the-intlayer-features-of-your-site) tests each link of the schemas above on your deployed site. Push your configuration first with `npx intlayer config push`, so that Studio knows the project uses Live Content.
+
+1. Open your site, then the extension, and click **Test Intlayer features**.
+2. Sign in to Studio, then click **Test live server** on the **Live content** line.
+
+Studio sends a test to `intlayer live`, and the extension checks that your page can read it:
+
+| Link                                | When it fails                                                                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Studio to `intlayer live`           | Check that `intlayer live` runs, that its access key belongs to this project and environment, and that it can reach `studio.backendURL`. |
+| `intlayer live` and your web server | Proxy: your app must listen on the second port. Own port: a warning only, since a static site has no server reading the changes.         |
+| `intlayer live` to the browser      | Check `liveContent.url`, the `connect-src` of your CSP, `auth.applicationURL`, and that no reverse proxy buffers `/_intlayer/events`.    |
+
+### With a request
+
+`/_intlayer/health` answers the state of `intlayer live`. In proxy mode, call it on your site. On its own port, call it on `liveContent.url`:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`, or `standalone` on its own port.
+- `isStudioConnected`: whether the connection to Studio is open.
+- `lastCheckId`: last test sent by Studio.
+- `isApplicationReachable`: whether your app answers on its port. `null` on its own port.
+- `isReadByServer`: whether a server read the live routes since `intlayer live` started.
+
 ## Notes and constraints
 
 - A page rendered at build time (static) is served with the content of its build. Its components show the changes in the browser, except Next.js Server Components: make the page dynamic to update them.
 - `intlayer live` stops when the app started by `--with` stops, with the same exit code: your container or process manager restarts both.
+- With a `liveContent.url` on another origin than your site, only pages of the domains of `auth.applicationURL`, and local pages, can read the live routes. Other origins get a `403`.
 - A `liveContent.url` on another origin than your site must be allowed in the `connect-src` of your security policy (CSP).
 - If `intlayer live` cannot be reached, open pages keep the content they last received and reconnect on their own.
 - The `/_intlayer` routes are public and read-only. Content and flags only change in Studio, with an account or access key allowed to write. `clientSecret` never reaches the browser.
@@ -274,6 +344,7 @@ No. Every import mode follows Studio changes.
 
 ## Useful links
 
+- [Browser extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [Configuration Reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@nuxtjs/i18n'den Intlayer'a geçiş"
-description: "Bir Nuxt uygulamasını adım adım @nuxtjs/i18n'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/vue-i18n adaptörüyle başlayın."
+description: "Bir Nuxt uygulamasını adım adım @nuxtjs/i18n'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/nuxtjs-i18n adaptörüyle başlayın."
 keywords:
   - "@nuxtjs/i18n"
   - vue-i18n
@@ -36,19 +36,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Paket Boyutu (Bundle Size)">
 
-Sayfalarınıza devasa JSON dosyalarını yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer, **paket ve sayfa boyutunuzu %50'ye kadar azaltmanıza** yardımcı olur.
+JSON dosyalarının tamamını değil, yalnızca her sayfanın ihtiyaç duyduğu içeriği yükleyin. Intlayer, **paket ve sayfa boyutunuzu %50'ye kadar azaltmanıza** yardımcı olur.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğini kapsamlandırmak (scoping), büyük ölçekli uygulamaları **sürdürmesi kolay** hale getirir. Tüm içerik kod tabanınızı gözden geçirme yükü olmadan bir özellik dizinini silebilir veya kopyalayabilirsiniz. Ayrıca, Intlayer içeriğinizin doğruluğunu garanti etmek için **sıkı bir şekilde yazılmıştır (strongly typed)**.
+Kapsamlandırılmış içerik büyük uygulamalarda **bakımı kolaylaştırır**: tüm içerik codebase'inizi gözden geçirmeden bir özellik klasörünü kopyalayın veya silin. Intlayer ayrıca **tamamen tiplidir**, böylece içeriğiniz doğru kalır.
 
-Intlayer aynı zamanda i18n ekosisteminde **en aktif şekilde geliştirilen** çözümdür, sorunlar hızlıca çözülür, yeni framework adaptörleri düzenli olarak yayınlanır ve çekirdek API, üretimdeki gerçek geri bildirimlere dayanarak sürekli olarak iyileştirilir.
+Intlayer ayrıca i18n ekosistemindeki **en aktif geliştirmeye** sahiptir: hızlı fix'ler, düzenli olarak yeni framework adaptörleri ve production geri bildirimleriyle iyileştirilen bir core API.
 
 </Accordion>
 <Accordion header="Yapay Zeka (AI) Ajanları">
 
-İçeriğin (kod ile) bir arada bulunması (colocation), Büyük Dil Modelleri (LLM'ler) için **gerekli bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için bir **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve yapay zeka ajanları için Geliştirici Deneyimini (DX) çok daha pürüzsüz hale getiren **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)** gibi bir dizi araç sunar.
+İçeriğin bileşenin yanında tutulması, LLM'lerin ihtiyaç duyduğu **bağlamı azaltır**. Eksik çevirileri test eden bir **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)** de AI ajanlarıyla geliştirici deneyimini iyileştirir.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -69,7 +69,7 @@ Büyük JSON dosyalarını bileşenlere bağlamak, performans ve reaktivite soru
 </Accordion>
 <Accordion header="Geliştirici Olmayanlarla Ölçeklenebilirlik">
 
-Basit bir i18n çözümünden çok daha fazlası olan Intlayer, çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olan kendi barındırdığınız (self-hosted) bir **[görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** sağlar. Bu, çevirmenler, metin yazarları ve ekibin diğer üyeleriyle sorunsuz bir işbirliği sağlar. İçerik yerel ve/veya uzak bir sunucuda barındırılabilir.
+**Self-hosted bir [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)**, çevirmenlerin, metin yazarlarının ve ekip arkadaşlarının çok dilli içeriği **gerçek zamanlı** yönetmesini sağlar. İçerik yerelde, uzakta veya her ikisinde saklanabilir.
 
 - [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -85,7 +85,7 @@ Basit bir i18n çözümünden çok daha fazlası olan Intlayer, çok dilli içer
 
 `@nuxtjs/i18n` arka planda `vue-i18n` ile çalıştığı için Intlayer'a geçiş yaparken kullanabileceğiniz iki tamamlayıcı strateji bulunur:
 
-1. **Uyumluluk Adaptörü (Mevcut uygulamalar için önerilir)**: `@intlayer/vue-i18n` ve `nuxt-intlayer` paketlerini kurun. Bu paketler arka planda tüm çeviri işlerini Intlayer'a devrederek `vue-i18n` ile **tam olarak aynı API'yi** sunar. Mevcut `$t`, `useI18n()` ve Nuxt router kullanımınız dokunulmadan kalır; değişen tek şey başlatma işlemidir.
+1. **Uyumluluk adaptörü (mevcut uygulamalar için önerilir)**: `@intlayer/vue-i18n` ve `nuxt-intlayer` içeren `@intlayer/nuxtjs-i18n` paketini kurun. `@nuxtjs/i18n` ile **aynı API**'yi sunar, ancak çeviriyi Intlayer ile yapar. `$t`, `useI18n()` ve Nuxt yönlendirmeniz aynı kalır; yalnızca modül değişir.
 
 2. **Tam Geçiş**: `@nuxtjs/i18n` API'lerini kademeli olarak Intlayer'ın yerel (native) kancalarıyla (`useIntlayer`) değiştirin ve içeriğinizi bileşenlerinizin yanındaki `.content.ts` dosyalarında tutun (colocate).
 
@@ -144,22 +144,22 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 Temel Intlayer paketlerini ve uyumluluk adaptörünü kurun:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+npm install intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+pnpm add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+yarn add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+bun add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
-> Geçiş sürecinde `@nuxtjs/i18n` kurulumunu güvenle yerinde bırakabilirsiniz (kısa süre sonra bunu Nuxt yapılandırmasından çıkaracağız).
+> `@intlayer/nuxtjs-i18n`, `nuxt-intlayer` ve `@intlayer/vue-i18n` paketlerini içerir. `@nuxtjs/i18n`, Nuxt yapılandırmasından kaldırdıktan sonra kurulu kalabilir (`devDependencies`).
 
 </Step>
 <Step number={3} title="Intlayer'ı Yapılandırın">
@@ -196,16 +196,16 @@ export default config;
 </Step>
 <Step number={4} title="Nuxt Yapılandırmasını Güncelleyin">
 
-`nuxt.config.ts` dosyanızdaki `@nuxtjs/i18n` modülünü `nuxt-intlayer` ile değiştirin. Intlayer eklentisi, modül takma adlarını (alias) otomatik olarak enjekte eder. Böylece mevcut `import { useI18n } from 'vue-i18n'` kodlarınız şeffaf bir şekilde `@intlayer/vue-i18n` adresine yönlendirilir.
+`nuxt.config.ts` dosyanızda `@nuxtjs/i18n` modülünü `@intlayer/nuxtjs-i18n` ile değiştirin. Bu modül `nuxt-intlayer` kurulumunu yapar, `$t` ve `<NuxtLinkLocale>` sağlar, `useI18n()`, `useLocalePath()` ve diğer composable'ları otomatik içe aktarır ve `#i18n` takma adını tanımlar.
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  // '@nuxtjs/i18n' öğesini kaldırın
-  modules: ["nuxt-intlayer"],
+  // "@nuxtjs/i18n" yerine geçer
+  modules: ["@intlayer/nuxtjs-i18n"],
 });
 ```
 
-> **Artık Nuxt için bir i18n yapılandırma nesnesi (object) tanımlamanıza gerek kalmaz.** Intlayer tüm sözlükleri **derleme (build)** zamanında derler, dil tespitini, yönlendirmeyi ve sözlük yüklemesini sorunsuz bir şekilde ele alır.
+> **Bakımı yapılacak bir i18n yapılandırması yok.** Sözlükler **derleme zamanında** derlenir. Diller, varsayılan dil ve yönlendirme `intlayer.config.ts` dosyasından gelir (`strategy` yerine `routing.mode`); kalan bir `i18n` anahtarı yok sayılır.
 
 </Step>
 
@@ -220,7 +220,7 @@ Aşağıdaki adımlar isteğe bağlıdır ve kademeli olarak yapılabilir. Bunla
 <Steps>
 <Step number={5} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
 
-Intlayer eklentisi takma adlama (aliasing) işlemlerini bundler düzeyinde çoktan halleder. Bağımlılığı kaynak dosyalarınızda açık tutmayı tercih ederseniz, içe aktarma yollarını manuel olarak yeniden adlandırabilirsiniz:
+Modül `#i18n` takma adını tanımlar ve `useI18n()` fonksiyonunu otomatik içe aktarır, ancak `vue-i18n` için takma ad **tanımlamaz**. Kaynak kodunuz `vue-i18n`'den içe aktarıyorsa bu import'ları yeniden adlandırın:
 
 | Öncesi                               | Sonrası                                        |
 | ------------------------------------ | ---------------------------------------------- |
@@ -268,8 +268,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // varsayılan
-    // model: "gpt-5.6-terra",   // varsayılan
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -296,11 +296,11 @@ Uyumluluk adaptörü kullanılmaya başlandığında, aşağıdaki standart `@nu
 
 | Dosya / Desen                                   | Neden artık gerekli değil?                                                                                                                                 |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nuxt.config.ts` içindeki `i18n` yapılandırması | Intlayer yönlendirmeyi, sözlük yüklemeyi ve varsayılan dil ayarlamalarını içsel olarak yönetir.                                                            |
-| `package.json` içerisindeki `@nuxtjs/i18n`      | Tamamen `nuxt-intlayer` ile değiştirildi.                                                                                                                  |
+| `nuxt.config.ts` içindeki `i18n` yapılandırması | Modül bunu yok sayar: diller, varsayılan dil ve yönlendirme `intlayer.config.ts` dosyasından gelir.                                                        |
+| `package.json` içerisindeki `@nuxtjs/i18n`      | Yerini `@intlayer/nuxtjs-i18n` alır. Yalnızca tipleri için isteğe bağlı bir peer dependency'dir.                                                           |
 | JSON dil paketleri (`locales/*.json`)           | JSON paketlerine yalnızca içerik kuralı onları okuduğu sürece ihtiyacınız vardır. `.content.ts` dosyalarına geçtikten sonra JSON klasörünü silebilirsiniz. |
 
-Bir adım öteye geçmeye hazır olduğunuzda, Intlayer **kod tabanınızın herhangi bir yerindeki (varsayılan olarak `./src` altındaki herhangi bir yerde) tüm `.content.ts` ve `.content.json` dosyalarını otomatik olarak keşfeder**. Sadece `MyComponent.vue`'nun yanına bir `my-component.content.ts` dosyası bırakın, Intlayer onu ek bir yapılandırma olmadan derleme (build) sırasında yakalayacaktır. Ne içe aktarmaya, ne kayda, ne de merkezi bir indeks dosyasına ihtiyaç vardır. Bu sayede çeviriler sayfalar ve bileşenlerinizle en kolay şekilde bir arada tutulur (colocation).
+Ayrıca Intlayer, codebase'inizdeki **tüm `.content.ts` ve `.content.json` dosyalarını bulur** (varsayılan olarak `node_modules` ve derleme çıktıları dışında projenin her yerinde). `my-component.content.ts` dosyasını `MyComponent.vue` yanına koyun, build sırasında algılanır: yapılandırma, import, kayıt veya merkezi index gerekmez.
 
 ## TypeScript Kurulumu
 
@@ -315,6 +315,8 @@ Intlayer, çeviri anahtarlarınız için kapsamlı TypeScript IntelliSense'i (ot
   ],
 }
 ```
+
+Nuxt modülü bunları Nuxt'ın ürettiği tsconfig'e zaten ekler.
 
 ## Git Yapılandırması
 

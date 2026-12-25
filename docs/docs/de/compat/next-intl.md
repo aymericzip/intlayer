@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: Kompatibilitätsadapter für next-intl"
 description: "Behalten Sie Ihren next-intl-Code und liefern Sie ihn mit Intlayer aus: @intlayer/next-intl installieren, Imports umleiten und sehen, was der Adapter intern ändert."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## Was im Hintergrund geschieht
 
-Der Bundler-Wrapper ersetzt Übersetzungen, **lässt die `next-intl/navigation`-Funktionen jedoch intakt** (z.B. `Link`, `redirect`, `usePathname`).
+Der Bundler-Wrapper leitet `next-intl`, `/server`, `/routing`, `/navigation` und `/middleware` auf `@intlayer/next-intl` um: `Link`, `redirect` und `usePathname` kommen also ebenfalls aus dem Adapter.
 
 Im Hintergrund:
 

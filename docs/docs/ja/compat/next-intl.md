@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl：next-intl 互換アダプター"
 description: "next-intl のコードはそのままで Intlayer から配信：@intlayer/next-intl をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## 内部的な動作
 
-bundlerラッパーは翻訳を置き換えますが、**`next-intl/navigation`の機能は損なわれません**（例：`Link`、`redirect`、`usePathname`）。
+bundlerラッパーは`next-intl`、`/server`, `/routing`, `/navigation`、`/middleware`を`@intlayer/next-intl`にエイリアスするため、`Link`, `redirect`、`usePathname`もアダプターから提供されます。
 
 内部的には：
 

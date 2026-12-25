@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -47,7 +47,9 @@ Cả ba hình ảnh đều được xây dựng từ cùng một tệp [`docker/
 
 ## Thiết lập
 
-Trình cài đặt sẽ hỏi cấu hình bạn mong muốn, kiểm tra các điều kiện tiên quyết (đề xuất cài đặt Docker), ghi tệp môi trường với các secret đã được tạo sẵn và kéo các hình ảnh. Nó không tự khởi động bất cứ điều gì: các chế độ Docker yêu cầu cấu hình trình gửi thư trước, vì vậy nó kết thúc bằng việc in lệnh cần chạy. Việc chạy lại là an toàn: tệp môi trường hiện có sẽ không bao giờ bị ghi đè, điều này cũng làm cho nó trở thành phương thức nâng cấp.
+Trình cài đặt sẽ hỏi cấu hình bạn mong muốn, kiểm tra các điều kiện tiên quyết (đề xuất cài đặt Docker), ghi tệp môi trường với các secret đã được tạo sẵn và kéo các hình ảnh.
+
+Nó không tự khởi động bất cứ điều gì: các chế độ Docker yêu cầu cấu hình trình gửi thư trước, vì vậy nó kết thúc bằng việc in lệnh cần chạy. Việc chạy lại là an toàn: tệp môi trường hiện có sẽ không bao giờ bị ghi đè, điều này cũng làm cho nó trở thành phương thức nâng cấp.
 
 <Tabs group="mode">
 <Tab label="Ứng dụng Desktop" value="desktop">
@@ -109,16 +111,18 @@ Mọi thứ chạy bên trong một container `intlayer/cms-all` duy nhất, đ�
       (1-node RS)              minio:9001
 ```
 
-| Dịch vụ     | Cổng máy chủ     | Mục đích                                                               |
-| ----------- | ---------------- | ---------------------------------------------------------------------- |
-| **app**     | `3000`           | Bảng điều khiển (Giao diện người dùng Studio)                          |
-| **backend** | `3100`           | REST API (endpoint `/health`)                                          |
-| **mongo**   | nội bộ           | MongoDB 8, replica-set nút đơn `rs0`                                   |
-| **redis**   | nội bộ           | Hàng đợi tác vụ (BullMQ) và bộ nhớ đệm                                 |
-| **minio**   | `9001` (console) | Lưu trữ đối tượng tương thích S3 cho ảnh đại diện và ảnh chụp màn hình |
-| **mailpit** | `8025`           | Mail catcher để dùng thử, chỉ bật với `MAIL_CATCHER=true`              |
+| Dịch vụ     | Cổng máy chủ     | Mục đích                                                                        |
+| ----------- | ---------------- | ------------------------------------------------------------------------------- |
+| **app**     | `3000`           | Bảng điều khiển (Giao diện người dùng Studio)                                   |
+| **backend** | `3100`           | REST API (endpoint `/health`), đồng thời phục vụ các tệp đã tải lên tại `/s3/…` |
+| **mongo**   | nội bộ           | MongoDB 8, replica-set nút đơn `rs0`                                            |
+| **redis**   | nội bộ           | Hàng đợi tác vụ (BullMQ) và bộ nhớ đệm                                          |
+| **minio**   | `9001` (console) | Lưu trữ đối tượng tương thích S3 cho ảnh đại diện, ảnh chụp màn hình và asset   |
+| **mailpit** | `8025`           | Mail catcher để dùng thử, chỉ bật với `MAIL_CATCHER=true`                       |
 
-Thứ tự khởi động được kiểm soát bởi các phụ thuộc s6 (`mongod` → khởi tạo replica-set, `minio` → tạo bucket, sau đó là `backend`, rồi đến `app`), và các dịch vụ sẽ tự khởi động lại khi kết thúc, do đó lần khởi động đầu tiên sẽ tự phục hồi. Trình duyệt không bao giờ truy cập trực tiếp MinIO: avatar, ảnh chụp màn hình và asset được tải từ API (`BACKEND_URL/s3/…`).
+Thứ tự khởi động được kiểm soát bởi các phụ thuộc s6 (`mongod` → khởi tạo replica-set, `minio` → tạo bucket, sau đó là `backend`, rồi đến `app`), và các dịch vụ sẽ tự khởi động lại khi kết thúc, do đó lần khởi động đầu tiên sẽ tự phục hồi.
+
+Trình duyệt không bao giờ truy cập trực tiếp MinIO: avatar, ảnh chụp màn hình và asset được tải từ API (`BACKEND_URL/s3/…`).
 
 ### Điều kiện tiên quyết
 
@@ -220,7 +224,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-Để nâng cấp, hãy chạy lại trình cài đặt (nó sẽ kéo hình ảnh mới nhất và giữ nguyên `intlayer.env`), sau đó chạy `docker rm -f intlayer` và chạy lại lệnh khởi chạy. Để sử dụng MongoDB được quản lý thay vì bản đi kèm, hãy đặt `MONGODB_URI` trong `intlayer.env`.
+Để nâng cấp, hãy chạy lại trình cài đặt (nó sẽ kéo hình ảnh mới nhất và giữ nguyên `intlayer.env`), sau đó chạy `docker rm -f intlayer` và chạy lại lệnh khởi chạy.
+
+Để sử dụng MongoDB được quản lý thay vì bản đi kèm, hãy đặt `MONGODB_URI` trong `intlayer.env`.
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -229,7 +235,7 @@ Một container cho mỗi dịch vụ trên mạng Compose riêng tư. Bảng đ
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -246,10 +252,12 @@ Một container cho mỗi dịch vụ trên mạng Compose riêng tư. Bảng đ
 | `backend`    | `intlayer/cms-backend`  | API trên `:3100` với Chromium; chờ Mongo, Redis và bucket MinIO       |
 | `mongo`      | `mongo:8`               | Replica-set nút đơn `rs0`, được khởi tạo bởi chính healthcheck của nó |
 | `redis`      | `redis:8-alpine`        | Hàng đợi và bộ nhớ đệm, lưu trữ liên tục chỉ nối thêm (append-only)   |
-| `minio`      | `quay.io/minio/minio`   | Lưu trữ S3 trên `:9000`, console trên `:9001`                         |
+| `minio`      | `quay.io/minio/minio`   | Lưu trữ S3 nội bộ (tệp do backend phục vụ); console trên `:9001`      |
 | `minio-init` | `quay.io/minio/mc`      | Chạy một lần: tạo bucket riêng tư                                     |
 
-Dữ liệu được lưu trữ trong các volume `intlayer_mongo-data`, `intlayer_redis-data` và `intlayer_minio-data`. Các kết nối dịch vụ (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, URL backend nội bộ cho render phía máy chủ) được gắn cố định trong tệp compose và được ưu tiên hơn tệp `.env` (chỉ chứa các secret và tích hợp tùy chọn).
+Dữ liệu được lưu trữ trong các volume `intlayer_mongo-data`, `intlayer_redis-data` và `intlayer_minio-data`.
+
+Tệp compose cố định kết nối giữa các dịch vụ (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`) và được ưu tiên hơn `.env`. `.env` chứa các secret, URL công khai và tích hợp tùy chọn.
 
 ### Điều kiện tiên quyết
 
@@ -321,7 +329,7 @@ Mở **http://localhost:3000** (hoặc URL bảng điều khiển của bạn) v
 
 ### Kho dữ liệu được quản lý
 
-Xóa dịch vụ bạn đang thay thế khỏi tệp compose (cùng với mục `depends_on` của nó trong `backend`), và ghi đè biến tương ứng:
+Xóa dịch vụ bạn đang thay thế khỏi tệp compose (cùng với mục `depends_on` của nó trong `backend`), và ghi đè biến tương ứng. Để thay thế MinIO, hãy xóa cả `minio-init`, vì đây là mục mà `backend` phụ thuộc:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -336,7 +344,9 @@ services:
 
 ### Mở rộng quy mô
 
-`app` và `backend` là stateless. Đằng sau bộ cân bằng tải, giả sử loại bỏ các ánh xạ cổng máy chủ cố định và proxy định tuyến theo tên dịch vụ, `docker compose up -d --scale backend=3` sẽ hoạt động. Các tác vụ nền được điều phối qua Redis (BullMQ), vì vậy nhiều bản sao backend chia sẻ hàng đợi một cách an toàn.
+`app` và `backend` là stateless.
+
+Đằng sau bộ cân bằng tải, giả sử loại bỏ các ánh xạ cổng máy chủ cố định và proxy định tuyến theo tên dịch vụ, `docker compose up -d --scale backend=3` sẽ hoạt động. Các tác vụ nền được điều phối qua Redis (BullMQ), vì vậy nhiều bản sao backend chia sẻ hàng đợi một cách an toàn.
 
 ### Xây dựng từ nguồn
 
@@ -347,7 +357,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Nếu không có bản sao, hãy trỏ ngữ cảnh build trực tiếp đến kho lưu trữ bằng cách đặt `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` trong `.env`. Các đối số build `VITE_*` của bảng điều khiển lấy theo `DOMAIN`, `STUDIO_URL` và `BACKEND_URL` trong cùng tệp, đó là cách áp dụng [tên miền tùy chỉnh](#ten-mien-tuy-chinh).
+Nếu không có bản sao, hãy trỏ ngữ cảnh build trực tiếp đến kho lưu trữ bằng cách đặt `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` trong `.env`.
+
+Các đối số build `VITE_*` của bảng điều khiển lấy theo `DOMAIN`, `STUDIO_URL` và `BACKEND_URL` trong cùng tệp, đó là cách áp dụng [tên miền tùy chỉnh](#ten-mien-tuy-chinh).
 
 ### Sao lưu và Nâng cấp
 
@@ -366,7 +378,9 @@ docker compose pull && docker compose up -d
 
 ### Cài đặt của Trình cài đặt
 
-Nếu không có `--mode` (hoặc `INTLAYER_MODE`), trình cài đặt sẽ nhắc menu: `desktop`, `docker` (all-in-one), hoặc `compose`. Nó cũng đọc một số biến môi trường; hãy truyền chúng vào shell thay vì `curl` vì lệnh này được truyền qua đường ống (piped):
+Nếu không có `--mode` (hoặc `INTLAYER_MODE`), trình cài đặt sẽ nhắc menu: `desktop`, `docker` (all-in-one), hoặc `compose`.
+
+Nó cũng đọc một số biến môi trường; hãy truyền chúng vào shell thay vì `curl` vì lệnh này được truyền qua đường ống (piped):
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -420,7 +434,9 @@ Cả hai chế độ Docker đều đọc cùng một tệp (tệp `intlayer.env
 
 ### Được cố định bởi việc triển khai
 
-Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `STUDIO_URL` và `BACKEND_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
+Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn.
+
+`DOMAIN`, `STUDIO_URL` và `BACKEND_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -435,11 +451,15 @@ Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi t�
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Dịch vụ Compose `app` dùng chung mạng với dịch vụ `backend` (`network_mode: service:backend`): quá trình kết xuất phía máy chủ tiếp cận API tại `localhost:3100`, giống như trình duyệt. Vì vậy cổng của dashboard do `backend` công bố, và `app` phải được tạo lại mỗi khi `backend` được tạo lại (`docker compose up -d --force-recreate app`).
+Dịch vụ Compose `app` dùng chung mạng với dịch vụ `backend` (`network_mode: service:backend`): quá trình kết xuất phía máy chủ tiếp cận API tại `localhost:3100`, giống như trình duyệt.
+
+Vì vậy cổng của dashboard do `backend` công bố, và `app` phải được tạo lại mỗi khi `backend` được tạo lại (`docker compose up -d --force-recreate app`).
 
 ### Tên miền tùy chỉnh
 
-Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều khiển đã **biên dịch sẵn** chúng: các hình ảnh đã xuất bản `intlayer/cms-frontend` và `intlayer/cms-all` chỉ hoạt động trên `http://localhost:3000`. Vì vậy, phục vụ Intlayer trên tên miền của riêng bạn cần hai thứ, cả hai đều được trình cài đặt chuẩn bị khi bạn trả lời câu hỏi về tên miền:
+Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều khiển đã **biên dịch sẵn** chúng: các hình ảnh đã xuất bản `intlayer/cms-frontend` và `intlayer/cms-all` chỉ hoạt động trên `http://localhost:3000`.
+
+Vì vậy, phục vụ Intlayer trên tên miền của riêng bạn cần hai thứ, cả hai đều được trình cài đặt chuẩn bị khi bạn trả lời câu hỏi về tên miền:
 
 1. **Ba biến trong tệp env**, được backend đọc (cookie, liên kết email, callback OAuth, URL tài nguyên) và được `docker-compose.build.yml` dùng làm đối số build:
 
@@ -541,6 +561,8 @@ Thêm `-p 8025:8025` vào lệnh `docker run`, sau đó mở **http://localhost:
 ## Kết nối Dự án Intlayer của bạn
 
 Sau khi stack đang chạy, hãy cấu hình dự án của bạn để trỏ đến backend và bảng điều khiển tự lưu trữ thay vì `intlayer.org`.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### Cấu hình dự án
 

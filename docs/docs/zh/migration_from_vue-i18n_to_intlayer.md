@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 vue-i18n 迁移到 Intlayer"
 description: "逐步将 Vue 或 Nuxt 应用从 vue-i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 体积">
 
-无需将庞大的 JSON 文件加载到页面中，只加载必要的内容。Intlayer 可帮助您**将 bundle 和页面尺寸减少多达 50%**。
+只加载每个页面需要的内容，而不是整个 JSON 文件。原生 `vue-intlayer` 库 gzip 后为 **5.3 KiB**，`vue-i18n` 为 27.3 KiB（[benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/vue.md)）。
+
+![库大小（gzip）：vue-intlayer 5.3 KiB，vue-i18n 27.3 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
 
-为应用程序的内容划分范围**便于大规模应用的维护**。您可以删除单个功能文件夹，无需费力检查整个内容代码库。此外，Intlayer **完全类型化**以确保内容的准确性。
+按作用域组织内容可以让大型应用**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容 codebase。Intlayer 还是**完全类型化**的，确保内容准确。
 
-Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复迅速、新 framework 适配器定期发布，核心 API 基于真实生产反馈不断优化。
+Intlayer 也是 i18n 生态中**开发最活跃**的方案：修复快速、定期推出新的框架适配器，核心 API 根据生产环境反馈不断打磨。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-共同定位内容**减少大型语言模型 (LLM) 所需的上下文**。Intlayer 还提供了一套工具，例如用于测试缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让开发者体验 (DX) 对 AI agents 更加顺畅。
+内容就近放置可以**减少** LLM 所需的**上下文**。用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)** 也改善了使用 AI 代理时的开发体验。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -67,7 +69,7 @@ Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复�
 </Accordion>
 <Accordion header="非开发人员的扩展">
 
-不仅仅是一个 i18n 解决方案，Intlayer 提供了一个**自托管的 [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和一个**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 来帮助您**实时**管理多语言内容，使与翻译、文案和其他团队成员的协作无缝。内容可以本地存储和/或远程存储。
+**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 让译者、文案和团队成员**实时**管理多语言内容。内容可以存储在本地、远程或两者兼有。
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -157,7 +159,7 @@ yarn add intlayer vue-intlayer @intlayer/vue-i18n
 bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
-> 您可以保留 `vue-i18n` installed，兼容适配器使用它作为 `devDependency` / `peerDependency` 的 TypeScript 类型。
+> 请保留 `vue-i18n`：适配器将其声明为 peer dependency 并使用其类型（放在 `devDependencies` 即可）。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -194,7 +196,7 @@ export default config;
 </Step>
 <Step number={4} title="将 Intlayer Plugin 添加到您的 Bundler">
 
-用兼容 plugin 包装您现有的 bundler 配置。它组合了核心 Intlayer plugin、连接内容 watching，以及，至关重要的是，**注入一个 module alias**，使您现有的 `import … from 'vue-i18n'` 调用在构建时透明地重定向到 `@intlayer/vue-i18n`。无需更改源文件。
+用兼容插件包装你的打包器配置。它组合了 Intlayer 核心插件，监听内容，并**注入模块别名**，在构建时将你的 `import … from 'vue-i18n'` 指向 `@intlayer/vue-i18n`。无需修改源码。
 
 **对于 Vite：**
 
@@ -208,24 +210,24 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()` 包装了 `vite-intlayer` 的 `intlayer()` plugin 并添加了 `vue-i18n` alias。使用来自 `vite-intlayer` 的普通 `intlayer()` plugin 会编译 dictionary，但**不**添加 alias，然后您需要手动将 import 重命名为 `@intlayer/vue-i18n`（见步骤 5）。
+> `vueI18nVitePlugin()` 封装了 `vite-intlayer` 的 `intlayer()` 插件，并添加 `vue-i18n` 别名。普通的 `intlayer()` 插件会编译字典，但**不会**添加别名：此时请自行重命名导入（第 5 步）。
 
 **对于 Nuxt：**
 
-如果您使用 `@nuxtjs/i18n`（Nuxt 集成），安装 `nuxt-intlayer` 并将其添加到您的 `nuxt.config.ts`：
+如果你使用 `@nuxtjs/i18n`，请将其替换为 [`@intlayer/nuxtjs-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/nuxtjs-i18n.md)，它已包含 `nuxt-intlayer`：
 
 ```bash packageManager="npm"
-npm install nuxt-intlayer
+npm install @intlayer/nuxtjs-i18n
 ```
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  modules: ["nuxt-intlayer"],
-  // 您可以安全地从 modules 中移除 @nuxtjs/i18n
+  modules: ["@intlayer/nuxtjs-i18n"],
+  // 替代 "@nuxtjs/i18n"
 });
 ```
 
-> **您不再需要 `createI18n()` 或手动 provider 引导**。Intlayer 在**构建时**编译所有 dictionary，因此没有运行时加载步骤。别名 provider 为您处理初始化。
+> **无需加载任何语言消息。** Intlayer 在**构建时**编译所有字典。在 Vue 应用中，请保留 `createI18n()` 和 `app.use(i18n)`：它们注册 `$t`、`<i18n-t>` 和 `v-t`。
 
 </Step>
 
@@ -233,7 +235,7 @@ export default defineNuxtConfig({
 
 快速迁移就这样。您的应用现在在 Intlayer 上运行，同时保持每个 `vue-i18n` import 和 API 完整。
 
-> **类型化 translation key，自动**。Intlayer 编译 dictionary 后，当您传递 `namespace` 选项时，`useI18n` 会针对您的实际内容进行类型化。Key 会在您的 IDE 中自动完成，无效路径会在构建时导致 TypeScript 错误，无需额外设置。
+> **翻译键自动类型化。** 字典编译后，传入 `namespace` 选项时，`useI18n` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
 >
 > ```ts
 > // 'about' 是一个已注册的 dictionary key
@@ -249,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="显式 import 重命名（可选）" isOptional={true}>
 
-Intlayer plugin 已在 bundler 级别处理别名。如果您更喜欢在源文件中显式化依赖，可以手动重命名 import：
+`vueI18nVitePlugin()` 已在打包器中将 `vue-i18n` 别名为 `@intlayer/vue-i18n`。如果想在源码中显式声明依赖，请重命名导入：
 
 | 之前                                    | 之后                                              |
 | --------------------------------------- | ------------------------------------------------- |
@@ -298,8 +300,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 默认
-    // model: "gpt-5.6-terra",   // 默认
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -322,15 +324,15 @@ export default config;
 
 ## 迁移后可以删除的内容
 
-兼容适配器就位后，可以删除以下 `vue-i18n` 样板代码：
+兼容适配器就位后，以下是应删除和应保留的 `vue-i18n` 样板代码：
 
-| 文件 / 模式                          | 不再需要的原因                                                                                |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `createI18n()` 调用                  | Intlayer 的 provider 自动初始化所有内容；没有运行时加载步骤。                                 |
-| Vue plugin 注册（`app.use(i18n)`）   | Intlayer plugin 在幕后处理注入和引导。                                                        |
-| JSON 语言 bundle（`locales/*.json`） | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
+| 文件 / 模式                          | 处理方式                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `createI18n()` 的 `messages` 选项    | 删除：字典在构建时编译，`messages` 仅作为 fallback。保留 `createI18n()` 调用。                                                  |
+| Vue 插件注册（`app.use(i18n)`）      | 使用适配器时保留：它注册 `$t`、`<i18n-t>` 和 `v-t`。完全迁移到 `useIntlayer` 后，替换为 `vue-intlayer` 的 `app.use(intlayer)`。 |
+| JSON 语言 bundle（`locales/*.json`） | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。                                   |
 
-当您准备进一步进行时，Intlayer **自动发现代码库中任何地方的所有 `.content.ts` 和 `.content.json` 文件**（默认在 `./src` 内的任何地方）。您可以将 `my-component.content.ts` 文件放在 `MyComponent.vue` 旁边，Intlayer 会在构建时选中它，无需额外配置，无需 import、无需注册、无需集中索引文件。这使得与页面和组件共同定位翻译完全无摩擦。
+此外，Intlayer 会**发现** codebase 中的**所有 `.content.ts` 和 `.content.json` 文件**（项目中任意位置，`node_modules` 和构建输出除外）。将 `my-component.content.ts` 放在 `MyComponent.vue` 旁边，构建时即可识别：无需配置、导入、注册或中央索引。
 
 ## 配置 TypeScript
 

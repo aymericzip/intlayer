@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "ngx-translate'den Intlayer'a geçiş"
 description: "Bir Angular uygulamasını adım adım ngx-translate'den Intlayer'a taşıyın. translate pipe'ı, translate direktifi ve TranslateService @intlayer/ngx-translate compat adapter'ı ile çalışmaya devam eder."
@@ -41,7 +41,7 @@ ngx-translate locale dosyalarını çalışma zamanında `TranslateHttpLoader` i
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Anahtarlar sözlüklerinize göre **tiplidir**: geçersiz anahtarlar build sırasında hata verir. İçerik, onu kullanan bileşenlerin yanında durabilir.
+`useIntlayer` ile anahtarlar sözlüklerinize göre **tiplidir**: geçersiz bir anahtar build sırasında hata verir. Compat pipe ve servisi düz string anahtar alır. İçerik, onu kullanan bileşenlerin yanında durabilir.
 
 </Accordion>
 <Accordion header="Yapay zeka ajanı">
@@ -65,7 +65,7 @@ Intlayer, çevirmenlerin ve metin yazarlarının içeriği gerçek zamanlı düz
 
 ## Geçiş stratejileri
 
-1. **Compat adapter (mevcut uygulamalar için önerilir)**: `@intlayer/ngx-translate` kurun. `@ngx-translate/core` ile aynı API'yi (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`) sunar ve mesajları Intlayer sözlüklerinden sağlar. Template'leriniz değişmeden kalır.
+1. **Compat adapter (mevcut uygulamalar için önerilir)**: `@intlayer/ngx-translate` kurun. `@ngx-translate/core` ile aynı API'yi (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`) sunar ve mesajları Intlayer sözlüklerinden sağlar. Template'leriniz değişmeden kalır.
 2. **Tam geçiş**: ngx-translate çağrılarını kademeli olarak `angular-intlayer` içindeki `useIntlayer` ve bileşenlerinizin yanındaki `.content.ts` dosyalarıyla değiştirin.
 
 ## İçindekiler
@@ -107,7 +107,7 @@ Komut `@ngx-translate/core` kütüphanesini algılar ve bileşenlerinizi değiş
 
 > AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
 
-Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz.
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate`, `home` sözlüğünün `title` alanına çözümlenir. Locale başına tek dosya (`src/assets/i18n/en.json`) ve iç içe anahtarlar kullanıyorsanız bunun yerine `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` kullanın: her üst düzey anahtar bir sözlük olur.
+> `'home.title' | translate`, `home` sözlüğünün `title` alanına çözümlenir. Locale başına tek dosya (`src/assets/i18n/en.json`) ve iç içe anahtarlar kullanıyorsanız bunun yerine ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` ve `splitKeys: true` kullanın: her üst düzey anahtar bir sözlük olur.
 
 </Step>
 <Step number={4} title="ngx-translate eklentisini kurun">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> Çeviriler artık bir loader'dan geçmez, bu yüzden `TranslateHttpLoader` ve `@ngx-translate/http-loader` kaldırılabilir.
+> `TranslateHttpLoader` ve `@ngx-translate/http-loader` kaldırılabilir.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ Template'leriniz ve servisleriniz değişmeden çalışmaya devam eder:
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

@@ -37,7 +37,7 @@ history:
 
 # Svelte i18n 库 - 2027 基准报告
 
-此页面是 Svelte 上 i18n 解决方案的基准报告。
+我用每个 i18n 库构建了同一个 Svelte 应用（10 个页面，10 种语言），并测量了浏览器下载的内容。
 
 ## 目录
 
@@ -75,14 +75,16 @@ history:
 
 ## TL;DR
 
-- **Intlayer**: 性能最高效的选择（v9.5.6），占用空间最小。
+- **Intlayer**: 性能最高效的选择（v9.5.10），页面最小：动态加载时为 42.7 KB。
 - **Paraglide**: tree-shaking 的有力竞争者，但开发者体验更复杂，且有反应性开销。
-- **Tolgee**: 具备上下文内编辑功能的多功能翻译平台，但体积较重（约 13.0kb，约为 Intlayer 的 3.6 倍），且在静态配置下存在显著的页面间翻译泄露（90% 页面泄露）。
-- **svelte-i18n**: 功能完善且是 Svelte 的标准，但包重量大得多（约为 Intlayer 的 4.5 倍）。
+- **Tolgee**: 具备上下文内编辑功能的多功能翻译平台，但体积较重（约 13.0kb，约为 Intlayer 的 3.4 倍），且在静态配置下存在显著的页面间翻译泄露（90% 页面泄露）。
+- **svelte-i18n**: 功能完善且是 Svelte 的标准，但包重量大得多（约为 Intlayer 的 4.4 倍）。
+
+![4 个 Svelte i18n 库每个页面下载的 JavaScript（static 与 scoped dynamic）：从 svelte-intlayer 的 42.7 KB 到 svelte-i18n 的 106.3 KB，不使用 i18n 时为 31.5 KB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_svelte.svg?raw=true)
 
 ## 测试您的应用
 
-为了快速发现 i18n 泄漏问题，你可以试用免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner)。
+免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner) 可以检查你自己的页面是否存在这些问题。
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -115,6 +117,8 @@ history:
 - [`@tolgee/svelte`](https://github.com/tolgee/tolgee-js) (v7.2.1)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+以上是我点评时使用的版本。12 月的报告测量的是更新的版本。下面的体积数据来自该报告。
+
 框架是 `Svelte`，应用包含 **10 个页面** 和 **10 种语言**。
 
 我们比较了 **四种加载策略**：
@@ -133,11 +137,11 @@ history:
 
 ### 我测量了什么:
 
-我在真实浏览器中为每个栈运行相同的多语言应用，然后记录了实际在网络上显示的内容以及花费的时间。大小报告是**在正常网络压缩后**的，因为这比原始源代码计数更接近人们实际下载的内容。
+每个页面都在真实浏览器中打开，体积为 gzip 后的大小。
 
-- **国际化库大小**：在打包、tree-shaking 和 minification 之后，i18n 库的大小是空组件中提供程序 + 存储代码的大小。它不包括翻译文件的加载。它回答了库在你的内容进入之前有多昂贵的问题。
+- **国际化库大小**：在打包、tree-shaking 和 minification 之后，i18n 库的大小是空组件中提供程序 + 存储代码的大小。它不包括翻译文件的加载。
 
-- **每页 JavaScript**：对于每个基准测试路由，浏览器在该访问中拉取多少脚本，在套件中的页面之间平均（以及在报告汇总的区域设置之间）。页面重则加载慢。
+- **每页 JavaScript**：对于每个基准测试路由，浏览器在该访问中拉取多少脚本，在套件中的页面之间平均（以及在报告汇总的区域设置之间）。
 
 - **其他区域设置的泄漏**：同一页面的内容但以另一种语言形式，会被错误地加载到审核页面中。此内容是不必要的，应该避免。（例如 `/fr/about` 页面内容出现在 `/en/about` 页面包中）
 
@@ -155,13 +159,13 @@ history:
 
 ## GitHub 星数
 
-GitHub 星数是项目受欢迎程度、社区信任和长期相关性的有力指标。虽然星数不是技术质量的直接衡量标准，但它们反映了有多少开发人员发现该项目有用、关注其进展并可能采用它。在评估项目价值时，星数有助于比较不同方案的吸引力，并提供对生态系统增长的见解。
+GitHub 星数是项目受欢迎程度、社区信任和长期相关性的有力指标。虽然星数不是技术质量的直接衡量标准，但它们反映了有多少开发人员发现该项目有用、关注其进展并可能采用它。
 
 <GithubStars repositories="kaisermann/svelte-i18n,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## 提交活跃度
 
-Star 反映受欢迎程度，提交次数反映项目投入的工作量。截至撰写时，Intlayer 约有 7,500 次提交，多于这里比较的大多数库，约为 `next-intl` 或 `next-i18next` 的 5 倍。
+Star 反映受欢迎程度，提交次数反映项目投入的工作量。截至撰写时，Intlayer 约有 8,700 次提交，多于这里比较的大多数库，约为 `next-intl` 或 `next-i18next` 的 5 倍。
 
 <GithubCommits repositories="kaisermann/svelte-i18n,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -183,6 +187,10 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 
 ### 2 - 可接受的解决方案
 
+<Tabs>
+
+<Tab label="paraglide" value="paraglide">
+
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
 `Paraglide` 提供了一种创新且深思熟虑的方法。在 Vite + Svelte 应用中，他们宣传的 tree-shaking 按预期工作，这很棒。
@@ -193,25 +201,41 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 
 > 关于 paraglide 的说明：该解决方案在您的代码库中注入代码进行导入，因此基准报告中的“库大小”指标几乎为 0。代码生成是一件好事，因为使用的函数将仅包含必要的逻辑（全局前缀 vs 无前缀、cookie vs 存储等）。相比之下，Intlayer 在构建期间通过注入环境变量来进行过滤，以迫使打包器根据逻辑对内容进行 tree-shake。得益于此，paraglide 和 intlayer 最终比 i18next 或 next-intl 轻 6 到 10 倍。
 
+</Tab>
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/svelte@7.2.1`):
 
 `Tolgee` 提供了集上下文内编辑（in-context editing）于一体的本地化平台，并通过 `@tolgee/svelte` 提供官方 Svelte 支持。
 
-该包体积相对较重（约 13.0kb，约为 `svelte-intlayer` 的 3.6 倍）。
+该包体积相对较重（约 13.0kb，约为 `svelte-intlayer` 的 3.4 倍）。
 
-由于在 Svelte 中缺乏细粒度的按页面拆分机制，在静态配置下所有翻译都会在启动时直接加载到内存中。这导致严重的包内容泄露（50.0% 语言泄露，90.0% 页面内容泄露），页面平均 JS 大小达到 ~100.7kb（相比之下 Intlayer 仅为 ~59.0kb）。
+由于在 Svelte 中缺乏细粒度的按页面拆分机制，在静态配置下所有翻译都会在启动时直接加载到内存中。这导致严重的包内容泄露（50.0% 语言泄露，90.0% 页面内容泄露），页面平均 JS 大小达到 ~104.1kb（相比之下 Intlayer 仅为 ~62.2kb）。
 
-得益于 Svelte 的响应式 store，语言切换响应极为迅速（0.5ms），不过注水（hydration）开销略高（~6.2ms 对比 Intlayer 的 ~4.1ms）。
+得益于 Svelte 的响应式 store，语言切换响应极为迅速（0.5ms），不过注水（hydration）开销略高（~6.2ms 对比 Intlayer 的 ~5.2ms）。
+
+</Tab>
+<Tab label="svelte-i18n" value="svelte-i18n">
 
 **(svelte-i18n)** (`svelte-i18n@4.0.1`):
 
-此解决方案满足 Svelte 项目中 i18n 的所有需求。但正如 i18next 或其他主流 i18n 解决方案的情况一样，它有点重（~16.6kb，约为 `svelte-intlayer` 的 4.5 倍）。
+此解决方案满足 Svelte 项目中 i18n 的所有需求。但正如 i18next 或其他主流 i18n 解决方案的情况一样，它有点重（~16.6kb，约为 `svelte-intlayer` 的 4.4 倍）。
+
+</Tab>
+</Tabs>
 
 ### 3 - 建议
+
+<Tabs>
+
+<Tab label="svelte-intlayer" value="svelte-intlayer">
 
 **(Intlayer)** (`svelte-intlayer@9.5.10`):
 
 出于客观性考虑，我个人不会对 `svelte-intlayer` 做出评价，因为它是我的个人解决方案。
+
+</Tab>
+</Tabs>
 
 ### 个人笔记
 

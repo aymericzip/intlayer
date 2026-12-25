@@ -37,7 +37,7 @@ history:
 
 # Bibliotecas i18n para Vue - Relatório de Benchmark 2027
 
-Esta página é um relatório de benchmark para soluções i18n no Vue.
+Criei a mesma aplicação Vue (10 páginas, 10 idiomas) com cada biblioteca i18n e medi o que o navegador baixa.
 
 ## Índice
 
@@ -75,14 +75,14 @@ O outro impacto é na experiência do desenvolvedor (DX): como você declara con
 
 ## TL;DR
 
-- **Intlayer**: A solução mais leve (v9.5.10) com escopo (scoping) e carregamento dinâmico integrados.
-- **Tolgee**: Carregamento dinâmico eficaz sem vazamento no modo dinâmico, mas mais pesado (~3.0× Intlayer) e carece de segurança de tipos em tempo de compilação.
+- **Intlayer** (v9.5.10): a menor biblioteca do relatório de dezembro (5.3 KB gzip), com escopo (scoping) e carregamento dinâmico integrados.
+- **Tolgee**: Carregamento dinâmico eficaz sem vazamento de locale no modo dinâmico, mas mais pesado (~2.6× Intlayer) e carece de segurança de tipos em tempo de compilação.
 - **vue-i18n**: O padrão da indústria com um rico ecossistema, mas pode se tornar significativamente mais pesado e difícil de otimizar para code-splitting em aplicações de grande porte.
 - **fluent-vue**: Organização de mensagens inovadora, mas carece de segurança de tipos e acaba sendo uma solução extremamente pesada.
 
 ## Teste seu app
 
-Para identificar rapidamente problemas de vazamento de i18n, você pode experimentar o [scanner de SEO i18n gratuito](https://intlayer.org/i18n-seo-scanner).
+O [scanner de SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuito verifica esses problemas nas suas próprias páginas.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -116,6 +116,8 @@ Para este benchmark, comparamos as seguintes bibliotecas:
 - [`fluent-vue`](https://github.com/fluent-vue/fluent-vue) (v3.8.2)
 - [`@tolgee/vue`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 
+Estas são as versões que avaliei. O relatório de dezembro mediu versões mais recentes.
+
 O framework é `Vue` com um app multilíngue de **10 páginas** e **10 idiomas**.
 
 Comparamos **quatro estratégias de carregamento**:
@@ -134,11 +136,11 @@ Comparamos **quatro estratégias de carregamento**:
 
 ### O que eu medi:
 
-Executei o mesmo app multilíngue em um navegador real para cada stack e anotei o que realmente passou pela rede e quanto tempo as coisas levaram. Os tamanhos são relatados **após a compressão web normal**, pois isso é mais próximo do que as pessoas realmente baixam.
+Cada página foi aberta em um navegador real, e os tamanhos são em gzip.
 
-- **Tamanho da biblioteca de internacionalização**: Após bundling, tree-shaking e minificação, o tamanho da biblioteca i18n é o tamanho do código dos providers + composables em um componente vazio. Não inclui o carregamento de arquivos de tradução. Responde o quão "cara" a biblioteca é antes do seu conteúdo entrar em cena.
+- **Tamanho da biblioteca de internacionalização**: Após bundling, tree-shaking e minificação, o tamanho da biblioteca i18n é o tamanho do código dos providers + composables em um componente vazio. Não inclui o carregamento de arquivos de tradução.
 
-- **JavaScript por página**: Para cada rota de benchmark, quanto script o navegador puxa para aquela visita, calculado pela média entre as páginas do conjunto (e entre os locais). Páginas pesadas são páginas lentas.
+- **JavaScript por página**: Para cada rota de benchmark, quanto script o navegador puxa para aquela visita, calculado pela média entre as páginas do conjunto (e entre os locais).
 
 - **Vazamento de outros locais (Leakage)**: É o conteúdo da mesma página, mas em outro idioma, que seria carregado por engano na página auditada. Este conteúdo é desnecessário e deve ser evitado (ex: conteúdo da página `/fr/about` no bundle da página `/en/about`).
 
@@ -156,13 +158,13 @@ Executei o mesmo app multilíngue em um navegador real para cada stack e anotei 
 
 ## Estrelas do GitHub
 
-As estrelas do GitHub são um forte indicador da popularidade de um projeto, da confiança da comunidade e da relevância a longo prazo. Embora não sejam uma medida direta da qualidade técnica, elas refletem quantos desenvolvedores consideram o projeto útil, acompanham seu progresso e têm probabilidade de adotá-lo. Para estimar o valor de um projeto, as estrelas ajudam a comparar a tração entre as alternativas e fornecem insights sobre o crescimento do ecossistema.
+As estrelas do GitHub são um forte indicador da popularidade de um projeto, da confiança da comunidade e da relevância a longo prazo. Embora não sejam uma medida direta da qualidade técnica, elas refletem quantos desenvolvedores consideram o projeto útil, acompanham seu progresso e têm probabilidade de adotá-lo.
 
 <GithubStars repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Atividade de commits
 
-As estrelas mostram popularidade. Os commits mostram quanto trabalho é investido num projeto. No momento em que este texto foi escrito, o Intlayer soma cerca de 7.500 commits, mais do que a maioria das bibliotecas comparadas aqui e cerca de 5 vezes mais do que `next-intl` ou `next-i18next`.
+As estrelas mostram popularidade. Os commits mostram quanto trabalho é investido num projeto. No momento em que este texto foi escrito, o Intlayer soma cerca de 8.700 commits, mais do que a maioria das bibliotecas comparadas aqui e cerca de 5 vezes mais do que `next-intl` ou `next-i18next`.
 
 <GithubCommits repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -184,22 +186,42 @@ Os assistentes de IA amplificam o efeito. `next-intl`, `i18next` e `vue-i18n` es
 
 ### 2 - Soluções aceitáveis
 
+<Tabs>
+
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/vue@7.2.0`):
 
-O `Tolgee` resolve muitos dos problemas mencionados anteriormente, oferecendo carregamento dinâmico que elimina com sucesso vazamentos de locale e de página (reduzindo o JS da página para ~58.8kb). No entanto, não fornece segurança de tipos em tempo de compilação para chaves nativamente, tornando mais difícil capturar chaves ausentes. Além disso, a biblioteca é relativamente pesada (~13.8kb, o que é cerca de 3.0× `vue-intlayer`).
+O `Tolgee` resolve muitos dos problemas mencionados anteriormente, oferecendo carregamento dinâmico que elimina com sucesso vazamentos de locale (reduzindo o JS da página para ~60.8kb; os vazamentos de página continuam em 90%). No entanto, não fornece segurança de tipos em tempo de compilação para chaves nativamente, tornando mais difícil capturar chaves ausentes. Além disso, a biblioteca é relativamente pesada (~13.7kb, o que é cerca de 2.6× `vue-intlayer`).
+
+</Tab>
+<Tab label="vue-i18n" value="vue-i18n">
 
 **(vue-i18n)** (`vue-i18n@11.4.0`):
 
 - **vue-i18n** é sem contestação a biblioteca i18n mais usada para Vue, possui muitos recursos e um ecossistema enorme. Mas, nos bastidores, a solução é bastante pesada. Mesmo que o vue-i18n integre lazy loading para mensagens, falta um recurso de escopo (scoping). No caso de um app Vue SPA clássico, não há problema, mas para um app Nuxt, usando @nuxt/i18n, isso leva à inclusão das mensagens de todas as páginas em uma única. Para um app Nuxt grande com mais de 10 páginas, isso pode se tornar realmente problemático.
 
-O pacote é muito pesado (~24.1 kb, o que é cerca de 6× o `vue-intlayer`).
+O pacote é muito pesado (~27.3 kb, o que é cerca de 5.2× o `vue-intlayer`).
+
+</Tab>
+<Tab label="fluent-vue" value="fluent-vue">
 
 **(fluent-vue)** (`fluent-vue@3.8.2`):
 
-- **fluent-vue** oferece uma tentativa de inovação através do formato .ftl. A organização das mensagens é ótima, mais fácil de começar. Mas na prática, a falta de segurança de tipos aumenta o risco de erro e pode rapidamente se tornar demorada para debugar. Além disso, essa solução carrega as mensagens usando um plugin vite que força o carregamento de todo o conteúdo em todos os idiomas em cada página. Adicionalmente, é uma solução extremamente pesada (~92.7kb, o que é cerca de 20× o `vue-intlayer`).
+- **fluent-vue** oferece uma tentativa de inovação através do formato .ftl. A organização das mensagens é ótima, mais fácil de começar. Mas na prática, a falta de segurança de tipos aumenta o risco de erro e pode rapidamente se tornar demorada para debugar. Além disso, essa solução carrega as mensagens usando um plugin vite que força o carregamento de todo o conteúdo em todos os idiomas em cada página. Adicionalmente, é uma solução extremamente pesada (~29.5kb, o que é cerca de 5.6× o `vue-intlayer`).
+
+</Tab>
+</Tabs>
 
 ### 3 - Recomendações
+
+<Tabs>
+
+<Tab label="vue-intlayer" value="vue-intlayer">
 
 **(Intlayer)** (`vue-intlayer@9.5.10`):
 
 Eu não julgarei pessoalmente o `vue-intlayer` por uma questão de objetividade, já que é minha própria solução.
+
+</Tab>
+</Tabs>

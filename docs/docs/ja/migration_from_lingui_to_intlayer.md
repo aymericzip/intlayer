@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui から Intlayer への移行"
 description: "React アプリを Lingui から Intlayer へ段階的に移行します。compat adapter @intlayer/lingui により、Lingui のマクロ、useLingui、<Trans> はそのまま動作します。"
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="バンドルサイズ">
 
-Lingui はロケールごとに、アプリの全メッセージを含むコンパイル済みカタログを読み込みます。Intlayer はコンテンツを辞書単位に分割し、各ページが使うものだけを配信するため、**バンドルとページのサイズを最大 50% 削減**できます。
+Lingui はロケールごとに、アプリの全メッセージを含むコンパイル済みカタログを読み込みます。Intlayer はコンテンツを辞書単位に分割し、各ページが使うものだけを配信します。
+
+静的なTanStack Start（React）ビルドでは、1ページがダウンロードするgzip後のJavaScriptは、`react-intlayer`で**135.0 KB**、Linguiで181.6 KBです。コンテンツをページとロケールごとに分割した場合はLinguiのページの方が軽く、127.8 KBに対して121.8 KBです（[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)）。
 
 </Accordion>
 <Accordion header="保守性">
 
-Intlayer の辞書は **完全に型付け** されており、それを使うコンポーネントの隣に配置できます。`extract` / `compile` の手順を覚えておく必要はありません。辞書はバンドラープラグインがビルドします。
+Intlayer の辞書は **完全に型付け** されており、それを使うコンポーネントの隣に配置できます。`compile` の手順を覚えておく必要はありません。辞書はバンドラープラグインがビルドし、`.content.ts` ファイルには `extract` も不要です。
 
 </Accordion>
 <Accordion header="AI エージェント">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> `@lingui/core`、`@lingui/react`、マクロプラグイン（`@lingui/babel-plugin-lingui-macro` または `@lingui/swc-plugin`）はインストールしたままにしてください。マクロは引き続き実行され、Lingui の package が TypeScript の型を提供します。
+> `@lingui/core`、`@lingui/react` (≥ 6.3)、マクロプラグイン（`@lingui/babel-plugin-lingui-macro` または `@lingui/swc-plugin`）はインストールしたままにしてください。マクロは引き続き実行され、Lingui の package が TypeScript の型を提供します。
 
 </Step>
 <Step number={3} title="Intlayer の設定">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> マクロプラグインは `lingui.config.js` を読み込み、このファイルがないと失敗します：`lingui extract` と `lingui compile` が不要になっても、このファイルは残してください。
+> マクロプラグインは `lingui.config.js` を読み込み、このファイルがないと失敗します：`lingui compile` が不要になっても、このファイルは残してください。
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ export const Hero = ({ name }: { name: string }) => {
 <Steps>
 <Step number={5} title="ランタイムでのカタログ読み込みを削除する" isOptional={true}>
 
-メッセージはビルド時にコンパイルされる Intlayer の辞書から提供されるようになりました。`i18n.load()` / `i18n.loadAndActivate()` の呼び出しはフォールバックとしてのみ機能し、開発時に警告を表示します。`i18n.activate(locale)` に置き換え、`lingui compile` の手順を削除してください。新しいメッセージ id の収集には `lingui extract` を引き続き使います。
+メッセージはビルド時にコンパイルされる Intlayer の辞書から提供されるようになりました。`i18n.load()` / `i18n.loadAndActivate()` の呼び出しはフォールバックとしてのみ機能し、開発時には `i18n.load()` が警告を表示します。`i18n.activate(locale)` に置き換え、`lingui compile` の手順を削除してください。新しいメッセージ id の収集には `lingui extract` を引き続き使います。
 
 </Step>
 <Step number={6} title="import の明示的なリネーム（任意）" isOptional={true}>

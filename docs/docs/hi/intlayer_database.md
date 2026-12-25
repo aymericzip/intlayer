@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database में AI से अनुवादित बहुभाषी टेबल"
 description: "Zod में परिभाषित टाइप वाली टेबल में प्रोडक्ट, लेख और उपयोगकर्ताओं का कॉन्टेंट रखें। Auto Fill बहुभाषी फ़ील्ड का अनुवाद करता है। उपयोगकर्ता ब्राउज़र या React Native ऐप से अपने रिकॉर्ड बदल सकते हैं।"
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database आपके ऐप के प्रोडक्ट, लेख और रेस्तराँ के पेज जैसी जानकारी टाइप वाली टेबल में रखता है। [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) बहुभाषी फ़ील्ड का अनुवाद करता है। `intlayer.config.ts` में Zod से टेबल परिभाषित करें, `@intlayer/db` क्लाइंट से डेटा पढ़ें और लिखें और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) में उसे संपादित करें।
 
-> Intlayer Database अभी प्रीव्यू में है। `@intlayer/db` अभी npm पर प्रकाशित नहीं हुआ है और इसका API बदल सकता है।
+> Intlayer Database अभी preview में है: `@intlayer/db` केवल 10.0.0 canary के रूप में प्रकाशित है और इसका API अभी बदल सकता है।
 
 ## विषय सूची
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Intlayer Database क्यों इस्तेमाल करें?
 
@@ -190,7 +192,7 @@ export const db = createDB();
 - टेबल का नाम `schemas` की कुंजी है। पहले एक अक्षर और फिर अधिकतम 63 अक्षर, अंक या `_` रखें।
 - टेबल स्कीमा का रूट `z.object` होता है। फ़ील्ड का नाम `_` से शुरू नहीं हो सकता और उसमें `.` या `$` नहीं आ सकता।
 - समर्थित टाइप हैं `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, नेस्टेड `object`, `optional`, `nullable`, `default` और साथ ही `id()` व `translatable()`।
-- `refine` और `transform` की जाँच केवल क्लाइंट करता है, बैकएंड नहीं।
+- Backend `refine` और `transform` की जाँच नहीं करता। यह काम केवल `createDB({ schemas })` से बना server client करता है।
 - अनुवाद करने वाले AI को संदर्भ देने के लिए स्कीमा या फ़ील्ड में `.describe('…')` जोड़ें।
 
 `database.tables` में टेबल के विकल्प
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` का API हर जगह एक जैसा है। उपलब्ध ऑपरेशन इस पर निर्भर हैं कि कोड कहाँ चल रहा है।
 
-|                            | सर्वर (Node, Bun, एज, सर्वर कंपोनेंट) | ब्राउज़र और React Native                                 |
-| -------------------------- | -------------------------------- | ------------------------------------------------------ |
-| पढ़ना                       | सभी टेबल                          | `publicRead` वाली टेबल और लॉग इन उपयोगकर्ता के अपने रिकॉर्ड |
-| लिखना                      | सभी टेबल                          | `owner` वाली टेबल में लॉग इन उपयोगकर्ता के अपने रिकॉर्ड       |
-| वेरिएंट, `query`, `mutation` | हाँ                               | नहीं, `SERVER_ONLY` की त्रुटि आती है                       |
+|                      | सर्वर (Node, Bun, एज, सर्वर कंपोनेंट) | ब्राउज़र और React Native                                 |
+| -------------------- | -------------------------------- | ------------------------------------------------------ |
+| पढ़ना                 | सभी टेबल                          | `publicRead` वाली टेबल और लॉग इन उपयोगकर्ता के अपने रिकॉर्ड |
+| लिखना                | सभी टेबल                          | `owner` वाली टेबल में लॉग इन उपयोगकर्ता के अपने रिकॉर्ड       |
+| Variant methods      | हाँ                               | नहीं, `SERVER_ONLY` की त्रुटि आती है                       |
+| `functions.<name>()` | Handler चलाता है                  | आपके endpoint को call करता है                            |
 
 ब्राउज़र से लिखने की बाकी कोशिशें अनुरोध भेजने से पहले ही `SERVER_ONLY` के साथ विफल होती हैं। सर्वर पर रेंडर करते समय निजी टेबल को लोडर, सर्वर कंपोनेंट या API रूट में पढ़ें और डेटा को props के रूप में पास करें।
 
@@ -305,7 +308,7 @@ await db.batch([
 | विकल्प                      | असर                                                                                                  |
 | -------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `variant`                  | हर बार पढ़ने के लिए डिफ़ॉल्ट वेरिएंट ([रिकॉर्ड के वेरिएंट](#रिकॉर्ड-के-वेरिएंट) देखें)                                 |
-| `schemas`                  | आपके Zod स्कीमा। लिखने से पहले स्थानीय रूप से `refine` और `transform` समेत सभी जाँच होती हैं                     |
+| `schemas`                  | आपके zod schemas: server से होने वाले writes पहले local रूप से validate होते हैं, `refine` और `transform` सहित |
 | `auth`                     | `createEndUserAuth()` से मिला लॉग इन उपयोगकर्ता ([उपयोगकर्ता के अपने रिकॉर्ड](#उपयोगकर्ता-के-अपने-रिकॉर्ड) देखें) |
 | `backendURL`               | बैकएंड URL, डिफ़ॉल्ट रूप से `studio.backendURL`                                                            |
 | `clientId`, `clientSecret` | ऐक्सेस कुंजी, डिफ़ॉल्ट रूप से `auth.clientId` और `INTLAYER_CLIENT_SECRET`                                    |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - दूसरे उपयोगकर्ता के रिकॉर्ड पर हर ऑपरेशन `RECORD_NOT_FOUND` लौटाता है।
 - `writableFields` के बाहर किसी फ़ील्ड में लिखने पर `PERMISSION_DENIED` मिलता है।
 - सार्वजनिक डेटा पढ़ते समय `where` और `orderBy` में केवल सार्वजनिक फ़ील्ड इस्तेमाल कर सकते हैं।
-- ऑथ प्रोवाइडर बंद होने पर भी जारी टोकन अपनी अवधि तक काम करते हैं।
+- अगर आपका auth provider बंद है, तो जारी किए गए tokens expire होने तक काम करते रहते हैं, अधिकतम 24 घंटे तक।
 
 ## बहुभाषी फ़ील्ड और Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - वेरिएंट केवल बदले हुए फ़ील्ड सहेजता है। बाकी मूल रिकॉर्ड से आते हैं।
 - माँगा गया वेरिएंट न होने पर मूल रिकॉर्ड मिलता है।
-- `variant` ऑब्जेक्ट (`{ tenant: 'school1' }`) या प्राथमिकताओं का क्रम (`['black_friday', 'short_title']`) भी स्वीकार करता है।
+- `variant` ऑब्जेक्ट (`{ tenant: 'school1' }`) या प्राथमिकताओं का क्रम (`['black_friday', 'short_title']`) भी स्वीकार करता है। Object variants लिखने के लिए `variants: { objects: true }` सेट करें।
 - `createDB({ variant: { blogPost: 'short_title' } })` पढ़ने के लिए डिफ़ॉल्ट वेरिएंट तय करता है।
 
 टेस्ट पूरा करने के लिए विजेता को `promoteVariant(postId, 'short_title')` से रखें या `deleteVariant` से हटाएँ।
 
 ## query और mutation फ़ंक्शन
 
-`query` और `mutation` सर्वर लॉजिक को ऐसे आर्ग्युमेंट के साथ लपेटते हैं जिनकी जाँच Zod करता है।
+`query` और `mutation` सर्वर लॉजिक को ऐसे आर्ग्युमेंट के साथ लपेटते हैं जिनकी जाँच Zod करता है। इन्हें एक module में declare करें और configuration में उस module का नाम दें:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- हैंडलर को `{ db, locale, request }` मिलता है। अपना सेशन जाँचने के लिए कॉल के विकल्पों में `request` पास करें।
-- `query` के हैंडलर को लिखने की सुविधा के बिना क्लाइंट मिलता है।
-- एटॉमिक राइट के लिए `db.batch` इस्तेमाल करें।
-- इन फ़ाइलों को केवल सर्वर कोड से इंपोर्ट करें। ब्राउज़र में `query` या `mutation` की परिभाषा फ़ाइल लोड होते ही `SERVER_ONLY` के साथ विफल होती है ताकि हैंडलर अनजाने में क्लाइंट तक न पहुँचे।
+इन्हें हर जगह एक ही तरह call करें: server components, API routes, client components, React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- Server पर handler उसी process में चलता है। Browser और React Native में call आपके app पर एक `POST` होती है: handlers, उनके zod schemas और imports कभी client bundle तक नहीं पहुँचते।
+- `intlayer build` आपके module से `functions` के types बनाता है।
+- Handler को `{ db, locale, request }` मिलता है। Server पर अपना session जाँचने के लिए call options में `request` पास करें।
+- `query` के हैंडलर को लिखने की सुविधा के बिना क्लाइंट मिलता है। एटॉमिक राइट के लिए `db.batch` इस्तेमाल करें।
+
+Browser से आने वाली calls को एक endpoint से serve करें:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- इन functions को कोई भी call कर सकता है: handler में session की जाँच करें।
+- React Native में कोई page origin नहीं होता। Endpoint एक बार सेट करें: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`।
+- Server पर call handler की value को ज्यों का त्यों लौटाती है। Browser से यह JSON से होकर गुज़रती है: `Date` string के रूप में पहुँचती है।
+- Client code से स्वयं `src/db/functions.ts` को import करने पर `SERVER_ONLY` error आता है, इसलिए कोई handler अनजाने में client तक नहीं पहुँचता।
 
 ## स्कीमा में बदलाव और माइग्रेशन
 

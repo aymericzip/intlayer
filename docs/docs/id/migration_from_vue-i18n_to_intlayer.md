@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari vue-i18n ke Intlayer"
 description: "Migrasikan aplikasi Vue atau Nuxt dari vue-i18n ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/vue-i18n agar tidak ada yang rusak."
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Ukuran bundle">
 
-Alih-alih memuat file JSON besar ke halaman Anda, muat hanya konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Muat hanya konten yang dibutuhkan tiap halaman, bukan seluruh file JSON. Library native `vue-intlayer` berukuran **5,3 KiB** setelah gzip, dibanding 27,3 KiB untuk `vue-i18n` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)).
+
+![Ukuran pustaka (gzip): 5,3 KiB untuk vue-intlayer, 27,3 KiB untuk vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Maintainability">
 
-Menentukan ruang lingkup konten aplikasi Anda **memudahkan pemeliharaan** untuk aplikasi skala besar. Anda dapat menduplikasi atau menghapus folder fitur tunggal tanpa beban mental meninjau seluruh codebase konten Anda. Selain itu, Intlayer **sepenuhnya diketik** untuk memastikan akurasi konten Anda.
+Konten yang di-scope **memudahkan pemeliharaan** aplikasi besar: duplikasi atau hapus folder fitur tanpa meninjau seluruh codebase konten Anda. Intlayer juga **sepenuhnya bertipe**, agar konten Anda tetap akurat.
 
-Intlayer juga merupakan solusi dengan **pengembangan paling aktif** dalam ekosistem i18n, masalah diperbaiki dengan cepat, adapter framework baru dirilis secara teratur, dan core API terus disempurnakan berdasarkan umpan balik produksi dunia nyata.
+Intlayer juga memiliki **pengembangan paling aktif** di ekosistem i18n: fix yang cepat, adapter framework baru secara berkala, dan core API yang disempurnakan dari umpan balik produksi.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Kolokasi konten **mengurangi konteks yang diperlukan** oleh Large Language Models (LLM). Intlayer juga dilengkapi dengan rangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk membuat pengalaman pengembang (DX) bahkan lebih mulus untuk AI agents.
+Konten yang ditempatkan berdampingan **mengurangi konteks** yang dibutuhkan LLM. **CLI** untuk menguji terjemahan yang hilang, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)** juga meningkatkan pengalaman developer dengan AI agent.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -67,7 +69,7 @@ Menghubungkan file JSON besar ke komponen dapat menyebabkan masalah performa dan
 </Accordion>
 <Accordion header="Scaling with non-dev">
 
-Lebih dari sekadar solusi i18n, Intlayer menyediakan **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) yang self-hosted** dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa Anda secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi seamless. Konten dapat disimpan secara lokal dan/atau remote.
+**[Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) self-hosted** dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** memungkinkan penerjemah, copywriter, dan rekan tim mengelola konten multibahasa secara **real time**. Konten dapat disimpan secara lokal, remote, atau keduanya.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -157,7 +159,7 @@ yarn add intlayer vue-intlayer @intlayer/vue-i18n
 bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
-> Anda dapat tetap menginstal `vue-i18n`, adapter kompatibilitas menggunakannya sebagai `devDependency` / `peerDependency` untuk tipe TypeScript.
+> Biarkan `vue-i18n` terpasang: adapter mendeklarasikannya sebagai peer dependency dan memakai tipenya (`devDependencies` sudah cukup).
 
 </Step>
 <Step number={3} title="Configure Intlayer">
@@ -194,7 +196,7 @@ export default config;
 </Step>
 <Step number={4} title="Add the Intlayer Plugin to your Bundler">
 
-Bungkus konfigurasi bundler yang sudah ada dengan plugin kompatibilitas. Plugin ini menggabungkan plugin Intlayer inti, mengatur content watching, dan, yang penting, **menyuntikkan alias modul** sehingga panggilan `import … from 'vue-i18n'` yang sudah ada dialihkan secara transparan ke `@intlayer/vue-i18n` pada saat build. Tidak ada perubahan file sumber yang diperlukan.
+Bungkus konfigurasi bundler Anda dengan plugin kompatibilitas. Plugin ini menggabungkan plugin inti Intlayer, memantau konten, dan **menyuntikkan alias modul** yang saat build mengarahkan `import … from 'vue-i18n'` Anda ke `@intlayer/vue-i18n`. Tidak perlu mengubah source code.
 
 **For Vite:**
 
@@ -208,24 +210,24 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `vue-i18n`. Menggunakan plugin `intlayer()` biasa dari `vite-intlayer` mengompilasi kamus tetapi **tidak** menambahkan alias, Anda kemudian harus mengganti nama impor ke `@intlayer/vue-i18n` secara manual (lihat Langkah 5).
+> `vueI18nVitePlugin()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `vue-i18n`. Plugin `intlayer()` biasa mengompilasi dictionary tetapi **tidak** menambahkan alias: ganti sendiri nama impornya (Langkah 5).
 
 **For Nuxt:**
 
-Jika Anda menggunakan `@nuxtjs/i18n` (integrasi Nuxt), install `nuxt-intlayer` dan tambahkan ke `nuxt.config.ts` Anda:
+Jika Anda memakai `@nuxtjs/i18n`, ganti dengan [`@intlayer/nuxtjs-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/nuxtjs-i18n.md), yang sudah menyertakan `nuxt-intlayer`:
 
 ```bash packageManager="npm"
-npm install nuxt-intlayer
+npm install @intlayer/nuxtjs-i18n
 ```
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  modules: ["nuxt-intlayer"],
-  // Anda dapat dengan aman menghapus @nuxtjs/i18n dari modul Anda
+  modules: ["@intlayer/nuxtjs-i18n"],
+  // Menggantikan "@nuxtjs/i18n"
 });
 ```
 
-> **Anda tidak lagi memerlukan `createI18n()` atau bootstrap provider manual.** Intlayer mengompilasi semua kamus pada **waktu build**, jadi tidak ada langkah loading runtime. Provider dengan alias menangani inisialisasi untuk Anda.
+> **Tidak ada pesan locale yang perlu dimuat.** Intlayer mengompilasi semua dictionary saat **build**. Di aplikasi Vue, pertahankan `createI18n()` dan `app.use(i18n)`: keduanya mendaftarkan `$t`, `<i18n-t>`, dan `v-t`.
 
 </Step>
 
@@ -233,7 +235,7 @@ export default defineNuxtConfig({
 
 Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil mempertahankan setiap impor dan API `vue-i18n`.
 
-> **Kunci terjemahan yang diketik, otomatis.** Setelah Intlayer mengompilasi kamus Anda, `useI18n` diketik terhadap konten aktual Anda ketika Anda melewatkan opsi `namespace`. Kunci secara otomatis dilengkapi di IDE Anda dan jalur yang tidak valid menyebabkan kesalahan TypeScript pada waktu build, tidak ada pengaturan tambahan yang diperlukan.
+> **Kunci terjemahan bertipe, otomatis.** Setelah dictionary dikompilasi, `useI18n` diberi tipe dari konten Anda ketika Anda memberikan opsi `namespace`: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Tanpa pengaturan.
 >
 > ```ts
 > // 'about' adalah kunci kamus yang terdaftar
@@ -249,7 +251,7 @@ Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertah
 <Steps>
 <Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
-Plugin Intlayer sudah menangani aliasing di tingkat bundler. Jika Anda lebih suka membuat dependensi eksplisit dalam file sumber Anda, Anda dapat mengganti nama impor secara manual:
+`vueI18nVitePlugin()` sudah membuat alias `vue-i18n` → `@intlayer/vue-i18n` di bundler. Agar dependensinya eksplisit di source, ganti nama impornya:
 
 | Sebelum                                 | Sesudah                                           |
 | --------------------------------------- | ------------------------------------------------- |
@@ -298,8 +300,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // default
-    // model: "gpt-5.6-terra",   // default
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -322,15 +324,15 @@ export default config;
 
 ## Apa yang dapat Anda hapus setelah migrasi
 
-Setelah adapter kompatibilitas ditempatkan, boilerplate `vue-i18n` berikut dapat dihapus:
+Setelah adapter kompatibilitas terpasang, berikut boilerplate `vue-i18n` yang perlu dihapus dan yang dipertahankan:
 
-| File / pola                               | Mengapa tidak lagi diperlukan                                                                                                                  |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createI18n()` calls                      | Provider Intlayer menginisialisasi semuanya secara otomatis; tidak ada langkah loading runtime.                                                |
-| Vue plugin registration (`app.use(i18n)`) | Plugin Intlayer menangani injection dan bootstrapping di balik layar.                                                                          |
-| JSON language bundles (`locales/*.json`)  | Anda hanya memerlukan bundle JSON selama aturan konten membacanya. Setelah bermigrasi ke file `.content.ts`, Anda dapat menghapus folder JSON. |
+| File / pola                              | Yang perlu dilakukan                                                                                                                                                    |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opsi `messages` pada `createI18n()`      | Hapus: dictionary dikompilasi saat build, `messages` hanya fallback. Pertahankan pemanggilan `createI18n()`.                                                            |
+| Registrasi plugin Vue (`app.use(i18n)`)  | Pertahankan bersama adapter: ia mendaftarkan `$t`, `<i18n-t>`, dan `v-t`. Setelah migrasi penuh ke `useIntlayer`, ganti dengan `app.use(intlayer)` dari `vue-intlayer`. |
+| JSON language bundles (`locales/*.json`) | Anda hanya memerlukan bundle JSON selama aturan konten membacanya. Setelah bermigrasi ke file `.content.ts`, Anda dapat menghapus folder JSON.                          |
 
-Ketika Anda siap untuk melangkah lebih jauh, Intlayer **secara otomatis menemukan semua file `.content.ts` dan `.content.json` di mana saja dalam codebase Anda** (secara default, di mana saja di dalam `./src`). Anda dapat menempatkan file `my-component.content.ts` tepat di sebelah `MyComponent.vue` Anda dan Intlayer akan mengambilnya pada waktu build tanpa konfigurasi tambahan, tidak ada imports, tidak ada registrasi, tidak ada file index terpusat yang diperlukan. Ini membuat co-locating translations dengan pages dan components benar-benar tanpa hambatan.
+Lebih jauh, Intlayer **menemukan semua file `.content.ts` dan `.content.json`** di codebase Anda (di mana saja dalam proyek, kecuali `node_modules` dan hasil build). Letakkan `my-component.content.ts` di samping `MyComponent.vue` dan file itu terdeteksi saat build: tanpa konfigurasi, impor, registrasi, atau indeks pusat.
 
 ## Konfigurasi TypeScript
 

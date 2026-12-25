@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: i18n 번들 크기 및 성능 최적화
 description: 국제화(i18n) 콘텐츠를 최적화하여 애플리케이션 번들 크기를 줄이세요. Intlayer를 통해 사전(dictionary)의 트리 쉐이킹(tree shaking)과 지연 로딩(lazy loading)을 활용하는 방법을 알아봅니다.
@@ -40,9 +40,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 <iframe title="i18n의 모든 것: 웹 국제화 완벽 가이드" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-JSON 파일에 의존하는 전통적인 i18n 솔루션에서 가장 일반적인 문제 중 하나는 콘텐츠 크기를 관리하는 것입니다. 개발자가 콘텐츠를 네임스페이스로 수동으로 분리하지 않으면 사용자는 단일 페이지를 보기 위해 모든 페이지와 잠재적으로 모든 언어에 대한 번역을 다운로드해야 하는 경우가 많습니다.
+JSON 파일에 의존하는 i18n 라이브러리에서는 콘텐츠를 직접 namespace로 나누지 않으면, 사용자가 한 페이지를 보려고 모든 페이지, 심지어 모든 언어의 번역을 다운로드하는 경우가 많습니다.
 
-**Intlayer는 빌드 시간 최적화를 통해 이 문제를 해결합니다.** 코드를 분석하여 구성 요소(component)당 실제로 사용되는 사전이 무엇인지 감지하고, 필요한 콘텐츠만 번들에 다시 삽입합니다.
+**Intlayer는 이 문제를 빌드 시점에 해결합니다.** 각 컴포넌트가 사용하는 사전을 감지하여 해당 콘텐츠만 번들에 주입합니다.
 
 ## 목차
 
@@ -52,17 +52,17 @@ JSON 파일에 의존하는 전통적인 i18n 솔루션에서 가장 일반적�
 
 i18n 솔루션은 5가지 방식으로 번들 용량을 증가시킵니다. Intlayer는 각각의 문제를 해결합니다:
 
-1. **라이브러리 코드.** Intlayer는 함수의 크기를 작게 유지하고 로직을 공유하며 트리 셰이킹(Tree-shaking)을 완벽하게 지원합니다. 사용하지 않는 함수는 번들러에 의해 모두 제거됩니다.
+1. **라이브러리 코드.** Intlayer의 함수는 작고 로직을 공유하며 tree-shaking이 가능합니다. 사용하지 않는 함수는 번들러가 제거합니다.
 
-2. **다른 페이지 및 로케일의 콘텐츠.** 일반적인 i18n 라이브러리의 용량은 5 KB ~ 25 KB인 반면, JS 청크 내 페이지의 텍스트 콘텐츠는 20 KB ~ 60 KB에 달합니다. 실제 비용은 콘텐츠 누수(Content Leakage)에서 발생합니다. 10개 로케일에서 10개 페이지를 가진 앱은 단 **1개**의 페이지만 필요한 상황에서도 100개 페이지 분량의 콘텐츠를 전송할 수 있습니다. Intlayer는 빌드 시점(Babel / SWC / Vite 플러그인)에서 코드를 변환하여 현재 로케일의 현재 페이지 콘텐츠만 로드합니다.
+2. **다른 페이지 및 로케일의 콘텐츠.** 일반적인 i18n 라이브러리의 용량은 5 KB ~ 25 KB인 반면, JS 청크 내 페이지의 텍스트 콘텐츠는 20 KB ~ 60 KB에 달합니다. 실제 비용은 콘텐츠 누수(Content Leakage)에서 발생합니다. 10개 로케일에서 10개 페이지를 가진 앱은 단 **1개**의 페이지만 필요한 상황에서도 100개 페이지 분량의 콘텐츠를 전송할 수 있습니다. 빌드 시점(Babel / SWC / Vite 플러그인)에 Intlayer는 현재 페이지의 콘텐츠만 로드하며, `dynamic` 가져오기 모드에서는 현재 로케일만 로드합니다.
 
    ![아키텍처별 이론상의 콘텐츠 누수](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    이 그래프는 페이지당 약 30 KB의 텍스트가 포함된 1~10개 로케일의 1~10개 페이지에 대한 비용을 추정합니다. 동적 가져오기는 로케일 축을 제거하고, 컴포넌트별 콘텐츠는 페이지 축을 제거하며, 이 둘의 조합만이 페이로드를 일정하게 유지합니다.
 
-3. **사용되지 않는 기능.** 쿠키, 로컬 스토리지, URL 접두사, 콘텐츠 폴백, ICU 메시지 포맷 등 각 기능은 로직을 추가합니다. 코드베이스에 코드를 생성하는 방식(Paraglide 방식) 대신, Intlayer는 설정에 따라 빌드 시점에 환경 변수를 주입하므로 번들러가 사용하지 않는 모든 기능을 제거할 수 있습니다.
+3. **사용하지 않는 기능.** 쿠키, local storage, URL 접두사, 콘텐츠 fallback, ICU 메시지 형식은 각각 로직을 추가합니다. Paraglide처럼 코드베이스에 코드를 생성하는 대신, Intlayer는 빌드 시점에 설정에서 환경 변수를 주입하므로 번들러가 사용하지 않는 기능을 제거합니다.
 
-4. **사용되지 않거나 장황한 콘텐츠.** Vite 및 Next.js에서 Intlayer는 코드에서 읽지 않는 사전 필드를 [제거(파지)](#파지-사용하지-않는-필드-제거)하고 나머지 키를 [최소화](#최소화-필드-키-이름-변경)합니다.
+4. **사용하지 않거나 장황한 콘텐츠.** Vite와 Next.js에서 Intlayer는 코드가 전혀 읽지 않는 사전 필드를 [purge](#파지-사용하지-않는-필드-제거)하고 남은 키를 [minify](#최소화-필드-키-이름-변경)할 수 있습니다.
 
 5. **중복된 콘텐츠.** 동일한 키를 공유하는 사전은 여러 `.content` 파일에서 가져왔든 로컬 및 원격([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)) 소스에서 가져왔든 상관없이 단일 사전으로 병합됩니다.
 
@@ -163,7 +163,7 @@ export default config;
 
 ### Vite
 
-Vite는 `vite-intlayer`의 종속성으로 포함된 `@intlayer/babel` 플러그인을 사용합니다. 가져오기 재작성, purge 및 minify를 포함한 전체 최적화 파이프라인은 기본적으로 활성화되어 있으며 추가 플러그인 등록이 필요하지 않습니다.
+Vite는 `vite-intlayer`의 종속성인 `@intlayer/babel`을 사용하므로 등록할 플러그인이 없습니다. 가져오기 재작성은 프로덕션 빌드에서 기본으로 실행됩니다. purge와 minify는 활성화하기 전까지 꺼져 있습니다.
 
 `intlayer.config.ts`에서 해당하는 플래그를 설정하여 purge와 minify를 활성화합니다:
 
@@ -219,7 +219,7 @@ const {
 
 module.exports = {
   plugins: [
-    // Extract: .content.ts 파일 컴파일 → .intlayer/**/*.json
+    // Extract: 하드코딩된 콘텐츠를 사전으로 이동 (compiler.enabled인 경우)
     [intlayerExtractBabelPlugin, getExtractPluginOptions()],
 
     // Purge: .intlayer/**/*.json에서 사용되지 않는 필드 제거
@@ -250,12 +250,12 @@ Intlayer의 빌드 최적화는 각각 단일 책임을 갖는 여러 개별 플
 
 아래 표는 필수 파이프라인 순서(즉 `babel.config.js`에 나타나야 하는 순서와 동일)로 나열합니다:
 
-| 플러그인                      | 기능                                                                                                               |
-| :---------------------------- | :----------------------------------------------------------------------------------------------------------------- |
-| `intlayerExtractBabelPlugin`  | `.content.ts` 파일을 스캔하여 컴파일된 사전을 `.intlayer/`에 작성합니다.                                           |
-| `intlayerPurgeBabelPlugin`    | 모든 소스 파일을 스캔하여 컴파일된 `.intlayer/**/*.json` 사전 파일에서 **사용되지 않는 콘텐츠 필드**를 제거합니다. |
-| `intlayerMinifyBabelPlugin`   | JSON 파일과 소스 코드 모두에서 **콘텐츠 필드 키를 짧은 알파벳 별칭**(`title` → `a`)으로 **이름을 변경**합니다.     |
-| `intlayerOptimizeBabelPlugin` | `useIntlayer('key')`를 `useDictionary(hash)`로 재작성하고 일치하는 사전의 `import`를 주입합니다.                   |
+| 플러그인                      | 기능                                                                                                                                |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayerExtractBabelPlugin`  | Compiler: 컴포넌트의 하드코딩된 콘텐츠를 사전으로 추출합니다 (`compiler.enabled`를 설정한 경우에만)                                 |
+| `intlayerPurgeBabelPlugin`    | 모든 소스 파일을 스캔하여 컴파일된 `.intlayer/**/*.json` 사전 파일에서 **사용되지 않는 콘텐츠 필드**를 제거합니다.                  |
+| `intlayerMinifyBabelPlugin`   | 소스 코드에서 **콘텐츠 필드 키의 이름을** 짧은 알파벳 별칭(`title` → `a`)으로 **변경**합니다 (JSON 파일의 키는 purge 단계에서 변경) |
+| `intlayerOptimizeBabelPlugin` | `useIntlayer('key')`를 `useDictionary(hash)`로 재작성하고 일치하는 사전의 `import`를 주입합니다.                                    |
 
 > **플러그인 순서가 중요합니다.** `babel.config.js`에서 purge 및 minify 플러그인은 optimize 플러그인 **앞에** 나타나야 합니다. optimize 패스는 `useIntlayer('key')`를 불투명한 `useDictionary(hash)` 호출로 대체하여 purge 및 minify 패스가 어떤 필드가 사용되는지 식별하는 데 필요한 사전 키 정보를 지웁니다.
 
@@ -270,13 +270,13 @@ Intlayer의 빌드 최적화는 각각 단일 책임을 갖는 여러 개별 플
 
 ### Vite 플러그인 (`vite-intlayer`)
 
-Vite 사용자는 **이를 직접 구성하지 않습니다**. `vite.config.ts`에서 `withIntlayer()`를 호출하면 자동으로 설정됩니다. `intlayer.config.ts`의 `build.purge` 및 `build.minify` 플래그는 추가 플러그인 등록 없이 해당하는 동작을 토글합니다.
+Vite 사용자는 **이를 직접 구성하지 않습니다**. `vite.config.ts`에서 `intlayer()`를 호출하면 자동으로 설정됩니다. `intlayer.config.ts`의 `build.purge` 및 `build.minify` 플래그는 추가 플러그인 등록 없이 해당하는 동작을 토글합니다.
 
 | 내부 Vite 플러그인 | 해당하는 동작                                                                            |
 | :----------------- | :--------------------------------------------------------------------------------------- |
 | Usage analyzer     | `intlayerPurgeBabelPlugin`의 분석 패스와 동일                                            |
 | Dictionary prune   | `intlayerPurgeBabelPlugin`의 JSON 작성 패스와 동일                                       |
-| Dictionary minify  | `intlayerMinifyBabelPlugin`의 JSON 작성 패스와 동일                                      |
+| Dictionary minify  | `intlayerPurgeBabelPlugin`의 JSON 이름 변경 단계와 동일                                  |
 | Babel transform    | `intlayerMinifyBabelPlugin`의 소스 코드 이름 변경 + `intlayerOptimizeBabelPlugin`과 동일 |
 
 ### SWC 플러그인 (`@intlayer/swc`)
@@ -398,13 +398,13 @@ export default config;
 { "title": "…", "subtitle": "…" }
 ```
 
-> `optimize`가 `false`이면 파지(purge)는 건너뜁니다. `editor.enabled`가 `true`일 때도 계속 활성 상태를 유지합니다. 정리된 필드는 어떤 컴포넌트에서도 읽지 않으므로 에디터가 이를 렌더링하는 일은 없습니다. Next.js에서는 `@intlayer/swc`를 사용할 수 없을 때, 그리고 호환 어댑터 호출자가 설정된 경우에도 추가로 건너뜁니다.
+> `optimize`가 `false`이면 파지(purge)는 건너뜁니다. `editor.enabled`가 `true`일 때도 계속 활성 상태를 유지합니다. 정리된 필드는 어떤 컴포넌트에서도 읽지 않으므로 에디터가 이를 렌더링하는 일은 없습니다. Next.js에서는 `@intlayer/swc`를 사용할 수 없을 때도 건너뜁니다. compat 어댑터의 caller는 purge를 비활성화하지 않습니다.
 
 > 소스 파일을 구문 분석할 수 없거나 `useIntlayer`의 결과가 변수에 할당되고 정적 분석기가 추적할 수 없는 방식으로 전달될 때(예: 객체에 스프레드, 구조 분해 없이 prop으로 전달) 파지도 보수적으로 건너뜁니다. 이런 경우에는 전체 사전이 유지됩니다.
 
 ### 가져오기 모드 (Import Mode)
 
-여러 페이지와 로케일을 포함하는 대규모 애플리케이션의 경우 JSON이 번들 크기의 상당 부분을 차지할 수 있습니다. Intlayer에서는 `importMode` 옵션을 사용하여 사전 로드 방식을 제어할 수 있습니다.
+페이지와 로케일이 여러 개면 JSON이 번들의 큰 부분을 차지할 수 있습니다. `importMode` 옵션으로 사전 로드 방식을 제어합니다.
 
 ### 전역 정의
 
@@ -440,11 +440,11 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-| 속성             | 타입                               | 기본값     | 설명                                                                                                                    |
-| :--------------- | :--------------------------------- | :--------- | :---------------------------------------------------------------------------------------------------------------------- |
-| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | **사용되지 않음(Deprecated)**: 대신 `dictionary.importMode`를 사용하세요. 사전을 로드하는 방법을 결정합니다(아래 참조). |
+| 속성             | 타입                               | 기본값     | 설명                                          |
+| :--------------- | :--------------------------------- | :--------- | :-------------------------------------------- |
+| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | 사전을 로드하는 방법을 결정합니다(아래 참조). |
 
-`importMode` 설정은 사전의 콘텐츠가 컴포넌트에 주입되는 방식을 결정합니다. `intlayer.config.ts`의 `dictionary` 객체에서 전역으로 정의하거나, 사전의 `.content.ts` 파일에서 개별적으로 재정의할 수 있습니다.
+`importMode`는 사전 콘텐츠가 컴포넌트에 전달되는 방식을 정합니다. `intlayer.config.ts`의 `dictionary`에서 전역으로 설정하거나, 사전별 `.content` 파일에서 설정하세요.
 
 ### 1. Static 모드 (`default`)
 
@@ -475,10 +475,10 @@ const content = useDictionary({
 
 ### 2. Dynamic 모드
 
-Dynamic(동적) 모드에서 Intlayer는 `useIntlayer`를 `useDictionaryAsync`로 대체합니다. 현재 로케일의 JSON만 특별히 지연 로드하기 위해 `import()`(Suspense와 유사한 메커니즘)를 사용합니다.
+Dynamic(동적) 모드에서 Intlayer는 `useIntlayer`를 `useDictionaryDynamic`로 대체합니다. 현재 로케일의 JSON만 특별히 지연 로드하기 위해 `import()`(Suspense와 유사한 메커니즘)를 사용합니다.
 
 - **장점:** **로케일 수준의 트리 쉐이킹.** 영어 버전을 보는 사용자는 영어 사전**만** 다운로드합니다. 한국어 사전은 로드되지 않습니다.
-- **단점:** 하이드레이션 중에 컴포넌트별로 네트워크 요청(에셋 가져오기)을 트리거합니다.
+- **단점:** 하이드레이션 중 사전마다 네트워크 요청이 한 번 발생합니다 (Vite는 페이지 섹션별로 묶습니다).
 - **적합한 사례:** 번들 크기가 중요한 대용량 텍스트 블록, 기사, 또는 여러 언어를 지원하는 애플리케이션.
 
 **변환된 코드 예시:**
@@ -489,19 +489,22 @@ const content = useIntlayer("my-key");
 
 // 변환 후 최적화된 코드 예시 (Dynamic)
 // (설명을 위한 예시이며 최적화를 위해 실제 코드는 다를 수 있습니다)
-const content = useDictionaryAsync({
-  en: () =>
-    import(".intlayer/dynamic_dictionary/my-key/en.json").then(
-      (mod) => mod.default
-    ),
-  ko: () =>
-    import(".intlayer/dynamic_dictionary/my-key/ko.json").then(
-      (mod) => mod.default
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/en.json").then(
+        (mod) => mod.default
+      ),
+    ko: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/ko.json").then(
+        (mod) => mod.default
+      ),
+  },
+  "my-key"
+);
 ```
 
-> 프로덕션 빌드에서 Intlayer는 다운로드를 미리 시작하고 완료를 기다린 뒤 페이지를 표시합니다. 따라서 동적 모드에서도 로딩 폴백 없이 렌더링됩니다. [로딩 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/load_optimization.md)를 참고하세요.
+> 프로덕션 빌드에서 Intlayer는 다운로드를 미리 시작하고 완료를 기다린 뒤 페이지를 표시합니다. 따라서 동적 모드에서도 로딩 폴백 없이 렌더링됩니다. Next.js 14와 Turbopack을 사용하는 Next.js 15는 예외입니다. [로딩 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/load_optimization.md)를 참고하세요.
 
 > `importMode: 'dynamic'`을 사용할 때 단일 페이지에서 `useIntlayer`를 사용하는 컴포넌트가 100개인 경우, 브라우저는 100번의 개별 가져오기(fetch)를 시도합니다. 이러한 요청의 "폭포수(waterfall)" 현상을 피하려면 콘텐츠를 아톰(atom) 컴포넌트별로 나누는 대신, 더 적은 수의 `.content` 파일(예: 페이지 섹션당 하나의 사전)로 그룹화하세요. 동일한 키를 사용하는 여러 개의 `.content` 파일을 사용할 수도 있습니다. Intlayer는 이들을 단일 사전으로 병합합니다.
 
@@ -516,23 +519,26 @@ Dynamic 모드와 유사하게 작동하지만 먼저 Intlayer Live Content API�
 const content = useIntlayer("my-key");
 
 // 최적화된 코드 예시 (Fetch)
-const content = useDictionaryAsync({
-  en: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/en").then((res) =>
-      res.json()
-    ),
-  ko: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/ko").then((res) =>
-      res.json()
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/en"
+      ).then((res) => res.json()),
+    ko: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/ko"
+      ).then((res) => res.json()),
+  },
+  "my-key"
+);
 ```
 
 > 자세한 내용은 Studio 설명서를 참조하세요: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
-> fetch 모드에서는 JSON이 원본 필드 이름을 사용하여 원격 API에서 제공되므로 purge(파지) 및 minify(최소화)가 적용되지 않습니다.
+> fetch 모드는 원격 API가 제공하는 JSON을 purge하거나 이름을 변경하지 않으며, JSON은 원래 필드 이름을 유지합니다.
 
 ### 컴포넌트 외부에서 콘텐츠 읽기
 
@@ -552,7 +558,7 @@ const content = useDictionaryAsync({
 
 ## 번들 분석하기
 
-번들을 분석하는 것은 "무거운" JSON 파일과 코드 분할(code-splitting) 기회를 파악하는 가장 직접적인 방법입니다. 이러한 도구는 애플리케이션의 컴파일된 코드의 시각적 트리맵을 생성하여 어떤 라이브러리가 가장 많은 공간을 차지하고 있는지 정확히 확인할 수 있게 해줍니다.
+번들 분석기는 컴파일된 코드의 treemap을 그립니다. 어떤 JSON 파일이 무거운지, 어떤 라이브러리가 공간을 가장 많이 차지하는지, 어디에서 코드를 분할할지 보여줍니다.
 
 <Tabs>
  <Tab value="vite">
@@ -609,7 +615,7 @@ bun next experimental-analyze
 
 ### Next.js (Webpack)
 
-Next.js에서 기본 Webpack 번들러를 사용하는 경우 공식 번들 분석기를 사용하십시오. 빌드 중에 환경 변수를 설정하여 트리거할 수 있습니다.
+Next.js를 Webpack으로 빌드한다면 공식 번들 분석기를 사용하세요. 빌드 중 환경 변수로 활성화합니다.
 
 ```bash packageManager='npm'
 npm install -D @next/bundle-analyzer

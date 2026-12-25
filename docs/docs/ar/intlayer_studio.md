@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | الترجمات وقواعد البيانات والتحليلات"
 description: "أدِر الترجمات وقواعد البيانات وتابع تحليلات مشاريعك في Intlayer Studio."
@@ -46,6 +46,20 @@ author: aymericzip
 
 <TOC/>
 
+## دليلك داخل Studio
+
+| الدليل                                                                                               | المحتوى                                                       |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [التنقل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | أي URL تفتحه لكل مهمة                                         |
+| [مفاتيح الوصول](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | إنشاء client ID و client secret وتحديثهما وحذفهما             |
+| [الأعضاء والأدوار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)    | دعوة فريقك واختيار الأدوار وتقييد الوصول                       |
+| [المشاريع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)         | الإعدادات، البيئات، مستودع Git، إعدادات الذكاء الاصطناعي، الحذف |
+| [المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | القواميس، الترجمات، المحرر المرئي، الوسوم، الصور              |
+| [المؤسسة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)      | الخطة، الفواتير، أرصدة الذكاء الاصطناعي، SSO، الحذف            |
+| [الحساب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)            | كلمة المرور، 2FA، passkeys، حذف الحساب                        |
+
+<StudioView page="overview" />
+
 ## فهم القواميس البعيدة
 
 يفرق Intlayer بين القواميس "المحلية" و"البعيدة".
@@ -60,7 +74,7 @@ author: aymericzip
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 
-على النقيض من ذلك، فإن Intlayer Studio هو أداة تتيح لك إدارة المحتوى الخاص بك في محرر مرئي للقواميس البعيدة. بمجرد إجراء تغيير، لن يؤثر المحتوى على قاعدة الشيفرة الخاصة بك. وسيعرض الموقع تلقائيًا المحتوى المُعدل.
+على النقيض من ذلك، يدير Intlayer Studio القواميس البعيدة في محرر مرئي. لا تمس التغييرات قاعدة الشيفرة الخاصة بك، ومع تفعيل [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) يعرضها الموقع تلقائيًا.
 
 ## التكامل
 
@@ -180,7 +194,7 @@ const config: IntlayerConfig = {
      * في حال كنت تستضيف نظام إدارة المحتوى Intlayer بنفسك، يمكنك تعيين عنوان URL الخاص بنظام إدارة المحتوى.
      *
      * عنوان URL الخاص بنظام إدارة المحتوى Intlayer.
-     * بشكل افتراضي، يتم تعيينه إلى https://intlayer.org
+     * بشكل افتراضي، يتم تعيينه إلى https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -189,7 +203,7 @@ const config: IntlayerConfig = {
      *
      * في حال كنت تستضيف نظام إدارة المحتوى Intlayer بنفسك، يمكنك تعيين عنوان URL الخاص بالواجهة الخلفية.
      *
-     * عنوان URL الخاص بنظام إدارة المحتوى Intlayer.
+     * عنوان URL الخاص بالواجهة الخلفية.
      * بشكل افتراضي، يتم تعيينه إلى https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -200,6 +214,8 @@ export default config;
 ```
 
 > إذا لم يكن لديك معرف عميل وسر عميل، يمكنك الحصول عليهما بإنشاء عميل جديد في [Intlayer Studio - المشاريع](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > لرؤية جميع المعلمات المتاحة، راجع [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
@@ -290,6 +306,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### تحرير القاموس
 
 بعد ذلك، ستتمكن من رؤية وإدارة قاموسك في [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## الوصول البرمجي باستخدام SDK `@intlayer/api`
 
@@ -455,10 +473,10 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## الاستضافة الذاتية (Self-Hosting)
 
-يمكن تشغيل Intlayer بالكامل على بنيتك التحتية الخاصة. يؤدي أمر واحد إلى تشغيل المكدس الكامل (لوحة التحكم، وواجهة برمجة التطبيقات، وقاعدة البيانات، وتخزين الكائنات، والبريد الإلكتروني) باستخدام Docker Compose:
+يمكن تشغيل Intlayer بالكامل على بنيتك التحتية الخاصة. يُجهّز هذا الأمر مكدس Docker Compose (لوحة التحكم و API وقاعدة البيانات وتخزين الكائنات)، مع إرسال البريد عبر مفتاح Resend الخاص بك أو عبر SMTP relay:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 للاطلاع على دليل الإعداد الكامل، ومرجع متغيرات البيئة، وتعليمات الترقية، وإجراءات النسخ الاحتياطي والاستعادة، راجع [دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
@@ -473,8 +491,8 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - تم إعداد تكوين [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#auth-configuration) بشكل صحيح في ملف تكوين Intlayer الخاص بك.
   - الحقول المطلوبة:
-    - يجب أن يتطابق عنوان URL الخاص بالتطبيق مع العنوان الذي قمت بتعيينه في التكوين (`auth.applicationURL`).
-    - عنوان URL الخاص بنظام إدارة المحتوى (Studio)
+    - يتطابق `auth.applicationURL` مع عنوان URL الخاص بتطبيقك.
+    - عنوان URL الخاص بـ Studio ‏(`studio.url`)، إذا كنت تستضيف Studio بنفسك.
 
 - تأكد من أن تكوين المشروع تم دفعه إلى نظام إدارة محتوى Intlayer.
 
@@ -488,7 +506,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 <Question title="ما الفرق بين Intlayer Studio والمحرر المرئي؟">
 
-يعدل [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) ملفات القواميس المحلية في قاعدة التعليمات البرمجية الخاصة بك. يدير نظام Studio المحتوى عن بُعد على الخادم، مما يتيح تحديثات النصوص دون إعادة نشر كود التطبيق.
+يعدّل [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) القواميس المحلية ويكتب التغييرات في قاعدة الشيفرة: يُعاد بناء التطبيق ويمر التغيير عبر المراجعة والنشر المعتادين. أما Studio فيعدّل القواميس البعيدة: لا تُمس قاعدة الشيفرة، ومع تفعيل Live Content يلتقط الموقع قيد التشغيل التغيير دون نشر. غالبًا ما تستخدم الفرق الاثنين: المحرر للمحتوى الذي يملكه المطورون، و Studio للمحتوى الذي يغيّره التسويق أسبوعيًا.
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 
@@ -561,7 +579,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="هل يحتاج محررو المحتوى إلى مطور لنشر التغييرات؟">
 
-لا. هذا هو الهدف الأساسي من القواميس البعيدة: يغيّر المحرر النص في Studio ويعكس الموقع التغيير، إذ تطبّق [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التحديث أثناء التشغيل بدلاً من انتظار عملية بناء.
+لا، وهذا هو الهدف من القواميس البعيدة: يغيّر المحرر النص في Studio، ومع تفعيل [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) يعكسه الموقع قيد التشغيل دون انتظار عملية بناء.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
 

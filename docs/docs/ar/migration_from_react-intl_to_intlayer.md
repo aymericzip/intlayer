@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "الترحيل من react-intl (FormatJS) إلى Intlayer"
 description: "رحّل تطبيق React من react-intl إلى Intlayer خطوة بخطوة. تستمر useIntl وFormattedMessage وكل مكوّنات Formatted* في العمل مع compat adapter ‏@intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="حجم الـ bundle">
 
-مع react-intl، تُمرَّر كل رسائل الـ locale إلى `IntlProvider`، فتحمل كل صفحة الكتالوج كاملًا. لا يرسل Intlayer إلا القواميس التي تستخدمها كل صفحة، مما **يقلل حجم الـ bundles والصفحات بنسبة تصل إلى 50%**.
+مع react-intl، تُمرَّر كل رسائل الـ locale إلى `IntlProvider`، فتحمل كل صفحة الكتالوج كاملًا. يحمّل Intlayer فقط المحتوى الذي تحتاجه كل صفحة. في تطبيق TanStack Start (React) يضم 10 صفحات و10 لغات، وفي الوضع الثابت، تنزّل الصفحة **135.0 KB** من JavaScript (بعد gzip) مع `react-intlayer`، مقابل 196.7 KB مع `react-intl` و117.3 KB دون مكتبة i18n. عند تقسيم المحتوى حسب الصفحة واللغة، يضيق الفارق إلى 127.8 مقابل 132.9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md)). هذه الأرقام تخص واجهة `react-intlayer` الأصلية (الخطوة 7). لم يُقَس المحوّل `@intlayer/react-intl`، والمحولات المقاسة لمكتبات أخرى (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) لا تبلغ هذه الأرقام.
+
+![حجم JavaScript المنزّل لكل صفحة مع 13 إعداد i18n لـ TanStack Start، بوضعي static و scoped dynamic: من 120.8 كيلوبايت مع lingo.dev إلى 199.3 كيلوبايت مع @intlayer/use-intl، مقابل 117.3 كيلوبايت بدون i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="سهولة الصيانة">
 
-معرّفات الرسائل **مُنمَّطة** وفق قواميسك: تفشل المعرّفات غير الصالحة أثناء البناء. يمكن وضع المحتوى بجوار المكوّنات التي تستخدمه.
+معرّفات الرسائل **مُنمَّطة** وفق قواميسك عند الاستيراد من `@intlayer/react-intl` (الخطوة 6): تفشل المعرّفات غير الصالحة في فحص الأنواع. يمكن وضع المحتوى بجوار المكوّنات التي تستخدمه.
 
 </Accordion>
 <Accordion header="وكيل الذكاء الاصطناعي">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> أبقِ `react-intl` مثبّتًا: فهو يوفر أنواع TypeScript.
+> أبقِ `react-intl` مثبّتًا: يعلنه المحوّل كـ peer dependency ويستخدم أنواعه (يكفي `devDependencies`).
 
 </Step>
 <Step number={3} title="إعداد Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> تستخدم bundler آخر؟ أعد تسمية الـ imports إلى `@intlayer/react-intl` (انظر الخطوة 6) واستخدم إضافة Intlayer الخاصة بالـ bundler، مثل `withIntlayer` من `next-intlayer` لـ Next.js.
+> تستخدم bundler آخر؟ أعد تسمية الـ imports إلى `@intlayer/react-intl` (انظر الخطوة 6) واستخدم إضافة Intlayer الخاصة بالـ bundler، مثل `withIntlayer` من `next-intlayer/server` لـ Next.js.
 
 </Step>
 <Step number={5} title="التوقف عن تمرير الرسائل إلى IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-تستمر مكوّناتك في العمل دون تغيير، مع معرّفات مُنمَّطة:
+تستمر مكوّناتك في العمل دون تغيير (لمعرّفات مُنمَّطة، انظر الخطوة 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>
 
-تتولى إضافة Vite الأسماء المستعارة بالفعل. لجعل الاعتمادية صريحة:
+تتولى إضافة Vite الأسماء المستعارة بالفعل. أعد تسمية الـ imports لجعل الاعتمادية صريحة ولتنميط معرّفات الرسائل وفق قواميسك:
 
 | قبل                                             | بعد                                                       |
 | ----------------------------------------------- | --------------------------------------------------------- |

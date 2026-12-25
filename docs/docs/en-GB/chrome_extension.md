@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Check the analytics of a site, connect to a self-hosted Studio"
+    changes: "Check the analytics of a site, connect to a self-hosted Studio, test the live server"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Add WebMCP support for browser AI agents"
@@ -51,6 +51,7 @@ It works on every website, whether or not it uses Intlayer.
 - **Search in sitemap**: searches every page listed in the site's sitemap and opens it in the current tab.
 - **Full audit**: runs the same audit as the [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) and shows a live score.
 - **Analytics check**: on a site built with Intlayer, checks that its analytics reach your project in Studio.
+- **Live server test**: on a site built with Intlayer, shows the feature flags its live server sends, and each change made in Studio as it arrives.
 - **AI agent tools (WebMCP)**: lets an AI agent running in the browser inspect, navigate and audit the current website for you.
 
 ## Installation
@@ -108,6 +109,10 @@ Each check is marked as passed, warning or failed, and the score summarises the 
 3. Click **Check analytics**. The check can take up to a minute.
 
 Intlayer looks for a project of yours whose `auth.applicationURL` covers the site, then visits that URL from its server to see which access key the site uses. The panel shows when Studio last received a page view, or what to fix. The visit is not counted in your statistics.
+
+### Test the live server
+
+Click **Test live server** on the **Live content** line, shown when Intlayer is detected. No sign-in is needed. The panel lists the feature flags the site receives from [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md). Change a flag or a content in Studio: its name appears in the panel when the change reaches the site. If the test fails, the panel tells whether the live server is missing or its event stream is blocked, for example by a proxy that buffers responses.
 
 ### Connect to a self-hosted Studio
 

@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Comprobar la analítica de un sitio, conectarse a un Studio autoalojado"
+    changes: "Comprobar la analítica de un sitio, conectarse a un Studio autoalojado, probar el servidor live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Añadir compatibilidad con WebMCP para agentes de IA del navegador"
@@ -51,6 +51,7 @@ Funciona en cualquier sitio web, utilice o no Intlayer.
 - **Búsqueda en el sitemap**: busca entre todas las páginas listadas en el sitemap del sitio y las abre en la pestaña actual.
 - **Auditoría completa**: ejecuta la misma auditoría que el [Escáner SEO i18n](https://intlayer.org/i18n-seo-scanner) y muestra una puntuación en vivo.
 - **Comprobación de la analítica**: en un sitio creado con Intlayer, comprueba que su analítica llega a tu proyecto en Studio.
+- **Prueba del servidor live**: en un sitio creado con Intlayer, muestra los feature flags que envía su servidor live y cada cambio hecho en Studio en cuanto llega.
 - **Herramientas para agentes de IA (WebMCP)**: permite que un agente de IA que se ejecuta en el navegador inspeccione, navegue y audite el sitio actual por ti.
 
 ## Instalación
@@ -108,6 +109,10 @@ Cada verificación se marca como aprobada, advertencia o fallida, y la puntuaci�
 3. Haz clic en **Comprobar la analítica**. Puede tardar hasta un minuto.
 
 Intlayer busca entre tus proyectos el que tiene un `auth.applicationURL` que cubre el sitio y visita esa URL desde su servidor para ver qué clave de acceso usa. El panel muestra cuándo recibió Studio la última visita, o qué hay que corregir. Esta visita no se cuenta en tus estadísticas.
+
+### Probar el servidor live
+
+Haz clic en **Probar el servidor live** en la línea **Contenido live**, visible cuando se detecta Intlayer. No hace falta iniciar sesión. El panel lista los feature flags que el sitio recibe de [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md). Cambia un flag o un contenido en Studio: su nombre aparece en el panel cuando el cambio llega al sitio. Si la prueba falla, el panel indica si falta el servidor live o si su flujo de eventos está bloqueado, por ejemplo por un proxy que almacena las respuestas en búfer.
 
 ### Conectarse a un Studio autoalojado
 

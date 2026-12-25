@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: Optimasi Ukuran Bundle & Performa i18n
 description: Kurangi ukuran bundle aplikasi Anda dengan mengoptimalkan konten internasionalisasi (i18n). Pelajari cara memanfaatkan tree shaking dan lazy loading untuk kamus menggunakan Intlayer.
@@ -40,9 +40,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 <iframe title="Semua tentang i18n: Panduan lengkap internasionalisasi web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Salah satu tantangan paling umum dari solusi i18n tradisional yang bergantung pada file JSON adalah mengelola ukuran konten. Jika developer tidak secara manual memisahkan konten ke dalam berbagai namespace, sering kali pengguna akan mengunduh terjemahan untuk semua halaman dan berpotensi untuk semua bahasa hanya demi melihat satu halaman saja.
+Pada library i18n berbasis file JSON, kecuali Anda memecah konten ke dalam namespace secara manual, pengguna sering mengunduh terjemahan semua halaman, bahkan semua bahasa, hanya untuk melihat satu halaman.
 
-**Intlayer menyelesaikan masalah ini melalui optimasi build-time.** Ia menganalisis kode Anda untuk mendeteksi secara pasti kamus mana yang benar-benar digunakan per komponen dan hanya menyuntikkan ulang konten yang diperlukan ke dalam bundle Anda.
+**Intlayer menyelesaikan ini saat build.** Ia mendeteksi dictionary mana yang dipakai tiap komponen dan hanya menyuntikkan konten tersebut ke bundle Anda.
 
 ## Daftar Isi
 
@@ -52,17 +52,17 @@ Salah satu tantangan paling umum dari solusi i18n tradisional yang bergantung pa
 
 Solusi i18n menambah ukuran bundle Anda melalui lima cara. Intlayer menangani masing-masing masalah tersebut:
 
-1. **Kode library.** Intlayer menjaga ukuran fungsinya tetap kecil, berbagi logika di antara fungsi-fungsi tersebut, dan tetap mendukung tree-shaking: fungsi apa pun yang tidak Anda gunakan akan dibuang oleh bundler Anda.
+1. **Kode library.** Fungsi Intlayer berukuran kecil, berbagi logika, dan tree-shakable: bundler membuang yang tidak Anda pakai.
 
-2. **Konten dari halaman dan locale lain.** Rata-rata library i18n berukuran 5 KB hingga 25 KB, sedangkan konten teks dari sebuah halaman dalam JS chunk berukuran 20 KB hingga 60 KB. Biaya sebenarnya adalah kebocoran konten (content leakage): aplikasi dengan 10 halaman dalam 10 bahasa dapat mengirimkan konten 100 halaman padahal yang dibutuhkan hanyalah **satu** halaman. Intlayer mentransformasi kode Anda pada waktu build (plugin Babel / SWC / Vite) untuk hanya memuat konten dari halaman saat ini dalam bahasa saat ini.
+2. **Konten dari halaman dan locale lain.** Rata-rata library i18n berukuran 5 KB hingga 25 KB, sedangkan konten teks dari sebuah halaman dalam JS chunk berukuran 20 KB hingga 60 KB. Biaya sebenarnya adalah kebocoran konten (content leakage): aplikasi dengan 10 halaman dalam 10 bahasa dapat mengirimkan konten 100 halaman padahal yang dibutuhkan hanyalah **satu** halaman. Saat build (plugin Babel / SWC / Vite), Intlayer hanya memuat konten halaman saat ini, dan dengan import mode `dynamic`, hanya locale saat ini.
 
    ![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Grafik memperkirakan biaya tersebut untuk 1 hingga 10 halaman dalam 1 hingga 10 bahasa, dengan sekitar 30 KB teks per halaman. Dynamic import menghilangkan sumbu bahasa, konten per komponen menghilangkan sumbu halaman, dan hanya kombinasi keduanya yang menjaga payload tetap datar.
 
-3. **Fitur yang tidak digunakan.** Cookie, local storage, prefiks URL, fallback konten, format pesan ICU: setiap fitur menambahkan logika. Alih-alih menghasilkan kode ke dalam basis kode Anda (seperti yang dilakukan Paraglide), Intlayer menyuntikkan variabel lingkungan pada waktu build dari konfigurasi Anda, sehingga bundler dapat menghapus setiap fitur yang tidak Anda gunakan.
+3. **Fitur yang tidak dipakai.** Cookie, local storage, prefix URL, fallback konten, format pesan ICU: masing-masing menambah logika. Alih-alih meng-generate kode ke codebase Anda (seperti Paraglide), Intlayer menyuntikkan environment variable dari konfigurasi saat build, sehingga bundler menghapus fitur yang tidak Anda pakai.
 
-4. **Konten yang tidak digunakan dan bertele-tele.** Di Vite dan Next.js, Intlayer [membersihkan (purge)](#purging-penghapusan-field-konten-tak-terpakai) field kamus yang tidak pernah dibaca oleh kode Anda dan [meminifikasi](#minifikasi-penggantian-nama-kunci-filefield) kunci yang tersisa.
+4. **Konten yang tidak dipakai dan boros.** Pada Vite dan Next.js, Intlayer dapat melakukan [purge](#purging-penghapusan-field-konten-tak-terpakai) pada field dictionary yang tidak pernah dibaca kode Anda dan [minify](#minifikasi-penggantian-nama-kunci-filefield) key yang tersisa.
 
 5. **Konten duplikat.** Kamus yang berbagi kunci yang sama, baik yang berasal dari beberapa file `.content` maupun dari sumber lokal dan jarak jauh ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)), akan digabungkan menjadi satu kamus tunggal.
 
@@ -163,7 +163,7 @@ Selama `next build`, `withIntlayer` menganalisis sumber Anda, menulis ulang kamu
 
 ### Vite
 
-Vite menggunakan plugin `@intlayer/babel`, yang disertakan sebagai dependensi dari `vite-intlayer`. Proses pipeline optimasi penuh (penulisan ulang import, purge, dan minify) aktif secara otomatis (default) dan tidak memerlukan tambahan setup apa pun.
+Vite memakai `@intlayer/babel`, dependensi dari `vite-intlayer`, jadi tidak ada plugin yang perlu didaftarkan. Penulisan ulang import berjalan secara default pada build production. Purge dan minify tetap nonaktif sampai Anda mengaktifkannya.
 
 Aktifkan purge dan minify dengan menetapkan flag terkait di `intlayer.config.ts`:
 
@@ -219,7 +219,7 @@ const {
 
 module.exports = {
   plugins: [
-    // Extract: mengompilasi file .content.ts → .intlayer/**/*.json
+    // Extract: pindahkan konten hardcoded ke dictionary (jika compiler.enabled)
     [intlayerExtractBabelPlugin, getExtractPluginOptions()],
 
     // Purge: menghapus field tidak terpakai dari .intlayer/**/*.json
@@ -250,12 +250,12 @@ Plugin-plugin ini digunakan secara langsung di dalam `babel.config.js` untuk set
 
 Tabel di bawah ini mencantumkannya dalam urutan pipeline yang diperlukan (urutan yang sama seperti yang harus muncul di `babel.config.js`):
 
-| Plugin                        | Apa yang dilakukannya                                                                                                  |
-| :---------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| `intlayerExtractBabelPlugin`  | Memindai file `.content.ts` dan menulis kamus yang telah dikompilasi ke direktori `.intlayer/`                         |
-| `intlayerPurgeBabelPlugin`    | Memindai semua file source, menghapus **field konten yang tidak terpakai** dari file kamus `.intlayer/**/*.json`       |
-| `intlayerMinifyBabelPlugin`   | **Mengganti nama kunci (keys) konten** menjadi alias alfabet yang pendek (`title` → `a`) di file JSON maupun source    |
-| `intlayerOptimizeBabelPlugin` | Menulis ulang `useIntlayer('key')` menjadi `useDictionary(hash)` dan menyuntikkan (injects) `import` kamus yang sesuai |
+| Plugin                        | Apa yang dilakukannya                                                                                                                       |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| `intlayerExtractBabelPlugin`  | Compiler: mengekstrak konten hardcoded dari komponen ke dictionary (hanya jika `compiler.enabled` diatur)                                   |
+| `intlayerPurgeBabelPlugin`    | Memindai semua file source, menghapus **field konten yang tidak terpakai** dari file kamus `.intlayer/**/*.json`                            |
+| `intlayerMinifyBabelPlugin`   | **Mengganti nama key field konten** menjadi alias alfabet pendek (`title` → `a`) di source code (pass purge yang menggantinya di file JSON) |
+| `intlayerOptimizeBabelPlugin` | Menulis ulang `useIntlayer('key')` menjadi `useDictionary(hash)` dan menyuntikkan (injects) `import` kamus yang sesuai                      |
 
 > **Urutan plugin sangat penting.** Di dalam `babel.config.js`, plugin purge dan minify harus ditempatkan **sebelum** plugin optimize. Langkah optimize menggantikan `useIntlayer('key')` dengan pemanggilan `useDictionary(hash)` yang menyembunyikan informasi 'key' dari kamus. Informasi 'key' ini sangat diperlukan oleh tahap purge dan minify untuk mengidentifikasi field mana yang dipakai.
 
@@ -270,13 +270,13 @@ Setiap plugin Babel memiliki "options helper" yang berhubungan untuk membaca `in
 
 ### Plugin Vite (`vite-intlayer`)
 
-Pengguna Vite **tidak pernah mengonfigurasi ini secara langsung**. Plugin ini terpasang secara otomatis ketika Anda memanggil `withIntlayer()` di dalam `vite.config.ts`. Flag (penanda) `build.purge` dan `build.minify` di `intlayer.config.ts` dapat menghidupkan/mematikan perilakunya tanpa perlu me-register plugin tambahan apa pun.
+Pengguna Vite **tidak pernah mengonfigurasi ini secara langsung**. Plugin ini terpasang secara otomatis ketika Anda memanggil `intlayer()` di dalam `vite.config.ts`. Flag (penanda) `build.purge` dan `build.minify` di `intlayer.config.ts` dapat menghidupkan/mematikan perilakunya tanpa perlu me-register plugin tambahan apa pun.
 
 | Plugin Vite Internal | Perilaku ekuivalen                                                                                  |
 | :------------------- | :-------------------------------------------------------------------------------------------------- |
 | Usage analyzer       | Sama seperti pass analisis (analyse) dari `intlayerPurgeBabelPlugin`                                |
 | Dictionary prune     | Sama seperti pass penulisan JSON dari `intlayerPurgeBabelPlugin`                                    |
-| Dictionary minify    | Sama seperti pass penulisan JSON dari `intlayerMinifyBabelPlugin`                                   |
+| Dictionary minify    | Sama dengan pass rename JSON pada `intlayerPurgeBabelPlugin`                                        |
 | Babel transform      | Sama seperti penggantian nama kode dari `intlayerMinifyBabelPlugin` + `intlayerOptimizeBabelPlugin` |
 
 ### Plugin SWC (`@intlayer/swc`)
@@ -398,13 +398,13 @@ export default config;
 { "title": "…", "subtitle": "…" }
 ```
 
-> Purge akan dilewati ketika `optimize` bernilai `false`. Proses ini tetap aktif ketika `editor.enabled` bernilai `true`, field yang telah dipangkas tidak dibaca oleh komponen mana pun, sehingga editor tidak akan pernah merendernya. Di Next.js, ia juga dilewati ketika `@intlayer/swc` tidak tersedia dan ketika pemanggil adapter kompatibilitas dikonfigurasi.
+> Purge akan dilewati ketika `optimize` bernilai `false`. Proses ini tetap aktif ketika `editor.enabled` bernilai `true`, field yang telah dipangkas tidak dibaca oleh komponen mana pun, sehingga editor tidak akan pernah merendernya. Pada Next.js, purge juga dilewati jika `@intlayer/swc` tidak tersedia. Caller dari compat adapter tidak menonaktifkannya.
 
 > Secara konservatif, proses purge tidak akan dilaksanakan jika file asal (source file) gagal dipindai, atau pemanggilan `useIntlayer` disimpan di variabel untuk lalu disebarluaskan di mana proses pindaian statik tak mampu melacak jejaknya (contoh lewat spread function atau pengiriman prop secara untuh). Jika skenario ini terjadi, file kamus tak akan disentuh.
 
 ### Mode Import
 
-Bagi aplikasi dengan skala besar dan memiliki banyak sekali jumlah halaman juga jumlah terjemahan, file JSON terkadang memakan bagian yang amat substansial di bundle Anda. Menggunakan opsi `importMode` dapat mengatur secara fleksibel strategi pendistribusian file kamus.
+Dengan banyak halaman dan locale, JSON bisa menjadi bagian besar dari bundle Anda. Opsi `importMode` mengatur cara dictionary dimuat.
 
 ### Pengaturan Global
 
@@ -440,11 +440,11 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-| Properti         | Tipe                               | Default    | Deskripsi                                                                                                       |
-| :--------------- | :--------------------------------- | :--------- | :-------------------------------------------------------------------------------------------------------------- |
-| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | **Deprecated (Kedaluwarsa)**: Silakan gunakan `dictionary.importMode`. Opsi untuk memilih cara pendistribusian. |
+| Properti         | Tipe                               | Default    | Deskripsi                                |
+| :--------------- | :--------------------------------- | :--------- | :--------------------------------------- |
+| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | Opsi untuk memilih cara pendistribusian. |
 
-Properti `importMode` akan langsung berdampak pada metode penanaman konten aplikasi Anda. Konfigurasi ini bisa didefinisikan lewat `intlayer.config.ts` pada objek `dictionary` (secara luas) atau ditargetkan pada file kamus individu via berkas `.content.ts`.
+`importMode` menentukan bagaimana konten dictionary sampai ke komponen Anda. Atur secara global di bawah `dictionary` pada `intlayer.config.ts`, atau per dictionary di file `.content`-nya.
 
 ### 1. Mode Static (Static Mode - `default`)
 
@@ -475,10 +475,10 @@ const content = useDictionary({
 
 ### 2. Mode Dinamis (Dynamic Mode)
 
-Lewat fungsi dynamic, Intlayer me-rewrite instruksi `useIntlayer` memakai `useDictionaryAsync`. Konsepnya menyalin sistem kerja `import()` (hampir sama seperti React Suspense), ini menjamin setiap file dictionary JSON hanya akan dijalankan berdasar rute letak wilayah spesifik Anda berada (locale).
+Lewat fungsi dynamic, Intlayer me-rewrite instruksi `useIntlayer` memakai `useDictionaryDynamic`. Konsepnya menyalin sistem kerja `import()` (hampir sama seperti React Suspense), ini menjamin setiap file dictionary JSON hanya akan dijalankan berdasar rute letak wilayah spesifik Anda berada (locale).
 
 - **Kelebihan (Pros):** **Penerapan locale-level tree shaking.** Pengguna yang membuka tampilan bahasa Inggris akan men-download file bahasa Inggrisnya saja _tanpa_ membawa konten bahasa Indonesianya. File Bahasa Indonesia tidak akan dimuat.
-- **Kekurangan (Cons):** Menyisipkan satu pemanggilan aset (asset fetch/jaringan ekstra) di kala hidrasi komponen berjalan.
+- **Kekurangan:** Satu request network per dictionary saat hydration (Vite mengelompokkannya per bagian halaman).
 - **Peruntukan (Best for):** Blog atau teks naratif artikel besar, aplikasi berat dan masif yang butuh penanganan optimasi total pada bobot bundle file.
 
 **Contoh kode usai transformasi:**
@@ -489,19 +489,22 @@ const content = useIntlayer("my-key");
 
 // Ilustrasi kode seusai transformasi optimasi (Dynamic)
 // Kode di bawah hanyalah ilustrasi semata
-const content = useDictionaryAsync({
-  en: () =>
-    import(".intlayer/dynamic_dictionary/my-key/en.json").then(
-      (mod) => mod.default
-    ),
-  id: () =>
-    import(".intlayer/dynamic_dictionary/my-key/id.json").then(
-      (mod) => mod.default
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/en.json").then(
+        (mod) => mod.default
+      ),
+    id: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/id.json").then(
+        (mod) => mod.default
+      ),
+  },
+  "my-key"
+);
 ```
 
-> Pada build produksi, Intlayer memulai unduhan lebih awal dan menunggunya selesai sebelum menampilkan halaman. Jadi, mode dinamis dirender tanpa fallback pemuatan. Lihat [Optimasi Pemuatan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/load_optimization.md).
+> Pada build produksi, Intlayer memulai unduhan lebih awal dan menunggunya selesai sebelum menampilkan halaman. Jadi, mode dinamis dirender tanpa fallback pemuatan. Pengecualiannya adalah Next.js 14, dan Next.js 15 dengan Turbopack. Lihat [Optimasi Pemuatan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/load_optimization.md).
 
 > Catatan: Apabila `importMode: 'dynamic'` diaplikasikan pada 100 tempat penggunaan `useIntlayer` di sebuah halamannya secara terpisah, hal itu dapat menimbulkan "waterfall" di mana browser memicu 100 pendistribusian network secara parsial. Solusinya, Anda dapat mengelompokkan panggilan dictionary itu di bawah satu nama (dengan me-mergenya jadi satu kelompok besar) ketimbang membaginya menjadi objek komponen terkecil demi keseimbangan loading time Anda.
 
@@ -516,23 +519,26 @@ Sifat eksekusinya sama persis seperti fungsi Dinamis (Dynamic) namun bedanya met
 const content = useIntlayer("my-key");
 
 // Ilustrasi kode seusai transformasi optimasi (Fetch)
-const content = useDictionaryAsync({
-  en: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/en").then((res) =>
-      res.json()
-    ),
-  id: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/id").then((res) =>
-      res.json()
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/en"
+      ).then((res) => res.json()),
+    id: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/id"
+      ).then((res) => res.json()),
+  },
+  "my-key"
+);
 ```
 
 > Lihat panduan Studio untuk petunjuk spesifikasinya: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
-> Di dalam mode fetch, purge dan minify tak bisa dilaksanakan disebabkan file JSON Anda dipanggil menggunakan API cloud dengan spesifikasi original names (namanya tetap dipertahankan murni).
+> Mode fetch tidak melakukan purge atau rename pada JSON yang disajikan API remote, yang tetap memakai nama field aslinya.
 
 ### Membaca konten di luar komponen
 
@@ -552,7 +558,7 @@ Untuk mengoptimalkan konten yang dimuat oleh fungsi sisi klien, ubah `getIntlaye
 
 ## Analisis bundle Anda
 
-Menganalisis bundle Anda adalah cara paling langsung untuk mengidentifikasi file JSON yang "berat" dan mencari peluang code-splitting. Alat-alat ini menghasilkan treemap visual dari kode aplikasi Anda yang sudah dikompilasi, memungkinkan Anda melihat persis pustaka mana yang menghabiskan ruang paling banyak.
+Bundle analyzer menggambar treemap dari kode hasil kompilasi Anda. Ia menunjukkan file JSON mana yang berat, library mana yang paling memakan ruang, dan di mana kode bisa dipecah.
 
 <Tabs>
  <Tab value="vite">
@@ -609,7 +615,7 @@ bun next experimental-analyze
 
 ### Next.js (Webpack)
 
-Jika Anda menggunakan bundler Webpack default di Next.js, gunakan bundle analyzer resminya. Pemicu jalannya alat ini bisa diatur menggunakan environment variable selama proses build.
+Jika Anda mem-build Next.js dengan Webpack, gunakan bundle analyzer resmi, yang diaktifkan lewat environment variable saat build.
 
 ```bash packageManager='npm'
 npm install -D @next/bundle-analyzer

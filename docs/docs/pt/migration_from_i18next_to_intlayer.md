@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar do i18next para o Intlayer"
 description: "Migre um app JavaScript ou TypeScript do i18next para o Intlayer passo a passo, começando pelo adaptador @intlayer/i18next para não quebrar nada."
@@ -33,19 +33,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Tamanho do pacote (Bundle size)">
 
-Em vez de carregar enormes arquivos JSON em suas páginas, carregue apenas o conteúdo necessário. Intlayer ajuda você a **reduzir o tamanho do pacote e da página em até 50%**.
+Carregue apenas o conteúdo que cada página precisa, não arquivos JSON inteiros. Intlayer ajuda você a **reduzir o tamanho do pacote e da página em até 50%**.
 
 </Accordion>
 <Accordion header="Manutenibilidade">
 
-Criar escopos para o conteúdo da sua aplicação torna aplicações em larga escala **fáceis de manter**. Você pode duplicar ou excluir um diretório de recursos inteiro sem o esforço mental de revisar toda a sua base de código de conteúdo. Além disso, Intlayer é **fortemente tipado** para garantir a precisão do seu conteúdo.
+O conteúdo com escopo **facilita a manutenção** em apps grandes: duplique ou exclua a pasta de uma funcionalidade sem revisar toda a sua codebase de conteúdo. O Intlayer também é **totalmente tipado**, para manter seu conteúdo correto.
 
-Intlayer também é a solução **desenvolvida mais ativamente** no ecossistema i18n, problemas são corrigidos rapidamente, novos adaptadores de frameworks são lançados regularmente e a API principal é continuamente refinada com base em feedback do mundo real em produção.
+O Intlayer também tem o **desenvolvimento mais ativo** do ecossistema i18n: correções rápidas, novos adaptadores de framework com frequência e uma API principal refinada com feedback de produção.
 
 </Accordion>
 <Accordion header="Agentes de IA">
 
-A co-localização do conteúdo **reduz o contexto necessário** para Modelos de Linguagem de Grande Escala (LLMs). O Intlayer também oferece um conjunto de ferramentas como uma **CLI** para testar traduções ausentes, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/mcp_server.md)** e **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/agent_skills.md)** para tornar a Experiência do Desenvolvedor (DX) muito mais suave para agentes de IA.
+Conteúdo co-localizado **reduz o contexto** de que os LLMs precisam. Uma **CLI** para testar traduções ausentes, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/mcp_server.md)** e **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/agent_skills.md)** também melhoram a experiência do desenvolvedor com agentes de IA.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/mcp_server.md)
@@ -66,7 +66,7 @@ Conectar enormes arquivos JSON aos componentes pode levar a problemas de desempe
 </Accordion>
 <Accordion header="Escalabilidade com não desenvolvedores">
 
-Muito mais que apenas uma solução i18n, o Intlayer fornece um **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)** auto-hospedável e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)** para ajudá-lo a gerenciar seu conteúdo multilíngue em **tempo real**, tornando perfeita a colaboração com tradutores, redatores e outros membros da equipe. O conteúdo pode ser armazenado local e/ou remotamente.
+Um **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) auto-hospedado** e o **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)** permitem que tradutores, redatores e colegas gerenciem o conteúdo multilíngue em **tempo real**. O conteúdo pode ser armazenado localmente, remotamente ou ambos.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
@@ -156,7 +156,7 @@ yarn add intlayer @intlayer/i18next
 bun add intlayer @intlayer/i18next
 ```
 
-> Você pode manter o `i18next` instalado com segurança, o adaptador de compatibilidade o utiliza como uma `devDependency` / `peerDependency` para tipos TypeScript.
+> Mantenha `i18next` instalado: o adaptador o declara como peer dependency e usa seus tipos (`devDependencies` é suficiente).
 
 </Step>
 <Step number={3} title="Configure o Intlayer">
@@ -272,8 +272,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // padrão
-    // model: "gpt-5.6-terra",   // padrão
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -299,13 +299,13 @@ export default config;
 
 Uma vez que o adaptador de compatibilidade esteja implementado, o seguinte boilerplate padrão do `i18next` pode ser excluído:
 
-| Arquivo / Padrão                              | Por que não é mais necessário                                                                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Chamadas a `i18next.init()`                   | O Intlayer inicializa tudo automaticamente; não há passo de carregamento em tempo de execução.                                                         |
-| `i18next.use(...)`                            | O Intlayer não usa plugins de i18next, backends ou detectores de idiomas.                                                                              |
-| Pacotes de idiomas em JSON (`locales/*.json`) | Os bundles JSON só são necessários enquanto uma regra de conteúdo os lê. Depois de migrar para arquivos `.content.ts`, você pode excluir a pasta JSON. |
+| Arquivo / Padrão                              | Por que não é mais necessário                                                                                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chamadas a `i18next.init()`                   | O Intlayer inicializa tudo automaticamente; não há passo de carregamento em tempo de execução. Mantenha uma chamada que defina opções como `defaultNS` ou `interpolation`: o adaptador as aplica. |
+| `i18next.use(...)`                            | O Intlayer não usa plugins de i18next, backends ou detectores de idiomas.                                                                                                                         |
+| Pacotes de idiomas em JSON (`locales/*.json`) | Os bundles JSON só são necessários enquanto uma regra de conteúdo os lê. Depois de migrar para arquivos `.content.ts`, você pode excluir a pasta JSON.                                            |
 
-Quando você estiver pronto para ir mais além, o Intlayer **descobre automaticamente todos os arquivos `.content.ts` e `.content.json` em qualquer lugar da sua base de código** (por padrão, em qualquer lugar sob `./src`). Basta colocar um arquivo `my-component.content.ts` ao lado de sua lógica, e o Intlayer o detectará em tempo de build sem necessidade de configuração adicional, não são necessários imports, registros ou um arquivo index central. Isso torna a co-localização das traduções totalmente simples e integrada.
+Além disso, o Intlayer **descobre todos os arquivos `.content.ts` e `.content.json`** da sua codebase (em qualquer lugar do projeto, exceto `node_modules` e as saídas de build). Coloque `my-component.content.ts` ao lado de `my-component.ts` e ele é detectado no build: sem configuração, import, registro ou índice central.
 
 ## Configuração do TypeScript
 

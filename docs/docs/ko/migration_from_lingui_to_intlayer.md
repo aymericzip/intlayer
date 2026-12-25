@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui에서 Intlayer로 마이그레이션"
 description: "React 앱을 Lingui에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/lingui로 Lingui 매크로, useLingui, <Trans>가 그대로 동작합니다."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="번들 크기">
 
-Lingui는 로케일마다 앱의 모든 메시지를 담은 컴파일된 카탈로그를 하나씩 로드합니다. Intlayer는 콘텐츠를 사전 단위로 나누고 각 페이지가 사용하는 것만 전달하므로 **번들과 페이지 크기를 최대 50%까지 줄여 줍니다**.
+Lingui는 로케일마다 앱의 모든 메시지를 담은 컴파일된 카탈로그를 하나씩 로드합니다. Intlayer는 콘텐츠를 사전 단위로 나누고 각 페이지가 사용하는 것만 전달합니다.
+
+정적 TanStack Start(React) 빌드에서 한 페이지가 내려받는 gzip JavaScript는 `react-intlayer`가 **135.0 KB**, Lingui가 181.6 KB입니다. 콘텐츠를 페이지와 로케일별로 분리하면 Lingui 페이지가 더 가볍습니다: 127.8 KB 대비 121.8 KB ([벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="유지보수성">
 
-Intlayer 사전은 **완전히 타입이 지정**되어 있으며, 이를 사용하는 컴포넌트 옆에 둘 수 있습니다. `extract` / `compile` 단계를 기억할 필요가 없습니다. 사전은 번들러 플러그인이 빌드합니다.
+Intlayer 사전은 **완전히 타입이 지정**되어 있으며, 이를 사용하는 컴포넌트 옆에 둘 수 있습니다. `compile` 단계를 기억할 필요가 없습니다. 사전은 번들러 플러그인이 빌드하며, `.content.ts` 파일에는 `extract`도 필요 없습니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> `@lingui/core`, `@lingui/react`, 매크로 플러그인(`@lingui/babel-plugin-lingui-macro` 또는 `@lingui/swc-plugin`)은 설치된 상태로 두세요. 매크로는 계속 실행되며 Lingui package가 TypeScript 타입을 제공합니다.
+> `@lingui/core`, `@lingui/react` (≥ 6.3), 매크로 플러그인(`@lingui/babel-plugin-lingui-macro` 또는 `@lingui/swc-plugin`)은 설치된 상태로 두세요. 매크로는 계속 실행되며 Lingui package가 TypeScript 타입을 제공합니다.
 
 </Step>
 <Step number={3} title="Intlayer 설정">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> 매크로 플러그인은 `lingui.config.js`를 읽으며 이 파일이 없으면 실패합니다: `lingui extract`와 `lingui compile`이 더 이상 필요 없더라도 이 파일은 유지하세요.
+> 매크로 플러그인은 `lingui.config.js`를 읽으며 이 파일이 없으면 실패합니다: `lingui compile`이 더 이상 필요 없더라도 이 파일은 유지하세요.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ export const Hero = ({ name }: { name: string }) => {
 <Steps>
 <Step number={5} title="런타임 카탈로그 로딩 제거" isOptional={true}>
 
-이제 메시지는 빌드 시 컴파일되는 Intlayer 사전에서 제공됩니다. `i18n.load()` / `i18n.loadAndActivate()` 호출은 fallback 역할만 하며 개발 환경에서 경고를 출력합니다. `i18n.activate(locale)`로 교체하고 `lingui compile` 단계를 제거하세요. 새 메시지 id를 수집하려면 `lingui extract`는 계속 사용하세요.
+이제 메시지는 빌드 시 컴파일되는 Intlayer 사전에서 제공됩니다. `i18n.load()` / `i18n.loadAndActivate()` 호출은 fallback 역할만 하며, 개발 환경에서 `i18n.load()`는 경고를 출력합니다. `i18n.activate(locale)`로 교체하고 `lingui compile` 단계를 제거하세요. 새 메시지 id를 수집하려면 `lingui extract`는 계속 사용하세요.
 
 </Step>
 <Step number={6} title="명시적인 import 이름 변경 (선택)" isOptional={true}>

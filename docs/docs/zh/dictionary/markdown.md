@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer 中的 Markdown 内容"
 description: "使用 md() 或 .content.md 文件在 Intlayer 中声明翻译后的 Markdown，并在任意框架中用自己的组件渲染。"
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / 富文本内容
 
-Intlayer 支持使用 Markdown 语法定义的富文本内容。这使您可以轻松编写和维护具有丰富格式的内容，例如博客、文章等。
+Intlayer 支持用 Markdown 编写的富文本，适用于博客、文章等内容。
 
 ## 声明 Markdown 内容
 
-您可以使用 `md` 函数声明 Markdown 内容，或简单地将其作为字符串声明（如果它包含 Markdown 语法）。
+可以用 `md` 函数、`.content.md` 文件声明 Markdown；启用 `contentAutoTransformation` 时，也可以直接使用包含 Markdown 语法的普通字符串。
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Intlayer 支持使用 Markdown 语法定义的富文本内容。这使您可以�
     这里是一个 Markdown 内容示例
     ```
 
-    `locale` front-matter 字段是定义内容语言环境的字段。它是可选的。如果没有提供，Intlayer 会使用默认语言环境，如果没有提供特定语言环境的翻译，这也将作为后备语言环境。
+    可选的 front-matter 字段 `locale` 用于设置内容的语言环境。省略时使用默认语言环境；当某个语言环境没有翻译时，也会回退到默认语言环境。
 
     文件结构示例：
 
@@ -268,6 +268,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     通过 `intlayerMarkdown` 插件进行全局配置（支持 MDX 自定义组件）：
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     }
     ```
 
+    > 该服务需要在 `providers` 中加入 `createIntlayerMarkdownProvider()`。否则字符串会原样返回，AST 则渲染为空字符串。
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### `useMarkdownRenderer()` Hook
@@ -863,7 +866,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
 
 ## 使用 `MarkdownProvider` 进行全局配置
 
-`MarkdownProvider`（或其框架对应的组件）为整个应用程序配置 Markdown 渲染管道。它适用于自动 `useIntlayer` 渲染和辅助实用程序。此处设置的选项为默认值，`.use()` 在节点级别将其覆盖。
+`MarkdownProvider`（或框架中的等效组件）为整个应用设置默认渲染选项，同时作用于 `useIntlayer` 和辅助实用程序。`.use()` 可按节点覆盖这些选项。
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     );
     ```
 
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
+    > 动态导入 Markdown 渲染器可以减小 bundle 体积。
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     );
     ```
 
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
+    > 动态导入 Markdown 渲染器可以减小 bundle 体积。
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     app.mount("#app");
     ```
 
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
+    > 动态导入 Markdown 渲染器可以减小 bundle 体积。
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     </MarkdownProvider>
     ```
 
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
+    > 动态导入 Markdown 渲染器可以减小 bundle 体积。
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     );
     ```
 
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
+    > 动态导入 Markdown 渲染器可以减小 bundle 体积。
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     );
     ```
 
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
+    > 动态导入 Markdown 渲染器可以减小 bundle 体积。
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1229,13 +1232,13 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
 
 ## Suspense (悬念)
 
-Intlayer Markdown渲染器是动态加载的。虽然经过优化，但底层解析器块的大小约为55kb。同步加载会延迟初始页面渲染，并降低首次内容绘制（FCP）。
+Markdown 渲染器是动态加载的：解析器代码块约 55kb，同步加载会延迟首次渲染并降低首次内容绘制（FCP）。
 
-为防止阻塞UI，Intlayer集成了React的Suspense API。它在后台获取解析器，并在下载期间抛出Promise。
+Intlayer 使用 React 的 Suspense API：在后台获取解析器，下载期间抛出 Promise。
 
-将渲染Intlayer Markdown的任何组件包装在`<Suspense>`边界中。这会在下载块时显示本地化的后备状态，从而允许立即渲染DOM的其余部分。
+请将渲染 Intlayer Markdown 的组件包装在 `<Suspense>` 边界中。下载代码块时显示后备内容，DOM 的其余部分立即渲染。
 
-警告：如果不提供`<Suspense>`边界，React将在根级别暂停或阻止整个组件树的渲染，直到55kb的块完全加载完毕。
+警告：如果没有 `<Suspense>` 边界，React 会在根级别挂起，阻塞整个组件树，直到 55kb 代码块加载完成。
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1401,13 +1404,13 @@ export class MyComponent {
 
 ## 服务端渲染 (SSR) 与 注水 (Hydration)
 
-与其他 Markdown 解析器（如 remark / rehype）相比，Intlayer Markdown 无依赖关系，且既可以在客户端运行，也可以在服务端运行。
+与 remark / rehype 等解析器不同，Intlayer Markdown 没有依赖项，可在客户端和服务端运行。
 
-但是 Intlayer 针对服务端渲染 (SSR) 框架（如 Next.js App Router, React Router, Nuxt, SvelteKit 等）进行了解析优化。
+它还针对服务端渲染 (SSR) 框架（Next.js App Router、React Router、Nuxt、SvelteKit 等）优化了解析。
 
-Intlayer 允许您在服务端将 Markdown 预解析为抽象语法树 (AST)，而不是将原始 Markdown 字符串发送到客户端并在浏览器中解析（这会带来性能损失）。
+与其把原始 Markdown 发送到客户端并在浏览器中解析（会损失性能），不如在服务端将其预解析为抽象语法树 (AST)。
 
-您可以在服务端使用框架的 Intlayer 包中的 `parseMarkdown` 函数来生成可序列化的 AST（`ParsedMarkdown` 对象），并将其直接传递给前端。所有 Intlayer 渲染工具（如 `<MarkdownRenderer>`、`useMarkdownRenderer` 等）都会自动接受此 AST 对象并无缝渲染它。
+框架的 Intlayer 包中的 `parseMarkdown` 返回可序列化的 AST（`ParsedMarkdown`），可将其传给前端。所有渲染工具（`<MarkdownRenderer>`、`useMarkdownRenderer` 等）都接受它。
 
 ### 服务端/客户端架构中的示例
 
@@ -1436,7 +1439,7 @@ Intlayer 允许您在服务端将 Markdown 预解析为抽象语法树 (AST)，�
       const { content } = useLoaderData();
 
       // 渲染器既接受原始字符串，也接受解析后的 AST
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1455,7 +1458,7 @@ Intlayer 允许您在服务端将 Markdown 预解析为抽象语法树 (AST)，�
       // 2. 直接渲染 AST
       // 在服务端组件（Server Component）中，这可以无缝工作，并在需要时
     // 直接将 AST 传递给底层的客户端组件。
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1589,7 +1592,7 @@ Intlayer 允许您在服务端将 Markdown 预解析为抽象语法树 (AST)，�
   </Tab>
 </Tabs>
 
-这种模式确保 Markdown 解析逻辑完全在服务端执行，从而显著减少客户端执行时间，并提高初始注水速度。
+这样解析完全在服务端执行，减少客户端执行时间并加快水合。
 
 ## 选项参考
 

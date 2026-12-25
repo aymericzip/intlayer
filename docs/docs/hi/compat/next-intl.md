@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: next-intl के लिए संगतता एडैप्टर"
 description: "अपना next-intl कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/next-intl इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## यह हुड के नीचे क्या करता है
 
-बंडलर रैपर अनुवादों को प्रतिस्थापित करता है, लेकिन **`next-intl/navigation` फीचर्स को बरकरार रखता है** (उदाहरण के लिए `Link`, `redirect`, `usePathname`)।
+बंडलर रैपर `next-intl`, `/server`, `/routing`, `/navigation` और `/middleware` को `@intlayer/next-intl` पर alias करता है, इसलिए `Link`, `redirect` और `usePathname` भी एडैप्टर से ही आते हैं।
 
 हुड के नीचे:
 

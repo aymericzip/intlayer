@@ -37,7 +37,7 @@ history:
 
 # Vue i18n 库 - 2027 基准报告
 
-此页面是 Vue 上 i18n 解决方案的基准报告。
+我用每个 i18n 库构建了同一个 Vue 应用（10 个页面，10 种语言），并测量了浏览器下载的内容。
 
 ## 目录
 
@@ -75,14 +75,14 @@ style="border:none;"
 
 ## TL;DR
 
-- **Intlayer**: 最轻量级的解决方案（v9.5.6），内置分层（scoping）和动态加载。
-- **Tolgee**：在动态模式下具备零泄漏的有效动态加载，但体积较重（约 3.7 倍于 Intlayer），且缺乏编译时内置的类型安全。
+- **Intlayer**（v9.5.10）：12 月报告中体积最小的库（gzip 后 5.3 KB），内置分层（scoping）和动态加载。
+- **Tolgee**：动态模式下的动态加载有效，且没有语言区域泄漏，但体积较重（约为 Intlayer 的 2.6 倍），且缺乏编译时内置的类型安全。
 - **vue-i18n**: 具有丰富生态系统的行业标准，但在大型应用中可能会显著变重且难以进行代码拆分优化。
 - **fluent-vue**: 创新的消息组织方式，但缺乏类型安全且极其沉重。
 
 ## 测试您的应用
 
-为了快速发现 i18n 泄漏问题，你可以试用免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner)。
+免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner) 可以检查你自己的页面是否存在这些问题。
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -116,6 +116,8 @@ style="border:none;"
 - [`fluent-vue`](https://github.com/fluent-vue/fluent-vue) (v3.8.2)
 - [`@tolgee/vue`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 
+以上是我点评时使用的版本。12 月的报告测量的是更新的版本。
+
 框架是 `Vue`，应用包含 **10 个页面** 和 **10 种语言**。
 
 我们比较了 **四种加载策略**：
@@ -134,11 +136,11 @@ style="border:none;"
 
 ### 我测量了什么：
 
-我为每个栈在真实浏览器中运行了相同的多语言应用，然后记录了线路上实际显示的内容以及耗时。尺寸报告为**普通网络压缩后**的尺寸，因为这比原始源代码计数更接近人们实际下载的内容。
+每个页面都在真实浏览器中打开，体积为 gzip 后的大小。
 
-- **国际化库大小**: 打包、tree-shaking 和压缩后，i18n 库的大小是空组件中 providers + composables 代码的大小。它不包括翻译文件的加载。它回答了在内容进入之前库本身有多“贵”。
+- **国际化库大小**: 打包、tree-shaking 和压缩后，i18n 库的大小是空组件中 providers + composables 代码的大小。它不包括翻译文件的加载。
 
-- **每页 JavaScript**: 对于每个基准路由，浏览器在访问时拉取的脚本量，在套件中的页面（以及报告汇总的语言）中取平均值。重的页面就是慢的页面。
+- **每页 JavaScript**: 对于每个基准路由，浏览器在访问时拉取的脚本量，在套件中的页面（以及报告汇总的语言）中取平均值。
 
 - **其他语言的泄漏 (Leakage)**: 指同一页面但另一种语言的内容，因错误而加载到被审计的页面中。这些内容是不必要的，应予以避免。（例如：`/fr/about` 页面内容出现在 `/en/about` 页面包中）
 
@@ -156,13 +158,13 @@ style="border:none;"
 
 ## GitHub 星数
 
-GitHub 星数是项目受欢迎程度、社区信任和长期相关性的有力指标。虽然星数不是技术质量的直接衡量标准，但它们反映了有多少开发人员发现该项目有用、关注其进展并可能采用它。在评估项目价值时，星数有助于比较不同方案的吸引力，并提供对生态系统增长的见解。
+GitHub 星数是项目受欢迎程度、社区信任和长期相关性的有力指标。虽然星数不是技术质量的直接衡量标准，但它们反映了有多少开发人员发现该项目有用、关注其进展并可能采用它。
 
 <GithubStars repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## 提交活跃度
 
-Star 反映受欢迎程度，提交次数反映项目投入的工作量。截至撰写时，Intlayer 约有 7,500 次提交，多于这里比较的大多数库，约为 `next-intl` 或 `next-i18next` 的 5 倍。
+Star 反映受欢迎程度，提交次数反映项目投入的工作量。截至撰写时，Intlayer 约有 8,700 次提交，多于这里比较的大多数库，约为 `next-intl` 或 `next-i18next` 的 5 倍。
 
 <GithubCommits repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -184,22 +186,42 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 
 ### 2 - 可接受的解决方案
 
+<Tabs>
+
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/vue@7.2.0`):
 
-`Tolgee` 解决了前面提到的许多问题，提供了成功消除语言区域和页面泄漏的动态加载（将页面 JS 减少至约 58.8kb）。但是，它在默认情况下不提供键的编译时内置类型安全，这使得捕获缺失的键更加困难。此外，该库的体积相对较重（~13.8kb，约为 `vue-intlayer` 的 3.7 倍）。
+`Tolgee` 解决了前面提到的许多问题，提供了成功消除语言区域泄漏的动态加载（将页面 JS 减少至约 60.8kb；页面泄漏仍为 90%）。但是，它在默认情况下不提供键的编译时内置类型安全，这使得捕获缺失的键更加困难。此外，该库的体积相对较重（~13.7kb，约为 `vue-intlayer` 的 2.6 倍）。
+
+</Tab>
+<Tab label="vue-i18n" value="vue-i18n">
 
 **(vue-i18n)** (`vue-i18n@11.4.0`):
 
 - **vue-i18n** 毫无疑问是 Vue 中最常用的 i18n 库，它具有大量功能和庞大的生态系统。但在底层，该解决方案相当沉重。即使 vue-i18n 集成了消息的懒加载，它也缺乏分层（scoping）功能。在经典的 Vue SPA 应用中没有问题，但对于使用 @nuxt/i18n 的 Nuxt 应用，它会导致所有页面的消息都包含在单个页面中。对于包含 10 个以上页面的大型 Nuxt 应用，这可能会变得非常成问题。
 
-该包非常重（~24.1 kb，约为 `vue-intlayer` 的 6.5倍）。
+该包非常重（~27.3 kb，约为 `vue-intlayer` 的 5.2倍）。
+
+</Tab>
+<Tab label="fluent-vue" value="fluent-vue">
 
 **(fluent-vue)** (`fluent-vue@3.8.2`):
 
-- **fluent-vue** 通过 .ftl 格式提供了一种创新尝试。消息组织很棒，更容易上手。但在实践中，缺乏类型安全增加了错误风险，并且调试起来可能很快就会变得耗时。此外，该解决方案使用 vite 插件加载消息，强制将所有语言的所有内容加载到每个页面中。此外，这是一个极其沉重的解决方案（~92.7kb，约为 `vue-intlayer` 的 20倍）。
+- **fluent-vue** 通过 .ftl 格式提供了一种创新尝试。消息组织很棒，更容易上手。但在实践中，缺乏类型安全增加了错误风险，并且调试起来可能很快就会变得耗时。此外，该解决方案使用 vite 插件加载消息，强制将所有语言的所有内容加载到每个页面中。此外，这是一个极其沉重的解决方案（~29.5kb，约为 `vue-intlayer` 的 5.6倍）。
+
+</Tab>
+</Tabs>
 
 ### 3 - 建议
+
+<Tabs>
+
+<Tab label="vue-intlayer" value="vue-intlayer">
 
 **(Intlayer)** (`vue-intlayer@9.5.10`):
 
 出于客观性考虑，我个人不会对 `vue-intlayer` 做出评价，因为它是我的个人解决方案。
+
+</Tab>
+</Tabs>

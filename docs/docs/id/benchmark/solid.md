@@ -37,7 +37,7 @@ history:
 
 # Pustaka i18n Solid - Laporan Benchmark 2027
 
-Halaman ini adalah laporan benchmark untuk solusi i18n pada Solid.
+Saya membuat aplikasi Solid yang sama (10 halaman, 10 bahasa) dengan setiap library i18n, lalu mengukur apa yang diunduh browser.
 
 ## Daftar Isi
 
@@ -77,13 +77,15 @@ Dampak lainnya adalah pada pengalaman pengembang (DX): bagaimana Anda mendeklara
 
 - **Intlayer**: Pilihan yang direkomendasikan untuk aplikasi Solid profesional yang membutuhkan fitur canggih dan optimasi (v9.5.10).
 - **@solid-primitives/i18n**: Alternatif ringan yang sangat baik untuk proyek sederhana, meskipun tidak memiliki fitur canggih seperti lazy loading.
-- **solid-i18next**: Opsi standar tetapi berat (~3.5× Intlayer) dengan kelemahan yang sama seperti React i18next.
-- **Tolgee**: Platform penerjemahan kaya fitur, tetapi cukup berat (~12.7kb, sekitar 3.0× Intlayer), tidak memiliki primitif Solid khusus (bergantung pada @tolgee/web), dan pada pengaturan statis dapat membocorkan terjemahan antar halaman (90% kebocoran halaman).
+- **solid-i18next**: Opsi standar tetapi berat (~3.9× Intlayer) dengan kelemahan yang sama seperti React i18next.
+- **Tolgee**: Platform penerjemahan kaya fitur, tetapi cukup berat (~12.6kb, sekitar 2.8× Intlayer), tidak memiliki primitif Solid khusus (bergantung pada @tolgee/web), dan pada pengaturan statis dapat membocorkan terjemahan antar halaman (90% kebocoran halaman).
 - **Paraglide**: Pendekatan inovatif tetapi DX yang kompleks dan masalah tree-shaking di beberapa pengaturan.
+
+![JavaScript yang diunduh per halaman dengan 5 library i18n Solid, statis dan scoped dynamic: dari 30.4 KB dengan solid-intlayer hingga 96.5 KB dengan solid-i18next, dibandingkan 21.2 KB tanpa i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_solid.svg?raw=true)
 
 ## Uji aplikasi Anda
 
-Untuk mendeteksi masalah kebocoran i18n dengan cepat, Anda dapat mencoba [pemindai SEO i18n gratis](https://intlayer.org/i18n-seo-scanner).
+[Pemindai SEO i18n](https://intlayer.org/i18n-seo-scanner) gratis memeriksa masalah ini di halaman Anda sendiri.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -117,6 +119,8 @@ Untuk benchmark ini, kami membandingkan pustaka berikut:
 - [`@tolgee/web`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+Ini versi yang saya ulas. Laporan Desember mengukur versi yang lebih baru. Ukuran di bawah ini berasal dari laporan tersebut.
+
 Framework yang digunakan adalah `Solid` dengan aplikasi multibahasa yang terdiri dari **10 halaman** dan **10 bahasa**.
 
 Kami membandingkan **empat strategi pemuatan**:
@@ -135,11 +139,11 @@ Kami membandingkan **empat strategi pemuatan**:
 
 ### Apa yang saya ukur:
 
-Saya menjalankan aplikasi multibahasa yang sama di browser nyata untuk setiap stack, kemudian mencatat apa yang benar-benar muncul di wire dan berapa lama waktu yang dibutuhkan. Ukuran dilaporkan **setelah kompresi web normal**, karena itu lebih dekat dengan apa yang orang-orang unduh daripada penghitungan sumber mentah.
+Setiap halaman dibuka di browser sungguhan, dan ukurannya dalam gzip.
 
-- **Ukuran library internationalization**: Setelah bundling, tree-shaking dan minification, ukuran library i18n adalah ukuran providers + hooks/primitives code dalam komponen kosong. Ini tidak termasuk loading file terjemahan. Ini menjawab betapa mahalnya library sebelum konten Anda memasuki gambar.
+- **Ukuran library internationalization**: Setelah bundling, tree-shaking dan minification, ukuran library i18n adalah ukuran providers + hooks/primitives code dalam komponen kosong. Ini tidak termasuk loading file terjemahan.
 
-- **JavaScript per halaman**: Untuk setiap rute benchmark, berapa banyak script yang browser tarik untuk kunjungan itu, rata-rata di seluruh halaman dalam suite (dan di seluruh locale di mana laporan menggabungkannya). Halaman berat adalah halaman lambat.
+- **JavaScript per halaman**: Untuk setiap rute benchmark, berapa banyak script yang browser tarik untuk kunjungan itu, rata-rata di seluruh halaman dalam suite (dan di seluruh locale di mana laporan menggabungkannya).
 
 - **Leakage dari locale lain**: Ini adalah konten halaman yang sama tetapi dalam bahasa lain yang akan dimuat secara tidak disengaja di halaman yang diaudit. Konten ini tidak perlu dan harus dihindari. (mis. konten halaman `/fr/about` dalam bundle halaman `/en/about`)
 
@@ -157,13 +161,13 @@ Saya menjalankan aplikasi multibahasa yang sama di browser nyata untuk setiap st
 
 ## Bintang GitHub
 
-Bintang GitHub adalah indikator kuat dari popularitas proyek, kepercayaan komunitas, dan relevansi jangka panjang. Meskipun bukan ukuran langsung dari kualitas teknis, bintang-bintang tersebut mencerminkan berapa banyak pengembang yang menganggap proyek tersebut berguna, mengikuti kemajuannya, dan kemungkinan akan mengadopsinya. Untuk memperkirakan nilai suatu proyek, bintang membantu membandingkan daya tarik di berbagai alternatif dan memberikan wawasan tentang pertumbuhan ekosistem.
+Bintang GitHub adalah indikator kuat dari popularitas proyek, kepercayaan komunitas, dan relevansi jangka panjang. Meskipun bukan ukuran langsung dari kualitas teknis, bintang-bintang tersebut mencerminkan berapa banyak pengembang yang menganggap proyek tersebut berguna, mengikuti kemajuannya, dan kemungkinan akan mengadopsinya.
 
 <GithubStars repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Aktivitas commit
 
-Bintang menunjukkan popularitas. Commit menunjukkan seberapa banyak kerja yang masuk ke sebuah proyek. Saat tulisan ini dibuat, Intlayer memiliki sekitar 7.500 commit, lebih banyak dari sebagian besar library yang dibandingkan di sini, dan sekitar 5 kali lebih banyak dari `next-intl` atau `next-i18next`.
+Bintang menunjukkan popularitas. Commit menunjukkan seberapa banyak kerja yang masuk ke sebuah proyek. Saat tulisan ini dibuat, Intlayer memiliki sekitar 8.700 commit, lebih banyak dari sebagian besar library yang dibandingkan di sini, dan sekitar 5 kali lebih banyak dari `next-intl` atau `next-i18next`.
 
 <GithubCommits repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -185,18 +189,30 @@ Asisten AI memperkuat efek ini. `next-intl`, `i18next`, dan `vue-i18n` ada di ma
 
 ### 2 - Solusi yang dapat diterima
 
+<Tabs>
+
+<Tab label="solid-i18next" value="solid-i18next">
+
 **(solid-i18next)** (`i18next@26.0.8`):
 
 `solid-i18next` mungkin merupakan opsi yang paling populer karena merupakan salah satu yang pertama memenuhi kebutuhan i18n aplikasi JavaScript. Ia juga memiliki serangkaian plugin komunitas yang luas untuk masalah tertentu.
 
-Paketnya berat (~14.9kb, yang mana sekitar 3.5× `solid-intlayer`).
+Paketnya berat (~17.5kb, yang mana sekitar 3.9× `solid-intlayer`).
 
 Namun, ia memiliki kelemahan utama yang sama dengan stack yang dibangun di atas `t('a.b.c')`: optimasi dimungkinkan tetapi sangat memakan waktu, dan proyek besar berisiko terkena praktik buruk (namespace + pemuatan dinamis + tipe).
+
+</Tab>
+<Tab label="@solid-primitives/i18n" value="@solid-primitives/i18n">
 
 **(@solid-primitives/i18n)** (`@solid-primitives/i18n@2.2.1`):
 
 Solid primitive sangat ringan dan efisien. Saya merekomendasikan solusi tersebut untuk proyek ringan, tetapi fitur-fiturnya mungkin cepat terasa kurang untuk solusi profesional yang mencakup manajemen cookie, pengalihan proxy, formatter, dll.
 Ia juga tidak memiliki lazy loading dan scoping namespace untuk optimasi ukuran halaman.
+
+Dalam laporan Desember, halamannya tetap berbobot 80.8 KB, dengan page leak 90%.
+
+</Tab>
+<Tab label="tolgee" value="tolgee">
 
 **(Tolgee)** (`@tolgee/web@7.2.0`):
 
@@ -204,11 +220,14 @@ Ia juga tidak memiliki lazy loading dan scoping namespace untuk optimasi ukuran 
 
 Pada Solid, saat ini belum ada adaptor bawaan resmi (seperti `@tolgee/solid`), sehingga pengembang harus berintegrasi melalui `@tolgee/web` dengan sinyal kustom.
 
-Paket ini relatif berat (~12.7kb, sekitar 3.0× `solid-intlayer`).
+Paket ini relatif berat (~12.6kb, sekitar 2.8× `solid-intlayer`).
 
-Tanpa mekanisme pemisahan per halaman yang terperinci di Solid, semua terjemahan dimuat ke memori di awal dalam pengaturan statis. Hal ini menyebabkan kebocoran bundel yang tinggi (kebocoran lokal 44.5%, kebocoran halaman 90.0%) dan ukuran bundel halaman rata-rata ~91.8kb (dibandingkan dengan ~35.4kb untuk Intlayer).
+Tanpa mekanisme pemisahan per halaman yang terperinci di Solid, semua terjemahan dimuat ke memori di awal dalam pengaturan statis. Hal ini menyebabkan kebocoran bundel yang tinggi (kebocoran lokal 50.0%, kebocoran halaman 90.0%) dan ukuran bundel halaman rata-rata ~92.3kb (dibandingkan dengan ~36.4kb untuk Intlayer).
 
-Responsivitas peralihan bahasa sangat cepat (0.6ms), selaras dengan reaktivitas Solid yang halus, meskipun overhead hidrasi sedikit lebih tinggi (~5.6ms vs ~2.9ms untuk Intlayer).
+Responsivitas peralihan bahasa sangat cepat (0.6ms), selaras dengan reaktivitas Solid yang halus, meskipun overhead hidrasi sedikit lebih tinggi (~5.6ms vs ~3.4ms untuk Intlayer).
+
+</Tab>
+<Tab label="paraglide" value="paraglide">
 
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
@@ -216,11 +235,21 @@ Responsivitas peralihan bahasa sangat cepat (0.6ms), selaras dengan reaktivitas 
 Secara pribadi saya tidak suka harus meregenerasi file JS sebelum setiap push, yang menciptakan risiko konflik merge yang konstan melalui PR.
 Terakhir, dibandingkan dengan solusi lain, Paraglide tidak menggunakan store (misalnya Solid signal) untuk mengambil locale saat ini guna merender konten. Untuk setiap node yang di-parse, ia akan meminta locale dari localStorage / cookie dll. Hal ini menyebabkan eksekusi logika yang tidak perlu yang berdampak pada reaktivitas komponen.
 
+</Tab>
+</Tabs>
+
 ### 3 - Rekomendasi
+
+<Tabs>
+
+<Tab label="solid-intlayer" value="solid-intlayer">
 
 **(Intlayer)** (`solid-intlayer@9.5.10`):
 
 Saya tidak akan menilai `solid-intlayer` secara pribadi demi objektivitas, karena ini adalah solusi saya sendiri.
+
+</Tab>
+</Tabs>
 
 ### Catatan pribadi
 

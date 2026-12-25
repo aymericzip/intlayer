@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 Lingui 迁移到 Intlayer"
 description: "分步将 React 应用从 Lingui 迁移到 Intlayer。借助 compat adapter @intlayer/lingui，Lingui 宏、useLingui 和 <Trans> 照常工作。"
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 体积">
 
-Lingui 为每个 locale 加载一个包含应用全部消息的编译后目录。Intlayer 按字典拆分内容，只发送每个页面用到的部分，可 **将 bundle 和页面体积减少多达 50%**。
+Lingui 为每个 locale 加载一个包含应用全部消息的编译后目录。Intlayer 按字典拆分内容，只发送每个页面用到的部分。
+
+在静态 TanStack Start（React）构建中，每个页面下载的 gzip JavaScript 使用 `react-intlayer` 时为 **135.0 KB**，使用 Lingui 时为 181.6 KB。当内容按页面和 locale 拆分后，Lingui 页面更轻：121.8 KB 对比 127.8 KB（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)）。
 
 </Accordion>
 <Accordion header="可维护性">
 
-Intlayer 字典 **完全类型化**，并且可以放在使用它们的组件旁边。无需记住 `extract` / `compile` 步骤：字典由打包工具插件构建。
+Intlayer 字典 **完全类型化**，并且可以放在使用它们的组件旁边。无需记住 `compile` 步骤：字典由打包工具插件构建，`.content.ts` 文件也不需要 `extract`。
 
 </Accordion>
 <Accordion header="AI 智能体">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> 保留 `@lingui/core`、`@lingui/react` 和宏插件（`@lingui/babel-plugin-lingui-macro` 或 `@lingui/swc-plugin`）。宏仍会运行，Lingui 的 package 提供 TypeScript 类型。
+> 保留 `@lingui/core`、`@lingui/react` (≥ 6.3) 和宏插件（`@lingui/babel-plugin-lingui-macro` 或 `@lingui/swc-plugin`）。宏仍会运行，Lingui 的 package 提供 TypeScript 类型。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> 宏插件会读取 `lingui.config.js`，缺少该文件就会失败：即使不再需要 `lingui extract` 和 `lingui compile`，也请保留这个文件。
+> 宏插件会读取 `lingui.config.js`，缺少该文件就会失败：即使不再需要 `lingui compile`，也请保留这个文件。
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ export const Hero = ({ name }: { name: string }) => {
 <Steps>
 <Step number={5} title="移除运行时目录加载" isOptional={true}>
 
-消息现在来自构建时编译的 Intlayer 字典。`i18n.load()` / `i18n.loadAndActivate()` 调用仅作为 fallback，并在开发环境中输出警告。请将其替换为 `i18n.activate(locale)`，并去掉 `lingui compile` 步骤。保留 `lingui extract` 用于收集新的消息 id。
+消息现在来自构建时编译的 Intlayer 字典。`i18n.load()` / `i18n.loadAndActivate()` 调用仅作为 fallback，其中 `i18n.load()` 会在开发环境中输出警告。请将其替换为 `i18n.activate(locale)`，并去掉 `lingui compile` 步骤。保留 `lingui extract` 用于收集新的消息 id。
 
 </Step>
 <Step number={6} title="显式重命名 import（可选）" isOptional={true}>

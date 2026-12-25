@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "الانتقال من next-i18next إلى Intlayer"
 description: "انقل تطبيق Next.js من next-i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/next-i18next حتى لا يتعطل شيء."
@@ -36,19 +36,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="حجم الـ Bundle">
 
-بدلاً من تحميل ملفات JSON ضخمة في صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعدك Intlayer على **تقليل حجم bundle والصفحات بنسبة تصل إلى 50%**.
+حمّل فقط المحتوى الذي تحتاجه كل صفحة، وليس ملفات JSON كاملة. في بناء Next.js ثابت، تزن مكتبة `next-intlayer` **5.2 KiB** بعد gzip، مقابل 21.3 KiB لـ `next-i18next` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/nextjs.md)).
+
+![حجم المكتبات بعد gzip في بناء Next.js ثابت: next-intlayer ‏5.2 KiB، وlingui ‏12.2، وnext-intl ‏13.2، وnext-i18next ‏21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="سهولة الصيانة">
 
-تقسيم محتوى التطبيق الخاص بك **يسهل الصيانة** للتطبيقات الكبيرة. يمكنك نسخ أو حذف مجلد ميزة واحد دون العبء الذهني لمراجعة قاعدة الكود كاملة. بالإضافة إلى ذلك، Intlayer **مكتوب بالكامل** لضمان دقة المحتوى الخاص بك.
+المحتوى المحدد النطاق **يسهّل الصيانة** في التطبيقات الكبيرة: انسخ مجلد ميزة أو احذفه دون مراجعة قاعدة المحتوى بأكملها. كما أن Intlayer **مكتوب الأنواع بالكامل** للحفاظ على دقة محتواك.
 
-Intlayer هو أيضًا الحل الذي يتمتع بـ **أنشط تطور** في نظام i18n البيئي - يتم إصلاح المشاكل بسرعة، وتصل محولات frameworks جديدة بانتظام، ويتم تحسين API الأساسي بشكل مستمر بناءً على ملاحظات الإنتاج الواقعية.
+يتمتع Intlayer أيضاً بـ **أنشط تطوير** في منظومة i18n: إصلاحات سريعة، ومحوّلات أطر عمل جديدة بانتظام، وواجهة برمجية أساسية تُحسَّن بناءً على ملاحظات الإنتاج.
 
 </Accordion>
 <Accordion header="وكيل AI">
 
-**يقلل** Co-locating المحتوى من السياق المطلوب بواسطة النماذج اللغوية الكبيرة (LLMs). يأتي Intlayer أيضًا مع مجموعة من الأدوات، مثل **CLI** لاختبار الترجمات المفقودة، **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لجعل تجربة المطور (DX) أكثر سلاسة حتى بالنسبة لوكلاء AI.
+تجاور المحتوى مع المكونات **يقلل السياق** الذي تحتاجه نماذج LLM. كما أن **CLI** لاختبار الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)** و**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)** و**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)** تحسّن تجربة المطور مع وكلاء الذكاء الاصطناعي.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -69,7 +71,7 @@ Intlayer هو أيضًا الحل الذي يتمتع بـ **أنشط تطور**
 </Accordion>
 <Accordion header="التوسع مع غير المطورين">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محرر بصري](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) مستضاف على الخادم الخاص بك** و **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لمساعدتك في إدارة محتوى متعدد اللغات **في الوقت الفعلي**، مما يجعل التعاون مع المترجمين والمحررين وأعضاء الفريق الآخرين سلساً. يمكن تخزين المحتوى محليًا و/أو عن بعد.
+**[المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) ذاتي الاستضافة** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** يتيحان للمترجمين وكتّاب المحتوى وأعضاء الفريق إدارة المحتوى متعدد اللغات في **الوقت الفعلي**. يمكن تخزين المحتوى محلياً أو عن بُعد أو كليهما.
 
 - [محرر بصري](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -159,7 +161,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> يمكنك بأمان الاحتفاظ بـ `next-i18next` و `react-i18next` و `i18next` المثبتة أثناء الترحيل، على الرغم من أنك ستزيلها بمجرد إنشاء بديل.
+> أبقِ `next-i18next` و `react-i18next` و `i18next` مثبتة: تعلنها المحولات كـ peer dependencies وتستخدم أنواعها (يكفي `devDependencies`).
 
 </Step>
 <Step number={3} title="تكوين Intlayer">
@@ -201,20 +203,17 @@ export default config;
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// يمكنك إزالة التكوين i18n المستورد من next-i18next.config.js
-// import { i18n } from './next-i18next.config';
+// Pages Router: أبقِ كتلة i18n المدمجة التي توجّه اللغات
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // يدير Intlayer توجيه i18n في Next.js تحت الغطاء،
-  // لذا لا تحتاج إلى تمرير كائن i18n هنا بعد الآن.
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **لا تحتاج أكثر إلى `next-i18next.config.js`.** يجمّع Intlayer جميع القواامس في **وقت البناء**، معالجة كشف locale والتوجيه وتحميل القاموس بسلاسة.
+> **أبقِ `next-i18next.config.js` ما دام `next.config.ts` يستورد كتلة `i18n` منه**: يوجّه Pages Router اللغات بها، ويقرأ الـ plugin من الملف `defaultNS` و `fallbackNS` و `keySeparator` و `nsSeparator` و `interpolation.escapeValue`. تحميل القواميس لا يحتاج إلى إعداد: يجمّع Intlayer جميع القواميس في **وقت البناء**.
 >
 > تفضل `withIntlayer` البسيط من `next-intlayer/server`؟ يجمّع قواامسك لكن **لا** يضيف بدائل `next-i18next` / `react-i18next` / `i18next` - ستضطر بعد ذلك إلى إعادة تسمية الاستيرادات إلى `@intlayer/*` يدويًا (انظر الخطوة 5).
 
@@ -224,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 هذا كل ما هو مطلوب للترحيل السريع. تطبيق Next.js الخاص بك يعمل الآن على Intlayer مع الحفاظ على كل استدعاء `useTranslation` و `serverSideTranslations` و `appWithTranslation` سليم.
 
-> **مفاتيح ترجمة مكتوبة - تلقائي.** بمجرد أن يجمّع Intlayer القواامس، يتم كتابة `useTranslation` و `getFixedT` مقابل المحتوى الفعلي. يتم إكمال المفاتيح تلقائياً في محرر IDE ومسارات غير صحيحة تسبب أخطاء TypeScript في وقت البناء - لا يلزم إعداد إضافي.
+> **مفاتيح ترجمة مكتوبة الأنواع تلقائياً.** بعد تجميع قواميسك، تُستمد أنواع `useTranslation` و `getFixedT` من محتواك: تكمل بيئة التطوير المفاتيح تلقائياً، وتظهر المسارات غير الصالحة كأخطاء TypeScript وقت البناء. دون أي إعداد.
 >
 > ```tsx
 > // Pages Router - 'about' هو مفتاح قاموس مسجل
@@ -295,8 +294,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // الافتراضي
-    // model: "gpt-5.6-terra",   // الافتراضي
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -321,13 +320,13 @@ export default config;
 
 بمجرد وضع محول التوافق، يمكن إزالة الكود النموذجي التالي من `next-i18next`:
 
-| الملف / النمط                            | لماذا لا يكون مطلوباً بعد الآن                                                                                    |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                 | يتعامل Intlayer مع التوجيه وتحميل القاموس والمناطق الافتراضية داخلياً بناءً على `intlayer.config.ts`.             |
-| `next-i18next` من `package.json`         | تم استبدالها بالكامل بـ `@intlayer/next-i18next` والبدائل.                                                     |
-| حزم اللغة JSON (`public/locales/*.json`) | تحتاج إلى حزم JSON فقط ما دامت قاعدة المحتوى تقرأها. بعد الترحيل إلى ملفات `.content.ts`، يمكنك حذف مجلد JSON. |
+| الملف / النمط                            | لماذا لا يكون مطلوباً بعد الآن                                                                                                 |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                 | ينتقل تحميل القواميس إلى `intlayer.config.ts`. أبقِ الملف من أجل كتلة التوجيه `i18n` أو خيارات وقت التشغيل مثل `fallbackNS`. |
+| `next-i18next` من `package.json`         | انقلها إلى `devDependencies`: يحل `@intlayer/next-i18next` محلها في الحزمة، لكنه ما زال يعلنها كـ peer dependency.          |
+| حزم اللغة JSON (`public/locales/*.json`) | تحتاج إلى حزم JSON فقط ما دامت قاعدة المحتوى تقرأها. بعد الترحيل إلى ملفات `.content.ts`، يمكنك حذف مجلد JSON.              |
 
-عندما تكون جاهزاً للمضي قدماً، يكتشف Intlayer **تلقائياً جميع ملفات `.content.ts` و `.content.json` في أي مكان في codebase** (افتراضياً، في أي مكان داخل `./src`). يمكنك وضع ملف `my-component.content.ts` بجوار `MyComponent.tsx` مباشرة وسيلتقطه Intlayer في وقت البناء دون تكوين إضافي - لا استيرادات، لا تسجيل، لا ملف فهرس مركزي مطلوب. هذا يجعل co-locating الترجمات مع الصفحات والمكونات خالياً من الاحتكاك تماماً.
+وأبعد من ذلك، **يكتشف Intlayer كل ملفات `.content.ts` و `.content.json`** في قاعدة شيفرتك (في أي مكان في المشروع، باستثناء `node_modules` ومخرجات البناء). ضع `my-component.content.ts` بجوار `MyComponent.tsx` وسيُلتقط وقت البناء: دون إعداد أو استيراد أو تسجيل أو فهرس مركزي.
 
 ## تكوين TypeScript
 

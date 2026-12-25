@@ -37,7 +37,7 @@ history:
 
 # Vue i18n-Bibliotheken - Benchmark-Bericht 2027
 
-Diese Seite ist ein Benchmark-Bericht für i18n-Lösungen in Vue.
+Ich habe dieselbe Vue-App (10 Seiten, 10 Sprachen) mit jeder i18n-Bibliothek gebaut und gemessen, was der Browser herunterlädt.
 
 ## Inhaltsverzeichnis
 
@@ -75,14 +75,14 @@ Die andere Auswirkung betrifft die Entwicklererfahrung (DX): Wie Sie Inhalte dek
 
 ## TL;DR
 
-- **Intlayer**: Die leichteste Lösung (v9.5.10) mit nativem Scoping und dynamischem Laden.
-- **Tolgee**: Effektives dynamisches Laden ohne Lecks im dynamischen Modus, aber schwerer (~3.0× Intlayer) und ohne integrierte Typsicherheit zur Kompilierzeit.
+- **Intlayer** (v9.5.10): Die kleinste Bibliothek im Dezember-Bericht (5.3 KB gzip), mit nativem Scoping und dynamischem Laden.
+- **Tolgee**: Effektives dynamisches Laden ohne Locale-Lecks im dynamischen Modus, aber schwerer (~2.6× Intlayer) und ohne integrierte Typsicherheit zur Kompilierzeit.
 - **vue-i18n**: Der Industriestandard mit einem reichen Ökosystem, kann aber in großen Anwendungen deutlich schwerer und schwieriger für Code-Splitting zu optimieren sein.
 - **fluent-vue**: Innovative Nachrichtenorganisation, aber es mangelt an Typsicherheit und es erweist sich als extrem schwere Lösung.
 
 ## Testen Sie Ihre App
 
-Um i18n-Leakage-Probleme schnell zu erkennen, können Sie den kostenlosen [i18n-SEO-Scanner](https://intlayer.org/i18n-seo-scanner) ausprobieren.
+Der kostenlose [i18n-SEO-Scanner](https://intlayer.org/i18n-seo-scanner) prüft Ihre eigenen Seiten auf diese Probleme.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -116,6 +116,8 @@ Für diesen Benchmark haben wir die folgenden Bibliotheken verglichen:
 - [`fluent-vue`](https://github.com/fluent-vue/fluent-vue) (v3.8.2)
 - [`@tolgee/vue`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 
+Das sind die Versionen, die ich bewertet habe. Der Bericht vom Dezember hat neuere gemessen.
+
 Das Framework ist `Vue` mit einer mehrsprachigen App aus **10 Seiten** und **10 Sprachen**.
 
 Wir haben **vier Ladestrategien** verglichen:
@@ -134,11 +136,11 @@ Wir haben **vier Ladestrategien** verglichen:
 
 ### Was ich gemessen habe:
 
-Ich habe dieselbe mehrsprachige App in einem echten Browser für jeden Stack ausgeführt und dann notiert, was tatsächlich über die Leitung ging und wie lange die Dinge dauerten. Die Größen werden **nach normaler Webkomprimierung** angegeben, da dies näher an dem liegt, was die Leute tatsächlich herunterladen.
+Jede Seite wurde in einem echten Browser geöffnet, die Größen sind gzip-komprimiert.
 
-- **Größe der Internationalisierungsbibliothek**: Nach dem Bundling, Tree-Shaking und der Minifizierung ist die Größe der i18n-Bibliothek die Größe des Codes für Provider + Composables in einer leeren Komponente. Das Laden von Übersetzungsdateien ist nicht enthalten. Dies zeigt, wie teuer die Bibliothek ist, bevor Ihre Inhalte ins Spiel kommen.
+- **Größe der Internationalisierungsbibliothek**: Nach dem Bundling, Tree-Shaking und der Minifizierung ist die Größe der i18n-Bibliothek die Größe des Codes für Provider + Composables in einer leeren Komponente. Das Laden von Übersetzungsdateien ist nicht enthalten.
 
-- **JavaScript pro Seite**: Wie viel Skript der Browser für diesen Besuch bei jeder Benchmark-Route abruft, gemittelt über die Seiten im Test (und über die Locales). Schwere Seiten sind langsame Seiten.
+- **JavaScript pro Seite**: Wie viel Skript der Browser für diesen Besuch bei jeder Benchmark-Route abruft, gemittelt über die Seiten im Test (und über die Locales).
 
 - **Leakage aus anderen Locales**: Dies betrifft den Inhalt derselben Seite, aber in einer anderen Sprache, der versehentlich in die geprüfte Seite geladen würde. Dieser Inhalt ist unnötig und sollte vermieden werden (z. B. Inhalt der Seite `/fr/about` im Bundle der Seite `/en/about`).
 
@@ -156,13 +158,13 @@ Ich habe dieselbe mehrsprachige App in einem echten Browser für jeden Stack aus
 
 ## GitHub-Sterne
 
-GitHub-Sterne sind ein starker Indikator für die Popularität eines Projekts, das Vertrauen der Community und die langfristige Relevanz. Sie sind zwar kein direktes Maß für die technische Qualität, spiegeln jedoch wider, wie viele Entwickler das Projekt nützlich finden, seinen Fortschritt verfolgen und es wahrscheinlich übernehmen werden. Um den Wert eines Projekts einzuschätzen, helfen Sterne dabei, die Traktion verschiedener Alternativen zu vergleichen und Einblicke in das Wachstum des Ökosystems zu gewinnen.
+GitHub-Sterne sind ein starker Indikator für die Popularität eines Projekts, das Vertrauen der Community und die langfristige Relevanz. Sie sind zwar kein direktes Maß für die technische Qualität, spiegeln jedoch wider, wie viele Entwickler das Projekt nützlich finden, seinen Fortschritt verfolgen und es wahrscheinlich übernehmen werden.
 
 <GithubStars repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Commit-Aktivität
 
-Sterne zeigen Popularität. Commits zeigen, wie viel Arbeit in einem Projekt steckt. Zum Zeitpunkt des Schreibens zählt Intlayer rund 7.500 Commits, mehr als die meisten hier verglichenen Bibliotheken und etwa 5-mal so viele wie `next-intl` oder `next-i18next`.
+Sterne zeigen Popularität. Commits zeigen, wie viel Arbeit in einem Projekt steckt. Zum Zeitpunkt des Schreibens zählt Intlayer rund 8.700 Commits, mehr als die meisten hier verglichenen Bibliotheken und etwa 5-mal so viele wie `next-intl` oder `next-i18next`.
 
 <GithubCommits repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -184,22 +186,42 @@ KI-Assistenten verstärken diesen Effekt. `next-intl`, `i18next` und `vue-i18n` 
 
 ### 2 - Akzeptable Lösungen
 
+<Tabs>
+
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/vue@7.2.0`):
 
-`Tolgee` adressiert viele der zuvor genannten Probleme und bietet dynamisches Laden, das Locale- und Seiten-Leaks erfolgreich eliminiert (wodurch das Seiten-JS auf ~58,8 KB sinkt). Es bietet jedoch standardmäßig keine integrierte Typsicherheit zur Kompilierzeit für Schlüssel, was das Erkennen fehlender Schlüssel erschwert. Zudem ist die Bibliothek relativ schwer (~13,8 KB, was etwa 3.0× `vue-intlayer` entspricht).
+`Tolgee` adressiert viele der zuvor genannten Probleme und bietet dynamisches Laden, das Locale-Leaks erfolgreich eliminiert (wodurch das Seiten-JS auf ~60,8 KB sinkt; Seiten-Leaks bleiben bei 90 %). Es bietet jedoch standardmäßig keine integrierte Typsicherheit zur Kompilierzeit für Schlüssel, was das Erkennen fehlender Schlüssel erschwert. Zudem ist die Bibliothek relativ schwer (~13,7 KB, was etwa 2.6× `vue-intlayer` entspricht).
+
+</Tab>
+<Tab label="vue-i18n" value="vue-i18n">
 
 **(vue-i18n)** (`vue-i18n@11.4.0`):
 
 - **vue-i18n** ist unbestritten die am häufigsten verwendete i18n-Bibliothek für Vue, sie hat viele Funktionen und ein riesiges Ökosystem. Aber unter der Haube ist die Lösung ziemlich schwer. Selbst wenn vue-i18n Lazy-Loading für Nachrichten integriert, fehlt eine Scoping-Funktion. Bei einer klassischen Vue-SPA-App gibt es kein Problem, aber für eine Nuxt-App, die @nuxt/i18n verwendet, führt dies dazu, dass die Nachrichten aller Seiten in einer einzigen enthalten sind. Für eine große Nuxt-App mit mehr als 10 Seiten kann dies wirklich problematisch werden.
 
-Das Paket ist sehr schwer (~24.1 KB, was etwa das 6-fache von `vue-intlayer` ist).
+Das Paket ist sehr schwer (~27.3 KB, was etwa das 5.2-fache von `vue-intlayer` ist).
+
+</Tab>
+<Tab label="fluent-vue" value="fluent-vue">
 
 **(fluent-vue)** (`fluent-vue@3.8.2`):
 
-- **fluent-vue** bietet einen Innovationsversuch durch das .ftl-Format. Die Nachrichtenorganisation ist großartig und der Einstieg einfacher. In der Praxis erhöht jedoch der Mangel an Typsicherheit das Fehlerrisiko und das Debuggen kann schnell zeitaufwendig werden. Darüber hinaus lädt diese Lösung die Nachrichten über ein Vite-Plugin, das das Laden aller Inhalte in allen Sprachen in jede Seite erzwingt. Zusätzlich ist dies eine extrem schwere Lösung (~92.7 KB, was etwa das 20-fache von `vue-intlayer` ist).
+- **fluent-vue** bietet einen Innovationsversuch durch das .ftl-Format. Die Nachrichtenorganisation ist großartig und der Einstieg einfacher. In der Praxis erhöht jedoch der Mangel an Typsicherheit das Fehlerrisiko und das Debuggen kann schnell zeitaufwendig werden. Darüber hinaus lädt diese Lösung die Nachrichten über ein Vite-Plugin, das das Laden aller Inhalte in allen Sprachen in jede Seite erzwingt. Zusätzlich ist dies eine extrem schwere Lösung (~29.5 KB, was etwa das 5.6-fache von `vue-intlayer` ist).
+
+</Tab>
+</Tabs>
 
 ### 3 - Empfehlungen
+
+<Tabs>
+
+<Tab label="vue-intlayer" value="vue-intlayer">
 
 **(Intlayer)** (`vue-intlayer@9.5.10`):
 
 Ich werde `vue-intlayer` aus Gründen der Objektivität nicht persönlich beurteilen, da es meine eigene Lösung ist.
+
+</Tab>
+</Tabs>

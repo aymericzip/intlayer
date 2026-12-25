@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Editor visual do Intlayer: edite o conteúdo em contexto"
 description: Descubra como usar o Editor Intlayer para gerenciar seu site multilíngue. Siga os passos nesta documentação online para configurar seu projeto em poucos minutos.
@@ -41,7 +41,9 @@ O pacote `intlayer-editor` é baseado no Intlayer e está disponível para aplic
 
 O Editor Visual Intlayer é uma ferramenta que permite gerenciar seu conteúdo em um editor visual para dicionários locais. Uma vez feita uma alteração, o conteúdo será substituído na base de código. Isso significa que a aplicação será reconstruída e a página será recarregada para exibir o novo conteúdo.
 
-Em contraste, o [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) é uma ferramenta que permite gerenciar seu conteúdo em um editor visual para dicionários remotos. Uma vez feita uma alteração, o conteúdo **não** impactará sua base de código. E o site exibirá automaticamente o conteúdo alterado.
+Em contraste, o [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) gerencia dicionários distantes em um editor visual. As alterações **não** tocam sua base de código e, com o [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) ativado, o site as exibe automaticamente.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ Para integração com Vite + React, consulte o [guia de configuração](https://
 
 O editor visual em uma aplicação inclui duas coisas:
 
-- Uma aplicação frontend que exibirá seu site em um iframe. Se seu site usar o Intlayer, o editor visual detectará automaticamente seu conteúdo e permitirá que você interaja com ele. Uma vez feita uma modificação, você poderá baixar suas alterações.
+- Uma aplicação frontend que exibirá seu site em um iframe. Se seu site usar o Intlayer, o editor visual detectará automaticamente seu conteúdo e permitirá que você interaja com ele. Depois de fazer uma modificação, clique em **Salvar no arquivo**.
 
-- Após clicar no botão de download, o editor visual enviará uma solicitação ao servidor para substituir seus arquivos de declaração de conteúdo pelo novo conteúdo (onde quer que esses arquivos estejam declarados em seu projeto).
+- O editor então pede ao seu servidor que grave o novo conteúdo nos seus arquivos de declaração de conteúdo, onde quer que estejam declarados no projeto.
 
-> Observe que, por enquanto, o Editor Intlayer gravará seus arquivos de declaração de conteúdo como arquivos JSON.
+> Arquivos com extensão `.json` são gravados como JSON. Arquivos `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` e `.cjs` são gravados como JavaScript usando um transformer babel.
 
 ## Instalação
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Opcional
-     * Padrão como `true`. Se `false`, o editor está inativo e não pode ser acessado.
+     * Padrão como `false`. Se `false`, o editor está inativo e não pode ser acessado.
      * Pode ser usado para desativar o editor em ambientes específicos por razões de segurança, como produção.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Opcional
      * Padrão como `8000`.
      * A porta do servidor do editor.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Opcional
      * Padrão como "http://localhost:8000"
@@ -182,7 +184,7 @@ export default config;
 
    ![Passando o cursor sobre o conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. Se o seu conteúdo estiver destacado, você pode pressioná-lo por um longo tempo para exibir a gaveta de edição.
+3. Clique em um conteúdo destacado para abrir a gaveta de edição. Um clique em um link ou botão mantém o comportamento normal: em vez disso, pressione-o por um longo tempo ou use ⌘ / Ctrl + clique.
 
 ## Configuração do ambiente
 
@@ -228,7 +230,7 @@ Se você encontrar problemas com o editor visual, verifique o seguinte:
   - Campos obrigatórios:
     - A URL da aplicação deve corresponder à que você definiu na configuração (`auth.applicationURL`).
 
-- O editor visual usa um iframe para exibir seu site. Certifique-se de que a Política de Segurança de Conteúdo (CSP) do seu site permita a URL do Studio como `frame-ancestors` (`http://localhost:8000` por padrão). Verifique o console do editor para quaisquer erros.
+- O editor visual usa um iframe para exibir seu site. Certifique-se de que a Política de Segurança de Conteúdo (CSP) do seu site permita a URL do editor em `frame-ancestors` (`http://localhost:8000` por padrão). Verifique o console do editor para quaisquer erros.
 
 ## Perguntas Frequentes
 
@@ -236,7 +238,7 @@ Se você encontrar problemas com o editor visual, verifique o seguinte:
 
 <Question title="Qual é a diferença entre o editor visual e o Studio?">
 
-O editor visual edita dicionários locais e grava as modificações de volta na sua base de código, integrando-se ao seu processo habitual de revisão por commits e deploy. O [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) edita dicionários remotos, cujas alterações entram em vigor no site em produção sem necessidade de deploy. O editor é ideal para conteúdos pertencentes a desenvolvedores; o Studio atende perfeitamente ao time de marketing.
+O editor visual edita dicionários locais e grava as modificações de volta na sua base de código, integrando-se ao seu processo habitual de revisão por commits e deploy. O [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) edita dicionários remotos, cujas alterações, com o Live Content ativado, entram em vigor no site em produção sem necessidade de deploy. O editor é ideal para conteúdos pertencentes a desenvolvedores; o Studio atende perfeitamente ao time de marketing.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 

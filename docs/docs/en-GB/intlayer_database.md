@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: Multilingual Tables Translated by AI"
 description: "Store products, articles and user content in typed tables declared in zod. Multilingual fields are translated by Auto Fill, and each user can edit their own records from the browser or a React Native app."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database stores your app data (products, articles, restaurant pages) in typed tables, with multilingual fields translated by [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md). You declare the tables in zod in `intlayer.config.ts`, read and write them with the `@intlayer/db` client, and edit them in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
 
-> Intlayer Database is in preview: `@intlayer/db` is not published on npm yet, and its API can still change.
+> Intlayer Database is in preview: `@intlayer/db` is only published as a 10.0.0 canary, and its API can still change.
 
 ## Table of Contents
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Why use Intlayer Database?
 
@@ -190,7 +192,7 @@ Import this file everywhere: server, browser and React Native. `db.<table>` is t
 - The table name is its key in `schemas`: a letter, then up to 63 letters, digits or `_`.
 - The root of a table schema is a `z.object`. Field names can't start with `_` or contain `.` or `$`.
 - Supported types: `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, nested `object`, `optional`, `nullable`, `default`, plus `id()` and `translatable()`.
-- `refine` and `transform` are only checked by the client, not by the backend.
+- The backend doesn't check `refine` and `transform`. Only a server client created with `createDB({ schemas })` does.
 - Add `.describe('…')` to a schema or a field to give context to the AI that translates it.
 
 Options of a table in `database.tables`:
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` has the same API everywhere. What it can do depends on where it runs:
 
-|                               | Server (Node, Bun, edge, server components) | Browser and React Native                                   |
-| ----------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
-| Reads                         | Every table                                 | `publicRead` tables, plus the signed-in user's own records |
-| Writes                        | Every table                                 | The signed-in user's own records, on tables with `owner`   |
-| Variants, `query`, `mutation` | Yes                                         | No, they fail with `SERVER_ONLY`                           |
+|                      | Server (Node, Bun, edge, server components) | Browser and React Native                                   |
+| -------------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| Reads                | Every table                                 | `publicRead` tables, plus the signed-in user's own records |
+| Writes               | Every table                                 | The signed-in user's own records, on tables with `owner`   |
+| Variant methods      | Yes                                         | No, they fail with `SERVER_ONLY`                           |
+| `functions.<name>()` | Runs the handler                            | Calls your endpoint                                        |
 
 Other writes from the browser fail with `SERVER_ONLY` before any request. With server-side rendering, read private tables in a loader, a server component or an API route, and pass the data as props.
 
@@ -305,7 +308,7 @@ Other writes from the browser fail with `SERVER_ONLY` before any request. With s
 | Option                     | Effect                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | `variant`                  | Default variant of every read (see [Record variants](#record-variants))                        |
-| `schemas`                  | Your zod schemas: writes are validated locally first, `refine` and `transform` included        |
+| `schemas`                  | Your zod schemas: server writes are validated locally first, `refine` and `transform` included |
 | `auth`                     | The signed-in user, from `createEndUserAuth()` (see [User-owned records](#user-owned-records)) |
 | `backendURL`               | Backend URL, `studio.backendURL` by default                                                    |
 | `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default                            |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Another user's record answers `RECORD_NOT_FOUND`, whatever the operation.
 - A field outside `writableFields` fails with `PERMISSION_DENIED`.
 - In a public read, `where` and `orderBy` can only use public fields.
-- If your auth provider is down, issued tokens keep working until they expire.
+- If your auth provider is down, issued tokens keep working until they expire, for 24 hours at most.
 
 ## Multilingual fields and Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - A variant stores only the fields it overrides. The other fields come from the base record.
 - A record without the requested variant serves its base record.
-- `variant` also accepts an object (`{ tenant: 'school1' }`) or a preference chain (`['black_friday', 'short_title']`).
+- `variant` also accepts an object (`{ tenant: 'school1' }`) or a preference chain (`['black_friday', 'short_title']`). To write object variants, set `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` sets a default variant for every read.
 
 To end a test, keep the winner with `promoteVariant(postId, 'short_title')`, or drop it with `deleteVariant`.
 
 ## Query and mutation functions
 
-`query` and `mutation` wrap server logic with arguments validated by zod:
+`query` and `mutation` wrap server logic with arguments validated by zod. Declare them in one module and list it in the configuration:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- The handler receives `{ db, locale, request }`. Pass `request` in the call options to check your own session.
-- A `query` handler receives a client without writes.
-- Use `db.batch` for atomic writes.
-- Import these files from server code only. In the browser, defining a `query` or a `mutation` fails with `SERVER_ONLY` as soon as its file loads, so a handler never ships to the client unnoticed.
+Call them the same way everywhere: server components, API routes, client components, React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- On the server, the handler runs in the process. In the browser and in React Native, the call is a `POST` to your app: the handlers, their zod schemas and their imports never reach the client bundle.
+- `functions` is typed from your module by `intlayer build`.
+- The handler receives `{ db, locale, request }`. On the server, pass `request` in the call options to check your own session.
+- A `query` handler receives a client without writes. Use `db.batch` for atomic writes.
+
+Serve the browser calls from one endpoint:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Anyone can call these functions: check the session in the handler.
+- In React Native, there is no page origin. Set the endpoint once: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- On the server, a call returns the handler's value as it is. From the browser, it goes through JSON: a `Date` arrives as a string.
+- Importing `src/db/functions.ts` itself from client code fails with `SERVER_ONLY`, so a handler never ships to the client unnoticed.
 
 ## Schema changes and migrations
 

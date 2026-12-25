@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flag: flag có kiểu mà bạn bật tắt từ Studio, không cần rebuild"
 description: "Khai báo feature flag boolean và string có kiểu trong intlayer.config.ts, đọc chúng bằng useFlag trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, và bật tắt từ Intlayer Studio mà không cần rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature flag của Intlayer
 
-Feature flag cho phép bạn bật hoặc tắt một tính năng, hoặc chọn một variant, mà không cần đổi code. Bạn khai báo từng flag trong `intlayer.config.ts`, đọc nó bằng `useFlag` và bật tắt từ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md). Các ứng dụng đang chạy nhận giá trị mới trong vài giây thông qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
+Bật hoặc tắt một tính năng, hoặc chọn một variant, mà không cần đổi code: khai báo flag trong `intlayer.config.ts`, đọc nó bằng `useFlag` và bật tắt trong [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) gửi giá trị mới đến các ứng dụng đang chạy trong vài giây.
 
 > Feature flag đang ở dạng bản xem trước: API của chúng vẫn có thể thay đổi.
 
@@ -298,7 +298,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Các flag xuất hiện trên trang **Feature flags** của CMS, cùng giá trị mặc định. Mỗi môi trường CMS có giá trị riêng.
+Các flag xuất hiện trên trang **Feature flags** của Studio, cùng giá trị mặc định. Mỗi môi trường Studio có giá trị riêng.
 
 </Step>
 <Step number={4} title="Áp dụng thay đổi trực tiếp">
@@ -336,7 +336,7 @@ Bật tắt một flag trong Studio: trang cập nhật mà không cần tải l
 
 ## Khai báo flag
 
-Mỗi key của `flags` là một flag. Key dùng chữ cái, chữ số, `.`, `_` và `-`, tối đa 100 ký tự.
+Mỗi key của `flags` là một flag. Key bắt đầu bằng một chữ cái hoặc chữ số, sau đó nhận chữ cái, chữ số, `.`, `_` và `-`, tối đa 100 ký tự.
 
 | Field         | Kiểu                    | Mô tả                                                                                                     |
 | ------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Mỗi key của `flags` là một flag. Key dùng chữ cái, chữ số, `.`, `
 | `default`     | `boolean \| string`     | Giá trị được dùng cho đến khi có người thay đổi. Mặc định là `false`, hoặc giá trị đầu tiên của `values`. |
 | `description` | `string`                | Hiển thị trong Studio.                                                                                    |
 
-Flag string chỉ chấp nhận các giá trị đã khai báo: văn bản tự do không được hỗ trợ, nên mọi giá trị mà code của bạn xử lý đều được biết trước.
+Flag string chỉ chấp nhận các giá trị đã khai báo (không có văn bản tự do), nên code của bạn biết trước mọi giá trị.
 
 ## Đọc flag
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // biến thể của nhánh khách truy c
 
 Server chưa biết khách truy cập là ai: nó render giá trị mà khách truy cập không có id nhận được, và trình duyệt hydrate với cùng kết quả. Giá trị của khách truy cập được áp dụng ngay sau khi hydrate. Single-page app hiển thị nó ngay từ lần render đầu tiên.
 
-Để render giá trị của khách truy cập trên server, hãy cho Intlayer biết khách truy cập của request là ai:
+Để lấy giá trị của khách truy cập trên server bằng `getFlag`, hãy cho Intlayer biết ai đã gửi request. `useFlag` vẫn render giá trị không có id cho đến khi hydration.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -543,14 +543,16 @@ Một ứng dụng đã bundle giữ các giá trị của lần build. Để b�
 
 ## Bật tắt flag từ Studio
 
-Trang **Feature flags** của CMS liệt kê các flag của môi trường đang chọn. Đổi môi trường từ thanh trên cùng.
+Trang **Feature flags** của Studio liệt kê các flag của môi trường đang chọn. Đổi môi trường từ thanh trên cùng.
 
 - Một công tắc đổi flag boolean, một danh sách đổi flag string.
 - Thay đổi trên production sẽ yêu cầu xác nhận trước.
-- **Đặt lại về mặc định** xuất hiện khi một giá trị khác giá trị mặc định.
-- Một flag bị xóa khỏi `intlayer.config.ts` được chuyển sang **Không còn được khai báo**. Ứng dụng của bạn bỏ qua nó. Hãy xóa khi không còn branch nào dùng nó.
+- **Đặt lại mặc định** xuất hiện khi một giá trị khác giá trị mặc định.
+- Một flag bị xóa khỏi `intlayer.config.ts` được chuyển sang **Không còn khai báo**. Ứng dụng của bạn bỏ qua nó. Hãy xóa khi không còn branch nào dùng nó.
 
 Admin và thành viên dự án có thể bật tắt flag. Reviewer chỉ có thể xem.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Hầu như không. Các giá trị là một object nhỏ được ghi trong m�
 </Question>
 <Question title="Điều gì xảy ra với server-side rendering?">
 
-Các component render mà không có hydration mismatch. Với Next.js, server render các giá trị live và gửi chúng cùng HTML. Với các framework khác, component render các giá trị của lần build trên server và trong lúc hydrate, rồi hiển thị các giá trị live. `getFlag` bên ngoài component luôn trả về giá trị live.
+Các component render mà không có hydration mismatch. Với Next.js, TanStack Start và React Router, server render các giá trị live và gửi chúng cùng HTML. Với các framework khác, component render các giá trị của lần build trên server và trong lúc hydrate, rồi hiển thị các giá trị live. `getFlag` bên ngoài component luôn trả về giá trị live.
 
 </Question>
 

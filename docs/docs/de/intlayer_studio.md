@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Übersetzungen, Datenbanken und Analysen"
 description: "Verwalten Sie Übersetzungen und Datenbanken und verfolgen Sie Ihre Projektstatistiken in Intlayer Studio."
@@ -47,6 +47,20 @@ Bearbeiten Sie Übersetzungen im mehrsprachigen CMS von [Intlayer Studio](https:
 
 <TOC/>
 
+## Orientierung in Studio
+
+| Anleitung                                                                                                | Inhalt                                                               |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | Welche URL Sie für welche Aufgabe öffnen                             |
+| [Zugriffsschlüssel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Client-ID und Client-Secret erstellen, erneuern und löschen          |
+| [Mitglieder und Rollen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Team einladen, Rollen wählen, Zugriff einschränken                   |
+| [Projekte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)             | Konfiguration, Umgebungen, Git-Repository, KI-Einstellungen, Löschen |
+| [Inhalte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)               | Wörterbücher, Übersetzungen, visueller Editor, Tags, Bilder          |
+| [Organisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)     | Tarif, Rechnungen, KI-Guthaben, SSO, Löschen                         |
+| [Konto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)                 | Passwort, 2FA, Passkeys, Kontolöschung                               |
+
+<StudioView page="overview" />
+
 ## Verständnis von fernen Wörterbüchern
 
 Intlayer unterscheidet zwischen „lokalen“ und „fernen“ Wörterbüchern.
@@ -61,7 +75,7 @@ Der [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 
-Im Gegensatz dazu ist Intlayer Studio ein Werkzeug, das es Ihnen ermöglicht, Ihre Inhalte in einem visuellen Editor für ferne Wörterbücher zu verwalten. Sobald eine Änderung vorgenommen wird, wirkt sich der Inhalt **nicht** auf Ihre Code-Basis aus. Und die Website zeigt automatisch den geänderten Inhalt an.
+Intlayer Studio dagegen verwaltet ferne Wörterbücher in einem visuellen Editor. Änderungen berühren Ihre Code-Basis **nicht**, und mit aktiviertem [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) zeigt die Website sie automatisch an.
 
 ## Integration
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * Falls Sie Intlayer Studio selbst hosten, können Sie die URL von Studio festlegen.
      *
      * Die URL von Intlayer Studio.
-     * Standardmäßig ist sie auf https://intlayer.org gesetzt.
+     * Standardmäßig ist sie auf https://studio.intlayer.org gesetzt.
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * Falls Sie Intlayer Studio selbst hosten, können Sie die URL des Backends festlegen.
      *
-     * Die URL von Intlayer Studio.
+     * Die URL des Backends.
      * Standardmäßig ist sie auf https://back.intlayer.org gesetzt.
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Wenn Sie keine Client-ID und kein Client-Secret haben, können Sie diese durch das Erstellen eines neuen Clients in [Intlayer Studio - Projekte](https://studio.intlayer.org/projects) erhalten.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Um alle verfügbaren Parameter zu sehen, konsultieren Sie die [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
 
@@ -291,6 +307,8 @@ Dieser Befehl lädt Ihre anfänglichen Inhaltswörterbücher hoch und macht sie 
 ### Wörterbuch bearbeiten
 
 Anschließend können Sie Ihr Wörterbuch in [Intlayer Studio](https://studio.intlayer.org/dictionary) anzeigen und verwalten.
+
+<StudioView page="dictionary" />
 
 ## Programmatischer Zugriff mit dem `@intlayer/api` SDK
 
@@ -456,10 +474,10 @@ Für die vollständige Setupanleitung (Konfiguration, Starten des Live-Content-S
 
 ## Self-Hosting
 
-Intlayer kann vollständig auf Ihrer eigenen Infrastruktur ausgeführt werden. Ein One-Liner bootstraps den vollständigen Stack (Dashboard, API, Datenbank, Objektspeicher und E-Mail) mit Docker Compose:
+Intlayer kann vollständig auf Ihrer eigenen Infrastruktur ausgeführt werden. Dieser Befehl bereitet den Docker-Compose-Stack vor (Dashboard, API, Datenbank und Objektspeicher); E-Mails laufen über Ihren Resend-Key oder ein SMTP-Relay:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Eine umfassende Installationsanleitung, Umgebungsvariablenreferenz, Upgrade-Anweisungen und Sicherungs-/Wiederherstellungsverfahren finden Sie im [Self-Hosting-Handbuch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md).
@@ -474,14 +492,14 @@ Wenn Sie Probleme mit Studio haben, überprüfen Sie Folgendes:
 
 - Die [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md#auth-configuration)-Konfiguration ist in Ihrer Intlayer-Konfigurationsdatei korrekt gesetzt.
   - Erforderliche Felder:
-- Die Anwendungs-URL sollte mit der in der Konfiguration (`auth.applicationURL`) eingestellten URL übereinstimmen.
-- Die Studio-URL
+    - `auth.applicationURL` entspricht der URL Ihrer Anwendung.
+    - Die Studio-URL (`studio.url`), wenn Sie Studio selbst hosten.
 
 - Stellen Sie sicher, dass die Projektkonfiguration in Intlayer Studio übertragen wurde.
 
 - Das Paket `@intlayer/editor` ist in Ihrer Anwendung installiert und `editor.enabled` ist `true`.
 
-- Der visuelle Editor verwendet ein iframe, um Ihre Website anzuzeigen. Stellen Sie sicher, dass die Content Security Policy (CSP) Ihrer Website die Studio-URL als `frame-ancestors` erlaubt (standardmäßig 'https://intlayer.org'). Überprüfen Sie die Editor-Konsole auf Fehler.
+- Der visuelle Editor verwendet ein iframe, um Ihre Website anzuzeigen. Stellen Sie sicher, dass die Content Security Policy (CSP) Ihrer Website die Studio-URL als `frame-ancestors` erlaubt (standardmäßig 'https://studio.intlayer.org'). Überprüfen Sie die Editor-Konsole auf Fehler.
 
 ## Häufig gestellte Fragen
 
@@ -489,7 +507,7 @@ Wenn Sie Probleme mit Studio haben, überprüfen Sie Folgendes:
 
 <Question title="Was ist der Unterschied zwischen Intlayer Studio und dem visuellen Editor?">
 
-Der [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) bearbeitet lokale Wörterbücher und schreibt die Änderung zurück in Ihre Codebasis, sodass die App neu gebaut wird und die Änderung durch Ihren normalen Review- und Deployment-Prozess läuft. Studio bearbeitet entfernte Wörterbücher: Die Änderung berührt Ihre Codebasis nicht und die laufende Website übernimmt sie ohne Deployment. Teams verwenden oft beides, den Editor für Inhalte, die Entwicklern gehören, und Studio für Inhalte, die das Marketing wöchentlich ändert.
+Der [visuelle Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) bearbeitet lokale Wörterbücher und schreibt Änderungen in Ihre Codebasis: Die App wird neu gebaut und die Änderung durchläuft Ihren üblichen Review- und Deployment-Prozess. Studio bearbeitet entfernte Wörterbücher: Ihre Codebasis bleibt unberührt, und mit aktiviertem Live Content übernimmt die laufende Website die Änderung ohne Deployment. Teams nutzen oft beides: den Editor für Inhalte, die Entwicklern gehören, und Studio für Inhalte, die das Marketing wöchentlich ändert.
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Ja. Studio kann auf Ihrer eigenen Infrastruktur laufen, was die übliche Antwort
 </Question>
 <Question title="Brauchen Inhaltsredakteure einen Entwickler, um eine Änderung zu veröffentlichen?">
 
-Nein. Genau das ist der Sinn entfernter Wörterbücher: Ein Redakteur ändert den Text in Studio und die Website spiegelt ihn wider, wobei der [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md) die Aktualisierung zur Laufzeit anwendet, statt auf einen Build zu warten.
+Nein, genau das ist der Sinn entfernter Wörterbücher: Ein Redakteur ändert den Text in Studio, und mit aktiviertem [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md) zeigt die laufende Website ihn, ohne auf einen Build zu warten.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md)
 

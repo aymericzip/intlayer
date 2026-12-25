@@ -37,7 +37,7 @@ history:
 
 # Librerie i18n per TanStack Start - Rapporto Benchmark 2027
 
-Questa pagina è un rapporto benchmark per le soluzioni i18n su TanStack Start.
+Ho creato la stessa app TanStack Start (10 pagine, 10 lingue) con ogni libreria i18n e ho misurato cosa scarica il browser.
 
 ## Sommario
 
@@ -65,7 +65,7 @@ Le soluzioni di internazionalizzazione sono tra le dipendenze più pesanti in un
 
 Man mano che l'app cresce, questo problema può far esplodere rapidamente il JavaScript inviato al client e rallentare la navigazione.
 
-In pratica, per le implementazioni meno ottimizzate, una pagina internazionalizzata può finire per essere diverse volte più pesante della versione senza i18n.
+Con le configurazioni meno ottimizzate, una pagina internazionalizzata pesa più del doppio che senza i18n.
 
 L'altro impatto riguarda la developer experience (DX): come si dichiara il contenuto, i tipi, l'organizzazione dei namespace, il caricamento dinamico e la reattività al cambio di lingua.
 
@@ -75,14 +75,16 @@ L'altro impatto riguarda la developer experience (DX): come si dichiara il conte
 
 ## TL;DR
 
-- **Intlayer**: Fornisce le migliori prestazioni e la dimensione del bundle più ridotta (v9.5.10) per TanStack Start.
+- **Intlayer** (v9.5.10): le migliori prestazioni su TanStack Start e la pagina più leggera senza leakage da altre pagine o locale (127.8 KB).
 - **react-i18next** & **use-intl**: Alternative mature con ecosistemi ampi, ma significativamente più pesanti e complesse da ottimizzare.
 - **Paraglide**: Idea innovativa di tree-shaking che non funziona nella pratica. DX complessa e sovraccarico di reattività in TanStack Start.
 - **Da evitare**: **General Translation (GT)** e **Lingo.dev** a causa di gravi problemi di prestazioni, limiti di quota AI e vendor lock-in.
 
+![JavaScript scaricato per pagina con 13 setup i18n per TanStack Start, static e scoped dynamic: da 120.8 KB con lingo.dev a 199.3 KB con @intlayer/use-intl, contro 117.3 KB senza i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
+
 ## Testa la tua app
 
-Per individuare rapidamente i problemi di leak i18n, puoi provare lo [scanner SEO i18n gratuito](https://intlayer.org/i18n-seo-scanner).
+Lo [scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuito controlla questi problemi sulle tue pagine.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -124,6 +126,8 @@ Per questo benchmark, abbiamo confrontato le seguenti librerie:
 - [`gt-react`](https://github.com/generaltranslation/gt) (v10.18.3)
 - [`lingo.dev`](https://github.com/lingodotdev/lingo.dev) (v0.138.7)
 
+Sono le versioni che ho recensito. Il rapporto di dicembre ne ha misurate di più recenti.
+
 Il framework è `TanStack Start` con un'app multilingue di **10 pagine** e **10 lingue**.
 
 Abbiamo confrontato **quattro strategie di caricamento**:
@@ -142,11 +146,11 @@ Abbiamo confrontato **quattro strategie di caricamento**:
 
 ### Cosa ho misurato:
 
-Ho eseguito la stessa app multilingue in un vero browser per ogni stack, quindi ho annotato cosa è effettivamente apparso sulla rete e quanto tempo ha impiegato. Le dimensioni sono riportate **dopo la normale compressione web**, perché è più vicino a quello che le persone scaricano rispetto ai conteggi del codice sorgente grezzo.
+Ogni pagina è stata aperta in un browser reale e le dimensioni sono in gzip.
 
-- **Dimensione della libreria di internazionalizzazione**: Dopo il bundling, tree-shaking e minification, la dimensione della libreria i18n è la dimensione dei provider (ad es. `NextIntlClientProvider`) + il codice degli hook (ad es. `useTranslations`) in un componente vuoto. Non include il caricamento dei file di traduzione. Risponde a quanto è costosa la libreria prima che il tuo contenuto entri in gioco.
+- **Dimensioni della libreria di internazionalizzazione**: Dopo bundling, tree-shaking e minificazione, la dimensione della libreria i18n è la dimensione dei provider (es. `NextIntlClientProvider`) + il codice degli hook (es. `useTranslations`) in un componente vuoto. Non include il caricamento dei file di traduzione.
 
-- **JavaScript per pagina**: Per ogni route di benchmark, quanto script il browser scarica in quella visita, mediato tra le pagine della suite (e tra le lingue dove il rapporto le raggruppa). Le pagine pesanti sono pagine lente.
+- **JavaScript per pagina**: Per ogni percorso del benchmark, quanto script il browser scarica per quella visita, mediato su tutte le pagine della suite (e su tutte le lingue dove il rapporto le raggruppa).
 
 - **Perdita da altre lingue**: È il contenuto della stessa pagina ma in un'altra lingua che verrebbe caricato per errore nella pagina controllata. Questo contenuto è non necessario e dovrebbe essere evitato. (ad es. il contenuto della pagina `/fr/about` nel bundle della pagina `/en/about`)
 
@@ -164,13 +168,13 @@ Ho eseguito la stessa app multilingue in un vero browser per ogni stack, quindi 
 
 ## Stelle di GitHub
 
-Le stelle di GitHub sono un forte indicatore della popolarità di un progetto, della fiducia della comunità e della pertinenza a lungo termine. Sebbene non siano una misura diretta della qualità tecnica, riflettono quanti sviluppatori trovano il progetto utile, ne seguono i progressi e sono propensi ad adottarlo. Per stimare il valore di un progetto, le stelle aiutano a confrontare la trazione tra le alternative e forniscono approfondimenti sulla crescita dell'ecosistema.
+Le stelle di GitHub sono un forte indicatore della popolarità di un progetto, della fiducia della comunità e della pertinenza a lungo termine. Sebbene non siano una misura diretta della qualità tecnica, riflettono quanti sviluppatori trovano il progetto utile, ne seguono i progressi e sono propensi ad adottarlo.
 
 <GithubStars repositories="formatjs/formatjs,i18next/react-i18next,lingui/js-lingui,amannn/next-intl,opral/paraglide-js,tolgee/tolgee-js,generaltranslation/gt,lingodotdev/lingo.dev,wuchalejs/wuchale,aymericzip/intlayer" />
 
 ## Attività dei commit
 
-Le stelle indicano la popolarità. I commit indicano quanto lavoro viene investito in un progetto. Al momento della scrittura, Intlayer conta circa 7.500 commit, più della maggior parte delle librerie confrontate qui e circa 5 volte più di `next-intl` o `next-i18next`.
+Le stelle indicano la popolarità. I commit indicano quanto lavoro viene investito in un progetto. Al momento della scrittura, Intlayer conta circa 8.700 commit, più della maggior parte delle librerie confrontate qui e circa 5 volte più di `next-intl` o `next-i18next`.
 
 <GithubCommits repositories="formatjs/formatjs,i18next/react-i18next,lingui/js-lingui,amannn/next-intl,opral/paraglide-js,tolgee/tolgee-js,generaltranslation/gt,lingodotdev/lingo.dev,wuchalejs/wuchale,aymericzip/intlayer" />
 
@@ -192,13 +196,20 @@ Alcune soluzioni, come `gt-react` o `lingo.dev`, sono chiaramente da evitare. Co
 
 Problemi riscontrati:
 
+<Tabs>
+
+<Tab label="gt-react" value="gt-react">
+
 **(General Translation)** (`gt-react@10.18.3`):
 
-- Per un'app di circa 111kb, `gt-react` può aggiungere più di 170kb extra (ordine di grandezza osservato sull'implementazione Next.js nello stesso benchmark).
+- Aggiunge circa 64 KB a una pagina di 117 KB (caricamento statico), circa 3.6× i 18 KB aggiunti da `react-intlayer`. C'è un serio problema di qualità dal lato della developer experience.
 - `Quota Exceeded, please upgrade your plan` al primissimo build con General Translation.
 - Le traduzioni non vengono renderizzate; ottengo l'errore `Error: <T> used on the client-side outside of <GTProvider>`, che sembra essere un bug nella libreria.
 - Durante l'implementazione di **gt-tanstack-start-react**, ho riscontrato anche un [problema](https://github.com/generaltranslation/gt/issues/1210#event-24510646961) con la libreria: `does not provide an export named 'printAST' - @formatjs/icu-messageformat-parser`, che causava il crash dell'applicazione. Dopo la segnalazione, il manutentore lo ha risolto in 24 ore.
 - Queste librerie usano un anti-pattern tramite la funzione `initializeGT()`, impedendo al bundle di essere ripulito correttamente tramite tree-shaking.
+
+</Tab>
+<Tab label="lingo.dev" value="lingo.dev">
 
 **(Lingo.dev)** (`lingo.dev@0.138.7`):
 
@@ -208,33 +219,57 @@ Problemi riscontrati:
 - Alla build, cancellava totalmente i JSON generati quando veniva aggiunto nuovo contenuto. Di conseguenza, poche chiavi potevano cancellare centinaia di chiavi esistenti.
 - Ho riscontrato problemi di reattività con la libreria su TanStack Start: al cambio di lingua ho dovuto forzare il re-rendering del provider per farlo funzionare.
 
+</Tab>
+</Tabs>
+
 ### 2 - Soluzioni sperimentali
+
+<Tabs>
+
+<Tab label="wuchale" value="wuchale">
 
 **(Wuchale)** (`wuchale@0.26.6`):
 
 L'idea alla base di `Wuchale` è interessante ma non ancora una soluzione praticabile. Ho riscontrato problemi di reattività con questa libreria e ho dovuto forzare il re-rendering del provider per far funzionare l'app su TanStack Start. La documentazione è inoltre piuttosto oscura, il che rende difficile l'onboarding.
 
+</Tab>
+</Tabs>
+
 ### 3 - Soluzioni accettabili
+
+<Tabs>
+
+<Tab label="paraglide" value="paraglide">
 
 **(Paraglide)** (`@inlang/paraglide-js@2.15.1`):
 
 `Paraglide` offre un approccio innovativo e ben ponderato. Tuttavia, in questo benchmark il tree-shaking pubblicizzato non ha funzionato per la mia implementazione Next.js o per TanStack Start. Il workflow e la DX sono inoltre più complessi di altre opzioni. Personalmente non sono un fan del dover rigenerare file JS prima di ogni push, il che crea un rischio costante di conflitti di merge per gli sviluppatori tramite PR.
+Non c'è uno store (come un contesto React) per il locale corrente. Ogni nodo lo legge dal cookie o dal localStorage, un lavoro inutile che danneggia la reattività dei componenti.
 
-> Nota su paraglide: questa soluzione inietta codice nella tua base di codice per le importazioni; di conseguenza, la metrica 'lib size' nel rapporto benchmark è quasi 0. La generazione del codice è un aspetto positivo, poiché la funzione utilizzata includerà solo la logica necessaria (prefisso ovunque vs nessun prefisso, cookie vs storage, ecc.). Al contrario, Intlayer esegue questo filtraggio tramite iniezioni di variabili d'ambiente nella build per forzare il bundler a eseguire il tree-shaking del contenuto in base alla logica. Grazie a ciò, paraglide e intlayer risultano soluzioni da 3 a 10 volte più leggere rispetto a i18next o next-intl.
+> Nota su paraglide: questa soluzione inietta codice nella tua base di codice per le importazioni; di conseguenza, la metrica 'lib size' nel rapporto benchmark è quasi 0. La generazione del codice è un aspetto positivo, poiché la funzione utilizzata includerà solo la logica necessaria (prefisso ovunque vs nessun prefisso, cookie vs storage, ecc.). Al contrario, Intlayer esegue questo filtraggio tramite iniezioni di variabili d'ambiente nella build per forzare il bundler a eseguire il tree-shaking del contenuto in base alla logica. Grazie a ciò, paraglide e intlayer risultano soluzioni da 2.7 a 12 volte più leggere rispetto a react-i18next o use-intl.
+
+</Tab>
+<Tab label="tolgee" value="tolgee">
 
 **(Tolgee)** (`@tolgee/react@7.2.0`):
 
 `Tolgee` affronta molti dei problemi menzionati in precedenza. L'ho trovato più difficile da avviare rispetto ad altri strumenti con approcci simili. Non fornisce type safety, il che rende anche molto difficile individuare le chiavi mancanti a compile time. Ho dovuto avvolgere le API di Tolgee con le mie per aggiungere il rilevamento delle chiavi mancanti.
 
-Il package è abbastanza pesante (~11.1 kb, che è più di 2.3× `react-intlayer`).
+Il package è abbastanza pesante (~13.8 kb, che è più di 2.9× `react-intlayer`).
 
 Su TanStack Start ho avuto anche problemi di reattività: al cambio di lingua, dovevo forzare il provider a rieseguire il rendering e sottoscrivermi agli eventi di cambio lingua in modo che il caricamento in un'altra lingua si comportasse correttamente.
 
+</Tab>
+<Tab label="use-intl" value="use-intl">
+
 **(use-intl)** (`use-intl@4.14.2`):
 
-`use-intl` è il pezzo "intl" più alla moda nell'ecosistema React (stessa famiglia di `next-intl`) ed è spesso spinto dagli assistenti AI, ma a mio avviso a torto in un contesto orientato alle prestazioni. Iniziare è abbastanza semplice. In pratica, il processo per ottimizzare e limitare i leakage è piuttosto complesso. Allo stesso modo, combinare caricamento dinamico + namespace + tipi TypeScript rallenta molto lo sviluppo.
+`use-intl` è il pezzo "intl" più alla moda nell'ecosistema React (stessa famiglia di `next-intl`) ed è spesso spinto dagli assistenti AI, ma a mio avviso a torto in un contesto orientato alle prestazioni. Iniziare è abbastanza semplice. In pratica, il processo per ottimizzare e limitare i leakage è piuttosto complesso. Allo stesso modo, combinare caricamento dinamico + namespace + tipi TypeScript rallenta molto lo sviluppo. Anche il package è piuttosto pesante (~13.0 kb, circa 2.7× `react-intlayer`).
 
 Su TanStack Start eviti le trappole specifiche di Next.js (`setRequestLocale`, rendering statico), ma il problema di fondo è lo stesso: senza una disciplina rigida, il bundle trasporta rapidamente troppi messaggi e la manutenzione dei namespace per ogni rotta diventa faticosa.
+
+</Tab>
+<Tab label="react-i18next" value="react-i18next">
 
 **(react-i18next)** (`react-i18next@17.0.13`):
 
@@ -242,27 +277,43 @@ Su TanStack Start eviti le trappole specifiche di Next.js (`setRequestLocale`, r
 
 Tuttavia, condivide gli stessi svantaggi principali degli stack basati su `t('a.b.c')`: le ottimizzazioni sono possibili ma richiedono molto tempo, e i grandi progetti rischiano cattive pratiche (namespace + caricamento dinamico + tipi).
 
-Il package è particolarmente pesante (~18.4kb, che è circa 3.5× `react-intlayer`).
+Il package è particolarmente pesante (~20.0kb, che è circa 4.2× `react-intlayer`).
 
 I formati dei messaggi divergono inoltre: `use-intl` usa ICU MessageFormat, mentre `i18next` usa il proprio formato - il che complica il tooling o le migrazioni se li mescoli.
+
+</Tab>
+<Tab label="lingui" value="lingui">
 
 **(Lingui)** (`@lingui/core@6.6.0`):
 
 `Lingui` è spesso elogiato. Personalmente ho trovato il workflow attorno a `lingui extract` / `lingui compile` più complesso di altri approcci, senza un chiaro vantaggio in questo benchmark su TanStack Start. Ho anche notato sintassi inconsistenti che confondono le AI (es. `t()`, `t''`, `i18n.t()`, `<Trans>`).
 
+</Tab>
+<Tab label="react-intl" value="react-intl">
+
 **(react-intl)** (`react-intl@10.1.26`):
 
 `react-intl` è un'implementazione performante del team Format.js. La DX rimane prolissa: `const intl = useIntl()` + `intl.formatMessage({ id: "xx.xx" })` aggiunge complessità, lavoro extra JavaScript e lega l'istanza globale i18n a molti nodi nell'albero React.
 
-Il package è anche pesante (~14.4kb, che è circa 3× `react-intlayer`).
+Il package è anche pesante (~15.8kb, che è circa 3.3× `react-intlayer`).
+
+</Tab>
+</Tabs>
 
 ### 4 - Raccomandazioni
 
 Questo benchmark su TanStack Start non ha un equivalente diretto di `next-translate` (plugin Next.js + `getStaticProps`). Per i team che vogliono davvero un'API `t()` con un ecosistema maturo, `react-i18next` e `use-intl` rimangono scelte "ragionevoli", ma preparatevi a investire molto tempo nell'ottimizzazione per evitare leakage.
 
+<Tabs>
+
+<Tab label="react-intlayer" value="react-intlayer">
+
 **(Intlayer)** (`react-intlayer@9.5.10`):
 
 Non giudicherò personalmente `react-intlayer` per motivi di obiettività, essendo la mia propria soluzione.
+
+</Tab>
+</Tabs>
 
 ### Nota personale
 

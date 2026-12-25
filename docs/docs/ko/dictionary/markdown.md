@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer의 마크다운 콘텐츠"
 description: "md() 또는 .content.md 파일로 번역된 마크다운을 선언하고 어떤 프레임워크에서든 직접 만든 컴포넌트로 렌더링합니다."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / 서식 있는 텍스트 콘텐츠
 
-Intlayer는 Markdown 구문을 사용하여 정의된 서식 있는 텍스트 콘텐츠를 지원합니다. 이를 통해 블로그, 기사 등과 같이 서식이 풍부한 콘텐츠를 쉽게 작성하고 유지 관리할 수 있습니다.
+Intlayer는 블로그, 기사 같은 콘텐츠를 위해 Markdown으로 작성한 서식 있는 텍스트를 지원합니다.
 
 ## Markdown 콘텐츠 선언
 
-`md` 함수를 사용하거나 (Markdown 구문이 포함된 경우) 단순한 문자열로 Markdown 콘텐츠를 선언할 수 있습니다.
+Markdown은 `md` 함수, `.content.md` 파일, 또는 `contentAutoTransformation`을 켠 경우 Markdown 구문이 담긴 일반 문자열로 선언합니다.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Intlayer는 Markdown 구문을 사용하여 정의된 서식 있는 텍스트 �
     여기에 마크다운 콘텐츠 예시가 있습니다.
     ```
 
-    `locale` 프런트매터 필드는 콘텐츠의 로캘을 정의하는 필드입니다. 선택 사항입니다. 제공되지 않으면 Intlayer는 기본 로캘을 사용하며, 특정 로캘에 대한 번역이 없을 때 대체 로캘로도 사용됩니다.
+    선택 사항인 `locale` 프런트매터 필드는 콘텐츠의 로캘을 지정합니다. 생략하면 기본 로캘이 되며, 기본 로캘은 번역이 없는 로캘의 대체 로캘이기도 합니다.
 
     파일 구조 예시:
 
@@ -268,6 +268,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     `intlayerMarkdown` 플러그인을 통해 전역으로 구성합니다(MDX 사용자 지정 컴포넌트 지원):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     }
     ```
 
+    > 이 서비스를 사용하려면 `providers`에 `createIntlayerMarkdownProvider()`가 필요합니다. 없으면 문자열은 그대로 반환되고 AST는 빈 문자열이 됩니다.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### `useMarkdownRenderer()` 훅
@@ -863,7 +866,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
 
 ## `MarkdownProvider`를 통한 전역 구성
 
-`MarkdownProvider`(또는 해당 프레임워크 기능)는 전체 애플리케이션의 Markdown 렌더링 파이프라인을 구성합니다. 이는 자동 `useIntlayer` 렌더링과 도우미 유틸리티 모두에 적용됩니다. 여기서 설정된 옵션이 기본값이며, `.use()`는 노드 수준에서 이를 덮어씁니다.
+`MarkdownProvider`(또는 해당 프레임워크 기능)는 `useIntlayer`와 도우미 유틸리티 모두에 대해 애플리케이션 전체의 렌더링 기본값을 설정합니다. `.use()`는 노드별로 이를 덮어씁니다.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     );
     ```
 
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
+    > Markdown 렌더러를 동적으로 가져오면 번들 크기를 줄일 수 있습니다.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     );
     ```
 
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
+    > Markdown 렌더러를 동적으로 가져오면 번들 크기를 줄일 수 있습니다.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     app.mount("#app");
     ```
 
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
+    > Markdown 렌더러를 동적으로 가져오면 번들 크기를 줄일 수 있습니다.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     </MarkdownProvider>
     ```
 
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
+    > Markdown 렌더러를 동적으로 가져오면 번들 크기를 줄일 수 있습니다.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     );
     ```
 
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
+    > Markdown 렌더러를 동적으로 가져오면 번들 크기를 줄일 수 있습니다.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
     );
     ```
 
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
+    > Markdown 렌더러를 동적으로 가져오면 번들 크기를 줄일 수 있습니다.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
 
 ## 서스펜스 (Suspense)
 
-Intlayer Markdown 렌더러는 동적으로 로드됩니다. 최적화되어 있지만 기본 구문 분석기 청크는 약 55kb입니다. 이를 동기적으로 로드하면 초기 페이지 렌더링이 지연되고 FCP(First Contentful Paint)가 저하됩니다.
+Markdown 렌더러는 동적으로 로드됩니다. 파서 청크는 약 55kb이며, 동기적으로 로드하면 첫 렌더링이 지연되고 First Contentful Paint(FCP)가 나빠집니다.
 
-UI 차단을 방지하기 위해 Intlayer는 React의 Suspense API와 통합됩니다. 백그라운드에서 구문 분석기를 가져오고 다운로드하는 동안 Promise를 던집니다.
+Intlayer는 React의 Suspense API를 사용합니다. 백그라운드에서 파서를 가져오며 다운로드하는 동안 Promise를 던집니다.
 
-Intlayer Markdown을 렌더링하는 구성 요소를 `<Suspense>` 경계로 래핑하십시오. 이렇게 하면 청크가 다운로드되는 동안 현지화된 대체 상태가 표시되어 나머지 DOM이 즉시 렌더링될 수 있습니다.
+Intlayer Markdown을 렌더링하는 컴포넌트를 `<Suspense>` 경계로 감싸세요. 청크를 다운로드하는 동안 대체 화면이 표시되고 나머지 DOM은 즉시 렌더링됩니다.
 
-경고: `<Suspense>` 경계를 제공하지 않으면 React는 55kb 청크가 완전히 로드될 때까지 루트 수준에서 일시 중지하거나 전체 구성 요소 트리의 렌더링을 차단합니다.
+경고: `<Suspense>` 경계가 없으면 React는 루트 수준에서 일시 중지되어 55kb 청크가 로드될 때까지 전체 컴포넌트 트리가 차단됩니다.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## 서버 사이드 렌더링 (SSR) 및 하이드레이션
 
-remark / rehype와 같은 다른 마크다운 파서와 비교할 때, Intlayer 마크다운은 의존성이 없으며 클라이언트와 서버 사이드 모두에서 실행됩니다.
+remark / rehype 같은 파서와 달리 Intlayer Markdown은 의존성이 없고 클라이언트와 서버 모두에서 실행됩니다.
 
-그러나 Intlayer는 서버 사이드 렌더링(SSR) 프레임워크(Next.js App Router, React Router, Nuxt, SvelteKit 등)를 위해 파싱을 최적화했습니다.
+또한 서버 사이드 렌더링(SSR) 프레임워크(Next.js App Router, React Router, Nuxt, SvelteKit 등)에 맞게 파싱을 최적화합니다.
 
-원시 마크다운 문자열을 클라이언트에 전송하고 브라우저에서 파싱하는 방식(성능 저하를 유발함) 대신, Intlayer는 서버에서 마크다운을 추상 구문 트리(AST)로 사전 파싱할 수 있도록 지원합니다.
+원시 Markdown을 클라이언트로 보내 브라우저에서 파싱하면 성능이 떨어집니다. 대신 서버에서 추상 구문 트리(AST)로 미리 파싱하세요.
 
-서버 사이드에서 해당 프레임워크의 Intlayer 패키지에 있는 `parseMarkdown` 함수를 사용하여 직렬화 가능한 AST(`ParsedMarkdown` 객체)를 생성하고, 이를 프론트엔드로 직접 전달할 수 있습니다. 모든 Intlayer 렌더링 유틸리티(`<MarkdownRenderer>`, `useMarkdownRenderer` 등)는 이 AST 객체를 자동으로 수용하여 원활하게 렌더링합니다.
+프레임워크의 Intlayer 패키지에 있는 `parseMarkdown`은 프론트엔드로 전달할 수 있는 직렬화 가능한 AST(`ParsedMarkdown`)를 반환합니다. 모든 렌더링 유틸리티(`<MarkdownRenderer>`, `useMarkdownRenderer` 등)가 이를 받습니다.
 
 ### 서버/클라이언트 아키텍처 예시
 
@@ -1437,7 +1440,7 @@ remark / rehype와 같은 다른 마크다운 파서와 비교할 때, Intlayer 
       const { content } = useLoaderData();
 
       // 렌더러는 원시 문자열 또는 파싱된 AST를 모두 수용합니다
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ remark / rehype와 같은 다른 마크다운 파서와 비교할 때, Intlayer 
       // 2. AST를 직접 렌더링
       // 서버 컴포넌트(Server Component) 내에서 원활하게 작동하며, 필요한 경우
     // 하위 클라이언트 컴포넌트로 AST를 직접 전달합니다.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ remark / rehype와 같은 다른 마크다운 파서와 비교할 때, Intlayer 
   </Tab>
 </Tabs>
 
-이 패턴을 통해 마크다운 파싱 로직을 서버에서 완벽히 실행함으로써 클라이언트 사이드 실행 시간을 크게 단축하고 초기 하이드레이션 속도를 개선할 수 있습니다.
+그러면 파싱이 전적으로 서버에서 실행되어 클라이언트 실행 시간이 줄고 하이드레이션이 빨라집니다.
 
 ## 옵션 참조
 

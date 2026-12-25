@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari Lingui ke Intlayer"
 description: "Migrasikan aplikasi React dari Lingui ke Intlayer langkah demi langkah. Macro Lingui, useLingui, dan <Trans> tetap berfungsi dengan compat adapter @intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Ukuran bundle">
 
-Lingui memuat satu katalog terkompilasi per locale yang berisi semua pesan aplikasi. Intlayer membagi konten per kamus dan hanya mengirim apa yang dipakai setiap halaman, sehingga **mengurangi ukuran bundle dan halaman hingga 50%**.
+Lingui memuat satu katalog terkompilasi per locale yang berisi semua pesan aplikasi. Intlayer membagi konten per kamus dan hanya mengirim apa yang dipakai setiap halaman.
+
+Pada build statis TanStack Start (React), satu halaman mengunduh **135,0 KB** JavaScript gzip dengan `react-intlayer`, dibandingkan 181,6 KB dengan Lingui. Jika konten dipisah per halaman dan locale, halaman Lingui lebih ringan: 121,8 KB dibandingkan 127,8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
 
-Kamus Intlayer **sepenuhnya bertipe** dan dapat diletakkan di samping komponen yang menggunakannya. Tidak ada langkah `extract` / `compile` yang perlu diingat: kamus di-build oleh plugin bundler.
+Kamus Intlayer **sepenuhnya bertipe** dan dapat diletakkan di samping komponen yang menggunakannya. Tidak ada langkah `compile` yang perlu diingat: plugin bundler yang mem-build kamus, dan file `.content.ts` juga tidak memerlukan `extract`.
 
 </Accordion>
 <Accordion header="Agen AI">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Biarkan `@lingui/core`, `@lingui/react`, dan plugin macro Anda (`@lingui/babel-plugin-lingui-macro` atau `@lingui/swc-plugin`) tetap terinstal. Macro tetap berjalan, dan package Lingui menyediakan tipe TypeScript.
+> Biarkan `@lingui/core`, `@lingui/react` (≥ 6.3), dan plugin macro Anda (`@lingui/babel-plugin-lingui-macro` atau `@lingui/swc-plugin`) tetap terinstal. Macro tetap berjalan, dan package Lingui menyediakan tipe TypeScript.
 
 </Step>
 <Step number={3} title="Konfigurasi Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Plugin macro membaca `lingui.config.js` dan gagal tanpanya: pertahankan file tersebut, meskipun `lingui extract` dan `lingui compile` tidak lagi diperlukan.
+> Plugin macro membaca `lingui.config.js` dan gagal tanpanya: pertahankan file tersebut, meskipun `lingui compile` tidak lagi diperlukan.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ Pergantian locale tetap melalui `i18n.activate(locale)`, yang memperbarui setiap
 <Steps>
 <Step number={5} title="Hapus pemuatan katalog saat runtime" isOptional={true}>
 
-Pesan kini berasal dari kamus Intlayer yang dikompilasi saat build. Pemanggilan `i18n.load()` / `i18n.loadAndActivate()` hanya berfungsi sebagai fallback dan menampilkan peringatan di mode development. Ganti dengan `i18n.activate(locale)` dan hapus langkah `lingui compile`. Pertahankan `lingui extract` untuk mengumpulkan id pesan baru.
+Pesan kini berasal dari kamus Intlayer yang dikompilasi saat build. Pemanggilan `i18n.load()` / `i18n.loadAndActivate()` hanya berfungsi sebagai fallback, dan `i18n.load()` menampilkan peringatan di mode development. Ganti dengan `i18n.activate(locale)` dan hapus langkah `lingui compile`. Pertahankan `lingui extract` untuk mengumpulkan id pesan baru.
 
 </Step>
 <Step number={6} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>

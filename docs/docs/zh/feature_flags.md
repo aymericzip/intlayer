@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags：在 Studio 中切换、无需 rebuild 的类型化 flag"
 description: "在 intlayer.config.ts 中声明 boolean 和类型化的 string feature flags，在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中用 useFlag 读取，并在 Intlayer Studio 中无需 rebuild 即可切换。"
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags 让你无需修改代码就能开启或关闭功能，或选择某个变体。你在 `intlayer.config.ts` 中声明每个 flag，用 `useFlag` 读取，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中切换。运行中的应用会通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 在几秒内收到新值。
+无需修改代码即可开启或关闭功能，或选择某个变体：在 `intlayer.config.ts` 中声明 flag，用 `useFlag` 读取，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中切换。[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 会在几秒内把新值发送到运行中的应用。
 
 > Feature flags 处于预览阶段：其 API 仍可能变化。
 
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 
 ## 声明 flags
 
-`flags` 的每个 key 都是一个 flag。key 可使用字母、数字、`.`、`_` 和 `-`，最多 100 个字符。
+`flags` 的每个键都是一个 flag。键以字母或数字开头，之后可使用字母、数字、`.`、`_` 和 `-`，最多 100 个字符。
 
 | 字段          | 类型                    | 说明                                                               |
 | ------------- | ----------------------- | ------------------------------------------------------------------ |
@@ -345,7 +345,7 @@ const config: IntlayerConfig = {
 | `default`     | `boolean \| string`     | 在有人修改之前使用的值。默认为 `false`，或 `values` 中的第一个值。 |
 | `description` | `string`                | 显示在 Studio 中。                                                 |
 
-string flag 只接受其声明的值：不支持自由文本，因此你的代码处理的每个值都是事先已知的。
+string flag 只接受其声明的值（不支持自由文本），因此你的代码事先知道每个值。
 
 ## 读取 flags
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // 访客所在分组的变体
 
 服务器还不认识访客：它渲染没有 id 的访客所获得的值，浏览器以相同的输出进行 hydration。访客的值在 hydration 之后立即生效。单页应用从首次渲染起就会显示它。
 
-要在服务器上渲染访客的值，请告诉 Intlayer 发出请求的访客是谁：
+要在服务器上用 `getFlag` 获取访客的值，请告诉 Intlayer 是谁发出了请求。在 hydration 之前，`useFlag` 仍渲染无 ID 的值。
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ Studio 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部
 
 - 开关用于切换 boolean flag，列表用于切换 string flag。
 - 在生产环境中的变更会先要求确认。
-- 当某个值与其默认值不同时，会出现**重置为默认值**。
-- 从 `intlayer.config.ts` 中移除的 flag 会移到**不再声明**。你的应用会忽略它。在没有任何分支再使用它时将其删除。
+- 当某个值与其默认值不同时，会出现**恢复默认值**。
+- 从 `intlayer.config.ts` 中移除的 flag 会移到**已不再声明**。你的应用会忽略它。在没有任何分支再使用它时将其删除。
 
 项目管理员和成员可以切换 flags。审阅者只能查看。
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Studio 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部
 </Question>
 <Question title="服务端渲染时会发生什么？">
 
-组件渲染时不会出现 hydration 不匹配。在 Next.js 中，服务器渲染实时值并随 HTML 一起发送。在其他框架中，组件在服务器上以及 hydrate 期间渲染 build 时的值，然后显示实时值。组件之外的 `getFlag` 始终返回实时值。
+组件渲染时不会出现 hydration 不匹配。在 Next.js、TanStack Start 和 React Router 中，服务器渲染实时值并随 HTML 一起发送。在其他框架中，组件在服务器上以及 hydrate 期间渲染 build 时的值，然后显示实时值。组件之外的 `getFlag` 始终返回实时值。
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari react-intl (FormatJS) ke Intlayer"
 description: "Migrasikan aplikasi React dari react-intl ke Intlayer langkah demi langkah. useIntl, FormattedMessage, dan semua komponen Formatted* tetap berfungsi dengan compat adapter @intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Ukuran bundle">
 
-Dengan react-intl, semua pesan locale diberikan ke `IntlProvider`, sehingga setiap halaman membawa seluruh katalog. Intlayer hanya mengirim kamus yang digunakan setiap halaman, sehingga **mengurangi ukuran bundle dan halaman hingga 50%**.
+Dengan react-intl, semua pesan locale diberikan ke `IntlProvider`, sehingga setiap halaman membawa seluruh katalog. Intlayer hanya memuat konten yang dibutuhkan tiap halaman. Pada aplikasi TanStack Start (React) dengan 10 halaman dan 10 bahasa, dalam mode statis, satu halaman mengunduh **135,0 KB** JavaScript (gzip) dengan `react-intlayer`, dibandingkan 196,7 KB dengan `react-intl` dan 117,3 KB tanpa library i18n. Dengan konten yang dipecah per halaman dan bahasa, selisihnya menyempit menjadi 127,8 berbanding 132,9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)). Angka ini untuk API native `react-intlayer` (Langkah 7). Adapter `@intlayer/react-intl` tidak diukur, dan adapter yang diukur untuk library lain (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) tidak mencapai angka tersebut.
+
+![JavaScript yang diunduh per halaman dengan 13 setup i18n TanStack Start, static dan scoped dynamic: dari 120.8 KB dengan lingo.dev hingga 199.3 KB dengan @intlayer/use-intl, dibandingkan 117.3 KB tanpa i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
 
-Id pesan **bertipe** sesuai kamus Anda: id yang tidak valid gagal saat build. Konten dapat diletakkan di samping komponen yang menggunakannya.
+Id pesan **bertipe** sesuai kamus Anda setelah Anda mengimpor dari `@intlayer/react-intl` (Langkah 6): id yang tidak valid gagal pada pemeriksaan tipe. Konten dapat diletakkan di samping komponen yang memakainya.
 
 </Accordion>
 <Accordion header="Agen AI">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Biarkan `react-intl` tetap terinstal: package ini menyediakan tipe TypeScript.
+> Biarkan `react-intl` terpasang: adapter mencantumkannya sebagai peer dependency dan memakai tipenya (`devDependencies` sudah cukup).
 
 </Step>
 <Step number={3} title="Konfigurasi Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> Menggunakan bundler lain? Ganti nama import menjadi `@intlayer/react-intl` (lihat langkah 6) dan gunakan plugin Intlayer untuk bundler Anda, misalnya `withIntlayer` dari `next-intlayer` untuk Next.js.
+> Menggunakan bundler lain? Ganti nama import menjadi `@intlayer/react-intl` (lihat langkah 6) dan gunakan plugin Intlayer untuk bundler Anda, misalnya `withIntlayer` dari `next-intlayer/server` untuk Next.js.
 
 </Step>
 <Step number={5} title="Berhenti memberikan pesan ke IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Komponen Anda tetap berfungsi tanpa perubahan, dengan id bertipe:
+Komponen Anda tetap berfungsi tanpa perubahan (untuk id bertipe, lihat Langkah 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Penggantian nama import secara eksplisit (opsional)" isOptional={true}>
 
-Plugin Vite sudah menangani alias. Untuk membuat dependensi menjadi eksplisit:
+Plugin Vite sudah menangani aliasing. Ganti nama import agar dependensinya eksplisit dan id pesan bertipe sesuai kamus Anda:
 
 | Sebelum                                         | Sesudah                                                   |
 | ----------------------------------------------- | --------------------------------------------------------- |

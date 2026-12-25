@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: מתאם תאימות עבור next-intl"
 description: "שמרו על קוד ה-next-intl שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/next-intl, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## מה קורה מתחת למכסה המנוע
 
-עוטף ה-bundler מחליף תרגומים, אך **משאיר את תכונות `next-intl/navigation` ללא שינוי** (למשל `Link`, `redirect`, `usePathname`).
+עוטף ה-bundler מפנה את `next-intl`, `/server`, `/routing`, `/navigation` ו-`/middleware` אל `@intlayer/next-intl`, ולכן גם `Link`, `redirect` ו-`usePathname` מגיעים מהמתאם.
 
 מתחת למכסה המנוע:
 
@@ -63,4 +63,4 @@ export default withIntlayer(nextConfig);
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)

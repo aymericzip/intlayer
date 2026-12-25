@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill：自动翻译缺失的内容"
 description: "使用 Intlayer 的 auto fill 从源语言生成缺失的翻译，并写入正确的内容文件。"
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "用内容规则的 `fill` 替代 `dictionary.fill`。消息文件（next-intl、i18next…）也会被填充"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "将 `autoFill` 重命名为 `fill` 并更新行为"
   - version: 6.0.0
     date: 2025-09-20
     changes: "添加全局配置。添加 `{{fileName}}` 变量"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # 填充内容声明文件翻译
 
-**在 CI 中自动填充内容声明文件**是加快开发工作流程的一种方式。
+在 CI 中自动填充内容声明文件，加快开发速度。
+
+![npx intlayer fill 命令将标题翻译成英语、法语和西班牙语](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## 理解行为
 
-`fill` 命令包括两种模式：
+`fill` 命令有两种模式，通过 `--mode` 设置：
 
-- **Complete**: 自动为每个区域设置填充所有缺失的内容，并编辑当前文件或指定的另一个文件。也就是说，完整模式将跳过已翻译内容的翻译。
-- **Review**: 自动为每个区域设置填充**所有**内容，并为特定文件或指定的另一个文件生成。
+- **Complete**（默认）：仅填充每个语言环境缺失的内容，写入当前文件或您指定的文件。已有的翻译会被跳过。
+- **Review**：填充每个语言环境的**所有**内容，写入当前文件或您指定的文件。
 
-fill 命令将处理您的所有区域内容声明文件。也就是说，它不会处理来自 Studio 的远程内容。Studio 包含其自己的翻译管理。
+`fill` 命令处理本地的内容声明文件，不处理 Studio 的远程内容，Studio 自行管理翻译。
 通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)读取的消息文件（next-intl、i18next、vue-i18n、react-intl、Lingui…）也会按各自格式被填充。
 
-新生成的文件包含一个 `filled` 指令作为字典元数据。此指令将由 Intlayer 用来判断文件是否已自动填充，以及如果存在则跳过此文件不再进行翻译。
+在内容声明旁生成的文件，其字典元数据中带有 `filled`。Intlayer 不会再次翻译此类文件。
 
-Intlayer 还将考虑以下自动填充指令：
+Intlayer 按以下顺序读取自动填充指令：
 
 - 来自您的 `.content.{ts|js|json}` → `fill` 指令
 - 来自配置文件 `intlayer.config.ts` → 该文件所属内容规则的 `fill`
@@ -55,37 +60,39 @@ Intlayer 还将考虑以下自动填充指令：
 
 ## 默认行为
 
-默认情况下，`fill` 全局设置为 `true`，这意味着 Intlayer 将自动填充所有内容文件并编辑文件本身。这个行为可以通过以下几种方式自定义：
+`fill` 默认为 `true`：除非内容规则指定了其他位置，否则 `intlayer fill` 会把翻译写入内容文件本身。您可以更改此行为：
 
 ### 全局配置选项
 
 1. **`fill: true` (默认)** - 自动填充所有语言并编辑当前文件
 2. **`fill: false`** - 禁用此内容文件的自动填充
-3. **`fill: "./relative/path/to/file"`** - 创建/更新指定的文件，不编辑当前文件，指向基于当前文件位置解析的相对路径
-4. **`fill: "/absolute/path/to/file"`** - 创建/更新指定的文件，不编辑当前文件，指向基于基目录位置解析的相对路径（配置文件 `.intlayer.config.ts` 中的 `baseDir` 字段）
-5. **`fill: "C:\\absolute\path\to\file"`** - 创建/更新指定的文件，不编辑当前文件，指向基于你的操作系统解析的绝对路径
+3. **`fill: "./relative/path/to/file"`** - 写入此文件，路径相对于当前文件解析，当前文件保持不变
+4. **`fill: "/absolute/path/to/file"`** - 写入此文件，路径相对于项目根目录解析（`intlayer.config.ts` 中的 `baseDir`）
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - 写入操作系统的这个绝对路径（须位于项目内）
 6. **`fill: { [key in Locales]?: string }`** - 为每个语言创建/更新指定的文件
 
 ### v7 行为更改
 
-在 v7 中，`fill` 命令的行为已更新：
+在 v7 中，`autoFill` 更名为 `fill`，行为也有变化：
 
 - **`fill: true`** - 使用所有语言的已填充内容重写当前文件
 - **`fill: "path/to/file"`** - 填充指定文件而不修改当前文件
 - **`fill: false`** - 完全禁用自动填充
 
-使用路径选项写入另一个文件时，填充机制通过内容声明文件之间的 _主从_ 关系工作。主（master）文件作为真实来源，当它被更新时，Intlayer 将自动将这些更改应用到由路径指定的派生（填充）声明文件。
+使用路径时，内容声明文件之间形成 _主从_ 关系：主（master）文件是唯一的真实来源。更新它之后，运行 `intlayer fill` 将更改应用到派生（已填充）文件。
 
 ### 按语言环境自定义
 
 您也可以使用对象为每个语言环境自定义行为：
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // 建议设置以避免在 t 函数中出现"Property 'pl' is missing in type '{ en: string; xxx }"错误
+    requiredLocales: [Locales.ENGLISH], // 建议设置：避免 t() 出现 "Property 'pl' is missing" 类型错误
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-这允许您在同一项目中为不同的语言环境设置不同的填充行为。
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-这是一个[按语言环境的内容声明文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)，使用了 `fill` 指令。
+上面的文件是一个使用 `fill` 指令的[按语言环境的内容声明文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)。
 
 - [按语言环境的内容声明文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)
 
-然后，当您运行以下命令时：
+运行：
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayer 将自动在 `src/components/example/example.content.json` 生成派生
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayer 将自动在 `src/components/example/example.content.json` 生成派生
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // 你的内容
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## 绝对路径
 
-`autoFill` 字段也支持绝对路径。
+`fill` 字段也支持绝对路径，相对于项目根目录（`baseDir`）解析。
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // 你的内容
   },
@@ -243,17 +252,17 @@ const exampleContent = {
 
 ## 自动生成每个语言环境的内容声明文件
 
-`autoFill` 字段还支持生成**每个语言环境**的内容声明文件。
+`fill` 字段还支持生成**每个语言环境**的内容声明文件。
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
   content: {
-    // 您的内容
+    // 你的内容
   },
 };
 ```
@@ -267,16 +276,16 @@ const exampleContent = {
 
 ## 过滤特定语言的自动填充
 
-为 `autoFill` 字段使用对象可以让您应用过滤器，只生成特定语言的文件。
+为 `fill` 字段使用对象可以让您应用过滤器，只生成特定语言的文件。
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
-    // 您的内容
+    // 你的内容
   },
 };
 ```
@@ -285,7 +294,7 @@ const exampleContent = {
 
 ## 路径变量
 
-您可以在 `autoFill` 路径中使用变量，以动态解析生成文件的目标路径。
+您可以在 `fill` 路径中使用变量，以动态解析生成文件的目标路径。
 
 **可用变量：**
 
@@ -296,9 +305,9 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
-    // 您的内容
+    // 你的内容
   },
 };
 ```
@@ -311,14 +320,14 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
-    // 您的内容
+    // 你的内容
   },
 };
 ```
 
 这将生成：
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

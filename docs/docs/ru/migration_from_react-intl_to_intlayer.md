@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Миграция с react-intl (FormatJS) на Intlayer"
 description: "Пошагово перенесите React-приложение с react-intl на Intlayer. useIntl, FormattedMessage и все компоненты Formatted* продолжают работать с compat adapter @intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Размер бандла">
 
-В react-intl все сообщения локали передаются в `IntlProvider`, поэтому каждая страница несёт весь каталог. Intlayer отдаёт только словари, используемые каждой страницей, что **уменьшает размер бандлов и страниц до 50%**.
+В react-intl все сообщения локали передаются в `IntlProvider`, поэтому каждая страница несёт весь каталог. Intlayer загружает только тот контент, который нужен странице. В приложении TanStack Start (React) с 10 страницами и 10 языками в статическом режиме страница загружает **135,0 КБ** JavaScript (gzip) с `react-intlayer` против 196,7 КБ с `react-intl` и 117,3 КБ без i18n-библиотеки. Если контент разделён по страницам и языкам, разрыв сокращается до 127,8 против 132,9 КБ ([бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/tanstack.md)). Эти цифры относятся к нативному API `react-intlayer` (шаг 7). Адаптер `@intlayer/react-intl` не измерялся, а измеренные адаптеры других библиотек (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) таких значений не достигают.
+
+![JavaScript, загружаемый на страницу, для 13 вариантов i18n в TanStack Start, static и scoped dynamic: от 120,8 КБ с lingo.dev до 199,3 КБ с @intlayer/use-intl, против 117,3 КБ без i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Поддерживаемость">
 
-Id сообщений **типизированы** по вашим словарям: неверные id приводят к ошибке при сборке. Контент может лежать рядом с компонентами, которые его используют.
+Id сообщений **типизированы** по вашим словарям, когда вы импортируете из `@intlayer/react-intl` (шаг 6): неверный id не проходит проверку типов. Контент можно размещать рядом с компонентами, которые его используют.
 
 </Accordion>
 <Accordion header="ИИ-агент">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Оставьте `react-intl` установленным: он предоставляет типы TypeScript.
+> Оставьте `react-intl` установленным: адаптер указывает его как peer dependency и использует его типы (достаточно `devDependencies`).
 
 </Step>
 <Step number={3} title="Настройка Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> Используете другой бандлер? Переименуйте импорты в `@intlayer/react-intl` (см. шаг 6) и используйте плагин Intlayer для вашего бандлера, например `withIntlayer` из `next-intlayer` для Next.js.
+> Используете другой бандлер? Переименуйте импорты в `@intlayer/react-intl` (см. шаг 6) и используйте плагин Intlayer для вашего бандлера, например `withIntlayer` из `next-intlayer/server` для Next.js.
 
 </Step>
 <Step number={5} title="Больше не передавайте сообщения в IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Ваши компоненты продолжают работать без изменений, с типизированными id:
+Ваши компоненты продолжают работать без изменений (о типизированных id см. шаг 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Явное переименование импортов (необязательно)" isOptional={true}>
 
-Vite-плагин уже настраивает алиасы. Чтобы сделать зависимость явной:
+Плагин Vite уже настраивает алиасы. Переименуйте импорты, чтобы сделать зависимость явной и типизировать id сообщений по вашим словарям:
 
 | До                                              | После                                                     |
 | ----------------------------------------------- | --------------------------------------------------------- |

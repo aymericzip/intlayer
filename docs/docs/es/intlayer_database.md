@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: tablas multilingües traducidas por IA"
 description: "Almacena productos, artículos y contenido de usuarios en tablas tipadas declaradas con zod. Auto Fill traduce los campos multilingües y cada usuario puede editar sus propios registros desde el navegador o una aplicación React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database almacena los datos de tu aplicación (productos, artículos y páginas de restaurantes) en tablas tipadas cuyos campos multilingües traduce [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/autoFill.md). Declara las tablas con zod en `intlayer.config.ts`, lee y escribe con el cliente `@intlayer/db` y edítalas en [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
 
-> Intlayer Database está en versión preliminar: `@intlayer/db` aún no se ha publicado en npm y su API puede cambiar.
+> Intlayer Database está en versión preliminar: `@intlayer/db` solo está publicado como canary 10.0.0 y su API aún puede cambiar.
 
 ## Índice
 
 <TOC />
+
+<StudioView page="database" />
 
 ## ¿Por qué usar Intlayer Database?
 
@@ -190,7 +192,7 @@ Importa este archivo en el servidor, el navegador y React Native. `db.<table>` e
 - El nombre de la tabla es su clave en `schemas`: una letra seguida de hasta 63 letras, dígitos o `_`.
 - La raíz del esquema de una tabla es un `z.object`. Los nombres de los campos no pueden empezar por `_` ni contener `.` o `$`.
 - Tipos admitidos: `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` anidado, `optional`, `nullable`, `default`, además de `id()` y `translatable()`.
-- `refine` y `transform` solo se comprueban en el cliente, no en el backend.
+- El backend no comprueba `refine` ni `transform`. Solo lo hace un cliente de servidor creado con `createDB({ schemas })`.
 - Añade `.describe('…')` a un esquema o campo para dar contexto a la IA que lo traduce.
 
 Opciones de una tabla en `database.tables`:
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` tiene la misma API en todos los entornos. Sus permisos dependen de dónde se ejecute:
 
-|                                | Servidor (Node, Bun, edge, componentes de servidor) | Navegador y React Native                                            |
-| ------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------- |
-| Lecturas                       | Todas las tablas                                    | Tablas con `publicRead` y registros propios del usuario autenticado |
-| Escrituras                     | Todas las tablas                                    | Registros propios del usuario autenticado en tablas con `owner`     |
-| Variantes, `query`, `mutation` | Sí                                                  | No, fallan con `SERVER_ONLY`                                        |
+|                      | Servidor (Node, Bun, edge, componentes de servidor) | Navegador y React Native                                            |
+| -------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
+| Lecturas             | Todas las tablas                                    | Tablas con `publicRead` y registros propios del usuario autenticado |
+| Escrituras           | Todas las tablas                                    | Registros propios del usuario autenticado en tablas con `owner`     |
+| Métodos de variantes | Sí                                                  | No, fallan con `SERVER_ONLY`                                        |
+| `functions.<name>()` | Ejecuta el handler                                  | Llama a tu endpoint                                                 |
 
 Las demás escrituras desde el navegador fallan con `SERVER_ONLY` antes de enviar la petición. Con renderizado en servidor, lee las tablas privadas en un loader, un componente de servidor o una ruta API y pasa los datos como props.
 
@@ -305,7 +308,7 @@ Opciones de `createDB`:
 | Opción                     | Efecto                                                                                                                  |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `variant`                  | Variante predeterminada para cada lectura (consulta [Variantes de registros](#variantes-de-registros))                  |
-| `schemas`                  | Tus esquemas zod: las escrituras se validan primero localmente, incluidos `refine` y `transform`                        |
+| `schemas`                  | Tus esquemas zod: las escrituras del servidor se validan primero en local, incluidos `refine` y `transform`             |
 | `auth`                     | Usuario autenticado, proporcionado por `createEndUserAuth()` (consulta [Registros de usuarios](#registros-de-usuarios)) |
 | `backendURL`               | URL del backend, `studio.backendURL` por defecto                                                                        |
 | `clientId`, `clientSecret` | Clave de acceso, `auth.clientId` e `INTLAYER_CLIENT_SECRET` por defecto                                                 |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Un registro de otro usuario responde con `RECORD_NOT_FOUND`, sea cual sea la operación.
 - Un campo fuera de `writableFields` falla con `PERMISSION_DENIED`.
 - En una lectura pública, `where` y `orderBy` solo pueden usar campos públicos.
-- Si tu proveedor de autenticación deja de funcionar, los tokens emitidos siguen funcionando hasta que caducan.
+- Si tu proveedor de autenticación no está disponible, los tokens emitidos siguen funcionando hasta que caducan, 24 horas como máximo.
 
 ## Campos multilingües y Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Una variante solo almacena los campos que sustituye. Los demás proceden del registro base.
 - Si el registro no tiene la variante solicitada, se devuelve el registro base.
-- `variant` también acepta un objeto (`{ tenant: 'school1' }`) o una cadena de preferencias (`['black_friday', 'short_title']`).
+- `variant` también acepta un objeto (`{ tenant: 'school1' }`) o una cadena de preferencias (`['black_friday', 'short_title']`). Para escribir variantes de objeto, define `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` define una variante predeterminada para cada lectura.
 
 Para finalizar una prueba, conserva la variante ganadora con `promoteVariant(postId, 'short_title')` o elimínala con `deleteVariant`.
 
 ## Funciones query y mutation
 
-`query` y `mutation` encapsulan lógica de servidor con argumentos validados por zod:
+`query` y `mutation` encapsulan lógica de servidor con argumentos validados por zod. Decláralas en un módulo e indícalo en la configuración:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- El handler recibe `{ db, locale, request }`. Pasa `request` en las opciones de llamada para comprobar tu propia sesión.
-- El handler de una `query` recibe un cliente sin permisos de escritura.
-- Usa `db.batch` para escrituras atómicas.
-- Importa estos archivos solo desde el código del servidor. Si un archivo define una `query` o una `mutation`, el navegador devuelve el error `SERVER_ONLY` en cuanto lo carga. Así evitas enviar un handler al cliente sin darte cuenta.
+Llámalas igual en todas partes: componentes de servidor, rutas API, componentes de cliente y React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- En el servidor, el handler se ejecuta en el propio proceso. En el navegador y en React Native, la llamada es un `POST` a tu aplicación: los handlers, sus esquemas zod y sus imports nunca llegan al bundle del cliente.
+- `intlayer build` genera los tipos de `functions` a partir de tu módulo.
+- El handler recibe `{ db, locale, request }`. En el servidor, pasa `request` en las opciones de llamada para comprobar tu propia sesión.
+- El handler de una `query` recibe un cliente sin permisos de escritura. Usa `db.batch` para escrituras atómicas.
+
+Atiende las llamadas del navegador desde un endpoint:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Cualquiera puede llamar a estas funciones: comprueba la sesión en el handler.
+- En React Native no hay origen de página. Define el endpoint una sola vez: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- En el servidor, una llamada devuelve el valor del handler tal cual. Desde el navegador pasa por JSON: un `Date` llega como string.
+- Importar el propio `src/db/functions.ts` desde código de cliente falla con `SERVER_ONLY`, así que ningún handler llega al cliente sin que te des cuenta.
 
 ## Cambios de esquema y migraciones
 

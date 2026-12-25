@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Analytics einer Website prüfen, mit einem selbst gehosteten Studio verbinden"
+    changes: "Analytics einer Website prüfen, mit einem selbst gehosteten Studio verbinden, Live-Server testen"
   - version: 9.5.13
     date: 2026-09-30
     changes: "WebMCP-Unterstützung für KI-Agenten im Browser hinzugefügt"
@@ -51,6 +51,7 @@ Sie funktioniert auf jeder Website, unabhängig davon, ob sie Intlayer verwendet
 - **Suche in der Sitemap**: durchsucht alle in der Sitemap der Website aufgeführten Seiten und öffnet sie im aktuellen Tab.
 - **Vollständiges Audit**: führt dasselbe Audit wie der [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) aus und zeigt eine Live-Bewertung an.
 - **Analytics-Prüfung**: prüft auf einer mit Intlayer erstellten Website, ob ihre Analytics in deinem Studio-Projekt ankommen.
+- **Live-Server-Test**: zeigt auf einer mit Intlayer erstellten Website die Feature Flags, die ihr Live-Server sendet, und jede Änderung aus Studio, sobald sie ankommt.
 - **Tools für KI-Agenten (WebMCP)**: lässt einen im Browser laufenden KI-Agenten die aktuelle Website für Sie untersuchen, durchsuchen und auditieren.
 
 ## Installation
@@ -108,6 +109,10 @@ Jede Prüfung wird als bestanden, Warnung oder fehlgeschlagen markiert, und die 
 3. Klicke auf **Analytics prüfen**. Die Prüfung kann bis zu einer Minute dauern.
 
 Intlayer sucht unter deinen Projekten das, dessen `auth.applicationURL` die Website abdeckt, und besucht diese URL von seinem Server aus, um den verwendeten Zugriffsschlüssel zu ermitteln. Das Panel zeigt, wann Studio den letzten Seitenaufruf erhalten hat, oder was zu korrigieren ist. Der Besuch zählt nicht in deinen Statistiken.
+
+### Den Live-Server testen
+
+Klicke in der Zeile **Live-Inhalte**, die bei erkanntem Intlayer erscheint, auf **Live-Server testen**. Eine Anmeldung ist nicht nötig. Das Panel listet die Feature Flags auf, die die Website von [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) erhält. Ändere ein Flag oder einen Inhalt in Studio: Der Name erscheint im Panel, sobald die Änderung die Website erreicht. Schlägt der Test fehl, zeigt das Panel, ob der Live-Server fehlt oder sein Event-Stream blockiert ist, etwa durch einen Proxy, der Antworten puffert.
 
 ### Mit einem selbst gehosteten Studio verbinden
 

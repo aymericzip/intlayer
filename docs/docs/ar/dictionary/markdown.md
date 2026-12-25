@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "محتوى Markdown في Intlayer"
 description: "عرّف Markdown مترجمًا في Intlayer باستخدام md() أو ملفات .content.md، واعرضه بمكوّناتك في أي إطار عمل."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / محتوى نصي غني
 
-يدعم Intlayer المحتوى النصي الغني المعرف باستخدام بناء جملة Markdown. يتيح لك هذا كتابة المحتوى ذي التنسيق الغني والحفاظ عليه بسهولة مثل المدونات والمقالات والمزيد.
+يدعم Intlayer النص الغني المكتوب بصيغة Markdown، لمحتوى مثل المدونات والمقالات.
 
 ## الإعلان عن محتوى Markdown
 
-يمكنك الإعلان عن محتوى Markdown باستخدام وظيفة `md` أو ببساطة كسلسلة نصية (إذا كانت تحتوي على بناء جملة Markdown).
+أعلن عن Markdown باستخدام الدالة `md`، أو في ملف `.content.md`، أو كسلسلة نصية عادية تحتوي على صيغة Markdown عند تفعيل `contentAutoTransformation`.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ author: aymericzip
     فيما يلي مثال على محتوى markdown
     ```
 
-    حقل front-matter `locale` هو الحقل الذي يحدد لغة المحتوى. إنه اختياري. في حالة عدم توفيره ، سيستخدم Intlayer اللغة الافتراضية ، والتي تُستخدم أيضًا كلغة احتياطية إذا لم تتوفر ترجمة للغة معينة.
+    يحدد حقل front-matter الاختياري `locale` لغة المحتوى. وعند غيابه تُستخدم اللغة الافتراضية، وهي أيضًا اللغة الاحتياطية عندما لا تتوفر ترجمة للغة ما.
 
     مثال على بنية الملفات:
 
@@ -268,6 +268,7 @@ author: aymericzip
     التكوين العالمي عبر إضافة `intlayerMarkdown` (يدعم مكونات MDX المخصصة):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ author: aymericzip
     }
     ```
 
+    > تحتاج الخدمة إلى `createIntlayerMarkdownProvider()` ضمن `providers`. بدونها تُعاد السلسلة النصية كما هي، ويُعرض AST كسلسلة فارغة.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### Hook `useMarkdownRenderer()`
@@ -863,7 +866,7 @@ author: aymericzip
 
 ## التكوين العالمي باستخدام `MarkdownProvider`
 
-يقوم `MarkdownProvider` (أو ما يعادله في إطار العمل) بتكوين خط أنابيب عرض Markdown لتطبيقك بالكامل. ينطبق هذا على كل من العرض التلقائي `useIntlayer` والأدوات المساعدة. الخيارات المعينة هنا هي الإعدادات الافتراضية، يتجاوزها `.use()` على مستوى العقدة.
+يضبط `MarkdownProvider` (أو ما يعادله في إطار العمل) إعدادات العرض الافتراضية للتطبيق كله، لكل من `useIntlayer` والأدوات المساعدة. ويتجاوزها `.use()` لكل عقدة.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ author: aymericzip
     );
     ```
 
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
+    > استورد عارض Markdown ديناميكيًا لتقليل حجم الحزمة.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ author: aymericzip
     );
     ```
 
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
+    > استورد عارض Markdown ديناميكيًا لتقليل حجم الحزمة.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ author: aymericzip
     app.mount("#app");
     ```
 
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
+    > استورد عارض Markdown ديناميكيًا لتقليل حجم الحزمة.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ author: aymericzip
     </MarkdownProvider>
     ```
 
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
+    > استورد عارض Markdown ديناميكيًا لتقليل حجم الحزمة.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ author: aymericzip
     );
     ```
 
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
+    > استورد عارض Markdown ديناميكيًا لتقليل حجم الحزمة.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ author: aymericzip
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ author: aymericzip
     );
     ```
 
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
+    > استورد عارض Markdown ديناميكيًا لتقليل حجم الحزمة.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ author: aymericzip
 
 ## التعليق (Suspense)
 
-يتم تحميل محرك Markdown في Intlayer ديناميكيًا. على الرغم من تحسينه، يبلغ حجم الجزء الأساسي للمحلل حوالي 55 كيلوبايت. يؤدي تحميل هذا بشكل متزامن إلى تأخير عرض الصفحة الأولي ويقلل من سرعة عرض المحتوى الأول (FCP).
+يُحمَّل عارض Markdown ديناميكيًا: حجم جزء المحلل نحو 55 كيلوبايت، وتحميله بشكل متزامن يؤخر العرض الأول ويضعف First Contentful Paint (FCP).
 
-لمنع حظر واجهة المستخدم، يتكامل Intlayer مع واجهة برمجة تطبيقات React Suspense. حيث يقوم بجلب المحلل في الخلفية ويرمي Promise أثناء التنزيل.
+يستخدم Intlayer واجهة Suspense في React: يجلب المحلل في الخلفية ويرمي Promise أثناء التنزيل.
 
-قم بتغليف أي مكون يعرض Intlayer Markdown في حدود `<Suspense>`. يعرض هذا حالة احتياطية محلية أثناء تنزيل الجزء، مما يسمح لبقية DOM الخاص بك بالعرض على الفور.
+غلّف المكونات التي تعرض Markdown الخاص بـ Intlayer بحدود `<Suspense>`. يظهر المحتوى الاحتياطي أثناء تنزيل الجزء، ويُعرض باقي DOM فورًا.
 
-تحذير: إذا لم تقم بتوفير حدود `<Suspense>`، سيقوم React بالتعليق على مستوى الجذر أو حظر شجرة المكونات بأكملها من العرض حتى يتم تحميل جزء الـ 55 كيلوبايت بالكامل.
+تحذير: بدون حدود `<Suspense>` يتوقف React على مستوى الجذر، فيحجب شجرة المكونات كلها حتى يُحمَّل جزء الـ 55 كيلوبايت.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## العرض من جانب الخادم (SSR) والترطيب (Hydration)
 
-بالمقارنة مع محللات Markdown الأخرى مثل remark / rehype، فإن Intlayer Markdown خالي من الاعتماديات ويعمل على جانب العميل وجانب الخادم على حد سواء.
+على عكس محللات مثل remark / rehype، لا يعتمد Intlayer Markdown على أي مكتبات، ويعمل على العميل والخادم.
 
-ولكن قامت Intlayer بتحسين التحليل لإطارات عمل العرض من جانب الخادم (SSR) (مثل Next.js App Router و React Router و Nuxt و SvelteKit وما إلى ذلك).
+كما يحسّن التحليل لأطر العرض من جانب الخادم (SSR) (مثل Next.js App Router وReact Router وNuxt وSvelteKit وغيرها).
 
-بدلاً من إرسال سلاسل Markdown الخام إلى العميل وتحليلها في المتصفح (مما يؤدي إلى تراجع الأداء)، تتيح لك Intlayer تحليل Markdown مسبقًا إلى شجرة لغة مجردة (AST) على الخادم.
+بدلًا من إرسال Markdown الخام إلى العميل وتحليله في المتصفح، وهو ما يكلف الأداء، حلّله مسبقًا على الخادم إلى شجرة بناء جملة مجردة (AST).
 
-يمكنك استخدام دالة `parseMarkdown` من حزمة Intlayer الخاصة بإطار العمل لديك على جانب الخادم لإنشاء AST قابل للتسلسل (كائن `ParsedMarkdown`)، وتمريره مباشرة إلى الواجهة الأمامية. تقبل جميع أدوات عرض Intlayer (مثل `<MarkdownRenderer>` و `useMarkdownRenderer` وما إلى ذلك) كائن AST هذا تلقائيًا وتعرضه بسلاسة.
+تُرجع `parseMarkdown`، من حزمة Intlayer الخاصة بإطار عملك، كائن AST قابلًا للتسلسل (`ParsedMarkdown`) تمرره إلى الواجهة الأمامية. وتقبله جميع أدوات العرض (`<MarkdownRenderer>` و`useMarkdownRenderer` وغيرها).
 
 ### مثال في بنية خادم/عميل
 
@@ -1437,7 +1440,7 @@ export class MyComponent {
       const { content } = useLoaderData();
 
       // يقبل العارض إما سلسلة خام أو AST الذي تم تحليله
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ export class MyComponent {
       // 2. عرض AST مباشرة
       // في مكون الخادم (Server Component)، يعمل هذا بسلاسة ويمرر AST
     // مباشرة إلى مكونات العميل الأساسية إذا لزم الأمر.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ export class MyComponent {
   </Tab>
 </Tabs>
 
-يضمن هذا النمط تنفيذ منطق تحليل Markdown بالكامل على الخادم، مما يقلل بشكل كبير من وقت التنفيذ من جانب العميل ويحسن سرعة الترطيب الأولية.
+وهكذا يجري التحليل بالكامل على الخادم، مما يقلل وقت التنفيذ على العميل ويسرّع الترطيب.
 
 ## مرجع الخيارات
 

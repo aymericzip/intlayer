@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: adaptor kompatibilitas untuk @nuxtjs/i18n"
-description: "Pertahankan kode @nuxtjs/i18n Anda dan sajikan lewat Intlayer: pasang @intlayer/nuxt-i18n, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
+title: "@intlayer/nuxtjs-i18n: adaptor kompatibilitas untuk @nuxtjs/i18n"
+description: "Pertahankan kode @nuxtjs/i18n Anda dan sajikan lewat Intlayer: pasang @intlayer/nuxtjs-i18n, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: adaptor kompatibilitas untuk @nuxtjs/i18n
+# @intlayer/nuxtjs-i18n: adaptor kompatibilitas untuk @nuxtjs/i18n
 
 Migrasi aplikasi Nuxt Anda dari `@nuxtjs/i18n` ke Intlayer adalah proses yang mulus menggunakan modul adapter Nuxt.
 
@@ -34,7 +34,7 @@ Untuk menginisialisasi proyek, jalankan:
 npx intlayer init --interactive
 ```
 
-Ini akan menyiapkan `intlayer.config.ts`. Kemudian, tambahkan modul Nuxt Intlayer (misalnya `@intlayer/nuxt-i18n`) di array modules `nuxt.config.ts` Anda. Ini secara otomatis menerapkan konfigurasi kompatibilitas untuk aplikasi Anda.
+Ini akan menyiapkan `intlayer.config.ts`. Kemudian, tambahkan modul Nuxt Intlayer (misalnya `@intlayer/nuxtjs-i18n`) di array modules `nuxt.config.ts` Anda. Ini secara otomatis menerapkan konfigurasi kompatibilitas untuk aplikasi Anda.
 
 ## Yang terjadi di balik layar
 

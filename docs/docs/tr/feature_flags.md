@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flag'ler: Studio'ten rebuild olmadan değiştirdiğiniz tipli flag'ler"
 description: "intlayer.config.ts içinde boolean ve tipli string feature flag'leri tanımlayın, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te useFlag ile okuyun ve Intlayer Studio'ten rebuild olmadan değiştirin."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flag'leri
 
-Feature flag'ler, kodunuzu değiştirmeden bir özelliği açıp kapatmanızı veya bir varyant seçmenizi sağlar. Her flag'i `intlayer.config.ts` içinde tanımlar, `useFlag` ile okur ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden değiştirirsiniz. Çalışan uygulamalar yeni değeri [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) aracılığıyla birkaç saniye içinde alır.
+Kodunuzu değiştirmeden bir özelliği açıp kapatın veya bir varyant seçin: flag'i `intlayer.config.ts` içinde tanımlayın, `useFlag` ile okuyun ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden değiştirin. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) yeni değeri çalışan uygulamalara birkaç saniye içinde gönderir.
 
 > Feature flag'ler önizleme aşamasındadır: API'leri hâlâ değişebilir.
 
@@ -336,7 +336,7 @@ Studio'te bir flag'i değiştirin: sayfa yeniden yüklenmeden güncellenir.
 
 ## Flag'leri tanımlama
 
-`flags` içindeki her anahtar bir flag'dir. Anahtarlar harf, rakam, `.`, `_` ve `-` kullanır, en fazla 100 karakter.
+`flags` içindeki her anahtar bir flag'dir. Anahtar bir harf veya rakamla başlar, ardından harf, rakam, `.`, `_` ve `-` alır, en fazla 100 karakter.
 
 | Alan          | Tip                     | Açıklama                                                                                         |
 | ------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
@@ -345,7 +345,7 @@ Studio'te bir flag'i değiştirin: sayfa yeniden yüklenmeden güncellenir.
 | `default`     | `boolean \| string`     | Biri değiştirene kadar kullanılan değer. Varsayılan `false` veya `values` içindeki ilk değerdir. |
 | `description` | `string`                | Studio'te gösterilir.                                                                            |
 
-String bir flag yalnızca tanımlı değerlerini kabul eder: serbest metin desteklenmez, bu yüzden kodunuzun ele aldığı her değer önceden bilinir.
+String bir flag yalnızca tanımlı değerlerini kabul eder (serbest metin yok), böylece kodunuz her değeri önceden bilir.
 
 ## Flag'leri okuma
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // ziyaretçinin kolunun varyantı
 
 Sunucu ziyaretçiyi henüz tanımaz: id'si olmayan bir ziyaretçinin aldığı değeri render eder ve tarayıcı aynı çıktıyla hydrate olur. Ziyaretçinin değeri hydration'ın hemen ardından uygulanır. Tek sayfalı bir uygulama bunu ilk render'dan itibaren gösterir.
 
-Ziyaretçinin değerini sunucuda render etmek için isteği yapan ziyaretçinin kim olduğunu Intlayer'a bildirin:
+Sunucuda `getFlag` ile ziyaretçinin değerini almak için isteği kimin gönderdiğini Intlayer'a bildirin. `useFlag`, hydration'a kadar id'siz değeri render etmeye devam eder.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -523,7 +523,7 @@ Intlayer geçerli ilk değeri şu sırayla seçer:
 }
 ```
 
-Erişim anahtarı olmadan `intlayer build` yalnızca dosyayı ve varsayılan değerleri okur. Anahtar varsa CMS'te tanımlanan değerleri ve kuralları da alır ve bunları build'e yazar, asla `flags.json`'a yazmaz. Tanımına uymayan bir değer (JSON'da yazım hatası, kaldırılmış bir string değeri) terminalde bir uyarıyla yok sayılır ve varsayılan değer uygulanır. Dosyanın kendisi yazdığınız gibi kalır.
+Erişim anahtarı olmadan `intlayer build` yalnızca dosyayı ve varsayılan değerleri okur. Anahtar varsa Studio'da tanımlanan değerleri ve kuralları da alır ve bunları build'e yazar, asla `flags.json`'a yazmaz. Tanımına uymayan bir değer (JSON'da yazım hatası, kaldırılmış bir string değeri) terminalde bir uyarıyla yok sayılır ve varsayılan değer uygulanır. Dosyanın kendisi yazdığınız gibi kalır.
 
 Ekibiniz aynı yerel değerleri paylaşacaksa `flags.json`'ı commit edin, her geliştirici kendi değerlerini tutsun istiyorsanız yok sayın. `npx intlayer build --clean` onu korur.
 
@@ -552,6 +552,8 @@ Studio'in **Feature flags** sayfası, seçili ortamın flag'lerini listeler. Ort
 
 Proje yöneticileri ve üyeleri flag'leri değiştirebilir. Reviewer'lar yalnızca görebilir.
 
+<StudioView page="flags" />
+
 ## FAQ
 
 <FAQ>
@@ -578,7 +580,7 @@ Pek sayılmaz. Değerler, üretilen bir modüle yazılmış küçük bir nesnedi
 </Question>
 <Question title="Sunucu tarafı render'da ne olur?">
 
-Bileşenler hydration uyuşmazlığı olmadan render edilir. Next.js'te sunucu live değerleri render eder ve HTML ile birlikte gönderir. Diğer framework'lerde bileşenler sunucuda ve hydrate olurken build'in değerlerini render eder, sonra live değerleri gösterir. Bileşenlerin dışındaki `getFlag` her zaman live değeri döndürür.
+Bileşenler hydration uyuşmazlığı olmadan render edilir. Next.js, TanStack Start ve React Router'da sunucu live değerleri render eder ve HTML ile birlikte gönderir. Diğer framework'lerde bileşenler sunucuda ve hydrate olurken build'in değerlerini render eder, sonra live değerleri gösterir. Bileşenlerin dışındaki `getFlag` her zaman live değeri döndürür.
 
 </Question>
 

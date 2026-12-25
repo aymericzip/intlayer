@@ -972,8 +972,8 @@ Intlayer की AI सुविधाओं को नियंत्रित �
 
 समर्थित प्रदाता:
 
-- **OpenAI** (डिफ़ॉल्ट)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (डिफ़ॉल्ट)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

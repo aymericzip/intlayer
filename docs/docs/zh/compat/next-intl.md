@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl：next-intl 兼容适配器"
 description: "保留 next-intl 代码，改由 Intlayer 提供内容：安装 @intlayer/next-intl，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## 底层原理
 
-bundler 包装器替换了翻译，但**保留 `next-intl/navigation` 功能完好无损**（例如 `Link`、`redirect`、`usePathname`）。
+bundler 包装器将 `next-intl`、`/server`, `/routing`, `/navigation` 和 `/middleware` 别名指向 `@intlayer/next-intl`，因此 `Link`, `redirect` 和 `usePathname` 同样来自适配器。
 
 底层实现：
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrate from ngx-translate to Intlayer"
 description: "Migrate an Angular app from ngx-translate to Intlayer step by step. Keep the translate pipe, the translate directive and TranslateService working with the @intlayer/ngx-translate compat adapter."
@@ -41,7 +41,7 @@ ngx-translate fetches locale files at runtime through `TranslateHttpLoader`, whi
 </Accordion>
 <Accordion header="Maintainability">
 
-Keys are **typed** against your dictionaries: invalid keys fail at build time. Content can be co-located with the components that use it.
+With `useIntlayer`, keys are **typed** against your dictionaries: an invalid key fails at build time. The compat pipe and service take plain string keys. Content can be co-located with the components that use it.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -65,7 +65,7 @@ Intlayer provides a self-hosted **[visual editor](https://github.com/aymericzip/
 
 ## Migration strategies
 
-1. **Compat adapter (recommended for existing apps)**: Install `@intlayer/ngx-translate`. It exposes the same API as `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`) and serves messages from Intlayer dictionaries. Your templates stay unchanged.
+1. **Compat adapter (recommended for existing apps)**: Install `@intlayer/ngx-translate`. It exposes the same API as `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`) and serves messages from Intlayer dictionaries. Your templates stay unchanged.
 2. **Full migration**: Gradually replace ngx-translate calls with `useIntlayer` from `angular-intlayer` and `.content.ts` files co-located with your components.
 
 ## Table of Contents
@@ -107,7 +107,7 @@ With `--interactive`, you can also add optional tools: AI translation, GitHub Ac
 
 > AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
 
-The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) for every option and sub-command.
+The command skips what is already set up, so it is safe to run again.
 
 - [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` resolves to the `title` field of the `home` dictionary. If you use a single file per locale (`src/assets/i18n/en.json`) with nested keys, use `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` instead: each top-level key becomes a dictionary.
+> `'home.title' | translate` resolves to the `title` field of the `home` dictionary. If you use a single file per locale (`src/assets/i18n/en.json`) with nested keys, use ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` and `splitKeys: true` instead: each top-level key becomes a dictionary.
 
 </Step>
 <Step number={4} title="Set up the ngx-translate plugin">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> Translations no longer go through a loader, so `TranslateHttpLoader` and `@ngx-translate/http-loader` can be removed.
+> `TranslateHttpLoader` and `@ngx-translate/http-loader` can be removed.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ Your templates and services keep working unchanged:
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

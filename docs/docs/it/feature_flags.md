@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flag: flag tipizzati che attivi dal Studio, senza rebuild"
 description: "Dichiara feature flag booleani e string tipizzati in intlayer.config.ts, leggili con useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit o vanilla JS e modificali dal Intlayer Studio senza rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature flag di Intlayer
 
-I feature flag ti permettono di attivare o disattivare una funzionalità, o di scegliere una variante, senza modificare il codice. Dichiari ogni flag in `intlayer.config.ts`, lo leggi con `useFlag` e lo modifichi dal [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md). Le app in esecuzione ricevono il nuovo valore in pochi secondi tramite [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md).
+Attiva o disattiva una funzionalità, o scegli una variante, senza modificare il codice: dichiara il flag in `intlayer.config.ts`, leggilo con `useFlag` e modificalo in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md) invia il nuovo valore alle app in esecuzione in pochi secondi.
 
 > I feature flag sono in anteprima: la loro API può ancora cambiare.
 
@@ -336,7 +336,7 @@ Cambia un flag in Studio: la pagina si aggiorna senza ricaricare.
 
 ## Dichiarare i flag
 
-Ogni chiave di `flags` è un flag. Le chiavi usano lettere, cifre, `.`, `_` e `-`, fino a 100 caratteri.
+Ogni chiave di `flags` è un flag. Una chiave inizia con una lettera o una cifra, poi accetta lettere, cifre, `.`, `_` e `-`, fino a 100 caratteri.
 
 | Campo         | Tipo                    | Descrizione                                                                                               |
 | ------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Ogni chiave di `flags` è un flag. Le chiavi usano lettere, cifre, `.`, `_` e `-
 | `default`     | `boolean \| string`     | Valore usato finché qualcuno non lo cambia. Per impostazione predefinita `false`, o il primo di `values`. |
 | `description` | `string`                | Mostrata in Studio.                                                                                       |
 
-Un flag string accetta solo i suoi valori dichiarati: il testo libero non è supportato, quindi ogni valore gestito dal tuo codice è noto in anticipo.
+Un flag string accetta solo i suoi valori dichiarati (niente testo libero), quindi il tuo codice conosce ogni valore in anticipo.
 
 ## Leggere i flag
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // la variante del braccio del visitatore
 
 Il server non conosce ancora il visitatore: renderizza il valore che riceve un visitatore senza id, e il browser esegue l'hydration con lo stesso output. Il valore del visitatore si applica subito dopo l'hydration. Una single-page app lo mostra fin dal primo render.
 
-Per renderizzare il valore del visitatore sul server, indica a Intlayer chi è il visitatore della richiesta:
+Per ottenere il valore del visitatore sul server con `getFlag`, indica a Intlayer chi ha inviato la richiesta. `useFlag` renderizza ancora il valore senza id fino all'idratazione.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ La pagina **Feature flags** di Studio elenca i flag dell'ambiente selezionato. C
 
 - Un interruttore cambia un flag booleano, un elenco cambia un flag string.
 - Una modifica in produzione chiede prima una conferma.
-- **Ripristina il valore predefinito** compare quando un valore differisce dal suo valore predefinito.
+- **Ripristina il predefinito** compare quando un valore differisce dal suo valore predefinito.
 - Un flag rimosso da `intlayer.config.ts` passa in **Non più dichiarati**. La tua app lo ignora. Eliminalo quando nessun branch lo usa più.
 
 Gli admin e i membri del progetto possono modificare i flag. I reviewer possono solo vederli.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Appena. I valori sono un piccolo oggetto scritto in un modulo generato. La conne
 </Question>
 <Question title="Cosa succede con il rendering sul server?">
 
-I componenti vengono renderizzati senza mismatch di hydration. Con Next.js, il server renderizza i valori live e li invia con l'HTML. Con gli altri framework, i componenti renderizzano i valori del build sul server e durante l'hydration, poi mostrano i valori live. `getFlag` fuori dai componenti restituisce sempre il valore live.
+I componenti vengono renderizzati senza mismatch di hydration. Con Next.js, TanStack Start e React Router, il server renderizza i valori live e li invia con l'HTML. Con gli altri framework, i componenti renderizzano i valori del build sul server e durante l'hydration, poi mostrano i valori live. `getFlag` fuori dai componenti restituisce sempre il valore live.
 
 </Question>
 

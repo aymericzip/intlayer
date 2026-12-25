@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags: flags עם טיפוסים שמחליפים מה-Studio, בלי rebuild"
 description: "הגדירו feature flags בוליאניים ומסוג string עם טיפוסים ב-intlayer.config.ts, קראו אותם עם useFlag ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, והחליפו אותם מתוך Intlayer Studio בלי rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags מאפשרים להפעיל או לכבות פיצ'ר, או לבחור וריאנט, בלי לשנות את הקוד. מגדירים כל flag ב-`intlayer.config.ts`, קוראים אותו עם `useFlag` ומחליפים אותו מתוך [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md). אפליקציות שרצות מקבלות את הערך החדש תוך שניות דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+מפעילים או מכבים פיצ'ר, או בוחרים וריאנט, בלי לשנות את הקוד: מגדירים את ה-flag ב-`intlayer.config.ts`, קוראים אותו עם `useFlag` ומחליפים אותו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md). ‏[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) שולח את הערך החדש לאפליקציות שרצות תוך שניות.
 
 > Feature flags נמצאים בתצוגה מקדימה: ה-API שלהם עדיין עשוי להשתנות.
 
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 
 ## הגדרת flags
 
-כל מפתח ב-`flags` הוא flag. מפתחות משתמשים באותיות, ספרות, `.`, ‏`_` ו-`-`, עד 100 תווים.
+כל מפתח ב-`flags` הוא flag. מפתח מתחיל באות או בספרה, ואחר כך מקבל אותיות, ספרות, `.`, `_` ו-`-`, עד 100 תווים.
 
 | שדה           | טיפוס                   | תיאור                                                                            |
 | ------------- | ----------------------- | -------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ const config: IntlayerConfig = {
 | `default`     | `boolean \| string`     | הערך שבשימוש עד שמישהו משנה אותו. ברירת המחדל היא `false`, או הראשון ב-`values`. |
 | `description` | `string`                | מוצג ב-Studio.                                                                   |
 
-flag מסוג string מקבל רק את הערכים שהוגדרו בו: טקסט חופשי אינו נתמך, ולכן כל ערך שהקוד שלכם מטפל בו ידוע מראש.
+flag מסוג string מקבל רק את הערכים שהוגדרו בו (בלי טקסט חופשי), ולכן הקוד שלכם מכיר כל ערך מראש.
 
 ## קריאת flags
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // הווריאנט של הזרוע של �
 
 השרת עדיין לא מכיר את המבקר: הוא מרנדר את הערך שמבקר בלי מזהה מקבל, והדפדפן מבצע hydration עם אותו פלט. הערך של המבקר חל מיד אחרי ה-hydration. אפליקציית single-page מציגה אותו מהרינדור הראשון.
 
-כדי לרנדר את הערך של המבקר בשרת, ספרו ל-Intlayer מי המבקר של הבקשה:
+כדי לקבל את הערך של המבקר בשרת עם `getFlag`, ספרו ל-Intlayer מי שלח את הבקשה. `useFlag` ממשיך לרנדר את הערך ללא id עד ה-hydration.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
 - מתג משנה flag בוליאני, ורשימה משנה flag מסוג string.
 - שינוי ב-production מבקש קודם אישור.
-- **איפוס לברירת מחדל** מופיע כשערך שונה מברירת המחדל שלו.
-- flag שהוסר מ-`intlayer.config.ts` עובר ל-**כבר לא מוגדרים**. האפליקציה שלכם מתעלמת ממנו. מחקו אותו כשאף branch כבר לא משתמש בו.
+- **איפוס לברירת המחדל** מופיע כשערך שונה מברירת המחדל שלו.
+- flag שהוסר מ-`intlayer.config.ts` עובר ל-**כבר לא מוצהרים**. האפליקציה שלכם מתעלמת ממנו. מחקו אותו כשאף branch כבר לא משתמש בו.
 
 אדמינים וחברים בפרויקט יכולים להחליף flags. ‏Reviewers יכולים רק לראות אותם.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 </Question>
 <Question title="מה קורה עם רינדור בצד השרת?">
 
-קומפוננטות מתרנדרות בלי אי-התאמת hydration. ב-Next.js, השרת מרנדר את הערכים החיים ושולח אותם עם ה-HTML. ב-frameworks אחרים, קומפוננטות מרנדרות את ערכי ה-build בשרת ובזמן ה-hydration, ואז מציגות את הערכים החיים. ‏`getFlag` מחוץ לקומפוננטות תמיד מחזיר את הערך החי.
+קומפוננטות מתרנדרות בלי אי-התאמת hydration. ב-Next.js, ב-TanStack Start וב-React Router, השרת מרנדר את הערכים החיים ושולח אותם עם ה-HTML. ב-frameworks אחרים, קומפוננטות מרנדרות את ערכי ה-build בשרת ובזמן ה-hydration, ואז מציגות את הערכים החיים. ‏`getFlag` מחוץ לקומפוננטות תמיד מחזיר את הערך החי.
 
 </Question>
 

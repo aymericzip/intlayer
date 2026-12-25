@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 ngx-translate 迁移到 Intlayer"
 description: "分步将 Angular 应用从 ngx-translate 迁移到 Intlayer。借助 compat adapter @intlayer/ngx-translate，translate 管道、translate 指令和 TranslateService 照常工作。"
@@ -41,7 +41,7 @@ ngx-translate 在运行时通过 `TranslateHttpLoader` 获取 locale 文件，�
 </Accordion>
 <Accordion header="可维护性">
 
-键根据你的字典进行 **类型检查**：无效的键会在构建时失败。内容可以放在使用它的组件旁边。
+使用 `useIntlayer` 时，键根据你的字典进行 **类型检查**：无效的键会在构建时失败。compat 的 pipe 和服务接受普通字符串键。内容可以放在使用它的组件旁边。
 
 </Accordion>
 <Accordion header="AI 智能体">
@@ -65,7 +65,7 @@ Intlayer 提供可自托管的 **[可视化编辑器](https://github.com/aymeric
 
 ## 迁移策略
 
-1. **Compat adapter（推荐用于现有应用）**：安装 `@intlayer/ngx-translate`。它暴露与 `@ngx-translate/core` 相同的 API（`provideTranslateService`、`TranslateService`、`TranslatePipe`、`TranslateDirective`、`TranslateModule`），并从 Intlayer 字典中提供消息。你的模板保持不变。
+1. **Compat adapter（推荐用于现有应用）**：安装 `@intlayer/ngx-translate`。它暴露与 `@ngx-translate/core` 相同的 API（`provideTranslateService`、`TranslateService`、`TranslatePipe`、`TranslateDirective`），并从 Intlayer 字典中提供消息。你的模板保持不变。
 2. **完整迁移**：逐步用 `angular-intlayer` 中的 `useIntlayer` 和放在组件旁边的 `.content.ts` 文件替换 ngx-translate 调用。
 
 ## 目录
@@ -107,7 +107,7 @@ bunx intlayer init --interactive
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
-该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+该命令会跳过已经设置好的部分，因此可以放心重复运行。
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` 解析为 `home` 字典的 `title` 字段。如果你每个 locale 使用一个文件（`src/assets/i18n/en.json`）并带有嵌套键，请改用 `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``：每个顶层键都会成为一个字典。
+> `'home.title' | translate` 解析为 `home` 字典的 `title` 字段。如果你每个 locale 使用一个文件（`src/assets/i18n/en.json`）并带有嵌套键，请改用 ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` 和 `splitKeys: true`：每个顶层键都会成为一个字典。
 
 </Step>
 <Step number={4} title="设置 ngx-translate 插件">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> 翻译不再经过加载器，因此可以移除 `TranslateHttpLoader` 和 `@ngx-translate/http-loader`。
+> 可以移除 `TranslateHttpLoader` 和 `@ngx-translate/http-loader`。
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: adaptor kompatibilitas untuk next-intl"
 description: "Pertahankan kode next-intl Anda dan sajikan lewat Intlayer: pasang @intlayer/next-intl, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## Yang terjadi di balik layar
 
-Wrapper bundler mengganti terjemahan, tetapi **membiarkan fitur `next-intl/navigation` tetap utuh** (misalnya `Link`, `redirect`, `usePathname`).
+Wrapper bundler mengalihkan `next-intl`, `/server`, `/routing`, `/navigation`, dan `/middleware` ke `@intlayer/next-intl`, sehingga `Link`, `redirect`, dan `usePathname` juga berasal dari adapter.
 
 Di balik layar:
 

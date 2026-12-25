@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags: flags مُنمَّطة تبدّلها من Studio دون rebuild"
 description: "عرّف feature flags من نوع boolean وstring مُنمَّطة في intlayer.config.ts، واقرأها باستخدام useFlag في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، وبدّلها من Intlayer Studio دون rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature Flags في Intlayer
 
-تتيح لك Feature flags تشغيل ميزة أو إيقافها، أو اختيار متغيّر، دون تغيير الكود. تعرّف كل flag في `intlayer.config.ts`، وتقرأه باستخدام `useFlag`، وتبدّله من [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md). تستقبل التطبيقات العاملة القيمة الجديدة خلال ثوانٍ عبر [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md).
+شغّل ميزة أو أوقفها، أو اختر متغيّرًا، دون تغيير الكود: عرّف الـ flag في `intlayer.config.ts`، واقرأه باستخدام `useFlag`، وبدّله في [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md). يرسل [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) القيمة الجديدة إلى التطبيقات العاملة خلال ثوانٍ.
 
 > Feature flags في مرحلة المعاينة: قد يتغير الـ API الخاص بها بعد.
 
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 
 ## تعريف الـ flags
 
-كل مفتاح في `flags` هو flag. تستخدم المفاتيح أحرفًا وأرقامًا و`.` و`_` و`-`، بحد أقصى 100 حرف.
+كل مفتاح في `flags` هو flag. يبدأ المفتاح بحرف أو رقم، ثم يقبل الأحرف والأرقام و`.` و`_` و`-`، حتى 100 حرف.
 
 | الحقل         | النوع                   | الوصف                                                                                |
 | ------------- | ----------------------- | ------------------------------------------------------------------------------------ |
@@ -345,7 +345,7 @@ const config: IntlayerConfig = {
 | `default`     | `boolean \| string`     | القيمة المستخدمة إلى أن يغيّرها أحد. الافتراضي `false`، أو أول قيمة في `values`.       |
 | `description` | `string`                | تظهر في Studio.                                                                      |
 
-لا يقبل flag من نوع string إلا قيمه المعلنة: النص الحر غير مدعوم، لذا فإن كل قيمة يتعامل معها كودك معروفة مسبقًا.
+لا يقبل flag من نوع string إلا قيمه المعلنة (لا نص حر)، لذا يعرف كودك كل القيم مسبقًا.
 
 ## قراءة الـ flags
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // متغيّر فرع الزائر
 
 لا يعرف الخادم الزائر بعد: فهو يعرض القيمة التي يحصل عليها زائر بلا معرّف، وينفّذ المتصفح الـ hydration بالمخرجات نفسها. تُطبَّق قيمة الزائر مباشرةً بعد الـ hydration. ويعرضها تطبيق الصفحة الواحدة منذ العرض الأول.
 
-لعرض قيمة الزائر على الخادم، أخبر Intlayer بهوية زائر الطلب:
+للحصول على قيمة الزائر على الخادم باستخدام `getFlag`، أخبر Intlayer بمن أرسل الطلب. يظل `useFlag` يعرض القيمة الخاصة بزائر دون معرّف حتى الـ hydration.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ setFlagContextResolver(() => ({
 
 - يغيّر المفتاح (switch) flag من نوع boolean، وتغيّر القائمة flag من نوع string.
 - يطلب التغيير في production تأكيدًا أولًا.
-- يظهر **إعادة التعيين إلى القيمة الافتراضية** عندما تختلف القيمة عن قيمتها الافتراضية.
-- ينتقل flag محذوف من `intlayer.config.ts` إلى **لم يعد معرّفًا**. يتجاهله تطبيقك. احذفه عندما لا يستخدمه أي branch.
+- يظهر **إعادة إلى القيمة الافتراضية** عندما تختلف القيمة عن قيمتها الافتراضية.
+- ينتقل flag محذوف من `intlayer.config.ts` إلى **لم تعد مُصرّحًا بها**. يتجاهله تطبيقك. احذفه عندما لا يستخدمه أي branch.
 
 يستطيع مديرو المشروع وأعضاؤه تبديل الـ flags. أما المراجعون فيمكنهم الاطلاع عليها فقط.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ setFlagContextResolver(() => ({
 </Question>
 <Question title="ماذا يحدث مع العرض على الخادم؟">
 
-تُعرض المكوّنات دون عدم تطابق في hydration. مع Next.js، يعرض الخادم القيم المباشرة ويرسلها مع HTML. مع الأطر الأخرى، تعرض المكوّنات قيم الـ build على الخادم وأثناء الـ hydration، ثم تُظهر القيم المباشرة. يعيد `getFlag` خارج المكوّنات القيمة المباشرة دائمًا.
+تُعرض المكوّنات دون عدم تطابق في hydration. مع Next.js وTanStack Start وReact Router، يعرض الخادم القيم المباشرة ويرسلها مع HTML. مع الأطر الأخرى، تعرض المكوّنات قيم الـ build على الخادم وأثناء الـ hydration، ثم تُظهر القيم المباشرة. يعيد `getFlag` خارج المكوّنات القيمة المباشرة دائمًا.
 
 </Question>
 

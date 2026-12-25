@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "מילוי אוטומטי (Auto Fill): תרגום תוכן חסר באופן אוטומטי"
 description: "השתמשו במילוי אוטומטי של Intlayer כדי לייצר תרגומים חסרים מתוך שפת המקור שלכם ולכתוב אותם לקובצי התוכן המתאימים."
@@ -35,21 +35,23 @@ author: aymericzip
 
 # מילוי תרגומים בקובצי הצהרת תוכן
 
-**מילוי אוטומטי (Autofill) של קובצי הצהרת תוכן** בתוך תהליך ה-CI שלכם הוא דרך מצוינת להאיץ את זרימת העבודה של הפיתוח.
+מלאו אוטומטית את קובצי הצהרת התוכן ב-CI כדי להאיץ את הפיתוח.
+
+![הפקודה npx intlayer fill מתרגמת כותרת לאנגלית, לצרפתית ולספרדית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## הבנת התנהגות המערכת
 
-פקודת `fill` כוללת שני מצבים:
+לפקודת `fill` שני מצבים, שנקבעים באמצעות `--mode`:
 
-- **Complete**: ממלא אוטומטית את כל התוכן החסר עבור כל שפה ועורך את הקובץ הנוכחי, או קובץ אחר אם צוין. כלומר, מצב complete ידלג על תרגום תוכן קיים אם הוא כבר תורגם.
-- **Review**: ממלא אוטומטית את **כל** התוכן עבור כל שפה ומייצר עבור קובץ ספציפי, או קובץ אחר אם צוין.
+- **Complete** (ברירת מחדל): ממלא רק את התוכן החסר בכל שפה, בקובץ הנוכחי או בקובץ שתציינו. תרגומים קיימים מדולגים.
+- **Review**: ממלא את **כל** התוכן בכל שפה, בקובץ הנוכחי או בקובץ שתציינו.
 
-פקודת ה-fill תעבד את כל קובצי הצהרת התוכן המקומיים שלכם. כלומר, היא לא תעבד תוכן מרוחק מה-Studio. ה-Studio כולל מערכת ניהול תרגומים משלו.
+פקודת `fill` מעבדת את קובצי הצהרת התוכן המקומיים, ולא את התוכן המרוחק של Studio, שמנהל את התרגומים שלו בעצמו.
 קבצי הודעות שנקראים דרך [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) ממולאים גם הם, בפורמט שלהם.
 
-הקבצים החדשים שנוצרו כוללים הוראת `filled` כמטא-דאטה של המילון. הוראה זו תשמש את Intlayer כדי לדעת אם הקובץ מולא אוטומטית או לא, ולדלג על תרגום חוזר של הקובץ אם ההוראה קיימת.
+קבצים שנוצרים לצד הצהרת תוכן נושאים `filled` במטא-דאטה של המילון. Intlayer לא מתרגם קובץ כזה שוב.
 
-Intlayer יתחשב בנוסף בהנחיות הבאות עבור מילוי אוטומטי:
+Intlayer קורא את הוראת המילוי האוטומטי בסדר הזה:
 
 - מתוך קובץ ה-`.content.{ts|js|json}` שלכם, הוראת `fill`
 - מקובץ התצורה `intlayer.config.ts` ← ה-`fill` של כלל התוכן של הקובץ
@@ -59,37 +61,39 @@ Intlayer יתחשב בנוסף בהנחיות הבאות עבור מילוי א�
 
 ## התנהגות ברירת המחדל
 
-כברירת מחדל, `fill` מוגדר גלובלית כ-`true`, מה שאומר ש-Intlayer ימלא אוטומטית את כל קובצי התוכן ויערוך את הקובץ עצמו. ניתן להתאים התנהגות זו בכמה דרכים:
+ברירת המחדל של `fill` היא `true`: `intlayer fill` כותב את התרגומים לקובץ התוכן עצמו, אלא אם כלל התוכן שלו שולח אותם למקום אחר. ניתן לשנות זאת:
 
 ### אפשרויות הגדרה גלובליות
 
 1. **`fill: true` (ברירת מחדל)**, ממלא אוטומטית את כל השפות ועורך את הקובץ הנוכחי
 2. **`fill: false`**, משבית מילוי אוטומטי עבור קובץ תוכן זה
-3. **`fill: "./relative/path/to/file"`**, יוצר/מעדכן את הקובץ שצוין מבלי לערוך את הקובץ הנוכחי, על ידי הפניה לנתיב יחסי המפוענח ביחס למיקום הקובץ הנוכחי
-4. **`fill: "/absolute/path/to/file"`**, יוצר/מעדכן את הקובץ שצוין מבלי לערוך את הקובץ הנוכחי, על ידי הפניה לנתיב יחסי המפוענח ביחס לתיקיית הבסיס (השדה `baseDir` בקובץ ההגדרות `.intlayer.config.ts`)
-5. **`fill: "C:\\absolute\path\to\file"`**, יוצר/מעדכן את הקובץ שצוין מבלי לערוך את הקובץ הנוכחי, על ידי הפניה לנתיב מוחלט המפוענח לפי מערכת ההפעלה שלכם
+3. **`fill: "./relative/path/to/file"`**, כתיבה לקובץ זה, בנתיב המפוענח ביחס לקובץ הנוכחי, שנשאר ללא שינוי
+4. **`fill: "/absolute/path/to/file"`**, כתיבה לקובץ זה, בנתיב המפוענח משורש הפרויקט (`baseDir` ב-`intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`**, כתיבה לנתיב מוחלט זה של מערכת ההפעלה שלכם, בתוך הפרויקט
 6. **`fill: { [key in Locales]?: string }`**, יוצר/מעדכן את הקובץ שצוין עבור כל שפה בנפרד
 
 ### שינויי התנהגות בגרסה v7
 
-בגרסה v7, התנהגות פקודת `fill` עודכנה:
+בגרסה v7, `autoFill` שונה ל-`fill` וההתנהגות שלו השתנתה:
 
 - **`fill: true`**, משכתב את הקובץ הנוכחי עם התוכן הממולא עבור כל השפות
 - **`fill: "path/to/file"`**, ממלא את הקובץ שצוין מבלי לשנות את הקובץ הנוכחי
 - **`fill: false`**, משבית לחלוטין את המילוי האוטומטי
 
-בעת שימוש באפשרות נתיב לכתיבה לקובץ אחר, מנגנון המילוי פועל באמצעות יחסי _מאסטר-עבד (master-slave)_ בין קובצי הצהרת התוכן. הקובץ הראשי (master) משמש כמקור האמת, וכאשר הוא מתעדכן, Intlayer יחיל אוטומטית את השינויים הללו על קובצי ההצהרה הנגזרים (הממולאים) המצוינים בנתיב.
+בשימוש בנתיב, קובצי הצהרת התוכן יוצרים יחסי _מאסטר-עבד (master-slave)_: הקובץ הראשי (master) הוא מקור האמת. לאחר עדכון שלו, הריצו `intlayer fill` כדי להחיל את השינויים על הקבצים הנגזרים (הממולאים).
 
 ### התאמה אישית לפי שפה
 
 תוכלו גם להתאים אישית את ההתנהגות עבור כל שפה באמצעות אובייקט:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // מומלץ כדי למנוע שגיאות טיפוס בפונקציית ה-t
+    requiredLocales: [Locales.ENGLISH], // מומלץ: מונע את שגיאת הטיפוס "Property 'pl' is missing" ב-t()
   },
   content: {
     content: "**/*.content.*",
@@ -100,9 +104,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-הדבר מאפשר לכם להגדיר התנהגויות מילוי שונות עבור שפות שונות באותו הפרויקט.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -119,11 +123,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-להלן דוגמה של [קובץ הצהרת תוכן לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) המשתמש בהוראת `fill`.
+הקובץ שלמעלה הוא [קובץ הצהרת תוכן לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) המשתמש בהוראת `fill`.
 
 - [קובץ הצהרת תוכן לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md)
 
-כאשר תריצו את הפקודה הבאה:
+הריצו:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -145,6 +149,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -154,6 +159,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -227,7 +233,7 @@ src/components/example/example.filled.content.ts
 
 ## נתיבים מוחלטים
 
-השדה `fill` תומך גם בנתיבים מוחלטים.
+השדה `fill` תומך גם בנתיבים מוחלטים, המפוענחים משורש הפרויקט (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
@@ -315,7 +321,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  fill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // התוכן שלכם
   },
@@ -324,5 +330,5 @@ const exampleContent = {
 
 פעולה זו תייצר:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

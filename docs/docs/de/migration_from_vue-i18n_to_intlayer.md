@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Von vue-i18n zu Intlayer migrieren"
 description: "Migrieren Sie eine Vue- oder Nuxt-App Schritt für Schritt von vue-i18n zu Intlayer, zuerst mit dem @intlayer/vue-i18n-Adapter, damit nichts bricht."
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle-Größe">
 
-Anstatt riesige JSON-Dateien in Ihre Seiten zu laden, laden Sie nur die benötigten Inhalte. Intlayer hilft Ihnen, **die Größe Ihres Bundles und Ihrer Seiten um bis zu 50 % zu reduzieren**.
+Laden Sie nur die Inhalte, die jede Seite braucht, statt ganzer JSON-Dateien. Die native Bibliothek `vue-intlayer` wiegt **5,3 KiB** (gzip), gegenüber 27,3 KiB bei `vue-i18n` ([Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/vue.md)).
+
+![Größe der Bibliothek (gzip): 5,3 KiB für vue-intlayer, 27,3 KiB für vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Wartbarkeit">
 
-Das Scopen Ihrer Anwendungsinhalte **erleichtert die Wartung** für große Anwendungen. Sie können einen ganzen Feature-Ordner duplizieren oder löschen, ohne den mentalen Aufwand betreiben zu müssen, Ihre gesamte Inhalts-Codebase zu überprüfen. Darüber hinaus ist Intlayer **vollständig typisiert**, um die Richtigkeit Ihrer Inhalte sicherzustellen.
+Gescopte Inhalte **erleichtern die Wartung** großer Apps: Duplizieren oder löschen Sie einen Feature-Ordner, ohne Ihre gesamte Content-Codebase zu prüfen. Intlayer ist außerdem **vollständig typisiert**, damit Ihre Inhalte korrekt bleiben.
 
-Intlayer ist zudem die Lösung mit der **aktivsten Entwicklung** im i18n-Ökosystem, Probleme werden schnell behoben, neue Framework-Adapter kommen regelmäßig hinzu und die Kern-API wird kontinuierlich auf Basis echter Produktionserfahrungen verfeinert.
+Intlayer hat zudem die **aktivste Entwicklung** im i18n-Ökosystem: schnelle Fixes, regelmäßig neue Framework-Adapter und eine Core-API, die anhand von Feedback aus der Produktion verfeinert wird.
 
 </Accordion>
 <Accordion header="KI-Agent">
 
-Die Kollokation von Inhalten **reduziert den für Large Language Models (LLMs) erforderlichen Kontext**. Intlayer verfügt außerdem über eine Reihe von Werkzeugen, wie eine **CLI** zum Testen fehlender Übersetzungen, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)** und **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)**, um die Entwicklererfahrung (DX) für KI-Agenten noch reibungsloser zu gestalten.
+Colocated Inhalte **reduzieren den Kontext**, den LLMs benötigen. Eine **CLI** zum Testen auf fehlende Übersetzungen, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)** und **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)** verbessern außerdem die Developer Experience mit KI-Agenten.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)
@@ -67,7 +69,7 @@ Das Verknüpfen riesiger JSON-Dateien mit Komponenten kann zu Leistungs- und Rea
 </Accordion>
 <Accordion header="Skalierbarkeit mit Nicht-Entwicklern">
 
-Mehr als nur eine i18n-Lösung bietet Intlayer einen selbst gehosteten **[visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, das Ihnen hilft, Ihre mehrsprachigen Inhalte in **Echtzeit** zu verwalten. Dies ermöglicht eine nahtlose Zusammenarbeit mit Übersetzern, Textern und anderen Teammitgliedern. Die Inhalte können lokal und/oder remote gespeichert werden.
+Ein **selbst gehosteter [visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)** lassen Übersetzer, Texter und Teammitglieder mehrsprachige Inhalte in **Echtzeit** verwalten. Inhalte können lokal, remote oder beides gespeichert werden.
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
@@ -157,7 +159,7 @@ yarn add intlayer vue-intlayer @intlayer/vue-i18n
 bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
-> Sie können `vue-i18n` installiert lassen, der Kompatibilitätsadapter verwendet es als `devDependency` / `peerDependency` für TypeScript-Typen.
+> Lassen Sie `vue-i18n` installiert: Der Adapter führt es als Peer Dependency und nutzt dessen Typen (`devDependencies` genügt).
 
 </Step>
 <Step number={3} title="Intlayer konfigurieren">
@@ -194,7 +196,7 @@ export default config;
 </Step>
 <Step number={4} title="Das Intlayer-Plugin zu Ihrem Bundler hinzufügen">
 
-Kapseln Sie Ihre bestehende Bundler-Konfiguration mit dem Kompatibilitäts-Plugin. Dieses integriert das Kern-Intlayer-Plugin, verbindet die Inhaltsüberwachung und, entscheidend, **injiziert einen Modul-Alias**, sodass Ihre bestehenden Aufrufe für `import … from 'vue-i18n'` zur Build-Zeit nahtlos auf `@intlayer/vue-i18n` umgeleitet werden. Es sind keine Änderungen an den Quelldateien erforderlich.
+Umschließen Sie Ihre Bundler-Konfiguration mit dem Kompatibilitäts-Plugin. Es integriert das Kern-Plugin von Intlayer, überwacht Inhalte und **injiziert einen Modul-Alias**, der Ihre `import … from 'vue-i18n'`-Aufrufe zur Build-Zeit auf `@intlayer/vue-i18n` leitet. Keine Änderungen am Quellcode nötig.
 
 **Für Vite:**
 
@@ -208,24 +210,24 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()` kapselt das Plugin `intlayer()` von `vite-intlayer` und fügt automatisch den Alias `vue-i18n` hinzu. Wenn Sie das normale `intlayer()`-Plugin von `vite-intlayer` verwenden, werden die Wörterbücher zwar kompiliert, der Alias wird jedoch **nicht** hinzugefügt, dann müssten Sie Importe manuell in `@intlayer/vue-i18n` umbenennen (siehe Schritt 5).
+> `vueI18nVitePlugin()` umschließt das `intlayer()`-Plugin von `vite-intlayer` und fügt den Alias `vue-i18n` hinzu. Das einfache `intlayer()`-Plugin kompiliert Dictionaries, setzt den Alias aber **nicht**: Benennen Sie die Imports dann selbst um (Schritt 5).
 
 **Für Nuxt:**
 
-Wenn Sie `@nuxtjs/i18n` (Nuxt-Integration) verwenden, installieren Sie `nuxt-intlayer` und fügen Sie es zu Ihrer `nuxt.config.ts` hinzu:
+Wenn Sie `@nuxtjs/i18n` verwenden, ersetzen Sie es durch [`@intlayer/nuxtjs-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/nuxtjs-i18n.md), das `nuxt-intlayer` enthält:
 
 ```bash packageManager="npm"
-npm install nuxt-intlayer
+npm install @intlayer/nuxtjs-i18n
 ```
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  modules: ["nuxt-intlayer"],
-  // Sie können @nuxtjs/i18n aus Ihren Modulen sicher entfernen
+  modules: ["@intlayer/nuxtjs-i18n"],
+  // Ersetzt "@nuxtjs/i18n"
 });
 ```
 
-> **Sie benötigen `createI18n()` oder manuelles Provider-Bootstrapping nicht mehr.** Intlayer kompiliert alle Wörterbücher **zur Build-Zeit**, daher entfällt das Laden zur Laufzeit. Der aliasierte Provider übernimmt die Initialisierung für Sie.
+> **Keine Locale-Messages mehr zu laden.** Intlayer kompiliert alle Dictionaries zur **Build-Zeit**. Behalten Sie in einer Vue-App `createI18n()` und `app.use(i18n)`: Sie registrieren `$t`, `<i18n-t>` und `v-t`.
 
 </Step>
 
@@ -233,7 +235,7 @@ export default defineNuxtConfig({
 
 Das war's für die schnelle Migration. Ihre App läuft nun auf Intlayer, während alle Importe und `vue-i18n`-APIs intakt bleiben.
 
-> **Typisierte Übersetzungsschlüssel, automatisch.** Sobald Intlayer Ihre Wörterbücher kompiliert hat, ist `useI18n` typisiert gegen Ihre tatsächlichen Inhalte, wenn Sie eine `namespace`-Option übergeben. Die Schlüssel werden in Ihrer IDE autovervollständigt und ungültige Pfade führen zu TypeScript-Fehlern zur Build-Zeit, ohne zusätzliche Konfiguration.
+> **Typisierte Übersetzungsschlüssel, automatisch.** Sobald Ihre Dictionaries kompiliert sind, wird `useI18n` anhand Ihrer Inhalte typisiert, wenn Sie eine `namespace`-Option übergeben: Ihre IDE vervollständigt Schlüssel, und ungültige Pfade sind TypeScript-Fehler zur Build-Zeit. Keine Einrichtung nötig.
 >
 > ```ts
 > // 'about' ist ein registrierter Dictionary-Schlüssel
@@ -249,7 +251,7 @@ Die folgenden Schritte sind optional und können inkrementell durchgeführt werd
 <Steps>
 <Step number={5} title="Importe explizit umbenennen (Optional)" isOptional={true}>
 
-Die Intlayer-Plugins kümmern sich bereits um das Aliasing auf Bundler-Ebene. Wenn Sie die Abhängigkeit in Ihren Quelldateien explizit machen möchten, können Sie die Importe manuell umbenennen:
+`vueI18nVitePlugin()` setzt im Bundler bereits den Alias `vue-i18n` → `@intlayer/vue-i18n`. Um die Abhängigkeit im Quellcode explizit zu machen, benennen Sie die Imports um:
 
 | Vorher                                  | Nachher                                           |
 | --------------------------------------- | ------------------------------------------------- |
@@ -298,8 +300,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // default
-    // model: "gpt-5.6-terra",   // default
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -322,15 +324,15 @@ export default config;
 
 ## Was Sie nach der Migration löschen können
 
-Sobald die Kompatibilitätsadapter vorhanden sind, kann der folgende Standard-`vue-i18n`-Code gelöscht werden:
+Sobald der Kompatibilitätsadapter eingerichtet ist, können Sie folgenden `vue-i18n`-Boilerplate entfernen bzw. behalten:
 
-| Datei / Muster                             | Warum er nicht mehr benötigt wird                                                                                                                             |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aufrufe von `createI18n()`                 | Der Intlayer-Provider initialisiert alles automatisch; es gibt keinen Ladeschritt zur Laufzeit.                                                               |
-| Vue-Plugin-Registrierung (`app.use(i18n)`) | Das Intlayer-Plugin verarbeitet die Injection intern.                                                                                                         |
-| JSON-Sprachpakete (`locales/*.json`)       | JSON-Bundles werden nur benötigt, solange eine Inhaltsregel sie liest. Sobald Sie zu `.content.ts`-Dateien migriert sind, können Sie den JSON-Ordner löschen. |
+| Datei / Muster                             | Was zu tun ist                                                                                                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Option `messages` von `createI18n()`       | Entfernen: Dictionaries werden zur Build-Zeit kompiliert, `messages` ist nur ein Fallback. Den Aufruf `createI18n()` behalten.                                                   |
+| Vue-Plugin-Registrierung (`app.use(i18n)`) | Mit dem Adapter behalten: Sie registriert `$t`, `<i18n-t>` und `v-t`. Nach einer vollständigen Migration zu `useIntlayer` durch `app.use(intlayer)` aus `vue-intlayer` ersetzen. |
+| JSON-Sprachpakete (`locales/*.json`)       | JSON-Bundles werden nur benötigt, solange eine Inhaltsregel sie liest. Sobald Sie zu `.content.ts`-Dateien migriert sind, können Sie den JSON-Ordner löschen.                    |
 
-Wenn Sie bereit sind, weiterzugehen, **erkennt Intlayer automatisch alle `.content.ts`- und `.content.json`-Dateien überall in Ihrer Codebasis** (standardmäßig überall innerhalb von `./src`). Sie können eine Datei `my-component.content.ts` direkt neben Ihrer `MyComponent.vue` platzieren, und Intlayer wird sie zur Build-Zeit ohne zusätzliche Konfiguration erkennen, keine Importe, keine Registrierung, keine zentrale Index-Datei erforderlich. Dies macht die Kollokation von Übersetzungen mit Seiten und Komponenten völlig nahtlos.
+Darüber hinaus **findet Intlayer jede `.content.ts`- und `.content.json`-Datei** in Ihrer Codebase (überall im Projekt, außer in `node_modules` und Build-Ausgaben). Legen Sie `my-component.content.ts` neben `MyComponent.vue`, und sie wird zur Build-Zeit erfasst: ohne Konfiguration, Import, Registrierung oder zentralen Index.
 
 ## TypeScript einrichten
 

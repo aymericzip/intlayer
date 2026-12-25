@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "الترحيل من ngx-translate إلى Intlayer"
 description: "رحّل تطبيق Angular من ngx-translate إلى Intlayer خطوة بخطوة. تستمر أنبوب translate وتوجيه translate وTranslateService في العمل مع compat adapter ‏@intlayer/ngx-translate."
@@ -41,7 +41,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="سهولة الصيانة">
 
-المفاتيح **مُنمَّطة** وفق قواميسك: تفشل المفاتيح غير الصالحة أثناء البناء. يمكن وضع المحتوى بجوار المكوّنات التي تستخدمه.
+مع `useIntlayer`، تكون المفاتيح **مُنمَّطة** وفق قواميسك: يفشل المفتاح غير الصالح أثناء البناء. أما pipe وservice في وضع compat فيقبلان مفاتيح نصية عادية. يمكن وضع المحتوى بجوار المكوّنات التي تستخدمه.
 
 </Accordion>
 <Accordion header="وكيل الذكاء الاصطناعي">
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## استراتيجيات الترحيل
 
-1. **Compat adapter (موصى به للتطبيقات القائمة)**: ثبّت `@intlayer/ngx-translate`. يعرض نفس واجهة API الخاصة بـ `@ngx-translate/core` (`provideTranslateService` و`TranslateService` و`TranslatePipe` و`TranslateDirective` و`TranslateModule`) ويقدم الرسائل من قواميس Intlayer. تبقى قوالبك دون تغيير.
+1. **Compat adapter (موصى به للتطبيقات القائمة)**: ثبّت `@intlayer/ngx-translate`. يعرض نفس واجهة API الخاصة بـ `@ngx-translate/core` (`provideTranslateService` و`TranslateService` و`TranslatePipe` و`TranslateDirective`) ويقدم الرسائل من قواميس Intlayer. تبقى قوالبك دون تغيير.
 2. **الترحيل الكامل**: استبدل استدعاءات ngx-translate تدريجيًا بـ `useIntlayer` من `angular-intlayer` وملفات `.content.ts` بجوار مكوّناتك.
 
 ## جدول المحتويات
@@ -107,7 +107,7 @@ bunx intlayer init --interactive
 
 > لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
 
-يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان.
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> يُحلّ `'home.title' | translate` إلى الحقل `title` من القاموس `home`. إذا كنت تستخدم ملفًا واحدًا لكل locale ‏(`src/assets/i18n/en.json`) مع مفاتيح متداخلة، فاستخدم بدلًا من ذلك `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: يصبح كل مفتاح من المستوى الأعلى قاموسًا.
+> يُحلّ `'home.title' | translate` إلى الحقل `title` من القاموس `home`. إذا كنت تستخدم ملفًا واحدًا لكل locale ‏(`src/assets/i18n/en.json`) مع مفاتيح متداخلة، فاستخدم بدلًا من ذلك ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` و`splitKeys: true`: يصبح كل مفتاح من المستوى الأعلى قاموسًا.
 
 </Step>
 <Step number={4} title="إعداد إضافة ngx-translate">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> لم تعد الترجمات تمر عبر محمّل، لذا يمكن إزالة `TranslateHttpLoader` و`@ngx-translate/http-loader`.
+> يمكن إزالة `TranslateHttpLoader` و`@ngx-translate/http-loader`.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

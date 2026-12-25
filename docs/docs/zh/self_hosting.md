@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "使用 Docker 自托管 Intlayer"
 description: "在自己的基础设施上运行 Intlayer：桌面应用、一体化 Docker 容器或 Docker Compose 部署，无需云端账号。"
@@ -46,7 +46,9 @@ Intlayer 可以完全运行在您自己的基础设施上，无需 Intlayer Clou
 
 ## 安装与设置
 
-安装程序会询问您需要的安装模式，检查前提条件（提供安装 Docker 的选项），写入包含已生成密钥的环境变量文件，并拉取所需镜像。它不会自动启动任何容器：Docker 模式首先需要配置邮件服务，因此它最后会输出待执行的启动命令。重新运行它是完全安全的：现有的环境配置文件绝不会被覆盖，这也使其成为便捷的升级路径。
+安装程序会询问您需要的安装模式，检查前提条件（提供安装 Docker 的选项），写入包含已生成密钥的环境变量文件，并拉取所需镜像。
+
+它不会自动启动任何容器：Docker 模式首先需要配置邮件服务，因此它最后会输出待执行的启动命令。重新运行它是完全安全的：现有的环境配置文件绝不会被覆盖，这也使其成为便捷的升级路径。
 
 <Tabs group="mode">
 <Tab label="桌面应用" value="desktop">
@@ -108,16 +110,18 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| 服务        | 主机端口        | 用途                                                    |
-| ----------- | --------------- | ------------------------------------------------------- |
-| **app**     | `3000`          | 控制面板（Studio 界面）                                 |
-| **backend** | `3100`          | REST API（`/health` 健康检查接口）                      |
-| **mongo**   | 仅内部访问      | MongoDB 8 单节点副本集 `rs0`                            |
-| **redis**   | 仅内部访问      | 任务队列（BullMQ）与缓存                                |
-| **minio**   | `9001` (控制台) | 兼容 S3 的对象存储，用于头像和截图                      |
-| **mailpit** | `8025`          | 用于试用的邮件捕获工具，仅在 `MAIL_CATCHER=true` 时启用 |
+| 服务        | 主机端口        | 用途                                                                |
+| ----------- | --------------- | ------------------------------------------------------------------- |
+| **app**     | `3000`          | 控制面板（Studio 界面）                                             |
+| **backend** | `3100`          | REST API（`/health` 健康检查接口），同时在 `/s3/…` 提供已上传的文件 |
+| **mongo**   | 仅内部访问      | MongoDB 8 单节点副本集 `rs0`                                        |
+| **redis**   | 仅内部访问      | 任务队列（BullMQ）与缓存                                            |
+| **minio**   | `9001` (控制台) | 兼容 S3 的对象存储，用于头像、截图和资源文件                        |
+| **mailpit** | `8025`          | 用于试用的邮件捕获工具，仅在 `MAIL_CATCHER=true` 时启用             |
 
-启动顺序由 s6 依赖项严格保证（`mongod` → 副本集初始化，`minio` → 存储桶创建，然后是 `backend`，最后是 `app`），且长期运行的服务在退出时会自动重启，因此初次启动时能够自动恢复。浏览器从不直接访问 MinIO：头像、截图和资源文件均通过 API（`BACKEND_URL/s3/…`）加载。
+启动顺序由 s6 依赖项严格保证（`mongod` → 副本集初始化，`minio` → 存储桶创建，然后是 `backend`，最后是 `app`），且长期运行的服务在退出时会自动重启，因此初次启动时能够自动恢复。
+
+浏览器从不直接访问 MinIO：头像、截图和资源文件均通过 API（`BACKEND_URL/s3/…`）加载。
 
 ### 前提条件
 
@@ -219,7 +223,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-如需升级，只需重新运行安装程序（它会拉取最新镜像并保留原有的 `intlayer.env`），然后执行 `docker rm -f intlayer` 并再次运行启动命令。若要使用外部托管的 MongoDB 而非内置数据库，请在 `intlayer.env` 中设置 `MONGODB_URI`。
+如需升级，只需重新运行安装程序（它会拉取最新镜像并保留原有的 `intlayer.env`），然后执行 `docker rm -f intlayer` 并再次运行启动命令。
+
+若要使用外部托管的 MongoDB 而非内置数据库，请在 `intlayer.env` 中设置 `MONGODB_URI`。
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -228,7 +234,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -245,10 +251,12 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 | `backend`    | `intlayer/cms-backend`  | 包含 Chromium 运行在 `:3100` 的 API；等待 Mongo、Redis 和 MinIO 存储桶就绪 |
 | `mongo`      | `mongo:8`               | 单节点副本集 `rs0`，通过自身的健康检查脚本自动初始化                       |
 | `redis`      | `redis:8-alpine`        | 队列与缓存，采用 append-only 持久化策略                                    |
-| `minio`      | `quay.io/minio/minio`   | 运行在 `:9000` 的 S3 存储与运行在 `:9001` 的控制台                         |
+| `minio`      | `quay.io/minio/minio`   | 内部 S3 存储（文件由 backend 提供）；控制台位于 `:9001`                    |
 | `minio-init` | `quay.io/minio/mc`      | 单次运行任务：自动创建私有存储桶                                           |
 
-数据持久保存在 `intlayer_mongo-data`、`intlayer_redis-data` 和 `intlayer_minio-data` 卷中。服务之间的连接设置（`MONGODB_URI`、`REDIS_URL`、`S3_ENDPOINT` 以及服务端渲染所用的内部后端 URL）已在 compose 文件中固定，其优先级高于 `.env` 文件（`.env` 仅用于传递敏感密钥和可选集成配置）。
+数据持久保存在 `intlayer_mongo-data`、`intlayer_redis-data` 和 `intlayer_minio-data` 卷中。
+
+compose 文件固定了服务之间的连接配置（`MONGODB_URI`、`REDIS_URL`、`S3_ENDPOINT`），其优先级高于 `.env`。`.env` 保存密钥、公开 URL 和可选集成。
 
 ### 前提条件
 
@@ -320,7 +328,7 @@ cd intlayer && docker compose up -d
 
 ### 使用外部托管数据库
 
-从 compose 文件中删除要替换的服务（以及 `backend` 中对它的 `depends_on` 依赖项），然后覆盖对应的环境变量：
+从 compose 文件中删除要替换的服务（以及 `backend` 中对它的 `depends_on` 依赖项），然后覆盖对应的环境变量。若要替换 MinIO，还需删除 `minio-init`，它才是 `backend` 所依赖的条目：
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -335,7 +343,9 @@ services:
 
 ### 集群横向扩展
 
-`app` 和 `backend` 服务均为无状态设计（stateless）。在负载均衡器后，移除固定的主机端口映射，并配置反向代理直接按容器服务名称访问后，执行 `docker compose up -d --scale backend=3` 即可实现横向扩展。后台异步任务通过 Redis (BullMQ) 协调，多个后端副本可以安全地共享同一个任务队列。
+`app` 和 `backend` 服务均为无状态设计（stateless）。
+
+在负载均衡器后，移除固定的主机端口映射，并配置反向代理直接按容器服务名称访问后，执行 `docker compose up -d --scale backend=3` 即可实现横向扩展。后台异步任务通过 Redis (BullMQ) 协调，多个后端副本可以安全地共享同一个任务队列。
 
 ### 从源码编译构建
 
@@ -346,7 +356,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-如果没有检出仓库，可在 `.env` 中设置 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`，将构建上下文直接指向仓库本身。控制面板的 `VITE_*` 构建参数取自同一文件中的 `DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL`，[自定义域名](#自定义域名)正是通过这种方式生效的。
+如果没有检出仓库，可在 `.env` 中设置 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`，将构建上下文直接指向仓库本身。
+
+控制面板的 `VITE_*` 构建参数取自同一文件中的 `DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL`，[自定义域名](#自定义域名)正是通过这种方式生效的。
 
 ### 备份与升级
 
@@ -365,7 +377,9 @@ docker compose pull && docker compose up -d
 
 ### 安装程序高级选项
 
-如果不带 `--mode`（或 `INTLAYER_MODE`）运行，安装程序会弹出交互菜单：`desktop`、`docker`（多合一）或 `compose`。它还支持读取一系列环境变量。由于安装脚本是通过管道输入给 shell 执行的，请在 shell 运行命令前设置这些变量，而不是传给 `curl`：
+如果不带 `--mode`（或 `INTLAYER_MODE`）运行，安装程序会弹出交互菜单：`desktop`、`docker`（多合一）或 `compose`。
+
+它还支持读取一系列环境变量。由于安装脚本是通过管道输入给 shell 执行的，请在 shell 运行命令前设置这些变量，而不是传给 `curl`：
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -419,7 +433,9 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### 部署环境固定变量
 
-这些变量由镜像（多合一）或 compose 文件设置，仅在非标准拓扑下才需要覆盖。`DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL` 是例外：在 env 文件中设置后，它们在两种模式下都具有优先权（参见[自定义域名](#自定义域名)）。
+这些变量由镜像（多合一）或 compose 文件设置，仅在非标准拓扑下才需要覆盖。
+
+`DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL` 是例外：在 env 文件中设置后，它们在两种模式下都具有优先权（参见[自定义域名](#自定义域名)）。
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -434,11 +450,15 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-在 Compose 模式下，`app` 服务共享 `backend` 服务的网络（`network_mode: service:backend`）：服务端渲染（SSR）与浏览器一样通过 `localhost:3100` 访问 API。因此仪表盘端口由 `backend` 发布，并且每次重新创建 `backend` 时也必须重新创建 `app`（`docker compose up -d --force-recreate app`）。
+在 Compose 模式下，`app` 服务共享 `backend` 服务的网络（`network_mode: service:backend`）：服务端渲染（SSR）与浏览器一样通过 `localhost:3100` 访问 API。
+
+因此仪表盘端口由 `backend` 发布，并且每次重新创建 `backend` 时也必须重新创建 `app`（`docker compose up -d --force-recreate app`）。
 
 ### 自定义域名
 
-后端在运行时读取其公开 URL，但控制面板已将这些 URL **编译进代码**：官方发布的 `intlayer/cms-frontend` 和 `intlayer/cms-all` 镜像只能在 `http://localhost:3000` 上使用。因此，要在您自己的域名上提供 Intlayer 服务需要两样东西，在您回答域名问题时，安装程序会把两者都准备好：
+后端在运行时读取其公开 URL，但控制面板已将这些 URL **编译进代码**：官方发布的 `intlayer/cms-frontend` 和 `intlayer/cms-all` 镜像只能在 `http://localhost:3000` 上使用。
+
+因此，要在您自己的域名上提供 Intlayer 服务需要两样东西，在您回答域名问题时，安装程序会把两者都准备好：
 
 1. **env 文件中的三个变量**，由后端读取（Cookie、邮件链接、OAuth 回调、资源 URL），并由 `docker-compose.build.yml` 用作构建参数：
 
@@ -540,6 +560,8 @@ MP_UI_AUTH=admin:change-me
 ## 连接您的 Intlayer 项目
 
 当服务堆栈成功运行后，配置您的前端项目指向自建的后端 API 和控制面板，而非官方的 `intlayer.org` 云端服务。
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### 项目配置文件
 

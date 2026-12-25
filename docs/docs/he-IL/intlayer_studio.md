@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | תרגומים, מסדי נתונים וניתוח נתונים"
 description: "נהלו תרגומים ומסדי נתונים ועקבו אחר נתוני השימוש בפרויקטים שלכם ב־Intlayer Studio."
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## להתמצא ב-Studio
+
+| מדריך                                                                                              | מה הוא מכסה                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [ניווט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)        | איזה URL לפתוח לכל משימה                         |
+| [מפתחות גישה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | יצירה, רענון ומחיקה של client ID ו-client secret |
+| [חברים ותפקידים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | הזמנת הצוות, בחירת תפקידים, הגבלת גישה           |
+| [פרויקטים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)       | תצורה, סביבות, מאגר Git, הגדרות AI, מחיקה        |
+| [תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | מילונים, תרגומים, עורך ויזואלי, תגיות, תמונות    |
+| [ארגון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)      | תוכנית, חשבוניות, קרדיטים של AI,‏ SSO, מחיקה      |
+| [חשבון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | סיסמה, 2FA,‏ passkeys, מחיקת חשבון                |
+
+<StudioView page="overview" />
+
 ## הבנת מילונים מרוחקים
 
 Intlayer מבדיל בין מילונים 'מקומיים' (local) ל'מרוחקים' (remote).
@@ -60,7 +74,7 @@ Intlayer מבדיל בין מילונים 'מקומיים' (local) ל'מרוחק
 
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
-לעומת זאת, ה-Studio של Intlayer הוא כלי המאפשר לכם לנהל את התוכן שלכם בעורך ויזואלי עבור מילונים מרוחקים. ברגע שמתבצע שינוי, התוכן **אינו** משפיע על בסיס הקוד שלכם, והאתר יציג אוטומטית את התוכן שהשתנה.
+לעומת זאת, Intlayer Studio מנהל מילונים מרוחקים בעורך ויזואלי. השינויים **אינם** נוגעים בבסיס הקוד שלכם, וכאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) מופעל, האתר מציג אותם אוטומטית.
 
 ## אינטגרציה
 
@@ -180,7 +194,7 @@ const config: IntlayerConfig = {
      * במקרה שבו אתם מארחים את Intlayer Studio בעצמכם, תוכלו להגדיר את כתובת ה-URL של ה-Studio.
      *
      * כתובת ה-URL של ה-Studio של Intlayer.
-     * כברירת מחדל, מוגדר ל-https://intlayer.org
+     * כברירת מחדל, מוגדר ל-https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -200,6 +214,8 @@ export default config;
 ```
 
 > אם אין לכם client ID ו-client secret, תוכלו להשיגם על ידי יצירת לקוח חדש ב-[Intlayer Studio - פרויקטים](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > כדי לראות את כל הפרמטרים הזמינים, עיינו ב[תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
@@ -290,6 +306,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### עריכת המילון
 
 לאחר מכן תוכלו לצפות ולנהל את המילון שלכם ב-[Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## גישה תכנותית באמצעות ה-SDK של `@intlayer/api`
 
@@ -455,10 +473,10 @@ Live Content מאפשר לאפליקציה שלכם לשקף שינויי תוכ
 
 ## אירוח עצמי (Self-Hosting)
 
-Intlayer יכול לרוץ כולו על התשתית שלכם. פקודת שורה אחת מאתחלת את ה-stack המלא (לוח בקרה, API, מסד נתונים, אחסון אובייקטים ודוא"ל) בעזרת Docker Compose:
+Intlayer יכול לרוץ כולו על התשתית שלכם. הפקודה הזו מכינה את ה-stack של Docker Compose (לוח בקרה, API, מסד נתונים ואחסון אובייקטים), והדוא"ל נשלח דרך מפתח Resend שלכם או ממסר SMTP:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 למדריך ההגדרה המלא, פירוט משתני סביבה, הוראות שדרוג ונוהלי גיבוי ושחזור, עיינו ב[מדריך לאירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
@@ -470,10 +488,10 @@ curl -fsSL https://intlayer.org/install.sh | sh
 אם אתם נתקלים בבעיות כלשהן עם ה-Studio, בדקו את הנקודות הבאות:
 
 - האפליקציה פועלת.
-- הגדרות ה-[`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#auth-configuration) מוגדרות כהלכה בקובץ ההגדרות של Intlayer שלכם.
+- תצורת [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#auth-configuration) מוגדרת כראוי בקובץ התצורה של Intlayer.
   - שדות חובה:
-    - כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורה (`auth.applicationURL`).
-    - כתובת ה-URL של ה-Studio
+    - `auth.applicationURL` תואם לכתובת ה-URL של האפליקציה.
+    - כתובת ה-URL של Studio‏ (`studio.url`), אם אתם מארחים את Studio בעצמכם.
 - ודאו שתצורת הפרויקט הועלתה אל ה-Studio של Intlayer.
 - החבילה `@intlayer/editor` מותקנת באפליקציה שלכם ו-`editor.enabled` מוגדר ל-`true`.
 - העורך הוויזואלי משתמש ב-iframe כדי להציג את האתר שלכם. ודאו שמדיניות אבטחת התוכן (CSP) של האתר שלכם מאפשרת את כתובת ה-Studio תחת `frame-ancestors` ('https://studio.intlayer.org' כברירת מחדל). בדקו את קונסולת העורך עבור שגיאות כלשהן.
@@ -484,7 +502,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 <Question title="מה ההבדל בין ה-Studio של Intlayer לעורך הוויזואלי?">
 
-ה-[עורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) עורך מילונים מקומיים וכותב את השינוי בחזרה לבסיס הקוד שלכם, כך שהאפליקציה נבנית מחדש והשינוי עובר דרך תהליכי הסקירה וה-deployment הרגילים שלכם. ה-Studio עורך מילונים מרוחקים: השינוי אינו נוגע בבסיס הקוד שלכם והאתר הפועל קולט אותו ללא צורך ב-deployment. צוותים משתמשים לעיתים קרובות בשניהם, העורך עבור תוכן שבבעלות מפתחים וה-Studio עבור תוכן שצוות השיווק מעדכן בתדירות שבועית.
+[העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) עורך מילונים מקומיים וכותב את השינויים לבסיס הקוד: האפליקציה נבנית מחדש והשינוי עובר את ה-review וה-deployment הרגילים. Studio עורך מילונים מרוחקים: בסיס הקוד לא משתנה, וכאשר Live Content מופעל, האתר הרץ קולט את השינוי ללא deployment. צוותים משתמשים לעיתים קרובות בשניהם: העורך לתוכן שבבעלות המפתחים, ו-Studio לתוכן שהשיווק משנה מדי שבוע.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
@@ -557,7 +575,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="האם עורכי תוכן זקוקים למפתח כדי לפרסם שינוי?">
 
-לא. זו המטרה המרכזית של מילונים מרוחקים: עורך משנה את הטקסט ב-Studio והאתר משקף זאת, כאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחיל את העדכון בזמן ריצה במקום להמתין לבנייה מחדש.
+לא, זו המטרה של מילונים מרוחקים: עורך משנה את הטקסט ב-Studio, וכאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מופעל, האתר הרץ משקף אותו בלי להמתין ל-build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 

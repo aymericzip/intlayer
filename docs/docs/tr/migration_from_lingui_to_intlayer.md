@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui'den Intlayer'a geçiş"
 description: "Bir React uygulamasını adım adım Lingui'den Intlayer'a taşıyın. Lingui makrolarınız, useLingui ve <Trans> çağrılarınız @intlayer/lingui compat adapter'ı ile çalışmaya devam eder."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle boyutu">
 
-Lingui, her locale için uygulamanın tüm mesajlarını içeren derlenmiş bir katalog yükler. Intlayer içeriği sözlüklere böler ve yalnızca her sayfanın kullandığını gönderir; bu da **bundle ve sayfa boyutlarınızı %50'ye kadar azaltır**.
+Lingui, her locale için uygulamanın tüm mesajlarını içeren derlenmiş bir katalog yükler. Intlayer içeriği sözlüklere böler ve yalnızca her sayfanın kullandığını gönderir.
+
+Statik bir TanStack Start (React) build'inde bir sayfa `react-intlayer` ile **135,0 KB**, Lingui ile 181,6 KB gzip'li JavaScript indirir. İçerik sayfa ve locale bazında bölündüğünde Lingui sayfası daha hafiftir: 127,8 KB'a karşı 121,8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Intlayer sözlükleri **tamamen tiplidir** ve onları kullanan bileşenlerin yanında durabilir. Hatırlanacak `extract` / `compile` adımı yoktur: sözlükler bundler plugin'i tarafından build edilir.
+Intlayer sözlükleri **tamamen tiplidir** ve onları kullanan bileşenlerin yanında durabilir. Hatırlanacak bir `compile` adımı yoktur: sözlükleri bundler plugin'i build eder, `.content.ts` dosyaları `extract` da gerektirmez.
 
 </Accordion>
 <Accordion header="Yapay zeka ajanı">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> `@lingui/core`, `@lingui/react` ve makro plugin'inizi (`@lingui/babel-plugin-lingui-macro` veya `@lingui/swc-plugin`) kurulu tutun. Makrolar çalışmaya devam eder ve Lingui package'ları TypeScript tiplerini sağlar.
+> `@lingui/core`, `@lingui/react` (≥ 6.3) ve makro plugin'inizi (`@lingui/babel-plugin-lingui-macro` veya `@lingui/swc-plugin`) kurulu tutun. Makrolar çalışmaya devam eder ve Lingui package'ları TypeScript tiplerini sağlar.
 
 </Step>
 <Step number={3} title="Intlayer'ı yapılandırın">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Makro eklentisi `lingui.config.js` dosyasını okur ve o olmadan başarısız olur: `lingui extract` ve `lingui compile` artık gerekmese bile bu dosyayı tutun.
+> Makro eklentisi `lingui.config.js` dosyasını okur ve o olmadan başarısız olur: `lingui compile` artık gerekmese bile bu dosyayı tutun.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ Locale değiştirme hâlâ `i18n.activate(locale)` üzerinden yapılır ve her `
 <Steps>
 <Step number={5} title="Çalışma zamanında katalog yüklemeyi kaldırın" isOptional={true}>
 
-Mesajlar artık build sırasında derlenen Intlayer sözlüklerinden gelir. `i18n.load()` / `i18n.loadAndActivate()` çağrıları yalnızca fallback görevi görür ve geliştirme ortamında bir uyarı gösterir. Bunları `i18n.activate(locale)` ile değiştirin ve `lingui compile` adımını kaldırın. Yeni mesaj id'lerini toplamak için `lingui extract` komutunu koruyun.
+Mesajlar artık build sırasında derlenen Intlayer sözlüklerinden gelir. `i18n.load()` / `i18n.loadAndActivate()` çağrıları yalnızca fallback görevi görür; `i18n.load()` geliştirme ortamında bir uyarı gösterir. Bunları `i18n.activate(locale)` ile değiştirin ve `lingui compile` adımını kaldırın. Yeni mesaj id'lerini toplamak için `lingui extract` komutunu koruyun.
 
 </Step>
 <Step number={6} title="Import'ları açıkça yeniden adlandırma (isteğe bağlı)" isOptional={true}>

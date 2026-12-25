@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "ngx-translate から Intlayer への移行"
 description: "Angular アプリを ngx-translate から Intlayer へ段階的に移行します。compat adapter @intlayer/ngx-translate により、translate パイプ、translate ディレクティブ、TranslateService はそのまま動作します。"
@@ -41,7 +41,7 @@ ngx-translate は `TranslateHttpLoader` を通じてランタイムにロケー�
 </Accordion>
 <Accordion header="保守性">
 
-キーは辞書に対して **型付け** されており、無効なキーはビルド時にエラーになります。コンテンツは、それを使うコンポーネントの隣に配置できます。
+`useIntlayer` では、キーは辞書に対して **型付け** されており、無効なキーはビルド時にエラーになります。compat の pipe とサービスは通常の文字列キーを受け取ります。コンテンツは、それを使うコンポーネントの隣に配置できます。
 
 </Accordion>
 <Accordion header="AI エージェント">
@@ -65,7 +65,7 @@ Intlayer はセルフホスト可能な **[ビジュアルエディター](https
 
 ## 移行戦略
 
-1. **Compat adapter（既存アプリに推奨）**: `@intlayer/ngx-translate` をインストールします。`@ngx-translate/core` と同じ API（`provideTranslateService`、`TranslateService`、`TranslatePipe`、`TranslateDirective`、`TranslateModule`）を公開し、メッセージを Intlayer の辞書から提供します。テンプレートは変更不要です。
+1. **Compat adapter（既存アプリに推奨）**: `@intlayer/ngx-translate` をインストールします。`@ngx-translate/core` と同じ API（`provideTranslateService`、`TranslateService`、`TranslatePipe`、`TranslateDirective`）を公開し、メッセージを Intlayer の辞書から提供します。テンプレートは変更不要です。
 2. **完全移行**: ngx-translate の呼び出しを、`angular-intlayer` の `useIntlayer` とコンポーネントの隣に置いた `.content.ts` ファイルに少しずつ置き換えます。
 
 ## 目次
@@ -107,7 +107,7 @@ bunx intlayer init --interactive
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
-設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+設定済みの項目はスキップされるため、何度実行しても安全です。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/assets/i18n/en.json`）でネストしたキーを使っている場合は、代わりに `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` を使ってください。トップレベルの各キーが辞書になります。
+> `'home.title' | translate` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/assets/i18n/en.json`）でネストしたキーを使っている場合は、代わりに ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` と `splitKeys: true` を使ってください。トップレベルの各キーが辞書になります。
 
 </Step>
 <Step number={4} title="ngx-translate プラグインを設定する">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> 翻訳はローダーを経由しなくなったため、`TranslateHttpLoader` と `@ngx-translate/http-loader` は削除できます。
+> `TranslateHttpLoader` と `@ngx-translate/http-loader` は削除できます。
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

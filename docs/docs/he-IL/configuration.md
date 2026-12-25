@@ -981,8 +981,8 @@ content: [
 
 ספקים נתמכים:
 
-- **OpenAI** (ברירת מחדל)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (ברירת מחדל)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

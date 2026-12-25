@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: कंटेंट एक्सपोज़र और A/B टेस्ट"
 description: जानें कि @intlayer/analytics कैसे पेज/लोकेल व्यू और सामग्री के प्रदर्शन को ट्रैक करता है, और अपने Intlayer सामग्री पर A/B परीक्षण चलाने के लिए इसका उपयोग कैसे करें।
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | नोड स्तर (`useIntlayer` / इंटरप्रेटर प्लगइन्स) | कौन सी डिक्शनरी कुंजी (dictionary key) / कुंजी पथ वास्तव में हल (resolved) और प्रदर्शित किया गया था, और यदि एक प्रयोग का हिस्सा है, तो कौन सा **वेरिएंट**। |
 | `conversion`       | जहाँ भी आप `track()` कॉल करते हैं            | पूरा हुआ लक्ष्य (साइन-अप, क्लिक, खरीदारी…), जो हर चल रहे प्रयोग के arm में भी गिना जाता है।                                                            |
 
-घटनाएँ मेमोरी में एकत्रित की जाती हैं और **लगभग हर 20 सेकंड में एक एकल बैच अनुरोध** के रूप में भेजी जाती हैं, प्रत्येक कीस्ट्रोक या रेंडर पर कभी नहीं, इसलिए एनालिटिक्स कभी भी पहले रेंडर के समय को प्रभावित नहीं करता है या प्रति इंटरैक्शन एक अनुरोध नहीं जोड़ता है।
+घटनाएँ मेमोरी में एकत्रित की जाती हैं और **लगभग हर 20 सेकंड में एक एकल बैच अनुरोध** के रूप में भेजी जाती हैं, प्रत्येक कीस्ट्रोक या रेंडर पर कभी नहीं, इसलिए एनालिटिक्स कभी भी पहले रेंडर के समय को प्रभावित नहीं करता है या प्रति इंटरैक्शन एक अनुरोध नहीं जोड़ता है। अपवाद `track()` goal है: वह तुरंत भेजा जाता है।
 
 ## यह सामग्री पर A/B परीक्षण को कैसे सशक्त बनाता है
 
@@ -83,12 +83,12 @@ Intlayer **वह locale रिकॉर्ड करता है जो आप
 </Accordion>
 <Accordion header="प्राइवेसी">
 
-**कोई cookies नहीं**, जबकि Google Analytics दो साल तक चलने वाली `_ga` cookies सेट करता है। Session ID हर टैब के लिए अलग और rotating होता है; backend सिर्फ़ उसका SHA-256 hash स्टोर करता है, कभी IP एड्रेस नहीं, और विज़िटर्स की लोकेशन सिर्फ़ देश के स्तर पर दर्ज करता है। Google के साथ कुछ भी शेयर नहीं होता, और डेटा को अपने इंफ्रास्ट्रक्चर पर रखने के लिए आप backend को [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) कर सकते हैं। Flag rollouts और experiments एक ही anonymous cookie, `INTLAYER_VISITOR`, जोड़ते हैं, जो हर विज़िटर को उसी arm में रखती है।
+**कोई cookies नहीं**, जबकि Google Analytics दो साल तक चलने वाली `_ga` cookies सेट करता है। Session ID हर टैब के लिए अलग और rotating होता है; backend सिर्फ़ उसका SHA-256 hash स्टोर करता है, IP एड्रेस कभी नहीं। दैनिक आँकड़ों में सिर्फ़ देश रहता है, जबकि live view शहर और लगभग 1 km तक round किए गए coordinates भी एक घंटे तक रखता है। Google के साथ कुछ भी शेयर नहीं होता, और डेटा को अपने इंफ्रास्ट्रक्चर पर रखने के लिए आप backend को [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) कर सकते हैं। Flag rollouts और experiments एक ही anonymous cookie, `INTLAYER_VISITOR`, जोड़ते हैं, जो हर विज़िटर को उसी arm में रखती है।
 
 </Accordion>
 <Accordion header="Plug and play">
 
-न script टैग, न tag manager, न इवेंट कोड। `@intlayer/analytics` इंस्टॉल करें: आप जो Intlayer provider पहले से माउंट करते हैं, वही आपकी मौजूदा `editor` कॉन्फ़िगरेशन के साथ पेज व्यूज़, locale बदलाव और कंटेंट exposure रिकॉर्ड करता है।
+न script टैग, न tag manager, न इवेंट कोड। `@intlayer/analytics` इंस्टॉल करें: आप जो Intlayer provider पहले से माउंट करते हैं, वही आपकी मौजूदा `auth` और `studio` कॉन्फ़िगरेशन के साथ पेज व्यूज़, locale बदलाव और कंटेंट exposure रिकॉर्ड करता है।
 
 </Accordion>
 <Accordion header="लंबी अवधि का इतिहास">
@@ -105,7 +105,7 @@ Intlayer **वह locale रिकॉर्ड करता है जो आप
 
 ## इंस्टालेशन (Installation)
 
-`@intlayer/analytics` हर फ्रेमवर्क पैकेज (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …) की एक **वैकल्पिक निर्भरता (optional dependency)** है, इसलिए अधिकांश प्रोजेक्ट्स में यह पहले से मौजूद होती है। यदि आपका सेटअप वैकल्पिक निर्भरताओं को छोड़ देता है (`npm install --no-optional`, …), तो इसे स्पष्ट रूप से इंस्टॉल करें:
+`@intlayer/analytics` हर फ्रेमवर्क पैकेज (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …) की एक **वैकल्पिक निर्भरता (optional dependency)** है, इसलिए अधिकांश प्रोजेक्ट्स में यह पहले से मौजूद होती है। यदि आपका सेटअप वैकल्पिक निर्भरताओं को छोड़ देता है (`npm install --no-optional`, कुछ package managers के `NODE_ENV=production` installs, …), तो इसे स्पष्ट रूप से इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-एनालिटिक्स चालू करने के लिए पैकेज इंस्टॉल करना ही पर्याप्त है: `analytics.enabled` का डिफ़ॉल्ट `true` है, और जब पैकेज आपके प्रोजेक्ट में नहीं मिलता तो `@intlayer/config` इसे `false` कर देता है। यदि आप इसे स्थापित नहीं करते हैं, तो प्रत्येक एकीकरण बिंदु (integration point) एक नो-ऑप (no-op) के रूप में हल हो जाता है, नीचे [स्थापित न होने पर शून्य लागत](#स्थापित-न-होने-पर-शून्य-लागत) देखें।
+`auth.clientId` सेट होने पर पैकेज इंस्टॉल करते ही एनालिटिक्स चालू हो जाता है: `analytics.enabled` का डिफ़ॉल्ट `true` है, और जब पैकेज आपके प्रोजेक्ट में नहीं मिलता तो `@intlayer/config` इसे `false` कर देता है। यदि आप इसे स्थापित नहीं करते हैं, तो प्रत्येक एकीकरण बिंदु (integration point) एक नो-ऑप (no-op) के रूप में हल हो जाता है, नीचे [स्थापित न होने पर शून्य लागत](<#स्थापित-न-होने-पर-शून्य-लागत-(zero-cost-when-not-installed)>) देखें।
 
 ## कॉन्फ़िगरेशन (Configuration)
 
-शुरू करने के लिए एनालिटिक्स को किसी कॉन्फ़िगरेशन की आवश्यकता नहीं है: यह **डिफ़ॉल्ट रूप से सक्षम** है और अपने एंडपॉइंट तथा प्रोजेक्ट कुंजी के लिए **मौजूदा `editor` कॉन्फ़िगरेशन ब्लॉक का ही पुनः उपयोग करता है**।
+शुरू करने के लिए एनालिटिक्स को किसी कॉन्फ़िगरेशन की आवश्यकता नहीं है: यह **डिफ़ॉल्ट रूप से सक्षम** है और अपने एंडपॉइंट तथा प्रोजेक्ट कुंजी के लिए **मौजूदा `auth` और `studio` कॉन्फ़िगरेशन ब्लॉक का ही पुनः उपयोग करता है**।
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/analytics/events`)।
-- `auth.clientId`: प्रत्येक अंतर्ग्रहण घटना के लिए जिम्मेदार सार्वजनिक प्रोजेक्ट कुंजी। यह **सक्षम स्विच (enable switch)** के रूप में भी कार्य करता है: जब तक `clientId` कॉन्फ़िगर नहीं किया जाता है, तब तक एनालिटिक्स पूरी तरह से अक्षम (और ट्री-शेक (tree-shaken), नीचे देखें) रहता है।
+- `auth.clientId`: **सार्वजनिक** project key। जब SDK ingest token माँगता है तो यह project की पहचान करती है, और **enable switch** का काम करती है: `clientId` कॉन्फ़िगर होने तक एनालिटिक्स पूरी तरह बंद रहता है (और tree-shake हो जाता है, नीचे देखें)।
+- `auth.clientSecret`: **एनालिटिक्स इसे कभी उपयोग नहीं करता और यह कभी browser को नहीं भेजा जाता।** यह केवल server का credential है।
+
+Events भेजने के लिए access key को किसी विशेष अधिकार की ज़रूरत नहीं है। `analytics:read` अधिकार सिर्फ़ reports पढ़ने पर लागू होता है, जैसे MCP server से।
+
+अगर access key अस्वीकार हो जाए, तो SDK browser console में एक error लॉग करता है। या तो key मौजूद नहीं है (`auth.clientId` जाँचें), या page ऐसे origin से serve हो रहा है जो project के `auth.applicationURL` से मेल नहीं खाता।
 
 यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `studio.backendURL` साझा करता है।
 
@@ -180,7 +185,7 @@ export default config;
 
 - माउंट होने पर एनालिटिक्स क्लाइंट को इनिशियलाइज़ करता है,
 - प्रारंभिक लोड पर एक `page_view` रिकॉर्ड करता है,
-- हर लोकेल परिवर्तन पर एक `page_view` रिकॉर्ड करता है,
+- हर route या locale परिवर्तन पर एक `page_view` रिकॉर्ड करता है,
 - ~20 सेकंड का फ्लश लूप शुरू करता है और अनमाउंट/टैब बंद होने पर किसी भी शेष घटनाओं को फ्लश करता है (`navigator.sendBeacon` के माध्यम से, `fetch(..., { keepalive: true })` पर फ़ॉलबैक करते हुए)।
 
 एंट्री पॉइंट हर फ्रेमवर्क में अलग होता है, लेकिन हर मामले में यह वही जगह है जिसे आप पहले से ही Intlayer सेट करने के लिए उपयोग कर रहे हैं, इसलिए जोड़ने के लिए कुछ भी अतिरिक्त नहीं है:
@@ -242,12 +247,16 @@ export default config;
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // Locales के बीच navigate करते समय locale sync रखें
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ export default config;
 
 ### स्वचालित नोड-स्तर ट्रैकिंग (Automatic node-level tracking)
 
-हर बार जब `useIntlayer` प्रदर्शन के लिए सामग्री के एक टुकड़े को हल करता है, तो इंटरप्रेटर उस सटीक `dictionaryKey` + कुंजी पथ + लोकेल के लिए एक `content_exposure` घटना की रिपोर्ट करता है, फिर से, कोई कोड परिवर्तन आवश्यक नहीं है। फ्लश विंडो (लगभग 20 सेकंड) के भीतर एक ही नोड के दोहराए गए एक्सपोज़र को `count` के साथ एक ही घटना में मिला दिया जाता है (coalesced), इसलिए 50 बार फिर से रेंडर होने वाली सूची 50 घटनाएँ नहीं भेजती है।
+हर बार जब `useIntlayer` प्रदर्शन के लिए सामग्री के एक टुकड़े को हल करता है, तो इंटरप्रेटर उस सटीक `dictionaryKey` + कुंजी पथ + लोकेल के लिए एक `content_exposure` घटना की रिपोर्ट करता है, फिर से, कोई कोड परिवर्तन आवश्यक नहीं है। हर node प्रति page view एक बार गिना जाता है, इसलिए 50 बार re-render होने वाली सूची 50 नहीं, एक ही event भेजती है।
 
 ### लक्ष्य ट्रैक करना
 
-जहाँ विज़िटर किसी लक्ष्य तक पहुँचे, वहाँ `track()` कॉल करें: साइन-अप, call to action पर क्लिक, खरीदारी। `useTracker()` हर framework package से एक ही signature के साथ export होता है:
+जहाँ विज़िटर किसी लक्ष्य तक पहुँचे, वहाँ `track()` कॉल करें: साइन-अप, call to action पर क्लिक, खरीदारी। इन सभी framework packages में `useTracker()` का signature एक जैसा है:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ export default config;
 
 - **डिज़ाइन द्वारा अनाम (Anonymous by design)**: सत्र (sessions) एक घूर्णन आईडी (rotating id) द्वारा पहचाने जाते हैं; बैकएंड कभी भी केवल उस आईडी का **SHA-256 हैश** संग्रहीत करता है, कच्चा आईडी (raw id) कभी नहीं, और आईपी (IP) पता कभी नहीं।
 - **Experiments**: `INTLAYER_VISITOR` id केवल experiment के exposures और goals के साथ भेजा जाता है, ताकि हर विज़िटर एक ही बार गिना जाए।
-- **स्थान अनुमानित है (Location is coarse)**: केवल एक देश कोड, जिसे CDN जियोलोकेशन हेडर (`cf-ipcountry`, `x-vercel-ip-country`, ...) से प्राप्त किया जाता है, कोई IP पढ़ा या संग्रहीत नहीं किया जाता है।
+- **लोकेशन**: दैनिक आँकड़ों में सिर्फ़ country code रहता है। Live view शहर और लगभग 1 km तक round किए गए coordinates भी एक घंटे तक रखता है। दोनों CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …) से आते हैं। अगर headers में coordinates न हों, तो backend IP को एक local database में खोजता है और फिर उसे हटा देता है (self-hosting में `GEOIP_DISABLED=true` इसे बंद करता है)।
 - **URL खोज मापदंडों (search params) को बाहर करते हैं** डिफ़ॉल्ट रूप से, इसलिए क्वेरी स्ट्रिंग कभी भी कैप्चर नहीं की जाती हैं।
-- **सैंपलिंग (Sampling)**: `sampleRate` आपको उच्च-ट्रैफ़िक ऐप्स पर सामग्री-एक्सपोज़र घटनाओं का केवल एक अंश (fraction) रखने की अनुमति देता है।
-- **बैचिंग (Batched)**: लगभग हर 20 सेकंड में एक अनुरोध (`flushInterval`), या यदि बफ़र भर जाता है तो पहले (`maxBufferSize`), प्रति घटना कभी भी एक अनुरोध नहीं।
+- **सैंपलिंग (Sampling)**: `sampleRate` अधिक ट्रैफ़िक वाले apps पर sessions का सिर्फ़ एक हिस्सा रिकॉर्ड करता है। Goals और experiment exposures हमेशा रिकॉर्ड होते हैं।
+- **बैचिंग (Batched)**: लगभग हर 20 सेकंड में एक अनुरोध (`flushInterval`), या buffer में 500 events जमा होने पर पहले। केवल `track()` goal तुरंत भेजा जाता है।
 
 ### स्थापित न होने पर शून्य लागत (Zero-cost when not installed)
 
@@ -437,12 +446,14 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 
 एक बार जब आपका प्रोजेक्ट घटनाओं को एकत्र कर लेता है, तो [Intlayer Studio](https://studio.intlayer.org/analytics) में **Analytics** पृष्ठ (प्रोजेक्ट का चयन करने के बाद साइडबार में दिखाई देता है) दिखाता है:
 
-- **सक्रिय उपयोगकर्ता (Active users)**: चयनित रोलिंग विंडो (7 / 30 / 90 दिन) में विशिष्ट आगंतुक (distinct visitors)।
+- **सक्रिय उपयोगकर्ता (Active users)**: चुनी गई विंडो के विशिष्ट visitors, live view और पिछले एक घंटे से लेकर 3 साल तक। 30 दिन से लंबी विंडो पर्याप्त history होने पर दिखती हैं।
 - **आज के उपयोगकर्ता** और **पिछले 7 दिनों में उपयोगकर्ता**।
 - चयनित विंडो के दौरान **पेज व्यू (Page views)**।
 - दैनिक विशिष्ट आगंतुकों का **विकास ग्राफ (Evolution graph)**।
-- **लोकेल्स (Locales)** और **स्थान (Location)** ब्रेकडाउन टैब, जो आपके दर्शकों को लोकेल और देश के अनुसार रैंक करते हैं।
+- **लोकेल्स (Locales)**, **स्थान (Location)** और **पेज** ब्रेकडाउन टैब, जो आपके दर्शकों को locale, देश और page के अनुसार रैंक करते हैं।
 - **सिग्नल**: `track()` से भेजा गया हर लक्ष्य, प्रति दिन, और वे प्रयोग जिन्होंने उसे गिना।
+
+<StudioView page="analytics" />
 
 ## उपयोगी कड़ियाँ (Useful links)
 

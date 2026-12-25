@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Миграция с react-i18next на Intlayer"
 description: "Пошагово перенесите приложение React или Next.js с react-i18next на Intlayer, начав с адаптеров совместимости, чтобы ничего не сломать."
@@ -35,19 +35,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Размер бандла">
 
-Вместо того чтобы загружать огромные JSON-файлы на ваших страницах, загружайте только необходимый контент. Intlayer помогает **сократить размер бандла и страниц до 50%**.
+Загружайте только тот контент, который нужен странице, а не целые JSON-файлы. В статической сборке TanStack Start (React) библиотека `react-intlayer` весит **4,8 КиБ** в gzip против 20,0 КиБ у `react-i18next` ([бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/tanstack.md)).
+
+![Размер библиотеки в TanStack Start (React), gzip: 4,8 КиБ у react-intlayer, 3,7 у lingui, 13,0 у use-intl и 20,0 у react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
 
 </Accordion>
 <Accordion header="Поддерживаемость">
 
-Локализация контента на уровне компонентов и разделов делает крупные приложения **удобными для поддержки**. Вы можете дублировать или удалять целые директории с фичами без необходимости пересматривать всю базу контента. Кроме того, Intlayer **строго типизирован**, что гарантирует правильность вашего контента на уровне TypeScript.
+Контент с областью видимости **упрощает поддержку** больших приложений: дублируйте или удаляйте папку фичи, не пересматривая всю codebase контента. Intlayer к тому же **полностью типизирован**, что помогает сохранять контент точным.
 
-Intlayer также является **наиболее активно развивающимся** решением в экосистеме i18n, проблемы решаются быстро, регулярно добавляются адаптеры для новых фреймворков, а основное API постоянно дорабатывается на основе реальных отзывов разработчиков.
+У Intlayer также **самая активная разработка** в экосистеме i18n: быстрые исправления, регулярные новые адаптеры для фреймворков и core API, который дорабатывается по отзывам из продакшена.
 
 </Accordion>
 <Accordion header="ИИ Агенты">
 
-Колокация контента **сокращает контекст, необходимый для работы** Больших Языковых Моделей (LLM). Intlayer также предоставляет набор инструментов, таких как **CLI** для тестирования отсутствующих переводов, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)** и **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**, чтобы сделать процесс разработки (DX) еще более плавным для ИИ-агентов.
+Колокация контента **сокращает контекст**, нужный LLM. **CLI** для поиска пропущенных переводов, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)** и **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)** также улучшают опыт разработки с ИИ-агентами.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)
@@ -68,7 +70,7 @@ Intlayer также является **наиболее активно разв�
 </Accordion>
 <Accordion header="Масштабируемость для не-разработчиков">
 
-Будучи больше, чем просто решением i18n, Intlayer предоставляет **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** (self-hosted) и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять мультиязычным контентом в **реальном времени**, делая сотрудничество с переводчиками, копирайтерами и другими членами команды бесшовным. Контент может храниться как локально, так и/или удаленно.
+**[Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) на своём сервере** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)** позволяют переводчикам, копирайтерам и коллегам управлять многоязычным контентом в **реальном времени**. Контент можно хранить локально, удалённо или и так, и так.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
@@ -158,7 +160,7 @@ yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
-> Вы можете смело оставить установленными `react-i18next` и `i18next`, адаптер совместимости использует их как `devDependencies` / `peerDependencies` для типов TypeScript. Вам не нужно удалять какие-либо peer зависимости в `package.json`.
+> Оставьте `react-i18next` и `i18next` установленными: адаптеры указывают их как peer dependencies и используют их типы (достаточно `devDependencies`).
 
 </Step>
 <Step number={3} title="Настройка Intlayer">
@@ -241,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 На этом быстрая миграция завершена. Теперь ваше приложение работает на Intlayer, при этом все ваши импорты и API `react-i18next` остаются нетронутыми.
 
-> **Строгая типизация ключей перевода, автоматически.** Как только Intlayer скомпилирует словари, `useTranslation` и `getFixedT` будут типизированы на основе вашего реального контента. Ключи будут автодополняться в вашей IDE, а недействительные пути приведут к ошибкам TypeScript при компиляции, дополнительная настройка не требуется.
+> **Типизированные ключи переводов, автоматически.** После компиляции словарей `useTranslation` и `getFixedT` типизируются по вашему контенту: IDE автодополняет ключи, а неверные пути дают ошибки TypeScript при сборке. Настройка не нужна.
 >
 > ```tsx
 > // 'about', зарегистрированный ключ словаря → t() принимает только валидные пути
@@ -322,8 +324,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // по умолчанию
-    // model: "gpt-5.6-terra",   // по умолчанию
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -355,7 +357,7 @@ export default config;
 | `I18nextProvider` / `initReactI18next` | Плагин Intlayer самостоятельно обрабатывает инъекцию и загрузку.                                                                        |
 | JSON бандлы локалей (`locales/*.json`) | JSON-бандлы нужны только до тех пор, пока их читает правило контента. После перехода на файлы `.content.ts` папку с JSON можно удалить. |
 
-Когда вы будете готовы двигаться дальше, Intlayer **автоматически обнаружит все файлы `.content.ts` и `.content.json` в любом месте вашей кодовой базы** (по умолчанию, в любом месте внутри `./src`). Вы можете поместить файл `my-component.content.ts` прямо рядом с вашим кодом `MyComponent.tsx`, и Intlayer обнаружит его на этапе сборки без дополнительной настройки, не нужно никаких импортов, регистрации или центрального index-файла. Это делает совместное размещение переводов невероятно удобным.
+Кроме того, Intlayer **находит все файлы `.content.ts` и `.content.json`** в вашей codebase (везде в проекте, кроме `node_modules` и результатов сборки). Положите `my-component.content.ts` рядом с `MyComponent.tsx`, и он будет учтён при сборке: без настройки, импортов, регистрации и центрального индекса.
 
 ## Настройка TypeScript
 

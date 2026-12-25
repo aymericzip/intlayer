@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Node 级别 (`useIntlayer` / 解释器插件) | 实际解析并显示了哪个字典键 (dictionary key) / 键路径，并且，如果它是实验的一部分，具体是哪个**变体 (variant)**。 |
 | `conversion`       | 凡是调用 `track()` 的地方              | 达成的目标（注册、点击、购买……），同时计入每个运行中实验的分组。                                                 |
 
-事件收集在内存中，并作为**大约每 20 秒一次的单一批量请求**发送，而不是在每次击键或渲染时发送，因此分析功能永远不会影响首次渲染时间，也不会在每次交互时增加网络请求。
+事件收集在内存中，并作为**大约每 20 秒一次的单一批量请求**发送，而不是在每次击键或渲染时发送，因此分析功能永远不会影响首次渲染时间，也不会在每次交互时增加网络请求。例外是 `track()` 目标：它会立即发送。
 
 ## 它如何为内容的 A/B 测试提供支持
 
@@ -83,12 +83,12 @@ Intlayer 记录的是**你的应用实际提供的 locale**，而 Google Analyti
 </Accordion>
 <Accordion header="隐私">
 
-**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址，访客位置也只精确到国家。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。 flag 的 rollout 和实验只会添加一个匿名 cookie `INTLAYER_VISITOR`，用于让每位访客保持在同一分组。
+**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址。每日统计只保留国家，实时视图还会保留城市和精确到约 1 公里的坐标，为期一小时。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。 flag 的 rollout 和实验只会添加一个匿名 cookie `INTLAYER_VISITOR`，用于让每位访客保持在同一分组。
 
 </Accordion>
 <Accordion header="即插即用">
 
-无需 script 标签，无需 tag manager，无需事件代码。安装 `@intlayer/analytics` 后，你已经挂载的 Intlayer provider 会使用现有的 `editor` 配置，自动记录页面浏览、locale 切换和内容曝光。
+无需 script 标签，无需 tag manager，无需事件代码。安装 `@intlayer/analytics` 后，你已经挂载的 Intlayer provider 会使用现有的 `auth` 和 `studio` 配置，自动记录页面浏览、locale 切换和内容曝光。
 
 </Accordion>
 <Accordion header="长期历史数据">
@@ -105,7 +105,7 @@ Intlayer 记录的是**你的应用实际提供的 locale**，而 Google Analyti
 
 ## 安装
 
-`@intlayer/analytics` 是每个框架包（`react-intlayer`、`next-intlayer`、`vue-intlayer` 等）的**可选依赖（optional dependency）**，因此大多数项目已经安装了它。如果你的安装流程跳过可选依赖（例如 `npm install --no-optional`），请显式安装：
+`@intlayer/analytics` 是每个框架包（`react-intlayer`、`next-intlayer`、`vue-intlayer` 等）的**可选依赖（optional dependency）**，因此大多数项目已经安装了它。如果你的安装流程跳过可选依赖（例如 `npm install --no-optional`、某些包管理器的 `NODE_ENV=production` 安装），请显式安装：
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-只需安装该包即可启用分析功能：`analytics.enabled` 默认为 `true`，当在你的项目中找不到该包时，`@intlayer/config` 会将其解析为 `false`。如果您不安装它，每个集成点都将解析为空操作 (no-op)，请参阅下文的[未安装时零成本](#未安装时零成本)。
+只要设置了 `auth.clientId`，安装该包即可启用分析功能：`analytics.enabled` 默认为 `true`，当在你的项目中找不到该包时，`@intlayer/config` 会将其解析为 `false`。如果您不安装它，每个集成点都将解析为空操作 (no-op)，请参阅下文的[未安装时零成本](#未安装时零成本)。
 
 ## 配置
 
-分析功能无需任何配置即可启动：它**默认启用**，并**复用现有的 `editor` 配置块**作为其上报地址和项目密钥。
+分析功能无需任何配置即可启动：它**默认启用**，并**复用现有的 `auth` 和 `studio` 配置块**作为其上报地址和项目密钥。
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/analytics/events`)。
-- `auth.clientId`：归因于每个摄取事件的公共项目密钥。它也充当**启用开关**：在配置 `clientId` 之前，分析将保持完全禁用（并被摇树优化去除，见下文）。
+- `auth.clientId`：**公开的**项目密钥。当 SDK 请求 ingest token 时用它识别项目，它同时也是**启用开关**：在配置 `clientId` 之前，分析功能保持完全禁用（并通过 tree-shaking 移除，见下文）。
+- `auth.clientSecret`：**分析功能从不使用它，也绝不会发送到浏览器。** 它是仅限服务器端的凭据。
+
+发送事件不需要访问密钥具备任何特定权限。`analytics:read` 权限只用于读取报告，例如通过 MCP 服务器读取。
+
+如果访问密钥被拒绝，SDK 会在浏览器控制台记录一条错误。要么该密钥不存在（请检查 `auth.clientId`），要么页面所在的 origin 与项目的 `auth.applicationURL` 不匹配。
 
 如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `studio.backendURL`。
 
@@ -180,7 +185,7 @@ export default config;
 
 - 在挂载时初始化分析客户端，
 - 在初始加载时记录一个 `page_view`，
-- 在每次更改区域设置时记录一个 `page_view`，
+- 在每次路由或区域设置变化时记录一个 `page_view`，
 - 启动约 20 秒的刷新循环，并在卸载/关闭选项卡时刷新任何剩余事件（通过 `navigator.sendBeacon`，回退至 `fetch(..., { keepalive: true })`）。
 
 每个框架的接入点不同，但都是你搭建 Intlayer 时已经使用过的那个位置，因此无需额外添加任何代码：
@@ -242,12 +247,16 @@ export default config;
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // 在区域设置之间导航时保持 locale 同步
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ export default config;
 
 ### 自动 Node 级别跟踪
 
-每次 `useIntlayer` 解析用于显示的内容片段时，解释器都会为该确切的 `dictionaryKey` + 键路径 + 区域设置报告一个 `content_exposure` 事件，同样，无需更改代码。在刷新窗口内同一节点的重复曝光会合并为一个带有 `count`（计数）的事件，因此重新渲染 50 次的列表不会发送 50 个事件。
+每次 `useIntlayer` 解析用于显示的内容片段时，解释器都会为该确切的 `dictionaryKey` + 键路径 + 区域设置报告一个 `content_exposure` 事件，同样，无需更改代码。每个节点在每次页面浏览中只计一次，因此重新渲染 50 次的列表只发送 1 个事件，而不是 50 个。
 
 ### 追踪目标
 
-在访客达成目标的地方调用 `track()`：注册、点击 call to action、购买。每个框架包都导出 `useTracker()`，签名相同：
+在访客达成目标的地方调用 `track()`：注册、点击 call to action、购买。`useTracker()` 在以下每个框架包中签名相同：
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ export default config;
 
 - **设计上匿名**：会话由轮换 ID 标识；后端永远只存储该 ID 的 **SHA-256 哈希值**，从不存储原始 ID，从不存储 IP 地址。
 - **实验**：`INTLAYER_VISITOR` id 只会随实验的曝光和目标一起发送，因此每位访客只计数一次。
-- **位置是粗略的**：只有一个国家/地区代码，该代码从 CDN 地理位置标头（`cf-ipcountry`、`x-vercel-ip-country` 等）派生，不会读取或存储 IP。
+- **位置**：每日统计只保留国家/地区代码。实时视图还会保留城市和精确到约 1 公里的坐标，为期一小时。两者都来自 CDN 地理位置标头 (`cf-ipcountry`, `x-vercel-ip-country`, …)。如果标头中没有坐标，后端会在本地数据库中查询该 IP，然后将其丢弃（自托管时可用 `GEOIP_DISABLED=true` 关闭）。
 - **默认情况下 URL 排除搜索参数**，因此永远不会捕获查询字符串。
-- **采样**：`sampleRate` 允许您在高流量应用程序中仅保留一小部分内容曝光事件。
-- **批处理**：大约每 20 秒发送一个请求 (`flushInterval`)，或者如果缓冲区满了则提前发送 (`maxBufferSize`)，永远不会每个事件发送一个请求。
+- **采样**：`sampleRate` 在高流量应用中只记录一部分会话。目标和实验曝光始终会记录。
+- **批处理**：大约每 20 秒发送一个请求 (`flushInterval`)，缓冲区积累到 500 个事件时会提前发送。只有 `track()` 目标会立即发送。
 
 ### 未安装时零成本
 
@@ -437,12 +446,14 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 
 一旦您的项目收集了事件，[Intlayer Studio](https://studio.intlayer.org/analytics) 中的 **Analytics（分析）** 页面（选择项目后在侧边栏中可见）会显示：
 
-- **活跃用户**：选定滚动窗口（7 / 30 / 90 天）内的独立访客。
+- **活跃用户**：所选时间窗口内的独立访客，从实时视图和最近一小时到 3 年。超过 30 天的窗口在历史数据足够后出现。
 - **今日用户** 和 **过去 7 天的用户**。
 - 选定窗口内的 **页面浏览量**。
 - 每日独立访客的 **演变图**。
-- **区域设置 (Locales)** 和 **位置 (Location)** 细分选项卡，按区域设置和国家/地区对您的受众进行排名。
+- **区域设置 (Locales)**、**位置 (Location)** 和**页面**细分选项卡，按区域设置、国家/地区和页面对受众进行排名。
 - **信号**：通过 `track()` 发送的每个目标的每日数量，以及计入它的实验。
+
+<StudioView page="analytics" />
 
 ## 有用的链接
 

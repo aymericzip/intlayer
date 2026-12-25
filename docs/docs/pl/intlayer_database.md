@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: wielojęzyczne tabele tłumaczone przez AI"
 description: "Przechowuj produkty, artykuły i treści użytkowników w tabelach z typami zdefiniowanymi w Zod. Auto Fill tłumaczy pola wielojęzyczne, a użytkownicy mogą edytować własne rekordy w przeglądarce lub aplikacji React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database przechowuje dane aplikacji (produkty, artykuły, strony restauracji) w tabelach z określonymi typami. Pola wielojęzyczne tłumaczy [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/autoFill.md). Zdefiniuj tabele za pomocą Zod w pliku `intlayer.config.ts`, odczytuj i zapisuj dane przez klienta `@intlayer/db` i edytuj je w [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
-> Intlayer Database jest dostępna w wersji wstępnej. Pakiet `@intlayer/db` nie trafił jeszcze do npm, a jego API może się zmienić.
+> Intlayer Database jest dostępna w wersji wstępnej. Pakiet `@intlayer/db` opublikowano tylko jako wersję canary 10.0.0, a jego API może się zmienić.
 
 ## Spis treści
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Dlaczego warto korzystać z Intlayer Database?
 
@@ -55,7 +57,7 @@ Zapisz rekord w jednym języku. Po kilku sekundach Auto Fill przetłumaczy pola 
 - Sprzedawca pisze opis produktu po francusku, a klienci czytają go po angielsku, hiszpańsku lub niemiecku.
 - Na forum takim jak Reddit każdy wpis i komentarz wyświetla się w języku odwiedzającego.
 - Redaktorzy piszą artykuły i strony docelowe w jednym języku, a publikują je we wszystkich wersjach językowych.
-- Użytkownicy tworzą profile, strony restauracji, ogłoszenia najmu i oferty pracy w witrynie lub aplikacji React Native (zobacz [Rekordy użytkowników](#rekordy-użytkownikow)).
+- Użytkownicy tworzą profile, strony restauracji, ogłoszenia najmu i oferty pracy w witrynie lub aplikacji React Native (zobacz [Rekordy użytkowników](#rekordy-uzytkownikow)).
 
 </Accordion>
 </AccordionGroup>
@@ -190,7 +192,7 @@ Zaimportuj ten plik na serwerze, w przeglądarce i w React Native. Typ `db.<tabl
 - Nazwa tabeli jest jej kluczem w `schemas`. Zaczyna się literą, po której mogą wystąpić maksymalnie 63 kolejne znaki (litery, cyfry lub `_`).
 - Głównym elementem schematu tabeli jest `z.object`. Nazwy pól nie mogą zaczynać się od `_` ani zawierać `.` lub `$`.
 - Obsługiwane typy to `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, zagnieżdżony `object`, `optional`, `nullable`, `default`, a także `id()` i `translatable()`.
-- Tylko klient sprawdza `refine` i `transform`. Backend pomija te operacje.
+- Backend nie sprawdza `refine` ani `transform`. Robi to tylko klient serwerowy utworzony przez `createDB({ schemas })`.
 - Dodaj `.describe('…')` do schematu lub pola, aby przekazać AI kontekst tłumaczenia.
 
 Opcje tabeli w `database.tables`
@@ -199,8 +201,8 @@ Opcje tabeli w `database.tables`
 | ------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `indexes`    | brak      | `['price']` lub `{ fields: ['slug'], unique: true }`. Unikalny indeks na polu do tłumaczenia obowiązuje osobno dla każdej wersji językowej.                                 |
 | `autoFill`   | `false`   | Tłumaczy pola wielojęzyczne po każdym zapisie. Przyjmuje `{ locales, mode, overwriteManual }`, gdzie `mode` ma wartość `'complete'` lub `'review'`.                         |
-| `publicRead` | `false`   | Wartość `true` pozwala odczytywać tabelę z przeglądarki. Opcja `{ where, fields }` ogranicza widoczne rekordy i pola. Zobacz [Rekordy użytkowników](#rekordy-użytkownikow). |
-| `owner`      | brak      | Pozwala użytkownikom edytować własne rekordy w przeglądarce. Zobacz [Rekordy użytkowników](#rekordy-użytkownikow).                                                          |
+| `publicRead` | `false`   | Wartość `true` pozwala odczytywać tabelę z przeglądarki. Opcja `{ where, fields }` ogranicza widoczne rekordy i pola. Zobacz [Rekordy użytkowników](#rekordy-uzytkownikow). |
+| `owner`      | brak      | Pozwala użytkownikom edytować własne rekordy w przeglądarce. Zobacz [Rekordy użytkowników](#rekordy-uzytkownikow).                                                          |
 | `relations`  | brak      | Nazwane relacje, które można wczytać przez `include`. Zobacz [Relacje](#relacje).                                                                                           |
 | `variants`   | `false`   | Umożliwia tworzenie wariantów rekordów. Zobacz [Warianty rekordów](#warianty-rekordow).                                                                                     |
 
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` udostępnia wszędzie to samo API. Dostępne operacje zależą od środowiska wykonania.
 
-|                               | Serwer (Node, Bun, edge, komponenty serwerowe) | Przeglądarka i React Native                                        |
-| ----------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| Odczyt                        | Wszystkie tabele                               | Tabele z `publicRead` oraz własne rekordy zalogowanego użytkownika |
-| Zapis                         | Wszystkie tabele                               | Własne rekordy zalogowanego użytkownika w tabelach z `owner`       |
-| Warianty, `query`, `mutation` | Tak                                            | Nie, zwracają błąd `SERVER_ONLY`                                   |
+|                      | Serwer (Node, Bun, edge, komponenty serwerowe) | Przeglądarka i React Native                                        |
+| -------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
+| Odczyt               | Wszystkie tabele                               | Tabele z `publicRead` oraz własne rekordy zalogowanego użytkownika |
+| Zapis                | Wszystkie tabele                               | Własne rekordy zalogowanego użytkownika w tabelach z `owner`       |
+| Metody wariantów     | Tak                                            | Nie, zwracają błąd `SERVER_ONLY`                                   |
+| `functions.<name>()` | Uruchamia funkcję obsługi                      | Wywołuje Twój endpoint                                             |
 
 Pozostałe operacje zapisu z przeglądarki kończą się błędem `SERVER_ONLY` jeszcze przed wysłaniem żądania. Podczas renderowania po stronie serwera odczytaj prywatne tabele w loaderze, komponencie serwerowym lub trasie API i przekaż dane jako propsy.
 
@@ -305,8 +308,8 @@ Opcje `createDB`
 | Opcja                      | Działanie                                                                                            |
 | -------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `variant`                  | Domyślny wariant dla każdego odczytu (zobacz [Warianty rekordów](#warianty-rekordow))                |
-| `schemas`                  | Schematy Zod do wstępnej lokalnej walidacji zapisu, w tym `refine` i `transform`                     |
-| `auth`                     | Zalogowany użytkownik z `createEndUserAuth()` (zobacz [Rekordy użytkowników](#rekordy-użytkownikow)) |
+| `schemas`                  | Schematy Zod: zapisy na serwerze są najpierw walidowane lokalnie, w tym `refine` i `transform`       |
+| `auth`                     | Zalogowany użytkownik z `createEndUserAuth()` (zobacz [Rekordy użytkowników](#rekordy-uzytkownikow)) |
 | `backendURL`               | URL backendu, domyślnie `studio.backendURL`                                                          |
 | `clientId`, `clientSecret` | Klucz dostępu, domyślnie `auth.clientId` i `INTLAYER_CLIENT_SECRET`                                  |
 
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Każda operacja na cudzym rekordzie zwraca `RECORD_NOT_FOUND`.
 - Próba zapisu pola spoza `writableFields` kończy się błędem `PERMISSION_DENIED`.
 - Przy odczycie publicznym w `where` i `orderBy` można używać wyłącznie pól publicznych.
-- W razie awarii dostawcy uwierzytelniania wystawione tokeny działają do chwili wygaśnięcia.
+- W razie awarii dostawcy uwierzytelniania wystawione tokeny działają do chwili wygaśnięcia, najdłużej przez 24 godziny.
 
 ## Pola wielojęzyczne i Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Wariant przechowuje tylko pola, które nadpisuje. Pozostałe pochodzą z rekordu bazowego.
 - Jeśli żądany wariant nie istnieje, zwracany jest rekord bazowy.
-- `variant` przyjmuje też obiekt (`{ tenant: 'school1' }`) lub listę preferencji (`['black_friday', 'short_title']`).
+- `variant` przyjmuje też obiekt (`{ tenant: 'school1' }`) lub listę preferencji (`['black_friday', 'short_title']`). Aby zapisywać warianty obiektowe, ustaw `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` ustawia domyślny wariant dla każdego odczytu.
 
 Aby zakończyć test, zachowaj zwycięski wariant za pomocą `promoteVariant(postId, 'short_title')` lub usuń go za pomocą `deleteVariant`.
 
 ## Funkcje query i mutation
 
-`query` i `mutation` opakowują logikę serwera w funkcje, których argumenty sprawdza Zod.
+`query` i `mutation` opakowują logikę serwera w funkcje, których argumenty sprawdza Zod. Zadeklaruj je w jednym module i wskaż go w konfiguracji:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- Funkcja obsługi otrzymuje `{ db, locale, request }`. Aby sprawdzić własną sesję, przekaż `request` w opcjach wywołania.
-- Funkcja obsługi `query` otrzymuje klienta bez możliwości zapisu.
-- Do zapisów atomowych używaj `db.batch`.
-- Importuj te pliki wyłącznie w kodzie serwera. W przeglądarce zdefiniowanie `query` lub `mutation` powoduje błąd `SERVER_ONLY` od razu przy wczytaniu pliku. Dzięki temu od razu zauważysz, jeśli funkcja obsługi trafi do kodu klienta.
+Wywołujesz je wszędzie tak samo: w komponentach serwerowych, trasach API, komponentach klienckich i React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- Na serwerze funkcja obsługi działa w tym samym procesie. W przeglądarce i React Native wywołanie to żądanie `POST` do Twojej aplikacji: funkcje obsługi, ich schematy Zod i importy nigdy nie trafiają do pakietu klienta.
+- `intlayer build` generuje typy `functions` na podstawie Twojego modułu.
+- Funkcja obsługi otrzymuje `{ db, locale, request }`. Na serwerze przekaż `request` w opcjach wywołania, aby sprawdzić własną sesję.
+- Funkcja obsługi `query` otrzymuje klienta bez możliwości zapisu. Do zapisów atomowych używaj `db.batch`.
+
+Obsłuż wywołania z przeglądarki jednym endpointem:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Te funkcje może wywołać każdy, więc sprawdzaj sesję w funkcji obsługi.
+- W React Native nie ma originu strony. Ustaw endpoint raz: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- Na serwerze wywołanie zwraca wartość funkcji obsługi bez zmian. Z przeglądarki wartość przechodzi przez JSON: `Date` dociera jako ciąg znaków.
+- Import samego `src/db/functions.ts` w kodzie klienta kończy się błędem `SERVER_ONLY`, więc funkcja obsługi nie trafi do klienta niezauważenie.
 
 ## Zmiany schematu i migracje
 
@@ -604,7 +639,7 @@ Limit zależy od planu i jest wspólny dla wszystkich projektów i środowisk or
 </Question>
 <Question title="Czy Intlayer loguje moich użytkowników?">
 
-Nie. Użytkowników loguje Twój dostawca uwierzytelniania, a Intlayer weryfikuje wystawione przez niego tokeny. Zobacz [Rekordy użytkowników](#rekordy-użytkownikow).
+Nie. Użytkowników loguje Twój dostawca uwierzytelniania, a Intlayer weryfikuje wystawione przez niego tokeny. Zobacz [Rekordy użytkowników](#rekordy-uzytkownikow).
 
 </Question>
 <Question title="Czy kilku użytkowników może edytować ten sam rekord?">
@@ -614,7 +649,7 @@ W przeglądarce nie, ponieważ rekord ma jednego właściciela. Aby obsłużyć 
 </Question>
 <Question title="Jak sprawdzać treści użytkowników przed publikacją?">
 
-Pomiń pole `status` w `writableFields` i filtruj `publicRead` na podstawie tego pola, jak w [przykładzie z restauracjami](#rekordy-użytkownikow). Nowe rekordy są niewidoczne dla odwiedzających, dopóki serwer nie ustawi `status: 'published'`.
+Pomiń pole `status` w `writableFields` i filtruj `publicRead` na podstawie tego pola, jak w [przykładzie z restauracjami](#rekordy-uzytkownikow). Nowe rekordy są niewidoczne dla odwiedzających, dopóki serwer nie ustawi `status: 'published'`.
 
 </Question>
 <Question title="Czy mogę filtrować po polach powiązanej tabeli?">

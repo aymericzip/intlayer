@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl : adaptateur de compatibilité pour next-intl"
 description: "Conservez votre code next-intl et servez-le avec Intlayer : installez @intlayer/next-intl, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## Ce qu'il fait sous le capot
 
-Le wrapper bundler remplace les traductions, mais **laisse les fonctionnalités de `next-intl/navigation` intactes** (par exemple `Link`, `redirect`, `usePathname`).
+Le wrapper bundler redirige `next-intl`, `/server`, `/routing`, `/navigation` et `/middleware` vers `@intlayer/next-intl` : `Link`, `redirect` et `usePathname` viennent donc aussi de l'adaptateur.
 
 Sous le capot :
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer'da Markdown içeriği"
 description: "Çevrilmiş Markdown'ı Intlayer'da md() veya .content.md dosyalarıyla tanımlayın ve her framework'te kendi bileşenlerinizle render edin."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / Zengin Metin İçeriği
 
-Intlayer, Markdown sözdizimi kullanılarak tanımlanan zengin metin içeriğini destekler. Bu, bloglar, makaleler ve daha fazlası gibi zengin biçimlendirilmiş içerikleri kolayca yazmanıza ve sürdürmenize olanak tanır.
+Intlayer, bloglar ve makaleler gibi içerikler için Markdown ile yazılan zengin metni destekler.
 
 ## Markdown İçeriğini Bildirme
 
-Markdown içeriğini `md` işlevini kullanarak veya basitçe bir dize olarak (Markdown sözdizimi içeriyorsa) bildirebilirsiniz.
+Markdown'ı `md` işleviyle, bir `.content.md` dosyasında veya `contentAutoTransformation` etkinse Markdown sözdizimi içeren düz bir string olarak bildirin.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Markdown içeriğini `md` işlevini kullanarak veya basitçe bir dize olarak (Ma
     İşte bir markdown içerik örneği
     ```
 
-    `locale` ön madde alanı, içeriğin yerel ayarını tanımlayan alandır. İsteğe bağlıdır. Sağlanmazsa, Intlayer varsayılan yerel ayarı kullanacaktır; bu, belirli bir yerel ayar için çeviri mevcut değilse aynı zamanda geri dönüş yerel ayarı olarak da kullanılır.
+    İsteğe bağlı `locale` ön madde alanı içeriğin yerel ayarını belirler. Belirtilmezse varsayılan yerel ayar kullanılır; bu, çevirisi olmayan yerel ayarlar için de geri dönüş ayarıdır.
 
     Dosya yapısı örneği:
 
@@ -268,6 +268,7 @@ Markdown oluşturma **MDX**'i destekler, Markdown'ınızın içinde doğrudan ad
     `intlayerMarkdown` eklentisi aracılığıyla global olarak yapılandırın (MDX özel bileşenlerini destekler):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     }
     ```
 
+    > Servis, `providers` içinde `createIntlayerMarkdownProvider()` gerektirir. Bu olmadan string aynen döndürülür, AST ise boş string olarak işlenir.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### `useMarkdownRenderer()` Hook
@@ -863,7 +866,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
 
 ## `MarkdownProvider` ile Global Yapılandırma
 
-`MarkdownProvider` (veya çerçeve eşdeğeri), tüm uygulamanız için Markdown oluşturma işlem hattını yapılandırır. Bu hem otomatik `useIntlayer` oluşturma işlemleri hem de yardımcı araçlar için geçerlidir. Burada ayarlanan seçenekler varsayılanlardır, `.use()` bunları düğüm düzeyinde geçersiz kılar.
+`MarkdownProvider` (veya çerçevedeki eşdeğeri), hem `useIntlayer` hem de yardımcı araçlar için tüm uygulamanın varsayılan işleme seçeneklerini belirler. `.use()` bunları düğüm bazında geçersiz kılar.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     );
     ```
 
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
+    > Bundle boyutunu azaltmak için Markdown oluşturucunuzu dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     );
     ```
 
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
+    > Bundle boyutunu azaltmak için Markdown oluşturucunuzu dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     app.mount("#app");
     ```
 
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
+    > Bundle boyutunu azaltmak için Markdown oluşturucunuzu dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     </MarkdownProvider>
     ```
 
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
+    > Bundle boyutunu azaltmak için Markdown oluşturucunuzu dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     );
     ```
 
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
+    > Bundle boyutunu azaltmak için Markdown oluşturucunuzu dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
     );
     ```
 
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
+    > Bundle boyutunu azaltmak için Markdown oluşturucunuzu dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
 
 ## Suspense
 
-Intlayer Markdown oluşturucu dinamik olarak yüklenir. Optimize edilmiş olmasına rağmen, temel ayrıştırıcı parçası yaklaşık 55 kb'dir. Bunu senkron olarak yüklemek, ilk sayfa oluşturulmasını geciktirir ve First Contentful Paint'i (FCP) bozar.
+Markdown oluşturucu dinamik olarak yüklenir: ayrıştırıcı parçası yaklaşık 55 kb'dir ve senkron yüklemek ilk oluşturmayı geciktirip First Contentful Paint'i (FCP) kötüleştirirdi.
 
-UI engellemesini önlemek için, Intlayer React'in Suspense API'si ile entegre olur. Arka planda ayrıştırıcıyı getirir ve indirme sırasında bir Promise fırlatır.
+Intlayer, React'in Suspense API'sini kullanır: ayrıştırıcıyı arka planda getirir ve indirme sürerken bir Promise fırlatır.
 
-Intlayer Markdown'ı oluşturan herhangi bir bileşeni bir `<Suspense>` sınırına sarın. Bu, parça indirilirken yerelleştirilmiş bir geri dönüş durumunu göstererek DOM'nizin geri kalanının anında oluşturulmasına izin verir.
+Intlayer Markdown'ı oluşturan bileşenleri bir `<Suspense>` sınırına sarın. Parça indirilirken fallback gösterilir ve DOM'un geri kalanı hemen oluşturulur.
 
-Uyarı: Bir `<Suspense>` sınırı sağlamazsanız, React 55 kb'lik parça tam olarak yüklenene kadar kök seviyesinde askıya alınır veya tüm bileşen ağacının oluşturulmasını engeller.
+Uyarı: `<Suspense>` sınırı olmazsa React kök seviyesinde askıya alınır ve 55 kb'lik parça yüklenene kadar tüm bileşen ağacını engeller.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## Sunucu Tarafı İşleme (SSR) ve Hidrasyon
 
-Remark / rehype gibi diğer Markdown ayrıştırıcılarıyla karşılaştırıldığında, Intlayer Markdown bağımlılık içermez ve hem istemci hem de sunucu tarafında çalışır.
+Remark / rehype gibi ayrıştırıcıların aksine Intlayer Markdown'ın bağımlılığı yoktur ve hem istemcide hem sunucuda çalışır.
 
-Ancak Intlayer, Sunucu Tarafı İşleme (SSR) çerçeveleri (Next.js App Router, React Router, Nuxt, SvelteKit vb. gibi) için ayrıştırmayı optimize etmiştir.
+Ayrıca Sunucu Tarafı İşleme (SSR) çerçeveleri (Next.js App Router, React Router, Nuxt, SvelteKit vb.) için ayrıştırmayı optimize eder.
 
-Ham Markdown dizelerini istemciye göndermek ve tarayıcıda ayrıştırmak (bu da performans kaybına neden olur) yerine, Intlayer, Markdown'u sunucuda bir Soyut Sözdizimi Ağacı (AST) olarak önceden ayrıştırmanıza olanak tanır.
+Ham Markdown'ı istemciye gönderip tarayıcıda ayrıştırmak performansa mal olur. Bunun yerine sunucuda bir Soyut Sözdizimi Ağacı'na (AST) önceden ayrıştırın.
 
-Serileştirilebilir bir AST (`ParsedMarkdown` nesnesi) oluşturmak için sunucu tarafında çerçevenizin Intlayer paketindeki `parseMarkdown` işlevini kullanabilir ve bunu doğrudan ön uca aktarabilirsiniz. Tüm Intlayer işleme yardımcı programları ( `<MarkdownRenderer>`, `useMarkdownRenderer` vb. gibi) bu AST nesnesini otomatik olarak kabul eder ve sorunsuz bir şekilde işler.
+Çerçevenizin Intlayer paketindeki `parseMarkdown`, ön uca aktaracağınız serileştirilebilir bir AST (`ParsedMarkdown`) döndürür. Tüm işleme araçları (`<MarkdownRenderer>`, `useMarkdownRenderer` vb.) bunu kabul eder.
 
 ### Sunucu/İstemci Mimarisinde Örnek
 
@@ -1437,7 +1440,7 @@ Serileştirilebilir bir AST (`ParsedMarkdown` nesnesi) oluşturmak için sunucu 
       const { content } = useLoaderData();
 
       // İşleyici, ham bir dizeyi veya ayrıştırılmış AST'yi kabul eder
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ Serileştirilebilir bir AST (`ParsedMarkdown` nesnesi) oluşturmak için sunucu 
       // 2. AST'yi doğrudan işleyin
       // Bir Server Component içinde bu sorunsuz çalışır ve gerekirse AST'yi
     // doğrudan alt istemci bileşenlerine iletir.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ Serileştirilebilir bir AST (`ParsedMarkdown` nesnesi) oluşturmak için sunucu 
   </Tab>
 </Tabs>
 
-Bu model, Markdown ayrıştırma mantığının tamamen sunucuda çalıştırılmasını sağlayarak istemci tarafındaki yürütme süresini önemli ölçüde azaltır ve ilk hidrasyon hızını artırır.
+Böylece ayrıştırma tamamen sunucuda çalışır; istemci tarafındaki yürütme süresi azalır ve hidrasyon hızlanır.
 
 ## Seçenek Referansı
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: 优化 i18n 打包体积与性能
 description: 通过优化国际化（i18n）内容来减小应用程序包的大小。了解如何利用 Intlayer 实现字典的 tree shaking 和延迟加载（lazy loading）。
@@ -40,9 +40,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 <iframe title="关于 i18n 的一切：Web 国际化完整指南" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-依赖 JSON 文件的传统 i18n 解决方案中最常见的挑战之一是管理内容体积。如果开发者没有手动将内容拆分到各个命名空间（namespaces），用户通常会为了查看一个页面而下载所有页面、甚至是所有语言的翻译。
+在依赖 JSON 文件的 i18n 库中，除非手动把内容拆分到各个 namespace，否则用户往往为了查看一个页面而下载所有页面、甚至所有语言的翻译。
 
-**Intlayer 通过在构建时（build-time）进行优化来解决这一问题。** 它可以分析你的代码以检测每个组件实际使用了哪些字典，并只将必要的内容注入到你的打包结果（bundle）中。
+**Intlayer 在构建时解决这个问题。** 它检测每个组件使用了哪些字典，只把这些内容注入你的 bundle。
 
 ## 目录
 
@@ -52,17 +52,17 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 国际化 (i18n) 方案通常会在五个方面增加打包产物体积。Intlayer 针对这每一个方面都做出了优化：
 
-1. **库代码体积。** Intlayer 保持函数小巧、共享通用逻辑，并具备完整的 Tree-shaking 能力：任何未使用的函数都会被打包工具直接剔除。
+1. **库代码。** Intlayer 的函数很小，共享逻辑，并且支持 tree-shaking：打包器会丢弃你没用到的函数。
 
-2. **其他页面与语言环境的内容泄露。** 一般的 i18n 库体积在 5 KB 到 25 KB 之间，但 JS chunk 中一个页面的文本内容往往在 20 KB 到 60 KB 之间。真正的开销在于内容泄露：一个拥有 10 个页面、支持 10 种语言的应用程序，在用户只需要 **1 个** 页面时，可能会打包发送 100 个页面的内容。Intlayer 在构建阶段（通过 Babel / SWC / Vite 插件）转换代码，仅加载当前语言环境下的当前页面内容。
+2. **其他页面与语言环境的内容泄露。** 一般的 i18n 库体积在 5 KB 到 25 KB 之间，但 JS chunk 中一个页面的文本内容往往在 20 KB 到 60 KB 之间。真正的开销在于内容泄露：一个拥有 10 个页面、支持 10 种语言的应用程序，在用户只需要 **1 个** 页面时，可能会打包发送 100 个页面的内容。在构建时（Babel / SWC / Vite 插件），Intlayer 只加载当前页面的内容；使用 `dynamic` 导入模式时，只加载当前语言。
 
    ![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    该图表估算了 1 到 10 个页面在 1 到 10 种语言环境下的成本（每页约 30 KB 文本）。动态导入消除了语言轴的冗余，按组件作用域拆分内容消除了页面轴的冗余，只有两者结合才能让打包负载保持平稳。
 
-3. **未使用的功能特性。** Cookie、本地存储、URL 前缀、内容回退、ICU 消息格式：每项功能都会增加逻辑代码。Intlayer 不会在你的代码库中生成冗余代码（如 Paraglide 那样），而是在构建时根据配置注入环境变量，使打包工具能够摇掉所有未使用的功能。
+3. **未使用的功能。** Cookie、local storage、URL 前缀、内容回退、ICU 消息格式：每一项都会增加逻辑。Intlayer 不像 Paraglide 那样把代码生成到你的代码库里，而是在构建时根据配置注入环境变量，让打包器移除你没用到的功能。
 
-4. **未使用及冗长内容。** 在 Vite 和 Next.js 上，Intlayer 会[清除](#字段清除--purging-去掉未被引用的字段内容)代码从未读取的字典字段，并[压缩](#压缩--minification-重命名字段键值)剩余的键名。
+4. **未使用且冗长的内容。** 在 Vite 和 Next.js 上，Intlayer 可以[清除](#字段清除--purging-去掉未被引用的字段内容)代码从不读取的字典字段，并[压缩](#压缩--minification-重命名字段键值)剩余的 key。
 
 5. **重复内容。** 共享相同键的字典，无论来自多个 `.content` 文件还是来自本地与远程（[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)）数据源，都会被合并为单个字典。
 
@@ -163,7 +163,7 @@ export default config;
 
 ### Vite
 
-Vite 使用了包含在 `vite-intlayer` 依赖当中的 `@intlayer/babel` 插件。整个优化管线（包括导入重写、清除和压缩）是默认开启的，且无需任何额外的插件注册。
+Vite 使用 `@intlayer/babel`，它是 `vite-intlayer` 的依赖，因此无需注册任何插件。导入重写在生产构建中默认运行。清除和压缩需要你手动启用，默认关闭。
 
 在 `intlayer.config.ts` 里设定相对应的标志来开启 purge 以及 minify：
 
@@ -219,7 +219,7 @@ const {
 
 module.exports = {
   plugins: [
-    // Extract: 编译 .content.ts 文件 → .intlayer/**/*.json
+    // Extract：将硬编码内容移入字典（若 compiler.enabled）
     [intlayerExtractBabelPlugin, getExtractPluginOptions()],
 
     // Purge: 从 .intlayer/**/*.json 移除不必要的字段
@@ -250,12 +250,12 @@ Intlayer 的构建优化被划分为若干个职责单一的插件。了解它�
 
 下表按所需的流水线顺序列出它们（与它们必须在 `babel.config.js` 中出现的顺序相同）：
 
-| 插件                          | 功能说明                                                                                             |
-| :---------------------------- | :--------------------------------------------------------------------------------------------------- |
-| `intlayerExtractBabelPlugin`  | 扫描 `.content.ts` 文件并把编译好的字典写入 `.intlayer/`                                             |
-| `intlayerPurgeBabelPlugin`    | 扫描所有源代码文件，从已编译的 `.intlayer/**/*.json` 字典文件中删除**未被使用的内容字段**            |
-| `intlayerMinifyBabelPlugin`   | **重命名内容字段的键（keys）** 为简短的字母别名（例如 `title` 变成 `a`），作用范围包括 JSON 与源代码 |
-| `intlayerOptimizeBabelPlugin` | 将 `useIntlayer('key')` 重写为 `useDictionary(hash)` 并注入匹配对应字典的 `import` 语句              |
+| 插件                          | 功能说明                                                                                               |
+| :---------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `intlayerExtractBabelPlugin`  | Compiler：把组件中硬编码的内容提取到字典（仅当设置了 `compiler.enabled`）                              |
+| `intlayerPurgeBabelPlugin`    | 扫描所有源代码文件，从已编译的 `.intlayer/**/*.json` 字典文件中删除**未被使用的内容字段**              |
+| `intlayerMinifyBabelPlugin`   | 在源代码中将**内容字段键重命名**为简短的字母别名（`title` → `a`）（JSON 文件中的重命名由清除步骤完成） |
+| `intlayerOptimizeBabelPlugin` | 将 `useIntlayer('key')` 重写为 `useDictionary(hash)` 并注入匹配对应字典的 `import` 语句                |
 
 > **插件的执行顺序很重要。** 在你的 `babel.config.js` 里，purge 和 minify 的插件必须放置在 optimize 插件**之前**。优化步骤（optimize）会把 `useIntlayer('key')` 替换为模糊的 `useDictionary(hash)`，此举抹除了能够让 purge 和 minify 识别哪些字段被使用过的字典 key 信息。
 
@@ -270,13 +270,13 @@ Intlayer 的构建优化被划分为若干个职责单一的插件。了解它�
 
 ### Vite 插件 (`vite-intlayer`)
 
-Vite 用户**不需要直接对它们进行配置**。当你在 `vite.config.ts` 里调用 `withIntlayer()` 时，它们会自动生效。只需要在 `intlayer.config.ts` 中设定 `build.purge` 和 `build.minify`，即可开启相应的功能，且不需要额外的插件注册过程。
+Vite 用户**不需要直接对它们进行配置**。当你在 `vite.config.ts` 里调用 `intlayer()` 时，它们会自动生效。只需要在 `intlayer.config.ts` 中设定 `build.purge` 和 `build.minify`，即可开启相应的功能，且不需要额外的插件注册过程。
 
 | 内部 Vite 插件    | 等效行为                                                                            |
 | :---------------- | :---------------------------------------------------------------------------------- |
 | Usage analyzer    | 等同于 `intlayerPurgeBabelPlugin` 的分析步骤                                        |
 | Dictionary prune  | 等同于 `intlayerPurgeBabelPlugin` 的 JSON 写入步骤                                  |
-| Dictionary minify | 等同于 `intlayerMinifyBabelPlugin` 的 JSON 写入步骤                                 |
+| Dictionary minify | 与 `intlayerPurgeBabelPlugin` 的 JSON 重命名步骤相同                                |
 | Babel transform   | 等同于 `intlayerMinifyBabelPlugin` 的代码重命名步骤 + `intlayerOptimizeBabelPlugin` |
 
 ### SWC 插件（`@intlayer/swc`）
@@ -398,13 +398,13 @@ export default config;
 { "title": "…", "subtitle": "…" }
 ```
 
-> 当 `optimize` 为 `false` 时，清除（Purge）会被跳过。当 `editor.enabled` 为 `true` 时，它仍保持启用，被清除的字段不会被任何组件读取，因此编辑器永远不会渲染它。在 Next.js 上，当 `@intlayer/swc` 不可用以及配置了兼容适配器调用方时，还会被额外跳过。
+> 当 `optimize` 为 `false` 时，清除（Purge）会被跳过。当 `editor.enabled` 为 `true` 时，它仍保持启用，被清除的字段不会被任何组件读取，因此编辑器永远不会渲染它。在 Next.js 上，当 `@intlayer/swc` 不可用时也会跳过。compat 适配器的 caller 不会禁用它。
 
 > 当检测到某份代码因为异常无法顺利解析、又或者当把由 `useIntlayer` 输出的值以静态解析器难以预测分析的模式在不同组件中来回丢（比如被打包成对象传入等而未被进行解构）的时候，它同样会跳过，以此保守地保留整部字典的全部信息，避免意外发生。
 
 ### 导入模式（Import Mode）
 
-对于包含多个页面和地区规模比较大的应用程序来说，你的 JSON 可能会占去绝大一部分包（Bundle）的内容。所以，你可以凭借着 `importMode` 这个参数让 Intlayer 来调整对字典内容本身的实际拉取行为。
+页面和语言较多时，JSON 可能占 bundle 的很大一部分。`importMode` 选项控制字典的加载方式。
 
 ### 全局定义
 
@@ -440,11 +440,11 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-| 属性             | 取值类型                           | 默认设置   | 描述说明                                                                                           |
-| :--------------- | :--------------------------------- | :--------- | :------------------------------------------------------------------------------------------------- |
-| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | **已被弃用**: 建议调整为 `dictionary.importMode`。这决定了应当怎样加载各项字典。（细节参考下文）。 |
+| 属性             | 取值类型                           | 默认设置   | 描述说明                                         |
+| :--------------- | :--------------------------------- | :--------- | :----------------------------------------------- |
+| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | 这决定了应当怎样加载各项字典。（细节参考下文）。 |
 
-这处 `importMode` 设置用于指挥组件拉取各项内容的真实手段。要么被指定在了全局 `intlayer.config.ts` 中的 `dictionary` 里，要不便以 `content.ts` 形式来分别定制。
+`importMode` 决定字典内容以何种方式到达组件。可以在 `intlayer.config.ts` 的 `dictionary` 下全局设置，也可以在每个字典的 `.content` 文件中单独设置。
 
 ### 1. 静态模式（Static Mode - `default`）
 
@@ -475,10 +475,10 @@ const content = useDictionary({
 
 ### 2. 动态模式（Dynamic Mode）
 
-在这一设定之下，Intlayer 自动把全部 `useIntlayer` 全给变成了 `useDictionaryAsync`。这个操作能将拉取行文变成动态 `import()`（这和 Suspense 的表现接近），并有针对性地对当地所在的特殊语言去单独异步请求其实际数据。
+在这一设定之下，Intlayer 自动把全部 `useIntlayer` 全给变成了 `useDictionaryDynamic`。这个操作能将拉取行文变成动态 `import()`（这和 Suspense 的表现接近），并有针对性地对当地所在的特殊语言去单独异步请求其实际数据。
 
 - **优势（Pros）:** **支持基于地区语言所实施的代码树抖动分离（Tree shaking）。** 说白了就是，正在浏览英语界面的使用者**仅仅**会只被发送那部分英文对应的词典内容，法文或是其他国家的数据都不会加载。
-- **缺点（Cons）:** 这个阶段下，将会让组件因数据要求而针对各项水合需求（hydration）各自产生不同种的调用申请（拉取各部件内容）。
+- **缺点：** 水合期间每个字典发起一次网络请求（Vite 会按页面区块分组）。
 - **最佳应用场合:** 内容巨大且充斥了长文博客的复杂平台、亦或是本身涵盖了大量的翻译种类因而在包（bundle）体积极为严格的情况下使用。
 
 **代码在转换之后的图示（举例）:**
@@ -489,19 +489,22 @@ const content = useIntlayer("my-key");
 
 // (动态) 优化图解。
 // 仅为了解释说明而列，出于优化实际上的最终输出略有差别
-const content = useDictionaryAsync({
-  en: () =>
-    import(".intlayer/dynamic_dictionary/my-key/en.json").then(
-      (mod) => mod.default
-    ),
-  zh: () =>
-    import(".intlayer/dynamic_dictionary/my-key/zh.json").then(
-      (mod) => mod.default
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/en.json").then(
+        (mod) => mod.default
+      ),
+    zh: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/zh.json").then(
+        (mod) => mod.default
+      ),
+  },
+  "my-key"
+);
 ```
 
-> 在生产构建中，Intlayer 会提前开始这些下载，并在下载完成后再显示页面，因此动态模式无需显示加载占位内容。参见[加载优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/load_optimization.md)。
+> 在生产构建中，Intlayer 会提前开始这些下载，并在下载完成后再显示页面，因此动态模式无需显示加载占位内容。Next.js 14 以及使用 Turbopack 的 Next.js 15 除外。参见[加载优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/load_optimization.md)。
 
 > 使用了 `importMode: 'dynamic'` 这个方案之时，如果某一页刚好凑齐了 100 个包含了 `useIntlayer` 内容的部件时，浏览器就有极大的概率朝着服务器丢过去多达 100 种不重样的 fetch 请求。如果意在免于这样的连环「瀑布效应」，尝试尽可能去少写单个的独立 `.content` （尝试着每几块凑一起合并起来比如每一个大的分块区共享其内容字典，而非是切得那么碎，比如连每一个单小按钮都设单独请求。）如果把多个带有单独名字 `.content` 内容给附加上相同的 Key 名称，程序依然能够很轻易将这些零散碎落的数据融合成单独庞大且统一的一本完整的字典对象里去。
 
@@ -516,23 +519,26 @@ const content = useDictionaryAsync({
 const content = useIntlayer("my-key");
 
 // 能够将它（Fetch）看成这类实现
-const content = useDictionaryAsync({
-  en: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/en").then((res) =>
-      res.json()
-    ),
-  zh: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/zh").then((res) =>
-      res.json()
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/en"
+      ).then((res) => res.json()),
+    zh: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/zh"
+      ).then((res) => res.json()),
+  },
+  "my-key"
+);
 ```
 
 > 如果还需要获得对于 Studio 获取方面的认知的话：可以去查看 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
-> 此模式同样会一如既往地因为 JSON 内容会直接借由后端直接输送而不遭受 purge 跟 minify 等等这几类数据剔除方案的干扰。
+> fetch 模式不会清除或重命名远程 API 返回的 JSON，它保留原始字段名。
 
 ### 在组件之外读取内容
 
@@ -552,7 +558,7 @@ const content = useDictionaryAsync({
 
 ## 分析你的包大小
 
-分析你的打包结果是找出“臃肿”的 JSON 文件和考虑进行代码分割（code-splitting）的最直接方式。这些工具可以生成你应用程序编译代码的树状可视视图（treemap），让你能够清楚地看到究竟是哪些库占据了最多的空间。
+bundle analyzer 会绘制编译后代码的 treemap，显示哪些 JSON 文件较大、哪些库占用空间最多，以及在哪里做代码分割。
 
 <Tabs>
  <Tab value="vite">
@@ -609,7 +615,7 @@ bun next experimental-analyze
 
 ### Next.js (Webpack)
 
-如果你在 Next.js 中使用的是默认的 Webpack 打包器，请使用官方的 bundle analyzer。你可以通过在构建期间设置一个环境变量来触发它。
+如果用 Webpack 构建 Next.js，请使用官方的 bundle analyzer，在构建时通过环境变量启用。
 
 ```bash packageManager='npm'
 npm install -D @next/bundle-analyzer

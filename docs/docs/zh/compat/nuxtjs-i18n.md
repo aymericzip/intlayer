@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n：@nuxtjs/i18n 兼容适配器"
-description: "保留 @nuxtjs/i18n 代码，改由 Intlayer 提供内容：安装 @intlayer/nuxt-i18n，为导入设置别名，并了解适配器在底层做了哪些改变。"
+title: "@intlayer/nuxtjs-i18n：@nuxtjs/i18n 兼容适配器"
+description: "保留 @nuxtjs/i18n 代码，改由 Intlayer 提供内容：安装 @intlayer/nuxtjs-i18n，为导入设置别名，并了解适配器在底层做了哪些改变。"
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n：@nuxtjs/i18n 兼容适配器
+# @intlayer/nuxtjs-i18n：@nuxtjs/i18n 兼容适配器
 
 使用 Nuxt 适配器模块，将您的 Nuxt 应用程序从 `@nuxtjs/i18n` 迁移到 Intlayer 是一个无缝的过程。
 
@@ -34,7 +34,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-这将设置 `intlayer.config.ts`。然后，在您的 `nuxt.config.ts` 的模块数组中添加 Intlayer Nuxt 模块（例如 `@intlayer/nuxt-i18n`）。这将自动为您的应用程序应用兼容配置。
+这将设置 `intlayer.config.ts`。然后，在您的 `nuxt.config.ts` 的模块数组中添加 Intlayer Nuxt 模块（例如 `@intlayer/nuxtjs-i18n`）。这将自动为您的应用程序应用兼容配置。
 
 ## 底层原理
 

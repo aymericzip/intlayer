@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Verificar a análise de um site, conectar a um Studio auto-hospedado"
+    changes: "Verificar a análise de um site, conectar a um Studio auto-hospedado, testar o servidor live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Adicionar suporte a WebMCP para agentes de IA do navegador"
@@ -51,6 +51,7 @@ Funciona em qualquer site, usando ou não o Intlayer.
 - **Pesquisa no sitemap**: pesquisa todas as páginas listadas no sitemap do site e as abre na aba atual.
 - **Auditoria completa**: executa a mesma auditoria que o [Scanner de SEO i18n](https://intlayer.org/i18n-seo-scanner) e mostra uma pontuação ao vivo.
 - **Verificação da análise**: em um site feito com Intlayer, verifica se a análise chega ao seu projeto no Studio.
+- **Teste do servidor live**: em um site feito com Intlayer, mostra as feature flags enviadas pelo servidor live e cada alteração feita no Studio assim que chega.
 - **Ferramentas para agentes de IA (WebMCP)**: permite que um agente de IA executado no navegador inspecione, navegue e audite o site atual por você.
 
 ## Instalação
@@ -108,6 +109,10 @@ Cada verificação é marcada como aprovada, aviso ou com falha, e a pontuação
 3. Clique em **Verificar a análise**. Pode levar até um minuto.
 
 O Intlayer procura entre seus projetos aquele cujo `auth.applicationURL` cobre o site e visita essa URL a partir do servidor para ver qual chave de acesso é usada. O painel mostra quando o Studio recebeu a última visualização, ou o que corrigir. A visita não é contada nas suas estatísticas.
+
+### Testar o servidor live
+
+Clique em **Testar o servidor live** na linha **Conteúdo live**, exibida quando o Intlayer é detectado. Não é preciso entrar. O painel lista as feature flags que o site recebe do [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md). Altere uma flag ou um conteúdo no Studio: o nome aparece no painel quando a alteração chega ao site. Se o teste falhar, o painel indica se o servidor live está ausente ou se o fluxo de eventos está bloqueado, por exemplo por um proxy que armazena as respostas em buffer.
 
 ### Conectar a um Studio auto-hospedado
 

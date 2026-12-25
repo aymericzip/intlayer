@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Terjemahan, basis data, dan analitik"
 description: "Kelola terjemahan dan basis data serta pantau analitik proyek di Intlayer Studio."
@@ -47,6 +47,20 @@ Edit terjemahan di CMS multibahasa [Intlayer Studio](https://studio.intlayer.org
 
 <TOC/>
 
+## Menemukan jalan di Studio
+
+| Panduan                                                                                              | Cakupan                                                              |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Navigasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)       | URL mana yang dibuka untuk setiap tugas                              |
+| [Access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)    | Membuat, memperbarui, dan menghapus client ID dan client secret      |
+| [Anggota dan peran](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Mengundang tim, memilih peran, membatasi akses                       |
+| [Proyek](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)           | Konfigurasi, environment, repository Git, pengaturan AI, penghapusan |
+| [Konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | Kamus, terjemahan, editor visual, tag, gambar                        |
+| [Organisasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)   | Paket, tagihan, kredit AI, SSO, penghapusan                          |
+| [Akun](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)              | Kata sandi, 2FA, passkey, penghapusan akun                           |
+
+<StudioView page="overview" />
+
 ## Memahami kamus jauh
 
 Intlayer membedakan antara kamus 'lokal' dan 'remote'.
@@ -61,7 +75,7 @@ Intlayer membedakan antara kamus 'lokal' dan 'remote'.
 
 - [Editor Visual Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
-Sebaliknya, Intlayer Studio adalah alat yang memungkinkan Anda mengelola konten Anda dalam editor visual untuk kamus jarak jauh. Setelah perubahan dilakukan, konten **tidak** akan memengaruhi code-base Anda. Dan situs web akan secara otomatis menampilkan konten yang telah diubah.
+Sebaliknya, Intlayer Studio mengelola kamus jarak jauh dalam editor visual. Perubahan **tidak** menyentuh codebase Anda, dan dengan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) aktif, situs web menampilkannya secara otomatis.
 
 ## Integrasi
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * Jika Anda meng-host sendiri Intlayer Studio, Anda dapat mengatur URL Studio.
      *
      * URL dari Intlayer Studio.
-     * Secara default, diatur ke https://intlayer.org
+     * Secara default, diatur ke https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * Jika Anda meng-host sendiri Intlayer Studio, Anda dapat mengatur URL backend.
      *
-     * URL dari Intlayer Studio.
+     * URL dari backend.
      * Secara default, diatur ke https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Jika Anda belum memiliki client ID dan client secret, Anda dapat memperolehnya dengan membuat client baru di [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Untuk melihat semua parameter yang tersedia, lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
@@ -291,6 +307,8 @@ Perintah ini mengunggah kamus konten awal Anda, sehingga tersedia untuk pengambi
 ### Edit kamus
 
 Kemudian Anda akan dapat melihat dan mengelola kamus Anda di [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Akses programatis dengan SDK `@intlayer/api`
 
@@ -456,10 +474,10 @@ Untuk panduan pengaturan lengkap (mengaktifkan, menjalankan server Live Content,
 
 ## Self-Hosting
 
-Intlayer dapat berjalan sepenuhnya pada infrastruktur Anda sendiri. Satu baris perintah bootstrap stack lengkap (dashboard, API, database, object storage, dan email) dengan Docker Compose:
+Intlayer dapat berjalan sepenuhnya pada infrastruktur Anda sendiri. Perintah ini menyiapkan stack Docker Compose (dashboard, API, database, dan object storage), dengan email dikirim melalui key Resend Anda atau relay SMTP:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Untuk panduan setup lengkap, referensi variabel environment, instruksi upgrade, dan prosedur backup/restore, lihat [Self-Hosting Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
@@ -474,8 +492,8 @@ Jika Anda mengalami masalah dengan Studio, periksa hal-hal berikut:
 
 - Konfigurasi [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#auth-configuration) sudah diatur dengan benar dalam file konfigurasi Intlayer Anda.
   - Field yang diperlukan:
-    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi (`auth.applicationURL`).
-    - URL Studio
+    - `auth.applicationURL` sesuai dengan URL aplikasi Anda.
+    - URL Studio (`studio.url`), jika Anda meng-host sendiri Studio.
 
 - Pastikan konfigurasi proyek telah dipush ke Intlayer Studio.
 
@@ -489,7 +507,7 @@ Jika Anda mengalami masalah dengan Studio, periksa hal-hal berikut:
 
 <Question title="Apa perbedaan antara Intlayer Studio dan editor visual?">
 
-[Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) mengedit file kamus lokal di codebase Anda. Studio mengelola konten dari jarak jauh di server, memungkinkan pembaruan teks tanpa memerlukan deployment ulang kode aplikasi.
+[Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) mengedit kamus lokal dan menulis perubahan ke codebase Anda: aplikasi di-build ulang dan perubahan melewati review serta deployment seperti biasa. Studio mengedit kamus remote: codebase Anda tidak tersentuh dan, dengan Live Content aktif, situs yang berjalan mengambil perubahan tanpa deployment. Tim sering memakai keduanya: editor untuk konten milik developer, Studio untuk konten yang diubah marketing setiap minggu.
 
 - [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Ya. Studio dapat dijalankan di infrastruktur Anda sendiri untuk kebutuhan di man
 </Question>
 <Question title="Apakah editor konten memerlukan developer untuk mempublikasikan perubahan?">
 
-Tidak. Itulah tujuan kamus remote: editor mengubah teks di Studio dan situs langsung mencerminkannya, dengan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) yang menerapkan pembaruan saat runtime alih-alih menunggu build.
+Tidak, itulah tujuan kamus remote: editor mengubah teks di Studio dan, dengan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) aktif, situs yang berjalan mencerminkannya tanpa menunggu build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
 

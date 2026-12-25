@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrare da next-intl a Intlayer"
 description: "Migra un'app Next.js da next-intl a Intlayer passo dopo passo, partendo dall'adattatore @intlayer/next-intl per non rompere nulla."
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Dimensione del bundle">
 
-Invece di caricare enormi file JSON nelle tue pagine, carica solo i contenuti necessari. Intlayer ti aiuta a **ridurre la dimensione del bundle e delle pagine fino al 50%**.
+Carica solo il contenuto necessario a ogni pagina, non interi file JSON. In una build statica di Next.js, la libreria `next-intlayer` pesa **5,2 KiB** gzip, contro 13,2 KiB di `next-intl` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/nextjs.md)).
+
+![Dimensione gzip delle librerie in una build statica di Next.js: next-intlayer 5,2 KiB, lingui 12,2, next-intl 13,2, next-i18next 21,3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="Manutenibilità">
 
-Definire lo scope dei contenuti della tua applicazione **facilita la manutenzione** per applicazioni su larga scala. Puoi duplicare o eliminare un'intera cartella di funzionalità senza lo sforzo mentale di revisionare l'intero codice dei contenuti. Inoltre, Intlayer è **completamente tipizzato** per garantire la correttezza dei tuoi contenuti.
+I contenuti con scope **facilitano la manutenzione** nelle app di grandi dimensioni: duplica o elimina la cartella di una funzionalità senza rivedere tutta la codebase dei contenuti. Intlayer è inoltre **completamente tipizzato**, per mantenere corretti i tuoi contenuti.
 
-Intlayer è anche la soluzione con lo **sviluppo più attivo** nell'ecosistema i18n, i problemi vengono risolti rapidamente, nuovi adattatori per framework vengono aggiunti regolarmente e l'API principale viene continuamente affinata sulla base di feedback reali in produzione.
+Intlayer ha anche lo **sviluppo più attivo** nell'ecosistema i18n: fix rapidi, nuovi adapter per framework con regolarità e una core API affinata con i feedback dalla produzione.
 
 </Accordion>
 <Accordion header="Agenti IA">
 
-La co-localizzazione dei contenuti **riduce il contesto necessario** per i Modelli Linguistici di Grandi Dimensioni (LLM). Intlayer offre inoltre una suite di strumenti, come una **CLI** per testare le traduzioni mancanti, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md)**, e **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/agent_skills.md)**, per rendere l'Esperienza Sviluppatore (DX) per gli agenti IA ancora più fluida.
+La co-locazione dei contenuti **riduce il contesto** di cui hanno bisogno gli LLM. Una **CLI** per trovare le traduzioni mancanti, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md)** e le **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/agent_skills.md)** migliorano anche l'esperienza di sviluppo con gli agenti IA.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md)
@@ -67,7 +69,7 @@ Collegare enormi file JSON ai componenti può portare a problemi di performance 
 </Accordion>
 <Accordion header="Scalabilità con i non-sviluppatori">
 
-Molto più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)** self-hosted e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)** per aiutarti a gestire i tuoi contenuti multilingue in **tempo reale**, rendendo fluida la collaborazione con traduttori, copywriter e altri membri del team. Il contenuto può essere archiviato localmente e/o in remoto.
+Un **[editor visuale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) self-hosted** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)** permettono a traduttori, copywriter e colleghi di gestire i contenuti multilingue in **tempo reale**. I contenuti possono essere salvati in locale, in remoto o entrambi.
 
 - [editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
@@ -81,11 +83,11 @@ Molto più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo
 
 ## Strategia di Migrazione
 
-L'approccio raccomandato per le applicazioni esistenti è l'**adattatore di compatibilità**: Installa `@intlayer/next-intl`. Questo adattatore espone **esattamente la stessa API** di `next-intl`, ma delega tutto il lavoro di traduzione dietro le quinte a Intlayer.
+Per un'app esistente, usa l'**adapter di compatibilità**. `@intlayer/next-intl` espone **esattamente la stessa API** di `next-intl`, e Intlayer svolge il lavoro di traduzione dietro le quinte.
 
-Mantenere intatti i tuoi file esistenti `useTranslations`, `getTranslations`, `NextIntlClientProvider` e altri, **l'unico cambiamento necessario è il percorso di importazione**. Nessuna necessità di refactoring delle firme di chiamata, delle props o della struttura dei componenti.
+Mantieni `useTranslations`, `getTranslations`, `NextIntlClientProvider` e il resto: **cambia solo il percorso di importazione**, non le firme di chiamata, le props o la struttura dei componenti.
 
-Nel tempo, potrai opzionalmente migrare singoli file verso il formato più ricco `.content.ts` di Intlayer per sbloccare l'editor visivo, Intlayer Studio e lo scoping a livello di componente, ma questo passaggio è completamente opzionale e può essere fatto in modo incrementale.
+In seguito puoi migrare i file uno alla volta al formato `.content.ts`, più ricco, per ottenere l'editor visuale, Intlayer Studio e contenuti per componente. È facoltativo.
 
 ## Indice
 
@@ -155,7 +157,7 @@ yarn add intlayer next-intlayer @intlayer/next-intl
 bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
-> Tieni installato `next-intl`, è ancora richiesto per il **routing degli URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). L'adattatore di compatibilità **non** sostituisce il layer di routing.
+> Mantieni `next-intl` installato: l'adapter lo dichiara come peer dependency e ne usa i tipi (basta `devDependencies`). L'adapter gestisce anche il **routing URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`).
 
 </Step>
 <Step number={3} title="Configurare Intlayer">
@@ -187,7 +189,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> **`content`** associa un locale al percorso del suo file JSON, dalla root del progetto. Intlayer osserva questi file in sviluppo. L'opzione `format: 'next-intl'` garantisce che i placeholder ICU come `{name}` e `{count, plural, one {# item} other {# items}}` vengano analizzati correttamente.
+> **`content`** associa un locale al suo file JSON, a partire dalla root del progetto. Intlayer osserva questi file in sviluppo. `format: 'next-intl'` interpreta i placeholder ICU come `{name}` e `{count, plural, one {# item} other {# items}}`.
 
 > Vedi la [Documentazione di Configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md) per un elenco completo delle opzioni disponibili.
 
@@ -211,11 +213,11 @@ const nextConfig: NextConfig = {
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` avvolge `withIntlayer`, rileva automaticamente **Webpack** o **Turbopack**, si collega al watch dei contenuti, compila i dizionari e, soprattutto, **inietta alias per moduli**, così che le chiamate esistenti a `import … from 'next-intl'` vengano reindirizzate trasparentemente a `@intlayer/next-intl` a tempo di build. L'entry point di routing `next-intl/routing` continuerà a puntare al pacchetto reale. Non sono necessarie modifiche ai file sorgente.
+> `createNextIntlPlugin()` avvolge `withIntlayer`: rileva **Webpack** o **Turbopack**, osserva i contenuti, compila i dizionari e **inietta alias** che in fase di build reindirizzano i tuoi `import … from 'next-intl'`, inclusi `/server`, `/routing`, `/navigation` e `/middleware`, verso `@intlayer/next-intl`. Nessuna modifica al codice sorgente.
 >
-> Preferisci usare il puro plugin `withIntlayer` da `next-intlayer/server`? Questo compila i dizionari ma **non** aggiunge gli alias di `next-intl`, in tal caso dovresti rinominare manualmente le importazioni a `@intlayer/next-intl` (vedi Passaggio 5).
+> Con il semplice `withIntlayer` di `next-intlayer/server`, i dizionari vengono compilati ma gli alias di `next-intl` **non** vengono aggiunti: rinomina tu gli import (passo 5).
 
-> **`getRequestConfig` o `loadMessages` non sono più necessari.** Con `next-intl` era necessario scrivere un file `src/i18n.ts` che caricasse i messaggi JSON per ogni richiesta usando `getRequestConfig`. Intlayer compila tutti i dizionari **a tempo di build** (build-time), eliminando il passaggio di caricamento a runtime. Puoi eliminare tranquillamente questo file (oppure mantenere solo le parti di routing se continui a usare `createNavigation`).
+> **Non ti servono più `getRequestConfig` né `loadMessages`.** Intlayer compila tutti i dizionari in **fase di build**, quindi puoi eliminare il `src/i18n.ts` che caricava i bundle JSON a ogni richiesta (tieni solo le parti di routing se usi ancora `createNavigation`).
 
 </Step>
 
@@ -223,7 +225,7 @@ export default withIntlayer(nextConfig);
 
 Questo è tutto per la migrazione rapida. La tua app ora è in esecuzione su Intlayer pur mantenendo intatte tutte le importazioni e le API di `next-intl`.
 
-> **Chiavi di traduzione tipizzate, automaticamente.** Una volta che Intlayer compila i tuoi dizionari, `useTranslations` e `getTranslations` sono tipizzati sul tuo contenuto effettivo. Le chiavi si autocompleteranno nel tuo IDE e i percorsi non validi restituiranno errori TypeScript al momento della build, senza alcuna configurazione extra richiesta.
+> **Chiavi di traduzione tipizzate, in automatico.** Una volta compilati i dizionari, `useTranslations` e `getTranslations` sono tipizzati in base ai tuoi contenuti: l'IDE completa le chiavi e i percorsi non validi sono errori TypeScript in fase di build. Nessuna configurazione.
 >
 > ```tsx
 > // Componente Client, 'about' è una chiave registrata nel dizionario
@@ -243,28 +245,28 @@ I passaggi seguenti sono opzionali e possono essere eseguiti in modo incremental
 <Steps>
 <Step number={5} title="Rinominare Esplicitamente le Importazioni (Opzionale)" isOptional={true}>
 
-Il wrapper `createNextIntlPlugin()` gestisce già l'aliasing di `next-intl` → `@intlayer/next-intl` a livello di bundler. Se preferisci rendere la dipendenza esplicita nei tuoi file di codice (e usare invece il puro plugin `withIntlayer`), puoi rinominare le importazioni manualmente:
+`createNextIntlPlugin()` crea già l'alias `next-intl` → `@intlayer/next-intl` nel bundler. Per rendere esplicita la dipendenza nei sorgenti (e usare il semplice plugin `withIntlayer`), rinomina gli import:
 
-| Prima                                                | Dopo                                                           |
-| ---------------------------------------------------- | -------------------------------------------------------------- |
-| `import { useTranslations } from 'next-intl'`        | `import { useTranslations } from '@intlayer/next-intl'`        |
-| `import { useLocale } from 'next-intl'`              | `import { useLocale } from '@intlayer/next-intl'`              |
-| `import { NextIntlClientProvider } from 'next-intl'` | `import { NextIntlClientProvider } from '@intlayer/next-intl'` |
-| `import { getTranslations } from 'next-intl/server'` | `import { getTranslations } from '@intlayer/next-intl/server'` |
-| `import { getLocale } from 'next-intl/server'`       | `import { getLocale } from '@intlayer/next-intl/server'`       |
-| `import { setLocale } from 'next-intl/server'`       | `import { setLocale } from '@intlayer/next-intl/server'`       |
-| `import { getMessages } from 'next-intl/server'`     | `import { getMessages } from '@intlayer/next-intl/server'`     |
+| Prima                                                 | Dopo                                                            |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `import { useTranslations } from 'next-intl'`         | `import { useTranslations } from '@intlayer/next-intl'`         |
+| `import { useLocale } from 'next-intl'`               | `import { useLocale } from '@intlayer/next-intl'`               |
+| `import { NextIntlClientProvider } from 'next-intl'`  | `import { NextIntlClientProvider } from '@intlayer/next-intl'`  |
+| `import { getTranslations } from 'next-intl/server'`  | `import { getTranslations } from '@intlayer/next-intl/server'`  |
+| `import { getLocale } from 'next-intl/server'`        | `import { getLocale } from '@intlayer/next-intl/server'`        |
+| `import { setRequestLocale } from 'next-intl/server'` | `import { setRequestLocale } from '@intlayer/next-intl/server'` |
+| `import { getMessages } from 'next-intl/server'`      | `import { getMessages } from '@intlayer/next-intl/server'`      |
 
-> Mantieni sempre le importazioni di routing dal vero `next-intl`, l'adattatore di compatibilità **non** sostituisce il layer di routing URL:
+> Anche gli import di routing hanno una versione nell'adapter, rinominali allo stesso modo. `createMiddleware` legge i locale da `intlayer.config.ts` e ignora il suo argomento:
 >
 > ```ts
-> // ✅ Mantieni queste dal vero 'next-intl'
-> import { createNavigation } from "next-intl/routing";
-> import { createMiddleware } from "next-intl/server";
-> import { defineRouting } from "next-intl/routing";
+> // Versioni adapter degli import di routing di next-intl
+> import { createNavigation } from "@intlayer/next-intl/navigation";
+> import createMiddleware from "@intlayer/next-intl/middleware";
+> import { defineRouting } from "@intlayer/next-intl/routing";
 > ```
 >
-> In alternativa, usare `defineRouting` da `@intlayer/next-intl/routing` permetterà l'unione automatica delle tue impostazioni locali in `intlayer.config.ts`.
+> `defineRouting` di `@intlayer/next-intl/routing` unisce automaticamente la configurazione dei locale del tuo `intlayer.config.ts`.
 
 </Step>
 <Step number={6} title="Abilitare l'Automazione della Traduzione IA" isOptional={true}>
@@ -306,8 +308,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // default
-    // model: "gpt-5.6-terra",   // default
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -338,7 +340,7 @@ Una volta configurato `@intlayer/next-intl`, il seguente boilerplate standard di
 | La chiamata `loadMessages()` / `getMessages()` nel layout | `NextIntlClientProvider` da `@intlayer/next-intl` legge dall'output compilato; la prop `messages` non è richiesta.                                                               |
 | Le importazioni di `locales/{locale}/*.json` nel layout   | I bundle JSON servono solo finché una regola di contenuto li legge. Una volta passato ai file `.content.ts`, puoi eliminare la cartella JSON.                                    |
 
-Quando sei pronto per andare oltre, Intlayer **scopre automaticamente ogni file `.content.ts` e `.content.json` ovunque nella tua codebase** (per impostazione predefinita, in qualsiasi punto all'interno di `./src`). Puoi posizionare un file `about.content.ts` proprio accanto al tuo `about/page.tsx`, ed Intlayer lo rileverà a tempo di build senza alcuna configurazione aggiuntiva, nessuna importazione, nessuna registrazione, nessun file index centrale necessario. Questo rende la co-localizzazione delle traduzioni con pagine e componenti completamente fluida.
+Inoltre, Intlayer **rileva tutti i file `.content.ts` e `.content.json`** della tua codebase (ovunque nel progetto, tranne `node_modules` e gli output di build). Metti `about.content.ts` accanto a `about/page.tsx` e viene rilevato in fase di build: senza configurazione, import, registrazione o indice centrale.
 
 ## Setup TypeScript
 

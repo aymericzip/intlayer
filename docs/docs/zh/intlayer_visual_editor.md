@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer 可视化编辑器：就地编辑内容"
 description: 发现如何使用 Intlayer 编辑器来管理您的多语言网站。按照本在线文档中的步骤，在几分钟内设置您的项目。
@@ -41,7 +41,9 @@ Intlayer 可视化编辑器是一种工具，可以将您的网站包装起来�
 
 Intlayer 可视化编辑器是一种工具，允许您在本地字典的可视化编辑器中管理内容。一旦进行了更改，内容将在代码库中被替换。这意味着应用程序将被重新构建，页面将重新加载以显示新内容。
 
-相比之下，[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 是一种工具，允许您在远程字典的可视化编辑器中管理内容。一旦进行了更改，内容将**不会**影响您的代码库。网站将自动显示更改后的内容。
+相比之下，[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 在可视化编辑器中管理远程字典。更改**不会**触及您的代码库，启用 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 后，网站会自动显示这些更改。
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ Intlayer 可视化编辑器是一种工具，允许您在本地字典的可视�
 
 应用程序中的可视化编辑器包括以下两部分：
 
-- 一个前端应用程序，它将在 iframe 中显示您的网站。如果您的网站使用了 Intlayer，可视化编辑器将自动检测您的内容，并允许您与之交互。一旦进行了修改，您将能够下载更改。
+- 一个前端应用程序，它将在 iframe 中显示您的网站。如果您的网站使用了 Intlayer，可视化编辑器将自动检测您的内容，并允许您与之交互。修改完成后，点击 **保存到文件**。
 
-- 当您点击下载按钮时，可视化编辑器将向服务器发送请求，用新内容替换您的内容声明文件（无论这些文件在您的项目中声明在哪里）。
+- 随后编辑器会请求其服务器，将新内容写入您的内容声明文件（无论这些文件在您的项目中声明在哪里）。
 
-> 请注意，目前 Intlayer 编辑器将您的内容声明文件写为 JSON 文件。
+> 扩展名为 `.json` 的文件以 JSON 格式写入。`.ts`、`.tsx`、`.js`、`.jsx`、`.mjs` 和 `.cjs` 文件则使用 babel 转换器以 JavaScript 格式写入。
 
 ## 安装
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * 可选
-     * 默认值为 `true`。如果为 `false`，编辑器将处于非活动状态且无法访问。
+     * 默认值为 `false`。如果为 `false`，编辑器将处于非活动状态且无法访问。
      * 可用于出于安全原因在特定环境（如生产环境）中禁用编辑器。
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * 可选
      * 默认值为 `8000`。
      * 编辑器服务器的端口。
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * 可选
      * 默认值为 "http://localhost:8000"
@@ -182,7 +184,7 @@ export default config;
 
    ![悬停在内容上](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. 如果您的内容被标出，您可以长按它以显示编辑抽屉。
+3. 点击被标出的内容即可打开编辑抽屉。点击链接或按钮仍执行其原有行为：请改用长按，或 ⌘ / Ctrl + 点击。
 
 ## 环境配置
 
@@ -228,7 +230,7 @@ pnpm intlayer-editor start -e development
   - 必需字段：
     - 应用程序 URL 应与您在配置中设置的 URL (`auth.applicationURL`) 匹配。
 
-- 可视化编辑器使用 iframe 来显示您的网站。请确保您网站的内容安全策略（CSP）允许将 Studio URL 作为 `frame-ancestors`（默认值为 `http://localhost:8000`）。如有错误，请检查编辑器控制台。
+- 可视化编辑器使用 iframe 来显示您的网站。请确保您网站的内容安全策略（CSP）允许在 `frame-ancestors` 中包含编辑器 URL（默认值为 `http://localhost:8000`）。如有错误，请检查编辑器控制台。
 
 ## 常见问题
 
@@ -236,7 +238,7 @@ pnpm intlayer-editor start -e development
 
 <Question title="可视化编辑器与 Studio 有什么区别？">
 
-可视化编辑器编辑的是本地字典，并将修改直接写回您的代码库中，因此会走常规的代码审查和部署流水线。而 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 编辑的是远程字典，可在运行中的线上站点直接生效而无需重新部署。编辑器适合开发者掌控的内容；Studio 适合市场团队掌控的内容。
+可视化编辑器编辑的是本地字典，并将修改直接写回您的代码库中，因此会走常规的代码审查和部署流水线。而 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 编辑的是远程字典，启用 Live Content 后，可在运行中的线上站点直接生效而无需重新部署。编辑器适合开发者掌控的内容；Studio 适合市场团队掌控的内容。
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 

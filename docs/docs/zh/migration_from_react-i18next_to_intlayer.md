@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 react-i18next 迁移到 Intlayer"
 description: "逐步将 React 或 Next.js 应用从 react-i18next 迁移到 Intlayer，先使用兼容适配器，确保不破坏现有代码。"
@@ -35,19 +35,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 大小">
 
-与其将大量 JSON 文件加载到你的页面中，不如只加载必要的内容。Intlayer 帮助你**将 bundle 和页面大小减少多达 50%**。
+只加载每个页面需要的内容，而不是整个 JSON 文件。在静态 TanStack Start（React）构建中，`react-intlayer` 库 gzip 后为 **4.8 KiB**，`react-i18next` 为 20.0 KiB（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)）。
+
+![TanStack Start（React）上 gzip 后的库体积：react-intlayer 为 4.8 KiB，lingui 为 3.7，use-intl 为 13.0，react-i18next 为 20.0](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
 
-对应用内容进行作用域划分**便于大规模应用的维护**。你可以复制或删除单个功能文件夹，而无需费力审查整个内容 codebase。此外，Intlayer **完全类型化**，确保你的内容准确性。
+按作用域组织内容可以让大型应用**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容 codebase。Intlayer 还是**完全类型化**的，确保内容准确。
 
-Intlayer 也是 i18n 生态中**最活跃开发**的方案，问题修复速度快，新的 framework 适配器定期发布，core API 根据真实生产反馈不断改进。
+Intlayer 也是 i18n 生态中**开发最活跃**的方案：修复快速、定期推出新的框架适配器，核心 API 根据生产环境反馈不断打磨。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-内容的共置**降低了大语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套工具，例如用于测试缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI agent 的开发者体验 (DX) 更加顺畅。
+内容就近放置可以**减少** LLM 所需的**上下文**。用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)** 也改善了使用 AI 代理时的开发体验。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -68,7 +70,7 @@ Intlayer 也是 i18n 生态中**最活跃开发**的方案，问题修复速度�
 </Accordion>
 <Accordion header="与非开发人员协作扩展">
 
-Intlayer 不仅是一个 i18n 方案，它还提供**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**，帮助你**实时**管理多语言内容，使与翻译人员、文案编写者和其他团队成员的协作无缝衔接。内容可以存储在本地和/或远程。
+**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 让译者、文案和团队成员**实时**管理多语言内容。内容可以存储在本地、远程或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -158,7 +160,7 @@ yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
-> 你可以保留 `react-i18next` 和 `i18next` 已安装，兼容性适配器将它们用作 TypeScript 类型的 `devDependencies` / 可选的 `peerDependencies`。你无需更改任何 `package.json` 同级依赖。
+> 请保留已安装的 `react-i18next` 和 `i18next`：适配器将它们声明为 peer dependencies 并使用其类型（放在 `devDependencies` 即可）。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -241,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 快速迁移就到此为止。你的应用现在在 Intlayer 上运行，同时保持每个 `react-i18next` 导入和 API 都完整。
 
-> **类型化翻译键，自动进行。** Intlayer 编译你的字典后，`useTranslation` 和 `getFixedT` 会针对你的实际内容进行类型化。你的 IDE 中会自动完成键，无效路径会在构建时导致 TypeScript 错误，无需额外设置。
+> **翻译键自动类型化。** 字典编译后，`useTranslation` 和 `getFixedT` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
 >
 > ```tsx
 > // 'about' 是一个注册的字典键 → t() 只接受有效的点路径
@@ -322,8 +324,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 默认
-    // model: "gpt-5.6-terra",   // 默认
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -355,7 +357,7 @@ export default config;
 | `I18nextProvider` / `initReactI18next` | Intlayer 插件在幕后处理注入和引导。                                                           |
 | JSON 语言包（`locales/*.json`）        | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
 
-当您准备好进一步进行时，Intlayer **会自动发现代码库中任何位置的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。您可以将 `my-component.content.ts` 文件放在 `MyComponent.tsx` 旁边，Intlayer 将在构建时选择它，无需任何额外配置，无需导入、无需注册、无需集中索引文件。这使得将翻译与页面和组件共址变得完全无摩擦。
+此外，Intlayer 会**发现** codebase 中的**所有 `.content.ts` 和 `.content.json` 文件**（项目中任意位置，`node_modules` 和构建输出除外）。将 `my-component.content.ts` 放在 `MyComponent.tsx` 旁边，构建时即可识别：无需配置、导入、注册或中央索引。
 
 ## 配置 TypeScript
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migracja z svelte-i18n do Intlayer"
 description: "Przenieś aplikację Svelte lub SvelteKit z svelte-i18n do Intlayer krok po kroku. Stores $_, $date i $number działają dalej dzięki compat adapterowi @intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Rozmiar bundla">
 
-svelte-i18n rejestruje całe pliki locale przy starcie. Intlayer dostarcza tylko słowniki używane przez daną stronę, co **zmniejsza rozmiar bundli i stron nawet o 50%**.
+Intlayer wysyła tylko słowniki używane przez każdą stronę, a nie całe pliki locale. Natywna biblioteka `svelte-intlayer` waży **3,8 KiB** po gzip, wobec 16,6 KiB dla `svelte-i18n`. W tej samej aplikacji z 10 stronami w 10 językach strona pobiera **42,7 KB** JavaScriptu zamiast 55,9 KB przy dynamicznym ładowaniu z podziałem oraz 62,2 KB zamiast 106,3 KB przy ładowaniu statycznym ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/svelte.md)). Liczby dotyczą natywnego `svelte-intlayer`, a nie compat adaptera.
+
+![Rozmiar biblioteki zmierzony w Svelte, gzip: 3,8 KiB dla svelte-intlayer, 16,6 KiB dla svelte-i18n, 1,8 KiB dla paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Łatwość utrzymania">
 
-Klucze są **typowane** względem Twoich słowników: nieprawidłowe klucze kończą się błędem podczas buildu. Treść może leżeć obok komponentów, które z niej korzystają.
+Słowniki są **typowane**: z `useIntlayer` błędny klucz lub pole to błąd TypeScript. Identyfikatory `$_` pozostają zwykłymi stringami. Treści mogą leżeć obok komponentów, które ich używają.
 
 </Accordion>
 <Accordion header="Agent AI">
@@ -109,7 +111,7 @@ Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie ur
 
 - [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
 
-Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki, a potem przejdź do kroku 5.
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki, a potem przejdź do kroku 5. W regule treści ustaw `format: "icu"`: `init` zapisuje obecnie `i18next`, który wypisuje `{name}` jako zwykły tekst.
 
 </Step>
 <Step number={2} title="Instalacja pakietów Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> Pozostaw `svelte-i18n` zainstalowany: dostarcza typy TypeScript.
+> Pozostaw `svelte-i18n` zainstalowany (wystarczy w `devDependencies`): niezmienione importy `svelte-i18n` biorą z niego typy TypeScript.
 
 </Step>
 <Step number={3} title="Konfiguracja Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` jest rozwiązywane do pola `title` słownika `home`. Jeśli używasz jednego pliku na locale (`src/locales/en.json`) z zagnieżdżonymi namespaces, użyj zamiast tego `source: ({ locale }) => \`./src/locales/${locale}.json\``: każdy klucz najwyższego poziomu staje się słownikiem.
+> `$_('home.title')` jest rozwiązywane do pola `title` słownika `home`. Jeśli używasz jednego pliku na locale (`src/locales/en.json`) z zagnieżdżonymi namespaces, użyj zamiast tego `content: ({ locale }) => \`./src/locales/${locale}.json\``: każdy klucz najwyższego poziomu staje się słownikiem.
 
 </Step>
 <Step number={4} title="Dodanie pluginu Vite">

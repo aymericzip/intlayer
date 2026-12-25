@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Docker で Intlayer をセルフホストする"
 description: "デスクトップアプリ、オールインワンの Docker コンテナ、Docker Compose スタックとして、クラウドアカウントなしで自前のインフラ上で Intlayer を運用します。"
@@ -46,7 +46,9 @@ Intlayer は独自のインフラストラクチャ上で実行でき、Intlayer
 
 ## セットアップ
 
-インストーラーは希望するセットアップを尋ね、前提条件を確認し（Dockerのインストールを提案）、生成済みのシークレットを含む環境ファイルを書き出し、イメージを取得します。自動で起動することはありません: Docker モードでは最初にメーラーが必要となるため、最後に実行すべきコマンドを出力して終了します。再実行は安全です: 既存の環境ファイルは上書きされないため、アップグレード時にも利用できます。
+インストーラーは希望するセットアップを尋ね、前提条件を確認し（Dockerのインストールを提案）、生成済みのシークレットを含む環境ファイルを書き出し、イメージを取得します。
+
+自動で起動することはありません: Docker モードでは最初にメーラーが必要となるため、最後に実行すべきコマンドを出力して終了します。再実行は安全です: 既存の環境ファイルは上書きされないため、アップグレード時にも利用できます。
 
 <Tabs group="mode">
 <Tab label="デスクトップアプリ" value="desktop">
@@ -108,16 +110,18 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| サービス    | ホストポート        | 用途                                                             |
-| ----------- | ------------------- | ---------------------------------------------------------------- |
-| **app**     | `3000`              | ダッシュボード（Studio）                                         |
-| **backend** | `3100`              | REST API（`/health` エンドポイント）                             |
-| **mongo**   | 内部                | MongoDB 8、シングルノードレプリカセット `rs0`                    |
-| **redis**   | 内部                | ジョブキュー（BullMQ）およびキャッシング                         |
-| **minio**   | `9001` (コンソール) | アバターやスクリーンショット用の S3 互換オブジェクトストレージ   |
-| **mailpit** | `8025`              | 試用向けのメールキャッチャー。`MAIL_CATCHER=true` の場合のみ有効 |
+| サービス    | ホストポート        | 用途                                                                              |
+| ----------- | ------------------- | --------------------------------------------------------------------------------- |
+| **app**     | `3000`              | ダッシュボード（Studio）                                                          |
+| **backend** | `3100`              | REST API（`/health` エンドポイント）、アップロードされたファイルも `/s3/…` で配信 |
+| **mongo**   | 内部                | MongoDB 8、シングルノードレプリカセット `rs0`                                     |
+| **redis**   | 内部                | ジョブキュー（BullMQ）およびキャッシング                                          |
+| **minio**   | `9001` (コンソール) | アバター、スクリーンショット、アセット用の S3 互換オブジェクトストレージ          |
+| **mailpit** | `8025`              | 試用向けのメールキャッチャー。`MAIL_CATCHER=true` の場合のみ有効                  |
 
-起動順序は s6 の依存関係（`mongod` → replica-set 初期化、`minio` → バケット作成、その後 `backend`、最後に `app`）によって管理され、終了時にサービスが再起動するため、初回起動時も自動的に復旧します。ブラウザが MinIO に直接アクセスすることはありません。アバター、スクリーンショット、アセットは API（`BACKEND_URL/s3/…`）から読み込まれます。
+起動順序は s6 の依存関係（`mongod` → replica-set 初期化、`minio` → バケット作成、その後 `backend`、最後に `app`）によって管理され、終了時にサービスが再起動するため、初回起動時も自動的に復旧します。
+
+ブラウザが MinIO に直接アクセスすることはありません。アバター、スクリーンショット、アセットは API（`BACKEND_URL/s3/…`）から読み込まれます。
 
 ### 前提条件
 
@@ -219,7 +223,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-アップグレードするには、インストーラーを再実行し（最新イメージを取得し、`intlayer.env` を維持します）、`docker rm -f intlayer` を実行してから起動コマンドを再実行します。バンドルされたものではなくマネージド MongoDB を使用するには、`intlayer.env` に `MONGODB_URI` を設定します。
+アップグレードするには、インストーラーを再実行し（最新イメージを取得し、`intlayer.env` を維持します）、`docker rm -f intlayer` を実行してから起動コマンドを再実行します。
+
+バンドルされたものではなくマネージド MongoDB を使用するには、`intlayer.env` に `MONGODB_URI` を設定します。
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -228,7 +234,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -245,10 +251,12 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 | `backend`    | `intlayer/cms-backend`  | `:3100` 上の Chromium 付き API。Mongo、Redis、MinIO バケットを待機         |
 | `mongo`      | `mongo:8`               | 自身のヘルスチェックによって初期化されるシングルノードレプリカセット `rs0` |
 | `redis`      | `redis:8-alpine`        | キューおよびキャッシング、追記専用（append-only）永続化                    |
-| `minio`      | `quay.io/minio/minio`   | `:9000` の S3 ストレージ、`:9001` のコンソール                             |
+| `minio`      | `quay.io/minio/minio`   | 内部向け S3 ストレージ（ファイルは backend が配信）、コンソールは `:9001`  |
 | `minio-init` | `quay.io/minio/mc`      | ワンショット: 非公開バケットを作成                                         |
 
-データは `intlayer_mongo-data`、`intlayer_redis-data`、`intlayer_minio-data` の各ボリュームに保存されます。サービスの接続設定（`MONGODB_URI`、`REDIS_URL`、`S3_ENDPOINT`、サーバーサイドレンダリング用の内部バックエンド URL）は compose ファイルに固定されており、シークレットとオプションの統合のみを保持する `.env` よりも優先されます。
+データは `intlayer_mongo-data`、`intlayer_redis-data`、`intlayer_minio-data` の各ボリュームに保存されます。
+
+サービス間の接続設定（`MONGODB_URI`、`REDIS_URL`、`S3_ENDPOINT`）は compose ファイルで固定されており、`.env` より優先されます。`.env` にはシークレット、公開 URL、オプションの連携を記述します。
 
 ### 前提条件
 
@@ -320,7 +328,7 @@ cd intlayer && docker compose up -d
 
 ### マネージドデータストア
 
-compose ファイルから置き換えるサービス（および `backend` の `depends_on` エントリ）を削除し、対応する変数を上書きします:
+compose ファイルから置き換えるサービス（および `backend` の `depends_on` エントリ）を削除し、対応する変数を上書きします。MinIO を置き換える場合は、`backend` が依存しているエントリである `minio-init` も削除してください:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -335,7 +343,9 @@ services:
 
 ### スケーリング
 
-`app` と `backend` はステートレスです。ロードバランサーの背後では、固定のホストポートマッピングを削除し、プロキシがサービス名でルーティングするようにすれば、`docker compose up -d --scale backend=3` が機能します。バックグラウンドジョブは Redis (BullMQ) 経由で調整されるため、複数のバックエンドレプリカがキューを安全に共有します。
+`app` と `backend` はステートレスです。
+
+ロードバランサーの背後では、固定のホストポートマッピングを削除し、プロキシがサービス名でルーティングするようにすれば、`docker compose up -d --scale backend=3` が機能します。バックグラウンドジョブは Redis (BullMQ) 経由で調整されるため、複数のバックエンドレプリカがキューを安全に共有します。
 
 ### ソースからのビルド
 
@@ -346,7 +356,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-クローンがない場合は、`.env` に `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` を設定して、ビルドコンテキストをリポジトリ自体に向けます。ダッシュボードの `VITE_*` ビルド引数は同じファイルの `DOMAIN`、`STUDIO_URL`、`BACKEND_URL` に従います。これが [カスタムドメイン](#カスタムドメイン) を適用する方法です。
+クローンがない場合は、`.env` に `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` を設定して、ビルドコンテキストをリポジトリ自体に向けます。
+
+ダッシュボードの `VITE_*` ビルド引数は同じファイルの `DOMAIN`、`STUDIO_URL`、`BACKEND_URL` に従います。これが [カスタムドメイン](#カスタムドメイン) を適用する方法です。
 
 ### バックアップとアップグレード
 
@@ -365,7 +377,9 @@ docker compose pull && docker compose up -d
 
 ### インストーラーの設定
 
-`--mode`（または `INTLAYER_MODE`）を指定しない場合、インストーラーはメニューを表示します: `desktop`、`docker`（オールインワン）、または `compose`。また、いくつかの環境変数も読み取ります。シェルへのパイプライン処理を行うため、`curl` ではなくシェルに変数を渡してください:
+`--mode`（または `INTLAYER_MODE`）を指定しない場合、インストーラーはメニューを表示します: `desktop`、`docker`（オールインワン）、または `compose`。
+
+また、いくつかの環境変数も読み取ります。シェルへのパイプライン処理を行うため、`curl` ではなくシェルに変数を渡してください:
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -419,7 +433,9 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### デプロイによって固定
 
-これらはイメージ（オールインワン）または compose ファイルで設定され、標準的でない構成の場合にのみ上書きが必要です。ただし `DOMAIN`、`STUDIO_URL`、`BACKEND_URL` は例外で、env ファイルで設定すると両方のモードで優先されます（[カスタムドメイン](#カスタムドメイン) を参照）。
+これらはイメージ（オールインワン）または compose ファイルで設定され、標準的でない構成の場合にのみ上書きが必要です。
+
+ただし `DOMAIN`、`STUDIO_URL`、`BACKEND_URL` は例外で、env ファイルで設定すると両方のモードで優先されます（[カスタムドメイン](#カスタムドメイン) を参照）。
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -434,11 +450,15 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Compose の `app` サービスは `backend` サービスのネットワークを共有します (`network_mode: service:backend`): サーバーサイドレンダリングはブラウザと同じく `localhost:3100` で API にアクセスします。そのためダッシュボードのポートは `backend` が公開し、`backend` を再作成するたびに `app` も再作成する必要があります (`docker compose up -d --force-recreate app`)。
+Compose の `app` サービスは `backend` サービスのネットワークを共有します (`network_mode: service:backend`): サーバーサイドレンダリングはブラウザと同じく `localhost:3100` で API にアクセスします。
+
+そのためダッシュボードのポートは `backend` が公開し、`backend` を再作成するたびに `app` も再作成する必要があります (`docker compose up -d --force-recreate app`)。
 
 ### カスタムドメイン
 
-バックエンドは公開 URL を実行時に読み込みますが、ダッシュボードではそれらが**コンパイル時に組み込まれて**います。公開されている `intlayer/cms-frontend` および `intlayer/cms-all` イメージは `http://localhost:3000` でしか動作しません。そのため、独自のドメインで Intlayer を提供するには次の2つが必要です。どちらも、ドメインの質問に回答するとインストーラーが準備します:
+バックエンドは公開 URL を実行時に読み込みますが、ダッシュボードではそれらが**コンパイル時に組み込まれて**います。
+
+公開されている `intlayer/cms-frontend` および `intlayer/cms-all` イメージは `http://localhost:3000` でしか動作しません。そのため、独自のドメインで Intlayer を提供するには次の2つが必要です。どちらも、ドメインの質問に回答するとインストーラーが準備します:
 
 1. **env ファイル内の3つの変数**。バックエンドが読み込み（Cookie、メールのリンク、OAuth コールバック、アセット URL）、`docker-compose.build.yml` がビルド引数として使用します:
 
@@ -540,6 +560,8 @@ MP_UI_AUTH=admin:change-me
 ## Intlayer プロジェクトの接続
 
 スタックが実行されたら、`intlayer.org` ではなく、セルフホストされたバックエンドとダッシュボードを指すようにプロジェクトを設定します。
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### プロジェクト設定
 

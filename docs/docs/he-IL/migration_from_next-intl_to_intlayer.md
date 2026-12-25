@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "הגירה מ-next-intl ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-intl ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-intl כך ששום דבר לא יישבר."
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייעת **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
+טענו רק את התוכן שכל עמוד צריך, לא קבצי JSON שלמים. ב-build סטטי של Next.js, הספרייה `next-intlayer` שוקלת **5.2 KiB** ב-gzip, לעומת 13.2 KiB של `next-intl` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)).
+
+![גודל הספריות ב-gzip ב-build סטטי של Next.js: next-intlayer ‏5.2 KiB, lingui ‏12.2, next-intl ‏13.2, next-i18next ‏21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות (Maintainability)">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות בקנה מידה גדול. אתם יכולים לשכפל או למחוק תיקיית תכונה (feature) בודדת ללא הנטל המנטלי של סקירת כל בסיס קוד התוכן שלכם. בנוסף, Intlayer היא **בעלת טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלכם.
+תוכן מתוחם **מקל על התחזוקה** באפליקציות גדולות: שכפלו או מחקו תיקיית פיצ'ר בלי לעבור על כל codebase התוכן. Intlayer גם **מוקלד במלואו**, כדי לשמור על דיוק התוכן.
 
-Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** באקוסיסטם של ה-i18n, בעיות נפתרות במהירות, מתאמים לסביבות עבודה חדשות נוספים באופן קבוע, וממשק ה-API המרכזי משתפר ברציפות בהתבסס על משוב מסביבות פרודקשן אמיתיות.
+ל-Intlayer יש גם את **הפיתוח הפעיל ביותר** באקוסיסטם ה-i18n: תיקונים מהירים, מתאמי framework חדשים באופן קבוע ו-core API שמשתפר לפי משוב מהפרודקשן.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום משותף (Co-location) של תוכן **מפחית את ההקשר (context) הנדרש** על ידי מודלי שפה גדולים (LLMs). Intlayer מגיעה גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**, ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה עוד יותר עבור סוכני AI.
+תוכן שנמצא ליד הרכיב **מצמצם את ההקשר** ש-LLMs צריכים. **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)** משפרים גם את חוויית הפיתוח עם סוכני AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -67,7 +69,7 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 </Accordion>
 <Accordion header="הרחבה לעבודה עם אנשי צוות שאינם מפתחים">
 
-מעבר להיותה פתרון i18n בלבד, Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+**[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** מאפשרים למתרגמים, קופירייטרים וחברי צוות לנהל תוכן רב-לשוני **בזמן אמת**. אפשר לאחסן תוכן מקומית, מרחוק או בשניהם.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -77,15 +79,15 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
 
 ## אסטרטגיית הגירה
 
-הגישה המומלצת עבור אפליקציות קיימות היא **מתאם התאימות (compat adapter)**: התקינו את `@intlayer/next-intl`, החושף את **אותו ה-API בדיוק** כמו `next-intl`, אך מאציל את כל עבודת התרגום ל-Intlayer מתחת למכסה המנוע.
+באפליקציה קיימת, השתמשו ב**מתאם התאימות**. `@intlayer/next-intl` חושף **בדיוק את אותו API** כמו `next-intl`, ו-Intlayer מבצע את עבודת התרגום מאחורי הקלעים.
 
-אתם שומרים על קריאות ה-`useTranslations`, `getTranslations`, `NextIntlClientProvider` וכדומה הקיימות שלכם, **והשינוי היחיד הוא נתיב הייבוא**. אין צורך בשכתוב חתימות קריאה, מבני props או מבנה רכיבים.
+השאירו את `useTranslations`, `getTranslations`, `NextIntlClientProvider` והשאר: **רק נתיב הייבוא משתנה**, לא חתימות הקריאה, ה-props או מבנה הרכיבים.
 
-עם הזמן תוכלו להגר קבצים בודדים באופן אופציונלי לפורמט ה-`.content.ts` העשיר יותר של Intlayer כדי לפתוח את העורך הויזואלי, Intlayer Studio ותיחום התוכן לכל רכיב, אך שלב זה הוא אופציונלי לחלוטין וניתן לביצוע הדרגתי.
+בהמשך אפשר להעביר קבצים אחד-אחד לפורמט `.content.ts` העשיר יותר, כדי לקבל את העורך הוויזואלי, Intlayer Studio ותוכן ברמת הרכיב. זה אופציונלי.
 
 ## תוכן עניינים
 
@@ -155,7 +157,7 @@ yarn add intlayer next-intlayer @intlayer/next-intl
 bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
-> השאירו את `next-intl` מותקנת. היא עדיין נדרשת עבור **ניתוב כתובות URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). מתאם התאימות **אינו** מחליף את שכבת הניתוב.
+> השאירו את `next-intl` מותקן: המתאם מצהיר עליו כ-peer dependency ומשתמש בטיפוסים שלו (`devDependencies` מספיק). המתאם מטפל גם ב**ניתוב URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`).
 
 </Step>
 <Step number={3} title="הגדרת Intlayer">
@@ -187,7 +189,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> **`content`** ממפה שפה לנתיב של קובץ ה-JSON שלה משורש הפרויקט. Intlayer עוקב אחר הקבצים האלה בזמן הפיתוח. האפשרות `format: 'next-intl'` מבטיחה שמצייני מקום של ICU כמו `{name}` ו-`{count, plural, one {# item} other {# items}}` יפוענחו נכון.
+> **`content`** ממפה locale לקובץ ה-JSON שלו, משורש הפרויקט. בפיתוח Intlayer עוקב אחר הקבצים האלה. `format: 'next-intl'` מפענח placeholders של ICU כמו `{name}` ו-`{count, plural, one {# item} other {# items}}`.
 
 > לרשימה המלאה של אפשרויות התצורה, ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
@@ -209,11 +211,11 @@ const nextConfig: NextConfig = {/* אפשרויות התצורה הקיימות 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` עוטף את `withIntlayer`, מזהה אוטומטית את **Webpack** או **Turbopack**, מחבר מעקב אחר תוכן, הידור מילונים, ובאופן קריטי, **מזריק כינויי מודולים** כך שקריאות ה-`import … from 'next-intl'` הקיימות שלכם מנותבות מחדש באופן שקוף ל-`@intlayer/next-intl` בזמן ה-build. נקודת הכניסה לניתוב `next-intl/routing` נשארת מופנית לחבילה האמיתית. אין צורך בשינויים בקובצי מקור.
+> `createNextIntlPlugin()` עוטף את `withIntlayer`: הוא מזהה **Webpack** או **Turbopack**, עוקב אחר התוכן, מקמפל מילונים ו**מזריק aliases** שמפנים בזמן ה-build את קריאות `import … from 'next-intl'`, כולל `/server`, `/routing`, `/navigation` ו-`/middleware`, אל `@intlayer/next-intl`. אין צורך בשינויי קוד.
 >
-> מעדיפים את `withIntlayer` הפשוט מ-`next-intlayer/server`? הוא יהדר את המילונים שלכם, אך **אינו** מוסיף את הכינויים של `next-intl`. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/next-intl` ידנית (ראו שלב 5).
+> עם `withIntlayer` הרגיל מ-`next-intlayer/server` המילונים מתקמפלים, אבל ה-aliases של `next-intl` **לא** נוספים: שנו את הייבואים בעצמכם (שלב 5).
 
-> **אינכם צריכים עוד את `getRequestConfig` או `loadMessages`.** עם `next-intl`, נאלצתם לכתוב קובץ `src/i18n.ts` שטען חבילות הודעות JSON בכל בקשה באמצעות `getRequestConfig`. Intlayer מהדרת את כל המילונים ב**זמן ה-build**, כך שאין שלב טעינה בזמן ריצה. תוכלו למחוק קובץ זה לחלוטין (או לשמור רק את חלקי הניתוב אם אתם עדיין משתמשים ב-`createNavigation`).
+> **אין יותר צורך ב-`getRequestConfig` או `loadMessages`.** Intlayer מקמפל את כל המילונים **בזמן ה-build**, כך שאפשר למחוק את `src/i18n.ts` שטען חבילות JSON בכל בקשה (השאירו רק את חלקי הניתוב אם אתם עדיין משתמשים ב-`createNavigation`).
 
 </Step>
 
@@ -221,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 זה הכל עבור ההגירה המהירה. האפליקציה שלכם רצה כעת על Intlayer תוך שמירה על כל ייבוא וממשק API של `next-intl` ללא שינוי.
 
-> **מפתחות תרגום בעלי טיפוסים, באופן אוטומטי.** ברגע ש-Intlayer מהדרת את המילונים שלכם, `useTranslations` ו-`getTranslations` מקבלים טיפוסים מול התוכן האמיתי שלכם. מפתחות מושלמים אוטומטית ב-IDE שלכם ונתיבים שגויים גורמים לשגיאות TypeScript בזמן ה-build, ללא צורך בהגדרה נוספת.
+> **מפתחות תרגום מוקלדים, אוטומטית.** אחרי שהמילונים מקומפלים, `useTranslations` ו-`getTranslations` מוקלדים לפי התוכן שלכם: ה-IDE משלים מפתחות, ונתיבים לא תקינים הם שגיאות TypeScript בזמן ה-build. בלי שום הגדרה.
 >
 > ```tsx
 > // רכיב Client, 'about' הוא מפתח מילון רשום
@@ -241,28 +243,28 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
 
-העוטף `createNextIntlPlugin()` כבר מטפל בכינוי `next-intl` → `@intlayer/next-intl` ברמת ה-bundler. אם אתם מעדיפים להפוך את התלות למפורשת בקובצי המקור שלכם (ולהשתמש בתוסף `withIntlayer` הפשוט במקום זאת), תוכלו לשנות שמות ייבוא ידנית:
+`createNextIntlPlugin()` כבר יוצר ב-bundler את ה-alias `next-intl` → `@intlayer/next-intl`. כדי שהתלות תהיה מפורשת בקוד (ולהשתמש בתוסף `withIntlayer` הרגיל), שנו את הייבואים:
 
-| לפני                                                 | אחרי                                                           |
-| ---------------------------------------------------- | -------------------------------------------------------------- |
-| `import { useTranslations } from 'next-intl'`        | `import { useTranslations } from '@intlayer/next-intl'`        |
-| `import { useLocale } from 'next-intl'`              | `import { useLocale } from '@intlayer/next-intl'`              |
-| `import { NextIntlClientProvider } from 'next-intl'` | `import { NextIntlClientProvider } from '@intlayer/next-intl'` |
-| `import { getTranslations } from 'next-intl/server'` | `import { getTranslations } from '@intlayer/next-intl/server'` |
-| `import { getLocale } from 'next-intl/server'`       | `import { getLocale } from '@intlayer/next-intl/server'`       |
-| `import { setLocale } from 'next-intl/server'`       | `import { setLocale } from '@intlayer/next-intl/server'`       |
-| `import { getMessages } from 'next-intl/server'`     | `import { getMessages } from '@intlayer/next-intl/server'`     |
+| לפני                                                  | אחרי                                                            |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `import { useTranslations } from 'next-intl'`         | `import { useTranslations } from '@intlayer/next-intl'`         |
+| `import { useLocale } from 'next-intl'`               | `import { useLocale } from '@intlayer/next-intl'`               |
+| `import { NextIntlClientProvider } from 'next-intl'`  | `import { NextIntlClientProvider } from '@intlayer/next-intl'`  |
+| `import { getTranslations } from 'next-intl/server'`  | `import { getTranslations } from '@intlayer/next-intl/server'`  |
+| `import { getLocale } from 'next-intl/server'`        | `import { getLocale } from '@intlayer/next-intl/server'`        |
+| `import { setRequestLocale } from 'next-intl/server'` | `import { setRequestLocale } from '@intlayer/next-intl/server'` |
+| `import { getMessages } from 'next-intl/server'`      | `import { getMessages } from '@intlayer/next-intl/server'`      |
 
-> שמרו תמיד על ייבואי ניתוב מ-`next-intl` האמיתית, מתאם התאימות **אינו** מחליף את שכבת ניתוב ה-URL:
+> גם לייבואי הניתוב יש גרסאות במתאם, שנו אותם באותה דרך. `createMiddleware` קורא את ה-locales מ-`intlayer.config.ts` ומתעלם מהארגומנט שלו:
 >
 > ```ts
-> // ✅ שמרו תמיד ייבואים אלו מ-'next-intl' המקורית
-> import { createNavigation } from "next-intl/routing";
-> import { createMiddleware } from "next-intl/server";
-> import { defineRouting } from "next-intl/routing";
+> // גרסאות המתאם לייבואי הניתוב של next-intl
+> import { createNavigation } from "@intlayer/next-intl/navigation";
+> import createMiddleware from "@intlayer/next-intl/middleware";
+> import { defineRouting } from "@intlayer/next-intl/routing";
 > ```
 >
-> לחלופין, תוכלו להשתמש ב-`defineRouting` מתוך `@intlayer/next-intl/routing` אשר ממזג הגדרות שפה מ-`intlayer.config.ts` שלכם באופן אוטומטי.
+> `defineRouting` מתוך `@intlayer/next-intl/routing` ממזג אוטומטית את הגדרות ה-locales מ-`intlayer.config.ts` שלכם.
 
 </Step>
 <Step number={6} title="הפעלת אוטומציית תרגום מבוססת AI" isOptional={true}>
@@ -304,8 +306,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // ברירת מחדל
-    // model: "gpt-5.6-terra",   // ברירת מחדל
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -336,7 +338,7 @@ export default config;
 | קריאת `loadMessages()` / `getMessages()` ב-layout | ה-`NextIntlClientProvider` מ-`@intlayer/next-intl` קורא מהפלט המהודר; אין צורך ב-prop של `messages`.                                 |
 | ייבואי `locales/{locale}/*.json` ב-layout         | חבילות ה-JSON נחוצות רק כל עוד כלל התוכן קורא אותן. אחרי המעבר לקבצי `.content.ts`, אפשר למחוק את תיקיית ה-JSON.                     |
 
-כאשר תהיו מוכנים להתקדם עוד יותר, Intlayer **מגלה אוטומטית את כל קובצי `.content.ts` ו-`.content.json` בכל מקום בבסיס הקוד שלכם** (כברירת מחדל, בכל מקום בתוך `./src`). תוכלו למקם קובץ `about.content.ts` ישירות לצד `about/page.tsx` ו-Intlayer תזהה אותו בזמן ה-build ללא הגדרה נוספת, ללא ייבואים, ללא רישום וללא צורך בקובץ אינדקס מרכזי. הדבר הופך את המיקום המשותף של תרגומים עם דפים ורכיבים לחלק לחלוטין.
+מעבר לכך, Intlayer **מגלה כל קובץ `.content.ts` ו-`.content.json`** ב-codebase שלכם (בכל מקום בפרויקט, למעט `node_modules` ותוצרי build). שימו `about.content.ts` ליד `about/page.tsx` והוא ייקלט בזמן ה-build: בלי הגדרות, ייבוא, רישום או אינדקס מרכזי.
 
 ## הגדרת TypeScript
 

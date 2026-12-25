@@ -24,6 +24,8 @@ author: aymericzip
 
 A project holds the content, access keys and configuration of one application.
 
+Create one project per application, so that its analytics, feature flags and access keys stay separate. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string). If one application is served on several domains, keep one project and list its domains in [`auth.applicationURL`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#auth-configuration).
+
 **Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). The page shows the settings of the selected project, or the list of projects if none is selected. The sections of the settings appear in the sidebar when you open the page. Click **Go back to all projects** in the sidebar to return to the list.
 
 ## Table of Contents
@@ -51,7 +53,7 @@ The number of projects depends on your [plan](https://studio.intlayer.org/pricin
 
 **Where:** [/projects#configuration](https://studio.intlayer.org/projects#configuration)
 
-This section shows the locales, the application URL and the AI settings of the project. Update them in one of these ways:
+This section shows the locales, the application URLs and the AI settings of the project. Update them in one of these ways:
 
 - Push them from your code with [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md).
 - As a project admin, use the buttons of the section: **Edit configuration**, **Upload configuration file** or **Import from repository**. They appear once the project has a configuration.

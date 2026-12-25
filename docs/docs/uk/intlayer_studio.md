@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Переклади, бази даних і аналітика"
 description: "Керуйте перекладами й базами даних і відстежуйте статистику проєктів в Intlayer Studio."
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## Як орієнтуватися в Studio
+
+| Посібник                                                                                             | Про що                                                                |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Навігація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | Який URL відкривати для кожного завдання                              |
+| [Ключі доступу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Створення, оновлення та видалення client ID і client secret           |
+| [Учасники та ролі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | Запрошення команди, вибір ролей, обмеження доступу                    |
+| [Проєкти](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)          | Конфігурація, середовища, репозиторій Git, налаштування ШІ, видалення |
+| [Контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Словники, переклади, візуальний редактор, теги, зображення            |
+| [Організація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)  | Тариф, рахунки, кредити ШІ, SSO, видалення                            |
+| [Обліковий запис](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)   | Пароль, 2FA, passkeys, видалення облікового запису                    |
+
+<StudioView page="overview" />
+
 ## Розуміння віддалених словників
 
 Intlayer розрізняє 'local' та 'remote' словники.
@@ -61,7 +75,7 @@ Intlayer розрізняє 'local' та 'remote' словники.
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 
-На відміну від цього, Intlayer Studio, це інструмент, який дозволяє керувати вмістом у візуальному редакторі для віддалених словників. Після внесення зміни вміст **не** вплине на ваш code-base. Вебсайт автоматично відобразить змінений вміст.
+На відміну від цього, Intlayer Studio керує віддаленими словниками у візуальному редакторі. Зміни **не** торкаються вашої кодової бази, а з увімкненим [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) вебсайт показує їх автоматично.
 
 ## Інтеграція
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * Якщо ви розгортаєте Intlayer Studio самостійно, ви можете вказати URL Studio.
      *
      * URL Intlayer Studio.
-     * За замовчуванням встановлено на https://intlayer.org
+     * За замовчуванням встановлено на https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * У випадку, якщо ви самостійно розгортаєте Intlayer Studio, ви можете вказати URL бекенду.
      *
-     * URL Intlayer Studio.
+     * URL бекенду.
      * За замовчуванням встановлено на https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Якщо у вас немає client ID та client secret, ви можете отримати їх, створивши нового клієнта в [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Щоб побачити всі доступні параметри, зверніться до [документації з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
@@ -291,6 +307,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### Редагування словника
 
 Потім ви зможете переглядати та керувати своїм словником у [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Програмний доступ за допомогою `@intlayer/api` SDK
 
@@ -456,10 +474,10 @@ Live Content дозволяє вашому застосунку відображ
 
 ## Самостійне розгортання (Self-Hosting)
 
-Intlayer може працювати повністю на вашій власній інфраструктурі. Одна команда розгортає повний стек (дашборд, API, база даних, сховище об'єктів та електронна пошта) за допомогою Docker Compose:
+Intlayer може працювати повністю на вашій власній інфраструктурі. Ця команда готує стек Docker Compose (дашборд, API, база даних і сховище об’єктів), а листи надсилаються через ваш ключ Resend або SMTP-релей:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Повний посібник із налаштування, довідник зі змінних середовища, інструкції з оновлення та процедури резервного копіювання/відновлення наведені в [Посібнику із самостійного розгортання](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
@@ -472,10 +490,10 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - Застосунок запущено.
 
-- Налаштування [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#auth-configuration) правильно встановлені у вашому конфігураційному файлі Intlayer.
+- Конфігурацію [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#auth-configuration) правильно задано у вашому конфігураційному файлі Intlayer.
   - Обов'язкові поля:
-    - URL застосунку має відповідати тому, що ви вказали в конфігурації (`auth.applicationURL`).
-    - URL Studio
+    - `auth.applicationURL` збігається з URL вашого застосунку.
+    - URL Studio (`studio.url`), якщо ви розгортаєте Studio самостійно.
 
 - Переконайтеся, що конфігурацію проєкту було pushed до Intlayer Studio.
 
@@ -489,7 +507,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 <Question title="У чому різниця між Intlayer Studio та візуальним редактором?">
 
-[Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) редагує локальні файли словників у вашій кодовій базі. Studio керує контентом віддалено на сервері, дозволяючи публікувати зміни текстів без необхідності нового розгортання додатку.
+[Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) редагує локальні словники та записує зміни у вашу кодову базу: застосунок перебудовується, а зміна проходить звичайні review та розгортання. Studio редагує віддалені словники: кодова база не змінюється, а з увімкненим Live Content запущений сайт підхоплює зміну без розгортання. Команди часто використовують обидва: редактор для контенту розробників, а Studio для контенту, який маркетинг змінює щотижня.
 
 - [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="Чи потрібен редакторам контенту розробник для публікації змін?">
 
-Ні. У цьому й полягає суть віддалених словників: редактор змінює текст у Studio, і сайт відображає зміну, а [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md) застосовує оновлення під час виконання замість очікування збірки.
+Ні, у цьому й суть віддалених словників: редактор змінює текст у Studio, і з увімкненим [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md) запущений сайт показує його, не чекаючи на build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md)
 

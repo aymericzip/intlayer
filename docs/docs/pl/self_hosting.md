@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Własny hosting Intlayer w Dockerze"
 description: "Uruchamiaj Intlayer na własnej infrastrukturze: aplikacja desktopowa, kontener Docker all-in-one lub stos Docker Compose, bez konta w chmurze."
@@ -46,7 +46,9 @@ Wszystkie trzy obrazy są budowane z tego samego pliku [`docker/selfhost/Dockerf
 
 ## Konfiguracja
 
-Instalator pyta o preferowaną konfigurację, sprawdza wymagania wstępne (proponując instalację Dockera), zapisuje plik środowiskowy z wygenerowanymi sekretami i pobiera obrazy. Nigdy nie uruchamia niczego samodzielnie: tryby Dockera wymagają najpierw mailera, więc na końcu wyświetla polecenie do uruchomienia. Ponowne uruchomienie jest bezpieczne: istniejący plik środowiskowy nigdy nie jest nadpisywany, co czyni go również ścieżką aktualizacji.
+Instalator pyta o preferowaną konfigurację, sprawdza wymagania wstępne (proponując instalację Dockera), zapisuje plik środowiskowy z wygenerowanymi sekretami i pobiera obrazy.
+
+Nigdy nie uruchamia niczego samodzielnie: tryby Dockera wymagają najpierw mailera, więc na końcu wyświetla polecenie do uruchomienia. Ponowne uruchomienie jest bezpieczne: istniejący plik środowiskowy nigdy nie jest nadpisywany, co czyni go również ścieżką aktualizacji.
 
 <Tabs group="mode">
 <Tab label="Aplikacja desktopowa" value="desktop">
@@ -108,16 +110,18 @@ Wszystko działa wewnątrz pojedynczego kontenera `intlayer/cms-all`, nadzorowan
       (1-node RS)              minio:9001
 ```
 
-| Usługa      | Port(y) hosta    | Przeznaczenie                                               |
-| ----------- | ---------------- | ----------------------------------------------------------- |
-| **app**     | `3000`           | Pulpit nawigacyjny (interfejs Studio)                       |
-| **backend** | `3100`           | REST API (punkt końcowy `/health`)                          |
-| **mongo**   | wewnętrzny       | MongoDB 8, jedno-węzłowy zestaw replik `rs0`                |
-| **redis**   | wewnętrzny       | Kolejki zadań (BullMQ) i buforowanie                        |
-| **minio**   | `9001` (konsola) | Magazyn obiektów zgodny z S3 dla awatarów i zrzutów ekranu  |
-| **mailpit** | `8025`           | Mail catcher do testów, aktywny tylko z `MAIL_CATCHER=true` |
+| Usługa      | Port(y) hosta    | Przeznaczenie                                                               |
+| ----------- | ---------------- | --------------------------------------------------------------------------- |
+| **app**     | `3000`           | Pulpit nawigacyjny (interfejs Studio)                                       |
+| **backend** | `3100`           | REST API (punkt końcowy `/health`), serwuje też przesłane pliki pod `/s3/…` |
+| **mongo**   | wewnętrzny       | MongoDB 8, jedno-węzłowy zestaw replik `rs0`                                |
+| **redis**   | wewnętrzny       | Kolejki zadań (BullMQ) i buforowanie                                        |
+| **minio**   | `9001` (konsola) | Magazyn obiektów zgodny z S3 dla awatarów, zrzutów ekranu i assetów         |
+| **mailpit** | `8025`           | Mail catcher do testów, aktywny tylko z `MAIL_CATCHER=true`                 |
 
-Kolejność uruchamiania jest wymuszana przez zależności s6 (`mongod` → init replica-set, `minio` → utworzenie zasobnika, następnie `backend`, a potem `app`), a usługi restartują się po zakończeniu, dzięki czemu pierwszy rozruch naprawia się samoczynnie. Przeglądarka nigdy nie łączy się z MinIO: awatary, zrzuty ekranu i assety są ładowane przez API (`BACKEND_URL/s3/…`).
+Kolejność uruchamiania jest wymuszana przez zależności s6 (`mongod` → init replica-set, `minio` → utworzenie zasobnika, następnie `backend`, a potem `app`), a usługi restartują się po zakończeniu, dzięki czemu pierwszy rozruch naprawia się samoczynnie.
+
+Przeglądarka nigdy nie łączy się z MinIO: awatary, zrzuty ekranu i assety są ładowane przez API (`BACKEND_URL/s3/…`).
 
 ### Wymagania wstępne
 
@@ -219,7 +223,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-Aby zaktualizować, uruchom ponownie instalator (pobiera najnowszy obraz i zachowuje `intlayer.env`), a następnie wykonaj `docker rm -f intlayer` i uruchom ponownie polecenie startowe. Aby użyć zarządzanej bazy MongoDB zamiast wbudowanej, ustaw `MONGODB_URI` w `intlayer.env`.
+Aby zaktualizować, uruchom ponownie instalator (pobiera najnowszy obraz i zachowuje `intlayer.env`), a następnie wykonaj `docker rm -f intlayer` i uruchom ponownie polecenie startowe.
+
+Aby użyć zarządzanej bazy MongoDB zamiast wbudowanej, ustaw `MONGODB_URI` w `intlayer.env`.
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -228,7 +234,7 @@ Jeden kontener na usługę w prywatnej sieci Compose. Pulpit nawigacyjny i API k
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -245,10 +251,12 @@ Jeden kontener na usługę w prywatnej sieci Compose. Pulpit nawigacyjny i API k
 | `backend`    | `intlayer/cms-backend`  | API na `:3100` z Chromium; oczekuje na Mongo, Redis i zasobnik MinIO       |
 | `mongo`      | `mongo:8`               | Jedno-węzłowy zestaw replik `rs0`, inicjalizowany przez własny healthcheck |
 | `redis`      | `redis:8-alpine`        | Kolejki i buforowanie, trwałość append-only                                |
-| `minio`      | `quay.io/minio/minio`   | Pamięć S3 na `:9000`, konsola na `:9001`                                   |
+| `minio`      | `quay.io/minio/minio`   | Wewnętrzna pamięć S3 (pliki serwuje backend); konsola na `:9001`           |
 | `minio-init` | `quay.io/minio/mc`      | Pojedyncze uruchomienie: tworzy prywatny zasobnik                          |
 
-Dane są przechowywane w wolumenach `intlayer_mongo-data`, `intlayer_redis-data` oraz `intlayer_minio-data`. Połączenia między usługami (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, wewnętrzny adres URL backendu używany przez SSR) są ustalone w pliku compose i mają pierwszeństwo przed `.env`, który zawiera tylko sekrety i opcjonalne integracje.
+Dane są przechowywane w wolumenach `intlayer_mongo-data`, `intlayer_redis-data` oraz `intlayer_minio-data`.
+
+Plik compose ustala połączenia między usługami (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`), które mają pierwszeństwo przed `.env`. `.env` zawiera sekrety, publiczne adresy URL i opcjonalne integracje.
 
 ### Wymagania wstępne
 
@@ -320,7 +328,7 @@ Otwórz **http://localhost:3000** (lub adres URL swojego pulpitu nawigacyjnego) 
 
 ### Zarządzane magazyny danych
 
-Usuń zastępowaną usługę z pliku compose (oraz jej wpis w `depends_on` w `backend`), a następnie nadpisz odpowiednią zmienną:
+Usuń zastępowaną usługę z pliku compose (oraz jej wpis w `depends_on` w `backend`), a następnie nadpisz odpowiednią zmienną. Aby zastąpić MinIO, usuń też `minio-init`, czyli wpis, od którego zależy `backend`:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -335,7 +343,9 @@ services:
 
 ### Skalowanie
 
-`app` i `backend` są bezstanowe (stateless). Za modułem równoważenia obciążenia `docker compose up -d --scale backend=3` działa po usunięciu stałych mapowań portów hosta i gdy proxy odwołuje się do usług po nazwie. Zadania w tle są koordynowane za pośrednictwem Redis (BullMQ), więc wiele replik backendu bezpiecznie współdzieli kolejkę.
+`app` i `backend` są bezstanowe (stateless).
+
+Za modułem równoważenia obciążenia `docker compose up -d --scale backend=3` działa po usunięciu stałych mapowań portów hosta i gdy proxy odwołuje się do usług po nazwie. Zadania w tle są koordynowane za pośrednictwem Redis (BullMQ), więc wiele replik backendu bezpiecznie współdzieli kolejkę.
 
 ### Budowanie ze źródeł
 
@@ -346,7 +356,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Bez klonu wskaż kontekst budowania bezpośrednio na repozytorium, ustawiając `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` w `.env`. Argumenty budowania `VITE_*` pulpitu nawigacyjnego podążają za `DOMAIN`, `STUDIO_URL` i `BACKEND_URL` z tego samego pliku - w ten sposób stosowana jest [domena niestandardowa](#domena-niestandardowa).
+Bez klonu wskaż kontekst budowania bezpośrednio na repozytorium, ustawiając `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` w `.env`.
+
+Argumenty budowania `VITE_*` pulpitu nawigacyjnego podążają za `DOMAIN`, `STUDIO_URL` i `BACKEND_URL` z tego samego pliku - w ten sposób stosowana jest [domena niestandardowa](#domena-niestandardowa).
 
 ### Kopia zapasowa i aktualizacja
 
@@ -365,7 +377,9 @@ docker compose pull && docker compose up -d
 
 ### Ustawienia instalatora
 
-Bez `--mode` (lub `INTLAYER_MODE`) instalator wyświetla menu: `desktop`, `docker` (all-in-one) lub `compose`. Odczytuje również kilka zmiennych środowiskowych. Ponieważ skrypt jest przekazywany potokiem do powłoki, przekaż je powłoce, a nie poleceniu `curl`:
+Bez `--mode` (lub `INTLAYER_MODE`) instalator wyświetla menu: `desktop`, `docker` (all-in-one) lub `compose`.
+
+Odczytuje również kilka zmiennych środowiskowych. Ponieważ skrypt jest przekazywany potokiem do powłoki, przekaż je powłoce, a nie poleceniu `curl`:
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -419,26 +433,32 @@ Oba tryby Dockera odczytują ten sam plik (`intlayer.env` dla kontenera, `.env` 
 
 ### Ustalane przez wdrożenie
 
-Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają nadpisania tylko w przypadku niestandardowej topologii. Wyjątkiem są `DOMAIN`, `STUDIO_URL` i `BACKEND_URL`: ustawione w pliku env, mają pierwszeństwo w obu trybach (zobacz [Domena niestandardowa](#domena-niestandardowa)).
+Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają nadpisania tylko w przypadku niestandardowej topologii.
 
-| Zmienna            | All-in-one                                          | Docker Compose            | Opis                                                                               |
-| ------------------ | --------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                    | Port nasłuchiwania backendu                                                        |
-| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Publiczny URL pulpitu nawigacyjnego                                                |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Publiczny URL API backendu                                                         |
-| `DOMAIN`           | `localhost`                                         | `localhost`               | Domena ciasteczek                                                                  |
-| `SELF_HOSTED`      | `true`                                              | `true`                    | Wyłącza endpointy API specyficzne dla chmury (płatności, subskrypcje, rynek)       |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | Parametry połączenia MongoDB, działa dowolny klaster mongodb:// lub mongodb+srv:// |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                              |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (komunikacja serwer-serwer)                                                  |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nazwa zasobnika (bucket)                                                           |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Klucz dostępu MinIO                                                                |
+Wyjątkiem są `DOMAIN`, `STUDIO_URL` i `BACKEND_URL`: ustawione w pliku env, mają pierwszeństwo w obu trybach (zobacz [Domena niestandardowa](#domena-niestandardowa)).
 
-Usługa Compose `app` współdzieli sieć usługi `backend` (`network_mode: service:backend`): renderowanie po stronie serwera łączy się z API pod adresem `localhost:3100`, tak jak przeglądarka. Port dashboardu publikuje więc `backend`, a `app` trzeba odtworzyć za każdym razem, gdy odtwarzany jest `backend` (`docker compose up -d --force-recreate app`).
+| Zmienna            | All-in-one                                          | Docker Compose            | Opis                                                                                   |
+| ------------------ | --------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Port nasłuchiwania backendu                                                            |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Publiczny URL pulpitu nawigacyjnego                                                    |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Publiczny URL API backendu                                                             |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Domena ciasteczek                                                                      |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Wyłącza endpointy API specyficzne dla chmury (płatności, subskrypcje, rynek)           |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | Parametry połączenia MongoDB, działa dowolny klaster `mongodb://` lub `mongodb+srv://` |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                                  |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (komunikacja serwer-serwer)                                                      |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nazwa zasobnika (bucket)                                                               |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Klucz dostępu MinIO                                                                    |
+
+Usługa Compose `app` współdzieli sieć usługi `backend` (`network_mode: service:backend`): renderowanie po stronie serwera łączy się z API pod adresem `localhost:3100`, tak jak przeglądarka.
+
+Port dashboardu publikuje więc `backend`, a `app` trzeba odtworzyć za każdym razem, gdy odtwarzany jest `backend` (`docker compose up -d --force-recreate app`).
 
 ### Domena niestandardowa
 
-Backend odczytuje swoje publiczne adresy URL w czasie działania, ale pulpit nawigacyjny ma je **wkompilowane**: opublikowane obrazy `intlayer/cms-frontend` i `intlayer/cms-all` działają tylko pod `http://localhost:3000`. Udostępnienie Intlayer we własnej domenie wymaga więc dwóch rzeczy, które instalator przygotowuje, gdy odpowiesz na pytanie o domenę:
+Backend odczytuje swoje publiczne adresy URL w czasie działania, ale pulpit nawigacyjny ma je **wkompilowane**: opublikowane obrazy `intlayer/cms-frontend` i `intlayer/cms-all` działają tylko pod `http://localhost:3000`.
+
+Udostępnienie Intlayer we własnej domenie wymaga więc dwóch rzeczy, które instalator przygotowuje, gdy odpowiesz na pytanie o domenę:
 
 1. **Trzy zmienne w pliku env**, odczytywane przez backend (ciasteczka, linki w e-mailach, callbacki OAuth, adresy URL zasobów) i używane jako argumenty budowania przez `docker-compose.build.yml`:
 
@@ -540,6 +560,8 @@ Dodaj `-p 8025:8025` do polecenia `docker run`, a następnie otwórz **http://lo
 ## Łączenie projektu Intlayer
 
 Po uruchomieniu stosu skieruj swój projekt na samodzielnie hostowany backend i pulpit nawigacyjny zamiast `intlayer.org`.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### Konfiguracja projektu
 

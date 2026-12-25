@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "svelte-i18n から Intlayer への移行"
 description: "Svelte または SvelteKit アプリを svelte-i18n から Intlayer へ段階的に移行します。compat adapter @intlayer/svelte-i18n により、$_、$date、$number ストアはそのまま動作します。"
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="バンドルサイズ">
 
-svelte-i18n は起動時にロケールファイル全体を登録します。Intlayer は各ページが使う辞書だけを配信するため、**バンドルとページのサイズを最大 50% 削減**できます。
+Intlayer はロケールファイル全体ではなく、各ページが使う辞書だけを配信します。ネイティブの `svelte-intlayer` ライブラリは gzip で **3.8 KiB**、`svelte-i18n` は 16.6 KiB です。同じ 10 ページ・10 言語のアプリで、1 ページがダウンロードする JavaScript は、スコープ付き動的読み込みでは 55.9 KB ではなく **42.7 KB**、静的読み込みでは 106.3 KB ではなく 62.2 KB です（[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/svelte.md)）。これらの数値は互換アダプターではなく、ネイティブの `svelte-intlayer` を計測したものです。
+
+![Svelte で計測したライブラリサイズ（gzip）：svelte-intlayer は 3.8 KiB、svelte-i18n は 16.6 KiB、paraglide-js は 1.8 KiB です](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="保守性">
 
-キーは辞書に対して **型付け** されており、無効なキーはビルド時にエラーになります。コンテンツは、それを使うコンポーネントの隣に配置できます。
+辞書は**型付け**されます。`useIntlayer` では、誤ったキーやフィールドは TypeScript エラーになります。`$_` の ID は通常の文字列のままです。コンテンツは、それを使うコンポーネントと同じ場所に配置できます。
 
 </Accordion>
 <Accordion header="AI エージェント">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
-`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認してから、ステップ 5 に進んでください。
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認してから、ステップ 5 に進んでください。コンテンツルールでは `format: "icu"` を指定してください。現状の `init` は `i18next` を書き込むため、`{name}` がそのままテキストとして表示されます。
 
 </Step>
 <Step number={2} title="Intlayer パッケージのインストール">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> `svelte-i18n` はインストールしたままにしてください。TypeScript の型を提供します。
+> `svelte-i18n` はインストールしたままにしてください（`devDependencies` で十分です）。変更していない `svelte-i18n` のインポートは、TypeScript の型をここから取得します。
 
 </Step>
 <Step number={3} title="Intlayer の設定">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/locales/en.json`）でネストした namespace を使っている場合は、代わりに `source: ({ locale }) => \`./src/locales/${locale}.json\`` を使ってください。トップレベルの各キーが辞書になります。
+> `$_('home.title')` は辞書 `home` の `title` フィールドに解決されます。ロケールごとに 1 ファイル（`src/locales/en.json`）でネストした namespace を使っている場合は、代わりに `content: ({ locale }) => \`./src/locales/${locale}.json\`` を使ってください。トップレベルの各キーが辞書になります。
 
 </Step>
 <Step number={4} title="Vite プラグインを追加する">

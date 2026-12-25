@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari ngx-translate ke Intlayer"
 description: "Migrasikan aplikasi Angular dari ngx-translate ke Intlayer langkah demi langkah. Pipe translate, directive translate, dan TranslateService tetap berfungsi dengan compat adapter @intlayer/ngx-translate."
@@ -41,7 +41,7 @@ ngx-translate mengambil file locale saat runtime melalui `TranslateHttpLoader`, 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
 
-Key **bertipe** sesuai kamus Anda: key yang tidak valid gagal saat build. Konten dapat diletakkan di samping komponen yang menggunakannya.
+Dengan `useIntlayer`, key **bertipe** sesuai kamus Anda: key yang tidak valid gagal saat build. Pipe dan service compat menerima key string biasa. Konten dapat diletakkan di samping komponen yang menggunakannya.
 
 </Accordion>
 <Accordion header="Agen AI">
@@ -65,7 +65,7 @@ Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/bl
 
 ## Strategi migrasi
 
-1. **Compat adapter (disarankan untuk aplikasi yang sudah ada)**: instal `@intlayer/ngx-translate`. Package ini mengekspos API yang sama dengan `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`) dan menyajikan pesan dari kamus Intlayer. Template Anda tidak berubah.
+1. **Compat adapter (disarankan untuk aplikasi yang sudah ada)**: instal `@intlayer/ngx-translate`. Package ini mengekspos API yang sama dengan `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`) dan menyajikan pesan dari kamus Intlayer. Template Anda tidak berubah.
 2. **Migrasi penuh**: ganti pemanggilan ngx-translate secara bertahap dengan `useIntlayer` dari `angular-intlayer` dan file `.content.ts` di samping komponen Anda.
 
 ## Daftar isi
@@ -107,7 +107,7 @@ Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI
 
 > Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
 
-Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang.
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/assets/i18n/en.json`) dengan key bersarang, gunakan `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
+> `'home.title' | translate` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/assets/i18n/en.json`) dengan key bersarang, gunakan ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` dan `splitKeys: true` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
 
 </Step>
 <Step number={4} title="Siapkan plugin ngx-translate">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> Terjemahan tidak lagi melalui loader, jadi `TranslateHttpLoader` dan `@ngx-translate/http-loader` dapat dihapus.
+> `TranslateHttpLoader` dan `@ngx-translate/http-loader` dapat dihapus.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ Template dan service Anda tetap berfungsi tanpa perubahan:
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

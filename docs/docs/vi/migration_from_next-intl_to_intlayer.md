@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Chuyển từ next-intl sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-intl sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-intl để không làm hỏng gì."
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON khổng lồ vào các trang của bạn, chỉ tải nội dung cần thiết. Intlayer giúp **giảm kích thước bundle và trang của bạn lên tới 50%**.
+Chỉ tải nội dung mà mỗi trang cần, không tải cả file JSON. Trên bản build Next.js tĩnh, thư viện `next-intlayer` nặng **5,2 KiB** gzip, so với 13,2 KiB của `next-intl` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)).
+
+![Kích thước thư viện gzip trên bản build Next.js tĩnh: next-intlayer 5,2 KiB, lingui 12,2, next-intl 13,2, next-i18next 21,3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Phạm vi nội dung ứng dụng của bạn **tạo điều kiện thuận lợi cho việc bảo trì** các ứng dụng quy mô lớn. Bạn có thể sao chép hoặc xóa một thư mục tính năng duy nhất mà không cần lo lắng về việc xem xét toàn bộ codebase nội dung của bạn. Ngoài ra, Intlayer **hoàn toàn được gõ type** để đảm bảo độ chính xác của nội dung của bạn.
+Nội dung được scope **giúp bảo trì dễ hơn** với ứng dụng lớn: nhân bản hoặc xóa thư mục của một tính năng mà không cần rà lại toàn bộ codebase nội dung. Intlayer còn **được định kiểu đầy đủ**, giúp nội dung luôn chính xác.
 
-Intlayer cũng là giải pháp có **phát triển tích cực nhất** trong hệ sinh thái i18n, các sự cố được sửa chữa nhanh chóng, các adapter framework mới xuất hiện thường xuyên, và API cơ bản được liên tục cải tiến dựa trên phản hồi sản xuất thực tế.
+Intlayer cũng có **tốc độ phát triển tích cực nhất** trong hệ sinh thái i18n: sửa lỗi nhanh, thường xuyên có adapter framework mới và core API được tinh chỉnh từ phản hồi thực tế.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Đặt nội dung cùng vị trí **giảm ngữ cảnh cần thiết** bởi Large Language Models (LLMs). Intlayer cũng đi kèm với một bộ công cụ, chẳng hạn như **CLI** để kiểm tra các bản dịch bị thiếu, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**, và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**, để làm cho trải nghiệm của nhà phát triển (DX) càng mượt mà hơn cho các AI agents.
+Đặt nội dung cạnh component **giảm lượng context** mà LLM cần. **CLI** để kiểm tra bản dịch còn thiếu, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)** cũng cải thiện trải nghiệm lập trình với AI agent.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
@@ -67,7 +69,7 @@ Kết nối các tệp JSON khổng lồ với các thành phần có thể dẫ
 </Accordion>
 <Accordion header="Mở rộng với những người không phải nhà phát triển">
 
-Hơn chỉ là một giải pháp i18n, Intlayer cung cấp một **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) được tự lưu trữ** và một **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình **theo thời gian thực**, làm cho sự cộng tác với các dịch giả, biên tập viên sao chép và các thành viên nhóm khác trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+**[Trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) tự host** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** giúp dịch giả, copywriter và đồng đội quản lý nội dung đa ngôn ngữ theo **thời gian thực**. Nội dung có thể lưu cục bộ, từ xa hoặc cả hai.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -81,11 +83,11 @@ Hơn chỉ là một giải pháp i18n, Intlayer cung cấp một **[trình ch�
 
 ## Chiến lược di chuyển
 
-Cách tiếp cận được khuyến nghị cho các ứng dụng hiện có là **compat adapter**: cài đặt `@intlayer/next-intl`, cái mà hiển thị **chính xác cùng API** như `next-intl` nhưng ủy quyền tất cả công việc dịch cho Intlayer ở phía sau.
+Với ứng dụng hiện có, hãy dùng **compat adapter**. `@intlayer/next-intl` cung cấp **API giống hệt** `next-intl`, còn Intlayer đảm nhận việc dịch ở bên dưới.
 
-Bạn giữ lại `useTranslations`, `getTranslations`, `NextIntlClientProvider` và các bạn của chúng, **thay đổi duy nhất là đường dẫn import**. Không cần tái cấu trúc các chữ ký gọi, hình dạng prop, hoặc cấu trúc thành phần.
+Giữ nguyên `useTranslations`, `getTranslations`, `NextIntlClientProvider` và phần còn lại: **chỉ đường dẫn import thay đổi**, không phải chữ ký gọi hàm, props hay cấu trúc component.
 
-Theo thời gian, bạn có thể tùy chọn di chuyển các tệp riêng lẻ sang định dạng `.content.ts` phong phú hơn của Intlayer để mở khóa trình chỉnh sửa trực quan, Intlayer Studio, và phạm vi nội dung cho từng thành phần, nhưng bước đó hoàn toàn tùy chọn và có thể được thực hiện từng bước.
+Sau này, bạn có thể chuyển từng file sang định dạng `.content.ts` phong phú hơn để có trình chỉnh sửa trực quan, Intlayer Studio và nội dung theo từng component. Bước này không bắt buộc.
 
 ## Mục Lục
 
@@ -155,7 +157,7 @@ yarn add intlayer next-intlayer @intlayer/next-intl
 bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
-> Giữ `next-intl` được cài đặt, nó vẫn được yêu cầu cho **định tuyến URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). Adapter tương thích **không** thay thế lớp định tuyến.
+> Giữ `next-intl` đã cài: adapter khai báo nó là peer dependency và dùng các kiểu của nó (`devDependencies` là đủ). Adapter cũng xử lý **định tuyến URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`).
 
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
@@ -187,7 +189,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> **`content`** ánh xạ một locale đến đường dẫn file JSON của nó tính từ thư mục gốc dự án. Intlayer theo dõi các file này trong quá trình phát triển. Tùy chọn `format: 'next-intl'` đảm bảo các placeholder ICU như `{name}` và `{count, plural, one {# item} other {# items}}` được parse đúng.
+> **`content`** ánh xạ một locale tới file JSON của nó, tính từ gốc dự án. Intlayer theo dõi các file này khi phát triển. `format: 'next-intl'` phân tích các placeholder ICU như `{name}` và `{count, plural, one {# item} other {# items}}`.
 
 > Để xem danh sách đầy đủ các tùy chọn cấu hình, xem [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
@@ -209,11 +211,11 @@ const nextConfig: NextConfig = {/* các tùy chọn cấu hình hiện tại c�
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` bao bọc `withIntlayer`, tự động phát hiện **Webpack** hoặc **Turbopack**, thiết lập theo dõi nội dung, biên dịch từ điển, và, quan trọng nhất, **tiêm các alias module** để các lệnh gọi `import … from 'next-intl'` hiện tại của bạn được chuyển hướng một cách minh bạch tới `@intlayer/next-intl` tại thời điểm xây dựng. Mục nhập định tuyến `next-intl/routing` vẫn trỏ tới gói thực tế. Không cần thay đổi tệp tin nguồn.
+> `createNextIntlPlugin()` bọc `withIntlayer`: nó phát hiện **Webpack** hoặc **Turbopack**, theo dõi nội dung, biên dịch từ điển và **chèn alias** để khi build chuyển các `import … from 'next-intl'` của bạn, gồm cả `/server`, `/routing`, `/navigation` và `/middleware`, sang `@intlayer/next-intl`. Không cần sửa mã nguồn.
 >
-> Thích `withIntlayer` thuần túy từ `next-intlayer/server`? Nó sẽ biên dịch các từ điển của bạn, nhưng nó **không** thêm các alias `next-intl`, khi đó bạn sẽ phải đổi tên các import thành `@intlayer/next-intl` theo cách thủ công (xem Bước 5).
+> Với `withIntlayer` thông thường từ `next-intlayer/server`, từ điển vẫn được biên dịch nhưng alias `next-intl` **không** được thêm: hãy tự đổi tên import (Bước 5).
 
-> **Bạn không còn cần `getRequestConfig` hoặc `loadMessages`.** Với `next-intl`, bạn phải viết một tệp `src/i18n.ts` tải các bundle message JSON trên mỗi yêu cầu qua `getRequestConfig`. Intlayer biên dịch tất cả các từ điển tại **thời điểm xây dựng**, vì vậy không có bước tải tại runtime. Bạn có thể xóa tệp đó hoàn toàn (hoặc chỉ giữ các phần định tuyến nếu bạn vẫn sử dụng `createNavigation`).
+> **Bạn không còn cần `getRequestConfig` hay `loadMessages`.** Intlayer biên dịch toàn bộ từ điển tại **thời điểm build**, nên bạn có thể xóa `src/i18n.ts` vốn tải bundle JSON ở mỗi request (chỉ giữ phần định tuyến nếu vẫn dùng `createNavigation`).
 
 </Step>
 
@@ -221,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 Đó là tất cả cho quá trình migration nhanh. Ứng dụng của bạn bây giờ chạy trên Intlayer trong khi giữ nguyên mọi import và API `next-intl`.
 
-> **Các khóa dịch được gõ, tự động.** Khi Intlayer biên dịch các từ điển của bạn, `useTranslations` và `getTranslations` được gõ dựa trên nội dung thực tế của bạn. Các khóa được tự động hoàn thành trong IDE của bạn và các đường dẫn không hợp lệ gây ra lỗi TypeScript tại thời điểm xây dựng, không cần thiết lập bổ sung.
+> **Khóa dịch có kiểu, tự động.** Khi từ điển đã biên dịch, `useTranslations` và `getTranslations` được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Không cần thiết lập.
 >
 > ```tsx
 > // Client component, 'about' là một khóa từ điển đã đăng ký
@@ -241,28 +243,28 @@ Các bước dưới đây là tùy chọn và có thể được thực hiện 
 <Steps>
 <Step number={5} title="Đổi tên nhập khẩu rõ ràng (tùy chọn)" isOptional={true}>
 
-Trình bao bọc `createNextIntlPlugin()` đã xử lý bí danh `next-intl` → `@intlayer/next-intl` ở mức bundler. Nếu bạn muốn làm cho phụ thuộc rõ ràng trong các tệp nguồn của mình (và sử dụng plugin `withIntlayer` đơn giản thay vào đó), bạn có thể đổi tên các nhập khẩu theo cách thủ công:
+`createNextIntlPlugin()` đã tạo alias `next-intl` → `@intlayer/next-intl` trong bundler. Để phụ thuộc hiển thị rõ trong mã nguồn (và dùng plugin `withIntlayer` thông thường), hãy đổi tên import:
 
-| Trước                                                | Sau                                                            |
-| ---------------------------------------------------- | -------------------------------------------------------------- |
-| `import { useTranslations } from 'next-intl'`        | `import { useTranslations } from '@intlayer/next-intl'`        |
-| `import { useLocale } from 'next-intl'`              | `import { useLocale } from '@intlayer/next-intl'`              |
-| `import { NextIntlClientProvider } from 'next-intl'` | `import { NextIntlClientProvider } from '@intlayer/next-intl'` |
-| `import { getTranslations } from 'next-intl/server'` | `import { getTranslations } from '@intlayer/next-intl/server'` |
-| `import { getLocale } from 'next-intl/server'`       | `import { getLocale } from '@intlayer/next-intl/server'`       |
-| `import { setLocale } from 'next-intl/server'`       | `import { setLocale } from '@intlayer/next-intl/server'`       |
-| `import { getMessages } from 'next-intl/server'`     | `import { getMessages } from '@intlayer/next-intl/server'`     |
+| Trước                                                 | Sau                                                             |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `import { useTranslations } from 'next-intl'`         | `import { useTranslations } from '@intlayer/next-intl'`         |
+| `import { useLocale } from 'next-intl'`               | `import { useLocale } from '@intlayer/next-intl'`               |
+| `import { NextIntlClientProvider } from 'next-intl'`  | `import { NextIntlClientProvider } from '@intlayer/next-intl'`  |
+| `import { getTranslations } from 'next-intl/server'`  | `import { getTranslations } from '@intlayer/next-intl/server'`  |
+| `import { getLocale } from 'next-intl/server'`        | `import { getLocale } from '@intlayer/next-intl/server'`        |
+| `import { setRequestLocale } from 'next-intl/server'` | `import { setRequestLocale } from '@intlayer/next-intl/server'` |
+| `import { getMessages } from 'next-intl/server'`      | `import { getMessages } from '@intlayer/next-intl/server'`      |
 
-> Luôn giữ các nhập khẩu định tuyến từ `next-intl` thực tế, bộ điều hợp tương thích **không** thay thế lớp định tuyến URL:
+> Các import định tuyến cũng có phiên bản trong adapter, hãy đổi tên tương tự. `createMiddleware` đọc locale từ `intlayer.config.ts` và bỏ qua tham số của nó:
 >
 > ```ts
-> // ✅ Luôn giữ các nhập khẩu này từ 'next-intl' thực tế
-> import { createNavigation } from "next-intl/routing";
-> import { createMiddleware } from "next-intl/server";
-> import { defineRouting } from "next-intl/routing";
+> // Phiên bản adapter của các import định tuyến từ next-intl
+> import { createNavigation } from "@intlayer/next-intl/navigation";
+> import createMiddleware from "@intlayer/next-intl/middleware";
+> import { defineRouting } from "@intlayer/next-intl/routing";
 > ```
 >
-> Ngoài ra, bạn có thể sử dụng `defineRouting` từ `@intlayer/next-intl/routing` để tự động hợp nhất cấu hình locale từ `intlayer.config.ts` của bạn.
+> `defineRouting` từ `@intlayer/next-intl/routing` tự động gộp cấu hình locale trong `intlayer.config.ts` của bạn.
 
 </Step>
 <Step number={6} title="Kích hoạt Tự động hóa Dịch thuật được hỗ trợ bởi AI" isOptional={true}>
@@ -304,8 +306,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // mặc định
-    // model: "gpt-5.6-terra",   // mặc định
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -336,7 +338,7 @@ Once `@intlayer/next-intl` is in place, the following `next-intl` boilerplate ca
 | `loadMessages()` / `getMessages()` call in layout | The `NextIntlClientProvider` from `@intlayer/next-intl` reads from compiled output; no `messages` prop is required.                                              |
 | `locales/{locale}/*.json` imports in layout       | Bạn chỉ cần các bundle JSON chừng nào content rule còn đọc chúng. Sau khi migrate sang file `.content.ts`, bạn có thể xóa thư mục JSON.                          |
 
-When you are ready to go further, Intlayer **automatically discovers all `.content.ts` and `.content.json` files anywhere in your codebase** (by default, anywhere inside `./src`). You can place an `about.content.ts` file right next to your `about/page.tsx` and Intlayer will pick it up at build time with no additional configuration, no imports, no registration, no centralized index file needed. This makes co-locating translations with pages and components completely frictionless.
+Xa hơn, Intlayer **tự tìm mọi file `.content.ts` và `.content.json`** trong codebase (ở bất kỳ đâu trong dự án, trừ `node_modules` và thư mục build). Đặt `about.content.ts` cạnh `about/page.tsx` và nó được nhận diện khi build: không cần cấu hình, import, đăng ký hay file index trung tâm.
 
 ## Cấu hình TypeScript
 

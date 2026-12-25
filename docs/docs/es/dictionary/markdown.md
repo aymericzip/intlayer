@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Contenido Markdown en Intlayer"
 description: "Declara Markdown traducido en Intlayer con md() o archivos .content.md, y renderízalo con tus propios componentes en cualquier framework."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / Contenido de Texto Enriquecido
 
-Intlayer admite contenido de texto enriquecido definido mediante la sintaxis Markdown. Esto le permite escribir y mantener fácilmente contenido con formato enriquecido, como blogs, artículos y mucho más.
+Intlayer admite texto enriquecido escrito en Markdown, para contenido como blogs y artículos.
 
 ## Declarar Contenido Markdown
 
-Puede declarar contenido Markdown usando la función `md` o simplemente como una cadena de texto (si contiene sintaxis Markdown).
+Declare Markdown con la función `md`, en un archivo `.content.md`, o como un simple string con sintaxis Markdown cuando `contentAutoTransformation` está activado.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Puede declarar contenido Markdown usando la función `md` o simplemente como una
     Aquí hay un ejemplo de contenido markdown
     ```
 
-    El campo `locale` en el front-matter es el campo que define el idioma del contenido. Es opcional. Si no se proporciona, Intlayer utilizará el idioma por defecto, que también se usa como idioma de respaldo si no hay traducción disponible para un idioma específico.
+    El campo opcional `locale` del front-matter define el idioma del contenido. Si se omite, es el idioma por defecto, que también sirve de respaldo cuando un idioma no tiene traducción.
 
     Ejemplo de estructura de archivos:
 
@@ -268,6 +268,7 @@ La renderización de Markdown admite **MDX**, use cualquier componente JSX/frame
     Configure globalmente a través del plugin `intlayerMarkdown` (admite componentes MDX personalizados):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     }
     ```
 
+    > El servicio necesita `createIntlayerMarkdownProvider()` en sus `providers`. Sin él, un string se devuelve sin cambios y un AST se renderiza como un string vacío.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### Hook `useMarkdownRenderer()`
@@ -863,7 +866,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
 
 ## Configuración Global con `MarkdownProvider`
 
-`MarkdownProvider` (o su equivalente en el framework) configura el proceso de renderización Markdown para toda su aplicación. Esto se aplica tanto a la renderización automática de `useIntlayer` como a las utilidades auxiliares. Las opciones configuradas aquí son las predeterminadas, `.use()` las anula a nivel de nodo.
+`MarkdownProvider` (o su equivalente en el framework) define las opciones de renderizado por defecto para toda la aplicación, tanto para `useIntlayer` como para las utilidades auxiliares. `.use()` las anula a nivel de nodo.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     );
     ```
 
-    > Importar su renderizador de Markdown dinámicamente es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe dinámicamente su renderizador de Markdown para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     );
     ```
 
-    > Importar su renderizador de Markdown dinámicamente es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe dinámicamente su renderizador de Markdown para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     app.mount("#app");
     ```
 
-    > Importar su renderizador de Markdown dinámicamente es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe dinámicamente su renderizador de Markdown para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     </MarkdownProvider>
     ```
 
-    > Importar su renderizador de Markdown dinámicamente es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe dinámicamente su renderizador de Markdown para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     );
     ```
 
-    > Importar su renderizador de Markdown dinámicamente es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe dinámicamente su renderizador de Markdown para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
     );
     ```
 
-    > Importar su renderizador de Markdown dinámicamente es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe dinámicamente su renderizador de Markdown para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ Estas utilidades renderizan **únicamente cadenas Markdown puras** y son indepen
 
 ## Suspense
 
-El renderizador de Markdown de Intlayer se carga dinámicamente. Aunque está optimizado, el fragmento (chunk) del analizador subyacente es de aproximadamente 55 kb. Cargar esto sincrónicamente retrasa la representación inicial de la página y degrada el First Contentful Paint (FCP).
+El renderizador de Markdown se carga dinámicamente: el chunk del parser ocupa unos 55 kb, y cargarlo de forma síncrona retrasaría el primer renderizado y degradaría el First Contentful Paint (FCP).
 
-Para evitar el bloqueo de la interfaz de usuario, Intlayer se integra con la API Suspense de React. Recupera el analizador en segundo plano y arroja una Promesa durante la descarga.
+Intlayer usa la API Suspense de React: descarga el parser en segundo plano y lanza una Promise mientras tanto.
 
-Envuelva cualquier componente que represente Intlayer Markdown en un límite `<Suspense>`. Esto muestra un estado de retroceso localizado mientras se descarga el fragmento, permitiendo que el resto de su DOM se represente de inmediato.
+Envuelva los componentes que renderizan Markdown de Intlayer en un límite `<Suspense>`. El fallback se muestra mientras se descarga el chunk y el resto del DOM se renderiza de inmediato.
 
-Advertencia: Si no proporciona un límite `<Suspense>`, React suspenderá en el nivel raíz o bloqueará la representación de todo el árbol de componentes hasta que el fragmento de 55 kb esté completamente cargado.
+Advertencia: sin un límite `<Suspense>`, React suspende en el nivel raíz y bloquea todo el árbol de componentes hasta que se carga el chunk de 55 kb.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## Renderizado en el Lado del Servidor (SSR) e Hidratación
 
-En comparación con otros analizadores de Markdown como remark / rehype, Intlayer Markdown no tiene dependencias y se ejecuta tanto en el cliente como en el servidor.
+A diferencia de parsers como remark / rehype, Intlayer Markdown no tiene dependencias y se ejecuta tanto en el cliente como en el servidor.
 
-Sin embargo, Intlayer optimiza el análisis para frameworks de renderizado en el lado del servidor (SSR) (como Next.js App Router, React Router, Nuxt, SvelteKit, etc.).
+Además, optimiza el análisis para frameworks de renderizado en el servidor (SSR) (Next.js App Router, React Router, Nuxt, SvelteKit, etc.).
 
-En lugar de enviar cadenas Markdown crudas al cliente y analizarlas en el navegador (lo que incurre en una penalización de rendimiento), Intlayer le permite preanalizar el Markdown en un Árbol de Sintaxis Abstracta (AST) en el servidor.
+En lugar de enviar Markdown crudo al cliente y analizarlo en el navegador, lo que cuesta rendimiento, preanalícelo en un Árbol de Sintaxis Abstracta (AST) en el servidor.
 
-Puede usar la función `parseMarkdown` del paquete Intlayer de su framework en el lado del servidor para generar un AST serializable (objeto `ParsedMarkdown`) y pasarlo directamente al frontend. Todas las utilidades de renderizado de Intlayer (como `<MarkdownRenderer>`, `useMarkdownRenderer`, etc.) aceptan automáticamente este objeto AST y lo renderizan sin problemas.
+`parseMarkdown`, del paquete Intlayer de su framework, devuelve un AST serializable (`ParsedMarkdown`) que se pasa al frontend. Todas las utilidades de renderizado (`<MarkdownRenderer>`, `useMarkdownRenderer`, etc.) lo aceptan.
 
 ### Ejemplo en una Arquitectura Servidor/Cliente
 
@@ -1437,7 +1440,7 @@ Puede usar la función `parseMarkdown` del paquete Intlayer de su framework en e
       const { content } = useLoaderData();
 
       // El renderizador acepta tanto una cadena cruda como el AST analizado
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ Puede usar la función `parseMarkdown` del paquete Intlayer de su framework en e
       // 2. Renderizar el AST directamente
       // En un Componente de Servidor, esto funciona sin problemas y pasa el AST
     // directamente a los componentes de cliente subyacentes si es necesario.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ Puede usar la función `parseMarkdown` del paquete Intlayer de su framework en e
   </Tab>
 </Tabs>
 
-Este patrón garantiza que la lógica de análisis de Markdown se ejecute completamente en el servidor, lo que reduce significativamente el tiempo de ejecución en el cliente y mejora la velocidad de hidratación inicial.
+Así el análisis se ejecuta por completo en el servidor, lo que reduce el tiempo de ejecución en el cliente y acelera la hidratación.
 
 ## Referencia de opciones
 

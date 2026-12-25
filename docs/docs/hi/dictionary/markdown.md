@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer में Markdown कंटेंट"
 description: "Intlayer में md() या .content.md फ़ाइलों से अनुवादित Markdown घोषित करें और किसी भी फ़्रेमवर्क में अपने कंपोनेंट से रेंडर करें।"
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / रिच टेक्स्ट सामग्री
 
-Intlayer Markdown सिंटैक्स का उपयोग करके परिभाषित रिच टेक्स्ट सामग्री का समर्थन करता है। यह आपको ब्लॉग, लेख आदि जैसी समृद्ध-स्वरूपित सामग्री को आसानी से लिखने और बनाए रखने की अनुमति देता है।
+Intlayer ब्लॉग और लेख जैसी सामग्री के लिए Markdown में लिखे रिच टेक्स्ट का समर्थन करता है।
 
 ## Markdown सामग्री घोषित करना
 
-आप `md` फ़ंक्शन का उपयोग करके या केवल एक स्ट्रिंग के रूप में (यदि इसमें Markdown सिंटैक्स है) Markdown सामग्री घोषित कर सकते हैं।
+Markdown को `md` फ़ंक्शन से, `.content.md` फ़ाइल में, या `contentAutoTransformation` सक्षम होने पर Markdown सिंटैक्स वाली साधारण स्ट्रिंग के रूप में घोषित करें।
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Intlayer Markdown सिंटैक्स का उपयोग करके �
     यहाँ एक मार्कडाउन सामग्री उदाहरण है
     ```
 
-    `locale` फ्रंट-मैटर फ़ील्ड वह फ़ील्ड है जो सामग्री स्थानीय (locale) को परिभाषित करता है। यह वैकल्पिक है। यदि प्रदान नहीं किया जाता है, तो Intlayer डिफ़ॉल्ट स्थानीय का उपयोग करेगा, जिसे विशिष्ट स्थानीय के लिए कोई अनुवाद उपलब्ध नहीं होने पर फ़ॉलबैक स्थानीय के रूप में भी उपयोग किया जाता है।
+    वैकल्पिक फ्रंट-मैटर फ़ील्ड `locale` सामग्री का locale सेट करती है। न देने पर डिफ़ॉल्ट locale लिया जाता है, जो किसी locale का अनुवाद न होने पर fallback भी है।
 
     फ़ाइल संरचना उदाहरण:
 
@@ -268,6 +268,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     `intlayerMarkdown` प्लगइन के माध्यम से विश्व स्तर पर कॉन्फ़िगर करें (MDX कस्टम घटकों का समर्थन करता है):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     }
     ```
 
+    > इस सेवा को आपके `providers` में `createIntlayerMarkdownProvider()` चाहिए। इसके बिना स्ट्रिंग बिना बदले लौटती है और AST खाली स्ट्रिंग के रूप में रेंडर होता है।
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### `useMarkdownRenderer()` हुक
@@ -863,7 +866,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
 
 ## `MarkdownProvider` के साथ ग्लोबल कॉन्फ़िगरेशन
 
-`MarkdownProvider` (या इसके फ्रेमवर्क समतुल्य) आपके संपूर्ण एप्लिकेशन के लिए Markdown रेंडरिंग पाइपलाइन को कॉन्फ़िगर करता है। यह स्वचालित `useIntlayer` रेंडरिंग और हेल्पर यूटिलिटीज दोनों पर लागू होता है। यहाँ सेट किए गए विकल्प डिफ़ॉल्ट हैं, `.use()` उन्हें नोड स्तर पर ओवरराइड करता है।
+`MarkdownProvider` (या फ्रेमवर्क का समतुल्य) पूरे एप्लिकेशन के लिए रेंडरिंग के डिफ़ॉल्ट सेट करता है, `useIntlayer` और हेल्पर यूटिलिटीज दोनों के लिए। `.use()` उन्हें प्रति नोड ओवरराइड करता है।
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     );
     ```
 
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
+    > बंडल आकार घटाने के लिए अपना Markdown रेंडरर dynamically import करें।
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     );
     ```
 
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
+    > बंडल आकार घटाने के लिए अपना Markdown रेंडरर dynamically import करें।
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     app.mount("#app");
     ```
 
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
+    > बंडल आकार घटाने के लिए अपना Markdown रेंडरर dynamically import करें।
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     </MarkdownProvider>
     ```
 
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
+    > बंडल आकार घटाने के लिए अपना Markdown रेंडरर dynamically import करें।
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     );
     ```
 
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
+    > बंडल आकार घटाने के लिए अपना Markdown रेंडरर dynamically import करें।
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
     );
     ```
 
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
+    > बंडल आकार घटाने के लिए अपना Markdown रेंडरर dynamically import करें।
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
 
 ## सस्पेंस (Suspense)
 
-Intlayer Markdown रेंडरर गतिशील रूप से लोड किया गया है। अनुकूलित होने के बावजूद, अंतर्निहित पार्सर चंक लगभग 55kb है। इसे सिंक्रोनस रूप से लोड करने से प्रारंभिक पृष्ठ रेंडरिंग में देरी होती है और First Contentful Paint (FCP) कम हो जाता है।
+Markdown रेंडरर dynamically लोड होता है: पार्सर चंक लगभग 55kb है, और उसे synchronously लोड करने से पहला रेंडर देर से होता और First Contentful Paint (FCP) बिगड़ता।
 
-UI को ब्लॉक होने से रोकने के लिए, Intlayer React के Suspense API के साथ एकीकृत होता है। यह पार्सर को पृष्ठभूमि में लाता है और डाउनलोड के दौरान एक Promise थ्रो करता है।
+Intlayer React के Suspense API का उपयोग करता है: यह पार्सर को पृष्ठभूमि में लाता है और डाउनलोड के दौरान एक Promise थ्रो करता है।
 
-Intlayer Markdown रेंडर करने वाले किसी भी घटक को `<Suspense>` बाउंड्री में लपेटें। यह चंक डाउनलोड होने के दौरान एक स्थानीयकृत फ़ॉलबैक स्थिति प्रदर्शित करता है, जिससे आपके शेष DOM को तुरंत रेंडर करने की अनुमति मिलती है।
+Intlayer Markdown रेंडर करने वाले घटकों को `<Suspense>` बाउंड्री में लपेटें। चंक डाउनलोड होने तक fallback दिखता है और बाकी DOM तुरंत रेंडर होता है।
 
-चेतावनी: यदि आप `<Suspense>` बाउंड्री प्रदान नहीं करते हैं, तो 55kb चंक पूरी तरह से लोड होने तक React रूट स्तर पर निलंबित हो जाएगा या पूरे घटक ट्री को रेंडर होने से रोक देगा।
+चेतावनी: `<Suspense>` बाउंड्री के बिना React रूट स्तर पर suspend हो जाता है और 55kb चंक लोड होने तक पूरा घटक ट्री रुका रहता है।
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## सर्वर-साइड रेंडरिंग (SSR) और हाइड्रेशन
 
-अन्य मार्कडाउन पार्सर जैसे remark / rehype की तुलना में, Intlayer Markdown पूरी तरह से निर्भरता-मुक्त है और क्लाइंट तथा सर्वर दोनों साइड पर चलता है।
+remark / rehype जैसे पार्सरों के विपरीत, Intlayer Markdown की कोई निर्भरता नहीं है और यह क्लाइंट व सर्वर दोनों पर चलता है।
 
-लेकिन Intlayer ने सर्वर-साइड रेंडरिंग (SSR) फ्रेमवर्क (जैसे Next.js App Router, React Router, Nuxt, SvelteKit, आदि) के लिए पार्सिंग को अनुकूलित किया है।
+यह Server-Side Rendering (SSR) फ्रेमवर्क (Next.js App Router, React Router, Nuxt, SvelteKit, आदि) के लिए पार्सिंग को भी अनुकूलित करता है।
 
-क्लाइंट को रॉ मार्कडाउन स्ट्रिंग्स भेजने और ब्राउज़र पर उन्हें पार्स करने के बजाय (जिससे प्रदर्शन प्रभावित होता है), Intlayer आपको सर्वर पर ही मार्कडाउन को एब्सट्रैक्ट सिंटैक्स ट्री (AST) में प्री-पार्स करने की अनुमति देता है।
+रॉ Markdown क्लाइंट को भेजकर ब्राउज़र में पार्स करने से प्रदर्शन घटता है। इसके बजाय उसे सर्वर पर पहले ही Abstract Syntax Tree (AST) में पार्स करें।
 
-आप सर्वर साइड पर अपने फ्रेमवर्क के Intlayer पैकेज से `parseMarkdown` फ़ंक्शन का उपयोग करके एक सीरियलाइज़ेबल AST (`ParsedMarkdown` ऑब्जेक्ट) बना सकते हैं, और इसे सीधे फ़्रंटएंड पर पास कर सकते हैं। सभी Intlayer रेंडरिंग उपयोगिताएँ (जैसे `<MarkdownRenderer>`, `useMarkdownRenderer`, आदि) स्वचालित रूप से इस AST ऑब्जेक्ट को स्वीकार करती हैं और इसे बिना किसी बाधा के रेंडर करती हैं।
+आपके फ्रेमवर्क के Intlayer पैकेज का `parseMarkdown` एक सीरियलाइज़ेबल AST (`ParsedMarkdown`) लौटाता है, जिसे आप फ्रंटएंड को पास करते हैं। सभी रेंडरिंग यूटिलिटीज (`<MarkdownRenderer>`, `useMarkdownRenderer`, आदि) इसे स्वीकार करती हैं।
 
 ### सर्वर/क्लाइंट आर्किटेक्चर में उदाहरण
 
@@ -1437,7 +1440,7 @@ export class MyComponent {
       const { content } = useLoaderData();
 
       // रेंडरर रॉ स्ट्रिंग या पार्स किए गए AST दोनों को स्वीकार करता है
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ export class MyComponent {
       // 2. सीधे AST को रेंडर करें
       // सर्वर कंपोनेंट में, यह बिना किसी समस्या के काम करता है और यदि आवश्यक हो
     // तो सीधे अंतर्निहित क्लाइंट कंपोनेंट्स में AST को पास करता है।
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ export class MyComponent {
   </Tab>
 </Tabs>
 
-यह पैटर्न यह सुनिश्चित करता है कि मार्कडाउन पार्सिंग लॉजिक पूरी तरह से सर्वर पर निष्पादित हो, जिससे क्लाइंट-साइड निष्पादन समय काफी कम हो जाता है और प्रारंभिक हाइड्रेशन गति में सुधार होता है।
+तब पार्सिंग पूरी तरह सर्वर पर चलती है, जिससे क्लाइंट-साइड निष्पादन समय घटता है और हाइड्रेशन तेज़ होता है।
 
 ## विकल्प संदर्भ
 

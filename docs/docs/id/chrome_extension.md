@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Memeriksa analitik situs, terhubung ke Studio self-hosted"
+    changes: "Memeriksa analitik situs, terhubung ke Studio self-hosted, uji server live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Menambahkan dukungan WebMCP untuk agen AI di browser"
@@ -51,6 +51,7 @@ Ekstensi ini berfungsi di setiap situs web, baik yang menggunakan Intlayer maupu
 - **Pencarian di sitemap**: mencari semua halaman yang tercantum di sitemap situs dan membukanya di tab saat ini.
 - **Audit lengkap**: menjalankan audit yang sama dengan [Pemindai SEO i18n](https://intlayer.org/i18n-seo-scanner) dan menampilkan skor langsung.
 - **Pemeriksaan analitik**: pada situs yang dibuat dengan Intlayer, memeriksa apakah analitiknya sampai ke proyek Anda di Studio.
+- **Uji server live**: pada situs yang dibuat dengan Intlayer, menampilkan feature flag yang dikirim server live-nya dan setiap perubahan dari Studio begitu tiba.
 - **Alat untuk agen AI (WebMCP)**: memungkinkan agen AI yang berjalan di browser memeriksa, menjelajahi, dan mengaudit situs saat ini untuk Anda.
 
 ## Instalasi
@@ -108,6 +109,10 @@ Setiap pemeriksaan ditandai sebagai lolos, peringatan, atau gagal, dan skor mera
 3. Klik **Periksa analitik**. Pemeriksaan bisa memakan waktu hingga satu menit.
 
 Intlayer mencari proyek Anda yang `auth.applicationURL`-nya mencakup situs tersebut, lalu mengunjungi URL itu dari servernya untuk melihat kunci akses yang dipakai. Panel menampilkan kapan Studio terakhir menerima tampilan halaman, atau apa yang harus diperbaiki. Kunjungan ini tidak dihitung dalam statistik Anda.
+
+### Menguji server live
+
+Klik **Uji server live** pada baris **Konten live**, yang muncul saat Intlayer terdeteksi. Tidak perlu masuk. Panel menampilkan daftar feature flag yang diterima situs dari [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md). Ubah flag atau konten di Studio: namanya muncul di panel saat perubahan sampai ke situs. Jika pengujian gagal, panel memberi tahu apakah server live tidak ada atau aliran event-nya terblokir, misalnya oleh proxy yang melakukan buffering respons.
 
 ### Terhubung ke Studio self-hosted
 

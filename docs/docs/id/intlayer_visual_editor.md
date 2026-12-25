@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Editor visual Intlayer: edit konten langsung di tempat"
 description: Temukan cara menggunakan Intlayer Editor untuk mengelola situs web multibahasa Anda. Ikuti langkah-langkah dalam dokumentasi online ini untuk mengatur proyek Anda dalam beberapa menit.
@@ -50,7 +50,9 @@ Paket `intlayer-editor` didasarkan pada Intlayer dan tersedia untuk aplikasi Jav
 
 Editor Visual Intlayer adalah alat yang memungkinkan Anda mengelola konten Anda dalam editor visual untuk kamus lokal. Setelah perubahan dilakukan, konten akan digantikan dalam basis kode. Itu berarti aplikasi akan dibangun ulang dan halaman akan dimuat ulang untuk menampilkan konten baru.
 
-Sebaliknya, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) adalah alat yang memungkinkan Anda mengelola konten Anda dalam editor visual untuk kamus jarak jauh. Setelah perubahan dilakukan, konten **tidak** akan memengaruhi basis kode Anda. Dan situs web akan secara otomatis menampilkan konten yang telah diubah.
+Sebaliknya, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) mengelola kamus jarak jauh dalam editor visual. Perubahan **tidak** menyentuh codebase Anda, dan dengan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) aktif, situs web menampilkannya secara otomatis.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
@@ -80,11 +82,11 @@ Untuk integrasi dengan Vite + React, lihat [panduan pengaturan](https://github.c
 
 Editor visual dalam sebuah aplikasi mencakup dua hal:
 
-- Sebuah aplikasi frontend yang akan menampilkan situs web Anda dalam sebuah iframe. Jika situs web Anda menggunakan Intlayer, editor visual akan secara otomatis mendeteksi konten Anda, dan memungkinkan Anda untuk berinteraksi dengannya. Setelah modifikasi dilakukan, Anda akan dapat mengunduh perubahan Anda.
+- Sebuah aplikasi frontend yang akan menampilkan situs web Anda dalam sebuah iframe. Jika situs web Anda menggunakan Intlayer, editor visual akan secara otomatis mendeteksi konten Anda, dan memungkinkan Anda untuk berinteraksi dengannya. Setelah melakukan perubahan, klik **Simpan ke file**.
 
-- Setelah Anda mengklik tombol unduh, editor visual akan mengirim permintaan ke server untuk mengganti file deklarasi konten Anda dengan konten baru (di mana pun file-file ini dideklarasikan dalam proyek Anda).
+- Editor kemudian meminta servernya menulis konten baru ke file deklarasi konten Anda, di mana pun file tersebut dideklarasikan dalam proyek Anda.
 
-> Perlu dicatat bahwa Intlayer Editor akan menulis file deklarasi konten Anda sebagai JSON jika ekstensi file adalah `.json`. Jika ekstensi file adalah `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, maka file akan ditulis sebagai file JavaScript menggunakan babel transformer.
+> File berekstensi `.json` ditulis sebagai JSON. File `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, dan `.cjs` ditulis sebagai JavaScript menggunakan transformer babel.
 
 ## Instalasi
 
@@ -139,16 +141,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Opsional
-     * Default sebagai `true`. Jika `false`, editor tidak aktif dan tidak dapat diakses.
+     * Default sebagai `false`. Jika `false`, editor tidak aktif dan tidak dapat diakses.
      * Dapat digunakan untuk menonaktifkan editor pada lingkungan tertentu demi alasan keamanan, seperti produksi.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Opsional
      * Default sebagai `8000`.
      * Port dari server editor.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Opsional
      * Default sebagai "http://localhost:8000"
@@ -191,7 +193,7 @@ export default config;
 
    ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. Jika konten Anda diberi garis tepi, Anda dapat menekan lama untuk menampilkan laci edit.
+3. Klik konten yang diberi garis tepi untuk membuka laci edit. Klik pada tautan atau tombol tetap berperilaku seperti biasa: tekan lama, atau gunakan ⌘ / Ctrl + klik.
 
 ## Konfigurasi lingkungan
 
@@ -237,7 +239,7 @@ Jika Anda mengalami masalah dengan visual editor, periksa hal-hal berikut:
   - Field yang diperlukan:
     - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi (`auth.applicationURL`).
 
-- Visual editor menggunakan iframe untuk menampilkan situs web Anda. Pastikan Content Security Policy (CSP) situs web Anda mengizinkan URL Studio sebagai `frame-ancestors` (`http://localhost:8000` secara default). Periksa konsol editor untuk setiap kesalahan.
+- Visual editor menggunakan iframe untuk menampilkan situs web Anda. Pastikan Content Security Policy (CSP) situs web Anda mengizinkan URL editor di `frame-ancestors` (`http://localhost:8000` secara default). Periksa konsol editor untuk setiap kesalahan.
 
 ## Pertanyaan yang Sering Diajukan
 
@@ -245,7 +247,7 @@ Jika Anda mengalami masalah dengan visual editor, periksa hal-hal berikut:
 
 <Question title="Apa perbedaan antara editor visual dan Studio?">
 
-Editor visual mengedit kamus lokal dan menulis perubahan kembali ke codebase Anda, sehingga melewati proses review dan deployment seperti biasa. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) mengedit kamus remote, yang berubah di situs yang sedang berjalan tanpa deployment. Editor cocok untuk konten yang dikelola developer; Studio cocok untuk konten yang dikelola tim marketing.
+Editor visual mengedit kamus lokal dan menulis perubahan kembali ke codebase Anda, sehingga melewati proses review dan deployment seperti biasa. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) mengedit kamus remote, yang, dengan Live Content aktif, berubah di situs yang sedang berjalan tanpa deployment. Editor cocok untuk konten yang dikelola developer; Studio cocok untuk konten yang dikelola tim marketing.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 

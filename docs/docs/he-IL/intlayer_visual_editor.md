@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "העורך הוויזואלי של Intlayer: עריכת תוכן בהקשר האפליקציה"
 description: גלו כיצד להשתמש בעורך של Intlayer כדי לנהל את האתר הרב-לשוני שלכם. עקבו אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלכם תוך מספר דקות.
@@ -50,7 +50,9 @@ author: aymericzip
 
 העורך הוויזואלי של Intlayer הוא כלי המאפשר לכם לנהל את התוכן שלכם בעורך ויזואלי עבור מילונים מקומיים. ברגע שמבוצע שינוי, התוכן יוחלף ישירות בבסיס הקוד שלכם. המשמעות היא שהאפליקציה תיבנה מחדש והדף יתרענן כדי להציג את התוכן החדש.
 
-לעומת זאת, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) הוא כלי המאפשר לכם לנהל את התוכן שלכם בעורך ויזואלי עבור מילונים מרוחקים. ברגע שמבוצע שינוי, התוכן **לא** ישפיע על בסיס הקוד שלכם, והאתר יציג אוטומטית את התוכן המעודכן.
+לעומת זאת, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מנהל מילונים מרוחקים בעורך ויזואלי. השינויים **אינם** נוגעים בבסיס הקוד שלכם, וכאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) מופעל, האתר מציג אותם אוטומטית.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
@@ -80,11 +82,11 @@ author: aymericzip
 
 העורך הוויזואלי הוא אפליקציה הכוללת שני מרכיבים:
 
-- אפליקציית Frontend המציגה את האתר שלכם בתוך iframe. אם האתר שלכם משתמש ב-Intlayer, העורך הוויזואלי יזהה אוטומטית את התוכן שלכם ויאפשר לכם ליצור איתו אינטראקציה. לאחר ביצוע שינוי, תוכלו להוריד או לשמור את השינויים שלכם.
+- אפליקציית Frontend המציגה את האתר שלכם בתוך iframe. אם האתר שלכם משתמש ב-Intlayer, העורך הוויזואלי יזהה אוטומטית את התוכן שלכם ויאפשר לכם ליצור איתו אינטראקציה. לאחר ביצוע שינוי, לחצו על **שמירה לקובץ**.
 
-- ברגע שלחצתם על כפתור ההורדה/שמירה, העורך הוויזואלי ישלח בקשה לשרת כדי להחליף את קובצי הצהרת התוכן שלכם בתוכן החדש (בכל מקום שבו קבצים אלה מוצהרים בפרויקט שלכם).
+- העורך מבקש אז מהשרת שלו לכתוב את התוכן החדש לקובצי הצהרת התוכן שלכם, בכל מקום שבו הם מוצהרים בפרויקט שלכם.
 
-> שימו לב ש-Intlayer Editor יכתוב את קובצי הצהרת התוכן שלכם כ-JSON אם סיומת הקובץ היא `.json`. אם סיומת הקובץ היא `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, הוא יכתוב את הקובץ כקובץ JavaScript באמצעות Babel transformer.
+> קבצים עם סיומת `.json` נכתבים כ-JSON. קבצי `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` ו-`.cjs` נכתבים כ-JavaScript באמצעות babel transformer.
 
 ## התקנה
 
@@ -139,16 +141,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * אופציונלי
-     * ברירת המחדל היא `true`. אם `false`, העורך אינו פעיל ולא ניתן לגשת אליו.
+     * ברירת המחדל היא `false`. אם `false`, העורך אינו פעיל ולא ניתן לגשת אליו.
      * ניתן להשתמש כדי להשבית את העורך בסביבות מסוימות מטעמי אבטחה, כגון ייצור (production).
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * אופציונלי
      * ברירת המחדל היא `8000`.
      * הפורט של שרת העורך.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * אופציונלי
      * ברירת המחדל היא "http://localhost:8000"
@@ -191,7 +193,7 @@ export default config;
 
    ![ריחוף מעל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. אם התוכן שלכם מוקף במסגרת, תוכלו ללחוץ עליו לחיצה ארוכה כדי לפתוח את מגירת העריכה (edit drawer).
+3. לחצו על תוכן המוקף במסגרת כדי לפתוח את מגירת העריכה (edit drawer). לחיצה על קישור או כפתור שומרת על ההתנהגות הרגילה שלו: במקום זאת, לחצו עליו לחיצה ארוכה, או ⌘ / Ctrl + לחיצה.
 
 ## תצורת סביבה (Environment configuration)
 
@@ -245,7 +247,7 @@ pnpm intlayer-editor start -e development
 
 <Question title="מה ההבדל בין העורך הוויזואלי ל-Studio?">
 
-העורך הוויזואלי עורך מילונים מקומיים וכותב את השינויים ישירות בחזרה לבסיס הקוד שלכם, כך שהם עוברים את תהליך הסקירה וה-deployment הרגיל שלכם. ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) עורך מילונים מרוחקים, שמשתנים באתר הפעיל ללא צורך ב-deployment. העורך מתאים לתוכן שמנוהל על ידי מפתחים, בעוד ה-Studio מתאים לתוכן שמנוהל על ידי צוות שיווק או תוכן.
+העורך הוויזואלי עורך מילונים מקומיים וכותב את השינויים ישירות בחזרה לבסיס הקוד שלכם, כך שהם עוברים את תהליך הסקירה וה-deployment הרגיל שלכם. ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) עורך מילונים מרוחקים, שכאשר Live Content מופעל, משתנים באתר הפעיל ללא צורך ב-deployment. העורך מתאים לתוכן שמנוהל על ידי מפתחים, בעוד ה-Studio מתאים לתוכן שמנוהל על ידי צוות שיווק או תוכן.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 

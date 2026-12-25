@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Von react-intl (FormatJS) zu Intlayer migrieren"
 description: "Migriere eine React-App Schritt für Schritt von react-intl zu Intlayer. useIntl, FormattedMessage und alle Formatted*-Komponenten funktionieren mit dem Compat Adapter @intlayer/react-intl weiter."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle-Größe">
 
-Mit react-intl werden alle Nachrichten der Locale an `IntlProvider` übergeben, sodass jede Seite den gesamten Katalog mitbringt. Intlayer liefert nur die Dictionaries, die jede Seite nutzt. Das **reduziert deine Bundle- und Seitengröße um bis zu 50 %**.
+Mit react-intl werden alle Nachrichten der Locale an `IntlProvider` übergeben, sodass jede Seite den gesamten Katalog mitbringt. Intlayer lädt nur die Inhalte, die jede Seite braucht. In einer TanStack-Start-App (React) mit 10 Seiten und 10 Sprachen lädt eine Seite im statischen Modus mit `react-intlayer` **135,0 KB** JavaScript (gzip), gegenüber 196,7 KB mit `react-intl` und 117,3 KB ohne i18n-Library. Mit nach Seite und Sprache aufgeteiltem Content schrumpft der Abstand auf 127,8 gegenüber 132,9 KB ([Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/tanstack.md)). Die Zahlen gelten für die native `react-intlayer`-API (Schritt 7). Der Adapter `@intlayer/react-intl` wurde nicht gemessen, und die für andere Libraries gemessenen Adapter (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) erreichen diese Werte nicht.
+
+![Pro Seite heruntergeladenes JavaScript mit 13 i18n-Setups für TanStack Start, static und scoped dynamic: von 120,8 KB mit lingo.dev bis 199,3 KB mit @intlayer/use-intl, gegenüber 117,3 KB ohne i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Wartbarkeit">
 
-Nachrichten-IDs sind gegen deine Dictionaries **typisiert**: Ungültige IDs schlagen beim Build fehl. Content kann neben den Komponenten liegen, die ihn nutzen.
+Message-IDs sind anhand Ihrer Dictionaries **typisiert**, sobald Sie aus `@intlayer/react-intl` importieren (Schritt 6): Ungültige IDs scheitern an der Typprüfung. Content kann neben den Komponenten liegen, die ihn verwenden.
 
 </Accordion>
 <Accordion header="KI-Agent">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Lass `react-intl` installiert: Es liefert die TypeScript-Typen.
+> Lassen Sie `react-intl` installiert: Der Adapter führt es als Peer Dependency und nutzt dessen Typen (`devDependencies` genügt).
 
 </Step>
 <Step number={3} title="Intlayer konfigurieren">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> Du nutzt einen anderen Bundler? Benenne die Imports in `@intlayer/react-intl` um (siehe Schritt 6) und verwende das Intlayer-Plugin für deinen Bundler, zum Beispiel `withIntlayer` aus `next-intlayer` für Next.js.
+> Du nutzt einen anderen Bundler? Benenne die Imports in `@intlayer/react-intl` um (siehe Schritt 6) und verwende das Intlayer-Plugin für deinen Bundler, zum Beispiel `withIntlayer` aus `next-intlayer/server` für Next.js.
 
 </Step>
 <Step number={5} title="Keine Nachrichten mehr an IntlProvider übergeben">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Deine Komponenten funktionieren unverändert weiter, mit typisierten IDs:
+Ihre Komponenten funktionieren unverändert weiter (zu typisierten IDs siehe Schritt 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Explizites Umbenennen der Imports (optional)" isOptional={true}>
 
-Das Vite-Plugin übernimmt das Aliasing bereits. Um die Abhängigkeit explizit zu machen:
+Das Vite-Plugin übernimmt das Aliasing bereits. Benennen Sie die Imports um, um die Abhängigkeit explizit zu machen und Message-IDs anhand Ihrer Dictionaries zu typisieren:
 
 | Vorher                                          | Nachher                                                   |
 | ----------------------------------------------- | --------------------------------------------------------- |

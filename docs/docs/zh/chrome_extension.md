@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "检查网站的分析功能，连接自托管的 Studio"
+    changes: "检查网站的分析功能，连接自托管的 Studio，测试实时服务器"
   - version: 9.5.13
     date: 2026-09-30
     changes: "新增面向浏览器 AI 代理的 WebMCP 支持"
@@ -51,6 +51,7 @@ author: aymericzip
 - **站点地图搜索**：搜索网站站点地图中列出的所有页面，并在当前标签页中打开。
 - **完整审计**：运行与 [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) 相同的审计，并显示实时评分。
 - **分析检查**：在使用 Intlayer 构建的网站上，检查其分析数据是否到达您的 Studio 项目。
+- **实时服务器测试**：在使用 Intlayer 构建的网站上，显示其实时服务器发送的 feature flag，以及在 Studio 中所做的每项更改（到达时即显示）。
 - **AI 代理工具（WebMCP）**：让在浏览器中运行的 AI 代理代替您检查、浏览和审计当前网站。
 
 ## 安装
@@ -108,6 +109,10 @@ author: aymericzip
 3. 点击 **检查分析**。检查最多可能需要一分钟。
 
 Intlayer 会在您的项目中查找 `auth.applicationURL` 覆盖该网站的项目，然后从服务器访问该网址，查看网站使用的访问密钥。面板会显示 Studio 最近一次收到页面浏览的时间，或需要修复的问题。此次访问不计入您的统计数据。
+
+### 测试实时服务器
+
+检测到 Intlayer 时会显示 **实时内容** 一行，点击其中的 **测试实时服务器**。无需登录。面板会列出网站从 [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 接收的 feature flag。在 Studio 中修改 flag 或内容后，更改到达网站时，其名称会出现在面板中。如果测试失败，面板会说明是缺少实时服务器，还是事件流被阻断，例如被缓冲响应的代理阻断。
 
 ### 连接自托管的 Studio
 

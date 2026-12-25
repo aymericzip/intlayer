@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "next-i18next से Intlayer पर माइग्रेट करें"
 description: "Next.js ऐप को चरण-दर-चरण next-i18next से Intlayer पर ले जाएँ, @intlayer/next-i18next एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -36,19 +36,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="बंडल का आकार">
 
-बड़ी JSON फाइलों को अपने पेजों में लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। Intlayer आपके बंडल और पेज आकारों को **50% तक कम करने में मदद करता है**।
+पूरी JSON फ़ाइलें नहीं, केवल वही कंटेंट लोड करें जो हर पेज को चाहिए। static Next.js build पर `next-intlayer` लाइब्रेरी gzip के बाद **5.2 KiB** की है, जबकि `next-i18next` 21.3 KiB की ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/nextjs.md))।
+
+![static Next.js build पर gzip लाइब्रेरी साइज़: next-intlayer 5.2 KiB, lingui 12.2, next-intl 13.2, next-i18next 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="रखरखाव">
 
-अपने एप्लिकेशन की सामग्री को स्कोप करना **बड़े पैमाने के एप्लिकेशन के लिए रखरखाव को सुविधाजनक बनाता है**। आप अपने पूरे सामग्री कोडबेस की समीक्षा की मानसिक बोझ के बिना एक भी फीचर फोल्डर को डुप्लिकेट या हटा सकते हैं। इसके अलावा, Intlayer **पूरी तरह से टाइप किया गया है** आपकी सामग्री की सटीकता सुनिश्चित करने के लिए।
+scoped कंटेंट बड़े ऐप्स का **रखरखाव आसान बनाता है**: पूरी कंटेंट codebase की समीक्षा किए बिना किसी feature फ़ोल्डर को duplicate या delete करें। Intlayer **पूरी तरह typed** भी है, ताकि आपका कंटेंट सटीक रहे।
 
-Intlayer भी i18n पारिस्थितिकी तंत्र में **सबसे सक्रिय विकास** के साथ समाधान है, समस्याएं तेजी से ठीक की जाती हैं, नई फ्रेमवर्क एडॉप्टर नियमित रूप से आती हैं, और मुख्य API को वास्तविक दुनिया के उत्पादन प्रतिक्रिया के आधार पर निरंतर परिष्कृत किया जाता है।
+Intlayer में i18n इकोसिस्टम का **सबसे सक्रिय विकास** भी है: तेज़ fix, नियमित रूप से नए framework adapters, और production feedback से निखरता core API।
 
 </Accordion>
 <Accordion header="AI एजेंट">
 
-सामग्री को सह-स्थित करना **बड़ी भाषा मॉडल (LLM) द्वारा आवश्यक संदर्भ को कम करता है**। Intlayer साथ ही एक समूह के साथ आता है, जैसे कि **CLI** अनुपलब्ध अनुवादों के लिए परीक्षण करने के लिए, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, डेवलपर अनुभव (DX) को AI एजेंटों के लिए भी मसृण बनाने के लिए।
+कंटेंट को component के पास रखने से LLMs के लिए ज़रूरी **context घटता है**। गायब अनुवाद जाँचने वाला **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)** और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)** AI agents के साथ developer experience भी बेहतर बनाते हैं।
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -69,7 +71,7 @@ Intlayer भी i18n पारिस्थितिकी तंत्र मे
 </Accordion>
 <Accordion header="गैर-dev के साथ स्केलिंग">
 
-केवल एक i18n समाधान से अधिक, Intlayer एक **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** आपकी बहुभाषी सामग्री को प्रबंधित करने में मदद करने के लिए **वास्तविक समय में**, अनुवादक, कॉपीराइटर और अन्य टीम सदस्यों के साथ सहयोग को निर्बाध बनाता है। सामग्री स्थानीय रूप से और/या दूरस्थ रूप से संग्रहीत की जा सकती है।
+**self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** से अनुवादक, copywriters और टीम के साथी बहुभाषी कंटेंट को **real time** में संभाल सकते हैं। कंटेंट locally, remotely या दोनों जगह रखा जा सकता है।
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -159,7 +161,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> आप माइग्रेशन के दौरान `next-i18next`, `react-i18next`, और `i18next` को सुरक्षित रूप से स्थापित रख सकते हैं, हालांकि एक बार एलिएस होने के बाद आप उन्हें हटा देंगे।
+> `next-i18next`, `react-i18next` और `i18next` इंस्टॉल रखें: adapters इन्हें peer dependencies के रूप में घोषित करते हैं और इनके types का उपयोग करते हैं (`devDependencies` पर्याप्त है)।
 
 </Step>
 <Step number={3} title="Intlayer को कॉन्फ़िगर करें">
@@ -201,20 +203,17 @@ export default config;
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// आप next-i18next.config.js से आयात किए गए i18n कॉन्फ़िगरेशन को हटा सकते हैं
-// import { i18n } from './next-i18next.config';
+// Pages Router: locales को route करने वाला built-in i18n block रखें
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // Intlayer हूड के तहत Next.js i18n routing को प्रबंधित करता है,
-  // इसलिए आपको यहां i18n object को पास करने की आवश्यकता नहीं है।
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **आपको अब `next-i18next.config.js` की आवश्यकता नहीं है।** Intlayer सभी dictionaries को **build समय पर** compile करता है, locale detection, routing, और dictionary loading को seamlessly हैंडल करता है।
+> **जब तक `next.config.ts` इसका `i18n` block import करता है, `next-i18next.config.js` रखें**: Pages Router इसी से locales route करता है, और plugin इस फ़ाइल से `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` और `interpolation.escapeValue` पढ़ता है। dictionary loading के लिए कोई config नहीं चाहिए: Intlayer सभी dictionaries को **build समय पर** compile करता है।
 >
 > `next-intlayer/server` से सादे `withIntlayer` को प्राथमिकता देते हैं? यह आपके dictionaries को compile करता है लेकिन **नहीं** `next-i18next` / `react-i18next` / `i18next` एलिएस को जोड़ता है, आप तब imports को `@intlayer/*` पर manually नाम दें (चरण 5 देखें)।
 
@@ -224,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 त्वरित माइग्रेशन के लिए बस इतना ही। आपका Next.js ऐप अब Intlayer पर चलता है जबकि हर `useTranslation`, `serverSideTranslations`, और `appWithTranslation` कॉल को बरकरार रखता है।
 
-> **Typed अनुवाद कुंजियां, स्वचालित।** एक बार Intlayer आपके dictionaries को compile कर देने के बाद, `useTranslation` और `getFixedT` आपकी वास्तविक सामग्री के विरुद्ध typed होते हैं। कुंजियां आपके IDE में autocompleted होती हैं और invalid paths build समय पर TypeScript त्रुटियां पैदा करते हैं, कोई अतिरिक्त setup आवश्यक नहीं है।
+> **Typed translation keys, अपने आप।** dictionaries compile होने पर `useTranslation` और `getFixedT` आपके कंटेंट के अनुसार typed होते हैं: IDE keys autocomplete करता है, और गलत paths build time पर TypeScript errors बनते हैं। कोई setup नहीं।
 >
 > ```tsx
 > // Pages Router, 'about' एक registered dictionary key है
@@ -295,8 +294,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // default
-    // model: "gpt-5.6-terra",   // default
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -321,13 +320,13 @@ export default config;
 
 एक बार compat एडॉप्टर मौजूद होने के बाद, निम्नलिखित `next-i18next` boilerplate को हटाया जा सकता है:
 
-| फाइल / पैटर्न                                     | यह अब आवश्यक क्यों नहीं है                                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                        | Intlayer routing, dictionary loading, और default locales को internally `intlayer.config.ts` के आधार पर हैंडल करता है।               |
-| `next-i18next` from `package.json`              | `@intlayer/next-i18next` और aliasing द्वारा पूरी तरह से replaced है।                                                                |
-| JSON language bundles (`public/locales/*.json`) | JSON bundles की ज़रूरत तभी तक है जब तक content rule उन्हें पढ़ता है। `.content.ts` फ़ाइलों पर migrate करने के बाद, आप JSON फ़ोल्डर हटा सकते हैं। |
+| फाइल / पैटर्न                                     | यह अब आवश्यक क्यों नहीं है                                                                                                            |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                        | Dictionary loading `intlayer.config.ts` में चला जाता है। `i18n` routing block या `fallbackNS` जैसे runtime options के लिए फ़ाइल रखें।     |
+| `next-i18next` from `package.json`              | इसे `devDependencies` में ले जाएँ: bundle में `@intlayer/next-i18next` इसकी जगह लेता है, पर अब भी इसे peer dependency के रूप में घोषित करता है। |
+| JSON language bundles (`public/locales/*.json`) | JSON bundles की ज़रूरत तभी तक है जब तक content rule उन्हें पढ़ता है। `.content.ts` फ़ाइलों पर migrate करने के बाद, आप JSON फ़ोल्डर हटा सकते हैं।  |
 
-जब आप आगे बढ़ने के लिए तैयार हों, Intlayer **स्वचालित रूप से आपके कोडबेस में कहीं भी सभी `.content.ts` और `.content.json` फाइलों को खोजता है** (डिफ़ॉल्ट रूप से, `./src` के अंदर कहीं भी)। आप एक `my-component.content.ts` फाइल को अपने `MyComponent.tsx` के बगल में रख सकते हैं और Intlayer इसे बिल्ड समय पर किसी अतिरिक्त कॉन्फ़िगरेशन के बिना उठाएगा, कोई imports, कोई पंजीकरण, कोई केंद्रीकृत index फाइल आवश्यक नहीं है। यह अनुवाद को पेजों और घटकों के साथ सह-स्थित करना पूरी तरह से घर्षण रहित बनाता है।
+इसके आगे, Intlayer आपकी codebase की **हर `.content.ts` और `.content.json` फ़ाइल खोज लेता है** (project में कहीं भी, `node_modules` और build outputs को छोड़कर)। `my-component.content.ts` को `MyComponent.tsx` के पास रखें और वह build time पर पकड़ ली जाती है: बिना configuration, import, registration या central index के।
 
 ## TypeScript को कॉन्फ़िगर करें
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "next-i18next'ten Intlayer'a geçiş"
 description: "Bir Next.js uygulamasını adım adım next-i18next'ten Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/next-i18next adaptörüyle başlayın."
@@ -37,19 +37,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Paket Boyutu (Bundle Size)">
 
-Sayfalarınıza devasa JSON dosyalarını yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer, **paket ve sayfa boyutunuzu %50'ye kadar azaltmanıza** yardımcı olur.
+JSON dosyalarının tamamını değil, yalnızca her sayfanın ihtiyaç duyduğu içeriği yükleyin. Statik bir Next.js build'inde `next-intlayer` kütüphanesi gzip ile **5,2 KiB**, `next-i18next` ise 21,3 KiB ağırlığındadır ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/nextjs.md)).
+
+![Statik bir Next.js build'inde gzip'li kütüphane boyutu: next-intlayer 5,2 KiB, lingui 12,2, next-intl 13,2, next-i18next 21,3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğini kapsamlandırmak (scoping), büyük ölçekli uygulamaları **sürdürmesi kolay** hale getirir. Tüm içerik kod tabanınızı gözden geçirme yükü olmadan bir özellik dizinini silebilir veya kopyalayabilirsiniz. Ayrıca, Intlayer içeriğinizin doğruluğunu garanti etmek için **sıkı bir şekilde yazılmıştır (strongly typed)**.
+Kapsamlandırılmış içerik büyük uygulamalarda **bakımı kolaylaştırır**: tüm içerik codebase'inizi gözden geçirmeden bir özellik klasörünü kopyalayın veya silin. Intlayer ayrıca **tamamen tiplidir**, böylece içeriğiniz doğru kalır.
 
-Intlayer aynı zamanda i18n ekosisteminde **en aktif şekilde geliştirilen** çözümdür, sorunlar hızlıca çözülür, yeni framework adaptörleri düzenli olarak yayınlanır ve çekirdek API, üretimdeki gerçek geri bildirimlere dayanarak sürekli olarak iyileştirilir.
+Intlayer ayrıca i18n ekosistemindeki **en aktif geliştirmeye** sahiptir: hızlı fix'ler, düzenli olarak yeni framework adaptörleri ve production geri bildirimleriyle iyileştirilen bir core API.
 
 </Accordion>
 <Accordion header="Yapay Zeka (AI) Ajanları">
 
-İçeriğin (kod ile) bir arada bulunması (colocation), Büyük Dil Modelleri (LLM'ler) için **gerekli bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için bir **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve yapay zeka ajanları için Geliştirici Deneyimini (DX) çok daha pürüzsüz hale getiren **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)** gibi bir dizi araç sunar.
+İçeriğin bileşenin yanında tutulması, LLM'lerin ihtiyaç duyduğu **bağlamı azaltır**. Eksik çevirileri test eden bir **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)** de AI ajanlarıyla geliştirici deneyimini iyileştirir.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -70,7 +72,7 @@ Büyük JSON dosyalarını bileşenlere bağlamak, performans ve reaktivite soru
 </Accordion>
 <Accordion header="Geliştirici Olmayanlarla Ölçeklenebilirlik">
 
-Basit bir i18n çözümünden çok daha fazlası olan Intlayer, çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olan kendi barındırdığınız (self-hosted) bir **[görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** sağlar. Bu, çevirmenler, metin yazarları ve ekibin diğer üyeleriyle sorunsuz bir işbirliği sağlar. İçerik yerel ve/veya uzak bir sunucuda barındırılabilir.
+**Self-hosted bir [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)**, çevirmenlerin, metin yazarlarının ve ekip arkadaşlarının çok dilli içeriği **gerçek zamanlı** yönetmesini sağlar. İçerik yerelde, uzakta veya her ikisinde saklanabilir.
 
 - [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -160,7 +162,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> Geçiş sürecinde ve alias'lar çözümlenene kadar `next-i18next`, `react-i18next` ve `i18next` kurulumlarını güvenle koruyabilirsiniz.
+> `next-i18next`, `react-i18next` ve `i18next` paketlerini kurulu bırakın: adaptörler onları peer dependency olarak listeler ve tiplerini kullanır (`devDependencies` yeterlidir).
 
 </Step>
 <Step number={3} title="Intlayer'ı Yapılandırın">
@@ -202,20 +204,17 @@ Mevcut `next.config.ts` (veya `.js`) dosyanızı `@intlayer/next-i18next/plugin`
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// next-i18next.config.js'den gelen i18n yapılandırma içe aktarması kaldırılabilir
-// import { i18n } from './next-i18next.config';
+// Pages Router: dilleri yönlendiren yerleşik i18n bloğunu koruyun
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // Intlayer yerleşik Next.js i18n yönlendirmesini (routing) kendi altında yönetir,
-  // bu yüzden i18n nesnesini burada iletmenize gerek kalmaz.
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **`next-i18next.config.js` dosyasına artık ihtiyacınız yok.** Intlayer tüm sözlükleri **derleme (build)** zamanında derler, dil tespitini, yönlendirmeyi ve sözlük yüklemesini sorunsuz bir şekilde ele alır.
+> **`next.config.ts`, `i18n` bloğunu içe aktardığı sürece `next-i18next.config.js` dosyasını tutun**: Pages Router dilleri onunla yönlendirir, plugin de dosyadan `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ve `interpolation.escapeValue` değerlerini okur. Sözlük yüklemesi için yapılandırma gerekmez: Intlayer tüm sözlükleri **derleme (build)** zamanında derler.
 >
 > `next-intlayer/server`'dan saf `withIntlayer` eklentisini mi tercih ediyorsunuz? Bu yöntemi kullanırsanız sözlükler derlenecektir ancak `next-i18next` / `react-i18next` / `i18next` takma adları (aliases) **eklenmeyecektir**; bu durumda içe aktarmaları `@intlayer/*` şeklinde manuel olarak yeniden adlandırmanız gerekecektir (Adım 5'e bakın).
 
@@ -225,7 +224,7 @@ export default withIntlayer(nextConfig);
 
 Hızlı geçiş bu kadar. Next.js uygulamanız artık, `useTranslation`, `serverSideTranslations` ve `appWithTranslation` çağrılarınızı olduğu gibi koruyarak Intlayer üzerinde çalışmaktadır.
 
-> **Türetilmiş (Typed) çeviri anahtarları, otomatik olarak.** Intlayer sözlüklerinizi derlediğinde, `useTranslation` ve `getFixedT` kendi gerçek içeriğiniz için tür güvenli (typed) hale gelir. Anahtarlar IDE'nizde otomatik tamamlanır (autocomplete) ve geçersiz yollar, ekstra bir yapılandırma olmadan derleme (compile) anında TypeScript hatalarına neden olur.
+> **Otomatik tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde `useTranslation` ve `getFixedT` içeriğinize göre tiplenir: IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Kurulum gerekmez.
 >
 > ```tsx
 > // Pages Router, 'about' kayıtlı bir sözlük isim alanıdır (namespace)
@@ -296,8 +295,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // varsayılan
-    // model: "gpt-5.6-terra",   // varsayılan
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -324,11 +323,11 @@ Uyumluluk adaptörü kullanılmaya başlandığında, aşağıdaki standart `nex
 
 | Dosya / Desen                                | Neden artık gerekli değil?                                                                                                                                 |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                     | Intlayer, `intlayer.config.ts` temelinde yönlendirmeyi, sözlük yüklemeyi ve dil ayarlamalarını içsel olarak yönetir.                                       |
-| `package.json` içerisindeki `next-i18next`   | Tamamen `@intlayer/next-i18next` ve takma adlarla (aliases) değiştirildi.                                                                                  |
+| `next-i18next.config.js`                     | Sözlük yüklemesi `intlayer.config.ts` dosyasına taşınır. Dosyayı `i18n` yönlendirme bloğu veya `fallbackNS` gibi runtime seçenekleri için tutun.           |
+| `package.json` içerisindeki `next-i18next`   | `devDependencies` altına taşıyın: bundle'da yerini `@intlayer/next-i18next` alır, ancak onu hâlâ peer dependency olarak listeler.                          |
 | JSON dil paketleri (`public/locales/*.json`) | JSON paketlerine yalnızca içerik kuralı onları okuduğu sürece ihtiyacınız vardır. `.content.ts` dosyalarına geçtikten sonra JSON klasörünü silebilirsiniz. |
 
-Bir adım öteye geçmeye hazır olduğunuzda, Intlayer **kod tabanınızın herhangi bir yerindeki (varsayılan olarak `./src` altındaki herhangi bir yerde) tüm `.content.ts` ve `.content.json` dosyalarını otomatik olarak keşfeder**. Sadece `MyComponent.tsx`'in yanına bir `my-component.content.ts` dosyası bırakın, Intlayer onu ek bir yapılandırma olmadan derleme (build) sırasında yakalayacaktır. Ne içe aktarmaya, ne kayda, ne de merkezi bir indeks dosyasına ihtiyaç vardır. Bu sayede çeviriler sayfalar ve bileşenlerinizle en kolay şekilde bir arada tutulur (colocation).
+Ayrıca Intlayer, codebase'inizdeki **tüm `.content.ts` ve `.content.json` dosyalarını bulur** (`node_modules` ve build çıktıları dışında projenin her yerinde). `my-component.content.ts` dosyasını `MyComponent.tsx` yanına koyun, build sırasında algılanır: yapılandırma, import, kayıt veya merkezi index gerekmez.
 
 ## TypeScript Kurulumu
 

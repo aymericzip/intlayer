@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Переводы, базы данных и аналитика"
 description: "Управляйте переводами и базами данных и отслеживайте статистику проектов в Intlayer Studio."
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## Как ориентироваться в Studio
+
+| Руководство                                                                                          | О чём                                                            |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Навигация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | Какой URL открывать для каждой задачи                            |
+| [Ключи доступа](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Создание, обновление и удаление client ID и client secret        |
+| [Участники и роли](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | Приглашение команды, выбор ролей, ограничение доступа            |
+| [Проекты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)          | Конфигурация, окружения, репозиторий Git, настройки ИИ, удаление |
+| [Контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Словари, переводы, визуальный редактор, теги, изображения        |
+| [Организация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)  | Тариф, счета, кредиты ИИ, SSO, удаление                          |
+| [Аккаунт](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Пароль, 2FA, passkeys, удаление аккаунта                         |
+
+<StudioView page="overview" />
+
 ## Понимание удалённых словарей
 
 Intlayer различает «локальные» и «удалённые» словари.
@@ -61,7 +75,7 @@ Intlayer различает «локальные» и «удалённые» с�
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 
-В отличие от этого, Intlayer Studio, это инструмент, который позволяет управлять вашим контентом в визуальном редакторе для удалённых словарей. После внесения изменений контент **не** повлияет на вашу кодовую базу. И сайт автоматически отобразит изменённый контент.
+В отличие от этого, Intlayer Studio управляет удалёнными словарями в визуальном редакторе. Изменения **не** затрагивают вашу кодовую базу, а при включённом [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) сайт отображает их автоматически.
 
 ## Интеграция
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * В случае самостоятельного размещения Intlayer Studio, вы можете указать URL Studio.
      *
      * URL Intlayer Studio.
-     * По умолчанию установлен https://intlayer.org
+     * По умолчанию установлен https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * В случае самостоятельного размещения Intlayer Studio, вы можете указать URL бэкенда.
      *
-     * URL Intlayer Studio.
+     * URL бэкенда.
      * По умолчанию установлен https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Если у вас нет client ID и client secret, вы можете получить их, создав нового клиента в [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Чтобы увидеть все доступные параметры, обратитесь к [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
@@ -291,6 +307,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### Редактирование словаря
 
 После этого вы сможете просматривать и управлять вашим словарём в [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Программный доступ с помощью SDK `@intlayer/api`
 
@@ -456,10 +474,10 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## Самостоятельное размещение (Self-Hosting)
 
-Intlayer может работать полностью на вашей собственной инфраструктуре. Одна команда поднимает весь стек (дашборд, API, база данных, хранилище объектов и электронная почта) с помощью Docker Compose:
+Intlayer может работать полностью на вашей собственной инфраструктуре. Эта команда готовит стек Docker Compose (дашборд, API, база данных и хранилище объектов), а письма отправляются через ваш ключ Resend или SMTP-релей:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Полное руководство по настройке, справочник по переменным окружения, инструкции по обновлению и процедуры резервного копирования/восстановления см. в [Руководстве по самостоятельному размещению](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
@@ -472,10 +490,10 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - Приложение запущено.
 
-- Конфигурация [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md#auth-configuration) корректно настроена в вашем конфигурационном файле Intlayer.
+- Конфигурация [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md#auth-configuration) корректно задана в конфигурационном файле Intlayer.
   - Обязательные поля:
-    - URL приложения должен совпадать с тем, который вы указали в конфигурации (`auth.applicationURL`).
-    - URL Studio
+    - `auth.applicationURL` совпадает с URL вашего приложения.
+    - URL Studio (`studio.url`), если вы размещаете Studio самостоятельно.
 
 - Убедитесь, что конфигурация проекта была отправлена в Intlayer Studio.
 
@@ -489,7 +507,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 <Question title="В чём разница между Intlayer Studio и визуальным редактором?">
 
-[Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) редактирует локальные словари и записывает изменение обратно в вашу кодовую базу, поэтому приложение пересобирается, и изменение проходит через ваш обычный процесс проверки и развёртывания. Studio редактирует удалённые словари: изменение не затрагивает вашу кодовую базу, и работающий сайт подхватывает его без развёртывания. Команды часто используют оба: редактор для контента, которым владеют разработчики, и Studio для контента, который маркетинг меняет еженедельно.
+[Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) редактирует локальные словари и записывает изменения в кодовую базу: приложение пересобирается, а изменение проходит обычные ревью и деплой. Studio редактирует удалённые словари: кодовая база не меняется, а при включённом Live Content работающий сайт подхватывает изменение без деплоя. Команды часто используют оба инструмента: редактор для контента разработчиков, а Studio для контента, который маркетинг меняет каждую неделю.
 
 - [Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="Нужен ли редакторам контента разработчик, чтобы опубликовать изменение?">
 
-Нет. В этом и смысл удалённых словарей: редактор меняет текст в Studio, и сайт это отражает, при этом [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md) применяет обновление во время выполнения, а не ждёт сборки.
+Нет, в этом и смысл удалённых словарей: редактор меняет текст в Studio, и при включённом [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md) работающий сайт показывает его, не дожидаясь build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
 

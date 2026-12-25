@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Traduções, bancos de dados e análises"
 description: "Gerencie traduções e bancos de dados e acompanhe as estatísticas dos seus projetos no Intlayer Studio."
@@ -47,6 +47,20 @@ Edite traduções no CMS multilíngue do [Intlayer Studio](https://studio.intlay
 
 <TOC/>
 
+## Como se orientar no Studio
+
+| Guia                                                                                                    | Conteúdo                                                                |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Navegação](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | Qual URL abrir para cada tarefa                                         |
+| [Chaves de acesso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Criar, renovar e excluir um client ID e um client secret                |
+| [Membros e funções](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)    | Convidar a equipe, escolher funções, limitar o acesso                   |
+| [Projetos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)            | Configuração, ambientes, repositório Git, configurações de IA, exclusão |
+| [Conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)             | Dicionários, traduções, editor visual, tags, imagens                    |
+| [Organização](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)     | Plano, faturas, créditos de IA, SSO, exclusão                           |
+| [Conta](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)                | Senha, 2FA, passkeys, exclusão da conta                                 |
+
+<StudioView page="overview" />
+
 ## Entendendo os dicionários distantes
 
 O Intlayer faz uma distinção entre dicionários 'locais' e 'distantes'.
@@ -61,7 +75,7 @@ O editor [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
 
-Em contraste, o Intlayer Studio é uma ferramenta que permite gerenciar seu conteúdo em um editor visual para dicionários distantes. Uma vez que uma alteração é feita, o conteúdo **não** impactará sua base de código. E o site exibirá automaticamente o conteúdo alterado.
+Em contraste, o Intlayer Studio gerencia dicionários distantes em um editor visual. As alterações **não** tocam sua base de código e, com o [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) ativado, o site as exibe automaticamente.
 
 ## Integração
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * No caso de estar a hospedar o Intlayer Studio por conta própria, pode definir a URL do Studio.
      *
      * A URL do Intlayer Studio.
-     * Por padrão, está definida para https://intlayer.org
+     * Por padrão, está definida para https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * No caso de estar a hospedar o Intlayer Studio por conta própria, pode definir a URL do backend.
      *
-     * A URL do Intlayer Studio.
+     * A URL do backend.
      * Por padrão, está definida para https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Se não tiver um client ID e client secret, pode obtê-los criando um novo cliente no [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Para ver todos os parâmetros disponíveis, consulte a [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
@@ -291,6 +307,8 @@ Este comando envia os seus dicionários de conteúdo iniciais, tornando-os dispo
 ### Editar o dicionário
 
 Depois, poderá ver e gerir o seu dicionário no [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Acesso programático com o SDK `@intlayer/api`
 
@@ -456,10 +474,10 @@ Para o guia de configuração completo (configuração, iniciando o servidor Liv
 
 ## Auto-hospedagem
 
-O Intlayer pode ser executado inteiramente em sua própria infraestrutura. Um comando único inicializa a pilha completa (dashboard, API, banco de dados, armazenamento de objetos e email) com Docker Compose:
+O Intlayer pode ser executado inteiramente em sua própria infraestrutura. Este comando prepara a stack Docker Compose (dashboard, API, banco de dados e armazenamento de objetos), com os emails enviados pela sua chave Resend ou por um relay SMTP:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Para o guia de configuração completo, referência de variáveis de ambiente, instruções de atualização e procedimentos de backup/restauração, consulte o [Guia de Auto-hospedagem](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
@@ -474,8 +492,8 @@ Se encontrar problemas com o Studio, verifique o seguinte:
 
 - A configuração [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#auth-configuration) está corretamente definida no seu arquivo de configuração do Intlayer.
   - Campos obrigatórios:
-    - O URL da aplicação deve corresponder ao que você definiu na configuração (`auth.applicationURL`).
-    - O URL do Studio
+    - `auth.applicationURL` corresponde ao URL da sua aplicação.
+    - O URL do Studio (`studio.url`), se você hospeda o Studio por conta própria.
 
 - Certifique-se de que a configuração do projeto foi enviada para o Intlayer Studio.
 
@@ -489,7 +507,7 @@ Se encontrar problemas com o Studio, verifique o seguinte:
 
 <Question title="Qual é a diferença entre o Intlayer Studio e o editor visual?">
 
-O [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) edita dicionários locais e grava as modificações de volta na sua base de código, exigindo que a aplicação seja recompilada e passe pelo fluxo normal de revisão e deploy. O Studio gerencia dicionários remotos: as alterações não tocam o código-fonte e o site em produção as incorpora sem necessidade de nova implantação. Frequentemente as equipes usam ambos: o editor visual para conteúdos pertencentes aos desenvolvedores e o Studio para textos que o time de marketing altera com frequência semanal.
+O [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) edita dicionários locais e grava as alterações na sua base de código: a aplicação é recompilada e a alteração passa pela revisão e pelo deploy de sempre. O Studio edita dicionários remotos: sua base de código não é tocada e, com o Live Content ativado, o site em execução incorpora a alteração sem deploy. As equipes costumam usar ambos: o editor para o conteúdo dos desenvolvedores e o Studio para o conteúdo que o marketing muda toda semana.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Sim. O Studio pode rodar integralmente na sua própria infraestrutura com Docker
 </Question>
 <Question title="Editores de conteúdo precisam de um desenvolvedor para publicar alterações?">
 
-Não. Essa é a principal vantagem dos dicionários remotos: um editor altera o texto no painel do Studio e o site reflete a mudança, com o [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md) aplicando a atualização em tempo de execução sem esperar por uma nova compilação.
+Não, essa é a razão dos dicionários remotos: um editor altera o texto no Studio e, com o [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md) ativado, o site em execução reflete a mudança sem esperar por um build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md)
 

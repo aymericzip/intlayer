@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | ברמת ה-Node (`useIntlayer` / תוספי interpreter) | איזה מפתח מילון / נתיב מפתח פוענח והוצג בפועל, וכאשר הוא חלק מניסוי, איזו **גרסה (variant)**. |
 | `conversion`       | בכל מקום שבו אתם קוראים ל-`track()`             | יעד שהושג (הרשמה, קליק, רכישה…), שנספר גם לזרוע של כל ניסוי פעיל.                             |
 
-אירועים נאספים בזיכרון ונשלחים כ**בקשה מקובצת יחידה (batch) בערך כל 20 שניות**, לעולם לא בכל הקשה או רינדור, כך שאנליטיקה לעולם אינה משפיעה על זמן הרינדור הראשוני או מוסיפה בקשת רשת לכל אינטראקציה.
+אירועים נאספים בזיכרון ונשלחים כ**בקשה מקובצת יחידה (batch) בערך כל 20 שניות**, לעולם לא בכל הקשה או רינדור, כך שאנליטיקה לעולם אינה משפיעה על זמן הרינדור הראשוני או מוסיפה בקשת רשת לכל אינטראקציה. החריג הוא יעד של `track()`: הוא נשלח מיד.
 
 ## כיצד היא מאפשרת בדיקות A/B על תוכן
 
@@ -83,12 +83,12 @@ Intlayer מתעד **את ה-locale שהאפליקציה שלכם הגישה בפ
 </Accordion>
 <Accordion header="פרטיות">
 
-**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, אף פעם לא כתובת IP, ומאתר מבקרים ברמת המדינה בלבד. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם. Rollouts של flags וניסויים מוסיפים cookie אנונימי יחיד, `INTLAYER_VISITOR`, שמשאיר כל מבקר באותה זרוע.
+**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, ואף פעם לא כתובת IP. הסטטיסטיקה היומית שומרת את המדינה בלבד, ואילו התצוגה החיה שומרת לשעה גם את העיר ואת הקואורדינטות בעיגול של כ-1 ק"מ. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם. Rollouts של flags וניסויים מוסיפים cookie אנונימי יחיד, `INTLAYER_VISITOR`, שמשאיר כל מבקר באותה זרוע.
 
 </Accordion>
 <Accordion header="Plug and play">
 
-בלי תגית script, בלי tag manager, בלי קוד אירועים. התקינו את `@intlayer/analytics`: ה-provider של Intlayer שאתם כבר טוענים מתעד צפיות בדפים, החלפות locale וחשיפות תוכן, עם הגדרת ה-`editor` הקיימת שלכם.
+בלי תגית script, בלי tag manager, בלי קוד אירועים. התקינו את `@intlayer/analytics`: ה-provider של Intlayer שאתם כבר טוענים מתעד צפיות בדפים, החלפות locale וחשיפות תוכן, עם הגדרות ה-`auth` וה-`studio` הקיימות שלכם.
 
 </Accordion>
 <Accordion header="היסטוריה ארוכת טווח">
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-התקנת החבילה היא כל מה שנדרש כדי להפעיל את האנליטיקה: `analytics.enabled` מוגדר כברירת מחדל ל-`true`, ו-Intlayer מגדירה אותו ל-`false` בכל פעם שהחבילה אינה נמצאת בפרויקט שלכם. אם אינכם מתקינים אותה, כל נקודת שילוב הופכת ל-no-op. ראו [אפס עלות כאשר אינה מותקנת](#zero-cost-when-not-installed) להלן.
+התקנת החבילה מפעילה את האנליטיקה ברגע ש-`auth.clientId` מוגדר: `analytics.enabled` מוגדר כברירת מחדל ל-`true`, ו-Intlayer מגדירה אותו ל-`false` בכל פעם שהחבילה אינה נמצאת בפרויקט שלכם. אם אינכם מתקינים אותה, כל נקודת שילוב הופכת ל-no-op. ראו [אפס עלות כאשר אינה מותקנת](<#אפס-עלות-כאשר-אינה-מותקנת-(zero-cost-when-not-installed)>) להלן.
 
 ## הגדרות (Configuration)
 
-אנליטיקה אינה דורשת הגדרות מיוחדות כדי להתחיל: היא **מופעלת כברירת מחדל** ו**עושה שימוש חוזר בבלוק ההגדרות הקיים של `editor`** עבור נקודת הקצה ומפתח הפרויקט שלה.
+אנליטיקה אינה דורשת הגדרות מיוחדות כדי להתחיל: היא **מופעלת כברירת מחדל** ו**עושה שימוש חוזר בבלוקי ההגדרות הקיימים `auth` ו-`studio`** עבור נקודת הקצה ומפתח הפרויקט שלה.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -148,6 +148,10 @@ export default config;
 - `studio.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: מפתח הפרויקט ה**ציבורי**. הוא מזהה את הפרויקט כאשר ה-SDK מבקש token לקליטת נתונים, ומשמש כ**מתג הפעלה**: האנליטיקה נשארת מושבתת לחלוטין (ועוברת tree-shaking, ראו להלן) עד ש-`clientId` מוגדר.
 - `auth.clientSecret`: **לעולם אינו בשימוש על ידי האנליטיקה, ולעולם אינו נשלח לדפדפן.** זהו מזהה סודי המיועד לשרת בלבד.
+
+ל-access key לא נדרשת הרשאה מיוחדת כדי לשלוח אירועים. ההרשאה `analytics:read` חלה רק על קריאת הדוחות, למשל משרת ה-MCP.
+
+אם ה-access key נדחה, ה-SDK רושם שגיאה בקונסול של הדפדפן. או שהמפתח אינו קיים (בדקו את `auth.clientId`), או שהדף מוגש מ-origin שאינו תואם ל-`auth.applicationURL` של הפרויקט.
 
 אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `studio.backendURL`.
 
@@ -181,7 +185,7 @@ export default config;
 
 - אתחול לקוח האנליטיקה בעת הטעינה (mount),
 - רישום `page_view` בטעינה הראשונית,
-- רישום `page_view` בכל החלפת שפה,
+- רישום `page_view` בכל החלפת route או locale,
 - הפעלת לולאת ה-flush של כ-20 שניות וריקון כל האירועים הנותרים בעת הסרה / סגירת טאב (באמצעות `navigator.sendBeacon`, עם fallback ל-`fetch(..., { keepalive: true })`).
 
 נקודת הכניסה שונה בין frameworks, אך בכל מקרה זוהי אותה נקודה שבה אתם כבר משתמשים להגדרת Intlayer, כך שאין צורך להוסיף דבר:
@@ -243,12 +247,16 @@ export default config;
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // שמירה על סנכרון ה-locale בניווט בין שפות
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -306,11 +314,11 @@ export default config;
 
 ### מעקב אוטומטי ברמת ה-Node
 
-בכל פעם ש-`useIntlayer` מפענח קטע תוכן לתצוגה, המפענח (interpreter) מדווח על אירוע `content_exposure` עבור אותו `dictionaryKey` מדויק בתוספת נתיב מפתח ושפה, גם כאן, ללא צורך בשינויי קוד. חשיפות חוזרות של אותו צומת בתוך חלון ה-flush מאוחדות לאירוע יחיד עם מונה `count`, כך שרשימה המתרנדרת מחדש 50 פעמים לא שולחת 50 אירועים.
+בכל פעם ש-`useIntlayer` מפענח קטע תוכן לתצוגה, המפענח (interpreter) מדווח על אירוע `content_exposure` עבור אותו `dictionaryKey` מדויק בתוספת נתיב מפתח ושפה, גם כאן, ללא צורך בשינויי קוד. כל צומת נספר פעם אחת לכל צפייה בדף, כך שרשימה שמתרנדרת 50 פעמים שולחת אירוע אחד, לא 50.
 
 ### מעקב אחר יעדים
 
-קראו ל-`track()` במקום שבו מבקר משיג יעד: הרשמה, קליק על call to action, רכישה. `useTracker()` מיוצא מכל חבילת framework, עם אותה חתימה:
+קראו ל-`track()` במקום שבו מבקר משיג יעד: הרשמה, קליק על call to action, רכישה. ל-`useTracker()` אותה חתימה בכל אחת מחבילות ה-framework הבאות:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -423,10 +431,10 @@ export default config;
 
 - **אנונימי כברירת מחדל**: סשנים מזוהים באמצעות מזהה מתחלף. ה-backend שומר אך ורק **hash מסוג SHA-256** של אותו מזהה, לעולם לא את המזהה הגולמי, ולעולם לא כתובת IP.
 - **ניסויים**: המזהה `INTLAYER_VISITOR` נשלח רק עם חשיפות ויעדים של ניסויים, כך שכל מבקר נספר פעם אחת.
-- **מיקום גס (Coarse location)**: קוד מדינה בלבד, הנגזר מכותרות מיקום גיאוגרפי של CDN (`cf-ipcountry`, `x-vercel-ip-country` וכו'), ללא קריאה או שמירה של כתובת IP.
+- **מיקום**: הסטטיסטיקה היומית שומרת קוד מדינה בלבד. התצוגה החיה שומרת לשעה גם את העיר ואת הקואורדינטות בעיגול של כ-1 ק"מ. שניהם מגיעים מכותרות המיקום הגיאוגרפי של ה-CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). אם אין בכותרות קואורדינטות, ה-backend מחפש את ה-IP במסד נתונים מקומי ואז משליך אותו (`GEOIP_DISABLED=true` מכבה זאת באירוח עצמי).
 - **כתובות URL אינן כוללות פרמטרים (search params)** כברירת מחדל, כך ששאילתות (query strings) לעולם אינן נלכדות.
-- **דגימה (Sampling)**: `sampleRate` מאפשר לכם לשמור רק חלק מאירועי חשיפת התוכן באפליקציות עמוסות תנועה.
-- **שליחה מקובצת (Batched)**: בקשה אחת בערך כל 20 שניות (`flushInterval`), או מוקדם יותר אם המאגר מתמלא (`maxBufferSize`), לעולם לא בקשה אחת לכל אירוע.
+- **דגימה (Sampling)**: `sampleRate` מתעד רק חלק מהסשנים באפליקציות עמוסות תנועה. יעדים וחשיפות של ניסויים מתועדים תמיד.
+- **שליחה מקובצת (Batched)**: בקשה אחת בערך כל 20 שניות (`flushInterval`), או מוקדם יותר כשבמאגר יש 500 אירועים. רק יעד של `track()` נשלח מיד.
 
 ### אפס עלות כאשר אינה מותקנת (Zero-cost when not installed)
 
@@ -438,12 +446,14 @@ export default config;
 
 לאחר שהפרויקט שלכם אסף אירועים, דף ה-**Analytics** ב-[Intlayer Studio](https://studio.intlayer.org/analytics) (המופיע בסרגל הצד לאחר בחירת פרויקט) מציג:
 
-- **משתמשים פעילים**: מבקרים ייחודיים לאורך חלון הזמן הנבחר (7 / 30 / 90 ימים).
+- **משתמשים פעילים**: מבקרים ייחודיים בחלון הזמן הנבחר, מתצוגה חיה והשעה האחרונה ועד 3 שנים. חלונות ארוכים מ-30 יום מופיעים כשיש מספיק היסטוריה.
 - **משתמשים היום** ו**משתמשים ב-7 הימים האחרונים**.
 - **צפיות בדפים (Page views)** לאורך חלון הזמן הנבחר.
 - **גרף מגמה** של מבקרים ייחודיים יומיים.
-- לשוניות פירוט לפי **שפות (Locales)** ו**מיקום (Location)**, המדרגות את קהל היעד שלכם לפי שפה ולפי מדינה.
+- לשוניות פירוט לפי **שפות (Locales)**, **מיקום (Location)** ו**דפים**, המדרגות את קהל היעד לפי שפה, מדינה ודף.
 - **אותות**: כל יעד שנשלח עם `track()`, לפי יום, והניסויים שספרו אותו.
+
+<StudioView page="analytics" />
 
 ## קישורים שימושיים
 

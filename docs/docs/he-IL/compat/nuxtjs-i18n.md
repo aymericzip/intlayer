@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: מתאם תאימות עבור @nuxtjs/i18n"
-description: "שמרו על קוד ה-@nuxtjs/i18n שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/nuxt-i18n, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
+title: "@intlayer/nuxtjs-i18n: מתאם תאימות עבור @nuxtjs/i18n"
+description: "שמרו על קוד ה-@nuxtjs/i18n שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/nuxtjs-i18n, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: מתאם תאימות עבור @nuxtjs/i18n
+# @intlayer/nuxtjs-i18n: מתאם תאימות עבור @nuxtjs/i18n
 
 הגירת אפליקציית ה-Nuxt שלכם מ-`@nuxtjs/i18n` ל-Intlayer היא תהליך חלק באמצעות מודול המתאם של Nuxt.
 
@@ -34,7 +34,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-פעולה זו תגדיר את קובץ `intlayer.config.ts`. לאחר מכן, הוסיפו את מודול ה-Nuxt של Intlayer (לדוגמה `@intlayer/nuxt-i18n`) במערך ה-modules של `nuxt.config.ts` שלכם. פעולה זו מחילה אוטומטית את תצורת התאימות עבור האפליקציה שלכם.
+פעולה זו תגדיר את קובץ `intlayer.config.ts`. לאחר מכן, הוסיפו את מודול ה-Nuxt של Intlayer (לדוגמה `@intlayer/nuxtjs-i18n`) במערך ה-modules של `nuxt.config.ts` שלכם. פעולה זו מחילה אוטומטית את תצורת התאימות עבור האפליקציה שלכם.
 
 ## מה קורה מתחת למכסה המנוע
 
@@ -48,4 +48,4 @@ npx intlayer init --interactive
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Tłumaczenia, bazy danych i analityka"
 description: "Zarządzaj tłumaczeniami i bazami danych oraz śledź statystyki projektów w Intlayer Studio."
@@ -47,6 +47,20 @@ Edytuj tłumaczenia w wielojęzycznym systemie CMS w [Intlayer Studio](https://s
 
 <TOC/>
 
+## Jak poruszać się po Studio
+
+| Przewodnik                                                                                            | Zakres                                                              |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Nawigacja](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)       | Który URL otworzyć dla danego zadania                               |
+| [Klucze dostępu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Tworzenie, odświeżanie i usuwanie client ID i client secret         |
+| [Członkowie i role](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | Zapraszanie zespołu, wybór ról, ograniczanie dostępu                |
+| [Projekty](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)          | Konfiguracja, środowiska, repozytorium Git, ustawienia AI, usuwanie |
+| [Treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)             | Słowniki, tłumaczenia, edytor wizualny, tagi, obrazy                |
+| [Organizacja](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)   | Plan, faktury, kredyty AI, SSO, usuwanie                            |
+| [Konto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)              | Hasło, 2FA, passkeys, usuwanie konta                                |
+
+<StudioView page="overview" />
+
 ## Zrozumienie zdalnych słowników
 
 Intlayer rozróżnia „lokalne” i „zdalne” słowniki.
@@ -61,7 +75,7 @@ Intlayer rozróżnia „lokalne” i „zdalne” słowniki.
 
 - [Edytor Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 
-W przeciwieństwie do tego, Intlayer Studio to narzędzie, które pozwala zarządzać treścią w edytorze wizualnym dla zdalnych słowników. Po wprowadzeniu zmiany, zawartość **nie** wpłynie na bazę kodu. Strona internetowa automatycznie wyświetli zmienioną treść.
+Z kolei Intlayer Studio zarządza zdalnymi słownikami w edytorze wizualnym. Zmiany **nie** dotykają bazy kodu, a przy włączonym [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) strona wyświetla je automatycznie.
 
 ## Integracja
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * W przypadku, gdy hostujesz Intlayer Studio samodzielnie, możesz ustawić URL Studio.
      *
      * URL Intlayer Studio.
-     * Domyślnie ustawiony jest na https://intlayer.org
+     * Domyślnie ustawiony jest na https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * W przypadku, gdy hostujesz Intlayer Studio samodzielnie, możesz ustawić URL backendu.
      *
-     * URL backendu Intlayer Studio.
+     * URL backendu.
      * Domyślnie ustawiony jest na https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Jeśli nie masz client ID i client secret, możesz je uzyskać, tworząc nowego klienta w [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Aby zobaczyć wszystkie dostępne parametry, zapoznaj się z [dokumentacją konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
@@ -291,6 +307,8 @@ To polecenie przesyła Twoje początkowe słowniki treści, udostępniając je d
 ### Edytuj słownik
 
 Następnie będziesz mógł zobaczyć i zarządzać swoim słownikiem w [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Programmatyczny dostęp za pomocą SDK `@intlayer/api`
 
@@ -456,10 +474,10 @@ Pełny przewodnik po konfiguracji (włączanie, uruchamianie serwera Live Conten
 
 ## Samodzielne hostowanie (Self-Hosting)
 
-Intlayer może działać w całości na Twojej własnej infrastrukturze. Jedna komenda uruchamia pełny stos (panel, API, bazę danych, magazyn obiektów i pocztę e-mail) za pomocą Docker Compose:
+Intlayer może działać w całości na Twojej własnej infrastrukturze. Ta komenda przygotowuje stack Docker Compose (panel, API, baza danych i magazyn obiektów), a e-maile są wysyłane przez Twój klucz Resend lub przekaźnik SMTP:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Pełny przewodnik konfiguracji, dokumentację zmiennych środowiskowych, instrukcje aktualizacji oraz procedury tworzenia kopii zapasowych i przywracania znajdziesz w [Przewodniku po samodzielnym hostowaniu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
@@ -474,14 +492,14 @@ Jeśli napotkasz jakiekolwiek problemy z Studio, sprawdź następujące kwestie:
 
 - Konfiguracja [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#auth-configuration) jest poprawnie ustawiona w pliku konfiguracyjnym Intlayer.
   - Wymagane pola:
-    - URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji (`auth.applicationURL`).
-    - URL Studio
+    - `auth.applicationURL` odpowiada URL Twojej aplikacji.
+    - URL Studio (`studio.url`), jeśli hostujesz Studio samodzielnie.
 
 - Upewnij się, że konfiguracja projektu została przesłana do Intlayer Studio.
 
 - Pakiet `@intlayer/editor` jest zainstalowany w Twojej aplikacji, a `editor.enabled` ma wartość `true`.
 
-- Edytor wizualny używa iframe do wyświetlania Twojej strony internetowej. Upewnij się, że Polityka Bezpieczeństwa Treści (CSP) Twojej strony pozwala na URL Studio jako `frame-ancestors` (domyślnie 'https://intlayer.org'). Sprawdź konsolę edytora pod kątem błędów.
+- Edytor wizualny używa iframe do wyświetlania Twojej strony internetowej. Upewnij się, że Polityka Bezpieczeństwa Treści (CSP) Twojej strony pozwala na URL Studio jako `frame-ancestors` (domyślnie 'https://studio.intlayer.org'). Sprawdź konsolę edytora pod kątem błędów.
 
 ## Często Zadawane Pytania
 
@@ -489,7 +507,7 @@ Jeśli napotkasz jakiekolwiek problemy z Studio, sprawdź następujące kwestie:
 
 <Question title="Jaka jest różnica między Intlayer Studio a edytorem wizualnym?">
 
-[Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) edytuje lokalne pliki słowników w Twojej bazie kodu. Studio zarządza treścią zdalnie na serwerze, umożliwiając zmianę tekstów bez konieczności ponownego wdrażania aplikacji.
+[Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) edytuje lokalne słowniki i zapisuje zmiany w bazie kodu: aplikacja jest przebudowywana, a zmiana przechodzi zwykły przegląd i wdrożenie. Studio edytuje zdalne słowniki: baza kodu pozostaje nietknięta, a przy włączonym Live Content działająca strona przejmuje zmianę bez wdrożenia. Zespoły często używają obu: edytora do treści należących do programistów, a Studio do treści, które marketing zmienia co tydzień.
 
 - [Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Tak. Studio może działać na Twojej własnej infrastrukturze, co jest idealnym
 </Question>
 <Question title="Czy edytorzy treści potrzebują programisty do publikacji zmian?">
 
-Nie. Taki jest cel zdalnych słowników: edytor zmienia tekst w Studio, a witryna odzwierciedla zmianę, ponieważ [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md) stosuje aktualizację w runtime zamiast czekać na build.
+Nie, taki jest cel zdalnych słowników: edytor zmienia tekst w Studio, a przy włączonym [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md) działająca strona pokazuje go bez czekania na build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md)
 

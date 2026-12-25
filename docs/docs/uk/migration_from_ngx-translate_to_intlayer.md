@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Міграція з ngx-translate на Intlayer"
 description: "Покроково перенесіть Angular-застосунок з ngx-translate на Intlayer. Pipe translate, директива translate і TranslateService продовжують працювати з compat adapter @intlayer/ngx-translate."
@@ -44,7 +44,7 @@ ngx-translate завантажує файли локалей у runtime чере
 </Accordion>
 <Accordion header="Підтримуваність">
 
-Ключі **типізовані** за вашими словниками: неправильні ключі спричиняють помилку під час збірки. Контент може лежати поруч із компонентами, які його використовують.
+З `useIntlayer` ключі **типізовані** за вашими словниками: неправильний ключ спричиняє помилку під час збірки. Pipe і сервіс із compat приймають звичайні рядкові ключі. Контент може лежати поруч із компонентами, які його використовують.
 
 </Accordion>
 <Accordion header="ШІ-агент">
@@ -68,7 +68,7 @@ Intlayer надає self-hosted **[візуальний редактор](https:
 
 ## Стратегії міграції
 
-1. **Compat adapter (рекомендовано для наявних застосунків)**: встановіть `@intlayer/ngx-translate`. Він надає той самий API, що й `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`), і віддає повідомлення зі словників Intlayer. Ваші шаблони залишаються без змін.
+1. **Compat adapter (рекомендовано для наявних застосунків)**: встановіть `@intlayer/ngx-translate`. Він надає той самий API, що й `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`), і віддає повідомлення зі словників Intlayer. Ваші шаблони залишаються без змін.
 2. **Повна міграція**: поступово замінюйте виклики ngx-translate на `useIntlayer` з `angular-intlayer` і файли `.content.ts` поруч із компонентами.
 
 ## Зміст
@@ -110,7 +110,7 @@ bunx intlayer init --interactive
 
 > ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
 
-Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно.
 
 - [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
 
@@ -165,7 +165,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` розв'язується в поле `title` словника `home`. Якщо ви використовуєте один файл на локаль (`src/assets/i18n/en.json`) із вкладеними ключами, натомість вкажіть `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``: кожен ключ верхнього рівня стає словником.
+> `'home.title' | translate` розв'язується в поле `title` словника `home`. Якщо ви використовуєте один файл на локаль (`src/assets/i18n/en.json`) із вкладеними ключами, натомість вкажіть ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` і `splitKeys: true`: кожен ключ верхнього рівня стає словником.
 
 </Step>
 <Step number={4} title="Налаштування плагіна ngx-translate">
@@ -275,7 +275,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> Переклади більше не проходять через завантажувач, тож `TranslateHttpLoader` і `@ngx-translate/http-loader` можна видалити.
+> `TranslateHttpLoader` і `@ngx-translate/http-loader` можна видалити.
 
 </Step>
 </Steps>
@@ -290,11 +290,15 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

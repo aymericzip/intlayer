@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Di chuyển từ Lingui sang Intlayer"
 description: "Di chuyển ứng dụng React từ Lingui sang Intlayer từng bước. Giữ cho macro Lingui, useLingui và <Trans> tiếp tục hoạt động với compat adapter @intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Kích thước bundle">
 
-Lingui tải một catalog đã biên dịch cho mỗi locale, chứa mọi thông điệp của ứng dụng. Intlayer chia nội dung theo từ điển và chỉ gửi những gì mỗi trang sử dụng, giúp **giảm kích thước bundle và trang tới 50%**.
+Lingui tải một catalog đã biên dịch cho mỗi locale, chứa mọi thông điệp của ứng dụng. Intlayer chia nội dung theo từ điển và chỉ gửi những gì mỗi trang sử dụng.
+
+Trên bản build TanStack Start (React) tĩnh, một trang tải **135,0 KB** JavaScript gzip với `react-intlayer`, so với 181,6 KB với Lingui. Khi nội dung được chia theo trang và locale, trang dùng Lingui nhẹ hơn: 121,8 KB so với 127,8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Từ điển Intlayer **được định kiểu hoàn toàn** và có thể đặt cạnh các component sử dụng chúng. Không còn bước `extract` / `compile` phải nhớ: các từ điển được build bởi plugin của bundler.
+Từ điển Intlayer **được định kiểu hoàn toàn** và có thể đặt cạnh các component sử dụng chúng. Không còn bước `compile` phải nhớ: plugin của bundler build các từ điển, và các file `.content.ts` cũng không cần `extract`.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Giữ nguyên `@lingui/core`, `@lingui/react` và plugin macro (`@lingui/babel-plugin-lingui-macro` hoặc `@lingui/swc-plugin`). Macro vẫn chạy, và các package Lingui cung cấp kiểu TypeScript.
+> Giữ nguyên `@lingui/core`, `@lingui/react` (≥ 6.3) và plugin macro (`@lingui/babel-plugin-lingui-macro` hoặc `@lingui/swc-plugin`). Macro vẫn chạy, và các package Lingui cung cấp kiểu TypeScript.
 
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Plugin macro đọc `lingui.config.js` và thất bại nếu thiếu file này: hãy giữ file đó, dù `lingui extract` và `lingui compile` không còn cần thiết.
+> Plugin macro đọc `lingui.config.js` và thất bại nếu thiếu file này: hãy giữ file đó, dù `lingui compile` không còn cần thiết.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ Việc đổi locale vẫn thông qua `i18n.activate(locale)`, cập nhật mọ
 <Steps>
 <Step number={5} title="Bỏ việc tải catalog lúc runtime" isOptional={true}>
 
-Thông điệp giờ đến từ các từ điển Intlayer được biên dịch lúc build. Các lời gọi `i18n.load()` / `i18n.loadAndActivate()` chỉ đóng vai trò fallback và hiển thị cảnh báo khi phát triển. Hãy thay chúng bằng `i18n.activate(locale)` và bỏ bước `lingui compile`. Giữ `lingui extract` để thu thập id thông điệp mới.
+Thông điệp giờ đến từ các từ điển Intlayer được biên dịch lúc build. Các lời gọi `i18n.load()` / `i18n.loadAndActivate()` chỉ đóng vai trò fallback, và `i18n.load()` hiển thị cảnh báo khi phát triển. Hãy thay chúng bằng `i18n.activate(locale)` và bỏ bước `lingui compile`. Giữ `lingui extract` để thu thập id thông điệp mới.
 
 </Step>
 <Step number={6} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>

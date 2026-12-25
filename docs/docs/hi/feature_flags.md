@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags: Studio से बिना rebuild बदले जाने वाले टाइप्ड flags"
 description: "intlayer.config.ts में boolean और टाइप्ड string feature flags घोषित करें, उन्हें React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में useFlag से पढ़ें, और Intlayer Studio से बिना rebuild के बदलें।"
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags आपको कोड बदले बिना किसी फ़ीचर को चालू या बंद करने, या कोई variant चुनने देते हैं। आप हर flag को `intlayer.config.ts` में घोषित करते हैं, `useFlag` से पढ़ते हैं, और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) से बदलते हैं। चल रहे ऐप [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए कुछ सेकंड में नया मान पा लेते हैं।
+कोड बदले बिना किसी फ़ीचर को चालू या बंद करें, या कोई variant चुनें: flag को `intlayer.config.ts` में घोषित करें, `useFlag` से पढ़ें, और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) में बदलें। [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) कुछ सेकंड में चल रहे ऐप तक नया मान पहुँचा देता है।
 
 > Feature flags प्रीव्यू में हैं: उनका API अभी बदल सकता है।
 
@@ -336,7 +336,7 @@ Studio में कोई flag बदलें: पेज बिना reload �
 
 ## flags घोषित करना
 
-`flags` की हर key एक flag है। keys में अक्षर, अंक, `.`, `_` और `-` हो सकते हैं, अधिकतम 100 वर्ण।
+`flags` की हर key एक flag है। key किसी अक्षर या अंक से शुरू होती है, फिर उसमें अक्षर, अंक, `.`, `_` और `-` हो सकते हैं, अधिकतम 100 वर्ण।
 
 | फ़ील्ड          | टाइप                    | विवरण                                                                                    |
 | ------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Studio में कोई flag बदलें: पेज बिना reload �
 | `default`     | `boolean \| string`     | जब तक कोई बदलता नहीं, तब तक इस्तेमाल होने वाला मान। डिफ़ॉल्ट `false`, या `values` का पहला मान। |
 | `description` | `string`                | Studio में दिखाया जाता है।                                                                  |
 
-string flag केवल अपने घोषित मान स्वीकार करता है: free text समर्थित नहीं है, इसलिए आपका कोड जो भी मान संभालता है वह पहले से ज्ञात होता है।
+string flag केवल अपने घोषित मान स्वीकार करता है (free text नहीं), इसलिए आपका कोड हर मान पहले से जानता है।
 
 ## flags पढ़ना
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // विज़िटर के arm का
 
 सर्वर अभी विज़िटर को नहीं जानता: वह वही मान render करता है जो बिना id वाले विज़िटर को मिलता है, और ब्राउज़र उसी आउटपुट से hydrate होता है। विज़िटर का मान hydration के ठीक बाद लागू होता है। Single-page app इसे पहले render से ही दिखाता है।
 
-सर्वर पर विज़िटर का मान render करने के लिए Intlayer को बताएँ कि request का विज़िटर कौन है:
+सर्वर पर `getFlag` से विज़िटर का मान पाने के लिए Intlayer को बताएँ कि request किसने भेजी। `useFlag` hydration तक बिना id वाला मान ही render करता है।
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -552,6 +552,8 @@ Studio का **Feature flags** पेज चुने गए environment के
 
 प्रोजेक्ट के admins और members flags बदल सकते हैं। reviewers केवल उन्हें देख सकते हैं।
 
+<StudioView page="flags" />
+
 ## FAQ
 
 <FAQ>
@@ -578,7 +580,7 @@ Studio का **Feature flags** पेज चुने गए environment के
 </Question>
 <Question title="server-side rendering में क्या होता है?">
 
-कॉम्पोनेंट बिना hydration mismatch के render होते हैं। Next.js में सर्वर live मानों को render करके HTML के साथ भेजता है। अन्य frameworks में कॉम्पोनेंट सर्वर पर और hydrate होते समय build के मान render करते हैं, फिर live मान दिखाते हैं। कॉम्पोनेंट के बाहर `getFlag` हमेशा live मान लौटाता है।
+कॉम्पोनेंट बिना hydration mismatch के render होते हैं। Next.js, TanStack Start और React Router में सर्वर live मानों को render करके HTML के साथ भेजता है। अन्य frameworks में कॉम्पोनेंट सर्वर पर और hydrate होते समय build के मान render करते हैं, फिर live मान दिखाते हैं। कॉम्पोनेंट के बाहर `getFlag` हमेशा live मान लौटाता है।
 
 </Question>
 

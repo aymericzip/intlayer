@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Bản dịch, cơ sở dữ liệu và phân tích"
 description: "Quản lý bản dịch, cơ sở dữ liệu và theo dõi số liệu phân tích dự án trong Intlayer Studio."
@@ -47,6 +47,20 @@ Chỉnh sửa bản dịch trong CMS đa ngôn ngữ của [Intlayer Studio](htt
 
 <TOC/>
 
+## Tìm đường trong Studio
+
+| Hướng dẫn                                                                                                | Nội dung                                                    |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [Điều hướng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | Mở URL nào cho từng công việc                               |
+| [Khóa truy cập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)     | Tạo, làm mới và xóa client ID và client secret              |
+| [Thành viên và vai trò](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Mời nhóm của bạn, chọn vai trò, giới hạn quyền truy cập     |
+| [Dự án](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)                | Cấu hình, môi trường, repository Git, cài đặt AI, xóa       |
+| [Nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)              | Từ điển, bản dịch, trình chỉnh sửa trực quan, thẻ, hình ảnh |
+| [Tổ chức](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)          | Gói, hóa đơn, tín dụng AI, SSO, xóa                         |
+| [Tài khoản](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)             | Mật khẩu, 2FA, passkey, xóa tài khoản                       |
+
+<StudioView page="overview" />
+
 ## Hiểu về từ điển từ xa
 
 Intlayer phân biệt giữa 'từ điển cục bộ' và 'từ điển từ xa'.
@@ -61,7 +75,7 @@ Intlayer phân biệt giữa 'từ điển cục bộ' và 'từ điển từ xa
 
 - [Trình chỉnh sửa Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 
-Ngược lại, Intlayer Studio là một công cụ cho phép bạn quản lý nội dung trong trình chỉnh sửa trực quan dành cho các từ điển từ xa. Khi có sự thay đổi, nội dung sẽ **không** ảnh hưởng đến code-base của bạn. Và trang web sẽ tự động hiển thị nội dung đã thay đổi.
+Ngược lại, Intlayer Studio quản lý các từ điển từ xa trong một trình chỉnh sửa trực quan. Các thay đổi **không** đụng đến codebase của bạn, và khi bật [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md), trang web tự động hiển thị chúng.
 
 ## Tích hợp
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * Trong trường hợp bạn tự lưu trữ Intlayer Studio, bạn có thể thiết lập URL của Studio.
      *
      * URL của Intlayer Studio.
-     * Mặc định, nó được đặt là https://intlayer.org
+     * Mặc định, nó được đặt là https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * Trong trường hợp bạn tự lưu trữ Intlayer Studio, bạn có thể thiết lập URL của backend.
      *
-     * URL của Intlayer Studio.
+     * URL của backend.
      * Mặc định, nó được đặt là https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Nếu bạn chưa có client ID và client secret, bạn có thể lấy chúng bằng cách tạo một client mới trong [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Để xem tất cả các tham số có sẵn, hãy tham khảo [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
@@ -291,6 +307,8 @@ Lệnh này sẽ tải các từ điển nội dung ban đầu của bạn lên,
 ### Chỉnh sửa từ điển
 
 Sau đó, bạn sẽ có thể xem và quản lý từ điển của mình trong [Intlayer Studio](https://studio.intlayer.org/dictionary).
+
+<StudioView page="dictionary" />
 
 ## Truy cập lập trình với SDK `@intlayer/api`
 
@@ -456,10 +474,10 @@ Live Content cho phép ứng dụng của bạn phản ánh các thay đổi n�
 
 ## Tự Hosting
 
-Intlayer có thể chạy hoàn toàn trên cơ sở hạ tầng của riêng bạn. Một lệnh duy nhất khởi động toàn bộ stack (dashboard, API, database, object storage, và email) với Docker Compose:
+Intlayer có thể chạy hoàn toàn trên cơ sở hạ tầng của riêng bạn. Lệnh này chuẩn bị stack Docker Compose (dashboard, API, database và object storage), còn email được gửi qua key Resend của bạn hoặc một SMTP relay:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Để biết hướng dẫn thiết lập hoàn chỉnh, tham khảo biến môi trường, hướng dẫn nâng cấp và các thủ tục sao lưu/khôi phục, hãy xem [Hướng dẫn Tự Hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
@@ -474,14 +492,14 @@ Nếu bạn gặp bất kỳ vấn đề nào với Studio, hãy kiểm tra các
 
 - Cấu hình [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#auth-configuration) được thiết lập chính xác trong file cấu hình Intlayer của bạn.
   - Các trường bắt buộc:
-    - URL ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình (`auth.applicationURL`).
-    - URL Studio
+    - `auth.applicationURL` khớp với URL ứng dụng của bạn.
+    - URL Studio (`studio.url`), nếu bạn tự host Studio.
 
 - Đảm bảo rằng cấu hình dự án đã được đẩy lên Intlayer Studio.
 
 - Gói `@intlayer/editor` đã được cài đặt trong ứng dụng của bạn và `editor.enabled` là `true`.
 
-- Trình chỉnh sửa trực quan sử dụng iframe để hiển thị trang web của bạn. Đảm bảo rằng Chính sách Bảo mật Nội dung (CSP) của trang web cho phép URL Studio làm `frame-ancestors` (mặc định là 'https://intlayer.org'). Kiểm tra bảng điều khiển của editor để phát hiện lỗi.
+- Trình chỉnh sửa trực quan sử dụng iframe để hiển thị trang web của bạn. Đảm bảo rằng Chính sách Bảo mật Nội dung (CSP) của trang web cho phép URL Studio làm `frame-ancestors` (mặc định là 'https://studio.intlayer.org'). Kiểm tra bảng điều khiển của editor để phát hiện lỗi.
 
 ## Các Câu Hỏi Thường Gặp
 
@@ -489,7 +507,7 @@ Nếu bạn gặp bất kỳ vấn đề nào với Studio, hãy kiểm tra các
 
 <Question title="Sự khác biệt giữa Intlayer Studio và visual editor là gì?">
 
-[Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) chỉnh sửa các tệp từ điển cục bộ trong codebase của bạn. Studio quản lý nội dung từ xa trên server, cho phép cập nhật văn bản mà không cần triển khai lại mã ứng dụng.
+[Trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) chỉnh sửa từ điển cục bộ và ghi thay đổi vào codebase: ứng dụng được build lại và thay đổi đi qua quy trình review và triển khai thường lệ. Studio chỉnh sửa từ điển từ xa: codebase không bị đụng đến và, khi bật Live Content, trang đang chạy nhận thay đổi mà không cần triển khai. Các nhóm thường dùng cả hai: trình chỉnh sửa cho nội dung do developer sở hữu, Studio cho nội dung mà marketing thay đổi hằng tuần.
 
 - [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Có. Studio có thể chạy trên cơ sở hạ tầng của chính bạn cho c
 </Question>
 <Question title="Biên tập viên nội dung có cần nhà phát triển để xuất bản các thay đổi không?">
 
-Không. Đó chính là mục đích của từ điển từ xa: biên tập viên thay đổi văn bản trong Studio và trang web phản ánh thay đổi đó, với [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng cập nhật tại runtime thay vì chờ build.
+Không, đó chính là mục đích của từ điển từ xa: biên tập viên đổi văn bản trong Studio và, khi bật [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md), trang đang chạy phản ánh thay đổi mà không phải chờ build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
 

@@ -981,8 +981,8 @@ Esta configuração de IA será utilizada globalmente no seu ambiente Intlayer. 
 
 Provedores suportados:
 
-- **OpenAI** (Padrão)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Padrão)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

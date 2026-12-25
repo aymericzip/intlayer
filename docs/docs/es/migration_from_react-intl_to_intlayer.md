@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar de react-intl (FormatJS) a Intlayer"
 description: "Migra una aplicación React de react-intl a Intlayer paso a paso. Mantén funcionando useIntl, FormattedMessage y todos los componentes Formatted* con el compat adapter @intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Tamaño del bundle">
 
-Con react-intl, todos los mensajes de la locale se pasan a `IntlProvider`, así que cada página carga el catálogo completo. Intlayer solo envía los diccionarios que usa cada página, lo que **reduce el tamaño de tus bundles y páginas hasta un 50 %**.
+Con react-intl, todos los mensajes de la locale se pasan a `IntlProvider`, así que cada página carga el catálogo completo. Intlayer carga solo el contenido que necesita cada página. En una app TanStack Start (React) de 10 páginas y 10 idiomas, en modo estático, una página descarga **135,0 KB** de JavaScript (gzip) con `react-intlayer`, frente a 196,7 KB con `react-intl` y 117,3 KB sin librería i18n. Con el contenido dividido por página e idioma, la diferencia se reduce a 127,8 frente a 132,9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/tanstack.md)). Estas cifras son de la API nativa `react-intlayer` (paso 7). El adaptador `@intlayer/react-intl` no está medido, y los adaptadores medidos de otras librerías (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) no las alcanzan.
+
+![JavaScript descargado por página con 13 configuraciones i18n de TanStack Start, en static y en scoped dynamic: de 120.8 KB con lingo.dev a 199.3 KB con @intlayer/use-intl, frente a 117.3 KB sin i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Mantenibilidad">
 
-Los ids de mensaje están **tipados** según tus diccionarios: los ids inválidos fallan en el build. El contenido puede ubicarse junto a los componentes que lo usan.
+Los ids de mensaje están **tipados** según tus diccionarios cuando importas desde `@intlayer/react-intl` (paso 6): un id inválido falla en la comprobación de tipos. El contenido puede estar junto a los componentes que lo usan.
 
 </Accordion>
 <Accordion header="Agente de IA">
@@ -50,7 +52,7 @@ El contenido ubicado junto a los componentes **reduce el contexto necesario** pa
 </Accordion>
 <Accordion header="Automatización">
 
-Traduce los mensajes faltantes en tu pipeline de CI/CD con el LLM que prefieras, o en segundo plano con l[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
+Traduce los mensajes faltantes en tu pipeline de CI/CD con el LLM que prefieras, o en segundo plano con [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Escalar con perfiles no técnicos">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Mantén `react-intl` instalado: aporta los tipos de TypeScript.
+> Mantén `react-intl` instalado: el adaptador lo declara como peer dependency y usa sus tipos (basta con `devDependencies`).
 
 </Step>
 <Step number={3} title="Configurar Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> ¿Usas otro bundler? Renombra los imports a `@intlayer/react-intl` (ver paso 6) y usa el plugin de Intlayer para tu bundler, por ejemplo `withIntlayer` de `next-intlayer` para Next.js.
+> ¿Usas otro bundler? Renombra los imports a `@intlayer/react-intl` (ver paso 6) y usa el plugin de Intlayer para tu bundler, por ejemplo `withIntlayer` de `next-intlayer/server` para Next.js.
 
 </Step>
 <Step number={5} title="Dejar de pasar mensajes a IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Tus componentes siguen funcionando sin cambios, con ids tipados:
+Tus componentes siguen funcionando sin cambios (para los ids tipados, consulta el paso 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Renombrado explícito de imports (opcional)" isOptional={true}>
 
-El plugin de Vite ya gestiona los alias. Para hacer explícita la dependencia:
+El plugin de Vite ya se encarga de los alias. Renombra los imports para hacer explícita la dependencia y tipar los ids de mensaje según tus diccionarios:
 
 | Antes                                           | Después                                                   |
 | ----------------------------------------------- | --------------------------------------------------------- |

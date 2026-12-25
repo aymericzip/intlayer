@@ -37,7 +37,7 @@ history:
 
 # Vue i18n Libraries - 2027 Benchmark Report
 
-This page is a benchmark report for i18n solutions on Vue.
+I built the same Vue app (10 pages, 10 languages) with each i18n library and measured what the browser downloads.
 
 ## Table of Contents
 
@@ -75,14 +75,14 @@ The other impact is on developer experience: how you declare content, types, nam
 
 ## TL;DR
 
-- **Intlayer**: The most lightweight solution (v9.5.10) with built-in scoping and dynamic loading.
-- **Tolgee**: Effective dynamic loading with zero leakage in dynamic mode, but heavier (~3.0× Intlayer) and lacks built-in compile-time type safety.
+- **Intlayer** (v9.5.10): the smallest library in the December report (5.3 KB gzip), with built-in scoping and dynamic loading.
+- **Tolgee**: Effective dynamic loading with no locale leakage in dynamic mode, but heavier (~2.6× Intlayer) and lacks built-in compile-time type safety.
 - **vue-i18n**: The industry standard with a rich ecosystem but can be significantly heavier and harder to optimize for code-splitting in large applications.
 - **fluent-vue**: Innovative message organization but lacks type safety and is extremely heavy.
 
 ## Test your app
 
-To quickly spot i18n leakage issues, you can try the free [i18n SEO scanner](https://intlayer.org/i18n-seo-scanner).
+The free [i18n SEO scanner](https://intlayer.org/i18n-seo-scanner) checks your own pages for these issues.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -116,6 +116,8 @@ For this benchmark, we compared the following libraries:
 - [`fluent-vue`](https://github.com/fluent-vue/fluent-vue) (v3.8.2)
 - [`@tolgee/vue`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 
+These are the versions I reviewed. The December report measured more recent ones.
+
 The framework is `Vue` with a multilingual app of **10 pages** and **10 languages**.
 
 We compared **four loading strategies**:
@@ -134,11 +136,11 @@ We compared **four loading strategies**:
 
 ### What I measured:
 
-I ran the same multilingual app in a real browser for every stack, then wrote down what actually showed up on the wire and how long things took. Sizes are reported **after normal web compression**, because that is closer to what people download than raw source counts.
+Each page was opened in a real browser, and sizes are gzip.
 
-- **Internationalization library size**: After bundling, tree-shaking and minification, the size of the i18n library is the size of the providers + composables code in an empty component. It does not include the loading of translation files. It answers how expensive the library is before your content enters the picture.
+- **Internationalization library size**: After bundling, tree-shaking and minification, the size of the i18n library is the size of the providers + composables code in an empty component. It does not include the loading of translation files.
 
-- **JavaScript per page**: For each benchmark route, how much script the browser pulls in for that visit, averaged across the pages in the suite (and across locales where the report rolls them up). Heavy pages are slow pages.
+- **JavaScript per page**: For each benchmark route, how much script the browser pulls in for that visit, averaged across the pages in the suite (and across locales where the report rolls them up).
 
 - **Leakage from other locales**: It's the content of the same page but in another language that would be loaded by mistake in the audited page. This content is unnecessary and should be avoided. (e.g. `/fr/about` page content in `/en/about` page bundle)
 
@@ -156,13 +158,13 @@ I ran the same multilingual app in a real browser for every stack, then wrote do
 
 ## GitHub STARs
 
-GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it. For estimating the value of a project, stars help compare traction across alternatives and provide insights into ecosystem growth.
+GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it.
 
 <GithubStars repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Commit activity
 
-Stars show popularity. Commits show how much work goes into a project. At the time of writing, Intlayer counts about 7,500 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
+Stars show popularity. Commits show how much work goes into a project. At the time of writing, Intlayer counts about 8,700 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
 
 <GithubCommits repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -180,26 +182,46 @@ AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are ever
 
 ### 1 - Solutions to avoid
 
-> No clear solution to avoid in vue ecosystem.
+> No clear solution to avoid in the Vue ecosystem.
 
 ### 2 - Acceptable solutions
 
+<Tabs>
+
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/vue@7.2.0`):
 
-`Tolgee` addresses many of the issues mentioned earlier, offering dynamic loading that successfully eliminates locale and page leakage (dropping page JS down to ~58.8kb). However, it does not provide built-in compile-time type safety for keys out of the box, making catching missing keys harder. Additionally, the library footprint is relatively heavy (~13.8kb, which is about 3.0× `vue-intlayer`).
+`Tolgee` addresses many of the issues mentioned earlier: its dynamic loading eliminates locale leakage (page JS drops to ~60.8 KB), but page leakage stays at 90%. It has no built-in compile-time type safety for keys, so missing keys are harder to catch. The library is also relatively heavy (~13.7 KB, about 2.6× `vue-intlayer`).
+
+</Tab>
+<Tab label="vue-i18n" value="vue-i18n">
 
 **(vue-i18n)** (`vue-i18n@11.4.0`):
 
-- **vue-i18n** is without contestation the most used i18n library for vue, it has a lot of features and a huge ecosystem. but under the hood the solution is quite heavy. even if vue-i18n integrate lazy loading for messages, it miss a scoping feature. In the case of a classic Vue SPA app there is no issue, but for a nuxt app, using @nuxt/i18n, it leads to including the messages from all pages into a single one. For a big nuxt app including more than 10 pages, it can become really problematic.
+- **vue-i18n** is without question the most used i18n library for Vue, with many features and a huge ecosystem. But under the hood it is quite heavy. Even though vue-i18n has lazy loading for messages, it lacks scoping. That is fine in a classic Vue SPA, but in a Nuxt app using @nuxt/i18n, the messages of all pages end up in a single one. In a big Nuxt app with more than 10 pages, this can become really problematic.
 
-The package is very heavy (~24.1kb, which is about 6.5× `vue-intlayer`).
+The package is very heavy (~27.3 KB, about 5.2× `vue-intlayer`).
+
+</Tab>
+<Tab label="fluent-vue" value="fluent-vue">
 
 **(fluent-vue)** (`fluent-vue@3.8.2`):
 
-- **fluent-vue** offer one inovation attempt thought the .ftl format. the message organization is great, easier to get started. but in practice, the lack of typesafty increase the risk of error and can quickly become time consuming to debug. Moreever, that solution load the messages using a vite plugin that force the loading of all the content in all languages into each page. Additionally this is an extremely heavy solution (~92.7kb, which is about 20× `vue-intlayer`).
+- **fluent-vue** attempts one innovation with the .ftl format. The message organization is great and easier to get started with. In practice, the lack of type safety increases the risk of errors and can quickly make debugging time-consuming. Moreover, it loads messages through a Vite plugin that forces all the content, in all languages, into each page. It is also an extremely heavy solution (~29.5 KB, about 5.6× `vue-intlayer`).
+
+</Tab>
+</Tabs>
 
 ### 3 - Recommendations
+
+<Tabs>
+
+<Tab label="vue-intlayer" value="vue-intlayer">
 
 **(Intlayer)** (`vue-intlayer@9.5.10`):
 
 I will not personally judge `vue-intlayer` for objectivity’s sake, since it is my own solution.
+
+</Tab>
+</Tabs>

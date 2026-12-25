@@ -974,8 +974,8 @@ Intlayer からのログ出力をカスタマイズするためのパラメー�
 
 サポートされているプロバイダー：
 
-- **OpenAI** (デフォルト)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (デフォルト)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

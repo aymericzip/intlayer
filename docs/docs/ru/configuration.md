@@ -978,8 +978,8 @@ content: [
 
 Поддерживаемые провайдеры:
 
-- **OpenAI** (По умолчанию)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (По умолчанию)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrate from react-intl (FormatJS) to Intlayer"
 description: "Migrate a React app from react-intl to Intlayer step by step. Keep useIntl, FormattedMessage and every Formatted* component working with the @intlayer/react-intl compat adapter."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle size">
 
-With react-intl, every message of the locale is passed to `IntlProvider`, so each page carries the whole catalog. Intlayer only ships the dictionaries each page uses, which **reduces your bundle and page sizes by up to 50%**.
+With react-intl, every message of the locale is passed to `IntlProvider`, so each page carries the whole catalog. Intlayer loads only the content each page needs. On a TanStack Start (React) app with 10 pages and 10 languages, in static mode, a page downloads **135.0 KB** of JavaScript (gzip) with `react-intlayer`, against 196.7 KB with `react-intl` and 117.3 KB with no i18n library. With content split per page and language, the gap narrows to 127.8 against 132.9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)). These figures are for the native `react-intlayer` API (Step 7). The `@intlayer/react-intl` adapter is not measured, and the adapters measured for other libraries (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) do not reach them.
+
+![JavaScript downloaded per page with 13 TanStack Start i18n setups, static and scoped dynamic: from 120.8 KB with lingo.dev to 199.3 KB with @intlayer/use-intl, against 117.3 KB without i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Maintainability">
 
-Message ids are **typed** against your dictionaries: invalid ids fail at build time. Content can be co-located with the components that use it.
+Message ids are **typed** against your dictionaries once you import from `@intlayer/react-intl` (Step 6): invalid ids fail the type check. Content can be co-located with the components that use it.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Keep `react-intl` installed: it provides the TypeScript types.
+> Keep `react-intl` installed: the adapter lists it as a peer dependency and uses its types (`devDependencies` is enough).
 
 </Step>
 <Step number={3} title="Configure Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> Using another bundler? Rename the imports to `@intlayer/react-intl` (see Step 6) and use the Intlayer plugin for your bundler, for example `withIntlayer` from `next-intlayer` for Next.js.
+> Using another bundler? Rename the imports to `@intlayer/react-intl` (see Step 6) and use the Intlayer plugin for your bundler, for example `withIntlayer` from `next-intlayer/server` for Next.js.
 
 </Step>
 <Step number={5} title="Stop passing messages to IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Your components keep working unchanged, with typed ids:
+Your components keep working unchanged (for typed ids, see Step 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Explicit import renaming (optional)" isOptional={true}>
 
-The Vite plugin already handles aliasing. To make the dependency explicit:
+The Vite plugin already handles aliasing. Rename the imports to make the dependency explicit and to type message ids against your dictionaries:
 
 | Before                                          | After                                                     |
 | ----------------------------------------------- | --------------------------------------------------------- |

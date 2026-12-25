@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: tradurre automaticamente i contenuti mancanti"
 description: "Usa l'auto fill di Intlayer per generare le traduzioni mancanti dalla locale di origine e scriverle nei file di contenuto giusti."
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "Sostituire `dictionary.fill` con il `fill` delle regole di contenuto. Anche i file di messaggi (next-intl, i18next…) vengono riempiti"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "Rinominato `autoFill` in `fill` e aggiornato il comportamento"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Aggiunta configurazione globale. Aggiunta variabile `{{fileName}}`"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # Riempi le traduzioni dei file di dichiarazione del contenuto
 
-**L'autofill dei file di dichiarazione del contenuto** nella tua CI è un modo per accelerare il tuo workflow di sviluppo.
+Compila automaticamente i tuoi file di dichiarazione del contenuto nella CI per accelerare lo sviluppo.
+
+![Il comando npx intlayer fill che traduce un titolo in inglese, francese e spagnolo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## Comprensione del comportamento
 
-Il comando `fill` include due modalità:
+Il comando `fill` ha due modalità, scelte con `--mode`:
 
-- **Complete**: Riempie automaticamente tutti i contenuti mancanti per ogni locale e modifica il file corrente, o un altro file se specificato. In altre parole, la modalità complete salterà la traduzione dei contenuti già esistenti, se già tradotti.
-- **Review**: Riempie automaticamente **tutti** i contenuti per ogni locale e genera per un file specifico, o un altro file se specificato.
+- **Complete** (predefinita): riempie solo i contenuti mancanti di ogni locale, nel file corrente o in quello specificato. Le traduzioni esistenti vengono saltate.
+- **Review**: riempie **tutti** i contenuti di ogni locale, nel file corrente o in quello specificato.
 
-Il comando will elaborerà tutti i file di dichiarazione del contenuto locale. In altre parole, non elaborerà i tuoi contenuti remoti dal Studio. Studio include la propria gestione delle traduzioni.
+Il comando `fill` elabora i tuoi file locali di dichiarazione del contenuto, non i contenuti remoti di Studio, che gestisce le proprie traduzioni.
 Anche i file di messaggi letti tramite le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) vengono riempiti, nel loro formato.
 
-I nuovi file generati includono un'istruzione `filled` come metadati del dizionario. Questa istruzione verrà utilizzata da Intlayer per sapere se il file è stato riempito automaticamente o meno, e saltare questo file dalla traduzione nuovamente se presente.
+I file generati accanto a una dichiarazione di contenuto riportano `filled` nei metadati del dizionario. Intlayer non traduce di nuovo un file del genere.
 
-Intlayer considererà anche le seguenti istruzioni per il riempimento automatico:
+Intlayer legge l'istruzione di autofill in quest'ordine:
 
 - Dal tuo `.content.{ts|js|json}` → istruzione `fill`
 - Dal tuo file di configurazione `intlayer.config.ts` → `fill` della regola di contenuto del file
@@ -55,37 +60,39 @@ Per un file di dichiarazione del contenuto per locale, ogni altro locale viene s
 
 ## Comportamento Predefinito
 
-Per impostazione predefinita, `fill` è impostato su `true` a livello globale, il che significa che Intlayer compilerà automaticamente tutti i file di contenuto e modificherà il file stesso. Questo comportamento può essere personalizzato in diversi modi:
+`fill` è `true` per impostazione predefinita: `intlayer fill` scrive le traduzioni nel file di contenuto stesso, a meno che la sua regola di contenuto non le mandi altrove. Puoi cambiarlo:
 
 ### Opzioni di Configurazione Globale
 
 1. **`fill: true` (default)** - Riempie automaticamente tutte le locale e modifica il file corrente
 2. **`fill: false`** - Disabilita il riempimento automatico per questo file di contenuto
-3. **`fill: "./relative/path/to/file"`** - Crea/aggiorna il file specificato senza modificare quello corrente puntando a un percorso relativo risolto in base alla posizione del file corrente
-4. **`fill: "/absolute/path/to/file"`** - Crea/aggiorna il file specificato senza modificare quello corrente puntando a un percorso relativo risolto in base alla posizione della directory base (campo `baseDir` nel file di configurazione `.intlayer.config.ts`)
-5. **`fill: "C:\\absolute\path\to\file"`** - Crea/aggiorna il file specificato senza modificare quello corrente puntando a un percorso assoluto risolto in base al tuo sistema operativo
+3. **`fill: "./relative/path/to/file"`** - Scrivi in questo file, risolto a partire dal file corrente, che resta invariato
+4. **`fill: "/absolute/path/to/file"`** - Scrivi in questo file, risolto dalla root del progetto (`baseDir` in `intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - Scrivi in questo percorso assoluto del tuo sistema operativo, all'interno del progetto
 6. **`fill: { [key in Locales]?: string }`** - Crea/aggiorna il file specificato per ogni locale
 
 ### Modifiche di comportamento in v7
 
-In v7, il comportamento del comando `fill` è stato aggiornato:
+In v7, `autoFill` è stato rinominato `fill` e il suo comportamento è cambiato:
 
 - **`fill: true`** - Riscrive il file corrente con il contenuto compilato per tutte le lingue
 - **`fill: "path/to/file"`** - Compila il file specificato senza modificare il file corrente
 - **`fill: false`** - Disabilita completamente l'auto-compilazione
 
-Quando si utilizza un'opzione di percorso per scrivere in un altro file, il meccanismo di compilazione funziona attraverso una relazione _master-slave_ tra i file di dichiarazione del contenuto. Il file principale (master) funge da fonte di verità, e quando viene aggiornato, Intlayer applicherà automaticamente tali modifiche ai file di dichiarazione derivati (compilati) specificati dal percorso.
+Con un percorso, i file di dichiarazione del contenuto formano una relazione _master-slave_: il file principale (master) è la fonte di verità. Dopo averlo aggiornato, esegui `intlayer fill` per applicare le modifiche ai file derivati (compilati).
 
 ### Personalizzazione per Locale
 
 Puoi anche personalizzare il comportamento per ogni locale utilizzando un oggetto:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // Consigliato per evitare Property 'pl' is missing in type '{ en: string; xxx } on your t function if
+    requiredLocales: [Locales.ENGLISH], // Consigliato: evita errori di tipo "Property 'pl' is missing" su t()
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-Ciò ti consente di avere comportamenti di fill diversi per locale diversi all'interno dello stesso progetto.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-Qui c'è un [file di dichiarazione di contenuto per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/per_locale_file.md) che utilizza l'istruzione `fill`.
+Il file qui sopra è un [file di dichiarazione di contenuto per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/per_locale_file.md) che usa l'istruzione `fill`.
 
 - [file di dichiarazione di contenuto per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/per_locale_file.md)
 
-Quindi, quando esegui il seguente comando:
+Esegui:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayer genererà automaticamente il file di dichiarazione derivato in `src/com
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayer genererà automaticamente il file di dichiarazione derivato in `src/com
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ Il formato consigliato per i file di dichiarazione compilati automaticamente è 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // Il tuo contenuto
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## Percorsi Assoluti
 
-Il campo `autoFill` supporta anche percorsi assoluti.
+Il campo `fill` supporta anche percorsi assoluti, risolti dalla root del progetto (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // Il tuo contenuto
   },
@@ -243,12 +252,12 @@ Questo genererà il file in:
 
 ## Generazione Automatica di File di Dichiarazione Contenuti Per Locale
 
-Il campo `autoFill` supporta anche la generazione di file di dichiarazione contenuti **per locale**.
+Il campo `fill` supporta anche la generazione di file di dichiarazione contenuti **per locale**.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
@@ -267,12 +276,12 @@ Questo genererà due file separati:
 
 ## Filtrare l'Autocompletamento per Localizzazione Specifica
 
-Usare un oggetto per il campo `autoFill` permette di applicare filtri e generare solo file di localizzazione specifici.
+Usare un oggetto per il campo `fill` permette di applicare filtri e generare solo file di localizzazione specifici.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
@@ -285,7 +294,7 @@ Questo genererà solo il file di traduzione in francese.
 
 ## Variabili di Percorso
 
-Puoi usare variabili all'interno del percorso `autoFill` per risolvere dinamicamente i percorsi di destinazione per i file generati.
+Puoi usare variabili all'interno del percorso `fill` per risolvere dinamicamente i percorsi di destinazione per i file generati.
 
 **Variabili disponibili:**
 
@@ -296,7 +305,7 @@ Puoi usare variabili all'interno del percorso `autoFill` per risolvere dinamicam
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // Il tuo contenuto
   },
@@ -311,7 +320,7 @@ Questo genererà:
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // Il tuo contenuto
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 Questo genererà:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

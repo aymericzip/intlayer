@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Миграция с Lingui на Intlayer"
 description: "Пошагово перенесите React-приложение с Lingui на Intlayer. Макросы Lingui, useLingui и <Trans> продолжают работать с compat adapter @intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Размер бандла">
 
-Lingui загружает один скомпилированный каталог на локаль со всеми сообщениями приложения. Intlayer разбивает контент по словарям и отдаёт только то, что использует каждая страница, что **уменьшает размер бандлов и страниц до 50%**.
+Lingui загружает один скомпилированный каталог на локаль со всеми сообщениями приложения. Intlayer разбивает контент по словарям и отдаёт только то, что использует каждая страница.
+
+В статической сборке TanStack Start (React) страница загружает **135,0 КБ** JavaScript в gzip с `react-intlayer` против 181,6 КБ с Lingui. Если контент разбит по страницам и локалям, страница с Lingui легче: 121,8 КБ против 127,8 КБ ([бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Поддерживаемость">
 
-Словари Intlayer **полностью типизированы** и могут лежать рядом с компонентами, которые их используют. Не нужно помнить о шагах `extract` / `compile`: словари собирает плагин бандлера.
+Словари Intlayer **полностью типизированы** и могут лежать рядом с компонентами, которые их используют. Не нужно помнить о шаге `compile`: словари собирает плагин бандлера, а файлам `.content.ts` не нужен и `extract`.
 
 </Accordion>
 <Accordion header="ИИ-агент">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Оставьте установленными `@lingui/core`, `@lingui/react` и плагин макросов (`@lingui/babel-plugin-lingui-macro` или `@lingui/swc-plugin`). Макросы по-прежнему выполняются, а packages Lingui предоставляют типы TypeScript.
+> Оставьте установленными `@lingui/core`, `@lingui/react` (≥ 6.3) и плагин макросов (`@lingui/babel-plugin-lingui-macro` или `@lingui/swc-plugin`). Макросы по-прежнему выполняются, а packages Lingui предоставляют типы TypeScript.
 
 </Step>
 <Step number={3} title="Настройка Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Плагин макросов читает `lingui.config.js` и без него завершается ошибкой: сохраните этот файл, даже если `lingui extract` и `lingui compile` больше не нужны.
+> Плагин макросов читает `lingui.config.js` и без него завершается ошибкой: сохраните этот файл, даже если `lingui compile` больше не нужен.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ export const Hero = ({ name }: { name: string }) => {
 <Steps>
 <Step number={5} title="Удаление загрузки каталогов в runtime" isOptional={true}>
 
-Теперь сообщения берутся из словарей Intlayer, скомпилированных при сборке. Вызовы `i18n.load()` / `i18n.loadAndActivate()` служат лишь fallback и выводят предупреждение в режиме разработки. Замените их на `i18n.activate(locale)` и уберите шаг `lingui compile`. Оставьте `lingui extract` для сбора новых id сообщений.
+Теперь сообщения берутся из словарей Intlayer, скомпилированных при сборке. Вызовы `i18n.load()` / `i18n.loadAndActivate()` служат лишь fallback, а `i18n.load()` выводит предупреждение в режиме разработки. Замените их на `i18n.activate(locale)` и уберите шаг `lingui compile`. Оставьте `lingui extract` для сбора новых id сообщений.
 
 </Step>
 <Step number={6} title="Явное переименование импортов (необязательно)" isOptional={true}>

@@ -969,8 +969,8 @@ content: [
 
 المزودون المدعومون:
 
-- **OpenAI** (الافتراضي)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (الافتراضي)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Intlayer Analytics Documentation
 
-`@intlayer/analytics` is an optional companion package that tells you **which content is actually shown** to your visitors (which page, in which locale, and which specific piece of translated content) so you can understand your audience and run **A/B tests on content**.
+`@intlayer/analytics` is an optional package that tells you **which content is actually shown** to your visitors (page, locale and piece of translated content), to understand your audience and run **A/B tests on content**.
 
 ## Table of Contents
 
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Node level (`useIntlayer` / interpreter plugins) | Which dictionary key / key path was actually resolved and displayed, and, when part of an experiment, which **variant**. |
 | `conversion`       | Wherever you call `track()`                      | A goal reached (signup, click, purchase…), also counted for the arm of each running experiment.                          |
 
-Events are collected in memory and sent as a **single batched request roughly every 20 seconds**, never on every keystroke or render, so analytics never impacts first render time or adds a request per interaction.
+Events are buffered in memory and sent as a **single batched request roughly every 20 seconds**, not on each keystroke or render, so analytics does not delay the first render. A `track()` goal is the exception: it is sent at once.
 
 ## How it powers A/B testing on content
 
@@ -83,12 +83,12 @@ Intlayer records **the locale your app actually served**, while the Language dim
 </Accordion>
 <Accordion header="Privacy">
 
-**No cookies**, where Google Analytics sets `_ga` cookies that last two years. The session id is per tab and rotating; the backend stores only its SHA-256 hash, never an IP address, and locates visitors by country only. Nothing is shared with Google, and you can [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) the backend to keep the data on your own infrastructure. Flag rollouts and experiments add a single anonymous cookie, `INTLAYER_VISITOR`, which keeps each visitor in the same arm.
+**No cookies**, where Google Analytics sets `_ga` cookies that last two years. The session id is per tab and rotating; the backend stores only its SHA-256 hash and never an IP address. Daily statistics keep the country only, while the live view also keeps the city and coordinates rounded to about 1 km, for one hour. Nothing is shared with Google, and you can [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) the backend to keep the data on your own infrastructure. Flag rollouts and experiments add a single anonymous cookie, `INTLAYER_VISITOR`, which keeps each visitor in the same arm.
 
 </Accordion>
 <Accordion header="Plug and play">
 
-No script tag, no tag manager, no event code. Install `@intlayer/analytics`: the Intlayer provider you already mount records page views, locale switches and content exposure, using your existing `editor` configuration.
+No script tag, no tag manager, no event code. Install `@intlayer/analytics`: the Intlayer provider you already mount records page views, locale switches and content exposure, using your existing `auth` and `studio` configuration.
 
 </Accordion>
 <Accordion header="Long-term history">
@@ -123,17 +123,18 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Installing the package is all it takes to turn analytics on: `analytics.enabled` defaults to `true`, and Intlayer resolves it to `false` whenever the package cannot be found in your project. If you don't install it, every integration point resolves to a no-op. See [Zero-cost when not installed](#zero-cost-when-not-installed) below.
+Installing the package turns analytics on, once `auth.clientId` is set: `analytics.enabled` defaults to `true`, and Intlayer resolves it to `false` whenever the package cannot be found in your project. If you don't install it, every integration point resolves to a no-op. See [Zero-cost when not installed](#zero-cost-when-not-installed) below.
 
 ## Configuration
 
-Analytics needs no configuration to start: it is **enabled by default** and **reuses the existing `editor` configuration block** for its endpoint and project key.
+Analytics needs no configuration to start: it is **enabled by default** and **reuses the existing `auth` and `studio` configuration blocks** for its endpoint and project key.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Only this domain can send events
     clientId: "your-client-id", // Also used as the analytics project key
     clientSecret: "your-client-secret",
   },
@@ -148,6 +149,22 @@ export default config;
 - `studio.backendURL`: the base URL analytics events are sent to (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: the **public** project key. It identifies the project when the SDK requests an ingest token, and acts as an **enable switch**: analytics stays fully disabled (and tree-shaken, see below) until `clientId` is configured.
 - `auth.clientSecret`: **never used by analytics, and never sent to the browser.** It is a server-only credential.
+
+The access key needs no specific right to send events. The `analytics:read` right only covers reading the reports, for example from the MCP server.
+
+`auth.applicationURL` is required, and pushed to the project with `npx intlayer config push`. Only events sent from its domain and subdomains are recorded. With `https://example.com`, `www.example.com` and `fr.example.com` are accepted. Events from `localhost`, preview deployments on another domain, and requests without an `Origin` header, such as those of native apps, are ignored.
+
+If the same app is served on several domains, pass a list. The first URL is the main one, opened by Studio and the visual editor:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Use one project per app: the reports of a project then describe a single audience, and its flags and access keys only affect this app. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string), so several apps can use the same content.
+
+If the access key is refused, the SDK logs an error in the browser console. Either the key does not exist, so check `auth.clientId`, or the page is not on a domain of `auth.applicationURL`.
 
 If you self-host Intlayer, analytics automatically points at your own instance since it shares `studio.backendURL`.
 
@@ -181,7 +198,7 @@ No code changes are required. Once `@intlayer/analytics` is installed and `auth.
 
 - initializes the analytics client on mount,
 - records a `page_view` on initial load,
-- records a `page_view` on every locale change,
+- records a `page_view` on every route or locale change,
 - starts the ~20s flush loop and flushes any remaining events on unmount / tab close (via `navigator.sendBeacon`, falling back to `fetch(..., { keepalive: true })`).
 
 The entry point differs per framework, but in every case it is the same one you already use to set Intlayer up, so there is nothing extra to add:
@@ -243,12 +260,16 @@ The entry point differs per framework, but in every case it is the same one you 
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // Keep the locale in sync when navigating between locales
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -306,11 +327,11 @@ The entry point differs per framework, but in every case it is the same one you 
 
 ### Automatic node-level tracking
 
-Every time `useIntlayer` resolves a piece of content for display, the interpreter reports a `content_exposure` event for that exact `dictionaryKey` + key path + locale, again, no code changes required. Repeated exposures of the same node within a flush window are coalesced into a single event with a `count`, so a list re-rendering 50 times doesn't send 50 events.
+Every time `useIntlayer` resolves a piece of content for display, the interpreter reports a `content_exposure` event for that exact `dictionaryKey` + key path + locale, with no code changes. Each node is counted once per page view, so a list re-rendering 50 times sends one event, not 50.
 
 ### Tracking goals
 
-Call `track()` where a visitor reaches a goal: a sign-up, a click on a call to action, a purchase. `useTracker()` is exported from every framework package, with the same signature:
+Call `track()` where a visitor reaches a goal: a sign-up, a click on a call to action, a purchase. `useTracker()` has the same signature in each of these framework packages:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -423,10 +444,10 @@ Each goal appears in the **Signals** section of the Analytics page. When the vis
 
 - **Anonymous by design**: sessions are identified by a rotating id; the backend only ever stores a **SHA-256 hash** of that id, never the raw id, never an IP address.
 - **Experiments**: the `INTLAYER_VISITOR` id is sent only with experiment exposures and goals, so each visitor counts once.
-- **Location is coarse**: only a country code, derived from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …), no IP is read or stored.
+- **Location**: daily statistics keep a country code only. The live view also keeps the city and coordinates rounded to about 1 km, for one hour. Both come from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …). Without coordinates in those headers, the backend looks the IP up in a local database, then discards it (`GEOIP_DISABLED=true` turns this off when self-hosting).
 - **URLs exclude search params** by default, so query strings are never captured.
-- **Sampling**: `sampleRate` lets you keep only a fraction of content-exposure events on high-traffic apps.
-- **Batched**: one request roughly every 20 seconds (`flushInterval`), or earlier if the buffer fills up (`maxBufferSize`), never one request per event.
+- **Sampling**: `sampleRate` records only a fraction of sessions on high-traffic apps. Goals and experiment exposures are always recorded.
+- **Batched**: one request roughly every 20 seconds (`flushInterval`), or earlier once 500 events are buffered. Only a `track()` goal is sent at once.
 
 ### Zero-cost when not installed
 
@@ -434,15 +455,30 @@ Without `@intlayer/analytics` installed, with `analytics.enabled: false`, or wit
 
 Sessions inside the Intlayer visual editor are never counted.
 
+## Checking that it works
+
+New events take a moment to appear in Studio. To test the setup without waiting, use one of these:
+
+- **From Studio**: while the **Analytics** page has no data yet, it shows a button that tests the setup.
+- **From your site**: open the [Intlayer extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/chrome_extension.md#test-the-intlayer-features-of-your-site), click **Test Intlayer features**, sign in, then click **Check analytics**.
+
+Neither needs a route in your app. The Intlayer server visits your `auth.applicationURL` like a visitor and looks at what the SDK sends. With several domains, Studio tests the first one, and the extension tests the one you are visiting:
+
+1. The SDK is in the page: `@intlayer/analytics` is installed and `auth.clientId` was set at build time.
+2. The access key exists and belongs to your project.
+3. The page is on a domain of `auth.applicationURL`.
+
+The visit is not counted in your statistics. The site must be public: `localhost` cannot be tested.
+
 ## Dashboard: Analytics page
 
 Once your project has collected events, the **Analytics** page in [Intlayer Studio](https://studio.intlayer.org/analytics) (visible in the sidebar once a project is selected) shows:
 
-- **Active users**: distinct visitors over the selected rolling window (7 / 30 / 90 days).
+- **Active users**: distinct visitors over the selected window, from a live view and the last hour up to 3 years. Ranges longer than 30 days appear once there is enough history.
 - **Users today** and **users over the last 7 days**.
 - **Page views** over the selected window.
 - An **evolution graph** of daily distinct visitors.
-- **Locales** and **Location** breakdown tabs, ranking your audience by locale and by country.
+- **Locales**, **Location** and **Pages** breakdown tabs, ranking your audience by locale, by country and by page.
 - **Signals**: each goal sent with `track()`, per day, and the experiments that counted it.
 
 <StudioView page="analytics" />

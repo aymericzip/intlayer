@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags: flags tipados que activas desde Studio, sin rebuild"
 description: "Declara feature flags booleanos y string tipados en intlayer.config.ts, léelos con useFlag en React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit o vanilla JS, y cámbialos desde Intlayer Studio sin rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature flags de Intlayer
 
-Los feature flags te permiten activar o desactivar una funcionalidad, o elegir una variante, sin cambiar tu código. Declaras cada flag en `intlayer.config.ts`, lo lees con `useFlag` y lo cambias desde [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md). Las aplicaciones en ejecución reciben el nuevo valor en pocos segundos a través de [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md).
+Activa o desactiva una funcionalidad, o elige una variante, sin cambiar tu código: declara el flag en `intlayer.config.ts`, léelo con `useFlag` y cámbialo en [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) envía el nuevo valor a las aplicaciones en ejecución en pocos segundos.
 
 > Los feature flags están en versión preliminar: su API todavía puede cambiar.
 
@@ -336,7 +336,7 @@ Cambia un flag en Studio: la página se actualiza sin recargar.
 
 ## Declarar flags
 
-Cada clave de `flags` es un flag. Las claves usan letras, dígitos, `.`, `_` y `-`, hasta 100 caracteres.
+Cada clave de `flags` es un flag. Una clave empieza por una letra o un dígito y admite después letras, dígitos, `.`, `_` y `-`, hasta 100 caracteres.
 
 | Campo         | Tipo                    | Descripción                                                                                   |
 | ------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Cada clave de `flags` es un flag. Las claves usan letras, dígitos, `.`, `_` y `
 | `default`     | `boolean \| string`     | Valor usado hasta que alguien lo cambie. Por defecto `false`, o el primero de `values`.       |
 | `description` | `string`                | Se muestra en Studio.                                                                         |
 
-Un flag string solo acepta sus valores declarados: no se admite texto libre, así que cada valor que maneja tu código se conoce de antemano.
+Un flag string solo acepta sus valores declarados (sin texto libre), así que tu código conoce cada valor de antemano.
 
 ## Leer flags
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // la variante del brazo del visitante
 
 El servidor aún no conoce al visitante: renderiza el valor que recibe un visitante sin id, y el navegador se hidrata con la misma salida. El valor del visitante se aplica justo después de la hidratación. Una single-page app lo muestra desde el primer render.
 
-Para renderizar el valor del visitante en el servidor, indica a Intlayer quién es el visitante de la petición:
+Para obtener el valor del visitante en el servidor con `getFlag`, indica a Intlayer quién envió la petición. `useFlag` sigue renderizando el valor sin id hasta la hidratación.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -552,6 +552,8 @@ La página **Feature flags** de Studio lista los flags del entorno seleccionado.
 
 Los administradores y miembros del proyecto pueden cambiar los flags. Los revisores solo pueden verlos.
 
+<StudioView page="flags" />
+
 ## FAQ
 
 <FAQ>
@@ -578,7 +580,7 @@ Apenas. Los valores son un objeto pequeño escrito en un módulo generado. La co
 </Question>
 <Question title="¿Qué ocurre con el renderizado en el servidor?">
 
-Los componentes se renderizan sin errores de hidratación. Con Next.js, el servidor renderiza los valores live y los envía con el HTML. Con otros frameworks, los componentes renderizan los valores del build en el servidor y durante la hidratación, y luego muestran los valores live. `getFlag` fuera de los componentes siempre devuelve el valor live.
+Los componentes se renderizan sin errores de hidratación. Con Next.js, TanStack Start y React Router, el servidor renderiza los valores live y los envía con el HTML. Con otros frameworks, los componentes renderizan los valores del build en el servidor y durante la hidratación, y luego muestran los valores live. `getFlag` fuera de los componentes siempre devuelve el valor live.
 
 </Question>
 

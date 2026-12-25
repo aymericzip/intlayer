@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: छूटा हुआ कंटेंट अपने आप अनुवाद करें"
 description: "Intlayer auto fill से अपने स्रोत लोकेल से छूटे अनुवाद बनाएँ और उन्हें सही कंटेंट फ़ाइलों में लिखें।"
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`dictionary.fill` को content rules के `fill` से बदला गया। Message फ़ाइलें (next-intl, i18next…) भी भरी जाती हैं"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "`autoFill` का नाम बदलकर `fill` करना और व्यवहार अपडेट करना"
   - version: 6.0.0
     date: 2025-09-20
     changes: "वैश्विक कॉन्फ़िगरेशन जोड़ें। `{{fileName}}` वेरिएबल जोड़ें"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # कंटेंट डिक्लेरेशन फ़ाइल अनुवाद भरें
 
-**अपने CI में कंटेंट डिक्लेरेशन फ़ाइलों को ऑटोफिल करना** आपके विकास वर्कफ़्लो को तेज़ करने का एक तरीका है।
+Development तेज़ करने के लिए अपने CI में content declaration files को autofill करें।
+
+![npx intlayer fill कमांड एक शीर्षक का अंग्रेज़ी, फ़्रेंच और स्पेनिश में अनुवाद करते हुए](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## व्यवहार को समझना
 
-`fill` कमांड में दो मोड शामिल हैं:
+`fill` कमांड के दो मोड हैं, जिन्हें `--mode` से सेट किया जाता है:
 
-- **Complete**: प्रत्येक locale के लिए सभी missing content को स्वचालित रूप से भरें और वर्तमान फ़ाइल को संपादित करें, या यदि निर्दिष्ट हो तो दूसरी फ़ाइल को संपादित करें। यानी, complete मोड पहले से से अनुवादित मौजूदा content को छोड़ देगा।
-- **Review**: प्रत्येक locale के लिए **सभी** content को स्वचालित रूप से भरें और एक विशिष्ट फ़ाइल के लिए generate करें, या यदि निर्दिष्ट हो तो दूसरी फ़ाइल के लिए generate करें।
+- **Complete** (डिफ़ॉल्ट): हर locale का केवल missing content भरता है, वर्तमान फ़ाइल में या आपकी बताई फ़ाइल में। मौजूदा अनुवाद छोड़ दिए जाते हैं।
+- **Review**: हर locale का **सारा** content भरता है, वर्तमान फ़ाइल में या आपकी बताई फ़ाइल में।
 
-`fill` कमांड आपकी सभी locale content declaration files को process करेगा। यानी, यह Studio से आपकी remote content को process नहीं करेगा। Studio के पास अपना स्वयं का translations management है।
+`fill` कमांड आपकी local content declaration files को process करता है, Studio के remote content को नहीं, जो अपने अनुवाद खुद manage करता है।
 [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के ज़रिए पढ़ी जाने वाली message फ़ाइलें (next-intl, i18next, vue-i18n, react-intl, Lingui…) भी अपने ही format में भरी जाती हैं।
 
-नई generated files में एक `filled` instruction को dictionary metadata के रूप में शामिल है। यह instruction Intlayer को यह जानने के लिए उपयोग किया जाएगा कि फ़ाइल को autofilled किया गया है या नहीं, और यदि मौजूद है तो इस फ़ाइल को फिर से translate किए जाने से छोड़ दें।
+content declaration के बगल में generate की गई फ़ाइलों के dictionary metadata में `filled` होता है। Intlayer ऐसी फ़ाइल का दोबारा अनुवाद नहीं करता।
 
-Intlayer autofill के लिए निम्नलिखित instruction पर भी विचार करेगा:
+Intlayer autofill instruction को इस क्रम में पढ़ता है:
 
 - आपकी `.content.{ts|js|json}` → `fill` instruction से
 - आपकी configuration फ़ाइल `intlayer.config.ts` से → उस फ़ाइल के content rule का `fill`
@@ -55,37 +60,39 @@ Intlayer autofill के लिए निम्नलिखित instruction �
 
 ## डिफ़ॉल्ट व्यवहार
 
-डिफ़ॉल्ट रूप से, `fill` को globally `true` पर सेट किया गया है, जिसका अर्थ है कि Intlayer automatically सभी content files को fill करेगा और फ़ाइल को स्वयं edit करेगा। इस व्यवहार को कई तरीकों से customize किया जा सकता है:
+`fill` डिफ़ॉल्ट रूप से `true` है: `intlayer fill` अनुवाद content फ़ाइल में ही लिखता है, जब तक उसका content rule उन्हें कहीं और न भेजे। आप इसे बदल सकते हैं:
 
 ### वैश्विक कॉन्फ़िगरेशन विकल्प
 
 1. **`fill: true` (डिफ़ॉल्ट)** - सभी locales को स्वचालित रूप से भरें और वर्तमान फ़ाइल को संपादित करें
 2. **`fill: false`** - इस सामग्री फ़ाइल के लिए स्वचालित भरण अक्षम करें
-3. **`fill: "./relative/path/to/file"`** - वर्तमान फ़ाइल को संपादित किए बिना निर्दिष्ट फ़ाइल को बनाएं/अपडेट करें, वर्तमान फ़ाइल के स्थान के आधार पर हल किए गए सापेक्ष पथ की ओर इशारा करके
-4. **`fill: "/absolute/path/to/file"`** - वर्तमान फ़ाइल को संपादित किए बिना निर्दिष्ट फ़ाइल को बनाएं/अपडेट करें, कॉन्फ़िगरेशन फ़ाइल `.intlayer.config.ts` में बेस डायरेक्टरी (फ़ील्ड `baseDir`) के आधार पर हल किए गए सापेक्ष पथ की ओर इशारा करके
-5. **`fill: "C:\\absolute\path\to\file"`** - वर्तमान फ़ाइल को संपादित किए बिना निर्दिष्ट फ़ाइल को बनाएं/अपडेट करें, आपके ऑपरेटिंग सिस्टम के आधार पर हल किए गए निरपेक्ष पथ की ओर इशारा करके
+3. **`fill: "./relative/path/to/file"`** - इस फ़ाइल में लिखें, path वर्तमान फ़ाइल से resolve होता है, और वर्तमान फ़ाइल नहीं बदलती
+4. **`fill: "/absolute/path/to/file"`** - इस फ़ाइल में लिखें, path project root से resolve होता है (`intlayer.config.ts` में `baseDir`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - अपने operating system के इस absolute path में लिखें, जो project के अंदर हो
 6. **`fill: { [key in Locales]?: string }`** - प्रत्येक locale के लिए निर्दिष्ट फ़ाइल को बनाएं/अपडेट करें
 
 ### v7 व्यवहार परिवर्तन
 
-v7 में, `fill` कमांड का व्यवहार अपडेट किया गया है:
+v7 में `autoFill` का नाम बदलकर `fill` किया गया और उसका व्यवहार बदला:
 
 - **`fill: true`** - वर्तमान फ़ाइल को सभी locales के लिए भरी गई सामग्री के साथ फिर से लिखता है
 - **`fill: "path/to/file"`** - निर्दिष्ट फ़ाइल को भरता है बिना वर्तमान फ़ाइल को संशोधित किए
 - **`fill: false`** - auto-fill को पूरी तरह अक्षम करता है
 
-जब किसी दूसरी फ़ाइल में लिखने के लिए path विकल्प का उपयोग करते हैं, तो fill तंत्र सामग्री घोषणा फ़ाइलों के बीच एक _master-slave_ संबंध के माध्यम से काम करता है। मुख्य (master) फ़ाइल सत्य का स्रोत है, और जब इसे अपडेट किया जाता है, तो Intlayer स्वचालित रूप से उन परिवर्तनों को path द्वारा निर्दिष्ट व्युत्पन्न (भरी गई) घोषणा फ़ाइलों पर लागू करता है।
+path के साथ, content declaration files के बीच _master-slave_ संबंध बनता है: मुख्य (master) फ़ाइल source of truth है। इसे अपडेट करने के बाद, बदलाव derived (भरी गई) फ़ाइलों पर लागू करने के लिए `intlayer fill` चलाएँ।
 
 ### प्रति-लोकेल कस्टमाइज़ेशन
 
 आप एक ऑब्जेक्ट का उपयोग करके प्रत्येक लोकेल के लिए व्यवहार को कस्टमाइज़ कर सकते हैं:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // अनुशंसित है Property 'pl' is missing in type '{ en: string; xxx } on your t function if से बचने के लिए
+    requiredLocales: [Locales.ENGLISH], // अनुशंसित: t() पर "Property 'pl' is missing" type error से बचाता है
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-यह आपको एक ही प्रोजेक्ट के भीतर विभिन्न लोकेल के लिए विभिन्न fill व्यवहार रखने की अनुमति देता है।
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-यहाँ `fill` instruction का उपयोग करने वाली एक [per-locale content declaration file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) है।
+ऊपर की फ़ाइल `fill` instruction का उपयोग करने वाली एक [per-locale content declaration file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) है।
 
 - [per-locale content declaration file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md)
 
-फिर, जब आप निम्नलिखित आदेश चलाते हैं:
+चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayer स्वचालित रूप से `src/components/example/examp
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayer स्वचालित रूप से `src/components/example/examp
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // आपकी सामग्री
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## पूर्ण पथ (Absolute Paths)
 
-`autoFill` फ़ील्ड पूर्ण पथों का भी समर्थन करता है।
+`fill` फ़ील्ड absolute paths भी support करता है, जो project root (`baseDir`) से resolve होते हैं।
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // आपकी सामग्री
   },
@@ -243,12 +252,12 @@ const exampleContent = {
 
 ## प्रति-स्थानीय सामग्री घोषणा फ़ाइलों का स्वचालित निर्माण (Autogenerate Per-Locale Content Declaration Files)
 
-`autoFill` फ़ील्ड **प्रति-स्थानीय** सामग्री घोषणा फ़ाइलों के निर्माण का भी समर्थन करता है।
+`fill` फ़ील्ड **प्रति-स्थानीय** सामग्री घोषणा फ़ाइलों के निर्माण का भी समर्थन करता है।
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
@@ -267,12 +276,12 @@ const exampleContent = {
 
 ## विशिष्ट स्थानीय ऑटोफिल को फ़िल्टर करें (Filter Specific Locale Autofill)
 
-`autoFill` फ़ील्ड के लिए एक ऑब्जेक्ट का उपयोग करने से आप फ़िल्टर लागू कर सकते हैं और केवल विशिष्ट स्थानीय फ़ाइलें उत्पन्न कर सकते हैं।
+`fill` फ़ील्ड के लिए एक ऑब्जेक्ट का उपयोग करने से आप फ़िल्टर लागू कर सकते हैं और केवल विशिष्ट स्थानीय फ़ाइलें उत्पन्न कर सकते हैं।
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
@@ -285,7 +294,7 @@ const exampleContent = {
 
 ## पथ चर (Path Variables)
 
-आप उत्पन्न फ़ाइलों के लिए लक्षित पथों को गतिशील रूप से हल करने के लिए `autoFill` पथ के अंदर वेरिएबल्स का उपयोग कर सकते हैं।
+आप उत्पन्न फ़ाइलों के लिए लक्षित पथों को गतिशील रूप से हल करने के लिए `fill` पथ के अंदर वेरिएबल्स का उपयोग कर सकते हैं।
 
 **उपलब्ध वेरिएबल्स:**
 
@@ -296,7 +305,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // आपकी सामग्री
   },
@@ -311,7 +320,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // आपकी सामग्री
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 यह उत्पन्न करेगा:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Chuyển từ @nuxtjs/i18n sang Intlayer"
-description: "Chuyển ứng dụng Nuxt từ @nuxtjs/i18n sang Intlayer từng bước, bắt đầu với adapter @intlayer/vue-i18n để không làm hỏng gì."
+description: "Chuyển ứng dụng Nuxt từ @nuxtjs/i18n sang Intlayer từng bước, bắt đầu với adapter @intlayer/nuxtjs-i18n để không làm hỏng gì."
 keywords:
   - "@nuxtjs/i18n"
   - vue-i18n
@@ -35,19 +35,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các file JSON khổng lồ vào các trang của bạn, hãy tải chỉ nội dung cần thiết. Intlayer giúp bạn **giảm kích thước bundle và trang lên đến 50%**.
+Chỉ tải nội dung mà mỗi trang cần, không tải cả file JSON. Intlayer giúp bạn **giảm kích thước bundle và trang lên đến 50%**.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Giới hạn nội dung ứng dụng của bạn **giúp dễ bảo trì** cho các ứng dụng quy mô lớn. Bạn có thể sao chép hoặc xóa một thư mục tính năng duy nhất mà không cần lo lắng về việc xem xét toàn bộ codebase nội dung của mình. Ngoài ra, Intlayer **được gõ hoàn toàn** để đảm bảo độ chính xác của nội dung của bạn.
+Nội dung được scope **giúp bảo trì dễ hơn** với ứng dụng lớn: nhân bản hoặc xóa thư mục của một tính năng mà không cần rà lại toàn bộ codebase nội dung. Intlayer còn **được định kiểu đầy đủ**, giúp nội dung luôn chính xác.
 
-Intlayer cũng là giải pháp có **phát triển tích cực nhất** trong hệ sinh thái i18n, các vấn đề được khắc phục nhanh chóng, các adapter framework mới được phát hành thường xuyên, và API cốt lõi được liên tục cải tiến dựa trên phản hồi sản xuất thực tế.
+Intlayer cũng có **tốc độ phát triển tích cực nhất** trong hệ sinh thái i18n: sửa lỗi nhanh, thường xuyên có adapter framework mới và core API được tinh chỉnh từ phản hồi thực tế.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Đặt cùng vị trí nội dung **giảm bối cảnh cần thiết** bởi các Large Language Models (LLMs). Intlayer cũng đi kèm với một bộ công cụ, chẳng hạn như **CLI** để kiểm tra các bản dịch bị thiếu, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**, và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**, để làm cho trải nghiệm nhà phát triển (DX) thậm chí còn suôn sẻ hơn cho các AI agent.
+Đặt nội dung cạnh component **giảm lượng context** mà LLM cần. **CLI** để kiểm tra bản dịch còn thiếu, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)** cũng cải thiện trải nghiệm lập trình với AI agent.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
@@ -68,7 +68,7 @@ Kết nối các file JSON khổng lồ với các thành phần có thể dẫn
 </Accordion>
 <Accordion header="Mở rộng quy mô với những người không phải dev">
 
-Không chỉ là một giải pháp i18n, Intlayer cung cấp một **[trình soạn thảo hình ảnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) được tự lưu trữ** và một **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình **theo thời gian thực**, giúp cộng tác với các dịch giả, biên tập viên và những thành viên nhóm khác trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+**[Trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) tự host** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** giúp dịch giả, copywriter và đồng đội quản lý nội dung đa ngôn ngữ theo **thời gian thực**. Nội dung có thể lưu cục bộ, từ xa hoặc cả hai.
 
 - [trình soạn thảo hình ảnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -84,7 +84,7 @@ Không chỉ là một giải pháp i18n, Intlayer cung cấp một **[trình so
 
 Vì `@nuxtjs/i18n` được hỗ trợ bởi `vue-i18n` ở phía dưới, có hai chiến lược bổ sung cho việc di chuyển sang Intlayer:
 
-1. **Compat adapter (khuyến nghị cho các ứng dụng hiện có)**: Cài đặt `@intlayer/vue-i18n` và `nuxt-intlayer`. Điều này cung cấp **cùng API chính xác** như `vue-i18n` nhưng ủy quyền tất cả công việc dịch thuật cho Intlayer ở phía dưới. Bạn giữ lại `$t`, `useI18n()`, và định tuyến Nuxt hiện có, thay đổi duy nhất là khởi tạo.
+1. **Compat adapter (khuyến nghị cho ứng dụng hiện có)**: Cài đặt `@intlayer/nuxtjs-i18n`, gói này bao gồm `@intlayer/vue-i18n` và `nuxt-intlayer`. Nó cung cấp **cùng API** như `@nuxtjs/i18n` nhưng dịch bằng Intlayer. `$t`, `useI18n()` và routing Nuxt của bạn giữ nguyên; chỉ module thay đổi.
 
 2. **Di chuyển đầy đủ**: Từng bước thay thế các API `@nuxtjs/i18n` bằng các hook Intlayer gốc (`useIntlayer`) và đặt cùng vị trí nội dung trong các file `.content.ts` bên cạnh các component của bạn.
 
@@ -143,22 +143,22 @@ Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy k
 Cài đặt các gói lõi Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+npm install intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+pnpm add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+yarn add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+bun add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
-> Bạn có thể an toàn giữ `@nuxtjs/i18n` được cài đặt trong quá trình di chuyển, mặc dù bạn sẽ xóa nó khỏi cấu hình Nuxt của mình sớm.
+> `@intlayer/nuxtjs-i18n` bao gồm `nuxt-intlayer` và `@intlayer/vue-i18n`. `@nuxtjs/i18n` có thể vẫn được cài đặt (`devDependencies`) sau khi bạn gỡ nó khỏi cấu hình Nuxt.
 
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
@@ -195,16 +195,16 @@ export default config;
 </Step>
 <Step number={4} title="Cập nhật Cấu hình Nuxt">
 
-Thay thế module `@nuxtjs/i18n` bằng `nuxt-intlayer` trong `nuxt.config.ts` của bạn. Plugin Intlayer tự động cài đặt các alias module, có nghĩa là các cuộc gọi `import { useI18n } from 'vue-i18n'` hiện có của bạn được chuyển hướng trong suốt sang `@intlayer/vue-i18n`.
+Thay thế module `@nuxtjs/i18n` bằng `@intlayer/nuxtjs-i18n` trong `nuxt.config.ts`. Module này cài đặt `nuxt-intlayer`, cung cấp `$t` và `<NuxtLinkLocale>`, tự động import `useI18n()`, `useLocalePath()` cùng các composable khác, và tạo alias `#i18n`.
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  // Xóa '@nuxtjs/i18n'
-  modules: ["nuxt-intlayer"],
+  // Thay thế "@nuxtjs/i18n"
+  modules: ["@intlayer/nuxtjs-i18n"],
 });
 ```
 
-> **Bạn không cần định nghĩa các đối tượng cấu hình i18n Nuxt nữa.** Intlayer biên dịch tất cả các từ điển vào **thời gian xây dựng**, xử lý phát hiện locale, định tuyến và tải từ điển một cách liền mạch.
+> **Không còn cấu hình i18n cần bảo trì.** Từ điển được biên dịch tại **build time**. Locale, locale mặc định và routing lấy từ `intlayer.config.ts` (`routing.mode` thay cho `strategy`); key `i18n` còn sót lại sẽ bị bỏ qua.
 
 </Step>
 
@@ -219,7 +219,7 @@ Các bước dưới đây là tùy chọn và có thể được thực hiện 
 <Steps>
 <Step number={5} title="Đổi tên import rõ ràng (tùy chọn)" isOptional={true}>
 
-Các plugin Intlayer đã xử lý aliasing ở cấp bundler. Nếu bạn muốn làm cho phụ thuộc rõ ràng trong các tệp nguồn của mình, bạn có thể đổi tên các import theo cách thủ công:
+Module tạo alias `#i18n` và tự động import `useI18n()`, nhưng **không** tạo alias cho `vue-i18n`. Nếu mã nguồn của bạn import từ `vue-i18n`, hãy đổi tên các import đó:
 
 | Trước                                | Sau                                            |
 | ------------------------------------ | ---------------------------------------------- |
@@ -267,8 +267,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // mặc định
-    // model: "gpt-5.6-terra",   // mặc định
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -295,11 +295,11 @@ Khi compat adapter đã được triển khai, boilerplate sau đây có thể �
 
 | File / pattern                            | Tại sao nó không còn cần thiết                                                                                                          |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n` configurations in `nuxt.config.ts` | Intlayer xử lý định tuyến, tải từ điển và các locale mặc định nội bộ.                                                                   |
-| `@nuxtjs/i18n` from `package.json`        | Được thay thế hoàn toàn bởi `nuxt-intlayer`.                                                                                            |
+| `i18n` configurations in `nuxt.config.ts` | Module bỏ qua nó: locale, locale mặc định và routing lấy từ `intlayer.config.ts`.                                                       |
+| `@nuxtjs/i18n` from `package.json`        | Được thay bằng `@intlayer/nuxtjs-i18n`. Chỉ là peer dependency tùy chọn, để lấy kiểu.                                                   |
 | JSON language bundles (`locales/*.json`)  | Bạn chỉ cần các bundle JSON chừng nào content rule còn đọc chúng. Sau khi migrate sang file `.content.ts`, bạn có thể xóa thư mục JSON. |
 
-Khi bạn sẵn sàng để đi xa hơn, Intlayer **tự động phát hiện tất cả các file `.content.ts` và `.content.json` ở bất kỳ đâu trong codebase của bạn** (theo mặc định, bất kỳ đâu bên trong `./src`). Bạn có thể đặt một file `my-component.content.ts` ngay bên cạnh `MyComponent.vue` của bạn và Intlayer sẽ nhận nó tại thời gian build mà không cần bất kỳ cấu hình bổ sung nào, không có imports, không có registration, không cần file index tập trung. Điều này làm cho việc đặt các bản dịch cùng với các trang và thành phần hoàn toàn không ma sát.
+Xa hơn, Intlayer **tự tìm mọi file `.content.ts` và `.content.json`** trong codebase (mặc định ở bất kỳ đâu trong dự án, trừ `node_modules` và đầu ra build). Đặt `my-component.content.ts` cạnh `MyComponent.vue` và nó được nhận diện khi build: không cần cấu hình, import, đăng ký hay file index trung tâm.
 
 ## Cấu hình TypeScript
 
@@ -314,6 +314,8 @@ Intlayer sử dụng module augmentation để cung cấp đầy đủ TypeScrip
   ],
 }
 ```
+
+Module Nuxt đã tự thêm chúng vào tsconfig do Nuxt tạo ra.
 
 ## Cấu hình Git
 

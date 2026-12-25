@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Konten Markdown di Intlayer"
 description: "Deklarasikan Markdown terjemahan di Intlayer dengan md() atau file .content.md, lalu render dengan komponen Anda di framework apa pun."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / Konten Teks Kaya
 
-Intlayer mendukung konten teks kaya yang didefinisikan menggunakan sintaks Markdown. Ini memungkinkan Anda dengan mudah menulis dan memelihara konten berformat kaya seperti blog, artikel, dan lainnya.
+Intlayer mendukung teks kaya yang ditulis dalam Markdown, untuk konten seperti blog dan artikel.
 
 ## Mendeklarasikan Konten Markdown
 
-Anda dapat mendeklarasikan konten Markdown menggunakan fungsi `md` atau cukup sebagai string (jika mengandung sintaks Markdown).
+Deklarasikan Markdown dengan fungsi `md`, dalam file `.content.md`, atau sebagai string biasa berisi sintaks Markdown jika `contentAutoTransformation` diaktifkan.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Anda dapat mendeklarasikan konten Markdown menggunakan fungsi `md` atau cukup se
     Berikut adalah contoh konten markdown
     ```
 
-    Bidang `locale` pada front-matter adalah bidang yang mendefinisikan bahasa konten. Ini bersifat opsional. Jika tidak diberikan, Intlayer akan menggunakan bahasa default, yang juga digunakan sebagai bahasa cadangan jika tidak ada terjemahan yang tersedia untuk bahasa tertentu.
+    Bidang front-matter opsional `locale` menetapkan bahasa konten. Jika tidak diisi, dipakai bahasa default, yang juga menjadi fallback saat suatu bahasa tidak punya terjemahan.
 
     Contoh struktur file:
 
@@ -268,6 +268,7 @@ Rendering Markdown mendukung **MDX**, gunakan komponen JSX/kerangka kerja apa pu
     Konfigurasikan secara global melalui plugin `intlayerMarkdown` (mendukung komponen kustom MDX):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     }
     ```
 
+    > Layanan ini memerlukan `createIntlayerMarkdownProvider()` di `providers` Anda. Tanpanya, string dikembalikan apa adanya dan AST dirender sebagai string kosong.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### `useMarkdownRenderer()` Hook
@@ -863,7 +866,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
 
 ## Konfigurasi Global dengan `MarkdownProvider`
 
-`MarkdownProvider` (atau padanan kerangka kerjanya) mengonfigurasi jalur rendering Markdown untuk seluruh aplikasi Anda. Ini berlaku baik untuk rendering `useIntlayer` otomatis maupun utilitas pembantu. Opsi yang ditetapkan di sini adalah default, `.use()` mengesampingkannya di tingkat simpul.
+`MarkdownProvider` (atau padanannya di framework) menetapkan default rendering untuk seluruh aplikasi, baik untuk `useIntlayer` maupun utilitas pembantu. `.use()` mengesampingkannya per simpul.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     );
     ```
 
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
+    > Impor perender Markdown Anda secara dinamis untuk mengurangi ukuran bundle.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     );
     ```
 
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
+    > Impor perender Markdown Anda secara dinamis untuk mengurangi ukuran bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     app.mount("#app");
     ```
 
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
+    > Impor perender Markdown Anda secara dinamis untuk mengurangi ukuran bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     </MarkdownProvider>
     ```
 
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
+    > Impor perender Markdown Anda secara dinamis untuk mengurangi ukuran bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     );
     ```
 
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
+    > Impor perender Markdown Anda secara dinamis untuk mengurangi ukuran bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     );
     ```
 
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
+    > Impor perender Markdown Anda secara dinamis untuk mengurangi ukuran bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
 
 ## Suspense
 
-Perender Markdown Intlayer dimuat secara dinamis. Meskipun dioptimalkan, ukuran parser dasarnya sekitar 55kb. Memuat ini secara sinkron menunda perenderan halaman awal dan menurunkan First Contentful Paint (FCP).
+Perender Markdown dimuat secara dinamis: chunk parser berukuran sekitar 55kb, dan memuatnya secara sinkron akan menunda render pertama serta menurunkan First Contentful Paint (FCP).
 
-Untuk mencegah pemblokiran UI, Intlayer terintegrasi dengan API Suspense dari React. Ia mengambil parser di latar belakang dan melempar Promise selama pengunduhan.
+Intlayer memakai API Suspense dari React: parser diambil di latar belakang dan sebuah Promise dilempar selama pengunduhan.
 
-Bungkus komponen apa pun yang merender Markdown Intlayer di dalam batasan `<Suspense>`. Ini menampilkan status fallback yang dilokalkan saat chunk diunduh, memungkinkan sisa DOM Anda segera dirender.
+Bungkus komponen yang merender Markdown Intlayer dalam batasan `<Suspense>`. Fallback tampil saat chunk diunduh, dan sisa DOM langsung dirender.
 
-Peringatan: Jika Anda tidak menyediakan batasan `<Suspense>`, React akan ditangguhkan pada tingkat root atau memblokir seluruh pohon komponen dari perenderan hingga chunk 55kb dimuat sepenuhnya.
+Peringatan: tanpa batasan `<Suspense>`, React ditangguhkan di tingkat root dan memblokir seluruh pohon komponen sampai chunk 55kb dimuat.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## Rendering Sisi Server (SSR) dan Hidrasi
 
-Dibandingkan dengan parser Markdown lainnya seperti remark / rehype, Intlayer Markdown bebas ketergantungan dan berjalan di sisi klien maupun server.
+Berbeda dengan parser seperti remark / rehype, Intlayer Markdown tidak memiliki dependensi dan berjalan di klien maupun server.
 
-Namun Intlayer mengoptimalkan parsing untuk framework Server-Side Rendering (SSR) (seperti Next.js App Router, React Router, Nuxt, SvelteKit, dll.).
+Ia juga mengoptimalkan parsing untuk framework Server-Side Rendering (SSR) (Next.js App Router, React Router, Nuxt, SvelteKit, dll.).
 
-Hidrasi di browser memakan waktu, sehingga Intlayer memungkinkan Anda untuk mem-parsing Markdown terlebih dahulu ke dalam Abstract Syntax Tree (AST) di server, lalu mengirimkannya sebagai objek JSON yang dapat diserialisasi ke frontend.
+Alih-alih mengirim Markdown mentah ke klien dan mem-parsingnya di browser, yang membebani performa, parsing dulu di server menjadi Abstract Syntax Tree (AST).
 
-Anda dapat menggunakan fungsi `parseMarkdown` dari paket Intlayer framework Anda di sisi server untuk menghasilkan AST yang dapat diserialisasi (objek `ParsedMarkdown`), dan meneruskannya secara langsung ke frontend. Semua utilitas rendering Intlayer (seperti `<MarkdownRenderer>`, `useMarkdownRenderer`, dll.) secara otomatis menerima objek AST ini dan merendernya dengan lancar.
+`parseMarkdown`, dari paket Intlayer framework Anda, mengembalikan AST yang dapat diserialisasi (`ParsedMarkdown`) untuk diteruskan ke frontend. Semua utilitas rendering (`<MarkdownRenderer>`, `useMarkdownRenderer`, dll.) menerimanya.
 
 ### Contoh dalam Arsitektur Server/Klien
 
@@ -1437,7 +1440,7 @@ Anda dapat menggunakan fungsi `parseMarkdown` dari paket Intlayer framework Anda
       const { content } = useLoaderData();
 
       // Renderer menerima string mentah atau AST hasil parsing
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ Anda dapat menggunakan fungsi `parseMarkdown` dari paket Intlayer framework Anda
       // 2. Render AST secara langsung
       // Dalam Server Component, ini bekerja dengan lancar dan meneruskan AST
     // secara langsung ke komponen klien di bawahnya jika diperlukan.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ Anda dapat menggunakan fungsi `parseMarkdown` dari paket Intlayer framework Anda
   </Tab>
 </Tabs>
 
-Pola ini memastikan bahwa logika parsing Markdown dieksekusi sepenuhnya di server, secara signifikan mengurangi waktu eksekusi di sisi klien dan meningkatkan kecepatan hidrasi awal.
+Dengan begitu parsing berjalan sepenuhnya di server, sehingga waktu eksekusi di klien berkurang dan hidrasi lebih cepat.
 
 ## Referensi Opsi
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "מעבר מ-react-intl ‏(FormatJS) ל-Intlayer"
 description: "העבירו אפליקציית React מ-react-intl ל-Intlayer שלב אחר שלב. ‏useIntl, ‏FormattedMessage וכל קומפוננטות ה-Formatted* ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="גודל ה-bundle">
 
-ב-react-intl, כל ההודעות של ה-locale מועברות ל-`IntlProvider`, כך שכל עמוד נושא את הקטלוג כולו. Intlayer שולחת רק את המילונים שכל עמוד משתמש בהם, וכך **מקטינה את גודל ה-bundles והעמודים בעד 50%**.
+ב-react-intl, כל ההודעות של ה-locale מועברות ל-`IntlProvider`, כך שכל עמוד נושא את הקטלוג כולו. Intlayer טוען רק את התוכן שכל עמוד צריך. באפליקציית TanStack Start (React) עם 10 עמודים ו-10 שפות, במצב סטטי, עמוד מוריד **135.0 KB** של JavaScript (אחרי gzip) עם `react-intlayer`, לעומת 196.7 KB עם `react-intl` ו-117.3 KB ללא ספריית i18n. כשהתוכן מפוצל לפי עמוד ושפה, הפער מצטמצם ל-127.8 לעומת 132.9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)). הנתונים מתייחסים ל-API המקורי של `react-intlayer` (שלב 7). המתאם `@intlayer/react-intl` לא נמדד, והמתאמים שנמדדו עבור ספריות אחרות (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) אינם מגיעים לנתונים האלה.
+
+![כמות ה-JavaScript שיורדת לכל דף ב-13 תצורות i18n של TanStack Start, ב-static וב-scoped dynamic: מ-120.8 KB עם lingo.dev ועד 199.3 KB עם @intlayer/use-intl, לעומת 117.3 KB ללא i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-מזהי ההודעות **מוגדרים בטיפוסים** לפי המילונים שלכם: מזהים לא תקינים נכשלים בזמן ה-build. התוכן יכול לשבת ליד הקומפוננטות שמשתמשות בו.
+מזהי ההודעות **מוקלדים** לפי המילונים שלכם כשמייבאים מ-`@intlayer/react-intl` (שלב 6): מזהה לא תקין נכשל בבדיקת הטיפוסים. אפשר להציב את התוכן לצד הקומפוננטות שמשתמשות בו.
 
 </Accordion>
 <Accordion header="סוכן AI">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> השאירו את `react-intl` מותקן: הוא מספק את טיפוסי TypeScript.
+> השאירו את `react-intl` מותקנת: המתאם מצהיר עליה כ-peer dependency ומשתמש בטיפוסים שלה (`devDependencies` מספיק).
 
 </Step>
 <Step number={3} title="הגדרת Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> משתמשים ב-bundler אחר? שנו את שם ה-imports ל-`@intlayer/react-intl` (ראו שלב 6) והשתמשו בתוסף Intlayer של ה-bundler שלכם, למשל `withIntlayer` מתוך `next-intlayer` עבור Next.js.
+> משתמשים ב-bundler אחר? שנו את שם ה-imports ל-`@intlayer/react-intl` (ראו שלב 6) והשתמשו בתוסף Intlayer של ה-bundler שלכם, למשל `withIntlayer` מתוך `next-intlayer/server` עבור Next.js.
 
 </Step>
 <Step number={5} title="הפסקת העברת הודעות ל-IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-הקומפוננטות שלכם ממשיכות לעבוד ללא שינוי, עם מזהים בעלי טיפוסים:
+הקומפוננטות שלכם ממשיכות לעבוד ללא שינוי (למזהים מוקלדים ראו שלב 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>
 
-תוסף ה-Vite כבר מטפל ב-aliases. כדי להפוך את התלות למפורשת:
+התוסף של Vite כבר מטפל ב-aliasing. שנו את שמות ה-imports כדי להפוך את התלות למפורשת ולהקליד את מזהי ההודעות לפי המילונים שלכם:
 
 | לפני                                            | אחרי                                                      |
 | ----------------------------------------------- | --------------------------------------------------------- |

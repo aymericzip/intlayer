@@ -979,8 +979,8 @@ Konfigurasi AI ini akan digunakan secara global di seluruh lingkungan Intlayer A
 
 Provider yang didukung:
 
-- **OpenAI** (Default)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Default)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

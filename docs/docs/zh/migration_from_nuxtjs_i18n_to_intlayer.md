@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 @nuxtjs/i18n 迁移到 Intlayer"
-description: "逐步将 Nuxt 应用从 @nuxtjs/i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
+description: "逐步将 Nuxt 应用从 @nuxtjs/i18n 迁移到 Intlayer，先使用 @intlayer/nuxtjs-i18n 适配器，确保不破坏现有代码。"
 keywords:
   - "@nuxtjs/i18n"
   - vue-i18n
@@ -35,19 +35,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 大小">
 
-不再需要将庞大的 JSON 文件加载到页面中，只加载必要的内容。Intlayer 帮助您**将 bundle 和页面大小减少高达 50%**。
+只加载每个页面需要的内容，而不是整个 JSON 文件。Intlayer 帮助您**将 bundle 和页面大小减少高达 50%**。
 
 </Accordion>
 <Accordion header="可维护性">
 
-对应用程序的内容进行作用域划分**便于大规模应用的维护**。您可以复制或删除单个功能文件夹，无需审查整个内容代码库的认知负担。此外，Intlayer **完全类型化**，确保内容的准确性。
+按作用域组织内容可以让大型应用**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容 codebase。Intlayer 还是**完全类型化**的，确保内容准确。
 
-Intlayer 也是 i18n 生态系统中**开发最活跃的**解决方案，问题修复快速、新框架适配器定期发布，核心 API 根据真实生产反馈不断优化。
+Intlayer 也是 i18n 生态中**开发最活跃**的方案：修复快速、定期推出新的框架适配器，核心 API 根据生产环境反馈不断打磨。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-将内容并置**减少了大语言模型 (LLM) 所需的上下文**。Intlayer 还提供了一套工具，如用于测试缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，使 AI agents 的开发体验 (DX) 更加顺畅。
+内容就近放置可以**减少** LLM 所需的**上下文**。用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)** 也改善了使用 AI 代理时的开发体验。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -68,7 +68,7 @@ Intlayer 也是 i18n 生态系统中**开发最活跃的**解决方案，问题�
 </Accordion>
 <Accordion header="与非开发人员协作扩展">
 
-Intlayer 不仅仅是一个 i18n 解决方案，它还提供**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**，帮助您**实时**管理多语言内容，使与翻译人员、文案人员和其他团队成员的协作无缝衔接。内容可以存储在本地和/或远程。
+**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 让译者、文案和团队成员**实时**管理多语言内容。内容可以存储在本地、远程或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -84,7 +84,7 @@ Intlayer 不仅仅是一个 i18n 解决方案，它还提供**自托管的[可�
 
 由于 `@nuxtjs/i18n` 在底层由 `vue-i18n` 驱动，迁移到 Intlayer 有两种互补的策略：
 
-1. **兼容适配器（推荐用于现有应用）**：安装 `@intlayer/vue-i18n` 和 `nuxt-intlayer`。这暴露了与 `vue-i18n` **完全相同的 API**，但在底层将所有翻译工作委托给 Intlayer。您保持现有的 `$t`、`useI18n()` 和 Nuxt 路由不变，唯一的变化是初始化。
+1. **兼容适配器（推荐用于现有应用）**：安装 `@intlayer/nuxtjs-i18n`，它包含 `@intlayer/vue-i18n` 和 `nuxt-intlayer`。它提供与 `@nuxtjs/i18n` **相同的 API**，但使用 Intlayer 进行翻译。你的 `$t`、`useI18n()` 和 Nuxt 路由保持不变，只需更换模块。
 
 2. **完整迁移**：逐步用本地 Intlayer hooks（`useIntlayer`）替换 `@nuxtjs/i18n` API，并在组件旁边的 `.content.ts` 文件中共同放置内容。
 
@@ -143,22 +143,22 @@ bunx intlayer init --interactive
 安装 Intlayer 核心包和兼容性适配器：
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+npm install intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+pnpm add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+yarn add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+bun add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
-> 你可以在迁移期间安全地保持 `@nuxtjs/i18n` 已安装状态，尽管稍后你将从 Nuxt 配置中删除它。
+> `@intlayer/nuxtjs-i18n` 包含 `nuxt-intlayer` 和 `@intlayer/vue-i18n`。从 Nuxt 配置中移除 `@nuxtjs/i18n` 后，它仍可保持安装（`devDependencies`）。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -195,16 +195,16 @@ export default config;
 </Step>
 <Step number={4} title="更新 Nuxt 配置">
 
-在 `nuxt.config.ts` 中用 `nuxt-intlayer` 替换 `@nuxtjs/i18n` 模块。Intlayer 插件自动注入模块别名，这意味着你现有的 `import { useI18n } from 'vue-i18n'` 调用被透明地重定向到 `@intlayer/vue-i18n`。
+在 `nuxt.config.ts` 中用 `@intlayer/nuxtjs-i18n` 替换 `@nuxtjs/i18n` 模块。它会安装 `nuxt-intlayer`，提供 `$t` 和 `<NuxtLinkLocale>`，自动导入 `useI18n()`、`useLocalePath()` 及其他 composables，并设置 `#i18n` 别名。
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  // 移除 '@nuxtjs/i18n'
-  modules: ["nuxt-intlayer"],
+  // 替代 "@nuxtjs/i18n"
+  modules: ["@intlayer/nuxtjs-i18n"],
 });
 ```
 
-> **你不再需要定义 Nuxt i18n 配置对象。** Intlayer 在**构建时**编译所有字典，无缝处理语言环境检测、路由和字典加载。
+> **无需再维护 i18n 配置。** 字典在**构建时**编译。语言环境、默认语言环境和路由来自 `intlayer.config.ts`（`routing.mode` 取代 `strategy`）；遗留的 `i18n` 键会被忽略。
 
 </Step>
 
@@ -219,7 +219,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
-Intlayer 插件已在 bundler 级别处理别名。如果你更希望在源文件中明确表示依赖关系，可以手动重命名导入：
+该模块设置了 `#i18n` 别名并自动导入 `useI18n()`，但**不会**为 `vue-i18n` 设置别名。如果你的源码从 `vue-i18n` 导入，请改写这些导入：
 
 | 之前                                 | 之后                                           |
 | ------------------------------------ | ---------------------------------------------- |
@@ -267,8 +267,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 默认值
-    // model: "gpt-5.6-terra",   // 默认值
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -295,11 +295,11 @@ export default config;
 
 | 文件 / 模式                        | 为什么不再需要                                                                                |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| `nuxt.config.ts` 中的 `i18n` 配置  | Intlayer 在内部处理路由、字典加载和默认语言环境。                                             |
-| `package.json` 中的 `@nuxtjs/i18n` | 完全被 `nuxt-intlayer` 取代。                                                                 |
+| `nuxt.config.ts` 中的 `i18n` 配置  | 模块会忽略它：语言环境、默认语言环境和路由来自 `intlayer.config.ts`。                         |
+| `package.json` 中的 `@nuxtjs/i18n` | 由 `@intlayer/nuxtjs-i18n` 取代。仅作为提供类型的可选 peer dependency。                       |
 | JSON 语言包（`locales/*.json`）    | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
 
-当你准备继续深入时，Intlayer **会自动发现代码库中任何位置的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。你可以将 `my-component.content.ts` 文件放在你的 `MyComponent.vue` 旁边，Intlayer 会在构建时自动获取它，无需任何额外配置，无需导入、无需注册、无需中央索引文件。这使得将翻译与页面和组件共置变得完全无摩擦。
+此外，Intlayer 会**发现** codebase 中的**所有 `.content.ts` 和 `.content.json` 文件**（默认为项目中任意位置，`node_modules` 和构建产物除外）。将 `my-component.content.ts` 放在 `MyComponent.vue` 旁边，构建时即可识别：无需配置、导入、注册或中央索引。
 
 ## 配置 TypeScript
 
@@ -314,6 +314,8 @@ Intlayer 使用模块增强来为你的翻译键提供完整的 TypeScript 智�
   ],
 }
 ```
+
+Nuxt 模块已将它们添加到 Nuxt 生成的 tsconfig 中。
 
 ## Git 配置
 

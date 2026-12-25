@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Von svelte-i18n zu Intlayer migrieren"
 description: "Migriere eine Svelte- oder SvelteKit-App Schritt für Schritt von svelte-i18n zu Intlayer. Die Stores $_, $date und $number funktionieren mit dem Compat Adapter @intlayer/svelte-i18n weiter."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle-Größe">
 
-svelte-i18n registriert beim Start komplette Locale-Dateien. Intlayer liefert nur die Dictionaries, die jede Seite nutzt. Das **reduziert deine Bundle- und Seitengröße um bis zu 50 %**.
+Intlayer liefert nur die Dictionaries aus, die jede Seite nutzt, keine kompletten Locale-Dateien. Die native Library `svelte-intlayer` wiegt **3,8 KiB** gzipped, gegenüber 16,6 KiB bei `svelte-i18n`. In derselben App mit 10 Seiten und 10 Sprachen lädt eine Seite **42,7 KB** JavaScript statt 55,9 KB beim gescopten dynamischen Laden und 62,2 KB statt 106,3 KB beim statischen Laden ([Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/svelte.md)). Diese Werte messen das native `svelte-intlayer`, nicht den Compat-Adapter.
+
+![Bibliotheksgröße, gemessen mit Svelte, gzip: 3,8 KiB für svelte-intlayer, 16,6 KiB für svelte-i18n, 1,8 KiB für paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Wartbarkeit">
 
-Keys sind gegen deine Dictionaries **typisiert**: Ungültige Keys schlagen beim Build fehl. Content kann neben den Komponenten liegen, die ihn nutzen.
+Die Dictionaries sind **typisiert**: Mit `useIntlayer` ist ein falscher Key oder ein falsches Feld ein TypeScript-Fehler. `$_`-IDs bleiben einfache Strings. Inhalte können neben den Komponenten liegen, die sie verwenden.
 
 </Accordion>
 <Accordion header="KI-Agent">
@@ -109,7 +111,7 @@ Der Befehl überspringt, was bereits eingerichtet ist, und kann daher gefahrlos 
 
 - [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md)
 
-Wenn Sie `init` ausgeführt haben, sind die Schritte 2 bis 4 erledigt: Prüfen Sie die generierten Dateien und fahren Sie mit Schritt 5 fort.
+Wenn Sie `init` ausgeführt haben, sind die Schritte 2 bis 4 erledigt: Prüfen Sie die generierten Dateien und fahren Sie mit Schritt 5 fort. Setzen Sie in der Content-Regel `format: "icu"`: `init` schreibt derzeit `i18next`, wodurch `{name}` als reiner Text ausgegeben wird.
 
 </Step>
 <Step number={2} title="Intlayer-Pakete installieren">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> Lass `svelte-i18n` installiert: Es liefert die TypeScript-Typen.
+> Lass `svelte-i18n` installiert (`devDependencies` genügt): Unveränderte `svelte-i18n`-Imports beziehen ihre TypeScript-Typen daraus.
 
 </Step>
 <Step number={3} title="Intlayer konfigurieren">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` wird zum Feld `title` des Dictionarys `home` aufgelöst. Wenn du eine einzige Datei pro Locale (`src/locales/en.json`) mit verschachtelten Namespaces nutzt, verwende stattdessen `source: ({ locale }) => \`./src/locales/${locale}.json\``: Jeder Top-Level-Key wird zu einem Dictionary.
+> `$_('home.title')` wird zum Feld `title` des Dictionarys `home` aufgelöst. Wenn du eine einzige Datei pro Locale (`src/locales/en.json`) mit verschachtelten Namespaces nutzt, verwende stattdessen `content: ({ locale }) => \`./src/locales/${locale}.json\``: Jeder Top-Level-Key wird zu einem Dictionary.
 
 </Step>
 <Step number={4} title="Das Vite-Plugin hinzufügen">

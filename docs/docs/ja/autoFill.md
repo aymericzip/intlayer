@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill：不足しているコンテンツを自動翻訳"
 description: "Intlayer の auto fill で、ソースロケールから不足している翻訳を生成し、適切なコンテンツファイルに書き込みます。"
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`dictionary.fill` をコンテンツルールの `fill` に置き換え。メッセージファイル（next-intl、i18next…）も fill されます"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "`autoFill` を `fill` に名称変更し、動作を更新"
   - version: 6.0.0
     date: 2025-09-20
     changes: "グローバル設定の追加。`{{fileName}}` 変数の追加"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # コンテンツ宣言ファイルの翻訳を自動入力
 
-**CI でのコンテンツ宣言ファイルの自動入力**は、開発ワークフローを高速化する方法です。
+CI でコンテンツ宣言ファイルを自動入力して、開発を高速化できます。
+
+![npx intlayer fillコマンドがタイトルを英語、フランス語、スペイン語に翻訳する様子](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## 動作の理解
 
-`fill` コマンドには2つのモードがあります：
+`fill` コマンドには `--mode` で指定する2つのモードがあります：
 
-- **Complete**: 各ロケールのすべての欠落コンテンツを自動的に入力し、現在のファイルまたは指定された別のファイルを編集します。つまり、完全モードは既に翻訳されている既存コンテンツのスキップします。
-- **Review**: 各ロケールのすべてのコンテンツを自動的に入力し、特定のファイルまたは指定された別のファイルを生成します。
+- **Complete**（デフォルト）：各ロケールの不足しているコンテンツだけを、現在のファイルまたは指定したファイルに入力します。既存の翻訳はスキップされます。
+- **Review**：各ロケールの**すべての**コンテンツを、現在のファイルまたは指定したファイルに入力します。
 
-`fill` コマンドはすべてのロケールコンテンツ宣言ファイルを処理します。つまり、Studioからのリモートコンテンツは処理しません。Studioは独自の翻訳管理を含んでいます。
+`fill` コマンドはローカルのコンテンツ宣言ファイルを処理します。独自に翻訳を管理する Studio のリモートコンテンツは対象外です。
 [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で読み込んだメッセージファイル（next-intl、i18next、vue-i18n、react-intl、Lingui…）も、それぞれの形式で fill されます。
 
-新しく生成されたファイルには、辞書メタデータとして `filled` 命令が含まれています。この命令は、Intlayerがファイルが自動入力されたかどうかを判定し、存在する場合はこのファイルを再度翻訳の対象からスキップするために使用されます。
+コンテンツ宣言の隣に生成されるファイルは、辞書メタデータに `filled` を持ちます。Intlayer はそのようなファイルを再翻訳しません。
 
-Intlayerは自動入力に関して以下の命令を考慮します：
+Intlayer は次の順で自動入力の命令を読み取ります：
 
 - `.content.{ts|js|json}` ファイルから → `fill` 命令
 - 設定ファイル `intlayer.config.ts` から → ファイルのコンテンツルールの `fill`
@@ -55,37 +60,39 @@ Intlayerは自動入力に関して以下の命令を考慮します：
 
 ## デフォルト動作
 
-デフォルトでは、`fill`はグローバルに`true`に設定されています。これは、Intlayerがすべてのコンテンツファイルを自動的に入力し、ファイル自体を編集することを意味します。この動作は、いくつかの方法でカスタマイズできます。
+`fill` はデフォルトで `true` です。コンテンツルールが別の場所を指定していない限り、`intlayer fill` は翻訳をコンテンツファイル自体に書き込みます。これは変更できます：
 
 ### グローバル設定オプション
 
 1. **`fill: true` (デフォルト)** - すべてのロケールを自動的に埋め、現在のファイルを編集します
 2. **`fill: false`** - このコンテンツファイルの自動埋めを無効にします
-3. **`fill: "./relative/path/to/file"`** - 現在のファイルを編集せずに指定されたファイルを作成/更新します。相対パスは現在のファイルの場所に基づいて解決されます
-4. **`fill: "/absolute/path/to/file"`** - 現在のファイルを編集せずに指定されたファイルを作成/更新します。相対パスは基本ディレクトリの場所に基づいて解決されます（設定ファイル `.intlayer.config.ts` の `baseDir` フィールド）
-5. **`fill: "C:\\absolute\path\to\file"`** - 現在のファイルを編集せずに指定されたファイルを作成/更新します。絶対パスはお使いのオペレーティングシステムに基づいて解決されます
+3. **`fill: "./relative/path/to/file"`** - このファイルに書き込みます。パスは現在のファイルを基準に解決され、現在のファイルは変更されません
+4. **`fill: "/absolute/path/to/file"`** - このファイルに書き込みます。パスはプロジェクトルート（`intlayer.config.ts` の `baseDir`）を基準に解決されます
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - プロジェクト内にある、お使いの OS のこの絶対パスに書き込みます
 6. **`fill: { [key in Locales]?: string }`** - 各ロケールについて指定されたファイルを作成/更新します
 
 ### v7 の動作変更
 
-v7 では、`fill` コマンドの動作が更新されました：
+v7 で `autoFill` は `fill` に名称変更され、動作も変わりました：
 
 - **`fill: true`** - 現在のファイルを全ロケールの埋め込みコンテンツで上書きします
 - **`fill: "path/to/file"`** - 指定されたファイルを埋め込みますが、現在のファイルは変更しません
 - **`fill: false`** - 自動埋め込みを完全に無効にします
 
-別のファイルに書き込むためのパスオプションを使用する場合、埋め込みメカニズムはコンテンツ宣言ファイル間の _マスター・スレーブ_ 関係を通じて機能します。メインファイル（マスター）が情報源として機能し、更新されると、Intlayer はパスで指定されたスレーブの宣言ファイルに変更を自動的に適用します。
+パスを指定すると、コンテンツ宣言ファイルは _マスター・スレーブ_ 関係になります。メイン（マスター）ファイルが唯一の情報源です。更新したら `intlayer fill` を実行して、派生（入力済み）ファイルに変更を反映してください。
 
 ### ロケールごとのカスタマイズ
 
 オブジェクトを使用して、各ロケールの動作をカスタマイズすることもできます：
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // Property 'pl' is missing in type '{ en: string; xxx } on your t function if を回避することをお勧めします
+    requiredLocales: [Locales.ENGLISH], // 推奨：t() の型エラー "Property 'pl' is missing" を防ぎます
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-これにより、同じプロジェクト内の異なるロケールに対して異なるfill動作を設定できます。
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-ここに `fill` 命令を使用した[ロケール単位のコンテンツ宣言ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)があります。
+上のファイルは、`fill` 命令を使った[ロケール単位のコンテンツ宣言ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)です。
 
 - [ロケール単位のコンテンツ宣言ファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)
 
-次に、以下のコマンドを実行します：
+実行します：
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayerは `src/components/example/example.content.json` に派生宣言ファ�
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayerは `src/components/example/example.content.json` に派生宣言ファ�
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // あなたのコンテンツ
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## 絶対パス
 
-`autoFill` フィールドは絶対パスもサポートしています。
+`fill` フィールドは絶対パスもサポートしています。パスはプロジェクトルート（`baseDir`）を基準に解決されます。
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // あなたのコンテンツ
   },
@@ -243,12 +252,12 @@ const exampleContent = {
 
 ## ロケール別コンテンツ宣言ファイルの自動生成
 
-`autoFill` フィールドは、**ロケール別**のコンテンツ宣言ファイルの生成もサポートしています。
+`fill` フィールドは、**ロケール別**のコンテンツ宣言ファイルの生成もサポートしています。
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
@@ -267,12 +276,12 @@ const exampleContent = {
 
 ## 特定のロケールの自動入力をフィルタリングする
 
-`autoFill` フィールドにオブジェクトを使用すると、フィルターを適用して特定のロケールファイルのみを生成できます。
+`fill` フィールドにオブジェクトを使用すると、フィルターを適用して特定のロケールファイルのみを生成できます。
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
@@ -285,7 +294,7 @@ const exampleContent = {
 
 ## パス変数
 
-`autoFill` パス内で変数を使用して、生成されるファイルのターゲットパスを動的に解決することができます。
+`fill` パス内で変数を使用して、生成されるファイルのターゲットパスを動的に解決することができます。
 
 **使用可能な変数:**
 
@@ -296,7 +305,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // あなたのコンテンツ
   },
@@ -311,7 +320,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // あなたのコンテンツ
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 これにより、以下のファイルが生成されます:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

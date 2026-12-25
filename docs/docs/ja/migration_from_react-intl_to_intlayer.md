@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "react-intl（FormatJS）から Intlayer への移行"
 description: "React アプリを react-intl から Intlayer へ段階的に移行します。compat adapter @intlayer/react-intl により、useIntl、FormattedMessage、すべての Formatted* コンポーネントはそのまま動作します。"
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="バンドルサイズ">
 
-react-intl では、ロケールの全メッセージが `IntlProvider` に渡されるため、各ページがカタログ全体を抱えることになります。Intlayer は各ページが使う辞書だけを配信するため、**バンドルとページのサイズを最大 50% 削減**できます。
+react-intl では、ロケールの全メッセージが `IntlProvider` に渡されるため、各ページがカタログ全体を抱えることになります。Intlayerは各ページに必要なコンテンツだけを読み込みます。10ページ・10言語のTanStack Start（React）アプリでは、静的モードで1ページがダウンロードするJavaScript（gzip）は`react-intlayer`で**135.0 KB**、`react-intl`では196.7 KB、i18nライブラリなしでは117.3 KBです。コンテンツをページと言語ごとに分割すると、差は127.8 KB対132.9 KBに縮まります（[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)）。これらはネイティブの`react-intlayer` API（ステップ7）の数値です。`@intlayer/react-intl`アダプターは未計測で、他のライブラリ向けに計測されたアダプター（`@intlayer/use-intl`、`@intlayer/lingui`、`@intlayer/react-i18next`）はこの数値に届いていません。
+
+![TanStack Startの13種類のi18n構成（staticとscoped dynamic）で1ページあたりにダウンロードされるJavaScript。lingo.devの120.8 KBから@intlayer/use-intlの199.3 KBまで。i18nなしは117.3 KB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="保守性">
 
-メッセージ id は辞書に対して **型付け** されており、無効な id はビルド時にエラーになります。コンテンツは、それを使うコンポーネントの隣に配置できます。
+`@intlayer/react-intl`からimportすると（ステップ6）、メッセージidは辞書に基づいて**型付け**され、無効なidは型チェックで失敗します。コンテンツは使用するコンポーネントの隣に配置できます。
 
 </Accordion>
 <Accordion header="AI エージェント">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> `react-intl` はインストールしたままにしてください。TypeScript の型を提供します。
+> `react-intl`はインストールしたままにしてください。アダプターはこれをpeer dependencyとして宣言し、その型を使用します（`devDependencies`で十分です）。
 
 </Step>
 <Step number={3} title="Intlayer の設定">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> 別のバンドラーを使っていますか？ import を `@intlayer/react-intl` にリネームし（ステップ 6 を参照）、バンドラー用の Intlayer プラグインを使ってください。たとえば Next.js なら `next-intlayer` の `withIntlayer` です。
+> 別のバンドラーを使っていますか？ import を `@intlayer/react-intl` にリネームし（ステップ 6 を参照）、バンドラー用の Intlayer プラグインを使ってください。たとえば Next.js なら `next-intlayer/server` の `withIntlayer` です。
 
 </Step>
 <Step number={5} title="IntlProvider にメッセージを渡さない">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-コンポーネントは型付きの id でそのまま動作し続けます。
+コンポーネントは変更なしでそのまま動作します（型付きidについてはステップ6を参照）。
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="import の明示的なリネーム（任意）" isOptional={true}>
 
-エイリアスはすでに Vite プラグインが処理しています。依存関係を明示したい場合:
+aliasはすでにViteプラグインが処理します。依存関係を明示し、メッセージidを辞書に基づいて型付けするには、importを書き換えます。
 
 | 変更前                                          | 変更後                                                    |
 | ----------------------------------------------- | --------------------------------------------------------- |

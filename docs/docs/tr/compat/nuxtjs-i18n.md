@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: @nuxtjs/i18n için uyumluluk adaptörü"
-description: "@nuxtjs/i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/nuxt-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
+title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n için uyumluluk adaptörü"
+description: "@nuxtjs/i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/nuxtjs-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: @nuxtjs/i18n için uyumluluk adaptörü
+# @intlayer/nuxtjs-i18n: @nuxtjs/i18n için uyumluluk adaptörü
 
 Nuxt uygulamanızı `@nuxtjs/i18n`'den Intlayer'a geçirmek Nuxt adapter modülü kullanılarak sorunsuz bir işlemdir.
 
@@ -34,7 +34,7 @@ Projeyi başlatmak için şunu çalıştırın:
 npx intlayer init --interactive
 ```
 
-Bu `intlayer.config.ts` ayarını yapılandıracaktır. Ardından Intlayer Nuxt modülünü (örneğin `@intlayer/nuxt-i18n`) `nuxt.config.ts` modules dizisine ekleyin. Bu uygulamanız için uyumluluk konfigürasyonunu otomatik olarak uygular.
+Bu `intlayer.config.ts` ayarını yapılandıracaktır. Ardından Intlayer Nuxt modülünü (örneğin `@intlayer/nuxtjs-i18n`) `nuxt.config.ts` modules dizisine ekleyin. Bu uygulamanız için uyumluluk konfigürasyonunu otomatik olarak uygular.
 
 ## Arka Planda Neler Olur
 

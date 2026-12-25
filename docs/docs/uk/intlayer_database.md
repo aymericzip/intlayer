@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: багатомовні таблиці з перекладом за допомогою ШІ"
 description: "Зберігайте товари, статті й контент користувачів у типізованих таблицях, описаних за допомогою Zod. Auto Fill перекладає багатомовні поля, а користувачі можуть редагувати власні записи в браузері або застосунку React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database зберігає дані застосунку (товари, статті, сторінки ресторанів) у типізованих таблицях. Багатомовні поля перекладає [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md). Оголосіть таблиці за допомогою Zod у `intlayer.config.ts`, читайте й записуйте дані через клієнт `@intlayer/db` і редагуйте їх в [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
 
-> Intlayer Database доступна в попередній версії. Пакет `@intlayer/db` ще не опубліковано в npm, а його API може змінитися.
+> Intlayer Database перебуває на етапі попереднього випуску: `@intlayer/db` опубліковано лише як canary 10.0.0, а його API ще може змінитися.
 
 ## Зміст
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Навіщо використовувати Intlayer Database?
 
@@ -190,7 +192,7 @@ export const db = createDB();
 - Назва таблиці збігається з її ключем у `schemas`. Перший символ має бути літерою, за якою можуть іти ще до 63 символів (літери, цифри або `_`).
 - Кореневий елемент схеми таблиці має бути `z.object`. Назви полів не можуть починатися з `_` або містити `.` чи `$`.
 - Підтримуються типи `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, вкладений `object`, `optional`, `nullable`, `default`, а також `id()` і `translatable()`.
-- Перевірки `refine` й `transform` виконує лише клієнт. Бекенд їх не виконує.
+- Бекенд не перевіряє `refine` і `transform`. Це робить лише серверний клієнт, створений із `createDB({ schemas })`.
 - Додайте `.describe('…')` до схеми або поля, щоб надати ШІ контекст для перекладу.
 
 Параметри таблиці в `database.tables`
@@ -292,23 +294,24 @@ await db.batch([
 
 `createDB()` має однаковий API в усіх середовищах. Доступні операції залежать від місця виконання.
 
-|                               | Сервер (Node, Bun, edge, серверні компоненти) | Браузер і React Native                                                     |
-| ----------------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
-| Читання                       | Усі таблиці                                   | Таблиці з `publicRead` і власні записи користувача, який увійшов у систему |
-| Запис                         | Усі таблиці                                   | Власні записи користувача, який увійшов у систему, у таблицях із `owner`   |
-| Варіанти, `query`, `mutation` | Так                                           | Ні, повертається помилка `SERVER_ONLY`                                     |
+|                      | Сервер (Node, Bun, edge, серверні компоненти) | Браузер і React Native                                                     |
+| -------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| Читання              | Усі таблиці                                   | Таблиці з `publicRead` і власні записи користувача, який увійшов у систему |
+| Запис                | Усі таблиці                                   | Власні записи користувача, який увійшов у систему, у таблицях із `owner`   |
+| Методи варіантів     | Так                                           | Ні, повертається помилка `SERVER_ONLY`                                     |
+| `functions.<name>()` | Виконує обробник                              | Викликає ваш ендпойнт                                                      |
 
 Інші операції запису з браузера завершуються помилкою `SERVER_ONLY` ще до надсилання запиту. За серверного рендерингу читайте приватні таблиці в завантажувачі, серверному компоненті чи обробнику маршруту API й передавайте дані через пропси.
 
 Параметри `createDB`
 
-| Параметр                   | Дія                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `variant`                  | Варіант за замовчуванням для кожного читання (див. [Варіанти записів](#варіанти-записів))            |
-| `schemas`                  | Схеми Zod для попередньої локальної перевірки даних під час запису, включно з `refine` і `transform` |
-| `auth`                     | Поточний користувач із `createEndUserAuth()` (див. [Записи користувачів](#записи-користувачів))      |
-| `backendURL`               | URL бекенду, за замовчуванням `studio.backendURL`                                                    |
-| `clientId`, `clientSecret` | Ключ доступу, за замовчуванням `auth.clientId` і `INTLAYER_CLIENT_SECRET`                            |
+| Параметр                   | Дія                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `variant`                  | Варіант за замовчуванням для кожного читання (див. [Варіанти записів](#варіанти-записів))         |
+| `schemas`                  | Ваші схеми zod: записи із сервера спочатку перевіряються локально, зокрема `refine` і `transform` |
+| `auth`                     | Поточний користувач із `createEndUserAuth()` (див. [Записи користувачів](#записи-користувачів))   |
+| `backendURL`               | URL бекенду, за замовчуванням `studio.backendURL`                                                 |
+| `clientId`, `clientSecret` | Ключ доступу, за замовчуванням `auth.clientId` і `INTLAYER_CLIENT_SECRET`                         |
 
 ## Записи користувачів
 
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Будь-яка операція з чужим записом повертає `RECORD_NOT_FOUND`.
 - Спроба записати поле поза `writableFields` спричиняє помилку `PERMISSION_DENIED`.
 - Під час публічного читання в `where` і `orderBy` можна використовувати лише публічні поля.
-- У разі збою в провайдера автентифікації видані токени працюють до завершення строку дії.
+- Якщо провайдер автентифікації недоступний, видані токени працюють до завершення терміну дії, але не довше 24 годин.
 
 ## Багатомовні поля й Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Варіант зберігає лише змінені поля. Решту полів надає базовий запис.
 - Якщо запитаного варіанта немає, повертається базовий запис.
-- `variant` також приймає об’єкт (`{ tenant: 'school1' }`) або список у порядку пріоритету (`['black_friday', 'short_title']`).
+- `variant` також приймає об’єкт (`{ tenant: 'school1' }`) або список у порядку пріоритету (`['black_friday', 'short_title']`). Щоб записувати варіанти у вигляді об’єктів, задайте `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` задає варіант за замовчуванням для всіх операцій читання.
 
 Щоб завершити тест, збережіть варіант, що переміг, за допомогою `promoteVariant(postId, 'short_title')` або видаліть його через `deleteVariant`.
 
 ## Функції query та mutation
 
-`query` і `mutation` обгортають серверну логіку у функції, аргументи яких перевіряє Zod.
+`query` і `mutation` обгортають серверну логіку у функції, аргументи яких перевіряє Zod. Оголосіть їх в одному модулі та вкажіть його в конфігурації:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- Обробник отримує `{ db, locale, request }`. Для перевірки власної сесії передайте `request` в параметрах виклику.
-- Обробник `query` отримує клієнт без права запису.
-- Для атомарного запису використовуйте `db.batch`.
-- Імпортуйте ці файли лише в серверному коді. У браузері оголошення `query` або `mutation` спричиняє помилку `SERVER_ONLY` відразу під час завантаження файлу, тож випадкове потрапляння обробника до клієнтського коду буде помітним.
+Викликаються вони всюди однаково: у серверних компонентах, API-маршрутах, клієнтських компонентах і React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- На сервері обробник виконується в тому самому процесі. У браузері та React Native виклик — це `POST` до вашого застосунку: обробники, їхні схеми zod та імпорти ніколи не потрапляють у клієнтський бандл.
+- `intlayer build` типізує `functions` за вашим модулем.
+- Обробник отримує `{ db, locale, request }`. На сервері передайте `request` у параметрах виклику, щоб перевірити власну сесію.
+- Обробник `query` отримує клієнт без права запису. Для атомарного запису використовуйте `db.batch`.
+
+Обслуговуйте виклики з браузера одним ендпойнтом:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Викликати ці функції може будь-хто: перевіряйте сесію в обробнику.
+- У React Native немає origin сторінки. Задайте ендпойнт один раз: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- На сервері виклик повертає значення обробника без змін. Із браузера воно проходить через JSON: `Date` надходить рядком.
+- Імпорт самого `src/db/functions.ts` із клієнтського коду завершується помилкою `SERVER_ONLY`, тож обробник не потрапить у клієнт непомітно.
 
 ## Зміни схеми й міграції
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrer de svelte-i18n vers Intlayer"
 description: "Migrez une application Svelte ou SvelteKit de svelte-i18n vers Intlayer étape par étape. Gardez les stores $_, $date et $number fonctionnels grâce au compat adapter @intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Taille du bundle">
 
-svelte-i18n enregistre des fichiers de locale entiers au démarrage. Intlayer ne livre que les dictionnaires utilisés par chaque page, ce qui **réduit la taille de vos bundles et de vos pages jusqu'à 50 %**.
+Intlayer n'embarque que les dictionnaires utilisés par chaque page, pas des fichiers de locale entiers. La librairie native `svelte-intlayer` pèse **3,8 Kio** gzippés, contre 16,6 Kio pour `svelte-i18n`. Sur la même application de 10 pages en 10 langues, une page télécharge **42,7 Ko** de JavaScript au lieu de 55,9 Ko en chargement dynamique scopé, et 62,2 Ko au lieu de 106,3 Ko en chargement statique ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/benchmark/svelte.md)). Ces chiffres mesurent `svelte-intlayer` natif, pas l'adaptateur de compatibilité.
+
+![Taille de la bibliothèque mesurée sur Svelte, en gzip : 3,8 Kio pour svelte-intlayer, 16,6 Kio pour svelte-i18n, 1,8 Kio pour paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Maintenabilité">
 
-Les clés sont **typées** selon vos dictionnaires : une clé invalide échoue au build. Le contenu peut être co-localisé avec les composants qui l'utilisent.
+Les dictionnaires sont **typés** : avec `useIntlayer`, une clé ou un champ erroné est une erreur TypeScript. Les identifiants `$_` restent de simples chaînes. Le contenu peut être colocalisé avec les composants qui l'utilisent.
 
 </Accordion>
 <Accordion header="Agent IA">
@@ -109,7 +111,7 @@ La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sa
 
 - [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
 
-Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés, puis passez à l'étape 5.
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés, puis passez à l'étape 5. Dans la règle de contenu, définissez `format: "icu"` : `init` écrit actuellement `i18next`, qui affiche `{name}` comme du texte brut.
 
 </Step>
 <Step number={2} title="Installer les packages Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> Gardez `svelte-i18n` installé : il fournit les types TypeScript.
+> Gardez `svelte-i18n` installé (`devDependencies` suffit) : les imports `svelte-i18n` inchangés en tirent leurs types TypeScript.
 
 </Step>
 <Step number={3} title="Configurer Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` se résout vers le champ `title` du dictionnaire `home`. Si vous utilisez un seul fichier par locale (`src/locales/en.json`) avec des namespaces imbriqués, utilisez plutôt `source: ({ locale }) => \`./src/locales/${locale}.json\`` : chaque clé de premier niveau devient un dictionnaire.
+> `$_('home.title')` se résout vers le champ `title` du dictionnaire `home`. Si vous utilisez un seul fichier par locale (`src/locales/en.json`) avec des namespaces imbriqués, utilisez plutôt `content: ({ locale }) => \`./src/locales/${locale}.json\`` : chaque clé de premier niveau devient un dictionnaire.
 
 </Step>
 <Step number={4} title="Ajouter le plugin Vite">

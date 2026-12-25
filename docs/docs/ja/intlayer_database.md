@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database：AI が翻訳する多言語テーブル"
 description: "Zod で宣言した型付きテーブルに商品、記事、ユーザー投稿を保存できます。Auto Fill が多言語フィールドを翻訳し、ユーザーはブラウザや React Native アプリから自分のレコードを編集できます。"
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database は、商品や記事、レストランのページといったアプリのデータを型付きテーブルに保存します。多言語フィールドは [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md) が翻訳します。`intlayer.config.ts` に Zod でテーブルを宣言し、`@intlayer/db` クライアントで読み書きします。[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) からも編集できます。
 
-> Intlayer Database はプレビュー版です。`@intlayer/db` はまだ npm で公開されておらず、API は変更される可能性があります。
+> Intlayer Database はプレビュー版です。`@intlayer/db` は 10.0.0 の canary 版のみ公開されており、API は今後変わる可能性があります。
 
 ## 目次
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Intlayer Database を使う理由
 
@@ -55,7 +57,7 @@ Intlayer Database を使えば、両方を同じプロジェクトで管理し�
 - 商品ページでは、販売者がフランス語で書いた説明を顧客が英語、スペイン語、ドイツ語で読めます。
 - Reddit のようなフォーラムでは、投稿とコメントが閲覧者の言語で表示されます。
 - 記事やランディングページは、編集者が 1 つの言語で執筆して全ロケールで公開できます。
-- 店舗情報やプロフィール、賃貸物件、求人などをユーザーがウェブサイトや React Native アプリから登録できます（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照）。
+- 店舗情報やプロフィール、賃貸物件、求人などをユーザーがウェブサイトや React Native アプリから登録できます（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照）。
 
 </Accordion>
 </AccordionGroup>
@@ -190,7 +192,7 @@ export const db = createDB();
 - テーブル名は `schemas` のキーです。先頭は英字で、その後に英数字または `_` を最大 63 文字続けられます。
 - テーブルスキーマのルートは `z.object` です。フィールド名の先頭に `_` は使えず、`.` と `$` も含められません。
 - 対応する型は `string`、`number`、`boolean`、`date`、`enum`、`literal`、`array`、ネストした `object`、`optional`、`nullable`、`default`、および `id()` と `translatable()` です。
-- `refine` と `transform` はクライアントだけで検証され、バックエンドでは検証されません。
+- バックエンドは `refine` と `transform` を検証しません。検証するのは `createDB({ schemas })` で作成したサーバークライアントだけです。
 - スキーマやフィールドに `.describe('…')` を追加すると、翻訳する AI に文脈を伝えられます。
 
 `database.tables` ではテーブルごとに次のオプションを指定できます。
@@ -199,10 +201,10 @@ export const db = createDB();
 | ------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `indexes`    | なし    | `['price']` または `{ fields: ['slug'], unique: true }` を指定します。翻訳可能なフィールドの一意性はロケールごとに保証されます。                                                             |
 | `autoFill`   | `false` | 書き込みのたびに多言語フィールドを翻訳します。`{ locales, mode, overwriteManual }` を指定でき、`mode` は `'complete'` または `'review'` です。                                               |
-| `publicRead` | `false` | `true` にするとブラウザからテーブルを読み取れます。`{ where, fields }` で公開するレコードとフィールドを制限します。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。 |
-| `owner`      | なし    | ユーザーが自分のレコードをブラウザで編集できます。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。                                                                  |
+| `publicRead` | `false` | `true` にするとブラウザからテーブルを読み取れます。`{ where, fields }` で公開するレコードとフィールドを制限します。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。 |
+| `owner`      | なし    | ユーザーが自分のレコードをブラウザで編集できます。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。                                                                  |
 | `relations`  | なし    | `include` で読み込める名前付きのリレーションです。「[リレーション](#リレーション)」を参照してください。                                                                                      |
-| `variants`   | `false` | レコードのバリアントを有効にします。「[レコードのバリアント](#レコードのバリアント)」を参照してください。                                                                                    |
+| `variants`   | `false` | レコードのバリアントを有効にします。「[レコードのバリアント](#レコードのバリアント)」を参照してください。                                                                                    |
 
 ## レコードの読み取り
 
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` の API はどの環境でも同じですが、実行できる操作は環境によって異なります。
 
-|                                 | サーバー（Node、Bun、エッジ、サーバーコンポーネント） | ブラウザと React Native                                             |
-| ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- |
-| 読み取り                        | 全テーブル                                            | `publicRead` を設定したテーブルとログイン中のユーザー自身のレコード |
-| 書き込み                        | 全テーブル                                            | `owner` を設定したテーブルでログイン中のユーザーが所有するレコード  |
-| バリアント、`query`、`mutation` | 利用可                                                | 利用不可。`SERVER_ONLY` エラーになります                            |
+|                      | サーバー（Node、Bun、エッジ、サーバーコンポーネント） | ブラウザと React Native                                             |
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- |
+| 読み取り             | 全テーブル                                            | `publicRead` を設定したテーブルとログイン中のユーザー自身のレコード |
+| 書き込み             | 全テーブル                                            | `owner` を設定したテーブルでログイン中のユーザーが所有するレコード  |
+| バリアントのメソッド | 利用可                                                | 利用不可。`SERVER_ONLY` エラーになります                            |
+| `functions.<name>()` | ハンドラーを実行                                      | エンドポイントを呼び出す                                            |
 
 ブラウザからのそれ以外の書き込みは、リクエストを送る前に `SERVER_ONLY` で失敗します。サーバーサイドレンダリングでは、ローダー、サーバーコンポーネント、API ルートのいずれかで非公開テーブルを読み、データを props として渡します。
 
@@ -304,9 +307,9 @@ await db.batch([
 
 | オプション                 | 動作                                                                                                                  |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `variant`                  | 読み取り時の既定のバリアント（「[レコードのバリアント](#レコードのバリアント)」を参照）                               |
-| `schemas`                  | Zod スキーマ。書き込み時にまずローカルで `refine` と `transform` も含めて検証                                         |
-| `auth`                     | `createEndUserAuth()` から取得したログイン中のユーザー（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照） |
+| `variant`                  | 読み取り時の既定のバリアント（「[レコードのバリアント](#レコードのバリアント)」を参照）                               |
+| `schemas`                  | zod スキーマ。サーバーからの書き込みは、`refine` と `transform` を含めてまずローカルで検証されます                    |
+| `auth`                     | `createEndUserAuth()` から取得したログイン中のユーザー（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照） |
 | `backendURL`               | バックエンドの URL。既定値は `studio.backendURL`                                                                      |
 | `clientId`、`clientSecret` | アクセスキー。既定では `auth.clientId` と `INTLAYER_CLIENT_SECRET` を使用                                             |
 
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - 他のユーザーのレコードに対する操作はすべて `RECORD_NOT_FOUND` を返します。
 - `writableFields` にないフィールドに書き込むと `PERMISSION_DENIED` で失敗します。
 - 公開データの読み取りでは、`where` と `orderBy` には公開フィールドだけを使えます。
-- 認証プロバイダーが停止しても、発行済みのトークンは期限まで有効です。
+- 認証プロバイダーが停止していても、発行済みのトークンは有効期限まで(最長 24 時間)使えます。
 
 ## 多言語フィールドと Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - バリアントには上書きしたフィールドだけを保存し、残りは元のレコードから取得します。
 - 指定したバリアントがない場合は元のレコードを返します。
-- `variant` にはオブジェクト（`{ tenant: 'school1' }`）や優先順位を示す配列（`['black_friday', 'short_title']`）も渡せます。
+- `variant` にはオブジェクト（`{ tenant: 'school1' }`）や優先順位を示す配列（`['black_friday', 'short_title']`）も渡せます。オブジェクト形式のバリアントを書き込むには、`variants: { objects: true }` を設定します。
 - `createDB({ variant: { blogPost: 'short_title' } })` で読み取り時の既定のバリアントを指定できます。
 
 テスト終了時には `promoteVariant(postId, 'short_title')` で勝ったバリアントを採用するか、`deleteVariant` で削除します。
 
 ## query 関数と mutation 関数
 
-`query` と `mutation` はサーバーの処理をまとめ、引数を Zod で検証します。
+`query` と `mutation` はサーバーの処理をまとめ、引数を Zod で検証します。1 つのモジュールで宣言し、そのモジュールを設定に指定します。
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- ハンドラーは `{ db, locale, request }` を受け取ります。独自のセッションを検証するには、呼び出しオプションに `request` を渡します。
-- `query` のハンドラーは読み取り専用のクライアントを受け取ります。
-- アトミックな書き込みには `db.batch` を使います。
-- これらのファイルはサーバーコードからのみインポートしてください。ブラウザでは `query` または `mutation` を定義したファイルを読み込んだ時点で `SERVER_ONLY` エラーが発生し、誤ってハンドラーをクライアントに配信するのを防ぎます。
+サーバーコンポーネント、API ルート、クライアントコンポーネント、React Native のどこからでも同じように呼び出せます。
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- サーバーではハンドラーが同じプロセス内で実行されます。ブラウザと React Native では、呼び出しはアプリへの `POST` になります。ハンドラーやその zod スキーマ、インポートがクライアントバンドルに含まれることはありません。
+- `intlayer build` がモジュールから `functions` の型を生成します。
+- ハンドラーは `{ db, locale, request }` を受け取ります。サーバーでは、呼び出しオプションに `request` を渡して独自のセッションを確認します。
+- `query` のハンドラーは読み取り専用のクライアントを受け取ります。アトミックな書き込みには `db.batch` を使います。
+
+ブラウザからの呼び出しは 1 つのエンドポイントで受けます。
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- これらの関数は誰でも呼び出せるため、ハンドラー内でセッションを確認してください。
+- React Native にはページのオリジンがありません。エンドポイントを一度設定します。`configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`
+- サーバーでは、呼び出しはハンドラーの値をそのまま返します。ブラウザからは JSON を経由するため、`Date` は文字列で届きます。
+- クライアントコードから `src/db/functions.ts` 自体をインポートすると `SERVER_ONLY` で失敗するため、ハンドラーが気付かないうちにクライアントへ配信されることはありません。
 
 ## スキーマの変更とマイグレーション
 
@@ -604,7 +639,7 @@ Auto Fill はプランの AI クレジットを使用します。AI に送られ
 </Question>
 <Question title="Intlayer がユーザーのログインを処理しますか？">
 
-いいえ。認証プロバイダーがログインを処理し、Intlayer は発行されたトークンを検証します。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。
+いいえ。認証プロバイダーがログインを処理し、Intlayer は発行されたトークンを検証します。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。
 
 </Question>
 <Question title="複数人で同じレコードを編集できますか？">
@@ -614,7 +649,7 @@ Auto Fill はプランの AI クレジットを使用します。AI に送られ
 </Question>
 <Question title="公開前にユーザーの投稿を確認するには？">
 
-[レストランの例](#ユーザー所有のレコード)のように `status` を `writableFields` から除外し、その値で `publicRead` を絞り込みます。サーバーが `status: 'published'` を設定するまで新しいレコードは訪問者に表示されません。
+[レストランの例](#ユーザー所有のレコード)のように `status` を `writableFields` から除外し、その値で `publicRead` を絞り込みます。サーバーが `status: 'published'` を設定するまで新しいレコードは訪問者に表示されません。
 
 </Question>
 <Question title="関連テーブルのフィールドで絞り込めますか？">

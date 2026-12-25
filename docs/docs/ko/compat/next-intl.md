@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: next-intl 호환 어댑터"
 description: "next-intl 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/next-intl를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## 내부적으로 어떻게 작동하는지
 
-bundler wrapper는 번역을 교체하지만 **`next-intl/navigation` 기능은 그대로 유지합니다** (예: `Link`, `redirect`, `usePathname`).
+bundler wrapper는 `next-intl`, `/server`, `/routing`, `/navigation`, `/middleware`를 `@intlayer/next-intl`로 별칭 지정하므로 `Link`, `redirect`, `usePathname`도 어댑터에서 제공됩니다.
 
 내부적으로:
 

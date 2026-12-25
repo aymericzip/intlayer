@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags: Studio에서 rebuild 없이 전환하는 타입이 있는 flag"
 description: "intlayer.config.ts에서 boolean과 타입이 있는 string feature flags를 선언하고, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 useFlag로 읽고, Intlayer Studio에서 rebuild 없이 전환하세요."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags를 사용하면 코드를 변경하지 않고 기능을 켜고 끄거나 variant를 선택할 수 있습니다. 각 flag를 `intlayer.config.ts`에 선언하고, `useFlag`로 읽고, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 전환합니다. 실행 중인 앱은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 몇 초 안에 새 값을 받습니다.
+코드를 변경하지 않고 기능을 켜고 끄거나 variant를 선택하세요. flag를 `intlayer.config.ts`에 선언하고, `useFlag`로 읽고, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 전환합니다. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)가 몇 초 안에 새 값을 실행 중인 앱에 보냅니다.
 
 > Feature flags는 프리뷰 단계입니다. API가 아직 변경될 수 있습니다.
 
@@ -336,7 +336,7 @@ Studio에서 flag를 전환하세요. 페이지가 새로고침 없이 업데이
 
 ## flag 선언하기
 
-`flags`의 각 키가 하나의 flag입니다. 키에는 문자, 숫자, `.`, `_`, `-`를 사용할 수 있으며 최대 100자입니다.
+`flags`의 각 키가 하나의 flag입니다. 키는 문자나 숫자로 시작하며, 이후에는 문자, 숫자, `.`, `_`, `-`를 사용할 수 있고 최대 100자입니다.
 
 | 필드          | 타입                    | 설명                                                                                   |
 | ------------- | ----------------------- | -------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Studio에서 flag를 전환하세요. 페이지가 새로고침 없이 업데이
 | `default`     | `boolean \| string`     | 누군가 변경하기 전까지 사용되는 값. 기본값은 `false` 또는 `values`의 첫 번째 값입니다. |
 | `description` | `string`                | Studio에 표시됩니다.                                                                   |
 
-string flag는 선언한 값만 받습니다. 자유 텍스트는 지원되지 않으므로, 코드가 처리하는 모든 값을 미리 알 수 있습니다.
+string flag는 선언한 값만 받으므로(자유 텍스트 불가), 코드는 모든 값을 미리 알 수 있습니다.
 
 ## flag 읽기
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // 방문자 그룹의 변형
 
 서버는 아직 방문자를 모릅니다. id가 없는 방문자가 받는 값을 렌더링하고 브라우저는 같은 출력으로 hydration합니다. 방문자의 값은 hydration 직후에 적용됩니다. 싱글 페이지 앱은 첫 렌더링부터 이 값을 표시합니다.
 
-서버에서 방문자의 값을 렌더링하려면 요청의 방문자가 누구인지 Intlayer에 알려 주세요.
+서버에서 `getFlag`로 방문자의 값을 얻으려면 요청을 보낸 사람이 누구인지 Intlayer에 알려 주세요. `useFlag`는 hydration 전까지 여전히 id 없는 값을 렌더링합니다.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -552,6 +552,8 @@ Studio의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열�
 
 프로젝트 관리자와 멤버는 flag를 전환할 수 있습니다. 리뷰어는 볼 수만 있습니다.
 
+<StudioView page="flags" />
+
 ## FAQ
 
 <FAQ>
@@ -578,7 +580,7 @@ Studio의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열�
 </Question>
 <Question title="서버 사이드 렌더링에서는 어떻게 되나요?">
 
-컴포넌트는 hydration 불일치 없이 렌더링됩니다. Next.js에서는 서버가 라이브 값을 렌더링해 HTML과 함께 보냅니다. 다른 프레임워크에서는 컴포넌트가 서버와 hydration 중에는 build 시점의 값을 렌더링한 다음 라이브 값을 표시합니다. 컴포넌트 밖의 `getFlag`는 항상 라이브 값을 반환합니다.
+컴포넌트는 hydration 불일치 없이 렌더링됩니다. Next.js, TanStack Start, React Router에서는 서버가 라이브 값을 렌더링해 HTML과 함께 보냅니다. 다른 프레임워크에서는 컴포넌트가 서버와 hydration 중에는 build 시점의 값을 렌더링한 다음 라이브 값을 표시합니다. 컴포넌트 밖의 `getFlag`는 항상 라이브 값을 반환합니다.
 
 </Question>
 

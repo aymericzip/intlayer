@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Bir sitenin analitiğini kontrol etme, self-hosted Studio'ya bağlanma"
+    changes: "Bir sitenin analitiğini kontrol etme, self-hosted Studio'ya bağlanma, canlı sunucu testi"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Tarayıcı yapay zeka ajanları için WebMCP desteği eklendi"
@@ -51,6 +51,7 @@ Intlayer kullansın veya kullanmasın tüm web sitelerinde çalışır.
 - **Site haritasında arama**: sitenin site haritasında listelenen tüm sayfalarda arama yapar ve bunları mevcut sekmede açar.
 - **Tam denetim**: [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) ile aynı denetimi çalıştırır ve canlı bir puan görüntüler.
 - **Analitik kontrolü**: Intlayer ile geliştirilen bir sitede, analitik verilerinin Studio projenize ulaştığını kontrol eder.
+- **Canlı sunucu testi**: Intlayer ile geliştirilen bir sitede, canlı sunucunun gönderdiği feature flag'leri ve Studio'da yapılan her değişikliği ulaştığı anda gösterir.
 - **Yapay zeka ajanı araçları (WebMCP)**: tarayıcıda çalışan bir yapay zeka ajanının mevcut web sitesini sizin yerinize incelemesini, gezmesini ve denetlemesini sağlar.
 
 ## Kurulum
@@ -108,6 +109,10 @@ Her kontrol başarılı, uyarı veya başarısız olarak işaretlenir ve puan, s
 3. **Analitiği kontrol et** düğmesine tıklayın. Kontrol bir dakika kadar sürebilir.
 
 Intlayer, projeleriniz arasında `auth.applicationURL` değeri siteyi kapsayanı bulur, ardından sitenin hangi erişim anahtarını kullandığını görmek için bu URL'yi sunucusundan ziyaret eder. Panel, Studio'nun son sayfa görüntülemeyi ne zaman aldığını veya neyin düzeltilmesi gerektiğini gösterir. Bu ziyaret istatistiklerinize eklenmez.
+
+### Canlı sunucuyu test edin
+
+Intlayer algılandığında görünen **Canlı içerik** satırında **Canlı sunucuyu test et** düğmesine tıklayın. Oturum açmak gerekmez. Panel, sitenin [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) üzerinden aldığı feature flag'leri listeler. Studio'da bir flag'i veya içeriği değiştirin: değişiklik siteye ulaştığında adı panelde görünür. Test başarısız olursa panel, canlı sunucunun mu eksik olduğunu yoksa olay akışının mı engellendiğini (örneğin yanıtları arabelleğe alan bir proxy tarafından) belirtir.
 
 ### Self-hosted Studio'ya bağlanın
 

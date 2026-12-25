@@ -976,8 +976,8 @@ Cấu hình AI này sẽ được sử dụng toàn cầu trong môi trường I
 
 Các provider được hỗ trợ:
 
-- **OpenAI** (Mặc định)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Mặc định)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

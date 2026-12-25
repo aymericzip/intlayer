@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "react-intl (FormatJS)에서 Intlayer로 마이그레이션"
 description: "React 앱을 react-intl에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/react-intl로 useIntl, FormattedMessage, 모든 Formatted* 컴포넌트가 그대로 동작합니다."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="번들 크기">
 
-react-intl에서는 로케일의 모든 메시지가 `IntlProvider`에 전달되므로 모든 페이지가 카탈로그 전체를 들고 다닙니다. Intlayer는 각 페이지가 사용하는 사전만 전달하므로 **번들과 페이지 크기를 최대 50%까지 줄여 줍니다**.
+react-intl에서는 로케일의 모든 메시지가 `IntlProvider`에 전달되므로 모든 페이지가 카탈로그 전체를 들고 다닙니다. Intlayer는 각 페이지에 필요한 콘텐츠만 로드합니다. 10개 페이지, 10개 언어의 TanStack Start(React) 앱에서 정적 모드의 한 페이지가 내려받는 JavaScript(gzip)는 `react-intlayer`가 **135.0 KB**, `react-intl`이 196.7 KB, i18n 라이브러리가 없으면 117.3 KB입니다. 콘텐츠를 페이지와 언어별로 분할하면 차이는 127.8 KB 대 132.9 KB로 줄어듭니다([벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)). 이 수치는 네이티브 `react-intlayer` API(7단계) 기준입니다. `@intlayer/react-intl` 어댑터는 측정되지 않았고, 다른 라이브러리용으로 측정된 어댑터(`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`)는 이 수치에 미치지 못합니다.
+
+![TanStack Start용 i18n 구성 13가지(static 및 scoped dynamic)의 페이지당 JavaScript 다운로드 크기: lingo.dev 120.8 KB부터 @intlayer/use-intl 199.3 KB까지, i18n이 없으면 117.3 KB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="유지보수성">
 
-메시지 id는 사전에 대해 **타입이 지정**되어 있어 잘못된 id는 빌드 시 실패합니다. 콘텐츠는 이를 사용하는 컴포넌트 옆에 둘 수 있습니다.
+`@intlayer/react-intl`에서 import하면(6단계) 메시지 id가 사전에 대해 **타입이 지정**되어, 잘못된 id는 타입 검사에서 실패합니다. 콘텐츠는 이를 사용하는 컴포넌트 옆에 둘 수 있습니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> `react-intl`은 설치된 상태로 두세요. TypeScript 타입을 제공합니다.
+> `react-intl`은 설치된 상태로 두세요. 어댑터가 이를 peer dependency로 선언하고 타입을 사용합니다(`devDependencies`면 충분합니다).
 
 </Step>
 <Step number={3} title="Intlayer 설정">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> 다른 번들러를 사용하나요? import를 `@intlayer/react-intl`로 변경하고(6단계 참고) 사용하는 번들러용 Intlayer 플러그인을 쓰세요. 예를 들어 Next.js라면 `next-intlayer`의 `withIntlayer`입니다.
+> 다른 번들러를 사용하나요? import를 `@intlayer/react-intl`로 변경하고(6단계 참고) 사용하는 번들러용 Intlayer 플러그인을 쓰세요. 예를 들어 Next.js라면 `next-intlayer/server`의 `withIntlayer`입니다.
 
 </Step>
 <Step number={5} title="IntlProvider에 메시지 전달 중단">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-컴포넌트는 타입이 지정된 id와 함께 변경 없이 계속 동작합니다.
+컴포넌트는 변경 없이 계속 동작합니다(타입이 지정된 id는 6단계 참고).
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="명시적인 import 이름 변경 (선택)" isOptional={true}>
 
-alias는 이미 Vite 플러그인이 처리합니다. 의존성을 명시적으로 드러내려면:
+alias는 이미 Vite 플러그인이 처리합니다. 의존성을 명시적으로 드러내고 메시지 id를 사전에 대해 타입 지정하려면 import를 변경하세요:
 
 | 이전                                            | 이후                                                      |
 | ----------------------------------------------- | --------------------------------------------------------- |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "next-i18next에서 Intlayer로 마이그레이션"
 description: "Next.js 앱을 next-i18next에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/next-i18next 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -36,19 +36,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="번들 크기">
 
-거대한 JSON 파일을 페이지에 불러오는 대신, 필요한 콘텐츠만 불러옵니다. Intlayer는 **번들 및 페이지 크기를 최대 50%까지 줄이도록** 도와줍니다.
+JSON 파일 전체가 아니라 각 페이지에 필요한 콘텐츠만 로드합니다. 정적 Next.js 빌드에서 `next-intlayer` 라이브러리는 gzip 기준 **5.2 KiB**이고 `next-i18next`은 21.3 KiB입니다([벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)).
+
+![정적 Next.js 빌드의 gzip 라이브러리 크기: next-intlayer 5.2 KiB, lingui 12.2, next-intl 13.2, next-i18next 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="유지보수성">
 
-애플리케이션 콘텐츠의 스코프를 나누면 대규모 애플리케이션의 **유지보수가 쉬워집니다**. 전체 콘텐츠 코드베이스를 검토할 필요 없이 기능 디렉토리를 복제하거나 삭제할 수 있습니다. 게다가 Intlayer는 콘텐츠의 정확성을 보장하기 위해 **강력한 타입이 적용**되어 있습니다.
+콘텐츠를 스코프로 나누면 대규모 앱의 **유지 관리가 쉬워집니다**. 전체 콘텐츠 codebase를 검토하지 않고 기능 폴더를 복제하거나 삭제할 수 있습니다. 또한 Intlayer는 **완전한 타입**을 지원해 콘텐츠의 정확성을 유지합니다.
 
-Intlayer는 i18n 생태계에서 **가장 활발하게 개발되는** 솔루션이기도 합니다. 문제가 신속히 해결되고 새로운 프레임워크 어댑터가 주기적으로 추가되며, 실제 운영 환경의 피드백을 기반으로 핵심 API가 지속적으로 개선됩니다.
+Intlayer는 i18n 생태계에서 **가장 활발하게 개발**되고 있습니다. 빠른 수정, 정기적으로 추가되는 프레임워크 어댑터, 프로덕션 피드백으로 다듬는 core API를 제공합니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
 
-콘텐츠의 위치를 통일(Colocation)하면 대규모 언어 모델(LLM)에 필요한 **컨텍스트가 줄어듭니다**. Intlayer에는 누락된 번역을 테스트하기 위한 **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)** 및 **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)** 등 일련의 도구가 있어 AI 에이전트를 위한 개발자 경험(DX)이 훨씬 매끄러워집니다.
+콘텐츠를 가까이 두면 LLM에 필요한 **컨텍스트가 줄어듭니다**. 누락된 번역을 검사하는 **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)**, **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)**도 AI 에이전트를 사용하는 개발 경험을 개선합니다.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)
@@ -69,7 +71,7 @@ AI 제공 업체의 비용만으로 원하는 LLM을 사용하여 CI/CD 파이�
 </Accordion>
 <Accordion header="비개발자와의 스케일업">
 
-Intlayer는 단순한 i18n 솔루션을 넘어, 자체 호스팅이 가능한 **[시각적 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 제공합니다. 이를 통해 번역가, 카피라이터 및 기타 팀 구성원과 원활하게 협업할 수 있습니다. 콘텐츠는 로컬 및/또는 원격으로 저장될 수 있습니다.
+**셀프 호스팅 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**로 번역가, 카피라이터, 팀원이 다국어 콘텐츠를 **실시간**으로 관리할 수 있습니다. 콘텐츠는 로컬, 원격 또는 둘 다에 저장할 수 있습니다.
 
 - [시각적 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -159,7 +161,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> 마이그레이션 도중 별칭 설정이 완료될 때까지 `next-i18next`, `react-i18next`, `i18next`를 계속 설치해 둘 수 있습니다.
+> `next-i18next`, `react-i18next`, `i18next`는 설치된 상태로 두세요. 어댑터가 이를 peer dependency로 선언하고 타입을 사용합니다(`devDependencies`면 충분합니다).
 
 </Step>
 <Step number={3} title="Intlayer 설정">
@@ -201,20 +203,17 @@ export default config;
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// next-i18next.config.js에서 가져오던 i18n 설정을 제거할 수 있습니다.
-// import { i18n } from './next-i18next.config';
+// Pages Router: 로케일 라우팅을 담당하는 내장 i18n 블록은 유지하세요
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // Intlayer가 백그라운드에서 Next.js i18n 라우팅을 담당하므로
-  // 여기서 더 이상 i18n 객체를 전달할 필요가 없습니다.
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **`next-i18next.config.js` 파일은 더 이상 필요하지 않습니다.** Intlayer는 모든 사전을 **빌드 시간**에 컴파일하고, 로케일 감지, 라우팅 및 사전 불러오기를 매끄럽게 처리합니다.
+> **`next.config.ts`가 `i18n` 블록을 가져오는 동안에는 `next-i18next.config.js`를 유지하세요.** Pages Router는 이 블록으로 로케일을 라우팅하고, 플러그인은 이 파일에서 `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, `interpolation.escapeValue`를 읽습니다. 사전 불러오기에는 설정이 필요 없습니다. Intlayer는 모든 사전을 **빌드 시간**에 컴파일합니다.
 >
 > `next-intlayer/server`의 순수한 `withIntlayer`를 사용하고 싶나요? 이 경우 사전은 컴파일되지만 `next-i18next` / `react-i18next` / `i18next`에 대한 별칭은 추가**되지 않습니다**, 따라서 수동으로 `@intlayer/*`를 참조하도록 가져오기 경로를 이름을 변경해야 합니다(단계 5 참고).
 
@@ -224,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 이것으로 빠른 마이그레이션이 완료되었습니다. 이제 Next.js 앱은 `useTranslation`, `serverSideTranslations`, `appWithTranslation`에 대한 모든 호출을 그대로 유지한 채 Intlayer에서 작동합니다.
 
-> **자동화된 타입의 번역 키.** Intlayer가 사전을 컴파일하면 `useTranslation` 및 `getFixedT`는 실제 콘텐츠에 대해 타입 검사를 수행합니다. 키는 IDE에서 자동 완성되며 유효하지 않은 경로는 빌드 시에 TypeScript 오류로 나타납니다. 추가 설정이 필요 없습니다.
+> **번역 키 타입이 자동으로 지정됩니다.** 딕셔너리가 컴파일되면 `useTranslation`와 `getFixedT`는 콘텐츠를 기준으로 타입이 지정됩니다. IDE가 키를 자동 완성하고, 잘못된 경로는 빌드 시 TypeScript 오류가 됩니다. 설정은 필요 없습니다.
 >
 > ```tsx
 > // Pages Router, 'about'은 등록된 사전 네임스페이스입니다.
@@ -295,8 +294,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 기본값
-    // model: "gpt-5.6-terra",   // 기본값
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -321,13 +320,13 @@ export default config;
 
 호환성 어댑터가 제자리에 배치되면 기존에 사용하던 표준 `next-i18next` 상용구를 삭제할 수 있습니다:
 
-| 파일 / 패턴                              | 더 이상 필요 없는 이유                                                                                                      |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                 | Intlayer는 `intlayer.config.ts`에 기반하여 라우팅, 사전 불러오기, 기본 로케일을 내부적으로 처리합니다.                      |
-| `package.json` 안의 `next-i18next`       | 완전히 `@intlayer/next-i18next`와 별칭으로 교체되었습니다.                                                                  |
-| JSON 언어 번들 (`public/locales/*.json`) | JSON 번들은 콘텐츠 규칙이 읽는 동안에만 필요합니다. `.content.ts` 파일로 마이그레이션한 뒤에는 JSON 폴더를 삭제해도 됩니다. |
+| 파일 / 패턴                              | 더 이상 필요 없는 이유                                                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                 | 사전 불러오기는 `intlayer.config.ts`로 옮겨집니다. `i18n` 라우팅 블록이나 `fallbackNS` 같은 런타임 옵션을 위해 파일은 유지하세요. |
+| `package.json` 안의 `next-i18next`       | `devDependencies`로 옮기세요. 번들에서는 `@intlayer/next-i18next`가 대신하지만, 여전히 peer dependency로 선언합니다.              |
+| JSON 언어 번들 (`public/locales/*.json`) | JSON 번들은 콘텐츠 규칙이 읽는 동안에만 필요합니다. `.content.ts` 파일로 마이그레이션한 뒤에는 JSON 폴더를 삭제해도 됩니다.       |
 
-한 단계 더 나아갈 준비가 되면 Intlayer는 **코드베이스 내의 모든 `.content.ts` 및 `.content.json` 파일을 자동으로 감지합니다**(기본적으로 `./src` 내의 어느 곳에서든). `MyComponent.tsx` 파일 바로 옆에 `my-component.content.ts` 파일을 추가하기만 하면 Intlayer는 별도 설정 없이 컴파일 타임에 이를 감지합니다. 가져오기, 등록, 중앙 인덱스 파일이 필요 없습니다. 페이지와 컴포넌트에서 번역의 위치 통일이 매우 매끄러워집니다.
+또한 Intlayer는 codebase의 **모든 `.content.ts` 및 `.content.json` 파일을 찾습니다**(`node_modules`와 빌드 출력을 제외한 프로젝트의 어디든). `my-component.content.ts`를 `MyComponent.tsx` 옆에 두면 빌드 시 인식됩니다. 구성, 가져오기, 등록, 중앙 인덱스가 필요 없습니다.
 
 ## TypeScript 설정
 

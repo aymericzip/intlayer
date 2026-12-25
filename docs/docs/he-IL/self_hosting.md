@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "אירוח עצמי של Intlayer באמצעות Docker"
 description: "הריצו את Intlayer על התשתית שלכם כאפליקציית שולחן עבודה (desktop), כקונטיינר Docker הכל-באחד או כ-Docker Compose stack, ללא צורך בחשבון ענן."
@@ -47,7 +47,9 @@ Intlayer יכול לפעול על התשתית שלכם, ללא צורך בחש�
 
 ## התקנה
 
-כלי ההתקנה שואל באיזו תצורה אתם מעוניינים, בודק את דרישות הקדם (ומציע להתקין את Docker במידת הצורך), כותב את קובץ הסביבה כאשר הסודות (secrets) כבר נוצרו, ומושך את התמונות. הוא לעולם אינו מפעיל דבר בעצמו: מצבי ה-Docker דורשים קודם כל שרת דוא"ל (mailer), ולכן הוא מסיים בהדפסת הפקודה שעליכם להריץ. הרצה חוזרת של הכלי בטוחה לחלוטין: קובץ סביבה קיים לעולם אינו נדרס, מה שהופך אותו גם לנתיב השדרוג.
+כלי ההתקנה שואל באיזו תצורה אתם מעוניינים, בודק את דרישות הקדם (ומציע להתקין את Docker במידת הצורך), כותב את קובץ הסביבה כאשר הסודות (secrets) כבר נוצרו, ומושך את התמונות.
+
+הוא לעולם אינו מפעיל דבר בעצמו: מצבי ה-Docker דורשים קודם כל שרת דוא"ל (mailer), ולכן הוא מסיים בהדפסת הפקודה שעליכם להריץ. הרצה חוזרת של הכלי בטוחה לחלוטין: קובץ סביבה קיים לעולם אינו נדרס, מה שהופך אותו גם לנתיב השדרוג.
 
 <Tabs group="mode">
 <Tab label="אפליקציית שולחן עבודה" value="desktop">
@@ -109,16 +111,18 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| שירות       | פורט(ים) במארח   | מטרה                                                              |
-| ----------- | ---------------- | ----------------------------------------------------------------- |
-| **app**     | `3000`           | לוח בקרה (ממשק ה-Studio)                                          |
-| **backend** | `3100`           | REST API (נקודת קצה `/health`)                                    |
-| **mongo**   | פנימי בלבד       | MongoDB 8, קבוצת שעתוק בצומת יחיד (single-node replica set) `rs0` |
-| **redis**   | פנימי בלבד       | תורי משימות (BullMQ) ושמירה במטמון (caching)                      |
-| **minio**   | `9001` (console) | אחסון אובייקטים תואם S3 עבור תמונות פרופיל וצילומי מסך            |
-| **mailpit** | `8025`           | Mail catcher לניסיון, פעיל רק עם `MAIL_CATCHER=true`              |
+| שירות       | פורט(ים) במארח   | מטרה                                                                   |
+| ----------- | ---------------- | ---------------------------------------------------------------------- |
+| **app**     | `3000`           | לוח בקרה (ממשק ה-Studio)                                               |
+| **backend** | `3100`           | REST API (נקודת קצה `/health`), מגיש גם את הקבצים שהועלו בנתיב `/s3/…` |
+| **mongo**   | פנימי בלבד       | MongoDB 8, קבוצת שעתוק בצומת יחיד (single-node replica set) `rs0`      |
+| **redis**   | פנימי בלבד       | תורי משימות (BullMQ) ושמירה במטמון (caching)                           |
+| **minio**   | `9001` (console) | אחסון אובייקטים תואם S3 עבור תמונות פרופיל, צילומי מסך ו-assets        |
+| **mailpit** | `8025`           | Mail catcher לניסיון, פעיל רק עם `MAIL_CATCHER=true`                   |
 
-סדר העלייה נאכף על ידי תלויות s6 (`mongod` ← אתחול קבוצת שעתוק, `minio` ← יצירת bucket, לאחר מכן `backend`, ולאחר מכן `app`), ושירותים מופעלים מחדש בעת קריסה, כך שהאתחול הראשון מתאושש בעצמו. הדפדפן אף פעם לא ניגש ישירות ל-MinIO: אווטארים, צילומי מסך ונכסים נטענים דרך ה-API (`BACKEND_URL/s3/…`).
+סדר העלייה נאכף על ידי תלויות s6 (`mongod` ← אתחול קבוצת שעתוק, `minio` ← יצירת bucket, לאחר מכן `backend`, ולאחר מכן `app`), ושירותים מופעלים מחדש בעת קריסה, כך שהאתחול הראשון מתאושש בעצמו.
+
+הדפדפן אף פעם לא ניגש ישירות ל-MinIO: אווטארים, צילומי מסך ונכסים נטענים דרך ה-API (`BACKEND_URL/s3/…`).
 
 ### דרישות קדם
 
@@ -220,7 +224,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-כדי לשדרג, הריצו שוב את כלי ההתקנה (הוא מושך את התמונה העדכנית ביותר ושומר על `intlayer.env`), לאחר מכן בצעו `docker rm -f intlayer` והריצו שוב את פקודת ההפעלה. כדי להשתמש ב-MongoDB מנוהל במקום המובנה, הגדירו את `MONGODB_URI` ב-`intlayer.env`.
+כדי לשדרג, הריצו שוב את כלי ההתקנה (הוא מושך את התמונה העדכנית ביותר ושומר על `intlayer.env`), לאחר מכן בצעו `docker rm -f intlayer` והריצו שוב את פקודת ההפעלה.
+
+כדי להשתמש ב-MongoDB מנוהל במקום המובנה, הגדירו את `MONGODB_URI` ב-`intlayer.env`.
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -229,7 +235,7 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -246,10 +252,12 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
 | `backend`    | `intlayer/cms-backend`  | API בפורט `:3100` עם Chromium. ממתין ל-Mongo, Redis ו-MinIO bucket           |
 | `mongo`      | `mongo:8`               | קבוצת שעתוק בצומת יחיד `rs0`, מאותחלת על ידי בדיקת התקינות (healthcheck) שלה |
 | `redis`      | `redis:8-alpine`        | תורים ושמירה במטמון, שמירת נתונים מבוססת append-only                         |
-| `minio`      | `quay.io/minio/minio`   | אחסון S3 בפורט `:9000`, לוח ניהול בפורט `:9001`                              |
+| `minio`      | `quay.io/minio/minio`   | אחסון S3 פנימי (ה-backend מגיש את הקבצים); לוח ניהול בפורט `:9001`           |
 | `minio-init` | `quay.io/minio/mc`      | פעולה חד-פעמית: יוצרת את ה-bucket הפרטי                                      |
 
-הנתונים נשמרים ב-volumes: `intlayer_mongo-data`, `intlayer_redis-data` ו-`intlayer_minio-data`. חיווט השירותים (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, וכתובת ה-backend הפנימית המשמשת לרינדור צד שרת) קבוע בקובץ ה-compose וקודם ל-`.env`, אשר מכיל רק סודות ואינטגרציות אופציונליות.
+הנתונים נשמרים ב-volumes: `intlayer_mongo-data`, `intlayer_redis-data` ו-`intlayer_minio-data`.
+
+קובץ ה-compose מקבע את החיווט בין השירותים (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`), והוא קודם ל-`.env`. הקובץ `.env` מכיל את הסודות, ה-URLs הציבוריים והאינטגרציות האופציונליות.
 
 ### דרישות קדם
 
@@ -321,7 +329,7 @@ cd intlayer && docker compose up -d
 
 ### מאגרי נתונים מנוהלים (Managed Datastores)
 
-מחקו את השירות שאתם מחליפים מקובץ ה-compose (ואת הרישום שלו ב-`depends_on` תחת `backend`), ולאחר מכן דרסו את המשתנה המתאים:
+מחקו את השירות שאתם מחליפים מקובץ ה-compose (ואת הרישום שלו ב-`depends_on` תחת `backend`), ולאחר מכן דרסו את המשתנה המתאים. כדי להחליף את MinIO, מחקו גם את `minio-init`, שהוא הרישום ש-`backend` תלוי בו:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -336,7 +344,9 @@ services:
 
 ### הרחבה לגובה ולרוחב (Scaling)
 
-שירותי `app` ו-`backend` הם חסרי מצב (stateless). מאחורי נתב עומסים (load balancer), הפקודה `docker compose up -d --scale backend=3` פועלת בהצלחה ברגע שמיפויי הפורטים הקבועים במארח מוסרים וה-proxy פונה לשירותים לפי שמם. משימות רקע מתואמות באמצעות Redis (BullMQ), כך שכמה עותקים (replicas) של ה-backend חולקים את התור בבטחה.
+שירותי `app` ו-`backend` הם חסרי מצב (stateless).
+
+מאחורי נתב עומסים (load balancer), הפקודה `docker compose up -d --scale backend=3` פועלת בהצלחה ברגע שמיפויי הפורטים הקבועים במארח מוסרים וה-proxy פונה לשירותים לפי שמם. משימות רקע מתואמות באמצעות Redis (BullMQ), כך שכמה עותקים (replicas) של ה-backend חולקים את התור בבטחה.
 
 ### בנייה מקוד המקור (Building from source)
 
@@ -347,7 +357,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-ללא עותק מקומי של הקוד, כוונו את הקשר הבנייה (build context) ישירות למאגר עצמו על ידי הגדרת `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` בקובץ `.env`. ארגומנטי הבנייה מסוג `VITE_*` של לוח הבקרה עוקבים אחר `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` מאותו קובץ, וכך מיושם [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29).
+ללא עותק מקומי של הקוד, כוונו את הקשר הבנייה (build context) ישירות למאגר עצמו על ידי הגדרת `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` בקובץ `.env`.
+
+ארגומנטי הבנייה מסוג `VITE_*` של לוח הבקרה עוקבים אחר `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` מאותו קובץ, וכך מיושם [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29).
 
 ### גיבוי ושדרוג
 
@@ -366,7 +378,9 @@ docker compose pull && docker compose up -d
 
 ### הגדרות כלי ההתקנה (Installer settings)
 
-ללא הארגומנט `--mode` (או `INTLAYER_MODE`), כלי ההתקנה מציג תפריט: `desktop`, `docker` (הכל-באחד) או `compose`. הוא גם קורא מספר משתני סביבה. מכיוון שהוא מועבר בצינור (pipe) למעטפת, העבירו אותם למעטפת ולא ל-`curl`:
+ללא הארגומנט `--mode` (או `INTLAYER_MODE`), כלי ההתקנה מציג תפריט: `desktop`, `docker` (הכל-באחד) או `compose`.
+
+הוא גם קורא מספר משתני סביבה. מכיוון שהוא מועבר בצינור (pipe) למעטפת, העבירו אותם למעטפת ולא ל-`curl`:
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -420,7 +434,9 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### משתנים קבועים לפי הפריסה
 
-אלה נקבעים על ידי התמונה (במצב הכל-באחד) או על ידי קובץ ה-compose, ודורשים דריסה רק עבור טופולוגיה שאינה סטנדרטית. המשתנים `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` הם יוצאי דופן: כאשר הם מוגדרים בקובץ הסביבה, הם קודמים בשני המצבים (ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29)).
+אלה נקבעים על ידי התמונה (במצב הכל-באחד) או על ידי קובץ ה-compose, ודורשים דריסה רק עבור טופולוגיה שאינה סטנדרטית.
+
+המשתנים `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` הם יוצאי דופן: כאשר הם מוגדרים בקובץ הסביבה, הם קודמים בשני המצבים (ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29)).
 
 | משתנה              | הכל-באחד                                            | Docker Compose            | תיאור                                                                     |
 | ------------------ | --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------- |
@@ -435,11 +451,15 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | שם ה-Bucket                                                               |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | מפתח גישה של MinIO                                                        |
 
-שירות `app` ב-Compose חולק את הרשת של שירות `backend` (`network_mode: service:backend`): רינדור צד השרת פונה ל-API ב-`localhost:3100`, בדיוק כמו הדפדפן. לכן הפורט של לוח הבקרה מתפרסם על ידי `backend`, ויש ליצור מחדש את `app` בכל פעם ש-`backend` נוצר מחדש (`docker compose up -d --force-recreate app`).
+שירות `app` ב-Compose חולק את הרשת של שירות `backend` (`network_mode: service:backend`): רינדור צד השרת פונה ל-API ב-`localhost:3100`, בדיוק כמו הדפדפן.
+
+לכן הפורט של לוח הבקרה מתפרסם על ידי `backend`, ויש ליצור מחדש את `app` בכל פעם ש-`backend` נוצר מחדש (`docker compose up -d --force-recreate app`).
 
 ### דומיין מותאם אישית (Custom domain)
 
-ה-backend קורא את כתובות ה-URL הציבוריות שלו בזמן ריצה, אך בלוח הבקרה הן **מוטמעות ומקומפלות מראש**: התמונות שפורסמו `intlayer/cms-frontend` ו-`intlayer/cms-all` פועלות אך ורק ב-`http://localhost:3000`. הגשת Intlayer בדומיין משלכם דורשת לפיכך שני דברים, שניהם מוכנים על ידי כלי ההתקנה כאשר אתם עונים על שאלת הדומיין:
+ה-backend קורא את כתובות ה-URL הציבוריות שלו בזמן ריצה, אך בלוח הבקרה הן **מוטמעות ומקומפלות מראש**: התמונות שפורסמו `intlayer/cms-frontend` ו-`intlayer/cms-all` פועלות אך ורק ב-`http://localhost:3000`.
+
+הגשת Intlayer בדומיין משלכם דורשת לפיכך שני דברים, שניהם מוכנים על ידי כלי ההתקנה כאשר אתם עונים על שאלת הדומיין:
 
 1. **שלושה משתנים בקובץ ה-env**, הנקראים על ידי ה-backend (עוגיות, קישורי דוא"ל, התקשרויות חוזרות של OAuth, כתובות URL של נכסים) ומשמשים כארגומנטי בנייה על ידי `docker-compose.build.yml`:
 
@@ -541,6 +561,8 @@ MP_UI_AUTH=admin:change-me
 ## חיבור פרויקט ה-Intlayer שלכם
 
 ברגע שהמערך פועל, כוונו את הפרויקט שלכם אל ה-backend ולוח הבקרה המאוחסנים עצמאית במקום אל `intlayer.org`.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### תצורת הפרויקט
 

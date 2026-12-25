@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: Bảng đa ngôn ngữ được dịch bằng AI"
 description: "Lưu sản phẩm, bài viết và nội dung người dùng trong các bảng có kiểu dữ liệu khai báo bằng Zod. Auto Fill dịch các trường đa ngôn ngữ. Người dùng có thể sửa bản ghi của mình trên trình duyệt hoặc ứng dụng React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database lưu dữ liệu ứng dụng (sản phẩm, bài viết, trang nhà hàng) trong các bảng có kiểu dữ liệu. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) dịch các trường đa ngôn ngữ. Bạn khai báo bảng bằng Zod trong `intlayer.config.ts`, đọc và ghi bằng client `@intlayer/db` rồi chỉnh sửa trong [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
-> Intlayer Database đang ở giai đoạn xem trước. `@intlayer/db` chưa được phát hành trên npm và API vẫn có thể thay đổi.
+> Intlayer Database đang ở giai đoạn xem trước: `@intlayer/db` mới chỉ được phát hành dưới dạng bản canary 10.0.0 và API vẫn có thể thay đổi.
 
 ## Mục lục
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Vì sao nên dùng Intlayer Database?
 
@@ -55,7 +57,7 @@ Chỉ cần ghi một bản ghi bằng một ngôn ngữ. Vài giây sau, Auto F
 - Trang sản phẩm cho phép người bán viết mô tả bằng tiếng Pháp và khách hàng đọc bằng tiếng Anh, Tây Ban Nha hoặc Đức.
 - Trên diễn đàn như Reddit, mỗi bài đăng và bình luận đều hiển thị bằng ngôn ngữ của khách truy cập.
 - Với bài viết và trang đích, biên tập viên viết bằng một ngôn ngữ rồi xuất bản cho tất cả locale.
-- Người dùng có thể tạo hồ sơ nhà hàng, tin cho thuê hoặc tuyển dụng trên website hay ứng dụng React Native của bạn (xem [Bản ghi của người dùng](#bản-ghi-của-người-dung)).
+- Người dùng có thể tạo hồ sơ nhà hàng, tin cho thuê hoặc tuyển dụng trên website hay ứng dụng React Native của bạn (xem [Bản ghi của người dùng](#ban-ghi-cua-nguoi-dung)).
 
 </Accordion>
 </AccordionGroup>
@@ -190,7 +192,7 @@ Import tệp này trên máy chủ, trình duyệt và React Native. Kiểu củ
 - Tên bảng là khóa trong `schemas`, bắt đầu bằng một chữ cái, theo sau là tối đa 63 ký tự gồm chữ cái, chữ số hoặc `_`.
 - Gốc của schema bảng là một `z.object`. Tên trường không được bắt đầu bằng `_` hay chứa `.` hoặc `$`.
 - Các kiểu được hỗ trợ gồm `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` lồng nhau, `optional`, `nullable`, `default` cùng với `id()` và `translatable()`.
-- Chỉ client kiểm tra `refine` và `transform`. Backend không kiểm tra hai hàm này.
+- Backend không kiểm tra `refine` và `transform`. Chỉ client phía server được tạo bằng `createDB({ schemas })` mới kiểm tra.
 - Thêm `.describe('…')` vào schema hoặc trường để cung cấp ngữ cảnh cho AI khi dịch.
 
 Các tùy chọn của bảng trong `database.tables` gồm có:
@@ -199,10 +201,10 @@ Các tùy chọn của bảng trong `database.tables` gồm có:
 | ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `indexes`    | Không có | `['price']` hoặc `{ fields: ['slug'], unique: true }`. Với trường có thể dịch, chỉ mục duy nhất áp dụng riêng cho từng locale.                                         |
 | `autoFill`   | `false`  | Dịch các trường đa ngôn ngữ sau mỗi lần ghi. Nhận `{ locales, mode, overwriteManual }`, trong đó `mode` là `'complete'` hoặc `'review'`.                               |
-| `publicRead` | `false`  | Đặt thành `true` để trình duyệt đọc được bảng. Dùng `{ where, fields }` để giới hạn bản ghi và trường hiển thị. Xem [Bản ghi của người dùng](#bản-ghi-của-người-dung). |
-| `owner`      | Không có | Cho phép mỗi người dùng chỉnh sửa bản ghi của mình trên trình duyệt. Xem [Bản ghi của người dùng](#bản-ghi-của-người-dung).                                            |
-| `relations`  | Không có | Các quan hệ có tên mà `include` có thể tải. Xem [Quan hệ](#quan-hệ).                                                                                                   |
-| `variants`   | `false`  | Cho phép tạo biến thể của bản ghi. Xem [Biến thể của bản ghi](#biến-thể-của-bản-ghi).                                                                                  |
+| `publicRead` | `false`  | Đặt thành `true` để trình duyệt đọc được bảng. Dùng `{ where, fields }` để giới hạn bản ghi và trường hiển thị. Xem [Bản ghi của người dùng](#ban-ghi-cua-nguoi-dung). |
+| `owner`      | Không có | Cho phép mỗi người dùng chỉnh sửa bản ghi của mình trên trình duyệt. Xem [Bản ghi của người dùng](#ban-ghi-cua-nguoi-dung).                                            |
+| `relations`  | Không có | Các quan hệ có tên mà `include` có thể tải. Xem [Quan hệ](#quan-he).                                                                                                   |
+| `variants`   | `false`  | Cho phép tạo biến thể của bản ghi. Xem [Biến thể của bản ghi](#bien-the-cua-ban-ghi).                                                                                  |
 
 ## Đọc bản ghi
 
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` có cùng API ở mọi nơi. Các thao tác được phép phụ thuộc vào môi trường chạy.
 
-|                               | Máy chủ (Node, Bun, edge, server component) | Trình duyệt và React Native                                                 |
-| ----------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| Đọc                           | Mọi bảng                                    | Bảng bật `publicRead` và bản ghi thuộc sở hữu của người dùng đang đăng nhập |
-| Ghi                           | Mọi bảng                                    | Bản ghi của người dùng đang đăng nhập trên các bảng có `owner`              |
-| Biến thể, `query`, `mutation` | Có                                          | Không, thao tác thất bại với lỗi `SERVER_ONLY`                              |
+|                      | Máy chủ (Node, Bun, edge, server component) | Trình duyệt và React Native                                                 |
+| -------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| Đọc                  | Mọi bảng                                    | Bảng bật `publicRead` và bản ghi thuộc sở hữu của người dùng đang đăng nhập |
+| Ghi                  | Mọi bảng                                    | Bản ghi của người dùng đang đăng nhập trên các bảng có `owner`              |
+| Phương thức biến thể | Có                                          | Không, thao tác thất bại với lỗi `SERVER_ONLY`                              |
+| `functions.<name>()` | Chạy handler                                | Gọi endpoint của bạn                                                        |
 
 Các thao tác ghi khác từ trình duyệt gặp lỗi `SERVER_ONLY` trước khi gửi yêu cầu. Khi render phía máy chủ, hãy đọc bảng riêng tư trong loader, server component hoặc route API rồi truyền dữ liệu qua props.
 
@@ -304,9 +307,9 @@ Các tùy chọn của `createDB` gồm có:
 
 | Tùy chọn                   | Tác dụng                                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `variant`                  | Biến thể mặc định cho mỗi lần đọc (xem [Biến thể của bản ghi](#biến-thể-của-bản-ghi))                           |
-| `schemas`                  | Schema Zod của bạn. Client kiểm tra dữ liệu ghi tại chỗ trước, bao gồm cả `refine` và `transform`               |
-| `auth`                     | Người dùng đang đăng nhập, lấy từ `createEndUserAuth()` (xem [Bản ghi của người dùng](#bản-ghi-của-người-dung)) |
+| `variant`                  | Biến thể mặc định cho mỗi lần đọc (xem [Biến thể của bản ghi](#bien-the-cua-ban-ghi))                           |
+| `schemas`                  | Schema zod của bạn: thao tác ghi từ server được xác thực cục bộ trước, gồm cả `refine` và `transform`           |
+| `auth`                     | Người dùng đang đăng nhập, lấy từ `createEndUserAuth()` (xem [Bản ghi của người dùng](#ban-ghi-cua-nguoi-dung)) |
 | `backendURL`               | URL của backend, mặc định là `studio.backendURL`                                                                |
 | `clientId`, `clientSecret` | Khóa truy cập, mặc định là `auth.clientId` và `INTLAYER_CLIENT_SECRET`                                          |
 
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Mọi thao tác trên bản ghi của người khác đều trả về `RECORD_NOT_FOUND`.
 - Ghi vào trường ngoài `writableFields` sẽ gây lỗi `PERMISSION_DENIED`.
 - Khi đọc công khai, `where` và `orderBy` chỉ được dùng các trường công khai.
-- Nếu dịch vụ xác thực gặp sự cố, các token đã cấp vẫn dùng được đến khi hết hạn.
+- Nếu nhà cung cấp xác thực gặp sự cố, các token đã cấp vẫn hoạt động cho đến khi hết hạn, tối đa 24 giờ.
 
 ## Trường đa ngôn ngữ và Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Biến thể chỉ lưu các trường mà nó ghi đè. Những trường còn lại lấy từ bản ghi gốc.
 - Nếu không có biến thể được yêu cầu, hệ thống trả về bản ghi gốc.
-- `variant` cũng nhận một đối tượng (`{ tenant: 'school1' }`) hoặc danh sách theo thứ tự ưu tiên (`['black_friday', 'short_title']`).
+- `variant` cũng nhận một đối tượng (`{ tenant: 'school1' }`) hoặc danh sách theo thứ tự ưu tiên (`['black_friday', 'short_title']`). Để ghi biến thể dạng object, hãy đặt `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` đặt biến thể mặc định cho mọi lần đọc.
 
 Khi kết thúc thử nghiệm, dùng `promoteVariant(postId, 'short_title')` để giữ biến thể thắng hoặc `deleteVariant` để xóa biến thể.
 
 ## Hàm query và mutation
 
-`query` và `mutation` đóng gói logic phía máy chủ với các đối số được Zod kiểm tra.
+`query` và `mutation` đóng gói logic phía máy chủ với các đối số được Zod kiểm tra. Khai báo chúng trong một module và chỉ định module đó trong cấu hình:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- Hàm xử lý nhận `{ db, locale, request }`. Truyền `request` trong tùy chọn khi gọi hàm để kiểm tra phiên của riêng bạn.
-- Hàm xử lý của `query` nhận một client chỉ có quyền đọc.
-- Dùng `db.batch` để ghi dữ liệu theo nguyên tắc tất cả cùng thành công hoặc cùng thất bại.
-- Chỉ import các tệp này từ mã phía máy chủ. Trong trình duyệt, tệp định nghĩa `query` hoặc `mutation` sẽ gây lỗi `SERVER_ONLY` ngay khi được tải, tránh vô tình phân phối hàm xử lý cho client.
+Gọi chúng theo cùng một cách ở mọi nơi: server component, API route, client component, React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- Trên server, handler chạy ngay trong tiến trình. Trên trình duyệt và React Native, lời gọi là một `POST` đến ứng dụng của bạn: các handler, schema zod và import của chúng không bao giờ vào bundle của client.
+- `intlayer build` tạo kiểu cho `functions` từ module của bạn.
+- Handler nhận `{ db, locale, request }`. Trên server, truyền `request` trong tùy chọn lời gọi để kiểm tra phiên của chính bạn.
+- Hàm xử lý của `query` nhận một client chỉ có quyền đọc. Dùng `db.batch` để ghi dữ liệu theo nguyên tắc tất cả cùng thành công hoặc cùng thất bại.
+
+Phục vụ các lời gọi từ trình duyệt qua một endpoint:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Ai cũng có thể gọi các hàm này: hãy kiểm tra phiên trong handler.
+- Trong React Native không có origin của trang. Đặt endpoint một lần: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- Trên server, lời gọi trả về nguyên giá trị của handler. Từ trình duyệt, giá trị đi qua JSON: một `Date` sẽ đến dưới dạng string.
+- Import chính `src/db/functions.ts` từ mã client sẽ thất bại với `SERVER_ONLY`, nhờ đó handler không bị đưa lên client mà bạn không hay biết.
 
 ## Thay đổi schema và di chuyển dữ liệu
 
@@ -604,7 +639,7 @@ Hạn mức tùy gói dịch vụ và được chia sẻ giữa mọi dự án v
 </Question>
 <Question title="Intlayer có xử lý đăng nhập cho người dùng không?">
 
-Không. Nhà cung cấp dịch vụ xác thực xử lý đăng nhập và Intlayer xác minh token do dịch vụ đó cấp. Xem [Bản ghi của người dùng](#bản-ghi-của-người-dung).
+Không. Nhà cung cấp dịch vụ xác thực xử lý đăng nhập và Intlayer xác minh token do dịch vụ đó cấp. Xem [Bản ghi của người dùng](#ban-ghi-cua-nguoi-dung).
 
 </Question>
 <Question title="Nhiều người có thể cùng chỉnh sửa một bản ghi không?">
@@ -614,7 +649,7 @@ Không thể từ trình duyệt vì mỗi bản ghi chỉ có một chủ sở 
 </Question>
 <Question title="Làm sao duyệt nội dung người dùng trước khi công khai?">
 
-Không đưa trường `status` vào `writableFields` và dùng trường này để lọc `publicRead` như trong [ví dụ nhà hàng](#bản-ghi-của-người-dung). Khách truy cập sẽ không thấy bản ghi mới cho đến khi máy chủ đặt `status: 'published'`.
+Không đưa trường `status` vào `writableFields` và dùng trường này để lọc `publicRead` như trong [ví dụ nhà hàng](#ban-ghi-cua-nguoi-dung). Khách truy cập sẽ không thấy bản ghi mới cho đến khi máy chủ đặt `status: 'published'`.
 
 </Question>
 <Question title="Có thể lọc theo trường của bảng liên quan không?">

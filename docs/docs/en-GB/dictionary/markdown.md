@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Markdown Content in Intlayer"
 description: "Declare translated Markdown in Intlayer with md() or .content.md files, and render it with your own components in any framework."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / Rich Text Content
 
-Intlayer supports rich text content defined using Markdown syntax. This allows you to easily write and maintain richly-formatted content like blogs, articles, and more.
+Intlayer supports rich text written in Markdown, for content such as blogs and articles.
 
 ## Declaring Markdown Content
 
-You can declare Markdown content using the `md` function or simply as a string (if it contains Markdown syntax).
+Declare Markdown with the `md` function, in a `.content.md` file, or as a plain string containing Markdown syntax when `contentAutoTransformation` is enabled.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ You can declare Markdown content using the `md` function or simply as a string (
     Here is a markdown content example
     ```
 
-    The `locale` front-matter field is the field that defines the content locale. It is optional. If not provided, Intlayer will use the default locale, which is also used as a fallback locale if no translation is available for a specific locale.
+    The optional `locale` front-matter field sets the locale of the content. It defaults to the default locale, which is also the fallback when a locale has no translation.
 
     Files structure example:
 
@@ -271,6 +271,7 @@ Markdown rendering supports **MDX**. Use any JSX/framework component by name dir
     Configure globally via the `intlayerMarkdown` plugin (supports MDX custom components):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -807,6 +808,8 @@ These utilities render **only raw Markdown strings** and are independent of `use
     }
     ```
 
+    > The service needs `createIntlayerMarkdownProvider()` in your `providers`. Without it, a string is returned unchanged and an AST renders as an empty string.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### `useMarkdownRenderer()` Hook
@@ -866,7 +869,7 @@ These utilities render **only raw Markdown strings** and are independent of `use
 
 ## Global Configuration with `MarkdownProvider`
 
-The `MarkdownProvider` (or its framework equivalent) configures the Markdown rendering pipeline for your entire application. This applies to both the automatic `useIntlayer` rendering and the helper utilities. Options set here are the defaults, `.use()` overrides them at the node level.
+`MarkdownProvider` (or its framework equivalent) sets the rendering defaults for the whole application, for both `useIntlayer` and the helper utilities. `.use()` overrides them per node.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -908,7 +911,7 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     );
     ```
 
-    > Importing your Markdown renderer dynamically is a great way to reduce the bundle size of your application.
+    > Import your Markdown renderer dynamically to reduce the bundle size.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -950,13 +953,13 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     );
     ```
 
-    > Importing your Markdown renderer dynamically is a great way to reduce the bundle size of your application.
+    > Import your Markdown renderer dynamically to reduce the bundle size.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -1001,7 +1004,7 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     app.mount("#app");
     ```
 
-    > Importing your Markdown renderer dynamically is a great way to reduce the bundle size of your application.
+    > Import your Markdown renderer dynamically to reduce the bundle size.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1041,7 +1044,7 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     </MarkdownProvider>
     ```
 
-    > Importing your Markdown renderer dynamically is a great way to reduce the bundle size of your application.
+    > Import your Markdown renderer dynamically to reduce the bundle size.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1080,7 +1083,7 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     );
     ```
 
-    > Importing your Markdown renderer dynamically is a great way to reduce the bundle size of your application.
+    > Import your Markdown renderer dynamically to reduce the bundle size.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1091,7 +1094,7 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1119,7 +1122,7 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
     );
     ```
 
-    > Importing your Markdown renderer dynamically is a great way to reduce the bundle size of your application.
+    > Import your Markdown renderer dynamically to reduce the bundle size.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1233,13 +1236,13 @@ The `MarkdownProvider` (or its framework equivalent) configures the Markdown ren
 
 ## Suspense
 
-The Intlayer Markdown renderer is dynamically loaded. Although optimized, the underlying parser chunk is approximately 55kb. Loading this synchronously delays the initial page rendering and degrades First Contentful Paint (FCP).
+The Markdown renderer is loaded dynamically: the parser chunk is about 55kb, and loading it synchronously would delay the first render and degrade First Contentful Paint (FCP).
 
-To prevent blocking the UI, Intlayer integrates with React's Suspense API. It fetches the parser in the background and throws a Promise during the download.
+Intlayer uses React's Suspense API: it fetches the parser in the background and throws a Promise while it downloads.
 
-Wrap any component rendering Intlayer Markdown in a `<Suspense>` boundary. This displays a localized fallback state while the chunk downloads, allowing the rest of your DOM to render immediately.
+Wrap components rendering Intlayer Markdown in a `<Suspense>` boundary. The fallback shows while the chunk downloads, and the rest of the DOM renders immediately.
 
-Warning: If you do not provide a `<Suspense>` boundary, React will suspend at the root level or block the entire component tree from rendering until the 55kb chunk is fully loaded.
+Warning: without a `<Suspense>` boundary, React suspends at the root level, blocking the whole component tree until the 55kb chunk is loaded.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1405,13 +1408,13 @@ export class MyComponent {
 
 ## Server-Side Rendering (SSR) and Hydration
 
-In comparison of other Markdown parser such as remark / rehype, the Intlayer Markdown is dependency free and run on client as server side.
+Unlike parsers such as remark / rehype, Intlayer Markdown has no dependencies, and runs on both client and server.
 
-But Intlayer optimized the parsing for Server-Side Rendering (SSR) frameworks (such as Next.js App Router, React Router, Nuxt, SvelteKit, etc.).
+It also optimises parsing for Server-Side Rendering (SSR) frameworks (Next.js App Router, React Router, Nuxt, SvelteKit, etc.).
 
-Instead of sending raw Markdown strings to the client and parsing them on the browser (which incurs a performance penalty), Intlayer allows you to pre-parse the Markdown into an Abstract Syntax Tree (AST) on the server.
+Instead of sending raw Markdown to the client and parsing it in the browser, which costs performance, pre-parse it into an Abstract Syntax Tree (AST) on the server.
 
-You can use the `parseMarkdown` function from your framework's Intlayer package on the server side to generate a serializable AST (`ParsedMarkdown` object), and pass it directly to the frontend. All Intlayer rendering utilities (like `<MarkdownRenderer>`, `useMarkdownRenderer`, etc.) automatically accept this AST object and render it seamlessly.
+`parseMarkdown`, from your framework's Intlayer package, returns a serializable AST (`ParsedMarkdown`) that you pass to the frontend. All rendering utilities (`<MarkdownRenderer>`, `useMarkdownRenderer`, etc.) accept it.
 
 ### Example in a Server/Client Architecture
 
@@ -1440,7 +1443,7 @@ You can use the `parseMarkdown` function from your framework's Intlayer package 
       const { content } = useLoaderData();
 
       // The renderer accepts either a raw string or the parsed AST
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1459,7 +1462,7 @@ You can use the `parseMarkdown` function from your framework's Intlayer package 
       // 2. Render the AST directly
       // In a Server Component, this works seamlessly and passes the AST
     // directly to the underlying client components if needed.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1593,7 +1596,7 @@ You can use the `parseMarkdown` function from your framework's Intlayer package 
   </Tab>
 </Tabs>
 
-This pattern ensures that the Markdown parsing logic is executed entirely on the server, significantly reducing the client-side execution time and improving the initial hydration speed.
+Parsing then runs entirely on the server, which reduces client-side execution time and speeds up hydration.
 
 ## Options Reference
 

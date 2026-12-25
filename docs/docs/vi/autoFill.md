@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: tự động dịch nội dung còn thiếu"
 description: "Dùng auto fill của Intlayer để tạo bản dịch còn thiếu từ locale nguồn và ghi vào đúng file nội dung."
@@ -34,21 +34,23 @@ author: aymericzip
 
 # Dịch Tệp Khai Báo Nội Dung Tự Động Điền
 
-**Các tệp khai báo nội dung tự động điền** trong CI của bạn là một cách để tăng tốc quy trình phát triển.
+Tự động điền các file khai báo nội dung trong CI để phát triển nhanh hơn.
+
+![Lệnh npx intlayer fill dịch một tiêu đề sang tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## Hiểu về hành vi
 
-Lệnh `fill` bao gồm hai chế độ:
+Lệnh `fill` có hai chế độ, đặt bằng `--mode`:
 
-- **Complete**: Tự động điền tất cả nội dung bị thiếu cho mỗi locale và chỉnh sửa tệp hiện tại hoặc tệp khác nếu được chỉ định. Nói cách khác, chế độ complete sẽ bỏ qua việc dịch nội dung hiện có nếu đã được dịch.
-- **Review**: Tự động điền **tất cả** nội dung cho mỗi locale và tạo cho một tệp cụ thể hoặc tệp khác nếu được chỉ định.
+- **Complete** (mặc định): chỉ điền nội dung còn thiếu của mỗi locale, vào file hiện tại hoặc file bạn chỉ định. Các bản dịch đã có được bỏ qua.
+- **Review**: điền **toàn bộ** nội dung của mỗi locale, vào file hiện tại hoặc file bạn chỉ định.
 
-Lệnh `fill` sẽ xử lý tất cả các tệp khai báo nội dung locale của bạn. Nói cách khác, nó sẽ không xử lý nội dung từ xa của bạn từ Studio. Studio bao gồm hệ thống quản lý bản dịch của riêng nó.
+Lệnh `fill` xử lý các file khai báo nội dung cục bộ của bạn, không xử lý nội dung từ xa của Studio, vì Studio tự quản lý bản dịch.
 Các file thông điệp được đọc qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) cũng được điền, theo định dạng riêng của chúng.
 
-Các tệp được tạo mới bao gồm một hướng dẫn `filled` như siêu dữ liệu từ điển. Hướng dẫn này sẽ được Intlayer sử dụng để biết liệu tệp đã được điền tự động hay không, và bỏ qua tệp này khỏi việc dịch lại nếu có.
+Các file được tạo cạnh một khai báo nội dung mang `filled` trong siêu dữ liệu từ điển. Intlayer không dịch lại file như vậy.
 
-Intlayer cũng sẽ xem xét hướng dẫn sau để điền tự động:
+Intlayer đọc chỉ dẫn autofill theo thứ tự này:
 
 - Từ `.content.{ts|js|json}` của bạn → hướng dẫn `fill`
 - Từ file cấu hình `intlayer.config.ts` của bạn → `fill` của content rule cho file đó
@@ -58,35 +60,39 @@ Với file khai báo nội dung theo từng locale, mỗi locale khác được 
 
 ## Hành Vi Mặc Định
 
-Theo mặc định, `fill` được đặt là `true` toàn cục, có nghĩa là Intlayer sẽ tự động điền tất cả các tệp nội dung và chỉnh sửa chính tệp đó. Hành vi này có thể được tùy chỉnh theo nhiều cách:
+Mặc định `fill` là `true`: `intlayer fill` ghi bản dịch vào chính file nội dung, trừ khi content rule của file gửi chúng đi nơi khác. Bạn có thể thay đổi:
 
 ### Tùy Chọn Cấu Hình Toàn Cục
 
 1. **`fill: true` (mặc định)** - Tự động điền tất cả các locale và chỉnh sửa tệp hiện tại
 2. **`fill: false`** - Vô hiệu hóa tự động điền cho tệp nội dung này
-3. **`fill: "path/to/file"`** - Tạo/cập nhật tệp được chỉ định mà không chỉnh sửa tệp hiện tại
-4. **`fill: { [key in Locales]?: string }`** - Tạo/cập nhật tệp được chỉ định cho từng locale
+3. **`fill: "./relative/path/to/file"`** - Ghi vào file này, đường dẫn tính từ file hiện tại, file này được giữ nguyên
+4. **`fill: "/absolute/path/to/file"`** - Ghi vào file này, đường dẫn tính từ thư mục gốc của dự án (`baseDir` trong `intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - Ghi vào đường dẫn tuyệt đối này của hệ điều hành, bên trong dự án
+6. **`fill: { [key in Locales]?: string }`** - Tạo/cập nhật tệp được chỉ định cho từng locale
 
 ### Thay Đổi Hành Vi trong v7
 
-Trong v7, hành vi của lệnh `fill` đã được cập nhật:
+Trong v7, `autoFill` được đổi tên thành `fill` và hành vi đã thay đổi:
 
 - **`fill: true`** - Viết lại tệp hiện tại với nội dung đã điền cho tất cả các locale
 - **`fill: "path/to/file"`** - Điền vào tệp được chỉ định mà không sửa đổi tệp hiện tại
 - **`fill: false`** - Vô hiệu hóa hoàn toàn tính năng tự động điền
 
-Khi sử dụng tùy chọn đường dẫn để ghi vào một tệp khác, cơ chế điền hoạt động thông qua mối quan hệ _master-slave_ giữa các tệp khai báo nội dung. Tệp chính (master) đóng vai trò là nguồn dữ liệu chính xác, và khi nó được cập nhật, Intlayer sẽ tự động áp dụng những thay đổi đó cho các tệp khai báo dẫn xuất (đã điền) được chỉ định bởi đường dẫn.
+Khi dùng đường dẫn, các file khai báo nội dung tạo thành quan hệ _master-slave_: file chính (master) là nguồn dữ liệu chính xác. Sau khi cập nhật nó, hãy chạy `intlayer fill` để áp dụng thay đổi cho các file dẫn xuất (đã điền).
 
 ### Tùy Chỉnh Theo Locale
 
 Bạn cũng có thể tùy chỉnh hành vi cho từng locale bằng cách sử dụng một đối tượng:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // Khuyến nghị để tránh lỗi Property 'pl' is missing in type '{ en: string; xxx }' trong hàm t của bạn nếu
+    requiredLocales: [Locales.ENGLISH], // Khuyến nghị: tránh lỗi kiểu "Property 'pl' is missing" ở t()
   },
   content: {
     content: "**/*.content.*",
@@ -97,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-Điều này cho phép bạn có các hành vi điền khác nhau cho các locale khác nhau trong cùng một dự án.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -116,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-Dưới đây là một [tệp khai báo nội dung theo từng locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) sử dụng chỉ dẫn `fill`.
+File ở trên là một [file khai báo nội dung theo từng locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) dùng chỉ dẫn `fill`.
 
 - [tệp khai báo nội dung theo từng locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md)
 
-Sau đó, khi bạn chạy lệnh sau:
+Chạy:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -142,6 +148,7 @@ Intlayer sẽ tự động tạo tệp khai báo dẫn xuất tại `src/compone
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -151,6 +158,7 @@ Intlayer sẽ tự động tạo tệp khai báo dẫn xuất tại `src/compone
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -224,7 +232,7 @@ src/components/example/example.filled.content.ts
 
 ## Đường dẫn tuyệt đối
 
-Trường `fill` cũng hỗ trợ các đường dẫn tuyệt đối.
+Trường `fill` cũng hỗ trợ đường dẫn tuyệt đối, tính từ thư mục gốc của dự án (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
@@ -312,7 +320,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  fill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // Nội dung của bạn
   },
@@ -321,5 +329,5 @@ const exampleContent = {
 
 Điều này sẽ tạo ra:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

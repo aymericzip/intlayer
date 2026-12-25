@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "svelte-i18n에서 Intlayer로 마이그레이션"
 description: "Svelte 또는 SvelteKit 앱을 svelte-i18n에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/svelte-i18n으로 $_, $date, $number 스토어가 그대로 동작합니다."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="번들 크기">
 
-svelte-i18n은 시작 시 로케일 파일 전체를 등록합니다. Intlayer는 각 페이지가 사용하는 사전만 전달하므로 **번들과 페이지 크기를 최대 50%까지 줄여 줍니다**.
+Intlayer는 로케일 파일 전체가 아니라 각 페이지가 사용하는 사전만 배포합니다. 네이티브 `svelte-intlayer` 라이브러리는 gzip 기준 **3.8 KiB**이고 `svelte-i18n`은 16.6 KiB입니다. 10개 페이지, 10개 언어의 동일한 앱에서 한 페이지가 내려받는 JavaScript는 스코프 동적 로딩에서 55.9 KB 대신 **42.7 KB**, 정적 로딩에서 106.3 KB 대신 62.2 KB입니다([벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/svelte.md)). 이 수치는 호환 어댑터가 아닌 네이티브 `svelte-intlayer`를 측정한 것입니다.
+
+![Svelte에서 측정한 라이브러리 크기(gzip): svelte-intlayer 3.8 KiB, svelte-i18n 16.6 KiB, paraglide-js 1.8 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="유지보수성">
 
-키는 사전에 대해 **타입이 지정**되어 있어 잘못된 키는 빌드 시 실패합니다. 콘텐츠는 이를 사용하는 컴포넌트 옆에 둘 수 있습니다.
+사전은 **타입이 지정**됩니다. `useIntlayer`에서는 잘못된 키나 필드가 TypeScript 오류가 됩니다. `$_`의 id는 일반 문자열로 남습니다. 콘텐츠는 이를 사용하는 컴포넌트 옆에 둘 수 있습니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
 
-`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토한 뒤 5단계로 진행하세요.
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토한 뒤 5단계로 진행하세요. 콘텐츠 규칙에서 `format: "icu"`를 설정하세요. 현재 `init`은 `i18next`를 기록하는데, 이 경우 `{name}`이 일반 텍스트로 출력됩니다.
 
 </Step>
 <Step number={2} title="Intlayer 패키지 설치">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> `svelte-i18n`은 설치된 상태로 두세요. TypeScript 타입을 제공합니다.
+> `svelte-i18n`은 설치된 상태로 두세요(`devDependencies`면 충분합니다). 변경하지 않은 `svelte-i18n` import는 여기에서 TypeScript 타입을 가져옵니다.
 
 </Step>
 <Step number={3} title="Intlayer 설정">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')`은 `home` 사전의 `title` 필드로 해석됩니다. 로케일당 파일 하나(`src/locales/en.json`)에 중첩된 namespace를 쓰고 있다면 대신 `source: ({ locale }) => \`./src/locales/${locale}.json\``을 사용하세요. 최상위 키 각각이 사전이 됩니다.
+> `$_('home.title')`은 `home` 사전의 `title` 필드로 해석됩니다. 로케일당 파일 하나(`src/locales/en.json`)에 중첩된 namespace를 쓰고 있다면 대신 `content: ({ locale }) => \`./src/locales/${locale}.json\``을 사용하세요. 최상위 키 각각이 사전이 됩니다.
 
 </Step>
 <Step number={4} title="Vite 플러그인 추가">

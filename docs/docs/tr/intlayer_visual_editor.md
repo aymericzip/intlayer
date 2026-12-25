@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer görsel editörü: içeriği bağlamında düzenleyin"
 description: Çok dilli web sitenizi yönetmek için Intlayer Düzenleyici'yi nasıl kullanacağınızı keşfedin. Bu çevrimiçi dokümantasyondaki adımları takip ederek projenizi birkaç dakikada kurun.
@@ -41,7 +41,9 @@ Intlayer Görsel Düzenleyici, web sitenizi bir iframe içine sararak içerik bi
 
 Intlayer Görsel düzenleyici, yerel sözlüklerinizde içeriğinizi görsel düzenleyici ile yönetmenizi sağlayan bir araçtır. Bir değişiklik yapıldıktan sonra, içerik kod tabanında değiştirilecektir. Bu, uygulamanın yeniden oluşturulacağı ve yeni içeriği görüntülemek için sayfanın yeniden yükleneceği anlamına gelir.
 
-Buna karşılık, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md), uzak sözlüklerinizde içeriğinizi görsel düzenleyici ile yönetmenizi sağlayan bir araçtır. Bir değişiklik yapıldıktan sonra, içerik **kod tabanınızı etkilemeyecektir**. Ve web sitesi otomatik olarak değiştirilen içeriği görüntüleyecektir.
+Buna karşılık [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md), uzak sözlükleri görsel bir editörde yönetir. Değişiklikler kod tabanınıza **dokunmaz** ve [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) etkinken web sitesi bunları otomatik olarak gösterir.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ Vite + React ile entegrasyon için [kurulum kılavuzuna](https://github.com/ayme
 
 Görsel düzenleyici, iki şeyi içeren bir uygulamadır:
 
-- Web sitenizi bir iframe içinde görüntüleyecek bir ön uç uygulaması. Web siteniz Intlayer kullanıyorsa, görsel düzenleyici içeriğinizi otomatik olarak algılayacak ve onunla etkileşim kurmanıza izin verecektir. Bir değişiklik yapıldıktan sonra, değişikliklerinizi indirebileceksiniz.
+- Web sitenizi bir iframe içinde görüntüleyecek bir ön uç uygulaması. Web siteniz Intlayer kullanıyorsa, görsel düzenleyici içeriğinizi otomatik olarak algılayacak ve onunla etkileşim kurmanıza izin verecektir. Bir değişiklik yaptıktan sonra **Dosyaya kaydet** düğmesine tıklayın.
 
-- İndirme düğmesine tıkladığınızda, görsel düzenleyici sunucuya bir istek göndererek içerik bildirim dosyalarınızı yeni içerikle değiştirecektir (bu dosyalar projenizde nerede bildirilmiş olursa olsun).
+- Ardından düzenleyici, projenizde nerede bildirilmiş olursa olsun, yeni içeriği içerik bildirim dosyalarınıza yazmasını sunucusundan ister.
 
-> Şimdilik, Intlayer Düzenleyici içerik bildirim dosyalarınızı JSON dosyaları olarak yazacaktır.
+> `.json` uzantılı dosyalar JSON olarak yazılır. `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` ve `.cjs` dosyaları ise bir babel dönüştürücüsü kullanılarak JavaScript olarak yazılır.
 
 ## Kurulum
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * İsteğe bağlı
-     * Varsayılan olarak `true`. Eğer `false` ise, düzenleyici etkin değildir ve erişilemez.
+     * Varsayılan olarak `false`. Eğer `false` ise, düzenleyici etkin değildir ve erişilemez.
      * Güvenlik nedeniyle üretim gibi belirli ortamlar için düzenleyiciyi devre dışı bırakmak için kullanılabilir.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * İsteğe bağlı
      * Varsayılan olarak `8000`.
      * Düzenleyici sunucusunun portu.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * İsteğe bağlı
      * Varsayılan olarak "http://localhost:8000"
@@ -182,7 +184,7 @@ export default config;
 
    ![İçerik üzerinde gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. İçeriğinizin ana hatları varsa, düzenleme çekmecesini görüntülemek için uzun basın.
+3. Düzenleme çekmecesini açmak için ana hatları çizilen içeriğe tıklayın. Bir bağlantıya veya düğmeye tıklamak olağan davranışını korur: bunun yerine uzun basın ya da ⌘ / Ctrl + tıklayın.
 
 ## Ortam yapılandırması
 
@@ -228,7 +230,7 @@ Görsel düzenleyici ile herhangi bir sorunla karşılaşırsanız, aşağıdaki
   - Gerekli alanlar:
     - Uygulama URL'si yapılandırmada ayarladığınızla eşleşmelidir (`auth.applicationURL`).
 
-- Görsel düzenleyici web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP) Studio URL'sini `frame-ancestors` olarak izin verdiğinden emin olun (varsayılan olarak `http://localhost:8000`). Herhangi bir hata için düzenleyici konsolunu kontrol edin.
+- Görsel düzenleyici web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP) düzenleyici URL'sine `frame-ancestors` içinde izin verdiğinden emin olun (varsayılan olarak `http://localhost:8000`). Herhangi bir hata için düzenleyici konsolunu kontrol edin.
 
 ## Sıkça Sorulan Sorular
 
@@ -236,7 +238,7 @@ Görsel düzenleyici ile herhangi bir sorunla karşılaşırsanız, aşağıdaki
 
 <Question title="Görsel düzenleyici ile Studio arasındaki fark nedir?">
 
-Görsel düzenleyici yerel sözlükleri düzenler ve değişikliği kod tabanınıza geri yazar, böylece olağan inceleme ve dağıtım sürecinizden geçer. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ise uzak sözlükleri düzenler; bunlar çalışan sitede dağıtım olmadan değişir. Düzenleyici geliştiricilerin sahip olduğu içerik için, Studio ise pazarlama ekibinin sahip olduğu içerik için uygundur.
+Görsel düzenleyici yerel sözlükleri düzenler ve değişikliği kod tabanınıza geri yazar, böylece olağan inceleme ve dağıtım sürecinizden geçer. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ise uzak sözlükleri düzenler; Live Content etkinken bunlar çalışan sitede dağıtım olmadan değişir. Düzenleyici geliştiricilerin sahip olduğu içerik için, Studio ise pazarlama ekibinin sahip olduğu içerik için uygundur.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 

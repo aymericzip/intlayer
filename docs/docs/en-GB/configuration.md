@@ -992,8 +992,8 @@ This AI configuration will be used globally across your Intlayer environment. CL
 
 Supported providers:
 
-- **OpenAI** (default)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (default)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

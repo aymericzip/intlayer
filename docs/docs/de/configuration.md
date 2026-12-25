@@ -981,8 +981,8 @@ Diese KI-Konfiguration wird global in Ihrer Intlayer-Umgebung verwendet. Die CLI
 
 Unterstützte Anbieter:
 
-- **OpenAI** (Standard)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Standard)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

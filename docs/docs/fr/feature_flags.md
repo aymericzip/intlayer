@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags : des flags typés que vous activez depuis Studio, sans rebuild"
 description: "Déclarez des feature flags booléens et string typés dans intlayer.config.ts, lisez-les avec useFlag dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, et activez-les depuis Intlayer Studio sans rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature flags Intlayer
 
-Les feature flags vous permettent d'activer ou de désactiver une fonctionnalité, ou de choisir une variante, sans modifier votre code. Vous déclarez chaque flag dans `intlayer.config.ts`, vous le lisez avec `useFlag` et vous le modifiez depuis [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md). Les applications en cours d'exécution reçoivent la nouvelle valeur en quelques secondes grâce à [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
+Activez ou désactivez une fonctionnalité, ou choisissez une variante, sans modifier votre code : déclarez le flag dans `intlayer.config.ts`, lisez-le avec `useFlag` et modifiez-le dans [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) envoie la nouvelle valeur aux applications en cours d'exécution en quelques secondes.
 
 > Les feature flags sont en préversion : leur API peut encore changer.
 
@@ -336,7 +336,7 @@ Changez un flag dans Studio : la page se met à jour sans rechargement.
 
 ## Déclarer des flags
 
-Chaque clé de `flags` est un flag. Les clés utilisent des lettres, des chiffres, `.`, `_` et `-`, jusqu'à 100 caractères.
+Chaque clé de `flags` est un flag. Une clé commence par une lettre ou un chiffre, puis accepte des lettres, des chiffres, `.`, `_` et `-`, jusqu'à 100 caractères.
 
 | Champ         | Type                    | Description                                                                                     |
 | ------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Chaque clé de `flags` est un flag. Les clés utilisent des lettres, des chiffre
 | `default`     | `boolean \| string`     | Valeur utilisée tant que personne ne la change. Par défaut `false`, ou la première de `values`. |
 | `description` | `string`                | Affichée dans Studio.                                                                           |
 
-Un flag string n'accepte que ses valeurs déclarées : le texte libre n'est pas pris en charge, donc chaque valeur que votre code gère est connue à l'avance.
+Un flag string n'accepte que ses valeurs déclarées (pas de texte libre), votre code connaît donc chaque valeur à l'avance.
 
 ## Lire les flags
 
@@ -490,7 +490,7 @@ const { label } = useIntlayer("cta"); // la variante du bras du visiteur
 
 Le serveur ne connaît pas encore le visiteur : il rend la valeur que reçoit un visiteur sans id, et le navigateur s'hydrate avec le même rendu. La valeur du visiteur s'applique juste après l'hydratation. Une single-page app l'affiche dès le premier rendu.
 
-Pour rendre la valeur du visiteur côté serveur, indiquez à Intlayer qui est le visiteur de la requête :
+Pour obtenir la valeur du visiteur côté serveur avec `getFlag`, indiquez à Intlayer qui a envoyé la requête. `useFlag` rend toujours la valeur sans id jusqu'à l'hydratation.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -543,10 +543,12 @@ La page **Feature flags** de Studio liste les flags de l'environnement sélectio
 
 - Un interrupteur modifie un flag booléen, une liste modifie un flag string.
 - Un changement en production demande d'abord une confirmation.
-- **Réinitialiser à la valeur par défaut** apparaît dès qu'une valeur diffère de sa valeur par défaut.
-- Un flag supprimé de `intlayer.config.ts` passe dans **Non déclarés**. Votre application l'ignore. Supprimez-le une fois qu'aucune branche ne l'utilise plus.
+- **Revenir à la valeur par défaut** apparaît dès qu'une valeur diffère de sa valeur par défaut.
+- Un flag supprimé de `intlayer.config.ts` passe dans **Plus déclarés**. Votre application l'ignore. Supprimez-le une fois qu'aucune branche ne l'utilise plus.
 
 Les admins et les membres du projet peuvent modifier les flags. Les reviewers peuvent seulement les voir.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -574,7 +576,7 @@ Oui, si l'application tourne avec `intlayer live` et que Live Content est activ�
 </Question>
 <Question title="Que se passe-t-il avec le rendu côté serveur ?">
 
-Les composants se rendent sans erreur d'hydratation. Avec Next.js, le serveur rend les valeurs live et les envoie avec le HTML. Avec les autres frameworks, les composants rendent les valeurs du build côté serveur et pendant l'hydratation, puis affichent les valeurs live. `getFlag` en dehors des composants retourne toujours la valeur live.
+Les composants se rendent sans erreur d'hydratation. Avec Next.js, TanStack Start et React Router, le serveur rend les valeurs live et les envoie avec le HTML. Avec les autres frameworks, les composants rendent les valeurs du build côté serveur et pendant l'hydratation, puis affichent les valeurs live. `getFlag` en dehors des composants retourne toujours la valeur live.
 
 </Question>
 

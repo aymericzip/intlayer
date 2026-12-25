@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Vérification de l'analytique d'un site, connexion à un Studio auto-hébergé"
+    changes: "Vérification de l'analytique d'un site, connexion à un Studio auto-hébergé, test du serveur live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Ajout de la prise en charge de WebMCP pour les agents IA du navigateur"
@@ -51,6 +51,7 @@ Elle fonctionne sur tous les sites web, qu'ils utilisent Intlayer ou non.
 - **Recherche dans le sitemap** : recherche parmi toutes les pages listées dans le sitemap du site et les ouvre dans l'onglet actuel.
 - **Audit complet** : exécute le même audit que le [Scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) et affiche un score en direct.
 - **Vérification de l'analytique** : sur un site construit avec Intlayer, vérifie que son analytique arrive bien dans votre projet Studio.
+- **Test du serveur live** : sur un site construit avec Intlayer, affiche les feature flags envoyés par son serveur live, et chaque changement fait dans Studio dès son arrivée.
 - **Outils pour agents IA (WebMCP)** : permet à un agent IA exécuté dans le navigateur d'inspecter, de parcourir et d'auditer le site courant à votre place.
 
 ## Installation
@@ -108,6 +109,10 @@ Chaque vérification est marquée comme réussie, avertissement ou échouée, et
 3. Cliquez sur **Vérifier l'analytique**. La vérification peut prendre jusqu'à une minute.
 
 Intlayer cherche parmi vos projets celui dont `auth.applicationURL` couvre le site, puis visite cette URL depuis son serveur pour voir quelle clé d'accès le site utilise. Le panneau affiche quand Studio a reçu la dernière page vue, ou ce qu'il faut corriger. La visite n'est pas comptée dans vos statistiques.
+
+### Tester le serveur live
+
+Cliquez sur **Tester le serveur live** sur la ligne **Contenu live**, affichée quand Intlayer est détecté. Aucune connexion n'est nécessaire. Le panneau liste les feature flags que le site reçoit d'[`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md). Modifiez un flag ou un contenu dans Studio : son nom apparaît dans le panneau quand le changement arrive sur le site. Si le test échoue, le panneau indique si le serveur live est absent ou si son flux d'événements est bloqué, par exemple par un proxy qui met les réponses en mémoire tampon.
 
 ### Se connecter à un Studio auto-hébergé
 

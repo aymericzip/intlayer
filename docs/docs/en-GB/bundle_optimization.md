@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: i18n Bundle Size & Performance Optimisation
 description: Reduce your application bundle size by optimising internationalisation (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -40,9 +40,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalisation" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-One of the most common challenges with traditional i18n solutions relying on JSON files is managing content size. If developers do not manually separate content into namespaces, users often end up downloading the translations for every page and potentially every language just to view a single page.
+With i18n libraries that rely on JSON files, unless you split content into namespaces by hand, users often download the translations of every page, and potentially every language, to view a single page.
 
-**Intlayer solves this problem through build-time optimisation.** It analyses your code to detect exactly which dictionaries are actually used per component and re-injects only the necessary content into your bundle.
+**Intlayer solves this at build time.** It detects which dictionaries each component uses and injects only that content into your bundle.
 
 ## Table of Contents
 
@@ -52,17 +52,17 @@ One of the most common challenges with traditional i18n solutions relying on JSO
 
 An i18n solution adds weight to your bundle in five ways. Intlayer addresses each of them:
 
-1. **Library code.** Intlayer keeps its functions small, shares logic between them, and stays tree-shakable: any function you do not use is dropped by your bundler.
+1. **Library code.** Intlayer's functions are small, share their logic and are tree-shakable: your bundler drops the ones you do not use.
 
-2. **Content from other pages and locales.** An average i18n library weighs 5 KB to 25 KB, while the text content of a page in a JS chunk weighs 20 KB to 60 KB. The real cost is content leakage: an app with 10 pages in 10 locales can ship the content of 100 pages when only **one** is needed. Intlayer transforms your code at build time (Babel / SWC / Vite plugins) to load only the content of the current page in the current locale.
+2. **Content from other pages and locales.** An average i18n library weighs 5 KB to 25 KB, while the text content of a page in a JS chunk weighs 20 KB to 60 KB. The real cost is content leakage: an app with 10 pages in 10 locales can ship the content of 100 pages when only **one** is needed. At build time (Babel / SWC / Vite plugins), Intlayer loads only the content of the current page, and with the `dynamic` import mode, only the current locale.
 
    ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    The graph estimates that cost for 1 to 10 pages in 1 to 10 locales, with about 30 KB of text per page. Dynamic imports remove the locale axis, per-component content removes the page axis, and only the combination keeps the payload flat.
 
-3. **Unused features.** Cookies, local storage, URL prefixes, content fallback, ICU message format: each feature adds logic. Instead of generating code into your codebase (as Paraglide does), Intlayer injects environment variables at build time from your configuration, so the bundler can remove every feature you do not use.
+3. **Unused features.** Cookies, local storage, URL prefixes, content fallback, ICU message format: each adds logic. Rather than generating code into your codebase (as Paraglide does), Intlayer injects environment variables from your configuration at build time, so the bundler removes the features you do not use.
 
-4. **Unused and verbose content.** On Vite and Next.js, Intlayer [purges](#purging-unused-field-removal) the dictionary fields your code never reads and [minifies](#minification-field-key-rename) the remaining keys.
+4. **Unused and verbose content.** On Vite and Next.js, Intlayer can [purge](#purging-unused-field-removal) the dictionary fields your code never reads and [minify](#minification-field-key-rename) the remaining keys.
 
 5. **Duplicated content.** Dictionaries sharing the same key, whether they come from multiple `.content` files or from local and remote ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)) sources, are merged into a single dictionary.
 
@@ -163,7 +163,7 @@ During `next build`, `withIntlayer` analyses your sources, rewrites the compiled
 
 ### Vite
 
-Vite uses the `@intlayer/babel` plugin, which is included as a dependency of `vite-intlayer`. The full optimisation pipeline (import rewrite, purge, and minify) is enabled by default and requires no extra plugin registration.
+Vite uses `@intlayer/babel`, a dependency of `vite-intlayer`, so there is no plugin to register. Import rewriting runs on production builds by default. Purge and minify stay off until you enable them.
 
 Enable purge and minify by setting the corresponding flags in `intlayer.config.ts`:
 
@@ -219,7 +219,7 @@ const {
 
 module.exports = {
   plugins: [
-    // Extract: compile .content.ts files → .intlayer/**/*.json
+    // Extract: move hardcoded content into dictionaries (if compiler.enabled)
     [intlayerExtractBabelPlugin, getExtractPluginOptions()],
 
     // Purge: remove unused fields from .intlayer/**/*.json
@@ -250,12 +250,12 @@ These are used directly in `babel.config.js` for Webpack-based setups (Next.js w
 
 The table below lists them in their required pipeline order (the same order they must appear in `babel.config.js`):
 
-| Plugin                        | What it does                                                                                                        |
-| :---------------------------- | :------------------------------------------------------------------------------------------------------------------ |
-| `intlayerExtractBabelPlugin`  | Scans `.content.ts` files and writes compiled dictionaries to `.intlayer/`                                          |
-| `intlayerPurgeBabelPlugin`    | Scans all source files, removes **unused content fields** from the compiled `.intlayer/**/*.json` dictionary files  |
-| `intlayerMinifyBabelPlugin`   | **Renames content field keys** to short alphabetical aliases (`title` → `a`) in both JSON files and the source code |
-| `intlayerOptimizeBabelPlugin` | Rewrites `useIntlayer('key')` → `useDictionary(hash)` and injects the matching dictionary `import`                  |
+| Plugin                        | What it does                                                                                                                              |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayerExtractBabelPlugin`  | Compiler: extracts hardcoded content from your components into dictionaries (only when `compiler.enabled` is set)                         |
+| `intlayerPurgeBabelPlugin`    | Scans all source files, removes **unused content fields** from the compiled `.intlayer/**/*.json` dictionary files                        |
+| `intlayerMinifyBabelPlugin`   | **Renames content field keys** to short alphabetic aliases (`title` → `a`) in source code (the purge pass renames them in the JSON files) |
+| `intlayerOptimizeBabelPlugin` | Rewrites `useIntlayer('key')` → `useDictionary(hash)` and injects the matching dictionary `import`                                        |
 
 > **Plugin order matters.** In your `babel.config.js` the purge and minify plugins must appear **before** the optimize plugin. The optimize pass replaces `useIntlayer('key')` with an opaque `useDictionary(hash)` call, wiping out the dictionary key information the purge and minify passes need to identify which fields are used.
 
@@ -270,13 +270,13 @@ Each Babel plugin has a corresponding options helper that reads your `intlayer.c
 
 ### Vite plugins (`vite-intlayer`)
 
-Vite users **never configure these directly**. They are wired up automatically when you call `withIntlayer()` in `vite.config.ts`. The `build.purge` and `build.minify` flags in `intlayer.config.ts` toggle the corresponding behaviour without any extra plugin registration.
+Vite users **never configure these directly**. They are wired up automatically when you call `intlayer()` in `vite.config.ts`. The `build.purge` and `build.minify` flags in `intlayer.config.ts` toggle the corresponding behaviour without any extra plugin registration.
 
 | Internal Vite plugin | Equivalent behaviour                                                                   |
 | :------------------- | :------------------------------------------------------------------------------------- |
 | Usage analyzer       | Same as `intlayerPurgeBabelPlugin` analyse pass                                        |
 | Dictionary prune     | Same as `intlayerPurgeBabelPlugin` JSON write pass                                     |
-| Dictionary minify    | Same as `intlayerMinifyBabelPlugin` JSON write pass                                    |
+| Dictionary minify    | Same as the JSON rename pass of `intlayerPurgeBabelPlugin`                             |
 | Babel transform      | Same as `intlayerMinifyBabelPlugin` source code rename + `intlayerOptimizeBabelPlugin` |
 
 ### SWC plugin (`@intlayer/swc`)
@@ -398,13 +398,13 @@ export default config;
 { "title": "…", "subtitle": "…" }
 ```
 
-> Purge is skipped when `optimize` is `false`. It stays active when `editor.enabled` is `true`, a purged field is read by no component, so the editor never renders it. On Next.js it is additionally skipped when `@intlayer/swc` is unavailable, and when compat-adapter callers are configured.
+> Purge is skipped when `optimize` is `false`. It stays active when `editor.enabled` is `true`, a purged field is read by no component, so the editor never renders it. On Next.js, it is also skipped when `@intlayer/swc` is unavailable. Compat-adapter callers do not disable it.
 
 > Purge is also conservatively skipped when a source file cannot be parsed, or when the result of `useIntlayer` is assigned to a variable and passed around in ways the static analyser cannot track (e.g. spread into an object, passed as a prop without destructuring). In those cases, the full dictionary is preserved.
 
 ### Import Mode
 
-For large applications, including several pages and locales, your JSON can represent an important part of your bundle size. Intlayer allows you to control how dictionaries are loaded using the `importMode` option.
+With several pages and locales, JSON can be a large part of your bundle. The `importMode` option controls how dictionaries are loaded.
 
 ### Global definition
 
@@ -440,11 +440,11 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-| Property         | Type                               | Default    | Description                                                                                              |
-| :--------------- | :--------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------- |
-| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | **Deprecated**: Use `dictionary.importMode` instead. Determines how dictionaries are loaded (see below). |
+| Property         | Type                               | Default    | Description                                         |
+| :--------------- | :--------------------------------- | :--------- | :-------------------------------------------------- |
+| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | Determines how dictionaries are loaded (see below). |
 
-The `importMode` setting determines how the dictionary's content is injected into your component. You can define it globally in `intlayer.config.ts` under the `dictionary` object, or override it on a per-dictionary basis in its `.content.ts` file.
+`importMode` sets how dictionary content reaches your component. Set it globally under `dictionary` in `intlayer.config.ts`, or per dictionary in its `.content` file.
 
 ### 1. Static Mode (`default`)
 
@@ -475,10 +475,10 @@ const content = useDictionary({
 
 ### 2. Dynamic Mode
 
-In dynamic mode, Intlayer replaces the `useIntlayer` with `useDictionaryAsync`. This uses `import()` (a Suspense-like mechanism) to lazy-load specifically the JSON for the current locale.
+In dynamic mode, Intlayer replaces the `useIntlayer` with `useDictionaryDynamic`. This uses `import()` (a Suspense-like mechanism) to lazy-load specifically the JSON for the current locale.
 
 - **Pros:** **Locale-level tree shaking.** A user viewing the English version will download _only_ the English dictionary. The French dictionary is never loaded.
-- **Cons:** Triggers a network request (asset fetch) per component during hydration.
+- **Cons:** One network request per dictionary during hydration (Vite groups them per page section).
 - **Best for:** Large text blocks, articles, or applications supporting many languages where bundle size is critical.
 
 **Transformed code example:**
@@ -489,19 +489,22 @@ const content = useIntlayer("my-key");
 
 // Optimised code illustration after transformation (Dynamic)
 // This is for illustration only, the actual code will differ for optimisation reasons
-const content = useDictionaryAsync({
-  en: () =>
-    import(".intlayer/dynamic_dictionary/my-key/en.json").then(
-      (mod) => mod.default
-    ),
-  fr: () =>
-    import(".intlayer/dynamic_dictionary/my-key/fr.json").then(
-      (mod) => mod.default
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/en.json").then(
+        (mod) => mod.default
+      ),
+    fr: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/fr.json").then(
+        (mod) => mod.default
+      ),
+  },
+  "my-key"
+);
 ```
 
-> In production builds, Intlayer starts these downloads early and waits for them before showing a page, so dynamic mode renders without a loading fallback. See [Load Optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/load_optimization.md).
+> In production builds, Intlayer starts these downloads early and waits for them before showing a page, so dynamic mode renders without a loading fallback. Next.js 14, and Next.js 15 with Turbopack, are the exception. See [Load Optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/load_optimization.md).
 
 > When using `importMode: 'dynamic'`, if you have 100 components using `useIntlayer` on a single page, the browser will attempt 100 separate fetches. To avoid this "waterfall" of requests, group content into fewer `.content` files (e.g. one dictionary per page section) instead of one per atom component. You can also use multiple `.content` files that use the same key. Intlayer will merge them into a single dictionary.
 
@@ -516,23 +519,26 @@ Behaves similarly to Dynamic mode but attempts to fetch dictionaries from the In
 const content = useIntlayer("my-key");
 
 // Optimised code illustration (Fetch)
-const content = useDictionaryAsync({
-  en: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/en").then((res) =>
-      res.json()
-    ),
-  fr: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/fr").then((res) =>
-      res.json()
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/en"
+      ).then((res) => res.json()),
+    fr: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/fr"
+      ).then((res) => res.json()),
+  },
+  "my-key"
+);
 ```
 
 > See Studio documentation for more details: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
-> In fetch mode, purge and minification are not applied because the JSON is served from a remote API using the original field names.
+> Fetch mode does not purge or rename the JSON served by the remote API, which keeps its original field names.
 
 ### Reading content outside of components
 
@@ -552,7 +558,7 @@ To optimise the content loaded by client-side functions, turn `getIntlayer("my-k
 
 ## Analyse your bundle
 
-Analysing your bundle is the most direct way to identify "heavy" JSON files and opportunities for code-splitting. These tools generate a visual treemap of your application's compiled code, allowing you to see exactly which libraries are taking up the most space.
+A bundle analyser draws a treemap of your compiled code. It shows which JSON files are heavy, which libraries take the most space and where to split code.
 
 <Tabs>
  <Tab value="vite">
@@ -609,7 +615,7 @@ bun next experimental-analyze
 
 ### Next.js (Webpack)
 
-If you are using the default Webpack bundler in Next.js, use the official bundle analyser. Trigger it by setting an environment variable during your build.
+If you build Next.js with Webpack, use the official bundle analyser, enabled by an environment variable during the build.
 
 ```bash packageManager='npm'
 npm install -D @next/bundle-analyzer

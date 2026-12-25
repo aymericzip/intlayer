@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: bộ chuyển đổi tương thích cho next-intl"
 description: "Giữ nguyên mã next-intl và phục vụ bằng Intlayer: cài @intlayer/next-intl, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## Những gì diễn ra bên dưới
 
-Wrapper bundler thay thế các bản dịch, nhưng **giữ nguyên các tính năng `next-intl/navigation`** (ví dụ: `Link`, `redirect`, `usePathname`).
+Wrapper bundler chuyển hướng `next-intl`, `/server`, `/routing`, `/navigation` và `/middleware` sang `@intlayer/next-intl`, nên `Link`, `redirect` và `usePathname` cũng đến từ adapter.
 
 Bên dưới:
 

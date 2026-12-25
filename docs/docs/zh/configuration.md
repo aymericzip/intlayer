@@ -975,8 +975,8 @@ Intlayer 读取和写入的路径。它们是内部使用的，很少修改。�
 
 支持的提供商：
 
-- **OpenAI** (默认)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (默认)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

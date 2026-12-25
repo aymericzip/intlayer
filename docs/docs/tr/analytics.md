@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Düğüm düzeyinde (`useIntlayer` / eklentiler) | Hangi sözlük anahtarının / anahtar yolunun gerçekten çözümlenip görüntülendiği, ve, bir deneyin parçasıysa, hangi **varyantın (variant)**. |
 | `conversion`       | `track()` çağırdığınız her yerde             | Ulaşılan bir hedef (kayıt, tıklama, satın alma…); çalışan her deneyin koluna da sayılır.                                                   |
 
-Olaylar bellekte toplanır ve **yaklaşık her 20 saniyede bir tek bir toplu istek (batch request)** olarak gönderilir, asla her tuş vuruşunda veya oluşturmada (render) değil, bu nedenle analitik, ilk oluşturma süresini asla etkilemez veya her etkileşim başına bir istek eklemez.
+Olaylar bellekte toplanır ve **yaklaşık her 20 saniyede bir tek bir toplu istek (batch request)** olarak gönderilir, asla her tuş vuruşunda veya oluşturmada (render) değil, bu nedenle analitik, ilk oluşturma süresini asla etkilemez veya her etkileşim başına bir istek eklemez. İstisna, bir `track()` hedefidir: hemen gönderilir.
 
 ## İçerikte A/B Testini Nasıl Destekler
 
@@ -83,12 +83,12 @@ Intlayer **uygulamanızın gerçekten sunduğu locale'i** kaydeder; Google Analy
 </Accordion>
 <Accordion header="Gizlilik">
 
-**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum kimliği her sekmeye özeldir ve döner (rotating); backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz ve ziyaretçileri yalnızca ülke düzeyinde konumlandırır. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz. Flag rollout'ları ve deneyler, her ziyaretçiyi aynı kolda tutan tek bir anonim cookie ekler: `INTLAYER_VISITOR`.
+**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum ID'si sekmeye özeldir ve dönüşümlüdür; backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz. Günlük istatistikler yalnızca ülkeyi tutar; canlı görünüm ise şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz. Flag rollout'ları ve deneyler, her ziyaretçiyi aynı kolda tutan tek bir anonim cookie ekler: `INTLAYER_VISITOR`.
 
 </Accordion>
 <Accordion header="Tak ve çalıştır">
 
-Script etiketi yok, tag manager yok, olay kodu yok. `@intlayer/analytics` paketini kurun: zaten kullandığınız Intlayer provider'ı, mevcut `editor` yapılandırmanızla sayfa görüntülemelerini, locale değişikliklerini ve içerik gösterimlerini kaydeder.
+Script etiketi yok, tag manager yok, olay kodu yok. `@intlayer/analytics` paketini kurun: zaten kullandığınız Intlayer provider'ı, mevcut `auth` ve `studio` yapılandırmanızla sayfa görüntülemelerini, locale değişikliklerini ve içerik gösterimlerini kaydeder.
 
 </Accordion>
 <Accordion header="Uzun vadeli geçmiş">
@@ -105,7 +105,7 @@ Bir erişim anahtarıyla [Intlayer MCP sunucusu](https://github.com/aymericzip/i
 
 ## Kurulum
 
-`@intlayer/analytics`, her framework paketinin (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …) **isteğe bağlı bağımlılığıdır**; bu nedenle çoğu projede zaten bulunur. Kurulumunuz isteğe bağlı bağımlılıkları atlıyorsa (`npm install --no-optional`, …) paketi açıkça kurun:
+`@intlayer/analytics`, her framework paketinin (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …) **isteğe bağlı bağımlılığıdır**; bu nedenle çoğu projede zaten bulunur. Kurulumunuz isteğe bağlı bağımlılıkları atlıyorsa (`npm install --no-optional`, bazı paket yöneticilerinin `NODE_ENV=production` kurulumları, …) paketi açıkça kurun:
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Analitiği açmak için paketi kurmanız yeterlidir: `analytics.enabled` varsayılan olarak `true`'dur ve paket projenizde bulunamadığında `@intlayer/config` bunu `false` olarak çözümler. Kurmazsanız, her entegrasyon noktası etkisiz bir işlem (no-op) olarak çözülür, aşağıdaki [Kurulmadığında sıfır maliyet](#kurulmadiginda-sifir-maliyet) bölümüne bakın.
+`auth.clientId` ayarlandığında paketi kurmak analitiği açar: `analytics.enabled` varsayılan olarak `true`'dur ve paket projenizde bulunamadığında `@intlayer/config` bunu `false` olarak çözümler. Kurmazsanız, her entegrasyon noktası etkisiz bir işlem (no-op) olarak çözülür, aşağıdaki [Kurulmadığında sıfır maliyet](<#kurulmadıgında-sıfır-maliyet-(zero-cost-when-not-installed)>) bölümüne bakın.
 
 ## Yapılandırma
 
-Analitiğin başlaması için yapılandırma gerekmez: **varsayılan olarak etkindir** ve uç nokta ile proje anahtarı için **mevcut `editor` yapılandırma bloğunu yeniden kullanır**.
+Analitiğin başlaması için yapılandırma gerekmez: **varsayılan olarak etkindir** ve uç nokta ile proje anahtarı için **mevcut `auth` ve `studio` yapılandırma bloklarını yeniden kullanır**.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
-- `auth.clientId`: yutulan her olaya atfedilen genel proje anahtarı. Aynı zamanda bir **etkinleştirme anahtarı (enable switch)** işlevi görür: `clientId` yapılandırılana kadar analizler tamamen devre dışı bırakılır (ve ölü kod olarak atılır (tree-shaken), aşağıya bakın).
+- `auth.clientId`: **genel (public)** proje anahtarı. SDK bir ingest token istediğinde projeyi tanımlar ve **etkinleştirme anahtarı** görevi görür: `clientId` yapılandırılana kadar analitik tamamen devre dışı kalır (ve tree-shaking ile atılır, aşağıya bakın).
+- `auth.clientSecret`: **analitik tarafından asla kullanılmaz ve tarayıcıya asla gönderilmez.** Yalnızca sunucuya ait bir kimlik bilgisidir.
+
+Access key'in event göndermek için özel bir yetkiye ihtiyacı yoktur. `analytics:read` yetkisi yalnızca raporların okunmasını kapsar, örneğin MCP sunucusundan.
+
+Access key reddedilirse SDK tarayıcı konsoluna bir hata yazar. Ya anahtar yoktur (`auth.clientId` değerini kontrol edin) ya da sayfa, projenin `auth.applicationURL` değeriyle eşleşmeyen bir origin'den sunuluyordur.
 
 Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `studio.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
 
@@ -180,7 +185,7 @@ Kod değişikliği gerekmez. `@intlayer/analytics` kurulduktan ve `auth.clientId
 
 - mount edildiğinde (bağlandığında) analiz istemcisini başlatır,
 - ilk yüklemede bir `page_view` kaydeder,
-- her yerel ayar değişikliğinde bir `page_view` kaydeder,
+- her route veya locale değişikliğinde bir `page_view` kaydeder,
 - ~20s boşaltma (flush) döngüsünü başlatır ve unmount / sekme kapatıldığında (tab close) kalan tüm olayları boşaltır (`navigator.sendBeacon` aracılığıyla, `fetch(..., { keepalive: true })` işlevine geri dönerek (fallback)).
 
 Giriş noktası her framework'te farklıdır, ancak her durumda Intlayer'ı zaten kurmak için kullandığınız aynı noktadır, bu yüzden eklenecek ekstra bir şey yoktur:
@@ -242,12 +247,16 @@ Giriş noktası her framework'te farklıdır, ancak her durumda Intlayer'ı zate
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // Locale'ler arasında gezinirken locale'i senkron tutar
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ Giriş noktası her framework'te farklıdır, ancak her durumda Intlayer'ı zate
 
 ### Otomatik düğüm (node) düzeyinde izleme
 
-`useIntlayer` görüntüleme için bir içerik parçasını her çözümlediğinde, yorumlayıcı (interpreter) o tam `dictionaryKey` + anahtar yolu (key path) + yerel ayar (locale) için bir `content_exposure` olayı bildirir, yine, hiçbir kod değişikliği gerekmez. Aynı düğümün bir boşaltma penceresi (flush window) içindeki tekrarlanan gösterimleri bir `count` (sayım) ile tek bir olayda birleştirilir (coalesced), bu nedenle 50 kez yeniden oluşturulan (re-render) bir liste 50 olay göndermez.
+`useIntlayer` görüntüleme için bir içerik parçasını her çözümlediğinde, yorumlayıcı (interpreter) o tam `dictionaryKey` + anahtar yolu (key path) + yerel ayar (locale) için bir `content_exposure` olayı bildirir, yine, hiçbir kod değişikliği gerekmez. Her düğüm sayfa görüntülemesi başına bir kez sayılır; 50 kez yeniden render edilen bir liste 50 değil, tek bir event gönderir.
 
 ### Hedefleri takip etme
 
-Ziyaretçinin bir hedefe ulaştığı yerde `track()` çağırın: bir kayıt, bir call to action tıklaması, bir satın alma. `useTracker()` her framework paketinden aynı imzayla export edilir:
+Ziyaretçinin bir hedefe ulaştığı yerde `track()` çağırın: bir kayıt, bir call to action tıklaması, bir satın alma. `useTracker()`, bu framework paketlerinin her birinde aynı imzaya sahiptir:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaret
 
 - **Tasarım gereği anonim**: Oturumlar dönen (rotating) bir id ile tanımlanır; arka uç (backend) yalnızca o kimliğin bir **SHA-256 karmasını (hash)** saklar, asla ham id'yi ve asla bir IP adresini saklamaz.
 - **Deneyler**: `INTLAYER_VISITOR` kimliği yalnızca deney gösterimleri ve hedefleriyle gönderilir, böylece her ziyaretçi bir kez sayılır.
-- **Konum kabadır (coarse)**: Yalnızca CDN coğrafi konum başlıklarından (geolocation headers) (`cf-ipcountry`, `x-vercel-ip-country`, ...) elde edilen bir ülke kodu, hiçbir IP okunmaz veya saklanmaz.
+- **Konum**: günlük istatistikler yalnızca ülke kodunu tutar. Canlı görünüm şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. İkisi de CDN coğrafi konum header'larından (`cf-ipcountry`, `x-vercel-ip-country`, …) gelir. Bu header'larda koordinat yoksa backend IP'yi yerel bir veritabanında arar ve sonra atar (self-hosting yaparken `GEOIP_DISABLED=true` bunu kapatır).
 - **URL'ler arama parametrelerini varsayılan olarak hariç tutar**, bu nedenle sorgu dizeleri (query strings) asla yakalanmaz.
-- **Örnekleme (Sampling)**: `sampleRate`, trafiği yüksek uygulamalarda içerik gösterimi olaylarının yalnızca bir kısmını saklamanıza olanak tanır.
-- **Toplu İşleme (Batched)**: Yaklaşık her 20 saniyede bir istek (`flushInterval`) veya arabellek (buffer) dolarsa daha erken (`maxBufferSize`), hiçbir zaman olay başına bir istek değil.
+- **Sampling**: `sampleRate`, trafiği yüksek uygulamalarda oturumların yalnızca bir kısmını kaydeder. Hedefler ve deney gösterimleri her zaman kaydedilir.
+- **Toplu gönderim (batched)**: yaklaşık her 20 saniyede bir istek (`flushInterval`) veya buffer'da 500 event biriktiğinde daha erken. Yalnızca bir `track()` hedefi hemen gönderilir.
 
 ### Kurulmadığında sıfır maliyet (Zero-cost when not installed)
 
@@ -437,12 +446,14 @@ Intlayer görsel editöründeki oturumlar asla sayılmaz.
 
 Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer.org/analytics) içindeki **Analytics** sayfası (bir proje seçildikten sonra kenar çubuğunda (sidebar) görünür) şunları gösterir:
 
-- **Aktif kullanıcılar**: seçilen hareketli penceredeki (7 / 30 / 90 gün) benzersiz (distinct) ziyaretçiler.
+- **Aktif kullanıcılar**: seçilen penceredeki benzersiz ziyaretçiler; canlı görünüm ve son bir saatten 3 yıla kadar. 30 günden uzun pencereler yeterli geçmiş oluştuğunda görünür.
 - **Bugünkü kullanıcılar** ve **son 7 gündeki kullanıcılar**.
 - Seçili pencere boyunca **Sayfa görüntülemeleri (Page views)**.
 - Günlük tekil ziyaretçilerin bir **gelişim grafiği (evolution graph)**.
-- Hedef kitlenizi yerel ayar ve ülkeye göre sıralayan **Yerel Ayarlar (Locales)** ve **Konum (Location)** döküm sekmeleri.
+- Hedef kitlenizi locale, ülke ve sayfaya göre sıralayan **Locales**, **Konum (Location)** ve **Sayfalar** döküm sekmeleri.
 - **Sinyaller**: `track()` ile gönderilen her hedef, gün bazında, ve onu sayan deneyler.
+
+<StudioView page="analytics" />
 
 ## Faydalı bağlantılar (Useful links)
 

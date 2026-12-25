@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: esposizione dei contenuti e test A/B"
 description: Scopri come @intlayer/analytics traccia le visualizzazioni di pagine/lingue e l'esposizione dei contenuti, e come usarlo per eseguire test A/B sui tuoi contenuti Intlayer.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Livello Nodo (`useIntlayer` / plugin interpreti) | Quale chiave del dizionario / percorso della chiave è stato effettivamente risolto e mostrato, e, se parte di un esperimento, quale **variante**. |
 | `conversion`       | Ovunque chiami `track()`                         | Un obiettivo raggiunto (iscrizione, clic, acquisto…), conteggiato anche per il braccio di ogni esperimento in corso.                              |
 
-Gli eventi vengono raccolti in memoria e inviati come una **singola richiesta batch all'incirca ogni 20 secondi**, mai a ogni pressione di tasto o rendering, così l'analisi non impatta mai il tempo di primo rendering né aggiunge una richiesta per interazione.
+Gli eventi vengono raccolti in memoria e inviati come una **singola richiesta batch all'incirca ogni 20 secondi**, mai a ogni pressione di tasto o rendering, così l'analisi non impatta mai il tempo di primo rendering né aggiunge una richiesta per interazione. Fa eccezione un obiettivo `track()`: viene inviato subito.
 
 ## Come supporta i test A/B sui contenuti
 
@@ -83,12 +83,12 @@ Intlayer registra **la locale effettivamente servita dalla tua app**, mentre la 
 </Accordion>
 <Accordion header="Privacy">
 
-**Nessun cookie**, mentre Google Analytics imposta cookie `_ga` che durano due anni. L'id di sessione è per scheda e a rotazione; il backend ne memorizza solo l'hash SHA-256, mai l'indirizzo IP, e localizza i visitatori solo a livello di paese. Nulla viene condiviso con Google, e puoi fare [self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) del backend per tenere i dati sulla tua infrastruttura. I rollout dei flag e gli esperimenti aggiungono un solo cookie anonimo, `INTLAYER_VISITOR`, che mantiene ogni visitatore nello stesso braccio.
+**Nessun cookie**, mentre Google Analytics imposta cookie `_ga` che durano due anni. L'id di sessione è per scheda e a rotazione; il backend ne memorizza solo l'hash SHA-256 e mai l'indirizzo IP. Le statistiche giornaliere conservano solo il paese, mentre la vista live conserva anche la città e le coordinate arrotondate a circa 1 km, per un'ora. Nulla viene condiviso con Google, e puoi fare [self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) del backend per tenere i dati sulla tua infrastruttura. I rollout dei flag e gli esperimenti aggiungono un solo cookie anonimo, `INTLAYER_VISITOR`, che mantiene ogni visitatore nello stesso braccio.
 
 </Accordion>
 <Accordion header="Plug and play">
 
-Nessun tag script, nessun tag manager, nessun codice per gli eventi. Installa `@intlayer/analytics`: il provider Intlayer che monti già registra visualizzazioni di pagina, cambi di locale ed esposizioni dei contenuti, con la tua configurazione `editor` esistente.
+Nessun tag script, nessun tag manager, nessun codice per gli eventi. Installa `@intlayer/analytics`: il provider Intlayer che monti già registra visualizzazioni di pagina, cambi di locale ed esposizioni dei contenuti, con le tue configurazioni `auth` e `studio` esistenti.
 
 </Accordion>
 <Accordion header="Storico a lungo termine">
@@ -105,7 +105,7 @@ Con una chiave di accesso, il [server MCP di Intlayer](https://github.com/aymeri
 
 ## Installazione
 
-`@intlayer/analytics` è una **dipendenza opzionale** di ogni pacchetto di framework (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), quindi la maggior parte dei progetti la possiede già. Installala esplicitamente se la tua configurazione salta le dipendenze opzionali (`npm install --no-optional`, …):
+`@intlayer/analytics` è una **dipendenza opzionale** di ogni pacchetto di framework (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), quindi la maggior parte dei progetti la possiede già. Installala esplicitamente se la tua configurazione salta le dipendenze opzionali (`npm install --no-optional`, le installazioni con `NODE_ENV=production` di alcuni package manager, …):
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Installare il pacchetto è tutto ciò che serve per attivare gli analytics: `analytics.enabled` vale `true` per impostazione predefinita e `@intlayer/config` lo risolve a `false` ogni volta che il pacchetto non viene trovato nel progetto. Se non la installi, ogni punto di integrazione si risolve in una no-op (nessuna operazione), vedi [Costo zero quando non installato](#costo-zero-quando-non-installato) di seguito.
+Installare il pacchetto attiva gli analytics, una volta impostato `auth.clientId`: `analytics.enabled` vale `true` per impostazione predefinita e `@intlayer/config` lo risolve a `false` ogni volta che il pacchetto non viene trovato nel progetto. Se non la installi, ogni punto di integrazione si risolve in una no-op (nessuna operazione), vedi [Costo zero quando non installato](#costo-zero-quando-non-installato) di seguito.
 
 ## Configurazione
 
-Gli analytics non richiedono alcuna configurazione per partire: sono **abilitati per impostazione predefinita** e **riutilizzano il blocco di configurazione `editor` esistente** per l'endpoint e la chiave di progetto.
+Gli analytics non richiedono alcuna configurazione per partire: sono **abilitati per impostazione predefinita** e **riutilizzano i blocchi di configurazione `auth` e `studio` esistenti** per l'endpoint e la chiave di progetto.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`: l'URL base a cui vengono inviati gli eventi analytics (`POST {backendURL}/api/analytics/events`).
-- `auth.clientId`: la chiave pubblica del progetto attribuita a ogni evento acquisito. Funge anche da **interruttore di abilitazione**: l'analisi rimane completamente disabilitata (e scartata dal tree-shaking, vedi sotto) finché `clientId` non viene configurato.
+- `auth.clientId`: la chiave **pubblica** del progetto. Identifica il progetto quando l'SDK richiede un token di ingestione e funge da **interruttore di abilitazione**: gli analytics restano completamente disabilitati (e rimossi dal tree-shaking, vedi sotto) finché `clientId` non è configurato.
+- `auth.clientSecret`: **mai usato dagli analytics e mai inviato al browser.** È una credenziale solo server.
+
+La access key non richiede alcun permesso specifico per inviare eventi. Il permesso `analytics:read` riguarda solo la lettura dei report, per esempio dal server MCP.
+
+Se la access key viene rifiutata, l'SDK registra un errore nella console del browser. O la chiave non esiste (controlla `auth.clientId`), oppure la pagina è servita da un'origine che non corrisponde all'`auth.applicationURL` del progetto.
 
 Se gestisci Intlayer in self-hosting, le analytics puntano automaticamente alla tua istanza poiché condivide `studio.backendURL`.
 
@@ -180,7 +185,7 @@ Non sono richieste modifiche al codice. Una volta installato `@intlayer/analytic
 
 - inizializza il client analytics al montaggio (mount),
 - registra un `page_view` al caricamento iniziale,
-- registra un `page_view` ad ogni cambio di lingua (locale),
+- registra un `page_view` a ogni cambio di route o di locale,
 - avvia il ciclo di svuotamento (flush) di ~20s e svuota eventuali eventi rimanenti allo smontaggio / chiusura della scheda (tramite `navigator.sendBeacon`, con fallback su `fetch(..., { keepalive: true })`).
 
 Il punto di ingresso cambia in base al framework, ma in ogni caso è lo stesso che usi già per configurare Intlayer, quindi non c'è nulla in più da aggiungere:
@@ -242,12 +247,16 @@ Il punto di ingresso cambia in base al framework, ma in ogni caso è lo stesso c
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // Mantiene il locale sincronizzato durante la navigazione tra locale
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ Il punto di ingresso cambia in base al framework, ma in ogni caso è lo stesso c
 
 ### Tracciamento automatico a livello di nodo
 
-Ogni volta che `useIntlayer` risolve un pezzo di contenuto da mostrare, l'interprete riporta un evento di `content_exposure` per quell'esatto `dictionaryKey` + percorso della chiave + lingua, di nuovo, nessuna modifica al codice richiesta. Le esposizioni ripetute dello stesso nodo entro una finestra di flush vengono riunite in un singolo evento con un conteggio (`count`), così un elenco che esegue 50 re-rendering non invia 50 eventi.
+Ogni volta che `useIntlayer` risolve un pezzo di contenuto da mostrare, l'interprete riporta un evento di `content_exposure` per quell'esatto `dictionaryKey` + percorso della chiave + lingua, di nuovo, nessuna modifica al codice richiesta. Ogni nodo è contato una volta per visualizzazione di pagina: un elenco che esegue 50 re-rendering invia un evento, non 50.
 
 ### Tracciare gli obiettivi
 
-Chiama `track()` dove un visitatore raggiunge un obiettivo: un'iscrizione, un clic su una call to action, un acquisto. `useTracker()` è esportato da ogni pacchetto di framework, con la stessa firma:
+Chiama `track()` dove un visitatore raggiunge un obiettivo: un'iscrizione, un clic su una call to action, un acquisto. `useTracker()` ha la stessa firma in ciascuno di questi pacchetti di framework:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ Ogni obiettivo compare nella sezione **Segnali** della pagina Analytics. Se il v
 
 - **Anonimo by design**: le sessioni sono identificate da un id a rotazione; il backend memorizza sempre e solo un **hash SHA-256** di quell'id, mai l'id non elaborato, mai un indirizzo IP.
 - **Esperimenti**: l'id `INTLAYER_VISITOR` viene inviato solo con le esposizioni e gli obiettivi degli esperimenti, così ogni visitatore conta una sola volta.
-- **La localizzazione è approssimativa**: solo un codice paese, derivato dalle intestazioni di geolocalizzazione della CDN (`cf-ipcountry`, `x-vercel-ip-country`, ...), nessun IP viene letto o memorizzato.
+- **Posizione**: le statistiche giornaliere conservano solo un codice paese. La vista live conserva anche la città e le coordinate arrotondate a circa 1 km, per un'ora. Entrambi derivano dalle intestazioni di geolocalizzazione della CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Se queste intestazioni non contengono coordinate, il backend cerca l'IP in un database locale e poi lo scarta (`GEOIP_DISABLED=true` disattiva la ricerca in self-hosting).
 - **Gli URL escludono i parametri di ricerca** per impostazione predefinita, quindi le query string non vengono mai catturate.
-- **Campionamento (Sampling)**: `sampleRate` ti permette di conservare solo una frazione degli eventi di esposizione dei contenuti nelle app ad alto traffico.
-- **In batch**: una richiesta circa ogni 20 secondi (`flushInterval`), o prima se il buffer si riempie (`maxBufferSize`), mai una richiesta per evento.
+- **Campionamento (sampling)**: `sampleRate` registra solo una frazione delle sessioni nelle app ad alto traffico. Obiettivi ed esposizioni degli esperimenti sono sempre registrati.
+- **In batch**: una richiesta circa ogni 20 secondi (`flushInterval`), o prima quando nel buffer ci sono 500 eventi. Solo un obiettivo `track()` viene inviato subito.
 
 ### Costo zero quando non installato
 
@@ -437,12 +446,14 @@ Le sessioni nell'editor visuale di Intlayer non vengono mai conteggiate.
 
 Una volta che il tuo progetto ha raccolto eventi, la pagina **Analytics** nell[Intlayer Studio](https://studio.intlayer.org/analytics) (visibile nella barra laterale una volta selezionato un progetto) mostra:
 
-- **Utenti attivi**: visitatori distinti nella finestra mobile selezionata (7 / 30 / 90 giorni).
+- **Utenti attivi**: visitatori distinti nella finestra selezionata, da una vista live e dall'ultima ora fino a 3 anni. Le finestre oltre i 30 giorni compaiono quando c'è abbastanza storico.
 - **Utenti di oggi** e **utenti negli ultimi 7 giorni**.
 - **Visualizzazioni di pagina** nella finestra selezionata.
 - Un **grafico di evoluzione** dei visitatori distinti giornalieri.
-- Schede di ripartizione per **Lingue (Locales)** e **Posizione (Location)**, classificando il tuo pubblico per lingua e per nazione.
+- Schede di ripartizione per **Locales**, **Posizione (Location)** e **Pagine**, che classificano il tuo pubblico per locale, per paese e per pagina.
 - **Segnali**: ogni obiettivo inviato con `track()`, per giorno, e gli esperimenti che lo hanno conteggiato.
+
+<StudioView page="analytics" />
 
 ## Link utili
 

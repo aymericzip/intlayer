@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "svelte-i18n से Intlayer पर माइग्रेट करें"
 description: "Svelte या SvelteKit ऐप को चरण-दर-चरण svelte-i18n से Intlayer पर माइग्रेट करें। compat adapter @intlayer/svelte-i18n के साथ $_, $date और $number stores काम करते रहते हैं।"
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle साइज़">
 
-svelte-i18n स्टार्टअप पर पूरी locale फ़ाइलें रजिस्टर करता है। Intlayer हर पेज को सिर्फ़ वही डिक्शनरी भेजता है जो वह इस्तेमाल करता है, जिससे **आपके bundle और पेज का साइज़ 50% तक कम** होता है।
+Intlayer पूरी locale फ़ाइलें नहीं, बल्कि सिर्फ़ वे डिक्शनरी भेजता है जिन्हें हर पेज इस्तेमाल करता है। नेटिव `svelte-intlayer` लाइब्रेरी gzip में **3.8 KiB** की है, जबकि `svelte-i18n` 16.6 KiB की। 10 पेज और 10 भाषाओं वाले उसी ऐप में, एक पेज scoped dynamic loading के साथ 55.9 KB की जगह **42.7 KB** JavaScript डाउनलोड करता है, और static loading के साथ 106.3 KB की जगह 62.2 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/svelte.md))। ये आँकड़े नेटिव `svelte-intlayer` को मापते हैं, compat adapter को नहीं।
+
+![Svelte पर मापा गया लाइब्रेरी आकार, gzip: svelte-intlayer के लिए 3.8 KiB, svelte-i18n के लिए 16.6 KiB, paraglide-js के लिए 1.8 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="मेंटेनेबिलिटी">
 
-Keys आपकी डिक्शनरी के हिसाब से **टाइप्ड** होती हैं: अमान्य keys build के समय फ़ेल होती हैं। कंटेंट को उसे इस्तेमाल करने वाले कॉम्पोनेंट्स के पास रखा जा सकता है।
+डिक्शनरी **typed** होती हैं: `useIntlayer` के साथ गलत key या फ़ील्ड TypeScript error है। `$_` की ids साधारण strings ही रहती हैं। कंटेंट को उसे इस्तेमाल करने वाले components के साथ रखा जा सकता है।
 
 </Accordion>
 <Accordion header="AI एजेंट">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
-अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें, फिर चरण 5 पर जाएँ।
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें, फिर चरण 5 पर जाएँ। content rule में `format: "icu"` सेट करें: `init` फ़िलहाल `i18next` लिखता है, जो `{name}` को सादे टेक्स्ट की तरह दिखाता है।
 
 </Step>
 <Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> `svelte-i18n` इंस्टॉल रहने दें: यह TypeScript टाइप्स देता है।
+> `svelte-i18n` इंस्टॉल रहने दें (`devDependencies` काफ़ी है): बिना बदले `svelte-i18n` imports अपने TypeScript टाइप्स इसी से लेते हैं।
 
 </Step>
 <Step number={3} title="Intlayer कॉन्फ़िगर करें">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` डिक्शनरी `home` के `title` फ़ील्ड पर रिज़ॉल्व होता है। अगर आप हर locale के लिए एक फ़ाइल (`src/locales/en.json`) में नेस्टेड namespaces इस्तेमाल करते हैं, तो इसकी जगह `source: ({ locale }) => \`./src/locales/${locale}.json\`` इस्तेमाल करें: हर टॉप-लेवल key एक डिक्शनरी बन जाती है।
+> `$_('home.title')` डिक्शनरी `home` के `title` फ़ील्ड पर रिज़ॉल्व होता है। अगर आप हर locale के लिए एक फ़ाइल (`src/locales/en.json`) में नेस्टेड namespaces इस्तेमाल करते हैं, तो इसकी जगह `content: ({ locale }) => \`./src/locales/${locale}.json\`` इस्तेमाल करें: हर टॉप-लेवल key एक डिक्शनरी बन जाती है।
 
 </Step>
 <Step number={4} title="Vite प्लगइन जोड़ें">

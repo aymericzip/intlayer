@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 react-intl（FormatJS）迁移到 Intlayer"
 description: "分步将 React 应用从 react-intl 迁移到 Intlayer。借助 compat adapter @intlayer/react-intl，useIntl、FormattedMessage 和所有 Formatted* 组件照常工作。"
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 体积">
 
-使用 react-intl 时，locale 的所有消息都会传给 `IntlProvider`，因此每个页面都携带整个目录。Intlayer 只发送每个页面用到的字典，可 **将 bundle 和页面体积减少多达 50%**。
+使用 react-intl 时，locale 的所有消息都会传给 `IntlProvider`，因此每个页面都携带整个目录。Intlayer 只加载每个页面需要的内容。在一个包含 10 个页面、10 种语言的 TanStack Start（React）应用中，静态模式下每个页面下载的 JavaScript（gzip）在使用 `react-intlayer` 时为 **135.0 KB**，使用 `react-intl` 时为 196.7 KB，不使用 i18n 库时为 117.3 KB。当内容按页面和语言拆分时，差距缩小为 127.8 KB 对 132.9 KB（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)）。这些数据针对原生 `react-intlayer` API（第 7 步）。`@intlayer/react-intl` 适配器未经测量，而为其他库测量过的适配器（`@intlayer/use-intl`、`@intlayer/lingui`、`@intlayer/react-i18next`）达不到这些数值。
+
+![13 种 TanStack Start i18n 方案在 static 和 scoped dynamic 下每个页面下载的 JavaScript：从 lingo.dev 的 120.8 KB 到 @intlayer/use-intl 的 199.3 KB，没有 i18n 时为 117.3 KB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
 
-消息 id 根据你的字典进行 **类型检查**：无效的 id 会在构建时失败。内容可以放在使用它的组件旁边。
+从 `@intlayer/react-intl` 导入后（第 6 步），消息 id 会根据你的字典进行 **类型检查**：无效的 id 无法通过类型检查。内容可以放在使用它的组件旁边。
 
 </Accordion>
 <Accordion header="AI 智能体">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> 保留 `react-intl`：它提供 TypeScript 类型。
+> 保留 `react-intl`：适配器将它声明为 peer dependency 并使用其类型（放在 `devDependencies` 即可）。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> 使用其他打包工具？将 import 重命名为 `@intlayer/react-intl`（见第 6 步），并为你的打包工具使用 Intlayer 插件，例如 Next.js 使用 `next-intlayer` 中的 `withIntlayer`。
+> 使用其他打包工具？将 import 重命名为 `@intlayer/react-intl`（见第 6 步），并为你的打包工具使用 Intlayer 插件，例如 Next.js 使用 `next-intlayer/server` 中的 `withIntlayer`。
 
 </Step>
 <Step number={5} title="不再向 IntlProvider 传递消息">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-你的组件无需修改即可继续工作，并且 id 是类型化的：
+你的组件无需修改即可继续工作（类型化的 id 见第 6 步）：
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="显式重命名 import（可选）" isOptional={true}>
 
-Vite 插件已经处理了别名。如需让依赖关系更明确：
+Vite 插件已经处理了别名。重命名 import 可让依赖关系更明确，并根据你的字典为消息 id 提供类型：
 
 | 之前                                            | 之后                                                      |
 | ----------------------------------------------- | --------------------------------------------------------- |

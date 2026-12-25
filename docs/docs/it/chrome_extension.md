@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Verifica delle statistiche di un sito, connessione a uno Studio self-hosted"
+    changes: "Verifica delle statistiche di un sito, connessione a uno Studio self-hosted, test del server live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Aggiunto il supporto WebMCP per gli agenti IA del browser"
@@ -51,6 +51,7 @@ Funziona su qualsiasi sito web, indipendentemente dal fatto che utilizzi o meno 
 - **Ricerca nella sitemap**: cerca tra tutte le pagine elencate nella sitemap del sito e le apre nella scheda corrente.
 - **Audit completo**: esegue lo stesso audit dello [Scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) e mostra un punteggio in tempo reale.
 - **Verifica delle statistiche**: su un sito creato con Intlayer, verifica che le statistiche arrivino al tuo progetto in Studio.
+- **Test del server live**: su un sito creato con Intlayer, mostra i feature flag inviati dal suo server live e ogni modifica fatta in Studio appena arriva.
 - **Strumenti per agenti IA (WebMCP)**: consente a un agente IA in esecuzione nel browser di ispezionare, navigare e analizzare il sito corrente al posto tuo.
 
 ## Installazione
@@ -108,6 +109,10 @@ Ogni controllo è contrassegnato come superato, avviso o fallito e il punteggio 
 3. Fai clic su **Verifica le statistiche**. Può richiedere fino a un minuto.
 
 Intlayer cerca tra i tuoi progetti quello il cui `auth.applicationURL` copre il sito, poi visita quell'URL dal suo server per vedere quale chiave di accesso usa. Il pannello mostra quando Studio ha ricevuto l'ultima visualizzazione, o cosa correggere. La visita non viene conteggiata nelle statistiche.
+
+### Testare il server live
+
+Fai clic su **Testa il server live** nella riga **Contenuti live**, visibile quando Intlayer viene rilevato. Non serve accedere. Il pannello elenca i feature flag che il sito riceve da [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md). Modifica un flag o un contenuto in Studio: il suo nome appare nel pannello quando la modifica raggiunge il sito. Se il test fallisce, il pannello indica se il server live manca o se il suo flusso di eventi è bloccato, ad esempio da un proxy che bufferizza le risposte.
 
 ### Connettersi a uno Studio self-hosted
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "מעבר מ-Lingui ל-Intlayer"
 description: "העבירו אפליקציית React מ-Lingui ל-Intlayer שלב אחר שלב. המאקרואים של Lingui, ‏useLingui ו-<Trans> ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="גודל ה-bundle">
 
-Lingui טוענת קטלוג מקומפל אחד לכל locale, עם כל ההודעות של האפליקציה. Intlayer מחלקת את התוכן לפי מילון ושולחת רק את מה שכל עמוד משתמש בו, וכך **מקטינה את גודל ה-bundles והעמודים בעד 50%**.
+Lingui טוענת קטלוג מקומפל אחד לכל locale, עם כל ההודעות של האפליקציה. Intlayer מחלקת את התוכן לפי מילון ושולחת רק את מה שכל עמוד משתמש בו.
+
+ב-build סטטי של TanStack Start (React), עמוד מוריד **135.0 KB** של JavaScript ב-gzip עם `react-intlayer`, לעומת 181.6 KB עם Lingui. כשהתוכן מפוצל לפי עמוד ו-locale, העמוד עם Lingui קל יותר: 121.8 KB לעומת 127.8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-המילונים של Intlayer **מוגדרים בטיפוסים מלאים** ויכולים לשבת ליד הקומפוננטות שמשתמשות בהם. אין שלבי `extract` / `compile` לזכור: המילונים נבנים על ידי תוסף ה-bundler.
+המילונים של Intlayer **מוגדרים בטיפוסים מלאים** ויכולים לשבת ליד הקומפוננטות שמשתמשות בהם. אין שלב `compile` לזכור: תוסף ה-bundler בונה את המילונים, וקובצי `.content.ts` לא דורשים גם `extract`.
 
 </Accordion>
 <Accordion header="סוכן AI">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> השאירו מותקנים את `@lingui/core`, `@lingui/react` ואת תוסף המאקרו (`@lingui/babel-plugin-lingui-macro` או `@lingui/swc-plugin`). המאקרואים ממשיכים לרוץ, וה-packages של Lingui מספקים את טיפוסי TypeScript.
+> השאירו מותקנים את `@lingui/core`, `@lingui/react` (≥ 6.3) ואת תוסף המאקרו (`@lingui/babel-plugin-lingui-macro` או `@lingui/swc-plugin`). המאקרואים ממשיכים לרוץ, וה-packages של Lingui מספקים את טיפוסי TypeScript.
 
 </Step>
 <Step number={3} title="הגדרת Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> תוסף המאקרו קורא את `lingui.config.js` ונכשל בלעדיו: השאירו את הקובץ, גם אם `lingui extract` ו-`lingui compile` כבר לא נחוצים.
+> תוסף המאקרו קורא את `lingui.config.js` ונכשל בלעדיו: השאירו את הקובץ, גם אם `lingui compile` כבר לא נחוץ.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ export const Hero = ({ name }: { name: string }) => {
 <Steps>
 <Step number={5} title="הסרת טעינת קטלוגים בזמן ריצה" isOptional={true}>
 
-ההודעות מגיעות כעת מהמילונים של Intlayer שמקומפלים בזמן ה-build. קריאות `i18n.load()` / `i18n.loadAndActivate()` משמשות רק כ-fallback ומציגות אזהרה בסביבת הפיתוח. החליפו אותן ב-`i18n.activate(locale)` והסירו את שלב `lingui compile`. השאירו את `lingui extract` לאיסוף מזהי הודעה חדשים.
+ההודעות מגיעות כעת מהמילונים של Intlayer שמקומפלים בזמן ה-build. קריאות `i18n.load()` / `i18n.loadAndActivate()` משמשות רק כ-fallback, ו-`i18n.load()` מציגה אזהרה בסביבת הפיתוח. החליפו אותן ב-`i18n.activate(locale)` והסירו את שלב `lingui compile`. השאירו את `lingui extract` לאיסוף מזהי הודעה חדשים.
 
 </Step>
 <Step number={6} title="שינוי שם מפורש של imports (אופציונלי)" isOptional={true}>

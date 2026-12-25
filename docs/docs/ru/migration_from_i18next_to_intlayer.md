@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Миграция с i18next на Intlayer"
 description: "Пошагово перенесите приложение на JavaScript или TypeScript с i18next на Intlayer, начав с адаптера @intlayer/i18next, чтобы ничего не сломать."
@@ -33,19 +33,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Размер бандла">
 
-Вместо того чтобы загружать огромные JSON-файлы на ваших страницах, загружайте только необходимый контент. Intlayer помогает **сократить размер бандла и страниц до 50%**.
+Загружайте только тот контент, который нужен странице, а не целые JSON-файлы. Intlayer помогает **сократить размер бандла и страниц до 50%**.
 
 </Accordion>
 <Accordion header="Поддерживаемость">
 
-Локализация контента на уровне компонентов и разделов делает крупные приложения **удобными для поддержки**. Вы можете дублировать или удалять целые директории с фичами без необходимости пересматривать всю базу контента. Кроме того, Intlayer **строго типизирован**, что гарантирует правильность вашего контента на уровне TypeScript.
+Контент с областью видимости **упрощает поддержку** больших приложений: дублируйте или удаляйте папку фичи, не пересматривая всю codebase контента. Intlayer к тому же **полностью типизирован**, что помогает сохранять контент точным.
 
-Intlayer также является **наиболее активно развивающимся** решением в экосистеме i18n, проблемы решаются быстро, регулярно добавляются адаптеры для новых фреймворков, а основное API постоянно дорабатывается на основе реальных отзывов разработчиков.
+У Intlayer также **самая активная разработка** в экосистеме i18n: быстрые исправления, регулярные новые адаптеры для фреймворков и core API, который дорабатывается по отзывам из продакшена.
 
 </Accordion>
 <Accordion header="ИИ Агенты">
 
-Колокация контента **сокращает контекст, необходимый для работы** Больших Языковых Моделей (LLM). Intlayer также предоставляет набор инструментов, таких как **CLI** для тестирования отсутствующих переводов, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)** и **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)**, чтобы сделать процесс разработки (DX) еще более плавным для ИИ-агентов.
+Колокация контента **сокращает контекст**, нужный LLM. **CLI** для поиска пропущенных переводов, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)** и **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md)** также улучшают опыт разработки с ИИ-агентами.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md)
@@ -66,7 +66,7 @@ Intlayer также является **наиболее активно разв�
 </Accordion>
 <Accordion header="Масштабируемость для не-разработчиков">
 
-Будучи больше, чем просто решением i18n, Intlayer предоставляет **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** (self-hosted) и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять мультиязычным контентом в **реальном времени**, делая сотрудничество с переводчиками, копирайтерами и другими членами команды бесшовным. Контент может храниться как локально, так и/или удаленно.
+**[Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) на своём сервере** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)** позволяют переводчикам, копирайтерам и коллегам управлять многоязычным контентом в **реальном времени**. Контент можно хранить локально, удалённо или и так, и так.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
@@ -156,7 +156,7 @@ yarn add intlayer @intlayer/i18next
 bun add intlayer @intlayer/i18next
 ```
 
-> Вы можете смело оставить установленным `i18next`, адаптер совместимости использует его как `devDependency` / `peerDependency` для типов TypeScript.
+> Оставьте `i18next` установленным: адаптер указывает его как peer dependency и использует его типы (достаточно `devDependencies`).
 
 </Step>
 <Step number={3} title="Настройка Intlayer">
@@ -272,8 +272,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // по умолчанию
-    // model: "gpt-5.6-terra",   // по умолчанию
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -299,13 +299,13 @@ export default config;
 
 После настройки адаптера совместимости следующий стандартный бойлерплейт `i18next` можно удалить:
 
-| Файл / Паттерн                         | Почему это больше не нужно                                                                                                              |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Вызовы `i18next.init()`                | Intlayer инициализирует всё автоматически; шага загрузки во время выполнения (runtime) больше нет.                                      |
-| `i18next.use(...)`                     | Intlayer не использует плагины i18next, бэкенды или детекторы языков.                                                                   |
-| JSON бандлы локалей (`locales/*.json`) | JSON-бандлы нужны только до тех пор, пока их читает правило контента. После перехода на файлы `.content.ts` папку с JSON можно удалить. |
+| Файл / Паттерн                         | Почему это больше не нужно                                                                                                                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Вызовы `i18next.init()`                | Intlayer инициализирует всё автоматически; шага загрузки во время выполнения (runtime) больше нет. Оставьте вызов, задающий опции вроде `defaultNS` или `interpolation`: адаптер их применяет. |
+| `i18next.use(...)`                     | Intlayer не использует плагины i18next, бэкенды или детекторы языков.                                                                                                                          |
+| JSON бандлы локалей (`locales/*.json`) | JSON-бандлы нужны только до тех пор, пока их читает правило контента. После перехода на файлы `.content.ts` папку с JSON можно удалить.                                                        |
 
-Когда вы будете готовы двигаться дальше, Intlayer **автоматически обнаружит все файлы `.content.ts` и `.content.json` в любом месте вашей кодовой базы** (по умолчанию, в любом месте внутри `./src`). Вы можете поместить файл `my-component.content.ts` прямо рядом с вашим кодом, и Intlayer обнаружит его на этапе сборки без дополнительной настройки, не нужно никаких импортов, регистрации или центрального index-файла. Это делает совместное размещение переводов невероятно удобным.
+Кроме того, Intlayer **находит все файлы `.content.ts` и `.content.json`** в вашей codebase (везде в проекте, кроме `node_modules` и результатов сборки). Положите `my-component.content.ts` рядом с `my-component.ts`, и он будет учтён при сборке: без настройки, импортов, регистрации и центрального индекса.
 
 ## Настройка TypeScript
 

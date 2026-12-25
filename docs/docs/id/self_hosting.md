@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Self-host Intlayer dengan Docker"
 description: "Jalankan Intlayer di infrastruktur Anda sendiri: aplikasi desktop, container Docker all-in-one, atau stack Docker Compose, tanpa akun cloud."
@@ -46,7 +46,9 @@ Ketiga image dibuat dari [`docker/selfhost/Dockerfile`](https://github.com/aymer
 
 ## Pengaturan
 
-Penginstal akan menanyakan pengaturan yang diinginkan, memeriksa prasyarat (menawarkan untuk menginstal Docker), menulis file lingkungan dengan secret yang telah dibuat sebelumnya, dan menarik image. Penginstal tidak memulai apa pun dengan sendirinya: mode Docker memerlukan pengirim email terlebih dahulu, sehingga proses diakhiri dengan mencetak perintah yang harus dijalankan. Menjalankan ulang aman dilakukan: file lingkungan yang ada tidak akan pernah ditimpa, yang juga menjadikannya jalur pembaruan.
+Penginstal akan menanyakan pengaturan yang diinginkan, memeriksa prasyarat (menawarkan untuk menginstal Docker), menulis file lingkungan dengan secret yang telah dibuat sebelumnya, dan menarik image.
+
+Penginstal tidak memulai apa pun dengan sendirinya: mode Docker memerlukan pengirim email terlebih dahulu, sehingga proses diakhiri dengan mencetak perintah yang harus dijalankan. Menjalankan ulang aman dilakukan: file lingkungan yang ada tidak akan pernah ditimpa, yang juga menjadikannya jalur pembaruan.
 
 <Tabs group="mode">
 <Tab label="Aplikasi Desktop" value="desktop">
@@ -108,16 +110,18 @@ Semuanya berjalan di dalam satu kontainer `intlayer/cms-all`, diawasi oleh [s6-o
       (1-node RS)              minio:9001
 ```
 
-| Layanan     | Port Host       | Tujuan                                                                       |
-| ----------- | --------------- | ---------------------------------------------------------------------------- |
-| **app**     | `3000`          | Dasbor (UI Studio)                                                           |
-| **backend** | `3100`          | REST API (endpoint `/health`)                                                |
-| **mongo**   | internal        | MongoDB 8, replica-set node tunggal `rs0`                                    |
-| **redis**   | internal        | Antrean pekerjaan (BullMQ) dan caching                                       |
-| **minio**   | `9001` (konsol) | Penyimpanan objek yang kompatibel dengan S3 untuk avatar dan tangkapan layar |
-| **mailpit** | `8025`          | Mail catcher untuk uji coba, aktif hanya dengan `MAIL_CATCHER=true`          |
+| Layanan     | Port Host       | Tujuan                                                                              |
+| ----------- | --------------- | ----------------------------------------------------------------------------------- |
+| **app**     | `3000`          | Dasbor (UI Studio)                                                                  |
+| **backend** | `3100`          | REST API (endpoint `/health`), juga menyajikan file yang diunggah di `/s3/…`        |
+| **mongo**   | internal        | MongoDB 8, replica-set node tunggal `rs0`                                           |
+| **redis**   | internal        | Antrean pekerjaan (BullMQ) dan caching                                              |
+| **minio**   | `9001` (konsol) | Penyimpanan objek yang kompatibel dengan S3 untuk avatar, tangkapan layar, dan aset |
+| **mailpit** | `8025`          | Mail catcher untuk uji coba, aktif hanya dengan `MAIL_CATCHER=true`                 |
 
-Urutan booting dikelola oleh dependensi s6 (`mongod` → inisialisasi replica-set, `minio` → pembuatan bucket, kemudian `backend`, lalu `app`), dan layanan akan dimulai ulang jika berhenti, sehingga booting pertama akan pulih dengan sendirinya. Browser tidak pernah mengakses MinIO secara langsung: avatar, screenshot, dan aset dimuat dari API (`BACKEND_URL/s3/…`).
+Urutan booting dikelola oleh dependensi s6 (`mongod` → inisialisasi replica-set, `minio` → pembuatan bucket, kemudian `backend`, lalu `app`), dan layanan akan dimulai ulang jika berhenti, sehingga booting pertama akan pulih dengan sendirinya.
+
+Browser tidak pernah mengakses MinIO secara langsung: avatar, screenshot, dan aset dimuat dari API (`BACKEND_URL/s3/…`).
 
 ### Prasyarat
 
@@ -219,7 +223,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-Untuk meningkatkan (upgrade), jalankan kembali penginstal (akan menarik image terbaru dan mempertahankan `intlayer.env`), lalu jalankan `docker rm -f intlayer` dan jalankan kembali perintah mulai. Untuk menggunakan MongoDB terkelola alih-alih yang disertakan, setel `MONGODB_URI` di `intlayer.env`.
+Untuk meningkatkan (upgrade), jalankan kembali penginstal (akan menarik image terbaru dan mempertahankan `intlayer.env`), lalu jalankan `docker rm -f intlayer` dan jalankan kembali perintah mulai.
+
+Untuk menggunakan MongoDB terkelola alih-alih yang disertakan, setel `MONGODB_URI` di `intlayer.env`.
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -228,7 +234,7 @@ Satu kontainer per layanan di jaringan Compose privat. Dasbor dan API menggunaka
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -245,10 +251,12 @@ Satu kontainer per layanan di jaringan Compose privat. Dasbor dan API menggunaka
 | `backend`    | `intlayer/cms-backend`  | API pada `:3100` dengan Chromium; menunggu Mongo, Redis, dan bucket MinIO            |
 | `mongo`      | `mongo:8`               | Replica-set node tunggal `rs0`, diinisialisasi oleh pemeriksaan kesehatannya sendiri |
 | `redis`      | `redis:8-alpine`        | Antrean dan caching, persistensi append-only                                         |
-| `minio`      | `quay.io/minio/minio`   | Penyimpanan S3 pada `:9000`, konsol pada `:9001`                                     |
+| `minio`      | `quay.io/minio/minio`   | Penyimpanan S3 internal (file disajikan oleh backend); konsol pada `:9001`           |
 | `minio-init` | `quay.io/minio/mc`      | Sekali jalan: membuat bucket privat                                                  |
 
-Data disimpan dalam volume `intlayer_mongo-data`, `intlayer_redis-data`, dan `intlayer_minio-data`. Sambungan layanan (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, URL backend internal untuk server-side rendering) telah ditentukan dalam file compose dan lebih diutamakan daripada `.env`, yang hanya menyimpan secret dan integrasi opsional.
+Data disimpan dalam volume `intlayer_mongo-data`, `intlayer_redis-data`, dan `intlayer_minio-data`.
+
+File compose menetapkan koneksi antar layanan (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`), yang lebih diutamakan daripada `.env`. `.env` berisi secret, URL publik, dan integrasi opsional.
 
 ### Prasyarat
 
@@ -320,7 +328,7 @@ Buka **http://localhost:3000** (atau URL dasbor Anda) dan ikuti [Pengaturan Pert
 
 ### Penyimpanan Data Terkelola
 
-Hapus layanan yang Anda ganti dari file compose (bersama dengan entri `depends_on` di `backend`), dan timpa variabel yang sesuai:
+Hapus layanan yang Anda ganti dari file compose (bersama dengan entri `depends_on` di `backend`), dan timpa variabel yang sesuai. Untuk mengganti MinIO, hapus juga `minio-init`, yaitu entri yang menjadi dependensi `backend`:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -335,7 +343,9 @@ services:
 
 ### Penskalaan
 
-`app` dan `backend` bersifat stateless. Di balik penyeimbang beban (load balancer), jika pemetaan port host tetap dihapus dan proksi merutekan berdasarkan nama layanan, `docker compose up -d --scale backend=3` akan berfungsi. Pekerjaan latar belakang dikoordinasikan melalui Redis (BullMQ), sehingga beberapa replika backend dapat berbagi antrean dengan aman.
+`app` dan `backend` bersifat stateless.
+
+Di balik penyeimbang beban (load balancer), jika pemetaan port host tetap dihapus dan proksi merutekan berdasarkan nama layanan, `docker compose up -d --scale backend=3` akan berfungsi. Pekerjaan latar belakang dikoordinasikan melalui Redis (BullMQ), sehingga beberapa replika backend dapat berbagi antrean dengan aman.
 
 ### Membangun dari Sumber
 
@@ -346,7 +356,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Tanpa kloning, arahkan konteks build ke repositori itu sendiri dengan mengatur `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` di `.env`. Argumen build `VITE_*` dasbor mengikuti `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` dari file yang sama, dan dengan cara inilah [domain kustom](#domain-kustom) diterapkan.
+Tanpa kloning, arahkan konteks build ke repositori itu sendiri dengan mengatur `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` di `.env`.
+
+Argumen build `VITE_*` dasbor mengikuti `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` dari file yang sama, dan dengan cara inilah [domain kustom](#domain-kustom) diterapkan.
 
 ### Cadangan dan Peningkatan
 
@@ -365,7 +377,9 @@ docker compose pull && docker compose up -d
 
 ### Pengaturan Penginstal
 
-Tanpa `--mode` (atau `INTLAYER_MODE`), penginstal akan menampilkan menu: `desktop`, `docker` (all-in-one), atau `compose`. Penginstal juga membaca beberapa variabel lingkungan; teruskan ke shell alih-alih ke `curl` karena ini disalurkan (piped):
+Tanpa `--mode` (atau `INTLAYER_MODE`), penginstal akan menampilkan menu: `desktop`, `docker` (all-in-one), atau `compose`.
+
+Penginstal juga membaca beberapa variabel lingkungan; teruskan ke shell alih-alih ke `curl` karena ini disalurkan (piped):
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -419,7 +433,9 @@ Kedua mode Docker membaca file yang sama (berupa `intlayer.env` untuk kontainer 
 
 ### Ditetapkan oleh Penerapan
 
-Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar. `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#domain-kustom)).
+Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar.
+
+`DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#domain-kustom)).
 
 | Variabel           | All-in-one                                          | Docker Compose            | Deskripsi                                                                     |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -434,11 +450,15 @@ Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya pe
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nama bucket                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Kunci akses MinIO                                                             |
 
-Layanan Compose `app` berbagi jaringan dengan layanan `backend` (`network_mode: service:backend`): rendering sisi server menjangkau API di `localhost:3100`, sama seperti browser. Karena itu port dashboard dipublikasikan oleh `backend`, dan `app` harus dibuat ulang setiap kali `backend` dibuat ulang (`docker compose up -d --force-recreate app`).
+Layanan Compose `app` berbagi jaringan dengan layanan `backend` (`network_mode: service:backend`): rendering sisi server menjangkau API di `localhost:3100`, sama seperti browser.
+
+Karena itu port dashboard dipublikasikan oleh `backend`, dan `app` harus dibuat ulang setiap kali `backend` dibuat ulang (`docker compose up -d --force-recreate app`).
 
 ### Domain kustom
 
-Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompilasi di dalamnya**: image `intlayer/cms-frontend` dan `intlayer/cms-all` yang diterbitkan hanya berfungsi di `http://localhost:3000`. Karena itu, menyajikan Intlayer di domain Anda sendiri memerlukan dua hal, yang keduanya disiapkan oleh penginstal saat Anda menjawab pertanyaan domain:
+Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompilasi di dalamnya**: image `intlayer/cms-frontend` dan `intlayer/cms-all` yang diterbitkan hanya berfungsi di `http://localhost:3000`.
+
+Karena itu, menyajikan Intlayer di domain Anda sendiri memerlukan dua hal, yang keduanya disiapkan oleh penginstal saat Anda menjawab pertanyaan domain:
 
 1. **Tiga variabel di file env**, dibaca oleh backend (cookie, tautan email, callback OAuth, URL aset) dan digunakan sebagai argumen build oleh `docker-compose.build.yml`:
 
@@ -540,6 +560,8 @@ Tambahkan `-p 8025:8025` ke perintah `docker run`, lalu buka **http://localhost:
 ## Menghubungkan Proyek Intlayer Anda
 
 Setelah stack berjalan, konfigurasikan proyek Anda untuk mengarah ke backend dan dasbor self-hosted Anda, bukan ke `intlayer.org`.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### Konfigurasi Proyek
 

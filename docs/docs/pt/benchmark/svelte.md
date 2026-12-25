@@ -37,7 +37,7 @@ history:
 
 # Bibliotecas i18n para Svelte - Relatório de Benchmark 2027
 
-Esta página é um relatório de benchmark para soluções i18n no Svelte.
+Criei a mesma aplicação Svelte (10 páginas, 10 idiomas) com cada biblioteca i18n e medi o que o navegador baixa.
 
 ## Índice
 
@@ -75,14 +75,16 @@ O outro impacto é na experiência do desenvolvedor (DX): como você declara con
 
 ## TL;DR
 
-- **Intlayer**: A escolha mais eficiente em desempenho (v9.5.10) com o menor footprint.
+- **Intlayer**: A escolha mais eficiente em desempenho (v9.5.10), com as páginas mais leves: 42.7 KB com carregamento dinâmico.
 - **Paraglide**: Forte candidato para tree-shaking, mas possui uma experiência de desenvolvedor mais complexa e overhead de reatividade.
-- **Tolgee**: Plataforma de tradução rica em recursos com edição in-context, mas bastante pesada (~13.0kb, cerca de 3.6× Intlayer), e em configurações estáticas apresenta vazamento substancial entre páginas (90% de vazamento de página).
-- **svelte-i18n**: Abrangente e padrão para Svelte, mas carrega um peso de bundle muito maior (~4.6× o Intlayer).
+- **Tolgee**: Plataforma de tradução rica em recursos com edição in-context, mas bastante pesada (~13.0kb, cerca de 3.4× Intlayer), e em configurações estáticas apresenta vazamento substancial entre páginas (90% de vazamento de página).
+- **svelte-i18n**: Abrangente e padrão para Svelte, mas carrega um peso de bundle muito maior (~4.4× o Intlayer).
+
+![JavaScript descarregado por página com 4 bibliotecas i18n para Svelte, estático e scoped dynamic: de 42.7 KB com svelte-intlayer a 106.3 KB com svelte-i18n, contra 31.5 KB sem i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_svelte.svg?raw=true)
 
 ## Teste seu app
 
-Para identificar rapidamente problemas de vazamento de i18n, você pode experimentar o [scanner de SEO i18n gratuito](https://intlayer.org/i18n-seo-scanner).
+O [scanner de SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuito verifica esses problemas nas suas próprias páginas.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -115,6 +117,8 @@ Para este benchmark, comparamos as seguintes bibliotecas:
 - [`@tolgee/svelte`](https://github.com/tolgee/tolgee-js) (v7.2.1)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+Estas são as versões que avaliei. O relatório de dezembro mediu versões mais recentes. Os tamanhos abaixo vêm desse relatório.
+
 O framework é `Svelte` com um app multilíngue de **10 páginas** e **10 idiomas**.
 
 Comparamos **quatro estratégias de carregamento**:
@@ -133,11 +137,11 @@ Comparamos **quatro estratégias de carregamento**:
 
 ### O que medi:
 
-Executei o mesmo aplicativo multilíngue em um navegador real para cada stack, depois anotei o que realmente apareceu na rede e quanto tempo levou. Os tamanhos são reportados **após a compressão web normal**, porque isso é mais próximo do que as pessoas baixam do que contagens de código-fonte bruto.
+Cada página foi aberta em um navegador real, e os tamanhos são em gzip.
 
-- **Tamanho da biblioteca de internacionalização**: Após bundling, tree-shaking e minificação, o tamanho da biblioteca i18n é o tamanho do código de providers + stores em um componente vazio. Não inclui o carregamento de arquivos de tradução. Responde o quanto a biblioteca custa antes do seu conteúdo entrar em cena.
+- **Tamanho da biblioteca de internacionalização**: Após bundling, tree-shaking e minificação, o tamanho da biblioteca i18n é o tamanho do código de providers + stores em um componente vazio. Não inclui o carregamento de arquivos de tradução.
 
-- **JavaScript por página**: Para cada rota de benchmark, quanto script o navegador puxa nessa visita, em média nas páginas do conjunto (e entre locales onde o relatório as agrupa). Páginas pesadas são páginas lentas.
+- **JavaScript por página**: Para cada rota de benchmark, quanto script o navegador puxa nessa visita, em média nas páginas do conjunto (e entre locales onde o relatório as agrupa).
 
 - **Vazamento de outros locales**: É o conteúdo da mesma página mas em outro idioma que seria carregado por engano na página auditada. Este conteúdo é desnecessário e deve ser evitado. (ex: conteúdo da página `/fr/about` no bundle da página `/en/about`)
 
@@ -155,13 +159,13 @@ Executei o mesmo aplicativo multilíngue em um navegador real para cada stack, d
 
 ## Estrelas do GitHub
 
-As estrelas do GitHub são um forte indicador da popularidade de um projeto, da confiança da comunidade e da relevância a longo prazo. Embora não sejam uma medida direta da qualidade técnica, elas refletem quantos desenvolvedores consideram o projeto útil, acompanham seu progresso e têm probabilidade de adotá-lo. Para estimar o valor de um projeto, as estrelas ajudam a comparar a tração entre as alternativas e fornecem insights sobre o crescimento do ecossistema.
+As estrelas do GitHub são um forte indicador da popularidade de um projeto, da confiança da comunidade e da relevância a longo prazo. Embora não sejam uma medida direta da qualidade técnica, elas refletem quantos desenvolvedores consideram o projeto útil, acompanham seu progresso e têm probabilidade de adotá-lo.
 
 <GithubStars repositories="kaisermann/svelte-i18n,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Atividade de commits
 
-As estrelas mostram popularidade. Os commits mostram quanto trabalho é investido num projeto. No momento em que este texto foi escrito, o Intlayer soma cerca de 7.500 commits, mais do que a maioria das bibliotecas comparadas aqui e cerca de 5 vezes mais do que `next-intl` ou `next-i18next`.
+As estrelas mostram popularidade. Os commits mostram quanto trabalho é investido num projeto. No momento em que este texto foi escrito, o Intlayer soma cerca de 8.700 commits, mais do que a maioria das bibliotecas comparadas aqui e cerca de 5 vezes mais do que `next-intl` ou `next-i18next`.
 
 <GithubCommits repositories="kaisermann/svelte-i18n,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -183,6 +187,10 @@ Os assistentes de IA amplificam o efeito. `next-intl`, `i18next` e `vue-i18n` es
 
 ### 2 - Soluções aceitáveis
 
+<Tabs>
+
+<Tab label="paraglide" value="paraglide">
+
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
 O `Paraglide` oferece uma abordagem inovadora e bem pensada. No contexto de um app Vite + Svelte, o tree-shaking que a empresa anuncia funcionou conforme o esperado, o que é excelente.
@@ -193,25 +201,41 @@ Finalmente, em comparação com outras soluções, o Paraglide não usa um store
 
 > Nota sobre o paraglide: a solução injeta código em sua base de código para importações; como resultado, a métrica 'lib size' no relatório de benchmark é quase 0. A geração de código é algo bom, porque a função utilizada incluirá apenas a lógica necessária (prefixo em todos os lugares vs sem prefixo, cookie vs armazenamento, etc.). Em comparação, o Intlayer realiza essa filtragem via injeções de variáveis de ambiente durante o build para forçar o bundler a fazer tree-shaking do conteúdo dependendo da lógica. Graças a isso, o paraglide e o intlayer acabam sendo soluções de 6 a 10 vezes mais leves que o i18next ou o next-intl.
 
+</Tab>
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/svelte@7.2.1`):
 
 O `Tolgee` oferece uma plataforma completa de localização com edição in-context e integração oficial para o Svelte via `@tolgee/svelte`.
 
-O pacote é relativamente pesado (~13.0kb, cerca de 3.6× `svelte-intlayer`).
+O pacote é relativamente pesado (~13.0kb, cerca de 3.4× `svelte-intlayer`).
 
-Sem uma divisão granular por página no Svelte, todas as traduções são carregadas na memória logo na inicialização em configurações estáticas. Isso causa um vazamento substancial no bundle (50.0% de vazamento de localidade, 90.0% de vazamento de página) e tamanhos médios de bundle por página de ~100.7kb (em comparação com ~59.0kb para o Intlayer).
+Sem uma divisão granular por página no Svelte, todas as traduções são carregadas na memória logo na inicialização em configurações estáticas. Isso causa um vazamento substancial no bundle (50.0% de vazamento de localidade, 90.0% de vazamento de página) e tamanhos médios de bundle por página de ~104.1kb (em comparação com ~62.2kb para o Intlayer).
 
-A reatividade na troca de idioma é muito rápida (0.5ms), beneficiando-se das stores reativas do Svelte, embora a sobrecarga de hidratação seja um pouco maior (~6.2ms contra ~4.1ms para o Intlayer).
+A reatividade na troca de idioma é muito rápida (0.5ms), beneficiando-se das stores reativas do Svelte, embora a sobrecarga de hidratação seja um pouco maior (~6.2ms contra ~5.2ms para o Intlayer).
+
+</Tab>
+<Tab label="svelte-i18n" value="svelte-i18n">
 
 **(svelte-i18n)** (`svelte-i18n@4.0.1`):
 
-Esta solução atende a todas as necessidades de i18n em um projeto Svelte. Mas, como é o caso do i18next ou de outras grandes soluções de i18n, é um pouco pesada (~16.6kb, o que é cerca de 4.5× o `svelte-intlayer`).
+Esta solução atende a todas as necessidades de i18n em um projeto Svelte. Mas, como é o caso do i18next ou de outras grandes soluções de i18n, é um pouco pesada (~16.6kb, o que é cerca de 4.4× o `svelte-intlayer`).
+
+</Tab>
+</Tabs>
 
 ### 3 - Recomendações
+
+<Tabs>
+
+<Tab label="svelte-intlayer" value="svelte-intlayer">
 
 **(Intlayer)** (`svelte-intlayer@9.5.10`):
 
 Eu não julgarei pessoalmente o `svelte-intlayer` por uma questão de objetividade, já que é minha própria solução.
+
+</Tab>
+</Tabs>
 
 ### Nota pessoal
 

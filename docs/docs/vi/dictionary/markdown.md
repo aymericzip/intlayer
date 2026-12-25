@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Nội dung Markdown trong Intlayer"
 description: "Khai báo Markdown đã dịch trong Intlayer bằng md() hoặc file .content.md, rồi render bằng component của bạn trong mọi framework."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # Markdown / Nội dung Rich Text
 
-Intlayer hỗ trợ nội dung rich text được định nghĩa bằng cú pháp Markdown. Điều này cho phép bạn dễ dàng viết và duy trì nội dung được định dạng phong phú như blog, bài viết, và hơn thế nữa.
+Intlayer hỗ trợ rich text viết bằng Markdown, cho nội dung như blog và bài viết.
 
 ## Khai báo Nội dung Markdown
 
-Bạn có thể khai báo nội dung Markdown bằng cách sử dụng hàm `md` hoặc đơn giản là một chuỗi (nếu nó chứa cú pháp Markdown).
+Khai báo Markdown bằng hàm `md`, trong tệp `.content.md`, hoặc dưới dạng chuỗi thông thường chứa cú pháp Markdown khi bật `contentAutoTransformation`.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Bạn có thể khai báo nội dung Markdown bằng cách sử dụng hàm `md`
     Dưới đây là một ví dụ về nội dung markdown
     ```
 
-    Trường front-matter `locale` là trường xác định ngôn ngữ của nội dung. Nó là tùy chọn. Nếu không được cung cấp, Intlayer sẽ sử dụng ngôn ngữ mặc định, ngôn ngữ này cũng được sử dụng làm ngôn ngữ dự phòng nếu không có bản dịch cho một ngôn ngữ cụ thể.
+    Trường front-matter tùy chọn `locale` đặt ngôn ngữ của nội dung. Mặc định là ngôn ngữ mặc định, cũng là ngôn ngữ dự phòng khi một ngôn ngữ không có bản dịch.
 
     Ví dụ về cấu trúc tệp:
 
@@ -268,6 +268,7 @@ Render Markdown hỗ trợ **MDX**, sử dụng bất kỳ component JSX/framewo
     Cấu hình toàn cục thông qua plugin `intlayerMarkdown` (hỗ trợ các component tùy chỉnh MDX):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -804,6 +805,8 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     }
     ```
 
+    > Service này cần `createIntlayerMarkdownProvider()` trong `providers`. Nếu thiếu, chuỗi được trả về nguyên vẹn còn AST được render thành chuỗi rỗng.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### Hook `useMarkdownRenderer()`
@@ -863,7 +866,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
 
 ## Cấu hình Toàn cục với `MarkdownProvider`
 
-`MarkdownProvider` (hoặc tương đương trong framework) cấu hình pipeline render Markdown cho toàn bộ ứng dụng của bạn. Điều này áp dụng cho cả render `useIntlayer` tự động và các tiện ích hỗ trợ. Các tùy chọn được đặt ở đây là mặc định, `.use()` sẽ ghi đè chúng ở cấp độ node.
+`MarkdownProvider` (hoặc tương đương trong framework) đặt các mặc định render cho toàn bộ ứng dụng, cho cả `useIntlayer` và các tiện ích hỗ trợ. `.use()` ghi đè chúng theo từng node.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     );
     ```
 
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
+    > Nhập trình render Markdown một cách động để giảm dung lượng bundle.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -947,13 +950,13 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     );
     ```
 
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
+    > Nhập trình render Markdown một cách động để giảm dung lượng bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -998,7 +1001,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     app.mount("#app");
     ```
 
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
+    > Nhập trình render Markdown một cách động để giảm dung lượng bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1038,7 +1041,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     </MarkdownProvider>
     ```
 
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
+    > Nhập trình render Markdown một cách động để giảm dung lượng bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1077,7 +1080,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     );
     ```
 
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
+    > Nhập trình render Markdown một cách động để giảm dung lượng bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1088,7 +1091,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1116,7 +1119,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     );
     ```
 
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
+    > Nhập trình render Markdown một cách động để giảm dung lượng bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1230,13 +1233,13 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
 
 ## Suspense
 
-Trình kết xuất Markdown của Intlayer được tải động. Mặc dù được tối ưu hóa, đoạn phân tích cú pháp cơ bản là khoảng 55kb. Tải điều này đồng bộ sẽ trì hoãn kết xuất trang ban đầu và làm suy giảm First Contentful Paint (FCP).
+Trình render Markdown được tải động: chunk của parser khoảng 55kb, tải đồng bộ sẽ làm chậm lần render đầu và giảm First Contentful Paint (FCP).
 
-Để ngăn chặn việc chặn giao diện người dùng, Intlayer tích hợp với Suspense API của React. Nó tìm nạp trình phân tích cú pháp trong nền và ném Promise trong khi tải xuống.
+Intlayer dùng Suspense API của React: tải parser trong nền và ném Promise trong khi tải.
 
-Bọc bất kỳ thành phần nào kết xuất Intlayer Markdown trong ranh giới `<Suspense>`. Điều này hiển thị trạng thái dự phòng được bản địa hóa trong khi đoạn phim tải xuống, cho phép phần còn lại của DOM của bạn kết xuất ngay lập tức.
+Bọc các component render Intlayer Markdown trong ranh giới `<Suspense>`. Fallback hiển thị trong khi chunk tải xuống, phần còn lại của DOM được render ngay.
 
-Cảnh báo: Nếu bạn không cung cấp ranh giới `<Suspense>`, React sẽ đình chỉ ở cấp gốc hoặc chặn toàn bộ cây thành phần khỏi kết xuất cho đến khi đoạn 55kb được tải hoàn toàn.
+Cảnh báo: nếu không có ranh giới `<Suspense>`, React sẽ tạm dừng ở cấp gốc, chặn toàn bộ cây component cho đến khi chunk 55kb được tải.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1402,13 +1405,13 @@ export class MyComponent {
 
 ## Render Phía Server (SSR) và Hydrat Hóa
 
-So với các trình phân tích cú pháp Markdown khác như remark / rehype, Intlayer Markdown không phụ thuộc và chạy trên cả client lẫn server.
+Khác với các parser như remark / rehype, Intlayer Markdown không có phụ thuộc và chạy trên cả client lẫn server.
 
-Nhưng Intlayer tối ưu hóa việc phân tích cú pháp cho các framework Server-Side Rendering (SSR) (như Next.js App Router, React Router, Nuxt, SvelteKit, v.v.).
+Nó cũng tối ưu việc phân tích cú pháp cho các framework Server-Side Rendering (SSR) (Next.js App Router, React Router, Nuxt, SvelteKit, v.v.).
 
-Thay vì gửi chuỗi Markdown thô đến client và phân tích cú pháp trên trình duyệt (gây giảm hiệu suất), Intlayer cho phép bạn phân tích cú pháp trước Markdown thành Cây Cú Pháp Trừu Tượng (AST) trên server.
+Thay vì gửi Markdown thô đến client và phân tích trên trình duyệt, gây tốn hiệu suất, hãy phân tích trước trên server thành Cây Cú Pháp Trừu Tượng (AST).
 
-Bạn có thể sử dụng hàm `parseMarkdown` từ gói Intlayer của framework phía server để tạo ra một AST có thể tuần tự hóa (đối tượng `ParsedMarkdown`), và chuyển trực tiếp đến frontend. Tất cả các tiện ích render của Intlayer (như `<MarkdownRenderer>`, `useMarkdownRenderer`, v.v.) tự động chấp nhận đối tượng AST này và hiển thị nó một cách liền mạch.
+`parseMarkdown`, từ gói Intlayer của framework bạn dùng, trả về AST có thể tuần tự hóa (`ParsedMarkdown`) để chuyển cho frontend. Mọi tiện ích render (`<MarkdownRenderer>`, `useMarkdownRenderer`, v.v.) đều nhận nó.
 
 ### Ví dụ trong Kiến Trúc Server/Client
 
@@ -1437,7 +1440,7 @@ Bạn có thể sử dụng hàm `parseMarkdown` từ gói Intlayer của framew
       const { content } = useLoaderData();
 
       // Trình kết xuất chấp nhận chuỗi thô hoặc AST đã được phân tích cú pháp
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1456,7 +1459,7 @@ Bạn có thể sử dụng hàm `parseMarkdown` từ gói Intlayer của framew
       // 2. Hiển thị trực tiếp AST
       // Trong một Server Component, hoạt động này diễn ra liền mạch và chuyển AST
     // trực tiếp đến các client component bên dưới nếu cần.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1590,7 +1593,7 @@ Bạn có thể sử dụng hàm `parseMarkdown` từ gói Intlayer của framew
   </Tab>
 </Tabs>
 
-Mẫu này đảm bảo logic phân tích cú pháp Markdown được thực thi hoàn toàn trên server, giảm đáng kể thời gian thực thi phía client và cải thiện tốc độ hydrat hóa ban đầu.
+Khi đó việc phân tích chạy hoàn toàn trên server, giảm thời gian thực thi phía client và hydrate nhanh hơn.
 
 ## Tham chiếu tùy chọn
 

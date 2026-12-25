@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari svelte-i18n ke Intlayer"
 description: "Migrasikan aplikasi Svelte atau SvelteKit dari svelte-i18n ke Intlayer langkah demi langkah. Store $_, $date, dan $number tetap berfungsi dengan compat adapter @intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Ukuran bundle">
 
-svelte-i18n mendaftarkan seluruh file locale saat startup. Intlayer hanya mengirim kamus yang digunakan setiap halaman, sehingga **mengurangi ukuran bundle dan halaman hingga 50%**.
+Intlayer hanya mengirim kamus yang dipakai setiap halaman, bukan seluruh file locale. Library native `svelte-intlayer` berukuran **3,8 KiB** gzip, dibandingkan 16,6 KiB untuk `svelte-i18n`. Pada aplikasi yang sama dengan 10 halaman dan 10 bahasa, satu halaman mengunduh **42,7 KB** JavaScript alih-alih 55,9 KB dengan scoped dynamic loading, dan 62,2 KB alih-alih 106,3 KB dengan static loading ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/svelte.md)). Angka ini mengukur `svelte-intlayer` native, bukan compat adapter.
+
+![Ukuran library yang diukur pada Svelte, gzip: 3,8 KiB untuk svelte-intlayer, 16,6 KiB untuk svelte-i18n, 1,8 KiB untuk paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
 
-Key **bertipe** sesuai kamus Anda: key yang tidak valid gagal saat build. Konten dapat diletakkan di samping komponen yang menggunakannya.
+Kamus **memiliki tipe**: dengan `useIntlayer`, key atau field yang salah adalah error TypeScript. Id `$_` tetap berupa string biasa. Konten dapat diletakkan berdampingan dengan komponen yang memakainya.
 
 </Accordion>
 <Accordion header="Agen AI">
@@ -109,7 +111,7 @@ Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
-Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan, lalu lanjutkan ke langkah 5.
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan, lalu lanjutkan ke langkah 5. Di content rule, setel `format: "icu"`: saat ini `init` menulis `i18next`, yang mencetak `{name}` sebagai teks biasa.
 
 </Step>
 <Step number={2} title="Instal paket Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> Biarkan `svelte-i18n` tetap terinstal: package ini menyediakan tipe TypeScript.
+> Biarkan `svelte-i18n` tetap terinstal (`devDependencies` sudah cukup): import `svelte-i18n` yang tidak diubah mengambil tipe TypeScript darinya.
 
 </Step>
 <Step number={3} title="Konfigurasi Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/locales/en.json`) dengan namespace bersarang, gunakan `source: ({ locale }) => \`./src/locales/${locale}.json\`` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
+> `$_('home.title')` diresolve ke field `title` dari kamus `home`. Jika Anda menggunakan satu file per locale (`src/locales/en.json`) dengan namespace bersarang, gunakan `content: ({ locale }) => \`./src/locales/${locale}.json\`` sebagai gantinya: setiap key tingkat atas menjadi sebuah kamus.
 
 </Step>
 <Step number={4} title="Tambahkan plugin Vite">

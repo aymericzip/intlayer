@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "svelte-i18n'den Intlayer'a geçiş"
 description: "Bir Svelte veya SvelteKit uygulamasını adım adım svelte-i18n'den Intlayer'a taşıyın. $_, $date ve $number store'ları @intlayer/svelte-i18n compat adapter'ı ile çalışmaya devam eder."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle boyutu">
 
-svelte-i18n başlangıçta locale dosyalarının tamamını kaydeder. Intlayer yalnızca her sayfanın kullandığı sözlükleri gönderir; bu da **bundle ve sayfa boyutlarınızı %50'ye kadar azaltır**.
+Intlayer, locale dosyalarının tamamını değil, yalnızca her sayfanın kullandığı sözlükleri gönderir. Native `svelte-intlayer` kütüphanesi gzip ile **3,8 KiB**, `svelte-i18n` ise 16,6 KiB'dir. 10 sayfalı ve 10 dilli aynı uygulamada bir sayfa, scoped dynamic yüklemede 55,9 KB yerine **42,7 KB**, static yüklemede 106,3 KB yerine 62,2 KB JavaScript indirir ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md)). Bu değerler compat adapter'ı değil, native `svelte-intlayer`'ı ölçer.
+
+![Svelte üzerinde ölçülen kütüphane boyutu, gzip: svelte-intlayer 3,8 KiB, svelte-i18n 16,6 KiB, paraglide-js 1,8 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Anahtarlar sözlüklerinize göre **tiplidir**: geçersiz anahtarlar build sırasında hata verir. İçerik, onu kullanan bileşenlerin yanında durabilir.
+Sözlükler **tiplidir**: `useIntlayer` ile yanlış bir anahtar veya alan TypeScript hatasıdır. `$_` id'leri düz string olarak kalır. İçerik, onu kullanan bileşenlerin yanında tutulabilir.
 
 </Accordion>
 <Accordion header="Yapay zeka ajanı">
@@ -109,7 +111,7 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
-`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin ve 5. adımla devam edin.
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin ve 5. adımla devam edin. İçerik kuralında `format: "icu"` ayarlayın: `init` şu anda `i18next` yazıyor ve bu da `{name}` ifadesini düz metin olarak basıyor.
 
 </Step>
 <Step number={2} title="Intlayer paketlerini yükleyin">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> `svelte-i18n` kurulu kalsın: TypeScript tiplerini sağlar.
+> `svelte-i18n` kurulu kalsın (`devDependencies` yeterlidir): değiştirilmemiş `svelte-i18n` import'ları TypeScript tiplerini ondan alır.
 
 </Step>
 <Step number={3} title="Intlayer'ı yapılandırın">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')`, `home` sözlüğünün `title` alanına çözümlenir. Locale başına tek dosya (`src/locales/en.json`) ve iç içe namespace'ler kullanıyorsanız bunun yerine `source: ({ locale }) => \`./src/locales/${locale}.json\`` kullanın: her üst düzey anahtar bir sözlük olur.
+> `$_('home.title')`, `home` sözlüğünün `title` alanına çözümlenir. Locale başına tek dosya (`src/locales/en.json`) ve iç içe namespace'ler kullanıyorsanız bunun yerine `content: ({ locale }) => \`./src/locales/${locale}.json\`` kullanın: her üst düzey anahtar bir sözlük olur.
 
 </Step>
 <Step number={4} title="Vite plugin'ini ekleyin">

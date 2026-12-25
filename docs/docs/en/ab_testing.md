@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -237,6 +237,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 ```
 
 Several flags are separated by a comma: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
+
+The [Intlayer browser extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/chrome_extension.md#ab-tests) lists the arms of your experiments and forces one in a click.
 
 ## Measuring results
 

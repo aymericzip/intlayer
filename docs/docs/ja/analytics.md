@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics：コンテンツ表示と A/B テスト"
 description: "@intlayer/analyticsがページ/ロケールビューとコンテンツ露出をどのように追跡するか、そしてそれを活用してIntlayerコンテンツでA/Bテストを実行する方法について説明します。"
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | ノードレベル (`useIntlayer` / インタープリタプラグイン) | どの辞書キー（dictionary key）/ キーパスが実際に解決されて表示されたか。実験の一部である場合は、どの**バリアント**か。 |
 | `conversion`       | `track()` を呼び出すすべての場所                        | 達成されたゴール（登録、クリック、購入など）。実行中の各実験のアームにも計上されます。                                 |
 
-イベントはメモリに収集され、**約20秒に1回のバッチリクエスト**として送信されます。キー入力やレンダリングごとに送信されることはないため、アナリティクスが初回レンダリング時間に影響を与えたり、インタラクションごとにリクエストを追加したりすることはありません。
+イベントはメモリに収集され、**約20秒に1回のバッチリクエスト**として送信されます。キー入力やレンダリングごとに送信されることはないため、アナリティクスが初回レンダリング時間に影響を与えたり、インタラクションごとにリクエストを追加したりすることはありません。ただし `track()` のゴールは例外で、すぐに送信されます。
 
 ## コンテンツA/Bテストをどのように強化するか
 
@@ -83,12 +83,12 @@ Intlayer は**アプリが実際に配信したロケール**を記録します�
 </Accordion>
 <Accordion header="プライバシー">
 
-**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存せず、訪問者の位置は国単位でのみ記録します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。
+**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存しません。日次統計に残るのは国だけで、ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。
 
 </Accordion>
 <Accordion header="プラグアンドプレイ">
 
-script タグも、タグマネージャーも、イベント用のコードも不要です。`@intlayer/analytics` をインストールするだけで、すでにマウントしている Intlayer プロバイダーが、既存の `editor` 設定を使ってページビュー、ロケールの切り替え、コンテンツの露出を記録します。
+script タグも、タグマネージャーも、イベント用のコードも不要です。`@intlayer/analytics` をインストールするだけで、すでにマウントしている Intlayer プロバイダーが、既存の `auth` と `studio` の設定を使ってページビュー、ロケールの切り替え、コンテンツの露出を記録します。
 
 </Accordion>
 <Accordion header="長期の履歴">
@@ -105,7 +105,7 @@ script タグも、タグマネージャーも、イベント用のコードも�
 
 ## インストール
 
-`@intlayer/analytics` は各フレームワークパッケージ（`react-intlayer`、`next-intlayer`、`vue-intlayer` など）の**オプショナル依存関係**であるため、ほとんどのプロジェクトにはすでに含まれています。オプショナル依存関係をスキップする構成（`npm install --no-optional` など）の場合は、明示的にインストールしてください:
+`@intlayer/analytics` は各フレームワークパッケージ（`react-intlayer`、`next-intlayer`、`vue-intlayer` など）の**オプショナル依存関係**であるため、ほとんどのプロジェクトにはすでに含まれています。オプショナル依存関係をスキップする構成（`npm install --no-optional`、一部のパッケージマネージャーの `NODE_ENV=production` インストール など）の場合は、明示的にインストールしてください:
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-アナリティクスを有効にするにはパッケージをインストールするだけで十分です。`analytics.enabled` のデフォルトは `true` で、パッケージがプロジェクト内に見つからない場合は `@intlayer/config` が `false` に解決します。インストールしない場合、すべての統合ポイントはNo-Op（何もしない処理）として解決されます。以下の[未インストール時のゼロコスト](#未インストール時のゼロコスト)を参照してください。
+`auth.clientId` を設定していれば、パッケージをインストールするだけでアナリティクスが有効になります。`analytics.enabled` のデフォルトは `true` で、パッケージがプロジェクト内に見つからない場合は `@intlayer/config` が `false` に解決します。インストールしない場合、すべての統合ポイントはNo-Op（何もしない処理）として解決されます。以下の[未インストール時のゼロコスト](#未インストール時のゼロコスト)を参照してください。
 
 ## 設定
 
-アナリティクスは設定なしで動作します。**デフォルトで有効**であり、送信先とプロジェクトキーには**既存の `editor` 設定ブロックをそのまま再利用**します。
+アナリティクスは設定なしで動作します。**デフォルトで有効**であり、送信先とプロジェクトキーには**既存の `auth` と `studio` の設定ブロックをそのまま再利用**します。
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/analytics/events`）。
-- `auth.clientId`：収集されたすべてのイベントに紐付けられる公開プロジェクトキー。これは**有効化スイッチ**としても機能します：`clientId`が設定されるまで、アナリティクスは完全に無効化されます（後述のようにツリーシェイキングで削除されます）。
+- `auth.clientId`：**公開**プロジェクトキー。SDK が ingest token をリクエストするときにプロジェクトを識別し、**有効化スイッチ**としても機能します。`clientId` を設定するまで、アナリティクスは完全に無効のままです（後述のとおりツリーシェイキングで削除されます）。
+- `auth.clientSecret`：**アナリティクスでは一切使用されず、ブラウザに送られることもありません。** サーバー専用の認証情報です。
+
+イベントの送信にアクセスキーの特別な権限は必要ありません。`analytics:read` 権限は、MCP サーバーなどからレポートを読み取る場合にのみ必要です。
+
+アクセスキーが拒否されると、SDK はブラウザコンソールにエラーを出力します。キーが存在しない（`auth.clientId` を確認してください）か、ページの配信元 origin がプロジェクトの `auth.applicationURL` と一致していないかのいずれかです。
 
 Intlayerをセルフホスト（self-host）している場合、`studio.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
 
@@ -180,7 +185,7 @@ export default config;
 
 - マウント時にアナリティクスクライアントを初期化します。
 - 初回ロード時に`page_view`を記録します。
-- ロケールが変更されるたびに`page_view`を記録します。
+- ルートやロケールが変わるたびに`page_view`を記録します。
 - 約20秒間のフラッシュ（送信）ループを開始し、アンマウント時またはタブを閉じた時に残りのイベントを送信します（`navigator.sendBeacon`経由、`fetch(..., { keepalive: true })`にフォールバック）。
 
 エントリーポイントはフレームワークごとに異なりますが、いずれの場合もIntlayerのセットアップにすでに使用しているものと同じであるため、追加で行うことは何もありません:
@@ -242,12 +247,16 @@ export default config;
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // ロケール間を移動するときにロケールを同期
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ export default config;
 
 ### 自動ノードレベルのトラッキング
 
-`useIntlayer`が表示用のコンテンツを解決するたびに、インタープリタは正確な`dictionaryKey` + キーパス + ロケールに対して`content_exposure`イベントを報告します。これについてもコードの変更は必要ありません。送信ウィンドウ内で同じノードが繰り返し表示された場合は、`count`付きの単一のイベントとしてまとめられるため、50回再レンダリングされるリストが50のイベントを送信することはありません。
+`useIntlayer`が表示用のコンテンツを解決するたびに、インタープリタは正確な`dictionaryKey` + キーパス + ロケールに対して`content_exposure`イベントを報告します。これについてもコードの変更は必要ありません。各ノードはページビューごとに 1 回だけカウントされるため、50 回再レンダリングされるリストが送るイベントは 50 件ではなく 1 件です。
 
 ### ゴールのトラッキング
 
-訪問者がゴールに到達する箇所で `track()` を呼び出します。登録、call to action のクリック、購入などです。`useTracker()` はすべてのフレームワークパッケージから同じシグネチャでエクスポートされます。
+訪問者がゴールに到達する箇所で `track()` を呼び出します。登録、call to action のクリック、購入などです。`useTracker()` は、次の各フレームワークパッケージで同じシグネチャを持ちます。
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ export default config;
 
 - **設計上の匿名性**: セッションは回転するIDによって識別されます。バックエンドはそのIDの**SHA-256ハッシュ**のみを保存し、生のIDやIPアドレスは決して保存しません。
 - **実験**: `INTLAYER_VISITOR` の id は実験の露出とゴールとともにのみ送信されるため、各訪問者は一度だけカウントされます。
-- **大まかな位置情報**: CDNのジオロケーションヘッダー（`cf-ipcountry`、`x-vercel-ip-country`など）から派生した国コードのみであり、IPが読み取られたり保存されたりすることはありません。
+- **位置情報**: 日次統計に残るのは国コードだけです。ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。どちらも CDN のジオロケーションヘッダー (`cf-ipcountry`, `x-vercel-ip-country`, …) から取得します。ヘッダーに座標がない場合、バックエンドはローカルデータベースで IP を検索し、その後破棄します（セルフホスト時は `GEOIP_DISABLED=true` で無効化できます）。
 - **デフォルトで検索パラメータを除外するURL**: そのため、クエリ文字列（query strings）がキャプチャされることはありません。
-- **サンプリング**: `sampleRate`を使用すると、トラフィックの多いアプリでコンテンツ露出イベントの一部のみを保持できます。
-- **バッチ処理**: 約20秒ごと（`flushInterval`）、またはバッファがいっぱいになった場合（`maxBufferSize`）はそれより早く、1回のリクエストを送信します。イベントごとにリクエストを送信することはありません。
+- **サンプリング**: `sampleRate` は、トラフィックの多いアプリで一部のセッションだけを記録します。ゴールと実験の露出は常に記録されます。
+- **バッチ処理**: 約 20 秒ごと（`flushInterval`）に 1 回リクエストを送り、バッファが 500 件に達した場合はそれより早く送ります。すぐに送信されるのは `track()` のゴールだけです。
 
 ### 未インストール時のゼロコスト
 
@@ -437,12 +446,14 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 
 プロジェクトがイベントを収集すると、[Intlayer Studio](https://studio.intlayer.org/analytics)の**Analytics**ページ（プロジェクトを選択するとサイドバーに表示されます）に以下が表示されます：
 
-- **アクティブユーザー**：選択したローリングウィンドウ（7日 / 30日 / 90日）内のユニーク訪問者数。
+- **アクティブユーザー**：選択した期間内のユニーク訪問者数。ライブビューと直近 1 時間から 3 年まで選べます。30 日を超える期間は、十分な履歴がたまると表示されます。
 - **今日のユーザー** および **過去7日間のユーザー**。
 - 選択したウィンドウ内の**ページビュー**。
 - 日次ユニーク訪問者の**推移グラフ**。
-- オーディエンスをロケールおよび国別にランク付けする**ロケール**および**ロケーション**の詳細タブ。
+- オーディエンスをロケール、国、ページ別にランク付けする**ロケール**、**ロケーション**、**ページ**の詳細タブ。
 - **シグナル**: `track()` で送られた各ゴールの日別の数と、それを計上した実験。
+
+<StudioView page="analytics" />
 
 ## 便利なリンク
 

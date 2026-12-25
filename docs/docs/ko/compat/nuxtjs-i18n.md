@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: @nuxtjs/i18n 호환 어댑터"
-description: "@nuxtjs/i18n 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/nuxt-i18n를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
+title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n 호환 어댑터"
+description: "@nuxtjs/i18n 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/nuxtjs-i18n를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: @nuxtjs/i18n 호환 어댑터
+# @intlayer/nuxtjs-i18n: @nuxtjs/i18n 호환 어댑터
 
 Nuxt 애플리케이션을 `@nuxtjs/i18n`에서 Intlayer로 마이그레이션하는 것은 Nuxt adapter module을 사용하여 매끄러운 프로세스입니다.
 
@@ -34,7 +34,7 @@ Nuxt 애플리케이션을 `@nuxtjs/i18n`에서 Intlayer로 마이그레이션�
 npx intlayer init --interactive
 ```
 
-이렇게 하면 `intlayer.config.ts`가 설정됩니다. 그런 다음 `nuxt.config.ts` modules 배열에 Intlayer Nuxt module (예: `@intlayer/nuxt-i18n`)을 추가하세요. 이것은 애플리케이션에 compat 설정을 자동으로 적용합니다.
+이렇게 하면 `intlayer.config.ts`가 설정됩니다. 그런 다음 `nuxt.config.ts` modules 배열에 Intlayer Nuxt module (예: `@intlayer/nuxtjs-i18n`)을 추가하세요. 이것은 애플리케이션에 compat 설정을 자동으로 적용합니다.
 
 ## 내부적으로 어떻게 작동하는지
 

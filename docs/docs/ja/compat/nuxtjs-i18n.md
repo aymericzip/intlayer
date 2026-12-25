@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n：@nuxtjs/i18n 互換アダプター"
-description: "@nuxtjs/i18n のコードはそのままで Intlayer から配信：@intlayer/nuxt-i18n をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
+title: "@intlayer/nuxtjs-i18n：@nuxtjs/i18n 互換アダプター"
+description: "@nuxtjs/i18n のコードはそのままで Intlayer から配信：@intlayer/nuxtjs-i18n をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n：@nuxtjs/i18n 互換アダプター
+# @intlayer/nuxtjs-i18n：@nuxtjs/i18n 互換アダプター
 
 Nuxt アプリケーションを `@nuxtjs/i18n` から Intlayer に移行することは、Nuxt アダプターモジュールを使用したシームレスなプロセスです。
 
@@ -34,7 +34,7 @@ Nuxt アプリケーションを `@nuxtjs/i18n` から Intlayer に移行する�
 npx intlayer init --interactive
 ```
 
-これにより `intlayer.config.ts` がセットアップされます。その後、Intlayer Nuxt モジュール (例: `@intlayer/nuxt-i18n`) を `nuxt.config.ts` の modules 配列に追加します。これはアプリケーションの compat 設定を自動的に適用します。
+これにより `intlayer.config.ts` がセットアップされます。その後、Intlayer Nuxt モジュール (例: `@intlayer/nuxtjs-i18n`) を `nuxt.config.ts` の modules 配列に追加します。これはアプリケーションの compat 設定を自動的に適用します。
 
 ## 内部的な動作
 

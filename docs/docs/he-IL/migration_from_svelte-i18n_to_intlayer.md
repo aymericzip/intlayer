@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "מעבר מ-svelte-i18n ל-Intlayer"
 description: "העבירו אפליקציית Svelte או SvelteKit מ-svelte-i18n ל-Intlayer שלב אחר שלב. ה-stores ‏$_, ‏$date ו-$number ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="גודל ה-bundle">
 
-svelte-i18n רושמת קובצי locale שלמים בעת העלייה. Intlayer שולחת רק את המילונים שכל עמוד משתמש בהם, וכך **מקטינה את גודל ה-bundles והעמודים בעד 50%**.
+Intlayer שולח רק את המילונים שכל עמוד משתמש בהם, לא קובצי locale שלמים. הספרייה הנייטיבית `svelte-intlayer` שוקלת **3.8 KiB** ב-gzip, לעומת 16.6 KiB של `svelte-i18n`. באותה אפליקציה של 10 עמודים ב-10 שפות, עמוד מוריד **42.7 KB** של JavaScript במקום 55.9 KB בטעינה דינמית מפוצלת, ו-62.2 KB במקום 106.3 KB בטעינה סטטית ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md)). הנתונים מודדים את `svelte-intlayer` הנייטיבי, לא את ה-compat adapter.
+
+![גודל הספרייה כפי שנמדד על Svelte, ב-gzip: ‏3.8 KiB עבור svelte-intlayer, ‏16.6 KiB עבור svelte-i18n, ‏1.8 KiB עבור paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-המפתחות **מוגדרים בטיפוסים** לפי המילונים שלכם: מפתחות לא תקינים נכשלים בזמן ה-build. התוכן יכול לשבת ליד הקומפוננטות שמשתמשות בו.
+המילונים **מוגדרי טיפוסים**: עם `useIntlayer`, מפתח או שדה שגוי הוא שגיאת TypeScript. מזהי `$_` נשארים מחרוזות רגילות. אפשר למקם את התוכן לצד הקומפוננטות שמשתמשות בו.
 
 </Accordion>
 <Accordion header="סוכן AI">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
-אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 5.
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו, ואז המשיכו לשלב 5. בכלל התוכן, הגדירו `format: "icu"`: כרגע `init` כותב `i18next`, שמדפיס את `{name}` כטקסט רגיל.
 
 </Step>
 <Step number={2} title="התקנת חבילות Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> השאירו את `svelte-i18n` מותקן: הוא מספק את טיפוסי TypeScript.
+> השאירו את `svelte-i18n` מותקן (מספיק ב-`devDependencies`): ייבואים של `svelte-i18n` שלא שונו מקבלים ממנו את טיפוסי TypeScript.
 
 </Step>
 <Step number={3} title="הגדרת Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` מפוענח לשדה `title` של המילון `home`. אם אתם משתמשים בקובץ יחיד לכל locale ‏(`src/locales/en.json`) עם namespaces מקוננים, השתמשו במקום זאת ב-`source: ({ locale }) => \`./src/locales/${locale}.json\``: כל מפתח ברמה העליונה הופך למילון.
+> `$_('home.title')` מפוענח לשדה `title` של המילון `home`. אם אתם משתמשים בקובץ יחיד לכל locale ‏(`src/locales/en.json`) עם namespaces מקוננים, השתמשו במקום זאת ב-`content: ({ locale }) => \`./src/locales/${locale}.json\``: כל מפתח ברמה העליונה הופך למילון.
 
 </Step>
 <Step number={4} title="הוספת תוסף ה-Vite">

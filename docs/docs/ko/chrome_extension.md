@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "사이트 애널리틱스 확인, 자체 호스팅 Studio 연결"
+    changes: "사이트 애널리틱스 확인, 자체 호스팅 Studio 연결, 라이브 서버 테스트"
   - version: 9.5.13
     date: 2026-09-30
     changes: "브라우저 AI 에이전트를 위한 WebMCP 지원 추가"
@@ -51,6 +51,7 @@ Intlayer 사용 여부와 상관없이 모든 웹사이트에서 작동합니다
 - **사이트맵 검색**: 사이트의 사이트맵에 나열된 모든 페이지를 검색하고 현재 탭에서 엽니다.
 - **전체 감사**: [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner)와 동일한 감사를 실행하고 실시간 점수를 표시합니다.
 - **애널리틱스 확인**: Intlayer로 만든 사이트에서 애널리틱스가 Studio 프로젝트에 도착하는지 확인합니다.
+- **라이브 서버 테스트**: Intlayer로 만든 사이트에서 라이브 서버가 보내는 feature flag와 Studio에서 변경한 내용을 도착하는 즉시 보여줍니다.
 - **AI 에이전트 도구(WebMCP)**: 브라우저에서 실행되는 AI 에이전트가 현재 웹사이트를 대신 검사하고, 탐색하고, 감사할 수 있습니다.
 
 ## 설치
@@ -108,6 +109,10 @@ Firefox 부가 기능에서 [**Intlayer i18n Scanner**](https://addons.mozilla.o
 3. **애널리틱스 확인**을 클릭합니다. 최대 1분 정도 걸릴 수 있습니다.
 
 Intlayer는 `auth.applicationURL`이 해당 사이트를 포함하는 프로젝트를 찾은 다음, 서버에서 그 URL을 방문하여 어떤 액세스 키를 사용하는지 확인합니다. 패널에는 Studio가 마지막으로 페이지 조회를 받은 시각이나 수정할 내용이 표시됩니다. 이 방문은 통계에 집계되지 않습니다.
+
+### 라이브 서버 테스트하기
+
+Intlayer가 감지되면 표시되는 **라이브 콘텐츠** 줄에서 **라이브 서버 테스트**를 클릭합니다. 로그인은 필요하지 않습니다. 패널에는 사이트가 [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)에서 받는 feature flag가 나열됩니다. Studio에서 플래그나 콘텐츠를 변경하면, 변경 사항이 사이트에 도착할 때 해당 이름이 패널에 나타납니다. 테스트가 실패하면 라이브 서버가 없는지, 또는 응답을 버퍼링하는 프록시 등으로 이벤트 스트림이 차단되었는지 패널에 표시됩니다.
 
 ### 자체 호스팅 Studio에 연결하기
 

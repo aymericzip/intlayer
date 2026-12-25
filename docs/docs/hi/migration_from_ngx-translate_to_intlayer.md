@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "ngx-translate से Intlayer पर माइग्रेट करें"
 description: "Angular ऐप को चरण-दर-चरण ngx-translate से Intlayer पर माइग्रेट करें। compat adapter @intlayer/ngx-translate के साथ translate pipe, translate directive और TranslateService काम करते रहते हैं।"
@@ -41,7 +41,7 @@ ngx-translate रनटाइम पर `TranslateHttpLoader` के ज़र�
 </Accordion>
 <Accordion header="मेंटेनेबिलिटी">
 
-Keys आपकी डिक्शनरी के हिसाब से **टाइप्ड** होती हैं: अमान्य keys build के समय फ़ेल होती हैं। कंटेंट को उसे इस्तेमाल करने वाले कॉम्पोनेंट्स के पास रखा जा सकता है।
+`useIntlayer` के साथ keys आपकी डिक्शनरी के हिसाब से **टाइप्ड** होती हैं: अमान्य key build के समय फ़ेल होती है। compat pipe और service सादी string keys लेते हैं। कंटेंट को उसे इस्तेमाल करने वाले कॉम्पोनेंट्स के पास रखा जा सकता है।
 
 </Accordion>
 <Accordion header="AI एजेंट">
@@ -65,7 +65,7 @@ Intlayer एक self-hosted **[विज़ुअल एडिटर](https://gi
 
 ## माइग्रेशन रणनीतियाँ
 
-1. **Compat adapter (मौजूदा ऐप्स के लिए सुझाया गया)**: `@intlayer/ngx-translate` इंस्टॉल करें। यह `@ngx-translate/core` जैसा ही API (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`) एक्सपोज़ करता है और मैसेज Intlayer डिक्शनरी से देता है। आपके टेम्पलेट बिना बदलाव के रहते हैं।
+1. **Compat adapter (मौजूदा ऐप्स के लिए सुझाया गया)**: `@intlayer/ngx-translate` इंस्टॉल करें। यह `@ngx-translate/core` जैसा ही API (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`) एक्सपोज़ करता है और मैसेज Intlayer डिक्शनरी से देता है। आपके टेम्पलेट बिना बदलाव के रहते हैं।
 2. **पूरा माइग्रेशन**: ngx-translate कॉल्स को धीरे-धीरे `angular-intlayer` के `useIntlayer` और कॉम्पोनेंट्स के पास रखी `.content.ts` फ़ाइलों से बदलें।
 
 ## विषय सूची
@@ -107,7 +107,7 @@ bunx intlayer init --interactive
 
 > AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
 
-जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है।
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` डिक्शनरी `home` के `title` फ़ील्ड पर रिज़ॉल्व होता है। अगर आप हर locale के लिए एक फ़ाइल (`src/assets/i18n/en.json`) में नेस्टेड keys इस्तेमाल करते हैं, तो इसकी जगह `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` इस्तेमाल करें: हर टॉप-लेवल key एक डिक्शनरी बन जाती है।
+> `'home.title' | translate` डिक्शनरी `home` के `title` फ़ील्ड पर रिज़ॉल्व होता है। अगर आप हर locale के लिए एक फ़ाइल (`src/assets/i18n/en.json`) में नेस्टेड keys इस्तेमाल करते हैं, तो इसकी जगह ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` और `splitKeys: true` इस्तेमाल करें: हर टॉप-लेवल key एक डिक्शनरी बन जाती है।
 
 </Step>
 <Step number={4} title="ngx-translate प्लगइन सेट अप करें">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> ट्रांसलेशन अब loader से होकर नहीं जाते, इसलिए `TranslateHttpLoader` और `@ngx-translate/http-loader` हटाए जा सकते हैं।
+> `TranslateHttpLoader` और `@ngx-translate/http-loader` हटाए जा सकते हैं।
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

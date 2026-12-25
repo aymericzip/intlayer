@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n"
-description: "Giữ nguyên mã @nuxtjs/i18n và phục vụ bằng Intlayer: cài @intlayer/nuxt-i18n, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
+title: "@intlayer/nuxtjs-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n"
+description: "Giữ nguyên mã @nuxtjs/i18n và phục vụ bằng Intlayer: cài @intlayer/nuxtjs-i18n, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n
+# @intlayer/nuxtjs-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n
 
 Việc di chuyển ứng dụng Nuxt của bạn từ `@nuxtjs/i18n` sang Intlayer là một quá trình liền mạch bằng cách sử dụng module Nuxt adapter.
 
@@ -34,7 +34,7 @@ Việc di chuyển ứng dụng Nuxt của bạn từ `@nuxtjs/i18n` sang Intlay
 npx intlayer init --interactive
 ```
 
-Lệnh này sẽ thiết lập `intlayer.config.ts`. Sau đó, thêm module Nuxt của Intlayer (ví dụ: `@intlayer/nuxt-i18n`) vào mảng modules trong `nuxt.config.ts` của bạn. Điều này tự động áp dụng cấu hình tương thích cho ứng dụng của bạn.
+Lệnh này sẽ thiết lập `intlayer.config.ts`. Sau đó, thêm module Nuxt của Intlayer (ví dụ: `@intlayer/nuxtjs-i18n`) vào mảng modules trong `nuxt.config.ts` của bạn. Điều này tự động áp dụng cấu hình tương thích cho ứng dụng của bạn.
 
 ## Những gì diễn ra bên dưới
 

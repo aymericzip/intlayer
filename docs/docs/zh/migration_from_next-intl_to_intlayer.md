@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 next-intl 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-intl 迁移到 Intlayer，先使用 @intlayer/next-intl 适配器，确保不破坏现有代码。"
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 大小">
 
-与其将大量 JSON 文件加载到页面中，不如只加载必要的内容。Intlayer 帮助**将 bundle 和页面大小减少高达 50%**。
+只加载每个页面需要的内容，而不是整个 JSON 文件。在静态 Next.js 构建中，`next-intlayer` 库 gzip 后为 **5.2 KiB**，`next-intl` 为 13.2 KiB（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/nextjs.md)）。
+
+![静态 Next.js 构建中库的 gzip 大小：next-intlayer 5.2 KiB，lingui 12.2，next-intl 13.2，next-i18next 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
 
-将应用程序的内容范围化**便于大规模应用程序的维护**。您可以复制或删除单个功能文件夹，而无需费力审查整个内容 codebase。此外，Intlayer **完全类型化**，以确保内容的准确性。
+按作用域组织内容可以让大型应用**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容 codebase。Intlayer 还是**完全类型化**的，确保内容准确。
 
-Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复迅速，新的框架适配器定期发布，核心 API 根据真实生产反馈不断完善。
+Intlayer 也是 i18n 生态中**开发最活跃**的方案：修复快速、定期推出新的框架适配器，核心 API 根据生产环境反馈不断打磨。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-将内容共置**降低大型语言模型（LLM）所需的上下文**。Intlayer 还附带一套工具，例如**用于测试缺失翻译的 CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和**[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，使 AI agents 的开发者体验（DX）更加顺畅。
+内容就近放置可以**减少** LLM 所需的**上下文**。用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)** 也改善了使用 AI 代理时的开发体验。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -67,7 +69,7 @@ Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复�
 </Accordion>
 <Accordion header="与非开发人员的协作">
 
-Intlayer 不仅仅是一个 i18n 解决方案，它提供了一个**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 来帮助您**实时**管理多语言内容，使与翻译人员、文案和其他团队成员的协作无缝进行。内容可以本地和/或远程存储。
+**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 让译者、文案和团队成员**实时**管理多语言内容。内容可以存储在本地、远程或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -81,11 +83,11 @@ Intlayer 不仅仅是一个 i18n 解决方案，它提供了一个**自托管的
 
 ## 迁移策略
 
-现有应用的推荐方法是使用 **compat adapter**：安装 `@intlayer/next-intl`，它公开了与 `next-intl` **完全相同的 API**，但在幕后将所有翻译工作委托给 Intlayer。
+对于现有应用，请使用**兼容适配器**。`@intlayer/next-intl` 提供与 `next-intl` **完全相同的 API**，翻译工作由 Intlayer 在底层完成。
 
-您可以保留现有的 `useTranslations`、`getTranslations`、`NextIntlClientProvider` 等，**唯一的变化是导入路径**。无需重构调用签名、属性形状或组件结构。
+保留 `useTranslations`、`getTranslations`、`NextIntlClientProvider` 等：**只需修改导入路径**，调用签名、props 和组件结构都不变。
 
-随着时间的推移，您可以选择将各个文件迁移到 Intlayer 更丰富的 `.content.ts` 格式，以解锁可视化编辑器、Intlayer Studio 和按组件内容作用域的功能，但这一步完全是可选的，可以逐步进行。
+之后可以逐个将文件迁移到功能更丰富的 `.content.ts` 格式，以使用可视化编辑器、Intlayer Studio 和按组件划分的内容。此步骤可选。
 
 ## 目录
 
@@ -155,7 +157,7 @@ yarn add intlayer next-intlayer @intlayer/next-intl
 bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
-> 保持 `next-intl` 已安装，它仍然是 **URL 路由**（`createNavigation`、`createMiddleware`、`Link`、`redirect`、`usePathname`、`useRouter`）所必需的。兼容性适配器**不**替换路由层。
+> 请保留 `next-intl`：适配器将其声明为 peer dependency 并使用其类型（放在 `devDependencies` 即可）。适配器同时提供 **URL 路由**（`createNavigation`、`createMiddleware`、`Link`、`redirect`、`usePathname`、`useRouter`）。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -187,7 +189,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> **`content`** 把一个 locale 映射到其 JSON 文件路径（相对于项目根目录）。Intlayer 会在开发时监听这些文件。`format: 'next-intl'` 选项确保 `{name}` 和 `{count, plural, one {# item} other {# items}}` 等 ICU 占位符被正确解析。
+> **`content`** 将语言环境映射到其 JSON 文件（路径从项目根目录开始）。开发时 Intlayer 会监听这些文件。`format: 'next-intl'` 可解析 `{name}` 和 `{count, plural, one {# item} other {# items}}` 等 ICU 占位符。
 
 > 有关配置选项的完整列表，请参阅[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
@@ -209,11 +211,11 @@ const nextConfig: NextConfig = {/* 你现有的配置选项 */};
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` 包装了 `withIntlayer`，自动检测 **Webpack** 或 **Turbopack**，连接内容监视、字典编译，以及，至关重要的，**注入模块别名**，使你现有的 `import … from 'next-intl'` 调用在构建时透明地重定向到 `@intlayer/next-intl`。路由条目 `next-intl/routing` 保持指向真实包。不需要源文件更改。
+> `createNextIntlPlugin()` 封装了 `withIntlayer`：它检测 **Webpack** 或 **Turbopack**，监听内容，编译字典，并**注入别名**，在构建时将你的 `import … from 'next-intl'`（包括 `/server`、`/routing`、`/navigation` 和 `/middleware`）指向 `@intlayer/next-intl`。无需修改源码。
 >
-> 更喜欢来自 `next-intlayer/server` 的普通 `withIntlayer`？它会编译你的字典，但它**不**添加 `next-intl` 别名，你随后需要手动将导入重命名为 `@intlayer/next-intl`（见步骤 5）。
+> 如果使用 `next-intlayer/server` 中的普通 `withIntlayer`，字典会编译，但**不会**添加 `next-intl` 别名：需要自行重命名导入（第 5 步）。
 
-> **你不再需要 `getRequestConfig` 或 `loadMessages`。** 使用 `next-intl` 时，你必须编写一个 `src/i18n.ts` 文件，通过 `getRequestConfig` 在每个请求上加载 JSON 消息包。Intlayer 在**构建时**编译所有字典，因此没有运行时加载步骤。你可以完全删除该文件（或如果你仍然使用 `createNavigation`，只保留路由部分）。
+> **不再需要 `getRequestConfig` 或 `loadMessages`。** Intlayer 在**构建时**编译所有字典，因此可以删除每次请求都加载 JSON 包的 `src/i18n.ts`（如果仍在使用 `createNavigation`，只保留路由部分）。
 
 </Step>
 
@@ -221,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 快速迁移就到这里。你的应用现在在 Intlayer 上运行，同时保持每个 `next-intl` 导入和 API 完整。
 
-> **类型化翻译键，自动。** 一旦 Intlayer 编译你的字典，`useTranslations` 和 `getTranslations` 就会根据你的实际内容进行类型化。键在你的 IDE 中自动完成，无效路径会在构建时导致 TypeScript 错误，不需要额外设置。
+> **翻译键自动类型化。** 字典编译后，`useTranslations` 和 `getTranslations` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
 >
 > ```tsx
 > // 客户端组件，'about' 是一个已注册的字典键
@@ -241,28 +243,28 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
-`createNextIntlPlugin()` 包装器已在打包工具级别处理了 `next-intl` → `@intlayer/next-intl` 别名。如果你希望在源文件中明确依赖关系（并改用纯 `withIntlayer` 插件），可以手动重命名导入：
+`createNextIntlPlugin()` 已在打包器中将 `next-intl` 别名为 `@intlayer/next-intl`。如果想在源码中显式声明依赖（并使用普通的 `withIntlayer` 插件），请重命名导入：
 
-| 之前                                                 | 之后                                                           |
-| ---------------------------------------------------- | -------------------------------------------------------------- |
-| `import { useTranslations } from 'next-intl'`        | `import { useTranslations } from '@intlayer/next-intl'`        |
-| `import { useLocale } from 'next-intl'`              | `import { useLocale } from '@intlayer/next-intl'`              |
-| `import { NextIntlClientProvider } from 'next-intl'` | `import { NextIntlClientProvider } from '@intlayer/next-intl'` |
-| `import { getTranslations } from 'next-intl/server'` | `import { getTranslations } from '@intlayer/next-intl/server'` |
-| `import { getLocale } from 'next-intl/server'`       | `import { getLocale } from '@intlayer/next-intl/server'`       |
-| `import { setLocale } from 'next-intl/server'`       | `import { setLocale } from '@intlayer/next-intl/server'`       |
-| `import { getMessages } from 'next-intl/server'`     | `import { getMessages } from '@intlayer/next-intl/server'`     |
+| 之前                                                  | 之后                                                            |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `import { useTranslations } from 'next-intl'`         | `import { useTranslations } from '@intlayer/next-intl'`         |
+| `import { useLocale } from 'next-intl'`               | `import { useLocale } from '@intlayer/next-intl'`               |
+| `import { NextIntlClientProvider } from 'next-intl'`  | `import { NextIntlClientProvider } from '@intlayer/next-intl'`  |
+| `import { getTranslations } from 'next-intl/server'`  | `import { getTranslations } from '@intlayer/next-intl/server'`  |
+| `import { getLocale } from 'next-intl/server'`        | `import { getLocale } from '@intlayer/next-intl/server'`        |
+| `import { setRequestLocale } from 'next-intl/server'` | `import { setRequestLocale } from '@intlayer/next-intl/server'` |
+| `import { getMessages } from 'next-intl/server'`      | `import { getMessages } from '@intlayer/next-intl/server'`      |
 
-> 始终从真实的 `next-intl` 保持路由导入，compat 适配器**不**替换 URL 路由层：
+> 路由导入也有适配器版本，按同样方式重命名即可。`createMiddleware` 从 `intlayer.config.ts` 读取语言环境，并忽略其参数：
 >
 > ```ts
-> // ✅ 始终从真实的 'next-intl' 保持这些
-> import { createNavigation } from "next-intl/routing";
-> import { createMiddleware } from "next-intl/server";
-> import { defineRouting } from "next-intl/routing";
+> // next-intl 路由导入的适配器版本
+> import { createNavigation } from "@intlayer/next-intl/navigation";
+> import createMiddleware from "@intlayer/next-intl/middleware";
+> import { defineRouting } from "@intlayer/next-intl/routing";
 > ```
 >
-> 或者，你可以使用 `@intlayer/next-intl/routing` 中的 `defineRouting`，它会自动从你的 `intlayer.config.ts` 合并语言环境配置。
+> `@intlayer/next-intl/routing` 中的 `defineRouting` 会自动合并 `intlayer.config.ts` 中的语言环境配置。
 
 </Step>
 <Step number={6} title="启用 AI 驱动的翻译自动化" isOptional={true}>
@@ -305,8 +307,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 默认值
-    // model: "gpt-5.6-terra",   // 默认值
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -337,7 +339,7 @@ export default config;
 | `loadMessages()` / `getMessages()` call in layout | `@intlayer/next-intl` 中的 `NextIntlClientProvider` 从编译输出读取；不需要 `messages` prop。                  |
 | `locales/{locale}/*.json` imports in layout       | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。                 |
 
-当你准备好进一步操作时，Intlayer **自动发现代码库中任何位置的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。你可以将 `about.content.ts` 文件放在 `about/page.tsx` 文件旁边，Intlayer 将在构建时将其选中，无需额外配置，无需导入、无需注册、无需集中索引文件。这使得将翻译与页面和组件并置完全无摩擦。
+此外，Intlayer 会**发现** codebase 中的**所有 `.content.ts` 和 `.content.json` 文件**（项目中任意位置，`node_modules` 和构建输出除外）。将 `about.content.ts` 放在 `about/page.tsx` 旁边，构建时即可识别：无需配置、导入、注册或中央索引。
 
 ## 配置 TypeScript
 

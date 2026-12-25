@@ -979,8 +979,8 @@ content: [
 
 Підтримувані провайдери:
 
-- **OpenAI** (За замовчуванням)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (За замовчуванням)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

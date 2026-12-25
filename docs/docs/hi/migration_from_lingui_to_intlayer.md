@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui से Intlayer पर माइग्रेट करें"
 description: "React ऐप को चरण-दर-चरण Lingui से Intlayer पर माइग्रेट करें। compat adapter @intlayer/lingui के साथ आपके Lingui मैक्रो, useLingui और <Trans> काम करते रहते हैं।"
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle साइज़">
 
-Lingui हर locale के लिए एक कंपाइल्ड कैटलॉग लोड करता है जिसमें ऐप के सभी मैसेज होते हैं। Intlayer कंटेंट को डिक्शनरी के हिसाब से बाँटता है और हर पेज को सिर्फ़ वही भेजता है जो वह इस्तेमाल करता है, जिससे **आपके bundle और पेज का साइज़ 50% तक कम** होता है।
+Lingui हर locale के लिए एक कंपाइल्ड कैटलॉग लोड करता है जिसमें ऐप के सभी मैसेज होते हैं। Intlayer कंटेंट को डिक्शनरी के हिसाब से बाँटता है और हर पेज को सिर्फ़ वही भेजता है जो वह इस्तेमाल करता है।
+
+static TanStack Start (React) build पर एक पेज `react-intlayer` के साथ gzip के बाद **135.0 KB** JavaScript डाउनलोड करता है, जबकि Lingui के साथ 181.6 KB। कंटेंट को पेज और locale के हिसाब से बाँटने पर Lingui वाला पेज हल्का होता है: 127.8 KB के मुकाबले 121.8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md))।
 
 </Accordion>
 <Accordion header="मेंटेनेबिलिटी">
 
-Intlayer डिक्शनरी **पूरी तरह टाइप्ड** होती हैं और उन्हें इस्तेमाल करने वाले कॉम्पोनेंट्स के पास रखा जा सकता है। `extract` / `compile` स्टेप याद रखने की ज़रूरत नहीं: डिक्शनरी bundler प्लगइन build करता है।
+Intlayer डिक्शनरी **पूरी तरह टाइप्ड** होती हैं और उन्हें इस्तेमाल करने वाले कॉम्पोनेंट्स के पास रखा जा सकता है। `compile` स्टेप याद रखने की ज़रूरत नहीं: डिक्शनरी bundler प्लगइन build करता है, और `.content.ts` फ़ाइलों को `extract` की भी ज़रूरत नहीं।
 
 </Accordion>
 <Accordion header="AI एजेंट">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> `@lingui/core`, `@lingui/react` और अपना मैक्रो प्लगइन (`@lingui/babel-plugin-lingui-macro` या `@lingui/swc-plugin`) इंस्टॉल रहने दें। मैक्रो चलते रहते हैं, और Lingui packages TypeScript टाइप्स देते हैं।
+> `@lingui/core`, `@lingui/react` (≥ 6.3) और अपना मैक्रो प्लगइन (`@lingui/babel-plugin-lingui-macro` या `@lingui/swc-plugin`) इंस्टॉल रहने दें। मैक्रो चलते रहते हैं, और Lingui packages TypeScript टाइप्स देते हैं।
 
 </Step>
 <Step number={3} title="Intlayer कॉन्फ़िगर करें">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Macro plugin `lingui.config.js` पढ़ता है और इसके बिना fail हो जाता है: यह फ़ाइल रखें, भले ही `lingui extract` और `lingui compile` की अब ज़रूरत न हो।
+> Macro plugin `lingui.config.js` पढ़ता है और इसके बिना fail हो जाता है: यह फ़ाइल रखें, भले ही `lingui compile` की अब ज़रूरत न हो।
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ locale बदलना अब भी `i18n.activate(locale)` से होता
 <Steps>
 <Step number={5} title="रनटाइम पर कैटलॉग लोडिंग हटाएँ" isOptional={true}>
 
-मैसेज अब build के समय कंपाइल होने वाली Intlayer डिक्शनरी से आते हैं। `i18n.load()` / `i18n.loadAndActivate()` कॉल्स सिर्फ़ fallback का काम करती हैं और डेवलपमेंट में चेतावनी दिखाती हैं। इन्हें `i18n.activate(locale)` से बदलें और `lingui compile` स्टेप हटा दें। नए मैसेज id इकट्ठा करने के लिए `lingui extract` रखें।
+मैसेज अब build के समय कंपाइल होने वाली Intlayer डिक्शनरी से आते हैं। `i18n.load()` / `i18n.loadAndActivate()` कॉल्स सिर्फ़ fallback का काम करती हैं, और डेवलपमेंट में `i18n.load()` चेतावनी दिखाता है। इन्हें `i18n.activate(locale)` से बदलें और `lingui compile` स्टेप हटा दें। नए मैसेज id इकट्ठा करने के लिए `lingui extract` रखें।
 
 </Step>
 <Step number={6} title="imports का स्पष्ट नाम बदलना (वैकल्पिक)" isOptional={true}>

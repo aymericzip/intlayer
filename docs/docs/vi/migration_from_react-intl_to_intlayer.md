@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Di chuyển từ react-intl (FormatJS) sang Intlayer"
 description: "Di chuyển ứng dụng React từ react-intl sang Intlayer từng bước. Giữ cho useIntl, FormattedMessage và mọi component Formatted* tiếp tục hoạt động với compat adapter @intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Kích thước bundle">
 
-Với react-intl, mọi thông điệp của locale được truyền vào `IntlProvider`, nên mỗi trang mang theo toàn bộ catalog. Intlayer chỉ gửi các từ điển mà mỗi trang sử dụng, giúp **giảm kích thước bundle và trang tới 50%**.
+Với react-intl, mọi thông điệp của locale được truyền vào `IntlProvider`, nên mỗi trang mang theo toàn bộ catalog. Intlayer chỉ tải nội dung mà mỗi trang cần. Trên ứng dụng TanStack Start (React) gồm 10 trang và 10 ngôn ngữ, ở chế độ static, một trang tải **135,0 KB** JavaScript (gzip) với `react-intlayer`, so với 196,7 KB với `react-intl` và 117,3 KB khi không có thư viện i18n. Khi nội dung được chia theo trang và ngôn ngữ, khoảng cách thu hẹp còn 127,8 so với 132,9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)). Các con số này là của API gốc `react-intlayer` (Bước 7). Adapter `@intlayer/react-intl` chưa được đo, và các adapter đã đo cho thư viện khác (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) không đạt được mức này.
+
+![JavaScript tải xuống mỗi trang với 13 cấu hình i18n cho TanStack Start, static và scoped dynamic: từ 120.8 KB với lingo.dev đến 199.3 KB với @intlayer/use-intl, so với 117.3 KB khi không có i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Id thông điệp **được định kiểu** theo từ điển của bạn: id không hợp lệ sẽ lỗi khi build. Nội dung có thể đặt cạnh các component sử dụng nó.
+Id thông điệp được **định kiểu** theo từ điển của bạn khi bạn import từ `@intlayer/react-intl` (Bước 6): id không hợp lệ sẽ không qua được kiểm tra kiểu. Nội dung có thể đặt cạnh các component sử dụng nó.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Giữ `react-intl` đã cài: nó cung cấp kiểu TypeScript.
+> Giữ `react-intl` được cài đặt: adapter khai báo nó là peer dependency và dùng kiểu của nó (`devDependencies` là đủ).
 
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> Dùng bundler khác? Đổi tên import thành `@intlayer/react-intl` (xem bước 6) và dùng plugin Intlayer cho bundler của bạn, ví dụ `withIntlayer` từ `next-intlayer` cho Next.js.
+> Dùng bundler khác? Đổi tên import thành `@intlayer/react-intl` (xem bước 6) và dùng plugin Intlayer cho bundler của bạn, ví dụ `withIntlayer` từ `next-intlayer/server` cho Next.js.
 
 </Step>
 <Step number={5} title="Ngừng truyền thông điệp vào IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Các component của bạn tiếp tục hoạt động mà không cần thay đổi, với id được định kiểu:
+Các component của bạn tiếp tục hoạt động mà không cần thay đổi (về id được định kiểu, xem Bước 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Đổi tên import tường minh (tùy chọn)" isOptional={true}>
 
-Plugin Vite đã xử lý alias. Để thể hiện dependency một cách tường minh:
+Plugin Vite đã xử lý alias. Đổi tên các import để phụ thuộc trở nên tường minh và id thông điệp được định kiểu theo từ điển của bạn:
 
 | Trước                                           | Sau                                                       |
 | ----------------------------------------------- | --------------------------------------------------------- |

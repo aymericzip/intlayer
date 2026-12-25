@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Çeviriler, veritabanları ve analizler"
 description: "Intlayer Studio’da çevirileri ve veritabanlarını yönetin, proje istatistiklerini takip edin."
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## Studio'da yolunuzu bulun
+
+| Kılavuz                                                                                                   | Kapsam                                                                |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)             | Her görev için hangi URL'nin açılacağı                                |
+| [Erişim anahtarları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | client ID ve client secret oluşturma, yenileme ve silme               |
+| [Üyeler ve roller](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)       | Ekibinizi davet etme, rol seçme, erişimi sınırlama                    |
+| [Projeler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)              | Yapılandırma, ortamlar, Git repository'si, yapay zeka ayarları, silme |
+| [İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)                 | Sözlükler, çeviriler, görsel editör, etiketler, görseller             |
+| [Organizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)      | Plan, faturalar, yapay zeka kredileri, SSO, silme                     |
+| [Hesap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)                  | Parola, 2FA, passkey'ler, hesap silme                                 |
+
+<StudioView page="overview" />
+
 ## Uzak sözlükleri anlama
 
 Intlayer, 'yerel' ve 'uzak' sözlükler arasında ayrım yapar.
@@ -61,7 +75,7 @@ Intlayer, 'yerel' ve 'uzak' sözlükler arasında ayrım yapar.
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 
-Buna karşılık, Intlayer Studio, uzak sözlükler için içeriğinizi görsel bir editörde yönetmenizi sağlayan bir araçtır. Bir değişiklik yapıldığında, içerik kod tabanınızı **etkilemez**. Ve web sitesi otomatik olarak değiştirilen içeriği gösterir.
+Buna karşılık Intlayer Studio, uzak sözlükleri görsel bir editörde yönetir. Değişiklikler kod tabanınıza **dokunmaz** ve [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) etkinken web sitesi bunları otomatik olarak gösterir.
 
 ## Entegrasyon
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * Intlayer Studio'yi kendi sunucunuzda barındırıyorsanız, Studio'nin URL'sini ayarlayabilirsiniz.
      *
      * Intlayer Studio'nin URL'si.
-     * Varsayılan olarak https://intlayer.org olarak ayarlanmıştır.
+     * Varsayılan olarak https://studio.intlayer.org olarak ayarlanmıştır.
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * Intlayer Studio'yi kendi sunucunuzda barındırıyorsanız, backend'in URL'sini ayarlayabilirsiniz.
      *
-     * Intlayer Studio'nin URL'si.
+     * Backend'in URL'si.
      * Varsayılan olarak https://back.intlayer.org olarak ayarlanmıştır.
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > Eğer bir client ID ve client secret'ınız yoksa, bunları [Intlayer Studio - Projects](https://studio.intlayer.org/projects) üzerinden yeni bir client oluşturarak edinebilirsiniz.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > Mevcut tüm parametreleri görmek için [konfigürasyon dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakınız.
 
@@ -291,6 +307,8 @@ Bu komut, başlangıç içerik sözlüklerinizi yükler ve Intlayer platformu ü
 ### Sözlüğü düzenleme
 
 Daha sonra sözlüğünüzü [Intlayer Studio](https://studio.intlayer.org/dictionary) üzerinde görüntüleyip yönetebileceksiniz.
+
+<StudioView page="dictionary" />
 
 ## `@intlayer/api` SDK ile Programmatic Erişim
 
@@ -456,10 +474,10 @@ Tam kurulum kılavuzu (etkinleştirme, Live Content sunucusunu başlatma, yerel 
 
 ## Kendi Sunucunuzda Barındırma
 
-Intlayer, tamamen kendi altyapınızda çalışabilir. Tek bir komut, tam yığını (kontrol paneli, API, veritabanı, nesne depolama ve e-posta) Docker Compose ile başlatır:
+Intlayer tamamen kendi altyapınızda çalışabilir. Bu komut Docker Compose stack'ini (kontrol paneli, API, veritabanı ve nesne depolama) hazırlar; e-postalar Resend anahtarınız veya bir SMTP relay üzerinden gönderilir:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 Tam kurulum kılavuzu, ortam değişkeni referansı, yükseltme talimatları ve yedekleme/geri yükleme prosedürleri için [Kendi Sunucuda Barındırma Kılavuzu'na](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) bakınız.
@@ -472,16 +490,16 @@ Studio ile ilgili herhangi bir sorunla karşılaşırsanız, aşağıdakileri ko
 
 - Uygulamanın çalıştığından emin olun.
 
-- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#auth-configuration) yapılandırmasının Intlayer yapılandırma dosyanızda doğru şekilde ayarlandığından emin olun.
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#auth-configuration) yapılandırması Intlayer yapılandırma dosyanızda doğru şekilde ayarlanmış olmalıdır.
   - Gerekli alanlar:
-- Uygulama URL'si, yapılandırmada (`auth.applicationURL`) belirttiğinizle eşleşmelidir.
-- Studio URL'si
+    - `auth.applicationURL`, uygulamanızın URL'siyle eşleşmelidir.
+    - Studio'yu kendiniz barındırıyorsanız Studio URL'si (`studio.url`).
 
 - Proje yapılandırmasının Intlayer Studio'ye gönderildiğinden emin olun.
 
 - `@intlayer/editor` paketi uygulamanızda yüklü ve `editor.enabled` değeri `true`.
 
-- Görsel editör, web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP), Studio URL'sine `frame-ancestors` olarak izin verdiğinden emin olun (varsayılan olarak 'https://intlayer.org'). Herhangi bir hata için editör konsolunu kontrol edin.
+- Görsel editör, web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP), Studio URL'sine `frame-ancestors` olarak izin verdiğinden emin olun (varsayılan olarak 'https://studio.intlayer.org'). Herhangi bir hata için editör konsolunu kontrol edin.
 
 ## Sıkça Sorulan Sorular
 
@@ -489,7 +507,7 @@ Studio ile ilgili herhangi bir sorunla karşılaşırsanız, aşağıdakileri ko
 
 <Question title="Intlayer Studio ile görsel düzenleyici arasındaki fark nedir?">
 
-[Görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) kod tabanınızdaki yerel sözlük dosyalarını düzenler. Studio ise içeriği sunucuda uzaktan yönetir ve kod dağıtımı gerekmeden anında metin güncellemeleri yapılmasına imkan tanır.
+[Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) yerel sözlükleri düzenler ve değişiklikleri kod tabanınıza yazar: uygulama yeniden derlenir ve değişiklik her zamanki review ve dağıtım sürecinizden geçer. Studio uzak sözlükleri düzenler: kod tabanınıza dokunulmaz ve Live Content etkinken çalışan site değişikliği dağıtım olmadan alır. Ekipler çoğu zaman ikisini de kullanır: geliştiricilere ait içerik için editör, pazarlamanın her hafta değiştirdiği içerik için Studio.
 
 - [Görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Evet. Studio verilerinizin ağınızdan çıkmaması gereken kurumsal senaryolar
 </Question>
 <Question title="İçerik editörlerinin değişiklik yayınlamak için bir geliştiriciye ihtiyacı var mı?">
 
-Hayır. Uzak sözlüklerin amacı budur: editör metni Studio'te değiştirir ve site bunu yansıtır; [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) güncellemeyi bir build beklemek yerine runtime'da uygular.
+Hayır, uzak sözlüklerin amacı budur: editör metni Studio'da değiştirir ve [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) etkinken çalışan site bunu build beklemeden yansıtır.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 

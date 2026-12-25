@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flags：Studioからrebuildなしで切り替える型付きフラグ"
 description: "intlayer.config.tsでbooleanと型付きstringのfeature flagsを宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでuseFlagを使って読み取り、Intlayer Studioからrebuildなしで切り替えます。"
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flagsを使うと、コードを変更せずに機能のオン・オフやバリアントの選択ができます。各フラグを`intlayer.config.ts`で宣言し、`useFlag`で読み取り、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)から切り替えます。実行中のアプリは、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じて数秒以内に新しい値を受け取ります。
+コードを変更せずに、機能のオン・オフやバリアントの選択ができます。フラグを`intlayer.config.ts`で宣言し、`useFlag`で読み取り、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)で切り替えます。[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)が数秒以内に新しい値を実行中のアプリへ送ります。
 
 > Feature flagsはプレビュー版です。APIは今後変更される可能性があります。
 
@@ -336,7 +336,7 @@ Studioでフラグを切り替えると、ページはリロードなしで更�
 
 ## フラグの宣言
 
-`flags`の各キーが1つのフラグです。キーには英字、数字、`.`、`_`、`-`が使え、最大100文字です。
+`flags`の各キーが1つのフラグです。キーは文字か数字で始まり、以降は文字、数字、`.`、`_`、`-`を使えます。最大100文字です。
 
 | フィールド    | 型                      | 説明                                                                          |
 | ------------- | ----------------------- | ----------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Studioでフラグを切り替えると、ページはリロードなしで更�
 | `default`     | `boolean \| string`     | 誰かが変更するまで使われる値。デフォルトは`false`、または`values`の最初の値。 |
 | `description` | `string`                | Studioに表示されます。                                                        |
 
-stringフラグは宣言した値のみを受け付けます。自由入力のテキストはサポートされないため、コードが扱うすべての値が事前にわかります。
+stringフラグは宣言した値のみを受け付けます（自由入力は不可）。そのため、コードはすべての値を事前に把握できます。
 
 ## フラグの読み取り
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // 訪問者のアームのバリアント
 
 サーバーはまだ訪問者を知りません。idのない訪問者が受け取る値をレンダリングし、ブラウザは同じ出力でhydrationを行います。訪問者の値はhydrationの直後に適用されます。シングルページアプリでは、最初のレンダリングから表示されます。
 
-サーバーで訪問者の値をレンダリングするには、リクエストの訪問者が誰かをIntlayerに伝えます。
+サーバー上で`getFlag`から訪問者の値を取得するには、リクエストの送信者が誰かをIntlayerに伝えます。`useFlag`はhydrationまで、引き続きIDなしの値をレンダリングします。
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ Studioの**Feature flags**ページには、選択した環境のフラグが一
 
 - スイッチでbooleanフラグを、リストでstringフラグを切り替えます。
 - 本番での変更では、最初に確認が求められます。
-- **デフォルトにリセット**は、値がデフォルトと異なるときに表示されます。
+- **デフォルトに戻す**は、値がデフォルトと異なるときに表示されます。
 - `intlayer.config.ts`から削除されたフラグは、**宣言されなくなったフラグ**に移動します。アプリはこれを無視します。どのブランチでも使われなくなったら削除してください。
 
 プロジェクトの管理者とメンバーはフラグを切り替えられます。レビュアーは閲覧のみ可能です。
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Studioの**Feature flags**ページには、選択した環境のフラグが一
 </Question>
 <Question title="サーバーサイドレンダリングではどうなりますか？">
 
-コンポーネントはhydrationの不一致なしにレンダリングされます。Next.jsでは、サーバーがライブの値をレンダリングしてHTMLと一緒に送信します。他のフレームワークでは、コンポーネントはサーバー上とhydration中にbuild時の値をレンダリングし、その後ライブの値を表示します。コンポーネントの外の`getFlag`は、常にライブの値を返します。
+コンポーネントはhydrationの不一致なしにレンダリングされます。Next.js、TanStack Start、React Routerでは、サーバーがライブの値をレンダリングしてHTMLと一緒に送信します。他のフレームワークでは、コンポーネントはサーバー上とhydration中にbuild時の値をレンダリングし、その後ライブの値を表示します。コンポーネントの外の`getFlag`は、常にライブの値を返します。
 
 </Question>
 

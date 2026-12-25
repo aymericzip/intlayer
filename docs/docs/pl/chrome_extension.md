@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Sprawdzanie analityki strony, połączenie z samodzielnie hostowanym Studio"
+    changes: "Sprawdzanie analityki strony, połączenie z samodzielnie hostowanym Studio, test serwera live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Dodano obsługę WebMCP dla agentów AI w przeglądarce"
@@ -51,6 +51,7 @@ Działa na każdej stronie internetowej, niezależnie od tego, czy używa Intlay
 - **Wyszukiwanie w mapie witryny**: przeszukuje wszystkie strony wymienione w mapie witryny i otwiera je w bieżącej karcie.
 - **Pełny audyt**: przeprowadza ten sam audyt, co [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner), i wyświetla wynik na żywo.
 - **Sprawdzanie analityki**: na stronie zbudowanej z Intlayer sprawdza, czy jej analityka dociera do Twojego projektu w Studio.
+- **Test serwera live**: na stronie zbudowanej z Intlayer pokazuje feature flagi wysyłane przez jej serwer live oraz każdą zmianę z Studio w chwili jej dotarcia.
 - **Narzędzia dla agentów AI (WebMCP)**: pozwalają agentowi AI działającemu w przeglądarce analizować, przeglądać i audytować bieżącą stronę za Ciebie.
 
 ## Instalacja
@@ -108,6 +109,10 @@ Każdy test jest oznaczany jako zaliczony, ostrzeżenie lub niezaliczony, a ogó
 3. Kliknij **Sprawdź analitykę**. Może to potrwać do minuty.
 
 Intlayer szuka wśród Twoich projektów tego, którego `auth.applicationURL` obejmuje stronę, a następnie odwiedza ten adres ze swojego serwera, aby ustalić używany klucz dostępu. Panel pokazuje, kiedy Studio otrzymało ostatnią odsłonę lub co należy poprawić. Ta wizyta nie jest liczona w statystykach.
+
+### Przetestuj serwer live
+
+Kliknij **Testuj serwer live** w wierszu **Treści live**, widocznym po wykryciu Intlayer. Logowanie nie jest potrzebne. Panel wyświetla feature flagi, które strona otrzymuje z [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md). Zmień flagę lub treść w Studio: jej nazwa pojawi się w panelu, gdy zmiana dotrze do strony. Jeśli test się nie powiedzie, panel wskaże, czy brakuje serwera live, czy jego strumień zdarzeń jest zablokowany, na przykład przez proxy buforujące odpowiedzi.
 
 ### Połącz z samodzielnie hostowanym Studio
 

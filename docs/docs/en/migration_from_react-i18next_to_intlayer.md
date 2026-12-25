@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrate from react-i18next to Intlayer"
 description: "Migrate a React or Next.js app from react-i18next to Intlayer step by step, starting with the compat adapters so nothing breaks."
@@ -35,19 +35,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. Intlayer helps **reduce your bundle and page sizes by up to 50%**.
+Load only the content each page needs, not whole JSON files. On a static TanStack Start (React) build, the `react-intlayer` library weighs **4.8 KiB** gzipped, against 20.0 KiB for `react-i18next` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)).
+
+![Library size on TanStack Start (React), gzipped: 4.8 KiB for react-intlayer, 3.7 for lingui, 13.0 for use-intl and 20.0 for react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
 
 </Accordion>
 <Accordion header="Maintainability">
 
-Scoping your application's content **facilitates maintenance** for large-scale applications. You can duplicate or delete a single feature folder without the mental burden of reviewing your entire content codebase. Additionally, Intlayer is **fully typed** to ensure your content's accuracy.
+Scoped content **facilitates maintenance** in large apps: duplicate or delete a feature folder without reviewing your whole content codebase. Intlayer is also **fully typed**, to keep your content accurate.
 
-Intlayer is also the solution with the **most active development** in the i18n ecosystem, issues are fixed fast, new framework adapters land regularly, and the core API is continuously refined based on real-world production feedback.
+Intlayer also has the **most active development** in the i18n ecosystem: fast fixes, regular new framework adapters, and a core API refined from production feedback.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Co-locating content **reduces the context needed** by Large Language Models (LLMs). Intlayer also comes with a suite of tools, such as a **CLI** to test for missing translations, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)**, and **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)**, to make the developer experience (DX) even smoother for AI agents.
+Co-located content **reduces the context** LLMs need. A **CLI** to test for missing translations, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)** and **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)** also improve the developer experience with AI agents.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)
@@ -68,7 +70,7 @@ Connecting massive JSON files to components can lead to performance and reactivi
 </Accordion>
 <Accordion header="Scaling with non-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+A **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** let translators, copywriters and teammates manage multilingual content in **real time**. Content can be stored locally, remotely, or both.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
@@ -84,7 +86,7 @@ More than just an i18n solution, Intlayer provides a **self-hosted [visual edito
 
 There are two complementary strategies for migrating from `react-i18next` / `i18next` to Intlayer:
 
-1. **Compat adapter (recommended for existing apps)**: Install `@intlayer/react-i18next` (for React components) and/or `@intlayer/i18next` (for the core `i18n` instance). These packages expose the **exact same API** as `react-i18next` / `i18next` but delegate all translation work to Intlayer under the hood. You keep your existing `useTranslation`, `Trans`, `withTranslation`, `i18next.t()` calls, the only change is the import path.
+1. **Compat adapter (recommended for existing apps)**: Install `@intlayer/react-i18next` (for React components) and/or `@intlayer/i18next` (for the core `i18n` instance). These packages expose the **exact same API** as `react-i18next` / `i18next` but delegate all translation work to Intlayer under the hood. You keep your existing `useTranslation`, `Trans`, `withTranslation`, `i18next.t()` calls: the only change is the import path.
 
 2. **Full migration**: Gradually replace `react-i18next` APIs with native Intlayer hooks (`useIntlayer`, `IntlayerProvider`) and co-locate content in `.content.ts` files alongside your components.
 
@@ -158,7 +160,7 @@ yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
-> You can keep `react-i18next` and `i18next` installed, the compat adapters use them as `devDependencies` / optional `peerDependencies` for TypeScript types. You don't need to change any `package.json` peers.
+> Keep `react-i18next` and `i18next` installed: the adapters list them as peer dependencies and use their types (`devDependencies` is enough).
 
 </Step>
 <Step number={3} title="Configure Intlayer">
@@ -241,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 That's it for the quick migration. Your app now runs on Intlayer while keeping every `react-i18next` import and API intact.
 
-> **Typed translation keys, automatic.** Once Intlayer compiles your dictionaries, `useTranslation` and `getFixedT` are typed against your actual content. Keys are autocompleted in your IDE and invalid paths cause TypeScript errors at build time, no extra setup required.
+> **Typed translation keys, automatic.** Once your dictionaries are compiled, `useTranslation` and `getFixedT` are typed from your content: your IDE autocompletes keys, and invalid paths are TypeScript errors at build time. No setup needed.
 >
 > ```tsx
 > // 'about' is a registered dictionary key → t() only accepts valid dot-paths
@@ -322,8 +324,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // default
-    // model: "gpt-5.6-terra",   // default
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -355,7 +357,7 @@ Once the compat adapters are in place, the following `react-i18next` / `i18next`
 | `I18nextProvider` / `initReactI18next`   | The Intlayer plugin handles injection and bootstrapping under the hood.                                                               |
 | JSON language bundles (`locales/*.json`) | JSON bundles are only needed while a content rule reads them. Once you migrate to `.content.ts` files you can delete the JSON folder. |
 
-When you are ready to go further, Intlayer **automatically discovers all `.content.ts` and `.content.json` files anywhere in your codebase** (by default, anywhere inside `./src`). You can place a `my-component.content.ts` file right next to your `MyComponent.tsx` and Intlayer will pick it up at build time with no additional configuration, no imports, no registration, no centralized index file needed. This makes co-locating translations with pages and components completely frictionless.
+Going further, Intlayer **discovers every `.content.ts` and `.content.json` file** in your codebase (anywhere in the project, except `node_modules` and build outputs). Put `my-component.content.ts` next to `MyComponent.tsx` and it is picked up at build time: no configuration, import, registration or central index.
 
 ## Configure TypeScript
 

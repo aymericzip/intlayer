@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "vue-i18n에서 Intlayer로 마이그레이션"
 description: "Vue 또는 Nuxt 앱을 vue-i18n에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/vue-i18n 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -34,19 +34,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="번들 크기">
 
-거대한 JSON 파일을 페이지에 불러오는 대신, 필요한 콘텐츠만 불러옵니다. Intlayer는 **번들 및 페이지 크기를 최대 50%까지 줄이도록** 도와줍니다.
+JSON 파일 전체가 아니라 각 페이지에 필요한 콘텐츠만 불러옵니다. 네이티브 `vue-intlayer` 라이브러리는 gzip 기준 **5.3 KiB**이고 `vue-i18n`은 27.3 KiB입니다([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/vue.md)).
+
+![라이브러리 크기(gzip): vue-intlayer 5.3 KiB, vue-i18n 27.3 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="유지보수성">
 
-애플리케이션 콘텐츠의 스코프를 나누면 대규모 애플리케이션의 **유지보수가 쉬워집니다**. 전체 콘텐츠 코드베이스를 검토할 필요 없이 기능 디렉토리를 복제하거나 삭제할 수 있습니다. 게다가 Intlayer는 콘텐츠의 정확성을 보장하기 위해 **강력한 타입이 적용**되어 있습니다.
+콘텐츠를 스코프로 나누면 대규모 앱의 **유지 관리가 쉬워집니다**. 전체 콘텐츠 codebase를 검토하지 않고 기능 폴더를 복제하거나 삭제할 수 있습니다. 또한 Intlayer는 **완전한 타입**을 지원해 콘텐츠의 정확성을 유지합니다.
 
-Intlayer는 i18n 생태계에서 **가장 활발하게 개발되는** 솔루션이기도 합니다. 문제가 신속히 해결되고 새로운 프레임워크 어댑터가 주기적으로 추가되며, 실제 운영 환경의 피드백을 기반으로 핵심 API가 지속적으로 개선됩니다.
+Intlayer는 i18n 생태계에서 **가장 활발하게 개발**되고 있습니다. 빠른 수정, 정기적으로 추가되는 프레임워크 어댑터, 프로덕션 피드백으로 다듬는 core API를 제공합니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
 
-콘텐츠의 위치를 통일(Colocation)하면 대규모 언어 모델(LLM)에 필요한 **컨텍스트가 줄어듭니다**. Intlayer에는 누락된 번역을 테스트하기 위한 **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)** 및 **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)** 등 일련의 도구가 있어 AI 에이전트를 위한 개발자 경험(DX)이 훨씬 매끄러워집니다.
+콘텐츠를 가까이 두면 LLM에 필요한 **컨텍스트가 줄어듭니다**. 누락된 번역을 검사하는 **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)**, **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)**도 AI 에이전트를 사용하는 개발 경험을 개선합니다.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)
@@ -67,7 +69,7 @@ AI 제공 업체의 비용만으로 원하는 LLM을 사용하여 CI/CD 파이�
 </Accordion>
 <Accordion header="비개발자와의 스케일업">
 
-Intlayer는 단순한 i18n 솔루션을 넘어, 자체 호스팅이 가능한 **[시각적 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 제공합니다. 이를 통해 번역가, 카피라이터 및 기타 팀 구성원과 원활하게 협업할 수 있습니다. 콘텐츠는 로컬 및/또는 원격으로 저장될 수 있습니다.
+**셀프 호스팅 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**로 번역가, 카피라이터, 팀원이 다국어 콘텐츠를 **실시간**으로 관리할 수 있습니다. 콘텐츠는 로컬, 원격 또는 둘 다에 저장할 수 있습니다.
 
 - [시각적 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -157,7 +159,7 @@ yarn add intlayer vue-intlayer @intlayer/vue-i18n
 bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
-> `vue-i18n`을 계속 설치해 둘 수 있습니다. 호환성 어댑터는 TypeScript 타입을 위해 이를 `devDependency` / `peerDependency`로 사용합니다.
+> `vue-i18n`은 설치된 상태로 두세요. 어댑터가 peer dependency로 선언하고 그 타입을 사용합니다(`devDependencies`면 충분합니다).
 
 </Step>
 <Step number={3} title="Intlayer 설정">
@@ -194,7 +196,7 @@ export default config;
 </Step>
 <Step number={4} title="번들러에 Intlayer 플러그인 추가하기">
 
-기존 번들러 구성을 호환성 플러그인으로 래핑하세요. 이는 핵심 Intlayer 플러그인을 결합하고 콘텐츠 관찰을 연결하며, 가장 중요하게는 **모듈 별칭을 주입**합니다. 따라서 기존의 `import … from 'vue-i18n'` 호출이 빌드 시 자동으로 `@intlayer/vue-i18n`으로 리디렉션됩니다. 소스 코드를 변경할 필요가 없습니다.
+번들러 구성을 호환성 플러그인으로 감싸세요. 핵심 Intlayer 플러그인을 결합하고 콘텐츠를 감시하며, `import … from 'vue-i18n'` 호출을 빌드 시 `@intlayer/vue-i18n`으로 연결하는 **모듈 별칭을 주입**합니다. 소스 변경은 필요 없습니다.
 
 **Vite의 경우:**
 
@@ -208,24 +210,24 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()`은 `vite-intlayer`의 `intlayer()` 플러그인을 래핑하며, `vue-i18n` 별칭을 자동으로 추가합니다. 일반적인 `vite-intlayer`의 `intlayer()` 플러그인을 사용하면 사전은 컴파일되지만 별칭은 추가**되지 않습니다**, 이 경우 수동으로 `@intlayer/vue-i18n`을 참조하도록 가져오기 경로를 이름을 변경해야 합니다(단계 5 참고).
+> `vueI18nVitePlugin()`은 `vite-intlayer`의 `intlayer()` 플러그인을 감싸고 `vue-i18n` 별칭을 추가합니다. 기본 `intlayer()` 플러그인은 딕셔너리를 컴파일하지만 별칭은 추가하지 **않습니다**. 이 경우 가져오기를 직접 바꾸세요(5단계).
 
 **Nuxt의 경우:**
 
-`@nuxtjs/i18n` (Nuxt 통합)를 사용하는 경우 `nuxt-intlayer`를 설치하고 `nuxt.config.ts`에 추가하세요:
+`@nuxtjs/i18n`을 사용한다면 `nuxt-intlayer`가 포함된 [`@intlayer/nuxtjs-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/nuxtjs-i18n.md)으로 교체하세요:
 
 ```bash packageManager="npm"
-npm install nuxt-intlayer
+npm install @intlayer/nuxtjs-i18n
 ```
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  modules: ["nuxt-intlayer"],
-  // @nuxtjs/i18n 모듈은 안전하게 제거할 수 있습니다
+  modules: ["@intlayer/nuxtjs-i18n"],
+  // "@nuxtjs/i18n"을 대체합니다
 });
 ```
 
-> **`createI18n()`나 수동 Provider 부트스트래핑이 더 이상 필요하지 않습니다.** Intlayer는 모든 사전을 **빌드 시간**에 컴파일하므로 런타임에 메시지를 불러오는 단계가 없습니다. 별칭으로 적용된 Provider가 초기화를 담당합니다.
+> **불러올 로캘 메시지가 없습니다.** Intlayer는 모든 딕셔너리를 **빌드 시** 컴파일합니다. Vue 앱에서는 `createI18n()`과 `app.use(i18n)`을 유지하세요. `$t`, `<i18n-t>`, `v-t`를 등록합니다.
 
 </Step>
 
@@ -233,7 +235,7 @@ export default defineNuxtConfig({
 
 이것으로 빠른 마이그레이션이 완료되었습니다. 이제 앱은 모든 가져오기와 `vue-i18n` API를 그대로 유지한 채 Intlayer에서 작동합니다.
 
-> **자동화된 타입의 번역 키.** Intlayer가 사전을 컴파일하면, `namespace` 옵션을 전달할 때 `useI18n`은 실제 콘텐츠에 대해 타입 검사를 수행합니다. 키는 IDE에서 자동 완성되며 유효하지 않은 경로는 빌드 시에 TypeScript 오류로 나타납니다. 추가 설정이 필요 없습니다.
+> **번역 키 타입이 자동으로 지정됩니다.** 딕셔너리가 컴파일되면 `namespace` 옵션을 전달한 `useI18n`은 콘텐츠를 기준으로 타입이 지정됩니다. IDE가 키를 자동 완성하고, 잘못된 경로는 빌드 시 TypeScript 오류가 됩니다. 설정은 필요 없습니다.
 >
 > ```ts
 > // 'about'은 등록된 사전 키입니다.
@@ -249,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="명시적으로 가져오기 이름 변경 (선택 사항)" isOptional={true}>
 
-Intlayer 플러그인은 이미 번들러 수준에서 별칭 지정을 처리합니다. 소스 파일에서 명시적으로 의존성을 나타내고 싶다면 수동으로 가져오기 경로를 변경할 수 있습니다:
+`vueI18nVitePlugin()`은 번들러에서 이미 `vue-i18n` → `@intlayer/vue-i18n` 별칭을 설정합니다. 소스에서 의존성을 명시하려면 가져오기를 바꾸세요.
 
 | 변경 전                                 | 변경 후                                           |
 | --------------------------------------- | ------------------------------------------------- |
@@ -298,8 +300,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 기본값
-    // model: "gpt-5.6-terra",   // 기본값
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -322,15 +324,15 @@ export default config;
 
 ## 마이그레이션 후 삭제할 수 있는 항목
 
-호환성 어댑터가 제자리에 배치되면 기존에 사용하던 표준 `vue-i18n` 상용구를 삭제할 수 있습니다:
+호환성 어댑터를 적용한 뒤 삭제할 `vue-i18n` 상용구와 유지할 것은 다음과 같습니다:
 
-| 파일 / 패턴                         | 더 이상 필요 없는 이유                                                                                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `createI18n()` 호출                 | Intlayer Provider는 모든 것을 자동으로 초기화하며 런타임에 불러오는 단계가 없습니다.                                        |
-| Vue 플러그인 등록 (`app.use(i18n)`) | Intlayer 플러그인이 내부적으로 의존성 주입(injection)을 담당합니다.                                                         |
-| JSON 언어 번들 (`locales/*.json`)   | JSON 번들은 콘텐츠 규칙이 읽는 동안에만 필요합니다. `.content.ts` 파일로 마이그레이션한 뒤에는 JSON 폴더를 삭제해도 됩니다. |
+| 파일 / 패턴                         | 할 일                                                                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createI18n()`의 `messages` 옵션    | 삭제하세요. 딕셔너리는 빌드 시 컴파일되며 `messages`는 fallback일 뿐입니다. `createI18n()` 호출은 유지합니다.                                                |
+| Vue 플러그인 등록 (`app.use(i18n)`) | 어댑터를 쓰는 동안 유지하세요. `$t`, `<i18n-t>`, `v-t`를 등록합니다. `useIntlayer`로 완전히 이전한 후에는 `vue-intlayer`의 `app.use(intlayer)`로 교체하세요. |
+| JSON 언어 번들 (`locales/*.json`)   | JSON 번들은 콘텐츠 규칙이 읽는 동안에만 필요합니다. `.content.ts` 파일로 마이그레이션한 뒤에는 JSON 폴더를 삭제해도 됩니다.                                  |
 
-한 단계 더 나아갈 준비가 되면 Intlayer는 **코드베이스 내의 모든 `.content.ts` 및 `.content.json` 파일을 자동으로 감지합니다**(기본적으로 `./src` 내의 어느 곳에서든). `MyComponent.vue` 바로 옆에 `my-component.content.ts` 파일을 추가하기만 하면 Intlayer는 별도 설정 없이 컴파일 타임에 이를 감지합니다. 가져오기, 등록, 중앙 인덱스 파일이 필요 없습니다. 페이지와 컴포넌트에서 번역의 위치 통일이 매우 매끄러워집니다.
+또한 Intlayer는 codebase의 **모든 `.content.ts` 및 `.content.json` 파일을 찾습니다**(`node_modules`와 빌드 출력을 제외한 프로젝트의 어디든). `my-component.content.ts`를 `MyComponent.vue` 옆에 두면 빌드 시 인식됩니다. 구성, 가져오기, 등록, 중앙 인덱스가 필요 없습니다.
 
 ## TypeScript 설정
 

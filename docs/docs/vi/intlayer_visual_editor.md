@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Trình chỉnh sửa trực quan Intlayer: sửa nội dung tại chỗ"
 description: Khám phá cách sử dụng Trình chỉnh sửa Intlayer để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -50,7 +50,9 @@ Gói `intlayer-editor` được xây dựng dựa trên Intlayer và có sẵn c
 
 Trình chỉnh sửa trực quan Intlayer là một công cụ cho phép bạn quản lý nội dung của mình trong trình chỉnh sửa trực quan dành cho các từ điển cục bộ. Khi có thay đổi được thực hiện, nội dung sẽ được thay thế trong code-base. Điều đó có nghĩa là ứng dụng sẽ được xây dựng lại và trang sẽ được tải lại để hiển thị nội dung mới.
 
-Ngược lại, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) là một công cụ cho phép bạn quản lý nội dung trong trình chỉnh sửa trực quan dành cho các từ điển từ xa. Khi có sự thay đổi, nội dung sẽ **không** ảnh hưởng đến code-base của bạn. Và trang web sẽ tự động hiển thị nội dung đã thay đổi.
+Ngược lại, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) quản lý các từ điển từ xa trong một trình chỉnh sửa trực quan. Các thay đổi **không** đụng đến codebase của bạn, và khi bật [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md), trang web tự động hiển thị chúng.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
@@ -80,11 +82,11 @@ Ngược lại, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/ma
 
 Trình chỉnh sửa trực quan trong một ứng dụng bao gồm hai phần:
 
-- Một ứng dụng frontend sẽ hiển thị trang web của bạn trong một iframe. Nếu trang web của bạn sử dụng Intlayer, trình chỉnh sửa trực quan sẽ tự động phát hiện nội dung của bạn và cho phép bạn tương tác với nó. Khi có sự thay đổi, bạn sẽ có thể tải xuống các thay đổi của mình.
+- Một ứng dụng frontend sẽ hiển thị trang web của bạn trong một iframe. Nếu trang web của bạn sử dụng Intlayer, trình chỉnh sửa trực quan sẽ tự động phát hiện nội dung của bạn và cho phép bạn tương tác với nó. Sau khi chỉnh sửa, hãy nhấn **Lưu vào tệp**.
 
-- Khi bạn nhấn nút tải xuống, trình chỉnh sửa trực quan sẽ gửi một yêu cầu đến máy chủ để thay thế các tệp khai báo nội dung của bạn bằng nội dung mới (bất cứ nơi nào các tệp này được khai báo trong dự án của bạn).
+- Sau đó trình chỉnh sửa yêu cầu máy chủ của nó ghi nội dung mới vào các tệp khai báo nội dung của bạn, dù chúng được khai báo ở đâu trong dự án.
 
-> Lưu ý rằng Intlayer Editor sẽ ghi các tệp khai báo nội dung của bạn dưới dạng JSON nếu phần mở rộng tệp là `.json`. Nếu phần mở rộng tệp là `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, nó sẽ ghi tệp dưới dạng tệp JavaScript sử dụng bộ biến đổi babel.
+> Các tệp có phần mở rộng `.json` được ghi dưới dạng JSON. Các tệp `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` và `.cjs` được ghi dưới dạng JavaScript bằng babel transformer.
 
 ## Cài đặt
 
@@ -139,16 +141,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Tùy chọn
-     * Mặc định là `true`. Nếu là `false`, trình chỉnh sửa sẽ không hoạt động và không thể truy cập được.
+     * Mặc định là `false`. Nếu là `false`, trình chỉnh sửa sẽ không hoạt động và không thể truy cập được.
      * Có thể được sử dụng để vô hiệu hóa trình chỉnh sửa cho các môi trường cụ thể vì lý do bảo mật, chẳng hạn như môi trường production.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Tùy chọn
      * Mặc định là `8000`.
      * Cổng của máy chủ trình chỉnh sửa.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Tùy chọn
      * Mặc định là "http://localhost:8000"
@@ -191,7 +193,7 @@ export default config;
 
 ![Di chuột qua nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. Nếu nội dung của bạn được đánh dấu viền, bạn có thể nhấn giữ lâu để hiển thị ngăn chỉnh sửa.
+3. Nhấp vào nội dung được đánh dấu viền để mở ngăn chỉnh sửa. Nhấp vào liên kết hoặc nút vẫn giữ hành vi thông thường: thay vào đó, hãy nhấn giữ lâu hoặc dùng ⌘ / Ctrl + nhấp.
 
 ## Cấu hình môi trường
 
@@ -237,7 +239,7 @@ Nếu bạn gặp bất kỳ vấn đề nào với trình chỉnh sửa trực 
   - Các trường bắt buộc:
     - URL ứng dụng nên khớp với URL bạn đã thiết lập trong cấu hình (`auth.applicationURL`).
 
-- Trình chỉnh sửa trực quan sử dụng iframe để hiển thị trang web của bạn. Đảm bảo rằng Chính sách Bảo mật Nội dung (CSP) của trang web cho phép URL Studio trong `frame-ancestors` (mặc định là `http://localhost:8000`). Kiểm tra bảng điều khiển của trình chỉnh sửa để xem có lỗi nào không.
+- Trình chỉnh sửa trực quan sử dụng iframe để hiển thị trang web của bạn. Đảm bảo rằng Chính sách Bảo mật Nội dung (CSP) của trang web cho phép URL của trình chỉnh sửa trong `frame-ancestors` (mặc định là `http://localhost:8000`). Kiểm tra bảng điều khiển của trình chỉnh sửa để xem có lỗi nào không.
 
 ## Các Câu Hỏi Thường Gặp
 
@@ -245,7 +247,7 @@ Nếu bạn gặp bất kỳ vấn đề nào với trình chỉnh sửa trực 
 
 <Question title="Sự khác biệt giữa visual editor và Studio là gì?">
 
-Visual editor chỉnh sửa các từ điển cục bộ và ghi thay đổi trở lại codebase của bạn, do đó đi qua quy trình review và triển khai thông thường. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) chỉnh sửa các từ điển từ xa, vốn thay đổi trên trang đang chạy mà không cần triển khai. Editor phù hợp với nội dung do developer quản lý; Studio phù hợp với nội dung do đội marketing quản lý.
+Visual editor chỉnh sửa các từ điển cục bộ và ghi thay đổi trở lại codebase của bạn, do đó đi qua quy trình review và triển khai thông thường. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) chỉnh sửa các từ điển từ xa, vốn thay đổi trên trang đang chạy mà không cần triển khai khi Live Content được bật. Editor phù hợp với nội dung do developer quản lý; Studio phù hợp với nội dung do đội marketing quản lý.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 

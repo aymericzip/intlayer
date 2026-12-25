@@ -977,8 +977,8 @@ Bu yapay zeka yapılandırması, Intlayer ortamınızda küresel olarak kullanı
 
 Desteklenen sağlayıcılar:
 
-- **OpenAI** (Varsayılan)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Varsayılan)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

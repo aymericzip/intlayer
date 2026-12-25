@@ -37,7 +37,7 @@ history:
 
 # Solid i18n 库 - 2027 基准报告
 
-此页面是 Solid 上 i18n 解决方案的基准报告。
+我用每个 i18n 库构建了同一个 Solid 应用（10 个页面，10 种语言），并测量了浏览器下载的内容。
 
 ## 目录
 
@@ -76,13 +76,15 @@ history:
 
 - **Intlayer**: 需要高级功能和优化的专业 Solid 应用的推荐选择（v9.5.6）。
 - **@solid-primitives/i18n**: 简单项目的绝佳轻量级替代方案，但缺乏延迟加载等高级功能。
-- **solid-i18next**: 标准但沉重的选项（约为 Intlayer 的 3.5 倍），具有与 React i18next 相同的缺点。
-- **Tolgee**: 功能丰富的翻译平台，但体积较重（约 12.7kb，约为 Intlayer 的 3.0 倍），缺乏原生 Solid 原语支持（依赖 @tolgee/web），且在静态配置下存在显著的页面间翻译泄露（90% 页面泄露）。
+- **solid-i18next**: 标准但沉重的选项（约为 Intlayer 的 3.9 倍），具有与 React i18next 相同的缺点。
+- **Tolgee**: 功能丰富的翻译平台，但体积较重（约 12.6kb，约为 Intlayer 的 2.8 倍），缺乏原生 Solid 原语支持（依赖 @tolgee/web），且在静态配置下存在显著的页面间翻译泄露（90% 页面泄露）。
 - **Paraglide**: 创新的方法，但在某些设置中 DX 复杂且存在 tree-shaking 问题。
+
+![5 个 Solid i18n 库每个页面下载的 JavaScript（static 与 scoped dynamic）：从 solid-intlayer 的 30.4 KB 到 solid-i18next 的 96.5 KB，不使用 i18n 时为 21.2 KB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_solid.svg?raw=true)
 
 ## 测试您的应用
 
-为了快速发现 i18n 泄漏问题，你可以试用免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner)。
+免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner) 可以检查你自己的页面是否存在这些问题。
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -116,6 +118,8 @@ history:
 - [`@tolgee/web`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+以上是我点评时使用的版本。12 月的报告测量的是更新的版本。下面的体积数据来自该报告。
+
 框架是 `Solid`，应用包含 **10 个页面** 和 **10 种语言**。
 
 我们比较了 **四种加载策略**：
@@ -134,11 +138,11 @@ history:
 
 ### 我测量的内容：
 
-我在实际浏览器中为每个技术栈运行相同的多语言应用，然后记录了实际显示的内容和花费的时间。大小是在**正常 Web 压缩后**报告的，因为这更接近人们下载的内容，而不是原始源代码计数。
+每个页面都在真实浏览器中打开，体积为 gzip 后的大小。
 
-- **国际化库大小**：在打包、树形摇晃和最小化后，i18n 库的大小是空组件中提供程序 + hooks/基元代码的大小。它不包括加载翻译文件。它回答了在您的内容进入之前库的成本。
+- **国际化库大小**：在打包、树形摇晃和最小化后，i18n 库的大小是空组件中提供程序 + hooks/基元代码的大小。它不包括加载翻译文件。
 
-- **每页 JavaScript**：对于每个基准测试路由，浏览器在该访问中提取的脚本量，在套件中的页面之间平均（以及在报告汇总的语言之间）。沉重的页面是缓慢的页面。
+- **每页 JavaScript**：对于每个基准测试路由，浏览器在该访问中提取的脚本量，在套件中的页面之间平均（以及在报告汇总的语言之间）。
 
 - **来自其他语言的泄漏**：这是同一页面但以另一种语言显示的内容，会被错误地加载到已审核页面中。此内容是不必要的，应该避免。（例如 `/fr/about` 页面内容在 `/en/about` 页面包中）
 
@@ -156,13 +160,13 @@ history:
 
 ## GitHub 星数
 
-GitHub 星数是项目受欢迎程度、社区信任和长期相关性的有力指标。虽然星数不是技术质量的直接衡量标准，但它们反映了有多少开发人员发现该项目有用、关注其进展并可能采用它。在评估项目价值时，星数有助于比较不同方案的吸引力，并提供对生态系统增长的见解。
+GitHub 星数是项目受欢迎程度、社区信任和长期相关性的有力指标。虽然星数不是技术质量的直接衡量标准，但它们反映了有多少开发人员发现该项目有用、关注其进展并可能采用它。
 
 <GithubStars repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## 提交活跃度
 
-Star 反映受欢迎程度，提交次数反映项目投入的工作量。截至撰写时，Intlayer 约有 7,500 次提交，多于这里比较的大多数库，约为 `next-intl` 或 `next-i18next` 的 5 倍。
+Star 反映受欢迎程度，提交次数反映项目投入的工作量。截至撰写时，Intlayer 约有 8,700 次提交，多于这里比较的大多数库，约为 `next-intl` 或 `next-i18next` 的 5 倍。
 
 <GithubCommits repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -184,18 +188,30 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 
 ### 2 - 可接受的解决方案
 
+<Tabs>
+
+<Tab label="solid-i18next" value="solid-i18next">
+
 **(solid-i18next)** (`i18next@26.0.8`):
 
 `solid-i18next` 可能是最受欢迎的选项，因为它是最早满足 JavaScript 应用 i18n 需求的解决方案之一。它还拥有一套广泛的社区插件来解决特定问题。
 
-该包很重（~14.9kb，约为 `solid-intlayer` 的 3.5 倍）。
+该包很重（~17.5kb，约为 `solid-intlayer` 的 3.9 倍）。
 
 尽管如此，它与基于 `t('a.b.c')` 构建的栈具有相同的主要缺点：优化是可能的，但非常耗时，且大型项目面临不良实践（命名空间 + 动态加载 + 类型）的风险。
+
+</Tab>
+<Tab label="@solid-primitives/i18n" value="@solid-primitives/i18n">
 
 **(@solid-primitives/i18n)** (`@solid-primitives/i18n@2.2.1`):
 
 Solid primitive 非常轻量且高效，我推荐将其用于轻量级项目，但对于包含 cookie 管理、代理重定向、格式化器等在内的专业解决方案，它可能会迅速显现功能不足。
 它还缺乏延迟加载和分层命名空间以进行页面大小优化。
+
+在 12 月的报告中，使用它的页面仍有 80.8 KB，页面泄漏率为 90%。
+
+</Tab>
+<Tab label="tolgee" value="tolgee">
 
 **(Tolgee)** (`@tolgee/web@7.2.0`):
 
@@ -203,11 +219,14 @@ Solid primitive 非常轻量且高效，我推荐将其用于轻量级项目，�
 
 在 Solid 上，目前还没有官方的原生适配器（例如 `@tolgee/solid`），需要开发者通过 `@tolgee/web` 结合自定义信号进行集成。
 
-该包体积相对较重（约 12.7kb，约为 `solid-intlayer` 的 3.0 倍）。
+该包体积相对较重（约 12.6kb，约为 `solid-intlayer` 的 2.8 倍）。
 
-由于在 Solid 中缺乏细粒度的按页面命名空间拆分机制，在静态配置下所有翻译都会在启动时加载到内存中。这导致严重的包内容泄露（44.5% 语言泄露，90.0% 页面内容泄露），页面平均 JS 大小达到 ~91.8kb（相比之下 Intlayer 仅为 ~35.4kb）。
+由于在 Solid 中缺乏细粒度的按页面命名空间拆分机制，在静态配置下所有翻译都会在启动时加载到内存中。这导致严重的包内容泄露（50.0% 语言泄露，90.0% 页面内容泄露），页面平均 JS 大小达到 ~92.3kb（相比之下 Intlayer 仅为 ~36.4kb）。
 
-语言切换响应极为迅速（0.6ms），契合 Solid 的细粒度响应式系统，不过注水（hydration）开销略高（~5.6ms 对比 Intlayer 的 ~2.9ms）。
+语言切换响应极为迅速（0.6ms），契合 Solid 的细粒度响应式系统，不过注水（hydration）开销略高（~5.6ms 对比 Intlayer 的 ~3.4ms）。
+
+</Tab>
+<Tab label="paraglide" value="paraglide">
 
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
@@ -215,11 +234,21 @@ Solid primitive 非常轻量且高效，我推荐将其用于轻量级项目，�
 我个人不喜欢在每次推送前重新生成 JS 文件，这会通过 PR 在开发者之间造成持续的合并冲突风险。
 最后，与其他解决方案相比，Paraglide 不使用 store（例如 Solid signal）来检索当前语言以渲染内容。对于解析的每个节点，它都会从 localStorage / cookie 等请求语言。这导致执行不必要的逻辑，从而影响组件的反应性。
 
+</Tab>
+</Tabs>
+
 ### 3 - 建议
+
+<Tabs>
+
+<Tab label="solid-intlayer" value="solid-intlayer">
 
 **(Intlayer)** (`solid-intlayer@9.5.10`):
 
 出于客观性考虑，我个人不会对 `solid-intlayer` 做出评价，因为它是我的个人解决方案。
+
+</Tab>
+</Tabs>
 
 ### 个人笔记
 

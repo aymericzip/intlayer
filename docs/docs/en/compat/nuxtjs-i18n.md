@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: Compat Adapter for @nuxtjs/i18n"
-description: "Keep your @nuxtjs/i18n code and serve it from Intlayer: install @intlayer/nuxt-i18n, alias the imports, and see what the adapter changes under the hood."
+title: "@intlayer/nuxtjs-i18n: Compat Adapter for @nuxtjs/i18n"
+description: "Keep your @nuxtjs/i18n code and serve it from Intlayer: install @intlayer/nuxtjs-i18n, alias the imports, and see what the adapter changes under the hood."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: Compat Adapter for @nuxtjs/i18n
+# @intlayer/nuxtjs-i18n: Compat Adapter for @nuxtjs/i18n
 
 Migrating your Nuxt application from `@nuxtjs/i18n` to Intlayer is a seamless process using the Nuxt adapter module.
 
@@ -34,7 +34,7 @@ To initialize the project, run:
 npx intlayer init --interactive
 ```
 
-This will set up `intlayer.config.ts`. Then, add the Intlayer Nuxt module (e.g. `@intlayer/nuxt-i18n`) in your `nuxt.config.ts` modules array. This automatically applies the compat configuration for your application.
+This will set up `intlayer.config.ts`. Then, add the Intlayer Nuxt module (e.g. `@intlayer/nuxtjs-i18n`) in your `nuxt.config.ts` modules array. This automatically applies the compat configuration for your application.
 
 ## What it does under the hood
 

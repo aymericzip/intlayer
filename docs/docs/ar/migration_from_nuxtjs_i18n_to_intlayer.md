@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "الانتقال من @nuxtjs/i18n إلى Intlayer"
-description: "انقل تطبيق Nuxt من @nuxtjs/i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/vue-i18n حتى لا يتعطل شيء."
+description: "انقل تطبيق Nuxt من @nuxtjs/i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/nuxtjs-i18n حتى لا يتعطل شيء."
 keywords:
   - "@nuxtjs/i18n"
   - vue-i18n
@@ -35,19 +35,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة في صفحاتك، قم بتحميل فقط المحتوى الضروري. يساعد Intlayer على **تقليل حجم الحزمة والصفحات بما يصل إلى 50%**.
+حمّل فقط المحتوى الذي تحتاجه كل صفحة، لا ملفات JSON كاملة. يساعد Intlayer على **تقليل حجم الحزمة والصفحات بما يصل إلى 50%**.
 
 </Accordion>
 <Accordion header="سهولة الصيانة">
 
-يسهل تحديد نطاق محتوى التطبيق **الصيانة** للتطبيقات واسعة النطاق. يمكنك نسخ أو حذف مجلد ميزة واحد دون الحاجة لمراجعة كود المحتوى بالكامل. بالإضافة إلى ذلك، Intlayer **مكتوب بشكل كامل** لضمان دقة المحتوى الخاص بك.
+المحتوى المحدد النطاق **يسهّل الصيانة** في التطبيقات الكبيرة: انسخ مجلد ميزة أو احذفه دون مراجعة قاعدة المحتوى بأكملها. كما أن Intlayer **مكتوب الأنواع بالكامل** للحفاظ على دقة محتواك.
 
-Intlayer أيضاً هو الحل ذو **التطوير الأكثر نشاطاً** في نظام i18n البيئي، تُصلح المشاكل بسرعة، وتُضاف محولات إطار عمل جديدة بانتظام، ويتم تحسين API الأساسي بناءً على ملاحظات الإنتاج الحقيقية.
+يتمتع Intlayer أيضاً بـ **أنشط تطوير** في منظومة i18n: إصلاحات سريعة، ومحوّلات أطر عمل جديدة بانتظام، وواجهة برمجية أساسية تُحسَّن بناءً على ملاحظات الإنتاج.
 
 </Accordion>
 <Accordion header="وكيل ذكي">
 
-يقلل دمج المحتوى **السياق المطلوب** من نماذج اللغة الكبيرة (LLMs). يأتي Intlayer أيضاً مع مجموعة من الأدوات، مثل **CLI** لاختبار الترجمات المفقودة، **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لجعل تجربة المطور (DX) أكثر سلاسة حتى للوكلاء الذكيين.
+تجاور المحتوى مع المكونات **يقلل السياق** الذي تحتاجه نماذج LLM. كما أن **CLI** لاختبار الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)** و**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)** و**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)** تحسّن تجربة المطور مع وكلاء الذكاء الاصطناعي.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -68,7 +68,7 @@ Intlayer أيضاً هو الحل ذو **التطوير الأكثر نشاطا�
 </Accordion>
 <Accordion header="التوسع مع غير المطورين">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محرر مرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)** ذاتي الاستضافة و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لمساعدتك على إدارة محتواك متعدد اللغات في **الوقت الفعلي**، مما يجعل التعاون مع المترجمين والكتاب والأعضاء الآخرين في الفريق بسيطاً. يمكن تخزين المحتوى محلياً و/أو بعداً.
+**[المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) ذاتي الاستضافة** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** يتيحان للمترجمين وكتّاب المحتوى وأعضاء الفريق إدارة المحتوى متعدد اللغات في **الوقت الفعلي**. يمكن تخزين المحتوى محلياً أو عن بُعد أو كليهما.
 
 - [محرر مرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -84,7 +84,7 @@ Intlayer أيضاً هو الحل ذو **التطوير الأكثر نشاطا�
 
 نظراً لأن `@nuxtjs/i18n` يعمل بواسطة `vue-i18n` تحت الغطاء، هناك استراتيجيتان متكاملتان للترحيل إلى Intlayer:
 
-1. **محول التوافق (موصى به للتطبيقات الموجودة)**: قم بتثبيت `@intlayer/vue-i18n` و `nuxt-intlayer`. يكشف هذا عن **نفس API تماماً** من `vue-i18n` ولكن يفوض كل عمل الترجمة إلى Intlayer تحت الغطاء. تحافظ على استدعاءات `$t` و `useI18n()` و توجيه Nuxt الموجودة دون تغيير، التغيير الوحيد هو التهيئة.
+1. **محول التوافق (موصى به للتطبيقات الحالية)**: ثبّت `@intlayer/nuxtjs-i18n`، الذي يتضمن `@intlayer/vue-i18n` و`nuxt-intlayer`. يوفّر **نفس واجهة برمجة التطبيقات** التي يوفرها `@nuxtjs/i18n` لكنه يترجم عبر Intlayer. تبقى `$t` و`useI18n()` وتوجيه Nuxt كما هي؛ يتغير المكوّن (module) فقط.
 
 2. **الترحيل الكامل**: استبدل تدريجياً APIs من @nuxtjs/i18n بـ hooks Intlayer الأصلية (`useIntlayer`) ودمج المحتوى في ملفات `.content.ts` بجانب المكونات الخاصة بك.
 
@@ -143,22 +143,22 @@ bunx intlayer init --interactive
 قم بتثبيت حزم Intlayer الأساسية ومحول التوافق:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+npm install intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+pnpm add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+yarn add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+bun add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
-> يمكنك الاحتفاظ بـ `@nuxtjs/i18n` مثبتة بأمان أثناء الترحيل، على الرغم من أنك ستزيلها من تكوين Nuxt قريباً.
+> يتضمن `@intlayer/nuxtjs-i18n` كلًا من `nuxt-intlayer` و`@intlayer/vue-i18n`. يمكن أن يبقى `@nuxtjs/i18n` مثبتًا (`devDependencies`) بعد إزالته من إعدادات Nuxt.
 
 </Step>
 <Step number={3} title="تكوين Intlayer">
@@ -195,16 +195,16 @@ export default config;
 </Step>
 <Step number={4} title="تحديث تكوين Nuxt">
 
-استبدل مكوّن `@nuxtjs/i18n` بـ `nuxt-intlayer` في `nuxt.config.ts` الخاص بك. يحقن مكوّن Intlayer تلقائياً أسماء module مستعارة، مما يعني أن استدعاءات `import { useI18n } from 'vue-i18n'` الموجودة لديك تُعاد توجيهها بشفافية إلى `@intlayer/vue-i18n`.
+استبدل المكوّن `@nuxtjs/i18n` بالمكوّن `@intlayer/nuxtjs-i18n` في `nuxt.config.ts`. يقوم بتثبيت `nuxt-intlayer`، ويوفّر `$t` و`<NuxtLinkLocale>`، ويستورد تلقائيًا `useI18n()` و`useLocalePath()` وبقية الـ composables، وينشئ الاسم المستعار `#i18n`.
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  // أزل '@nuxtjs/i18n'
-  modules: ["nuxt-intlayer"],
+  // يحل محل "@nuxtjs/i18n"
+  modules: ["@intlayer/nuxtjs-i18n"],
 });
 ```
 
-> **لا تحتاج بعد الآن لتعريف كائنات تكوين i18n من Nuxt.** يجمّع Intlayer جميع القواامس في **وقت البناء**، معالجة كشف البيئة المحلية والتوجيه وتحميل القاموس بسلاسة.
+> **لا توجد إعدادات i18n لصيانتها.** تُترجَم القواميس في **وقت البناء**. تأتي اللغات واللغة الافتراضية والتوجيه من `intlayer.config.ts` (يحل `routing.mode` محل `strategy`)؛ ويُتجاهل أي مفتاح `i18n` متبقٍّ.
 
 </Step>
 
@@ -219,7 +219,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="إعادة تسمية الاستيراد الصريحة (اختياري)" isOptional={true}>
 
-يتعامل مكوّنات Intlayer بالفعل مع الأسماء المستعارة على مستوى bundler. إذا كنت تفضل جعل التبعية صريحة في ملفات المصدر الخاصة بك، يمكنك إعادة تسمية الاستيرادات يدويياً:
+ينشئ المكوّن الاسم المستعار `#i18n` ويستورد `useI18n()` تلقائيًا، لكنه **لا** ينشئ اسمًا مستعارًا لـ `vue-i18n`. إذا كانت ملفاتك تستورد من `vue-i18n`، فأعد تسمية تلك الاستيرادات:
 
 | قبل                                  | بعد                                            |
 | ------------------------------------ | ---------------------------------------------- |
@@ -267,8 +267,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // افتراضي
-    // model: "gpt-5.6-terra",   // افتراضي
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -295,11 +295,11 @@ export default config;
 
 | الملف / النمط                      | لماذا لم تعد هناك حاجة                                                                                         |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| تكوينات `i18n` في `nuxt.config.ts` | يدير Intlayer التوجيه وتحميل القاموس والبيئات المحلية الافتراضية بناءً على `intlayer.config.ts`.                 |
-| `@nuxtjs/i18n` من `package.json`   | استبدل بالكامل بـ `nuxt-intlayer`.                                                                             |
+| تكوينات `i18n` في `nuxt.config.ts` | يتجاهلها المكوّن: تأتي اللغات واللغة الافتراضية والتوجيه من `intlayer.config.ts`.                                |
+| `@nuxtjs/i18n` من `package.json`   | يحل محله `@intlayer/nuxtjs-i18n`. مجرد peer dependency اختيارية من أجل أنواعه.                                 |
 | حزم اللغات JSON (`locales/*.json`) | تحتاج إلى حزم JSON فقط ما دامت قاعدة المحتوى تقرأها. بعد الترحيل إلى ملفات `.content.ts`، يمكنك حذف مجلد JSON. |
 
-عندما تكون جاهزاً للمضي أبعد، يكتشف Intlayer **تلقائياً جميع ملفات `.content.ts` و `.content.json` في أي مكان في قاعدة الكود الخاصة بك** (افتراضياً، في أي مكان داخل `./src`). يمكنك وضع ملف `my-component.content.ts` بجانب `MyComponent.vue` مباشرة وسيلتقطه Intlayer في وقت البناء بدون تكوين إضافي، لا استيرادات، لا تسجيل، لا حاجة لملف فهرس مركزي. هذا يجعل دمج الترجمات مع الصفحات والمكونات بدون احتكاك تماماً.
+وأبعد من ذلك، **يكتشف Intlayer كل ملفات `.content.ts` و `.content.json`** في قاعدة شيفرتك (في أي مكان من المشروع افتراضيًا، باستثناء `node_modules` ومخرجات البناء). ضع `my-component.content.ts` بجوار `MyComponent.vue` وسيُلتقط وقت البناء: دون إعداد أو استيراد أو تسجيل أو فهرس مركزي.
 
 ## تكوين TypeScript
 
@@ -314,6 +314,8 @@ export default config;
   ],
 }
 ```
+
+يضيفها مكوّن Nuxt بالفعل إلى tsconfig الذي يولّده Nuxt.
 
 ## تكوين Git
 

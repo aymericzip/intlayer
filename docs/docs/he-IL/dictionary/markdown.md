@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "תוכן Markdown ב-Intlayer"
 description: "הצהר על תוכן Markdown מתורגם ב-Intlayer באמצעות md() או קובצי .content.md, ורנדר אותו באמצעות רכיבים משלך בכל פריימוורק."
@@ -43,11 +43,11 @@ author: aymericzip
 
 # תוכן Markdown / טקסט עשיר
 
-Intlayer תומך בתוכן טקסט עשיר המוגדר באמצעות תחביר Markdown. הדבר מאפשר לכתוב ולתחזק בקלות תוכן בעל עיצוב עשיר, כגון בלוגים, מאמרים ועוד.
+Intlayer תומך בטקסט עשיר הכתוב ב-Markdown, לתוכן כגון בלוגים ומאמרים.
 
 ## הצהרה על תוכן Markdown
 
-ניתן להצהיר על תוכן Markdown באמצעות הפונקציה `md` או פשוט כמחרוזת (אם היא מכילה תחביר Markdown).
+הצהירו על Markdown באמצעות הפונקציה `md`, בקובץ `.content.md`, או כמחרוזת רגילה המכילה תחביר Markdown כאשר `contentAutoTransformation` מופעל.
 
 <Tabs>
   <Tab label=".content.md" value=".content.md">
@@ -66,7 +66,7 @@ Intlayer תומך בתוכן טקסט עשיר המוגדר באמצעות תח�
     Here an example of markdown content
     ```
 
-    שדה ה-`locale` ב-front-matter הוא השדה שמגדיר את שפת התוכן. שדה זה אופציונלי. אם לא צוין, Intlayer ישתמש בשפת ברירת המחדל, המשמשת גם כשפת fallback אם אין תרגום זמין עבור שפה ספציפית.
+    שדה ה-front-matter האופציונלי `locale` קובע את שפת התוכן. ברירת המחדל היא שפת ברירת המחדל, המשמשת גם כ-fallback כאשר לשפה אין תרגום.
 
     דוגמה למבנה קבצים:
 
@@ -269,6 +269,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     הגדרה גלובלית באמצעות התוסף `intlayerMarkdown` (תומך ברכיבים מותאמים אישית של MDX):
 
     ```ts fileName="main.ts"
+    import { h } from "vue";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
 
     app.use(intlayerMarkdown, {
@@ -805,6 +806,8 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     }
     ```
 
+    > השירות זקוק ל-`createIntlayerMarkdownProvider()` ב-`providers`. בלעדיו מחרוזת מוחזרת ללא שינוי, ו-AST מרונדר כמחרוזת ריקה.
+
   </Tab>
   <Tab label="Remix" value="remix">
     #### ה-Hook‏ `useMarkdownRenderer()`
@@ -864,7 +867,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
 
 ## קונפיגורציה גלובלית באמצעות `MarkdownProvider`
 
-`MarkdownProvider` (או המקבילה בפריימוורק) מגדיר את צינור עיבוד ה-Markdown עבור כל האפליקציה שלך. הוא חל הן על הרינדור האוטומטי של `useIntlayer` והן על כלי העזר. האפשרויות המוגדרות כאן הן ברירות המחדל, ו-`.use()` דורס אותן ברמת הצומת הבודד.
+`MarkdownProvider` (או המקבילה בפריימוורק) קובע את ברירות המחדל לרינדור עבור כל האפליקציה, הן ל-`useIntlayer` והן לכלי העזר. `.use()` דורס אותן ברמת הצומת.
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -905,7 +908,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     );
     ```
 
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
+    > ייבאו את ה-Markdown renderer באופן דינמי כדי להקטין את גודל ה-bundle.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
@@ -946,13 +949,13 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     );
     ```
 
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
+    > ייבאו את ה-Markdown renderer באופן דינמי כדי להקטין את גודל ה-bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```typescript fileName="main.ts"
-    import { createApp } from "vue";
+    import { createApp, h } from "vue";
     import { intlayer } from "vue-intlayer";
     import { intlayerMarkdown } from "vue-intlayer/markdown";
     import App from "./App.vue";
@@ -996,7 +999,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     app.mount("#app");
     ```
 
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
+    > ייבאו את ה-Markdown renderer באופן דינמי כדי להקטין את גודל ה-bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -1035,7 +1038,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     </MarkdownProvider>
     ```
 
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
+    > ייבאו את ה-Markdown renderer באופן דינמי כדי להקטין את גודל ה-bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -1073,7 +1076,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     );
     ```
 
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
+    > ייבאו את ה-Markdown renderer באופן דינמי כדי להקטין את גודל ה-bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -1084,7 +1087,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     export const AppProvider = (props) => (
       <MarkdownProvider
         components={{
-          h1: (props) => <h1 className="text-2xl font-bold">{props.children}</h1>,
+          h1: (props) => <h1 class="text-2xl font-bold">{props.children}</h1>,
         }}
       >
         {props.children}
@@ -1111,7 +1114,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     );
     ```
 
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
+    > ייבאו את ה-Markdown renderer באופן דינמי כדי להקטין את גודל ה-bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -1225,13 +1228,13 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
 
 ## Suspense
 
-ה-renderer של Intlayer ל-Markdown נטען באופן דינמי. למרות היותו מותאם, ה-chunk של המנתח הפנימי שוקל כ-55kb. טעינה סינכרונית שלו מעכבת את רינדור הדף הראשוני ופוגעת במדד First Contentful Paint (FCP).
+ה-Markdown renderer נטען באופן דינמי: ה-chunk של המנתח שוקל כ-55kb, וטעינה סינכרונית שלו הייתה מעכבת את הרינדור הראשון ופוגעת ב-First Contentful Paint (FCP).
 
-כדי למנוע חסימה של ממשק המשתמש (UI), ‏Intlayer משתלב עם ה-Suspense API של React. הוא שולף את המנתח ברקע וזורק Promise במהלך ההורדה.
+Intlayer משתמש ב-Suspense API של React: הוא שולף את המנתח ברקע וזורק Promise במהלך ההורדה.
 
-עטוף כל רכיב המרנדר Intlayer Markdown בתוך גבול `<Suspense>`. פעולה זו מציגה מצב fallback מתורגם בזמן שה-chunk יורד, ומאפשרת לשאר ה-DOM שלך להתרנדר מיד.
+עטפו רכיבים המרנדרים Intlayer Markdown בגבול `<Suspense>`. ה-fallback מוצג בזמן שה-chunk יורד, ושאר ה-DOM מתרנדר מיד.
 
-אזהרה: אם לא תספק גבול `<Suspense>`, ‏React יבצע suspend ברמת השורש או יחסום את כל עץ הרכיבים מלהתרנדר עד שה-chunk של ה-55kb ייטען במלואו.
+אזהרה: ללא גבול `<Suspense>`, ‏React מבצע suspend ברמת השורש וחוסם את כל עץ הרכיבים עד שה-chunk של 55kb נטען.
 
 <Tabs>
   <Tab label="Next.js" value="nextjs">
@@ -1397,13 +1400,13 @@ export class MyComponent {
 
 ## רינדור בצד שרת (SSR) והידרציה (Hydration)
 
-בהשוואה למנתחי Markdown אחרים כגון remark / rehype, מנתח ה-Markdown של Intlayer נטול תלויות ופועל הן בצד הלקוח והן בצד השרת.
+בניגוד למנתחים כמו remark / rehype, ל-Intlayer Markdown אין תלויות, והוא פועל גם בצד הלקוח וגם בצד השרת.
 
-אך Intlayer ביצע אופטימיזציה לניתוח עבור פריימוורקים מבוססי Server-Side Rendering (SSR) (כגון Next.js App Router, React Router, Nuxt, SvelteKit וכו').
+הוא גם מייעל את הניתוח עבור פריימוורקים מבוססי Server-Side Rendering (SSR) (כגון Next.js App Router, React Router, Nuxt, SvelteKit וכו').
 
-במקום לשלוח מחרוזות Markdown גולמיות ללקוח ולנתח אותן בדפדפן (מה שגורר פגיעה בביצועים), Intlayer מאפשר לך לנתח מראש את ה-Markdown לעץ תחביר מופשט (AST - Abstract Syntax Tree) בשרת.
+במקום לשלוח Markdown גולמי ללקוח ולנתח אותו בדפדפן, מה שפוגע בביצועים, נתחו אותו מראש בשרת לעץ תחביר מופשט (AST).
 
-ניתן להשתמש בפונקציה `parseMarkdown` מחבילת ה-Intlayer של הפריימוורק שלך בצד השרת כדי ליצור AST הניתן לסריאליזציה (אובייקט `ParsedMarkdown`), ולהעביר אותו ישירות לצד הלקוח. כל כלי הרינדור של Intlayer (כגון `<MarkdownRenderer>`, `useMarkdownRenderer` וכו') מקבלים אובייקט AST זה באופן אוטומטי ומרנדרים אותו בצורה חלקה.
+`parseMarkdown`, מחבילת ה-Intlayer של הפריימוורק שלכם, מחזירה AST הניתן לסריאליזציה (`ParsedMarkdown`) שמעבירים לצד הלקוח. כל כלי הרינדור (`<MarkdownRenderer>`, `useMarkdownRenderer` וכו') מקבלים אותו.
 
 ### דוגמה בארכיטקטורת שרת/לקוח
 
@@ -1432,7 +1435,7 @@ export class MyComponent {
       const { content } = useLoaderData();
 
       // ה-renderer מקבל מחרוזת גולמית או את ה-AST המנותח
-      return <MarkdownRenderer content={content} />;
+      return <MarkdownRenderer>{content}</MarkdownRenderer>;
     }
     ```
 
@@ -1451,7 +1454,7 @@ export class MyComponent {
       // 2. רינדור ה-AST ישירות
       // ב-Server Component, זה עובד בצורה חלקה ומעביר את ה-AST
       // ישירות לרכיבי הלקוח הפנימיים במידת הצורך.
-      return <MarkdownRenderer content={ast} />;
+      return <MarkdownRenderer>{ast}</MarkdownRenderer>;
     }
     ```
 
@@ -1585,7 +1588,7 @@ export class MyComponent {
   </Tab>
 </Tabs>
 
-דפוס זה מבטיח שלוגיקת ניתוח ה-Markdown מבוצעת במלואה בשרת, מה שמפחית משמעותית את זמן הריצה בצד הלקוח ומשפר את מהירות ההידרציה הראשונית.
+כך הניתוח מתבצע כולו בשרת, מה שמפחית את זמן הריצה בצד הלקוח ומאיץ את ההידרציה.
 
 ## מדריך אפשרויות (Options Reference)
 

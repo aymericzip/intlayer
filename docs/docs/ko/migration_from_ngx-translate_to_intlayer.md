@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "ngx-translate에서 Intlayer로 마이그레이션"
 description: "Angular 앱을 ngx-translate에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/ngx-translate로 translate 파이프, translate 디렉티브, TranslateService가 그대로 동작합니다."
@@ -41,7 +41,7 @@ ngx-translate는 `TranslateHttpLoader`를 통해 런타임에 로케일 파일�
 </Accordion>
 <Accordion header="유지보수성">
 
-키는 사전에 대해 **타입이 지정**되어 있어 잘못된 키는 빌드 시 실패합니다. 콘텐츠는 이를 사용하는 컴포넌트 옆에 둘 수 있습니다.
+`useIntlayer`를 사용하면 키는 사전에 대해 **타입이 지정**되어 잘못된 키는 빌드 시 실패합니다. compat pipe와 서비스는 일반 문자열 키를 받습니다. 콘텐츠는 이를 사용하는 컴포넌트 옆에 둘 수 있습니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
@@ -65,7 +65,7 @@ Intlayer는 셀프 호스팅 **[비주얼 에디터](https://github.com/aymericz
 
 ## 마이그레이션 전략
 
-1. **Compat adapter (기존 앱에 권장)**: `@intlayer/ngx-translate`를 설치합니다. `@ngx-translate/core`와 동일한 API(`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`)를 노출하고 메시지를 Intlayer 사전에서 제공합니다. 템플릿은 변경할 필요가 없습니다.
+1. **Compat adapter (기존 앱에 권장)**: `@intlayer/ngx-translate`를 설치합니다. `@ngx-translate/core`와 동일한 API(`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`)를 노출하고 메시지를 Intlayer 사전에서 제공합니다. 템플릿은 변경할 필요가 없습니다.
 2. **전체 마이그레이션**: ngx-translate 호출을 `angular-intlayer`의 `useIntlayer`와 컴포넌트 옆의 `.content.ts` 파일로 점진적으로 교체합니다.
 
 ## 목차
@@ -107,7 +107,7 @@ bunx intlayer init --interactive
 
 > AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
 
-이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다.
 
 - [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate`는 `home` 사전의 `title` 필드로 해석됩니다. 로케일당 파일 하나(`src/assets/i18n/en.json`)에 중첩된 키를 쓰고 있다면 대신 `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\``을 사용하세요. 최상위 키 각각이 사전이 됩니다.
+> `'home.title' | translate`는 `home` 사전의 `title` 필드로 해석됩니다. 로케일당 파일 하나(`src/assets/i18n/en.json`)에 중첩된 키를 쓰고 있다면 대신 ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` ``과 `splitKeys: true`를 사용하세요. 최상위 키 각각이 사전이 됩니다.
 
 </Step>
 <Step number={4} title="ngx-translate 플러그인 설정">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> 번역이 더 이상 로더를 거치지 않으므로 `TranslateHttpLoader`와 `@ngx-translate/http-loader`는 제거해도 됩니다.
+> `TranslateHttpLoader`와 `@ngx-translate/http-loader`는 제거해도 됩니다.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database : tables multilingues traduites par l’IA"
 description: "Stockez vos produits, articles et contenus utilisateurs dans des tables typées déclarées avec zod. Auto Fill traduit les champs multilingues et chaque utilisateur peut modifier ses propres données depuis le navigateur ou une application React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database stocke les données de votre application (produits, articles, pages de restaurants) dans des tables typées dont les champs multilingues sont traduits par [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/autoFill.md). Déclarez vos tables avec zod dans `intlayer.config.ts`, lisez et modifiez leurs données avec le client `@intlayer/db`, puis gérez-les dans [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md).
 
-> Intlayer Database est en aperçu : `@intlayer/db` n'est pas encore publié sur npm et son API peut évoluer.
+> Intlayer Database est en aperçu : `@intlayer/db` n'est publié qu'en version canary 10.0.0 et son API peut évoluer.
 
 ## Sommaire
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Pourquoi utiliser Intlayer Database ?
 
@@ -190,7 +192,7 @@ Importez ce fichier partout : serveur, navigateur et React Native. `db.<table>` 
 - Le nom d'une table correspond à sa clé dans `schemas` : une lettre, suivie de 63 lettres, chiffres ou caractères `_` au maximum.
 - La racine d'un schéma de table est un `z.object`. Les noms de champs ne peuvent pas commencer par `_` ni contenir `.` ou `$`.
 - Types pris en charge : `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` imbriqué, `optional`, `nullable`, `default`, ainsi que `id()` et `translatable()`.
-- `refine` et `transform` sont vérifiés uniquement par le client, pas par le backend.
+- Le backend ne vérifie pas `refine` ni `transform`. Seul un client serveur créé avec `createDB({ schemas })` le fait.
 - Ajoutez `.describe('…')` à un schéma ou à un champ pour donner du contexte à l'IA chargée de la traduction.
 
 Options d'une table dans `database.tables` :
@@ -202,7 +204,7 @@ Options d'une table dans `database.tables` :
 | `publicRead` | `false`           | `true` autorise la lecture depuis le navigateur. `{ where, fields }` limite les enregistrements et champs visibles. Voir [Enregistrements appartenant aux utilisateurs](#enregistrements-appartenant-aux-utilisateurs). |
 | `owner`      | aucune            | Permet à chaque utilisateur de modifier ses propres enregistrements depuis le navigateur. Voir [Enregistrements appartenant aux utilisateurs](#enregistrements-appartenant-aux-utilisateurs).                           |
 | `relations`  | aucune            | Relations nommées que `include` peut charger. Voir [Relations](#relations).                                                                                                                                             |
-| `variants`   | `false`           | Autorise les variantes d'enregistrements. Voir [Variantes d'enregistrements](#variantes-denregistrements).                                                                                                              |
+| `variants`   | `false`           | Autorise les variantes d'enregistrements. Voir [Variantes d'enregistrements](#variantes-d'enregistrements).                                                                                                             |
 
 ## Lecture des enregistrements
 
@@ -292,12 +294,12 @@ await db.batch([
 
 `createDB()` expose la même API partout. Les opérations autorisées dépendent de l'environnement :
 
-|                      | Serveur (Node, Bun, edge, composants serveur) | Navigateur et React Native                                             |
-| -------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
-| Lecture              | Toutes les tables                             | Tables `publicRead` et enregistrements de l'utilisateur connecté       |
-| Écriture             | Toutes les tables                             | Enregistrements de l'utilisateur connecté dans les tables avec `owner` |
-| Variantes            | Oui                                           | Non, échec avec `SERVER_ONLY`                                          |
-| `functions.<name>()` | Exécute le handler                            | Appelle votre endpoint                                                 |
+|                       | Serveur (Node, Bun, edge, composants serveur) | Navigateur et React Native                                             |
+| --------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| Lecture               | Toutes les tables                             | Tables `publicRead` et enregistrements de l'utilisateur connecté       |
+| Écriture              | Toutes les tables                             | Enregistrements de l'utilisateur connecté dans les tables avec `owner` |
+| Méthodes de variantes | Oui                                           | Non, échec avec `SERVER_ONLY`                                          |
+| `functions.<name>()`  | Exécute le handler                            | Appelle votre endpoint                                                 |
 
 Les autres écritures depuis le navigateur échouent avec `SERVER_ONLY` avant toute requête. Avec le rendu côté serveur, lisez les tables privées dans un loader, un composant serveur ou une route API, puis transmettez les données par props.
 
@@ -305,8 +307,8 @@ Options de `createDB` :
 
 | Option                     | Effet                                                                                                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`                  | Variante par défaut pour chaque lecture (voir [Variantes d'enregistrements](#variantes-denregistrements))                                                   |
-| `schemas`                  | Vos schémas zod : les écritures sont d'abord validées localement, y compris `refine` et `transform`                                                         |
+| `variant`                  | Variante par défaut pour chaque lecture (voir [Variantes d'enregistrements](#variantes-d'enregistrements))                                                  |
+| `schemas`                  | Vos schémas zod : les écritures serveur sont d'abord validées localement, `refine` et `transform` compris                                                   |
 | `auth`                     | Utilisateur connecté, fourni par `createEndUserAuth()` (voir [Enregistrements appartenant aux utilisateurs](#enregistrements-appartenant-aux-utilisateurs)) |
 | `backendURL`               | URL du backend, `studio.backendURL` par défaut                                                                                                              |
 | `clientId`, `clientSecret` | Clé d'accès, `auth.clientId` et `INTLAYER_CLIENT_SECRET` par défaut                                                                                         |
@@ -409,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Un enregistrement appartenant à un autre utilisateur renvoie `RECORD_NOT_FOUND`, quelle que soit l'opération.
 - L'écriture d'un champ absent de `writableFields` échoue avec `PERMISSION_DENIED`.
 - En lecture publique, `where` et `orderBy` ne peuvent utiliser que des champs publics.
-- Si votre provider d'authentification est indisponible, les tokens déjà émis fonctionnent jusqu'à leur expiration.
+- Si votre provider d'authentification est indisponible, les tokens déjà émis fonctionnent jusqu'à leur expiration, 24 heures au maximum.
 
 ## Champs multilingues et Auto Fill
 
@@ -459,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // identifiant utilisateur de votre authentification
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -529,7 +534,7 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Une variante ne stocke que les champs qu'elle remplace. Les autres proviennent de l'enregistrement de base.
 - Si la variante demandée n'existe pas, l'enregistrement de base est renvoyé.
-- `variant` accepte aussi un objet (`{ tenant: 'school1' }`) ou une chaîne de préférences (`['black_friday', 'short_title']`).
+- `variant` accepte aussi un objet (`{ tenant: 'school1' }`) ou une chaîne de préférences (`['black_friday', 'short_title']`). Pour écrire des variantes objet, définissez `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` définit une variante par défaut pour chaque lecture.
 
 Pour terminer un test, conservez la variante gagnante avec `promoteVariant(postId, 'short_title')` ou supprimez-la avec `deleteVariant`.

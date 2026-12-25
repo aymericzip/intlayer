@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: terjemahkan konten yang hilang otomatis"
 description: "Gunakan auto fill Intlayer untuk membuat terjemahan yang hilang dari locale sumber dan menuliskannya ke file konten yang tepat."
@@ -34,21 +34,23 @@ author: aymericzip
 
 # Terjemahan File Deklarasi Isi Konten
 
-**File deklarasi isi otomatis** dalam CI Anda adalah cara untuk mempercepat alur kerja pengembangan Anda.
+Isi otomatis file deklarasi konten di CI Anda untuk mempercepat pengembangan.
+
+![Perintah npx intlayer fill menerjemahkan judul ke bahasa Inggris, Prancis, dan Spanyol](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## Memahami perilaku
 
-Perintah `fill` mencakup dua mode:
+Perintah `fill` memiliki dua mode, diatur dengan `--mode`:
 
-- **Complete**: Secara otomatis mengisi semua konten yang hilang untuk setiap locale dan mengedit file saat ini, atau file lain jika ditentukan. Artinya, mode complete akan melewatkan penerjemahan konten yang sudah ada, jika sudah diterjemahkan.
-- **Review**: Secara otomatis mengisi **semua** konten untuk setiap locale dan menghasilkan untuk file tertentu, atau file lain jika ditentukan.
+- **Complete** (default): hanya mengisi konten yang hilang di setiap locale, pada file saat ini atau file yang Anda tentukan. Terjemahan yang sudah ada dilewati.
+- **Review**: mengisi **semua** konten di setiap locale, pada file saat ini atau file yang Anda tentukan.
 
-Perintah will akan memproses semua file deklarasi konten locale Anda. Artinya, tidak akan memproses konten jarak jauh dari Studio. Studio mencakup manajemen terjemahan sendiri.
+Perintah `fill` memproses file deklarasi konten lokal Anda, bukan konten jarak jauh Studio, yang mengelola terjemahannya sendiri.
 File pesan yang dibaca melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) juga diisi, dalam formatnya sendiri.
 
-File yang baru dihasilkan mencakup instruksi `filled` sebagai metadata kamus. Instruksi ini akan digunakan oleh Intlayer untuk mengetahui apakah file telah diisi secara otomatis atau tidak, dan melewati file ini dari penerjemahan lagi jika ada.
+File yang dihasilkan di samping deklarasi konten memiliki `filled` di metadata kamusnya. Intlayer tidak menerjemahkan file seperti itu lagi.
 
-Intlayer juga akan mempertimbangkan instruksi berikut untuk pengisian otomatis:
+Intlayer membaca instruksi autofill dengan urutan berikut:
 
 - Dari `.content.{ts|js|json}` Anda → instruksi `fill`
 - Dari file konfigurasi Anda `intlayer.config.ts` → `fill` dari aturan konten file tersebut
@@ -58,35 +60,39 @@ Untuk file deklarasi konten per locale, setiap locale lain ditulis di sebelahnya
 
 ## Perilaku Default
 
-Secara default, `fill` diatur ke `true` secara global, yang berarti Intlayer akan secara otomatis mengisi semua file konten dan mengedit file itu sendiri. Perilaku ini dapat disesuaikan dengan beberapa cara:
+`fill` bernilai `true` secara default: `intlayer fill` menulis terjemahan ke file konten itu sendiri, kecuali aturan kontennya mengirimnya ke tempat lain. Anda dapat mengubahnya:
 
 ### Opsi Konfigurasi Global
 
 1. **`fill: true` (default)** - Secara otomatis mengisi semua locale dan mengedit file saat ini
 2. **`fill: false`** - Menonaktifkan isi otomatis untuk file konten ini
-3. **`fill: "path/to/file"`** - Membuat/memperbarui file yang ditentukan tanpa mengedit file saat ini
-4. **`fill: { [key in Locales]?: string }`** - Membuat/memperbarui file yang ditentukan untuk setiap locale
+3. **`fill: "./relative/path/to/file"`** - Tulis ke file ini, path dihitung dari file saat ini, yang tidak diubah
+4. **`fill: "/absolute/path/to/file"`** - Tulis ke file ini, path dihitung dari root proyek (`baseDir` di `intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - Tulis ke path absolut sistem operasi Anda ini, di dalam proyek
+6. **`fill: { [key in Locales]?: string }`** - Membuat/memperbarui file yang ditentukan untuk setiap locale
 
 ### Perubahan Perilaku di v7
 
-Pada v7, perilaku perintah `fill` telah diperbarui:
+Pada v7, `autoFill` diganti namanya menjadi `fill` dan perilakunya berubah:
 
 - **`fill: true`** - Menulis ulang file saat ini dengan konten yang diisi untuk semua locale
 - **`fill: "path/to/file"`** - Mengisi file yang ditentukan tanpa memodifikasi file saat ini
 - **`fill: false`** - Menonaktifkan isi otomatis sepenuhnya
 
-Saat menggunakan opsi path untuk menulis ke file lain, mekanisme isi bekerja melalui hubungan _master-slave_ antara file deklarasi konten. File utama (master) berfungsi sebagai sumber kebenaran, dan ketika diperbarui, Intlayer akan secara otomatis menerapkan perubahan tersebut ke file deklarasi turunan (yang diisi) yang ditentukan oleh path.
+Dengan sebuah path, file deklarasi konten membentuk hubungan _master-slave_: file utama (master) adalah sumber kebenaran. Setelah memperbaruinya, jalankan `intlayer fill` untuk menerapkan perubahan ke file turunan (yang diisi).
 
 ### Kustomisasi Per-Locale
 
 Anda juga dapat menyesuaikan perilaku untuk setiap locale dengan menggunakan sebuah objek:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // Disarankan untuk menghindari Property 'pl' hilang dalam tipe '{ en: string; xxx } pada fungsi t Anda jika
+    requiredLocales: [Locales.ENGLISH], // Disarankan: mencegah error tipe "Property 'pl' is missing" pada t()
   },
   content: {
     content: "**/*.content.*",
@@ -97,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-Ini memungkinkan Anda memiliki perilaku isi yang berbeda untuk berbagai locale dalam proyek yang sama.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -116,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-Berikut adalah [file deklarasi konten per-locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) yang menggunakan instruksi `fill`.
+File di atas adalah [file deklarasi konten per-locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) yang menggunakan instruksi `fill`.
 
 - [file deklarasi konten per-locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md)
 
-Kemudian, ketika Anda menjalankan perintah berikut:
+Jalankan:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -142,6 +148,7 @@ Intlayer akan secara otomatis menghasilkan file deklarasi turunan di `src/compon
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -151,6 +158,7 @@ Intlayer akan secara otomatis menghasilkan file deklarasi turunan di `src/compon
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -224,7 +232,7 @@ src/components/example/example.filled.content.ts
 
 ## Path Absolut
 
-Field `fill` juga mendukung path absolut.
+Field `fill` juga mendukung path absolut, dihitung dari root proyek (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
@@ -312,7 +320,7 @@ Ini akan menghasilkan:
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  fill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // Konten Anda
   },
@@ -321,5 +329,5 @@ const exampleContent = {
 
 Ini akan menghasilkan:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

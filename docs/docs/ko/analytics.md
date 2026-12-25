@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: 콘텐츠 노출과 A/B 테스트"
 description: "@intlayer/analytics가 페이지/로케일 뷰와 콘텐츠 노출을 추적하는 방법, 그리고 이를 활용해 Intlayer 콘텐츠에서 A/B 테스트를 실행하는 방법을 알아보세요."
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | 노드 레벨 (`useIntlayer` / 해석기 플러그인) | 어떤 사전 키(dictionary key) / 키 경로가 실제로 해석되어 표시되었는지, 실험의 일부인 경우 어떤 **변형(variant)**인지. |
 | `conversion`       | `track()`을 호출하는 모든 곳                | 달성한 목표(가입, 클릭, 구매 등). 실행 중인 각 실험의 그룹에도 집계됩니다.                                            |
 
-이벤트는 메모리에 수집되어 키 입력이나 렌더링마다 전송되지 않고 **약 20초마다 한 번씩 일괄 요청(batch request)으로 전송**됩니다. 따라서 분석은 첫 렌더링 시간에 영향을 주지 않으며 사용자 상호작용마다 요청을 추가하지 않습니다.
+이벤트는 메모리에 수집되어 키 입력이나 렌더링마다 전송되지 않고 **약 20초마다 한 번씩 일괄 요청(batch request)으로 전송**됩니다. 따라서 분석은 첫 렌더링 시간에 영향을 주지 않으며 사용자 상호작용마다 요청을 추가하지 않습니다. 예외는 `track()` 목표로, 즉시 전송됩니다.
 
 ## 콘텐츠 A/B 테스트를 지원하는 방법
 
@@ -83,12 +83,12 @@ Intlayer는 **앱이 실제로 제공한 로케일**을 기록합니다. 반면 
 </Accordion>
 <Accordion header="프라이버시">
 
-**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않으며 방문자 위치는 국가 단위로만 기록합니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다.
+**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않습니다. 일별 통계에는 국가만 남고, 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다.
 
 </Accordion>
 <Accordion header="플러그 앤 플레이">
 
-script 태그도, 태그 매니저도, 이벤트 코드도 필요 없습니다. `@intlayer/analytics`를 설치하면 이미 마운트한 Intlayer 프로바이더가 기존 `editor` 설정으로 페이지뷰, 로케일 전환, 콘텐츠 노출을 기록합니다.
+script 태그도, 태그 매니저도, 이벤트 코드도 필요 없습니다. `@intlayer/analytics`를 설치하면 이미 마운트한 Intlayer 프로바이더가 기존 `auth`, `studio` 설정으로 페이지뷰, 로케일 전환, 콘텐츠 노출을 기록합니다.
 
 </Accordion>
 <Accordion header="장기 이력">
@@ -105,7 +105,7 @@ script 태그도, 태그 매니저도, 이벤트 코드도 필요 없습니다. 
 
 ## 설치
 
-`@intlayer/analytics`는 모든 프레임워크 패키지(`react-intlayer`, `next-intlayer`, `vue-intlayer` 등)의 **선택적 의존성(optional dependency)**이므로 대부분의 프로젝트에는 이미 설치되어 있습니다. 설정이 선택적 의존성을 건너뛴다면(`npm install --no-optional` 등) 명시적으로 설치하세요:
+`@intlayer/analytics`는 모든 프레임워크 패키지(`react-intlayer`, `next-intlayer`, `vue-intlayer` 등)의 **선택적 의존성(optional dependency)**이므로 대부분의 프로젝트에는 이미 설치되어 있습니다. 설정이 선택적 의존성을 건너뛴다면(`npm install --no-optional`, 일부 패키지 매니저의 `NODE_ENV=production` 설치 등) 명시적으로 설치하세요:
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-애널리틱스를 켜는 데 필요한 것은 패키지 설치뿐입니다: `analytics.enabled`의 기본값은 `true`이며, 프로젝트에서 패키지를 찾을 수 없으면 `@intlayer/config`가 이를 `false`로 해석합니다. 패키지를 설치하지 않으면 모든 통합 지점이 아무 동작도 수행하지 않는(no-op) 상태로 해석됩니다. 아래의 [미설치 시 제로 비용](#미설치-시-제로-비용)을 참고하세요.
+`auth.clientId`가 설정되어 있으면 패키지 설치만으로 애널리틱스가 켜집니다: `analytics.enabled`의 기본값은 `true`이며, 프로젝트에서 패키지를 찾을 수 없으면 `@intlayer/config`가 이를 `false`로 해석합니다. 패키지를 설치하지 않으면 모든 통합 지점이 아무 동작도 수행하지 않는(no-op) 상태로 해석됩니다. 아래의 [미설치 시 제로 비용](#미설치-시-제로-비용)을 참고하세요.
 
 ## 구성
 
-애널리틱스는 시작하는 데 별도의 구성이 필요하지 않습니다: **기본적으로 활성화**되어 있으며, 엔드포인트와 프로젝트 키로 **기존 `editor` 구성 블록을 그대로 재사용**합니다.
+애널리틱스는 시작하는 데 별도의 구성이 필요하지 않습니다: **기본적으로 활성화**되어 있으며, 엔드포인트와 프로젝트 키로 **기존 `auth`와 `studio` 구성 블록을 그대로 재사용**합니다.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/analytics/events`).
-- `auth.clientId`: 수집되는 모든 이벤트에 기여하는 퍼블릭 프로젝트 키. 이는 **활성화 스위치**의 역할도 합니다: `clientId`가 구성될 때까지 분석 기능은 완전히 비활성화(tree-shake 됨) 상태로 유지됩니다.
+- `auth.clientId`: **퍼블릭** 프로젝트 키. SDK가 ingest token을 요청할 때 프로젝트를 식별하며 **활성화 스위치** 역할도 합니다: `clientId`가 구성될 때까지 애널리틱스는 완전히 비활성화됩니다(아래 설명처럼 tree-shake 됨).
+- `auth.clientSecret`: **애널리틱스에서는 절대 사용하지 않으며 브라우저로 전송되지도 않습니다.** 서버 전용 자격 증명입니다.
+
+이벤트를 보내는 데 액세스 키의 특별한 권한은 필요 없습니다. `analytics:read` 권한은 MCP 서버 등에서 리포트를 읽을 때만 적용됩니다.
+
+액세스 키가 거부되면 SDK가 브라우저 콘솔에 오류를 기록합니다. 키가 존재하지 않거나(`auth.clientId` 확인), 페이지가 프로젝트의 `auth.applicationURL`과 일치하지 않는 origin에서 제공되는 경우입니다.
 
 직접 Intlayer를 호스팅(self-host)하는 경우, `studio.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
 
@@ -180,7 +185,7 @@ export default config;
 
 - 마운트 시 Analytics 클라이언트를 초기화,
 - 초기 로드 시 `page_view`를 기록,
-- 로케일 변경 시마다 `page_view`를 기록,
+- 라우트나 로케일이 바뀔 때마다 `page_view`를 기록,
 - 약 20초의 플러시 루프(flush loop)를 시작하고, 언마운트 / 탭 닫기 시 남은 이벤트를 플러시합니다 (`navigator.sendBeacon`을 사용하며, `fetch(..., { keepalive: true })`로 폴백).
 
 진입점은 프레임워크마다 다르지만, 어떤 경우든 이미 Intlayer를 설정할 때 사용한 것과 동일한 지점이므로 추가로 할 일은 없습니다:
@@ -242,12 +247,16 @@ export default config;
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // 로케일 간 이동 시 로케일 동기화
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ export default config;
 
 ### 자동 노드 레벨 추적
 
-`useIntlayer`가 표시할 콘텐츠 조각을 해석할 때마다, 해석기(interpreter)는 해당 정확한 `dictionaryKey` + 키 경로 + 로케일에 대해 `content_exposure` 이벤트를 보고합니다. 이 역시 코드를 변경할 필요가 없습니다. 플러시 창(flush window) 내에 같은 노드가 반복해서 노출되면 이벤트는 `count` 속성을 포함한 단일 이벤트로 병합(coalesced)되므로, 리스트가 50번 리렌더링된다고 해서 50개의 이벤트가 전송되지 않습니다.
+`useIntlayer`가 표시할 콘텐츠 조각을 해석할 때마다, 해석기(interpreter)는 해당 정확한 `dictionaryKey` + 키 경로 + 로케일에 대해 `content_exposure` 이벤트를 보고합니다. 이 역시 코드를 변경할 필요가 없습니다. 각 노드는 페이지 뷰당 한 번만 집계되므로, 50번 리렌더링되는 리스트는 이벤트를 50개가 아니라 1개 보냅니다.
 
 ### 목표 추적
 
-방문자가 목표에 도달하는 곳에서 `track()`을 호출하세요. 가입, call to action 클릭, 구매 등입니다. `useTracker()`는 모든 프레임워크 패키지에서 같은 시그니처로 export됩니다.
+방문자가 목표에 도달하는 곳에서 `track()`을 호출하세요. 가입, call to action 클릭, 구매 등입니다. `useTracker()`는 다음 각 프레임워크 패키지에서 같은 시그니처를 가집니다:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ export default config;
 
 - **설계상 익명(Anonymous by design)**: 세션은 회전하는(rotating) ID로 식별되며, 백엔드는 해당 ID의 **SHA-256 해시**만 저장합니다. 원시 ID나 IP 주소는 절대 저장하지 않습니다.
 - **실험**: `INTLAYER_VISITOR` id는 실험 노출 및 목표와 함께만 전송되므로 각 방문자는 한 번만 집계됩니다.
-- **대략적인 위치 정보**: CDN 지리적 위치 헤더(`cf-ipcountry`, `x-vercel-ip-country` 등)에서 도출된 국가 코드만 포함되며, IP를 읽거나 저장하지 않습니다.
+- **위치 정보**: 일별 통계에는 국가 코드만 남습니다. 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. 둘 다 CDN 지리적 위치 헤더 (`cf-ipcountry`, `x-vercel-ip-country`, …)에서 가져옵니다. 헤더에 좌표가 없으면 백엔드가 로컬 데이터베이스에서 IP를 조회한 뒤 버립니다(셀프 호스팅 시 `GEOIP_DISABLED=true`로 끌 수 있습니다).
 - **URL은 쿼리 매개변수 제외**: 쿼리 문자열은 절대 캡처되지 않도록 기본 설정되어 있습니다.
-- **샘플링**: 트래픽이 높은 앱의 경우 `sampleRate`를 사용하여 콘텐츠 노출 이벤트의 일부만 유지할 수 있습니다.
-- **일괄 처리(Batched)**: 약 20초마다 한 번씩 요청(`flushInterval`)하거나 버퍼가 가득 찼을 때(`maxBufferSize`) 요청을 보냅니다. 이벤트별로 단일 요청을 보내는 일은 없습니다.
+- **샘플링**: `sampleRate`는 트래픽이 많은 앱에서 일부 세션만 기록합니다. 목표와 실험 노출은 항상 기록됩니다.
+- **일괄 처리(Batched)**: 약 20초마다 한 번(`flushInterval`), 또는 버퍼에 이벤트가 500개 쌓이면 더 일찍 요청을 보냅니다. `track()` 목표만 즉시 전송됩니다.
 
 ### 미설치 시 제로 비용
 
@@ -437,12 +446,14 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 
 프로젝트에 이벤트가 수집되기 시작하면, [Intlayer Studio](https://studio.intlayer.org/analytics)의 **Analytics** 페이지(프로젝트 선택 후 사이드바에 표시됨)에서 다음을 확인할 수 있습니다:
 
-- **활성 사용자(Active users)**: 선택된 롤링 창(7 / 30 / 90일) 동안의 순 방문자.
+- **활성 사용자(Active users)**: 선택한 기간의 순 방문자. 실시간 보기와 최근 1시간부터 3년까지 선택할 수 있습니다. 30일이 넘는 기간은 이력이 충분히 쌓이면 나타납니다.
 - **오늘의 사용자** 및 **지난 7일간 사용자**.
 - 선택된 기간 동안의 **페이지 뷰**.
 - 일별 순 방문자의 **변화 추이 그래프**.
-- **로케일(Locales)** 및 **위치(Location)** 분석 탭을 통해 로케일 및 국가별 오디언스 순위를 제공.
+- **로케일(Locales)**, **위치(Location)**, **페이지** 분석 탭으로 로케일, 국가, 페이지별 오디언스 순위를 제공.
 - **신호**: `track()`으로 보낸 각 목표의 일별 수와 이를 집계한 실험.
+
+<StudioView page="analytics" />
 
 ## 유용한 링크
 

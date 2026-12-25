@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Check the analytics of a site, connect to a self-hosted Studio"
+    changes: "Test the Intlayer features of a site (analytics, live content, feature flags, A/B tests, database), change its feature flags, connect to a self-hosted Studio"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Add WebMCP support for browser AI agents"
@@ -50,7 +50,7 @@ It works on every website, whether or not it uses Intlayer.
 - **Navigate across locales**: switches the current page to any of its localized versions in one click, based on its hreflang tags.
 - **Search in sitemap**: searches every page listed in the site's sitemap and opens it in the current tab.
 - **Full audit**: runs the same audit as the [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) and shows a live score.
-- **Analytics check**: on a site built with Intlayer, checks that its analytics reach your project in Studio.
+- **Intlayer features**: on your site built with Intlayer, tests its analytics and live content, changes its feature flags, previews its A/B tests and lists its database tables.
 - **AI agent tools (WebMCP)**: lets an AI agent running in the browser inspect, navigate and audit the current website for you.
 
 ## Installation
@@ -101,17 +101,41 @@ Scroll to the **Full audit** section and click **Run full i18n audit**. Results 
 
 Each check is marked as passed, warning or failed, and the score summarizes the overall i18n SEO health of the page.
 
-### Check the analytics of your site
+### Test the Intlayer features of your site
 
-1. Open your site. When Intlayer is detected, an **Analytics** line appears under **Detected technologies**.
-2. Click **Sign in to Studio** if you are signed out, then return to the panel.
-3. Click **Check analytics**. The check can take up to a minute.
+When Intlayer is detected on the page, an **Intlayer features** section appears under **Detected technologies**.
 
-Intlayer looks for a project of yours whose `auth.applicationURL` covers the site, then visits that URL from its server to see which access key the site uses. The panel shows when Studio last received a page view, or what to fix. The visit is not counted in your statistics.
+1. Click **Test Intlayer features**, then **Sign in to Studio** if you are signed out. For a self-hosted Studio, [set its address](#connect-to-a-self-hosted-studio) first.
+2. Return to the panel. It looks for your projects whose `auth.applicationURL` covers the site, and lists the features their configuration uses.
+3. Pick the project and the environment if you have several, then test each feature.
+
+**Show unused features** lists the others, with a link to their documentation. If a feature you use is listed there, run `npx intlayer config push` again: the extension reads the configuration stored in Studio.
+
+#### Analytics
+
+Click **Check analytics**. The Intlayer server visits your `auth.applicationURL` to see whether the SDK is there and which access key it uses. The check can take up to a minute, and the visit is not counted in your statistics. The panel shows when Studio last received a page view, or what to fix. See [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#checking-that-it-works).
+
+#### Live content
+
+Click **Test live server**. Studio sends a test to your [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) server, and the panel shows whether each link works: from Studio to `intlayer live`, between `intlayer live` and your web server, then to the page. It works in proxy mode and on its own port.
+
+The panel then lists the feature flags the site receives. Change a flag or a content in Studio: its name appears when the change reaches the site.
+
+#### Feature flags
+
+Click **Test** to list the [flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) of the environment, then change their value as in Studio. A change applies to every visitor of the environment, and asks for a confirmation in production. A flag with rules shows how many apply before its value. Your role in the project must allow writing flags, otherwise the list is read-only.
+
+#### A/B tests
+
+Click **Test** to list the [experiments](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md) and their arms, then click an arm to see it in the current tab. Only this tab changes, and these visits do not count in the results. **Stop the preview** goes back to the arm you were assigned.
+
+#### Database
+
+Click **Test** to list the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md), with their number of records and whether visitors can read them.
 
 ### Connect to a self-hosted Studio
 
-Open the account menu, expand **Studio instance**, then enter the `STUDIO_URL` and `BACKEND_URL` of your [self-hosted instance](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) and click **Connect**. The browser asks for access to the API host. The account and the analytics check then use your instance; full audits still run on `back.intlayer.org`.
+Open the account menu, expand **Studio instance**, then enter the `STUDIO_URL` and `BACKEND_URL` of your [self-hosted instance](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) and click **Connect**. The browser asks for access to the API host. The account and the Intlayer features then use your instance; full audits still run on `back.intlayer.org`.
 
 ### Use with an AI agent (WebMCP)
 
@@ -127,7 +151,7 @@ The extension supports [WebMCP](https://webmachinelearning.github.io/webmcp/), t
 The extension requests minimal permissions:
 
 - **activeTab** and **scripting**: the detector runs only on the tab you are viewing, and only when you open the popup.
-- **back.intlayer.org**: receives the URL of the inspected page with the technologies detected on it, the URL to scan when you run a full audit, and the origin of the site when you check its analytics. It also reads your Studio session. A self-hosted instance replaces it for the session and the analytics check.
+- **back.intlayer.org**: receives the URL of the inspected page with the technologies detected on it, the URL to scan when you run a full audit, and the origin of the site when you test its Intlayer features. It also reads your Studio session, and changes a feature flag when you ask for it. A self-hosted instance replaces it for the session and the Intlayer features.
 - **mcp.intlayer.org**: contacted only when a WebMCP browser agent is available, to load the Intlayer documentation tools.
 
 No browsing history is collected and nothing runs in the background.

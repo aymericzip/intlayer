@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Tingkat Node (`useIntlayer` / plugin interpreter) | Kunci kamus / jalur kunci mana yang benar-benar diselesaikan (resolved) dan ditampilkan, dan jika bagian dari sebuah eksperimen, **varian** yang mana. |
 | `conversion`       | Di mana pun Anda memanggil `track()`              | Tujuan yang tercapai (pendaftaran, klik, pembelian…), juga dihitung untuk lengan setiap eksperimen yang berjalan.                                      |
 
-Peristiwa (events) dikumpulkan di dalam memori dan dikirimkan sebagai **sebuah permintaan batch tunggal kira-kira setiap 20 detik**, tidak pernah pada setiap ketikan (keystroke) atau saat di-render (render), sehingga analitik tidak pernah berdampak pada waktu rendering pertama (first render time) atau menambahkan sebuah request setiap interaksi.
+Peristiwa (events) dikumpulkan di dalam memori dan dikirimkan sebagai **sebuah permintaan batch tunggal kira-kira setiap 20 detik**, tidak pernah pada setiap ketikan (keystroke) atau saat di-render (render), sehingga analitik tidak pernah berdampak pada waktu rendering pertama (first render time) atau menambahkan sebuah request setiap interaksi. Pengecualiannya adalah goal `track()`: langsung dikirim.
 
 ## Bagaimana hal ini mendukung pengujian A/B pada konten
 
@@ -83,12 +83,12 @@ Intlayer mencatat **locale yang benar-benar disajikan aplikasi Anda**, sedangkan
 </Accordion>
 <Accordion header="Privasi">
 
-**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya, tidak pernah menyimpan alamat IP, dan hanya mencatat lokasi pengunjung di tingkat negara. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri. Rollout flag dan eksperimen menambahkan satu cookie anonim, `INTLAYER_VISITOR`, yang menjaga setiap pengunjung di lengan yang sama.
+**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya dan tidak pernah menyimpan alamat IP. Statistik harian hanya menyimpan negara, sedangkan tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri. Rollout flag dan eksperimen menambahkan satu cookie anonim, `INTLAYER_VISITOR`, yang menjaga setiap pengunjung di lengan yang sama.
 
 </Accordion>
 <Accordion header="Plug and play">
 
-Tanpa tag script, tanpa tag manager, tanpa kode event. Instal `@intlayer/analytics`: provider Intlayer yang sudah Anda pasang akan mencatat page view, pergantian locale, dan exposure konten, menggunakan konfigurasi `editor` yang sudah ada.
+Tanpa tag script, tanpa tag manager, tanpa kode event. Instal `@intlayer/analytics`: provider Intlayer yang sudah Anda pasang akan mencatat page view, pergantian locale, dan exposure konten, menggunakan konfigurasi `auth` dan `studio` yang sudah ada.
 
 </Accordion>
 <Accordion header="Riwayat jangka panjang">
@@ -105,7 +105,7 @@ Dengan access key, [server MCP Intlayer](https://github.com/aymericzip/intlayer/
 
 ## Instalasi (Installation)
 
-`@intlayer/analytics` adalah **dependensi opsional** dari setiap paket framework (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), sehingga sebagian besar proyek sudah memilikinya. Pasang secara eksplisit jika setup Anda melewati dependensi opsional (`npm install --no-optional`, …):
+`@intlayer/analytics` adalah **dependensi opsional** dari setiap paket framework (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), sehingga sebagian besar proyek sudah memilikinya. Pasang secara eksplisit jika setup Anda melewati dependensi opsional (`npm install --no-optional`, instalasi `NODE_ENV=production` pada beberapa package manager, …):
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Memasang paketnya sudah cukup untuk menyalakan analitik: `analytics.enabled` bernilai `true` secara default, dan `@intlayer/config` mengubahnya menjadi `false` setiap kali paket tidak ditemukan di proyek Anda. Bila Anda memutuskan untuk tak memasangnya, maka titik temu / integrasi (integration point) ini diselesaikan menjadi hal yang tidak beroperasi atau no-op, silakan periksa rincian dari [Tidak ada biaya apa pun ketika tidak dipasang (Zero-cost ketika tidak dipasang)](#nol-biaya-saat-tidak-diinstal) pada poin selanjutnya di bawah.
+Memasang paket akan menyalakan analitik setelah `auth.clientId` diisi: `analytics.enabled` bernilai `true` secara default, dan `@intlayer/config` mengubahnya menjadi `false` setiap kali paket tidak ditemukan di proyek Anda. Bila Anda memutuskan untuk tak memasangnya, maka titik temu / integrasi (integration point) ini diselesaikan menjadi hal yang tidak beroperasi atau no-op, silakan periksa rincian dari [Tidak ada biaya apa pun ketika tidak dipasang (Zero-cost ketika tidak dipasang)](<#nol-biaya-saat-tidak-diinstal-(zero-cost-when-not-installed)>) pada poin selanjutnya di bawah.
 
 ## Konfigurasi (Configuration)
 
-Analitik tidak memerlukan konfigurasi untuk memulai: fitur ini **aktif secara default** dan **menggunakan kembali blok konfigurasi `editor` yang sudah ada** untuk endpoint dan kunci proyeknya.
+Analitik tidak memerlukan konfigurasi untuk memulai: fitur ini **aktif secara default** dan **menggunakan kembali blok konfigurasi `auth` dan `studio` yang sudah ada** untuk endpoint dan kunci proyeknya.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,9 +146,14 @@ export default config;
 ```
 
 - `studio.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/analytics/events`).
-- `auth.clientId`: merujuk terhadap pengunci (key) bagi proyek publik agar dipertautkan / diatribusikan ke beragam input data. Tak hanya itu fungsinya turut bertindak layaknya **pemicu aktivasi (enable switch)**: analitik sepenuhnya dibuat pada tingkatan non-aktif (dan dalam kondisi ter-tree-shaken, perhatikan penjabarannya di bawah) sampai kemudian di saat fungsi `clientId` ini ditata & dikonfigurasikan.
+- `auth.clientId`: kunci proyek **publik**. Kunci ini mengidentifikasi proyek saat SDK meminta token ingest, dan berfungsi sebagai **sakelar aktivasi**: analitik tetap nonaktif sepenuhnya (dan dibuang lewat tree-shaking, lihat di bawah) sampai `clientId` dikonfigurasi.
+- `auth.clientSecret`: **tidak pernah dipakai analitik dan tidak pernah dikirim ke browser.** Ini kredensial khusus server.
 
-Dalam situasi ketika melakukan hosting (self-host) mandiri akan halnya fungsi Intlayer ini, analitik bakal terpusat tanpa penyesuaian baru (otomatis) terhadap instalasi server Anda disebabkan rujukan pengaturannya adalah identik terhadap rujukan `studio.backendURL`.
+Access key tidak memerlukan hak khusus untuk mengirim event. Hak `analytics:read` hanya mencakup pembacaan laporan, misalnya dari server MCP.
+
+Jika access key ditolak, SDK mencatat error di konsol browser. Bisa jadi kuncinya tidak ada (periksa `auth.clientId`), atau halaman disajikan dari origin yang tidak cocok dengan `auth.applicationURL` proyek.
+
+Jika Anda melakukan self-host Intlayer, analitik otomatis mengarah ke instance Anda sendiri karena berbagi `studio.backendURL`.
 
 ### Menonaktifkan (opt-out)
 
@@ -178,10 +183,10 @@ Menghapus `@intlayer/analytics` memberi efek yang sama dengan `enabled: false`. 
 
 Tidak perlu ada perubahan kode atau modifikasi koding apa pun. Setelah instalan dari `@intlayer/analytics` dipastikan, serta konfigurasinya mengacu terhadap `auth.clientId`, dengan cara yang langsung `IntlayerProvider` bertindak untuk:
 
-- Melakukan proses inisialisasi awal klien (analytics client) saat mounting awal (mount),
-- Mencatatkan satu rekam jejak rupa tampilan layar `page_view` sewaktu pemuatan yang pertama,
-- Menginisiasi kembali pelacakan `page_view` ini sewaktu perpindahan wilayah pilihan penggunaan (locale change),
-- Memunculkan mekanisme pusaran siklus (~20s flush loop) agar menyaring tuntas rincian atau pun serpihan yang melekat tanpa menunggu (unmount / tutupan pada tab halaman pengguna; yaitu memfungsikan `navigator.sendBeacon` yang bakal melakukan hal serupa disusul balikan perujukannya memakai `fetch(..., { keepalive: true })`).
+- menginisialisasi klien analitik saat mount,
+- mencatat `page_view` saat pemuatan pertama,
+- mencatat `page_view` pada setiap perubahan route atau locale,
+- memulai siklus flush ~20 detik dan mengirim sisa event saat unmount / tab ditutup (lewat `navigator.sendBeacon`, dengan fallback `fetch(..., { keepalive: true })`).
 
 Titik masuknya berbeda untuk setiap framework, tetapi dalam semua kasus tetap tempat yang sama yang sudah Anda pakai untuk menyiapkan Intlayer, jadi tidak ada tambahan lain yang perlu dilakukan:
 
@@ -242,12 +247,16 @@ Titik masuknya berbeda untuk setiap framework, tetapi dalam semua kasus tetap te
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // Menjaga locale tetap sinkron saat berpindah antar locale
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ Titik masuknya berbeda untuk setiap framework, tetapi dalam semua kasus tetap te
 
 ### Pelacakan otomatis tingkat Node (Automatic node-level tracking)
 
-Dalam segenap ragam resolusi muatan koding saat menampilkan serpihan / wujud konten pada panggilannya melewati rujukan pemakaian dari `useIntlayer`, interpreter di sistem melaporkan dan merekam serpihan data bertitelkan rujukan nama peristiwanya (event): `content_exposure` untuk paduan akurasi di hal penggunaan ini: `dictionaryKey` + arah pencariannya pada perincian jalan/aksesnya (key path) + daerah acuan pilihan pemakai (locale), sekali lagi tak satu jengkal pun perubahan bentuk kode dilibatkan. Adanya wujud rentetan dari kemunculan satu buah referensi simpul penamaan (node) selama jangka tahapan pusar (flush window) maka keseluruhannya cuma dikumpulkan di dalam satu rangkuman catatan rujukan dan dibumbuhi tambahan catatan bilangan rekam-an `count`, ini menegaskan bahwasanya dari hal yang sama terulang dan memunculkan rupa ulang tampilan atau rendering tak-kurang-bahkan 50 kali sekalipun bukan berarti mengirimkan rincian berurutan dan mengada-adakan proses berulang (50 pengantaran yang diestimasikan terhitung secara manual).
+Setiap kali `useIntlayer` me-resolve potongan konten untuk ditampilkan, interpreter melaporkan event `content_exposure` untuk `dictionaryKey` + key path + locale tersebut, tanpa perubahan kode. Setiap node dihitung sekali per page view, sehingga daftar yang di-render ulang 50 kali mengirim satu event, bukan 50.
 
 ### Melacak tujuan
 
-Panggil `track()` di tempat pengunjung mencapai tujuan: pendaftaran, klik pada call to action, pembelian. `useTracker()` diekspor dari setiap paket framework, dengan signature yang sama:
+Panggil `track()` di tempat pengunjung mencapai tujuan: pendaftaran, klik pada call to action, pembelian. `useTracker()` memiliki signature yang sama di setiap paket framework berikut:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -420,12 +429,12 @@ Setiap tujuan muncul di bagian **Sinyal** pada halaman Analytics. Saat pengunjun
 
 ## Privasi dan Peforma (Privacy & performance)
 
-- **Anonim semenjak disajikan di dalam rancang bangun rancangan arsitektur** (Anonymous by design): keseluruhan lalu-lintas data pengguna hanya akan mempergunakan nama acak yang bergilir secara unik (rotating id); fungsi-fungsi bagian hulu dari mesin server (backend) tidak pernah (secara langsung & tak sadar) me-rekam hasil catatan rujukan dalam hal ini IP dari pengguna asalnya, namun alih-alih me-rekam atau men-sirkulasikannya pada **rangkaian fungsi Hash SHA-256 (SHA-256 hash)** demi tujuan keutuhan.
+- **Anonim sejak desain**: sesi diidentifikasi dengan id yang berotasi; backend hanya menyimpan **hash SHA-256** dari id tersebut, tidak pernah id mentahnya, tidak pernah alamat IP.
 - **Eksperimen**: id `INTLAYER_VISITOR` hanya dikirim bersama exposure dan goal eksperimen, sehingga setiap pengunjung dihitung sekali.
-- **Batasan dan acuan dari pemosisian sangat acak / menyeluruh (Location is coarse)**: rincian data disuplai melalui serangkaian fungsi pelacakan geo-posisi atau geolokasi di CDN headers (`cf-ipcountry`, `x-vercel-ip-country`, ...). Rangkaian tidak merekam data maupun menyalin posisi akurat IP penggunanya secara keseluruhan maupun sebagian di sepanjang lalu lalang dari setiap interaksi data di lapangan.
-- **Rujukan URL senantiasa tidak menyingkap serpihan/sandi atau referensinya (URLs exclude search params)** berkat penetapan bawaan sistem di balik layar (default settings) demi kemaslahatan fungsi yang menyeluruh dari pengguna saat men-skrining pelacakan referensi penyamaran yang berkesinambungan.
-- **Batasan perbandingan sampling (Sampling)**: `sampleRate` dapat diselaraskan atau diformat berdasarkan dari rentetan trafik atau kerumitan penelusuran demi fungsi kinerja tinggi aplikasi.
-- **Mekanisme antrian pengiriman rupa-upa (Batched)**: Pengaturan ini mengatur bahwasanya ada rujukan rentang acuan di `flushInterval` dalam interval taksiran pengantaran ± setiap 20 detik (kira-kira) atau pun bila terhambat di `maxBufferSize` maka sistem bereaksi dan beraksi menyuplai secara masal dari sekumpulan rincian (batched) itu ke dalam rujukan tanpa mencederai prinsip asasi yakni 'tak-ada satu-pun rekaman penelusuran untuk setiap transaksi / satu peristiwa dikirim sebagai laporan sendiri'.
+- **Lokasi**: statistik harian hanya menyimpan kode negara. Tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Keduanya berasal dari header geolokasi CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jika header tersebut tidak berisi koordinat, backend mencari IP di database lokal lalu membuangnya (`GEOIP_DISABLED=true` mematikannya saat self-hosting).
+- **URL tidak menyertakan search params** secara default, sehingga query string tidak pernah direkam.
+- **Sampling**: `sampleRate` hanya merekam sebagian sesi pada aplikasi dengan trafik tinggi. Goal dan exposure eksperimen selalu direkam.
+- **Batched**: satu request kira-kira setiap 20 detik (`flushInterval`), atau lebih cepat begitu 500 event tertampung. Hanya goal `track()` yang langsung dikirim.
 
 ### Nol-biaya saat tidak diinstal (Zero-cost when not installed)
 
@@ -435,14 +444,16 @@ Sesi di dalam editor visual Intlayer tidak pernah dihitung.
 
 ## Dasbor (Dashboard): Halaman Analitik
 
-Saat di mana perancangan rupa proyek Anda secara sempurna rampung & mampu / bisa mengambil dan menyalin kejadian di ranahnya, perincian perujukan sistem dari pemanggil pada tautan **Analytics** pada tampilan di dasbor/pusat fungsi rujukan operasional pada antarmuka ([Intlayer Studio](https://studio.intlayer.org/analytics)) maka bagian tersebut senantiasa terbuka dan tampak bila pengguna menentukan opsi ke sebuah perwujudan pilihan atau proyek tertentu di dalam kolom-menu samping dari layar antar-muka operasional (sidebar) dan tampil perinciannya:
+Setelah proyek Anda mengumpulkan event, halaman **Analytics** di [Intlayer Studio](https://studio.intlayer.org/analytics) (terlihat di sidebar setelah proyek dipilih) menampilkan:
 
-- **Rujukan dari pengunjung atau pemakai / pelanggan atau pengguna-aktif harian** (Active users).
-- **Hasil catatan perihal rincian rujukan harian pengunjung / orang yang berlalu lalang (today & last 7 days)**.
-- Rangkaian catatan **halaman-halaman** sepanjang jeda hari (Page views) pada periode tertentu.
-- Acuan grafis visual yang menjelaskan laju/rekaman harian orang berkunjung.
-- Seksi-seksi pilihan untuk mengatur penjabaran berdasarkan perpaduan antara **wilayah/Daerah pilihan pengguna (Locales)** dari pengunjung & acuan per wilayah pemetaan ke-negara / geografi.
+- **Pengguna aktif**: pengunjung unik pada rentang yang dipilih, dari tampilan live dan satu jam terakhir hingga 3 tahun. Rentang di atas 30 hari muncul setelah riwayatnya cukup.
+- **Pengguna hari ini** dan **pengguna dalam 7 hari terakhir**.
+- **Page view** pada rentang yang dipilih.
+- **Grafik perkembangan** pengunjung unik harian.
+- Tab rincian **Locales**, **Lokasi (Location)**, dan **Halaman**, yang memeringkat audiens menurut locale, negara, dan halaman.
 - **Sinyal**: setiap tujuan yang dikirim dengan `track()`, per hari, dan eksperimen yang menghitungnya.
+
+<StudioView page="analytics" />
 
 ## Tautan Berguna (Useful links)
 

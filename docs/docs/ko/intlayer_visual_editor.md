@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer 비주얼 에디터: 콘텐츠를 현장에서 편집"
 description: Intlayer 편집기를 사용하여 다국어 웹사이트를 관리하는 방법을 알아보세요. 이 온라인 문서의 단계를 따라 몇 분 만에 프로젝트를 설정하세요.
@@ -41,7 +41,9 @@ Intlayer Visual Editor는 시각적 편집기를 사용하여 콘텐츠 선언 �
 
 Intlayer Visual Editor는 로컬 사전(dictionary)을 위한 시각적 편집기에서 콘텐츠를 관리할 수 있는 도구입니다. 변경 사항이 이루어지면 콘텐츠가 코드베이스에서 교체됩니다. 즉, 애플리케이션이 다시 빌드되고 페이지가 새 콘텐츠를 표시하기 위해 다시 로드됩니다.
 
-반면, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 원격 사전(dictionary)을 위한 시각적 편집기에서 콘텐츠를 관리할 수 있는 도구입니다. 변경 사항이 이루어지더라도 콘텐츠가 코드베이스에 영향을 미치지 않습니다. 그리고 웹사이트는 변경된 콘텐츠를 자동으로 표시합니다.
+반면 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 원격 사전을 비주얼 에디터에서 관리합니다. 변경 사항은 코드베이스를 건드리지 **않으며**, [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 활성화하면 웹사이트에 자동으로 표시됩니다.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ Vite + React와 통합하려면 [설치 가이드](https://github.com/aymericzip
 
 시각적 편집기는 두 가지 요소를 포함하는 애플리케이션입니다:
 
-- 웹사이트를 iframe에 표시하는 프론트엔드 애플리케이션. 웹사이트가 Intlayer를 사용하는 경우, 시각적 편집기가 콘텐츠를 자동으로 감지하고 상호작용할 수 있도록 합니다. 수정이 이루어지면 변경 사항을 다운로드할 수 있습니다.
+- 웹사이트를 iframe에 표시하는 프론트엔드 애플리케이션. 웹사이트가 Intlayer를 사용하는 경우, 시각적 편집기가 콘텐츠를 자동으로 감지하고 상호작용할 수 있도록 합니다. 수정한 후 **파일에 저장**을 클릭합니다.
 
-- 다운로드 버튼을 클릭하면, 시각적 편집기가 서버에 요청을 보내 프로젝트 내에 선언된 콘텐츠 선언 파일을 새 콘텐츠로 교체합니다.
+- 그러면 편집기가 서버에 요청하여, 프로젝트 내 어디에 선언되어 있든 콘텐츠 선언 파일에 새 콘텐츠를 기록합니다.
 
-> 현재 Intlayer Editor는 콘텐츠 선언 파일을 JSON 파일로 작성합니다.
+> 확장자가 `.json`인 파일은 JSON으로 작성됩니다. `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs` 파일은 babel 트랜스포머를 사용해 JavaScript로 작성됩니다.
 
 ## 설치
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * 선택 사항
-     * 기본값은 `true`입니다. `false`로 설정하면 편집기가 비활성화되어 접근할 수 없습니다.
+     * 기본값은 `false`입니다. `false`로 설정하면 편집기가 비활성화되어 접근할 수 없습니다.
      * 보안상의 이유로 특정 환경(예: 프로덕션)에서 편집기를 비활성화하는 데 사용할 수 있습니다.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * 선택 사항
      * 기본값은 `8000`입니다.
      * 편집기 서버의 포트입니다.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * 선택 사항
      * 기본값은 "http://localhost:8000"입니다.
@@ -182,7 +184,7 @@ export default config;
 
    ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. 콘텐츠가 윤곽선으로 표시되면, 길게 눌러 편집 서랍을 표시할 수 있습니다.
+3. 윤곽선이 표시된 콘텐츠를 클릭하면 편집 서랍이 열립니다. 링크나 버튼을 클릭하면 원래 동작이 그대로 실행되므로, 대신 길게 누르거나 ⌘ / Ctrl + 클릭하세요.
 
 ## 환경 구성
 
@@ -228,7 +230,7 @@ pnpm intlayer-editor start -e development
   - 필수 필드:
     - 애플리케이션 URL은 구성(`auth.applicationURL`)에 설정한 URL과 일치해야 합니다.
 
-- 비주얼 에디터는 iframe을 사용하여 웹사이트를 표시합니다. 웹사이트의 콘텐츠 보안 정책(CSP)이 Studio URL을 `frame-ancestors`로 허용하는지 확인하세요(기본값은 `http://localhost:8000`입니다). 에디터 콘솔에서 오류가 있는지 확인하세요.
+- 비주얼 에디터는 iframe을 사용하여 웹사이트를 표시합니다. 웹사이트의 콘텐츠 보안 정책(CSP)이 에디터 URL을 `frame-ancestors`에 허용하는지 확인하세요(기본값은 `http://localhost:8000`입니다). 에디터 콘솔에서 오류가 있는지 확인하세요.
 
 ## 자주 묻는 질문
 
@@ -236,7 +238,7 @@ pnpm intlayer-editor start -e development
 
 <Question title="비주얼 에디터와 Studio의 차이점은 무엇인가요?">
 
-비주얼 에디터는 로컬 사전을 편집하고 변경 사항을 코드베이스에 다시 기록하므로 일반적인 코드 리뷰 및 배포 과정을 거칩니다. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 원격 사전을 편집하여 배포 없이 실행 중인 웹사이트에서 콘텐츠를 변경합니다. 에디터는 개발자가 소유하는 콘텐츠에 적합하며, Studio는 마케팅 팀이 소유하는 콘텐츠에 적합합니다.
+비주얼 에디터는 로컬 사전을 편집하고 변경 사항을 코드베이스에 다시 기록하므로 일반적인 코드 리뷰 및 배포 과정을 거칩니다. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 원격 사전을 편집하여 Live Content를 활성화하면 배포 없이 실행 중인 웹사이트에서 콘텐츠가 변경됩니다. 에디터는 개발자가 소유하는 콘텐츠에 적합하며, Studio는 마케팅 팀이 소유하는 콘텐츠에 적합합니다.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 

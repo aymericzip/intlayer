@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Von Lingui zu Intlayer migrieren"
 description: "Migriere eine React-App Schritt für Schritt von Lingui zu Intlayer. Deine Lingui-Makros, useLingui und <Trans> funktionieren mit dem Compat Adapter @intlayer/lingui weiter."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle-Größe">
 
-Lingui lädt pro Locale einen kompilierten Katalog mit allen Nachrichten der App. Intlayer teilt den Content pro Dictionary auf und liefert nur, was jede Seite nutzt. Das **reduziert deine Bundle- und Seitengröße um bis zu 50 %**.
+Lingui lädt pro Locale einen kompilierten Katalog mit allen Nachrichten der App. Intlayer teilt den Content pro Dictionary auf und liefert nur, was jede Seite nutzt.
+
+In einem statischen TanStack-Start-Build (React) lädt eine Seite mit `react-intlayer` **135,0 KB** JavaScript (gzipped), mit Lingui 181,6 KB. Ist der Content pro Seite und Locale aufgeteilt, ist die Lingui-Seite leichter: 121,8 KB gegenüber 127,8 KB ([Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Wartbarkeit">
 
-Intlayer-Dictionaries sind **vollständig typisiert** und können neben den Komponenten liegen, die sie nutzen. Kein `extract`- / `compile`-Schritt mehr, an den man denken muss: Die Dictionaries werden vom Bundler-Plugin gebaut.
+Intlayer-Dictionaries sind **vollständig typisiert** und können neben den Komponenten liegen, die sie nutzen. Kein `compile`-Schritt mehr, an den man denken muss: Das Bundler-Plugin baut die Dictionaries, und `.content.ts`-Dateien brauchen auch kein `extract`.
 
 </Accordion>
 <Accordion header="KI-Agent">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Lass `@lingui/core`, `@lingui/react` und dein Makro-Plugin (`@lingui/babel-plugin-lingui-macro` oder `@lingui/swc-plugin`) installiert. Die Makros laufen weiterhin, und die Lingui-Packages liefern die TypeScript-Typen.
+> Lass `@lingui/core`, `@lingui/react` (≥ 6.3) und dein Makro-Plugin (`@lingui/babel-plugin-lingui-macro` oder `@lingui/swc-plugin`) installiert. Die Makros laufen weiterhin, und die Lingui-Packages liefern die TypeScript-Typen.
 
 </Step>
 <Step number={3} title="Intlayer konfigurieren">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Das Makro-Plugin liest `lingui.config.js` und schlägt ohne diese Datei fehl: Behalten Sie sie, auch wenn `lingui extract` und `lingui compile` nicht mehr benötigt werden.
+> Das Makro-Plugin liest `lingui.config.js` und schlägt ohne diese Datei fehl: Behalten Sie sie, auch wenn `lingui compile` nicht mehr benötigt wird.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ Der Locale-Wechsel läuft weiterhin über `i18n.activate(locale)`, das jeden `us
 <Steps>
 <Step number={5} title="Laden der Kataloge zur Laufzeit entfernen" isOptional={true}>
 
-Die Nachrichten kommen jetzt aus Intlayer-Dictionaries, die beim Build kompiliert werden. Aufrufe von `i18n.load()` / `i18n.loadAndActivate()` dienen nur noch als Fallback und geben im Development eine Warnung aus. Ersetze sie durch `i18n.activate(locale)` und entferne den Schritt `lingui compile`. Behalte `lingui extract`, um neue Nachrichten-IDs zu sammeln.
+Die Nachrichten kommen jetzt aus Intlayer-Dictionaries, die beim Build kompiliert werden. Aufrufe von `i18n.load()` / `i18n.loadAndActivate()` dienen nur noch als Fallback, und `i18n.load()` gibt im Development eine Warnung aus. Ersetze sie durch `i18n.activate(locale)` und entferne den Schritt `lingui compile`. Behalte `lingui extract`, um neue Nachrichten-IDs zu sammeln.
 
 </Step>
 <Step number={6} title="Explizites Umbenennen der Imports (optional)" isOptional={true}>

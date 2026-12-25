@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database وجداول متعددة اللغات يترجمها الذكاء الاصطناعي"
 description: "خزّن المنتجات والمقالات ومحتوى المستخدمين في جداول ذات أنواع محددة تعرّفها باستخدام Zod. تترجم Auto Fill الحقول متعددة اللغات ويستطيع كل مستخدم تعديل سجلاته من المتصفح أو تطبيق React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 تخزّن Intlayer Database بيانات تطبيقك كالمنتجات والمقالات وصفحات المطاعم في جداول ذات أنواع محددة. تترجم [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) الحقول متعددة اللغات. عرّف الجداول باستخدام Zod في `intlayer.config.ts` واقرأ بياناتها واكتبها باستخدام العميل `@intlayer/db` وعدّلها في [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
 
-> لا تزال Intlayer Database في مرحلة المعاينة. لم تُنشر حزمة `@intlayer/db` على npm بعد وقد تتغير واجهة API.
+> ‏Intlayer Database في مرحلة المعاينة: الحزمة `@intlayer/db` منشورة فقط بإصدار canary ‏10.0.0 وقد تتغير واجهتها البرمجية.
 
 ## المحتويات
 
 <TOC />
+
+<StudioView page="database" />
 
 ## لماذا تستخدم Intlayer Database؟
 
@@ -190,7 +192,7 @@ export const db = createDB();
 - اسم الجدول هو مفتاحه في `schemas`. يبدأ بحرف يتبعه حتى 63 حرفًا أو رقمًا أو علامة `_`.
 - جذر مخطط الجدول هو `z.object`. لا يجوز أن يبدأ اسم الحقل بـ `_` أو يتضمن `.` أو `$`.
 - تشمل الأنواع المدعومة `string` و`number` و`boolean` و`date` و`enum` و`literal` و`array` و`object` متداخلًا و`optional` و`nullable` و`default` إضافةً إلى `id()` و`translatable()`.
-- يتحقق العميل وحده من `refine` و`transform` ولا يتحقق منهما الخادم الخلفي.
+- لا يتحقق الخادم الخلفي من `refine` و`transform`. يقوم بذلك فقط عميل الخادم المنشأ عبر `createDB({ schemas })`.
 - أضف `.describe('…')` إلى المخطط أو الحقل لتزويد الذكاء الاصطناعي بسياق الترجمة.
 
 خيارات الجدول في `database.tables`
@@ -292,23 +294,24 @@ await db.batch([
 
 توفّر `createDB()` واجهة API نفسها في كل مكان. تعتمد العمليات المتاحة على بيئة التشغيل.
 
-|                                     | الخادم (Node وBun وبيئات الحافة ومكوّنات الخادم) | المتصفح وReact Native                                   |
-| ----------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
-| القراءة                             | كل الجداول                                      | جداول `publicRead` وسجلات المستخدم المسجّل دخوله          |
-| الكتابة                             | كل الجداول                                      | سجلات المستخدم المسجّل دخوله في الجداول التي تضبط `owner` |
-| النسخ المختلفة و`query` و`mutation` | نعم                                             | لا، تفشل بالخطأ `SERVER_ONLY`                            |
+|                      | الخادم (Node وBun وبيئات الحافة ومكوّنات الخادم) | المتصفح وReact Native                                   |
+| -------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| القراءة              | كل الجداول                                      | جداول `publicRead` وسجلات المستخدم المسجّل دخوله          |
+| الكتابة              | كل الجداول                                      | سجلات المستخدم المسجّل دخوله في الجداول التي تضبط `owner` |
+| دوال النسخ           | نعم                                             | لا، تفشل بالخطأ `SERVER_ONLY`                            |
+| `functions.<name>()` | يشغّل المعالج                                    | يستدعي نقطة النهاية الخاصة بك                           |
 
 تفشل بقية عمليات الكتابة من المتصفح بالخطأ `SERVER_ONLY` قبل إرسال أي طلب. عند التصيير على الخادم اقرأ الجداول الخاصة في loader أو مكوّن خادم أو مسار API ومرّر البيانات كخصائص للمكوّنات.
 
 خيارات `createDB`
 
-| الخيار                     | التأثير                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| `variant`                  | النسخة الافتراضية لكل قراءة (راجع [نسخ السجلات](#نسخ-السجلات))                                |
-| `schemas`                  | مخططات Zod الخاصة بك. تُفحص الكتابات محليًا أولًا بما في ذلك `refine` و`transform`             |
-| `auth`                     | المستخدم المسجّل دخوله عبر `createEndUserAuth()` (راجع [سجلات المستخدمين](#سجلات-المستخدمين)) |
-| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `studio.backendURL`                                   |
-| `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `auth.clientId` و`INTLAYER_CLIENT_SECRET`                 |
+| الخيار                     | التأثير                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `variant`                  | النسخة الافتراضية لكل قراءة (راجع [نسخ السجلات](#نسخ-السجلات))                                         |
+| `schemas`                  | مخططات zod الخاصة بك: يُتحقق من عمليات الكتابة على الخادم محليًا أولًا بما في ذلك `refine` و`transform` |
+| `auth`                     | المستخدم المسجّل دخوله عبر `createEndUserAuth()` (راجع [سجلات المستخدمين](#سجلات-المستخدمين))          |
+| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `studio.backendURL`                                            |
+| `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `auth.clientId` و`INTLAYER_CLIENT_SECRET`                          |
 
 ## سجلات المستخدمين
 
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - تُرجع أي عملية على سجل مستخدم آخر الخطأ `RECORD_NOT_FOUND`.
 - تفشل الكتابة في حقل خارج `writableFields` بالخطأ `PERMISSION_DENIED`.
 - في القراءة العامة لا يمكن لـ `where` و`orderBy` استخدام سوى الحقول العامة.
-- إذا تعطّل مزوّد المصادقة تبقى الرموز الصادرة صالحة حتى انتهاء مدتها.
+- إذا تعطل مزوّد المصادقة تظل الرموز الصادرة صالحة حتى انتهاء صلاحيتها ولمدة 24 ساعة على الأكثر.
 
 ## الحقول متعددة اللغات وميزة Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - تخزّن النسخة الحقول التي تستبدلها فقط. تأتي بقية الحقول من السجل الأساسي.
 - إذا لم تتوفّر النسخة المطلوبة يُعاد السجل الأساسي.
-- يقبل `variant` أيضًا كائنًا (`{ tenant: 'school1' }`) أو سلسلة تفضيلات (`['black_friday', 'short_title']`).
+- يقبل `variant` أيضًا كائنًا (`{ tenant: 'school1' }`) أو سلسلة تفضيلات (`['black_friday', 'short_title']`). لكتابة نسخ على شكل كائنات اضبط `variants: { objects: true }`.
 - يحدّد `createDB({ variant: { blogPost: 'short_title' } })` النسخة الافتراضية لكل قراءة.
 
 لإنهاء الاختبار اعتمد النسخة الفائزة باستخدام `promoteVariant(postId, 'short_title')` أو احذفها باستخدام `deleteVariant`.
 
 ## دالتا query وmutation
 
-تغلّف `query` و`mutation` منطق الخادم بمعاملات يتحقق منها Zod.
+تغلّف `query` و`mutation` منطق الخادم بمعاملات يتحقق منها Zod. عرّفها في وحدة واحدة واذكر هذه الوحدة في الإعدادات:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- يتلقى المعالج `{ db, locale, request }`. مرّر `request` ضمن خيارات الاستدعاء للتحقق من جلستك.
-- يتلقى معالج `query` عميلًا لا يدعم الكتابة.
-- استخدم `db.batch` لعمليات الكتابة الذرية.
-- استورد هذه الملفات من كود الخادم فقط. في المتصفح يفشل تعريف `query` أو `mutation` بالخطأ `SERVER_ONLY` فور تحميل الملف حتى لا ينتقل المعالج إلى العميل دون علمك.
+استدعها بالطريقة نفسها في كل مكان: مكوّنات الخادم ومسارات API ومكوّنات العميل وReact Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- على الخادم يعمل المعالج داخل العملية نفسها. في المتصفح وReact Native يكون الاستدعاء طلب `POST` إلى تطبيقك: لا تصل المعالجات ولا مخططات zod ولا استيراداتها إلى حزمة العميل أبدًا.
+- يولّد `intlayer build` أنواع `functions` من وحدتك.
+- يتلقى المعالج `{ db, locale, request }`. على الخادم مرّر `request` ضمن خيارات الاستدعاء للتحقق من جلستك.
+- يتلقى معالج `query` عميلًا لا يدعم الكتابة. استخدم `db.batch` لعمليات الكتابة الذرية.
+
+استقبل استدعاءات المتصفح من نقطة نهاية واحدة:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- يمكن لأي شخص استدعاء هذه الدوال: تحقق من الجلسة داخل المعالج.
+- لا يوجد في React Native أصل للصفحة. اضبط نقطة النهاية مرة واحدة: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- على الخادم يُرجع الاستدعاء قيمة المعالج كما هي. من المتصفح تمر القيمة عبر JSON: تصل `Date` على شكل نص.
+- استيراد `src/db/functions.ts` نفسه من كود العميل يفشل بالخطأ `SERVER_ONLY` حتى لا ينتقل أي معالج إلى العميل دون علمك.
 
 ## تغييرات المخطط وترحيل البيانات
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: автоматический перевод недостающего контента"
 description: "Используйте auto fill в Intlayer, чтобы сгенерировать недостающие переводы из исходной локали и записать их в нужные файлы контента."
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`dictionary.fill` заменён на `fill` правил контента. Файлы сообщений (next-intl, i18next…) тоже заполняются"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "Переименовать `autoFill` в `fill` и обновить поведение"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Добавлена глобальная конфигурация. Добавлена переменная `{{fileName}}`"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # Автоматическое заполнение файлов объявления контента переводов
 
-**Автоматическое заполнение файлов объявления контента** в вашей CI это способ ускорить рабочий процесс разработки.
+Автоматически заполняйте файлы объявления контента в CI, чтобы ускорить разработку.
+
+![Команда npx intlayer fill переводит заголовок на английский, французский и испанский](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## Понимание поведения
 
-Команда `fill` включает два режима:
+У команды `fill` два режима, они задаются через `--mode`:
 
-- **Complete**: Автоматически заполняет все недостающее содержимое для каждой локали и редактирует текущий файл или другой файл, если он указан. То есть режим complete пропустит перевод существующего содержимого, если оно уже переведено.
-- **Review**: Автоматически заполняет **все** содержимое для каждой локали и генерирует для конкретного файла или другого файла, если он указан.
+- **Complete** (по умолчанию): заполняет только недостающий контент каждой локали, в текущем файле или в указанном вами. Существующие переводы пропускаются.
+- **Review**: заполняет **весь** контент каждой локали, в текущем файле или в указанном вами.
 
-Команда fill будет обрабатывать все ваши файлы объявления содержимого локали. То есть она не будет обрабатывать ваше удаленное содержимое из Studio. Studio включает собственное управление переводами.
+Команда `fill` обрабатывает ваши локальные файлы объявления контента, но не удалённый контент Studio, которая управляет своими переводами сама.
 Файлы сообщений, которые читаются через [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…), тоже заполняются, в своём собственном формате.
 
-Новые сгенерированные файлы включают инструкцию `filled` в качестве метаданных словаря. Эта инструкция будет использоваться Intlayer для определения того, был ли файл автоматически заполнен или нет, и пропустит этот файл от повторного перевода, если она присутствует.
+Файлы, сгенерированные рядом с объявлением контента, содержат `filled` в метаданных словаря. Intlayer не переводит такой файл повторно.
 
-Intlayer также будет учитывать следующую инструкцию для автоматического заполнения:
+Intlayer читает инструкцию автозаполнения в таком порядке:
 
 - Из вашего `.content.{ts|js|json}` → инструкция `fill`
 - Из вашего файла конфигурации `intlayer.config.ts` → `fill` правила контента для этого файла
@@ -55,37 +60,39 @@ Intlayer также будет учитывать следующую инстр�
 
 ## Поведение по умолчанию
 
-По умолчанию `fill` установлено в `true` глобально, что означает, что Intlayer будет автоматически заполнять все файлы контента и редактировать сам файл. Это поведение можно настроить несколькими способами:
+По умолчанию `fill` равен `true`: `intlayer fill` записывает переводы в сам файл контента, если его правило контента не направляет их в другое место. Это можно изменить:
 
 ### Глобальные параметры конфигурации
 
 1. **`fill: true` (по умолчанию)** - Автоматически заполнить все локали и отредактировать текущий файл
 2. **`fill: false`** - Отключить автоматическое заполнение для этого файла контента
-3. **`fill: "./relative/path/to/file"`** - Создать/обновить указанный файл без редактирования текущего, указав относительный путь, разрешенный на основе расположения текущего файла
-4. **`fill: "/absolute/path/to/file"`** - Создать/обновить указанный файл без редактирования текущего, указав относительный путь, разрешенный на основе расположения базовой директории (поле `baseDir` в файле конфигурации `.intlayer.config.ts`)
-5. **`fill: "C:\\absolute\path\to\file"`** - Создать/обновить указанный файл без редактирования текущего, указав абсолютный путь, разрешенный на основе вашей операционной системы
+3. **`fill: "./relative/path/to/file"`** - Записать в этот файл, путь разрешается от текущего файла, который не меняется
+4. **`fill: "/absolute/path/to/file"`** - Записать в этот файл, путь разрешается от корня проекта (`baseDir` в `intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - Записать по этому абсолютному пути вашей операционной системы, внутри проекта
 6. **`fill: { [key in Locales]?: string }`** - Создать/обновить указанный файл для каждой локали
 
 ### Изменения поведения в v7
 
-В v7 поведение команды `fill` было обновлено:
+В v7 `autoFill` переименован в `fill`, а его поведение изменилось:
 
 - **`fill: true`** - Перезаписывает текущий файл с заполненным содержимым для всех локалей
 - **`fill: "path/to/file"`** - Заполняет указанный файл без изменения текущего файла
 - **`fill: false`** - Полностью отключает автоматическое заполнение
 
-При использовании опции пути для записи в другой файл механизм заполнения работает через отношение _master-slave_ между файлами объявления содержимого. Основной файл (master) служит источником истины, и при его обновлении Intlayer автоматически применит эти изменения к производным (заполненным) файлам объявления, указанным в пути.
+С путём файлы объявления контента образуют отношение _master-slave_: основной файл (master) является источником истины. После его изменения запустите `intlayer fill`, чтобы перенести изменения в производные (заполненные) файлы.
 
 ### Кастомизация по локалям
 
 Вы также можете кастомизировать поведение для каждой локали, используя объект:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // Рекомендуется, чтобы избежать Property 'pl' is missing in type '{ en: string; xxx } on your t function if
+    requiredLocales: [Locales.ENGLISH], // Рекомендуется: без этого t() выдаёт ошибку типа "Property 'pl' is missing"
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-Это позволяет вам иметь разные поведения заполнения для разных локалей в одном проекте.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-Вот [файл объявления содержимого для каждой локали](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/per_locale_file.md) с использованием инструкции `fill`.
+Файл выше является [файлом объявления контента для одной локали](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/per_locale_file.md) с инструкцией `fill`.
 
 - [файл объявления содержимого для каждой локали](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/per_locale_file.md)
 
-Затем, когда вы выполните следующую команду:
+Запустите:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayer автоматически создаст производный фай
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayer автоматически создаст производный фай
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // Ваше содержимое
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## Абсолютные пути
 
-Поле `autoFill` также поддерживает абсолютные пути.
+Поле `fill` также поддерживает абсолютные пути, они разрешаются от корня проекта (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // Ваше содержимое
   },
@@ -243,12 +252,12 @@ const exampleContent = {
 
 ## Автоматическая генерация файлов деклараций содержимого для каждого локаля
 
-Поле `autoFill` также поддерживает генерацию файлов деклараций содержимого **для каждого локаля**.
+Поле `fill` также поддерживает генерацию файлов деклараций содержимого **для каждого локаля**.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
@@ -267,12 +276,12 @@ const exampleContent = {
 
 ## Фильтрация автозаполнения для конкретной локали
 
-Использование объекта в поле `autoFill` позволяет применять фильтры и генерировать файлы только для определённых локалей.
+Использование объекта в поле `fill` позволяет применять фильтры и генерировать файлы только для определённых локалей.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
@@ -285,7 +294,7 @@ const exampleContent = {
 
 ## Переменные пути
 
-Вы можете использовать переменные внутри пути `autoFill` для динамического определения целевых путей для сгенерированных файлов.
+Вы можете использовать переменные внутри пути `fill` для динамического определения целевых путей для сгенерированных файлов.
 
 **Доступные переменные:**
 
@@ -296,7 +305,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // Ваше содержимое
   },
@@ -311,7 +320,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // Ваше содержимое
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 Это сгенерирует:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

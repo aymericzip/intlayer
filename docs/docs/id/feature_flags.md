@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flag: flag bertipe yang Anda ubah dari Studio, tanpa rebuild"
 description: "Deklarasikan feature flag boolean dan string bertipe di intlayer.config.ts, baca dengan useFlag di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, dan ubah dari Intlayer Studio tanpa rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature Flag Intlayer
 
-Feature flag memungkinkan Anda menyalakan atau mematikan fitur, atau memilih varian, tanpa mengubah kode. Anda mendeklarasikan setiap flag di `intlayer.config.ts`, membacanya dengan `useFlag`, dan mengubahnya dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md). Aplikasi yang berjalan menerima nilai baru dalam hitungan detik melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
+Nyalakan atau matikan fitur, atau pilih varian, tanpa mengubah kode: deklarasikan flag di `intlayer.config.ts`, baca dengan `useFlag`, dan ubah di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) mengirim nilai baru ke aplikasi yang berjalan dalam hitungan detik.
 
 > Feature flag masih berupa pratinjau: API-nya masih dapat berubah.
 
@@ -53,7 +53,7 @@ Flag boolean mengembalikan `boolean`. Flag string mengembalikan union dari nilai
 Ubah nilai di Studio dan setiap aplikasi yang berjalan dengan `intlayer live` menerapkannya dalam hitungan detik. Gunakan untuk meluncurkan fitur secara bertahap, atau untuk mematikan fitur yang rusak di production.
 
 </Accordion>
-<Accordion header="Bekerja tanpa CMS">
+<Accordion header="Bekerja tanpa Studio">
 
 Nilai disimpan di file JSON dalam proyek Anda. Tanpa access key, edit file itu dan aplikasi Anda membacanya. Studio hanya menambahkan pengeditan jarak jauh dan pembaruan live.
 
@@ -298,7 +298,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Flag muncul di halaman **Feature flags** pada CMS, dengan nilai defaultnya. Setiap environment CMS memiliki nilainya sendiri.
+Flag muncul di halaman **Feature flags** pada Studio, dengan nilai defaultnya. Setiap environment Studio memiliki nilainya sendiri.
 
 </Step>
 <Step number={4} title="Terapkan perubahan secara live">
@@ -336,7 +336,7 @@ Ubah flag di Studio: halaman diperbarui tanpa reload.
 
 ## Mendeklarasikan flag
 
-Setiap key dari `flags` adalah sebuah flag. Key menggunakan huruf, angka, `.`, `_`, dan `-`, hingga 100 karakter.
+Setiap key dari `flags` adalah sebuah flag. Key diawali huruf atau angka, lalu boleh berisi huruf, angka, `.`, `_`, dan `-`, hingga 100 karakter.
 
 | Field         | Tipe                    | Deskripsi                                                                                          |
 | ------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Setiap key dari `flags` adalah sebuah flag. Key menggunakan huruf, angka, `.`, `
 | `default`     | `boolean \| string`     | Nilai yang dipakai sampai seseorang mengubahnya. Default `false`, atau yang pertama dari `values`. |
 | `description` | `string`                | Ditampilkan di Studio.                                                                             |
 
-Flag string hanya menerima nilai yang dideklarasikan: teks bebas tidak didukung, sehingga setiap nilai yang ditangani kode Anda sudah diketahui sebelumnya.
+Flag string hanya menerima nilai yang dideklarasikan (tanpa teks bebas), sehingga kode Anda mengetahui setiap nilai sejak awal.
 
 ## Membaca flag
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // varian dari lengan pengunjung
 
 Server belum mengenal pengunjung: server me-render nilai yang didapat pengunjung tanpa id, dan browser melakukan hydrate dengan output yang sama. Nilai pengunjung berlaku tepat setelah hydration. Single-page app menampilkannya sejak render pertama.
 
-Untuk me-render nilai pengunjung di server, beri tahu Intlayer siapa pengunjung dari request tersebut:
+Untuk mendapatkan nilai pengunjung di server dengan `getFlag`, beri tahu Intlayer siapa pengirim request. `useFlag` tetap me-render nilai tanpa id sampai hydration.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ Halaman **Feature flags** di Studio mencantumkan flag dari environment yang dipi
 
 - Sebuah switch mengubah flag boolean, sebuah daftar mengubah flag string.
 - Perubahan di production meminta konfirmasi terlebih dahulu.
-- **Reset ke default** muncul ketika nilai berbeda dari defaultnya.
+- **Kembalikan ke default** muncul ketika nilai berbeda dari defaultnya.
 - Flag yang dihapus dari `intlayer.config.ts` dipindahkan ke **Tidak lagi dideklarasikan**. Aplikasi Anda mengabaikannya. Hapus setelah tidak ada branch yang menggunakannya.
 
 Admin dan anggota proyek dapat mengubah flag. Reviewer hanya dapat melihatnya.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Hampir tidak. Nilai berupa objek kecil yang ditulis dalam modul yang dihasilkan.
 </Question>
 <Question title="Apa yang terjadi pada server-side rendering?">
 
-Komponen di-render tanpa hydration mismatch. Dengan Next.js, server me-render nilai live dan mengirimkannya bersama HTML. Dengan framework lain, komponen me-render nilai dari build di server dan saat hydrate, lalu menampilkan nilai live. `getFlag` di luar komponen selalu mengembalikan nilai live.
+Komponen di-render tanpa hydration mismatch. Dengan Next.js, TanStack Start, dan React Router, server me-render nilai live dan mengirimkannya bersama HTML. Dengan framework lain, komponen me-render nilai dari build di server dan saat hydrate, lalu menampilkan nilai live. `getFlag` di luar komponen selalu mengembalikan nilai live.
 
 </Question>
 

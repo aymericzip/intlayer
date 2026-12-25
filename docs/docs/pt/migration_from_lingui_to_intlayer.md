@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar do Lingui para o Intlayer"
 description: "Migre uma aplicação React do Lingui para o Intlayer passo a passo. Mantenha suas macros do Lingui, useLingui e <Trans> funcionando com o compat adapter @intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Tamanho do bundle">
 
-O Lingui carrega um catálogo compilado por locale, com todas as mensagens da aplicação. O Intlayer divide o conteúdo por dicionário e envia apenas o que cada página usa, o que **reduz o tamanho dos seus bundles e páginas em até 50%**.
+O Lingui carrega um catálogo compilado por locale, com todas as mensagens da aplicação. O Intlayer divide o conteúdo por dicionário e envia apenas o que cada página usa.
+
+Em um build estático do TanStack Start (React), uma página baixa **135,0 KB** de JavaScript com gzip usando `react-intlayer`, contra 181,6 KB com o Lingui. Com o conteúdo dividido por página e locale, a página com Lingui é mais leve: 121,8 KB contra 127,8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Manutenibilidade">
 
-Os dicionários do Intlayer são **totalmente tipados** e podem ficar ao lado dos componentes que os usam. Sem etapas `extract` / `compile` para lembrar: os dicionários são gerados pelo plugin do bundler.
+Os dicionários do Intlayer são **totalmente tipados** e podem ficar ao lado dos componentes que os usam. Sem etapa `compile` para lembrar: o plugin do bundler gera os dicionários, e os arquivos `.content.ts` também não precisam de `extract`.
 
 </Accordion>
 <Accordion header="Agente de IA">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Mantenha instalados `@lingui/core`, `@lingui/react` e o seu plugin de macros (`@lingui/babel-plugin-lingui-macro` ou `@lingui/swc-plugin`). As macros continuam sendo executadas, e os packages do Lingui fornecem os tipos TypeScript.
+> Mantenha instalados `@lingui/core`, `@lingui/react` (≥ 6.3) e o seu plugin de macros (`@lingui/babel-plugin-lingui-macro` ou `@lingui/swc-plugin`). As macros continuam sendo executadas, e os packages do Lingui fornecem os tipos TypeScript.
 
 </Step>
 <Step number={3} title="Configurar o Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> O plugin de macros lê `lingui.config.js` e falha sem ele: mantenha esse arquivo, mesmo que `lingui extract` e `lingui compile` não sejam mais necessários.
+> O plugin de macros lê `lingui.config.js` e falha sem ele: mantenha esse arquivo, mesmo que `lingui compile` não seja mais necessário.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ A troca de locale continua passando por `i18n.activate(locale)`, que atualiza ca
 <Steps>
 <Step number={5} title="Remover o carregamento de catálogos em runtime" isOptional={true}>
 
-As mensagens agora vêm dos dicionários do Intlayer compilados no build. As chamadas a `i18n.load()` / `i18n.loadAndActivate()` servem apenas como fallback e exibem um aviso em desenvolvimento. Substitua-as por `i18n.activate(locale)` e remova a etapa `lingui compile`. Mantenha `lingui extract` para coletar novos ids de mensagem.
+As mensagens agora vêm dos dicionários do Intlayer compilados no build. As chamadas a `i18n.load()` / `i18n.loadAndActivate()` servem apenas como fallback, e `i18n.load()` exibe um aviso em desenvolvimento. Substitua-as por `i18n.activate(locale)` e remova a etapa `lingui compile`. Mantenha `lingui extract` para coletar novos ids de mensagem.
 
 </Step>
 <Step number={6} title="Renomeação explícita dos imports (opcional)" isOptional={true}>

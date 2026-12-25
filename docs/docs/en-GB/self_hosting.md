@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Self-Host Intlayer with Docker"
 description: "Run Intlayer on your own infrastructure as a desktop app, an all-in-one Docker container or a Docker Compose stack, with no cloud account."
@@ -46,7 +46,9 @@ All three images are built from the same [`docker/selfhost/Dockerfile`](https://
 
 ## Setup
 
-The installer asks which setup you want, checks the prerequisites (offering to install Docker), writes the environment file with the secrets already generated, and pulls the images. It never starts anything on its own: the Docker modes need a mailer first, so it ends by printing the command to run. Re-running it is safe: an existing environment file is never overwritten, which makes it the upgrade path too.
+The installer asks which setup you want, checks the prerequisites (offering to install Docker), writes the environment file with the secrets already generated, and pulls the images.
+
+It never starts anything on its own: the Docker modes need a mailer first, so it ends by printing the command to run. Re-running it is safe: an existing environment file is never overwritten, which makes it the upgrade path too.
 
 <Tabs group="mode">
 <Tab label="Desktop app" value="desktop">
@@ -108,16 +110,18 @@ Everything runs inside the single `intlayer/cms-all` container, supervised by [s
       (1-node RS)              minio:9001
 ```
 
-| Service     | Host port(s)     | Purpose                                                  |
-| ----------- | ---------------- | -------------------------------------------------------- |
-| **app**     | `3000`           | Intlayer Studio                                          |
-| **backend** | `3100`           | REST API (`/health` endpoint)                            |
-| **mongo**   | internal         | MongoDB 8, single-node replica set `rs0`                 |
-| **redis**   | internal         | Job queues (BullMQ) and caching                          |
-| **minio**   | `9001` (console) | S3-compatible object storage for avatars and screenshots |
-| **mailpit** | `8025`           | Mail catcher for trials, off unless `MAIL_CATCHER=true`  |
+| Service     | Host port(s)     | Purpose                                                                  |
+| ----------- | ---------------- | ------------------------------------------------------------------------ |
+| **app**     | `3000`           | Intlayer Studio                                                          |
+| **backend** | `3100`           | REST API (`/health` endpoint), also serves the uploaded files at `/s3/…` |
+| **mongo**   | internal         | MongoDB 8, single-node replica set `rs0`                                 |
+| **redis**   | internal         | Job queues (BullMQ) and caching                                          |
+| **minio**   | `9001` (console) | S3-compatible object storage for avatars, screenshots and assets         |
+| **mailpit** | `8025`           | Mail catcher for trials, off unless `MAIL_CATCHER=true`                  |
 
-Boot order is enforced by s6 dependencies (`mongod` → replica-set init, `minio` → bucket creation, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own. The browser never reaches MinIO: avatars, screenshots and assets are loaded from the API (`BACKEND_URL/s3/…`).
+Boot order is enforced by s6 dependencies (`mongod` → replica-set init, `minio` → bucket creation, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own.
+
+The browser never reaches MinIO: avatars, screenshots and assets are loaded from the API (`BACKEND_URL/s3/…`).
 
 ### Prerequisites
 
@@ -219,7 +223,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-To upgrade, re-run the installer (it pulls the latest image and keeps `intlayer.env`), then `docker rm -f intlayer` and run the start command again. To use a managed MongoDB instead of the bundled one, set `MONGODB_URI` in `intlayer.env`.
+To upgrade, re-run the installer (it pulls the latest image and keeps `intlayer.env`), then `docker rm -f intlayer` and run the start command again.
+
+To use a managed MongoDB instead of the bundled one, set `MONGODB_URI` in `intlayer.env`.
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -228,7 +234,7 @@ One container per service on a private Compose network. The dashboard and the AP
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -239,16 +245,18 @@ One container per service on a private Compose network. The dashboard and the AP
      (1-node RS)                     minio:9001
 ```
 
-| Service      | Image                   | Role                                                                      |
-| ------------ | ----------------------- | ------------------------------------------------------------------------- |
-| `app`        | `intlayer/cms-frontend` | Dashboard on `:3000`; waits for the backend to be healthy                 |
-| `backend`    | `intlayer/cms-backend`  | API on `:3100` with Chromium; waits for Mongo, Redis and the MinIO bucket |
-| `mongo`      | `mongo:8`               | Single-node replica set `rs0`, initiated by its own healthcheck           |
-| `redis`      | `redis:8-alpine`        | Queues and caching, append-only persistence                               |
-| `minio`      | `quay.io/minio/minio`   | S3 storage on `:9000`, console on `:9001`                                 |
-| `minio-init` | `quay.io/minio/mc`      | One-shot: creates the private bucket                                      |
+| Service      | Image                   | Role                                                                       |
+| ------------ | ----------------------- | -------------------------------------------------------------------------- |
+| `app`        | `intlayer/cms-frontend` | Dashboard on `:3000`; waits for the backend to be healthy                  |
+| `backend`    | `intlayer/cms-backend`  | API on `:3100` with Chromium; waits for Mongo, Redis and the MinIO bucket  |
+| `mongo`      | `mongo:8`               | Single-node replica set `rs0`, initiated by its own healthcheck            |
+| `redis`      | `redis:8-alpine`        | Queues and caching, append-only persistence                                |
+| `minio`      | `quay.io/minio/minio`   | S3 storage, internal (files are served by the backend); console on `:9001` |
+| `minio-init` | `quay.io/minio/mc`      | One-shot: creates the private bucket                                       |
 
-Data is kept in the `intlayer_mongo-data`, `intlayer_redis-data` and `intlayer_minio-data` volumes. The service wiring (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, the internal backend URL used by server-side rendering) is fixed in the compose file and takes precedence over `.env`, which only carries secrets and optional integrations.
+Data is kept in the `intlayer_mongo-data`, `intlayer_redis-data` and `intlayer_minio-data` volumes.
+
+The compose file fixes the service wiring (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`), which takes precedence over `.env`. `.env` carries the secrets, public URLs and optional integrations.
 
 ### Prerequisites
 
@@ -320,7 +328,7 @@ Open **http://localhost:3000** (or your dashboard URL) and follow [First-run set
 
 ### Managed datastores
 
-Delete the service you are replacing from the compose file (and its `depends_on` entry on `backend`), then override the matching variable:
+Delete the service you are replacing from the compose file (and its `depends_on` entry on `backend`), then override the matching variable. To replace MinIO, also delete `minio-init`, which is the entry `backend` depends on:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -335,7 +343,9 @@ services:
 
 ### Scaling
 
-`app` and `backend` are stateless. Behind a load balancer, `docker compose up -d --scale backend=3` works once the fixed host port mappings are removed and the proxy addresses the services by name. Background jobs are coordinated through Redis (BullMQ), so several backend replicas share the queue safely.
+`app` and `backend` are stateless.
+
+Behind a load balancer, `docker compose up -d --scale backend=3` works once the fixed host port mappings are removed and the proxy addresses the services by name. Background jobs are coordinated through Redis (BullMQ), so several backend replicas share the queue safely.
 
 ### Building from source
 
@@ -346,7 +356,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Without a checkout, point the build context at the repository itself by setting `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` in `.env`. The dashboard's `VITE_*` build args follow `DOMAIN`, `STUDIO_URL` and `BACKEND_URL` from the same file, which is how a [custom domain](#custom-domain) is applied.
+Without a checkout, point the build context at the repository itself by setting `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` in `.env`.
+
+The dashboard's `VITE_*` build args follow `DOMAIN`, `STUDIO_URL` and `BACKEND_URL` from the same file, which is how a [custom domain](#custom-domain) is applied.
 
 ### Backup and upgrade
 
@@ -365,7 +377,9 @@ docker compose pull && docker compose up -d
 
 ### Installer settings
 
-Without `--mode` (or `INTLAYER_MODE`), the installer shows a menu: `desktop`, `docker` (all-in-one) or `compose`. It also reads a few environment variables. Because it is piped into the shell, pass them to the shell rather than to `curl`:
+Without `--mode` (or `INTLAYER_MODE`), the installer shows a menu: `desktop`, `docker` (all-in-one) or `compose`.
+
+It also reads a few environment variables. Because it is piped into the shell, pass them to the shell rather than to `curl`:
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -419,7 +433,9 @@ Both Docker modes read the same file (`intlayer.env` for the container, `.env` f
 
 ### Fixed by the deployment
 
-These are set by the image (all-in-one) or by the compose file, and only need overriding for a non-standard topology. `DOMAIN`, `STUDIO_URL` and `BACKEND_URL` are the exception: set in the env file, they take precedence in both modes (see [Custom domain](#custom-domain)).
+These are set by the image (all-in-one) or by the compose file, and only need overriding for a non-standard topology.
+
+`DOMAIN`, `STUDIO_URL` and `BACKEND_URL` are the exception: set in the env file, they take precedence in both modes (see [Custom domain](#custom-domain)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -434,11 +450,15 @@ These are set by the image (all-in-one) or by the compose file, and only need ov
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-The Compose `app` service shares the network of the `backend` service (`network_mode: service:backend`): server-side rendering reaches the API on `localhost:3100`, like the browser. The dashboard port is therefore published by `backend`, and `app` must be recreated whenever `backend` is (`docker compose up -d --force-recreate app`).
+The Compose `app` service shares the network of the `backend` service (`network_mode: service:backend`): server-side rendering reaches the API on `localhost:3100`, like the browser.
+
+The dashboard port is therefore published by `backend`, and `app` must be recreated whenever `backend` is (`docker compose up -d --force-recreate app`).
 
 ### Custom domain
 
-The backend reads its public URLs at runtime, but the dashboard has them **compiled in**: the published `intlayer/cms-frontend` and `intlayer/cms-all` images only work on `http://localhost:3000`. Serving Intlayer on your own domain therefore takes two things, both prepared by the installer when you answer the domain question:
+The backend reads its public URLs at runtime, but the dashboard has them **compiled in**: the published `intlayer/cms-frontend` and `intlayer/cms-all` images only work on `http://localhost:3000`.
+
+Serving Intlayer on your own domain therefore takes two things, both prepared by the installer when you answer the domain question:
 
 1. **Three variables in the env file**, read by the backend (cookies, email links, OAuth callbacks, asset URLs) and used as build args by `docker-compose.build.yml`:
 
@@ -540,6 +560,8 @@ Add `-p 8025:8025` to the `docker run` command, then open **http://localhost:802
 ## Connecting your Intlayer project
 
 Once the stack is running, point your project at the self-hosted backend and dashboard instead of `intlayer.org`.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### Project configuration
 

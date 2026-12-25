@@ -978,8 +978,8 @@ Ta konfiguracja AI będzie używana globalnie w Twoim środowisku Intlayer. Kome
 
 Obsługiwani providerzy:
 
-- **OpenAI** (Domyślnie)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Domyślnie)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

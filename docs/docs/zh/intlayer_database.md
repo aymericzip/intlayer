@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database：用 AI 翻译多语言数据表"
 description: "用 Zod 声明带类型的数据表，存储商品、文章和用户内容。Auto Fill 自动翻译多语言字段，用户可在浏览器或 React Native 应用中编辑自己的记录。"
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database 将应用数据（商品、文章、餐厅页面等）存入带类型的数据表，由 [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md) 翻译多语言字段。你可以在 `intlayer.config.ts` 中用 Zod 声明表，通过 `@intlayer/db` 客户端读写数据，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中编辑。
 
-> Intlayer Database 目前处于预览阶段。`@intlayer/db` 尚未发布到 npm，API 仍可能变动。
+> Intlayer Database 目前处于预览阶段：`@intlayer/db` 仅发布了 10.0.0 canary 版本，其 API 仍可能变化。
 
 ## 目录
 
 <TOC />
+
+<StudioView page="database" />
 
 ## 为什么使用 Intlayer Database？
 
@@ -190,7 +192,7 @@ export const db = createDB();
 - 表名是 `schemas` 中的键。首字符必须是字母，后面最多可跟 63 个字母、数字或 `_`。
 - 表结构的根节点必须是 `z.object`。字段名不能以 `_` 开头，也不能包含 `.` 或 `$`。
 - 支持的类型包括 `string`、`number`、`boolean`、`date`、`enum`、`literal`、`array`、嵌套的 `object`、`optional`、`nullable`、`default`，以及 `id()` 和 `translatable()`。
-- 只有客户端检查 `refine` 和 `transform`，后端不检查。
+- 后端不会检查 `refine` 和 `transform`。只有用 `createDB({ schemas })` 创建的服务端客户端会检查。
 - 为 schema 或字段添加 `.describe('…')`，向翻译 AI 提供上下文。
 
 `database.tables` 中各表的选项如下。
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` 在各环境中提供相同的 API，可执行的操作取决于运行环境。
 
-|                           | 服务器（Node、Bun、边缘运行时、服务端组件） | 浏览器和 React Native                              |
-| ------------------------- | ------------------------------------------- | -------------------------------------------------- |
-| 读取                      | 所有表                                      | 启用了 `publicRead` 的表以及当前登录用户自己的记录 |
-| 写入                      | 所有表                                      | 启用了 `owner` 的表中属于当前登录用户的记录        |
-| 变体、`query`、`mutation` | 支持                                        | 不支持，会返回 `SERVER_ONLY`                       |
+|                      | 服务器（Node、Bun、边缘运行时、服务端组件） | 浏览器和 React Native                              |
+| -------------------- | ------------------------------------------- | -------------------------------------------------- |
+| 读取                 | 所有表                                      | 启用了 `publicRead` 的表以及当前登录用户自己的记录 |
+| 写入                 | 所有表                                      | 启用了 `owner` 的表中属于当前登录用户的记录        |
+| 变体方法             | 支持                                        | 不支持，会返回 `SERVER_ONLY`                       |
+| `functions.<name>()` | 运行 handler                                | 调用你的端点                                       |
 
 在浏览器中执行其他写入操作会在发出请求前报错 `SERVER_ONLY`。使用服务端渲染时，请在 loader、服务端组件或 API 路由中读取私有表，再通过 props 传递数据。
 
@@ -305,7 +308,7 @@ await db.batch([
 | 选项                       | 作用                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------ |
 | `variant`                  | 每次读取时默认使用的变体（参见[记录变体](#记录变体)）                                |
-| `schemas`                  | 你的 Zod schema。写入前先在本地校验，包括 `refine` 和 `transform`                    |
+| `schemas`                  | 你的 zod schema：服务端写入会先在本地校验，包括 `refine` 和 `transform`              |
 | `auth`                     | 由 `createEndUserAuth()` 提供的当前登录用户（参见[用户自己的记录](#用户自己的记录)） |
 | `backendURL`               | 后端地址，默认为 `studio.backendURL`                                                 |
 | `clientId`、`clientSecret` | 访问密钥，默认使用 `auth.clientId` 和 `INTLAYER_CLIENT_SECRET`                       |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - 对其他用户的记录执行任何操作都会返回 `RECORD_NOT_FOUND`。
 - 写入 `writableFields` 之外的字段会返回 `PERMISSION_DENIED`。
 - 公开读取时，`where` 和 `orderBy` 只能使用公开字段。
-- 即使身份验证服务中断，已签发的令牌在到期前仍可使用。
+- 如果认证提供商不可用，已签发的令牌在过期前仍然有效，最长 24 小时。
 
 ## 多语言字段与 Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - 变体只存储覆盖的字段，其余字段从基础记录中读取。
 - 请求的变体不存在时，返回基础记录。
-- `variant` 也接受对象（`{ tenant: 'school1' }`）或按优先级排列的列表（`['black_friday', 'short_title']`）。
+- `variant` 也接受对象（`{ tenant: 'school1' }`）或按优先级排列的列表（`['black_friday', 'short_title']`）。要写入对象变体，请设置 `variants: { objects: true }`。
 - `createDB({ variant: { blogPost: 'short_title' } })` 为每次读取设置默认变体。
 
 测试结束时，用 `promoteVariant(postId, 'short_title')` 保留胜出的变体，或用 `deleteVariant` 删除变体。
 
 ## query 和 mutation 函数
 
-`query` 和 `mutation` 封装服务器逻辑，参数由 Zod 校验。
+`query` 和 `mutation` 封装服务器逻辑，参数由 Zod 校验。在一个模块中声明它们，并在配置中指定该模块：
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- 处理函数接收 `{ db, locale, request }`。在调用选项中传入 `request` 可验证自己的会话。
-- `query` 处理函数接收只读客户端。
-- 使用 `db.batch` 进行原子写入。
-- 仅在服务端代码中导入这些文件。在浏览器中，定义 `query` 或 `mutation` 的文件一加载就会报错 `SERVER_ONLY`，避免处理函数被无意间打包到客户端。
+在任何地方都用同样的方式调用：服务端组件、API 路由、客户端组件、React Native：
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- 在服务端，handler 在当前进程中运行。在浏览器和 React Native 中，调用是发往你应用的一个 `POST` 请求：handler、它们的 zod schema 及其 import 永远不会进入客户端 bundle。
+- `intlayer build` 根据你的模块为 `functions` 生成类型。
+- handler 接收 `{ db, locale, request }`。在服务端，请在调用选项中传入 `request`，以检查你自己的会话。
+- `query` 处理函数接收只读客户端。使用 `db.batch` 进行原子写入。
+
+用一个端点处理来自浏览器的调用：
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- 任何人都可以调用这些函数：请在 handler 中检查会话。
+- React Native 中没有页面 origin。只需设置一次端点：`configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`。
+- 在服务端，调用原样返回 handler 的值。从浏览器调用时会经过 JSON：`Date` 会以字符串形式到达。
+- 从客户端代码导入 `src/db/functions.ts` 本身会以 `SERVER_ONLY` 失败，因此 handler 不会在你不知情时发送到客户端。
 
 ## 结构变更和迁移
 

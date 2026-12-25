@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Cấp độ Node (`useIntlayer` / plugin trình biên dịch) | Khóa từ điển (dictionary key) / đường dẫn khóa nào thực sự được giải quyết và hiển thị, và nếu là một phần của thử nghiệm, thì đó là **biến thể (variant)** nào. |
 | `conversion`       | Bất cứ nơi nào bạn gọi `track()`                     | Một mục tiêu đạt được (đăng ký, nhấp, mua hàng…), cũng được tính cho nhánh của mỗi thử nghiệm đang chạy.                                                         |
 
-Các sự kiện được thu thập trong bộ nhớ và được gửi dưới dạng một **yêu cầu batch duy nhất khoảng 20 giây một lần**, không bao giờ gửi trên mỗi lần gõ phím hoặc mỗi lần render, do đó, analytics không bao giờ ảnh hưởng đến thời gian render đầu tiên hoặc thêm một yêu cầu cho mỗi tương tác.
+Các sự kiện được thu thập trong bộ nhớ và được gửi dưới dạng một **yêu cầu batch duy nhất khoảng 20 giây một lần**, không bao giờ gửi trên mỗi lần gõ phím hoặc mỗi lần render, do đó, analytics không bao giờ ảnh hưởng đến thời gian render đầu tiên hoặc thêm một yêu cầu cho mỗi tương tác. Ngoại lệ là mục tiêu `track()`: nó được gửi ngay.
 
 ## Cách nó hỗ trợ thử nghiệm A/B trên nội dung
 
@@ -83,12 +83,12 @@ Intlayer ghi lại **locale mà ứng dụng của bạn thực sự phục vụ
 </Accordion>
 <Accordion header="Quyền riêng tư">
 
-**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó, không bao giờ lưu địa chỉ IP, và chỉ định vị khách truy cập ở cấp quốc gia. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh.
+**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó và không bao giờ lưu địa chỉ IP. Thống kê hàng ngày chỉ giữ quốc gia, còn chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh.
 
 </Accordion>
 <Accordion header="Plug and play">
 
-Không thẻ script, không tag manager, không code sự kiện. Cài `@intlayer/analytics`: provider Intlayer mà bạn đã mount sẵn sẽ ghi lại lượt xem trang, việc đổi locale và các lần hiển thị nội dung, dùng cấu hình `editor` hiện có của bạn.
+Không thẻ script, không tag manager, không code sự kiện. Cài `@intlayer/analytics`: provider Intlayer mà bạn đã mount sẵn sẽ ghi lại lượt xem trang, việc đổi locale và các lần hiển thị nội dung, dùng cấu hình `auth` và `studio` hiện có của bạn.
 
 </Accordion>
 <Accordion header="Lịch sử dài hạn">
@@ -105,7 +105,7 @@ Với một access key, [máy chủ MCP của Intlayer](https://github.com/aymer
 
 ## Cài đặt
 
-`@intlayer/analytics` là **phụ thuộc tùy chọn** của mọi gói framework (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), nên hầu hết dự án đã có sẵn. Hãy cài đặt tường minh nếu thiết lập của bạn bỏ qua các phụ thuộc tùy chọn (`npm install --no-optional`, …):
+`@intlayer/analytics` là **phụ thuộc tùy chọn** của mọi gói framework (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …), nên hầu hết dự án đã có sẵn. Hãy cài đặt tường minh nếu thiết lập của bạn bỏ qua các phụ thuộc tùy chọn (`npm install --no-optional`, việc cài đặt với `NODE_ENV=production` của một số package manager, …):
 
 ```bash packageManager="npm"
 npm install @intlayer/analytics
@@ -123,11 +123,11 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Chỉ cần cài gói là đủ để bật phân tích: `analytics.enabled` mặc định là `true`, và `@intlayer/config` sẽ chuyển thành `false` bất cứ khi nào không tìm thấy gói trong dự án của bạn. Nếu bạn không cài đặt nó, mọi điểm tích hợp (integration point) sẽ được coi là một hành động trống (no-op), xem phần [Không tốn phí khi không được cài đặt](#khong-ton-phi-khi-khong-duoc-cai-dat) bên dưới.
+Cài gói sẽ bật phân tích khi `auth.clientId` đã được đặt: `analytics.enabled` mặc định là `true`, và `@intlayer/config` sẽ chuyển thành `false` bất cứ khi nào không tìm thấy gói trong dự án của bạn. Nếu bạn không cài đặt nó, mọi điểm tích hợp (integration point) sẽ được coi là một hành động trống (no-op), xem phần [Không tốn phí khi không được cài đặt](#khong-ton-phi-khi-khong-đuoc-cai-đat) bên dưới.
 
 ## Cấu hình
 
-Phân tích không cần cấu hình để bắt đầu: nó **được bật theo mặc định** và **tái sử dụng khối cấu hình `editor` sẵn có** cho endpoint và khóa dự án.
+Phân tích không cần cấu hình để bắt đầu: nó **được bật theo mặc định** và **tái sử dụng các khối cấu hình `auth` và `studio` sẵn có** cho endpoint và khóa dự án.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -146,7 +146,12 @@ export default config;
 ```
 
 - `studio.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/analytics/events`).
-- `auth.clientId`: khóa dự án công khai được gắn vào mọi sự kiện được thu nhận. Nó cũng đóng vai trò là **công tắc bật (enable switch)**: analytics hoàn toàn bị vô hiệu hóa (và được loại bỏ bằng tree-shaking, xem bên dưới) cho đến khi `clientId` được định cấu hình.
+- `auth.clientId`: khóa dự án **công khai**. Nó định danh dự án khi SDK yêu cầu ingest token, và đóng vai trò **công tắc bật**: analytics bị tắt hoàn toàn (và được loại bỏ bằng tree-shaking, xem bên dưới) cho đến khi `clientId` được cấu hình.
+- `auth.clientSecret`: **analytics không bao giờ dùng và không bao giờ gửi tới trình duyệt.** Đây là thông tin xác thực chỉ dành cho server.
+
+Access key không cần quyền đặc biệt nào để gửi sự kiện. Quyền `analytics:read` chỉ áp dụng cho việc đọc báo cáo, ví dụ từ MCP server.
+
+Nếu access key bị từ chối, SDK ghi một lỗi vào console của trình duyệt. Hoặc khóa không tồn tại (kiểm tra `auth.clientId`), hoặc trang được phục vụ từ một origin không khớp với `auth.applicationURL` của dự án.
 
 Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `studio.backendURL`.
 
@@ -180,7 +185,7 @@ Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được c�
 
 - khởi tạo analytics client khi mount,
 - ghi lại một `page_view` ở lần tải ban đầu,
-- ghi lại một `page_view` mỗi khi thay đổi ngôn ngữ,
+- ghi lại một `page_view` mỗi khi đổi route hoặc locale,
 - bắt đầu vòng lặp flush ~20 giây và flush mọi sự kiện còn lại khi unmount / đóng tab (thông qua `navigator.sendBeacon`, với fallback là `fetch(..., { keepalive: true })`).
 
 Điểm khởi đầu khác nhau tùy theo framework, nhưng trong mọi trường hợp đều là nơi bạn đã dùng để thiết lập Intlayer, nên không cần thêm gì cả:
@@ -242,12 +247,16 @@ Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được c�
     ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
     <script lang="ts">
       import { setupIntlayer } from "svelte-intlayer";
-      import type { Snippet } from "svelte";
+      import { type Snippet, untrack } from "svelte";
+      import type { LayoutData } from "./$types";
 
       let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
-      $effect(() => {
-        setupIntlayer(data.locale);
+      const intlayer = setupIntlayer(untrack(() => data.locale));
+
+      // Giữ locale đồng bộ khi chuyển giữa các locale
+      $effect.pre(() => {
+        intlayer.setLocale(data.locale);
       });
     </script>
 
@@ -305,11 +314,11 @@ Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được c�
 
 ### Tự động theo dõi ở cấp độ node
 
-Mỗi khi `useIntlayer` phân giải một phần nội dung để hiển thị, trình thông dịch sẽ báo cáo một sự kiện `content_exposure` cho chính xác `dictionaryKey` + đường dẫn khóa + ngôn ngữ đó, một lần nữa, không cần thay đổi mã. Các lần hiển thị lặp lại của cùng một node trong cùng một cửa sổ flush sẽ được gộp lại thành một sự kiện duy nhất với thuộc tính `count`, vì vậy một danh sách hiển thị lại (re-render) 50 lần sẽ không gửi 50 sự kiện.
+Mỗi khi `useIntlayer` phân giải một phần nội dung để hiển thị, trình thông dịch sẽ báo cáo một sự kiện `content_exposure` cho chính xác `dictionaryKey` + đường dẫn khóa + ngôn ngữ đó, một lần nữa, không cần thay đổi mã. Mỗi node được đếm một lần cho mỗi lượt xem trang, nên một danh sách re-render 50 lần gửi một sự kiện, không phải 50.
 
 ### Theo dõi mục tiêu
 
-Gọi `track()` tại nơi khách truy cập đạt mục tiêu: đăng ký, nhấp vào call to action, mua hàng. `useTracker()` được export từ mọi package framework, với cùng một signature:
+Gọi `track()` tại nơi khách truy cập đạt mục tiêu: đăng ký, nhấp vào call to action, mua hàng. `useTracker()` có cùng một signature trong mỗi package framework sau:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -422,10 +431,10 @@ Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytic
 
 - **Ẩn danh theo thiết kế (Anonymous by design)**: các phiên được xác định bằng một id xoay vòng (rotating id); máy chủ (backend) chỉ lưu trữ **mã băm SHA-256** của id đó, không bao giờ lưu trữ id thô và không bao giờ lưu trữ địa chỉ IP.
 - **Thử nghiệm**: id `INTLAYER_VISITOR` chỉ được gửi cùng các lượt hiển thị và mục tiêu của thử nghiệm, nên mỗi khách truy cập chỉ được tính một lần.
-- **Vị trí là tương đối**: chỉ có mã quốc gia, bắt nguồn từ các tiêu đề vị trí địa lý của CDN (ví dụ: `cf-ipcountry`, `x-vercel-ip-country`, ...), không có IP nào được đọc hoặc lưu trữ.
+- **Vị trí**: thống kê hàng ngày chỉ giữ mã quốc gia. Chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Cả hai lấy từ các header định vị địa lý của CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Nếu các header đó không có tọa độ, backend tra IP trong cơ sở dữ liệu cục bộ rồi bỏ đi (`GEOIP_DISABLED=true` tắt việc này khi self-host).
 - **URL loại trừ tham số tìm kiếm (search params)** theo mặc định, do đó các chuỗi truy vấn (query strings) không bao giờ bị thu thập.
-- **Lấy mẫu (Sampling)**: `sampleRate` cho phép bạn chỉ giữ lại một phần nhỏ các sự kiện hiển thị nội dung trên các ứng dụng có lưu lượng truy cập cao.
-- **Xử lý theo batch**: một yêu cầu được gửi sau khoảng 20 giây (`flushInterval`), hoặc sớm hơn nếu bộ đệm bị đầy (`maxBufferSize`), không bao giờ gửi một yêu cầu cho mỗi sự kiện.
+- **Lấy mẫu (sampling)**: `sampleRate` chỉ ghi lại một phần các phiên trên ứng dụng lưu lượng cao. Mục tiêu và lượt hiển thị thử nghiệm luôn được ghi.
+- **Gửi theo batch**: khoảng 20 giây một yêu cầu (`flushInterval`), hoặc sớm hơn khi bộ đệm có 500 sự kiện. Chỉ mục tiêu `track()` được gửi ngay.
 
 ### Không tốn phí khi không được cài đặt
 
@@ -437,12 +446,14 @@ Các phiên trong trình chỉnh sửa trực quan Intlayer không bao giờ đ�
 
 Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics** trong [Intlayer Studio](https://studio.intlayer.org/analytics) (hiển thị ở thanh bên sau khi dự án được chọn) sẽ hiển thị:
 
-- **Người dùng đang hoạt động (Active users)**: số lượng khách truy cập duy nhất trong khoảng thời gian cuộn (rolling window) đã chọn (7 / 30 / 90 ngày).
+- **Người dùng đang hoạt động**: khách truy cập duy nhất trong khoảng đã chọn, từ chế độ xem trực tiếp và một giờ qua đến 3 năm. Khoảng dài hơn 30 ngày xuất hiện khi đã đủ lịch sử.
 - **Người dùng hôm nay** và **người dùng trong 7 ngày qua**.
 - **Lượt xem trang (Page views)** trong khoảng thời gian đã chọn.
 - Một **biểu đồ diễn biến (evolution graph)** của số khách truy cập duy nhất hàng ngày.
-- Các tab phân tích theo **Ngôn ngữ (Locales)** và **Vị trí (Location)**, xếp hạng khán giả của bạn theo ngôn ngữ và quốc gia.
+- Các tab phân tích theo **Ngôn ngữ (Locales)**, **Vị trí (Location)** và **Trang**, xếp hạng khán giả theo locale, quốc gia và trang.
 - **Tín hiệu**: mỗi mục tiêu gửi bằng `track()`, theo ngày, và các thử nghiệm đã tính nó.
+
+<StudioView page="analytics" />
 
 ## Các liên kết hữu ích
 

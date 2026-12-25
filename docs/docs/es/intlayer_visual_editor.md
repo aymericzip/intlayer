@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Editor visual de Intlayer: edita el contenido en contexto"
 description: Descubre cómo usar el Editor Intlayer para gestionar tu sitio web multilingüe. Sigue los pasos en esta documentación en línea para configurar tu proyecto en pocos minutos.
@@ -41,7 +41,9 @@ El paquete `intlayer-editor` está basado en Intlayer y está disponible para ap
 
 El Editor Visual de Intlayer es una herramienta que te permite gestionar tu contenido en un editor visual para diccionarios locales. Una vez que se realiza un cambio, el contenido será reemplazado en la base de código. Esto significa que la aplicación se reconstruirá y la página se recargará para mostrar el nuevo contenido.
 
-En contraste, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) es una herramienta que te permite gestionar tu contenido en un editor visual para diccionarios remotos. Una vez que se realiza un cambio, el contenido **no** impactará tu base de código. Y el sitio web mostrará automáticamente el contenido modificado.
+En contraste, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) gestiona diccionarios distantes en un editor visual. Los cambios **no** tocan tu base de código y, con [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) activado, el sitio web los muestra automáticamente.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ Para la integración con Vite + React, consulta la [guía de configuración](htt
 
 El editor visual en una aplicación incluye dos cosas:
 
-- Una aplicación frontend que mostrará tu sitio web en un iframe. Si tu sitio web utiliza Intlayer, el editor visual detectará automáticamente tu contenido y te permitirá interactuar con él. Una vez que se realice una modificación, podrás descargar tus cambios.
+- Una aplicación frontend que mostrará tu sitio web en un iframe. Si tu sitio web utiliza Intlayer, el editor visual detectará automáticamente tu contenido y te permitirá interactuar con él. Una vez hecha una modificación, haz clic en **Guardar en el archivo**.
 
-- Una vez que hagas clic en el botón de descarga, el editor visual enviará una solicitud al servidor para reemplazar tus archivos de declaración de contenido con el nuevo contenido (donde sea que estos archivos estén declarados en tu proyecto).
+- El editor pide entonces a su servidor que escriba el nuevo contenido en tus archivos de declaración de contenido, dondequiera que estén declarados en tu proyecto.
 
-> Ten en cuenta que por ahora, el Editor de Intlayer escribirá tus archivos de declaración de contenido como archivos JSON.
+> Los archivos con extensión `.json` se escriben como JSON. Los archivos `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` y `.cjs` se escriben como JavaScript mediante un transformador babel.
 
 ## Instalación
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Opcional
-     * Por defecto es `true`. Si es `false`, el editor está inactivo y no se puede acceder.
+     * Por defecto es `false`. Si es `false`, el editor está inactivo y no se puede acceder.
      * Puede usarse para deshabilitar el editor en entornos específicos por razones de seguridad, como producción.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Opcional
      * Por defecto es `8000`.
      * El puerto del servidor del editor.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Opcional
      * Por defecto es "http://localhost:8000"
@@ -182,7 +184,7 @@ export default config;
 
    ![Pasando el cursor sobre el contenido](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. Si tu contenido está delineado, puedes mantenerlo presionado para mostrar el cajón de edición.
+3. Haz clic en el contenido delineado para abrir el cajón de edición. Un clic en un enlace o un botón mantiene su comportamiento habitual: mantenlo presionado o usa ⌘ / Ctrl + clic.
 
 ## Configuración del entorno
 
@@ -228,7 +230,7 @@ Si encuentras algún problema con el editor visual, verifica lo siguiente:
   - Campos requeridos:
     - La URL de la aplicación debe coincidir con la que configuraste en la configuración (`auth.applicationURL`).
 
-- El editor visual utiliza un iframe para mostrar tu sitio web. Asegúrate de que la Política de Seguridad de Contenidos (CSP) de tu sitio web permita la URL de Studio como `frame-ancestors` (`http://localhost:8000` por defecto). Revisa la consola del editor para detectar cualquier error.
+- El editor visual utiliza un iframe para mostrar tu sitio web. Asegúrate de que la Política de Seguridad de Contenidos (CSP) de tu sitio web permita la URL del editor en `frame-ancestors` (`http://localhost:8000` por defecto). Revisa la consola del editor para detectar cualquier error.
 
 ## Preguntas frecuentes
 
@@ -236,7 +238,7 @@ Si encuentras algún problema con el editor visual, verifica lo siguiente:
 
 <Question title="¿Cuál es la diferencia entre el editor visual y Studio?">
 
-El editor visual edita diccionarios locales y escribe el cambio de vuelta en tu base de código, así que pasa por tu revisión y despliegue habituales. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) edita diccionarios remotos, que cambian en el sitio en ejecución sin un despliegue. El editor encaja con el contenido del que son responsables los desarrolladores; Studio encaja con el contenido del que es responsable un equipo de marketing.
+El editor visual edita diccionarios locales y escribe el cambio de vuelta en tu base de código, así que pasa por tu revisión y despliegue habituales. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) edita diccionarios remotos, que, con Live Content activado, cambian en el sitio en ejecución sin un despliegue. El editor encaja con el contenido del que son responsables los desarrolladores; Studio encaja con el contenido del que es responsable un equipo de marketing.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 

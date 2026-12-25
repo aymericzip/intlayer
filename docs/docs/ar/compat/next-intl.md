@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: محوّل توافق لـ next-intl"
 description: "احتفظ بشيفرة next-intl وقدّمها عبر Intlayer: ثبّت @intlayer/next-intl، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## كيف يعمل تحت الغطاء
 
-يستبدل wrapper bundler الترجمات، لكن **يترك ميزات `next-intl/navigation` سليمة** (مثل `Link` و `redirect` و `usePathname`).
+يوجّه wrapper الخاص بالـ bundler كلاً من `next-intl` و `/server`, `/routing`, `/navigation` و `/middleware` إلى `@intlayer/next-intl`، لذا تأتي `Link`, `redirect` و `usePathname` من المحول أيضاً.
 
 تحت الغطاء:
 

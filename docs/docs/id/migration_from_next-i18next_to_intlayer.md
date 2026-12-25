@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari next-i18next ke Intlayer"
 description: "Migrasikan aplikasi Next.js dari next-i18next ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/next-i18next agar tidak ada yang rusak."
@@ -36,19 +36,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Ukuran bundle">
 
-Alih-alih memuat file JSON besar ke halaman Anda, muat hanya konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Muat hanya konten yang dibutuhkan tiap halaman, bukan seluruh file JSON. Pada build statis Next.js, library `next-intlayer` berukuran **5,2 KiB** gzip, dibandingkan 21,3 KiB untuk `next-i18next` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/nextjs.md)).
+
+![Ukuran library gzip pada build statis Next.js: next-intlayer 5,2 KiB, lingui 12,2, next-intl 13,2, next-i18next 21,3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
 
-Membatasi konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi skala besar. Anda dapat menduplikasi atau menghapus folder fitur tunggal tanpa beban mental meninjau seluruh codebase konten Anda. Selain itu, Intlayer **fully typed** untuk memastikan akurasi konten Anda.
+Konten yang di-scope **memudahkan pemeliharaan** aplikasi besar: duplikasi atau hapus folder fitur tanpa meninjau seluruh codebase konten Anda. Intlayer juga **sepenuhnya bertipe**, agar konten Anda tetap akurat.
 
-Intlayer juga merupakan solusi dengan **pengembangan paling aktif** di ekosistem i18n, masalah diperbaiki dengan cepat, adapter framework baru dirilis secara teratur, dan core API terus disempurnakan berdasarkan feedback produksi dunia nyata.
+Intlayer juga memiliki **pengembangan paling aktif** di ekosistem i18n: fix yang cepat, adapter framework baru secara berkala, dan core API yang disempurnakan dari umpan balik produksi.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Co-locating konten **mengurangi konteks yang diperlukan** oleh Large Language Models (LLMs). Intlayer juga dilengkapi dengan rangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk membuat developer experience (DX) lebih halus untuk AI agents.
+Konten yang ditempatkan berdampingan **mengurangi konteks** yang dibutuhkan LLM. **CLI** untuk menguji terjemahan yang hilang, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)** juga meningkatkan pengalaman developer dengan AI agent.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -69,7 +71,7 @@ Menghubungkan file JSON besar ke komponen dapat menyebabkan masalah performa dan
 </Accordion>
 <Accordion header="Scaling dengan non-dev">
 
-Lebih dari sekadar solusi i18n, Intlayer menyediakan **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa Anda secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya mulus. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+**[Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) self-hosted** dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** memungkinkan penerjemah, copywriter, dan rekan tim mengelola konten multibahasa secara **real time**. Konten dapat disimpan secara lokal, remote, atau keduanya.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -159,7 +161,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> Anda dapat dengan aman menyimpan `next-i18next`, `react-i18next`, dan `i18next` yang terinstal selama migrasi, meskipun Anda akan menghapusnya setelah dialias.
+> Biarkan `next-i18next`, `react-i18next` dan `i18next` terpasang: adapter mencantumkannya sebagai peer dependency dan memakai tipenya (`devDependencies` sudah cukup).
 
 </Step>
 <Step number={3} title="Configure Intlayer">
@@ -201,20 +203,17 @@ Bungkus `next.config.ts` (atau `.js`) yang sudah ada dengan `createNextI18nPlugi
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// Anda dapat menghapus konfigurasi i18n yang diimpor dari next-i18next.config.js
-// import { i18n } from './next-i18next.config';
+// Pages Router: pertahankan blok i18n bawaan yang mengatur routing locale
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // Intlayer mengelola rute i18n Next.js di balik layar,
-  // jadi Anda tidak perlu lagi meneruskan objek i18n di sini.
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **Anda tidak lagi memerlukan `next-i18next.config.js`.** Intlayer mengkompilasi semua kamus pada **waktu build**, menangani deteksi lokal, rute, dan pemuatan kamus dengan mulus.
+> **Pertahankan `next-i18next.config.js` selama `next.config.ts` mengimpor blok `i18n` darinya**: Pages Router melakukan routing locale dengannya, dan plugin membaca `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, dan `interpolation.escapeValue` dari file tersebut. Pemuatan kamus tidak memerlukan konfigurasi: Intlayer mengkompilasi semua kamus pada **waktu build**.
 >
 > Lebih suka `withIntlayer` biasa dari `next-intlayer/server`? Ini mengkompilasi kamus Anda tetapi **tidak** menambahkan alias `next-i18next` / `react-i18next` / `i18next`, Anda kemudian dapat mengganti nama impor ke `@intlayer/*` secara manual (lihat Langkah 5).
 
@@ -224,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 Itulah migrasi cepat. Aplikasi Next.js Anda sekarang berjalan di Intlayer sambil menjaga setiap panggilan `useTranslation`, `serverSideTranslations`, dan `appWithTranslation` tetap utuh.
 
-> **Kunci terjemahan yang diketik, otomatis.** Setelah Intlayer mengkompilasi kamus Anda, `useTranslation` dan `getFixedT` diketik terhadap konten aktual Anda. Kunci secara otomatis dilengkapi di IDE Anda dan jalur yang tidak valid menyebabkan kesalahan TypeScript pada waktu build, tidak ada pengaturan tambahan yang diperlukan.
+> **Kunci terjemahan bertipe, otomatis.** Setelah dictionary dikompilasi, `useTranslation` dan `getFixedT` diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Tanpa pengaturan.
 >
 > ```tsx
 > // Pages Router, 'about' adalah kunci kamus yang terdaftar
@@ -295,8 +294,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // default
-    // model: "gpt-5.6-terra",   // default
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -323,11 +322,11 @@ Setelah adapter kompatibilitas sudah diterapkan, boilerplate `next-i18next` beri
 
 | File / pola                                     | Mengapa sudah tidak diperlukan                                                                                                                 |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                        | Intlayer menangani routing, loading kamus, dan locale default secara internal berdasarkan `intlayer.config.ts`.                                |
-| `next-i18next` dari `package.json`              | Sepenuhnya digantikan oleh `@intlayer/next-i18next` dan aliasing.                                                                              |
+| `next-i18next.config.js`                        | Pemuatan kamus pindah ke `intlayer.config.ts`. Pertahankan file ini untuk blok routing `i18n` atau opsi runtime seperti `fallbackNS`.          |
+| `next-i18next` dari `package.json`              | Pindahkan ke `devDependencies`: `@intlayer/next-i18next` mengambil tempatnya di bundle, tetapi masih mencantumkannya sebagai peer dependency.  |
 | JSON language bundles (`public/locales/*.json`) | Anda hanya memerlukan bundle JSON selama aturan konten membacanya. Setelah bermigrasi ke file `.content.ts`, Anda dapat menghapus folder JSON. |
 
-Ketika Anda siap untuk melangkah lebih jauh, Intlayer **secara otomatis menemukan semua file `.content.ts` dan `.content.json` di mana pun dalam codebase Anda** (secara default, di mana pun di dalam `./src`). Anda dapat menempatkan file `my-component.content.ts` tepat di sebelah `MyComponent.tsx` Anda dan Intlayer akan mengambilnya pada waktu build tanpa konfigurasi tambahan, tidak ada imports, registrasi, atau file index terpusat yang diperlukan. Ini membuat co-locating terjemahan dengan halaman dan komponen sepenuhnya tanpa hambatan.
+Lebih jauh, Intlayer **menemukan semua file `.content.ts` dan `.content.json`** di codebase Anda (di mana saja dalam proyek, kecuali `node_modules` dan hasil build). Letakkan `my-component.content.ts` di samping `MyComponent.tsx` dan file itu terdeteksi saat build: tanpa konfigurasi, impor, registrasi, atau indeks pusat.
 
 ## Konfigurasi TypeScript
 

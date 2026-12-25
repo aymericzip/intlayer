@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "הגירה מ-@nuxtjs/i18n ל-Intlayer"
-description: "הגרו אפליקציית Nuxt מ-@nuxtjs/i18n ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/vue-i18n כך ששום דבר לא יישבר."
+description: "הגרו אפליקציית Nuxt מ-@nuxtjs/i18n ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/nuxtjs-i18n כך ששום דבר לא יישבר."
 keywords:
   - "@nuxtjs/i18n"
   - vue-i18n
@@ -35,19 +35,19 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייעת **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
+טענו רק את התוכן שכל דף צריך, לא קובצי JSON שלמים. Intlayer מסייעת **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
 
 </Accordion>
 <Accordion header="תחזוקתיות (Maintainability)">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות בקנה מידה גדול. אתם יכולים לשכפל או למחוק תיקיית תכונה (feature) בודדת ללא הנטל המנטלי של סקירת כל בסיס קוד התוכן שלכם. בנוסף, Intlayer היא **בעלת טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלכם.
+תוכן מתוחם **מקל על התחזוקה** באפליקציות גדולות: שכפלו או מחקו תיקיית פיצ'ר בלי לעבור על כל codebase התוכן. Intlayer גם **מוקלד במלואו**, כדי לשמור על דיוק התוכן.
 
-Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** באקוסיסטם של ה-i18n, בעיות נפתרות במהירות, מתאמים לסביבות עבודה חדשות נוספים באופן קבוע, וממשק ה-API המרכזי משתפר ברציפות בהתבסס על משוב מסביבות פרודקשן אמיתיות.
+ל-Intlayer יש גם את **הפיתוח הפעיל ביותר** באקוסיסטם ה-i18n: תיקונים מהירים, מתאמי framework חדשים באופן קבוע ו-core API שמשתפר לפי משוב מהפרודקשן.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום משותף (Co-location) של תוכן **מפחית את ההקשר (context) הנדרש** על ידי מודלי שפה גדולים (LLMs). Intlayer מגיעה גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**, ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה עוד יותר עבור סוכני AI.
+תוכן שנמצא ליד הרכיב **מצמצם את ההקשר** ש-LLMs צריכים. **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)** משפרים גם את חוויית הפיתוח עם סוכני AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -68,7 +68,7 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 </Accordion>
 <Accordion header="הרחבה לעבודה עם אנשי צוות שאינם מפתחים">
 
-מעבר להיותה פתרון i18n בלבד, Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+**[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** מאפשרים למתרגמים, קופירייטרים וחברי צוות לנהל תוכן רב-לשוני **בזמן אמת**. אפשר לאחסן תוכן מקומית, מרחוק או בשניהם.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -78,13 +78,13 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
 
 ## אסטרטגיות הגירה
 
 מכיוון ש-`@nuxtjs/i18n` מופעלת על ידי `vue-i18n` מתחת למכסה המנוע, קיימות שתי אסטרטגיות משלימות להגירה ל-Intlayer:
 
-1. **מתאם תאימות (מומלץ לאפליקציות קיימות)**: התקינו את `@intlayer/vue-i18n` ואת `nuxt-intlayer`. שילוב זה חושף את **אותו ה-API בדיוק** כמו `vue-i18n` אך מאציל את כל עבודת התרגום ל-Intlayer מתחת למכסה המנוע. אתם שומרים על `$t`, `useI18n()` ועל ניתוב ה-Nuxt הקיימים שלכם ללא שינוי, השינוי היחיד הוא האתחול.
+1. **מתאם תאימות (מומלץ לאפליקציות קיימות)**: התקינו את `@intlayer/nuxtjs-i18n`, הכולל את `@intlayer/vue-i18n` ואת `nuxt-intlayer`. הוא חושף את **אותו ה-API** כמו `@nuxtjs/i18n`, אך מתרגם באמצעות Intlayer. ה-`$t`, `useI18n()` והניתוב של Nuxt נשארים ללא שינוי; רק המודול מתחלף.
 
 2. **הגירה מלאה**: החלפה הדרגתית של ממשקי ה-API של `@nuxtjs/i18n` ב-hooks הטבעיים של Intlayer (`useIntlayer`) ומיקום משותף של תוכן בקובצי `.content.ts` לצד הרכיבים שלכם.
 
@@ -143,22 +143,22 @@ bunx intlayer init --interactive
 התקינו את חבילות הליבה של Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+npm install intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+pnpm add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+yarn add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
+bun add intlayer vue-intlayer @intlayer/nuxtjs-i18n
 ```
 
-> תוכלו להשאיר בבטחה את `@nuxtjs/i18n` מותקנת במהלך ההגירה, אם כי תסירו אותה מתצורת ה-Nuxt שלכם בקרוב.
+> `@intlayer/nuxtjs-i18n` כולל את `nuxt-intlayer` ואת `@intlayer/vue-i18n`. אפשר להשאיר את `@nuxtjs/i18n` מותקן (`devDependencies`) לאחר שמסירים אותו מתצורת Nuxt.
 
 </Step>
 <Step number={3} title="הגדרת Intlayer">
@@ -195,16 +195,16 @@ export default config;
 </Step>
 <Step number={4} title="עדכון תצורת Nuxt">
 
-החליפו את המודול `@nuxtjs/i18n` ב-`nuxt-intlayer` ב-`nuxt.config.ts` שלכם. תוסף Intlayer מזריק אוטומטית כינויי מודולים, כלומר קריאות ה-`import { useI18n } from 'vue-i18n'` הקיימות שלכם מנותבות מחדש באופן שקוף ל-`@intlayer/vue-i18n`.
+החליפו את המודול `@nuxtjs/i18n` ב-`@intlayer/nuxtjs-i18n` בקובץ `nuxt.config.ts`. הוא מתקין את `nuxt-intlayer`, מספק את `$t` ואת `<NuxtLinkLocale>`, מייבא אוטומטית את `useI18n()`, `useLocalePath()` ושאר ה-composables, ויוצר את ה-alias `#i18n`.
 
 ```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 export default defineNuxtConfig({
-  // הסירו את '@nuxtjs/i18n'
-  modules: ["nuxt-intlayer"],
+  // מחליף את "@nuxtjs/i18n"
+  modules: ["@intlayer/nuxtjs-i18n"],
 });
 ```
 
-> **אינכם צריכים עוד להגדיר אובייקטי תצורה של Nuxt i18n.** Intlayer מהדרת את כל המילונים ב**זמן ה-build**, ומטפלת בזיהוי שפה, ניתוב וטעינת מילונים בצורה חלקה.
+> **אין תצורת i18n לתחזק.** המילונים מקומפלים **בזמן ה-build**. השפות, שפת ברירת המחדל והניתוב מגיעים מ-`intlayer.config.ts` (`routing.mode` מחליף את `strategy`); מפתח `i18n` שנשאר מתעלמים ממנו.
 
 </Step>
 
@@ -219,7 +219,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
 
-תוספי Intlayer כבר מטפלים בכינויים ברמת ה-bundler. אם אתם מעדיפים להפוך את התלות למפורשת בקובצי המקור שלכם, תוכלו לשנות שמות ייבוא ידנית:
+המודול יוצר את ה-alias `#i18n` ומייבא אוטומטית את `useI18n()`, אך **לא** יוצר alias ל-`vue-i18n`. אם הקוד שלכם מייבא מ-`vue-i18n`, שנו את הייבואים האלה:
 
 | לפני                                 | אחרי                                           |
 | ------------------------------------ | ---------------------------------------------- |
@@ -267,8 +267,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // ברירת מחדל
-    // model: "gpt-5.6-terra",   // ברירת מחדל
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -295,11 +295,11 @@ export default config;
 
 | קובץ / דפוס                          | מדוע אין בו צורך יותר                                                                                            |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| תצורות `i18n` ב-`nuxt.config.ts`     | Intlayer מטפלת בניתוב, טעינת מילונים ושפות ברירת מחדל באופן פנימי.                                               |
-| `@nuxtjs/i18n` מתוך `package.json`   | מוחלפת לחלוטין על ידי `nuxt-intlayer`.                                                                           |
+| תצורות `i18n` ב-`nuxt.config.ts`     | המודול מתעלם מהן: השפות, שפת ברירת המחדל והניתוב מגיעים מ-`intlayer.config.ts`.                                  |
+| `@nuxtjs/i18n` מתוך `package.json`   | מוחלף ב-`@intlayer/nuxtjs-i18n`. רק peer dependency אופציונלי, בשביל הטיפוסים.                                   |
 | חבילות שפה ב-JSON (`locales/*.json`) | חבילות ה-JSON נחוצות רק כל עוד כלל התוכן קורא אותן. אחרי המעבר לקבצי `.content.ts`, אפשר למחוק את תיקיית ה-JSON. |
 
-כאשר תהיו מוכנים להתקדם עוד יותר, Intlayer **מגלה אוטומטית את כל קובצי `.content.ts` ו-`.content.json` בכל מקום בבסיס הקוד שלכם** (כברירת מחדל, בכל מקום בתוך `./src`). תוכלו למקם קובץ `my-component.content.ts` ישירות לצד `MyComponent.vue` ו-Intlayer תזהה אותו בזמן ה-build ללא הגדרה נוספת, ללא ייבואים, ללא רישום וללא צורך בקובץ אינדקס מרכזי. הדבר הופך את המיקום המשותף של תרגומים עם דפים ורכיבים לחלק לחלוטין.
+מעבר לכך, Intlayer **מגלה כל קובץ `.content.ts` ו-`.content.json`** ב-codebase שלכם (כברירת מחדל בכל מקום בפרויקט, למעט `node_modules` ותוצרי build). שימו `my-component.content.ts` ליד `MyComponent.vue` והוא ייקלט בזמן ה-build: בלי הגדרות, ייבוא, רישום או אינדקס מרכזי.
 
 ## הגדרת TypeScript
 
@@ -314,6 +314,8 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
   ],
 }
 ```
+
+מודול Nuxt כבר מוסיף אותם ל-tsconfig ש-Nuxt מייצר.
 
 ## הגדרת Git
 

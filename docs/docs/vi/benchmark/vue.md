@@ -37,7 +37,7 @@ history:
 
 # Thư viện i18n cho Vue - Báo cáo Benchmark 2027
 
-Trang này là báo cáo benchmark cho các giải pháp i18n trên Vue.
+Tôi đã xây dựng cùng một ứng dụng Vue (10 trang, 10 ngôn ngữ) với từng thư viện i18n, rồi đo những gì trình duyệt tải xuống.
 
 ## Mục lục
 
@@ -75,14 +75,14 @@ Tác động khác là đối với trải nghiệm nhà phát triển (DX): cá
 
 ## TL;DR
 
-- **Intlayer**: Giải pháp nhẹ nhất (v9.5.10) với tính năng scoping và tải động gốc.
-- **Tolgee**: Tải động hiệu quả mà không bị rò rỉ trong chế độ động, nhưng nặng hơn (~3.0× Intlayer) và thiếu tính an toàn kiểu dữ liệu lúc biên dịch.
+- **Intlayer** (v9.5.10): thư viện nhỏ nhất trong báo cáo tháng 12 (5.3 KB gzip), với tính năng scoping và tải động gốc.
+- **Tolgee**: Tải động hiệu quả, không rò rỉ ngôn ngữ trong chế độ động, nhưng nặng hơn (~2.6× Intlayer) và thiếu tính an toàn kiểu dữ liệu lúc biên dịch.
 - **vue-i18n**: Tiêu chuẩn ngành với hệ sinh thái phong phú, nhưng có thể trở nên nặng hơn đáng kể và khó tối ưu hóa cho code-splitting trong các ứng dụng lớn.
 - **fluent-vue**: Tổ chức thông báo sáng tạo nhưng thiếu an toàn kiểu (type-safety) và hóa ra là một giải pháp cực kỳ nặng.
 
 ## Kiểm tra ứng dụng của bạn
 
-Để nhanh chóng phát hiện các vấn đề rò rỉ i18n, bạn có thể thử [công cụ quét SEO i18n miễn phí](https://intlayer.org/i18n-seo-scanner).
+[Trình quét SEO i18n](https://intlayer.org/i18n-seo-scanner) miễn phí kiểm tra các vấn đề này trên chính các trang của bạn.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -116,6 +116,8 @@ Các cú pháp được xây dựng xung quanh `const { t } = useI18n()` + `t('a
 - [`fluent-vue`](https://github.com/fluent-vue/fluent-vue) (v3.8.2)
 - [`@tolgee/vue`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 
+Đây là các phiên bản tôi đã đánh giá. Báo cáo tháng 12 đo các phiên bản mới hơn.
+
 Framework là `Vue` với một ứng dụng đa ngôn ngữ gồm **10 trang** và **10 ngôn ngữ**.
 
 Chúng tôi đã so sánh **bốn chiến lược tải**:
@@ -134,11 +136,11 @@ Chúng tôi đã so sánh **bốn chiến lược tải**:
 
 ### Những gì tôi đã đo lường:
 
-Tôi đã chạy cùng một ứng dụng đa ngôn ngữ trong một trình duyệt thực cho mọi stack, sau đó ghi lại những gì thực sự xuất hiện trên mạng và mất bao lâu. Kích thước được báo cáo **sau khi nén web thông thường**, vì điều đó gần với những gì mọi người thực sự tải xuống hơn là số lượng mã nguồn thô.
+Mỗi trang được mở trong trình duyệt thật, và kích thước tính theo gzip.
 
-- **Kích thước thư viện quốc tế hóa**: Sau khi đóng gói, tree-shaking và thu gọn, kích thước của thư viện i18n là kích thước của mã provider + composable trong một component trống. Nó không bao gồm việc tải các file bản dịch. Nó trả lời cho câu hỏi thư viện "đắt" như thế nào trước khi nội dung của bạn xuất hiện.
+- **Kích thước thư viện quốc tế hóa**: Sau khi đóng gói, tree-shaking và thu gọn, kích thước của thư viện i18n là kích thước của mã provider + composable trong một component trống. Nó không bao gồm việc tải các file bản dịch.
 
-- **JavaScript trên mỗi trang**: Đối với mỗi route benchmark, trình duyệt kéo bao nhiêu script cho lần truy cập đó, tính trung bình trên các trang trong bộ thử nghiệm (và trên các ngôn ngữ). Các trang nặng là các trang chậm.
+- **JavaScript trên mỗi trang**: Đối với mỗi route benchmark, trình duyệt kéo bao nhiêu script cho lần truy cập đó, tính trung bình trên các trang trong bộ thử nghiệm (và trên các ngôn ngữ).
 
 - **Rò rỉ từ các ngôn ngữ khác (Leakage)**: Đó là nội dung của cùng một trang nhưng ở ngôn ngữ khác sẽ bị tải nhầm trong trang được kiểm tra. Nội dung này là không cần thiết và nên tránh (ví dụ: nội dung trang `/fr/about` trong bundle trang `/en/about`).
 
@@ -156,13 +158,13 @@ Tôi đã chạy cùng một ứng dụng đa ngôn ngữ trong một trình duy
 
 ## Sao GitHub
 
-Sao GitHub là một chỉ số mạnh mẽ về mức độ phổ biến của dự án, sự tin tưởng của cộng đồng và mức độ phù hợp lâu dài. Mặc dù không phải là thước đo trực tiếp về chất lượng kỹ thuật, chúng phản ánh số lượng nhà phát triển thấy dự án hữu ích, theo dõi tiến trình của nó và có khả năng áp dụng nó. Để ước tính giá trị của một dự án, các ngôi sao giúp so sánh sức hút giữa các lựa chọn thay thế và cung cấp thông tin chi tiết về sự phát triển của hệ sinh thái.
+Sao GitHub là một chỉ số mạnh mẽ về mức độ phổ biến của dự án, sự tin tưởng của cộng đồng và mức độ phù hợp lâu dài. Mặc dù không phải là thước đo trực tiếp về chất lượng kỹ thuật, chúng phản ánh số lượng nhà phát triển thấy dự án hữu ích, theo dõi tiến trình của nó và có khả năng áp dụng nó.
 
 <GithubStars repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Hoạt động commit
 
-Số sao thể hiện độ phổ biến. Số commit thể hiện lượng công sức đổ vào một dự án. Tại thời điểm viết bài, Intlayer có khoảng 7.500 commit, nhiều hơn phần lớn các thư viện được so sánh ở đây và gấp khoảng 5 lần `next-intl` hoặc `next-i18next`.
+Số sao thể hiện độ phổ biến. Số commit thể hiện lượng công sức đổ vào một dự án. Tại thời điểm viết bài, Intlayer có khoảng 8.700 commit, nhiều hơn phần lớn các thư viện được so sánh ở đây và gấp khoảng 5 lần `next-intl` hoặc `next-i18next`.
 
 <GithubCommits repositories="intlify/vue-i18n,fluent-vue/fluent-vue,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -184,22 +186,42 @@ Các trợ lý AI khuếch đại hiệu ứng này. `next-intl`, `i18next` và 
 
 ### 2 - Các giải pháp chấp nhận được
 
+<Tabs>
+
+<Tab label="tolgee" value="tolgee">
+
 **(Tolgee)** (`@tolgee/vue@7.2.0`):
 
-`Tolgee` giải quyết nhiều vấn đề đã đề cập trước đó, cung cấp khả năng tải động giúp loại bỏ thành công rò rỉ ngôn ngữ và trang (giảm dung lượng JS của trang xuống còn khoảng 58.8kb). Tuy nhiên, nó không cung cấp tính an toàn kiểu dữ liệu lúc biên dịch cho các khóa, khiến việc phát hiện các khóa bị thiếu trở nên khó khăn hơn. Ngoài ra, kích thước thư viện tương đối nặng (~13.8kb, gấp khoảng 3.7 lần `vue-intlayer`).
+`Tolgee` giải quyết nhiều vấn đề đã đề cập trước đó, cung cấp khả năng tải động giúp loại bỏ thành công rò rỉ ngôn ngữ (giảm dung lượng JS của trang xuống còn khoảng 60.8kb; rò rỉ trang vẫn ở mức 90%). Tuy nhiên, nó không cung cấp tính an toàn kiểu dữ liệu lúc biên dịch cho các khóa, khiến việc phát hiện các khóa bị thiếu trở nên khó khăn hơn. Ngoài ra, kích thước thư viện tương đối nặng (~13.7kb, gấp khoảng 2.6 lần `vue-intlayer`).
+
+</Tab>
+<Tab label="vue-i18n" value="vue-i18n">
 
 **(vue-i18n)** (`vue-i18n@11.4.0`):
 
 - **vue-i18n** chắc chắn là thư viện i18n được sử dụng nhiều nhất cho Vue, nó có rất nhiều tính năng và một hệ sinh thái khổng lồ. Nhưng thực tế giải pháp này khá nặng. Ngay cả khi vue-i18n tích hợp lazy loading cho các tin nhắn, nó vẫn thiếu tính năng scoping. Trong trường hợp ứng dụng Vue SPA cổ điển thì không có vấn đề gì, nhưng đối với ứng dụng Nuxt, sử dụng @nuxt/i18n, nó dẫn đến việc bao gồm tin nhắn từ tất cả các trang vào một trang duy nhất. Đối với một ứng dụng Nuxt lớn bao gồm hơn 10 trang, nó có thể trở nên thực sự rắc rối.
 
-Package này rất nặng (~24.1 kb, gấp khoảng 6.5 lần `vue-intlayer`).
+Package này rất nặng (~27.3 kb, gấp khoảng 5.2 lần `vue-intlayer`).
+
+</Tab>
+<Tab label="fluent-vue" value="fluent-vue">
 
 **(fluent-vue)** (`fluent-vue@3.8.2`):
 
-- **fluent-vue** đưa ra một nỗ lực đổi mới thông qua định dạng .ftl. Tổ chức tin nhắn tuyệt vời, dễ dàng bắt đầu hơn. Nhưng trong thực tế, việc thiếu an toàn kiểu làm tăng rủi ro lỗi và có thể nhanh chóng trở nên tốn thời gian để debug. Hơn nữa, giải pháp đó tải các tin nhắn bằng một plugin vite bắt buộc tải tất cả nội dung ở tất cả các ngôn ngữ vào mỗi trang. Ngoài ra, đây là một giải pháp cực kỳ nặng (~92.7kb, gấp khoảng 8 lần `vue-intlayer`).
+- **fluent-vue** đưa ra một nỗ lực đổi mới thông qua định dạng .ftl. Tổ chức tin nhắn tuyệt vời, dễ dàng bắt đầu hơn. Nhưng trong thực tế, việc thiếu an toàn kiểu làm tăng rủi ro lỗi và có thể nhanh chóng trở nên tốn thời gian để debug. Hơn nữa, giải pháp đó tải các tin nhắn bằng một plugin vite bắt buộc tải tất cả nội dung ở tất cả các ngôn ngữ vào mỗi trang. Ngoài ra, đây là một giải pháp cực kỳ nặng (~29.5kb, gấp khoảng 5.6 lần `vue-intlayer`).
+
+</Tab>
+</Tabs>
 
 ### 3 - Khuyến nghị
+
+<Tabs>
+
+<Tab label="vue-intlayer" value="vue-intlayer">
 
 **(Intlayer)** (`vue-intlayer@9.5.10`):
 
 Tôi sẽ không đích thân đánh giá `vue-intlayer` vì tính khách quan, vì đó là giải pháp của chính tôi.
+
+</Tab>
+</Tabs>

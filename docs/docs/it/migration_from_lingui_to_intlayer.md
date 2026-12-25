@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrare da Lingui a Intlayer"
 description: "Migra un'app React da Lingui a Intlayer passo dopo passo. Mantieni funzionanti le macro Lingui, useLingui e <Trans> con il compat adapter @intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Dimensione del bundle">
 
-Lingui carica un catalogo compilato per locale, contenente tutti i messaggi dell'app. Intlayer suddivide il contenuto per dizionario e invia solo ciò che ogni pagina usa, **riducendo la dimensione di bundle e pagine fino al 50%**.
+Lingui carica un catalogo compilato per locale, contenente tutti i messaggi dell'app. Intlayer suddivide il contenuto per dizionario e invia solo ciò che ogni pagina usa.
+
+In una build statica di TanStack Start (React), una pagina scarica **135,0 KB** di JavaScript gzip con `react-intlayer`, contro 181,6 KB con Lingui. Con il contenuto suddiviso per pagina e locale, la pagina con Lingui è più leggera: 121,8 KB contro 127,8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Manutenibilità">
 
-I dizionari Intlayer sono **completamente tipizzati** e possono stare accanto ai componenti che li usano. Nessun passaggio `extract` / `compile` da ricordare: i dizionari vengono generati dal plugin del bundler.
+I dizionari Intlayer sono **completamente tipizzati** e possono stare accanto ai componenti che li usano. Nessun passaggio `compile` da ricordare: il plugin del bundler genera i dizionari, e i file `.content.ts` non richiedono nemmeno `extract`.
 
 </Accordion>
 <Accordion header="Agente IA">
@@ -50,7 +52,7 @@ Il contenuto co-locato **riduce il contesto necessario** agli LLM. Intlayer incl
 </Accordion>
 <Accordion header="Automazione">
 
-Traduci i messaggi mancanti nella tua pipeline CI/CD con l'LLM che preferisci, oppure in background con l[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md).
+Traduci i messaggi mancanti nella tua pipeline CI/CD con l'LLM che preferisci, oppure in background con [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Scalare con i non sviluppatori">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Mantieni installati `@lingui/core`, `@lingui/react` e il tuo plugin per le macro (`@lingui/babel-plugin-lingui-macro` o `@lingui/swc-plugin`). Le macro continuano a essere eseguite e i package Lingui forniscono i tipi TypeScript.
+> Mantieni installati `@lingui/core`, `@lingui/react` (≥ 6.3) e il tuo plugin per le macro (`@lingui/babel-plugin-lingui-macro` o `@lingui/swc-plugin`). Le macro continuano a essere eseguite e i package Lingui forniscono i tipi TypeScript.
 
 </Step>
 <Step number={3} title="Configurare Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> Il plugin delle macro legge `lingui.config.js` e fallisce senza di esso: mantieni quel file, anche se `lingui extract` e `lingui compile` non sono più necessari.
+> Il plugin delle macro legge `lingui.config.js` e fallisce senza di esso: mantieni quel file, anche se `lingui compile` non è più necessario.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ Il cambio di locale passa sempre da `i18n.activate(locale)`, che aggiorna ogni c
 <Steps>
 <Step number={5} title="Rimuovere il caricamento dei cataloghi a runtime" isOptional={true}>
 
-I messaggi ora provengono dai dizionari Intlayer compilati al build. Le chiamate a `i18n.load()` / `i18n.loadAndActivate()` servono solo come fallback e mostrano un avviso in sviluppo. Sostituiscile con `i18n.activate(locale)` ed elimina il passaggio `lingui compile`. Mantieni `lingui extract` per raccogliere i nuovi id di messaggio.
+I messaggi ora provengono dai dizionari Intlayer compilati al build. Le chiamate a `i18n.load()` / `i18n.loadAndActivate()` servono solo come fallback, e `i18n.load()` mostra un avviso in sviluppo. Sostituiscile con `i18n.activate(locale)` ed elimina il passaggio `lingui compile`. Mantieni `lingui extract` per raccogliere i nuovi id di messaggio.
 
 </Step>
 <Step number={6} title="Rinomina esplicita degli import (opzionale)" isOptional={true}>

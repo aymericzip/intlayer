@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Di chuyển từ svelte-i18n sang Intlayer"
 description: "Di chuyển ứng dụng Svelte hoặc SvelteKit từ svelte-i18n sang Intlayer từng bước. Giữ cho các store $_, $date và $number tiếp tục hoạt động với compat adapter @intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Kích thước bundle">
 
-svelte-i18n đăng ký toàn bộ file locale khi khởi động. Intlayer chỉ gửi các từ điển mà mỗi trang sử dụng, giúp **giảm kích thước bundle và trang tới 50%**.
+Intlayer chỉ gửi những từ điển mà mỗi trang sử dụng, không gửi toàn bộ file locale. Thư viện native `svelte-intlayer` nặng **3,8 KiB** sau gzip, so với 16,6 KiB của `svelte-i18n`. Trên cùng một ứng dụng 10 trang, 10 ngôn ngữ, mỗi trang tải **42,7 KB** JavaScript thay vì 55,9 KB khi tải động theo phạm vi, và 62,2 KB thay vì 106,3 KB khi tải tĩnh ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/svelte.md)). Các số liệu này đo `svelte-intlayer` native, không phải compat adapter.
+
+![Kích thước thư viện đo trên Svelte, gzip: 3,8 KiB cho svelte-intlayer, 16,6 KiB cho svelte-i18n, 1,8 KiB cho paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Các key **được định kiểu** theo từ điển của bạn: key không hợp lệ sẽ lỗi khi build. Nội dung có thể đặt cạnh các component sử dụng nó.
+Từ điển được **định kiểu**: với `useIntlayer`, key hoặc field sai là lỗi TypeScript. Các id của `$_` vẫn là chuỗi thông thường. Nội dung có thể đặt cạnh các component sử dụng nó.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -109,7 +111,7 @@ Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có th�
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
-Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo, sau đó tiếp tục với bước 5.
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo, sau đó tiếp tục với bước 5. Trong content rule, hãy đặt `format: "icu"`: hiện `init` ghi `i18next`, khiến `{name}` được in ra dưới dạng văn bản thuần.
 
 </Step>
 <Step number={2} title="Cài đặt các gói Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> Giữ `svelte-i18n` đã cài: nó cung cấp kiểu TypeScript.
+> Giữ `svelte-i18n` đã cài (chỉ cần trong `devDependencies`): các import `svelte-i18n` không đổi lấy kiểu TypeScript từ đó.
 
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` được phân giải thành trường `title` của từ điển `home`. Nếu bạn dùng một file cho mỗi locale (`src/locales/en.json`) với các namespace lồng nhau, hãy dùng `source: ({ locale }) => \`./src/locales/${locale}.json\`` thay thế: mỗi key cấp cao nhất trở thành một từ điển.
+> `$_('home.title')` được phân giải thành trường `title` của từ điển `home`. Nếu bạn dùng một file cho mỗi locale (`src/locales/en.json`) với các namespace lồng nhau, hãy dùng `content: ({ locale }) => \`./src/locales/${locale}.json\`` thay thế: mỗi key cấp cao nhất trở thành một từ điển.
 
 </Step>
 <Step number={4} title="Thêm plugin Vite">

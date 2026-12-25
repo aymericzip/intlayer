@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: ترجمة المحتوى الناقص تلقائيًا"
 description: "استخدم auto fill في Intlayer لتوليد الترجمات الناقصة من لغة المصدر وكتابتها في ملفات المحتوى الصحيحة."
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "استبدال `dictionary.fill` بـ `fill` في قواعد المحتوى. ملفات الرسائل (next-intl، i18next…) تُملأ أيضًا"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "إعادة تسمية `autoFill` إلى `fill` وتحديث السلوك"
   - version: 6.0.0
     date: 2025-09-20
     changes: "إضافة التهيئة العامة. إضافة متغير `{{fileName}}`"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # ملء ترجمات ملفات إعلان المحتوى
 
-**ملء ملفات إعلان المحتوى تلقائياً** في CI الخاص بك هو وسيلة لتسريع سير عملك التطويري.
+املأ ملفات إعلان المحتوى تلقائياً في CI لتسريع التطوير.
+
+![الأمر npx intlayer fill يترجم عنوانًا إلى الإنجليزية والفرنسية والإسبانية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## فهم السلوك
 
-يتضمن أمر `fill` وضعين:
+لأمر `fill` وضعان، يُحدَّدان عبر `--mode`:
 
-- **Complete**: ملء جميع المحتوى المفقود تلقائياً لكل لغة وتعديل الملف الحالي، أو ملف آخر إذا تم تحديده. أي أن وضع الملء الكامل سيتخطى ترجمة المحتوى الموجود، إذا كان مترجماً بالفعل.
-- **Review**: ملء **جميع** المحتوى تلقائياً لكل لغة وإنشاء ملف معين، أو ملف آخر إذا تم تحديده.
+- **Complete** (الافتراضي): يملأ المحتوى المفقود فقط لكل لغة، في الملف الحالي أو الملف الذي تحدده. تُتخطى الترجمات الموجودة.
+- **Review**: يملأ **كل** المحتوى لكل لغة، في الملف الحالي أو الملف الذي تحدده.
 
-سيعالج أمر `fill` جميع ملفات إعلان المحتوى حسب اللغة. أي أنه لن يعالج محتواك البعيد من نظام إدارة المحتوى (Studio). يتضمن نظام إدارة المحتوى إدارة ترجمات خاصة به.
+يعالج أمر `fill` ملفات إعلان المحتوى المحلية، لا المحتوى البعيد في Studio الذي يدير ترجماته بنفسه.
 ملفات الرسائل التي تُقرأ عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) (next-intl، i18next، vue-i18n، react-intl، Lingui…) تُملأ أيضًا، بصيغتها الخاصة.
 
-تتضمن الملفات المُنشأة حديثاً تعليمة `filled` كبيانات وصفية للقاموس. ستُستخدم هذه التعليمة بواسطة Intlayer لمعرفة ما إذا كان الملف قد تم ملؤه تلقائياً أم لا، وتخطيه من الترجمة مرة أخرى إذا كانت موجودة.
+تحمل الملفات المُنشأة بجانب إعلان المحتوى التعليمة `filled` في البيانات الوصفية للقاموس. لا يترجم Intlayer مثل هذا الملف مرة أخرى.
 
-سيأخذ Intlayer في الاعتبار أيضاً التعليمة التالية للملء التلقائي:
+يقرأ Intlayer تعليمة الملء التلقائي بهذا الترتيب:
 
 - من `.content.{ts|js|json}` الخاص بك → تعليمة `fill`
 - من ملف الإعداد `intlayer.config.ts` → `fill` في قاعدة المحتوى الخاصة بالملف
@@ -55,37 +60,39 @@ author: aymericzip
 
 ## السلوك الافتراضي
 
-بشكل افتراضي، يتم تعيين `fill` إلى `true` عالميًا، مما يعني أن Intlayer سيملأ تلقائيًا جميع ملفات المحتوى وتحرير الملف نفسه. يمكن تخصيص هذا السلوك بعدة طرق:
+قيمة `fill` الافتراضية هي `true`: يكتب `intlayer fill` الترجمات في ملف المحتوى نفسه، ما لم ترسلها قاعدة المحتوى إلى مكان آخر. يمكنك تغيير ذلك:
 
 ### خيارات الإعدادات العامة
 
 1. **`fill: true` (افتراضي)** - ملء جميع اللغات تلقائياً وتعديل الملف الحالي
 2. **`fill: false`** - تعطيل الملء التلقائي لملف المحتوى هذا
-3. **`fill: "./relative/path/to/file"`** - إنشاء/تحديث الملف المحدد دون تعديل الملف الحالي بالإشارة إلى مسار نسبي تم حله بناءً على موقع الملف الحالي
-4. **`fill: "/absolute/path/to/file"`** - إنشاء/تحديث الملف المحدد دون تعديل الملف الحالي بالإشارة إلى مسار نسبي تم حله بناءً على موقع مجلد baseDir (الحقل `baseDir` في ملف الإعدادات `.intlayer.config.ts`)
-5. **`fill: "C:\\absolute\path\to\file"`** - إنشاء/تحديث الملف المحدد دون تعديل الملف الحالي بالإشارة إلى مسار مطلق تم حله بناءً على نظام التشغيل الخاص بك
+3. **`fill: "./relative/path/to/file"`** - الكتابة في هذا الملف، ويُحل المسار انطلاقاً من الملف الحالي الذي يبقى دون تعديل
+4. **`fill: "/absolute/path/to/file"`** - الكتابة في هذا الملف، ويُحل المسار انطلاقاً من جذر المشروع (`baseDir` في `intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - الكتابة في هذا المسار المطلق الخاص بنظام التشغيل لديك، داخل المشروع
 6. **`fill: { [key in Locales]?: string }`** - إنشاء/تحديث الملف المحدد لكل لغة
 
 ### تغييرات السلوك في الإصدار v7
 
-في الإصدار v7، تم تحديث سلوك أمر `fill`:
+في الإصدار v7، أُعيدت تسمية `autoFill` إلى `fill` وتغيّر سلوكه:
 
 - **`fill: true`** - يعيد كتابة الملف الحالي بمحتوى مملوء لجميع اللغات
 - **`fill: "path/to/file"`** - يملأ الملف المحدد دون تعديل الملف الحالي
 - **`fill: false`** - يعطل الملء التلقائي بالكامل
 
-عند استخدام خيار المسار للكتابة إلى ملف آخر، تعمل آلية الملء من خلال علاقة _master-slave_ بين ملفات إعلان المحتوى. يعمل الملف الرئيسي (master) كمصدر الحقيقة، وعند تحديثه، سيقوم Intlayer تلقائياً بتطبيق تلك التغييرات على ملفات إعلان المحتوى المشتقة (المملوءة) المحددة بواسطة المسار.
+عند استخدام مسار، تشكّل ملفات إعلان المحتوى علاقة _master-slave_: الملف الرئيسي (master) هو مصدر الحقيقة. بعد تحديثه، شغّل `intlayer fill` لتطبيق التغييرات على الملفات المشتقة (المملوءة).
 
 ### تخصيص لكل Locale
 
 يمكنك أيضًا تخصيص السلوك لكل locale باستخدام كائن:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // يُنصح به لتجنب Property 'pl' is missing in type '{ en: string; xxx } على دالة t الخاصة بك إذا
+    requiredLocales: [Locales.ENGLISH], // يُنصح به: يتجنب خطأ النوع "Property 'pl' is missing" في t()
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-هذا يسمح لك بوجود سلوكيات ملء مختلفة لـ locales مختلفة ضمن نفس المشروع.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-إليك [ملف إعلان المحتوى لكل locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) باستخدام تعليمات `fill`.
+الملف أعلاه هو [ملف إعلان محتوى لكل locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) يستخدم تعليمة `fill`.
 
 - [ملف إعلان المحتوى لكل locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md)
 
-بعد ذلك، عند تشغيل الأمر التالي:
+شغّل:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // المحتوى الخاص بك
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## المسارات المطلقة
 
-يدعم الحقل `autoFill` أيضًا المسارات المطلقة.
+يدعم الحقل `fill` أيضاً المسارات المطلقة، وتُحل انطلاقاً من جذر المشروع (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // المحتوى الخاص بك
   },
@@ -243,12 +252,12 @@ const exampleContent = {
 
 ## إنشاء ملفات إعلان المحتوى لكل لغة تلقائيًا
 
-يدعم الحقل `autoFill` أيضًا إنشاء ملفات إعلان المحتوى **لكل لغة**.
+يدعم الحقل `fill` أيضًا إنشاء ملفات إعلان المحتوى **لكل لغة**.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
@@ -267,12 +276,12 @@ const exampleContent = {
 
 ## تصفية تعبئة تلقائية للغة محددة
 
-استخدام كائن للحقل `autoFill` يسمح لك بتطبيق عوامل تصفية وإنشاء ملفات لغة محددة فقط.
+استخدام كائن للحقل `fill` يسمح لك بتطبيق عوامل تصفية وإنشاء ملفات لغة محددة فقط.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
@@ -285,7 +294,7 @@ const exampleContent = {
 
 ## متغيرات المسار
 
-يمكنك استخدام المتغيرات داخل مسار `autoFill` لحل المسارات المستهدفة للملفات التي سيتم إنشاؤها بشكل ديناميكي.
+يمكنك استخدام المتغيرات داخل مسار `fill` لحل المسارات المستهدفة للملفات التي سيتم إنشاؤها بشكل ديناميكي.
 
 **المتغيرات المتاحة:**
 
@@ -296,7 +305,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // المحتوى الخاص بك
   },
@@ -311,7 +320,7 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // المحتوى الخاص بك
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 سيؤدي هذا إلى إنشاء:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

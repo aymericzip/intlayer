@@ -37,7 +37,7 @@ history:
 
 # Solid i18n Kütüphaneleri - 2027 Benchmark Raporu
 
-Bu sayfa, Solid üzerindeki i18n çözümleri için bir benchmark raporudur.
+Aynı Solid uygulamasını (10 sayfa, 10 dil) her i18n kütüphanesiyle kurdum ve tarayıcının ne indirdiğini ölçtüm.
 
 ## İçindekiler
 
@@ -77,13 +77,15 @@ Diğer etki geliştirici deneyimi (DX) üzerindedir: içeriği nasıl tanımlad�
 
 - **Intlayer**: Gelişmiş özelliklere ve optimizasyona ihtiyaç duyan profesyonel Solid uygulamaları için önerilen seçim (v9.5.10).
 - **@solid-primitives/i18n**: Basit projeler için mükemmel hafif bir alternatif, ancak lazy loading gibi gelişmiş özelliklerden yoksundur.
-- **solid-i18next**: Standart ancak ağır bir seçenek (~3.5x Intlayer), React i18next ile aynı dezavantajlara sahiptir.
-- **Tolgee**: Zengin özellikli çeviri platformu, ancak oldukça ağır (~12.7kb, Intlayer'ın yaklaşık 3.0 katı), yerel Solid primitiflerinden yoksun (@tolgee/web kullanır) ve statik kurulumlarda sayfalar arası belirgin sızıntı gösterir (%90 sayfa sızıntısı).
+- **solid-i18next**: Standart ancak ağır bir seçenek (~3.9x Intlayer), React i18next ile aynı dezavantajlara sahiptir.
+- **Tolgee**: Zengin özellikli çeviri platformu, ancak oldukça ağır (~12.6kb, Intlayer'ın yaklaşık 2.8 katı), yerel Solid primitiflerinden yoksun (@tolgee/web kullanır) ve statik kurulumlarda sayfalar arası belirgin sızıntı gösterir (%90 sayfa sızıntısı).
 - **Paraglide**: Yenilikçi yaklaşım ancak karmaşık DX ve bazı kurulumlarda tree-shaking sorunları.
+
+![Solid için 5 i18n kütüphanesiyle sayfa başına indirilen JavaScript, statik ve scoped dynamic: solid-intlayer ile 30.4 KB’tan solid-i18next ile 96.5 KB’a, i18n olmadan 21.2 KB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_solid.svg?raw=true)
 
 ## Uygulamanızı test edin
 
-i18n sızıntı sorunlarını hızlıca tespit etmek için ücretsiz [i18n SEO Tarayıcısı](https://intlayer.org/i18n-seo-scanner)'nı deneyebilirsiniz.
+Ücretsiz [i18n SEO tarayıcısı](https://intlayer.org/i18n-seo-scanner) bu sorunları kendi sayfalarınızda kontrol eder.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -117,6 +119,8 @@ Bu benchmark için aşağıdaki kütüphaneleri karşılaştırdık:
 - [`@tolgee/web`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+Bunlar değerlendirdiğim sürümler. Aralık raporu daha yeni sürümleri ölçtü. Aşağıdaki boyutlar bu rapordan alınmıştır.
+
 Framework, **10 sayfa** ve **10 dilden** oluşan çok dilli bir uygulamaya sahip `Solid`'dir.
 
 **Dört yükleme stratejisini** karşılaştırdık:
@@ -135,11 +139,11 @@ Framework, **10 sayfa** ve **10 dilden** oluşan çok dilli bir uygulamaya sahip
 
 ### Ölçtüklerim:
 
-Aynı çok dilli uygulamayı her stack için gerçek bir tarayıcıda çalıştırdım, ardından tel üzerinde tam olarak ne göründüğünü ve işlerin ne kadar sürdüğünü not ettim. Boyutlar **normal web sıkıştırmasından sonra** rapor edilir, çünkü bu ham kaynak sayılarından daha çok insanların indirdiklerine yakındır.
+Her sayfa gerçek bir tarayıcıda açıldı ve boyutlar gzip cinsinden.
 
-- **Internationalization kütüphanesi boyutu**: Bundling, tree-shaking ve minification işleminden sonra, i18n kütüphanesinin boyutu, boş bir bileşendeki sağlayıcılar + hooks/primitives kodunun boyutudur. Çeviri dosyalarının yüklenmesini içermez. Kütüphanenin içeriğiniz devreye girmeden önceki maliyetinin ne olduğunu yanıtlar.
+- **Internationalization kütüphanesi boyutu**: Bundling, tree-shaking ve minification işleminden sonra, i18n kütüphanesinin boyutu, boş bir bileşendeki sağlayıcılar + hooks/primitives kodunun boyutudur. Çeviri dosyalarının yüklenmesini içermez.
 
-- **Sayfa başına JavaScript**: Her benchmark rotası için, tarayıcının bu ziyaret için çektiği betik miktarı, paketteki sayfalar (ve rapor onları topladığında yerel ayarlar) arasında ortalanmıştır. Ağır sayfalar yavaş sayfalardır.
+- **Sayfa başına JavaScript**: Her benchmark rotası için, tarayıcının bu ziyaret için çektiği betik miktarı, paketteki sayfalar (ve rapor onları topladığında yerel ayarlar) arasında ortalanmıştır.
 
 - **Diğer yerel ayarlardan sızıntı**: Denetlenen sayfada yanlışlıkla yüklenebilecek başka bir dilde aynı sayfanın içeriğidir. Bu içerik gereksizdir ve kaçınılmalıdır. (ör. `/fr/about` sayfa içeriği `/en/about` sayfa paketinde)
 
@@ -157,13 +161,13 @@ Aynı çok dilli uygulamayı her stack için gerçek bir tarayıcıda çalışt�
 
 ## GitHub Yıldızları
 
-GitHub yıldızları, bir projenin popülerliğinin, topluluk güveninin ve uzun vadeli alakasının güçlü bir göstergesidir. Teknik kalitenin doğrudan bir ölçüsü olmasa da, kaç geliştiricinin projeyi yararlı bulduğunu, ilerlemesini takip ettiğini ve benimseme olasılığını yansıtır. Bir projenin değerini tahmin etmek için yıldızlar, alternatifler arasındaki çekişi karşılaştırmaya yardımcı olur ve ekosistem büyümesi hakkında içgörüler sağlar.
+GitHub yıldızları, bir projenin popülerliğinin, topluluk güveninin ve uzun vadeli alakasının güçlü bir göstergesidir. Teknik kalitenin doğrudan bir ölçüsü olmasa da, kaç geliştiricinin projeyi yararlı bulduğunu, ilerlemesini takip ettiğini ve benimseme olasılığını yansıtır.
 
 <GithubStars repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Commit etkinliği
 
-Yıldızlar popülerliği gösterir. Commit sayısı ise bir projeye ne kadar emek verildiğini gösterir. Bu yazı yazıldığında Intlayer yaklaşık 7.500 commit içeriyor; bu, burada karşılaştırılan kütüphanelerin çoğundan fazla ve `next-intl` ya da `next-i18next` kütüphanesinin yaklaşık 5 katı.
+Yıldızlar popülerliği gösterir. Commit sayısı ise bir projeye ne kadar emek verildiğini gösterir. Bu yazı yazıldığında Intlayer yaklaşık 8.700 commit içeriyor; bu, burada karşılaştırılan kütüphanelerin çoğundan fazla ve `next-intl` ya da `next-i18next` kütüphanesinin yaklaşık 5 katı.
 
 <GithubCommits repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -185,18 +189,30 @@ Yapay zekâ asistanları bu etkiyi büyütür. `next-intl`, `i18next` ve `vue-i1
 
 ### 2 - Kabul edilebilir çözümler
 
+<Tabs>
+
+<Tab label="solid-i18next" value="solid-i18next">
+
 **(solid-i18next)** (`i18next@26.0.8`):
 
 `solid-i18next` muhtemelen en popüler seçenektir çünkü JavaScript uygulaması i18n ihtiyaçlarını karşılayan ilklerden biriydi. Ayrıca belirli sorunlar için geniş bir topluluk eklentisi setine sahiptir.
 
-Paket ağırdır (~14.9kb, bu da `solid-intlayer`'ın yaklaşık 3.5 katıdır).
+Paket ağırdır (~17.5kb, bu da `solid-intlayer`'ın yaklaşık 3.9 katıdır).
 
 Yine de, `t('a.b.c')` üzerine kurulu yığınlarla aynı ana dezavantajları paylaşır: optimizasyonlar mümkündür ancak çok zaman alıcıdır ve büyük projeler kötü uygulamalar (namespace + dinamik yükleme + tipler) riskiyle karşı karşıyadır.
+
+</Tab>
+<Tab label="@solid-primitives/i18n" value="@solid-primitives/i18n">
 
 **(@solid-primitives/i18n)** (`@solid-primitives/i18n@2.2.1`):
 
 Solid primitive son derece hafif ve verimlidir. Bu çözümü hafif projeler için öneriyorum, ancak çerez yönetimi, proxy yönlendirme, formatlayıcılar vb. dahil profesyonel çözümler için özellikleri hızla yetersiz kalabilir.
 Ayrıca sayfa boyutu optimizasyonu için lazy loading ve kapsamlı namespace özellikleri de eksiktir.
+
+Aralık raporunda sayfaları yine de 80.8 KB ağırlığında ve sayfa sızıntısı %90.
+
+</Tab>
+<Tab label="tolgee" value="tolgee">
 
 **(Tolgee)** (`@tolgee/web@7.2.0`):
 
@@ -204,11 +220,14 @@ Ayrıca sayfa boyutu optimizasyonu için lazy loading ve kapsamlı namespace öz
 
 Solid üzerinde şu anda resmi bir yerel bağdaştırıcı (`@tolgee/solid` gibi) bulunmamaktadır; bu nedenle geliştiricilerin özel sinyallerle `@tolgee/web` üzerinden entegrasyon yapması gerekir.
 
-Paket oldukça ağırdır (~12.7kb, `solid-intlayer`'ın yaklaşık 3.0 katı).
+Paket oldukça ağırdır (~12.6kb, `solid-intlayer`'ın yaklaşık 2.8 katı).
 
-Solid'de sayfa başına ayrıntılı bölme mekanizması olmadan, statik kurulumlarda tüm çeviriler başlangıçta belleğe yüklenir. Bu durum yüksek paket sızıntısına (%44.5 dil sızıntısı, %90.0 sayfa sızıntısı) ve ortalama ~91.8kb sayfa paketi boyutuna yol açar (Intlayer için ~35.4kb).
+Solid'de sayfa başına ayrıntılı bölme mekanizması olmadan, statik kurulumlarda tüm çeviriler başlangıçta belleğe yüklenir. Bu durum yüksek paket sızıntısına (%50.0 dil sızıntısı, %90.0 sayfa sızıntısı) ve ortalama ~92.3kb sayfa paketi boyutuna yol açar (Intlayer için ~36.4kb).
 
-Dil değiştirme reaktivitesi son derece hızlıdır (0.6ms), Solid'in hassas reaktivitesine tam uyum sağlar; ancak hidrasyon ek yükü biraz daha yüksektir (Intlayer için ~2.9ms iken ~5.6ms).
+Dil değiştirme reaktivitesi son derece hızlıdır (0.6ms), Solid'in hassas reaktivitesine tam uyum sağlar; ancak hidrasyon ek yükü biraz daha yüksektir (Intlayer için ~3.4ms iken ~5.6ms).
+
+</Tab>
+<Tab label="paraglide" value="paraglide">
 
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
@@ -216,11 +235,21 @@ Dil değiştirme reaktivitesi son derece hızlıdır (0.6ms), Solid'in hassas re
 Kişisel olarak her push'tan önce JS dosyalarını yeniden oluşturmak zorunda kalmayı sevmiyorum, bu da PR'lar aracılığıyla sürekli bir birleştirme çakışması riski yaratıyor.
 Son olarak, diğer çözümlerle karşılaştırıldığında Paraglide, içeriği işlemek için geçerli dili almak için bir store (örneğin Solid signal) kullanmaz. Ayrıştırılan her düğüm için localStorage / cookie vb.'den dili isteyecektir. Bu, bileşen reaktivitesini etkileyen gereksiz mantık yürütülmesine yol açar.
 
+</Tab>
+</Tabs>
+
 ### 3 - Öneriler
+
+<Tabs>
+
+<Tab label="solid-intlayer" value="solid-intlayer">
 
 **(Intlayer)** (`solid-intlayer@9.5.10`):
 
 Kendi çözümüm olduğu için tarafsızlık adına `solid-intlayer`'ı kişisel olarak yargılamayacağım.
+
+</Tab>
+</Tabs>
 
 ### Kişisel not
 

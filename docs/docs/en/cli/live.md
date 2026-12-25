@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-24
 priority: 5
 title: "intlayer live: Sync Studio Content at Runtime"
 description: "Use Intlayer Live Content to push content changes made in Studio to your running application without rebuilding or redeploying it."
@@ -29,6 +29,8 @@ Live Content lets your app reflect Studio content changes at runtime. No rebuild
   "intlayer:live:start": "npx intlayer live start --with 'next dev --turbopack'"
 }
 ```
+
+`intlayer live` runs in front of your app (`npx intlayer live 3000:4143 --with 'next start'`) or on its own port (`npx intlayer live --with 'next start'`). See the [schemas of both setups](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md#two-ways-to-run-intlayer-live), and [how to check that it works](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md#checking-that-it-works).
 
 ## Arguments:
 

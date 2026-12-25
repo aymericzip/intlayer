@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Visueller Intlayer-Editor: Inhalte im Kontext bearbeiten"
 description: Erfahren Sie, wie Sie den Intlayer-Editor zur Verwaltung Ihrer mehrsprachigen Website nutzen können. Befolgen Sie die Schritte in dieser Online-Dokumentation, um Ihr Projekt in wenigen Minuten einzurichten.
@@ -41,7 +41,9 @@ Das `intlayer-editor`-Paket basiert auf Intlayer und ist für JavaScript-Anwendu
 
 Der Intlayer Visual Editor ist ein Tool, mit dem Sie Ihre Inhalte in einem visuellen Editor für lokale Wörterbücher verwalten können. Sobald eine Änderung vorgenommen wird, wird der Inhalt in der Code-Basis ersetzt. Das bedeutet, dass die Anwendung neu gebaut wird und die Seite neu geladen wird, um den neuen Inhalt anzuzeigen.
 
-Im Gegensatz dazu ist [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) ein Tool, mit dem Sie Ihre Inhalte in einem visuellen Editor für entfernte Wörterbücher verwalten können. Sobald eine Änderung vorgenommen wird, wirkt sich der Inhalt **nicht** auf Ihre Code-Basis aus. Und die Website zeigt automatisch den geänderten Inhalt an.
+[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) dagegen verwaltet ferne Wörterbücher in einem visuellen Editor. Änderungen berühren Ihre Code-Basis **nicht**, und mit aktiviertem [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) zeigt die Website sie automatisch an.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ Für die Integration mit Vite + React, siehe den [Setup-Leitfaden](https://githu
 
 Der visuelle Editor in einer Anwendung umfasst zwei Dinge:
 
-- Eine Frontend-Anwendung, die Ihre Website in einem iframe anzeigt. Wenn Ihre Website Intlayer verwendet, erkennt der visuelle Editor automatisch Ihre Inhalte und ermöglicht Ihnen, mit ihnen zu interagieren. Sobald eine Änderung vorgenommen wurde, können Sie Ihre Änderungen herunterladen.
+- Eine Frontend-Anwendung, die Ihre Website in einem iframe anzeigt. Wenn Ihre Website Intlayer verwendet, erkennt der visuelle Editor automatisch Ihre Inhalte und ermöglicht Ihnen, mit ihnen zu interagieren. Wenn Sie eine Änderung vorgenommen haben, klicken Sie auf **In Datei speichern**.
 
-- Sobald Sie auf die Schaltfläche "Herunterladen" klicken, sendet der visuelle Editor eine Anfrage an den Server, um Ihre Inhaltsdeklarationsdateien mit dem neuen Inhalt zu ersetzen (wo auch immer diese Dateien in Ihrem Projekt deklariert sind).
+- Der Editor fordert dann seinen Server auf, den neuen Inhalt in Ihre Inhaltsdeklarationsdateien zu schreiben, wo auch immer diese in Ihrem Projekt deklariert sind.
 
-> Beachten Sie, dass der Intlayer Editor Ihre Inhaltsdeklarationsdateien derzeit als JSON-Dateien schreibt.
+> Dateien mit der Endung `.json` werden als JSON geschrieben. Dateien mit `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` und `.cjs` werden mithilfe eines babel-Transformers als JavaScript geschrieben.
 
 ## Installation
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Optional
-     * Standardmäßig `true`. Wenn `false`, ist der Editor inaktiv und kann nicht aufgerufen werden.
+     * Standardmäßig `false`. Wenn `false`, ist der Editor inaktiv und kann nicht aufgerufen werden.
      * Kann verwendet werden, um den Editor aus Sicherheitsgründen für bestimmte Umgebungen wie Produktion zu deaktivieren.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Optional
      * Standardmäßig `8000`.
      * Der Port des Editor-Servers.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Optional
      * Standardmäßig "http://localhost:8000"
@@ -182,7 +184,7 @@ export default config;
 
    ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. Wenn Ihr Inhalt umrissen ist, können Sie ihn lange drücken, um die Bearbeitungsleiste anzuzeigen.
+3. Klicken Sie auf umrandeten Inhalt, um die Bearbeitungsleiste zu öffnen. Ein Klick auf einen Link oder Button behält sein übliches Verhalten: Halten Sie ihn stattdessen lange gedrückt oder verwenden Sie ⌘ / Ctrl + Klick.
 
 ## Umgebungs-Konfiguration
 
@@ -228,7 +230,7 @@ Wenn Sie Probleme mit dem visuellen Editor haben, überprüfen Sie Folgendes:
   - Erforderliche Felder:
     - Die Anwendungs-URL sollte mit der übereinstimmen, die Sie in der Konfiguration (`auth.applicationURL`) festgelegt haben.
 
-- Der visuelle Editor verwendet ein iframe, um Ihre Website anzuzeigen. Stellen Sie sicher, dass die Content Security Policy (CSP) Ihrer Website die Studio-URL als `frame-ancestors` erlaubt (standardmäßig `http://localhost:8000`). Überprüfen Sie die Konsole des Editors auf Fehler.
+- Der visuelle Editor verwendet ein iframe, um Ihre Website anzuzeigen. Stellen Sie sicher, dass die Content Security Policy (CSP) Ihrer Website die Editor-URL in `frame-ancestors` erlaubt (standardmäßig `http://localhost:8000`). Überprüfen Sie die Konsole des Editors auf Fehler.
 
 ## Häufig gestellte Fragen
 
@@ -236,7 +238,7 @@ Wenn Sie Probleme mit dem visuellen Editor haben, überprüfen Sie Folgendes:
 
 <Question title="Was ist der Unterschied zwischen dem visuellen Editor und Studio?">
 
-Der visuelle Editor bearbeitet lokale Wörterbücher und schreibt die Änderung zurück in Ihre Codebasis, sodass sie durch Ihren üblichen Review- und Deployment-Prozess läuft. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) bearbeitet entfernte Wörterbücher, die sich auf der laufenden Website ohne Deployment ändern. Der Editor passt zu Inhalten, die Entwicklern gehören; Studio passt zu Inhalten, die einem Marketing-Team gehören.
+Der visuelle Editor bearbeitet lokale Wörterbücher und schreibt die Änderung zurück in Ihre Codebasis, sodass sie durch Ihren üblichen Review- und Deployment-Prozess läuft. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) bearbeitet entfernte Wörterbücher, die sich bei aktiviertem Live Content auf der laufenden Website ohne Deployment ändern. Der Editor passt zu Inhalten, die Entwicklern gehören; Studio passt zu Inhalten, die einem Marketing-Team gehören.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 

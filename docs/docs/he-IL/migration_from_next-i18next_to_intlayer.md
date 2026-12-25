@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "הגירה מ-next-i18next ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-i18next ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-i18next כך ששום דבר לא יישבר."
@@ -36,19 +36,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייעת **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
+טענו רק את התוכן שכל עמוד צריך, לא קבצי JSON שלמים. ב-build סטטי של Next.js, הספרייה `next-intlayer` שוקלת **5.2 KiB** ב-gzip, לעומת 21.3 KiB של `next-i18next` ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)).
+
+![גודל הספריות ב-gzip ב-build סטטי של Next.js: next-intlayer ‏5.2 KiB, lingui ‏12.2, next-intl ‏13.2, next-i18next ‏21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות (Maintainability)">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות בקנה מידה גדול. אתם יכולים לשכפל או למחוק תיקיית תכונה (feature) בודדת ללא הנטל המנטלי של סקירת כל בסיס קוד התוכן שלכם. בנוסף, Intlayer היא **בעלת טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלכם.
+תוכן מתוחם **מקל על התחזוקה** באפליקציות גדולות: שכפלו או מחקו תיקיית פיצ'ר בלי לעבור על כל codebase התוכן. Intlayer גם **מוקלד במלואו**, כדי לשמור על דיוק התוכן.
 
-Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** באקוסיסטם של ה-i18n, בעיות נפתרות במהירות, מתאמים לסביבות עבודה חדשות נוספים באופן קבוע, וממשק ה-API המרכזי משתפר ברציפות בהתבסס על משוב מסביבות פרודקשן אמיתיות.
+ל-Intlayer יש גם את **הפיתוח הפעיל ביותר** באקוסיסטם ה-i18n: תיקונים מהירים, מתאמי framework חדשים באופן קבוע ו-core API שמשתפר לפי משוב מהפרודקשן.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום משותף (Co-location) של תוכן **מפחית את ההקשר (context) הנדרש** על ידי מודלי שפה גדולים (LLMs). Intlayer מגיעה גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**, ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה עוד יותר עבור סוכני AI.
+תוכן שנמצא ליד הרכיב **מצמצם את ההקשר** ש-LLMs צריכים. **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)** משפרים גם את חוויית הפיתוח עם סוכני AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -69,7 +71,7 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 </Accordion>
 <Accordion header="הרחבה לעבודה עם אנשי צוות שאינם מפתחים">
 
-מעבר להיותה פתרון i18n בלבד, Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+**[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** מאפשרים למתרגמים, קופירייטרים וחברי צוות לנהל תוכן רב-לשוני **בזמן אמת**. אפשר לאחסן תוכן מקומית, מרחוק או בשניהם.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -79,7 +81,7 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
 
 ## אסטרטגיות הגירה
 
@@ -159,7 +161,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> תוכלו להשאיר בבטחה את `next-i18next`, `react-i18next` ו-`i18next` מותקנות במהלך ההגירה, אם כי תוכלו להסיר אותן לאחר הגדרת הכינויים.
+> השאירו את `next-i18next`, את `react-i18next` ואת `i18next` מותקנות: המתאמים מצהירים עליהן כ-peer dependencies ומשתמשים בטיפוסים שלהן (`devDependencies` מספיק).
 
 </Step>
 <Step number={3} title="הגדרת Intlayer">
@@ -201,20 +203,17 @@ export default config;
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// ניתן להסיר את תצורת ה-i18n שיובאה מ-next-i18next.config.js
-// import { i18n } from './next-i18next.config';
+// Pages Router: השאירו את בלוק ה-i18n המובנה שמנתב את השפות
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // Intlayer מנהלת את ניתוב ה-i18n של Next.js מתחת למכסה המנוע,
-  // כך שאין צורך להעביר את אובייקט ה-i18n לכאן יותר.
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **אינכם זקוקים עוד ל-`next-i18next.config.js`.** Intlayer מהדרת את כל המילונים ב**זמן build**, ומטפלת בזיהוי שפה, ניתוב וטעינת מילונים בצורה חלקה.
+> **השאירו את `next-i18next.config.js` כל עוד `next.config.ts` מייבא ממנו את בלוק `i18n`**: ה-Pages Router מנתב איתו את השפות, והפלאגין קורא מהקובץ את `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ו-`interpolation.escapeValue`. טעינת המילונים לא דורשת הגדרה: Intlayer מהדרת את כל המילונים ב**זמן build**.
 >
 > מעדיפים את `withIntlayer` הפשוט מ-`next-intlayer/server`? הוא מהדר את המילונים שלכם אך **אינו** מוסיף את הכינויים עבור `next-i18next` / `react-i18next` / `i18next`. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/*` ידנית (ראו שלב 5).
 
@@ -224,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 זה הכל עבור ההגירה המהירה. אפליקציית ה-Next.js שלכם רצה כעת על Intlayer תוך שמירה על כל קריאות ה-`useTranslation`, `serverSideTranslations` ו-`appWithTranslation` שלמות.
 
-> **מפתחות תרגום בעלי טיפוסים, באופן אוטומטי.** ברגע ש-Intlayer מהדרת את המילונים שלכם, `useTranslation` ו-`getFixedT` מקבלים טיפוסים מול התוכן האמיתי שלכם. מפתחות מושלמים אוטומטית ב-IDE שלכם ונתיבים שגויים גורמים לשגיאות TypeScript בזמן ה-build, ללא צורך בהגדרה נוספת.
+> **מפתחות תרגום מוקלדים, אוטומטית.** אחרי שהמילונים מקומפלים, `useTranslation` ו-`getFixedT` מוקלדים לפי התוכן שלכם: ה-IDE משלים מפתחות, ונתיבים לא תקינים הם שגיאות TypeScript בזמן ה-build. בלי שום הגדרה.
 >
 > ```tsx
 > // Pages Router, 'about' הוא מפתח מילון רשום
@@ -295,8 +294,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // ברירת מחדל
-    // model: "gpt-5.6-terra",   // ברירת מחדל
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -321,13 +320,13 @@ export default config;
 
 לאחר שמתאם התאימות פועל, ניתן להסיר את קוד ה-boilerplate הבא של `next-i18next`:
 
-| קובץ / דפוס                                 | מדוע אין בו צורך יותר                                                                                            |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                    | Intlayer מטפלת בניתוב, טעינת מילונים ושפות ברירת מחדל באופן פנימי בהתבסס על `intlayer.config.ts`.                |
-| `next-i18next` מתוך `package.json`          | מוחלפת לחלוטין על ידי `@intlayer/next-i18next` והכינויים.                                                        |
-| חבילות שפה ב-JSON (`public/locales/*.json`) | חבילות ה-JSON נחוצות רק כל עוד כלל התוכן קורא אותן. אחרי המעבר לקבצי `.content.ts`, אפשר למחוק את תיקיית ה-JSON. |
+| קובץ / דפוס                                 | מדוע אין בו צורך יותר                                                                                                      |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                    | טעינת המילונים עוברת ל-`intlayer.config.ts`. השאירו את הקובץ עבור בלוק הניתוב `i18n` או אפשרויות runtime כמו `fallbackNS`. |
+| `next-i18next` מתוך `package.json`          | העבירו ל-`devDependencies`: `@intlayer/next-i18next` תופסת את מקומה ב-bundle, אבל עדיין מצהירה עליה כ-peer dependency.     |
+| חבילות שפה ב-JSON (`public/locales/*.json`) | חבילות ה-JSON נחוצות רק כל עוד כלל התוכן קורא אותן. אחרי המעבר לקבצי `.content.ts`, אפשר למחוק את תיקיית ה-JSON.           |
 
-כאשר תהיו מוכנים להתקדם עוד יותר, Intlayer **מגלה אוטומטית את כל קובצי `.content.ts` ו-`.content.json` בכל מקום בבסיס הקוד שלכם** (כברירת מחדל, בכל מקום בתוך `./src`). תוכלו למקם קובץ `my-component.content.ts` ישירות לצד `MyComponent.tsx` ו-Intlayer תזהה אותו בזמן ה-build ללא הגדרה נוספת, ללא ייבואים, ללא רישום וללא צורך בקובץ אינדקס מרכזי. הדבר הופך את המיקום המשותף של תרגומים עם דפים ורכיבים לחלק לחלוטין.
+מעבר לכך, Intlayer **מגלה כל קובץ `.content.ts` ו-`.content.json`** ב-codebase שלכם (בכל מקום בפרויקט, למעט `node_modules` ותוצרי build). שימו `my-component.content.ts` ליד `MyComponent.tsx` והוא ייקלט בזמן ה-build: בלי הגדרות, ייבוא, רישום או אינדקס מרכזי.
 
 ## הגדרת TypeScript
 

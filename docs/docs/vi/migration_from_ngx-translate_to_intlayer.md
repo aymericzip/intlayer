@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Di chuyển từ ngx-translate sang Intlayer"
 description: "Di chuyển ứng dụng Angular từ ngx-translate sang Intlayer từng bước. Giữ cho pipe translate, directive translate và TranslateService tiếp tục hoạt động với compat adapter @intlayer/ngx-translate."
@@ -41,7 +41,7 @@ ngx-translate tải các file locale lúc runtime thông qua `TranslateHttpLoade
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Các key **được định kiểu** theo từ điển của bạn: key không hợp lệ sẽ lỗi khi build. Nội dung có thể đặt cạnh các component sử dụng nó.
+Với `useIntlayer`, các key **được định kiểu** theo từ điển của bạn: key không hợp lệ sẽ lỗi khi build. Pipe và service của compat nhận key dạng chuỗi thông thường. Nội dung có thể đặt cạnh các component sử dụng nó.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -65,7 +65,7 @@ Intlayer cung cấp **[trình chỉnh sửa trực quan](https://github.com/ayme
 
 ## Chiến lược di chuyển
 
-1. **Compat adapter (khuyến nghị cho ứng dụng hiện có)**: cài `@intlayer/ngx-translate`. Package này cung cấp cùng API với `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`) và phục vụ thông điệp từ các từ điển Intlayer. Template của bạn giữ nguyên.
+1. **Compat adapter (khuyến nghị cho ứng dụng hiện có)**: cài `@intlayer/ngx-translate`. Package này cung cấp cùng API với `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`) và phục vụ thông điệp từ các từ điển Intlayer. Template của bạn giữ nguyên.
 2. **Di chuyển hoàn toàn**: thay dần các lời gọi ngx-translate bằng `useIntlayer` từ `angular-intlayer` và các file `.content.ts` đặt cạnh component.
 
 ## Mục lục
@@ -107,7 +107,7 @@ Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: 
 
 > AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
 
-Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn.
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` được phân giải thành trường `title` của từ điển `home`. Nếu bạn dùng một file cho mỗi locale (`src/assets/i18n/en.json`) với các key lồng nhau, hãy dùng `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` thay thế: mỗi key cấp cao nhất trở thành một từ điển.
+> `'home.title' | translate` được phân giải thành trường `title` của từ điển `home`. Nếu bạn dùng một file cho mỗi locale (`src/assets/i18n/en.json`) với các key lồng nhau, hãy dùng ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` và `splitKeys: true` thay thế: mỗi key cấp cao nhất trở thành một từ điển.
 
 </Step>
 <Step number={4} title="Thiết lập plugin ngx-translate">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> Bản dịch không còn đi qua loader, nên có thể gỡ `TranslateHttpLoader` và `@ngx-translate/http-loader`.
+> Có thể gỡ `TranslateHttpLoader` và `@ngx-translate/http-loader`.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ Template và service của bạn tiếp tục hoạt động mà không cần th
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

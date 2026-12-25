@@ -975,8 +975,8 @@ Intlayer 로그 출력 맞춤설정을 위한 설정입니다.
 
 지원하는 제공자:
 
-- **OpenAI** (Default)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (Default)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

@@ -37,7 +37,7 @@ history:
 
 # Bibliotecas i18n para Solid - Relatório de Benchmark 2027
 
-Esta página é um relatório de benchmark para soluções i18n no Solid.
+Criei a mesma aplicação Solid (10 páginas, 10 idiomas) com cada biblioteca i18n e medi o que o navegador baixa.
 
 ## Índice
 
@@ -77,13 +77,15 @@ O outro impacto é na experiência do desenvolvedor (DX): como você declara con
 
 - **Intlayer**: Escolha recomendada para aplicações Solid profissionais que precisam de recursos avançados e otimização (v9.5.10).
 - **@solid-primitives/i18n**: Excelente alternativa leve para projetos simples, embora careça de recursos avançados como lazy loading.
-- **solid-i18next**: Opção padrão, mas pesada (~3.5× o Intlayer) com os mesmos pontos negativos do React i18next.
-- **Tolgee**: Plataforma de tradução rica em recursos, mas bastante pesada (~12.7kb, cerca de 3.0× Intlayer), sem primitivas Solid dedicadas (depende de @tolgee/web) e com vazamento considerável entre páginas em configurações estáticas (90% de vazamento de página).
+- **solid-i18next**: Opção padrão, mas pesada (~3.9× o Intlayer) com os mesmos pontos negativos do React i18next.
+- **Tolgee**: Plataforma de tradução rica em recursos, mas bastante pesada (~12.6kb, cerca de 2.8× Intlayer), sem primitivas Solid dedicadas (depende de @tolgee/web) e com vazamento considerável entre páginas em configurações estáticas (90% de vazamento de página).
 - **Paraglide**: Abordagem inovadora, mas DX complexa e problemas de tree-shaking em algumas configurações.
+
+![JavaScript descarregado por página com 5 bibliotecas i18n para Solid, estático e scoped dynamic: de 30.4 KB com solid-intlayer a 96.5 KB com solid-i18next, contra 21.2 KB sem i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_solid.svg?raw=true)
 
 ## Teste seu app
 
-Para identificar rapidamente problemas de vazamento de i18n, você pode experimentar o [scanner de SEO i18n gratuito](https://intlayer.org/i18n-seo-scanner).
+O [scanner de SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuito verifica esses problemas nas suas próprias páginas.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -117,6 +119,8 @@ Para este benchmark, comparamos as seguintes bibliotecas:
 - [`@tolgee/web`](https://github.com/tolgee/tolgee-js) (v7.2.0)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+Estas são as versões que avaliei. O relatório de dezembro mediu versões mais recentes. Os tamanhos abaixo vêm desse relatório.
+
 O framework é `Solid` com um app multilíngue de **10 páginas** e **10 idiomas**.
 
 Comparamos **quatro estratégias de carregamento**:
@@ -135,11 +139,11 @@ Comparamos **quatro estratégias de carregamento**:
 
 ### O que medi:
 
-Executei o mesmo aplicativo multilíngue em um navegador real para cada stack e anotei o que realmente aparecia na rede e quanto tempo levava. Os tamanhos são relatados **após compressão web normal**, porque isso se aproxima mais do que as pessoas fazem download do que contagens de código-fonte bruto.
+Cada página foi aberta em um navegador real, e os tamanhos são em gzip.
 
-- **Tamanho da biblioteca de internacionalização**: Após bundling, tree-shaking e minificação, o tamanho da biblioteca i18n é o tamanho dos providers + código de hooks/primitives em um componente vazio. Não inclui o carregamento de arquivos de tradução. Responde o quão caro é a biblioteca antes de seu conteúdo entrar na história.
+- **Tamanho da biblioteca de internacionalização**: Após bundling, tree-shaking e minificação, o tamanho da biblioteca i18n é o tamanho dos providers + código de hooks/primitives em um componente vazio. Não inclui o carregamento de arquivos de tradução.
 
-- **JavaScript por página**: Para cada rota de benchmark, quanto script o navegador extrai para essa visita, em média nas páginas do conjunto (e entre idiomas onde o relatório os agrega). Páginas pesadas são páginas lentas.
+- **JavaScript por página**: Para cada rota de benchmark, quanto script o navegador extrai para essa visita, em média nas páginas do conjunto (e entre idiomas onde o relatório os agrega).
 
 - **Vazamento de outros idiomas**: É o conteúdo da mesma página mas em outro idioma que seria carregado por engano na página auditada. Este conteúdo é desnecessário e deve ser evitado. (ex. conteúdo da página `/fr/about` no bundle da página `/en/about`)
 
@@ -157,13 +161,13 @@ Executei o mesmo aplicativo multilíngue em um navegador real para cada stack e 
 
 ## Estrelas do GitHub
 
-As estrelas do GitHub são um forte indicador da popularidade de um projeto, da confiança da comunidade e da relevância a longo prazo. Embora não sejam uma medida direta da qualidade técnica, elas refletem quantos desenvolvedores consideram o projeto útil, acompanham seu progresso e têm probabilidade de adotá-lo. Para estimar o valor de um projeto, as estrelas ajudam a comparar a tração entre as alternativas e fornecem insights sobre o crescimento do ecossistema.
+As estrelas do GitHub são um forte indicador da popularidade de um projeto, da confiança da comunidade e da relevância a longo prazo. Embora não sejam uma medida direta da qualidade técnica, elas refletem quantos desenvolvedores consideram o projeto útil, acompanham seu progresso e têm probabilidade de adotá-lo.
 
 <GithubStars repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Atividade de commits
 
-As estrelas mostram popularidade. Os commits mostram quanto trabalho é investido num projeto. No momento em que este texto foi escrito, o Intlayer soma cerca de 7.500 commits, mais do que a maioria das bibliotecas comparadas aqui e cerca de 5 vezes mais do que `next-intl` ou `next-i18next`.
+As estrelas mostram popularidade. Os commits mostram quanto trabalho é investido num projeto. No momento em que este texto foi escrito, o Intlayer soma cerca de 8.700 commits, mais do que a maioria das bibliotecas comparadas aqui e cerca de 5 vezes mais do que `next-intl` ou `next-i18next`.
 
 <GithubCommits repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -185,18 +189,30 @@ Os assistentes de IA amplificam o efeito. `next-intl`, `i18next` e `vue-i18n` es
 
 ### 2 - Soluções aceitáveis
 
+<Tabs>
+
+<Tab label="solid-i18next" value="solid-i18next">
+
 **(solid-i18next)** (`i18next@26.0.8`):
 
 O `solid-i18next` é provavelmente a opção mais popular porque foi uma das primeiras a atender às necessidades de i18n de apps JavaScript. Também possui um amplo conjunto de plugins da comunidade para problemas específicos.
 
-O pacote é pesado (~14.9kb, o que é cerca de 3.5× o `solid-intlayer`).
+O pacote é pesado (~17.5kb, o que é cerca de 3.9× o `solid-intlayer`).
 
 Ainda assim, compartilha as mesmas principais desvantagens das stacks construídas sobre o `t('a.b.c')`: otimizações são possíveis, mas consomem muito tempo, e grandes projetos correm o risco de más práticas (namespaces + carregamento dinâmico + tipos).
+
+</Tab>
+<Tab label="@solid-primitives/i18n" value="@solid-primitives/i18n">
 
 **(@solid-primitives/i18n)** (`@solid-primitives/i18n@2.2.1`):
 
 O Solid primitive é extremamente leve e eficiente. Recomendo essa solução para projetos leves, mas pode rapidamente carecer de recursos para soluções profissionais que incluam gerenciamento de cookies, redirecionamento de proxy, formatadores etc.
 Também carece de lazy loading e scoping de namespaces para otimização do tamanho da página.
+
+No relatório de dezembro, as suas páginas ainda pesam 80.8 KB, com 90% de fuga de página.
+
+</Tab>
+<Tab label="tolgee" value="tolgee">
 
 **(Tolgee)** (`@tolgee/web@7.2.0`):
 
@@ -204,11 +220,14 @@ O `Tolgee` oferece uma plataforma completa de gerenciamento de traduções com r
 
 No Solid, atualmente não há um adaptador nativo oficial (como `@tolgee/solid`), exigindo que os desenvolvedores façam a integração via `@tolgee/web` com sinais personalizados.
 
-O pacote é relativamente pesado (~12.7kb, cerca de 3.0× `solid-intlayer`).
+O pacote é relativamente pesado (~12.6kb, cerca de 2.8× `solid-intlayer`).
 
-Sem um mecanismo de divisão granular por página no Solid, todas as traduções são carregadas na memória logo na inicialização em configurações estáticas. Isso gera um alto vazamento no bundle (44.5% de vazamento de localidade, 90.0% de vazamento de página) e tamanhos médios de bundle por página de ~91.8kb (em comparação com ~35.4kb para o Intlayer).
+Sem um mecanismo de divisão granular por página no Solid, todas as traduções são carregadas na memória logo na inicialização em configurações estáticas. Isso gera um alto vazamento no bundle (50.0% de vazamento de localidade, 90.0% de vazamento de página) e tamanhos médios de bundle por página de ~92.3kb (em comparação com ~36.4kb para o Intlayer).
 
-A reatividade na troca de idioma é muito rápida (0.6ms), aproveitando a reatividade refinada do Solid, embora a sobrecarga de hidratação seja um pouco maior (~5.6ms contra ~2.9ms para o Intlayer).
+A reatividade na troca de idioma é muito rápida (0.6ms), aproveitando a reatividade refinada do Solid, embora a sobrecarga de hidratação seja um pouco maior (~5.6ms contra ~3.4ms para o Intlayer).
+
+</Tab>
+<Tab label="paraglide" value="paraglide">
 
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
@@ -216,11 +235,21 @@ O `Paraglide` oferece uma abordagem inovadora e bem pensada. Ainda assim, neste 
 Pessoalmente, não gosto de ter que regenerar arquivos JS antes de cada push, o que cria um risco constante de conflito de merge através de PRs.
 Finalmente, em comparação com outras soluções, o Paraglide não usa um store (ex: Solid signal) para recuperar o local atual para renderizar o conteúdo. Para cada nó analisado, ele solicitará o local do localStorage / cookie etc. Isso leva à execução de lógica desnecessária que impacta a reatividade do componente.
 
+</Tab>
+</Tabs>
+
 ### 3 - Recomendações
+
+<Tabs>
+
+<Tab label="solid-intlayer" value="solid-intlayer">
 
 **(Intlayer)** (`solid-intlayer@9.5.10`):
 
 Eu não julgarei pessoalmente o `solid-intlayer` por uma questão de objetividade, já que é minha própria solução.
+
+</Tab>
+</Tabs>
 
 ### Nota pessoal
 

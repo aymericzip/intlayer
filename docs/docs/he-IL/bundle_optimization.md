@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -40,9 +40,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-אחד האתגרים הנפוצים ביותר בפתרונות i18n מסורתיים הנשענים על קובצי JSON הוא ניהול גודל התוכן. אם מפתחים אינם מפרידים ידנית את התוכן ל-namespaces, משתמשים מוצאים את עצמם לעיתים קרובות מורידים תרגומים של כל דף ובפוטנציאל של כל שפה רק כדי לצפות בדף בודד.
+בספריות i18n המבוססות על קובצי JSON, אלא אם מפצלים את התוכן ל-namespaces ידנית, משתמשים מורידים לעיתים קרובות את התרגומים של כל הדפים, ואולי של כל השפות, כדי לצפות בדף אחד.
 
-**Intlayer פותר בעיה זו באמצעות אופטימיזציה בזמן הבנייה.** הוא מנתח את הקוד שלכם כדי לזהות אילו מילונים נמצאים בשימוש בפועל בכל רכיב, ומזריק מחדש רק את התוכן הנדרש לתוך ה-bundle שלכם.
+**Intlayer פותר את זה בזמן ה-build.** הוא מזהה אילו מילונים כל רכיב משתמש בהם ומזריק ל-bundle שלכם רק את התוכן הזה.
 
 ## תוכן עניינים
 
@@ -52,17 +52,17 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 פתרון i18n מוסיף משקל ל-bundle שלכם בחמש דרכים, ו-Intlayer מטפל בכל אחת מהן:
 
-1. **קוד הספרייה.** Intlayer שומר על פונקציות קומפקטיות, משתף לוגיקה ביניהן ותומך באופן מלא ב-tree-shaking: כל פונקציה שאינכם משתמשים בה מושמטת על ידי ה-bundler שלכם.
+1. **קוד הספרייה.** הפונקציות של Intlayer קטנות, חולקות לוגיקה ו-tree-shakable: ה-bundler משמיט את אלה שאינכם משתמשים בהן.
 
-2. **תוכן מדפים ומשפות אחרות.** ספריית i18n ממוצעת שוקלת בין 5KB ל-25KB, בעוד שתוכן הטקסט של דף במקטע (chunk) של JS שוקל בין 20KB ל-60KB. העלות האמיתית היא "דליפת תוכן" (content leakage): אפליקציה עם 10 דפים ב-10 שפות עלולה לשלוח תוכן של 100 דפים כאשר רק **אחד** נחוץ בפועל. Intlayer מבצע טרנספורמציה לקוד שלכם בזמן הבנייה (תוספי Babel / SWC / Vite) כדי לטעון אך ורק את התוכן של הדף הנוכחי בשפה הנוכחית.
+2. **תוכן מדפים ומשפות אחרות.** ספריית i18n ממוצעת שוקלת בין 5KB ל-25KB, בעוד שתוכן הטקסט של דף במקטע (chunk) של JS שוקל בין 20KB ל-60KB. העלות האמיתית היא "דליפת תוכן" (content leakage): אפליקציה עם 10 דפים ב-10 שפות עלולה לשלוח תוכן של 100 דפים כאשר רק **אחד** נחוץ בפועל. בזמן ה-build (תוספי Babel / SWC / Vite), Intlayer טוען רק את תוכן הדף הנוכחי, ובמצב ייבוא `dynamic` רק את ה-locale הנוכחי.
 
    ![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    הגרף מעריך עלות זו עבור 1 עד 10 דפים ב-1 עד 10 שפות, עם כ-30KB של טקסט לדף. ייבוא דינמי מסיר את ציר השפות, תוכן לפי רכיב מסיר את ציר הדפים, ורק השילוב ביניהם שומר על גודל נתונים מינימלי וקבוע.
 
-3. **תכונות שאינן בשימוש.** עוגיות (cookies), אחסון מקומי (local storage), קידומות URL, גיבוי תוכן (fallback), פורמט הודעות ICU: כל תכונה מוסיפה לוגיקה. במקום לייצר קוד ישירות לתוך בסיס הקוד שלכם (כפי שעושה Paraglide),‏ Intlayer מזריק משתני סביבה בזמן הבנייה מתוך התצורה שלכם, כך שה-bundler יכול להסיר כל תכונה שאינה בשימוש.
+3. **תכונות שאינן בשימוש.** Cookies, local storage, קידומות URL, fallback לתוכן, פורמט הודעות ICU: כל אחת מוסיפה לוגיקה. במקום לייצר קוד בתוך ה-codebase שלכם (כמו Paraglide), Intlayer מזריק בזמן ה-build משתני סביבה מהקונפיגורציה, כך שה-bundler מסיר תכונות שאינכם משתמשים בהן.
 
-4. **תוכן לא מנוצל ומילולי מדי.** ב-Vite וב-Next.js,‏ Intlayer [מנקה (purges)](#purging-unused-field-removal) את שדות המילון שהקוד שלכם אינו קורא לעולם ו-[ממזער (minifies)](#minification-field-key-renaming) את המפתחות הנותרים.
+4. **תוכן מיותר ומנופח.** ב-Vite וב-Next.js, Intlayer יכול [לעשות purge](#ניקוי-הסרת-שדות-שאינם-בשימוש) לשדות מילון שהקוד שלכם לעולם לא קורא ו[לעשות minify](#מזעור-שינוי-שמות-מפתחות-שדות) למפתחות שנותרו.
 
 5. **תוכן כפול.** מילונים החולקים את אותו המפתח, בין אם הם מגיעים ממספר קובצי `.content` או ממקורות מקומיים ומרוחקים ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)), ממוזגים למילון יחיד.
 
@@ -163,7 +163,7 @@ export default config;
 
 ### Vite
 
-Vite משתמש בתוסף `@intlayer/babel`, הכלול כתלות של `vite-intlayer`. צינור האופטימיזציה המלא (שכתוב ייבוא, purge, ו-minify) מופעל כברירת מחדל ואינו דורש רישום תוספים נוסף.
+Vite משתמש ב-`@intlayer/babel`, תלות של `vite-intlayer`, ולכן אין תוסף לרשום. שכתוב ה-imports רץ כברירת מחדל ב-builds של production. ה-purge וה-minify כבויים עד שתפעילו אותם.
 
 הפעילו את purge ו-minify על ידי הגדרת הדגלים המתאימים ב-`intlayer.config.ts`:
 
@@ -219,7 +219,7 @@ const {
 
 module.exports = {
   plugins: [
-    // Extract: הידור קובצי .content.ts ← .intlayer/**/*.json
+    // Extract: מעביר תוכן hardcoded אל מילונים (אם compiler.enabled)
     [intlayerExtractBabelPlugin, getExtractPluginOptions()],
 
     // Purge: הסרת שדות שאינם בשימוש מתוך .intlayer/**/*.json
@@ -250,12 +250,12 @@ module.exports = {
 
 הטבלה שלהלן מפרטת אותם לפי סדר צינור העבודה הנדרש (אותו סדר שבו עליהם להופיע ב-`babel.config.js`):
 
-| תוסף                          | תפקיד                                                                                                    |
-| :---------------------------- | :------------------------------------------------------------------------------------------------------- |
-| `intlayerExtractBabelPlugin`  | סורק קובצי `.content.ts` וכותב מילונים מהודרים ל-`.intlayer/`                                            |
-| `intlayerPurgeBabelPlugin`    | סורק את כל קובצי המקור, מסיר **שדות תוכן שאינם בשימוש** מתוך קובצי המילון `.intlayer/**/*.json`          |
-| `intlayerMinifyBabelPlugin`   | **משנה שמות של מפתחות שדות תוכן** לכינויים אלפביתיים קצרים (`title` ← `a`) הן בקובצי JSON והן בקוד המקור |
-| `intlayerOptimizeBabelPlugin` | משכתב `useIntlayer('key')` ← `useDictionary(hash)` ומזריק את ה-`import` התואם של המילון                  |
+| תוסף                          | תפקיד                                                                                                                         |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| `intlayerExtractBabelPlugin`  | Compiler: מחלץ תוכן hardcoded מהרכיבים אל מילונים (רק כאשר `compiler.enabled` מוגדר)                                          |
+| `intlayerPurgeBabelPlugin`    | סורק את כל קובצי המקור, מסיר **שדות תוכן שאינם בשימוש** מתוך קובצי המילון `.intlayer/**/*.json`                               |
+| `intlayerMinifyBabelPlugin`   | **משנה את שמות מפתחות שדות התוכן** לכינויים אלפביתיים קצרים (`title` → `a`) בקוד המקור (מעבר ה-purge משנה אותם בקובצי ה-JSON) |
+| `intlayerOptimizeBabelPlugin` | משכתב `useIntlayer('key')` ← `useDictionary(hash)` ומזריק את ה-`import` התואם של המילון                                       |
 
 > **סדר התוספים קריטי.** בקובץ ה-`babel.config.js` שלכם, תוספי ה-purge וה-minify חייבים להופיע **לפני** תוסף ה-optimize. שלב ה-optimize מחליף את `useIntlayer('key')` בקריאת `useDictionary(hash)` אטומה, מה שמוחק את פרטי מפתח המילון ששלבי ה-purge וה-minify זקוקים להם כדי לזהות אילו שדות נמצאים בשימוש.
 
@@ -270,13 +270,13 @@ module.exports = {
 
 ### תוספי Vite (`vite-intlayer`)
 
-משתמשי Vite **אינם מגדירים אלה ישירות לעולם**. הם מחוברים אוטומטית בעת קריאה ל-`withIntlayer()` ב-`vite.config.ts`. הדגלים `build.purge` ו-`build.minify` ב-`intlayer.config.ts` מפעילים את ההתנהגות המתאימה ללא צורך ברישום תוסף נוסף.
+משתמשי Vite **אינם מגדירים אלה ישירות לעולם**. הם מחוברים אוטומטית בעת קריאה ל-`intlayer()` ב-`vite.config.ts`. הדגלים `build.purge` ו-`build.minify` ב-`intlayer.config.ts` מפעילים את ההתנהגות המתאימה ללא צורך ברישום תוסף נוסף.
 
 | תוסף Vite פנימי                 | התנהגות מקבילה                                                                          |
 | :------------------------------ | :-------------------------------------------------------------------------------------- |
 | מנתח שימוש (Usage analyzer)     | זהה לשלב הניתוח של `intlayerPurgeBabelPlugin`                                           |
 | ניקוי מילון (Dictionary prune)  | זהה לשלב כתיבת ה-JSON של `intlayerPurgeBabelPlugin`                                     |
-| מזעור מילון (Dictionary minify) | זהה לשלב כתיבת ה-JSON של `intlayerMinifyBabelPlugin`                                    |
+| מזעור מילון (Dictionary minify) | זהה למעבר שינוי השמות ב-JSON של `intlayerPurgeBabelPlugin`                              |
 | טרנספורמציית Babel              | זהה לשינוי שמות קוד המקור ב-`intlayerMinifyBabelPlugin` + `intlayerOptimizeBabelPlugin` |
 
 ### תוסף SWC (`@intlayer/swc`)
@@ -398,13 +398,13 @@ export default config;
 { "title": "…", "subtitle": "…" }
 ```
 
-> הניקוי מדולג כאשר `optimize` מוגדר כ-`false`. הוא נשאר פעיל כאשר `editor.enabled` מוגדר כ-`true`, שכן שדה שנוקה אינו נקרא על ידי אף רכיב, ולכן העורך לעולם אינו מרנדר אותו. ב-Next.js הוא מדולג בנוסף כאשר `@intlayer/swc` אינו זמין, וכאשר מוגדרים קוראים של compat-adapters.
+> הניקוי מדולג כאשר `optimize` מוגדר כ-`false`. הוא נשאר פעיל כאשר `editor.enabled` מוגדר כ-`true`, שכן שדה שנוקה אינו נקרא על ידי אף רכיב, ולכן העורך לעולם אינו מרנדר אותו. ב-Next.js הוא מדולג גם כאשר `@intlayer/swc` אינו זמין. callers של מתאמי התאימות אינם משביתים אותו.
 
 > הניקוי מדולג גם באופן שמרני כאשר לא ניתן לנתח קובץ מקור, או כאשר תוצאת `useIntlayer` מוקצית למשתנה ומועברת בדרכים שהמנתח הסטטי אינו יכול לעקוב אחריהן (למשל פיזור spread לתוך אובייקט, העברה כ-prop ללא destructuring). במקרים אלו המילון המלא נשמר.
 
 ### מצב ייבוא (Import Mode)
 
-עבור אפליקציות גדולות, הכוללות מספר דפים ושפות, קובצי ה-JSON שלכם עשויים לייצג חלק ניכר מגודל ה-bundle שלכם. Intlayer מאפשר לכם לשלוט באופן טעינת המילונים באמצעות האפשרות `importMode`.
+כשיש כמה דפים ו-locales, ה-JSON עשוי להיות חלק גדול מה-bundle. האפשרות `importMode` שולטת באופן טעינת המילונים.
 
 ### הגדרה גלובלית
 
@@ -440,11 +440,11 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-| מאפיין           | טיפוס                              | ברירת מחדל | תיאור                                                                                                    |
-| :--------------- | :--------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------- |
-| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | **מיושן (Deprecated)**: השתמשו ב-`dictionary.importMode` במקום זאת. קובע כיצד מילונים נטענים (ראו להלן). |
+| מאפיין           | טיפוס                              | ברירת מחדל | תיאור                                |
+| :--------------- | :--------------------------------- | :--------- | :----------------------------------- |
+| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | קובע כיצד מילונים נטענים (ראו להלן). |
 
-ההגדרה `importMode` קובעת כיצד תוכן המילון מוזרק לתוך הרכיב שלכם. ניתן להגדיר אותה גלובלית ב-`intlayer.config.ts` תחת אובייקט `dictionary`, או לדרוס אותה לפי מילון בקובץ ה-`.content.ts` שלו.
+`importMode` קובע כיצד תוכן המילון מגיע לרכיב שלכם. הגדירו אותו גלובלית תחת `dictionary` ב-`intlayer.config.ts`, או לכל מילון בקובץ ה-`.content` שלו.
 
 ### 1. מצב סטטי (`ברירת מחדל`)
 
@@ -475,10 +475,10 @@ const content = useDictionary({
 
 ### 2. מצב דינמי (Dynamic Mode)
 
-במצב דינמי, Intlayer מחליף את `useIntlayer` ב-`useDictionaryAsync`. הדבר עושה שימוש ב-`import()` (מנגנון דמוי Suspense) כדי לטעון בטעינה עצלה אך ורק את ה-JSON של השפה הנוכחית.
+במצב דינמי, Intlayer מחליף את `useIntlayer` ב-`useDictionaryDynamic`. הדבר עושה שימוש ב-`import()` (מנגנון דמוי Suspense) כדי לטעון בטעינה עצלה אך ורק את ה-JSON של השפה הנוכחית.
 
 - **יתרונות:** **Tree shaking ברמת השפה.** משתמש הצופה בגרסה האנגלית יוריד _רק_ את המילון באנגלית. המילון בצרפתית לעולם אינו נטען.
-- **חסרונות:** מפעיל בקשת רשת (שליפת נכס) לכל רכיב במהלך הידרציה.
+- **חסרונות:** בקשת רשת אחת לכל מילון בזמן ה-hydration (Vite מקבץ אותן לפי סקשן בדף).
 - **הכי מתאים עבור:** גושי טקסט גדולים, מאמרים, או אפליקציות התומכות בשפות רבות שבהן גודל ה-bundle הוא קריטי.
 
 **דוגמת קוד לאחר טרנספורמציה:**
@@ -489,19 +489,22 @@ const content = useIntlayer("my-key");
 
 // איור קוד ממוטב לאחר טרנספורמציה (דינמי)
 // להמחשה בלבד, הקוד בפועל יהיה שונה משיקולי אופטימיזציה
-const content = useDictionaryAsync({
-  en: () =>
-    import(".intlayer/dynamic_dictionary/my-key/en.json").then(
-      (mod) => mod.default
-    ),
-  fr: () =>
-    import(".intlayer/dynamic_dictionary/my-key/fr.json").then(
-      (mod) => mod.default
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/en.json").then(
+        (mod) => mod.default
+      ),
+    fr: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/fr.json").then(
+        (mod) => mod.default
+      ),
+  },
+  "my-key"
+);
 ```
 
-> ב-builds של production, Intlayer מתחיל את ההורדות מוקדם וממתין לסיומן לפני הצגת הדף. כך המצב הדינמי מרונדר ללא fallback של טעינה. ראו [אופטימיזציית טעינה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/load_optimization.md).
+> ב-builds של production, Intlayer מתחיל את ההורדות מוקדם וממתין לסיומן לפני הצגת הדף. כך המצב הדינמי מרונדר ללא fallback של טעינה. יוצאים מן הכלל Next.js 14, ו-Next.js 15 עם Turbopack. ראו [אופטימיזציית טעינה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/load_optimization.md).
 
 > בעת שימוש ב-`importMode: 'dynamic'`, אם יש לכם 100 רכיבים המשתמשים ב-`useIntlayer` בדף בודד, הדפדפן ינסה לבצע 100 שליפות נפרדות. כדי להימנע מ"מפל" (waterfall) בקשות זה, קבצו תוכן לפחות קובצי `.content` (למשל מילון אחד לכל סקשן בדף) במקום מילון לכל רכיב אטומי. ניתן גם להשתמש במספר קובצי `.content` המשתמשים באותו המפתח. Intlayer ימזג אותם למילון בודד.
 
@@ -516,23 +519,26 @@ const content = useDictionaryAsync({
 const content = useIntlayer("my-key");
 
 // איור קוד ממוטב (Fetch)
-const content = useDictionaryAsync({
-  en: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/en").then((res) =>
-      res.json()
-    ),
-  fr: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/fr").then((res) =>
-      res.json()
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/en"
+      ).then((res) => res.json()),
+    fr: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/fr"
+      ).then((res) => res.json()),
+  },
+  "my-key"
+);
 ```
 
 > עיינו בתיעוד ה-Studio לפרטים נוספים: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
-> במצב fetch, ניקוי (purge) ומזעור (minify) אינם מוחלים כיוון שה-JSON מוגש מ-API מרוחק באמצעות שמות השדות המקוריים.
+> מצב fetch אינו עושה purge או שינוי שמות ל-JSON שמוגש מה-API המרוחק, והוא שומר על שמות השדות המקוריים.
 
 ### קריאת תוכן מחוץ לקומפוננטות
 
@@ -552,7 +558,7 @@ const content = useDictionaryAsync({
 
 ## סריקת ה-Bundle שלכם
 
-ניתוח ה-bundle שלכם הוא הדרך הישירה ביותר לזהות קובצי JSON "כבדים" והזדמנויות לפיצול קוד (code-splitting). כלים אלו מייצרים מפת עצים (treemap) חזותית של הקוד המהודר של האפליקציה שלכם, ומאפשרים לכם לראות בדיוק אילו ספריות צורכות את מירב השטח.
+Bundle analyzer מצייר treemap של הקוד המקומפל. הוא מראה אילו קובצי JSON כבדים, אילו ספריות תופסות הכי הרבה מקום והיכן לפצל קוד.
 
 <Tabs>
  <Tab value="vite">
@@ -609,7 +615,7 @@ bun next experimental-analyze
 
 ### Next.js (Webpack)
 
-אם אתם משתמשים ב-bundler ברירת המחדל של Webpack ב-Next.js, השתמשו ב-bundle analyzer הרשמי. הפעילו אותו על ידי הגדרת משתנה סביבה במהלך הבנייה שלכם.
+אם אתם בונים את Next.js עם Webpack, השתמשו ב-bundle analyzer הרשמי, שמופעל באמצעות משתנה סביבה בזמן ה-build.
 
 ```bash packageManager='npm'
 npm install -D @next/bundle-analyzer

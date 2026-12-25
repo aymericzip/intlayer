@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: i18n Paket Boyutu ve Performans Optimizasyonu
 description: Uluslararasılaştırma (i18n) içeriğini optimize ederek uygulama paket boyutunuzu küçültün. Intlayer ile sözlükler için tree shaking ve lazy loading'i nasıl kullanacağınızı öğrenin.
@@ -40,9 +40,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 <iframe title="i18n hakkında her şey: Web uluslararasılaştırmasının tam rehberi" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-JSON dosyalarına dayanan geleneksel i18n çözümlerinde en yaygın zorluklardan biri içerik boyutunu yönetmektir. Geliştiriciler içeriği manuel olarak isim alanlarına (namespaces) ayırmazlarsa, kullanıcılar genellikle yalnızca tek bir sayfayı görüntülemek için her sayfanın ve potansiyel olarak her dilin çevirilerini indirir.
+JSON dosyalarına dayanan i18n kütüphanelerinde, içeriği elle namespace'lere ayırmadığınız sürece kullanıcılar tek bir sayfayı görmek için çoğu zaman tüm sayfaların, hatta tüm dillerin çevirilerini indirir.
 
-**Intlayer bu sorunu build zamanı optimizasyonlarıyla çözer.** Kodunuzu analiz ederek her bileşen (component) için gerçekte hangi sözlüklerin kullanıldığını tespit eder ve yalnızca gerekli içeriği paketinizin (bundle) içine yeniden enjekte eder.
+**Intlayer bunu build sırasında çözer.** Her bileşenin hangi sözlükleri kullandığını tespit eder ve bundle'ınıza yalnızca o içeriği ekler.
 
 ## İçindekiler
 
@@ -52,17 +52,17 @@ JSON dosyalarına dayanan geleneksel i18n çözümlerinde en yaygın zorluklarda
 
 Bir i18n çözümü, paketinizin (bundle) boyutunu beş farklı şekilde artırır. Intlayer bunların her birini çözer:
 
-1. **Kütüphane kodu.** Intlayer fonksiyonlarını küçük tutar, aralarında ortak mantığı paylaşır ve tree-shakable kalır: Kullanmadığınız herhangi bir fonksiyon paketleyiciniz (bundler) tarafından elenir.
+1. **Kütüphane kodu.** Intlayer'ın fonksiyonları küçüktür, mantığı paylaşır ve tree-shake edilebilir: bundler kullanmadıklarınızı atar.
 
-2. **Diğer sayfalardan ve yerel ayarlardan (locales) gelen içerik.** Ortalama bir i18n kütüphanesi 5 KB ile 25 KB ağırlığındadır, oysa bir JS parçasındaki (chunk) bir sayfanın metin içeriği 20 KB ile 60 KB tutar. Asıl maliyet içerik sızıntısıdır: 10 dilde 10 sayfalı bir uygulama, yalnızca **tek bir** sayfaya ihtiyaç duyulduğunda 100 sayfalık içerik gönderebilir. Intlayer, yalnızca geçerli dildeki geçerli sayfanın içeriğini yüklemek için derleme zamanında (Babel / SWC / Vite eklentileri) kodunuzu dönüştürür.
+2. **Diğer sayfalardan ve yerel ayarlardan (locales) gelen içerik.** Ortalama bir i18n kütüphanesi 5 KB ile 25 KB ağırlığındadır, oysa bir JS parçasındaki (chunk) bir sayfanın metin içeriği 20 KB ile 60 KB tutar. Asıl maliyet içerik sızıntısıdır: 10 dilde 10 sayfalı bir uygulama, yalnızca **tek bir** sayfaya ihtiyaç duyulduğunda 100 sayfalık içerik gönderebilir. Build sırasında (Babel / SWC / Vite eklentileri) Intlayer yalnızca geçerli sayfanın içeriğini, `dynamic` import modunda ise yalnızca geçerli locale'i yükler.
 
    ![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Grafik, sayfa başına yaklaşık 30 KB metin içeren 1 ila 10 dildeki 1 ila 10 sayfa için bu maliyeti tahmin eder. Dinamik içe aktarmalar dil eksenini kaldırır, bileşen bazında içerik sayfa eksenini kaldırır ve yalnızca ikisinin kombinasyonu yükü sabit tutar.
 
-3. **Kullanılmayan özellikler.** Çerezler, yerel depolama, URL önekleri, içerik geri dönüşü (fallback), ICU mesaj biçimi: Her özellik mantık ekler. Paraglide'ın yaptığı gibi kod tabanınıza kod üretmek yerine Intlayer, yapılandırmanızdan derleme zamanında ortam değişkenleri enjekte eder, böylece paketleyici kullanmadığınız her özelliği kaldırabilir.
+3. **Kullanılmayan özellikler.** Cookie'ler, local storage, URL önekleri, içerik fallback'i, ICU mesaj formatı: her biri mantık ekler. Intlayer, codebase'inize kod üretmek yerine (Paraglide gibi) build sırasında yapılandırmanızdan ortam değişkenleri enjekte eder, böylece bundler kullanmadığınız özellikleri kaldırır.
 
-4. **Kullanılmayan ve ayrıntılı içerik.** Vite ve Next.js'de Intlayer, kodunuzun asla okumadığı sözlük alanlarını [temizler (purges)](#purging-kullanılmayan-alanların-silinmesi) ve kalan anahtarları [küçültür (minifies)](#minification-alan-anahtarını-yeniden-adlandırma).
+4. **Kullanılmayan ve gereksiz uzun içerik.** Vite ve Next.js'te Intlayer, kodunuzun hiç okumadığı sözlük alanlarını [purge edebilir](#purging-kullanılmayan-alanların-silinmesi) ve kalan anahtarları [minify edebilir](#minification-alan-anahtarını-yeniden-adlandırma).
 
 5. **Yinelenen içerik.** İster birden fazla `.content` dosyasından ister yerel ve uzak ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)) kaynaklardan gelsin, aynı anahtarı paylaşan sözlükler tek bir sözlükte birleştirilir.
 
@@ -163,7 +163,7 @@ export default config;
 
 ### Vite
 
-Vite, `vite-intlayer` bağımlılığı (dependency) olarak dahil edilen `@intlayer/babel` eklentisini kullanır. Import yeniden yazma, purge ve minify işlemlerini barındıran tam optimizasyon işlemi varsayılan olarak etkindir ve herhangi bir ekstra eklenti kaydı gerektirmez.
+Vite, `vite-intlayer` bağımlılığı olan `@intlayer/babel` kullanır, bu yüzden kaydedilecek bir eklenti yoktur. Import yeniden yazma, production build'lerinde varsayılan olarak çalışır. Purge ve minify siz etkinleştirene kadar kapalıdır.
 
 `intlayer.config.ts` içinde karşılık gelen ayarları ayarlayarak purge ve minify seçeneklerini etkinleştirebilirsiniz:
 
@@ -219,7 +219,7 @@ const {
 
 module.exports = {
   plugins: [
-    // Extract: .content.ts dosyalarını → .intlayer/**/*.json olacak şekilde derler
+    // Extract: hardcoded içeriği sözlüklere taşır (compiler.enabled ise)
     [intlayerExtractBabelPlugin, getExtractPluginOptions()],
 
     // Purge: kullanılmayan alanları .intlayer/**/*.json dosyalarından kaldırır
@@ -250,12 +250,12 @@ Bunlar doğrudan Webpack tabanlı yapılandırmalarda (Babel ile kullanılan Nex
 
 Aşağıdaki tablo bunları gerekli pipeline sırasına göre listeler (`babel.config.js` içinde görünmeleri gereken sırayla aynı):
 
-| Eklenti                       | Ne yapar                                                                                                                                  |
-| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| `intlayerExtractBabelPlugin`  | `.content.ts` dosyalarını tarayarak derlenmiş sözlükleri `.intlayer/` altına yazar                                                        |
-| `intlayerPurgeBabelPlugin`    | Tüm kaynak dosyaları tarar, derlenmiş `.intlayer/**/*.json` sözlük dosyalarından **kullanılmayan içerik alanlarını** temizler             |
-| `intlayerMinifyBabelPlugin`   | JSON dosyalarındaki ve kaynak koddaki **içerik alanı anahtarlarını kısa alfabetik isimlere (alias)** (`title` → `a`) dönüştürür           |
-| `intlayerOptimizeBabelPlugin` | `useIntlayer('key')` çağrısını `useDictionary(hash)` olarak yeniden yazar ve ilgili sözlük için eşleşen bir `import` ifadesi enjekte eder |
+| Eklenti                       | Ne yapar                                                                                                                                    |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| `intlayerExtractBabelPlugin`  | Compiler: bileşenlerinizdeki hardcoded içeriği sözlüklere çıkarır (yalnızca `compiler.enabled` ayarlıysa)                                   |
+| `intlayerPurgeBabelPlugin`    | Tüm kaynak dosyaları tarar, derlenmiş `.intlayer/**/*.json` sözlük dosyalarından **kullanılmayan içerik alanlarını** temizler               |
+| `intlayerMinifyBabelPlugin`   | **İçerik alanı anahtarlarını** kaynak kodda kısa alfabetik alias'lara (`title` → `a`) dönüştürür (JSON dosyalarında bunu purge adımı yapar) |
+| `intlayerOptimizeBabelPlugin` | `useIntlayer('key')` çağrısını `useDictionary(hash)` olarak yeniden yazar ve ilgili sözlük için eşleşen bir `import` ifadesi enjekte eder   |
 
 > **Eklenti sırası önemlidir.** `babel.config.js` dosyanızda purge ve minify eklentileri optimize eklentisinden **önce** gelmelidir. Optimize aşaması `useIntlayer('key')` öğesini belirsiz bir `useDictionary(hash)` çağrısı ile değiştirdiğinden, purge ve minify işlemlerinin hangi alanların kullanıldığını tespit edebilmesi için gerekli olan sözlük anahtar bilgisi kaybolur.
 
@@ -270,13 +270,13 @@ Her Babel eklentisi, yapılandırma yüklenme zamanında `intlayer.config.ts`'yi
 
 ### Vite eklentileri (`vite-intlayer`)
 
-Vite kullanıcıları **bunları asla doğrudan yapılandırmaz**. Bunlar `vite.config.ts` içinde `withIntlayer()` fonksiyonu çağrıldığında otomatik olarak bağlanır. `intlayer.config.ts` içindeki `build.purge` ve `build.minify` bayrakları, ek bir eklenti kaydına (registration) gerek kalmadan karşılık gelen davranışı etkinleştirip kapatır.
+Vite kullanıcıları **bunları asla doğrudan yapılandırmaz**. Bunlar `vite.config.ts` içinde `intlayer()` fonksiyonu çağrıldığında otomatik olarak bağlanır. `intlayer.config.ts` içindeki `build.purge` ve `build.minify` bayrakları, ek bir eklenti kaydına (registration) gerek kalmadan karşılık gelen davranışı etkinleştirip kapatır.
 
 | Dahili Vite eklentisi | Eşdeğer davranışı                                                                                |
 | :-------------------- | :----------------------------------------------------------------------------------------------- |
 | Usage analyzer        | `intlayerPurgeBabelPlugin` analizi ile aynı                                                      |
 | Dictionary prune      | `intlayerPurgeBabelPlugin` JSON yazma adımı ile aynı                                             |
-| Dictionary minify     | `intlayerMinifyBabelPlugin` JSON yazma adımı ile aynı                                            |
+| Dictionary minify     | `intlayerPurgeBabelPlugin` JSON yeniden adlandırma adımı ile aynı                                |
 | Babel transform       | `intlayerMinifyBabelPlugin` kaynak kod yeniden adlandırması + `intlayerOptimizeBabelPlugin` aynı |
 
 ### SWC eklentisi (`@intlayer/swc`)
@@ -398,13 +398,13 @@ export default config;
 { "title": "…", "subtitle": "…" }
 ```
 
-> `optimize` `false` olduğunda Purge işlemi atlanır. `editor.enabled` `true` olduğunda etkin kalmaya devam eder, temizlenen bir alan hiçbir bileşen tarafından okunmaz, bu yüzden düzenleyici onu asla render etmez. Next.js'te ayrıca `@intlayer/swc` kullanılamadığında ve uyumluluk adaptörü çağıranları yapılandırıldığında atlanır.
+> `optimize` `false` olduğunda Purge işlemi atlanır. `editor.enabled` `true` olduğunda etkin kalmaya devam eder, temizlenen bir alan hiçbir bileşen tarafından okunmaz, bu yüzden düzenleyici onu asla render etmez. Next.js'te `@intlayer/swc` kullanılamadığında da atlanır. Compat adaptörü caller'ları purge'ü devre dışı bırakmaz.
 
 > Ayrıca, bir kaynak dosyasının ayrıştırılamadığı veya `useIntlayer` sonucunun bir değişkene atanıp (örneğin objeye yayılması, parçalama (destructuring) yapılmadan bir prop olarak iletilmesi gibi) statik analiz aracının takip edemeyeceği yollarla gönderildiği durumlarda Purge işlemi tedbir amaçlı olarak atlanır. Bu durumlarda tüm sözlük bozulmadan korunur.
 
 ### İçe Aktarım Modu (Import Mode)
 
-Farklı sayfalar ve yerel ayarlar (locales) içeren büyük uygulamalarda, JSON dosyalarınız toplam paket boyutunun önemli bir bölümünü oluşturabilir. Intlayer, `importMode` seçeneğini kullanarak sözlüklerin nasıl yükleneceğini belirlemenize olanak tanır.
+Birden fazla sayfa ve locale olduğunda JSON, bundle'ınızın büyük bir bölümünü oluşturabilir. `importMode` seçeneği sözlüklerin nasıl yükleneceğini belirler.
 
 ### Global tanımlama
 
@@ -440,11 +440,11 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-| Özellik          | Tür                                | Varsayılan | Açıklama                                                                                                                       |
-| :--------------- | :--------------------------------- | :--------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | **Önerilmiyor**: Yerine `dictionary.importMode` seçeneğini kullanın. Sözlüklerin nasıl yükleneceğini belirler (aşağıya bakın). |
+| Özellik          | Tür                                | Varsayılan | Açıklama                                                  |
+| :--------------- | :--------------------------------- | :--------- | :-------------------------------------------------------- |
+| **`importMode`** | `'static'`, `'dynamic'`, `'fetch'` | `'static'` | Sözlüklerin nasıl yükleneceğini belirler (aşağıya bakın). |
 
-`importMode` ayarı, sözlük içeriğinin bileşeniniz içine (component) nasıl enjekte edileceğini belirler. Bunu `intlayer.config.ts` dosyasında `dictionary` altında genel olarak ayarlayabilir veya `.content.ts` dosyasında sözlük bazlı olacak şekilde değiştirebilirsiniz.
+`importMode`, sözlük içeriğinin bileşeninize nasıl ulaşacağını belirler. Bunu `intlayer.config.ts` içinde `dictionary` altında global olarak veya sözlük bazında `.content` dosyasında ayarlayın.
 
 ### 1. Static Mode (`default`)
 
@@ -475,10 +475,10 @@ const content = useDictionary({
 
 ### 2. Dynamic Mode
 
-Dinamik modda Intlayer, `useIntlayer` işlevini `useDictionaryAsync` işleviyle değiştirir. Bu, mevcut geçerli dile (locale) ait JSON verisini özel olarak ve sonradan yüklemek için `import()` işlevini (Suspense benzeri bir mekanizma) kullanır.
+Dinamik modda Intlayer, `useIntlayer` işlevini `useDictionaryDynamic` işleviyle değiştirir. Bu, mevcut geçerli dile (locale) ait JSON verisini özel olarak ve sonradan yüklemek için `import()` işlevini (Suspense benzeri bir mekanizma) kullanır.
 
 - **Artıları:** **Yerel (locale) seviyesinde tree shaking sağlar.** Türkçe sürümü görüntüleyen bir kullanıcı _yalnızca_ Türkçe sözlüğü indirir. İngilizce sözlük ise hiçbir zaman indirilmez veya yüklenmez.
-- **Eksileri:** İlk açılışta (hydration esnasında) bileşen başına bir veri getirme ağ (network) isteğini tetikler.
+- **Eksileri:** Hydration sırasında sözlük başına bir ağ isteği (Vite bunları sayfa bölümüne göre gruplar).
 - **Kullanım Senaryosu:** Büyük metin blokları barındıran uygulamalar, makaleler veya paket boyutunun (bundle size) oldukça kritik olduğu çok fazla dilli projeler.
 
 **Dönüştürülmüş Kod Örneği:**
@@ -489,19 +489,22 @@ const content = useIntlayer("my-key");
 
 // (Dinamik Mod için) dönüştürülmüş en iyi kodun temsili
 // Bu sadece temsili bir gösterimdir; asıl kod optimizasyon nedenleriyle değişebilir
-const content = useDictionaryAsync({
-  en: () =>
-    import(".intlayer/dynamic_dictionary/my-key/en.json").then(
-      (mod) => mod.default
-    ),
-  tr: () =>
-    import(".intlayer/dynamic_dictionary/my-key/tr.json").then(
-      (mod) => mod.default
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/en.json").then(
+        (mod) => mod.default
+      ),
+    tr: () =>
+      import(".intlayer/dynamic_dictionary/json/my-key/tr.json").then(
+        (mod) => mod.default
+      ),
+  },
+  "my-key"
+);
 ```
 
-> Üretim build'lerinde Intlayer bu indirmeleri erken başlatır ve sayfayı göstermeden önce tamamlanmalarını bekler. Böylece dinamik mod yükleme fallback'i olmadan render edilir. Bkz. [Yükleme Optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/load_optimization.md).
+> Üretim build'lerinde Intlayer bu indirmeleri erken başlatır ve sayfayı göstermeden önce tamamlanmalarını bekler. Böylece dinamik mod yükleme fallback'i olmadan render edilir. Next.js 14 ile Turbopack kullanan Next.js 15 istisnadır. Bkz. [Yükleme Optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/load_optimization.md).
 
 > `importMode: 'dynamic'` seçeneği kullanıyorken bir bileşende (component) `useIntlayer` kullanan 100 ayrı alanınız varsa, sistem bu alanlara ayrı ayrı olarak ulaşmak için 100 adet istek yapmaya çalışacaktır. Bu tür karmaşık olan istek (request) trafiğinden ve performans kaybından kaçınmak için atom parçalar (atom component) yerine içeriği genel alanlara ayırarak `.content` (örneğin sayfa bölümüne özel bir sözlük dosyası) gruplandırmalarına koyun. Ek olarak aynı isme sahip birkaç `.content` dosyasını kullanmak da mümkündür. İsimler (keyler) aynı ise Intlayer bunları tamamen tek bir sözlük dosyası altında gruplandıracaktır.
 
@@ -516,23 +519,26 @@ Dinamik modla fazlasıyla benzer şekilde çalışır ancak ilk olarak uzak söz
 const content = useIntlayer("my-key");
 
 // Optimize Edilmiş Kod Örneği (Fetch - İçe Aktarım İçin)
-const content = useDictionaryAsync({
-  en: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/en").then((res) =>
-      res.json()
-    ),
-  tr: () =>
-    fetch("https://intlayer.my-domain.com/dictionary/my-key/tr").then((res) =>
-      res.json()
-    ),
-});
+const content = useDictionaryDynamic(
+  {
+    en: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/en"
+      ).then((res) => res.json()),
+    tr: () =>
+      fetch(
+        "https://intlayer.my-domain.com/_intlayer/dictionaries/my-key/tr"
+      ).then((res) => res.json()),
+  },
+  "my-key"
+);
 ```
 
 > Studio (İçerik Yönetim Sistemi) için doküman detayına bakın: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
-> API tarafında verilerin tamamen orijinal alan (key) bilgisi barındırması gerektiği için uzak (fetch) çalışma alanlarında (minify) küçültme ve (purge) tamamen temizleme sistemleri uygulanmaz.
+> Fetch modu, uzak API'nin sunduğu JSON'u purge etmez ve yeniden adlandırmaz; JSON özgün alan adlarını korur.
 
 ### Bileşenler dışında içerik okuma
 
@@ -552,7 +558,7 @@ const content = useDictionaryAsync({
 
 ## Paketinizi analiz edin
 
-Paketinizi analiz etmek, "ağır" JSON dosyalarını ve kod bölme (code-splitting) fırsatlarını belirlemenin en doğrudan yoludur. Bu araçlar, uygulamanızın derlenmiş (compiled) kodunun görsel bir treemap'ini oluşturarak tam olarak hangi kütüphanelerin en çok yer kapladığını görmenize olanak tanır.
+Bir bundle analyzer, derlenmiş kodunuzun treemap'ini çizer. Hangi JSON dosyalarının ağır olduğunu, hangi kütüphanelerin en çok yer kapladığını ve kodu nereden bölebileceğinizi gösterir.
 
 <Tabs>
  <Tab value="vite">
@@ -609,7 +615,7 @@ bun next experimental-analyze
 
 ### Next.js (Webpack)
 
-Next.js'de varsayılan Webpack paketleyiciyi kullanıyorsanız, resmi bundle analyzer'ı kullanın. Bunu derleme (build) sırasında bir ortam değişkeni ayarlayarak tetikleyebilirsiniz.
+Next.js'i Webpack ile build ediyorsanız, build sırasında bir ortam değişkeniyle etkinleştirilen resmi bundle analyzer'ı kullanın.
 
 ```bash packageManager='npm'
 npm install -D @next/bundle-analyzer

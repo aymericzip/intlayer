@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: автоматичний переклад відсутнього контенту"
 description: "Використовуйте auto fill в Intlayer, щоб згенерувати відсутні переклади з вихідної локалі та записати їх у потрібні файли контенту."
@@ -34,21 +34,23 @@ author: aymericzip
 
 # Заповнення файлів декларації контенту
 
-**Файли декларації контенту з автозаповненням** у вашому CI, це спосіб прискорити робочий процес розробки.
+Автоматично заповнюйте файли декларації контенту у CI, щоб пришвидшити розробку.
+
+![Команда npx intlayer fill перекладає заголовок англійською, французькою та іспанською](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## Розуміння поведінки
 
-Команда `fill` має два режими:
+Команда `fill` має два режими, які задаються через `--mode`:
 
-- **Complete**: Автоматично заповнює весь відсутній контент для кожної локалі та редагує поточний файл або інший файл, якщо вказано. Тобто режим Complete пропускає переклад наявного контенту, якщо він уже перекладений.
-- **Review**: Автоматично заповнює **весь** контент для кожної локалі та генерує файл для поточного або вказаного іншого файлу.
+- **Complete** (за замовчуванням): заповнює лише відсутній контент кожної локалі, у поточному файлі або вказаному вами. Наявні переклади пропускаються.
+- **Review**: заповнює **весь** контент кожної локалі, у поточному файлі або вказаному вами.
 
-Команда `fill` обробляє лише ваші локальні файли декларації контенту. Тобто вона не обробляє віддалений контент із Studio. Studio має власну систему керування перекладами.
+Команда `fill` обробляє ваші локальні файли декларації контенту, а не віддалений контент Studio, яка керує своїми перекладами сама.
 Файли повідомлень, які читаються через [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…), теж заповнюються, у власному форматі.
 
-У новостворених файлах міститься інструкція `filled` як метадані словника. Ця інструкція використовується Intlayer, щоб визначити, чи файл був автозаповнений, і, якщо так, пропустити цей файл при наступному перекладі.
+Файли, згенеровані поруч із декларацією контенту, мають `filled` у метаданих словника. Intlayer не перекладає такий файл повторно.
 
-Intlayer також враховуватиме такі інструкції для автозаповнення:
+Intlayer читає інструкцію автозаповнення в такому порядку:
 
 - Із вашого файлу `.content.{ts|js|json}` → інструкція `fill`
 - З вашого файлу конфігурації `intlayer.config.ts` → `fill` правила контенту для цього файлу
@@ -58,37 +60,39 @@ Intlayer також враховуватиме такі інструкції д�
 
 ## Поведінка за замовчуванням
 
-За замовчуванням глобальний параметр `fill` встановлено в `true`, що означає, що Intlayer автоматично заповнюватиме всі файли вмісту та редагуватиме сам файл. Цю поведінку можна налаштувати кількома способами:
+За замовчуванням `fill` дорівнює `true`: `intlayer fill` записує переклади в сам файл контенту, якщо його правило контенту не спрямовує їх деінде. Це можна змінити:
 
 ### Глобальні параметри конфігурації
 
 1. **`fill: true` (default)** - Автоматично заповнювати всі локалі та редагувати поточний файл
 2. **`fill: false`** - Вимкнути автоматичне заповнення для цього файлу вмісту
-3. **`fill: "./relative/path/to/file"`** - Створює/оновлює вказаний файл без редагування поточного, вказуючи на відносний шлях, який резольвується на основі розташування поточного файлу
-4. **`fill: "/absolute/path/to/file"`** - Створює/оновлює вказаний файл без редагування поточного, вказуючи шлях, що резольвується відносно базового каталогу (поле `baseDir` у файлі конфігурації `.intlayer.config.ts`)
-5. **`fill: "C:\\absolute\path\to\file"`** - Створює/оновлює вказаний файл без редагування поточного, вказуючи на абсолютний шлях, який резольвується на основі вашої операційної системи
+3. **`fill: "./relative/path/to/file"`** - Записати в цей файл, шлях резольвується від поточного файлу, який не змінюється
+4. **`fill: "/absolute/path/to/file"`** - Записати в цей файл, шлях резольвується від кореня проєкту (`baseDir` в `intlayer.config.ts`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - Записати за цим абсолютним шляхом вашої операційної системи, всередині проєкту
 6. **`fill: { [key in Locales]?: string }`** - Створює/оновлює вказаний файл для кожної локалі
 
 ### Зміни поведінки у v7
 
-У версії v7 поведінка команди `fill` була оновлена:
+У v7 `autoFill` перейменовано на `fill`, а його поведінка змінилася:
 
 - **`fill: true`** - Перезаписує поточний файл із заповненим вмістом для всіх локалей
 - **`fill: "path/to/file"`** - Заповнює вказаний файл, не змінюючи поточний файл
 - **`fill: false`** - Повністю відключає автоматичне заповнення
 
-При використанні опції шляху для запису в інший файл механізм fill працює через _master-slave_ зв'язок між файлами декларацій вмісту. Основний (master) файл є джерелом істини, і коли він оновлюється, Intlayer автоматично застосовує ці зміни до похідних (filled) файлів декларацій, вказаних у шляху.
+Зі шляхом файли декларації контенту утворюють зв'язок _master-slave_: основний (master) файл є джерелом істини. Після його зміни запустіть `intlayer fill`, щоб застосувати зміни до похідних (filled) файлів.
 
 ### Налаштування для кожної локалі
 
 Ви також можете налаштувати поведінку для кожної локалі, використовуючи об'єкт:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // Рекомендовано, щоб уникнути помилки Property 'pl' is missing in type '{ en: string; xxx } on your t function if
+    requiredLocales: [Locales.ENGLISH], // Рекомендовано: запобігає помилці типу "Property 'pl' is missing" у t()
   },
   content: {
     content: "**/*.content.*",
@@ -99,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-Це дозволяє мати різну поведінку заповнення для різних локалей у межах одного проєкту.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -118,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-Ось [файл декларації вмісту на рівні локалі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/per_locale_file.md), який використовує інструкцію `fill`.
+Файл вище є [файлом декларації контенту на рівні локалі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/per_locale_file.md), який використовує інструкцію `fill`.
 
 - [файл декларації вмісту на рівні локалі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/per_locale_file.md)
 
-Потім, коли ви виконаєте наступну команду:
+Виконайте:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -144,6 +148,7 @@ Intlayer автоматично згенерує похідний файл де�
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -154,6 +159,7 @@ Intlayer автоматично згенерує похідний файл де�
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -227,7 +233,7 @@ src/components/example/example.filled.content.ts
 
 ## Абсолютні шляхи
 
-Поле `fill` також підтримує абсолютні шляхи.
+Поле `fill` також підтримує абсолютні шляхи, які резольвуються від кореня проєкту (`baseDir`).
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
@@ -302,7 +308,7 @@ const exampleContent = {
   key: "example",
   fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
-    // Ваш вміст
+    // Ваш контент
   },
 };
 ```
@@ -315,14 +321,14 @@ const exampleContent = {
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  fill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
-    // Ваш вміст
+    // Ваш контент
   },
 };
 ```
 
 Це згенерує:
 
-/// `./index.content.json`
-/// `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

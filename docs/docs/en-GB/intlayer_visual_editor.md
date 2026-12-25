@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Visual Editor: Edit Content In Context"
 description: Discover how to use the Intlayer Editor to manage your multilingual website. Follow the steps in this online documentation to set up your project in a few minutes.
@@ -41,7 +41,9 @@ The `intlayer-editor` package is based on Intlayer and is available for JavaScri
 
 The Intlayer Visual editor is a tool that allows you to manage your content in a visual editor for local dictionaries. Once a change is made, the content will be replaced in the code-base. That means that the application will be rebuilt and the page will be reloaded to display the new content.
 
-In contrast, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) is a tool that allows you to manage your content in a visual editor for distant dictionaries. Once a change is made, the content will **not** impact your code-base. And the website will automatically display the changed content.
+In contrast, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) manages remote dictionaries in a visual editor. Changes do **not** touch your codebase, and with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md) enabled, the website displays them automatically.
+
+<StudioView page="editor" />
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
@@ -71,11 +73,11 @@ For integration with Vite + React, refer to the [setup guide](https://github.com
 
 The visual editor in an application that includes two things:
 
-- A frontend application that will display your website into an iframe. If your website uses Intlayer, the visual editor will automatically detect your content, and will allow you to interact with it. Once a modification is made, you will be able to download your changes.
+- A frontend application that will display your website into an iframe. If your website uses Intlayer, the visual editor will automatically detect your content, and will allow you to interact with it. Once you have made a change, click **Save to file**.
 
-- Once you have clicked the download button, the visual editor will send a request to the server to replace your content declaration files with the new content (wherever these files are declared in your project).
+- The editor then asks its server to write the new content into your content declaration files, wherever they are declared in your project.
 
-> Note that for now, Intlayer Editor will write your content declaration files as JSON files.
+> Files with a `.json` extension are written as JSON. `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` and `.cjs` files are written as JavaScript, using a babel transformer.
 
 ## Installation
 
@@ -130,16 +132,16 @@ const config: IntlayerConfig = {
   editor: {
     /**
      * Optional
-     * Default as `true`. If `false`, the editor is inactive and cannot be accessed.
+     * Default as `false`. If `false`, the editor is inactive and cannot be accessed.
      * Can be used to disable the editor for specific environments for security reasons, such as production.
      */
-    enabled: process.env.INTLAYER_ENABLED,
+    enabled: process.env.INTLAYER_ENABLED === "true",
     /**
      * Optional
      * Default as `8000`.
      * The port of the editor server.
      */
-    port: process.env.INTLAYER_PORT,
+    port: Number(process.env.INTLAYER_PORT) || 8000,
     /**
      * Optional
      * Default as "http://localhost:8000"
@@ -182,7 +184,7 @@ export default config;
 
    ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
 
-3. If your content is outlined, you can long-press it to display the edit drawer.
+3. Click outlined content to open the edit drawer. A click on a link or button keeps its usual behaviour: long-press it, or ⌘ / Ctrl + click it, instead.
 
 ## Environment configuration
 
@@ -228,7 +230,7 @@ If you encounter any issues with the visual editor, check the following:
   - Required fields:
     - The application URL should match the one you set in the configuration (`auth.applicationURL`).
 
-- The visual editor uses an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows Studio URL as `frame-ancestors` (`http://localhost:8000` by default). Check the editor console for any error.
+- The visual editor uses an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows the editor URL in `frame-ancestors` (`http://localhost:8000` by default). Check the editor console for any error.
 
 ## Frequently Asked Questions
 
@@ -236,7 +238,7 @@ If you encounter any issues with the visual editor, check the following:
 
 <Question title="What is the difference between the visual editor and Studio?">
 
-The visual editor edits local dictionaries and writes the change back into your code base, so it goes through your usual review and deployment. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) edits remote dictionaries, which change on the running site without a deployment. The editor suits content owned by developers; Studio suits content owned by a marketing team.
+The visual editor edits local dictionaries and writes the change back into your code base, so it goes through your usual review and deployment. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) edits remote dictionaries, which, with Live Content enabled, change on the running site without a deployment. The editor suits content owned by developers; Studio suits content owned by a marketing team.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 

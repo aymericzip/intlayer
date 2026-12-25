@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "الترحيل من Lingui إلى Intlayer"
 description: "رحّل تطبيق React من Lingui إلى Intlayer خطوة بخطوة. تستمر ماكروهات Lingui وuseLingui و<Trans> في العمل مع compat adapter ‏@intlayer/lingui."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="حجم الـ bundle">
 
-يحمّل Lingui كتالوجًا مُصرَّفًا واحدًا لكل locale يضم كل رسائل التطبيق. يقسّم Intlayer المحتوى حسب القاموس ولا يرسل إلا ما تستخدمه كل صفحة، مما **يقلل حجم الـ bundles والصفحات بنسبة تصل إلى 50%**.
+يحمّل Lingui كتالوجًا مُصرَّفًا واحدًا لكل locale يضم كل رسائل التطبيق. يقسّم Intlayer المحتوى حسب القاموس ولا يرسل إلا ما تستخدمه كل صفحة.
+
+في بناء TanStack Start (React) ثابت، تنزّل الصفحة **135.0 KB** من JavaScript بعد gzip مع `react-intlayer`، مقابل 181.6 KB مع Lingui. وعند تقسيم المحتوى حسب الصفحة والـ locale تصبح صفحة Lingui أخف: 121.8 KB مقابل 127.8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="سهولة الصيانة">
 
-قواميس Intlayer **مُنمَّطة بالكامل** ويمكن وضعها بجوار المكوّنات التي تستخدمها. لا توجد خطوات `extract` / `compile` يجب تذكرها: تبني إضافة الـ bundler القواميس.
+قواميس Intlayer **مُنمَّطة بالكامل** ويمكن وضعها بجوار المكوّنات التي تستخدمها. لا توجد خطوة `compile` يجب تذكرها: تبني إضافة الـ bundler القواميس، ولا تحتاج ملفات `.content.ts` إلى `extract` أيضًا.
 
 </Accordion>
 <Accordion header="وكيل الذكاء الاصطناعي">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> أبقِ `@lingui/core` و`@lingui/react` وإضافة الماكرو (`@lingui/babel-plugin-lingui-macro` أو `@lingui/swc-plugin`) مثبّتة. تستمر الماكروهات في العمل، وتوفر حزم Lingui أنواع TypeScript.
+> أبقِ `@lingui/core` و`@lingui/react` (≥ 6.3) وإضافة الماكرو (`@lingui/babel-plugin-lingui-macro` أو `@lingui/swc-plugin`) مثبّتة. تستمر الماكروهات في العمل، وتوفر حزم Lingui أنواع TypeScript.
 
 </Step>
 <Step number={3} title="إعداد Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> تقرأ إضافة الماكرو الملف `lingui.config.js` وتفشل بدونه: احتفظ بهذا الملف، حتى لو لم تعد بحاجة إلى `lingui extract` و`lingui compile`.
+> تقرأ إضافة الماكرو الملف `lingui.config.js` وتفشل بدونه: احتفظ بهذا الملف، حتى لو لم تعد بحاجة إلى `lingui compile`.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ export const Hero = ({ name }: { name: string }) => {
 <Steps>
 <Step number={5} title="إزالة تحميل الكتالوجات وقت التشغيل" isOptional={true}>
 
-تأتي الرسائل الآن من قواميس Intlayer المُصرَّفة وقت البناء. تعمل استدعاءات `i18n.load()` / `i18n.loadAndActivate()` كـ fallback فقط وتعرض تحذيرًا في وضع التطوير. استبدلها بـ `i18n.activate(locale)` وأزل خطوة `lingui compile`. احتفظ بـ `lingui extract` لجمع معرّفات الرسائل الجديدة.
+تأتي الرسائل الآن من قواميس Intlayer المُصرَّفة وقت البناء. تعمل استدعاءات `i18n.load()` / `i18n.loadAndActivate()` كـ fallback فقط، ويعرض `i18n.load()` تحذيرًا في وضع التطوير. استبدلها بـ `i18n.activate(locale)` وأزل خطوة `lingui compile`. احتفظ بـ `lingui extract` لجمع معرّفات الرسائل الجديدة.
 
 </Step>
 <Step number={6} title="إعادة تسمية الـ imports صراحةً (اختياري)" isOptional={true}>

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: @nuxtjs/i18n के लिए संगतता एडैप्टर"
-description: "अपना @nuxtjs/i18n कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/nuxt-i18n इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
+title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n के लिए संगतता एडैप्टर"
+description: "अपना @nuxtjs/i18n कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/nuxtjs-i18n इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: @nuxtjs/i18n के लिए संगतता एडैप्टर
+# @intlayer/nuxtjs-i18n: @nuxtjs/i18n के लिए संगतता एडैप्टर
 
 अपने Nuxt एप्लिकेशन को `@nuxtjs/i18n` से Intlayer में माइग्रेट करना Nuxt adapter मॉड्यूल का उपयोग करके एक सहज प्रक्रिया है।
 
@@ -34,7 +34,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-यह `intlayer.config.ts` को सेट अप करेगा। फिर, अपनी `nuxt.config.ts` modules array में Intlayer Nuxt module (जैसे `@intlayer/nuxt-i18n`) जोड़ें। यह आपके application के लिए compat configuration को automatically apply करता है।
+यह `intlayer.config.ts` को सेट अप करेगा। फिर, अपनी `nuxt.config.ts` modules array में Intlayer Nuxt module (जैसे `@intlayer/nuxtjs-i18n`) जोड़ें। यह आपके application के लिए compat configuration को automatically apply करता है।
 
 ## यह हुड के अंदर क्या करता है
 

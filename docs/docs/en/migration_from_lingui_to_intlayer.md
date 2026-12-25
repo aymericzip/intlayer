@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrate from Lingui to Intlayer"
 description: "Migrate a React app from Lingui to Intlayer step by step. Keep your Lingui macros, useLingui and <Trans> calls working with the @intlayer/lingui compat adapter."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle size">
 
-Lingui loads one compiled catalog per locale, holding every message of the app. Intlayer splits content per dictionary and only ships what each page uses, which **reduces your bundle and page sizes by up to 50%**.
+Lingui loads one compiled catalog per locale, holding every message of the app. Intlayer splits content per dictionary and only ships what each page uses.
+
+On a static TanStack Start (React) build, a page downloads **135.0 KB** of gzipped JavaScript with `react-intlayer`, against 181.6 KB with Lingui. Once content is split per page and locale, the Lingui page is lighter: 121.8 KB against 127.8 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)).
 
 </Accordion>
 <Accordion header="Maintainability">
 
-Intlayer dictionaries are **fully typed**, and can be co-located with the components that use them. No `extract` / `compile` step to remember: dictionaries are built by the bundler plugin.
+Intlayer dictionaries are **fully typed**, and can be co-located with the components that use them. No `compile` step to remember: the bundler plugin builds the dictionaries, and `.content.ts` files need no `extract` either.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/lingui
 bun add intlayer react-intlayer @intlayer/lingui
 ```
 
-> Keep `@lingui/core`, `@lingui/react` and your macro plugin (`@lingui/babel-plugin-lingui-macro` or `@lingui/swc-plugin`) installed. The macros still run, and the Lingui packages provide the TypeScript types.
+> Keep `@lingui/core`, `@lingui/react` (≥ 6.3) and your macro plugin (`@lingui/babel-plugin-lingui-macro` or `@lingui/swc-plugin`) installed. The macros still run, and the Lingui packages provide the TypeScript types.
 
 </Step>
 <Step number={3} title="Configure Intlayer">
@@ -215,7 +217,7 @@ export default defineConfig({
 });
 ```
 
-> The macro plugin reads `lingui.config.js` and fails without it: keep that file, even though `lingui extract` and `lingui compile` are no longer needed.
+> The macro plugin reads `lingui.config.js` and fails without it: keep that file, even though `lingui compile` is no longer needed.
 
 </Step>
 </Steps>
@@ -244,7 +246,7 @@ Switching locale still goes through `i18n.activate(locale)`, which updates every
 <Steps>
 <Step number={5} title="Remove runtime catalog loading" isOptional={true}>
 
-Messages now come from Intlayer dictionaries compiled at build time. Calls to `i18n.load()` / `i18n.loadAndActivate()` only serve as a fallback and print a warning in development. Replace them with `i18n.activate(locale)` and drop the `lingui compile` step. Keep `lingui extract` to collect new message ids.
+Messages now come from Intlayer dictionaries compiled at build time. Calls to `i18n.load()` / `i18n.loadAndActivate()` only serve as a fallback, and `i18n.load()` prints a warning in development. Replace them with `i18n.activate(locale)` and drop the `lingui compile` step. Keep `lingui extract` to collect new message ids.
 
 </Step>
 <Step number={6} title="Explicit import renaming (optional)" isOptional={true}>

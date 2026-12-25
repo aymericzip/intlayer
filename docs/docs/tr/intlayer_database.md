@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: yapay zekâ ile çevrilen çok dilli tablolar"
 description: "Ürünleri, makaleleri ve kullanıcı içeriklerini Zod ile tanımladığınız tipli tablolarda saklayın. Auto Fill çok dilli alanları çevirir. Kullanıcılar kendi kayıtlarını tarayıcıdan veya React Native uygulamasından düzenleyebilir."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database, uygulamanızın verilerini (ürünler, makaleler, restoran sayfaları) tipli tablolarda saklar. Çok dilli alanları [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) çevirir. Tabloları `intlayer.config.ts` dosyasında Zod ile tanımlayabilir, `@intlayer/db` istemcisiyle veri okuyup yazabilir ve kayıtları [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden düzenleyebilirsiniz.
 
-> Intlayer Database şu anda önizleme aşamasında. `@intlayer/db` henüz npm'de yayımlanmadı ve API değişebilir.
+> Intlayer Database önizleme aşamasındadır: `@intlayer/db` yalnızca 10.0.0 canary sürümü olarak yayımlandı ve API'si hâlâ değişebilir.
 
 ## İçindekiler
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Neden Intlayer Database kullanmalısınız?
 
@@ -190,7 +192,7 @@ Bu dosyayı sunucuda, tarayıcıda ve React Native'de içe aktarın. `db.<table>
 - Tablonun adı, `schemas` içindeki anahtarıdır. Bir harfle başlar ve ardından en fazla 63 harf, rakam veya `_` gelebilir.
 - Tablo şemasının kökünde bir `z.object` bulunur. Alan adları `_` ile başlayamaz, `.` veya `$` içeremez.
 - Desteklenen tipler arasında `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, iç içe `object`, `optional`, `nullable` ve `default` bulunur. Ayrıca `id()` ve `translatable()` kullanabilirsiniz.
-- `refine` ve `transform` kontrollerini yalnızca istemci yapar. Backend bu kontrolleri çalıştırmaz.
+- Backend `refine` ve `transform` kontrollerini yapmaz. Bunu yalnızca `createDB({ schemas })` ile oluşturulan bir sunucu istemcisi yapar.
 - Çeviri yapan yapay zekâya bağlam sağlamak için bir şemaya veya alana `.describe('…')` ekleyin.
 
 `database.tables` içindeki tablo seçenekleri
@@ -201,7 +203,7 @@ Bu dosyayı sunucuda, tarayıcıda ve React Native'de içe aktarın. `db.<table>
 | `autoFill`   | `false`    | Her yazma işleminden sonra çok dilli alanları çevirir. `{ locales, mode, overwriteManual }` kabul eder. `mode` değeri `'complete'` veya `'review'` olabilir.                  |
 | `publicRead` | `false`    | `true` tarayıcının tabloyu okumasına izin verir. `{ where, fields }` ile görünen kayıtları ve alanları sınırlayabilirsiniz. Bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları). |
 | `owner`      | yok        | Kullanıcıların kendi kayıtlarını tarayıcıdan düzenlemesine izin verir. Bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları).                                                      |
-| `relations`  | yok        | `include` ile yüklenebilen adlandırılmış ilişkileri tanımlar. Bkz. [Tablo ilişkileri](#tablo-ilişkileri).                                                                     |
+| `relations`  | yok        | `include` ile yüklenebilen adlandırılmış ilişkileri tanımlar. Bkz. [Tablo ilişkileri](#tablo-iliskileri).                                                                     |
 | `variants`   | `false`    | [Kayıt varyantlarına](#kayıt-varyantları) izin verir.                                                                                                                         |
 
 ## Kayıtları okuma
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` her ortamda aynı API'yi sunar. Hangi işlemlere izin verileceği kodun çalıştığı ortama bağlıdır.
 
-| İşlem                           | Sunucu (Node, Bun, edge, sunucu bileşenleri) | Tarayıcı ve React Native                                                 |
-| ------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------ |
-| Okuma                           | Tüm tablolar                                 | `publicRead` etkin tablolar ve oturum açmış kullanıcının kendi kayıtları |
-| Yazma                           | Tüm tablolar                                 | `owner` tanımlı tablolarda oturum açmış kullanıcının kendi kayıtları     |
-| Varyantlar, `query`, `mutation` | Evet                                         | Hayır, `SERVER_ONLY` hatası verir                                        |
+| İşlem                | Sunucu (Node, Bun, edge, sunucu bileşenleri) | Tarayıcı ve React Native                                                 |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------ |
+| Okuma                | Tüm tablolar                                 | `publicRead` etkin tablolar ve oturum açmış kullanıcının kendi kayıtları |
+| Yazma                | Tüm tablolar                                 | `owner` tanımlı tablolarda oturum açmış kullanıcının kendi kayıtları     |
+| Varyant metotları    | Evet                                         | Hayır, `SERVER_ONLY` hatası verir                                        |
+| `functions.<name>()` | Handler'ı çalıştırır                         | Endpoint'inizi çağırır                                                   |
 
 Tarayıcıdaki diğer yazma işlemleri henüz istek gönderilmeden `SERVER_ONLY` hatası verir. Sunucu tarafında render yaparken özel tabloları bir loader, sunucu bileşeni veya API rotasında okuyun ve verileri props olarak aktarın.
 
@@ -305,7 +308,7 @@ Tarayıcıdaki diğer yazma işlemleri henüz istek gönderilmeden `SERVER_ONLY`
 | Seçenek                    | İşlev                                                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `variant`                  | Tüm okumalarda kullanılan varsayılan varyant (bkz. [Kayıt varyantları](#kayıt-varyantları))                 |
-| `schemas`                  | Yazma işlemlerini önce yerel olarak doğrulayan Zod şemalarınız. `refine` ve `transform` da uygulanır        |
+| `schemas`                  | Zod şemalarınız: sunucudaki yazmalar önce yerel olarak doğrulanır, `refine` ve `transform` dahil            |
 | `auth`                     | `createEndUserAuth()` ile alınan, oturum açmış kullanıcı (bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları)) |
 | `backendURL`               | Backend URL'si, varsayılan olarak `studio.backendURL`                                                       |
 | `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `auth.clientId` ve `INTLAYER_CLIENT_SECRET`                              |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Başka bir kullanıcının kaydında yapılan her işlem `RECORD_NOT_FOUND` döndürür.
 - `writableFields` dışındaki bir alana yazmaya çalışırsanız `PERMISSION_DENIED` hatası alırsınız.
 - Herkese açık okumalarda `where` ve `orderBy` yalnızca herkese açık alanları kullanabilir.
-- Kimlik doğrulama sağlayıcınıza erişilemese bile daha önce verilen token'lar süreleri dolana kadar çalışır.
+- Kimlik doğrulama sağlayıcınız erişilemez olduğunda verilmiş token'lar süreleri dolana kadar, en fazla 24 saat çalışmaya devam eder.
 
 ## Çok dilli alanlar ve Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Varyant yalnızca değiştirdiği alanları saklar. Diğer alanlar ana kayıttan gelir.
 - İstenen varyant yoksa ana kayıt döndürülür.
-- `variant` bir nesne (`{ tenant: 'school1' }`) veya tercih sırasına göre düzenlenmiş bir liste (`['black_friday', 'short_title']`) de kabul eder.
+- `variant` bir nesne (`{ tenant: 'school1' }`) veya tercih sırasına göre düzenlenmiş bir liste (`['black_friday', 'short_title']`) de kabul eder. Nesne varyantları yazmak için `variants: { objects: true }` ayarlayın.
 - `createDB({ variant: { blogPost: 'short_title' } })` tüm okumalar için varsayılan varyantı belirler.
 
 Testi bitirirken kazanan varyantı korumak için `promoteVariant(postId, 'short_title')`, silmek için `deleteVariant` kullanın.
 
 ## Query ve mutation fonksiyonları
 
-`query` ve `mutation` sunucu mantığını bir fonksiyonda toplar. Fonksiyona iletilen argümanları Zod doğrular.
+`query` ve `mutation` sunucu mantığını bir fonksiyonda toplar. Fonksiyona iletilen argümanları Zod doğrular. Bunları tek bir modülde tanımlayın ve yapılandırmada bu modülü belirtin:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- Handler, `{ db, locale, request }` alır. Kendi oturumunuzu doğrulamak için çağrı seçeneklerine `request` ekleyin.
-- Bir `query` handler'ı yalnızca okuma yetkisi olan bir istemci alır.
-- Atomik yazma işlemleri için `db.batch` kullanın.
-- Bu dosyaları yalnızca sunucu kodundan içe aktarın. Tarayıcıda `query` veya `mutation` tanımlayan bir dosya yüklenir yüklenmez `SERVER_ONLY` hatası oluşur. Böylece handler'ın yanlışlıkla istemciye gönderildiğini hemen fark edersiniz.
+Her yerde aynı şekilde çağırın: sunucu bileşenleri, API rotaları, istemci bileşenleri, React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- Sunucuda handler aynı süreç içinde çalışır. Tarayıcıda ve React Native'de çağrı, uygulamanıza yapılan bir `POST` isteğidir: handler'lar, zod şemaları ve import'ları istemci bundle'ına hiç girmez.
+- `intlayer build`, `functions` tiplerini modülünüzden üretir.
+- Handler `{ db, locale, request }` alır. Sunucuda kendi oturumunuzu kontrol etmek için `request` nesnesini çağrı seçeneklerinde geçirin.
+- Bir `query` handler'ı yalnızca okuma yetkisi olan bir istemci alır. Atomik yazma işlemleri için `db.batch` kullanın.
+
+Tarayıcı çağrılarını tek bir endpoint'ten karşılayın:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Bu fonksiyonları herkes çağırabilir: oturumu handler içinde kontrol edin.
+- React Native'de sayfa origin'i yoktur. Endpoint'i bir kez ayarlayın: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- Sunucuda çağrı, handler'ın değerini olduğu gibi döndürür. Tarayıcıdan yapılan çağrıda değer JSON'dan geçer: bir `Date` string olarak gelir.
+- `src/db/functions.ts` dosyasının kendisini istemci kodundan import etmek `SERVER_ONLY` hatasıyla sonuçlanır, böylece bir handler fark edilmeden istemciye gitmez.
 
 ## Şema değişiklikleri ve veri geçişleri
 

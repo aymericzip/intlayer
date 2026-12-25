@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Миграция с svelte-i18n на Intlayer"
 description: "Пошагово перенесите приложение Svelte или SvelteKit с svelte-i18n на Intlayer. Stores $_, $date и $number продолжают работать с compat adapter @intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Размер бандла">
 
-svelte-i18n регистрирует целые файлы локалей при запуске. Intlayer отдаёт только словари, используемые каждой страницей, что **уменьшает размер бандлов и страниц до 50%**.
+Intlayer отправляет только те словари, которые использует каждая страница, а не файлы локалей целиком. Нативная библиотека `svelte-intlayer` весит **3,8 КиБ** в gzip против 16,6 КиБ у `svelte-i18n`. В одном и том же приложении из 10 страниц на 10 языках страница загружает **42,7 КБ** JavaScript вместо 55,9 КБ при раздельной динамической загрузке и 62,2 КБ вместо 106,3 КБ при статической ([бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/svelte.md)). Эти цифры измерены для нативного `svelte-intlayer`, а не для compat adapter.
+
+![Размер библиотеки, измеренный на Svelte, в gzip: 3,8 КиБ у svelte-intlayer, 16,6 КиБ у svelte-i18n, 1,8 КиБ у paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Поддерживаемость">
 
-Ключи **типизированы** по вашим словарям: неверные ключи приводят к ошибке при сборке. Контент может лежать рядом с компонентами, которые его используют.
+Словари **типизированы**: с `useIntlayer` неверный ключ или поле вызывает ошибку TypeScript. Идентификаторы `$_` остаются обычными строками. Контент можно размещать рядом с компонентами, которые его используют.
 
 </Accordion>
 <Accordion header="ИИ-агент">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
 
-Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы, затем переходите к шагу 5.
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы, затем переходите к шагу 5. В правиле контента укажите `format: "icu"`: сейчас `init` записывает `i18next`, и `{name}` выводится как обычный текст.
 
 </Step>
 <Step number={2} title="Установка пакетов Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> Оставьте `svelte-i18n` установленным: он предоставляет типы TypeScript.
+> Оставьте `svelte-i18n` установленным (достаточно `devDependencies`): неизменённые импорты `svelte-i18n` берут из него типы TypeScript.
 
 </Step>
 <Step number={3} title="Настройка Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` разрешается в поле `title` словаря `home`. Если вы используете один файл на локаль (`src/locales/en.json`) с вложенными namespaces, укажите вместо этого `source: ({ locale }) => \`./src/locales/${locale}.json\``: каждый ключ верхнего уровня становится словарём.
+> `$_('home.title')` разрешается в поле `title` словаря `home`. Если вы используете один файл на локаль (`src/locales/en.json`) с вложенными namespaces, укажите вместо этого `content: ({ locale }) => \`./src/locales/${locale}.json\``: каждый ключ верхнего уровня становится словарём.
 
 </Step>
 <Step number={4} title="Добавление Vite-плагина">

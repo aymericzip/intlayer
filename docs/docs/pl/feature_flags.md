@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature flagi: typowane flagi przełączane z Studio, bez rebuildu"
 description: "Deklaruj boolean i typowane string feature flagi w intlayer.config.ts, odczytuj je przez useFlag w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS i przełączaj z Intlayer Studio bez rebuildu."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Feature flagi Intlayer
 
-Feature flagi pozwalają włączać i wyłączać funkcję albo wybierać wariant bez zmiany kodu. Każdą flagę deklarujesz w `intlayer.config.ts`, odczytujesz przez `useFlag` i przełączasz z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md). Działające aplikacje otrzymują nową wartość w ciągu kilku sekund dzięki [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md).
+Włączaj i wyłączaj funkcję albo wybieraj wariant bez zmiany kodu: zadeklaruj flagę w `intlayer.config.ts`, odczytaj ją przez `useFlag` i przełącz w [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) w ciągu kilku sekund wysyła nową wartość do działających aplikacji.
 
 > Feature flagi są w wersji zapoznawczej: ich API może się jeszcze zmienić.
 
@@ -336,7 +336,7 @@ Przełącz flagę w Studio: strona zaktualizuje się bez przeładowania.
 
 ## Deklarowanie flag
 
-Każdy klucz `flags` jest flagą. Klucze składają się z liter, cyfr, `.`, `_` i `-`, do 100 znaków.
+Każdy klucz `flags` jest flagą. Klucz zaczyna się od litery lub cyfry, dalej może zawierać litery, cyfry, `.`, `_` i `-`, do 100 znaków.
 
 | Pole          | Typ                     | Opis                                                                                             |
 | ------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
@@ -345,7 +345,7 @@ Każdy klucz `flags` jest flagą. Klucze składają się z liter, cyfr, `.`, `_`
 | `default`     | `boolean \| string`     | Wartość używana, dopóki ktoś jej nie zmieni. Domyślnie `false` lub pierwsza z `values`.          |
 | `description` | `string`                | Wyświetlany w Studio.                                                                            |
 
-Flaga string przyjmuje tylko zadeklarowane wartości: dowolny tekst nie jest obsługiwany, więc każda wartość obsługiwana przez Twój kod jest znana z góry.
+Flaga string przyjmuje tylko zadeklarowane wartości (bez dowolnego tekstu), więc Twój kod zna każdą wartość z góry.
 
 ## Odczytywanie flag
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // wariant ramienia odwiedzającego
 
 Serwer nie zna jeszcze odwiedzającego: renderuje wartość, którą dostaje odwiedzający bez id, a przeglądarka wykonuje hydratację z tym samym wynikiem. Wartość odwiedzającego zaczyna obowiązywać zaraz po hydratacji. Aplikacja single-page pokazuje ją od pierwszego renderu.
 
-Aby renderować wartość odwiedzającego na serwerze, wskaż Intlayer, kto wysłał request:
+Aby uzyskać wartość odwiedzającego na serwerze przez `getFlag`, wskaż Intlayer, kto wysłał request. `useFlag` do czasu hydratacji nadal renderuje wartość bez id.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,10 +547,12 @@ Strona **Feature flags** w Studio wyświetla flagi wybranego środowiska. Zmień
 
 - Przełącznik zmienia flagę boolean, lista zmienia flagę string.
 - Zmiana na produkcji najpierw prosi o potwierdzenie.
-- **Przywróć domyślną** pojawia się, gdy wartość różni się od domyślnej.
+- **Przywróć wartość domyślną** pojawia się, gdy wartość różni się od domyślnej.
 - Flaga usunięta z `intlayer.config.ts` trafia do **Już niezadeklarowane**. Aplikacja ją ignoruje. Usuń ją, gdy żaden branch już jej nie używa.
 
 Administratorzy i członkowie projektu mogą przełączać flagi. Recenzenci mogą je tylko przeglądać.
+
+<StudioView page="flags" />
 
 ## FAQ
 
@@ -578,7 +580,7 @@ Prawie wcale. Wartości to mały obiekt zapisany w wygenerowanym module. Połąc
 </Question>
 <Question title="Co dzieje się przy renderowaniu na serwerze?">
 
-Komponenty renderują się bez niezgodności hydratacji. W Next.js serwer renderuje wartości live i wysyła je razem z HTML. W innych frameworkach komponenty renderują wartości builda na serwerze i podczas hydratacji, a potem pokazują wartości live. `getFlag` poza komponentami zawsze zwraca wartość live.
+Komponenty renderują się bez niezgodności hydratacji. W Next.js, TanStack Start i React Router serwer renderuje wartości live i wysyła je razem z HTML. W innych frameworkach komponenty renderują wartości builda na serwerze i podczas hydratacji, a potem pokazują wartości live. `getFlag` poza komponentami zawsze zwraca wartość live.
 
 </Question>
 

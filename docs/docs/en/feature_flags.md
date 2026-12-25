@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 priority: 8
 title: "Feature Flags: Typed Flags You Switch from Studio, No Rebuild"
 description: "Declare boolean and typed string feature flags in intlayer.config.ts, read them with useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, and switch them from Intlayer Studio without a rebuild."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags let you turn a feature on or off, or pick a variant, without changing your code. You declare each flag in `intlayer.config.ts`, read it with `useFlag`, and switch it from [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md). Running apps receive the new value within seconds through [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+Turn a feature on or off, or pick a variant, without changing your code: declare the flag in `intlayer.config.ts`, read it with `useFlag`, and switch it in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md). [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) sends the new value to running apps within seconds.
 
 > Feature flags are in preview: their API can still change.
 
@@ -336,7 +336,7 @@ Switch a flag in Studio: the page updates without a reload.
 
 ## Declaring flags
 
-Each key of `flags` is a flag. Keys use letters, digits, `.`, `_` and `-`, up to 100 characters.
+Each key of `flags` is a flag. A key starts with a letter or a digit, then takes letters, digits, `.`, `_` and `-`, up to 100 characters.
 
 | Field         | Type                    | Description                                                                            |
 | ------------- | ----------------------- | -------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Each key of `flags` is a flag. Keys use letters, digits, `.`, `_` and `-`, up to
 | `default`     | `boolean \| string`     | Value used until someone changes it. Defaults to `false`, or to the first of `values`. |
 | `description` | `string`                | Shown in Studio.                                                                       |
 
-A string flag only accepts its declared values: free text is not supported, so every value your code handles is known in advance.
+A string flag only accepts its declared values (no free text), so your code knows every value in advance.
 
 ## Reading flags
 
@@ -490,7 +490,7 @@ const { label } = useIntlayer("cta"); // the variant of the visitor's arm
 
 The server does not know the visitor yet: it renders the value a visitor without an id gets, and the browser hydrates with the same output. The value of the visitor applies right after hydration. A single-page app shows it from the first render.
 
-To render the value of the visitor on the server, tell Intlayer who the visitor of the request is:
+To get the value of the visitor on the server with `getFlag`, tell Intlayer who sent the request. `useFlag` still renders the value without an id until hydration.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -547,6 +547,8 @@ The **Feature flags** page of Studio lists the flags of the selected environment
 - A flag removed from `intlayer.config.ts` moves to **No longer declared**. Your app ignores it. Delete it once no branch uses it anymore.
 
 Project admins and members can switch flags. Reviewers can only see them.
+
+The [Intlayer browser extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/chrome_extension.md#feature-flags) lists the same flags while you visit your site, and switches them from there.
 
 <StudioView page="flags" />
 

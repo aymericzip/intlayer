@@ -37,7 +37,7 @@ history:
 
 # Svelte i18n Libraries - 2027 Benchmark Report
 
-This page is a benchmark report for i18n solutions on Svelte.
+I built the same Svelte app (10 pages, 10 languages) with each i18n library and measured what the browser downloads.
 
 ## Table of Contents
 
@@ -75,14 +75,16 @@ The other impact is on developer experience: how you declare content, types, nam
 
 ## TL;DR
 
-- **Intlayer**: The most performance-efficient choice (v9.5.10) with the smallest footprint.
+- **Intlayer**: The most performance-efficient choice (v9.5.10), with the smallest pages: 42.7 KB with dynamic loading.
 - **Paraglide**: Strong contender for tree-shaking but has a more complex developer experience and reactivity overhead.
-- **Tolgee**: Feature-rich translation platform with in-context editing, but fairly heavy (~13.0kb, about 3.6× Intlayer), and in static setups exhibits significant bundle leakage across pages (90% page leak).
-- **svelte-i18n**: Feature-complete and standard for Svelte, but carries a much larger bundle weight (~4.6× Intlayer).
+- **Tolgee**: Feature-rich translation platform with in-context editing, but fairly heavy (~13.0kb, about 3.4× Intlayer), and in static setups exhibits significant bundle leakage across pages (90% page leak).
+- **svelte-i18n**: Feature-complete and standard for Svelte, but carries a much larger bundle weight (~4.4× Intlayer).
+
+![JavaScript downloaded per page with 4 Svelte i18n libraries, static and scoped dynamic: from 42.7 KB with svelte-intlayer to 106.3 KB with svelte-i18n, against 31.5 KB without i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_svelte.svg?raw=true)
 
 ## Test your app
 
-To quickly spot i18n leakage issues, you can try the free [i18n SEO scanner](https://intlayer.org/i18n-seo-scanner).
+The free [i18n SEO scanner](https://intlayer.org/i18n-seo-scanner) checks your own pages for these issues.
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 
@@ -115,6 +117,8 @@ For this benchmark, we compared the following libraries:
 - [`@tolgee/svelte`](https://github.com/tolgee/tolgee-js) (v7.2.1)
 - [`@inlang/paraglide-js`](https://github.com/opral/paraglide-js) (v2.25.1)
 
+These are the versions I reviewed. The December report measured more recent ones. The sizes below come from that report.
+
 The framework is `Svelte` with a multilingual app of **10 pages** and **10 languages**.
 
 We compared **four loading strategies**:
@@ -133,11 +137,11 @@ We compared **four loading strategies**:
 
 ### What I measured:
 
-I ran the same multilingual app in a real browser for every stack, then wrote down what actually showed up on the wire and how long things took. Sizes are reported **after normal web compression**, because that is closer to what people download than raw source counts.
+Each page was opened in a real browser, and sizes are gzip.
 
-- **Internationalization library size**: After bundling, tree-shaking and minification, the size of the i18n library is the size of the providers + stores code in an empty component. It does not include the loading of translation files. It answers how expensive the library is before your content enters the picture.
+- **Internationalization library size**: After bundling, tree-shaking and minification, the size of the i18n library is the size of the providers + stores code in an empty component. It does not include the loading of translation files.
 
-- **JavaScript per page**: For each benchmark route, how much script the browser pulls in for that visit, averaged across the pages in the suite (and across locales where the report rolls them up). Heavy pages are slow pages.
+- **JavaScript per page**: For each benchmark route, how much script the browser pulls in for that visit, averaged across the pages in the suite (and across locales where the report rolls them up).
 
 - **Leakage from other locales**: It's the content of the same page but in another language that would be loaded by mistake in the audited page. This content is unnecessary and should be avoided. (e.g. `/fr/about` page content in `/en/about` page bundle)
 
@@ -155,13 +159,13 @@ I ran the same multilingual app in a real browser for every stack, then wrote do
 
 ## GitHub STARs
 
-GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it. For estimating the value of a project, stars help compare traction across alternatives and provide insights into ecosystem growth.
+GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it.
 
 <GithubStars repositories="kaisermann/svelte-i18n,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
 ## Commit activity
 
-Stars show popularity. Commits show how much work goes into a project. At the time of writing, Intlayer counts about 7,500 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
+Stars show popularity. Commits show how much work goes into a project. At the time of writing, Intlayer counts about 8,700 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
 
 <GithubCommits repositories="kaisermann/svelte-i18n,opral/paraglide-js,tolgee/tolgee-js,aymericzip/intlayer" />
 
@@ -183,6 +187,10 @@ AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are ever
 
 ### 2 - Acceptable solutions
 
+<Tabs>
+
+<Tab label="paraglide" value="paraglide">
+
 **(Paraglide)** (`@inlang/paraglide-js@2.25.1`):
 
 `Paraglide` offers an innovative, well-thought-out approach. In the context of a Vite + Svelte app, the tree-shaking their company advertises works as expected, which is great.
@@ -191,27 +199,43 @@ The workflow and DX are also more complex than other options.
 Personally I dislike having to regenerate JS files before every push, which creates constant merge conflict risk via PRs. The tool also seems more focused on Vite than on Next.js.
 Finally, in comparison with other solutions, Paraglide does not use a store (e.g. Svelte store) to retrieve the current locale to render the content. For each node parsed, it will request the locale from the localStorage / cookie etc. It leads to execution of unnecessary logic that impacts the component reactivity.
 
-> Note on paraglide: the solution inject code in your codebase to import, as a result the metric 'lib size' in the benchmark report is almost 0. Code gen is a good think, because the function used will include only the necessary logic (prefix all vs no prefix, cookie vs storage etc). In comparison Intlayer process to this filtering using env variables injection during the build to force the bundler to tree shake the content depending of the logic. Thanks to this, paraglide and intlayer end up being solution 6-10 times lighter than i18next or next-intl.
+> Note on paraglide: the solution injects code into your codebase to import, so the metric 'lib size' in the benchmark report is almost 0. Code gen is a good thing, because the function used will include only the necessary logic (prefix all vs no prefix, cookie vs storage etc). In comparison Intlayer does this filtering by injecting env variables during the build, which forces the bundler to tree-shake the content depending on the logic. Thanks to this, paraglide and intlayer end up being solutions 6-10 times lighter than i18next or next-intl.
+
+</Tab>
+<Tab label="tolgee" value="tolgee">
 
 **(Tolgee)** (`@tolgee/svelte@7.2.1`):
 
 `Tolgee` provides an all-in-one localization platform with in-context editing and official Svelte integration via `@tolgee/svelte`.
 
-The package is fairly heavy (~13.0kb, which is about 3.6× `svelte-intlayer`).
+The package is fairly heavy (~13.0kb, which is about 3.4× `svelte-intlayer`).
 
-Without granular per-page splitting in Svelte, all translations load into memory upfront in static setups. This causes substantial bundle leakage (50.0% locale leakage, 90.0% page leakage) and average page bundle sizes of ~100.7kb (compared to ~59.0kb for Intlayer).
+Without granular per-page splitting in Svelte, all translations load into memory upfront in static setups. This causes substantial bundle leakage (50.0% locale leakage, 90.0% page leakage) and average page bundle sizes of ~104.1kb (compared to ~62.2kb for Intlayer).
 
-Language switch responsiveness is very fast (0.5ms), benefiting from Svelte's reactive stores, though hydration overhead is slightly higher (~6.2ms vs ~4.1ms for Intlayer).
+Language switch responsiveness is very fast (0.5ms), benefiting from Svelte's reactive stores, though hydration overhead is slightly higher (~6.2ms vs ~5.2ms for Intlayer).
+
+</Tab>
+<Tab label="svelte-i18n" value="svelte-i18n">
 
 **(svelte-i18n)** (`svelte-i18n@4.0.1`):
 
-This solution answers all needs for i18n in a Svelte project. But as it's the case for i18next or other main i18n solutions it's a bit heavy (~16.6kb, which is about 4.5× `svelte-intlayer`).
+This solution answers all needs for i18n in a Svelte project. But as it's the case for i18next or other main i18n solutions it's a bit heavy (~16.6kb, which is about 4.4× `svelte-intlayer`).
+
+</Tab>
+</Tabs>
 
 ### 3 - Recommendations
+
+<Tabs>
+
+<Tab label="svelte-intlayer" value="svelte-intlayer">
 
 **(Intlayer)** (`svelte-intlayer@9.5.10`):
 
 I will not personally judge `svelte-intlayer` for objectivity’s sake, since it is my own solution.
+
+</Tab>
+</Tabs>
 
 ### Personal note
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | 翻译、数据库与分析"
 description: "在 Intlayer Studio 中管理翻译和数据库，查看项目分析数据。"
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## 在 Studio 中快速定位
+
+| 指南                                                                                            | 内容                                        |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| [导航](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | 每项任务应打开哪个 URL                      |
+| [访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | 创建、刷新和删除 client ID 与 client secret |
+| [成员与角色](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)   | 邀请团队、选择角色、限制访问                |
+| [项目](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)        | 配置、环境、Git 仓库、AI 设置、删除         |
+| [内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)         | 字典、翻译、可视化编辑器、标签、图片        |
+| [组织](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)    | 套餐、发票、AI 额度、SSO、删除              |
+| [账户](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)         | 密码、2FA、passkey、删除账户                |
+
+<StudioView page="overview" />
+
 ## 理解远程字典
 
 Intlayer 区分“本地”字典和“远程”字典。
@@ -61,7 +75,7 @@ Intlayer 区分“本地”字典和“远程”字典。
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
-相比之下，Intlayer Studio 是一个工具，允许您在远程字典的可视化编辑器中管理内容。一旦进行更改，内容将**不会**影响您的代码库。网站将自动显示更改后的内容。
+相比之下，Intlayer Studio 在可视化编辑器中管理远程字典。更改**不会**触及您的代码库，启用 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 后，网站会自动显示这些更改。
 
 ## 集成
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * 如果您自行托管 Intlayer Studio，您可以设置 Studio 的 URL。
      *
      * Intlayer Studio 的 URL。
-     * 默认情况下，设置为 https://intlayer.org
+     * 默认情况下，设置为 https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * 如果您自行托管 Intlayer Studio，您可以设置后端的 URL。
      *
-     * Intlayer Studio 的 URL。
+     * 后端的 URL。
      * 默认情况下，设置为 https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > 如果您没有客户端 ID 和客户端密钥，可以通过在[Intlayer Studio - 项目](https://studio.intlayer.org/projects)中创建新客户端来获取。
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > 要查看所有可用参数，请参考[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
@@ -291,6 +307,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### 编辑字典
 
 然后，您将能够在 [Intlayer Studio](https://studio.intlayer.org/dictionary) 中查看和管理您的字典。
+
+<StudioView page="dictionary" />
 
 ## 使用 `@intlayer/api` SDK 进行编程访问
 
@@ -456,10 +474,10 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## 自托管
 
-Intlayer 可以完全在您自己的基础设施上运行。一条命令可以使用 Docker Compose 启动完整的堆栈（仪表板、API、数据库、对象存储和电子邮件）：
+Intlayer 可以完全在您自己的基础设施上运行。以下命令会准备 Docker Compose 堆栈（仪表板、API、数据库和对象存储），电子邮件通过您的 Resend 密钥或 SMTP 中继发送：
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 有关完整的设置指南、环境变量参考、升级说明和备份/恢复过程，请参阅[自托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
@@ -474,8 +492,8 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#auth-configuration) 配置在您的 Intlayer 配置文件中设置正确。
   - 必需字段：
-    - 应用程序 URL 应该与您在配置中设置的 URL 相匹配（`auth.applicationURL`）。
-    - Studio URL
+    - `auth.applicationURL` 与您的应用 URL 一致。
+    - 如果您自行托管 Studio，还需设置 Studio URL（`studio.url`）。
 
 - 确保项目配置已推送到 Intlayer Studio。
 
@@ -489,7 +507,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 <Question title="Intlayer Studio 与可视化编辑器有什么区别？">
 
-[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 编辑的是本地字典，并将修改直接写回您的代码库中，因此应用需要重新构建，并且更改需要走正常的代码审查和部署流程。而 Studio 编辑的是远程字典：修改完全不触碰您的代码库，运行中的站点无需重新部署即可直接生效。团队通常两者搭配使用：开发者维护的内容使用编辑器，市场团队每周频繁更新的内容使用 Studio。
+[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 编辑本地字典并将更改写入代码库：应用会重新构建，更改走常规的审查和部署流程。Studio 编辑远程字典：代码库不受影响，启用 Live Content 后，运行中的站点无需部署即可应用更改。团队通常两者兼用：开发者维护的内容用编辑器，市场团队每周修改的内容用 Studio。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="内容编辑人员发布更改需要开发者介入吗？">
 
-不需要。这正是远程字典的核心价值：编辑人员在 Studio 中修改文案，线上站点便会直接反映更新，通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md) 在运行时即时应用更新，无需等待构建和发布流水线。
+不需要，这正是远程字典的意义：编辑人员在 Studio 中修改文案，启用 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md) 后，运行中的站点无需等待构建即可反映更新。
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
 

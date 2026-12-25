@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar do react-intl (FormatJS) para o Intlayer"
 description: "Migre uma aplicação React do react-intl para o Intlayer passo a passo. Mantenha useIntl, FormattedMessage e todos os componentes Formatted* funcionando com o compat adapter @intlayer/react-intl."
@@ -35,12 +35,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Tamanho do bundle">
 
-Com o react-intl, todas as mensagens da locale são passadas para o `IntlProvider`, então cada página carrega o catálogo inteiro. O Intlayer envia apenas os dicionários que cada página usa, o que **reduz o tamanho dos seus bundles e páginas em até 50%**.
+Com o react-intl, todas as mensagens da locale são passadas para o `IntlProvider`, então cada página carrega o catálogo inteiro. O Intlayer carrega apenas o conteúdo que cada página precisa. Em um app TanStack Start (React) com 10 páginas e 10 idiomas, no modo estático, uma página baixa **135,0 KB** de JavaScript (gzip) com `react-intlayer`, contra 196,7 KB com `react-intl` e 117,3 KB sem biblioteca i18n. Com o conteúdo dividido por página e idioma, a diferença cai para 127,8 contra 132,9 KB ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/tanstack.md)). Esses números são da API nativa `react-intlayer` (passo 7). O adaptador `@intlayer/react-intl` não foi medido, e os adaptadores medidos de outras bibliotecas (`@intlayer/use-intl`, `@intlayer/lingui`, `@intlayer/react-i18next`) não os alcançam.
+
+![JavaScript baixado por página com 13 setups i18n para TanStack Start, em static e scoped dynamic: de 120.8 KB com lingo.dev a 199.3 KB com @intlayer/use-intl, contra 117.3 KB sem i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/benchmark/page_weight_tanstack.svg?raw=true)
 
 </Accordion>
 <Accordion header="Manutenibilidade">
 
-Os ids de mensagem são **tipados** de acordo com os seus dicionários: ids inválidos falham no build. O conteúdo pode ficar ao lado dos componentes que o usam.
+Os ids de mensagem são **tipados** conforme seus dicionários quando você importa de `@intlayer/react-intl` (passo 6): um id inválido falha na verificação de tipos. O conteúdo pode ficar junto aos componentes que o usam.
 
 </Accordion>
 <Accordion header="Agente de IA">
@@ -133,7 +135,7 @@ yarn add intlayer react-intlayer @intlayer/react-intl
 bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
-> Mantenha o `react-intl` instalado: ele fornece os tipos TypeScript.
+> Mantenha o `react-intl` instalado: o adaptador o declara como peer dependency e usa seus tipos (`devDependencies` é suficiente).
 
 </Step>
 <Step number={3} title="Configurar o Intlayer">
@@ -185,7 +187,7 @@ export default defineConfig({
 });
 ```
 
-> Usa outro bundler? Renomeie os imports para `@intlayer/react-intl` (veja o passo 6) e use o plugin do Intlayer para o seu bundler, por exemplo `withIntlayer` de `next-intlayer` para Next.js.
+> Usa outro bundler? Renomeie os imports para `@intlayer/react-intl` (veja o passo 6) e use o plugin do Intlayer para o seu bundler, por exemplo `withIntlayer` de `next-intlayer/server` para Next.js.
 
 </Step>
 <Step number={5} title="Parar de passar mensagens ao IntlProvider">
@@ -207,7 +209,7 @@ export const App = ({ locale }: { locale: string }) => (
 </Step>
 </Steps>
 
-Os seus componentes continuam funcionando sem alterações, com ids tipados:
+Seus componentes continuam funcionando sem alterações (para os ids tipados, veja o passo 6):
 
 ```tsx fileName="src/Home.tsx"
 import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
@@ -230,7 +232,7 @@ export const Home = () => {
 <Steps>
 <Step number={6} title="Renomeação explícita dos imports (opcional)" isOptional={true}>
 
-O plugin Vite já cuida dos aliases. Para tornar a dependência explícita:
+O plugin do Vite já cuida dos aliases. Renomeie os imports para deixar a dependência explícita e tipar os ids de mensagem conforme seus dicionários:
 
 | Antes                                           | Depois                                                    |
 | ----------------------------------------------- | --------------------------------------------------------- |

@@ -63,23 +63,23 @@ Edit translations in the multilingual CMS, manage database records and track sit
 
 ## Understanding distant dictionaries
 
-Intlayer make a difference between 'local' and 'remote' dictionaries.
+Intlayer distinguishes between 'local' and 'remote' dictionaries.
 
-- A 'local' dictionary is a dictionary that is declared in your Intlayer project. Such as the declaration file of a button, or your navigation bar. Externalizing your content do not make sense in this case because this content is not supposed to change often.
+- A 'local' dictionary is declared in your Intlayer project, like the content file of a button or your navigation bar. Externalizing it makes no sense, as this content rarely changes.
 
-- A 'remote' dictionary is a dictionary that is managed through Intlayer Studio. It could be useful to allow your team to manage your content in direct on your website, and also aims to use A/B testing features and SEO automatic optimization.
+- A 'remote' dictionary is managed through Intlayer Studio. It lets your team edit content directly on your website, and also aims at A/B testing and automatic SEO optimization.
 
 ## Visual editor vs Studio
 
-The [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) editor is a tool that allows you to manage your content in a visual editor for local dictionaries. Once a change is made, the content will be replaced in the code-base. That means that the application will be rebuilt and the page will be reloaded to display the new content.
+The [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) editor manages local dictionaries in a visual editor. Each change is written to your codebase, so the application is rebuilt and the page reloads with the new content.
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 
-In contrast, Intlayer Studio is a tool that allows you to manage your content in a visual editor for distant dictionaries. Once a change is made, the content will **not** impact your code-base. And the website will automatically display the changed content.
+In contrast, Intlayer Studio manages remote dictionaries in a visual editor. Changes do **not** touch your codebase, and with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) enabled, the website displays them automatically.
 
 ## Integrating
 
-For more details on how to install the package, see the relevant section below:
+For installation details, see the relevant section below:
 
 ### Integrating with Next.js
 
@@ -149,7 +149,7 @@ pnpm intlayer login
 bun x intlayer login
 ```
 
-This will open your default browser to complete the authentication process and receive the necessary credentials (Client ID and Client Secret) to use Intlayer services.
+This opens your default browser to authenticate and get the Client ID and Client Secret needed to use Intlayer services.
 
 In your Intlayer configuration file, you can customize Studio settings:
 
@@ -171,7 +171,7 @@ const config: IntlayerConfig = {
      * Required
      *
      * Client ID and client secret are required to enable the editor.
-     * They allow the identify the user who is editing the content.
+     * They identify the user who is editing the content.
      * They can be obtained by creating a new client in Intlayer Studio - Projects (https://studio.intlayer.org/projects).
      * clientId: process.env.INTLAYER_CLIENT_ID,
      * clientSecret: process.env.INTLAYER_CLIENT_SECRET,
@@ -195,7 +195,7 @@ const config: IntlayerConfig = {
      * In the case you are self-hosting Intlayer Studio, you can set the URL of Studio.
      *
      * The URL of Intlayer Studio.
-     * By default, it is set to https://intlayer.org
+     * By default, it is set to https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -204,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * In the case you are self-hosting Intlayer Studio, you can set the URL of the backend.
      *
-     * The URL of Intlayer Studio.
+     * The URL of the backend.
      * By default, it is set to https://back.intlayer.org
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -215,6 +215,8 @@ export default config;
 ```
 
 > If you don't have a client ID and client secret, you can obtain them by creating a new client in [Intlayer Studio - Projects](https://studio.intlayer.org/projects).
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > To see all available parameters, refer to the [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 
@@ -264,7 +266,7 @@ This command uploads your configuration to Intlayer Studio.
 
 ### Push a dictionary
 
-To transform your locale dictionaries in a distant dictionary, you can use the [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) commands.
+To turn your local dictionaries into remote ones, use the [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) commands.
 
 ```bash packageManager="npm"
 npx intlayer dictionary push -d my-first-dictionary-key
@@ -300,19 +302,19 @@ pnpm intlayer dictionary push -d my-first-dictionary-key --env production
 bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ```
 
-This command uploads your initial content dictionaries, making them available for asynchronous fetching and editing through the Intlayer platform.
+This command uploads your initial content dictionaries so they can be fetched asynchronously and edited on the Intlayer platform.
 
 ### Edit the dictionary
 
-Then you will be able to see and manage your dictionary in [Intlayer Studio](https://studio.intlayer.org/dictionary).
+You can then view and manage your dictionary in [Intlayer Studio](https://studio.intlayer.org/dictionary).
 
 <StudioView page="dictionary" />
 
 ## Programmatic access with the `@intlayer/api` SDK
 
-Beyond the CLI and the visual editor, Intlayer ships a typed SDK in the [`@intlayer/api`](https://www.npmjs.com/package/@intlayer/api) package. It lets you treat Studio as a **headless content database**: you can fetch projects, fetch dictionaries, and push or update them directly from your own application, scripts, or CI pipeline.
+The [`@intlayer/api`](https://www.npmjs.com/package/@intlayer/api) package is a typed SDK that lets you use Studio as a **headless content database**: fetch projects and dictionaries, and push or update them from your application, scripts or CI pipeline.
 
-The SDK handles authentication for you. As long as your `clientId` and `clientSecret` are available (in your Intlayer configuration or environment), it obtains and refreshes an OAuth2 access token automatically and signs every request.
+It handles authentication: with your `clientId` and `clientSecret` in your Intlayer configuration or environment, it gets and refreshes an OAuth2 access token and signs every request.
 
 ### Installation
 
@@ -334,12 +336,12 @@ bun add @intlayer/api
 
 ### How it works: authenticator + endpoints
 
-The SDK is split into **two separate imports** on purpose, to keep your bundle small:
+The SDK has **two separate imports**, to keep your bundle small:
 
-1. `createIntlayerCMS`: creates a lightweight **authenticator**. It only carries the credentials and the managed access token; it knows nothing about any specific domain.
-2. `dictionaryEndpoint`, `projectEndpoint`, …, per-domain **endpoint binders**, each imported from its own subpath (`@intlayer/api/dictionary`, `@intlayer/api/project`, …). You pass the authenticator to the endpoint you need.
+1. `createIntlayerCMS` creates a lightweight **authenticator**. It holds the credentials and the access token, and knows nothing about any domain.
+2. `dictionaryEndpoint`, `projectEndpoint`, … are per-domain **endpoint binders**, each imported from its own subpath (`@intlayer/api/dictionary`, `@intlayer/api/project`, …). Pass the authenticator to the one you need.
 
-Because each endpoint is imported separately, your bundle includes only the domains you actually use, importing `dictionaryEndpoint` never pulls in the project, AI, or any other domain client.
+Your bundle therefore includes only the domains you use: importing `dictionaryEndpoint` never pulls in the project, AI or any other client.
 
 ```typescript fileName="cms.ts" codeFormat="typescript"
 import { createIntlayerCMS } from "@intlayer/api";
@@ -447,7 +449,7 @@ await dictionaryEndpoint(cmsAuthenticator).updateDictionary({
 
 ### Extracting a single method
 
-Every endpoint method is already authenticated and standalone (it carries its own token handling), so you can extract one and pass it around, for example to inject it as a dependency:
+Every endpoint method is already authenticated and standalone, so you can extract one and pass it around, for example as an injected dependency:
 
 ```typescript fileName="push.ts" codeFormat="typescript"
 import { createIntlayerCMS } from "@intlayer/api";
@@ -464,21 +466,21 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## Live Content
 
-Live Content lets your app reflect Studio content changes at runtime, no rebuild or redeploy required. When enabled, updates are streamed to a Live Content server that refreshes the dictionaries your application reads.
+Live Content applies Studio content changes at runtime, with no rebuild or redeploy. Once enabled, a Live Content server refreshes the dictionaries your application reads.
 
-For the full setup guide (configuration, starting the Live Content server, the local development workflow, and constraints), see the [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+See the [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) for configuration, starting the server, the local development workflow and constraints.
 
 - [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md)
 
 ## Self-Hosting
 
-Intlayer can run entirely on your own infrastructure. A one-liner bootstraps the full stack (dashboard, API, database, object storage, and email) with Docker Compose:
+Intlayer can run entirely on your own infrastructure. This command prepares the Docker Compose stack (dashboard, API, database and object storage), with email sent through your Resend key or SMTP relay:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
-For the complete setup guide, environment variable reference, upgrade instructions, and backup/restore procedures, see the [Self-Hosting Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
+See the [Self-Hosting Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) for setup, environment variables, upgrades and backup/restore.
 
 - [Self-Hosting Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 
@@ -488,16 +490,16 @@ If you encounter any issues with Studio, check the following:
 
 - The application is running.
 
-- The [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#auth-configuration) configuration are correctly set in your Intlayer configuration file.
+- The [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#auth-configuration) configuration is set correctly in your Intlayer configuration file.
   - Required fields:
-    - The application URL should match the one you set in the configuration (`auth.applicationURL`).
-    - Studio URL
+    - `auth.applicationURL` matches the URL of your application.
+    - The Studio URL (`studio.url`), if you self-host Studio.
 
 - Ensure that the project configuration was pushed to Intlayer Studio.
 
 - The `@intlayer/editor` package is installed in your application and `editor.enabled` is `true`.
 
-- The visual editor use an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows Studio url as `frame-ancestors` ('https://studio.intlayer.org' by default). Check the editor console for any error.
+- The visual editor displays your website in an iframe. The Content Security Policy (CSP) of your website must allow the Studio URL in `frame-ancestors` (`https://studio.intlayer.org` by default). Check the editor console for errors.
 
 ## Frequently Asked Questions
 
@@ -505,7 +507,7 @@ If you encounter any issues with Studio, check the following:
 
 <Question title="What is the difference between Intlayer Studio and the visual editor?">
 
-The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) edits local dictionaries and writes the change back into your code base, so the app is rebuilt and the change goes through your normal review and deployment. Studio edits remote dictionaries: the change does not touch your code base and the running site picks it up without a deployment. Teams often use both, the editor for content owned by developers and Studio for content that marketing changes weekly.
+The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) edits local dictionaries and writes changes back to your codebase: the app is rebuilt and the change goes through your usual review and deployment. Studio edits remote dictionaries: your codebase is untouched and, with Live Content enabled, the running site picks the change up without a deployment. Teams often use both: the editor for developer-owned content, Studio for content that marketing changes weekly.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 
@@ -521,7 +523,7 @@ Much less than a namespace based setup, because a page never downloads a catalog
 </Question>
 <Question title="Can I migrate from `i18next`, `next-intl` or `react-i18next` without rewriting my components?">
 
-Yes, and there are two paths. You can migrate the content progressively with the [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_i18next_to_intlayer.md) or the [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md). Or you can keep your current API entirely: the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) expose the exact same API as `i18next`, `react-i18next`, `next-intl`, `next-i18next`, `react-intl`, `use-intl`, `vue-i18n` and `Lingui`, but served by Intlayer dictionaries, so imports change and component code does not.
+Yes, in two ways. Migrate the content progressively with the [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_i18next_to_intlayer.md) or the [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md). Or keep your current API: the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) expose the same API as `i18next`, `react-i18next`, `next-intl`, `next-i18next`, `react-intl`, `use-intl`, `vue-i18n` and `Lingui`, served by Intlayer dictionaries, so imports change and component code does not.
 
 - [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_i18next_to_intlayer.md)
 - [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md)
@@ -578,7 +580,7 @@ Yes. Studio can run on your own infrastructure, which is the usual answer when c
 </Question>
 <Question title="Do content editors need a developer to publish a change?">
 
-No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) applying the update at runtime instead of waiting for a build.
+No, that is the point of remote dictionaries: an editor changes the text in Studio and, with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) enabled, the running site reflects it without waiting for a build.
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 

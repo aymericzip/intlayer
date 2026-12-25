@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Feature Flags: typisierte Flags, die Sie in Studio umschalten, ohne Rebuild"
 description: "Deklarieren Sie boolesche und typisierte String-Feature-Flags in intlayer.config.ts, lesen Sie sie mit useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit oder Vanilla JS und schalten Sie sie ohne Rebuild in Intlayer Studio um."
@@ -32,7 +32,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Mit Feature Flags schalten Sie ein Feature ein oder aus oder wählen eine Variante, ohne Ihren Code zu ändern. Sie deklarieren jedes Flag in `intlayer.config.ts`, lesen es mit `useFlag` und schalten es in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) um. Laufende Apps erhalten den neuen Wert innerhalb weniger Sekunden über [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
+Schalten Sie ein Feature ein oder aus oder wählen Sie eine Variante, ohne Ihren Code zu ändern: Deklarieren Sie das Flag in `intlayer.config.ts`, lesen Sie es mit `useFlag` und schalten Sie es in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) um. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) sendet den neuen Wert innerhalb weniger Sekunden an laufende Apps.
 
 > Feature Flags sind eine Vorschau: Ihre API kann sich noch ändern.
 
@@ -336,7 +336,7 @@ Schalten Sie ein Flag in Studio um: Die Seite aktualisiert sich ohne Neuladen.
 
 ## Flags deklarieren
 
-Jeder Key von `flags` ist ein Flag. Keys bestehen aus Buchstaben, Ziffern, `.`, `_` und `-`, bis zu 100 Zeichen.
+Jeder Key von `flags` ist ein Flag. Ein Key beginnt mit einem Buchstaben oder einer Ziffer, danach folgen Buchstaben, Ziffern, `.`, `_` und `-`, bis zu 100 Zeichen.
 
 | Feld          | Typ                     | Beschreibung                                                                                            |
 | ------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -345,7 +345,7 @@ Jeder Key von `flags` ist ein Flag. Keys bestehen aus Buchstaben, Ziffern, `.`, 
 | `default`     | `boolean \| string`     | Wert, der gilt, bis jemand ihn ändert. Standardmäßig `false` oder der erste Eintrag von `values`.       |
 | `description` | `string`                | Wird in Studio angezeigt.                                                                               |
 
-Ein String-Flag akzeptiert nur seine deklarierten Werte: Freitext wird nicht unterstützt, sodass jeder Wert, den Ihr Code behandelt, im Voraus bekannt ist.
+Ein String-Flag akzeptiert nur seine deklarierten Werte (kein Freitext), sodass Ihr Code jeden Wert im Voraus kennt.
 
 ## Flags lesen
 
@@ -494,7 +494,7 @@ const { label } = useIntlayer("cta"); // die Variante des Arms des Besuchers
 
 Der Server kennt den Besucher noch nicht: Er rendert den Wert, den ein Besucher ohne ID erhält, und der Browser hydriert mit derselben Ausgabe. Der Wert des Besuchers greift direkt nach der Hydration. Eine Single-Page-App zeigt ihn ab dem ersten Rendern.
 
-Um den Wert des Besuchers auf dem Server zu rendern, teilen Sie Intlayer mit, wer der Besucher des Requests ist:
+Um mit `getFlag` den Wert des Besuchers auf dem Server zu erhalten, teilen Sie Intlayer mit, wer den Request gesendet hat. `useFlag` rendert bis zur Hydration weiterhin den Wert ohne ID.
 
 ```ts
 import { setFlagContextResolver } from "@intlayer/core/flags";
@@ -552,6 +552,8 @@ Die Seite **Feature flags** von Studio listet die Flags der ausgewählten Umgebu
 
 Projekt-Admins und Mitglieder können Flags umschalten. Reviewer können sie nur ansehen.
 
+<StudioView page="flags" />
+
 ## FAQ
 
 <FAQ>
@@ -578,7 +580,7 @@ Kaum. Die Werte sind ein kleines Objekt in einem generierten Modul. Die Live-Ver
 </Question>
 <Question title="Was passiert beim Server-Side-Rendering?">
 
-Komponenten rendern ohne Hydration-Mismatch. Mit Next.js rendert der Server die Live-Werte und sendet sie mit dem HTML. Bei anderen Frameworks rendern Komponenten auf dem Server und während der Hydration die Werte des Builds und zeigen dann die Live-Werte. `getFlag` außerhalb von Komponenten liefert immer den Live-Wert.
+Komponenten rendern ohne Hydration-Mismatch. Mit Next.js, TanStack Start und React Router rendert der Server die Live-Werte und sendet sie mit dem HTML. Bei anderen Frameworks rendern Komponenten auf dem Server und während der Hydration die Werte des Builds und zeigen dann die Live-Werte. `getFlag` außerhalb von Komponenten liefert immer den Live-Wert.
 
 </Question>
 

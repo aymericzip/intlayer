@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer'ı Docker ile kendiniz barındırın"
 description: "Intlayer'ı kendi altyapınızda çalıştırın: masaüstü uygulaması, hepsi bir arada Docker konteyneri veya Docker Compose, bulut hesabı gerekmez."
@@ -47,7 +47,9 @@ Her üç imaj da aynı [`docker/selfhost/Dockerfile`](https://github.com/aymeric
 
 ## Kurulum
 
-Yükleyici istediğiniz kurulumu sorar, önkoşulları kontrol eder (Docker kurulumunu önerir), önceden oluşturulmuş gizli anahtarlarla ortam dosyasını yazar ve imajları çeker. Kendi kendine hiçbir şey başlatmaz: Docker modları önce bir e-posta göndericisinin ayarlanmasını gerektirir, bu nedenle çalıştırılacak komutu yazdırarak tamamlanır. Tekrar çalıştırmak güvenlidir: mevcut bir ortam dosyasının üzerine asla yazılmaz, bu da onu bir güncelleme yolu haline getirir.
+Yükleyici istediğiniz kurulumu sorar, önkoşulları kontrol eder (Docker kurulumunu önerir), önceden oluşturulmuş gizli anahtarlarla ortam dosyasını yazar ve imajları çeker.
+
+Kendi kendine hiçbir şey başlatmaz: Docker modları önce bir e-posta göndericisinin ayarlanmasını gerektirir, bu nedenle çalıştırılacak komutu yazdırarak tamamlanır. Tekrar çalıştırmak güvenlidir: mevcut bir ortam dosyasının üzerine asla yazılmaz, bu da onu bir güncelleme yolu haline getirir.
 
 <Tabs group="mode">
 <Tab label="Masaüstü Uygulaması" value="desktop">
@@ -109,16 +111,18 @@ Her şey [s6-overlay](https://github.com/just-containers/s6-overlay) tarafından
       (1-node RS)              minio:9001
 ```
 
-| Hizmet      | Ana Bilgisayar Port(lar)ı | Amaç                                                               |
-| ----------- | ------------------------- | ------------------------------------------------------------------ |
-| **app**     | `3000`                    | Kontrol paneli (Studio kullanıcı arayüzü)                          |
-| **backend** | `3100`                    | REST API (`/health` uç noktası)                                    |
-| **mongo**   | dahili                    | MongoDB 8, tek düğümlü replika seti `rs0`                          |
-| **redis**   | dahili                    | İş kuyrukları (BullMQ) ve önbellekleme                             |
-| **minio**   | `9001` (konsol)           | Avatarlar ve ekran görüntüleri için S3 uyumlu nesne depolama       |
-| **mailpit** | `8025`                    | Denemeler için mail catcher, yalnızca `MAIL_CATCHER=true` ile açık |
+| Hizmet      | Ana Bilgisayar Port(lar)ı | Amaç                                                                           |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------ |
+| **app**     | `3000`                    | Kontrol paneli (Studio kullanıcı arayüzü)                                      |
+| **backend** | `3100`                    | REST API (`/health` uç noktası), yüklenen dosyaları da `/s3/…` üzerinden sunar |
+| **mongo**   | dahili                    | MongoDB 8, tek düğümlü replika seti `rs0`                                      |
+| **redis**   | dahili                    | İş kuyrukları (BullMQ) ve önbellekleme                                         |
+| **minio**   | `9001` (konsol)           | Avatarlar, ekran görüntüleri ve asset'ler için S3 uyumlu nesne depolama        |
+| **mailpit** | `8025`                    | Denemeler için mail catcher, yalnızca `MAIL_CATCHER=true` ile açık             |
 
-Önyükleme sırası s6 bağımlılıkları tarafından yönetilir (`mongod` → replika seti başlatma, `minio` → demet oluşturma, ardından `backend`, ardından `app`) ve hizmetler sonlandığında yeniden başlatılır, böylece ilk önyükleme kendi kendini toparlar. Tarayıcı MinIO'ya hiçbir zaman doğrudan erişmez: avatarlar, ekran görüntüleri ve asset'ler API üzerinden yüklenir (`BACKEND_URL/s3/…`).
+Önyükleme sırası s6 bağımlılıkları tarafından yönetilir (`mongod` → replika seti başlatma, `minio` → demet oluşturma, ardından `backend`, ardından `app`) ve hizmetler sonlandığında yeniden başlatılır, böylece ilk önyükleme kendi kendini toparlar.
+
+Tarayıcı MinIO'ya hiçbir zaman doğrudan erişmez: avatarlar, ekran görüntüleri ve asset'ler API üzerinden yüklenir (`BACKEND_URL/s3/…`).
 
 ### Önkoşullar
 
@@ -220,7 +224,9 @@ docker start intlayer
 docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /backup/intlayer-data.tar.gz -C /
 ```
 
-Güncellemek için yükleyiciyi tekrar çalıştırın (en son imajı çeker ve `intlayer.env` dosyasını korur), ardından `docker rm -f intlayer` komutunu çalıştırın ve başlatma komutunu yeniden çalıştırın. Birlikte gelen yerine yönetilen bir MongoDB kullanmak için `intlayer.env` dosyasında `MONGODB_URI` değişkenini ayarlayın.
+Güncellemek için yükleyiciyi tekrar çalıştırın (en son imajı çeker ve `intlayer.env` dosyasını korur), ardından `docker rm -f intlayer` komutunu çalıştırın ve başlatma komutunu yeniden çalıştırın.
+
+Birlikte gelen yerine yönetilen bir MongoDB kullanmak için `intlayer.env` dosyasında `MONGODB_URI` değişkenini ayarlayın.
 
 </Tab>
 <Tab label="Docker Compose" value="compose">
@@ -229,7 +235,7 @@ Güncellemek için yükleyiciyi tekrar çalıştırın (en son imajı çeker ve 
 
 ```
                 ┌───────────────────┐
- browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://backend:3100
+ browser ──────▶ │  app        :3000 │ ── SSR ──▶ http://localhost:3100
  (localhost)    └───────────────────┘
                 ┌───────────────────┐
  browser ──────▶ │  backend    :3100 │
@@ -246,10 +252,12 @@ Güncellemek için yükleyiciyi tekrar çalıştırın (en son imajı çeker ve 
 | `backend`    | `intlayer/cms-backend`  | Chromium ile `:3100` portundaki API; Mongo, Redis ve MinIO demetini bekler |
 | `mongo`      | `mongo:8`               | Kendi durum kontrolü ile başlatılan tek düğümlü replika seti `rs0`         |
 | `redis`      | `redis:8-alpine`        | Kuyruklar ve önbellekleme, yalnızca eklemeli (append-only) kalıcılık       |
-| `minio`      | `quay.io/minio/minio`   | `:9000` portunda S3 depolama, `:9001` portunda konsol                      |
+| `minio`      | `quay.io/minio/minio`   | Dahili S3 depolama (dosyaları backend sunar); `:9001` portunda konsol      |
 | `minio-init` | `quay.io/minio/mc`      | Tek seferlik: özel demeti oluşturur                                        |
 
-Veriler `intlayer_mongo-data`, `intlayer_redis-data` ve `intlayer_minio-data` birimlerinde depolanır. Hizmet bağlantıları (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, sunucu tarafı işleme için dahili arka uç URL'si) compose dosyasında tanımlıdır ve yalnızca gizli anahtarları ve isteğe bağlı entegrasyonları barındıran `.env` dosyasına göre önceliklidir.
+Veriler `intlayer_mongo-data`, `intlayer_redis-data` ve `intlayer_minio-data` birimlerinde depolanır.
+
+Servisler arası bağlantılar (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`) compose dosyasında sabittir ve `.env` dosyasından önceliklidir. `.env` gizli anahtarları, herkese açık URL'leri ve isteğe bağlı entegrasyonları içerir.
 
 ### Önkoşullar
 
@@ -321,7 +329,7 @@ cd intlayer && docker compose up -d
 
 ### Yönetilen Veri Depoları
 
-Değiştirdiğiniz hizmeti compose dosyasından (ve `backend` altındaki `depends_on` girişinden) silin ve ilgili değişkeni geçersiz kılın:
+Değiştirdiğiniz hizmeti compose dosyasından (ve `backend` altındaki `depends_on` girişinden) silin ve ilgili değişkeni geçersiz kılın. MinIO'yu değiştirmek için `backend` servisinin bağımlı olduğu giriş olan `minio-init` servisini de silin:
 
 ```yaml fileName="docker-compose.yml"
 services:
@@ -336,7 +344,9 @@ services:
 
 ### Ölçekleme
 
-`app` ve `backend` durumsuzdur (stateless). Bir yük dengeleyicinin arkasında, sabit ana bilgisayar port eşlemelerini kaldırdığınız ve proxy'nin hizmet adına göre yönlendirme yaptığı varsayımıyla `docker compose up -d --scale backend=3` komutu çalışır. Arka plan işleri Redis (BullMQ) aracılığıyla koordine edilir, bu nedenle birden çok arka uç kopyası kuyrukları güvenle paylaşır.
+`app` ve `backend` durumsuzdur (stateless).
+
+Bir yük dengeleyicinin arkasında, sabit ana bilgisayar port eşlemelerini kaldırdığınız ve proxy'nin hizmet adına göre yönlendirme yaptığı varsayımıyla `docker compose up -d --scale backend=3` komutu çalışır. Arka plan işleri Redis (BullMQ) aracılığıyla koordine edilir, bu nedenle birden çok arka uç kopyası kuyrukları güvenle paylaşır.
 
 ### Kaynaktan Derleme
 
@@ -347,7 +357,9 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Klon olmadan, `.env` içinde `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` ayarlayarak derleme bağlamını doğrudan depoya yönlendirin. Kontrol panelinin `VITE_*` derleme argümanları aynı dosyadaki `DOMAIN`, `STUDIO_URL` ve `BACKEND_URL` değerlerini izler; [özel alan adı](#ozel-alan-adı) bu şekilde uygulanır.
+Klon olmadan, `.env` içinde `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` ayarlayarak derleme bağlamını doğrudan depoya yönlendirin.
+
+Kontrol panelinin `VITE_*` derleme argümanları aynı dosyadaki `DOMAIN`, `STUDIO_URL` ve `BACKEND_URL` değerlerini izler; [özel alan adı](#ozel-alan-adı) bu şekilde uygulanır.
 
 ### Yedekleme ve Güncelleme
 
@@ -366,7 +378,9 @@ docker compose pull && docker compose up -d
 
 ### Yükleyici Ayarları
 
-`--mode` (veya `INTLAYER_MODE`) belirtilmezse, yükleyici bir menü sunar: `desktop`, `docker` (hepsi-bir-arada) veya `compose`. Ayrıca birkaç ortam değişkenini de okur; bunlar kabuğa yönlendirildiği için `curl` yerine doğrudan kabuğa aktarılmalıdır:
+`--mode` (veya `INTLAYER_MODE`) belirtilmezse, yükleyici bir menü sunar: `desktop`, `docker` (hepsi-bir-arada) veya `compose`.
+
+Ayrıca birkaç ortam değişkenini de okur; bunlar kabuğa yönlendirildiği için `curl` yerine doğrudan kabuğa aktarılmalıdır:
 
 ```sh
 curl -fsSL https://intlayer.org/install.sh | INTLAYER_COMPOSE_DIR=./cms sh -s -- --mode compose
@@ -420,7 +434,9 @@ Her iki Docker modu da [`docker/selfhost/.env.template`](https://github.com/ayme
 
 ### Dağıtım Tarafından Sabitlenmiş
 
-Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve yalnızca standart dışı bir topoloji için geçersiz kılınmaları gerekir. `DOMAIN`, `STUDIO_URL` ve `BACKEND_URL` istisnadır: env dosyasında ayarlandıklarında her iki modda da önceliklidirler (bkz. [Özel alan adı](#ozel-alan-adı)).
+Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve yalnızca standart dışı bir topoloji için geçersiz kılınmaları gerekir.
+
+`DOMAIN`, `STUDIO_URL` ve `BACKEND_URL` istisnadır: env dosyasında ayarlandıklarında her iki modda da önceliklidirler (bkz. [Özel alan adı](#ozel-alan-adı)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -435,11 +451,15 @@ Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve ya
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Compose `app` hizmeti, `backend` hizmetinin ağını paylaşır (`network_mode: service:backend`): sunucu tarafı işleme, tarayıcı gibi API'ye `localhost:3100` üzerinden erişir. Bu nedenle dashboard portunu `backend` yayınlar ve `backend` her yeniden oluşturulduğunda `app` de yeniden oluşturulmalıdır (`docker compose up -d --force-recreate app`).
+Compose `app` hizmeti, `backend` hizmetinin ağını paylaşır (`network_mode: service:backend`): sunucu tarafı işleme, tarayıcı gibi API'ye `localhost:3100` üzerinden erişir.
+
+Bu nedenle dashboard portunu `backend` yayınlar ve `backend` her yeniden oluşturulduğunda `app` de yeniden oluşturulmalıdır (`docker compose up -d --force-recreate app`).
 
 ### Özel alan adı
 
-Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde bunlar **derleme sırasında gömülüdür**: yayınlanan `intlayer/cms-frontend` ve `intlayer/cms-all` imajları yalnızca `http://localhost:3000` üzerinde çalışır. Bu nedenle Intlayer'ı kendi alan adınızda sunmak iki şey gerektirir; alan adı sorusunu yanıtladığınızda yükleyici her ikisini de hazırlar:
+Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde bunlar **derleme sırasında gömülüdür**: yayınlanan `intlayer/cms-frontend` ve `intlayer/cms-all` imajları yalnızca `http://localhost:3000` üzerinde çalışır.
+
+Bu nedenle Intlayer'ı kendi alan adınızda sunmak iki şey gerektirir; alan adı sorusunu yanıtladığınızda yükleyici her ikisini de hazırlar:
 
 1. **env dosyasında üç değişken**; arka uç tarafından okunur (çerezler, e-posta bağlantıları, OAuth geri çağrıları, varlık URL'leri) ve `docker-compose.build.yml` tarafından derleme argümanları olarak kullanılır:
 
@@ -541,6 +561,8 @@ MP_UI_AUTH=admin:change-me
 ## Intlayer Projenizi Bağlama
 
 Yığın çalıştırıldıktan sonra, projenizi `intlayer.org` yerine kendi barındırdığınız arka uca ve kontrol paneline işaret edecek şekilde yapılandırın.
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 ### Proje Yapılandırması
 

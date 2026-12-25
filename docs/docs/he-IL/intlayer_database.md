@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database עם טבלאות רב־לשוניות בתרגום בינה מלאכותית"
 description: "שמרו מוצרים, מאמרים ותוכן משתמשים בטבלאות עם טיפוסים מוגדרים ב־Zod. ‏Auto Fill מתרגם שדות רב־לשוניים וכל משתמש יכול לערוך את הרשומות שלו מהדפדפן או מאפליקציית React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database שומר את נתוני האפליקציה שלכם, כמו מוצרים, מאמרים ודפי מסעדות, בטבלאות עם טיפוסים מוגדרים. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) מתרגם את השדות הרב־לשוניים. הגדירו את הטבלאות בעזרת Zod בקובץ `intlayer.config.ts`, קראו וכתבו נתונים באמצעות הלקוח `@intlayer/db` וערכו אותם ב־[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
-> Intlayer Database זמין בגרסת תצוגה מקדימה. החבילה `@intlayer/db` עדיין לא פורסמה ב־npm וה־API שלה עשוי להשתנות.
+> ‏Intlayer Database נמצא בגרסת תצוגה מקדימה: `@intlayer/db` פורסם רק כגרסת canary ‏10.0.0 וה-API שלו עדיין עשוי להשתנות.
 
 ## תוכן עניינים
 
 <TOC />
+
+<StudioView page="database" />
 
 ## למה להשתמש ב־Intlayer Database?
 
@@ -190,7 +192,7 @@ export const db = createDB();
 - שם הטבלה הוא המפתח שלה ב־`schemas`. הוא מתחיל באות ואחריה עד 63 אותיות, ספרות או תווי `_`.
 - שורש הסכמה של טבלה הוא `z.object`. שמות שדות אינם יכולים להתחיל ב־`_` או להכיל `.` או `$`.
 - הטיפוסים הנתמכים הם `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` מקונן, `optional`, `nullable`, `default` וכן `id()` ו־`translatable()`.
-- רק הלקוח בודק את `refine` ואת `transform`. השרת אינו בודק אותם.
+- ה-backend לא בודק את `refine` ואת `transform`. רק לקוח שרת שנוצר עם `createDB({ schemas })` עושה זאת.
 - הוסיפו `.describe('…')` לסכמה או לשדה כדי לספק הקשר למודל הבינה המלאכותית שמתרגם אותם.
 
 אפשרויות הטבלה ב־`database.tables`
@@ -292,11 +294,12 @@ await db.batch([
 
 ל־`createDB()` אותו API בכל סביבה. הפעולות המותרות תלויות בסביבת ההרצה.
 
-|                             | שרת (Node, Bun, edge ורכיבי שרת) | דפדפן ו־React Native                                |
-| --------------------------- | -------------------------------- | --------------------------------------------------- |
-| קריאה                       | כל הטבלאות                       | טבלאות עם `publicRead` וגם הרשומות של המשתמש המחובר |
-| כתיבה                       | כל הטבלאות                       | הרשומות של המשתמש המחובר בטבלאות עם `owner`         |
-| גרסאות, `query`, `mutation` | כן                               | לא, מתקבלת שגיאת `SERVER_ONLY`                      |
+|                      | שרת (Node, Bun, edge ורכיבי שרת) | דפדפן ו־React Native                                |
+| -------------------- | -------------------------------- | --------------------------------------------------- |
+| קריאה                | כל הטבלאות                       | טבלאות עם `publicRead` וגם הרשומות של המשתמש המחובר |
+| כתיבה                | כל הטבלאות                       | הרשומות של המשתמש המחובר בטבלאות עם `owner`         |
+| מתודות וריאנטים      | כן                               | לא, מתקבלת שגיאת `SERVER_ONLY`                      |
+| `functions.<name>()` | מריץ את ה-handler                | קורא ל-endpoint שלכם                                |
 
 כתיבות אחרות מהדפדפן נכשלות עם `SERVER_ONLY` עוד לפני שליחת בקשה. ברינדור בצד השרת קראו טבלאות פרטיות מתוך loader, רכיב שרת או נתיב API והעבירו את הנתונים בתור props.
 
@@ -305,7 +308,7 @@ await db.batch([
 | אפשרות                     | השפעה                                                                                              |
 | -------------------------- | -------------------------------------------------------------------------------------------------- |
 | `variant`                  | גרסת ברירת המחדל לכל קריאה (ראו [גרסאות של רשומות](#גרסאות-של-רשומות))                             |
-| `schemas`                  | סכמות Zod שלכם. הכתיבות נבדקות תחילה מקומית, כולל `refine` ו־`transform`                           |
+| `schemas`                  | סכמות zod שלכם: כתיבות בשרת מאומתות קודם מקומית, כולל `refine` ו-`transform`                       |
 | `auth`                     | המשתמש המחובר שמתקבל מ־`createEndUserAuth()` (ראו [רשומות בבעלות משתמשים](#רשומות-בבעלות-משתמשים)) |
 | `backendURL`               | כתובת השרת, כברירת מחדל `studio.backendURL`                                                        |
 | `clientId`, `clientSecret` | מפתח הגישה, כברירת מחדל `auth.clientId` ו־`INTLAYER_CLIENT_SECRET`                                 |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - כל פעולה על רשומה של משתמש אחר מחזירה `RECORD_NOT_FOUND`.
 - כתיבה לשדה שאינו ב־`writableFields` נכשלת עם `PERMISSION_DENIED`.
 - בקריאה ציבורית `where` ו־`orderBy` יכולים להשתמש רק בשדות ציבוריים.
-- אם ספק האימות אינו זמין, טוקנים שכבר הונפקו ממשיכים לפעול עד שתוקפם פג.
+- אם ספק האימות אינו זמין, אסימונים שכבר הונפקו ממשיכים לעבוד עד שיפוגו, לכל היותר 24 שעות.
 
 ## שדות רב־לשוניים ו־Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - גרסה שומרת רק את השדות שהיא מחליפה. יתר השדות מגיעים מרשומת הבסיס.
 - אם הגרסה המבוקשת אינה קיימת, מוחזרת רשומת הבסיס.
-- `variant` מקבל גם אובייקט (`{ tenant: 'school1' }`) או רשימת העדפות לפי סדר (`['black_friday', 'short_title']`).
+- `variant` מקבל גם אובייקט (`{ tenant: 'school1' }`) או רשימת העדפות לפי סדר (`['black_friday', 'short_title']`). כדי לכתוב וריאנטים מסוג אובייקט, הגדירו `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` מגדיר גרסת ברירת מחדל לכל קריאה.
 
 לסיום הבדיקה שמרו את הגרסה המנצחת באמצעות `promoteVariant(postId, 'short_title')` או הסירו אותה באמצעות `deleteVariant`.
 
 ## הפונקציות query ו־mutation
 
-`query` ו־`mutation` עוטפות לוגיקה בצד השרת עם ארגומנטים שנבדקים באמצעות Zod.
+`query` ו־`mutation` עוטפות לוגיקה בצד השרת עם ארגומנטים שנבדקים באמצעות Zod. הגדירו אותן במודול אחד וציינו אותו בתצורה:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- ה־handler מקבל `{ db, locale, request }`. העבירו `request` באפשרויות הקריאה כדי לבדוק את הסשן שלכם.
-- ה־handler של `query` מקבל לקוח ללא אפשרות כתיבה.
-- השתמשו ב־`db.batch` לכתיבות אטומיות.
-- ייבאו את הקבצים האלה רק מקוד שרת. בדפדפן הגדרה של `query` או `mutation` נכשלת עם `SERVER_ONLY` ברגע שהקובץ נטען, כדי שה־handler לא יגיע ללקוח בלי שתבחינו בכך.
+קוראים להן באותה דרך בכל מקום: רכיבי שרת, נתיבי API, רכיבי לקוח ו-React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- בשרת ה-handler רץ בתוך התהליך. בדפדפן וב-React Native הקריאה היא `POST` לאפליקציה שלכם: ה-handlers, סכמות ה-zod והייבואים שלהם לעולם לא מגיעים ל-bundle של הלקוח.
+- `intlayer build` יוצר את הטיפוסים של `functions` מתוך המודול שלכם.
+- ה-handler מקבל `{ db, locale, request }`. בשרת, העבירו את `request` באפשרויות הקריאה כדי לבדוק את ה-session שלכם.
+- ה־handler של `query` מקבל לקוח ללא אפשרות כתיבה. השתמשו ב־`db.batch` לכתיבות אטומיות.
+
+שרתו את הקריאות מהדפדפן מ-endpoint אחד:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- כל אחד יכול לקרוא לפונקציות האלה: בדקו את ה-session בתוך ה-handler.
+- ב-React Native אין origin של דף. הגדירו את ה-endpoint פעם אחת: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- בשרת, קריאה מחזירה את הערך של ה-handler כפי שהוא. מהדפדפן הוא עובר דרך JSON: ‏`Date` מגיע כמחרוזת.
+- ייבוא של `src/db/functions.ts` עצמו מקוד לקוח נכשל עם `SERVER_ONLY`, כך ש-handler לא יגיע ללקוח בלי שתשימו לב.
 
 ## שינויי סכמה ומיגרציות
 

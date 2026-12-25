@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "الترحيل من svelte-i18n إلى Intlayer"
 description: "رحّل تطبيق Svelte أو SvelteKit من svelte-i18n إلى Intlayer خطوة بخطوة. تستمر مخازن $_ و$date و$number في العمل مع compat adapter ‏@intlayer/svelte-i18n."
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="حجم الـ bundle">
 
-يسجّل svelte-i18n ملفات الـ locale كاملة عند بدء التشغيل. لا يرسل Intlayer إلا القواميس التي تستخدمها كل صفحة، مما **يقلل حجم الـ bundles والصفحات بنسبة تصل إلى 50%**.
+لا يرسل Intlayer إلا القواميس التي تستخدمها كل صفحة، لا ملفات الـ locale كاملة. تزن مكتبة `svelte-intlayer` الأصلية **3.8 KiB** بصيغة gzip، مقابل 16.6 KiB لـ `svelte-i18n`. في التطبيق نفسه المكوّن من 10 صفحات و10 لغات، تنزّل الصفحة **42.7 KB** من JavaScript بدلًا من 55.9 KB مع التحميل الديناميكي المقسّم، و62.2 KB بدلًا من 106.3 KB مع التحميل الثابت ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md)). تقيس هذه الأرقام `svelte-intlayer` الأصلية، لا compat adapter.
+
+![حجم المكتبة المقاس على Svelte بصيغة gzip: ‏3.8 KiB لـ svelte-intlayer، و16.6 KiB لـ svelte-i18n، و1.8 KiB لـ paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="سهولة الصيانة">
 
-المفاتيح **مُنمَّطة** وفق قواميسك: تفشل المفاتيح غير الصالحة أثناء البناء. يمكن وضع المحتوى بجوار المكوّنات التي تستخدمه.
+القواميس **مُنمَّطة**: مع `useIntlayer`، يُعد المفتاح أو الحقل الخاطئ خطأ TypeScript. تبقى معرّفات `$_` سلاسل نصية عادية. يمكن وضع المحتوى بجوار المكوّنات التي تستخدمه.
 
 </Accordion>
 <Accordion header="وكيل الذكاء الاصطناعي">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
-إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة، ثم تابع مع الخطوة 5.
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة، ثم تابع مع الخطوة 5. في قاعدة المحتوى، اضبط `format: "icu"`: يكتب `init` حاليًا `i18next`، فيُطبع `{name}` كنص عادي.
 
 </Step>
 <Step number={2} title="تثبيت حزم Intlayer">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> أبقِ `svelte-i18n` مثبّتًا: فهو يوفر أنواع TypeScript.
+> أبقِ `svelte-i18n` مثبّتًا (يكفي ضمن `devDependencies`): تستمد استيرادات `svelte-i18n` غير المعدّلة أنواع TypeScript منه.
 
 </Step>
 <Step number={3} title="إعداد Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> يُحلّ `$_('home.title')` إلى الحقل `title` من القاموس `home`. إذا كنت تستخدم ملفًا واحدًا لكل locale ‏(`src/locales/en.json`) مع namespaces متداخلة، فاستخدم بدلًا من ذلك `source: ({ locale }) => \`./src/locales/${locale}.json\``: يصبح كل مفتاح من المستوى الأعلى قاموسًا.
+> يُحلّ `$_('home.title')` إلى الحقل `title` من القاموس `home`. إذا كنت تستخدم ملفًا واحدًا لكل locale ‏(`src/locales/en.json`) مع namespaces متداخلة، فاستخدم بدلًا من ذلك `content: ({ locale }) => \`./src/locales/${locale}.json\``: يصبح كل مفتاح من المستوى الأعلى قاموسًا.
 
 </Step>
 <Step number={4} title="إضافة إضافة Vite">

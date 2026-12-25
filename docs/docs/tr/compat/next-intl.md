@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: next-intl için uyumluluk adaptörü"
 description: "next-intl kodunuzu koruyun ve Intlayer ile sunun: @intlayer/next-intl paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## Arka Planda Neler Olur
 
-Bundler wrapper çevirileri değiştirir, ancak **`next-intl/navigation` özelliklerini olduğu gibi bırakır** (örneğin `Link`, `redirect`, `usePathname`).
+Bundler wrapper `next-intl`, `/server`, `/routing`, `/navigation` ve `/middleware` importlarını `@intlayer/next-intl` paketine yönlendirir; böylece `Link`, `redirect` ve `usePathname` de adaptörden gelir.
 
 Arka Planda:
 

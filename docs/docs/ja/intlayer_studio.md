@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | 翻訳、データベース、分析"
 description: "Intlayer Studio で翻訳とデータベースを管理し、プロジェクトの分析データを確認できます。"
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## Studio の歩き方
+
+| ガイド                                                                                               | 内容                                          |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| [ナビゲーション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md) | 作業ごとに開く URL                            |
+| [アクセスキー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)  | client ID と client secret の作成、更新、削除 |
+| [メンバーとロール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | チームの招待、ロールの選択、アクセス制限      |
+| [プロジェクト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)     | 設定、環境、Git リポジトリ、AI 設定、削除     |
+| [コンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)        | 辞書、翻訳、ビジュアルエディター、タグ、画像  |
+| [組織](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)         | プラン、請求書、AI クレジット、SSO、削除      |
+| [アカウント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)        | パスワード、2FA、パスキー、アカウント削除     |
+
+<StudioView page="overview" />
+
 ## 遠隔辞書の理解
 
 Intlayerは「ローカル辞書」と「遠隔辞書」を区別しています。
@@ -61,7 +75,7 @@ Intlayerは「ローカル辞書」と「遠隔辞書」を区別しています
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 
-これに対して、Intlayer Studioは、遠隔辞書のコンテンツをビジュアルエディターで管理できるツールです。変更が行われても、コンテンツはコードベースに影響を与えません。そして、ウェブサイトは自動的に変更されたコンテンツを表示します。
+これに対して Intlayer Studio は、リモート辞書をビジュアルエディターで管理します。変更はコードベースに**影響せず**、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md) を有効にするとウェブサイトに自動で反映されます。
 
 ## 統合
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * Intlayer Studioをセルフホスティングしている場合、StudioのURLを設定できます。
      *
      * Intlayer StudioのURL。
-     * デフォルトでは https://intlayer.org に設定されています。
+     * デフォルトでは https://studio.intlayer.org に設定されています。
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * Intlayer Studioをセルフホスティングしている場合、バックエンドのURLを設定できます。
      *
-     * Intlayer StudioのURL。
+     * バックエンドの URL。
      * デフォルトでは https://back.intlayer.org に設定されています。
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > クライアントIDとクライアントシークレットをお持ちでない場合は、[Intlayer Studio - プロジェクト](https://studio.intlayer.org/projects)で新しいクライアントを作成して取得できます。
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > 利用可能なすべてのパラメータについては、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
@@ -291,6 +307,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### 辞書の編集
 
 その後、[Intlayer Studio](https://studio.intlayer.org/dictionary) で辞書を確認および管理できるようになります。
+
+<StudioView page="dictionary" />
 
 ## `@intlayer/api` SDK を使用したプログラムによるアクセス
 
@@ -456,10 +474,10 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## セルフホスティング
 
-Intlayer は、独自のインフラストラクチャ上で完全に実行できます。Docker Compose を使用して、フルスタック（ダッシュボード、API、データベース、オブジェクトストレージ、メール）を1行でブートストラップできます。
+Intlayer は独自のインフラストラクチャ上で完全に実行できます。次のコマンドは Docker Compose スタック（ダッシュボード、API、データベース、オブジェクトストレージ）を準備します。メールは自分の Resend キーまたは SMTP リレー経由で送信します。
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 完全なセットアップガイド、環境変数リファレンス、アップグレード手順、バックアップ/復元手順については、[セルフホスティングガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)を参照してください。
@@ -472,10 +490,10 @@ Studioで問題が発生した場合は、以下を確認してください：
 
 - アプリケーションが稼働していること。
 
-- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#auth-configuration)の設定がIntlayerの設定ファイルで正しく行われていること。
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#auth-configuration) の設定が Intlayer の設定ファイルで正しく行われていること。
   - 必須フィールド：
-    - アプリケーションのURLは、設定の `auth.applicationURL` と一致している必要があります。
-    - StudioのURL
+    - `auth.applicationURL` がアプリケーションの URL と一致していること。
+    - Studio をセルフホストする場合は、Studio の URL（`studio.url`）。
 
 - プロジェクトの設定がIntlayer Studioにプッシュされていることを確認してください。
 
@@ -489,7 +507,7 @@ Studioで問題が発生した場合は、以下を確認してください：
 
 <Question title="Intlayer Studio とビジュアルエディターの違いは何ですか？">
 
-[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md) はローカル辞書を編集し、その変更をコードベースに書き戻します。これにより、アプリが再ビルドされ、通常のレビューとデプロイのプロセスを経て変更が適用されます。Studio はリモート辞書を編集します。変更はコードベースに触れず、実行中のサイトはデプロイなしで変更を反映します。チームはしばしば両方を使用します。開発者が所有するコンテンツにはエディターを、マーケティングが毎週変更するコンテンツには Studio を使用します。
+[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md) はローカル辞書を編集し、変更をコードベースに書き込みます。アプリは再ビルドされ、変更は通常のレビューとデプロイを経ます。Studio はリモート辞書を編集します。コードベースには触れず、Live Content を有効にしていれば、稼働中のサイトはデプロイなしで変更を反映します。多くのチームは両方を使います。開発者が所有するコンテンツにはエディター、マーケティングが毎週変更するコンテンツには Studio です。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ Studioで問題が発生した場合は、以下を確認してください：
 </Question>
 <Question title="コンテンツ編集者は変更を公開するために開発者を必要としますか？">
 
-いいえ。それがリモート辞書の利点です。編集者が Studio でテキストを変更すると、サイトにそれが反映され、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md) によってビルドを待つことなく実行時に更新が適用されます。
+いいえ、それがリモート辞書の目的です。編集者が Studio でテキストを変更すると、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md) が有効であれば、稼働中のサイトはビルドを待たずに反映します。
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)
 

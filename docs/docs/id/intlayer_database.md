@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Database: Tabel multibahasa dengan terjemahan AI"
 description: "Simpan produk, artikel, dan konten pengguna dalam tabel bertipe yang dideklarasikan dengan Zod. Auto Fill menerjemahkan kolom multibahasa dan setiap pengguna bisa mengedit data miliknya dari browser atau aplikasi React Native."
@@ -29,11 +29,13 @@ author: aymericzip
 
 Intlayer Database menyimpan data aplikasi Anda (produk, artikel, halaman restoran) dalam tabel bertipe. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) menerjemahkan kolom multibahasa. Deklarasikan tabel dengan Zod di `intlayer.config.ts`, gunakan klien `@intlayer/db` untuk membaca dan menulis data, lalu edit data di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
-> Intlayer Database masih dalam tahap pratinjau. `@intlayer/db` belum dirilis di npm dan API-nya masih dapat berubah.
+> Intlayer Database masih dalam tahap pratinjau. `@intlayer/db` baru dirilis sebagai versi canary 10.0.0 dan API-nya masih dapat berubah.
 
 ## Daftar isi
 
 <TOC />
+
+<StudioView page="database" />
 
 ## Mengapa menggunakan Intlayer Database?
 
@@ -190,7 +192,7 @@ Impor berkas ini di server, browser, dan React Native. Tipe `db.<table>` ditentu
 - Nama tabel adalah kuncinya di `schemas`. Nama diawali satu huruf, diikuti maksimal 63 karakter berupa huruf, angka, atau `_`.
 - Akar skema tabel berupa `z.object`. Nama kolom tidak boleh diawali `_` atau mengandung `.` maupun `$`.
 - Tipe yang didukung meliputi `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` bertingkat, `optional`, `nullable`, `default`, serta `id()` dan `translatable()`.
-- Pemeriksaan `refine` dan `transform` hanya dilakukan oleh klien, bukan oleh backend.
+- Backend tidak memeriksa `refine` dan `transform`. Hanya klien server yang dibuat dengan `createDB({ schemas })` yang memeriksanya.
 - Tambahkan `.describe('…')` pada skema atau kolom untuk memberi konteks kepada AI yang menerjemahkannya.
 
 Berikut opsi tabel di `database.tables`.
@@ -292,11 +294,12 @@ await db.batch([
 
 `createDB()` memiliki API yang sama di semua lingkungan. Operasi yang diizinkan bergantung pada tempat kode dijalankan.
 
-|                             | Server (Node, Bun, edge, komponen server) | Browser dan React Native                                              |
-| --------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
-| Baca                        | Semua tabel                               | Tabel dengan `publicRead` serta data milik pengguna yang sedang masuk |
-| Tulis                       | Semua tabel                               | Data milik pengguna yang sedang masuk pada tabel dengan `owner`       |
-| Varian, `query`, `mutation` | Ya                                        | Tidak, operasi gagal dengan kesalahan `SERVER_ONLY`                   |
+|                      | Server (Node, Bun, edge, komponen server) | Browser dan React Native                                              |
+| -------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
+| Baca                 | Semua tabel                               | Tabel dengan `publicRead` serta data milik pengguna yang sedang masuk |
+| Tulis                | Semua tabel                               | Data milik pengguna yang sedang masuk pada tabel dengan `owner`       |
+| Metode varian        | Ya                                        | Tidak, operasi gagal dengan kesalahan `SERVER_ONLY`                   |
+| `functions.<name>()` | Menjalankan handler                       | Memanggil endpoint Anda                                               |
 
 Penulisan lain dari browser gagal dengan kesalahan `SERVER_ONLY` sebelum permintaan dikirim. Saat melakukan rendering di sisi server, baca tabel privat di loader, komponen server, atau rute API lalu teruskan datanya melalui props.
 
@@ -305,7 +308,7 @@ Berikut opsi `createDB`.
 | Opsi                       | Fungsi                                                                                                               |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `variant`                  | Varian bawaan untuk setiap pembacaan (lihat [Varian baris data](#varian-baris-data))                                 |
-| `schemas`                  | Skema Zod Anda. Penulisan divalidasi secara lokal terlebih dahulu, termasuk `refine` dan `transform`                 |
+| `schemas`                  | Skema Zod Anda. Penulisan dari server divalidasi secara lokal terlebih dahulu, termasuk `refine` dan `transform`     |
 | `auth`                     | Pengguna yang sedang masuk, diperoleh dari `createEndUserAuth()` (lihat [Data milik pengguna](#data-milik-pengguna)) |
 | `backendURL`               | URL backend, secara bawaan menggunakan `studio.backendURL`                                                           |
 | `clientId`, `clientSecret` | Kunci akses, secara bawaan menggunakan `auth.clientId` dan `INTLAYER_CLIENT_SECRET`                                  |
@@ -408,7 +411,7 @@ await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
 - Operasi apa pun pada baris milik pengguna lain akan mengembalikan `RECORD_NOT_FOUND`.
 - Menulis ke kolom di luar `writableFields` akan gagal dengan kesalahan `PERMISSION_DENIED`.
 - Saat membaca data publik, `where` dan `orderBy` hanya boleh menggunakan kolom publik.
-- Jika layanan autentikasi tidak tersedia, token yang sudah diterbitkan tetap berlaku hingga kedaluwarsa.
+- Jika layanan autentikasi tidak tersedia, token yang sudah diterbitkan tetap berlaku hingga kedaluwarsa, paling lama 24 jam.
 
 ## Kolom multibahasa dan Auto Fill
 
@@ -458,10 +461,13 @@ schemas: {
   comment: z.object({
     postId: id('blogPost', { onDelete: 'cascade' }),
     body: z.string().max(2000),
+    authorId: z.string(), // user id of your auth
   }),
 },
 database: {
   tables: {
+    tag: {},
+    comment: {},
     blogPost: {
       relations: {
         author: { field: 'authorId' }, // direct
@@ -528,17 +534,24 @@ const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); //
 
 - Varian hanya menyimpan kolom yang diganti. Kolom lainnya diambil dari baris asli.
 - Jika varian yang diminta tidak tersedia, sistem mengembalikan baris asli.
-- `variant` juga menerima objek (`{ tenant: 'school1' }`) atau daftar menurut urutan preferensi (`['black_friday', 'short_title']`).
+- `variant` juga menerima objek (`{ tenant: 'school1' }`) atau daftar menurut urutan preferensi (`['black_friday', 'short_title']`). Untuk menulis varian berbentuk objek, atur `variants: { objects: true }`.
 - `createDB({ variant: { blogPost: 'short_title' } })` menetapkan varian bawaan untuk setiap pembacaan.
 
 Untuk mengakhiri pengujian, gunakan `promoteVariant(postId, 'short_title')` untuk mempertahankan pemenangnya atau `deleteVariant` untuk menghapus varian.
 
 ## Fungsi query dan mutation
 
-`query` dan `mutation` membungkus logika server dengan argumen yang divalidasi oleh Zod.
+`query` dan `mutation` membungkus logika server dengan argumen yang divalidasi oleh Zod. Deklarasikan dalam satu modul lalu cantumkan modul tersebut di konfigurasi:
 
-```ts fileName="db/blog/mutations.ts"
-import { mutation } from "@intlayer/db";
+```ts fileName="intlayer.config.ts"
+database: {
+  functions: "./src/db/functions.ts",
+  tables: { /* … */ },
+},
+```
+
+```ts fileName="src/db/functions.ts"
+import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
@@ -547,18 +560,40 @@ export const addComment = mutation({
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db }, { postId, body }) =>
-    db.comment.insert({ postId, body }),
-});
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-// On the server: an API route, a loader, a server action
-await addComment({ postId, body: "Great post!" }, { locale: "en" });
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
 ```
 
-- Handler menerima `{ db, locale, request }`. Sertakan `request` dalam opsi pemanggilan untuk memeriksa sesi Anda sendiri.
-- Handler `query` menerima klien tanpa akses tulis.
-- Gunakan `db.batch` untuk penulisan atomik.
-- Impor berkas ini hanya dari kode server. Di browser, definisi `query` atau `mutation` menyebabkan kesalahan `SERVER_ONLY` segera setelah berkasnya dimuat. Dengan begitu, handler tidak ikut terkirim ke klien tanpa disadari.
+Panggil dengan cara yang sama di mana saja: komponen server, rute API, komponen klien, dan React Native:
+
+```ts
+import { functions } from "@intlayer/db";
+
+await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+```
+
+- Di server, handler berjalan di dalam proses. Di browser dan React Native, pemanggilan berupa `POST` ke aplikasi Anda: handler, skema Zod, dan impornya tidak pernah masuk ke bundle klien.
+- `intlayer build` membuat tipe `functions` dari modul Anda.
+- Handler menerima `{ db, locale, request }`. Di server, sertakan `request` dalam opsi pemanggilan untuk memeriksa sesi Anda sendiri.
+- Handler `query` menerima klien tanpa akses tulis. Gunakan `db.batch` untuk penulisan atomik.
+
+Layani pemanggilan dari browser melalui satu endpoint:
+
+```ts fileName="app/api/intlayer-db/route.ts"
+import { createDBHandler } from "@intlayer/db/handler";
+
+export const POST = createDBHandler();
+```
+
+- Siapa pun dapat memanggil fungsi ini, jadi periksa sesi di dalam handler.
+- React Native tidak memiliki origin halaman. Atur endpoint satu kali: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
+- Di server, pemanggilan mengembalikan nilai dari handler apa adanya. Dari browser, nilainya melewati JSON: `Date` diterima sebagai string.
+- Mengimpor `src/db/functions.ts` itu sendiri dari kode klien gagal dengan `SERVER_ONLY`, sehingga handler tidak ikut terkirim ke klien tanpa disadari.
 
 ## Perubahan skema dan migrasi
 

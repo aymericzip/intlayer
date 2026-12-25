@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: адаптер совместимости для next-intl"
 description: "Сохраните код на next-intl и обслуживайте его через Intlayer: установите @intlayer/next-intl, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
@@ -52,7 +52,7 @@ export default withIntlayer(nextConfig);
 
 ## Что происходит под капотом
 
-Обертка bundler заменяет переводы, но **оставляет функции `next-intl/navigation` нетронутыми** (например, `Link`, `redirect`, `usePathname`).
+Обертка bundler перенаправляет `next-intl`, `/server`, `/routing`, `/navigation` и `/middleware` на `@intlayer/next-intl`, поэтому `Link`, `redirect` и `usePathname` тоже берутся из адаптера.
 
 Под капотом:
 

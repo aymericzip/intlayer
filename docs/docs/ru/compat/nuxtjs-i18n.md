@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
-title: "@intlayer/nuxt-i18n: адаптер совместимости для @nuxtjs/i18n"
-description: "Сохраните код на @nuxtjs/i18n и обслуживайте его через Intlayer: установите @intlayer/nuxt-i18n, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
+title: "@intlayer/nuxtjs-i18n: адаптер совместимости для @nuxtjs/i18n"
+description: "Сохраните код на @nuxtjs/i18n и обслуживайте его через Intlayer: установите @intlayer/nuxtjs-i18n, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
 keywords:
   - nuxtjs-i18n
   - nuxt
@@ -22,7 +22,7 @@ history:
 author: aymericzip
 ---
 
-# @intlayer/nuxt-i18n: адаптер совместимости для @nuxtjs/i18n
+# @intlayer/nuxtjs-i18n: адаптер совместимости для @nuxtjs/i18n
 
 Миграция вашего приложения Nuxt с `@nuxtjs/i18n` на Intlayer - это бесшовный процесс с использованием модуля Nuxt adapter.
 
@@ -34,7 +34,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-Это установит `intlayer.config.ts`. Затем добавьте модуль Intlayer Nuxt (например, `@intlayer/nuxt-i18n`) в массив модулей вашего `nuxt.config.ts`. Это автоматически применяет конфигурацию совместимости для вашего приложения.
+Это установит `intlayer.config.ts`. Затем добавьте модуль Intlayer Nuxt (например, `@intlayer/nuxtjs-i18n`) в массив модулей вашего `nuxt.config.ts`. Это автоматически применяет конфигурацию совместимости для вашего приложения.
 
 ## Что происходит под капотом
 

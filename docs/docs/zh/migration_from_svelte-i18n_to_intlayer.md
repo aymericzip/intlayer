@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 svelte-i18n 迁移到 Intlayer"
 description: "分步将 Svelte 或 SvelteKit 应用从 svelte-i18n 迁移到 Intlayer。借助 compat adapter @intlayer/svelte-i18n，$_、$date 和 $number store 照常工作。"
@@ -34,12 +34,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 体积">
 
-svelte-i18n 在启动时注册完整的 locale 文件。Intlayer 只发送每个页面用到的字典，可 **将 bundle 和页面体积减少多达 50%**。
+Intlayer 只发送每个页面用到的字典，而不是整个 locale 文件。原生 `svelte-intlayer` 库 gzip 后为 **3.8 KiB**，`svelte-i18n` 为 16.6 KiB。在同一个 10 页面、10 语言的应用中，按页面作用域动态加载时，单个页面下载的 JavaScript 为 **42.7 KB**，而非 55.9 KB；静态加载时为 62.2 KB，而非 106.3 KB（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/svelte.md)）。这些数据测量的是原生 `svelte-intlayer`，而不是兼容适配器。
+
+![在 Svelte 上测得的库体积（gzip）：svelte-intlayer 3.8 KiB，svelte-i18n 16.6 KiB，paraglide-js 1.8 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
 
-键根据你的字典进行 **类型检查**：无效的键会在构建时失败。内容可以放在使用它的组件旁边。
+字典是**带类型的**：使用 `useIntlayer` 时，错误的键或字段会报 TypeScript 错误。`$_` 的 id 仍是普通字符串。内容可以与使用它的组件放在一起。
 
 </Accordion>
 <Accordion header="AI 智能体">
@@ -109,7 +111,7 @@ bunx intlayer init --interactive
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
-如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，然后继续第 5 步。
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，然后继续第 5 步。请在内容规则中设置 `format: "icu"`：`init` 目前写入的是 `i18next`，会把 `{name}` 当作纯文本输出。
 
 </Step>
 <Step number={2} title="安装 Intlayer 包">
@@ -132,7 +134,7 @@ yarn add intlayer @intlayer/svelte-i18n
 bun add intlayer @intlayer/svelte-i18n
 ```
 
-> 保留 `svelte-i18n`：它提供 TypeScript 类型。
+> 保留 `svelte-i18n`（放在 `devDependencies` 即可）：未改动的 `svelte-i18n` 导入从中获取 TypeScript 类型。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -160,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `$_('home.title')` 解析为 `home` 字典的 `title` 字段。如果你每个 locale 使用一个文件（`src/locales/en.json`）并带有嵌套 namespace，请改用 `source: ({ locale }) => \`./src/locales/${locale}.json\``：每个顶层键都会成为一个字典。
+> `$_('home.title')` 解析为 `home` 字典的 `title` 字段。如果你每个 locale 使用一个文件（`src/locales/en.json`）并带有嵌套 namespace，请改用 `content: ({ locale }) => \`./src/locales/${locale}.json\``：每个顶层键都会成为一个字典。
 
 </Step>
 <Step number={4} title="添加 Vite 插件">

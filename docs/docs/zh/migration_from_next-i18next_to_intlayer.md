@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "从 next-i18next 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-i18next 迁移到 Intlayer，先使用 @intlayer/next-i18next 适配器，确保不破坏现有代码。"
@@ -36,19 +36,21 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Bundle 大小">
 
-与其将大量 JSON 文件加载到页面中，不如只加载必要的内容。Intlayer 可帮助**将 bundle 和页面大小减少最多 50%**。
+只加载每个页面需要的内容，而不是整个 JSON 文件。在静态 Next.js 构建中，`next-intlayer` 库 gzip 后为 **5.2 KiB**，`next-i18next` 为 21.3 KiB（[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/nextjs.md)）。
+
+![静态 Next.js 构建中库的 gzip 大小：next-intlayer 5.2 KiB，lingui 12.2，next-intl 13.2，next-i18next 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
 
-限定应用程序内容的范围**有利于大规模应用程序的维护**。你可以复制或删除单个功能文件夹，而无需费力审查整个内容 codebase。此外，Intlayer **完全类型化**，以确保内容的准确性。
+按作用域组织内容可以让大型应用**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容 codebase。Intlayer 还是**完全类型化**的，确保内容准确。
 
-Intlayer 也是 i18n 生态系统中**开发最活跃**的解决方案，问题修复迅速，新的框架适配器定期发布，核心 API 根据真实的生产反馈不断改进。
+Intlayer 也是 i18n 生态中**开发最活跃**的方案：修复快速、定期推出新的框架适配器，核心 API 根据生产环境反馈不断打磨。
 
 </Accordion>
 <Accordion header="AI Agent">
 
-内容共置**减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还附带一套工具，例如用于测试缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，使 AI agents 的开发者体验 (DX) 更加顺畅。
+内容就近放置可以**减少** LLM 所需的**上下文**。用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)** 也改善了使用 AI 代理时的开发体验。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -69,7 +71,7 @@ Intlayer 也是 i18n 生态系统中**开发最活跃**的解决方案，问题�
 </Accordion>
 <Accordion header="与非开发人员协作扩展">
 
-Intlayer 不仅仅是一个 i18n 解决方案，它还提供**自托管[可视编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 来帮助你**实时**管理多语言内容，使与翻译人员、文案和其他团队成员的协作无缝进行。内容可以存储在本地和/或远程。
+**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 让译者、文案和团队成员**实时**管理多语言内容。内容可以存储在本地、远程或两者兼有。
 
 - [可视编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -159,7 +161,7 @@ yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/
 bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
-> 在迁移期间,您可以安全地保留 `next-i18next`、`react-i18next` 和 `i18next` 的安装,尽管在别名后您将删除它们。
+> 请保留已安装的 `next-i18next`、`react-i18next` 和 `i18next`：适配器将它们声明为 peer dependencies 并使用其类型（放在 `devDependencies` 即可）。
 
 </Step>
 <Step number={3} title="配置 Intlayer">
@@ -201,20 +203,17 @@ export default config;
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
 import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
-// 您可以删除从 next-i18next.config.js 导入的 i18n 配置
-// import { i18n } from './next-i18next.config';
+// Pages Router：保留负责语言路由的内置 i18n 配置块
+import { i18n } from "./next-i18next.config";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {
-  // Intlayer 在底层管理 Next.js i18n 路由,
-  // 所以您不再需要在这里传递 i18n 对象。
-};
+const nextConfig: NextConfig = { i18n };
 
 export default withIntlayer(nextConfig);
 ```
 
-> **您不再需要 `next-i18next.config.js`。** Intlayer 在**构建时**编译所有字典,无缝处理语言环境检测、路由和字典加载。
+> **只要 `next.config.ts` 还导入其中的 `i18n` 配置块，就保留 `next-i18next.config.js`**：Pages Router 用它做语言路由，插件也会从该文件读取 `defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator` 和 `interpolation.escapeValue`。字典加载无需配置：Intlayer 在**构建时**编译所有字典。
 >
 > 倾向于使用来自 `next-intlayer/server` 的简单 `withIntlayer`? 它编译您的字典但**不**添加 `next-i18next` / `react-i18next` / `i18next` 别名，您随后需要手动将导入重命名为 `@intlayer/*`(请参阅第 5 步)。
 
@@ -224,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 快速迁移就到这里。您的 Next.js 应用现在在 Intlayer 上运行,同时保持每个 `useTranslation`、`serverSideTranslations` 和 `appWithTranslation` 调用完整。
 
-> **有类型的翻译键，自动。** 一旦 Intlayer 编译您的字典,`useTranslation` 和 `getFixedT` 就会针对您的实际内容进行类型化。键在您的 IDE 中自动完成,无效路径会在构建时导致 TypeScript 错误，无需额外设置。
+> **翻译键自动类型化。** 字典编译后，`useTranslation` 和 `getFixedT` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
 >
 > ```tsx
 > // Pages Router，'about' 是一个已注册的字典键
@@ -295,8 +294,8 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-    // provider: "openai",     // 默认值
-    // model: "gpt-5.6-terra",   // 默认值
+    provider: "openai",
+    model: "gpt-5.6-terra",
   },
   content: [
     {
@@ -321,13 +320,13 @@ export default config;
 
 一旦 compat adapter 就位，以下 `next-i18next` 样板代码可以删除：
 
-| 文件 / 模式                                     | 不再需要的原因                                                                                |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                        | Intlayer 根据 `intlayer.config.ts` 在内部处理路由、字典加载和默认语言环境。                   |
-| `next-i18next` from `package.json`              | 完全被 `@intlayer/next-i18next` 和别名替代。                                                  |
-| JSON language bundles (`public/locales/*.json`) | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
+| 文件 / 模式                                     | 不再需要的原因                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `next-i18next.config.js`                        | 字典加载改由 `intlayer.config.ts` 处理。为了 `i18n` 路由配置块或 `fallbackNS` 等运行时选项，请保留该文件。   |
+| `next-i18next` from `package.json`              | 移到 `devDependencies`：打包产物中由 `@intlayer/next-i18next` 取代它，但适配器仍将其声明为 peer dependency。 |
+| JSON language bundles (`public/locales/*.json`) | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。                |
 
-当你准备进一步操作时，Intlayer **会自动发现整个 codebase 中的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。你可以将 `my-component.content.ts` 文件放在 `MyComponent.tsx` 旁边，Intlayer 将在构建时自动识别它，无需任何额外配置，无需导入、无需注册、无需集中的索引文件。这使得将翻译与页面和组件并置完全无障碍。
+此外，Intlayer 会**发现** codebase 中的**所有 `.content.ts` 和 `.content.json` 文件**（项目中任意位置，`node_modules` 和构建输出除外）。将 `my-component.content.ts` 放在 `MyComponent.tsx` 旁边，构建时即可识别：无需配置、导入、注册或中央索引。
 
 ## 配置 TypeScript
 

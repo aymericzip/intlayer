@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Auto Fill: eksik içeriği otomatik çevirin"
 description: "Intlayer auto fill ile kaynak locale'den eksik çevirileri oluşturun ve doğru içerik dosyalarına yazın."
@@ -20,6 +20,9 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`dictionary.fill`, içerik kurallarının `fill` alanıyla değiştirildi. Mesaj dosyaları (next-intl, i18next…) da doldurulur"
+  - version: 7.0.0
+    date: 2025-10-23
+    changes: "`autoFill` adını `fill` olarak değiştirme ve davranışı güncelleme"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Küresel yapılandırma eklendi. `{{fileName}}` değişkeni eklendi"
@@ -31,21 +34,23 @@ author: aymericzip
 
 # İçerik Bildirim Dosyası Çevirilerini Doldur
 
-**İçerik bildirim dosyalarını otomatik doldur**, CI'nizde geliştirme iş akışınızı hızlandırmanın bir yoludur.
+Geliştirmeyi hızlandırmak için içerik bildirim dosyalarınızı CI'nizde otomatik doldurun.
+
+![Bir başlığı İngilizce, Fransızca ve İspanyolcaya çeviren npx intlayer fill komutu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/ai.svg?raw=true)
 
 ## Davranışı Anlamak
 
-`fill` komutu iki moda sahiptir:
+`fill` komutunun `--mode` ile seçilen iki modu vardır:
 
-- **Complete**: Her yerel ayar için tüm eksik içeriği otomatik olarak doldurur ve geçerli dosyayı veya belirtilmişse başka bir dosyayı düzenler. Yani, complete modu, zaten çevrilen varsa mevcut içeriğin çevirisini atlar.
-- **Review**: Her yerel ayar için **tüm** içeriği otomatik olarak doldurur ve belirli bir dosya için veya belirtilmişse başka bir dosya için oluşturur.
+- **Complete** (varsayılan): her locale'in yalnızca eksik içeriğini, geçerli dosyada veya belirttiğiniz dosyada doldurur. Mevcut çeviriler atlanır.
+- **Review**: her locale'in **tüm** içeriğini, geçerli dosyada veya belirttiğiniz dosyada doldurur.
 
-`fill` komutu tüm yerel ayar içeriği bildirimi dosyalarınızı işleyecektir. Yani, Studio'den uzak içeriğinizi işlemeyecektir. Studio'nin kendi çevirileri yönetimi vardır.
+`fill` komutu yerel içerik bildirim dosyalarınızı işler; çevirilerini kendisi yöneten Studio'nun uzak içeriğini işlemez.
 [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile okunan mesaj dosyaları (next-intl, i18next, vue-i18n, react-intl, Lingui…) da kendi formatlarında doldurulur.
 
-Yeni oluşturulan dosyalar, sözlük metaverisi olarak `filled` talimatını içerir. Bu talimat, Intlayer tarafından dosyanın otomatik olarak doldurulup doldurulmadığını bilmek için kullanılır ve varsa bu dosyayı tekrar çevirilmekten atlar.
+Bir içerik bildiriminin yanında oluşturulan dosyalar, sözlük metaverisinde `filled` taşır. Intlayer böyle bir dosyayı tekrar çevirmez.
 
-Intlayer ayrıca otomatik doldurma için aşağıdaki talimatı dikkate alacaktır:
+Intlayer otomatik doldurma talimatını şu sırayla okur:
 
 - `.content.{ts|js|json}` dosyanızdan → `fill` talimatı
 - `intlayer.config.ts` yapılandırma dosyanızdan → dosyanın içerik kuralının `fill` alanı
@@ -55,37 +60,39 @@ Locale başına bir içerik bildirim dosyası için diğer her locale yanına ya
 
 ## Varsayılan Davranış
 
-Varsayılan olarak, `fill` global olarak `true` olarak ayarlanır, bu da Intlayer'ın tüm içerik dosyalarını otomatik olarak dolduracağı ve dosyanın kendisini düzenleyeceği anlamına gelir. Bu davranış çeşitli şekillerde özelleştirilebilir:
+`fill` varsayılan olarak `true`'dur: içerik kuralı çevirileri başka bir yere göndermedikçe `intlayer fill` onları içerik dosyasının kendisine yazar. Bunu değiştirebilirsiniz:
 
 ### Genel Yapılandırma Seçenekleri
 
 1. **`fill: true` (default)** - Tüm locales'i otomatik olarak doldur ve mevcut dosyayı düzenle
 2. **`fill: false`** - Bu content dosyası için auto-fill'i devre dışı bırak
-3. **`fill: "./relative/path/to/file"`** - Mevcut dosyayı düzenlemeden belirtilen dosyayı oluştur/güncelle ve mevcut dosyanın konumuna göre çözümlenen göreli yola işaret et
-4. **`fill: "/absolute/path/to/file"`** - Mevcut dosyayı düzenlemeden belirtilen dosyayı oluştur/güncelle ve `.intlayer.config.ts` yapılandırma dosyasındaki base directory konumuna (`baseDir` alanı) göre çözümlenen yola işaret et
-5. **`fill: "C:\\absolute\path\to\file"`** - Mevcut dosyayı düzenlemeden belirtilen dosyayı oluştur/güncelle ve işletim sisteminize göre çözümlenen mutlak yola işaret et
+3. **`fill: "./relative/path/to/file"`** - Bu dosyaya yazar; yol, değiştirilmeyen geçerli dosyaya göre çözümlenir
+4. **`fill: "/absolute/path/to/file"`** - Bu dosyaya yazar; yol proje kök dizinine göre çözümlenir (`intlayer.config.ts` içindeki `baseDir`)
+5. **`fill: "C:\\absolute\\path\\to\\file"`** - İşletim sisteminizin bu mutlak yoluna, proje içinde kalmak şartıyla yazar
 6. **`fill: { [key in Locales]?: string }`** - Her locale için belirtilen dosyayı oluştur/güncelle
 
 ### v7 Davranış Değişiklikleri
 
-v7'de, `fill` komutunun davranışı güncellenmiştir:
+v7'de `autoFill`, `fill` olarak yeniden adlandırıldı ve davranışı değişti:
 
 - **`fill: true`** - Geçerli dosyayı tüm diller için doldurulmuş içerikle yeniden yazar
 - **`fill: "path/to/file"`** - Belirtilen dosyayı geçerli dosyayı değiştirmeden doldurur
 - **`fill: false`** - Otomatik doldurmayı tamamen devre dışı bırakır
 
-Başka bir dosyaya yazmak için bir yol seçeneği kullanırken, doldurma mekanizması içerik deklarasyon dosyaları arasında _ana-köle_ ilişkisi aracılığıyla çalışır. Ana (master) dosya gerçeğin kaynağı olarak hizmet eder ve güncellendiğinde, Intlayer bu değişiklikleri otomatik olarak yol tarafından belirtilen türetilmiş (doldurulmuş) deklarasyon dosyalarına uygular.
+Bir yol kullanıldığında içerik bildirim dosyaları _ana-köle_ ilişkisi kurar: ana (master) dosya gerçeğin kaynağıdır. Onu güncelledikten sonra değişiklikleri türetilmiş (doldurulmuş) dosyalara uygulamak için `intlayer fill` çalıştırın.
 
 ### Locale Başına Özelleştirme
 
 Bir nesne kullanarak her locale için davranışı özelleştirebilirsiniz:
 
 ```ts fileName="intlayer.config.ts"
+import { type IntlayerConfig, Locales } from "intlayer";
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
     defaultLocale: Locales.ENGLISH,
-    requiredLocales: [Locales.ENGLISH], // İngilizce için mevcut dosyayı doldur ve düzenle, Fransızca için ayrı dosya oluştur, İspanyolca için doldurmayı devre dışı bırak önerilir - t fonksiyonunuzda '{ en: string; xxx }' türünde 'pl' özelliğinin eksik olmasını önlemek için
+    requiredLocales: [Locales.ENGLISH], // Önerilir: t() üzerinde "Property 'pl' is missing" tip hatasını önler
   },
   content: {
     content: "**/*.content.*",
@@ -96,9 +103,9 @@ const config: IntlayerConfig = {
     },
   },
 };
-```
 
-Bu, aynı proje içinde farklı locale'ler için farklı doldurma davranışlarına sahip olmanızı sağlar.
+export default config;
+```
 
 ```ts fileName="src/components/example/example.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -115,11 +122,11 @@ const exampleContent = {
 export default exampleContent;
 ```
 
-`fill` talimatını kullanan [locale başına içerik bildirim dosyası](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md).
+Yukarıdaki dosya, `fill` talimatını kullanan bir [locale başına içerik bildirim dosyasıdır](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md).
 
 - [locale başına içerik bildirim dosyası](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md)
 
-Daha sonra, aşağıdaki komutu çalıştırdığınızda:
+Çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer fill --file 'src/components/example/example.content.ts'
@@ -141,6 +148,7 @@ Intlayer, `src/components/example/example.content.json` adresinde türetilmiş b
 
 ```json5 fileName="src/components/example/example.content.json"
 {
+  "$schema": "https://intlayer.org/schema.json",
   "key": "example",
   "content": {
     "contentExample": {
@@ -150,6 +158,7 @@ Intlayer, `src/components/example/example.content.json` adresinde türetilmiş b
       },
     },
   },
+  "filled": true,
 }
 ```
 
@@ -203,7 +212,7 @@ export default config;
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./example.filled.content.ts",
+  fill: "./example.filled.content.ts",
   content: {
     // İçeriğiniz
   },
@@ -223,12 +232,12 @@ src/components/example/example.filled.content.ts
 
 ## Mutlak Yollar
 
-`autoFill` alanı mutlak yolları da destekler.
+`fill` alanı, proje kök dizinine (`baseDir`) göre çözümlenen mutlak yolları da destekler.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/example.content.json",
+  fill: "/messages/example.content.json",
   content: {
     // İçeriğiniz
   },
@@ -243,12 +252,12 @@ Bu, şu dosyayı oluşturacaktır:
 
 ## Yerel Bazlı İçerik Beyan Dosyalarının Otomatik Oluşturulması
 
-`autoFill` alanı ayrıca **yerel bazlı** içerik beyan dosyalarının oluşturulmasını da destekler.
+`fill` alanı ayrıca **yerel bazlı** içerik beyan dosyalarının oluşturulmasını da destekler.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
     es: "./example.es.content.json",
   },
@@ -267,12 +276,12 @@ Bu, iki ayrı dosya oluşturacaktır:
 
 ## Belirli Yerel Otodoldurmayı Filtreleme
 
-`autoFill` alanı için bir nesne kullanmak, filtre uygulamanıza ve yalnızca belirli yerel dosyalarını oluşturmanıza olanak tanır.
+`fill` alanı için bir nesne kullanmak, filtre uygulamanıza ve yalnızca belirli yerel dosyalarını oluşturmanıza olanak tanır.
 
 ```ts fileName="src/components/example/example.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: {
+  fill: {
     fr: "./example.fr.content.json",
   },
   content: {
@@ -285,7 +294,7 @@ Bu sadece Fransızca çeviri dosyasını oluşturacaktır.
 
 ## Yol Değişkenleri
 
-`autoFill` yolu içinde değişkenler kullanarak oluşturulan dosyaların hedef yollarını dinamik olarak çözebilirsiniz.
+`fill` yolu içinde değişkenler kullanarak oluşturulan dosyaların hedef yollarını dinamik olarak çözebilirsiniz.
 
 **Kullanılabilir değişkenler:**
 
@@ -296,7 +305,7 @@ Bu sadece Fransızca çeviri dosyasını oluşturacaktır.
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "/messages/{{locale}}/{{key}}.content.json",
+  fill: "/messages/{{locale}}/{{key}}.content.json",
   content: {
     // İçeriğiniz
   },
@@ -311,7 +320,7 @@ Bu, aşağıdaki dosyaları oluşturacaktır:
 ```ts fileName="src/components/example/index.content.ts"
 const exampleContent = {
   key: "example",
-  autoFill: "./{{fileName}}.content.json",
+  fill: "./{{fileName}}.{{locale}}.content.json",
   content: {
     // İçeriğiniz
   },
@@ -320,5 +329,5 @@ const exampleContent = {
 
 Bu, aşağıdaki dosyaları oluşturacaktır:
 
-- `./index.content.json`
-- `./index.content.json`
+- `./index.fr.content.json`
+- `./index.es.content.json`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrer de ngx-translate vers Intlayer"
 description: "Migrez une application Angular de ngx-translate vers Intlayer étape par étape. Gardez le pipe translate, la directive translate et TranslateService fonctionnels grâce au compat adapter @intlayer/ngx-translate."
@@ -41,7 +41,7 @@ ngx-translate récupère les fichiers de locale au runtime via `TranslateHttpLoa
 </Accordion>
 <Accordion header="Maintenabilité">
 
-Les clés sont **typées** selon vos dictionnaires : une clé invalide échoue au build. Le contenu peut être co-localisé avec les composants qui l'utilisent.
+Avec `useIntlayer`, les clés sont **typées** selon vos dictionnaires : une clé invalide échoue au build. Le pipe et le service du compat adapter acceptent de simples chaînes. Le contenu peut être co-localisé avec les composants qui l'utilisent.
 
 </Accordion>
 <Accordion header="Agent IA">
@@ -65,7 +65,7 @@ Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/b
 
 ## Stratégies de migration
 
-1. **Compat adapter (recommandé pour les applications existantes)** : installez `@intlayer/ngx-translate`. Il expose la même API que `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`, `TranslateModule`) et sert les messages depuis les dictionnaires Intlayer. Vos templates restent inchangés.
+1. **Compat adapter (recommandé pour les applications existantes)** : installez `@intlayer/ngx-translate`. Il expose la même API que `@ngx-translate/core` (`provideTranslateService`, `TranslateService`, `TranslatePipe`, `TranslateDirective`) et sert les messages depuis les dictionnaires Intlayer. Vos templates restent inchangés.
 2. **Migration complète** : remplacez progressivement les appels ngx-translate par `useIntlayer` de `angular-intlayer` et des fichiers `.content.ts` co-localisés avec vos composants.
 
 ## Table des matières
@@ -107,7 +107,7 @@ Avec `--interactive`, vous pouvez aussi ajouter des outils optionnels : traducti
 
 > Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
 
-La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque.
 
 - [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
 
@@ -162,7 +162,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> `'home.title' | translate` se résout vers le champ `title` du dictionnaire `home`. Si vous utilisez un seul fichier par locale (`src/assets/i18n/en.json`) avec des clés imbriquées, utilisez plutôt `source: ({ locale }) => \`./src/assets/i18n/${locale}.json\`` : chaque clé de premier niveau devient un dictionnaire.
+> `'home.title' | translate` se résout vers le champ `title` du dictionnaire `home`. Si vous utilisez un seul fichier par locale (`src/assets/i18n/en.json`) avec des clés imbriquées, utilisez plutôt ``content: ({ locale }) => `./src/assets/i18n/${locale}.json` `` et `splitKeys: true` : chaque clé de premier niveau devient un dictionnaire.
 
 </Step>
 <Step number={4} title="Configurer le plugin ngx-translate">
@@ -272,7 +272,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-> Les traductions ne passent plus par un loader, donc `TranslateHttpLoader` et `@ngx-translate/http-loader` peuvent être supprimés.
+> `TranslateHttpLoader` et `@ngx-translate/http-loader` peuvent être supprimés.
 
 </Step>
 </Steps>
@@ -287,11 +287,15 @@ Vos templates et services continuent de fonctionner sans changement :
 
 ```typescript fileName="src/app/app.ts"
 import { Component, inject } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from "@ngx-translate/core";
 
 @Component({
   selector: "app-root",
-  imports: [TranslatePipe],
+  imports: [TranslateDirective, TranslatePipe],
   templateUrl: "./app.html",
 })
 export class App {

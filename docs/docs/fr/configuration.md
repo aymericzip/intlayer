@@ -982,8 +982,8 @@ Cette configuration IA sera utilisée globalement dans votre environnement Intla
 
 Fournisseurs pris en charge :
 
-- **OpenAI** (par défaut)
-- **Anthropic Claude**
+- **OpenAI**
+- **Anthropic Claude** (par défaut)
 - **Mistral AI**
 - **DeepSeek**
 - **Google Gemini**

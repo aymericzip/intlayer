@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Kiểm tra phân tích của trang web, kết nối với Studio tự lưu trữ"
+    changes: "Kiểm tra phân tích của trang web, kết nối với Studio tự lưu trữ, kiểm tra máy chủ live"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Thêm hỗ trợ WebMCP cho các tác nhân AI trong trình duyệt"
@@ -51,6 +51,7 @@ Tiện ích hoạt động trên mọi trang web, cho dù trang web đó có s�
 - **Tìm kiếm trong sitemap**: tìm kiếm mọi trang được liệt kê trong sitemap của trang web và mở trang đó trong tab hiện tại.
 - **Kiểm tra toàn diện**: chạy cùng một quy trình kiểm tra như [Trình quét SEO i18n](https://intlayer.org/i18n-seo-scanner) và hiển thị điểm số trực tiếp.
 - **Kiểm tra phân tích**: trên trang web xây dựng với Intlayer, kiểm tra xem dữ liệu phân tích có đến dự án của bạn trong Studio không.
+- **Kiểm tra máy chủ live**: trên trang web xây dựng với Intlayer, hiển thị các feature flag mà máy chủ live gửi và từng thay đổi trong Studio ngay khi đến nơi.
 - **Công cụ cho tác nhân AI (WebMCP)**: cho phép một tác nhân AI chạy trong trình duyệt kiểm tra, điều hướng và kiểm định trang web hiện tại thay bạn.
 
 ## Cài đặt
@@ -108,6 +109,10 @@ Mỗi mục kiểm tra được đánh dấu là đạt, cảnh báo hoặc khô
 3. Nhấp **Kiểm tra phân tích**. Quá trình này có thể mất đến một phút.
 
 Intlayer tìm trong các dự án của bạn dự án có `auth.applicationURL` bao gồm trang web, rồi truy cập URL đó từ máy chủ để xem khóa truy cập nào được dùng. Bảng hiển thị thời điểm Studio nhận lượt xem trang gần nhất, hoặc điều cần sửa. Lượt truy cập này không được tính vào thống kê.
+
+### Kiểm tra máy chủ live
+
+Nhấp **Kiểm tra máy chủ live** ở dòng **Nội dung live**, xuất hiện khi phát hiện Intlayer. Không cần đăng nhập. Bảng liệt kê các feature flag mà trang web nhận từ [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md). Thay đổi một flag hoặc nội dung trong Studio: tên của nó xuất hiện trong bảng khi thay đổi đến trang web. Nếu kiểm tra thất bại, bảng cho biết thiếu máy chủ live hay luồng sự kiện bị chặn, ví dụ bởi proxy lưu đệm phản hồi.
 
 ### Kết nối với Studio tự lưu trữ
 

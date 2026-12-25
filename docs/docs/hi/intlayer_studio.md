@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | अनुवाद, डेटाबेस और विश्लेषण"
 description: "Intlayer Studio में अनुवाद और डेटाबेस प्रबंधित करें और अपने प्रोजेक्ट के आँकड़े देखें।"
@@ -47,6 +47,20 @@ author: aymericzip
 
 <TOC/>
 
+## Studio में रास्ता खोजें
+
+| गाइड                                                                                              | विषय                                                     |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [नेविगेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | हर काम के लिए कौन-सा URL खोलें                              |
+| [एक्सेस कुंजियाँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | client ID और client secret बनाएँ, रीफ़्रेश करें और हटाएँ        |
+| [सदस्य और भूमिकाएँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | टीम को आमंत्रित करें, भूमिकाएँ चुनें, एक्सेस सीमित करें               |
+| [प्रोजेक्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)        | कॉन्फ़िगरेशन, environments, Git repository, AI सेटिंग्स, हटाना |
+| [कंटेंट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | शब्दकोश, अनुवाद, विज़ुअल एडिटर, टैग, इमेज                      |
+| [ऑर्गनाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | प्लान, इनवॉइस, AI क्रेडिट, SSO, हटाना                       |
+| [खाता](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | पासवर्ड, 2FA, passkeys, खाता हटाना                        |
+
+<StudioView page="overview" />
+
 ## दूरस्थ शब्दकोश को समझना
 
 Intlayer 'स्थानीय' (local) और 'दूरस्थ' (distant) शब्दकोश के बीच अंतर करता है।
@@ -61,7 +75,7 @@ Intlayer 'स्थानीय' (local) और 'दूरस्थ' (distant) �
 
 - [Intlayer Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 
-इसके विपरीत, Intlayer Studio एक उपकरण है जो आपको दूरस्थ शब्दकोशों के लिए एक दृश्य संपादक में अपनी सामग्री प्रबंधित करने की अनुमति देता है। एक बार परिवर्तन करने के बाद, सामग्री आपके कोड-बेस को प्रभावित **नहीं** करेगी। और वेबसाइट स्वचालित रूप से बदली गई सामग्री प्रदर्शित करेगी।
+इसके विपरीत, Intlayer Studio एक विज़ुअल एडिटर में दूरस्थ शब्दकोशों का प्रबंधन करता है। परिवर्तन आपके कोडबेस को **नहीं** छूते, और [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) सक्षम होने पर वेबसाइट उन्हें स्वचालित रूप से दिखाती है।
 
 ## एकीकरण
 
@@ -181,7 +195,7 @@ const config: IntlayerConfig = {
      * यदि आप Intlayer Studio को स्वयं होस्ट कर रहे हैं, तो आप Studio का URL सेट कर सकते हैं।
      *
      * Intlayer Studio का URL।
-     * डिफ़ॉल्ट रूप से, इसे https://intlayer.org पर सेट किया गया है।
+     * डिफ़ॉल्ट रूप से, इसे https://studio.intlayer.org पर सेट किया गया है।
      */
     url: process.env.INTLAYER_CMS_URL,
 
@@ -190,7 +204,7 @@ const config: IntlayerConfig = {
      *
      * यदि आप Intlayer Studio को स्वयं होस्ट कर रहे हैं, तो आप बैकएंड का URL सेट कर सकते हैं।
      *
-     * Intlayer Studio का URL।
+     * बैकएंड का URL।
      * डिफ़ॉल्ट रूप से, इसे https://back.intlayer.org पर सेट किया गया है।
      */
     backendURL: process.env.INTLAYER_BACKEND_URL,
@@ -201,6 +215,8 @@ export default config;
 ```
 
 > यदि आपके पास क्लाइंट ID और क्लाइंट सीक्रेट नहीं है, तो आप इन्हें [Intlayer Studio - प्रोजेक्ट्स](https://studio.intlayer.org/projects) में नया क्लाइंट बनाकर प्राप्त कर सकते हैं।
+
+<StudioView page="projects#access-keys" highlight="create" />
 
 > सभी उपलब्ध पैरामीटर देखने के लिए, [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
@@ -291,6 +307,8 @@ bun x intlayer dictionary push -d my-first-dictionary-key --env production
 ### शब्दकोश संपादित करें
 
 फिर आप अपने शब्दकोश को [Intlayer Studio](https://studio.intlayer.org/dictionary) में देख और प्रबंधित कर सकेंगे।
+
+<StudioView page="dictionary" />
 
 ## `@intlayer/api` SDK के साथ प्रोग्रामेटिक एक्सेस
 
@@ -456,10 +474,10 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## स्व-होस्टिंग (Self-Hosting)
 
-Intlayer पूरी तरह से आपके अपने इंफ्रास्ट्रक्चर पर चल सकता है। एक सिंगल कमांड Docker Compose के साथ पूरे स्टैक (डैशबोर्ड, API, डेटाबेस, ऑब्जेक्ट स्टोरेज, और ईमेल) को बूटस्ट्रैप करती है:
+Intlayer पूरी तरह आपके अपने इंफ्रास्ट्रक्चर पर चल सकता है। यह कमांड Docker Compose स्टैक (डैशबोर्ड, API, डेटाबेस और ऑब्जेक्ट स्टोरेज) तैयार करती है, और ईमेल आपकी Resend key या SMTP relay से भेजे जाते हैं:
 
 ```sh
-curl -fsSL https://intlayer.org/install.sh | sh
+curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 ```
 
 पूर्ण सेटअप गाइड, एनवायरनमेंट वेरिएबल रेफरेंस, अपग्रेड निर्देश, और बैकअप/रिस्टोर प्रक्रियाओं के लिए, [स्व-होस्टिंग गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) देखें।
@@ -472,16 +490,16 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - एप्लिकेशन चल रहा है।
 
-- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#auth-configuration) कॉन्फ़िगरेशन आपके Intlayer कॉन्फ़िगरेशन फ़ाइल में सही ढंग से सेट है।
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#auth-configuration) कॉन्फ़िगरेशन आपकी Intlayer कॉन्फ़िगरेशन फ़ाइल में सही ढंग से सेट है।
   - आवश्यक फ़ील्ड:
-- एप्लिकेशन URL को उस URL से मेल खाना चाहिए जिसे आपने कॉन्फ़िगरेशन (`auth.applicationURL`) में सेट किया है।
-- Studio URL
+    - `auth.applicationURL` आपके एप्लिकेशन के URL से मेल खाता है।
+    - Studio का URL (`studio.url`), यदि आप Studio स्वयं होस्ट करते हैं।
 
 - सुनिश्चित करें कि प्रोजेक्ट कॉन्फ़िगरेशन Intlayer Studio में पुश किया गया है।
 
 - `@intlayer/editor` पैकेज आपके एप्लिकेशन में इंस्टॉल है और `editor.enabled` का मान `true` है।
 
-- विज़ुअल एडिटर आपकी वेबसाइट को प्रदर्शित करने के लिए एक iframe का उपयोग करता है। सुनिश्चित करें कि आपकी वेबसाइट की कंटेंट सिक्योरिटी पॉलिसी (CSP) Studio URL को `frame-ancestors` के रूप में अनुमति देती है (डिफ़ॉल्ट रूप से 'https://intlayer.org')। किसी भी त्रुटि के लिए संपादक कंसोल की जांच करें।
+- विज़ुअल एडिटर आपकी वेबसाइट को प्रदर्शित करने के लिए एक iframe का उपयोग करता है। सुनिश्चित करें कि आपकी वेबसाइट की कंटेंट सिक्योरिटी पॉलिसी (CSP) Studio URL को `frame-ancestors` के रूप में अनुमति देती है (डिफ़ॉल्ट रूप से 'https://studio.intlayer.org')। किसी भी त्रुटि के लिए संपादक कंसोल की जांच करें।
 
 ## अक्सर पूछे जाने वाले प्रश्न
 
@@ -489,7 +507,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 <Question title="Intlayer Studio और विज़ुअल एडिटर में क्या अंतर है?">
 
-[विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) आपके कोडबेस में स्थानीय शब्दकोश फ़ाइलों को संपादित करता है। Studio सर्वर पर दूरस्थ रूप से सामग्री का प्रबंधन करता है, जिससे एप्लिकेशन कोड के नए परिनियोजन के बिना टेक्स्ट अपडेट की अनुमति मिलती है।
+[विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) स्थानीय शब्दकोश संपादित करता है और बदलाव आपके कोडबेस में लिखता है: ऐप दोबारा build होती है और बदलाव आपकी सामान्य review और deployment से गुज़रता है। Studio दूरस्थ शब्दकोश संपादित करता है: आपका कोडबेस अछूता रहता है और, Live Content सक्षम होने पर, चल रही साइट बिना deployment के बदलाव ले लेती है। टीमें अक्सर दोनों का उपयोग करती हैं: डेवलपर्स की सामग्री के लिए एडिटर, और मार्केटिंग द्वारा हर हफ़्ते बदली जाने वाली सामग्री के लिए Studio।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 
@@ -562,7 +580,7 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="क्या सामग्री संपादकों को परिवर्तन प्रकाशित करने के लिए किसी डेवलपर की आवश्यकता होती है?">
 
-नहीं। दूरस्थ शब्दकोशों का मुख्य उद्देश्य यही है: संपादक Studio में टेक्स्ट बदलता है और साइट उसे दर्शाती है, क्योंकि [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिल्ड की प्रतीक्षा करने के बजाय रनटाइम पर अपडेट लागू करता है।
+नहीं, दूरस्थ शब्दकोशों का उद्देश्य यही है: संपादक Studio में टेक्स्ट बदलता है और, [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) सक्षम होने पर, चल रही साइट build की प्रतीक्षा किए बिना उसे दिखाती है।
 
 - [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
