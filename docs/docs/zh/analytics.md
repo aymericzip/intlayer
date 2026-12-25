@@ -152,15 +152,7 @@ export default config;
 
 发送事件不需要访问密钥具备任何特定权限。`analytics:read` 权限只用于读取报告，例如通过 MCP 服务器读取。
 
-`auth.applicationURL` 为必填项，通过 `npx intlayer config push` 推送到项目。只记录来自该域名及其子域名的事件。对于 `https://example.com`，`www.example.com` 和 `fr.example.com` 会被接受。来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` 请求头的请求（例如原生应用的请求）都会被忽略。
-
-如果同一个应用在多个域名上提供服务，请传入列表。第一个 URL 是主 URL，由 Studio 和可视化编辑器打开：
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` 为必填项，通过 `npx intlayer config push` 推送到项目。只记录来自该域名及其子域名的事件。对于 `https://example.com`，`www.example.com` 和 `fr.example.com` 会被接受。来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` 请求头的请求（例如原生应用的请求）都会被忽略。如果预发布环境使用其他域名，请创建一个[环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)，并通过 `npx intlayer config push --env staging` 推送其 URL。之后其事件会被接受，并计入相同的报告。
 
 每个应用使用一个项目：这样项目的报告只描述一个受众，其功能标志和访问密钥也只影响该应用。项目之间可以[共享字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#projectids-string)，因此多个应用可以使用相同的内容。
 

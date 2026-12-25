@@ -152,15 +152,7 @@ export default config;
 
 ל-access key לא נדרשת הרשאה מיוחדת כדי לשלוח אירועים. ההרשאה `analytics:read` חלה רק על קריאת הדוחות, למשל משרת ה-MCP.
 
-`auth.applicationURL` הוא שדה חובה, ונשלח לפרויקט עם `npx intlayer config push`. נרשמים רק אירועים שנשלחו מהדומיין שלו ומתת-הדומיינים. עם `https://example.com`, גם `www.example.com` ו-`fr.example.com` מתקבלים. אירועים מ-`localhost`, מפריסות preview בדומיין אחר, ובקשות ללא כותרת `Origin`, כמו אלה של אפליקציות native, אינם נרשמים.
-
-אם אותה אפליקציה מוגשת בכמה דומיינים, העבירו רשימה. הכתובת הראשונה היא הראשית, ו-Studio והעורך החזותי פותחים אותה:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` הוא שדה חובה, ונשלח לפרויקט עם `npx intlayer config push`. נרשמים רק אירועים שנשלחו מהדומיין שלו ומתת-הדומיינים. עם `https://example.com`, גם `www.example.com` ו-`fr.example.com` מתקבלים. אירועים מ-`localhost`, מפריסות preview בדומיין אחר, ובקשות ללא כותרת `Origin`, כמו אלה של אפליקציות native, אינם נרשמים. אם האפליקציה פועלת בדומיין אחר ב-staging, צרו [סביבה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) ושלחו את הכתובת שלה עם `npx intlayer config push --env staging`. האירועים שלה יתקבלו ויירשמו באותם דוחות.
 
 השתמשו בפרויקט אחד לכל אפליקציה: כך הדוחות של פרויקט מתארים קהל אחד, והדגלים ומפתחות הגישה שלו משפיעים רק על האפליקציה הזו. פרויקטים יכולים [לשתף מילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#projectids-string), כך שכמה אפליקציות יכולות להשתמש באותו תוכן.
 

@@ -152,15 +152,7 @@ export default config;
 
 لا يحتاج مفتاح الوصول إلى أي صلاحية خاصة لإرسال الأحداث. صلاحية `analytics:read` تخص قراءة التقارير فقط، من خادم MCP مثلًا.
 
-`auth.applicationURL` مطلوب، ويُرسَل إلى المشروع عبر `npx intlayer config push`. تُسجَّل فقط الأحداث المُرسَلة من نطاقه ونطاقاته الفرعية. مع `https://example.com` يُقبل `www.example.com` و`fr.example.com`. أما الأحداث القادمة من `localhost` ومن عمليات نشر المعاينة على نطاق آخر، والطلبات التي لا تحمل ترويسة `Origin` مثل طلبات التطبيقات الأصلية، فتُتجاهل.
-
-إذا كان التطبيق نفسه يُقدَّم على عدة نطاقات، فمرّر قائمة. عنوان URL الأول هو الرئيسي، ويفتحه Studio والمحرر المرئي:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` مطلوب، ويُرسَل إلى المشروع عبر `npx intlayer config push`. تُسجَّل فقط الأحداث المُرسَلة من نطاقه ونطاقاته الفرعية. مع `https://example.com` يُقبل `www.example.com` و`fr.example.com`. أما الأحداث القادمة من `localhost` ومن عمليات نشر المعاينة على نطاق آخر، والطلبات التي لا تحمل ترويسة `Origin` مثل طلبات التطبيقات الأصلية، فتُتجاهل. إذا كان التطبيق يعمل على نطاق آخر في staging، فأنشئ [بيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) وأرسل عنوان URL الخاص بها عبر `npx intlayer config push --env staging`. عندها تُقبل أحداثها وتُحتسب في التقارير نفسها.
 
 استخدم مشروعًا واحدًا لكل تطبيق: عندها تصف تقارير المشروع جمهورًا واحدًا، ولا تؤثر أعلامه ومفاتيح الوصول الخاصة به إلا في هذا التطبيق. يمكن للمشاريع [مشاركة القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#projectids-string)، فتستطيع عدة تطبيقات استخدام المحتوى نفسه.
 

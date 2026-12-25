@@ -152,15 +152,7 @@ export default config;
 
 The access key needs no specific right to send events. The `analytics:read` right only covers reading the reports, for example from the MCP server.
 
-`auth.applicationURL` is required, and pushed to the project with `npx intlayer config push`. Only events sent from its domain and subdomains are recorded. With `https://example.com`, `www.example.com` and `fr.example.com` are accepted. Events from `localhost`, preview deployments on another domain, and requests without an `Origin` header, such as those of native apps, are ignored.
-
-If the same app is served on several domains, pass a list. The first URL is the main one, opened by Studio and the visual editor:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` is required, and pushed to the project with `npx intlayer config push`. Only events sent from its domain and subdomains are recorded. With `https://example.com`, `www.example.com` and `fr.example.com` are accepted. Events from `localhost`, preview deployments on another domain, and requests without an `Origin` header, such as those of native apps, are ignored. If the app runs on another domain in staging, create an [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) and push its URL with `npx intlayer config push --env staging`. Its events are then accepted, and count in the same reports.
 
 Use one project per app: the reports of a project then describe a single audience, and its flags and access keys only affect this app. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string), so several apps can use the same content.
 
@@ -462,7 +454,7 @@ New events take a moment to appear in Studio. To test the setup without waiting,
 - **From Studio**: while the **Analytics** page has no data yet, it shows a button that tests the setup.
 - **From your site**: open the [Intlayer extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/chrome_extension.md#test-the-intlayer-features-of-your-site), click **Test Intlayer features**, sign in, then click **Check analytics**.
 
-Neither needs a route in your app. The Intlayer server visits your `auth.applicationURL` like a visitor and looks at what the SDK sends. With several domains, Studio tests the first one, and the extension tests the one you are visiting:
+Neither needs a route in your app. The Intlayer server visits your `auth.applicationURL` like a visitor and looks at what the SDK sends. It checks that:
 
 1. The SDK is in the page: `@intlayer/analytics` is installed and `auth.clientId` was set at build time.
 2. The access key exists and belongs to your project.

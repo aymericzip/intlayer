@@ -152,15 +152,7 @@ export default config;
 
 Events भेजने के लिए access key को किसी विशेष अधिकार की ज़रूरत नहीं है। `analytics:read` अधिकार सिर्फ़ reports पढ़ने पर लागू होता है, जैसे MCP server से।
 
-`auth.applicationURL` आवश्यक है, और `npx intlayer config push` से प्रोजेक्ट में भेजा जाता है। केवल इसके डोमेन और सबडोमेन से भेजे गए events रिकॉर्ड होते हैं। `https://example.com` के साथ `www.example.com` और `fr.example.com` स्वीकार किए जाते हैं। `localhost` और दूसरे डोमेन के preview deployments के events, और बिना `Origin` header वाली requests, जैसे native apps की, अनदेखी की जाती हैं।
-
-अगर वही ऐप कई डोमेन पर उपलब्ध है, तो एक सूची दें। पहला URL मुख्य है, जिसे Studio और विज़ुअल एडिटर खोलते हैं:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` आवश्यक है, और `npx intlayer config push` से प्रोजेक्ट में भेजा जाता है। केवल इसके डोमेन और सबडोमेन से भेजे गए events रिकॉर्ड होते हैं। `https://example.com` के साथ `www.example.com` और `fr.example.com` स्वीकार किए जाते हैं। `localhost` और दूसरे डोमेन के preview deployments के events, और बिना `Origin` header वाली requests, जैसे native apps की, अनदेखी की जाती हैं। अगर staging में app दूसरे डोमेन पर चलता है, तो एक [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) बनाएँ और `npx intlayer config push --env staging` से उसका URL भेजें। तब उसके events स्वीकार किए जाते हैं और उन्हीं रिपोर्ट में गिने जाते हैं।
 
 हर ऐप के लिए एक प्रोजेक्ट का उपयोग करें: तब प्रोजेक्ट की रिपोर्ट एक ही audience को दर्शाती है, और उसके flags और access keys केवल इसी ऐप को प्रभावित करते हैं। प्रोजेक्ट [डिक्शनरी साझा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#projectids-string) कर सकते हैं, इसलिए कई ऐप एक ही कंटेंट का उपयोग कर सकते हैं।
 

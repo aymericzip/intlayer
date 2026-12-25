@@ -152,15 +152,7 @@ export default config;
 
 Klucz dostępu nie potrzebuje żadnego szczególnego uprawnienia, aby wysyłać zdarzenia. Uprawnienie `analytics:read` obejmuje tylko odczyt raportów, na przykład z serwera MCP.
 
-`auth.applicationURL` jest wymagane i wysyłane do projektu poleceniem `npx intlayer config push`. Zapisywane są tylko zdarzenia wysłane z tej domeny i jej subdomen. Dla `https://example.com` akceptowane są `www.example.com` i `fr.example.com`. Zdarzenia z `localhost`, z wdrożeń preview w innej domenie oraz żądania bez nagłówka `Origin`, na przykład z aplikacji natywnych, są ignorowane.
-
-Jeśli ta sama aplikacja jest serwowana w kilku domenach, podaj listę. Pierwszy URL jest główny: otwierają go Studio i edytor wizualny:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` jest wymagane i wysyłane do projektu poleceniem `npx intlayer config push`. Zapisywane są tylko zdarzenia wysłane z tej domeny i jej subdomen. Dla `https://example.com` akceptowane są `www.example.com` i `fr.example.com`. Zdarzenia z `localhost`, z wdrożeń preview w innej domenie oraz żądania bez nagłówka `Origin`, na przykład z aplikacji natywnych, są ignorowane. Jeśli w stagingu aplikacja działa w innej domenie, utwórz [środowisko](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) i wyślij jego URL poleceniem `npx intlayer config push --env staging`. Jego zdarzenia są wtedy akceptowane i liczą się w tych samych raportach.
 
 Używaj jednego projektu na aplikację: raporty projektu opisują wtedy jedną grupę odbiorców, a jego flagi i klucze dostępu dotyczą tylko tej aplikacji. Projekty mogą [współdzielić słowniki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#projectids-string), więc kilka aplikacji może korzystać z tych samych treści.
 

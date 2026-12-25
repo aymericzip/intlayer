@@ -152,15 +152,7 @@ export default config;
 
 A chave de acesso não precisa de nenhuma permissão específica para enviar eventos. A permissão `analytics:read` cobre apenas a leitura dos relatórios, por exemplo a partir do servidor MCP.
 
-`auth.applicationURL` é obrigatório e enviado ao projeto com `npx intlayer config push`. Apenas os eventos enviados do seu domínio e subdomínios são registrados. Com `https://example.com`, `www.example.com` e `fr.example.com` são aceitos. Eventos de `localhost`, de deployments de preview em outro domínio e requisições sem o cabeçalho `Origin`, como as de apps nativos, são ignorados.
-
-Se o mesmo app é servido em vários domínios, passe uma lista. A primeira URL é a principal, aberta pelo Studio e pelo editor visual:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` é obrigatório e enviado ao projeto com `npx intlayer config push`. Apenas os eventos enviados do seu domínio e subdomínios são registrados. Com `https://example.com`, `www.example.com` e `fr.example.com` são aceitos. Eventos de `localhost`, de deployments de preview em outro domínio e requisições sem o cabeçalho `Origin`, como as de apps nativos, são ignorados. Se o app estiver em outro domínio em staging, crie um [ambiente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) e envie a URL dele com `npx intlayer config push --env staging`. Os eventos dele passam a ser aceitos e contam nos mesmos relatórios.
 
 Use um projeto por app: os relatórios de um projeto descrevem então um único público, e suas flags e chaves de acesso afetam apenas esse app. Os projetos podem [compartilhar dicionários](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#projectids-string), então vários apps podem usar o mesmo conteúdo.
 

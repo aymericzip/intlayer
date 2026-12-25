@@ -152,15 +152,7 @@ export default config;
 
 Access key không cần quyền đặc biệt nào để gửi sự kiện. Quyền `analytics:read` chỉ áp dụng cho việc đọc báo cáo, ví dụ từ MCP server.
 
-`auth.applicationURL` là bắt buộc và được đẩy lên dự án bằng `npx intlayer config push`. Chỉ các sự kiện gửi từ tên miền này và các tên miền phụ được ghi lại. Với `https://example.com`, `www.example.com` và `fr.example.com` được chấp nhận. Sự kiện từ `localhost`, từ bản triển khai preview trên tên miền khác và các request không có header `Origin`, như của ứng dụng native, sẽ bị bỏ qua.
-
-Nếu cùng một ứng dụng được phục vụ trên nhiều tên miền, hãy truyền một danh sách. URL đầu tiên là URL chính, được Studio và trình chỉnh sửa trực quan mở:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` là bắt buộc và được đẩy lên dự án bằng `npx intlayer config push`. Chỉ các sự kiện gửi từ tên miền này và các tên miền phụ được ghi lại. Với `https://example.com`, `www.example.com` và `fr.example.com` được chấp nhận. Sự kiện từ `localhost`, từ bản triển khai preview trên tên miền khác và các request không có header `Origin`, như của ứng dụng native, sẽ bị bỏ qua. Nếu ứng dụng chạy trên tên miền khác ở staging, hãy tạo một [môi trường](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) và đẩy URL của nó bằng `npx intlayer config push --env staging`. Các sự kiện của nó khi đó được chấp nhận và tính vào cùng báo cáo.
 
 Dùng một dự án cho mỗi ứng dụng: khi đó báo cáo của dự án mô tả một nhóm người dùng duy nhất, còn flag và access key của nó chỉ ảnh hưởng đến ứng dụng này. Các dự án có thể [dùng chung từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#projectids-string), nên nhiều ứng dụng có thể dùng cùng nội dung.
 

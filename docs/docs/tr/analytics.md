@@ -152,15 +152,7 @@ export default config;
 
 Access key'in event göndermek için özel bir yetkiye ihtiyacı yoktur. `analytics:read` yetkisi yalnızca raporların okunmasını kapsar, örneğin MCP sunucusundan.
 
-`auth.applicationURL` zorunludur ve projeye `npx intlayer config push` ile gönderilir. Yalnızca bu alan adından ve alt alan adlarından gelen olaylar kaydedilir. `https://example.com` için `www.example.com` ve `fr.example.com` kabul edilir. `localhost`'tan, başka bir alan adındaki preview dağıtımlarından gelen olaylar ve native uygulamalarınki gibi `Origin` başlığı olmayan istekler yok sayılır.
-
-Aynı uygulama birden fazla alan adında sunuluyorsa bir liste verin. İlk URL ana URL'dir; Studio ve görsel editör onu açar:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` zorunludur ve projeye `npx intlayer config push` ile gönderilir. Yalnızca bu alan adından ve alt alan adlarından gelen olaylar kaydedilir. `https://example.com` için `www.example.com` ve `fr.example.com` kabul edilir. `localhost`'tan, başka bir alan adındaki preview dağıtımlarından gelen olaylar ve native uygulamalarınki gibi `Origin` başlığı olmayan istekler yok sayılır. Uygulama staging'de başka bir alan adındaysa bir [ortam](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) oluşturun ve URL'sini `npx intlayer config push --env staging` ile gönderin. Olayları kabul edilir ve aynı raporlarda sayılır.
 
 Her uygulama için ayrı bir proje kullanın: böylece bir projenin raporları tek bir kitleyi anlatır, flag'leri ve access key'leri de yalnızca bu uygulamayı etkiler. Projeler [sözlükleri paylaşabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#projectids-string), yani birden fazla uygulama aynı içeriği kullanabilir.
 

@@ -24,7 +24,7 @@ author: aymericzip
 
 A project holds the content, access keys and configuration of one application.
 
-Create one project per application, so that its analytics, feature flags and access keys stay separate. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string). If one application is served on several domains, keep one project and list its domains in [`auth.applicationURL`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#auth-configuration).
+Create one project per application, so that its analytics, feature flags and access keys stay separate. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string).
 
 **Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). The page shows the settings of the selected project, or the list of projects if none is selected. The sections of the settings appear in the sidebar when you open the page. Click **Go back to all projects** in the sidebar to return to the list.
 
@@ -70,6 +70,7 @@ Each environment has its own content. `production` always exists and cannot be d
 
 - **Create**: click **Add environment**, enter a name such as `staging`, then click **Create**.
 - **Switch**: select it in the list, or use the environment menu in the top bar.
+- **Set its URL**: click the pencil icon and enter where the app runs, for example `https://my-app-staging.vercel.app`. Analytics, the visual editor and the browser requests using the public key then work on that domain. Without a URL, the environment uses the one of the project.
 - **Copy content**: click **Migrate**, choose the source and the target, then what to copy. **Fill missing only** keeps the existing content of the target, **Overwrite all** replaces it.
 - **Delete**: click the trash icon, then hold the button to confirm. The content and settings of the environment are lost.
 
@@ -78,6 +79,8 @@ In the CLI, `--env staging` loads `.env.staging`:
 ```bash
 npx intlayer dictionary push --env staging
 ```
+
+`npx intlayer config push --env staging` saves the configuration on the environment, including `auth.applicationURL`. The settings of the project do not change.
 
 <StudioView page="projects#general" highlight="environments" />
 

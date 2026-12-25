@@ -152,15 +152,7 @@ export default config;
 
 イベントの送信にアクセスキーの特別な権限は必要ありません。`analytics:read` 権限は、MCP サーバーなどからレポートを読み取る場合にのみ必要です。
 
-`auth.applicationURL` は必須で、`npx intlayer config push` でプロジェクトに送信されます。記録されるのは、そのドメインとサブドメインから送信されたイベントだけです。`https://example.com` の場合、`www.example.com` と `fr.example.com` も受け付けます。`localhost`、別ドメインのプレビューデプロイからのイベント、ネイティブアプリのように `Origin` ヘッダーのないリクエストは無視されます。
-
-同じアプリを複数のドメインで配信する場合は、リストを渡します。最初の URL がメインで、Studio とビジュアルエディタが開きます：
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` は必須で、`npx intlayer config push` でプロジェクトに送信されます。記録されるのは、そのドメインとサブドメインから送信されたイベントだけです。`https://example.com` の場合、`www.example.com` と `fr.example.com` も受け付けます。`localhost`、別ドメインのプレビューデプロイからのイベント、ネイティブアプリのように `Origin` ヘッダーのないリクエストは無視されます。ステージングが別ドメインの場合は、[環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)を作成し、`npx intlayer config push --env staging` でその URL を送信してください。そのイベントは受け付けられ、同じレポートに集計されます。
 
 アプリごとに 1 つのプロジェクトを使用してください。プロジェクトのレポートが単一のオーディエンスを表し、フラグとアクセスキーもそのアプリだけに影響します。プロジェクト間で[辞書を共有](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#projectids-string)できるため、複数のアプリで同じコンテンツを使えます。
 

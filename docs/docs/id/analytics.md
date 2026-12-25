@@ -152,15 +152,7 @@ export default config;
 
 Access key tidak memerlukan hak khusus untuk mengirim event. Hak `analytics:read` hanya mencakup pembacaan laporan, misalnya dari server MCP.
 
-`auth.applicationURL` wajib diisi, dan dikirim ke proyek dengan `npx intlayer config push`. Hanya event yang dikirim dari domain dan subdomainnya yang dicatat. Dengan `https://example.com`, `www.example.com` dan `fr.example.com` diterima. Event dari `localhost`, deployment preview di domain lain, dan request tanpa header `Origin`, seperti dari aplikasi native, diabaikan.
-
-Jika aplikasi yang sama disajikan di beberapa domain, berikan daftar. URL pertama adalah yang utama, dibuka oleh Studio dan editor visual:
-
-```typescript fileName="intlayer.config.ts"
-auth: {
-  applicationURL: ["https://example.com", "https://example.fr"],
-},
-```
+`auth.applicationURL` wajib diisi, dan dikirim ke proyek dengan `npx intlayer config push`. Hanya event yang dikirim dari domain dan subdomainnya yang dicatat. Dengan `https://example.com`, `www.example.com` dan `fr.example.com` diterima. Event dari `localhost`, deployment preview di domain lain, dan request tanpa header `Origin`, seperti dari aplikasi native, diabaikan. Jika aplikasi berjalan di domain lain pada staging, buat [lingkungan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) dan kirim URL-nya dengan `npx intlayer config push --env staging`. Event-nya lalu diterima dan dihitung dalam laporan yang sama.
 
 Gunakan satu proyek per aplikasi: laporan sebuah proyek kemudian menggambarkan satu audiens, dan flag serta access key-nya hanya memengaruhi aplikasi ini. Proyek dapat [berbagi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#projectids-string), sehingga beberapa aplikasi dapat memakai konten yang sama.
 
