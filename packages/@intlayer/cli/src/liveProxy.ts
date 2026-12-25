@@ -147,6 +147,27 @@ const getForwardedHeaders = (request: IncomingMessage): IncomingHttpHeaders => {
   };
 };
 
+/**
+ * Internal headers of the Next.js middleware, sent with its responses. Vercel
+ * acts on them, even from a container: it would request the rewritten path
+ * again (`/` → `/en`, redirected to `/`, without end).
+ */
+const NEXT_MIDDLEWARE_HEADERS: ReadonlySet<string> = new Set([
+  'x-middleware-next',
+  'x-middleware-override-headers',
+  'x-middleware-rewrite',
+]);
+
+/** Headers of the application meant for the browser. */
+const getResponseHeaders = (
+  headers: IncomingHttpHeaders
+): IncomingHttpHeaders =>
+  Object.fromEntries(
+    Object.entries(headers).filter(
+      ([name]) => !NEXT_MIDDLEWARE_HEADERS.has(name)
+    )
+  );
+
 const sendUnavailable = (response: ServerResponse, isStarting: boolean) => {
   if (!response.headersSent) {
     response.writeHead(isStarting ? 503 : 502, {
@@ -194,7 +215,7 @@ export const createLiveProxy = (
         response.writeHead(
           proxyResponse.statusCode ?? 502,
           proxyResponse.statusMessage,
-          proxyResponse.headers
+          getResponseHeaders(proxyResponse.headers)
         );
         proxyResponse.pipe(response);
         // The application died before the end: the browser must not wait for it

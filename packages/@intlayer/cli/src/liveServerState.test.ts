@@ -63,9 +63,18 @@ describe('createLiveServerState', () => {
     const liveServerState = createLiveServerState(configuration);
 
     expect(liveServerState.getState()).toEqual({
-      flags: {},
       dictionaries: { home: 'build' },
     });
+  });
+
+  it('leaves the flags out until they are resolved: pages keep those of their build', () => {
+    const liveServerState = createLiveServerState(configuration);
+
+    expect(liveServerState.getState()).not.toHaveProperty('flags');
+
+    liveServerState.setFlagValues({ beta: true });
+
+    expect(liveServerState.getState().flags).toEqual({ beta: true });
   });
 
   it('leaves the qualified groups out: the browser reads one entry of them', async () => {

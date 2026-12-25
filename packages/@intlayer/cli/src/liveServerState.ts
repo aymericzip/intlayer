@@ -100,9 +100,13 @@ export const createLiveServerState = (
   /** Dictionaries merged with a CMS version, by key. */
   const mergedInMemory = new Map<string, MergedDictionary>();
   const listeners = new Set<() => void>();
-  let flagValues: FlagValues = {};
+  /**
+   * `undefined` until resolved, and left out of the state: a page reading
+   * `{}` would drop the values of its build.
+   */
+  let flagValues: FlagValues | undefined;
   let flagDefinitions: FlagDefinitions = {};
-  let currentState: LiveState = { flags: {}, dictionaries: {} };
+  let currentState: LiveState = { dictionaries: {} };
   let currentTag = '';
   let diskWatcher: FSWatcher | undefined;
   let diskChangeTimer: NodeJS.Timeout | undefined;
@@ -155,7 +159,7 @@ export const createLiveServerState = (
         .map(([key, dictionary]) => [key, getRevision(dictionary)])
     );
     const nextState: LiveState = {
-      flags: flagValues,
+      ...(flagValues ? { flags: flagValues } : {}),
       // Left out while empty: pages without CMS rules get the same state
       ...(Object.keys(flagDefinitions).length
         ? { flagDefinitions: sortRecord(flagDefinitions) }

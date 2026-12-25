@@ -145,6 +145,28 @@ describe('createLiveProxy', () => {
     });
   });
 
+  it('hides the internal headers of the Next.js middleware', async () => {
+    const applicationPort = await listen(
+      createServer((_applicationRequest, applicationResponse) => {
+        applicationResponse.writeHead(200, {
+          'x-middleware-rewrite': '/en',
+          'x-middleware-next': '1',
+          'x-middleware-cache': 'no-cache',
+        });
+        applicationResponse.end();
+      })
+    );
+    const liveProxy = createLiveProxy(applicationPort);
+    const proxyPort = await listen(createServer(liveProxy.handleRequest));
+
+    const { headers } = await get(proxyPort, '/');
+
+    expect(headers).not.toHaveProperty('x-middleware-rewrite');
+    expect(headers).not.toHaveProperty('x-middleware-next');
+    // Read by the browser
+    expect(headers['x-middleware-cache']).toBe('no-cache');
+  });
+
   it('reaches an application listening on IPv6 only (`vite preview`)', async () => {
     const applicationPort = await listen(
       createServer((_applicationRequest, applicationResponse) =>
