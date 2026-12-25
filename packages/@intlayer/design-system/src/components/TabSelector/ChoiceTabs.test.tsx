@@ -51,4 +51,21 @@ describe('ChoiceTabs', () => {
       0, -1,
     ]);
   });
+
+  it('fills the width above a base line when asked', () => {
+    render(
+      <ChoiceTabs
+        label="Languages"
+        choices={CHOICES}
+        selected="en"
+        onSelect={mock()}
+        isFullWidth
+      />
+    );
+
+    expect(screen.getByRole('tablist').className).toContain('min-w-full');
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(tab.className).toContain('flex-1');
+    }
+  });
 });

@@ -23,6 +23,8 @@ export type ChoiceTabsProps<Value extends string> = {
   onSelect: (value: Value) => void;
   /** Ignores the clicks, and dims the choices that are not selected. */
   isDisabled?: boolean;
+  /** Shares the whole width between the choices, above a base line. */
+  isFullWidth?: boolean;
   className?: string;
 };
 
@@ -36,6 +38,7 @@ export const ChoiceTabs = <Value extends string>({
   selected,
   onSelect,
   isDisabled = false,
+  isFullWidth = false,
   className,
 }: ChoiceTabsProps<Value>) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -73,7 +76,11 @@ export const ChoiceTabs = <Value extends string>({
           const choice = choices.find(({ value }) => value === key);
           if (choice && !isDisabled) onSelect(choice.value);
         }}
-        className="size-fit gap-5"
+        className={cn(
+          isFullWidth
+            ? 'h-fit w-max min-w-full gap-0 border-b border-neutral/20'
+            : 'size-fit gap-5'
+        )}
         tabs={choices.map(({ value, label: word, locale, title }) => (
           <button
             key={value}
@@ -82,7 +89,11 @@ export const ChoiceTabs = <Value extends string>({
             title={title}
             // Not `disabled`: the keyboard focus would be lost
             aria-disabled={isDisabled || undefined}
-            className="flex h-9 cursor-pointer items-center rounded-sm text-base whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-text/60 focus-visible:ring-inset aria-disabled:cursor-default aria-disabled:not-aria-selected:opacity-50 aria-selected:text-foreground"
+            className={cn(
+              'flex h-9 cursor-pointer items-center rounded-sm text-base whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-text/60 focus-visible:ring-inset aria-disabled:cursor-default aria-disabled:not-aria-selected:opacity-50 aria-selected:text-foreground',
+              isFullWidth &&
+                'h-11 flex-1 justify-center gap-2 px-3 text-sm font-medium'
+            )}
           >
             {word}
           </button>

@@ -10,6 +10,7 @@ Look in `packages/@intlayer/design-system/src/components` before writing any UI.
 | ---------------------------------- | --------------------------------------------------------------------------- |
 | Panel, card, table frame           | `Container` (`roundedSize`, `border`, `transparency`)                       |
 | Choice between a few options       | `SwitchSelector`, or `TabSelector` for tabs and links                       |
+| Underlined tabs                    | `ChoiceTabs`, `isFullWidth` for equal tabs above a base line                |
 | Text field                         | `Input`, `TextArea`                                                         |
 | Markdown editing                   | `MarkdownEditor`, with a switch to plain text                               |
 | Code block                         | `CodeBlock` (`/ide`), with a `CopyButton`                                   |
