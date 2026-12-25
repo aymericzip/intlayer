@@ -94,31 +94,6 @@ const applicationNotRunningViewContent = {
         zh: '查看如何配置编辑器',
       }),
     },
-    fetchError: insert(
-      t({
-        en: 'Failed to fetch client application. Response status: {{status}} {{statusText}}',
-        ar: 'فشل جلب تطبيق العميل. حالة الاستجابة: {{status}} {{statusText}}',
-        de: 'Abrufen der Client-Anwendung fehlgeschlagen. Antwortstatus: {{status}} {{statusText}}',
-        'en-GB':
-          'Failed to fetch client application. Response status: {{status}} {{statusText}}',
-        es: 'Error al obtener la aplicação cliente. Estado de la resposta: {{status}} {{statusText}}',
-        fr: 'Échec de la récupération de l’application client. Statut de la réponse : {{status}} {{statusText}}',
-        'he-IL':
-          'טעינת אפליקציית הלקוח נכשלה. סטטוס התגובה: {{status}} {{statusText}}',
-        hi: 'क्लाइंट एप्लिकेशन प्राप्त करने में विफल। प्रतिक्रिया स्थिति: {{status}} {{statusText}}',
-        id: 'Gagal mengambil aplikasi klien. Status respons: {{status}} {{statusText}}',
-        it: 'Impossibile recuperare l’applicazione client. Stato della risposta: {{status}} {{statusText}}',
-        ja: 'クライアントアプリケーションの取得に失敗しました。レスポンスステータス: {{status}} {{statusText}}',
-        ko: '클라이언트 애플리케이션을 가져오지 못했습니다. 응답 상태: {{status}} {{statusText}}',
-        pl: 'Nie udało się pobrać aplikacji klienckiej. Status odpowiedzi: {{status}} {{statusText}}',
-        pt: 'Falha ao buscar a aplicação cliente. Status da resposta: {{status}} {{statusText}}',
-        ru: 'Не удалось загрузить клиентское приложение. Статус ответа: {{status}} {{statusText}}',
-        tr: 'İmci uygulaması alınamadı. Yanıt durumu: {{status}} {{statusText}}',
-        uk: 'Не вдалося завантажити клієнтський додаток. Статус відповіді: {{status}} {{statusText}}',
-        vi: 'Không thể tải ứng dụng khách. Trạng thái phản hồi: {{status}} {{statusText}}',
-        zh: '获取客户端应用程序失败。响应状态: {{status}} {{statusText}}',
-      })
-    ),
     tips: [
       insert(
         t({

@@ -10,6 +10,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import type { FC, PropsWithChildren, RefObject } from 'react';
 import { ApplicationNotRunningView } from './ApplicationNotRunningView/ApplicationNotRunningView';
+import { checkApplicationConnection } from './checkApplicationConnection';
 import { CheckingApplicationStatusView } from './CheckingApplicationStatusView/CheckingApplicationStatusView';
 import { EditedContentPersistence } from './EditedContentPersistence';
 import { NoApplicationURLView } from './NoApplicationURLView/NoApplicationURLView';
@@ -42,59 +43,14 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
     );
   const applicationURL = intlayerConfig?.auth?.applicationURL;
 
-  // Health check for the application URL using react-query
-  const { data, isPending } = useQuery({
+  const { data: connection, isPending } = useQuery({
     queryKey: ['application-health', applicationURL],
-    queryFn: async () => {
-      if (!applicationURL) {
-        return {
-          isRunning: false,
-          error: {
-            type: 'connect' as const,
-            message: 'No application URL configured',
-          },
-        };
-      }
-      try {
-        const response = await fetch(applicationURL, {
-          method: 'HEAD', // Use HEAD to avoid downloading the full page
-        });
-        if (!response.ok) {
-          return {
-            isRunning: false,
-            error: {
-              type: 'fetch' as const,
-              status: response.status,
-              statusText: response.statusText,
-            },
-          };
-        }
-        return { isRunning: true, error: undefined };
-      } catch (error) {
-        console.warn(
-          'Application URL is not responding:',
-          applicationURL,
-          error
-        );
-        const errorMessage =
-          error instanceof Error ? error.message : String(error);
-        return {
-          isRunning: false,
-          error: {
-            type: 'connect' as const,
-            message: errorMessage,
-          },
-        };
-      }
-    },
+    queryFn: () => checkApplicationConnection(applicationURL!),
     enabled: Boolean(intlayerConfig && applicationURL),
     staleTime: 0,
     refetchInterval: 3000,
     refetchOnWindowFocus: true,
   });
-
-  const isApplicationRunning = data?.isRunning;
-  const connectionError = data?.error;
 
   if (!intlayerConfig || !applicationURL) {
     return <NoApplicationURLView />;
@@ -105,13 +61,12 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
     return <CheckingApplicationStatusView />;
   }
 
-  // Show application not running view if the application is not responding
-  if (!isApplicationRunning) {
+  if (!connection?.isRunning) {
     return (
       <ApplicationNotRunningView
         applicationUrl={applicationURL}
         editorUrl={intlayerConfig?.studio?.url}
-        errors={connectionError ? [connectionError] : undefined}
+        connectionErrorMessage={connection?.errorMessage}
       />
     );
   }

@@ -15,21 +15,17 @@ const TIPS_IDENTIFIER = 'application-not-running-tips';
 /** Values inserted into the configuration tips. */
 type TipValues = { editorUrl: ReactNode; applicationUrl: ReactNode };
 
-export type ApplicationNotRunningError =
-  | { type: 'fetch'; status: number; statusText: string }
-  | { type: 'connect'; message: string };
-
 type ApplicationNotRunningViewProps = {
   applicationUrl: string | undefined;
   editorUrl: string | undefined;
-  errors?: ApplicationNotRunningError[];
+  connectionErrorMessage?: string;
 };
 
 /** Replaces the application frame while the application is unreachable. */
 export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
   applicationUrl,
   editorUrl,
-  errors = [],
+  connectionErrorMessage,
 }) => {
   const {
     title,
@@ -40,7 +36,6 @@ export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
     tips,
     documentationLink,
     connectionError,
-    fetchError,
   } = useIntlayer('application-not-running-view');
 
   return (
@@ -60,23 +55,17 @@ export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
           </p>
         )}
 
-        {errors.map((error) => (
+        {connectionErrorMessage && (
           <p
-            key={error.type}
             role="alert"
             className="max-w-xl rounded-lg bg-neutral/10 px-3 py-2 font-mono text-xs wrap-anywhere text-neutral"
           >
-            {error.type === 'connect'
-              ? connectionError({
-                  applicationUrl: applicationUrl ?? '',
-                  error: error.message,
-                })
-              : fetchError({
-                  status: String(error.status),
-                  statusText: error.statusText,
-                })}
+            {connectionError({
+              applicationUrl: applicationUrl ?? '',
+              error: connectionErrorMessage,
+            })}
           </p>
-        ))}
+        )}
 
         <div className="mt-2 flex items-center gap-2 text-sm">
           <Link
