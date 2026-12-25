@@ -116,6 +116,8 @@ export const configMetroIntlayerSync = (
    *
    * Resolving every `react-intlayer` request from the project root collapses
    * those copies to a single module instance (and therefore a single context).
+   * Its ES module build, like the rest of the bundle: the CommonJS one brings a
+   * second `@intlayer/core`, whose state (flags, live content) is separate.
    */
   const projectRoot = configuration.system.baseDir;
 
@@ -196,10 +198,17 @@ export const configMetroIntlayerSync = (
           moduleName.startsWith('react-native-intlayer/navigation')
         ) {
           try {
-            return {
-              filePath: require.resolve(moduleName, { paths: [projectRoot] }),
-              type: 'sourceFile',
+            // Without `resolveRequest`, the built-in rules apply and nothing
+            // calls this resolver back
+            const projectContext = {
+              ...context,
+              resolveRequest: undefined,
+              originModulePath: pathResolve(projectRoot, 'package.json'),
+              isESMImport: true,
+              // Off by default before React Native 0.79: subpaths need it
+              unstable_enablePackageExports: true,
             };
+            return getMetroResolve()(projectContext, moduleName, ...args);
           } catch {
             // Fall through to the default resolution below if the project root
             // copy cannot be resolved for some reason.

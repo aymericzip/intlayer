@@ -27,6 +27,15 @@ vi.mock('@intlayer/engine/localeRoutes', () => ({
   checkLocaleRoutes: () => {},
 }));
 
+vi.mock('metro-resolver', () => ({
+  resolve: (context: Record<string, unknown>, moduleName: string) => ({
+    moduleName,
+    originModulePath: context.originModulePath,
+    isESMImport: context.isESMImport,
+    resolveRequest: context.resolveRequest,
+  }),
+}));
+
 import { configMetroIntlayerSync } from './configMetroIntlayer';
 
 project.dir = mkdtempSync(join(tmpdir(), 'intlayer-metro-'));
@@ -94,4 +103,34 @@ describe('configMetroIntlayerSync navigation', () => {
       )
     ).toBe('native');
   });
+});
+
+describe('configMetroIntlayerSync react-intlayer', () => {
+  // The CommonJS build would bring a second copy of `@intlayer/core`
+  it.each(['react-intlayer', 'react-intlayer/flags'])(
+    'resolves one ES module copy of %s, from the project root',
+    (moduleName) => {
+      const resolveRequest = getResolveRequest();
+
+      expect(
+        resolveRequest(
+          {
+            originModulePath: join(
+              project.dir,
+              'node_modules',
+              'react-native-intlayer',
+              'index.cjs'
+            ),
+          },
+          moduleName,
+          'ios'
+        )
+      ).toEqual({
+        moduleName,
+        originModulePath: join(project.dir, 'package.json'),
+        isESMImport: true,
+        resolveRequest: undefined,
+      });
+    }
+  );
 });
