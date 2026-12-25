@@ -37,7 +37,7 @@ bun run db:seed        # create the demo blog posts
 
 | Concern            | Where                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Locale routes      | `app/[locale]/`: `generateStaticParams` of `next-intlayer`, `dynamicParams = false`; `middleware.tsx` (`intlayerMiddleware`)                                                              |
+| Locale routes      | `app/[locale]/`: `generateStaticParams` of `next-intlayer`, `dynamicParams = false`; `middleware.ts` (`intlayerMiddleware`)                                                               |
 | Page               | `app/[locale]/page.tsx` and one folder per card in `features/` (list in `featureCards.ts`)                                                                                                |
 | Localized `<head>` | `generateMetadata` in `app/[locale]/page.tsx`, with `getIntlayer` of `intlayer` (plain strings)                                                                                           |
 | `lang` and `dir`   | `components/layout/Document.tsx`, the `<html>` of the locale layout and of the 404 page                                                                                                   |
@@ -52,7 +52,7 @@ Next.js 14 compared with Next.js 15 and 16:
 - `params` is a plain object: `({ params: { locale } })`, typed with
   `LocalParams`, `Next14LayoutIntlayer` and `Next14PageIntlayer` of
   `next-intlayer`. Next.js 15 made it a promise.
-- `middleware.tsx` exports `intlayerMiddleware` from `next-intlayer/middleware`.
+- `middleware.ts` exports `intlayerMiddleware` from `next-intlayer/middleware`.
   Next.js 16 renamed the file `proxy.ts`.
 - `next.config.mjs`: Next.js 14 can't load a `next.config.ts`.
 - TypeScript 6.0, not 7: `next build` loads `typescript/lib/typescript.js` and
@@ -81,7 +81,7 @@ Pitfalls:
   fallback.
 - The middleware rewrites `/` to `/en`: build links with
   `getLocalizedUrl('/', locale)`, not with the `usePathname` of Next.js.
-- `middleware.tsx` must exclude `_intlayer`, the routes of `intlayer live`.
+- `middleware.ts` must exclude `_intlayer`, the routes of `intlayer live`.
 - `HTMLProvider` and `HTMLRenderer` come from `react-intlayer/html`:
   `next-intlayer` has no `/html` entry.
 - In this monorepo, `tsconfig.json` maps `react`, `react-dom` and `next` to

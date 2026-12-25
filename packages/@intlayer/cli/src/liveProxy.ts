@@ -148,9 +148,9 @@ const getForwardedHeaders = (request: IncomingMessage): IncomingHttpHeaders => {
 };
 
 /**
- * Internal headers of the Next.js middleware, sent with its responses. Vercel
- * acts on them, even from a container: it would request the rewritten path
- * again (`/` → `/en`, redirected to `/`, without end).
+ * Internal headers of the Next.js middleware, sent with its responses. Some
+ * hosts act on them, even from a container: they would request the rewritten
+ * path again (`/` → `/en`, redirected to `/`, without end).
  */
 const NEXT_MIDDLEWARE_HEADERS: ReadonlySet<string> = new Set([
   'x-middleware-next',

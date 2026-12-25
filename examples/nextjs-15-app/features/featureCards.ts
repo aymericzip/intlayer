@@ -35,7 +35,7 @@ export const featureCards: readonly FeatureCardDefinition[] = [
     docsPath: 'doc/locale-mapper',
     sourcePaths: [
       'features/locale/LocaleDemo.tsx',
-      'middleware.tsx',
+      'middleware.ts',
       'app/[locale]/layout.tsx',
     ],
     Demo: LocaleDemo,

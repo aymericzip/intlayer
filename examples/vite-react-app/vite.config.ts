@@ -16,8 +16,4 @@ export default defineConfig({
       filename: 'stats.html',
     }),
   ],
-  preview: {
-    // `vite preview` refuses the hosts it does not know
-    allowedHosts: ['.intlayer.org', '.vercel.app'],
-  },
 });
