@@ -15,6 +15,10 @@ import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
+import {
+  ChoiceTabs,
+  type TabChoice,
+} from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import {
   countryToFlag,
@@ -659,35 +663,35 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       })
     );
 
-  const breakdownChoices = [
+  const breakdownChoices: TabChoice<BreakdownTab>[] = [
     {
-      content: (
-        <span className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+      label: (
+        <>
           <Globe className="size-3.5" />
           {content.tabLocales}
-        </span>
+        </>
       ),
       value: 'locales',
     },
     {
-      content: (
-        <span className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+      label: (
+        <>
           <MapPin className="size-3.5" />
           {content.tabLocation}
-        </span>
+        </>
       ),
       value: 'location',
     },
     {
-      content: (
-        <span className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+      label: (
+        <>
           <FileText className="size-3.5" />
           {content.tabPages}
-        </span>
+        </>
       ),
       value: 'pages',
     },
-  ] as SwitchSelectorChoices<BreakdownTab>;
+  ];
 
   const localeRows = useMemo(
     () =>
@@ -857,13 +861,12 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
 
             {/* Locales / Location tabs */}
             <div className="flex min-w-0 flex-col gap-4 lg:min-h-96">
-              <SwitchSelector
+              <ChoiceTabs
+                label={content.breakdownTabsLabel.value}
                 choices={breakdownChoices}
-                value={tab}
-                onChange={setTab}
-                color="text"
-                size="sm"
-                className="w-full"
+                selected={tab}
+                onSelect={setTab}
+                isFullWidth
               />
 
               {tab === 'locales' && (
