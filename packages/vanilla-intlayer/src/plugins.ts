@@ -22,6 +22,7 @@ import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { wrapInContentSelector } from './editor/contentSelectorHTML';
+import { hasServerContentSelector } from './editor/serverContentSelector';
 import { useHTML } from './html/installIntlayerHTML';
 import { renderHTML } from './html/renderHTML';
 import type { HTMLComponents } from './html/types';
@@ -60,13 +61,15 @@ export type IntlayerNode<T, P = {}> = IntlayerNodeCore<T> & P;
 /**
  * Wraps the HTML of a node in the editor selector, inside the editor frame
  * only: elsewhere, and on the server, the HTML is left as is, as the
- * `ContentSelector` of `react-intlayer` does.
+ * `ContentSelector` of `react-intlayer` does. See
+ * `enableServerContentSelector` for the frameworks without a client render.
  */
 const getEditorWrapHTML = (props: {
   keyPath?: KeyPath[];
   dictionaryKey?: string;
 }): WrapHTML | undefined =>
-  process.env.INTLAYER_EDITOR_ENABLED !== 'false' && isEditorEnabled
+  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+  (isEditorEnabled || hasServerContentSelector())
     ? (html) => wrapInContentSelector(html, props.keyPath, props.dictionaryKey)
     : undefined;
 

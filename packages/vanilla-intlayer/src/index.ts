@@ -10,6 +10,7 @@ declare module '@intlayer/core/interpreter' {
 }
 
 export * from './client';
+export { enableServerContentSelector } from './editor/serverContentSelector';
 export * from './editor/useEditor';
 export * from './getDictionary';
 export * from './getDictionaryAsync';

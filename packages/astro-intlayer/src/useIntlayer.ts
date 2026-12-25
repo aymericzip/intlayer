@@ -15,6 +15,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import {
   type DeepTransformContent,
+  enableServerContentSelector,
   getPlugins,
   type WithOnChange,
 } from 'vanilla-intlayer';
@@ -42,6 +43,9 @@ import { withInertOnChange } from './withInertOnChange';
  * ---
  * <h1>{title}</h1>
  * ```
+ *
+ * `{title}` only prints the text. To select it in the visual editor, insert
+ * its HTML: `<h1 set:html={title.toHTML()} />`.
  */
 export const useIntlayer = <
   const T extends DictionaryKeys,
@@ -52,6 +56,9 @@ export const useIntlayer = <
 ): WithOnChange<
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > => {
+  // Astro ships this HTML as is: `toHTML()` holds the editor selector
+  enableServerContentSelector();
+
   const callArgument = readMaybeGetter(localeOrSelector);
   // Selectors disabled project-wide (build-time flag) ⇒ the argument can only
   // be a locale, so the merge is dropped by the bundler.

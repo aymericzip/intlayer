@@ -17,6 +17,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import {
   type DeepTransformContent,
+  enableServerContentSelector,
   getDictionary,
   type WithOnChange,
 } from 'vanilla-intlayer';
@@ -57,8 +58,11 @@ export const useDictionary = <
     ResolveQualifiedDictionaryContent<T, A>,
     ExtractSelectorLocale<A>
   >
-> =>
-  withInertOnChange(
+> => {
+  // Astro ships this HTML as is: `toHTML()` holds the editor selector
+  enableServerContentSelector();
+
+  return withInertOnChange(
     getDictionary<T, A>(
       dictionary,
       // Selectors disabled project-wide (build-time flag) ⇒ the argument can
@@ -79,3 +83,4 @@ export const useDictionary = <
         : (readMaybeGetter(localeOrSelector) ?? getRequestLocale())) as A
     )
   );
+};
