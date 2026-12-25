@@ -26,9 +26,13 @@ const getWrapperAttributes = (
 };
 
 /**
- * Wraps the node in the editor selector element once mounted: the server is
- * never in the editor frame and rendered no wrapper, so hydration claims the
- * children alone first.
+ * Wraps the node in the editor selector element, inside the editor frame only.
+ *
+ * The selector is added once mounted: the server is never in the editor frame
+ * and rendered no wrapper, so hydration claims the children alone first. The
+ * component tree is the same on the server and in and out of the frame: Solid
+ * numbers the components by position, and a different depth would hide the
+ * lazy modules preloaded for the children.
  */
 const EditorContentSelector: Component<ContentSelectorWrapperProps> = (
   props
@@ -36,7 +40,7 @@ const EditorContentSelector: Component<ContentSelectorWrapperProps> = (
   const [isMounted, setIsMounted] = createSignal(false);
 
   onMounted(() => {
-    setIsMounted(true);
+    if (isEnabled) setIsMounted(true);
   });
 
   return (
@@ -59,7 +63,7 @@ const EditorContentSelector: Component<ContentSelectorWrapperProps> = (
 export const ContentSelector: Component<ContentSelectorWrapperProps> = (
   props
 ) => {
-  if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) {
+  if (process.env.INTLAYER_EDITOR_ENABLED === 'false') {
     return props.children;
   }
 
