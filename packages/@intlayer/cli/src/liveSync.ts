@@ -324,6 +324,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
         }
       },
       {
+        // Only the changes are fetched: each connection syncs again
+        knownDictionaries: liveServerState.getRemoteDictionaries(),
         onError: (error) => {
           hasFailed = true;
           appLogger(

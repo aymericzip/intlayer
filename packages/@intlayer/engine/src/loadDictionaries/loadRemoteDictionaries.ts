@@ -19,6 +19,27 @@ export const formatDistantDictionaries = (
     location: 'remote' as const,
   }));
 
+/**
+ * Last update of a CMS dictionary, in milliseconds since the epoch.
+ * `undefined` for a copy stored without it.
+ */
+const getUpdateTimestamp = (dictionary: Dictionary): number | undefined => {
+  const { updatedAt } = dictionary as Dictionary & {
+    updatedAt?: number | string;
+  };
+
+  if (typeof updatedAt === 'number') return updatedAt;
+
+  return updatedAt ? new Date(updatedAt).getTime() : undefined;
+};
+
+/**
+ * Loads the dictionaries of the CMS, fetching only those changed since the
+ * stored copies.
+ *
+ * @param options.knownDictionaries - Copies more recent than the stored ones
+ * (ex: held in memory by `intlayer live`), not fetched again while up to date.
+ */
 export const loadRemoteDictionaries = async (
   configuration = getConfiguration(),
   onStatusUpdate?: (status: DictionariesStatus[]) => void,
@@ -26,11 +47,18 @@ export const loadRemoteDictionaries = async (
     onStartRemoteCheck?: () => void;
     onStopRemoteCheck?: () => void;
     onError?: (error: Error) => void;
+    knownDictionaries?: Dictionary[];
   }
 ): Promise<Dictionary[]> => {
-  const remoteDictionariesRecord = getRemoteDictionaries(configuration);
-
   if (!isRemoteDictionariesEnabled(configuration)) return [];
+
+  // The known copies come last, so they replace the stored ones
+  const storedDictionaries = new Map<DictionaryId | undefined, Dictionary>(
+    [
+      ...Object.values(getRemoteDictionaries(configuration)).flat(),
+      ...(options?.knownDictionaries ?? []),
+    ].map((dictionary) => [dictionary.id, dictionary])
+  );
 
   try {
     options?.onStartRemoteCheck?.();
@@ -61,22 +89,10 @@ export const loadRemoteDictionaries = async (
       if (!data.updatedAt) return true;
 
       // If no local cache exists, fetch
-      const local: Dictionary | undefined = remoteDictionariesRecord[
-        data.key
-      ]?.find((dictionary) => dictionary.id === dictionaryId);
+      const local = storedDictionaries.get(dictionaryId as DictionaryId);
       if (!local) return true;
 
-      const localUpdatedAtRaw = (local as any)?.updatedAt as
-        | number
-        | string
-        | undefined;
-
-      const localUpdatedAt =
-        typeof localUpdatedAtRaw === 'number'
-          ? localUpdatedAtRaw
-          : localUpdatedAtRaw
-            ? new Date(localUpdatedAtRaw).getTime()
-            : undefined;
+      const localUpdatedAt = getUpdateTimestamp(local);
 
       // If local timestamp missing or older than remote, fetch
       if (typeof localUpdatedAt !== 'number') return true;
@@ -84,32 +100,22 @@ export const loadRemoteDictionaries = async (
       return data.updatedAt > localUpdatedAt;
     });
 
-    const flatRemoteDictionariesRecord: DictionaryAPI[] = Object.values(
-      remoteDictionariesRecord
-    ).flat();
+    const cachedDictionaries: Dictionary[] = [
+      ...storedDictionaries.values(),
+    ].filter((dictionary) => {
+      const remoteUpdatedAt = dictionary.id
+        ? distantDictionaryUpdateTimeStamp[dictionary.id]?.updatedAt
+        : undefined;
 
-    const cachedDictionaries: Dictionary[] =
-      flatRemoteDictionariesRecord.filter((dictionary) => {
-        const remoteUpdatedAt = dictionary.id
-          ? distantDictionaryUpdateTimeStamp[dictionary.id]?.updatedAt
-          : undefined;
+      const localUpdatedAt = getUpdateTimestamp(dictionary);
 
-        const localUpdatedAtRaw = dictionary.updatedAt;
-
-        const localUpdatedAt =
-          typeof localUpdatedAtRaw === 'number'
-            ? localUpdatedAtRaw
-            : localUpdatedAtRaw
-              ? new Date(localUpdatedAtRaw).getTime()
-              : undefined;
-
-        // Consider as cached/imported when local exists and is up-to-date or newer
-        return (
-          typeof localUpdatedAt === 'number' &&
-          typeof remoteUpdatedAt === 'number' &&
-          localUpdatedAt >= remoteUpdatedAt
-        );
-      });
+      // Consider as cached/imported when local exists and is up-to-date or newer
+      return (
+        typeof localUpdatedAt === 'number' &&
+        typeof remoteUpdatedAt === 'number' &&
+        localUpdatedAt >= remoteUpdatedAt
+      );
+    });
 
     // Report cached as already imported
     if (cachedDictionaries.length > 0) {
@@ -142,6 +148,7 @@ export const loadRemoteDictionaries = async (
     const distantDictionariesData = await fetchDistantDictionaries(
       {
         dictionaryKeys: orderedDistantDictionaryKeys,
+        configuration,
       },
       onStatusUpdate
     );
