@@ -5,12 +5,18 @@ import { createMemoryHistory, createRouter } from '@tanstack/react-router';
 import { createRequestHandler } from '@tanstack/react-router/ssr/server';
 
 let backendSession: SessionAPI | null = null;
+let backendError: { status: number } | null = null;
 
 const libs = await import('@intlayer/design-system/libs');
 
 mock.module('@intlayer/design-system/libs', () => ({
   ...libs,
-  getAuthAPI: () => ({ getSession: async () => ({ data: backendSession }) }),
+  getAuthAPI: () => ({
+    getSession: async () =>
+      backendError
+        ? { data: null, error: backendError }
+        : { data: backendSession },
+  }),
 }));
 
 const { routeTree } = await import('./routeTree.gen');
@@ -89,6 +95,17 @@ describe('dashboard access', () => {
   it('opens /organization and /profile without an organization', async () => {
     expect(await getRedirection('/organization', 'user')).toBeNull();
     expect(await getRedirection('/profile', 'user')).toBeNull();
+  });
+
+  it('does not send to the login page when the backend is down', async () => {
+    backendError = { status: 503 };
+
+    try {
+      expect(await getRedirection('/flags', 'projectMember')).toBeNull();
+      expect(await getRedirection('/', 'projectMember')).toBeNull();
+    } finally {
+      backendError = null;
+    }
   });
 
   it('keeps the admin panel to admins', async () => {

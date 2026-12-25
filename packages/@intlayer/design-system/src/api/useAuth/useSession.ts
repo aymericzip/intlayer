@@ -5,7 +5,7 @@ import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { studio } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { getAuthAPI } from '../../libs/auth';
+import { getAuthAPI, readSessionResult } from '../../libs/auth';
 import { useIsAuthFetchEnabled } from '../../providers/DeferredAuthProvider';
 
 export type UseSessionResult = {
@@ -35,9 +35,9 @@ export const useSession = (
     queryKey: ['session'],
     queryFn: async () => {
       const intlayerAPI = getAuthAPI(config);
-      const result = await intlayerAPI.getSession({ query: {} });
-      // Narrow to the public shape we want to expose
-      return result.data as unknown as SessionAPI;
+
+      // A failure keeps the session in cache instead of signing the user out
+      return readSessionResult(await intlayerAPI.getSession({ query: {} }));
     },
     // Session data rarely changes during navigation, so keep it fresh for 5 minutes
     // This prevents unnecessary refetches when navigating between pages

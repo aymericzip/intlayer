@@ -1,5 +1,6 @@
 import { passkeyClient } from '@better-auth/passkey/client';
 import { ssoClient } from '@better-auth/sso/client';
+import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { studio } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -52,6 +53,33 @@ const getAuthClient = (backendURL: string): AuthClient =>
       lastLoginMethodClient(),
     ],
   });
+
+/** Answer of `getSession`: the auth client reports failures without throwing. */
+type SessionResult = {
+  data?: unknown;
+  error?: { status?: number; message?: string } | null;
+};
+
+/**
+ * Reads the answer of `getSession`.
+ *
+ * @returns The session, or `null` when the user is signed out.
+ * @throws When the backend failed to answer: the user may still be signed in.
+ */
+export const readSessionResult = ({
+  data,
+  error,
+}: SessionResult): SessionAPI | null => {
+  const isRefusal = error?.status === 401 || error?.status === 403;
+
+  if (error && !isRefusal) {
+    throw new Error(
+      `The session could not be read: ${error.message || error.status || 'no answer'}`
+    );
+  }
+
+  return (data ?? null) as SessionAPI | null;
+};
 
 export interface AuthAPI {
   getAuthClient: () => AuthClient;

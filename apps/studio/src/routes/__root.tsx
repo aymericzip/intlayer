@@ -20,7 +20,7 @@ import { ThemeProvider, ThemeScript } from '#/providers/ThemeProvider';
 import { ErrorComponent } from '#components/ErrorComponent';
 import { ServiceWorkerSubscriber } from '#components/ServiceWorker/ServiceWorkerSubscriber';
 import { WebMCPTools } from '#components/WebMCP';
-import { sessionQueryOptions } from '#utils/auth.tsx';
+import { readSession } from '#utils/auth.tsx';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import { getRootStructuredDataScripts } from '#utils/structuredData';
 import appCss from '#/styles.css?url';
@@ -43,7 +43,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   errorComponent: ErrorComponent,
   loader: async ({ context: { queryClient } }) => {
     const [, structuredDataScripts] = await Promise.all([
-      queryClient.query(sessionQueryOptions),
+      readSession(queryClient),
       getRootStructuredDataScripts(),
     ]);
 

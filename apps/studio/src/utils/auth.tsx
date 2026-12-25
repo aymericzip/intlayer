@@ -1,5 +1,5 @@
 import type { SessionAPI } from '@intlayer/backend-contract/session';
-import { getAuthAPI } from '@intlayer/design-system/libs';
+import { getAuthAPI, readSessionResult } from '@intlayer/design-system/libs';
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 import { createIsomorphicFn } from '@tanstack/react-start';
@@ -56,7 +56,12 @@ const getSafeHeaders = createIsomorphicFn()
 
 const SESSION_FETCH_TIMEOUT_MS = 5_000;
 
-const safeGetSession = async (query?: {
+/**
+ * Reads the session from the backend, `null` when the user is signed out.
+ *
+ * @throws When the backend is unreachable, too slow or in error.
+ */
+const fetchSession = async (query?: {
   disableCookieCache?: boolean;
 }): Promise<SessionAPI | null> => {
   // The prerender is SSR without cookies, so there is never a session to
@@ -66,26 +71,21 @@ const safeGetSession = async (query?: {
 
   const intlayerAPI = getAuthAPI();
   const headers = await getSafeHeaders();
-  try {
-    const result = await intlayerAPI.getSession({
+
+  return readSessionResult(
+    await intlayerAPI.getSession({
       ...(query ? { query } : {}),
       fetchOptions: {
         headers,
         signal: AbortSignal.timeout(SESSION_FETCH_TIMEOUT_MS),
       },
-    });
-    return (result.data ?? null) as unknown as SessionAPI | null;
-  } catch (err) {
-    // Backend unreachable, timed out, or upstream aborted: degrade to
-    // "no session" so SSR can render (or redirect) instead of 500'ing.
-    console.warn('[auth] getSession failed, treating as anonymous:', err);
-    return null;
-  }
+    })
+  );
 };
 
 export const sessionQueryOptions = {
   queryKey: ['session'],
-  queryFn: () => safeGetSession(),
+  queryFn: () => fetchSession(),
   // Match the design-system `useSession` hook so both subscribers on the
   // ['session'] key agree about freshness. Otherwise beforeLoad and
   // AuthenticationBarrier can disagree about whether to refetch and
@@ -93,6 +93,32 @@ export const sessionQueryOptions = {
   staleTime: 5 * 60 * 1000,
   gcTime: 30 * 60 * 1000,
 } as const;
+
+/**
+ * Reads the session from the cache, or from the backend.
+ *
+ * @returns `null` when the user is signed out, `undefined` when the backend did
+ * not answer. The unknown session is not cached, so the browser asks again
+ * instead of taking the user for signed out.
+ */
+export const readSession = async (
+  queryClient: QueryClient
+): Promise<SessionAPI | null | undefined> => {
+  try {
+    return await queryClient.query(sessionQueryOptions);
+  } catch (error) {
+    console.warn('[auth] The session could not be read:', error);
+
+    const { queryKey } = sessionQueryOptions;
+    const cachedSession = queryClient.getQueryData<SessionAPI | null>(queryKey);
+
+    if (cachedSession === undefined) {
+      queryClient.removeQueries({ queryKey, exact: true, type: 'inactive' });
+    }
+
+    return cachedSession;
+  }
+};
 
 export const deviceSessionsQueryOptions = {
   queryKey: ['deviceSessions'],
@@ -113,12 +139,19 @@ export const deviceSessionsQueryOptions = {
 export const refetchFreshSession = async (
   queryClient: QueryClient
 ): Promise<SessionAPI | null> => {
-  const fresh = await safeGetSession({ disableCookieCache: true });
+  const cached = queryClient.getQueryData<SessionAPI>(
+    sessionQueryOptions.queryKey
+  );
+  let fresh: SessionAPI | null;
+
+  try {
+    fresh = await fetchSession({ disableCookieCache: true });
+  } catch (error) {
+    console.warn('[auth] The session could not be refreshed:', error);
+    return cached ?? null;
+  }
 
   if (!fresh) {
-    const cached = queryClient.getQueryData<SessionAPI>(
-      sessionQueryOptions.queryKey
-    );
     if (cached?.user) {
       console.warn(
         '[auth] refetchFreshSession returned null, but keeping cached session to avoid wrongful redirect loop',
@@ -141,7 +174,10 @@ export const validateAuth = async ({
 }: ValidateAuthProps): Promise<void> => {
   if (accessRules.length === 0) return;
 
-  const session = await queryClient.query(sessionQueryOptions);
+  const session = await readSession(queryClient);
+
+  // Unknown session: `AuthenticationBarrier` decides once the browser has it
+  if (session === undefined) return;
 
   if (!getAccessFailure(accessRules, session)) return;
 

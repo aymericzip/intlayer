@@ -1,4 +1,3 @@
-import type { SessionAPI } from '@intlayer/backend-contract/session';
 import {
   App_Auth_SignIn_Path,
   App_Dashboard_Organization_Path,
@@ -11,15 +10,17 @@ import { getIntlayer } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardOverview } from '#components/Dashboard/DashboardOverview';
-import { refetchFreshSession, sessionQueryOptions } from '#utils/auth.tsx';
+import { readSession, refetchFreshSession } from '#utils/auth.tsx';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import { setupStatusQueryOptions } from '#utils/setupStatus';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/')({
   beforeLoad: async ({ context, params }) => {
     const { locale } = params;
-    let session: SessionAPI | null =
-      await context.queryClient.query(sessionQueryOptions);
+    let session = await readSession(context.queryClient);
+
+    // Unknown session: the barrier of the layout decides in the browser
+    if (session === undefined) return;
 
     // Client cache is empty — verify with the backend in case the user just
     // logged in server-side and the client cache hasn't caught up yet.
