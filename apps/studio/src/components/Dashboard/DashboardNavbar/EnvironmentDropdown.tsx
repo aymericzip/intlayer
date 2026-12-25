@@ -3,7 +3,7 @@ import { DropDown } from '@intlayer/design-system/drop-down';
 import { ChevronsUpDown } from 'lucide-react';
 import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { focusSelectorSearch } from './focusSelectorSearch';
+import { focusSelectorMenu } from './focusSelectorMenu';
 import { SelectorMenu } from './SelectorMenu';
 
 type EnvironmentDropdownProps = Partial<
@@ -41,7 +41,7 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
     <DropDown identifier="environment-dropdown">
       <DropDown.Trigger
         identifier="environment-dropdown"
-        onClick={focusSelectorSearch}
+        onClick={focusSelectorMenu}
         label={environmentTrigger.label.value}
         variant="hoverable"
         color="text"

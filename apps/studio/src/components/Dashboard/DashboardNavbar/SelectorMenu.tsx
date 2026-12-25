@@ -3,13 +3,13 @@ import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Check, Plus } from 'lucide-react';
-import { type FC, type ReactNode, useState } from 'react';
+import { type FC, type KeyboardEvent, type ReactNode, useState } from 'react';
 
 /** The search field appears from this number of items. */
 const MIN_ITEMS_WITH_SEARCH = 5;
 
 const ROW_CLASS_NAME =
-  'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-sm font-medium text-text transition-colors hover:bg-text/5 focus-visible:bg-text/10 focus-visible:outline-none';
+  'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-sm font-medium text-text transition-colors hover:bg-text/5 focus-visible:bg-text/10 focus-visible:outline-none group-has-[input:focus]/selector:data-first-match:bg-text/10';
 
 export type SelectorMenuItem = {
   id: string;
@@ -27,6 +27,44 @@ type SelectorMenuProps = {
   onSelect: (id: string) => void;
   search?: { placeholder: string; emptyMessage: ReactNode };
   createAction?: { label: string; text: ReactNode; onClick: () => void };
+};
+
+/**
+ * Moves the focus through the search field and the rows with the arrow keys.
+ * Typing on a row goes back to the search field.
+ */
+const handleMenuNavigation = (event: KeyboardEvent<HTMLElement>) => {
+  const { key, currentTarget: menu, target } = event;
+
+  if (event.nativeEvent.isComposing) return;
+
+  if (key === 'ArrowDown' || key === 'ArrowUp') {
+    const controls = [
+      ...menu.querySelectorAll<HTMLElement>('input[type="search"], button'),
+    ];
+    // The first match is already highlighted while the search has the focus
+    const highlightedRow =
+      key === 'ArrowDown' && target instanceof HTMLInputElement
+        ? menu.querySelector<HTMLElement>('[data-first-match]')
+        : null;
+    const currentIndex = controls.indexOf(
+      highlightedRow ?? (target as HTMLElement)
+    );
+    const offset = key === 'ArrowDown' ? 1 : -1;
+    const nextIndex =
+      (currentIndex + offset + controls.length) % controls.length;
+
+    event.preventDefault();
+    controls[nextIndex]?.focus();
+    return;
+  }
+
+  const isTyping = (key.length === 1 && key !== ' ') || key === 'Backspace';
+
+  if (!isTyping || event.ctrlKey || event.metaKey || event.altKey) return;
+
+  // Focused before the character is inserted, the field receives it
+  menu.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
 };
 
 /** Panel content of the organization, project and environment menus. */
@@ -48,6 +86,9 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
         name.toLocaleLowerCase().includes(normalizedQuery)
       )
     : items;
+  // Row selected by Enter from the search field
+  const firstMatchId =
+    hasSearch && normalizedQuery ? displayedItems[0]?.id : undefined;
 
   const handleSelect = (id: string) => {
     if (pendingId || id === selectedId) return;
@@ -55,12 +96,21 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
     onSelect(id);
   };
 
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+
+    event.preventDefault();
+
+    if (firstMatchId) handleSelect(firstMatchId);
+  };
+
   return (
     <Container
       transparency="none"
       padding="none"
       roundedSize="xl"
-      className="w-72 max-w-[calc(100vw-1rem)] gap-1 border border-neutral/15 p-1.5 shadow-lg"
+      onKeyDown={handleMenuNavigation}
+      className="group/selector w-72 max-w-[calc(100vw-1rem)] gap-1 border border-neutral/15 p-1.5 shadow-lg"
     >
       {hasSearch ? (
         <div className="mb-3">
@@ -69,6 +119,7 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
             placeholder={search.placeholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleSearchKeyDown}
             shortcutEnabled={false}
           />
         </div>
@@ -87,6 +138,7 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
                   aria-current={id === selectedId || undefined}
                   aria-busy={id === pendingId || undefined}
                   aria-disabled={Boolean(pendingId) || undefined}
+                  data-first-match={id === firstMatchId || undefined}
                   onClick={() => handleSelect(id)}
                   className={ROW_CLASS_NAME}
                 >

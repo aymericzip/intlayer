@@ -217,6 +217,59 @@ it.each([
   expect(document.activeElement).toBe(screen.getByLabelText('Search'));
 });
 
+it('moves through the rows with the arrow keys and selects with Enter', () => {
+  projects = Array.from({ length: 12 }, (_, index) => ({
+    id: `project-${index}`,
+    name: `App ${index}`,
+  }));
+  pendingProject = { isPending: false };
+  renderComponent(<ProjectDropdown />);
+  const searchInput = screen.getByLabelText('Search');
+  const pressKey = (key: string) =>
+    fireEvent.keyDown(document.activeElement ?? document.body, { key });
+
+  searchInput.focus();
+  pressKey('Enter');
+  expect(selectProject).not.toHaveBeenCalled();
+
+  pressKey('ArrowDown');
+  pressKey('ArrowDown');
+  expect(document.activeElement).toBe(
+    screen.getByRole('button', { name: 'App 0' })
+  );
+  pressKey('a');
+  expect(document.activeElement).toBe(searchInput);
+  pressKey('ArrowUp');
+  expect(document.activeElement).toBe(
+    screen.getByRole('button', { name: 'New project' })
+  );
+  pressKey('ArrowDown');
+  expect(document.activeElement).toBe(searchInput);
+
+  flushSync(() =>
+    fireEvent.change(searchInput, { target: { value: 'app 1' } })
+  );
+  pressKey('ArrowDown');
+  expect(document.activeElement).toBe(
+    screen.getByRole('button', { name: 'App 10' })
+  );
+  searchInput.focus();
+  flushSync(() =>
+    fireEvent.change(searchInput, { target: { value: 'app 11' } })
+  );
+  pressKey('Enter');
+  expect(selectProject).toHaveBeenCalledExactlyOnceWith('project-11');
+});
+
+it('focuses the first row on click when there is no search', () => {
+  projects = ['a', 'b', 'c'].map((id) => ({ id, name: id }));
+  renderComponent(<ProjectDropdown />);
+  fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
+  expect(document.activeElement).toBe(
+    screen.getByRole('button', { name: 'Project' })
+  );
+});
+
 it('hides the search below five items', () => {
   projects = ['a', 'b', 'c'].map((id) => ({ id, name: id }));
   renderComponent(<ProjectDropdown />);
