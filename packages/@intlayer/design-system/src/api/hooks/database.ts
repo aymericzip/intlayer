@@ -80,7 +80,9 @@ const ACTIVE_PROGRESS_REFRESH_MS = 2000;
  */
 export const useDatabaseEvents = (): boolean => {
   const { session } = useSession();
-  const databaseAPI = useDatabaseAPI();
+  // The API object is new on each render: only its URL can be a dependency,
+  // otherwise the stream reopens each time it connects
+  const eventsURL = useDatabaseAPI().getEventsURL();
   const queryClient = useQueryClient();
   const projectId = session?.project?.id ?? null;
   const environmentId = session?.environment?.id ?? null;
@@ -99,13 +101,13 @@ export const useDatabaseEvents = (): boolean => {
       }
 
       return subscribeDatabaseEvents({
-        url: databaseAPI.getEventsURL(),
+        url: eventsURL,
         scope,
         queryClient,
         onChange,
       });
     },
-    [canReadRecords, databaseAPI, projectId, queryClient, scope]
+    [canReadRecords, eventsURL, projectId, queryClient, scope]
   );
 
   return useSyncExternalStore(
