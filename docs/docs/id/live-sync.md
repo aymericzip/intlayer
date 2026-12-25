@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | Perbarui konten aplikasi Anda di produksi tanpa rebuild
 description: Perbarui konten aplikasi yang sedang berjalan, termasuk di produksi, dari Intlayer Studio atau visual editor, tanpa build ulang atau deploy ulang.
@@ -214,6 +214,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 ## Catatan dan batasan
 
 - Halaman Next.js yang di-render saat build (statis) mempertahankan konten build-nya di Server Components: jadikan dinamis untuk menampilkan perubahan. Komponen client diperbarui di setiap halaman.
+- Jika `liveContent.url` berada di origin yang berbeda dari situs Anda, hanya halaman dari domain `auth.applicationURL` dan halaman lokal yang dapat membaca route live. Origin lain mendapat `403`.
 - `liveContent.url` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
 - Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
 - Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di Studio, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.

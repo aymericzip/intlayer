@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Solo questo dominio può inviare eventi
     clientId: "your-client-id", // Utilizzato anche come chiave progetto analytics
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 La access key non richiede alcun permesso specifico per inviare eventi. Il permesso `analytics:read` riguarda solo la lettura dei report, per esempio dal server MCP.
 
-Se la access key viene rifiutata, l'SDK registra un errore nella console del browser. O la chiave non esiste (controlla `auth.clientId`), oppure la pagina è servita da un'origine che non corrisponde all'`auth.applicationURL` del progetto.
+`auth.applicationURL` è obbligatorio e viene inviato al progetto con `npx intlayer config push`. Vengono registrati solo gli eventi inviati dal suo dominio e dai suoi sottodomini. Con `https://example.com` sono accettati `www.example.com` e `fr.example.com`. Gli eventi da `localhost`, dai deployment di preview su un altro dominio e le richieste senza header `Origin`, come quelle delle app native, vengono ignorati.
+
+Se la stessa app è servita su più domini, passa un elenco. Il primo URL è quello principale, aperto da Studio e dall'editor visuale:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Usa un progetto per app: i report di un progetto descrivono così un solo pubblico, e i suoi flag e le sue access key riguardano solo questa app. I progetti possono [condividere i dizionari](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md#projectids-string), quindi più app possono usare gli stessi contenuti.
+
+Se la access key viene rifiutata, l'SDK registra un errore nella console del browser. O la chiave non esiste (controlla `auth.clientId`), oppure la pagina non è su un dominio di `auth.applicationURL`.
 
 Se gestisci Intlayer in self-hosting, le analytics puntano automaticamente alla tua istanza poiché condivide `studio.backendURL`.
 

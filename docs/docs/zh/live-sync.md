@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | 无需 rebuild，即可更新生产环境中应用的内容
 description: 从 Intlayer Studio 或可视化编辑器更新正在运行的应用的内容（包括生产环境），无需重新构建或重新部署。
@@ -214,6 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## 注意事项与限制
 
 - 在 build 时渲染的（静态）Next.js 页面会在 Server Components 中保留其 build 时的内容：请将其改为动态，才能显示变更。客户端组件会在每个页面上更新。
+- 当 `liveContent.url` 与您的网站不同源时，只有 `auth.applicationURL` 域名下的页面和本地页面可以读取 live 路由。其他源会收到 `403`。
 - 位于与你的站点不同 origin 上的 `liveContent.url`，必须在安全策略（CSP）的 `connect-src` 中被允许。
 - 如果无法访问 `intlayer live`，已打开的页面会保留它们最后收到的内容，并自行重新连接。
 - `/_intlayer` 路由是公开且只读的。内容和 flags 只能在 Studio 中更改，并且需要具有写入权限的账户或访问密钥。`clientSecret` 绝不会到达浏览器。

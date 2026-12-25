@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | Uygulamanızın içeriğini yeniden derleme olmadan canlıda güncelleyin
 description: Çalışan bir uygulamanın içeriğini, canlı ortamda da, Intlayer Studio veya görsel editörden yeniden derleme ve yeniden dağıtım olmadan güncelleyin.
@@ -214,6 +214,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 ## Notlar ve kısıtlamalar
 
 - Build sırasında render edilen (statik) bir Next.js sayfası, Server Components'te build'inin içeriğini korur: değişiklikleri göstermek için onu dinamik yapın. Client bileşenleri her sayfada güncellenir.
+- `liveContent.url` sitenizden farklı bir origin'deyse live route'larını yalnızca `auth.applicationURL` alan adlarının sayfaları ve yerel sayfalar okuyabilir. Diğer origin'ler `403` alır.
 - Sitenizden farklı bir origin'deki `liveContent.url`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
 - `intlayer live`'a ulaşılamazsa açık sayfalar en son aldıkları içeriği korur ve kendiliğinden yeniden bağlanır.
 - `/_intlayer` route'ları herkese açık ve salt okunurdur. İçerik ve flag'ler yalnızca CMS'te, yazma izni olan bir hesap veya erişim anahtarıyla değişir. `clientSecret` tarayıcıya asla ulaşmaz.

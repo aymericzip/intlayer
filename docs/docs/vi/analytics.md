@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Chỉ tên miền này có thể gửi sự kiện
     clientId: "your-client-id", // Cũng được sử dụng làm khóa dự án analytics
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 Access key không cần quyền đặc biệt nào để gửi sự kiện. Quyền `analytics:read` chỉ áp dụng cho việc đọc báo cáo, ví dụ từ MCP server.
 
-Nếu access key bị từ chối, SDK ghi một lỗi vào console của trình duyệt. Hoặc khóa không tồn tại (kiểm tra `auth.clientId`), hoặc trang được phục vụ từ một origin không khớp với `auth.applicationURL` của dự án.
+`auth.applicationURL` là bắt buộc và được đẩy lên dự án bằng `npx intlayer config push`. Chỉ các sự kiện gửi từ tên miền này và các tên miền phụ được ghi lại. Với `https://example.com`, `www.example.com` và `fr.example.com` được chấp nhận. Sự kiện từ `localhost`, từ bản triển khai preview trên tên miền khác và các request không có header `Origin`, như của ứng dụng native, sẽ bị bỏ qua.
+
+Nếu cùng một ứng dụng được phục vụ trên nhiều tên miền, hãy truyền một danh sách. URL đầu tiên là URL chính, được Studio và trình chỉnh sửa trực quan mở:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Dùng một dự án cho mỗi ứng dụng: khi đó báo cáo của dự án mô tả một nhóm người dùng duy nhất, còn flag và access key của nó chỉ ảnh hưởng đến ứng dụng này. Các dự án có thể [dùng chung từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#projectids-string), nên nhiều ứng dụng có thể dùng cùng nội dung.
+
+Nếu access key bị từ chối, SDK ghi một lỗi vào console của trình duyệt. Hoặc khóa không tồn tại (kiểm tra `auth.clientId`), hoặc trang không nằm trên tên miền của `auth.applicationURL`.
 
 Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `studio.backendURL`.
 

@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Tylko ta domena może wysyłać zdarzenia
     clientId: "your-client-id", // Wykorzystywane również jako klucz projektu analityki
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 Klucz dostępu nie potrzebuje żadnego szczególnego uprawnienia, aby wysyłać zdarzenia. Uprawnienie `analytics:read` obejmuje tylko odczyt raportów, na przykład z serwera MCP.
 
-Jeśli klucz dostępu zostanie odrzucony, SDK zapisuje błąd w konsoli przeglądarki. Albo klucz nie istnieje (sprawdź `auth.clientId`), albo strona jest serwowana z originu, który nie pasuje do `auth.applicationURL` projektu.
+`auth.applicationURL` jest wymagane i wysyłane do projektu poleceniem `npx intlayer config push`. Zapisywane są tylko zdarzenia wysłane z tej domeny i jej subdomen. Dla `https://example.com` akceptowane są `www.example.com` i `fr.example.com`. Zdarzenia z `localhost`, z wdrożeń preview w innej domenie oraz żądania bez nagłówka `Origin`, na przykład z aplikacji natywnych, są ignorowane.
+
+Jeśli ta sama aplikacja jest serwowana w kilku domenach, podaj listę. Pierwszy URL jest główny: otwierają go Studio i edytor wizualny:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Używaj jednego projektu na aplikację: raporty projektu opisują wtedy jedną grupę odbiorców, a jego flagi i klucze dostępu dotyczą tylko tej aplikacji. Projekty mogą [współdzielić słowniki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#projectids-string), więc kilka aplikacji może korzystać z tych samych treści.
+
+Jeśli klucz dostępu zostanie odrzucony, SDK zapisuje błąd w konsoli przeglądarki. Albo klucz nie istnieje (sprawdź `auth.clientId`), albo strona nie jest w domenie z `auth.applicationURL`.
 
 Jeśli hostujesz sam Intlayer (self-host), analityka automatycznie wskazuje na twoją własną instancję, jako że współdzieli parametr `studio.backendURL`.
 

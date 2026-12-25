@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // 只有该域名可以发送事件
     clientId: "your-client-id", // 也用作分析项目密钥
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 发送事件不需要访问密钥具备任何特定权限。`analytics:read` 权限只用于读取报告，例如通过 MCP 服务器读取。
 
-如果访问密钥被拒绝，SDK 会在浏览器控制台记录一条错误。要么该密钥不存在（请检查 `auth.clientId`），要么页面所在的 origin 与项目的 `auth.applicationURL` 不匹配。
+`auth.applicationURL` 为必填项，通过 `npx intlayer config push` 推送到项目。只记录来自该域名及其子域名的事件。对于 `https://example.com`，`www.example.com` 和 `fr.example.com` 会被接受。来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` 请求头的请求（例如原生应用的请求）都会被忽略。
+
+如果同一个应用在多个域名上提供服务，请传入列表。第一个 URL 是主 URL，由 Studio 和可视化编辑器打开：
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+每个应用使用一个项目：这样项目的报告只描述一个受众，其功能标志和访问密钥也只影响该应用。项目之间可以[共享字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#projectids-string)，因此多个应用可以使用相同的内容。
+
+如果访问密钥被拒绝，SDK 会在浏览器控制台记录一条错误。要么该密钥不存在（请检查 `auth.clientId`），要么页面不在 `auth.applicationURL` 的域名上。
 
 如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `studio.backendURL`。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | עדכנו את תוכן האפליקציה בפרודקשן בלי rebuild
 description: עדכנו את התוכן של אפליקציה שרצה, גם בפרודקשן, מתוך Intlayer Studio או מהעורך החזותי, בלי בנייה מחדש ובלי פריסה מחדש.
@@ -214,6 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## הערות ומגבלות
 
 - דף Next.js שמרונדר בזמן ה-build (סטטי) שומר ב-Server Components את התוכן של ה-build שלו: הפכו אותו לדינמי כדי להציג את השינויים. קומפוננטות client מתעדכנות בכל דף.
+- כאשר `liveContent.url` נמצא ב-origin שונה מזה של האתר, רק דפים מהדומיינים של `auth.applicationURL` ודפים מקומיים יכולים לקרוא את נתיבי ה-live. מקורות אחרים מקבלים `403`.
 - `liveContent.url` ב-origin שונה מזה של האתר שלכם חייב להיות מותר ב-`connect-src` של מדיניות האבטחה (CSP) שלכם.
 - אם אי אפשר להגיע ל-`intlayer live`, דפים פתוחים שומרים את התוכן האחרון שקיבלו ומתחברים מחדש מעצמם.
 - ה-routes תחת `/_intlayer` הם ציבוריים ולקריאה בלבד. תוכן ו-flags משתנים רק ב-Studio, עם חשבון או מפתח גישה שמורשים לכתוב. `clientSecret` אף פעם לא מגיע לדפדפן.

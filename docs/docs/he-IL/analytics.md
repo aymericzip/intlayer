@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // רק הדומיין הזה יכול לשלוח אירועים
     clientId: "your-client-id", // משמש גם כמפתח פרויקט האנליטיקה
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 ל-access key לא נדרשת הרשאה מיוחדת כדי לשלוח אירועים. ההרשאה `analytics:read` חלה רק על קריאת הדוחות, למשל משרת ה-MCP.
 
-אם ה-access key נדחה, ה-SDK רושם שגיאה בקונסול של הדפדפן. או שהמפתח אינו קיים (בדקו את `auth.clientId`), או שהדף מוגש מ-origin שאינו תואם ל-`auth.applicationURL` של הפרויקט.
+`auth.applicationURL` הוא שדה חובה, ונשלח לפרויקט עם `npx intlayer config push`. נרשמים רק אירועים שנשלחו מהדומיין שלו ומתת-הדומיינים. עם `https://example.com`, גם `www.example.com` ו-`fr.example.com` מתקבלים. אירועים מ-`localhost`, מפריסות preview בדומיין אחר, ובקשות ללא כותרת `Origin`, כמו אלה של אפליקציות native, אינם נרשמים.
+
+אם אותה אפליקציה מוגשת בכמה דומיינים, העבירו רשימה. הכתובת הראשונה היא הראשית, ו-Studio והעורך החזותי פותחים אותה:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+השתמשו בפרויקט אחד לכל אפליקציה: כך הדוחות של פרויקט מתארים קהל אחד, והדגלים ומפתחות הגישה שלו משפיעים רק על האפליקציה הזו. פרויקטים יכולים [לשתף מילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#projectids-string), כך שכמה אפליקציות יכולות להשתמש באותו תוכן.
+
+אם ה-access key נדחה, ה-SDK רושם שגיאה בקונסול של הדפדפן. או שהמפתח אינו קיים (בדקו את `auth.clientId`), או שהדף אינו נמצא בדומיין של `auth.applicationURL`.
 
 אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `studio.backendURL`.
 

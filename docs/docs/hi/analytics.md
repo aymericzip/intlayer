@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // केवल यह डोमेन events भेज सकता है
     clientId: "your-client-id", // एनालिटिक्स प्रोजेक्ट कुंजी के रूप में भी उपयोग किया जाता है
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 Events भेजने के लिए access key को किसी विशेष अधिकार की ज़रूरत नहीं है। `analytics:read` अधिकार सिर्फ़ reports पढ़ने पर लागू होता है, जैसे MCP server से।
 
-अगर access key अस्वीकार हो जाए, तो SDK browser console में एक error लॉग करता है। या तो key मौजूद नहीं है (`auth.clientId` जाँचें), या page ऐसे origin से serve हो रहा है जो project के `auth.applicationURL` से मेल नहीं खाता।
+`auth.applicationURL` आवश्यक है, और `npx intlayer config push` से प्रोजेक्ट में भेजा जाता है। केवल इसके डोमेन और सबडोमेन से भेजे गए events रिकॉर्ड होते हैं। `https://example.com` के साथ `www.example.com` और `fr.example.com` स्वीकार किए जाते हैं। `localhost` और दूसरे डोमेन के preview deployments के events, और बिना `Origin` header वाली requests, जैसे native apps की, अनदेखी की जाती हैं।
+
+अगर वही ऐप कई डोमेन पर उपलब्ध है, तो एक सूची दें। पहला URL मुख्य है, जिसे Studio और विज़ुअल एडिटर खोलते हैं:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+हर ऐप के लिए एक प्रोजेक्ट का उपयोग करें: तब प्रोजेक्ट की रिपोर्ट एक ही audience को दर्शाती है, और उसके flags और access keys केवल इसी ऐप को प्रभावित करते हैं। प्रोजेक्ट [डिक्शनरी साझा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#projectids-string) कर सकते हैं, इसलिए कई ऐप एक ही कंटेंट का उपयोग कर सकते हैं।
+
+अगर access key अस्वीकार हो जाए, तो SDK browser console में एक error लॉग करता है। या तो key मौजूद नहीं है (`auth.clientId` जाँचें), या page `auth.applicationURL` के किसी डोमेन पर नहीं है।
 
 यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `studio.backendURL` साझा करता है।
 

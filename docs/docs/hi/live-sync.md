@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | Rebuild के बिना production में ऐप का content अपडेट करें
 description: चल रहे ऐप का content, production में भी, Intlayer Studio या visual editor से बिना दोबारा बिल्ड या redeploy किए अपडेट करें।
@@ -214,6 +214,7 @@ proxy मोड में आपका ऐप और live routes एक ही p
 ## नोट्स और सीमाएँ
 
 - build के समय render किया गया (static) Next.js पेज Server Components में अपने build का कंटेंट रखता है: बदलाव दिखाने के लिए उसे dynamic बनाएँ। Client कॉम्पोनेंट हर पेज पर अपडेट होते हैं।
+- अगर `liveContent.url` आपकी साइट से अलग origin पर है, तो केवल `auth.applicationURL` के डोमेन के पेज और local पेज live routes पढ़ सकते हैं। बाकी origins को `403` मिलता है।
 - आपकी साइट से अलग origin पर मौजूद `liveContent.url` को आपकी सुरक्षा नीति (CSP) के `connect-src` में अनुमति देनी होगी।
 - अगर `intlayer live` तक पहुँचा न जा सके, तो खुले पेज अंतिम प्राप्त कंटेंट रखते हैं और अपने आप दोबारा जुड़ जाते हैं।
 - `/_intlayer` routes सार्वजनिक और read-only हैं। कंटेंट और flags सिर्फ़ Studio में बदलते हैं, ऐसे account या access key से जिसे लिखने की अनुमति हो। `clientSecret` कभी ब्राउज़र तक नहीं पहुँचता।

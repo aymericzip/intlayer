@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | 再ビルドなしで本番アプリのコンテンツを更新
 description: 実行中のアプリケーションのコンテンツを、本番環境でも、Intlayer Studio やビジュアルエディターから再ビルドや再デプロイなしで更新します。
@@ -214,6 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## 注意事項と制約
 
 - build時にレンダリングされる（静的な）Next.jsのページは、Server Componentsでbuild時のコンテンツを保持します。変更を表示するには動的にしてください。クライアントコンポーネントはすべてのページで更新されます。
+- `liveContent.url` がサイトと別のオリジンにある場合、live ルートを読み取れるのは `auth.applicationURL` のドメインのページとローカルのページだけです。その他のオリジンには `403` が返ります。
 - サイトとは別のoriginにある`liveContent.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
 - `intlayer live`に接続できない場合、開いているページは最後に受け取ったコンテンツを保持し、自動で再接続します。
 - `/_intlayer`ルートは公開されており、読み取り専用です。コンテンツとフラグを変更できるのはStudioだけで、書き込み権限のあるアカウントまたはアクセスキーが必要です。`clientSecret`がブラウザに届くことはありません。

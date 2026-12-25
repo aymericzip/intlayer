@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // 이 도메인만 이벤트를 보낼 수 있습니다
     clientId: "your-client-id", // Analytics 프로젝트 키로도 사용됨
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 이벤트를 보내는 데 액세스 키의 특별한 권한은 필요 없습니다. `analytics:read` 권한은 MCP 서버 등에서 리포트를 읽을 때만 적용됩니다.
 
-액세스 키가 거부되면 SDK가 브라우저 콘솔에 오류를 기록합니다. 키가 존재하지 않거나(`auth.clientId` 확인), 페이지가 프로젝트의 `auth.applicationURL`과 일치하지 않는 origin에서 제공되는 경우입니다.
+`auth.applicationURL`은 필수이며 `npx intlayer config push`로 프로젝트에 전송됩니다. 해당 도메인과 하위 도메인에서 보낸 이벤트만 기록됩니다. `https://example.com`이면 `www.example.com`과 `fr.example.com`이 허용됩니다. `localhost`, 다른 도메인의 프리뷰 배포에서 온 이벤트와 네이티브 앱처럼 `Origin` 헤더가 없는 요청은 무시됩니다.
+
+같은 앱을 여러 도메인에서 제공한다면 목록을 전달하세요. 첫 번째 URL이 기본 URL이며, Studio와 비주얼 에디터가 이 URL을 엽니다:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+앱마다 프로젝트를 하나씩 사용하세요. 그러면 프로젝트의 보고서가 하나의 사용자층만 나타내고, 플래그와 액세스 키도 그 앱에만 영향을 줍니다. 프로젝트끼리 [사전을 공유](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#projectids-string)할 수 있으므로 여러 앱이 같은 콘텐츠를 사용할 수 있습니다.
+
+액세스 키가 거부되면 SDK가 브라우저 콘솔에 오류를 기록합니다. 키가 존재하지 않거나(`auth.clientId` 확인), 페이지가 `auth.applicationURL`의 도메인에 있지 않은 경우입니다.
 
 직접 Intlayer를 호스팅(self-host)하는 경우, `studio.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
 

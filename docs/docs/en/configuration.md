@@ -321,7 +321,7 @@ const config: IntlayerConfig = {
 
     /**
      * URL of your application for origin validation.
-     * Default: ""
+     * Default: undefined
      */
     applicationURL: "http://localhost:3000",
   },

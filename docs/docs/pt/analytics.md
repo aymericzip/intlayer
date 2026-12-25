@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Apenas este domínio pode enviar eventos
     clientId: "your-client-id", // Também usado como chave de projeto de análises
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 A chave de acesso não precisa de nenhuma permissão específica para enviar eventos. A permissão `analytics:read` cobre apenas a leitura dos relatórios, por exemplo a partir do servidor MCP.
 
-Se a chave de acesso for recusada, o SDK registra um erro no console do navegador. Ou a chave não existe (verifique `auth.clientId`), ou a página é servida de uma origem que não corresponde à `auth.applicationURL` do projeto.
+`auth.applicationURL` é obrigatório e enviado ao projeto com `npx intlayer config push`. Apenas os eventos enviados do seu domínio e subdomínios são registrados. Com `https://example.com`, `www.example.com` e `fr.example.com` são aceitos. Eventos de `localhost`, de deployments de preview em outro domínio e requisições sem o cabeçalho `Origin`, como as de apps nativos, são ignorados.
+
+Se o mesmo app é servido em vários domínios, passe uma lista. A primeira URL é a principal, aberta pelo Studio e pelo editor visual:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Use um projeto por app: os relatórios de um projeto descrevem então um único público, e suas flags e chaves de acesso afetam apenas esse app. Os projetos podem [compartilhar dicionários](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#projectids-string), então vários apps podem usar o mesmo conteúdo.
+
+Se a chave de acesso for recusada, o SDK registra um erro no console do navegador. Ou a chave não existe (verifique `auth.clientId`), ou a página não está em um domínio de `auth.applicationURL`.
 
 Se você hospeda o Intlayer por conta própria (self-host), a análise aponta automaticamente para a sua própria instância, já que compartilha o `studio.backendURL`.
 

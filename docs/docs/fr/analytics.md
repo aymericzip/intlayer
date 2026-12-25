@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Seul ce domaine peut envoyer des événements
     clientId: "your-client-id", // Aussi utilisé comme clé de projet analytique
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 La clé d'accès n'a besoin d'aucun droit particulier pour envoyer des événements. Le droit `analytics:read` couvre uniquement la lecture des rapports, par exemple depuis le serveur MCP.
 
-Si la clé d'accès est refusée, le SDK écrit une erreur dans la console du navigateur. Soit la clé n'existe pas (vérifiez `auth.clientId`), soit la page est servie depuis une origine qui ne correspond pas à l'`auth.applicationURL` du projet.
+`auth.applicationURL` est requis, et envoyé au projet avec `npx intlayer config push`. Seuls les événements envoyés depuis son domaine et ses sous-domaines sont enregistrés. Avec `https://example.com`, `www.example.com` et `fr.example.com` sont acceptés. Les événements venant de `localhost`, des déploiements de preview sur un autre domaine et des requêtes sans en-tête `Origin`, comme celles des applications natives, sont ignorés.
+
+Si la même application est servie sur plusieurs domaines, passez une liste. La première URL est la principale, ouverte par Studio et l'éditeur visuel :
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Utilisez un projet par application : les rapports d'un projet décrivent alors une seule audience, et ses flags et clés d'accès ne concernent que cette application. Les projets peuvent [partager des dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md#projectids-string), donc plusieurs applications peuvent utiliser le même contenu.
+
+Si la clé d'accès est refusée, le SDK écrit une erreur dans la console du navigateur. Soit la clé n'existe pas (vérifiez `auth.clientId`), soit la page n'est pas sur un domaine de `auth.applicationURL`.
 
 Si vous auto-hébergez (self-host) Intlayer, l'analytique pointe automatiquement vers votre propre instance puisqu'elle partage `studio.backendURL`.
 

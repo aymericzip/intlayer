@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // このドメインだけがイベントを送信できます
     clientId: "your-client-id", // アナリティクスプロジェクトキーとしても使用されます
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 イベントの送信にアクセスキーの特別な権限は必要ありません。`analytics:read` 権限は、MCP サーバーなどからレポートを読み取る場合にのみ必要です。
 
-アクセスキーが拒否されると、SDK はブラウザコンソールにエラーを出力します。キーが存在しない（`auth.clientId` を確認してください）か、ページの配信元 origin がプロジェクトの `auth.applicationURL` と一致していないかのいずれかです。
+`auth.applicationURL` は必須で、`npx intlayer config push` でプロジェクトに送信されます。記録されるのは、そのドメインとサブドメインから送信されたイベントだけです。`https://example.com` の場合、`www.example.com` と `fr.example.com` も受け付けます。`localhost`、別ドメインのプレビューデプロイからのイベント、ネイティブアプリのように `Origin` ヘッダーのないリクエストは無視されます。
+
+同じアプリを複数のドメインで配信する場合は、リストを渡します。最初の URL がメインで、Studio とビジュアルエディタが開きます：
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+アプリごとに 1 つのプロジェクトを使用してください。プロジェクトのレポートが単一のオーディエンスを表し、フラグとアクセスキーもそのアプリだけに影響します。プロジェクト間で[辞書を共有](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#projectids-string)できるため、複数のアプリで同じコンテンツを使えます。
+
+アクセスキーが拒否されると、SDK はブラウザコンソールにエラーを出力します。キーが存在しない（`auth.clientId` を確認してください）か、ページが `auth.applicationURL` のドメイン上にないかのいずれかです。
 
 Intlayerをセルフホスト（self-host）している場合、`studio.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
 

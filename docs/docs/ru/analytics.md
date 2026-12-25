@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Только этот домен может отправлять события
     clientId: "your-client-id", // Также используется как ключ проекта аналитики
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 Ключу доступа не нужно особое право, чтобы отправлять события. Право `analytics:read` относится только к чтению отчётов, например из MCP-сервера.
 
-Если ключ доступа отклонён, SDK пишет ошибку в консоль браузера. Либо такого ключа нет (проверьте `auth.clientId`), либо страница отдаётся с origin, который не совпадает с `auth.applicationURL` проекта.
+`auth.applicationURL` обязателен и отправляется в проект командой `npx intlayer config push`. Записываются только события с этого домена и его поддоменов. Для `https://example.com` принимаются `www.example.com` и `fr.example.com`. События с `localhost`, с preview-развёртываний на другом домене и запросы без заголовка `Origin`, например от нативных приложений, игнорируются.
+
+Если одно и то же приложение доступно на нескольких доменах, передайте список. Первый URL основной: его открывают Studio и визуальный редактор:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Используйте один проект на приложение: тогда отчёты проекта описывают одну аудиторию, а его флаги и ключи доступа влияют только на это приложение. Проекты могут [использовать общие словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md#projectids-string), поэтому один и тот же контент доступен нескольким приложениям.
+
+Если ключ доступа отклонён, SDK пишет ошибку в консоль браузера. Либо такого ключа нет (проверьте `auth.clientId`), либо страница находится не на домене из `auth.applicationURL`.
 
 Если вы самостоятельно размещаете (self-host) Intlayer, аналитика автоматически указывает на ваш собственный экземпляр, поскольку она использует общий `studio.backendURL`.
 

@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // هذا النطاق فقط يمكنه إرسال الأحداث
     clientId: "your-client-id", // يستخدم أيضًا كمفتاح مشروع التحليلات
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 لا يحتاج مفتاح الوصول إلى أي صلاحية خاصة لإرسال الأحداث. صلاحية `analytics:read` تخص قراءة التقارير فقط، من خادم MCP مثلًا.
 
-إذا رُفض مفتاح الوصول، يسجّل الـ SDK خطأً في console المتصفح. إمّا أن المفتاح غير موجود (تحقّق من `auth.clientId`)، أو أن الصفحة تُقدَّم من origin لا يطابق `auth.applicationURL` الخاص بالمشروع.
+`auth.applicationURL` مطلوب، ويُرسَل إلى المشروع عبر `npx intlayer config push`. تُسجَّل فقط الأحداث المُرسَلة من نطاقه ونطاقاته الفرعية. مع `https://example.com` يُقبل `www.example.com` و`fr.example.com`. أما الأحداث القادمة من `localhost` ومن عمليات نشر المعاينة على نطاق آخر، والطلبات التي لا تحمل ترويسة `Origin` مثل طلبات التطبيقات الأصلية، فتُتجاهل.
+
+إذا كان التطبيق نفسه يُقدَّم على عدة نطاقات، فمرّر قائمة. عنوان URL الأول هو الرئيسي، ويفتحه Studio والمحرر المرئي:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+استخدم مشروعًا واحدًا لكل تطبيق: عندها تصف تقارير المشروع جمهورًا واحدًا، ولا تؤثر أعلامه ومفاتيح الوصول الخاصة به إلا في هذا التطبيق. يمكن للمشاريع [مشاركة القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#projectids-string)، فتستطيع عدة تطبيقات استخدام المحتوى نفسه.
+
+إذا رُفض مفتاح الوصول، يسجّل الـ SDK خطأً في console المتصفح. إمّا أن المفتاح غير موجود (تحقّق من `auth.clientId`)، أو أن الصفحة ليست على أحد نطاقات `auth.applicationURL`.
 
 إذا قمت بالاستضافة الذاتية لـ Intlayer (self-host)، فإن التحليلات تشير تلقائيًا إلى النسخة الخاصة بك لأنها تتشارك `studio.backendURL`.
 

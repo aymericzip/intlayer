@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | Mettez à jour le contenu de votre app en production sans rebuild
 description: Mettez à jour le contenu d'une application en cours d'exécution, en production aussi, depuis Intlayer Studio ou l'éditeur visuel, sans la reconstruire ni la redéployer.
@@ -214,6 +214,7 @@ En mode proxy, votre application et les routes live partagent le port public (`3
 ## Notes et contraintes
 
 - Une page Next.js rendue au build (statique) garde le contenu de son build dans les Server Components : rendez-la dynamique pour afficher les changements. Les composants client se mettent à jour sur toutes les pages.
+- Avec une `liveContent.url` sur une autre origine que votre site, seules les pages des domaines de `auth.applicationURL` et les pages locales peuvent lire les routes live. Les autres origines reçoivent un `403`.
 - Une `liveContent.url` sur une autre origine que votre site doit être autorisée dans le `connect-src` de votre politique de sécurité (CSP).
 - Si `intlayer live` est injoignable, les pages ouvertes gardent le dernier contenu reçu et se reconnectent d'elles-mêmes.
 - Les routes `/_intlayer` sont publiques et en lecture seule. Le contenu et les flags ne changent que dans Studio, avec un compte ou une clé d'accès autorisés à écrire. `clientSecret` n'atteint jamais le navigateur.

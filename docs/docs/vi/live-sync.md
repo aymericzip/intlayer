@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-24
 priority: 8
 title: Live Content | Cập nhật nội dung ứng dụng trên production mà không cần rebuild
 description: Cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, từ Intlayer Studio hoặc trình chỉnh sửa trực quan, không cần build lại hay deploy lại.
@@ -214,6 +214,7 @@ Mỗi framework render thay đổi theo cách sau:
 ## Ghi chú và ràng buộc
 
 - Một trang Next.js được render lúc build (tĩnh) giữ nội dung của bản build trong Server Components: hãy chuyển nó sang dynamic để hiển thị thay đổi. Các component client cập nhật trên mọi trang.
+- Khi `liveContent.url` nằm trên origin khác với trang của bạn, chỉ các trang thuộc tên miền của `auth.applicationURL` và các trang cục bộ mới đọc được các route live. Các origin khác nhận `403`.
 - Một `liveContent.url` ở origin khác với site của bạn phải được cho phép trong `connect-src` của chính sách bảo mật (CSP).
 - Nếu không thể truy cập `intlayer live`, các trang đang mở giữ nội dung nhận được gần nhất và tự kết nối lại.
 - Các route `/_intlayer` là công khai và chỉ đọc. Nội dung và flag chỉ thay đổi trong Studio, bằng tài khoản hoặc access key có quyền ghi. `clientSecret` không bao giờ đến trình duyệt.

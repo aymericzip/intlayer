@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Only this domain can send events
     clientId: "your-client-id", // Also used as the analytics project key
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 The access key needs no specific right to send events. The `analytics:read` right only covers reading the reports, for example from the MCP server.
 
-If the access key is refused, the SDK logs an error in the browser console. Either the key does not exist, so check `auth.clientId`, or the page is served from an origin that does not match the `auth.applicationURL` of the project.
+`auth.applicationURL` is required, and pushed to the project with `npx intlayer config push`. Only events sent from its domain and subdomains are recorded. With `https://example.com`, `www.example.com` and `fr.example.com` are accepted. Events from `localhost`, preview deployments on another domain, and requests without an `Origin` header, such as those of native apps, are ignored.
+
+If the same app is served on several domains, pass a list. The first URL is the main one, opened by Studio and the visual editor:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Use one project per app: the reports of a project then describe a single audience, and its flags and access keys only affect this app. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md#projectids-string), so several apps can use the same content.
+
+If the access key is refused, the SDK logs an error in the browser console. Either the key does not exist, so check `auth.clientId`, or the page is not on a domain of `auth.applicationURL`.
 
 If you self-host Intlayer, analytics automatically points at your own instance since it shares `studio.backendURL`.
 

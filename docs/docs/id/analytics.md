@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Hanya domain ini yang dapat mengirim event
     clientId: "your-client-id", // Juga dipakai pada fungsi kunci proyek analytics / analytics project key
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 Access key tidak memerlukan hak khusus untuk mengirim event. Hak `analytics:read` hanya mencakup pembacaan laporan, misalnya dari server MCP.
 
-Jika access key ditolak, SDK mencatat error di konsol browser. Bisa jadi kuncinya tidak ada (periksa `auth.clientId`), atau halaman disajikan dari origin yang tidak cocok dengan `auth.applicationURL` proyek.
+`auth.applicationURL` wajib diisi, dan dikirim ke proyek dengan `npx intlayer config push`. Hanya event yang dikirim dari domain dan subdomainnya yang dicatat. Dengan `https://example.com`, `www.example.com` dan `fr.example.com` diterima. Event dari `localhost`, deployment preview di domain lain, dan request tanpa header `Origin`, seperti dari aplikasi native, diabaikan.
+
+Jika aplikasi yang sama disajikan di beberapa domain, berikan daftar. URL pertama adalah yang utama, dibuka oleh Studio dan editor visual:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Gunakan satu proyek per aplikasi: laporan sebuah proyek kemudian menggambarkan satu audiens, dan flag serta access key-nya hanya memengaruhi aplikasi ini. Proyek dapat [berbagi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#projectids-string), sehingga beberapa aplikasi dapat memakai konten yang sama.
+
+Jika access key ditolak, SDK mencatat error di konsol browser. Bisa jadi kuncinya tidak ada (periksa `auth.clientId`), atau halaman tidak berada di domain `auth.applicationURL`.
 
 Jika Anda melakukan self-host Intlayer, analitik otomatis mengarah ke instance Anda sendiri karena berbagi `studio.backendURL`.
 

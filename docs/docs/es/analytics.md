@@ -134,6 +134,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
+    applicationURL: "https://example.com", // Solo este dominio puede enviar eventos
     clientId: "your-client-id", // También usado como clave de proyecto de analíticas
     clientSecret: "your-client-secret",
   },
@@ -151,7 +152,19 @@ export default config;
 
 La clave de acceso no necesita ningún permiso específico para enviar eventos. El permiso `analytics:read` solo cubre la lectura de los informes, por ejemplo desde el servidor MCP.
 
-Si la clave de acceso es rechazada, el SDK registra un error en la consola del navegador. O bien la clave no existe (revisa `auth.clientId`), o bien la página se sirve desde un origen que no coincide con la `auth.applicationURL` del proyecto.
+`auth.applicationURL` es obligatorio y se envía al proyecto con `npx intlayer config push`. Solo se registran los eventos enviados desde su dominio y sus subdominios. Con `https://example.com` se aceptan `www.example.com` y `fr.example.com`. Se ignoran los eventos de `localhost`, los de despliegues de preview en otro dominio y las solicitudes sin cabecera `Origin`, como las de las apps nativas.
+
+Si la misma app se sirve en varios dominios, pasa una lista. La primera URL es la principal, la que abren Studio y el editor visual:
+
+```typescript fileName="intlayer.config.ts"
+auth: {
+  applicationURL: ["https://example.com", "https://example.fr"],
+},
+```
+
+Usa un proyecto por app: así los informes de un proyecto describen una sola audiencia, y sus flags y claves de acceso solo afectan a esa app. Los proyectos pueden [compartir diccionarios](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md#projectids-string), de modo que varias apps pueden usar el mismo contenido.
+
+Si la clave de acceso es rechazada, el SDK registra un error en la consola del navegador. O bien la clave no existe (revisa `auth.clientId`), o bien la página no está en un dominio de `auth.applicationURL`.
 
 Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `studio.backendURL`.
 
