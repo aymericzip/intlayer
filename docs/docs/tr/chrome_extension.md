@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Chrome ve Firefox Uzantısı, i18n & SEO Tarayıcısı
 description: Intlayer Chrome uzantısı ile herhangi bir web sitesinin i18n yapılandırmasını inceleyin. Framework'ü, i18n kütüphanesini, dilleri, hreflang ve SEO etiketlerini tespit edin ve tam bir i18n SEO denetimi gerçekleştirin.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Bir sitenin analitiğini kontrol etme, self-hosted Studio'ya bağlanma"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Tarayıcı yapay zeka ajanları için WebMCP desteği eklendi"
@@ -47,6 +50,7 @@ Intlayer kullansın veya kullanmasın tüm web sitelerinde çalışır.
 - **Locale'ler arasında gezinme**: hreflang etiketlerine göre mevcut sayfayı tek tıkla yerelleştirilmiş sürümlerinden birine geçirir.
 - **Site haritasında arama**: sitenin site haritasında listelenen tüm sayfalarda arama yapar ve bunları mevcut sekmede açar.
 - **Tam denetim**: [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) ile aynı denetimi çalıştırır ve canlı bir puan görüntüler.
+- **Analitik kontrolü**: Intlayer ile geliştirilen bir sitede, analitik verilerinin Studio projenize ulaştığını kontrol eder.
 - **Yapay zeka ajanı araçları (WebMCP)**: tarayıcıda çalışan bir yapay zeka ajanının mevcut web sitesini sizin yerinize incelemesini, gezmesini ve denetlemesini sağlar.
 
 ## Kurulum
@@ -97,6 +101,18 @@ Tespit işlemi tarayıcınızda yerel olarak ve yalnızca geçerli sekmede çal�
 
 Her kontrol başarılı, uyarı veya başarısız olarak işaretlenir ve puan, sayfanın genel i18n SEO sağlığını özetler.
 
+### Sitenizin analitiğini kontrol edin
+
+1. Sitenizi açın. Intlayer algılandığında, algılanan teknolojiler arasında bir **Analitik** satırı görünür.
+2. Oturumunuz kapalıysa **Studio'da oturum aç** düğmesine tıklayın, ardından panele dönün.
+3. **Analitiği kontrol et** düğmesine tıklayın. Kontrol bir dakika kadar sürebilir.
+
+Intlayer, projeleriniz arasında `auth.applicationURL` değeri siteyi kapsayanı bulur, ardından sitenin hangi erişim anahtarını kullandığını görmek için bu URL'yi sunucusundan ziyaret eder. Panel, Studio'nun son sayfa görüntülemeyi ne zaman aldığını veya neyin düzeltilmesi gerektiğini gösterir. Bu ziyaret istatistiklerinize eklenmez.
+
+### Self-hosted Studio'ya bağlanın
+
+Hesap menüsünü açın, **Studio örneği** bölümünü genişletin, [self-hosted örneğinizin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) `STUDIO_URL` ve `BACKEND_URL` değerlerini girip **Bağlan** düğmesine tıklayın. Tarayıcı, API sunucusuna erişim izni ister. Hesap ve analitik kontrolü artık sizin örneğinizi kullanır; tam denetimler `back.intlayer.org` üzerinde çalışmaya devam eder.
+
 ### Bir yapay zeka ajanıyla kullanım (WebMCP)
 
 Eklenti, web sitelerinin ve eklentilerin tarayıcıda çalışan yapay zeka ajanlarına araç sunmasını sağlayan tarayıcı standardı [WebMCP](https://webmachinelearning.github.io/webmcp/)'yi destekler. Açılır pencere açıkken bir ajan eklentiyi sizin gibi kullanabilir, örneğin:
@@ -111,7 +127,7 @@ Eklenti, web sitelerinin ve eklentilerin tarayıcıda çalışan yapay zeka ajan
 Uzantı minimum izin talep eder:
 
 - **activeTab** ve **scripting**: algılayıcı yalnızca görüntülediğiniz sekmede ve yalnızca açılır pencereyi açtığınızda çalışır.
-- **back.intlayer.org**: yalnızca tam bir denetim çalıştırdığınızda kullanılır. Geçerli sayfanın URL'si taranmak üzere Intlayer API'sine gönderilir.
+- **back.intlayer.org**: incelenen sayfanın URL'sini algılanan teknolojilerle birlikte, tam denetimde taranacak URL'yi ve analitik kontrolünde sitenin origin değerini alır. Studio oturumunuzu da okur. Oturum ve analitik kontrolü için self-hosted örnek onun yerini alır.
 - **mcp.intlayer.org**: yalnızca bir WebMCP tarayıcı ajanı mevcut olduğunda, Intlayer dokümantasyon araçlarını yüklemek için kullanılır.
 
 Hiçbir tarama geçmişi toplanmaz ve arka planda hiçbir şey çalışmaz.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Tiện ích mở rộng Chrome & Firefox, Trình quét i18n & SEO
 description: Kiểm tra cấu hình i18n của bất kỳ trang web nào bằng tiện ích mở rộng Intlayer cho Chrome. Phát hiện framework, thư viện i18n, ngôn ngữ, thẻ hreflang và SEO, đồng thời chạy kiểm tra toàn diện i18n SEO.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Kiểm tra phân tích của trang web, kết nối với Studio tự lưu trữ"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Thêm hỗ trợ WebMCP cho các tác nhân AI trong trình duyệt"
@@ -47,6 +50,7 @@ Tiện ích hoạt động trên mọi trang web, cho dù trang web đó có s�
 - **Điều hướng giữa các locale**: chuyển trang hiện tại sang bất kỳ phiên bản bản địa hóa nào chỉ với một cú nhấp, dựa trên các thẻ hreflang.
 - **Tìm kiếm trong sitemap**: tìm kiếm mọi trang được liệt kê trong sitemap của trang web và mở trang đó trong tab hiện tại.
 - **Kiểm tra toàn diện**: chạy cùng một quy trình kiểm tra như [Trình quét SEO i18n](https://intlayer.org/i18n-seo-scanner) và hiển thị điểm số trực tiếp.
+- **Kiểm tra phân tích**: trên trang web xây dựng với Intlayer, kiểm tra xem dữ liệu phân tích có đến dự án của bạn trong Studio không.
 - **Công cụ cho tác nhân AI (WebMCP)**: cho phép một tác nhân AI chạy trong trình duyệt kiểm tra, điều hướng và kiểm định trang web hiện tại thay bạn.
 
 ## Cài đặt
@@ -97,6 +101,18 @@ Cuộn xuống phần **Kiểm tra toàn diện** và nhấp vào **Chạy kiể
 
 Mỗi mục kiểm tra được đánh dấu là đạt, cảnh báo hoặc không đạt, và điểm số sẽ tóm tắt tình trạng SEO i18n tổng thể của trang.
 
+### Kiểm tra phân tích của trang web
+
+1. Mở trang web của bạn. Khi phát hiện Intlayer, dòng **Phân tích** xuất hiện trong các công nghệ được phát hiện.
+2. Nhấp **Đăng nhập Studio** nếu bạn chưa đăng nhập, rồi quay lại bảng điều khiển.
+3. Nhấp **Kiểm tra phân tích**. Quá trình này có thể mất đến một phút.
+
+Intlayer tìm trong các dự án của bạn dự án có `auth.applicationURL` bao gồm trang web, rồi truy cập URL đó từ máy chủ để xem khóa truy cập nào được dùng. Bảng hiển thị thời điểm Studio nhận lượt xem trang gần nhất, hoặc điều cần sửa. Lượt truy cập này không được tính vào thống kê.
+
+### Kết nối với Studio tự lưu trữ
+
+Mở menu tài khoản, mở rộng **Phiên bản Studio**, nhập `STUDIO_URL` và `BACKEND_URL` của [phiên bản tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md), rồi nhấp **Kết nối**. Trình duyệt yêu cầu quyền truy cập máy chủ API. Sau đó tài khoản và việc kiểm tra phân tích dùng phiên bản của bạn; kiểm tra toàn diện vẫn chạy trên `back.intlayer.org`.
+
 ### Sử dụng với tác nhân AI (WebMCP)
 
 Tiện ích hỗ trợ [WebMCP](https://webmachinelearning.github.io/webmcp/), tiêu chuẩn trình duyệt cho phép trang web và tiện ích cung cấp công cụ cho các tác nhân AI chạy trong trình duyệt. Khi cửa sổ bật lên đang mở, tác nhân có thể dùng tiện ích giống như bạn, ví dụ để:
@@ -111,7 +127,7 @@ Tiện ích hỗ trợ [WebMCP](https://webmachinelearning.github.io/webmcp/), t
 Tiện ích mở rộng chỉ yêu cầu các quyền tối thiểu:
 
 - **activeTab** và **scripting**: bộ phát hiện chỉ chạy trên tab bạn đang xem và chỉ khi bạn mở cửa sổ bật lên.
-- **back.intlayer.org**: chỉ được sử dụng khi bạn chạy kiểm tra toàn diện. URL của trang hiện tại sẽ được gửi đến Intlayer API để quét.
+- **back.intlayer.org**: nhận URL của trang được kiểm tra cùng các công nghệ được phát hiện, URL cần quét khi bạn chạy kiểm tra toàn diện, và origin của trang web khi bạn kiểm tra phân tích. Nó cũng đọc phiên Studio của bạn. Phiên bản tự lưu trữ thay thế nó cho phiên đăng nhập và việc kiểm tra phân tích.
 - **mcp.intlayer.org**: chỉ được kết nối khi có tác nhân trình duyệt WebMCP, để tải các công cụ tài liệu của Intlayer.
 
 Không có lịch sử duyệt web nào được thu thập và không có gì chạy ngầm.

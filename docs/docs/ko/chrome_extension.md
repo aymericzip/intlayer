@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Chrome & Firefox 확장 프로그램, i18n & SEO 스캐너
 description: Intlayer Chrome 확장 프로그램을 사용하여 모든 웹사이트의 i18n 설정을 검사하세요. 프레임워크, i18n 라이브러리, 로케일, hreflang 및 SEO 태그를 감지하고 전체 i18n SEO 감사를 실행합니다.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "사이트 애널리틱스 확인, 자체 호스팅 Studio 연결"
   - version: 9.5.13
     date: 2026-09-30
     changes: "브라우저 AI 에이전트를 위한 WebMCP 지원 추가"
@@ -47,6 +50,7 @@ Intlayer 사용 여부와 상관없이 모든 웹사이트에서 작동합니다
 - **로케일 간 이동**: hreflang 태그를 기반으로 현재 페이지를 클릭 한 번으로 현지화된 버전으로 전환합니다.
 - **사이트맵 검색**: 사이트의 사이트맵에 나열된 모든 페이지를 검색하고 현재 탭에서 엽니다.
 - **전체 감사**: [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner)와 동일한 감사를 실행하고 실시간 점수를 표시합니다.
+- **애널리틱스 확인**: Intlayer로 만든 사이트에서 애널리틱스가 Studio 프로젝트에 도착하는지 확인합니다.
 - **AI 에이전트 도구(WebMCP)**: 브라우저에서 실행되는 AI 에이전트가 현재 웹사이트를 대신 검사하고, 탐색하고, 감사할 수 있습니다.
 
 ## 설치
@@ -97,6 +101,18 @@ Firefox 부가 기능에서 [**Intlayer i18n Scanner**](https://addons.mozilla.o
 
 각 검사는 통과, 경고 또는 실패로 표시되며, 점수는 페이지의 전반적인 i18n SEO 상태를 요약합니다.
 
+### 사이트의 애널리틱스 확인하기
+
+1. 사이트를 엽니다. Intlayer가 감지되면 감지된 기술 아래에 **애널리틱스** 줄이 표시됩니다.
+2. 로그인하지 않았다면 **Studio에 로그인**을 클릭한 다음 패널로 돌아옵니다.
+3. **애널리틱스 확인**을 클릭합니다. 최대 1분 정도 걸릴 수 있습니다.
+
+Intlayer는 `auth.applicationURL`이 해당 사이트를 포함하는 프로젝트를 찾은 다음, 서버에서 그 URL을 방문하여 어떤 액세스 키를 사용하는지 확인합니다. 패널에는 Studio가 마지막으로 페이지 조회를 받은 시각이나 수정할 내용이 표시됩니다. 이 방문은 통계에 집계되지 않습니다.
+
+### 자체 호스팅 Studio에 연결하기
+
+계정 메뉴에서 **Studio 인스턴스**를 펼치고 [자체 호스팅 인스턴스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)의 `STUDIO_URL`과 `BACKEND_URL`을 입력한 다음 **연결**을 클릭합니다. 브라우저가 API 호스트에 대한 접근 권한을 요청합니다. 이후 계정과 애널리틱스 확인은 해당 인스턴스를 사용하며, 전체 감사는 계속 `back.intlayer.org`에서 실행됩니다.
+
 ### AI 에이전트와 함께 사용하기(WebMCP)
 
 이 확장 프로그램은 웹사이트와 확장 프로그램이 브라우저에서 실행되는 AI 에이전트에 도구를 제공할 수 있게 하는 브라우저 표준 [WebMCP](https://webmachinelearning.github.io/webmcp/)를 지원합니다. 팝업이 열려 있는 동안 에이전트는 사용자와 같은 방식으로 확장 프로그램을 사용할 수 있습니다. 예를 들면 다음과 같습니다.
@@ -111,7 +127,7 @@ Firefox 부가 기능에서 [**Intlayer i18n Scanner**](https://addons.mozilla.o
 확장 프로그램은 최소한의 권한만 요청합니다.
 
 - **activeTab** 및 **scripting**: 감지기는 사용자가 보고 있는 탭에서 팝업을 열 때만 실행됩니다.
-- **back.intlayer.org**: 전체 감사를 실행할 때만 사용됩니다. 현재 페이지의 URL이 검사를 위해 Intlayer API로 전송됩니다.
+- **back.intlayer.org**: 검사한 페이지의 URL과 감지된 기술, 전체 감사 시 스캔할 URL, 애널리틱스 확인 시 사이트의 origin을 받습니다. Studio 세션도 읽습니다. 자체 호스팅 인스턴스에 연결하면 세션과 애널리틱스 확인은 해당 인스턴스를 사용합니다.
 - **mcp.intlayer.org**: WebMCP 브라우저 에이전트를 사용할 수 있을 때만 Intlayer 문서 도구를 불러오기 위해 연결됩니다.
 
 브라우징 기록은 수집되지 않으며 백그라운드에서 실행되는 항목이 없습니다.

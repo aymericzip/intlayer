@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Estensione Chrome & Firefox, Scanner i18n & SEO
 description: Ispeziona la configurazione i18n di qualsiasi sito web con l'estensione Chrome di Intlayer. Rileva framework, libreria i18n, lingue, tag hreflang e SEO ed esegui un audit SEO i18n completo.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Verifica delle statistiche di un sito, connessione a uno Studio self-hosted"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Aggiunto il supporto WebMCP per gli agenti IA del browser"
@@ -47,6 +50,7 @@ Funziona su qualsiasi sito web, indipendentemente dal fatto che utilizzi o meno 
 - **Navigazione tra le locale**: passa con un clic dalla pagina corrente a una delle sue versioni localizzate, in base ai suoi tag hreflang.
 - **Ricerca nella sitemap**: cerca tra tutte le pagine elencate nella sitemap del sito e le apre nella scheda corrente.
 - **Audit completo**: esegue lo stesso audit dello [Scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) e mostra un punteggio in tempo reale.
+- **Verifica delle statistiche**: su un sito creato con Intlayer, verifica che le statistiche arrivino al tuo progetto in Studio.
 - **Strumenti per agenti IA (WebMCP)**: consente a un agente IA in esecuzione nel browser di ispezionare, navigare e analizzare il sito corrente al posto tuo.
 
 ## Installazione
@@ -97,6 +101,18 @@ Scorri fino alla sezione **Audit completo** e fai clic su **Esegui audit i18n co
 
 Ogni controllo è contrassegnato come superato, avviso o fallito e il punteggio riassume lo stato generale del SEO i18n della pagina.
 
+### Verificare le statistiche del tuo sito
+
+1. Apri il tuo sito. Quando Intlayer viene rilevato, tra le tecnologie rilevate appare una riga **Statistiche**.
+2. Fai clic su **Accedi a Studio** se non hai effettuato l'accesso, poi torna al pannello.
+3. Fai clic su **Verifica le statistiche**. Può richiedere fino a un minuto.
+
+Intlayer cerca tra i tuoi progetti quello il cui `auth.applicationURL` copre il sito, poi visita quell'URL dal suo server per vedere quale chiave di accesso usa. Il pannello mostra quando Studio ha ricevuto l'ultima visualizzazione, o cosa correggere. La visita non viene conteggiata nelle statistiche.
+
+### Connettersi a uno Studio self-hosted
+
+Apri il menu dell'account, espandi **Istanza di Studio**, inserisci `STUDIO_URL` e `BACKEND_URL` della tua [istanza self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) e fai clic su **Connetti**. Il browser chiede l'accesso all'host dell'API. L'account e la verifica delle statistiche usano poi la tua istanza; gli audit completi restano su `back.intlayer.org`.
+
 ### Uso con un agente IA (WebMCP)
 
 L'estensione supporta [WebMCP](https://webmachinelearning.github.io/webmcp/), lo standard che consente a siti web ed estensioni di esporre strumenti agli agenti IA in esecuzione nel browser. Finché il popup è aperto, un agente può usare l'estensione come te, ad esempio per:
@@ -111,7 +127,7 @@ L'estensione supporta [WebMCP](https://webmachinelearning.github.io/webmcp/), lo
 L'estensione richiede autorizzazioni minime:
 
 - **activeTab** e **scripting**: il rilevatore viene eseguito solo sulla scheda attualmente visualizzata e solo quando si apre il popup.
-- **back.intlayer.org**: utilizzato solo quando si esegue un audit completo. L'URL della pagina corrente viene inviato all'API di Intlayer per essere scansionato.
+- **back.intlayer.org**: riceve l'URL della pagina ispezionata con le tecnologie rilevate, l'URL da analizzare quando avvii un audit completo e l'origine del sito quando ne verifichi le statistiche. Legge anche la tua sessione di Studio. Un'istanza self-hosted lo sostituisce per la sessione e la verifica delle statistiche.
 - **mcp.intlayer.org**: contattato solo quando è disponibile un agente del browser WebMCP, per caricare gli strumenti di documentazione di Intlayer.
 
 Non viene raccolta alcuna cronologia di navigazione e nulla viene eseguito in background.

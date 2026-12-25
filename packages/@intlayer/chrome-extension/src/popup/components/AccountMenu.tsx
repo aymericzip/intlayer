@@ -1,14 +1,21 @@
 import {
-  App_Auth_SignIn,
-  App_Dashboard_Profile,
+  App_Auth_SignIn_Path,
+  App_Dashboard_Profile_Path,
 } from '@intlayer/design-system/routes';
 import { UserRound } from 'lucide-react';
+import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
-import { useAccount } from '../../auth/useAccount';
+import type { AccountState } from '../../auth/useAccount';
+import type { StudioInstance } from '../../instance/studioInstance';
+import { InstanceSettings } from './InstanceSettings';
 
 /** Account entry backed by the same session as Intlayer Studio. */
-export const AccountMenu = () => {
-  const { account, status, refresh } = useAccount();
+export const AccountMenu: FunctionComponent<{
+  accountState: AccountState;
+  instance: StudioInstance;
+  onInstanceChange: (instance: StudioInstance) => void;
+}> = ({ accountState, instance, onInstanceChange }) => {
+  const { account, status, refresh } = accountState;
   const content = useIntlayer('extension-account-menu');
 
   return (
@@ -43,7 +50,7 @@ export const AccountMenu = () => {
             </span>
             <a
               className="underline"
-              href={App_Dashboard_Profile}
+              href={`${instance.studioUrl}${App_Dashboard_Profile_Path}`}
               target="_blank"
               rel="noreferrer"
             >
@@ -54,13 +61,18 @@ export const AccountMenu = () => {
         {status === 'ready' && !account && (
           <a
             className="underline"
-            href={App_Auth_SignIn}
+            href={`${instance.studioUrl}${App_Auth_SignIn_Path}`}
             target="_blank"
             rel="noreferrer"
           >
             {content.signIn}
           </a>
         )}
+        <InstanceSettings
+          key={instance.backendUrl}
+          instance={instance}
+          onInstanceChange={onInstanceChange}
+        />
       </div>
     </details>
   );

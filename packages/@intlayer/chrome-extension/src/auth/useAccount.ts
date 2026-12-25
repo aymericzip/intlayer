@@ -1,18 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { type Account, getAccount } from './session';
 
-/** Keeps the account in step with sign-in and sign-out in the browser. */
-export const useAccount = () => {
+/** Account of the browser session, and whether it could be read. */
+export type AccountState = {
+  account: Account | null;
+  status: 'loading' | 'ready' | 'error';
+  refresh: () => Promise<void>;
+};
+
+/**
+ * Keeps the account in step with sign-in and sign-out in the browser.
+ *
+ * @param backendUrl - Origin of the backend of the Studio instance.
+ */
+export const useAccount = (backendUrl: string): AccountState => {
   const [account, setAccount] = useState<Account | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
-    'loading'
-  );
+  const [status, setStatus] = useState<AccountState['status']>('loading');
   const currentRequestNumberRef = useRef(0);
 
   const refresh = useCallback(async () => {
     const currentRequest = ++currentRequestNumberRef.current;
     try {
-      const nextAccount = await getAccount();
+      const nextAccount = await getAccount(backendUrl);
       if (currentRequest !== currentRequestNumberRef.current) return;
       setAccount(nextAccount);
       setStatus('ready');
@@ -21,9 +30,12 @@ export const useAccount = () => {
       setAccount(null);
       setStatus('error');
     }
-  }, []);
+  }, [backendUrl]);
 
   useEffect(() => {
+    // The account of another instance says nothing about this one
+    setAccount(null);
+    setStatus('loading');
     void refresh();
     const refreshOnFocus = () => void refresh();
     const refreshOnVisibility = () => {

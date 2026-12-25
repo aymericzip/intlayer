@@ -10,10 +10,12 @@ import {
   analyticsReportSchema,
   analyticsSchemaInfoSchema,
 } from './analyticsReport';
+import { dateTimeSchema } from './common';
 import {
   defineRoute,
   defineRouteGroup,
   type RouteBodyInput,
+  type RouteQuerystring,
 } from './defineRoute';
 import { type ResponseData, responseDataSchema } from './responseData';
 
@@ -193,6 +195,27 @@ const pageMetadataSchema = z.object({
   description: z.optional(z.string()),
 });
 
+const analyticsSetupStatusSchema = z.enum([
+  'working',
+  'missingApplicationURL',
+  'unreachable',
+  'notDetected',
+  'unknownAccessKey',
+  'otherDomain',
+]);
+
+const analyticsSetupCheckSchema = z.object({
+  status: analyticsSetupStatusSchema,
+  /** Last time events were stored for the project, `null` when never. */
+  lastEventAt: z.nullable(dateTimeSchema),
+});
+
+const analyticsSetupProjectSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  applicationURL: z.string(),
+});
+
 /** REST contract of the `/api/analytics` routes. */
 export const analyticsContract = defineRouteGroup({
   prefix: '/api/analytics',
@@ -324,6 +347,32 @@ export const analyticsContract = defineRouteGroup({
         response: { 200: responseDataSchema(pageMetadataSchema) },
       },
     }),
+    getAnalyticsSetupProjects: defineRoute({
+      method: 'GET',
+      path: '/setup-check/projects',
+      summary: 'Projects of the user whose application URL covers a page',
+      schemas: {
+        querystring: z.object({ url: z.string() }),
+        response: {
+          200: responseDataSchema(z.array(analyticsSetupProjectSchema)),
+        },
+      },
+    }),
+    // GET: nothing is written, and the browser extension can call it (the CSRF
+    // guard refuses cookie-authenticated writes of extension origins)
+    checkAnalyticsSetup: defineRoute({
+      method: 'GET',
+      path: '/setup-check',
+      summary:
+        'Visit the application of a project to check it sends analytics events',
+      schemas: {
+        querystring: z.object({
+          /** Defaults to the selected project. */
+          projectId: z.optional(z.string()),
+        }),
+        response: { 200: responseDataSchema(analyticsSetupCheckSchema) },
+      },
+    }),
   },
 });
 
@@ -348,6 +397,11 @@ export type PageFlow = z.output<typeof pageFlowSchema>;
 export type AnalyticsOverviewRow = z.output<typeof analyticsOverviewRowSchema>;
 export type ContentStatRow = z.output<typeof contentStatRowSchema>;
 export type PageMetadata = z.output<typeof pageMetadataSchema>;
+export type AnalyticsSetupStatus = z.output<typeof analyticsSetupStatusSchema>;
+export type AnalyticsSetupCheck = z.output<typeof analyticsSetupCheckSchema>;
+export type AnalyticsSetupProject = z.output<
+  typeof analyticsSetupProjectSchema
+>;
 
 export type IngestAnalyticsBody = RouteBodyInput<
   AnalyticsRoutes['ingestAnalyticsEvents']
@@ -359,6 +413,13 @@ export type GetAudienceResult = ResponseData<AudienceStats>;
 export type GetLiveVisitorFlowResult = ResponseData<LiveVisitorFlow>;
 export type GetPageFlowResult = ResponseData<PageFlow>;
 export type GetPageMetadataResult = ResponseData<PageMetadata>;
+export type CheckAnalyticsSetupParams = RouteQuerystring<
+  AnalyticsRoutes['checkAnalyticsSetup']
+>;
+export type CheckAnalyticsSetupResult = ResponseData<AnalyticsSetupCheck>;
+export type GetAnalyticsSetupProjectsResult = ResponseData<
+  AnalyticsSetupProject[]
+>;
 export type GetAnalyticsSchemaResult = ResponseData<AnalyticsSchemaInfo>;
 export type RunAnalyticsReportResult = ResponseData<AnalyticsReport>;
 export type GetAnalyticsAnnotationsResult = ResponseData<AnalyticsAnnotation[]>;

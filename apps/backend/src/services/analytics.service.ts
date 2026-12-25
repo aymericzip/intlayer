@@ -1713,6 +1713,34 @@ export const getFirstDataDay = async (
 };
 
 /**
+ * Last time a page view was stored for the project, `null` when none ever was.
+ *
+ * @param projectId - The project to read.
+ */
+export const getLastEventDate = async (
+  projectId: Types.ObjectId
+): Promise<Date | null> => {
+  // The latest day comes from an index, so only its counters are sorted
+  const latestDay = await AnalyticsRollupModel.findOne(
+    { projectId, type: 'page_view' },
+    { day: 1 }
+  )
+    .sort({ day: -1 })
+    .lean<{ day: string }>();
+
+  if (!latestDay) return null;
+
+  const latestRollup = await AnalyticsRollupModel.findOne(
+    { projectId, type: 'page_view', day: latestDay.day },
+    { updatedAt: 1 }
+  )
+    .sort({ updatedAt: -1 })
+    .lean<{ updatedAt: Date }>();
+
+  return latestRollup?.updatedAt ?? null;
+};
+
+/**
  * Builds the audience report for a project over a rolling window: distinct
  * visitors today / 7d / window, page views, the evolution series, and
  * breakdowns by locale (most-consulted), by country (visitor location), and by

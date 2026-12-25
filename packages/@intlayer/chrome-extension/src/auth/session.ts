@@ -6,9 +6,15 @@ export type Account = {
   email: string;
 };
 
-/** Reads the shared Intlayer browser session without storing its credentials. */
-export const getAccount = async (): Promise<Account | null> => {
-  const response = await fetch(`${DEFAULT_BACKEND_URL}/api/auth/get-session`, {
+/**
+ * Reads the shared Intlayer browser session without storing its credentials.
+ *
+ * @param backendUrl - Origin of the backend of the Studio instance.
+ */
+export const getAccount = async (
+  backendUrl: string = DEFAULT_BACKEND_URL
+): Promise<Account | null> => {
+  const response = await fetch(`${backendUrl}/api/auth/get-session`, {
     credentials: 'include',
     cache: 'no-store',
   });

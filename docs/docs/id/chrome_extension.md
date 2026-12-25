@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Ekstensi Chrome & Firefox, Pemindai i18n & SEO
 description: Periksa konfigurasi i18n dari situs web mana pun dengan ekstensi Chrome Intlayer. Deteksi framework, pustaka i18n, lokal, tag hreflang dan SEO, serta jalankan audit SEO i18n lengkap.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Memeriksa analitik situs, terhubung ke Studio self-hosted"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Menambahkan dukungan WebMCP untuk agen AI di browser"
@@ -47,6 +50,7 @@ Ekstensi ini berfungsi di setiap situs web, baik yang menggunakan Intlayer maupu
 - **Navigasi antar locale**: mengalihkan halaman saat ini ke salah satu versi yang dilokalkan dengan satu klik, berdasarkan tag hreflang-nya.
 - **Pencarian di sitemap**: mencari semua halaman yang tercantum di sitemap situs dan membukanya di tab saat ini.
 - **Audit lengkap**: menjalankan audit yang sama dengan [Pemindai SEO i18n](https://intlayer.org/i18n-seo-scanner) dan menampilkan skor langsung.
+- **Pemeriksaan analitik**: pada situs yang dibuat dengan Intlayer, memeriksa apakah analitiknya sampai ke proyek Anda di Studio.
 - **Alat untuk agen AI (WebMCP)**: memungkinkan agen AI yang berjalan di browser memeriksa, menjelajahi, dan mengaudit situs saat ini untuk Anda.
 
 ## Instalasi
@@ -97,6 +101,18 @@ Gulir ke bagian **Audit lengkap** dan klik **Jalankan audit i18n lengkap**. Hasi
 
 Setiap pemeriksaan ditandai sebagai lolos, peringatan, atau gagal, dan skor merangkum kesehatan SEO i18n secara keseluruhan dari halaman tersebut.
 
+### Memeriksa analitik situs Anda
+
+1. Buka situs Anda. Saat Intlayer terdeteksi, baris **Analitik** muncul di antara teknologi yang terdeteksi.
+2. Klik **Masuk ke Studio** jika Anda belum masuk, lalu kembali ke panel.
+3. Klik **Periksa analitik**. Pemeriksaan bisa memakan waktu hingga satu menit.
+
+Intlayer mencari proyek Anda yang `auth.applicationURL`-nya mencakup situs tersebut, lalu mengunjungi URL itu dari servernya untuk melihat kunci akses yang dipakai. Panel menampilkan kapan Studio terakhir menerima tampilan halaman, atau apa yang harus diperbaiki. Kunjungan ini tidak dihitung dalam statistik Anda.
+
+### Terhubung ke Studio self-hosted
+
+Buka menu akun, luaskan **Instans Studio**, masukkan `STUDIO_URL` dan `BACKEND_URL` dari [instans self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) Anda, lalu klik **Hubungkan**. Browser meminta akses ke host API. Akun dan pemeriksaan analitik kemudian memakai instans Anda; audit lengkap tetap berjalan di `back.intlayer.org`.
+
 ### Gunakan dengan agen AI (WebMCP)
 
 Ekstensi ini mendukung [WebMCP](https://webmachinelearning.github.io/webmcp/), standar browser yang memungkinkan situs web dan ekstensi menyediakan alat bagi agen AI yang berjalan di browser. Selama popup terbuka, agen dapat menggunakan ekstensi seperti Anda, misalnya untuk:
@@ -111,7 +127,7 @@ Ekstensi ini mendukung [WebMCP](https://webmachinelearning.github.io/webmcp/), s
 Ekstensi hanya meminta izin minimal:
 
 - **activeTab** dan **scripting**: pendeteksi hanya berjalan pada tab yang sedang Anda lihat, dan hanya saat Anda membuka popup.
-- **back.intlayer.org**: hanya digunakan saat Anda menjalankan audit lengkap. URL halaman saat ini dikirim ke API Intlayer untuk dipindai.
+- **back.intlayer.org**: menerima URL halaman yang diperiksa beserta teknologi yang terdeteksi, URL yang dipindai saat Anda menjalankan audit lengkap, dan origin situs saat Anda memeriksa analitiknya. Juga membaca sesi Studio Anda. Instans self-hosted menggantikannya untuk sesi dan pemeriksaan analitik.
 - **mcp.intlayer.org**: hanya dihubungi saat agen browser WebMCP tersedia, untuk memuat alat dokumentasi Intlayer.
 
 Tidak ada riwayat penjelajahan yang dikumpulkan dan tidak ada yang berjalan di latar belakang.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Rozszerzenie Chrome i Firefox, skaner i18n i SEO
 description: Sprawdź konfigurację i18n dowolnej witryny za pomocą rozszerzenia Intlayer dla Chrome. Wykrywaj framework, bibliotekę i18n, ustawienia regionalne, tagi hreflang i SEO oraz przeprowadzaj pełny audyt i18n SEO.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Sprawdzanie analityki strony, połączenie z samodzielnie hostowanym Studio"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Dodano obsługę WebMCP dla agentów AI w przeglądarce"
@@ -47,6 +50,7 @@ Działa na każdej stronie internetowej, niezależnie od tego, czy używa Intlay
 - **Przechodzenie między lokalizacjami**: jednym kliknięciem przełącza bieżącą stronę na dowolną z jej wersji zlokalizowanych, na podstawie tagów hreflang.
 - **Wyszukiwanie w mapie witryny**: przeszukuje wszystkie strony wymienione w mapie witryny i otwiera je w bieżącej karcie.
 - **Pełny audyt**: przeprowadza ten sam audyt, co [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner), i wyświetla wynik na żywo.
+- **Sprawdzanie analityki**: na stronie zbudowanej z Intlayer sprawdza, czy jej analityka dociera do Twojego projektu w Studio.
 - **Narzędzia dla agentów AI (WebMCP)**: pozwalają agentowi AI działającemu w przeglądarce analizować, przeglądać i audytować bieżącą stronę za Ciebie.
 
 ## Instalacja
@@ -97,6 +101,18 @@ Przewiń do sekcji **Pełny audyt** i kliknij **Uruchom pełny audyt i18n**. Wyn
 
 Każdy test jest oznaczany jako zaliczony, ostrzeżenie lub niezaliczony, a ogólny wynik podsumowuje stan SEO i18n strony.
 
+### Sprawdź analitykę swojej strony
+
+1. Otwórz swoją stronę. Gdy Intlayer zostanie wykryty, wśród wykrytych technologii pojawi się wiersz **Analityka**.
+2. Jeśli nie jesteś zalogowany, kliknij **Zaloguj się do Studio**, a następnie wróć do panelu.
+3. Kliknij **Sprawdź analitykę**. Może to potrwać do minuty.
+
+Intlayer szuka wśród Twoich projektów tego, którego `auth.applicationURL` obejmuje stronę, a następnie odwiedza ten adres ze swojego serwera, aby ustalić używany klucz dostępu. Panel pokazuje, kiedy Studio otrzymało ostatnią odsłonę lub co należy poprawić. Ta wizyta nie jest liczona w statystykach.
+
+### Połącz z samodzielnie hostowanym Studio
+
+Otwórz menu konta, rozwiń **Instancja Studio**, wpisz `STUDIO_URL` i `BACKEND_URL` swojej [samodzielnie hostowanej instancji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md) i kliknij **Połącz**. Przeglądarka poprosi o dostęp do hosta API. Konto i sprawdzanie analityki korzystają wtedy z Twojej instancji; pełne audyty nadal działają na `back.intlayer.org`.
+
 ### Użycie z agentem AI (WebMCP)
 
 Rozszerzenie obsługuje [WebMCP](https://webmachinelearning.github.io/webmcp/), standard przeglądarkowy, który pozwala stronom i rozszerzeniom udostępniać narzędzia agentom AI działającym w przeglądarce. Gdy popup jest otwarty, agent może korzystać z rozszerzenia tak jak Ty, na przykład aby:
@@ -111,7 +127,7 @@ Rozszerzenie obsługuje [WebMCP](https://webmachinelearning.github.io/webmcp/), 
 Rozszerzenie wymaga minimalnych uprawnień:
 
 - **activeTab** i **scripting**: detektor działa tylko na aktualnie przeglądanej karcie i tylko wtedy, gdy otworzysz wyskakujące okienko.
-- **back.intlayer.org**: używane wyłącznie podczas uruchamiania pełnego audytu. Adres URL bieżącej strony jest wysyłany do API Intlayer w celu przeskanowania.
+- **back.intlayer.org**: otrzymuje adres URL sprawdzanej strony wraz z wykrytymi technologiami, adres do przeskanowania podczas pełnego audytu oraz origin strony podczas sprawdzania analityki. Odczytuje też Twoją sesję Studio. Samodzielnie hostowana instancja zastępuje go dla sesji i sprawdzania analityki.
 - **mcp.intlayer.org**: kontaktowany tylko wtedy, gdy dostępny jest agent przeglądarkowy WebMCP, aby załadować narzędzia dokumentacji Intlayer.
 
 Historia przeglądania nie jest gromadzona, a w tle nic nie działa.

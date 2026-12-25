@@ -4,10 +4,14 @@ import type {
   AnalyticsReport,
   AnalyticsRoutes,
   AnalyticsSchemaInfo,
+  AnalyticsSetupCheck,
+  AnalyticsSetupProject,
 } from '@intlayer/backend-contract/analytics';
 import { ANALYTICS_ANNOTATION_TYPES } from '@intlayer/backend-contract/analytics';
 import * as analyticsService from '@services/analytics.service';
+import * as analyticsProjectAccessService from '@services/analyticsProjectAccess.service';
 import * as analyticsReportService from '@services/analyticsReport.service';
+import * as analyticsSetupCheckService from '@services/analyticsSetupCheck.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { verifyPublicBrowserTokenScope } from '@utils/crypto/publicBrowserToken';
 import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
@@ -15,6 +19,7 @@ import { isBotRequest } from '@utils/isBotRequest';
 import { hasPermission } from '@utils/permissions';
 import { resolveRequestGeo } from '@utils/requestGeo';
 import { formatResponse, type ResponseData } from '@utils/responseData';
+import { requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Types } from 'mongoose';
 import type {
@@ -496,5 +501,72 @@ export const getAnalyticsAnnotations = async (
       .send(formatResponse<AnalyticsAnnotation[]>({ data }));
   } catch (error) {
     return handleReportError(reply, error);
+  }
+};
+
+/**
+ * Authenticated — projects of the user a page belongs to, from their
+ * application URL. Only public fields: never the access keys.
+ */
+export const getAnalyticsSetupProjects = async (
+  request: ContractRequest<AnalyticsRoutes['getAnalyticsSetupProjects']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const session = requireSession(request, 'user');
+    const projects =
+      await analyticsProjectAccessService.findAnalyticsProjectsByURL(
+        session,
+        request.query.url
+      );
+    const data = projects.map<AnalyticsSetupProject>(
+      ({ id, name, configuration }) => ({
+        id: String(id),
+        name,
+        applicationURL: configuration?.editor?.applicationURL ?? '',
+      })
+    );
+
+    return reply
+      .status(200)
+      .send(formatResponse<AnalyticsSetupProject[]>({ data }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Authenticated — visits the application of a project (default: the active
+ * one) to check it sends analytics events, and tells when Studio last
+ * received some.
+ */
+export const checkAnalyticsSetup = async (
+  request: ContractRequest<AnalyticsRoutes['checkAnalyticsSetup']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { projectId } = request.query;
+    const project = projectId
+      ? await analyticsProjectAccessService.getReadableAnalyticsProject(
+          requireSession(request, 'user'),
+          projectId
+        )
+      : requireReadableProject(request);
+
+    const status = await analyticsSetupCheckService.checkAnalyticsSetup(
+      String(project.id)
+    );
+    // Read after the visit, which leaves time for pending events to arrive
+    const lastEventDate = await analyticsService.getLastEventDate(
+      new Types.ObjectId(String(project.id))
+    );
+
+    return reply.status(200).send(
+      formatResponse<AnalyticsSetupCheck>({
+        data: { status, lastEventAt: lastEventDate?.toISOString() ?? null },
+      })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
 };

@@ -99,6 +99,12 @@ export const analyticsIngestLimiter: RateLimitOptions = {
   },
 };
 
+/** Limiter for the analytics setup check: each one opens a browser. */
+export const analyticsSetupCheckLimiter: RateLimitOptions = {
+  ...analyticsIngestLimiter,
+  max: 5,
+};
+
 /**
  * Limiter for public blog comment submissions: each one emails the team, so
  * an IP may post 5 comments per 10 minutes.

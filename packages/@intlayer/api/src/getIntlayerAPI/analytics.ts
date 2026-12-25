@@ -10,6 +10,9 @@ import type {
   GetContentStatsResult,
   GetLiveVisitorFlowResult,
   GetPageFlowResult,
+  CheckAnalyticsSetupParams,
+  CheckAnalyticsSetupResult,
+  GetAnalyticsSetupProjectsResult,
   GetPageMetadataResult,
   IngestAnalyticsBody,
   IngestAnalyticsResult,
@@ -44,6 +47,8 @@ const analyticsEndpoints = {
   },
   getContentStats: { method: 'GET', path: '/content-stats' },
   getPageMetadata: { method: 'GET', path: '/page-metadata' },
+  getAnalyticsSetupProjects: { method: 'GET', path: '/setup-check/projects' },
+  checkAnalyticsSetup: { method: 'GET', path: '/setup-check' },
   getAnalyticsSchema: { method: 'GET', path: '/schema' },
   runAnalyticsReport: { method: 'POST', path: '/report' },
   runAnalyticsRealtimeReport: { method: 'POST', path: '/realtime-report' },
@@ -203,6 +208,49 @@ export const getAnalyticsAPI = (
     );
 
   /**
+   * Projects of the user whose `auth.applicationURL` covers a page.
+   *
+   * @param url - Absolute URL of the page.
+   */
+  const getSetupProjects = async (
+    url: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetAnalyticsSetupProjectsResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.getAnalyticsSetupProjects
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: analyticsEndpoints.getAnalyticsSetupProjects.method,
+        params: { url },
+      }
+    );
+
+  /**
+   * Visits the application of a project to check it sends analytics events.
+   *
+   * @param params - Project to check (default: the selected one).
+   */
+  const checkSetup = async (
+    params: CheckAnalyticsSetupParams = {},
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<CheckAnalyticsSetupResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.checkAnalyticsSetup
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.checkAnalyticsSetup.method, params }
+    );
+
+  /**
    * What can be reported on: dimensions, metrics and their compatibility,
    * retention, the project's locales and its experiments.
    */
@@ -300,6 +348,8 @@ export const getAnalyticsAPI = (
     getPageFlow,
     getContentStats,
     getPageMetadata,
+    getSetupProjects,
+    checkSetup,
   };
 };
 

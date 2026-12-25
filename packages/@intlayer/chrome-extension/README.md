@@ -19,6 +19,8 @@ i18n/SEO audit through the backend.
 - **Full audit** — streams the backend audit (`GET /api/scan`, SSE, same as
   the [intlayer.org scanner](https://intlayer.org/i18n-seo-scanner)) and
   renders the live score and every check.
+- **Analytics check** — on sites built with Intlayer, tells the signed-in user
+  whether the analytics of the site reach their project in Studio.
 
 ## How it works
 
@@ -37,6 +39,16 @@ i18n/SEO audit through the backend.
   the account when it regains focus and while it is visible. The extension does
   not store the session token. Browser cookie settings can prevent the shared
   session from being sent to the backend.
+- The analytics check sends the origin of the page to
+  `GET /api/analytics/setup-check/projects`, which returns the projects of the
+  user whose `auth.applicationURL` covers it. `GET /api/analytics/setup-check`
+  then opens that URL in a server-side browser to see which access key the SDK
+  uses, and returns when Studio last stored a page view. The visit itself is
+  never counted.
+- **Studio instance**, in the account menu, connects the panel to a self-hosted
+  Studio: enter its `STUDIO_URL` and `BACKEND_URL`. The browser asks for access
+  to the API host. The account and the analytics check then use that instance;
+  the full audit keeps using `back.intlayer.org`.
 
 ## Development
 

@@ -12,11 +12,18 @@ import { getHTMLTextDir } from 'intlayer';
 import { Settings } from 'lucide-react';
 import type { ComponentChildren, FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { useAccount } from '../auth/useAccount';
+import {
+  readStudioInstance,
+  type StudioInstance,
+  saveStudioInstance,
+} from '../instance/studioInstance';
 import { getMigrationDocLinks } from '../migration/getMigrationDocLinks';
 import { useSitemapPages } from '../navigation/useSitemapPages';
 import { reportHostDetection } from '../scan/scanClient';
 import { AccountMenu } from './components/AccountMenu';
+import { AnalyticsCheck } from './components/AnalyticsCheck';
 import { AuditSection } from './components/AuditSection';
 import { I18nTagsSection } from './components/I18nTagsSection';
 import { LocalesSection } from './components/LocalesSection';
@@ -75,6 +82,8 @@ export const App: FunctionComponent = () => {
     requestAllSitesAccess,
   } = useActiveTabDetection();
   const scan = useAuditScan();
+  const [instance, setInstance] = useState(readStudioInstance);
+  const accountState = useAccount(instance.backendUrl);
   const sitemap = useSitemapPages(tabId, tabUrl);
   const { locale, availableLocales, setLocale } = useLocale();
   const {
@@ -105,6 +114,11 @@ export const App: FunctionComponent = () => {
   useEffect(() => {
     resetScan();
   }, [tabUrl, resetScan]);
+
+  const changeInstance = (nextInstance: StudioInstance): void => {
+    saveStudioInstance(nextInstance);
+    setInstance(nextInstance);
+  };
 
   const navigateTab = (url: string): void => {
     if (tabId === null) return;
@@ -161,7 +175,11 @@ export const App: FunctionComponent = () => {
             v{chrome.runtime.getManifest().version}
           </span>
         </div>
-        <AccountMenu />
+        <AccountMenu
+          accountState={accountState}
+          instance={instance}
+          onInstanceChange={changeInstance}
+        />
         <details className="relative">
           <summary
             aria-label={settings.value}
@@ -221,6 +239,19 @@ export const App: FunctionComponent = () => {
 
           <Section title={sectionTitles.technologies}>
             <TechnologyList technologies={detection.technologies} />
+            {isIntlayerDetected && (
+              <AnalyticsCheck
+                // A result describes one site, read by one account
+                key={[
+                  new URL(detection.url).origin,
+                  instance.backendUrl,
+                  accountState.account?.email,
+                ].join()}
+                pageUrl={detection.url}
+                accountState={accountState}
+                instance={instance}
+              />
+            )}
           </Section>
 
           <Section

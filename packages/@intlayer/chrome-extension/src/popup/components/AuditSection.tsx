@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { splitCheckDetails } from '@intlayer/engine/scan/detection';
-import { relativeTime } from 'intlayer/format';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
+import { formatElapsedTime } from '../../format/formatElapsedTime';
 import {
   baseCheckType,
   checkSection,
@@ -17,20 +17,6 @@ import { ScoreRing } from './ScoreRing';
 import { StatusIcon } from './StatusIcon';
 
 const sectionOrder = ['page', 'domain', 'robots', 'sitemap'] as const;
-
-/** Age of a cached audit in the popup locale, e.g. "12 minutes ago". */
-const formatCachedAge = (cachedAt: string, locale: string): string => {
-  const cachedDate = new Date(cachedAt);
-  const elapsedSeconds = (Date.now() - cachedDate.getTime()) / 1000;
-  const unit: Intl.RelativeTimeFormatUnit =
-    elapsedSeconds < 60 ? 'second' : elapsedSeconds < 3600 ? 'minute' : 'hour';
-
-  return relativeTime(new Date(), cachedDate, {
-    locale,
-    unit,
-    numeric: 'auto',
-  });
-};
 
 /**
  * Full details of a check (message, offending links, listed items), or the
@@ -180,7 +166,7 @@ export const AuditSection: FunctionComponent<{
               )}
               {scan.cachedAt && (
                 <div className="text-xs text-neutral">
-                  🕘 {formatCachedAge(scan.cachedAt, locale)}
+                  🕘 {formatElapsedTime(scan.cachedAt, locale)}
                 </div>
               )}
             </div>

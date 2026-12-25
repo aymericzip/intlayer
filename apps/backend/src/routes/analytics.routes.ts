@@ -1,4 +1,6 @@
 import {
+  checkAnalyticsSetup,
+  getAnalyticsSetupProjects,
   getAnalyticsAnnotations,
   getAnalyticsAudience,
   getAnalyticsSchema,
@@ -13,7 +15,10 @@ import {
 } from '@controllers/analytics.controller';
 import { analyticsContract } from '@intlayer/backend-contract/analytics';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
-import { analyticsIngestLimiter } from '@utils/rateLimiter';
+import {
+  analyticsIngestLimiter,
+  analyticsSetupCheckLimiter,
+} from '@utils/rateLimiter';
 import type { FastifyInstance } from 'fastify';
 
 export const analyticsRoute = analyticsContract.prefix;
@@ -39,5 +44,10 @@ export const analyticsRouter = async (fastify: FastifyInstance) => {
     runAnalyticsReport,
     runAnalyticsRealtimeReport,
     getAnalyticsAnnotations,
+    getAnalyticsSetupProjects,
+    checkAnalyticsSetup: {
+      handler: checkAnalyticsSetup,
+      options: { config: { rateLimit: analyticsSetupCheckLimiter } },
+    },
   });
 };

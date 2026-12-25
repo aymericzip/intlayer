@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Extensión de Chrome y Firefox, Escáner i18n y SEO
 description: Inspecciona la configuración i18n de cualquier sitio web con la extensión de Chrome de Intlayer. Detecta el framework, la biblioteca i18n, los idiomas, etiquetas hreflang y SEO, y ejecuta una auditoría i18n SEO completa.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Comprobar la analítica de un sitio, conectarse a un Studio autoalojado"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Añadir compatibilidad con WebMCP para agentes de IA del navegador"
@@ -47,6 +50,7 @@ Funciona en cualquier sitio web, utilice o no Intlayer.
 - **Navegación entre locales**: cambia la página actual a cualquiera de sus versiones localizadas con un clic, según sus etiquetas hreflang.
 - **Búsqueda en el sitemap**: busca entre todas las páginas listadas en el sitemap del sitio y las abre en la pestaña actual.
 - **Auditoría completa**: ejecuta la misma auditoría que el [Escáner SEO i18n](https://intlayer.org/i18n-seo-scanner) y muestra una puntuación en vivo.
+- **Comprobación de la analítica**: en un sitio creado con Intlayer, comprueba que su analítica llega a tu proyecto en Studio.
 - **Herramientas para agentes de IA (WebMCP)**: permite que un agente de IA que se ejecuta en el navegador inspeccione, navegue y audite el sitio actual por ti.
 
 ## Instalación
@@ -97,6 +101,18 @@ Desplázate hasta la sección **Auditoría completa** y haz clic en **Ejecutar a
 
 Cada verificación se marca como aprobada, advertencia o fallida, y la puntuación resume la salud general de SEO i18n de la página.
 
+### Comprobar la analítica de tu sitio
+
+1. Abre tu sitio. Cuando se detecta Intlayer, aparece una línea **Analítica** en las tecnologías detectadas.
+2. Haz clic en **Iniciar sesión en Studio** si no has iniciado sesión y vuelve al panel.
+3. Haz clic en **Comprobar la analítica**. Puede tardar hasta un minuto.
+
+Intlayer busca entre tus proyectos el que tiene un `auth.applicationURL` que cubre el sitio y visita esa URL desde su servidor para ver qué clave de acceso usa. El panel muestra cuándo recibió Studio la última visita, o qué hay que corregir. Esta visita no se cuenta en tus estadísticas.
+
+### Conectarse a un Studio autoalojado
+
+Abre el menú de la cuenta, despliega **Instancia de Studio**, introduce los valores `STUDIO_URL` y `BACKEND_URL` de tu [instancia autoalojada](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md) y haz clic en **Conectar**. El navegador pide acceso al host de la API. La cuenta y la comprobación de la analítica usan entonces tu instancia; las auditorías completas siguen en `back.intlayer.org`.
+
 ### Uso con un agente de IA (WebMCP)
 
 La extensión es compatible con [WebMCP](https://webmachinelearning.github.io/webmcp/), el estándar que permite a sitios web y extensiones exponer herramientas a los agentes de IA que se ejecutan en el navegador. Mientras el popup está abierto, un agente puede usar la extensión igual que tú, por ejemplo para:
@@ -111,7 +127,7 @@ La extensión es compatible con [WebMCP](https://webmachinelearning.github.io/we
 La extensión solicita permisos mínimos:
 
 - **activeTab** y **scripting**: el detector solo se ejecuta en la pestaña que estás viendo y únicamente cuando abres la ventana emergente.
-- **back.intlayer.org**: se utiliza únicamente cuando ejecutas una auditoría completa. La URL de la página actual se envía a la API de Intlayer para ser escaneada.
+- **back.intlayer.org**: recibe la URL de la página inspeccionada con las tecnologías detectadas, la URL que se analiza al ejecutar una auditoría completa y el origen del sitio al comprobar su analítica. También lee tu sesión de Studio. Una instancia autoalojada lo sustituye para la sesión y la comprobación de la analítica.
 - **mcp.intlayer.org**: solo se contacta cuando hay un agente de navegador WebMCP disponible, para cargar las herramientas de documentación de Intlayer.
 
 No se recopila ningún historial de navegación y nada se ejecuta en segundo plano.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Chrome- & Firefox-Erweiterung, i18n & SEO Scanner
 description: Untersuchen Sie das i18n-Setup einer beliebigen Website mit der Intlayer Chrome-Erweiterung. Erkennen Sie Framework, i18n-Bibliothek, Locales, Hreflang- und SEO-Tags und führen Sie ein vollständiges i18n-SEO-Audit durch.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Analytics einer Website prüfen, mit einem selbst gehosteten Studio verbinden"
   - version: 9.5.13
     date: 2026-09-30
     changes: "WebMCP-Unterstützung für KI-Agenten im Browser hinzugefügt"
@@ -47,6 +50,7 @@ Sie funktioniert auf jeder Website, unabhängig davon, ob sie Intlayer verwendet
 - **Navigation zwischen Locales**: wechselt die aktuelle Seite mit einem Klick zu einer ihrer lokalisierten Versionen, basierend auf ihren hreflang-Tags.
 - **Suche in der Sitemap**: durchsucht alle in der Sitemap der Website aufgeführten Seiten und öffnet sie im aktuellen Tab.
 - **Vollständiges Audit**: führt dasselbe Audit wie der [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) aus und zeigt eine Live-Bewertung an.
+- **Analytics-Prüfung**: prüft auf einer mit Intlayer erstellten Website, ob ihre Analytics in deinem Studio-Projekt ankommen.
 - **Tools für KI-Agenten (WebMCP)**: lässt einen im Browser laufenden KI-Agenten die aktuelle Website für Sie untersuchen, durchsuchen und auditieren.
 
 ## Installation
@@ -97,6 +101,18 @@ Scrollen Sie zum Abschnitt **Vollständiges Audit** und klicken Sie auf **Vollst
 
 Jede Prüfung wird als bestanden, Warnung oder fehlgeschlagen markiert, und die Punktzahl fasst den gesamten i18n-SEO-Zustand der Seite zusammen.
 
+### Die Analytics deiner Website prüfen
+
+1. Öffne deine Website. Wird Intlayer erkannt, erscheint bei den erkannten Technologien eine Zeile **Analytics**.
+2. Klicke auf **Bei Studio anmelden**, falls du abgemeldet bist, und kehre zum Panel zurück.
+3. Klicke auf **Analytics prüfen**. Die Prüfung kann bis zu einer Minute dauern.
+
+Intlayer sucht unter deinen Projekten das, dessen `auth.applicationURL` die Website abdeckt, und besucht diese URL von seinem Server aus, um den verwendeten Zugriffsschlüssel zu ermitteln. Das Panel zeigt, wann Studio den letzten Seitenaufruf erhalten hat, oder was zu korrigieren ist. Der Besuch zählt nicht in deinen Statistiken.
+
+### Mit einem selbst gehosteten Studio verbinden
+
+Öffne das Kontomenü, klappe **Studio-Instanz** auf, gib `STUDIO_URL` und `BACKEND_URL` deiner [selbst gehosteten Instanz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) ein und klicke auf **Verbinden**. Der Browser fragt nach dem Zugriff auf den API-Host. Konto und Analytics-Prüfung nutzen dann deine Instanz; vollständige Audits laufen weiterhin über `back.intlayer.org`.
+
 ### Mit einem KI-Agenten verwenden (WebMCP)
 
 Die Erweiterung unterstützt [WebMCP](https://webmachinelearning.github.io/webmcp/), den Browser-Standard, mit dem Websites und Erweiterungen Tools für im Browser laufende KI-Agenten bereitstellen. Solange das Popup geöffnet ist, kann ein Agent die Erweiterung genauso nutzen wie Sie, zum Beispiel um:
@@ -111,7 +127,7 @@ Die Erweiterung unterstützt [WebMCP](https://webmachinelearning.github.io/webmc
 Die Erweiterung fordert minimale Berechtigungen an:
 
 - **activeTab** und **scripting**: Der Detektor läuft nur auf dem Tab, den Sie gerade betrachten, und nur, wenn Sie das Popup öffnen.
-- **back.intlayer.org**: Wird nur verwendet, wenn Sie ein vollständiges Audit ausführen. Die URL der aktuellen Seite wird zur Analyse an die Intlayer-API gesendet.
+- **back.intlayer.org**: erhält die URL der untersuchten Seite mit den erkannten Technologien, die zu scannende URL bei einem vollständigen Audit und den Origin der Website bei der Analytics-Prüfung. Außerdem wird deine Studio-Sitzung gelesen. Eine selbst gehostete Instanz ersetzt ihn für die Sitzung und die Analytics-Prüfung.
 - **mcp.intlayer.org**: wird nur kontaktiert, wenn ein WebMCP-Browser-Agent verfügbar ist, um die Dokumentations-Tools von Intlayer zu laden.
 
 Es wird kein Browserverlauf erfasst und nichts läuft im Hintergrund.

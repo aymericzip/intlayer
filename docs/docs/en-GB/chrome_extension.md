@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-09-30
+updatedAt: 2026-12-24
 priority: 6
 title: Chrome & Firefox Extension, i18n & SEO Scanner
 description: Inspect the i18n setup of any website with the Intlayer Chrome extension. Detect the framework, i18n library, locales, hreflang and SEO tags, and run a full i18n SEO audit.
@@ -16,6 +16,9 @@ slugs:
   - doc
   - chrome-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-24
+    changes: "Check the analytics of a site, connect to a self-hosted Studio"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Add WebMCP support for browser AI agents"
@@ -47,6 +50,7 @@ It works on every website, whether or not it uses Intlayer.
 - **Navigate across locales**: switches the current page to any of its localised versions in one click, based on its hreflang tags.
 - **Search in sitemap**: searches every page listed in the site's sitemap and opens it in the current tab.
 - **Full audit**: runs the same audit as the [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) and shows a live score.
+- **Analytics check**: on a site built with Intlayer, checks that its analytics reach your project in Studio.
 - **AI agent tools (WebMCP)**: lets an AI agent running in the browser inspect, navigate and audit the current website for you.
 
 ## Installation
@@ -97,6 +101,18 @@ Scroll to the **Full audit** section and click **Run full i18n audit**. Results 
 
 Each check is marked as passed, warning or failed, and the score summarises the overall i18n SEO health of the page.
 
+### Check the analytics of your site
+
+1. Open your site. When Intlayer is detected, an **Analytics** line appears under **Detected technologies**.
+2. Click **Sign in to Studio** if you are signed out, then return to the panel.
+3. Click **Check analytics**. The check can take up to a minute.
+
+Intlayer looks for a project of yours whose `auth.applicationURL` covers the site, then visits that URL from its server to see which access key the site uses. The panel shows when Studio last received a page view, or what to fix. The visit is not counted in your statistics.
+
+### Connect to a self-hosted Studio
+
+Open the account menu, expand **Studio instance**, then enter the `STUDIO_URL` and `BACKEND_URL` of your [self-hosted instance](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md) and click **Connect**. The browser asks for access to the API host. The account and the analytics check then use your instance; full audits still run on `back.intlayer.org`.
+
 ### Use with an AI agent (WebMCP)
 
 The extension supports [WebMCP](https://webmachinelearning.github.io/webmcp/), the browser standard that lets websites and extensions expose tools to AI agents running in the browser. While the popup is open, an agent can use the extension the same way you do, for example to:
@@ -111,7 +127,7 @@ The extension supports [WebMCP](https://webmachinelearning.github.io/webmcp/), t
 The extension requests minimal permissions:
 
 - **activeTab** and **scripting**: the detector runs only on the tab you are viewing, and only when you open the popup.
-- **back.intlayer.org**: used only when you run a full audit. The URL of the current page is sent to the Intlayer API to be scanned.
+- **back.intlayer.org**: receives the URL of the inspected page with the technologies detected on it, the URL to scan when you run a full audit, and the origin of the site when you check its analytics. It also reads your Studio session. A self-hosted instance replaces it for the session and the analytics check.
 - **mcp.intlayer.org**: contacted only when a WebMCP browser agent is available, to load the Intlayer documentation tools.
 
 No browsing history is collected and nothing runs in the background.

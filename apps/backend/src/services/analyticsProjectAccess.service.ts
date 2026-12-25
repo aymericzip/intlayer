@@ -1,0 +1,139 @@
+import { isFromApplicationDomain } from '@intlayer/config/utils';
+import {
+  findOrganizations,
+  getOrganizationById,
+} from '@services/organization.service';
+import { findProjects, getProjectById } from '@services/project.service';
+import { GenericError } from '@utils/errors';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
+import { getSessionRoles, hasPermission } from '@utils/permissions';
+import type { Organization } from '@/types/organization.types';
+import type { Project } from '@/types/project.types';
+import type { SessionContext } from '@/types/session.types';
+
+/** Most projects compared with one page. */
+const MAX_MATCHING_PROJECTS = 100;
+
+/**
+ * Whether a session may read the analytics of a project, which does not have
+ * to be the selected one: roles are computed for that project.
+ *
+ * @param session - Session of the request.
+ * @param organization - Organization of the project.
+ * @param project - Project to read.
+ */
+export const canReadProjectAnalytics = (
+  session: SessionContext,
+  organization: Organization,
+  project: Project
+): boolean => {
+  const isAccessKey = session.authType === 'oauth2';
+
+  // An access key only opens its own project
+  if (isAccessKey && String(session.project?.id) !== String(project.id)) {
+    return false;
+  }
+
+  const projectContext: SessionContext = {
+    ...session,
+    organization,
+    project,
+    // Computed for the selected project, except the grants of an access key
+    permissions: isAccessKey ? session.permissions : undefined,
+  };
+
+  return Boolean(
+    hasPermission(
+      getSessionRoles(projectContext),
+      'analytics:read'
+    )(projectContext)
+  );
+};
+
+/**
+ * Returns a project by id, once its analytics may be read.
+ *
+ * @throws GenericError `PROJECT_NOT_DEFINED` or `PERMISSION_DENIED`.
+ */
+export const getReadableAnalyticsProject = async (
+  session: SessionContext,
+  projectId: string
+): Promise<Project> => {
+  const project = await getProjectById(projectId);
+  const organization = await getOrganizationById(project.organizationId);
+
+  if (!canReadProjectAnalytics(session, organization, project)) {
+    throw new GenericError('PERMISSION_DENIED');
+  }
+
+  return project;
+};
+
+/**
+ * Pattern of the application URLs whose domain is `hostname` or one of its
+ * parents.
+ *
+ * @example
+ * getApplicationURLPattern('fr.example.com').test('https://example.com'); // true
+ */
+export const getApplicationURLPattern = (hostname: string): RegExp => {
+  const labels = hostname.split('.');
+  const domains = labels
+    .map((_, index) => labels.slice(index).join('.'))
+    .map(escapeRegularExpression);
+
+  return new RegExp(
+    `^https?://(?:www\\.)?(?:${domains.join('|')})(?::\\d+)?(?:[/?#]|$)`,
+    'i'
+  );
+};
+
+/**
+ * Finds the projects a page belongs to, from their `auth.applicationURL`,
+ * among those whose analytics the session may read. Every organization of the
+ * user is searched, not only the selected one.
+ *
+ * @param session - Session of the request.
+ * @param url - Absolute URL of the page.
+ */
+export const findAnalyticsProjectsByURL = async (
+  session: SessionContext,
+  url: string
+): Promise<Project[]> => {
+  if (!URL.canParse(url)) return [];
+
+  const { hostname } = new URL(url);
+  if (!hostname) return [];
+
+  const candidates = await findProjects(
+    {
+      'configuration.editor.applicationURL': getApplicationURLPattern(hostname),
+    },
+    0,
+    MAX_MATCHING_PROJECTS,
+    { updatedAt: -1 }
+  );
+  const projects = candidates.filter((project) =>
+    isFromApplicationDomain(url, project.configuration?.editor?.applicationURL)
+  );
+
+  if (projects.length === 0) return [];
+
+  const organizations = await findOrganizations(
+    { _id: { $in: projects.map(({ organizationId }) => organizationId) } },
+    0,
+    projects.length
+  );
+  const organizationsById = new Map(
+    organizations.map((organization) => [String(organization.id), organization])
+  );
+
+  return projects.filter((project) => {
+    const organization = organizationsById.get(String(project.organizationId));
+
+    return (
+      organization !== undefined &&
+      canReadProjectAnalytics(session, organization, project)
+    );
+  });
+};
