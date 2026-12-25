@@ -30,6 +30,7 @@ vi.mock('./editor/useEditedContentRenderer', () => ({
   EditedContentRenderer: () => null,
 }));
 
+import { insert } from '@intlayer/core/transpiler';
 import { getDictionary } from './getDictionary';
 
 // ---------------------------------------------------------------------------
@@ -164,5 +165,31 @@ describe('getDictionary – editor enabled', () => {
   it('field.toString() still returns the raw string', () => {
     const result = getDictionary(dict, 'en');
     expect(result.greeting.toString()).toBe('Hello World');
+  });
+});
+
+describe('insertion of elements', () => {
+  const insertionDictionary = {
+    key: 'insertion' as const,
+    content: { title: insert('Running in {{framework}}') },
+  };
+
+  it('keeps one node for the whole sentence with the editor', () => {
+    mockConfig.editor.enabled = true;
+    const content = getDictionary(insertionDictionary, 'en') as any;
+    const node = content.title({ framework: { props: {} } });
+
+    // A single rendered child, not one selector per text chunk
+    expect(node.value).toBe('[[solid-element]]');
+    expect(node).toHaveLength(1);
+  });
+
+  it('keeps the parts without the editor', () => {
+    mockConfig.editor.enabled = false;
+    const content = getDictionary(insertionDictionary, 'en') as any;
+    const parts = content.title({ framework: { props: {} } });
+
+    expect(parts).toHaveLength(2);
+    expect(String(parts[0])).toBe('Running in ');
   });
 });

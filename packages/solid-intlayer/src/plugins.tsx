@@ -258,6 +258,36 @@ export const insertionPlugin: Plugins =
                 // Inject the values captured from the parent scope
                 const result = splitAndJoinInsertion(transformedResult, values);
 
+                // One selector for the whole sentence, inserted elements
+                // included, as `react-intlayer` does
+                if (
+                  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                  editor.enabled &&
+                  Array.isArray(result)
+                ) {
+                  const { plugins: _plugins, ...selectorProps } = subProps;
+
+                  if (process.env.INTLAYER_ANALYTICS_ENABLED !== 'false') {
+                    reportExposure({
+                      dictionaryKey: subProps.dictionaryKey,
+                      keyPath: subProps.keyPath,
+                      locale: subProps.locale,
+                      nodeType: 'solid-node',
+                    });
+                  }
+
+                  return renderIntlayerNode({
+                    value: '[[solid-element]]',
+                    renderChildren: () => (
+                      <LoadingBoundary fallback={result}>
+                        <LazyContentSelector {...selectorProps}>
+                          {result}
+                        </LazyContentSelector>
+                      </LoadingBoundary>
+                    ),
+                  });
+                }
+
                 return deepTransformNode(result, {
                   ...subProps,
                   plugins: props.plugins,
