@@ -549,6 +549,94 @@ describe('makeFieldRenameBabelPlugin', () => {
     });
   });
 
+  describe('callbacks outlined by React Compiler', () => {
+    const makeOutlinedContext = (): PruneContext =>
+      makeContext(
+        new Map([
+          [
+            'filters',
+            buildNestedRenameMapFromContent({
+              categories: 'Categories',
+              labels: { proofreader: 'Proofreader', title: 'Title' },
+            }),
+          ],
+        ])
+      );
+
+    it('renames accesses made through the parameter receiving the content', () => {
+      const result = rename(
+        `import { useIntlayer } from 'react-intlayer';
+         const Filters = ({ selected }) => {
+           const content = useIntlayer('filters');
+           return categories.map(_temp(selected, content));
+         };
+         function _temp(selected, content) {
+           return (id) => [selected, content.labels[id], content.labels.title];
+         }`,
+        makeOutlinedContext()
+      );
+
+      expect(result).toContain('content.b[id], content.b.b]');
+      expect(result).not.toContain('labels');
+    });
+
+    it('renames accesses made through a parameter receiving a nested field', () => {
+      const result = rename(
+        `import { useIntlayer } from 'react-intlayer';
+         const Filters = () => {
+           const { labels } = useIntlayer('filters');
+           return categories.map(_temp(labels));
+         };
+         function _temp(labels) {
+           return () => _temp2(labels);
+         }
+         function _temp2(labels) {
+           return labels.title;
+         }`,
+        makeOutlinedContext()
+      );
+
+      expect(result).toContain('return labels.b;');
+    });
+
+    it('renames once a function called several times', () => {
+      // `a` is both a field and the alias of another one
+      const result = rename(
+        `import { useIntlayer } from 'react-intlayer';
+         const Filters = () => {
+           const content = useIntlayer('filters');
+           return [_temp(content), _temp(content)];
+         };
+         function _temp(content) {
+           return () => content.Z;
+         }`,
+        makeContext(
+          new Map([
+            ['filters', buildNestedRenameMapFromContent({ Z: 'Z', a: 'A' })],
+          ])
+        )
+      );
+
+      expect(result).toContain('=> content.a;');
+    });
+
+    it('leaves the other parameters untouched', () => {
+      const result = rename(
+        `import { useIntlayer } from 'react-intlayer';
+         const Filters = ({ value }) => {
+           const content = useIntlayer('filters');
+           return categories.map(_temp(value, content));
+         };
+         function _temp(value, content) {
+           return () => [value.categories, content.categories];
+         }`,
+        makeOutlinedContext()
+      );
+
+      expect(result).toContain('[value.categories, content.a]');
+    });
+  });
+
   describe('no-op cases', () => {
     it('leaves code unchanged when no rename map entry exists for the key', () => {
       const ctx = makeContext(buildSimpleRenameMap());

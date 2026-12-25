@@ -23,6 +23,7 @@ import {
   readStaticPropertyKey,
   readStaticString,
   resolveContentRoot,
+  resolveFunction,
   skipTransparentWrappers,
 } from './staticAstReaders';
 
@@ -479,8 +480,9 @@ const walkObjectDestructuring = (
 
 /**
  * Renames the field accesses reachable from `refPath`, a reference to a
- * content value: a member-access chain, then a destructuring assignment or an
- * alias (`const table = content.summary.table`) of where the chain ends.
+ * content value: a member-access chain, then a destructuring assignment, an
+ * alias (`const table = content.summary.table`) or a function argument
+ * (`_temp(content)`) of where the chain ends.
  */
 const renameFieldConsumers = (
   babelTypes: typeof BabelTypes,
@@ -501,7 +503,67 @@ const renameFieldConsumers = (
     chainEnd.finalPath,
     chainEnd.finalRenameMap
   );
+  renameFunctionParameterReferences(
+    babelTypes,
+    chainEnd.finalPath,
+    chainEnd.finalRenameMap
+  );
   return chainEnd;
+};
+
+/** Parameters already renamed: a function can be called several times. */
+const renamedParameters = new WeakSet<BabelTypes.Node>();
+
+/**
+ * Follows a content value passed to a function of the module, and renames the
+ * accesses made through the parameter receiving it.
+ *
+ * React Compiler moves callbacks out of the component, after the usage
+ * analysis: `items.map((id) => content.labels[id])` becomes
+ * `items.map(_temp(content))`. A call written in the source is opaque to the
+ * analyser, so its value has no rename map and never reaches this walk.
+ */
+const renameFunctionParameterReferences = (
+  babelTypes: typeof BabelTypes,
+  valuePath: NodePath<BabelTypes.Node>,
+  renameMap: NestedRenameMap
+): void => {
+  if (renameMap.size === 0 || valuePath.listKey !== 'arguments') return;
+
+  const callPath = valuePath.parentPath;
+  if (!callPath?.isCallExpression()) return;
+
+  const argumentIndex = callPath.node.arguments.findIndex(
+    (argument) => argument === valuePath.node
+  );
+  // A spread before the value shifts the parameter receiving it.
+  const hasSpreadBefore = callPath.node.arguments
+    .slice(0, argumentIndex)
+    .some((argument) => babelTypes.isSpreadElement(argument));
+  if (argumentIndex === -1 || hasSpreadBefore) return;
+
+  const functionPath = resolveFunction(babelTypes, callPath.get('callee'));
+  const parameter = functionPath?.node.params[argumentIndex];
+  if (!functionPath || !parameter || renamedParameters.has(parameter)) return;
+
+  renamedParameters.add(parameter);
+
+  if (babelTypes.isObjectPattern(parameter)) {
+    renameObjectPatternProperties(
+      babelTypes,
+      parameter,
+      functionPath,
+      renameMap
+    );
+    return;
+  }
+
+  if (!babelTypes.isIdentifier(parameter)) return;
+
+  const parameterBinding = functionPath.scope.getBinding(parameter.name);
+  for (const referencePath of parameterBinding?.referencePaths ?? []) {
+    renameFieldConsumers(babelTypes, referencePath, renameMap);
+  }
 };
 
 /**
