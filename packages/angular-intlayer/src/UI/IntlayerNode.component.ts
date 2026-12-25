@@ -1,105 +1,143 @@
+import * as i0 from '@angular/core';
+import { ElementRef, inject, type OnChanges, Renderer2 } from '@angular/core';
+import { isEnabled as isEditorEnabled } from '@intlayer/core/editor';
+import type { KeyPath } from '@intlayer/types/keyPath';
 import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  Input,
-  inject,
-  type OnChanges,
-  type SimpleChanges,
-  type Type,
-  ViewContainerRef,
-} from '@angular/core';
+  INTLAYER_HTML_COMPONENTS_TOKEN,
+  INTLAYER_MARKDOWN_COMPONENTS_TOKEN,
+  renderTrustedNode,
+} from '../html/trustedRender';
+
+/** Where a node comes from, read by the visual editor. */
+type EditorSelectorProps = {
+  dictionaryKey: string;
+  keyPath: KeyPath[];
+};
+
+/** Origin of a node: only the nodes built with the editor on carry it. */
+const getEditorSelectorProps = (
+  node: unknown
+): EditorSelectorProps | undefined => {
+  if (typeof node !== 'function') return undefined;
+
+  const props = (node() as { props?: Partial<EditorSelectorProps> } | null)
+    ?.props;
+
+  return props?.dictionaryKey && props.keyPath
+    ? (props as EditorSelectorProps)
+    : undefined;
+};
 
 /**
- * A transparent host element that renders Intlayer content nodes.
+ * Renders a content node, and makes it selectable in the visual editor.
  *
- * `display: contents` makes the `<intlayer-node>` element invisible in the
- * layout — its children appear as if they were direct children of the parent,
- * so placing this component inside `<h1>`, `<p>`, etc. does not break the
- * document structure.
+ * A `{{ content().title }}` binding only prints the text of the node, so the
+ * editor cannot select it. `html()` and `md()` nodes render as HTML, as with
+ * `useTrustedHTML`. The host is `display: contents`: it adds no box to the
+ * layout.
  *
- * ### Usage
+ * Declared with the Angular definition rather than a decorator: a decorated
+ * class of a package that is not compiled by ngc needs the JIT compiler, which
+ * production builds do not ship.
+ *
+ * @example
  * ```html
- * <h1><intlayer-node [node]="content().title"></intlayer-node></h1>
+ * <h1><intlayer-node [node]="content().title" /></h1>
  * ```
  */
-@Component({
-  selector: 'intlayer-node',
-  standalone: true,
-  // The ng-content slot is the anchor point for ViewContainerRef.
-  // Wrapping text renders directly inside this host thanks to display:contents.
-  template: `<ng-container #anchor></ng-container>`,
-  // display:contents collapses the host box so it is layout-transparent.
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
-})
 export class IntlayerNodeComponent implements OnChanges {
-  @Input() node: any;
+  static ɵfac: i0.ɵɵFactoryDeclaration<IntlayerNodeComponent, never> = () =>
+    new IntlayerNodeComponent();
 
-  private vcr = inject(ViewContainerRef);
-  private elRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private cdr = inject(ChangeDetectorRef);
+  static ɵcmp: i0.ɵɵComponentDeclaration<
+    IntlayerNodeComponent,
+    'intlayer-node',
+    never,
+    { node: { alias: 'node'; required: false } },
+    {},
+    never,
+    never,
+    true,
+    never
+  > = /* @__PURE__ */ i0.ɵɵdefineComponent({
+    type: IntlayerNodeComponent,
+    selectors: [['intlayer-node']],
+    inputs: { node: 'node' },
+    standalone: true,
+    features: [i0.ɵɵNgOnChangesFeature],
+    decls: 0,
+    vars: 0,
+    template: () => {},
+    encapsulation: i0.ViewEncapsulation.None,
+  });
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['node']) {
-      this.render();
+  /** Content node read from `useIntlayer`, or a plain value. */
+  node: unknown;
+
+  private readonly renderer = inject(Renderer2);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly components = {
+    html: inject(INTLAYER_HTML_COMPONENTS_TOKEN, { optional: true }),
+    markdown: inject(INTLAYER_MARKDOWN_COMPONENTS_TOKEN, { optional: true }),
+  };
+
+  /** What the host currently shows, to leave the DOM alone when unchanged. */
+  private renderedSignature?: string;
+
+  /**
+   * A template call such as `content().count(1)` builds a new node on every
+   * change detection. With zone.js, a DOM write on each one starts the next
+   * detection and freezes the page, so an identical render is skipped.
+   */
+  ngOnChanges(): void {
+    const selectorProps =
+      process.env.INTLAYER_EDITOR_ENABLED !== 'false' && isEditorEnabled
+        ? getEditorSelectorProps(this.node)
+        : undefined;
+    const html = renderTrustedNode(this.node, this.components);
+    const text = String(this.node ?? '');
+    const signature = JSON.stringify([
+      html === undefined ? 'text' : 'html',
+      html ?? text,
+      selectorProps?.dictionaryKey,
+      selectorProps?.keyPath,
+    ]);
+
+    if (signature === this.renderedSignature) return;
+
+    this.renderedSignature = signature;
+    this.renderer.setStyle(this.host, 'display', 'contents');
+    // Drops the previous content, or the one rendered by the server
+    this.renderer.setProperty(this.host, 'textContent', '');
+
+    if (this.node === undefined || this.node === null) return;
+
+    const container = selectorProps
+      ? this.createSelector(selectorProps)
+      : this.host;
+
+    if (html === undefined) {
+      this.renderer.appendChild(container, this.renderer.createText(text));
+    } else {
+      this.renderer.setProperty(container, 'innerHTML', html);
+    }
+
+    if (container !== this.host) {
+      this.renderer.appendChild(this.host, container);
     }
   }
 
-  private render() {
-    // Clear previously created views / text nodes
-    this.vcr.clear();
-    const host = this.elRef.nativeElement;
-    // Remove any raw text nodes we injected directly on previous renders
-    host.childNodes.forEach((n) => {
-      if (n.nodeType === Node.TEXT_NODE) n.parentNode?.removeChild(n);
-    });
+  /** Element the visual editor selects. */
+  private createSelector({
+    dictionaryKey,
+    keyPath,
+  }: EditorSelectorProps): HTMLElement {
+    const selector: HTMLElement = this.renderer.createElement(
+      'intlayer-content-selector-wrapper'
+    );
+    this.renderer.setAttribute(selector, 'key-path', JSON.stringify(keyPath));
+    this.renderer.setAttribute(selector, 'dictionary-key', dictionaryKey);
 
-    if (!this.node) return;
-
-    // The node returned by the Angular plugin is a Proxy whose `.children`
-    // property is a function returning component info (editor on) or the raw
-    // value (editor off).
-    const nodeInfo =
-      typeof this.node?.children === 'function'
-        ? this.node.children()
-        : this.node;
-
-    if (nodeInfo?.component && typeof nodeInfo.component !== 'string') {
-      // ── Editor enabled path: create the ContentSelectorWrapper component ──
-      const componentRef = this.vcr.createComponent(
-        nodeInfo.component as Type<any>
-      );
-
-      if (nodeInfo.props) {
-        for (const [key, value] of Object.entries(nodeInfo.props)) {
-          (componentRef.instance as any)[key] = value;
-        }
-      }
-
-      if (nodeInfo.children) {
-        const content = nodeInfo.children;
-        if (typeof content === 'string' || typeof content === 'number') {
-          componentRef.location.nativeElement.appendChild(
-            document.createTextNode(String(content))
-          );
-        }
-      }
-
-      this.cdr.markForCheck();
-    } else {
-      // ── Editor disabled path: render plain text inside the host ──────────
-      const text =
-        this.node?.value ?? this.node?.toString?.() ?? String(this.node);
-      // Append a text node directly inside the host element.
-      // Because the host has `display: contents`, this text is layout-wise a
-      // direct child of the surrounding element (e.g. <h1>).
-      host.appendChild(document.createTextNode(text));
-    }
+    return selector;
   }
 }

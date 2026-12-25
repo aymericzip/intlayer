@@ -404,7 +404,7 @@ export type InsertionPluginCond<T, S, L extends LocalesValues> =
     ? (
         args: Record<string, string | number>
       ) => Content extends string
-        ? string
+        ? IntlayerNode<string>
         : DeepTransformContentCore<Content, S, L>
     : never;
 
@@ -415,7 +415,7 @@ export const insertionPlugin: Plugins =
         id: 'insertion-plugin',
         canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.INSERTION),
         transform: (node: InsertionContent, props, deepTransformNode) => {
-          const { plugins, ...rest } = props;
+          const { plugins } = props;
           const content = NodeTypes.getNodeContent(node, NodeTypes.INSERTION);
 
           const newKeyPath: KeyPath[] = [
@@ -481,25 +481,15 @@ export const insertionPlugin: Plugins =
             };
           }
 
-          // Return a function that performs the interpolation
-          const render = (args: Record<string, string | number> = {}) => {
-            let text = content as string;
-            if (args) {
-              Object.entries(args).forEach(([key, value]) => {
-                text = text.replace(
-                  new RegExp(`{{\\s*${key}\\s*}}`, 'g'),
-                  String(value)
-                );
-              });
-            }
-            return text;
-          };
+          return (args: Record<string, string | number> = {}) => {
+            const interpolated = getInsertion(String(content), args);
 
-          return renderIntlayerNode({
-            ...rest,
-            value: render as any,
-            children: render,
-          });
+            return deepTransformNode(interpolated, {
+              ...props,
+              children: interpolated,
+              keyPath: newKeyPath,
+            });
+          };
         },
       };
 
