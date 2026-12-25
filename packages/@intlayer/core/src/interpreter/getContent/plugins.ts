@@ -470,8 +470,13 @@ export type InsertValues = (
  * along with `insertValues` when the node type is unused.
  *
  * @param insertValues - Joins the values to the template.
+ * @param renderInserted - Renders the joined content when it holds framework
+ * nodes, as one node: the visual editor then selects the whole sentence.
  */
-export const createInsertionPlugin = (insertValues: InsertValues): Plugins => ({
+export const createInsertionPlugin = (
+  insertValues: InsertValues,
+  renderInserted?: (inserted: any, props: NodeProps) => unknown
+): Plugins => ({
   id: 'insertion-plugin',
   canHandle: (node) => isNodeOfType(node, NodeTypes.INSERTION),
   transform: (node: InsertionContent, props, deepTransformNode) => {
@@ -509,6 +514,14 @@ export const createInsertionPlugin = (insertValues: InsertValues): Plugins => ({
 
         return (values: Parameters<InsertValues>[1]) => {
           const inserted = insertValues(template, values);
+
+          if (
+            renderInserted &&
+            typeof inserted === 'object' &&
+            inserted !== null
+          ) {
+            return renderInserted(inserted, subProps);
+          }
 
           return deepTransformChild(inserted, {
             ...subProps,
