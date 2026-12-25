@@ -4,11 +4,22 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Checkbox, Input } from '@intlayer/design-system/input';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
-import { ImageIcon, Plus, Trash2 } from 'lucide-react';
-import { type ChangeEvent, type FC, useRef, useState } from 'react';
+import { ArrowRight, Plus, Trash2 } from 'lucide-react';
+import {
+  type ChangeEvent,
+  type FC,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react';
 import { useIntlayer } from 'react-intlayer';
-import type { ReviewerCategory, ReviewerProfileAPI } from '#/types/reviewer';
+import {
+  REVIEWER_CATEGORIES,
+  type ReviewerCategory,
+  type ReviewerProfileAPI,
+} from '#/types/reviewer';
 import { LocalePicker } from '#components/LocalePicker';
 import {
   useRegisterAsReviewer,
@@ -16,15 +27,7 @@ import {
   useUploadReviewerCoverPicture,
   useUploadReviewerMainPicture,
 } from '#hooks/useReviewerAPI';
-
-const REVIEWER_CATEGORIES: ReviewerCategory[] = [
-  'copywriter',
-  'translator',
-  'proofreader',
-  'technical_writer',
-  'marketing',
-  'seo',
-];
+import { ACCEPTED_PICTURE_TYPES, PicturePicker } from './PicturePicker';
 
 type ReviewerOnboardingProps = {
   existingProfile?: ReviewerProfileAPI;
@@ -32,12 +35,25 @@ type ReviewerOnboardingProps = {
 
 type LangPair = { from: string; to: string };
 
-const Field: FC<{ label: string; children: React.ReactNode }> = ({
-  label,
-  children,
-}) => (
-  <div className="flex flex-col gap-1.5">
-    <span className="text-sm font-medium">{label}</span>
+const Field: FC<{
+  label: ReactNode;
+  /** Field the label belongs to, when there is a single one. */
+  htmlFor?: string;
+  /** Shown at the end of the label line. */
+  action?: ReactNode;
+  children: ReactNode;
+}> = ({ label, htmlFor, action, children }) => (
+  <div className="flex flex-col gap-2">
+    <div className="flex items-center justify-between gap-4">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className="text-sm font-medium">
+          {label}
+        </label>
+      ) : (
+        <span className="text-sm font-medium">{label}</span>
+      )}
+      {action}
+    </div>
     {children}
   </div>
 );
@@ -50,7 +66,7 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
   const user = session?.user;
 
   const [bio, setBio] = useState(existingProfile?.bio ?? '');
-  const [bioPreview, setBioPreview] = useState(false);
+  const [isBioPreviewed, setIsBioPreviewed] = useState(false);
   const [pricePerHour, setPricePerHour] = useState(
     existingProfile ? existingProfile.pricePerHour / 100 : 50
   );
@@ -78,31 +94,16 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
     useUploadUserAvatar();
   const { mutate: uploadMain, isPending: uploadingMain } =
     useUploadReviewerMainPicture();
-  const { mutate: uploadCover } = useUploadReviewerCoverPicture();
+  const { mutate: uploadCover, isPending: uploadingCover } =
+    useUploadReviewerCoverPicture();
 
   const profilePicInputRef = useRef<HTMLInputElement>(null);
-  const mainPicInputRef = useRef<HTMLInputElement>(null);
-  const coverPicInputRef = useRef<HTMLInputElement>(null);
 
-  const handleProfilePicChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    uploadProfile(file);
-    e.target.value = '';
-  };
-
-  const handleMainPicChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    uploadMain(file);
-    e.target.value = '';
-  };
-
-  const handleCoverPicChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    uploadCover(file);
-    e.target.value = '';
+  const handleProfilePicChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Allows to choose the same file again
+    event.target.value = '';
+    if (file) uploadProfile(file);
   };
 
   const addPair = () =>
@@ -112,9 +113,11 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
     ]);
   const removePair = (i: number) =>
     setLanguagePairs((prev) => prev.filter((_, idx) => idx !== i));
-  const updatePair = (i: number, field: 'from' | 'to', val: string) =>
+  const updatePair = (index: number, field: 'from' | 'to', locale: string) =>
     setLanguagePairs((prev) =>
-      prev.map((p, idx) => (idx === i ? { ...p, [field]: val } : p))
+      prev.map((pair, pairIndex) =>
+        pairIndex === index ? { ...pair, [field]: locale } : pair
+      )
     );
 
   const toggleCategory = (cat: ReviewerCategory) =>
@@ -149,81 +152,71 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
   return (
     <Container
       roundedSize="3xl"
-      padding="xl"
       border
       borderColor="neutral"
-      className="w-full"
+      className="w-full bg-background p-6 md:p-8"
     >
-      <div className="flex flex-col gap-6">
-        <h2 className="text-lg font-semibold">
+      <div className="flex flex-col gap-8">
+        <h2 className="text-xl font-medium">
           {existingProfile
             ? content.editYourProfile
             : content.registerAsReviewer}
         </h2>
 
-        <Field label={content.bio.value}>
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-1 self-end text-xs">
-              <Button
-                type="button"
-                variant="hoverable"
-                isActive={bioPreview === false}
-                label=""
-                onClick={() => setBioPreview(false)}
-              >
-                {content.edit}
-              </Button>
-              <Button
-                type="button"
-                label=""
-                isActive={bioPreview === true}
-                variant="hoverable"
-                onClick={() => setBioPreview(true)}
-              >
-                {content.preview}
-              </Button>
+        <Field
+          label={content.bio}
+          htmlFor={isBioPreviewed ? undefined : 'bio'}
+          action={
+            <ChoiceTabs<'edit' | 'preview'>
+              label={content.bio.value}
+              choices={[
+                { value: 'edit', label: content.edit },
+                { value: 'preview', label: content.preview },
+              ]}
+              selected={isBioPreviewed ? 'preview' : 'edit'}
+              onSelect={(mode) => setIsBioPreviewed(mode === 'preview')}
+            />
+          }
+        >
+          {isBioPreviewed ? (
+            <div className="min-h-20 text-sm leading-relaxed">
+              {bio ? (
+                <MarkdownRenderer
+                  wrapper={(props) => (
+                    <div className="flex flex-col gap-3" {...props} />
+                  )}
+                >
+                  {bio}
+                </MarkdownRenderer>
+              ) : (
+                <span className="text-muted-foreground">
+                  {content.tellClientsAboutYourExperience}
+                </span>
+              )}
             </div>
-            {bioPreview ? (
-              <div className="min-h-20 flex-col rounded-xl border border-input px-3 py-2 text-sm">
-                {bio ? (
-                  <MarkdownRenderer
-                    wrapper={(props) => (
-                      <div className="flex flex-col gap-3" {...props} />
-                    )}
-                  >
-                    {bio}
-                  </MarkdownRenderer>
-                ) : (
-                  <span className="text-neutral/40">
-                    {content.tellClientsAboutYourExperience}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <AutoSizedTextArea
-                id="bio"
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                rows={3}
-                placeholder={content.tellClientsAboutYourExperience.value}
-                className="w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-neutral/40 focus:ring-1 focus:ring-neutral"
-              />
-            )}
-          </div>
+          ) : (
+            <AutoSizedTextArea
+              id="bio"
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              rows={3}
+              placeholder={content.tellClientsAboutYourExperience.value}
+            />
+          )}
         </Field>
 
-        <Field label={content.categories.value}>
+        <Field label={content.categories}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {REVIEWER_CATEGORIES.map((cat) => (
+            {REVIEWER_CATEGORIES.map((category) => (
               <Checkbox
-                key={cat}
-                id={`category-${cat}`}
-                name={`category-${cat}`}
+                key={category}
+                id={`category-${category}`}
+                name={`category-${category}`}
                 color="text"
                 size="sm"
-                checked={categories.includes(cat)}
-                onChange={() => toggleCategory(cat)}
-                label={content.categoryLabels[cat]}
+                checked={categories.includes(category)}
+                onChange={() => toggleCategory(category)}
+                label={content.categoryLabels[category]}
               />
             ))}
           </div>
@@ -234,11 +227,11 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
             <input
               ref={profilePicInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept={ACCEPTED_PICTURE_TYPES}
               className="hidden"
               onChange={handleProfilePicChange}
             />
-            <Field label={content.profilePicture.value}>
+            <Field label={content.profilePicture}>
               <Avatar
                 size="2xl"
                 src={user?.image ?? undefined}
@@ -246,85 +239,43 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
                 onClick={() => profilePicInputRef.current?.click()}
                 hoverable
                 alt={content.uploadProfilePicture.value}
-                className="mx-auto"
               />
             </Field>
 
-            <input
-              ref={mainPicInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="hidden"
-              onChange={handleMainPicChange}
-            />
-            <Field label={content.mainPicture.value}>
-              <button
-                type="button"
-                onClick={() => mainPicInputRef.current?.click()}
-                className="group aspect-video relative mx-auto w-auto overflow-hidden rounded-xl border border-neutral/20 bg-neutral/5 transition-opacity hover:opacity-80"
-                aria-label={content.uploadMainPicture.value}
-              >
-                {existingProfile.mainPicture ? (
-                  <img
-                    src={existingProfile.mainPicture}
-                    alt={content.uploadMainPicture.value}
-                    className="size-full max-w-lg cursor-pointer object-cover"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center border border-dashed border-neutral/30">
-                    <ImageIcon size={20} className="text-neutral/40" />
-                  </div>
-                )}
-                {uploadingMain && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <div className="size-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  </div>
-                )}
-              </button>
+            <Field label={content.mainPicture}>
+              <PicturePicker
+                label={content.uploadMainPicture.value}
+                src={existingProfile.mainPicture}
+                isLoading={uploadingMain}
+                onSelect={uploadMain}
+                className="aspect-video w-full max-w-sm"
+              />
             </Field>
 
-            <input
-              ref={coverPicInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="hidden"
-              onChange={handleCoverPicChange}
-            />
-            <Field label={content.coverPicture.value}>
-              <button
-                type="button"
-                onClick={() => coverPicInputRef.current?.click()}
-                className="group relative aspect-16/5 w-full overflow-hidden rounded-xl border border-neutral/20 bg-neutral/5 transition-opacity hover:opacity-80"
-                aria-label={content.uploadCoverPicture.value}
-              >
-                {existingProfile.coverPicture ? (
-                  <img
-                    src={existingProfile.coverPicture}
-                    alt="Cover"
-                    className="size-full cursor-pointer object-cover"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center border border-dashed border-neutral/30">
-                    <ImageIcon size={20} className="text-neutral/40" />
-                  </div>
-                )}
-              </button>
+            <Field label={content.coverPicture}>
+              <PicturePicker
+                label={content.uploadCoverPicture.value}
+                src={existingProfile.coverPicture}
+                isLoading={uploadingCover}
+                onSelect={uploadCover}
+                className="aspect-16/5 w-full"
+              />
             </Field>
           </>
         )}
 
-        <Field label={content.pricePerHour.value}>
+        <Field label={content.pricePerHour} htmlFor="pricePerHour">
           <Input
             id="pricePerHour"
             type="number"
             min={1}
             value={pricePerHour}
-            onChange={(e) => setPricePerHour(Number(e.target.value))}
+            onChange={(event) => setPricePerHour(Number(event.target.value))}
             className="w-32"
           />
         </Field>
 
-        <Field label={content.languagePairs.value}>
+        <Field label={content.languagePairs}>
           <div className="flex flex-col gap-3">
             {languagePairs.map((pair, i) => (
               <div key={pair.id} className="flex items-center gap-2">
@@ -334,7 +285,10 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
                   onChange={(val) => updatePair(i, 'from', val)}
                   placeholder={content.fromEgEn.value}
                 />
-                <span className="text-neutral/60">→</span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100"
+                />
                 <LocalePicker
                   identifier={`lang-to-${i}`}
                   value={pair.to}
@@ -373,6 +327,7 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
           <Button
             type="button"
             color="text"
+            roundedSize="full"
             onClick={handleSubmit}
             isLoading={isPending}
             disabled={isPending}
@@ -382,7 +337,7 @@ export const ReviewerOnboarding: FC<ReviewerOnboardingProps> = ({
           </Button>
 
           {saved && (
-            <p className="text-sm text-neutral">
+            <p role="status" className="text-sm text-muted-foreground">
               {content.profileSavedSuccessfully}
             </p>
           )}

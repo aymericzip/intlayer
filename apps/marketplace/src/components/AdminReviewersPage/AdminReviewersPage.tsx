@@ -1,26 +1,30 @@
-import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
+import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
+import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Marketplace_Admin_Reviewer_Path } from '@intlayer/design-system/routes';
-import { CheckCircle, Globe } from 'lucide-react';
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
+import { Tag } from '@intlayer/design-system/tag';
+import { CheckCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useCurrency } from 'react-intlayer/format';
 import type { ReviewerProfileAPI } from '#/types/reviewer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
-import { FilterPills } from '#components/Filters/FilterPills';
 import { Link } from '#components/Link/Link';
 import { ListPagination } from '#components/ListPagination/ListPagination';
+import { HourlyPrice } from '#components/Reviewer/HourlyPrice';
+import { ReviewerAvatar } from '#components/Reviewer/ReviewerAvatar';
+import { LanguagePairTags } from '#components/Reviewer/ReviewerTags';
 import {
   useGetAdminReviewers,
   useValidateReviewerProfile,
 } from '#hooks/useReviewerAPI';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
-/** Badge color of each reviewer status. */
+/** Tag color of each reviewer status. */
 export const REVIEWER_STATUS_COLOR: Record<
   ReviewerProfileAPI['status'],
-  BadgeColor
+  'neutral' | 'success' | 'error'
 > = {
   pending: 'neutral',
   active: 'success',
@@ -38,14 +42,14 @@ const STATUS_FILTERS: StatusFilter[] = [
 
 export const AdminReviewersPage: FC = () => {
   const {
+    pageTitle,
     statuses,
     noReviewers,
-    perHour,
     viewProfile,
     validate,
     validateProfile,
   } = useIntlayer('admin-reviewers');
-  const formatCurrency = useCurrency();
+  const { reviewer: reviewerLabel } = useIntlayer('reviewer-profile-card');
   const { params, setParam, setParams } = useSearchParamState({
     page: { type: 'number', fallbackValue: 1 },
     pageSize: { type: 'number', fallbackValue: 10 },
@@ -65,65 +69,64 @@ export const AdminReviewersPage: FC = () => {
   const reviewers = (data?.data ?? []) as ReviewerProfileAPI[];
 
   return (
-    <div className="flex size-full flex-1 flex-col items-center p-4">
-      <div className="flex size-full flex-1 flex-col gap-4">
-        <FilterPills
-          options={STATUS_FILTERS.map((value) => ({
-            value,
-            label: statuses[value],
-          }))}
-          selected={statusFilter}
-          onSelect={(status) => setParams({ status, page: 1 })}
-        />
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-12 md:px-8">
+      <h1 className="text-4xl leading-[1.05] font-medium text-balance md:text-5xl">
+        {pageTitle}
+      </h1>
+      <ChoiceTabs<StatusFilter>
+        label={pageTitle.value}
+        choices={STATUS_FILTERS.map((value) => ({
+          value,
+          label: statuses[value],
+        }))}
+        selected={statusFilter}
+        onSelect={(status) => setParams({ status, page: 1 })}
+      />
 
-        {isFetching && reviewers.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center py-16">
-            <Loader />
-          </div>
-        ) : reviewers.length === 0 ? (
-          <EmptyState glyph="userCheck" title={noReviewers} />
-        ) : (
-          <ul className="flex flex-col gap-3">
+      {isFetching && reviewers.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center py-16">
+          <Loader />
+        </div>
+      ) : reviewers.length === 0 ? (
+        <EmptyState glyph="userCheck" title={noReviewers} />
+      ) : (
+        <Container
+          roundedSize="3xl"
+          border
+          borderColor="neutral"
+          className="overflow-hidden bg-background"
+        >
+          <ul className="flex list-none flex-col divide-y divide-text/10 p-0">
             {reviewers.map((reviewer) => (
               <li
                 key={reviewer.id}
-                className="flex items-start justify-between gap-4 rounded-2xl border border-neutral/20 p-4"
+                className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4"
               >
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant="outline"
+                <ReviewerAvatar reviewer={reviewer} />
+                <div className="flex min-w-60 flex-1 flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-base font-medium">
+                      {reviewer.name ?? reviewerLabel}
+                    </p>
+                    <Tag
                       color={REVIEWER_STATUS_COLOR[reviewer.status]}
+                      size="xs"
                     >
                       {statuses[reviewer.status]}
-                    </Badge>
-                    <span className="text-sm font-medium">
-                      {formatCurrency(reviewer.pricePerHour / 100, {
-                        currency: 'USD',
-                        maximumFractionDigits: 0,
-                      })}{' '}
-                      {perHour}
-                    </span>
+                    </Tag>
+                    <HourlyPrice
+                      pricePerHour={reviewer.pricePerHour}
+                      className="text-sm"
+                    />
                   </div>
                   {reviewer.bio && (
-                    <p className="line-clamp-2 text-xs text-neutral">
-                      {reviewer.bio}
-                    </p>
-                  )}
-                  {reviewer.languagePairs.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1" dir="ltr">
-                      {reviewer.languagePairs.map((languagePair) => (
-                        <span
-                          key={`${languagePair.from}-${languagePair.to}`}
-                          className="flex items-center gap-1 rounded-full border border-neutral/20 px-2 py-0.5 text-xs"
-                        >
-                          <Globe size={9} aria-hidden />
-                          {languagePair.from.toUpperCase()} →{' '}
-                          {languagePair.to.toUpperCase()}
-                        </span>
-                      ))}
+                    <div className="line-clamp-2 text-sm text-muted-foreground">
+                      <MarkdownRenderer tagfilter>
+                        {reviewer.bio}
+                      </MarkdownRenderer>
                     </div>
                   )}
+                  <LanguagePairTags languagePairs={reviewer.languagePairs} />
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
@@ -142,6 +145,7 @@ export const AdminReviewersPage: FC = () => {
                       type="button"
                       color="text"
                       size="sm"
+                      roundedSize="full"
                       Icon={CheckCircle}
                       label={validateProfile.value}
                       isLoading={isValidating}
@@ -154,18 +158,18 @@ export const AdminReviewersPage: FC = () => {
               </li>
             ))}
           </ul>
-        )}
+        </Container>
+      )}
 
-        <ListPagination
-          page={params.page}
-          pageSize={params.pageSize}
-          totalItems={data?.total_items ?? 0}
-          totalPages={data?.total_pages ?? 1}
-          onPageChange={(page) => setParam('page', page)}
-          onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-          className="mt-auto pt-8"
-        />
-      </div>
+      <ListPagination
+        page={params.page}
+        pageSize={params.pageSize}
+        totalItems={data?.total_items ?? 0}
+        totalPages={data?.total_pages ?? 1}
+        onPageChange={(page) => setParam('page', page)}
+        onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+        className="mt-auto"
+      />
     </div>
   );
 };

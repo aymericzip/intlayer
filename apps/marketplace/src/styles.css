@@ -24,9 +24,8 @@
   height: 18px;
   border-radius: 50%;
   background: var(--color-text);
-  border: 2px solid var(--color-card);
+  border: 2px solid var(--color-background);
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .price-range-thumb::-moz-range-thumb {
@@ -35,9 +34,19 @@
   height: 18px;
   border-radius: 50%;
   background: var(--color-text);
-  border: 2px solid var(--color-card);
+  border: 2px solid var(--color-background);
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Two rules: a browser drops the whole list for one unknown pseudo-element */
+.price-range-thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.price-range-thumb:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .price-range-thumb::-webkit-slider-runnable-track {

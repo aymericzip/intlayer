@@ -1,123 +1,99 @@
-import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
-import { Send } from 'lucide-react';
-import { type FC, useRef, useState } from 'react';
+import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ReviewerProfileAPI } from '#/types/reviewer';
+import { ChatBubble } from '#components/Chat/ChatBubble';
+import { ChatComposer } from '#components/Chat/ChatComposer';
 import { useContactReviewer } from '#hooks/useReviewerAPI';
 
-type Message = { id: number; text: string; sent: boolean };
+type Message = { id: number; text: string; isSent: boolean };
 
 type ContactChatProps = {
   reviewer: ReviewerProfileAPI;
 };
 
+/** Messages sent to a reviewer before a mission, forwarded by email. */
 export const ContactChat: FC<ContactChatProps> = ({ reviewer }) => {
   const content = useIntlayer('contact-chat');
+  const { fallbackName } = useIntlayer('reviewer-profile-page');
 
   const { mutate: contact, isPending } = useContactReviewer();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Scrolls the list only: the page must not move
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [messages.length]);
 
   const handleSend = () => {
     const text = input.trim();
     if (!text) return;
 
     const id = Date.now();
-    setMessages((prev) => [...prev, { id, text, sent: false }]);
+    setMessages((previous) => [...previous, { id, text, isSent: false }]);
     setInput('');
 
     contact(
       { reviewerId: reviewer.id, message: text },
       {
-        onSuccess: () => {
-          setMessages((prev) =>
-            prev.map((m) => (m.id === id ? { ...m, sent: true } : m))
-          );
-          setTimeout(
-            () => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }),
-            50
-          );
-        },
+        onSuccess: () =>
+          setMessages((previous) =>
+            previous.map((message) =>
+              message.id === id ? { ...message, isSent: true } : message
+            )
+          ),
         onError: () => {
-          setMessages((prev) => prev.filter((m) => m.id !== id));
-          setInput(text);
+          setMessages((previous) =>
+            previous.filter((message) => message.id !== id)
+          );
+          // Give the text back, unless another message was started
+          setInput((current) => current || text);
         },
       }
     );
-
-    setTimeout(
-      () => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }),
-      50
-    );
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
   };
 
   return (
     <Container
       border
       borderColor="neutral"
-      roundedSize="2xl"
-      transparency="full"
-      className="flex flex-1 flex-col overflow-hidden"
+      roundedSize="3xl"
+      className="overflow-hidden bg-background"
     >
-      <div className="border-b border-neutral border-neutral/20 px-4 py-3">
-        <p className="text-sm font-semibold">
-          {content.contact} {reviewer.name ?? 'reviewer'}
-        </p>
-        <p className="text-xs text-neutral">
+      <div className="flex flex-col gap-1 border-b border-text/10 px-5 py-4">
+        <h2 className="text-base font-medium">
+          {content.contact} {reviewer.name ?? fallbackName}
+        </h2>
+        <p className="text-sm text-muted-foreground">
           {content.eachMessageIsForwardedBy}
         </p>
       </div>
 
-      <div className="flex min-h-32 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <div
+        ref={listRef}
+        aria-live="polite"
+        className="flex max-h-96 min-h-32 flex-col gap-3 overflow-y-auto p-4"
+      >
         {messages.length === 0 && (
-          <p className="py-4 text-center text-xs text-neutral">
+          <p className="m-auto text-center text-sm text-balance text-muted-foreground">
             {content.sendAMessageToStart}
           </p>
         )}
-        {messages.map((msg) => (
-          <div key={msg.id} className="flex justify-end">
-            <div
-              className={`max-w-xs rounded-2xl rounded-ee-sm px-4 py-2 text-sm transition-opacity ${
-                msg.sent ? 'bg-text/10 text-text' : 'bg-text/5 text-neutral'
-              }`}
-            >
-              {msg.text}
-            </div>
-          </div>
+        {messages.map((message) => (
+          <ChatBubble key={message.id} isMine isPending={!message.isSent}>
+            {message.text}
+          </ChatBubble>
         ))}
-        <div ref={bottomRef} />
       </div>
 
-      <div className="flex items-end gap-2 border-t border-neutral/20 p-3">
-        <AutoSizedTextArea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={1}
-          placeholder={content.writeAMessage.value}
-          className="flex-1 resize-none rounded-xl border border-neutral/20 bg-card px-3 py-2 text-sm focus:outline-none"
-        />
-        <Button
-          type="button"
-          size="icon-md"
-          color="text"
-          Icon={Send}
-          onClick={handleSend}
-          isLoading={isPending}
-          disabled={!input.trim()}
-          label={content.sendMessage.value}
-        />
-      </div>
+      <ChatComposer
+        value={input}
+        onChange={setInput}
+        onSend={handleSend}
+        isSending={isPending}
+      />
     </Container>
   );
 };

@@ -3,8 +3,8 @@ import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { Marketplace_Root_Path } from '@intlayer/design-system/routes';
-import { Eye, EyeOff, Trash2, TriangleAlert } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { Clock, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import {
@@ -16,6 +16,23 @@ import {
 import { ReviewerMissionList } from './ReviewerMissionList';
 import { ReviewerOnboarding } from './ReviewerOnboarding';
 import { ReviewerProfileCard } from './ReviewerProfileCard';
+
+/** Setting of the profile: its text, and its action at the end of the line. */
+const SettingRow: FC<{
+  title: ReactNode;
+  description: ReactNode;
+  children: ReactNode;
+}> = ({ title, description, children }) => (
+  <div className="flex flex-wrap items-center gap-x-8 gap-y-4 p-6">
+    <div className="flex min-w-60 flex-1 flex-col gap-1">
+      <h2 className="text-base font-medium">{title}</h2>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {description}
+      </p>
+    </div>
+    {children}
+  </div>
+);
 
 export const ReviewerDashboardPage: FC = () => {
   const {
@@ -33,6 +50,7 @@ export const ReviewerDashboardPage: FC = () => {
     hideProfileButton,
     showProfileButton,
     hiddenProfileInfo,
+    visibleProfileInfo,
     deleteProfileButton,
     deleteConfirmTitle,
     deleteConfirmDescription,
@@ -64,17 +82,22 @@ export const ReviewerDashboardPage: FC = () => {
     );
   }
 
+  const visibilityButton = profile?.isHidden
+    ? showProfileButton
+    : hideProfileButton;
+
   // Bookings this user made as a client — shown to everyone, reviewer or not,
   // so a client always has a way back to the missions they created.
   const clientBookingsSection = (
     <section aria-label={myBookingsAriaLabel.value} className="flex flex-col">
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold">{myBookingsTitle}</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-xl font-medium">{myBookingsTitle}</h2>
         <Link
           to={Marketplace_Root_Path}
           color="text"
           variant="button-outlined"
           size="sm"
+          roundedSize="full"
           label={browseReviewersButton.value}
         >
           {browseReviewersButton}
@@ -89,133 +112,95 @@ export const ReviewerDashboardPage: FC = () => {
   );
 
   return (
-    <div className="m-auto flex w-full max-w-6xl flex-col gap-6 p-8">
-      <h1 className="text-3xl font-bold">{title}</h1>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 md:px-8">
+      <h1 className="text-4xl leading-[1.05] font-medium text-balance md:text-5xl">
+        {title}
+      </h1>
 
       {!profile ? (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-10">
           {clientBookingsSection}
 
-          <div className="flex flex-col gap-4 border-t border-neutral/20 pt-8">
-            <p className="text-sm text-neutral">{notRegisteredMessage}</p>
+          <div className="flex flex-col gap-6 border-t border-text/10 pt-10">
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+              {notRegisteredMessage}
+            </p>
             <ReviewerOnboarding />
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
           {/* Left — edit form + missions */}
-          <div className="flex flex-1 flex-col gap-6 lg:min-w-0">
+          <div className="flex min-w-0 flex-1 flex-col gap-10">
             {profile.status === 'pending' && (
-              <div
+              <p
                 role="status"
-                aria-live="polite"
-                className="rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-sm text-yellow-700 dark:text-yellow-300"
+                className="flex items-start gap-3 text-base leading-relaxed text-muted-foreground"
               >
+                <Clock aria-hidden className="mt-1 size-4 shrink-0" />
                 {pendingMessage}
-              </div>
+              </p>
             )}
             <ReviewerOnboarding existingProfile={profile} />
 
-            {/* Visibility */}
             <Container
               roundedSize="3xl"
-              padding="lg"
               border
               borderColor="neutral"
-              className="w-full"
+              className="w-full divide-y divide-text/10 bg-background"
             >
-              <div className="flex items-start gap-6 px-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral/10">
-                  {profile.isHidden ? (
-                    <Eye className="size-5 text-neutral" aria-hidden="true" />
-                  ) : (
-                    <EyeOff
-                      className="size-5 text-neutral"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-base font-medium">
-                    {profileVisibilityTitle}
-                  </h3>
-                  <p className="mt-1 text-sm text-neutral">
-                    {hiddenProfileInfo}
-                  </p>
-                  <Button
-                    color="neutral"
-                    variant="outline"
-                    label={
-                      profile.isHidden
-                        ? showProfileButton.value
-                        : hideProfileButton.value
-                    }
-                    onClick={() =>
-                      updateProfile({ isHidden: !profile.isHidden })
-                    }
-                    isLoading={isUpdating}
-                    Icon={profile.isHidden ? Eye : EyeOff}
-                    className="mt-4"
-                  >
-                    {profile.isHidden ? showProfileButton : hideProfileButton}
-                  </Button>
-                </div>
-              </div>
-            </Container>
-
-            {/* Danger zone */}
-            <Container
-              roundedSize="3xl"
-              padding="lg"
-              border
-              borderColor="error"
-              className="w-full"
-            >
-              <ConfirmModal
-                isOpen={showDeleteConfirm}
-                onClose={() => setShowDeleteConfirm(false)}
-                onConfirm={() => {
-                  deleteProfile();
-                  setShowDeleteConfirm(false);
-                }}
-                title={deleteConfirmTitle}
+              <SettingRow
+                title={profileVisibilityTitle}
+                description={
+                  profile.isHidden ? hiddenProfileInfo : visibleProfileInfo
+                }
+              >
+                <Button
+                  color="text"
+                  variant="outline"
+                  roundedSize="full"
+                  label={visibilityButton.value}
+                  onClick={() => updateProfile({ isHidden: !profile.isHidden })}
+                  isLoading={isUpdating}
+                  Icon={profile.isHidden ? Eye : EyeOff}
+                >
+                  {visibilityButton}
+                </Button>
+              </SettingRow>
+              <SettingRow
+                title={deleteProfileButton}
                 description={deleteConfirmDescription}
-                confirmLabel={deleteConfirmButton.value}
-                isDestructive
-                isSensitive
-                isLoading={isDeleting}
-              />
-
-              <div className="flex items-start gap-6 px-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-error/10">
-                  <TriangleAlert
-                    className="size-5 text-error"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-base font-medium text-error">
-                    {deleteConfirmTitle}
-                  </h3>
-                  <p className="mt-1 text-sm text-neutral">
-                    {deleteConfirmDescription}
-                  </p>
-                  <Button
-                    color="error"
-                    variant="outline"
-                    label={deleteProfileButton.value}
-                    onClick={() => setShowDeleteConfirm(true)}
-                    Icon={Trash2}
-                    className="mt-4"
-                  >
-                    {deleteProfileButton}
-                  </Button>
-                </div>
-              </div>
+              >
+                <Button
+                  color="error"
+                  variant="outline"
+                  roundedSize="full"
+                  label={deleteProfileButton.value}
+                  onClick={() => setShowDeleteConfirm(true)}
+                  Icon={Trash2}
+                >
+                  {deleteProfileButton}
+                </Button>
+              </SettingRow>
             </Container>
+
+            <ConfirmModal
+              isOpen={showDeleteConfirm}
+              onClose={() => setShowDeleteConfirm(false)}
+              onConfirm={() => {
+                deleteProfile();
+                setShowDeleteConfirm(false);
+              }}
+              title={deleteConfirmTitle}
+              description={deleteConfirmDescription}
+              confirmLabel={deleteConfirmButton.value}
+              isDestructive
+              isSensitive
+              isLoading={isDeleting}
+            />
 
             <section aria-label={missionsAriaLabel.value}>
-              <h2 className="mb-4 text-xl font-semibold">{myMissionsTitle}</h2>
+              <h2 className="mb-4 text-xl font-medium">{myMissionsTitle}</h2>
               {missionsLoading ? (
                 <div role="status" aria-label={loadingMissionsAriaLabel.value}>
                   <Loader />
@@ -234,7 +219,7 @@ export const ReviewerDashboardPage: FC = () => {
           {/* Right — live preview card */}
           <aside
             aria-label={profilePreviewAriaLabel.value}
-            className="w-full shrink-0 lg:sticky lg:top-20 lg:w-80"
+            className="w-full shrink-0 lg:sticky lg:top-20 lg:w-88"
           >
             <ReviewerProfileCard profile={profile} />
           </aside>

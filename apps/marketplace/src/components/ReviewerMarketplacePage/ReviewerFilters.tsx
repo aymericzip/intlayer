@@ -3,40 +3,37 @@ import { Container } from '@intlayer/design-system/container';
 import { Checkbox } from '@intlayer/design-system/input';
 import { Select } from '@intlayer/design-system/select';
 import { X } from 'lucide-react';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import type { GetMarketplaceQuery, ReviewerCategory } from '#/types/reviewer';
+import {
+  type GetMarketplaceQuery,
+  REVIEWER_CATEGORIES,
+  type ReviewerCategory,
+} from '#/types/reviewer';
 import { LocalePicker } from '#components/LocalePicker';
 import { useGetReviewerPriceDistribution } from '#hooks/useReviewerAPI';
 import { PriceRangeSlider } from './PriceRangeSlider';
 
 export type ReviewerFiltersValue = GetMarketplaceQuery;
 
-type Category = ReviewerCategory;
-
 type ReviewerFiltersProps = {
   value: ReviewerFiltersValue;
   onChange: (filters: ReviewerFiltersValue) => void;
 };
 
-const REVIEWER_CATEGORIES: ReviewerCategory[] = [
-  'copywriter',
-  'translator',
-  'proofreader',
-  'technical_writer',
-  'marketing',
-  'seo',
-];
-
 const Field: FC<{
   label: string;
   htmlFor?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }> = ({ label, htmlFor, children }) => (
   <div className="flex flex-col gap-1.5">
-    <label htmlFor={htmlFor} className="text-sm font-medium">
-      {label}
-    </label>
+    {htmlFor ? (
+      <label htmlFor={htmlFor} className="text-sm font-medium">
+        {label}
+      </label>
+    ) : (
+      <span className="text-sm font-medium">{label}</span>
+    )}
     {children}
   </div>
 );
@@ -67,39 +64,38 @@ export const ReviewerFilters: FC<ReviewerFiltersProps> = ({
       ? [value.categories]
       : [];
 
-  const toggleCategory = (cat: Category) => {
-    const next = selectedCategories.includes(cat)
-      ? selectedCategories.filter((c) => c !== cat)
-      : [...selectedCategories, cat];
+  const toggleCategory = (category: ReviewerCategory) => {
+    const next = selectedCategories.includes(category)
+      ? selectedCategories.filter((selected) => selected !== category)
+      : [...selectedCategories, category];
     update({ categories: next.length > 0 ? next : undefined });
   };
 
   return (
     <Container
       roundedSize="3xl"
-      padding="xl"
       border
       borderColor="neutral"
-      className="w-full"
+      className="w-full bg-background p-6"
     >
       <search
         aria-label={content.filterReviewers.value}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-6"
       >
-        <h2 className="font-semibold">{content.filters}</h2>
+        <h2 className="text-lg font-medium">{content.filters}</h2>
 
         {/* Category checkboxes */}
         <Field label={content.categories.value}>
           <div className="grid grid-cols-1 gap-2">
-            {REVIEWER_CATEGORIES.map((cat) => (
+            {REVIEWER_CATEGORIES.map((category) => (
               <Checkbox
-                key={cat}
-                id={`filter-category-${cat}`}
+                key={category}
+                id={`filter-category-${category}`}
                 color="text"
-                name={`category-${cat}`}
-                label={content.categoryLabels[cat]}
-                checked={selectedCategories.includes(cat)}
-                onChange={() => toggleCategory(cat)}
+                name={`category-${category}`}
+                label={content.categoryLabels[category]}
+                checked={selectedCategories.includes(category)}
+                onChange={() => toggleCategory(category)}
                 size="sm"
               />
             ))}
@@ -152,8 +148,8 @@ export const ReviewerFilters: FC<ReviewerFiltersProps> = ({
             globalMax={globalMax}
             minValue={value.minPricePerHour}
             maxValue={value.maxPricePerHour}
-            onMinChange={(v) => update({ minPricePerHour: v })}
-            onMaxChange={(v) => update({ maxPricePerHour: v })}
+            onMinChange={(minPricePerHour) => update({ minPricePerHour })}
+            onMaxChange={(maxPricePerHour) => update({ maxPricePerHour })}
             distribution={buckets}
           />
         </Field>

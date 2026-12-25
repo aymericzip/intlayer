@@ -1,66 +1,36 @@
-import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
-import { CheckCircle, Clock, Globe, Star } from 'lucide-react';
-import type { FC, ReactNode } from 'react';
+import { Marketplace_Admin_Reviewers_Path } from '@intlayer/design-system/routes';
+import { Tag } from '@intlayer/design-system/tag';
+import { ArrowLeft, CheckCircle } from 'lucide-react';
+import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useCurrency, useNumber } from 'react-intlayer/format';
-import type { ReviewerProfileAPI, ReviewerReviewAPI } from '#/types/reviewer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { Link } from '#components/Link/Link';
+import { HourlyPrice } from '#components/Reviewer/HourlyPrice';
+import { ReviewerProfile } from '#components/ReviewerProfilePage/ReviewerProfile';
+import { ReviewerReviews } from '#components/ReviewerProfilePage/ReviewerReviews';
 import {
   useGetReviewerById,
-  useGetReviewerReviews,
   useValidateReviewerProfile,
 } from '#hooks/useReviewerAPI';
 import { REVIEWER_STATUS_COLOR } from './AdminReviewersPage';
-
-const RATING_STARS = [1, 2, 3, 4, 5];
-
-/** Titled block of the reviewer profile. */
-const Section: FC<{ title: ReactNode; children: ReactNode }> = ({
-  title,
-  children,
-}) => (
-  <div className="flex flex-col gap-2">
-    <p className="text-xs font-medium tracking-wide text-neutral/60 uppercase">
-      {title}
-    </p>
-    {children}
-  </div>
-);
 
 type AdminReviewerDetailPageProps = {
   reviewerId: string;
 };
 
+/** Profile of a reviewer as clients see it, with its validation. */
 export const AdminReviewerDetailPage: FC<AdminReviewerDetailPageProps> = ({
   reviewerId,
 }) => {
-  const {
-    statuses,
-    reviewerNotFound,
-    perHour,
-    validateProfile,
-    missions,
-    reviews: reviewsLabel,
-    bio,
-    languagePairs,
-    recentReviews,
-    coverPictureAlt,
-    profilePictureAlt,
-  } = useIntlayer('admin-reviewers');
-  const formatCurrency = useCurrency();
-  const formatNumber = useNumber();
-  const { data: profileData, isLoading } = useGetReviewerById(reviewerId);
-  const { data: reviewsData } = useGetReviewerReviews(reviewerId, {
-    page: 1,
-    pageSize: 10,
-  });
+  const { pageTitle, statuses, reviewerNotFound, validateProfile } =
+    useIntlayer('admin-reviewers');
+  const { data, isLoading } = useGetReviewerById(reviewerId);
   const { mutate: validateReviewer, isPending: isValidating } =
     useValidateReviewerProfile();
 
-  const profile = profileData?.data as ReviewerProfileAPI | undefined;
-  const reviews = (reviewsData?.data ?? []) as ReviewerReviewAPI[];
+  const profile = data?.data;
 
   if (isLoading) {
     return (
@@ -71,136 +41,48 @@ export const AdminReviewerDetailPage: FC<AdminReviewerDetailPageProps> = ({
   }
 
   if (!profile) {
-    return (
-      <EmptyState
-        glyph="userCheck"
-        title={reviewerNotFound}
-        className="flex-1"
-      />
-    );
+    return <EmptyState glyph="userOff" title={reviewerNotFound} />;
   }
 
   return (
-    <div className="m-auto flex w-full max-w-3xl flex-col gap-6 p-8">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              color={REVIEWER_STATUS_COLOR[profile.status]}
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-12 md:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          to={Marketplace_Admin_Reviewers_Path}
+          color="text"
+          variant="hoverable"
+          label={pageTitle.value}
+          className="flex w-fit items-center gap-2 text-sm text-muted-foreground"
+        >
+          <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
+          {pageTitle}
+        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Tag color={REVIEWER_STATUS_COLOR[profile.status]} size="xs">
+            {statuses[profile.status]}
+          </Tag>
+          <HourlyPrice
+            pricePerHour={profile.pricePerHour}
+            className="text-base"
+          />
+          {profile.status === 'pending' && (
+            <Button
+              type="button"
+              color="text"
+              roundedSize="full"
+              Icon={CheckCircle}
+              label={validateProfile.value}
+              isLoading={isValidating}
+              onClick={() => validateReviewer(profile.id)}
             >
-              {statuses[profile.status]}
-            </Badge>
-            <span className="text-2xl font-bold">
-              {formatCurrency(profile.pricePerHour / 100, {
-                currency: 'USD',
-                maximumFractionDigits: 0,
-              })}{' '}
-              <span className="text-base font-normal text-neutral">
-                {perHour}
-              </span>
-            </span>
-          </div>
-          <div className="flex items-center gap-1 text-sm text-neutral">
-            <Clock size={13} aria-hidden />
-            <span>
-              {formatNumber(profile.totalMissions)} {missions} ·{' '}
-              {formatNumber(profile.averageRating, {
-                maximumFractionDigits: 1,
-                minimumFractionDigits: 1,
-              })}{' '}
-              ★ · {formatNumber(profile.reviewCount)} {reviewsLabel}
-            </span>
-          </div>
+              {validateProfile}
+            </Button>
+          )}
         </div>
-
-        {profile.status === 'pending' && (
-          <Button
-            type="button"
-            color="text"
-            Icon={CheckCircle}
-            label={validateProfile.value}
-            isLoading={isValidating}
-            onClick={() => validateReviewer(profile.id)}
-          >
-            {validateProfile}
-          </Button>
-        )}
       </div>
 
-      {(profile.mainPicture || profile.coverPicture) && (
-        <div className="flex flex-col gap-2 overflow-hidden rounded-2xl border border-neutral/20">
-          {profile.coverPicture && (
-            <img
-              src={profile.coverPicture}
-              alt={coverPictureAlt.value}
-              className="h-32 w-full object-cover"
-            />
-          )}
-          {profile.mainPicture && (
-            <div className="p-4">
-              <img
-                src={profile.mainPicture}
-                alt={profilePictureAlt.value}
-                className="size-20 rounded-2xl object-cover"
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {profile.bio && (
-        <Section title={bio}>
-          <p className="text-sm leading-relaxed">{profile.bio}</p>
-        </Section>
-      )}
-
-      {profile.languagePairs.length > 0 && (
-        <Section title={languagePairs}>
-          <div className="flex flex-wrap gap-1.5" dir="ltr">
-            {profile.languagePairs.map((languagePair) => (
-              <span
-                key={`${languagePair.from}-${languagePair.to}`}
-                className="flex items-center gap-1 rounded-full border border-neutral/20 px-2 py-0.5 text-xs"
-              >
-                <Globe size={10} aria-hidden />
-                {languagePair.from.toUpperCase()} →{' '}
-                {languagePair.to.toUpperCase()}
-              </span>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {reviews.length > 0 && (
-        <Section title={recentReviews}>
-          {reviews.map((review) => (
-            <div
-              key={review.id}
-              className="flex flex-col gap-1 border-t border-neutral/10 pt-3"
-            >
-              <div className="flex items-center gap-0.5" aria-hidden>
-                {RATING_STARS.map((star) => (
-                  <Star
-                    key={star}
-                    size={12}
-                    className={
-                      star <= review.rating
-                        ? 'fill-yellow-400 text-yellow-400'
-                        : 'text-neutral/30'
-                    }
-                  />
-                ))}
-              </div>
-              {review.comment && (
-                <p className="text-xs leading-relaxed text-neutral">
-                  {review.comment}
-                </p>
-              )}
-            </div>
-          ))}
-        </Section>
-      )}
+      <ReviewerProfile reviewer={profile} />
+      <ReviewerReviews reviewerId={reviewerId} limit={10} />
     </div>
   );
 };

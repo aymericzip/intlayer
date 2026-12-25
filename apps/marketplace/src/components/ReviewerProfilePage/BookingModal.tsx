@@ -7,17 +7,20 @@ import { Loader } from '@intlayer/design-system/loader';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { App_ReviewerMarketplace_Dashboard_Mission_Path } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { useNavigate } from '@tanstack/react-router';
-import { Plus, X } from 'lucide-react';
+import { ArrowRight, Plus, X } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import type {
   ResponseData,
   ReviewerProfileAPI,
   TranslationMissionAPI,
 } from '#/types/reviewer';
 import { LocalePicker } from '#components/LocalePicker';
+import { useFormatPrice } from '#hooks/useFormatPrice';
 import { useCreateMission, useEstimateMission } from '#hooks/useReviewerAPI';
 
 type BookingModalProps = {
@@ -36,6 +39,9 @@ export const BookingModal: FC<BookingModalProps> = ({
   onClose,
 }) => {
   const content = useIntlayer('booking-modal');
+
+  const formatPrice = useFormatPrice();
+  const formatNumber = useNumber();
 
   const [missionType, setMissionType] = useState<MissionType>('translation');
   const [selectedDictIds, setSelectedDictIds] = useState<string[]>([]);
@@ -128,45 +134,35 @@ export const BookingModal: FC<BookingModalProps> = ({
           <span className="text-sm font-medium">
             {content.missionTypeLabel}
           </span>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ['translation', content.missionTypeTranslation],
-                ['other', content.missionTypeOther],
-              ] as const
-            ).map(([type, label]) => (
-              <Button
-                key={type}
-                type="button"
-                variant={missionType === type ? 'default' : 'outline'}
-                color="text"
-                size="sm"
-                label={label.value}
-                onClick={() => setMissionType(type)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
+          <ChoiceTabs<MissionType>
+            label={content.missionTypeLabel.value}
+            choices={[
+              { value: 'translation', label: content.missionTypeTranslation },
+              { value: 'other', label: content.missionTypeOther },
+            ]}
+            selected={missionType}
+            onSelect={setMissionType}
+          />
         </div>
 
         {isTranslation && (
           <>
-            <div className="flex w-full flex-row flex-wrap justify-around gap-3">
+            <div className="flex w-full flex-wrap items-start gap-6">
               {/* Source language */}
               <div className="flex flex-col gap-2">
-                <label htmlFor="sourceLocale" className="text-sm font-medium">
+                <span className="text-sm font-medium">
                   {content.sourceLocaleLabel}
-                </label>
+                </span>
                 <LocalePicker
                   identifier="sourceLocale"
                   value={sourceLocale}
                   onChange={setSourceLocale}
                 />
               </div>
-              <span className="flex-y-1 my-auto flex h-full items-center">
-                →
-              </span>
+              <ArrowRight
+                aria-hidden
+                className="mt-8 size-4 shrink-0 text-muted-foreground rtl:-scale-x-100"
+              />
               {/* Target languages */}
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-medium">
@@ -189,12 +185,11 @@ export const BookingModal: FC<BookingModalProps> = ({
                         <Button
                           variant="hoverable"
                           color="text"
-                          size="sm"
+                          size="icon-sm"
+                          Icon={X}
                           label={content.removeLanguage.value}
                           onClick={() => removeTargetLocale(index)}
-                        >
-                          <X size={14} />
-                        </Button>
+                        />
                       )}
                     </div>
                   ))}
@@ -222,15 +217,15 @@ export const BookingModal: FC<BookingModalProps> = ({
               {dictsLoading ? (
                 <Loader />
               ) : dictionaries.length === 0 ? (
-                <p className="text-sm text-neutral">
+                <p className="text-sm text-muted-foreground">
                   {content.noDictionariesFound}
                 </p>
               ) : (
                 <Container
                   background="none"
                   border
-                  borderColor="card"
-                  roundedSize="xl"
+                  borderColor="neutral"
+                  roundedSize="2xl"
                   className="overflow-hidden"
                 >
                   <ScrollFade className="flex max-h-48 flex-col gap-3 px-4 py-3">
@@ -245,16 +240,14 @@ export const BookingModal: FC<BookingModalProps> = ({
                           setSelectedDictIds(
                             selectedDictIds.length === dictionaries.length
                               ? []
-                              : dictionaries.map(
-                                  (dictionary: any) => dictionary.id
-                                )
+                              : dictionaries.map((dictionary) => dictionary.id)
                           )
                         }
                         label={content.selectAll.value}
                         labelClassName="font-normal px-2 py-1"
                       />
                     )}
-                    {dictionaries.map((dictionary: any) => (
+                    {dictionaries.map((dictionary) => (
                       <Checkbox
                         key={dictionary.id}
                         id={`dict-${dictionary.id}`}
@@ -277,7 +270,7 @@ export const BookingModal: FC<BookingModalProps> = ({
               <Container
                 border
                 borderColor="neutral"
-                roundedSize="xl"
+                roundedSize="2xl"
                 padding="md"
                 className="flex items-baseline justify-between gap-3"
               >
@@ -285,15 +278,20 @@ export const BookingModal: FC<BookingModalProps> = ({
                   <span className="text-sm font-medium">
                     {content.estimateTitle}
                   </span>
-                  <span className="text-xs text-neutral">
-                    {estimateResult.wordCount.toLocaleString()}{' '}
+                  <span className="text-xs text-muted-foreground">
+                    {formatNumber(estimateResult.wordCount)}{' '}
                     {content.estimateWords} ·{' '}
-                    {estimateResult.estimatedHours.toFixed(1)}{' '}
+                    {formatNumber(estimateResult.estimatedHours, {
+                      maximumFractionDigits: 1,
+                    })}{' '}
                     {content.estimateHours}
                   </span>
                 </div>
-                <span className="text-xl font-bold">
-                  ${(estimateResult.totalPrice / 100).toFixed(2)}
+                <span className="text-xl font-medium">
+                  {formatPrice(
+                    estimateResult.totalPrice,
+                    estimateResult.currency
+                  )}
                 </span>
               </Container>
             )}
@@ -301,7 +299,7 @@ export const BookingModal: FC<BookingModalProps> = ({
         )}
 
         {!isTranslation && (
-          <p className="rounded-xl border border-neutral/20 bg-neutral/5 px-3 py-2 text-sm text-neutral">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {content.estimateAgreedInChat}
           </p>
         )}
@@ -314,10 +312,9 @@ export const BookingModal: FC<BookingModalProps> = ({
           <AutoSizedTextArea
             id="booking-notes"
             value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={(event) => setNotes(event.target.value)}
             rows={3}
             placeholder={content.notesPlaceholder.value}
-            className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
           />
         </div>
 

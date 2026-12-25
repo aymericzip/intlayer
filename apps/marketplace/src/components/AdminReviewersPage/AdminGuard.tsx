@@ -22,9 +22,7 @@ export const AdminGuard: FC<{ children: ReactNode }> = ({ children }) => {
   }
 
   if (session?.user?.role !== 'admin') {
-    return (
-      <EmptyState glyph="shieldAlert" title={adminOnly} className="flex-1" />
-    );
+    return <EmptyState glyph="shieldAlert" title={adminOnly} />;
   }
 
   return children;

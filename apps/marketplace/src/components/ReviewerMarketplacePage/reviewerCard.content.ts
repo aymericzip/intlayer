@@ -118,6 +118,27 @@ const reviewerCardContent = {
         zh: '另外 {{count}} 个语言对',
       })
     ),
+    perHour: t({
+      en: '/ hour',
+      ar: '/ ساعة',
+      de: '/ Stunde',
+      'en-GB': '/ hour',
+      es: '/ hora',
+      fr: '/ heure',
+      'he-IL': '/ שעה',
+      hi: '/ घंटा',
+      id: '/ jam',
+      it: '/ ora',
+      ja: '/ 時間',
+      ko: '/ 시간',
+      pl: '/ godz.',
+      pt: '/ hora',
+      ru: '/ час',
+      tr: '/ saat',
+      uk: '/ год',
+      vi: '/ giờ',
+      zh: '/ 小时',
+    }),
     priceDisplay: insert(
       t({
         en: 'Price: {{price}} per hour',

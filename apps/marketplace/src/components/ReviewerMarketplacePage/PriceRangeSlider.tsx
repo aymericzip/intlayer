@@ -1,6 +1,7 @@
-import type { FC } from 'react';
-import { useCallback, useId } from 'react';
+import { cn } from '@intlayer/design-system/utils';
+import { type ChangeEvent, type FC, useCallback, useId } from 'react';
 import type { PriceDistributionData } from '#/types/reviewer';
+import { useFormatPrice } from '#hooks/useFormatPrice';
 
 type PriceRangeSliderProps = {
   globalMin: number;
@@ -14,8 +15,6 @@ type PriceRangeSliderProps = {
 
 const HISTOGRAM_BARS = 20;
 
-const toDisplay = (cents: number) => `$${Math.round(cents / 100)}`;
-
 export const PriceRangeSlider: FC<PriceRangeSliderProps> = ({
   globalMin,
   globalMax,
@@ -25,6 +24,7 @@ export const PriceRangeSlider: FC<PriceRangeSliderProps> = ({
   onMaxChange,
   distribution = [],
 }) => {
+  const formatPrice = useFormatPrice();
   const minLabelId = useId();
   const maxLabelId = useId();
 
@@ -41,20 +41,22 @@ export const PriceRangeSlider: FC<PriceRangeSliderProps> = ({
   );
 
   const getBarBuckets = (): Array<{
+    id: number;
     heightPct: number;
     inRange: boolean;
   }> => {
     if (distribution.length === 0) {
-      return Array.from({ length: HISTOGRAM_BARS }, () => ({
+      return Array.from({ length: HISTOGRAM_BARS }, (_, id) => ({
+        id,
         heightPct: 0,
         inRange: false,
       }));
     }
 
     const step = range / HISTOGRAM_BARS;
-    return Array.from({ length: HISTOGRAM_BARS }, (_, i) => {
-      const barMin = globalMin + i * step;
-      const barMax = globalMin + (i + 1) * step;
+    return Array.from({ length: HISTOGRAM_BARS }, (_, id) => {
+      const barMin = globalMin + id * step;
+      const barMax = globalMin + (id + 1) * step;
 
       const count = distribution.reduce((sum, b) => {
         const overlap =
@@ -64,25 +66,25 @@ export const PriceRangeSlider: FC<PriceRangeSliderProps> = ({
       }, 0);
 
       const inRange = barMax > currentMin && barMin < currentMax;
-      return { heightPct: (count / maxHistCount) * 100, inRange };
+      return { id, heightPct: (count / maxHistCount) * 100, inRange };
     });
   };
 
   const bars = getBarBuckets();
 
   const handleMinChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = Number(e.target.value);
-      const clamped = Math.min(val, currentMax - 1);
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const price = Number(event.target.value);
+      const clamped = Math.min(price, currentMax - 1);
       onMinChange(clamped <= globalMin ? undefined : clamped);
     },
     [currentMax, globalMin, onMinChange]
   );
 
   const handleMaxChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = Number(e.target.value);
-      const clamped = Math.max(val, currentMin + 1);
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const price = Number(event.target.value);
+      const clamped = Math.max(price, currentMin + 1);
       onMaxChange(clamped >= globalMax ? undefined : clamped);
     },
     [currentMin, globalMax, onMaxChange]
@@ -97,25 +99,23 @@ export const PriceRangeSlider: FC<PriceRangeSliderProps> = ({
       >
         {bars.map((bar) => (
           <div
-            key={`${bar.heightPct}-${bar.inRange}`}
-            className="flex-1 rounded-t-sm transition-colors"
-            style={{
-              height: `${Math.max(bar.heightPct, 4)}%`,
-              background: bar.inRange
-                ? 'var(--color-text)'
-                : 'color-mix(in srgb, var(--color-neutral) 25%, transparent)',
-            }}
+            key={bar.id}
+            className={cn(
+              'flex-1 transition-colors motion-reduce:transition-none',
+              bar.inRange ? 'bg-text/60' : 'bg-text/10'
+            )}
+            style={{ height: `${Math.max(bar.heightPct, 4)}%` }}
           />
         ))}
       </div>
 
       {/* Dual range track */}
-      <div className="relative h-1 rounded-full bg-neutral/20">
+      <div className="relative h-1 rounded-full bg-text/10">
         {/* Filled range */}
         <div
           className="absolute h-full rounded-full bg-text"
           style={{
-            left: `${minPercent}%`,
+            insetInlineStart: `${minPercent}%`,
             width: `${maxPercent - minPercent}%`,
           }}
           aria-hidden="true"
@@ -147,9 +147,9 @@ export const PriceRangeSlider: FC<PriceRangeSliderProps> = ({
       </div>
 
       {/* Labels */}
-      <div className="flex justify-between text-xs text-neutral">
-        <span id={minLabelId}>{toDisplay(currentMin)}</span>
-        <span id={maxLabelId}>{toDisplay(currentMax)}</span>
+      <div className="flex justify-between text-xs text-muted-foreground">
+        <span id={minLabelId}>{formatPrice(currentMin)}</span>
+        <span id={maxLabelId}>{formatPrice(currentMax)}</span>
       </div>
     </div>
   );

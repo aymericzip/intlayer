@@ -1,12 +1,17 @@
-import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Marketplace_Dashboard_Mission_Path } from '@intlayer/design-system/routes';
+import { Tag } from '@intlayer/design-system/tag';
 import { MessageSquare } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import type { TranslationMissionAPI } from '#/types/reviewer';
+import { useNumber } from 'react-intlayer/format';
+import type { MissionStatus, TranslationMissionAPI } from '#/types/reviewer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+import { formatLanguagePair } from '#components/Reviewer/ReviewerTags';
+import { useFormatPrice } from '#hooks/useFormatPrice';
+import { useMissionStatusLabels } from '#hooks/useMissionStatusLabels';
 import { useUpdateMissionStatus } from '#hooks/useReviewerAPI';
 
 type ReviewerMissionListProps = {
@@ -16,73 +21,80 @@ type ReviewerMissionListProps = {
   perspective?: 'client' | 'reviewer';
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending',
-  accepted: 'Accepted',
-  in_progress: 'In progress',
-  reviewer_review: 'Reviewing',
-  client_review: 'Client review',
-  completed: 'Completed',
-  canceled: 'Canceled',
-};
-
-const STATUS_BADGE_COLOR: Record<string, BadgeColor> = {
-  pending: 'text',
-  accepted: 'text',
-  in_progress: 'text',
-  reviewer_review: 'neutral',
-  client_review: 'neutral',
-  completed: 'success',
-  canceled: 'neutral',
-};
+/** Color of each status: only a finished mission stands out. */
+const STATUS_TAG_COLOR: Record<MissionStatus, 'neutral' | 'success' | 'text'> =
+  {
+    pending: 'text',
+    accepted: 'text',
+    in_progress: 'text',
+    reviewer_review: 'text',
+    client_review: 'text',
+    completed: 'success',
+    canceled: 'neutral',
+  };
 
 export const ReviewerMissionList: FC<ReviewerMissionListProps> = ({
   missions,
   perspective = 'reviewer',
 }) => {
   const content = useIntlayer('reviewer-mission-list');
+  const { words, hoursEstimated } = useIntlayer('reviewer-mission-page');
+  const statusLabels = useMissionStatusLabels();
+  const formatPrice = useFormatPrice();
+  const formatNumber = useNumber();
 
   const { mutate: updateStatus } = useUpdateMissionStatus();
 
   const isReviewer = perspective === 'reviewer';
 
   if (missions.length === 0) {
-    return <p className="text-sm text-neutral">{content.noMissionsYet}</p>;
+    return (
+      <EmptyState glyph="folder" size="sm" title={content.noMissionsYet} />
+    );
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {missions.map((mission) => (
-        <Container
-          key={mission.id}
-          roundedSize="3xl"
-          padding="xl"
-          border
-          borderColor="neutral"
-          className="w-full"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex flex-1 flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <Badge
-                  variant="outline"
-                  color={STATUS_BADGE_COLOR[mission.status] ?? 'neutral'}
-                >
-                  {STATUS_LABELS[mission.status] ?? mission.status}
-                </Badge>
-                <span className="text-xs text-neutral">
-                  {mission.sourceLocale} → {mission.targetLocales.join(', ')}
-                </span>
+    <Container
+      roundedSize="3xl"
+      border
+      borderColor="neutral"
+      className="w-full overflow-hidden bg-background"
+    >
+      <ul className="flex list-none flex-col divide-y divide-text/10 p-0">
+        {missions.map((mission) => (
+          <li
+            key={mission.id}
+            className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4"
+          >
+            <div className="flex min-w-60 flex-1 flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {mission.sourceLocale && (
+                  <bdi dir="ltr" className="text-sm font-medium">
+                    {formatLanguagePair(
+                      mission.sourceLocale,
+                      ...mission.targetLocales
+                    )}
+                  </bdi>
+                )}
+                <Tag color={STATUS_TAG_COLOR[mission.status]} size="xs">
+                  {statusLabels[mission.status]}
+                </Tag>
               </div>
-              <p className="text-sm">
-                {mission.wordCount.toLocaleString()} words ·{' '}
-                {mission.estimatedHours.toFixed(1)}h ·{' '}
-                <span className="font-semibold">
-                  ${(mission.totalPrice / 100).toFixed(2)}
+              <p className="text-sm text-muted-foreground">
+                {formatNumber(mission.wordCount)} {words} ·{' '}
+                {formatNumber(mission.estimatedHours, {
+                  maximumFractionDigits: 1,
+                })}{' '}
+                {hoursEstimated} ·{' '}
+                <span className="font-medium text-text">
+                  {formatPrice(mission.totalPrice, mission.currency)}
                 </span>
               </p>
               {mission.notes && (
-                <p className="line-clamp-1 text-xs text-neutral">
+                <p
+                  dir="auto"
+                  className="line-clamp-1 text-sm text-muted-foreground"
+                >
                   {mission.notes}
                 </p>
               )}
@@ -95,6 +107,7 @@ export const ReviewerMissionList: FC<ReviewerMissionListProps> = ({
                     type="button"
                     color="text"
                     size="sm"
+                    roundedSize="full"
                     label={content.acceptMission.value}
                     onClick={() =>
                       updateStatus({
@@ -110,6 +123,7 @@ export const ReviewerMissionList: FC<ReviewerMissionListProps> = ({
                     color="text"
                     variant="outline"
                     size="sm"
+                    roundedSize="full"
                     label={content.declineMission.value}
                     onClick={() =>
                       updateStatus({
@@ -128,6 +142,7 @@ export const ReviewerMissionList: FC<ReviewerMissionListProps> = ({
                   type="button"
                   color="text"
                   size="sm"
+                  roundedSize="full"
                   label={content.startMission.value}
                   onClick={() =>
                     updateStatus({
@@ -145,6 +160,7 @@ export const ReviewerMissionList: FC<ReviewerMissionListProps> = ({
                   type="button"
                   color="text"
                   size="sm"
+                  roundedSize="full"
                   label={content.markMissionAsDone.value}
                   onClick={() =>
                     updateStatus({
@@ -164,12 +180,12 @@ export const ReviewerMissionList: FC<ReviewerMissionListProps> = ({
                 variant="hoverable"
                 label={content.openMissionChat.value}
               >
-                <MessageSquare size={16} />
+                <MessageSquare aria-hidden className="size-4" />
               </Link>
             </div>
-          </div>
-        </Container>
-      ))}
-    </div>
+          </li>
+        ))}
+      </ul>
+    </Container>
   );
 };

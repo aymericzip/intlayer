@@ -1,45 +1,53 @@
-import { Star } from 'lucide-react';
 import type { FC } from 'react';
-import type { ReviewerReviewAPI } from '#/types/reviewer';
+import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { ReviewStars } from '#components/Reviewer/ReviewerRating';
+import { useGetReviewerReviews } from '#hooks/useReviewerAPI';
 
 type ReviewerReviewsProps = {
-  reviews: ReviewerReviewAPI[];
+  reviewerId: string;
+  /** Number of reviews listed, the latest first. */
+  limit?: number;
 };
 
-export const ReviewerReviews: FC<ReviewerReviewsProps> = ({ reviews }) => {
+/** Latest reviews of a reviewer. Nothing is rendered without a review. */
+export const ReviewerReviews: FC<ReviewerReviewsProps> = ({
+  reviewerId,
+  limit = 5,
+}) => {
+  const { recentReviews } = useIntlayer('reviewer-profile-card');
+  const formatDate = useDate();
+  const { data } = useGetReviewerReviews(reviewerId, {
+    page: 1,
+    pageSize: limit,
+  });
+  const reviews = data?.data ?? [];
+
   if (reviews.length === 0) return null;
 
   return (
-    <div className="mt-8">
-      <h2 className="mb-4 font-semibold">Reviews ({reviews.length})</h2>
-      <div className="flex flex-col gap-4">
+    <section className="flex flex-col gap-2">
+      <h2 className="text-xl font-medium text-text">{recentReviews}</h2>
+      <ul className="flex list-none flex-col divide-y divide-text/10 p-0">
         {reviews.map((review) => (
-          <div
-            key={review.id}
-            className="border-b border-border pb-4 last:border-0"
-          >
-            <div className="mb-1 flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star
-                  key={s}
-                  size={14}
-                  className={
-                    s <= review.rating
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-muted-foreground/30'
-                  }
-                />
-              ))}
+          <li key={review.id} className="flex flex-col gap-2 py-4">
+            <div className="flex items-center justify-between gap-4">
+              <ReviewStars rating={review.rating} />
+              <time
+                dateTime={review.createdAt}
+                className="text-xs text-muted-foreground"
+              >
+                {formatDate(review.createdAt, { dateStyle: 'medium' })}
+              </time>
             </div>
             {review.comment && (
-              <p className="text-sm text-muted-foreground">{review.comment}</p>
+              <p dir="auto" className="text-sm leading-relaxed text-text">
+                {review.comment}
+              </p>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">
-              {new Date(review.createdAt).toLocaleDateString()}
-            </p>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 };

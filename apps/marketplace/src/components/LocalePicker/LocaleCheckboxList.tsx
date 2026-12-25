@@ -3,7 +3,7 @@ import { useLocaleSearch } from '@intlayer/design-system/hooks';
 import { Checkbox, Input } from '@intlayer/design-system/input';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { type FC, useMemo, useState } from 'react';
-import { useLocale } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
 
 type LocaleCheckboxListProps = {
   locales: string[];
@@ -18,6 +18,7 @@ export const LocaleCheckboxList: FC<LocaleCheckboxListProps> = ({
   selectedLocales,
   onChange,
 }) => {
+  const { search: searchLabel } = useIntlayer('locale-picker');
   const { locale: uiLocale } = useLocale();
   const [search, setSearch] = useState('');
 
@@ -43,7 +44,7 @@ export const LocaleCheckboxList: FC<LocaleCheckboxListProps> = ({
       {locales.length > SEARCH_THRESHOLD && (
         <Input
           type="search"
-          placeholder="Search…"
+          placeholder={searchLabel.value}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="mb-1"
@@ -67,11 +68,11 @@ export const LocaleCheckboxList: FC<LocaleCheckboxListProps> = ({
                 >
                   {ownLocaleName}
                 </span>
-                <span className="text-xs text-neutral">
+                <span className="text-xs text-muted-foreground">
                   {currentLocaleName}
                 </span>
               </div>
-              <span className="font-mono text-xs text-neutral">
+              <span className="font-mono text-xs text-muted-foreground">
                 {locale.toUpperCase()}
               </span>
             </div>

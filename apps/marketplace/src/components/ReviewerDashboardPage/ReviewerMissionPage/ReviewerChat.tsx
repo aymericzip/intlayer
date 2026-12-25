@@ -1,7 +1,9 @@
-import { Button } from '@intlayer/design-system/button';
-import { Send } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
 import type { ResponseData, ReviewerMessageAPI } from '#/types/reviewer';
+import { ChatBubble } from '#components/Chat/ChatBubble';
+import { ChatComposer } from '#components/Chat/ChatComposer';
 import {
   getChatStreamUrl,
   useGetChatHistory,
@@ -33,11 +35,13 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   missionId,
   currentUserId,
 }) => {
+  const { sendAMessageToStart } = useIntlayer('contact-chat');
+  const formatDate = useDate();
   const { data, refetch: refetchHistory } = useGetChatHistory(missionId);
   const { mutate: sendMessage, isPending } = useSendReviewerMessage();
   const [content, setContent] = useState('');
   const [liveMessages, setLiveMessages] = useState<ReviewerMessageAPI[]>([]);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const history = data?.data;
 
@@ -73,7 +77,8 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   }, [missionId, refetchHistory]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scrolls the list only: the page must not move
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [liveMessages.length]);
 
   const handleSend = () => {
@@ -93,68 +98,38 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
     );
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
-
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div
+        ref={listRef}
+        aria-live="polite"
+        className="flex flex-1 flex-col gap-3 overflow-y-auto p-4"
+      >
         {liveMessages.length === 0 && (
-          <p className="py-8 text-center text-sm text-neutral">
-            No messages yet. Start the conversation!
+          <p className="m-auto text-center text-sm text-balance text-muted-foreground">
+            {sendAMessageToStart}
           </p>
         )}
-        {liveMessages.map((msg) => {
-          const isMe = msg.senderId === currentUserId;
-          return (
-            <div
-              key={msg.id}
-              className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-xs rounded-2xl px-4 py-2 text-sm ${
-                  isMe
-                    ? 'rounded-ee-sm bg-text/10 text-text'
-                    : 'rounded-es-sm border border-neutral/20 bg-card'
-                }`}
-              >
-                <p>{msg.content}</p>
-                <p className="mt-0.5 text-xs text-neutral">
-                  {new Date(msg.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-        <div ref={bottomRef} />
+        {liveMessages.map((message) => (
+          <ChatBubble
+            key={message.id}
+            isMine={message.senderId === currentUserId}
+            details={formatDate(message.createdAt, {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          >
+            {message.content}
+          </ChatBubble>
+        ))}
       </div>
 
-      <div className="flex items-end gap-2 border-t border-neutral/20 p-3">
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={1}
-          placeholder="Type a message..."
-          className="flex-1 resize-none rounded-xl border border-neutral/20 bg-card px-3 py-2 text-sm focus:outline-none"
-        />
-        <Button
-          type="button"
-          size="icon-md"
-          color="text"
-          Icon={Send}
-          onClick={handleSend}
-          disabled={isPending || !content.trim()}
-          label="Send message"
-        />
-      </div>
+      <ChatComposer
+        value={content}
+        onChange={setContent}
+        onSend={handleSend}
+        isSending={isPending}
+      />
     </div>
   );
 };

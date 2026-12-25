@@ -3,36 +3,19 @@ import {
   Marketplace_Dashboard_Path,
   Marketplace_Reviewer_Path,
 } from '@intlayer/design-system/routes';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+import { ListPagination } from '#components/ListPagination/ListPagination';
 import { ReviewerProfileCard } from '#components/ReviewerDashboardPage/ReviewerProfileCard';
+import { useFormatPrice } from '#hooks/useFormatPrice';
 import { useGetReviewerMarketplace } from '#hooks/useReviewerAPI';
 import type { ReviewerFiltersValue } from './ReviewerFilters';
 import { ReviewerFilters } from './ReviewerFilters';
 
 const PAGE_SIZE = 20;
-
-const buildPageWindow = (
-  current: number,
-  total: number
-): Array<number | '…'> => {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const pages: Array<number | '…'> = [1];
-  if (current > 3) pages.push('…');
-  for (
-    let p = Math.max(2, current - 1);
-    p <= Math.min(total - 1, current + 1);
-    p++
-  ) {
-    pages.push(p);
-  }
-  if (current < total - 2) pages.push('…');
-  pages.push(total);
-  return pages;
-};
 
 export const ReviewerMarketplacePage: FC = () => {
   const {
@@ -42,12 +25,11 @@ export const ReviewerMarketplacePage: FC = () => {
     filtersAriaLabel,
     resultsAriaLabel,
     loadingAriaLabel,
-    paginationAriaLabel,
-    previousPageAriaLabel,
-    nextPageAriaLabel,
     reviewersFound,
     getListedButton,
   } = useIntlayer('find-reviewer-page');
+  const { viewProfileLabel } = useIntlayer('reviewer-card');
+  const formatPrice = useFormatPrice();
   const [filters, setFilters] = useState<ReviewerFiltersValue>({});
   const [page, setPage] = useState(1);
 
@@ -58,7 +40,6 @@ export const ReviewerMarketplacePage: FC = () => {
   });
 
   const reviewers = data?.data ?? [];
-  const totalPages = data?.total_pages ?? 1;
 
   const handleFilterChange = (newFilters: ReviewerFiltersValue) => {
     setFilters(newFilters);
@@ -66,26 +47,30 @@ export const ReviewerMarketplacePage: FC = () => {
   };
 
   return (
-    <div className="m-auto flex size-full flex-1 flex-col gap-8 p-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">{title}</h1>
-          <p className="text-sm text-neutral">{description}</p>
-        </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-16 md:px-8">
+      <header className="flex flex-col items-center gap-6 pt-16 pb-12 text-center md:pt-24 md:pb-16">
+        <h1 className="text-5xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-7xl">
+          {title}
+        </h1>
+        <p className="max-w-xl text-lg leading-relaxed text-balance text-muted-foreground">
+          {description}
+        </p>
         <Link
           to={Marketplace_Dashboard_Path}
+          variant="button"
           color="text"
-          size="md"
+          size="lg"
+          roundedSize="full"
           label={getListedButton.value}
         >
           {getListedButton}
         </Link>
       </header>
 
-      <div className="flex flex-col gap-6 md:flex-row">
+      <div className="flex flex-1 flex-col gap-8 lg:flex-row">
         <aside
           aria-label={filtersAriaLabel.value}
-          className="w-full shrink-0 md:w-72"
+          className="w-full shrink-0 lg:w-80"
         >
           <ReviewerFilters value={filters} onChange={handleFilterChange} />
         </aside>
@@ -94,7 +79,7 @@ export const ReviewerMarketplacePage: FC = () => {
           aria-label={resultsAriaLabel.value}
           aria-live="polite"
           aria-busy={isLoading}
-          className="flex flex-1 flex-col gap-6"
+          className="flex min-w-0 flex-1 flex-col gap-8"
         >
           {isLoading ? (
             <div
@@ -105,84 +90,45 @@ export const ReviewerMarketplacePage: FC = () => {
               <Loader />
             </div>
           ) : reviewers.length === 0 ? (
-            <p role="status" className="py-12 text-center text-neutral">
-              {noReviewersFound}
-            </p>
+            <EmptyState glyph="searchOff" title={noReviewersFound} />
           ) : (
             <ul
               aria-label={String(
-                (reviewersFound as any)(reviewers.length, {
-                  count: reviewers.length,
-                })
+                reviewersFound(reviewers.length)({ count: reviewers.length })
               )}
-              className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 xl:grid-cols-3"
             >
-              {reviewers.map((reviewer: any) => (
+              {reviewers.map((reviewer) => (
                 <li key={reviewer.id}>
                   <Link
-                    to={Marketplace_Reviewer_Path as any}
+                    to={Marketplace_Reviewer_Path}
                     params={{ reviewerId: reviewer.id }}
-                    label=""
+                    label={String(
+                      viewProfileLabel({
+                        name: reviewer.name ?? '',
+                        rating: reviewer.averageRating,
+                        price: formatPrice(reviewer.pricePerHour),
+                      })
+                    )}
                     color="text"
                     variant="invisible-link"
-                    className="block"
+                    className="block h-full transition-opacity hover:opacity-85 motion-reduce:transition-none"
                   >
-                    <ReviewerProfileCard profile={reviewer} size="sm" />
+                    <ReviewerProfileCard profile={reviewer} />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
 
-          {totalPages > 1 && (
-            <nav
-              aria-label={paginationAriaLabel.value}
-              className="flex rtl-mirror-icons items-center justify-center gap-1"
-            >
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                aria-label={previousPageAriaLabel.value}
-                className="flex size-8 items-center justify-center rounded-lg border border-neutral/20 transition-colors hover:bg-neutral/10 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft size={16} aria-hidden="true" />
-              </button>
-
-              {buildPageWindow(page, totalPages).map((item, i) =>
-                item === '…' ? (
-                  <span
-                    key={`ellipsis-${String(i)}`}
-                    className="flex size-8 items-center justify-center text-sm text-neutral"
-                  >
-                    …
-                  </span>
-                ) : (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setPage(item)}
-                    aria-current={item === page ? 'page' : undefined}
-                    className={`flex size-8 items-center justify-center rounded-lg border text-sm transition-colors ${item === page ? 'border-text bg-text font-semibold text-background' : 'border-neutral/20 hover:bg-neutral/10'}`}
-                  >
-                    {item}
-                  </button>
-                )
-              )}
-
-              <button
-                type="button"
-                onClick={() =>
-                  setPage((page) => Math.min(totalPages, page + 1))
-                }
-                disabled={page >= totalPages}
-                aria-label={nextPageAriaLabel.value}
-                className="flex size-8 items-center justify-center rounded-lg border border-neutral/20 transition-colors hover:bg-neutral/10 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            </nav>
-          )}
+          <ListPagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalItems={data?.total_items ?? 0}
+            totalPages={data?.total_pages ?? 1}
+            onPageChange={setPage}
+            className="mt-auto"
+          />
         </section>
       </div>
     </div>

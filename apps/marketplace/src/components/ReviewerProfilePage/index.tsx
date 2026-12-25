@@ -5,10 +5,12 @@ import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NotFoundComponent } from '#components/NotFoundComponent';
-import { ReviewerProfileCard } from '#components/ReviewerDashboardPage/ReviewerProfileCard';
+import { HourlyPrice } from '#components/Reviewer/HourlyPrice';
 import { useGetReviewerById } from '#hooks/useReviewerAPI';
 import { BookingModal } from './BookingModal';
 import { ContactChat } from './ContactChat';
+import { ReviewerProfile } from './ReviewerProfile';
+import { ReviewerReviews } from './ReviewerReviews';
 
 type ReviewerProfilePageProps = {
   reviewerId: string;
@@ -17,7 +19,8 @@ type ReviewerProfilePageProps = {
 export const ReviewerProfilePage: FC<ReviewerProfilePageProps> = ({
   reviewerId,
 }) => {
-  const content = useIntlayer('reviewer-profile-page');
+  const { priceInfo, bookButtonPrefix, bookReviewerButton, fallbackName } =
+    useIntlayer('reviewer-profile-page');
   const { data, isLoading } = useGetReviewerById(reviewerId);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
 
@@ -25,7 +28,7 @@ export const ReviewerProfilePage: FC<ReviewerProfilePageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-24">
+      <div className="flex flex-1 items-center justify-center py-24">
         <Loader />
       </div>
     );
@@ -36,42 +39,39 @@ export const ReviewerProfilePage: FC<ReviewerProfilePageProps> = ({
 
   return (
     <>
-      <div className="relative flex flex-1 flex-col-reverse md:flex-col lg:flex-row">
-        {/* Chat — centered inside max-w-4xl */}
-        <div className="mx-auto flex size-full max-w-4xl flex-1 flex-col px-4 py-12">
-          <ContactChat reviewer={reviewer} />
-        </div>
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-x-16 gap-y-12 px-4 py-12 md:px-8 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        <ReviewerProfile reviewer={reviewer} />
 
-        {/* Profile + pricing — top on mobile, right col on desktop (outside max-w-4xl) */}
-        <aside className="sticky top-20 flex flex-col gap-6 self-start px-4 pt-12 pb-6 md:w-1/3 md:max-w-xl lg:order-last">
-          <ReviewerProfileCard profile={reviewer} size="lg" />
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:row-span-2">
           <Container
             border
             borderColor="neutral"
-            padding="md"
-            roundedSize="2xl"
+            roundedSize="3xl"
+            className="gap-5 bg-background p-6"
           >
-            <div className="mb-4 text-center">
-              <p className="text-3xl font-bold">
-                ~${(reviewer.pricePerHour / 100).toFixed(0)}
-              </p>
-              <p className="text-sm text-neutral" aria-hidden="true">
-                {content.perHourLabel}
-              </p>
-              <p className="mt-1 text-xs text-neutral">{content.priceInfo}</p>
+            <div className="flex flex-col gap-1">
+              <HourlyPrice
+                pricePerHour={reviewer.pricePerHour}
+                className="text-2xl"
+              />
+              <p className="text-sm text-muted-foreground">{priceInfo}</p>
             </div>
 
             <Button
               type="button"
               color="text"
+              roundedSize="full"
               onClick={() => setIsBookingOpen(true)}
               isFullWidth
-              label={`${content.bookButtonPrefix.value} ${reviewer.name ?? content.fallbackName.value}`}
+              label={`${bookButtonPrefix.value} ${reviewer.name ?? fallbackName.value}`}
             >
-              {content.bookReviewerButton}
+              {bookReviewerButton}
             </Button>
           </Container>
+          <ContactChat reviewer={reviewer} />
         </aside>
+
+        <ReviewerReviews reviewerId={reviewer.id} />
       </div>
 
       <BookingModal

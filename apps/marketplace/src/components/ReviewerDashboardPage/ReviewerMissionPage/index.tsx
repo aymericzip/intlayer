@@ -3,10 +3,18 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { Marketplace_Dashboard_Path } from '@intlayer/design-system/routes';
-import { Globe, Star } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
+import { cn } from '@intlayer/design-system/utils';
+import { ArrowLeft, Star } from 'lucide-react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
+import type { MissionStatus } from '#/types/reviewer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+import { formatLanguagePair } from '#components/Reviewer/ReviewerTags';
+import { useFormatPrice } from '#hooks/useFormatPrice';
+import { useMissionStatusLabels } from '#hooks/useMissionStatusLabels';
 import {
   useGetMissionById,
   useGetMyReviewerProfile,
@@ -19,19 +27,36 @@ type ReviewerMissionPageProps = {
   missionId: string;
 };
 
-const STEPS = [
+const STEPS: MissionStatus[] = [
   'pending',
   'accepted',
   'in_progress',
   'reviewer_review',
   'client_review',
   'completed',
-] as const;
+];
+
+const STARS = [1, 2, 3, 4, 5];
+
+/** Line of the mission summary: its name, then its value. */
+const DetailRow: FC<{ label: ReactNode; children: ReactNode }> = ({
+  label,
+  children,
+}) => (
+  <div className="flex items-baseline justify-between gap-4 py-3">
+    <dt className="text-muted-foreground">{label}</dt>
+    <dd className="font-medium">{children}</dd>
+  </div>
+);
 
 export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
   missionId,
 }) => {
   const content = useIntlayer('reviewer-mission-page');
+  const { title: dashboardTitle } = useIntlayer('reviewer-dashboard-page');
+  const statusLabels = useMissionStatusLabels();
+  const formatPrice = useFormatPrice();
+  const formatNumber = useNumber();
   const { data, isLoading } = useGetMissionById(missionId);
   const { data: profileData } = useGetMyReviewerProfile();
   const { mutate: updateStatus, isPending: updatingStatus } =
@@ -51,15 +76,6 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
     profile && mission && String(mission.reviewerId) === profile.id;
   const isClient = mission && String(mission.clientUserId) === currentUserId;
 
-  const stepLabels: Record<(typeof STEPS)[number], string> = {
-    pending: content.statusPending.value,
-    accepted: content.statusAccepted.value,
-    in_progress: content.statusInProgress.value,
-    reviewer_review: content.statusReviewerReview.value,
-    client_review: content.statusClientReview.value,
-    completed: content.statusCompleted.value,
-  };
-
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center py-24">
@@ -69,124 +85,136 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
   }
 
   if (!mission) {
-    return (
-      <div className="py-24 text-center text-neutral">
-        {content.missionNotFound}
-      </div>
-    );
+    return <EmptyState glyph="searchOff" title={content.missionNotFound} />;
   }
 
-  const currentStepIdx = STEPS.indexOf(mission.status as any);
+  const currentStepIndex = STEPS.indexOf(mission.status);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-0 overflow-hidden px-4 py-8 md:flex-row">
-      {/* Left panel — mission details */}
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-12 md:px-8 lg:flex-row lg:gap-12">
       <aside
         aria-label={content.missionDetailsAriaLabel.value}
-        className="flex w-full flex-col gap-5 overflow-y-auto pe-0 md:w-80 md:shrink-0 md:pe-6"
+        className="flex w-full flex-col gap-6 lg:w-88 lg:shrink-0"
       >
-        <div>
-          <Link
-            to={Marketplace_Dashboard_Path as any}
-            color="text"
-            variant="hoverable"
-            label={content.missionTitle.value}
-            className="mb-2 w-fit text-xs text-neutral"
-          >
-            ← {content.missionTitle}
-          </Link>
-          <p className="mt-1 text-xs text-neutral">
-            <span className="sr-only">{content.missionIdLabel.value} </span>
-            {mission.id}
+        <Link
+          to={Marketplace_Dashboard_Path}
+          color="text"
+          variant="hoverable"
+          label={dashboardTitle.value}
+          className="flex w-fit items-center gap-2 text-sm text-muted-foreground"
+        >
+          <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
+          {dashboardTitle}
+        </Link>
+
+        <div className="flex flex-col gap-3">
+          <h1 className="text-4xl leading-[1.05] font-medium text-balance">
+            {content.missionTitle}
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            <span className="sr-only">{content.missionIdLabel} </span>
+            <bdi dir="ltr" className="font-mono">
+              {mission.id}
+            </bdi>
           </p>
         </div>
 
-        {/* Status progress */}
-        <Container border borderColor="neutral" roundedSize="2xl" padding="md">
-          <nav aria-label={content.statusProgressAriaLabel.value}>
-            <ol className="flex list-none flex-col gap-1.5 p-0">
-              {STEPS.map((step, i) => {
-                const isCompleted = i < currentStepIdx;
-                const isCurrent = i === currentStepIdx;
+        <Container
+          border
+          borderColor="neutral"
+          roundedSize="3xl"
+          className="bg-background p-6"
+        >
+          {mission.status === 'canceled' ? (
+            <p className="text-sm font-medium">{statusLabels.canceled}</p>
+          ) : (
+            <ol
+              aria-label={content.statusProgressAriaLabel.value}
+              className="flex list-none flex-col gap-3 p-0"
+            >
+              {STEPS.map((step, stepIndex) => {
+                const isCompleted = stepIndex < currentStepIndex;
+                const isCurrent = stepIndex === currentStepIndex;
+
                 return (
                   <li
                     key={step}
-                    className="flex items-center gap-2"
+                    className={cn(
+                      'flex items-center gap-3 text-sm',
+                      isCurrent
+                        ? 'font-medium text-text'
+                        : 'text-muted-foreground'
+                    )}
                     aria-current={isCurrent ? 'step' : undefined}
                   >
-                    <div
-                      aria-hidden="true"
-                      className={`size-2.5 rounded-full ${i <= currentStepIdx ? 'bg-text' : 'bg-neutral/20'}`}
-                    />
                     <span
-                      className={`text-sm capitalize ${isCurrent ? 'font-semibold text-text' : 'text-neutral'}`}
-                    >
-                      {stepLabels[step]}
+                      aria-hidden
+                      className={cn(
+                        'size-2 rounded-[2px]',
+                        isCompleted || isCurrent ? 'bg-text' : 'bg-text/20'
+                      )}
+                    />
+                    <span>
+                      {statusLabels[step]}
                       {isCompleted && (
                         <span className="sr-only">
                           {' '}
-                          {content.stepCompleted.value}
+                          {content.stepCompleted}
                         </span>
                       )}
                       {isCurrent && (
-                        <span className="sr-only">
-                          {' '}
-                          {content.stepCurrent.value}
-                        </span>
+                        <span className="sr-only"> {content.stepCurrent}</span>
                       )}
                     </span>
                   </li>
                 );
               })}
             </ol>
-          </nav>
+          )}
         </Container>
 
-        {/* Details */}
         <Container
           border
           borderColor="neutral"
-          roundedSize="2xl"
-          padding="md"
+          roundedSize="3xl"
+          className="bg-background px-6 py-2"
           aria-label={content.missionSummaryAriaLabel.value}
         >
-          <dl className="flex flex-col gap-1 text-sm">
-            <div className="flex items-center gap-1.5 text-neutral">
-              <Globe size={14} aria-hidden="true" />
-              <dt className="sr-only">{content.languagesDtLabel.value}</dt>
-              <dd>
-                {mission.sourceLocale} → {mission.targetLocales.join(', ')}
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">{content.wordCountDtLabel.value}</dt>
-              <dd className="text-neutral">
-                {mission.wordCount.toLocaleString()} {content.words}
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">{content.estimatedHoursDtLabel.value}</dt>
-              <dd className="text-neutral">
-                {mission.estimatedHours.toFixed(1)} {content.hoursEstimated}
-              </dd>
-            </div>
-            <div className="mt-1">
-              <dt className="sr-only">{content.totalPriceDtLabel.value}</dt>
-              <dd className="text-base font-semibold">
-                ${(mission.totalPrice / 100).toFixed(2)}{' '}
-                {mission.currency.toUpperCase()}
-              </dd>
-            </div>
+          <dl className="flex flex-col divide-y divide-text/10 text-sm">
+            {mission.sourceLocale && (
+              <DetailRow label={content.languagesDtLabel}>
+                <bdi dir="ltr">
+                  {formatLanguagePair(
+                    mission.sourceLocale,
+                    ...mission.targetLocales
+                  )}
+                </bdi>
+              </DetailRow>
+            )}
+            <DetailRow label={content.wordCountDtLabel}>
+              {formatNumber(mission.wordCount)}
+            </DetailRow>
+            <DetailRow label={content.estimatedHoursDtLabel}>
+              {formatNumber(mission.estimatedHours, {
+                maximumFractionDigits: 1,
+              })}
+            </DetailRow>
+            <DetailRow label={content.totalPriceDtLabel}>
+              {formatPrice(mission.totalPrice, mission.currency)}
+            </DetailRow>
             {mission.notes && (
-              <div>
-                <dt className="sr-only">{content.notesDtLabel.value}</dt>
-                <dd className="text-neutral">{mission.notes}</dd>
+              <div className="flex flex-col gap-1 py-3">
+                <dt className="text-muted-foreground">
+                  {content.notesDtLabel}
+                </dt>
+                <dd dir="auto" className="leading-relaxed">
+                  {mission.notes}
+                </dd>
               </div>
             )}
           </dl>
         </Container>
 
-        {/* Reviewer actions */}
         {isReviewer && mission.status === 'pending' && (
           <fieldset
             className="m-0 flex gap-2 border-none p-0"
@@ -196,6 +224,7 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
               type="button"
               color="text"
               isFullWidth
+              roundedSize="full"
               isLoading={updatingStatus}
               label={content.accept.value}
               onClick={() =>
@@ -209,6 +238,7 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
               color="text"
               variant="outline"
               isFullWidth
+              roundedSize="full"
               isLoading={updatingStatus}
               label={content.decline.value}
               onClick={() =>
@@ -225,6 +255,7 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
             type="button"
             color="text"
             isFullWidth
+            roundedSize="full"
             isLoading={updatingStatus}
             label={content.startTranslation.value}
             onClick={() =>
@@ -240,6 +271,7 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
             type="button"
             color="text"
             isFullWidth
+            roundedSize="full"
             isLoading={updatingStatus}
             label={content.sendForClientReview.value}
             onClick={() =>
@@ -250,7 +282,6 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
           </Button>
         )}
 
-        {/* Client actions */}
         {isClient && mission.status === 'client_review' && (
           <fieldset
             className="m-0 flex gap-2 border-none p-0"
@@ -258,8 +289,9 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
           >
             <Button
               type="button"
-              color="success"
+              color="text"
               isFullWidth
+              roundedSize="full"
               isLoading={updatingStatus}
               label={content.approve.value}
               onClick={() =>
@@ -273,6 +305,7 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
               color="text"
               variant="outline"
               isFullWidth
+              roundedSize="full"
               isLoading={updatingStatus}
               label={content.requestChanges.value}
               onClick={() =>
@@ -287,36 +320,34 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
           </fieldset>
         )}
 
-        {/* Review form */}
         {isClient && mission.status === 'completed' && !reviewSent && (
           <Container
             border
             borderColor="neutral"
-            roundedSize="2xl"
-            padding="md"
-            gap="md"
+            roundedSize="3xl"
+            className="gap-4 bg-background p-6"
             aria-label={content.reviewSectionAriaLabel.value}
           >
-            <p className="text-sm font-medium">{content.leaveReview}</p>
+            <h2 className="text-base font-medium">{content.leaveReview}</h2>
             <fieldset
               aria-label={`${content.starRatingGroupPrefix.value} ${rating} ${content.starRatingGroupSuffix.value}`}
               className="m-0 flex gap-1 border-none p-0"
             >
-              {[1, 2, 3, 4, 5].map((s) => (
+              {STARS.map((star) => (
                 <button
-                  key={s}
+                  key={star}
                   type="button"
-                  onClick={() => setRating(s)}
-                  aria-label={`${content.rateStarLabel.value} ${s} ${s === 1 ? content.rateStarSingular.value : content.rateStarPlural.value}`}
-                  aria-pressed={s <= rating}
-                  className={
-                    s <= rating ? 'text-yellow-400' : 'text-neutral/30'
-                  }
+                  onClick={() => setRating(star)}
+                  aria-label={`${content.rateStarLabel.value} ${star} ${star === 1 ? content.rateStarSingular.value : content.rateStarPlural.value}`}
+                  aria-pressed={star <= rating}
+                  className={cn(
+                    'cursor-pointer rounded-sm p-0.5 transition-colors outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-text/60 motion-reduce:transition-none',
+                    star <= rating ? 'text-text' : 'text-text/20'
+                  )}
                 >
                   <Star
-                    size={20}
-                    aria-hidden="true"
-                    fill={s <= rating ? 'currentColor' : 'none'}
+                    aria-hidden
+                    className={cn('size-5', star <= rating && 'fill-current')}
                   />
                 </button>
               ))}
@@ -324,18 +355,18 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
             <label htmlFor="review-comment" className="sr-only">
               {content.reviewCommentAriaLabel.value}
             </label>
-            <textarea
+            <AutoSizedTextArea
               id="review-comment"
               value={reviewComment}
-              onChange={(e) => setReviewComment(e.target.value)}
+              onChange={(event) => setReviewComment(event.target.value)}
               rows={2}
               placeholder={content.reviewPlaceholder.value}
-              className="w-full rounded-xl border border-neutral/20 bg-card px-3 py-2 text-sm focus:outline-none"
             />
             <Button
               type="button"
               color="text"
               isFullWidth
+              roundedSize="full"
               isLoading={submittingReview}
               label={content.submitReview.value}
               onClick={() =>
@@ -357,27 +388,16 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
         )}
       </aside>
 
-      {/* Right panel — chat */}
       <Container
         border
         borderColor="neutral"
-        roundedSize="2xl"
-        transparency="full"
-        className="flex flex-1 flex-col overflow-hidden"
+        roundedSize="3xl"
+        className="h-[70vh] min-h-96 min-w-0 flex-1 overflow-hidden bg-background lg:sticky lg:top-20"
         aria-label={content.chatAriaLabel.value}
       >
-        <div className="flex items-center justify-between border-b border-neutral/20 px-4 py-3">
-          <p className="text-sm font-semibold">{content.chat}</p>
-          <Link
-            to={Marketplace_Dashboard_Path as any}
-            color="text"
-            variant="hoverable"
-            label={content.missionTitle.value}
-            className="text-xs text-neutral"
-          >
-            ← {content.missionTitle}
-          </Link>
-        </div>
+        <h2 className="border-b border-text/10 px-5 py-4 text-base font-medium">
+          {content.chat}
+        </h2>
         <ReviewerChat missionId={missionId} currentUserId={currentUserId} />
       </Container>
     </div>

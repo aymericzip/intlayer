@@ -62,10 +62,11 @@ export const LocalePicker: FC<LocalePickerProps> = ({
         className="z-50"
       >
         <Container
-          className="max-h-84 min-w-64 border border-text/5"
+          border
+          borderColor="neutral"
+          className="max-h-84 min-w-64 bg-background"
           separator="y"
           roundedSize="2xl"
-          transparency="xs"
         >
           <div className="p-2">
             <Input
@@ -76,7 +77,7 @@ export const LocalePicker: FC<LocalePickerProps> = ({
             />
           </div>
           <ul
-            className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1"
+            className="divide-y divide-text/10 overflow-y-auto p-1"
             aria-label={content.localeList.value}
           >
             {searchResults.map(
@@ -99,11 +100,11 @@ export const LocalePicker: FC<LocalePickerProps> = ({
                         >
                           {ownLocaleName}
                         </span>
-                        <span className="text-xs text-neutral">
+                        <span className="text-xs text-muted-foreground">
                           {currentLocaleName}
                         </span>
                       </div>
-                      <span className="text-xs text-neutral">
+                      <span className="text-xs text-muted-foreground">
                         {locale.toUpperCase()}
                       </span>
                     </div>
