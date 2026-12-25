@@ -9,6 +9,7 @@ import {
 import { useState } from 'react';
 import { z } from 'zod/mini';
 import { Form, FormButton, FormInput, useForm } from '../Form';
+import { SwitchSelector } from '../SwitchSelector';
 import { Modal } from './Modal';
 
 // The real packages load the config and dictionaries (and esbuild) at import
@@ -48,6 +49,7 @@ const FormModal = ({
     <Modal isOpen title="Create" isSubmittedOnEnter={isSubmittedOnEnter}>
       <Form form={form} onSubmitSuccess={onSave}>
         <FormInput name="name" label="Name" />
+        <SwitchSelector defaultValue={true} />
         <FormButton type="submit" label="Save">
           Save
         </FormButton>
@@ -161,6 +163,23 @@ describe('useModalKeyboard', () => {
     screen.getByRole('dialog').focus();
     pressKey('Enter', { repeat: true });
     pressKey('Enter');
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  });
+
+  test('submits from the selected choice of a switch only', async () => {
+    const onSave = vi.fn();
+    render(<FormModal onSave={onSave} />);
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'valid' },
+    });
+
+    // Not prevented: the browser selects the choice
+    screen.getByRole('tab', { name: 'Off' }).focus();
+    expect(pressKey('Enter')).toBe(true);
+    expect(onSave).not.toHaveBeenCalled();
+
+    screen.getByRole('tab', { name: 'On' }).focus();
+    expect(pressKey('Enter')).toBe(false);
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
   });
 

@@ -40,6 +40,9 @@ const HELD_ENTER_HANDLING_SELECTOR = ENTER_HANDLING_SELECTOR.replace(
   'input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="reset"])'
 );
 
+/** Choice of a switch that is already selected: Enter does nothing on it. */
+const SELECTED_CHOICE_SELECTOR = 'button[role="tab"][aria-selected="true"]';
+
 const TEXT_FIELD_SELECTOR = [
   'form textarea:not(:disabled)',
   'form input:not(:disabled):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"])',
@@ -146,6 +149,7 @@ const submitOnEnter = (event: KeyboardEvent, dialog: HTMLElement) => {
     submitButton.getAttribute(SUBMIT_ON_ENTER_ATTRIBUTE) === 'hold';
 
   if (
+    !target.closest(SELECTED_CHOICE_SELECTOR) &&
     target.closest(
       isHeld ? HELD_ENTER_HANDLING_SELECTOR : ENTER_HANDLING_SELECTOR
     )
