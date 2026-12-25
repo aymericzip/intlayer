@@ -3,7 +3,11 @@ import { isBotEnvironment } from '../utils/isBot';
 import { createEventBuffer, type EventBuffer } from './eventBuffer';
 import { createPublicTokenManager } from './publicToken';
 import { isSampledIn } from './sampling';
-import { getSessionId } from './session';
+import {
+  getSessionId,
+  isDeliveryRefused,
+  rememberRefusedDelivery,
+} from './session';
 import { sendEvents } from './transport';
 import type {
   AnalyticsClientConfig,
@@ -53,8 +57,8 @@ export const DEFAULT_SAMPLE_RATE = 1;
  */
 export const MAX_EVENTS_PER_SEND = 200;
 /**
- * Failed flushes in a row after which nothing is sent until the next page
- * load. A content blocker refuses every request, and the browser logs an error
+ * Failed flushes in a row after which nothing is sent until the tab closes. A
+ * content blocker refuses every request, and the browser logs an error
  * for each one.
  */
 export const MAX_CONSECUTIVE_FAILURES = 2;
@@ -163,6 +167,7 @@ export const createAnalyticsClient = (
   let seenExposureKeys = new Set<string>();
 
   let consecutiveFailures = 0;
+  let isRefused = isDeliveryRefused();
 
   /** Follows the requests of one flush, which count as a single failure. */
   const createSendListener = (): ((isDelivered: boolean) => void) => {
@@ -181,13 +186,18 @@ export const createAnalyticsClient = (
 
       hasFailed = true;
       consecutiveFailures += 1;
+
+      if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+        isRefused = true;
+        rememberRefusedDelivery();
+      }
     };
   };
 
   const flush = (isPageHiding = false): void => {
     const events = buffer.drain();
 
-    if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) return;
+    if (isRefused) return;
 
     const onSettled = createSendListener();
 

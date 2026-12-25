@@ -5,6 +5,7 @@
  */
 
 const SESSION_STORAGE_KEY = '__intlayer_analytics_sid__';
+const REFUSED_STORAGE_KEY = '__intlayer_analytics_refused__';
 
 /**
  * Generates a random, opaque session identifier.
@@ -47,5 +48,23 @@ export const getSessionId = (): string => {
   } catch {
     // sessionStorage can throw (Safari private mode, quota) — never break the app
     return generateSessionId();
+  }
+};
+
+/** Whether the requests of this tab were refused, on this page or a previous one. */
+export const isDeliveryRefused = (): boolean => {
+  try {
+    return globalThis.sessionStorage?.getItem(REFUSED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+/** Remembers, until the tab closes, that the requests are refused. */
+export const rememberRefusedDelivery = (): void => {
+  try {
+    globalThis.sessionStorage?.setItem(REFUSED_STORAGE_KEY, 'true');
+  } catch {
+    // Storage unavailable: known until the next page load only
   }
 };

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   createAnalyticsClient,
   DEFAULT_FLUSH_INTERVAL,
@@ -58,6 +58,9 @@ describe('createAnalyticsClient', () => {
   });
 
   describe('when the requests fail', () => {
+    beforeEach(() => sessionStorage.clear());
+    afterEach(() => sessionStorage.clear());
+
     /** Sends one goal, whose request ends as given. */
     const sendGoal = (
       client: ReturnType<typeof createAnalyticsClient>,
@@ -81,6 +84,9 @@ describe('createAnalyticsClient', () => {
       client.trackPageView({ url: '/next' });
       client.flush(true);
       expect(sendEventsMock).not.toHaveBeenCalled();
+
+      // The next page of the visit
+      expect(sendGoal(createAnalyticsClient(config), false)).toBe(0);
     });
 
     it('counts the requests of one flush as a single failure', () => {
