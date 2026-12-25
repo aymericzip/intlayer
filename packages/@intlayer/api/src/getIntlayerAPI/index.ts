@@ -26,6 +26,7 @@ import { getOAuthAPI } from './oAuth';
 import { getOrganizationAPI } from './organization';
 import { getProjectAPI } from './project';
 import { getSearchAPI } from './search';
+import { getSiteFeaturesAPI } from './siteFeatures';
 import { getStatusAPI } from './status';
 import { getStripeAPI } from './stripe';
 import { getTagAPI } from './tag';
@@ -49,6 +50,7 @@ interface IntlayerAPIReturn {
   experiment: ReturnType<typeof getExperimentAPI>;
   flag: ReturnType<typeof getFlagAPI>;
   database: ReturnType<typeof getDatabaseAPI>;
+  siteFeatures: ReturnType<typeof getSiteFeaturesAPI>;
   search: ReturnType<typeof getSearchAPI>;
   editor: ReturnType<typeof getEditorAPI>;
   newsletter: ReturnType<typeof getNewsletterAPI>;
@@ -88,6 +90,7 @@ export const getIntlayerAPI = (
     experiment: getExperimentAPI(authAPIOptions, resolvedConfig),
     flag: getFlagAPI(authAPIOptions, resolvedConfig),
     database: getDatabaseAPI(authAPIOptions, resolvedConfig),
+    siteFeatures: getSiteFeaturesAPI(authAPIOptions, resolvedConfig),
     search: getSearchAPI(authAPIOptions, resolvedConfig),
     editor: getEditorAPI(authAPIOptions, resolvedConfig),
     newsletter: getNewsletterAPI(authAPIOptions, resolvedConfig),

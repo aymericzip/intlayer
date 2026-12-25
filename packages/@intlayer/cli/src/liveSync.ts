@@ -13,6 +13,7 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
+import { getApplicationURLs } from '@intlayer/config/utils';
 import {
   LIVE_BOOT_SNAPSHOT_ENVIRONMENT_VARIABLE,
   LIVE_ROUTE_PREFIX,
@@ -26,6 +27,8 @@ import {
   LIVE_CORS_HEADERS,
 } from './liveDictionaries';
 import { createLiveFlagSync } from './liveFlags';
+import { createLiveHealthMonitor } from './liveHealth';
+import { isAllowedLiveOrigin } from './liveOrigin';
 import {
   createLiveProxy,
   getLiveRoutePath,
@@ -116,6 +119,10 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     ? createLiveProxy(proxyPorts.applicationPort)
     : undefined;
 
+  const liveHealthMonitor = createLiveHealthMonitor(
+    proxyPorts?.applicationPort
+  );
+
   let parallelProcess: ParallelHandle | null = null;
   let eventListener: IntlayerEventListener | null = null;
   let liveBootFile: LiveBootFile | undefined;
@@ -137,11 +144,35 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   };
 
   const handleLiveRequest = (req: IncomingMessage, res: ServerResponse) => {
+    if (!isAllowedLiveOrigin(req, getApplicationURLs(configuration.auth))) {
+      // Never cached: a CDN would serve it to the application too
+      res.writeHead(403, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end('Origin not allowed: see auth.applicationURL');
+      return;
+    }
+
     if (req.method === 'OPTIONS') {
       res.writeHead(204, LIVE_CORS_HEADERS);
       res.end();
       return;
     }
+
+    if (req.url?.split('?')[0] === '/health') {
+      void liveHealthMonitor.getHealth().then((health) => {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          ...LIVE_CORS_HEADERS,
+        });
+        res.end(JSON.stringify(health));
+      });
+      return;
+    }
+
+    liveHealthMonitor.recordRequest(req);
 
     if (liveStateRoutes.handleRequest(req, res)) return;
     if (liveDictionaryRoutes.handleRequest(req, res)) return;
@@ -154,14 +185,6 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       });
       // Public fields only: never Studio secret nor the AI key
       res.end(JSON.stringify(extractBrowserConfiguration(configuration)));
-      return;
-    }
-
-    if (req.url === '/health') {
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-      });
-      res.end(JSON.stringify({ status: 'ok' }));
       return;
     }
 
@@ -397,7 +420,10 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     let resync: Promise<unknown> = Promise.resolve();
     eventListener = new IntlayerEventListener(configuration);
 
+    eventListener.onLiveCheck = liveHealthMonitor.setLastCheckId;
+
     eventListener.onConnectionOpen = () => {
+      liveHealthMonitor.setStudioConnected(true);
       appLogger(
         `Live sync connection ${colorize('established', ANSIColors.GREEN)}`
       );
@@ -412,6 +438,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     };
 
     eventListener.onConnectionError = (error) => {
+      liveHealthMonitor.setStudioConnected(false);
       const message = (error as { message?: string }).message;
 
       appLogger(`Live sync connection error: ${message ?? 'Unknown error'}`, {

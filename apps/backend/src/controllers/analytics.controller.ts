@@ -8,6 +8,10 @@ import type {
   AnalyticsSetupProject,
 } from '@intlayer/backend-contract/analytics';
 import { ANALYTICS_ANNOTATION_TYPES } from '@intlayer/backend-contract/analytics';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+} from '@intlayer/config/utils';
 import * as analyticsService from '@services/analytics.service';
 import * as analyticsProjectAccessService from '@services/analyticsProjectAccess.service';
 import * as analyticsReportService from '@services/analyticsReport.service';
@@ -98,8 +102,11 @@ export type GetPageMetadataResult = ResponseData<PageMetadata>;
  * A bare `clientId` is still accepted so already-deployed SDK versions keep
  * reporting; that fallback can be dropped once they have cycled out.
  *
- * Unknown keys and invalid tokens are silently accepted (no data is stored) so
- * the endpoint never leaks project existence.
+ * Only events of the domain of the project's application URL are stored,
+ * whichever credential is sent: a project without one receives none.
+ *
+ * Unknown keys, invalid tokens and other origins are silently accepted (no data
+ * is stored) so the endpoint never leaks project existence.
  *
  * Bot traffic is dropped here as well as in the SDK: this endpoint is public
  * and serves every already-deployed SDK version, so it must not rely on the
@@ -138,11 +145,14 @@ export const ingestAnalyticsEvents = async (
   }
 
   try {
-    const projectId = tokenProjectId
-      ? new Types.ObjectId(tokenProjectId)
-      : await analyticsService.resolveProjectIdByClientId(clientId!);
+    const project = await analyticsService.resolveIngestProject(
+      tokenProjectId ? { projectId: tokenProjectId } : { clientId: clientId! }
+    );
 
-    if (!projectId) {
+    if (
+      !project ||
+      !isFromApplicationDomain(request.headers.origin, project.applicationURLs)
+    ) {
       // Silently accept — do not reveal whether the key exists.
       return reply
         .status(200)
@@ -150,7 +160,7 @@ export const ingestAnalyticsEvents = async (
     }
 
     const boundedEvents = events.slice(0, MAX_EVENTS_PER_BATCH);
-    await analyticsService.ingestEvents(projectId, boundedEvents, {
+    await analyticsService.ingestEvents(project.id, boundedEvents, {
       sessionId,
       visitorId,
       ...resolveRequestGeo(request),
@@ -271,24 +281,22 @@ export const getAnalyticsAudience = async (
 };
 
 /**
- * Whether a URL belongs to the project's application origin. Metadata is only
+ * Whether a URL belongs to an origin of the project's application. Metadata is only
  * fetched for the project's own pages, never for arbitrary hosts.
  *
  * @param url - Absolute page URL.
- * @param applicationUrl - The project's configured application URL.
+ * @param applicationUrls - The project's configured application URLs.
  */
 export const isProjectPageUrl = (
   url: string,
-  applicationUrl: string | undefined
-): boolean => {
-  if (!applicationUrl) return false;
-
-  try {
-    return new URL(url).origin === new URL(applicationUrl).origin;
-  } catch {
-    return false;
-  }
-};
+  applicationUrls: readonly string[]
+): boolean =>
+  URL.canParse(url) &&
+  applicationUrls.some(
+    (applicationUrl) =>
+      URL.canParse(applicationUrl) &&
+      new URL(url).origin === new URL(applicationUrl).origin
+  );
 
 /** Longest starting page accepted — matches the ingested url cap. */
 const MAX_START_URL_LENGTH = 512;
@@ -368,7 +376,10 @@ export const getPageMetadata = async (
   }
 
   if (
-    !isProjectPageUrl(targetUrl, project.configuration?.editor?.applicationURL)
+    !isProjectPageUrl(
+      targetUrl,
+      getApplicationURLs(project.configuration?.editor)
+    )
   ) {
     return reply
       .status(200)
@@ -545,7 +556,7 @@ export const checkAnalyticsSetup = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
-    const { projectId } = request.query;
+    const { projectId, url } = request.query;
     const project = projectId
       ? await analyticsProjectAccessService.getReadableAnalyticsProject(
           requireSession(request, 'user'),
@@ -554,7 +565,8 @@ export const checkAnalyticsSetup = async (
       : requireReadableProject(request);
 
     const status = await analyticsSetupCheckService.checkAnalyticsSetup(
-      String(project.id)
+      String(project.id),
+      url
     );
     // Read after the visit, which leaves time for pending events to arrive
     const lastEventDate = await analyticsService.getLastEventDate(

@@ -13,7 +13,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { DictionaryAPI } from '@/types/dictionary.types';
 import type { FlagAPI } from '@/types/flag.types';
 
-export type Object = 'DICTIONARY' | 'FLAG';
+export type Object = 'DICTIONARY' | 'FLAG' | 'LIVE_CHECK';
 export type Status = 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
 
 export type MessageEventData = {
@@ -140,6 +140,38 @@ export const sendFlagUpdate = ({ flags, status }: SendFlagUpdateArg) => {
       }
     }
   });
+};
+
+/**
+ * Sends a check id to the `intlayer live` servers of a project environment.
+ *
+ * @returns How many are connected to this process.
+ */
+export const sendLiveCheck = ({
+  projectId,
+  environmentId,
+  checkId,
+}: {
+  projectId: string;
+  environmentId: string | null;
+  checkId: string;
+}): number => {
+  const liveServers = [...clients].filter(
+    (client) =>
+      client.projectId === projectId &&
+      client.environmentIds.includes(environmentId)
+  );
+
+  for (const client of liveServers) {
+    // v9 clients log an error for each message they do not know
+    if (client.contentSyntax === 'v9') continue;
+
+    sendMessage(client, [
+      { object: 'LIVE_CHECK', status: 'CREATED', data: { id: checkId } },
+    ]);
+  }
+
+  return liveServers.length;
 };
 
 /**

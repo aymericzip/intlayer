@@ -111,6 +111,7 @@ describe('config push sidebar defaults', () => {
 
     expect(body.editor).toEqual({
       applicationURL: 'http://localhost:3000',
+      additionalApplicationURLs: [],
       cmsURL: 'https://cms.example.com',
     });
     expect(JSON.stringify(body)).not.toContain('client-secret');

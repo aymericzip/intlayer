@@ -55,10 +55,23 @@ export const projectConfigurationSchema = z.looseObject({
   editor: z.optional(
     z.looseObject({
       applicationURL: z.optional(typedStringSchema<URLType>()),
+      additionalApplicationURLs: z.optional(
+        z.array(typedStringSchema<URLType>())
+      ),
       cmsURL: z.optional(typedStringSchema<URLType>()),
     })
   ),
   ai: z.optional(typedValueSchema<ProjectConfigAI>()),
+  studio: z.optional(
+    z.looseObject({ backendURL: z.optional(typedStringSchema<URLType>()) })
+  ),
+  liveContent: z.optional(
+    z.looseObject({
+      enabled: z.optional(z.boolean()),
+      url: z.optional(typedStringSchema<URLType>()),
+    })
+  ),
+  analytics: z.optional(z.looseObject({ enabled: z.optional(z.boolean()) })),
 });
 
 /** Generic build webhook (Vercel, Netlify, custom). */

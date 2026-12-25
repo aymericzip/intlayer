@@ -1,3 +1,4 @@
+import { isFromApplicationDomain, isLocalURL } from '@intlayer/config/utils';
 import * as analyticsService from '@services/analytics.service';
 import {
   type PublicBrowserScope,
@@ -22,6 +23,12 @@ export type CreatePublicBrowserTokenResult = ResponseData<{
   expiresIn: number;
 }>;
 
+/** Scopes given out of the application domain: reads of public data only. */
+const READ_SCOPES: PublicBrowserScope[] = [
+  'dictionary:read',
+  'databaseRecord:read',
+];
+
 type TokenPayload = {
   token: string | null;
   scopes: PublicBrowserScope[];
@@ -38,9 +45,9 @@ type TokenPayload = {
  * leaves the server.
  *
  * Since the browser holds no secret, the exchange is authorised by the
- * request's `Origin`, which must match one of the origins the project declared
- * in its configuration. Projects that declared none — a native app has no
- * origin to declare — are still served.
+ * request's `Origin`, which must be on the domain of the project's application
+ * URL: a project without one gets no token. Local pages (development) and
+ * callers without an origin (native apps) get a read-only token.
  *
  * `Origin` is enforced by browsers but freely set by any other HTTP client, so
  * it is a hardening measure, not a security boundary. That is precisely why the
@@ -66,22 +73,25 @@ export const createPublicBrowserToken = async (
   if (!clientId || isBotRequest(request)) return refuse();
 
   try {
-    const project =
-      await analyticsService.resolveIngestProjectByClientId(clientId);
+    const project = await analyticsService.resolveIngestProject({ clientId });
 
     if (!project) return refuse();
 
     const origin = request.headers.origin;
 
-    // An origin is only enforced when both sides have one: a project that
-    // declared its URLs, and a caller that is a browser. A native SDK sends no
-    // `Origin` header and cannot be checked this way.
-    if (origin && project.allowedOrigins.length > 0) {
-      if (!project.allowedOrigins.includes(origin)) return refuse();
+    const isApplication = isFromApplicationDomain(
+      origin,
+      project.applicationURLs
+    );
+    const isReader = !origin || isLocalURL(origin);
+
+    if (project.applicationURLs.length === 0 || (!isApplication && !isReader)) {
+      return refuse();
     }
 
     const { token, scopes, expiresIn } = signPublicBrowserToken(
-      String(project.id)
+      String(project.id),
+      isApplication ? undefined : READ_SCOPES
     );
 
     return reply

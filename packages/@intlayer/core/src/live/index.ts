@@ -5,6 +5,7 @@ export * from './liveSyncURL';
 export * from './liveTransfer';
 export type {
   LiveBootSnapshot,
+  LiveHealth,
   LiveState,
   LiveStateChange,
   LiveStateListener,

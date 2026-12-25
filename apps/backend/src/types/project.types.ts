@@ -35,6 +35,7 @@ type ProjectConfigInternationalization = Partial<
  */
 type ProjectConfigEditor = {
   applicationURL?: IntlayerConfig['auth']['applicationURL'];
+  additionalApplicationURLs?: IntlayerConfig['auth']['additionalApplicationURLs'];
   cmsURL?: IntlayerConfig['studio']['url'];
 };
 
@@ -69,6 +70,9 @@ export type ProjectConfiguration = {
   internationalization?: ProjectConfigInternationalization;
   editor?: ProjectConfigEditor;
   ai?: ProjectConfigAI;
+  studio?: { backendURL?: string };
+  liveContent?: { enabled?: boolean; url?: string };
+  analytics?: { enabled?: boolean };
 };
 
 export type RepositoryProvider =

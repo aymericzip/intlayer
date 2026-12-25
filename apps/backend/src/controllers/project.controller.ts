@@ -33,6 +33,7 @@ import {
   type InsightDictionaryInput,
 } from '@utils/insights/computeProjectInsights';
 import { keepStoredAPIKey } from '@utils/keepStoredAPIKey';
+import { keepStoredSections } from '@utils/keepStoredSections';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
 import { mapProjectsToAPI, mapProjectToAPI } from '@utils/mapper/project';
 import { getSessionRoles, hasPermission } from '@utils/permissions';
@@ -406,8 +407,11 @@ export const updateProject = async (
       projectData.configuration
         ? {
             ...projectData,
-            configuration: keepStoredAPIKey(
-              projectData.configuration,
+            configuration: keepStoredSections(
+              keepStoredAPIKey(
+                projectData.configuration,
+                existingProject.configuration
+              ),
               existingProject.configuration
             ),
           }
@@ -724,8 +728,8 @@ export const pushProjectConfiguration = async (
     const isNewApplication = hasNewApplicationUrl(captureOptions);
 
     const updatedProject = await projectService.updateProjectById(project.id, {
-      configuration: keepStoredAPIKey(
-        projectConfiguration,
+      configuration: keepStoredSections(
+        keepStoredAPIKey(projectConfiguration, projectObject.configuration),
         projectObject.configuration
       ),
       ...(sidebarSections && {

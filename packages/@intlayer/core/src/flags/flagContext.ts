@@ -12,7 +12,7 @@ export const FLAG_FORCE_QUERY_PARAMETER = 'intlayer_force';
 const VISITOR_COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 
 /** Session storage key keeping the forced values across the pages of a visit. */
-const FORCED_VALUES_STORAGE_KEY = '__intlayer_flag_force__';
+export const FLAG_FORCE_STORAGE_KEY = '__intlayer_flag_force__';
 
 /** Resolves the visitor of the current request (server adapters). */
 export type FlagContextResolver = () => FlagContext | undefined;
@@ -136,7 +136,7 @@ export const parseForcedFlagValues = (
 /** Forced values of the visit kept in session storage, if readable. */
 const readStoredForcedValues = (): string | null => {
   try {
-    return window.sessionStorage.getItem(FORCED_VALUES_STORAGE_KEY);
+    return window.sessionStorage.getItem(FLAG_FORCE_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -189,7 +189,7 @@ export const getBrowserForcedFlagValues = ():
 
     try {
       window.sessionStorage.setItem(
-        FORCED_VALUES_STORAGE_KEY,
+        FLAG_FORCE_STORAGE_KEY,
         serializedForcedValues
       );
     } catch {

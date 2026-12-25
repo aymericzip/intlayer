@@ -81,6 +81,11 @@ export class IntlayerEventListener {
   public onFlagDeleted?: (flag: FlagAPI) => any;
 
   /**
+   * Callback triggered when Studio tests the connection.
+   */
+  public onLiveCheck?: (checkId: string) => void;
+
+  /**
    * Callback triggered when connection is established or re-established.
    */
   public onConnectionOpen?: () => any;
@@ -250,6 +255,9 @@ export class IntlayerEventListener {
             } else {
               await this.onFlagChange?.(dataEl.data);
             }
+            break;
+          case 'LIVE_CHECK':
+            this.onLiveCheck?.(dataEl.data.id);
             break;
           default:
             this.appLogger(

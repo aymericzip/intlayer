@@ -369,6 +369,8 @@ export const analyticsContract = defineRouteGroup({
         querystring: z.object({
           /** Defaults to the selected project. */
           projectId: z.optional(z.string()),
+          /** Page of the site to visit, among those of the project. */
+          url: z.optional(z.string()),
         }),
         response: { 200: responseDataSchema(analyticsSetupCheckSchema) },
       },

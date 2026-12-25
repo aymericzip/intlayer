@@ -73,6 +73,10 @@ const projectConfigSchema = new Schema<Project['configuration']>(
       applicationURL: {
         type: String,
       },
+      additionalApplicationURLs: {
+        type: [String],
+        default: undefined,
+      },
       cmsURL: {
         type: String,
       },
@@ -98,6 +102,9 @@ const projectConfigSchema = new Schema<Project['configuration']>(
         type: Boolean,
       },
     },
+    studio: { backendURL: { type: String } },
+    liveContent: { enabled: { type: Boolean }, url: { type: String } },
+    analytics: { enabled: { type: Boolean } },
   },
   {
     _id: false, // Prevents the generation of an _id field for this subdocument

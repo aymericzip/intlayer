@@ -41,3 +41,18 @@ export type LiveTransferRecord = {
   /** Live dictionaries read on the server, one per key and locale. */
   dictionaries?: Dictionary[];
 };
+
+/** Links of `intlayer live`, answered by `/_intlayer/health`. */
+export type LiveHealth = {
+  status: 'ok';
+  /** `proxy`: serves the application too. `standalone`: its own port. */
+  mode: 'proxy' | 'standalone';
+  /** Whether the connection to the backend of Studio is open. */
+  isStudioConnected: boolean;
+  /** Last id Studio sent to test the connection, `null` before the first. */
+  lastCheckId: string | null;
+  /** Whether the proxied application answers; `null` when standalone. */
+  isApplicationReachable: boolean | null;
+  /** Whether an application server read the live routes since the start. */
+  isReadByServer: boolean;
+};

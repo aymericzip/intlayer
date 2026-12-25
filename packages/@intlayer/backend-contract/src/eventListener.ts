@@ -20,7 +20,10 @@ export const eventListenerContract = defineRouteGroup({
 /** Route definitions of the event listener group, by name. */
 export type EventListenerRoutes = (typeof eventListenerContract)['routes'];
 
-/** Message pushed on the change stream: a dictionary or a feature flag. */
+/**
+ * Message pushed on the change stream: a dictionary, a feature flag, or the
+ * check id of a connection test.
+ */
 export type MessageEventData =
   | {
       object: 'DICTIONARY';
@@ -31,4 +34,9 @@ export type MessageEventData =
       object: 'FLAG';
       status: 'UPDATED' | 'DELETED';
       data: FlagAPI;
+    }
+  | {
+      object: 'LIVE_CHECK';
+      status: 'CREATED';
+      data: { id: string };
     };

@@ -66,6 +66,10 @@ import { projectRoute, projectRouter } from '@routes/project.routes';
 import { publicRoute, publicRouter } from '@routes/public.routes';
 import { s3Route, s3Router } from '@routes/s3.routes';
 import { searchRoute, searchRouter } from '@routes/search.routes';
+import {
+  siteFeaturesRoute,
+  siteFeaturesRouter,
+} from '@routes/siteFeatures.routes';
 import { stripeRoute, stripeRouter } from '@routes/stripe.routes';
 import { tagRoute, tagRouter } from '@routes/tags.routes';
 import { translateRoute, translationRouter } from '@routes/translate.routes';
@@ -395,6 +399,7 @@ const startServer = async () => {
   await app.register(newsletterRouter, { prefix: newsletterRoute });
   await app.register(analyticsRouter, { prefix: analyticsRoute });
   await app.register(publicRouter, { prefix: publicRoute });
+  await app.register(siteFeaturesRouter, { prefix: siteFeaturesRoute });
   await app.register(githubRouter, { prefix: githubRoute });
   await app.register(gitlabRouter, { prefix: gitlabRoute });
   await app.register(bitbucketRouter, { prefix: bitbucketRoute });

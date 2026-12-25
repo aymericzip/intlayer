@@ -7,6 +7,7 @@ import {
   checkConfigConsistency,
   getProjectFramework,
   toProjectConfiguration,
+  withAdditionalApplicationURLs,
 } from '@intlayer/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
@@ -41,7 +42,7 @@ export const isRemoteConfigurationUpToDate = (
 
   try {
     checkConfigConsistency(
-      omitRemoteAIKey(remoteConfiguration),
+      withAdditionalApplicationURLs(omitRemoteAIKey(remoteConfiguration)),
       JSON.parse(JSON.stringify(toProjectConfiguration(localConfiguration)))
     );
 

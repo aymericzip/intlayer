@@ -283,18 +283,34 @@ const isOriginURL = (value: string): boolean => {
 };
 
 /** URL field accepting an empty string, which falls back to the default. */
-const optionalURLSchema = z.optional(z.union([z.url(), z.literal('')]));
+const urlOrEmptySchema = z.union([z.url(), z.literal('')]);
+
+const optionalURLSchema = z.optional(urlOrEmptySchema);
 
 /** Network port field. */
 const optionalPortSchema = z.optional(
   z.int().check(z.positive(), z.maximum(65535))
 );
 
-export const authSchema = z.object({
-  clientId: z.optional(z.string()),
-  clientSecret: z.optional(z.string()),
-  applicationURL: optionalURLSchema,
-});
+export const authSchema = z
+  .object({
+    clientId: z.optional(z.string()),
+    clientSecret: z.optional(z.string()),
+    applicationURL: z.union([optionalURLSchema, z.array(urlOrEmptySchema)]),
+  })
+  .check(
+    z.superRefine(({ clientId, applicationURL }, context) => {
+      if (!clientId || [applicationURL].flat().some(Boolean)) return;
+
+      context.addIssue({
+        code: 'custom',
+        input: applicationURL,
+        message:
+          'Required with `auth.clientId`: analytics, Live Content and Intlayer Database only answer the pages of its domains',
+        path: ['applicationURL'],
+      });
+    })
+  );
 
 /**
  * Loose so that the v9 keys moved out of `editor` reach the check below and

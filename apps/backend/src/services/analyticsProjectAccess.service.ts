@@ -1,4 +1,7 @@
-import { isFromApplicationDomain } from '@intlayer/config/utils';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+} from '@intlayer/config/utils';
 import {
   findOrganizations,
   getOrganizationById,
@@ -105,16 +108,23 @@ export const findAnalyticsProjectsByURL = async (
   const { hostname } = new URL(url);
   if (!hostname) return [];
 
+  const pattern = getApplicationURLPattern(hostname);
   const candidates = await findProjects(
     {
-      'configuration.editor.applicationURL': getApplicationURLPattern(hostname),
+      $or: [
+        { 'configuration.editor.applicationURL': pattern },
+        { 'configuration.editor.additionalApplicationURLs': pattern },
+      ],
     },
     0,
     MAX_MATCHING_PROJECTS,
     { updatedAt: -1 }
   );
   const projects = candidates.filter((project) =>
-    isFromApplicationDomain(url, project.configuration?.editor?.applicationURL)
+    isFromApplicationDomain(
+      url,
+      getApplicationURLs(project.configuration?.editor)
+    )
   );
 
   if (projects.length === 0) return [];

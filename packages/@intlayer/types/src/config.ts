@@ -453,12 +453,43 @@ export type AuthConfig = {
   clientSecret?: string;
 
   /**
-   * URL of the application. Restricts the origins allowed to talk to the
-   * application (visual editor, Studio preview) for security reasons.
+   * Main URL of the application, required with `clientId`. Opened by the visual
+   * editor and the Studio preview. Its pages, and those of
+   * `additionalApplicationURLs`, may use the public key (analytics, Live
+   * Content, Intlayer Database).
    *
    * Default: `undefined`
    */
   applicationURL?: URLType;
+
+  /**
+   * Other URLs of the application, resolved from a list given to
+   * `applicationURL`. Never sent to the browser.
+   */
+  additionalApplicationURLs?: URLType[];
+};
+
+/** `auth` section, as written in `intlayer.config.ts`. */
+export type CustomAuthConfig = Partial<
+  Omit<AuthConfig, 'applicationURL' | 'additionalApplicationURLs'>
+> & {
+  /**
+   * URL of the application, required with `clientId`. Only the pages of its
+   * domain and subdomains may use the public key (analytics, Live Content,
+   * Intlayer Database).
+   *
+   * Pass a list when the same application is served on several domains. The
+   * first one is the main one, opened by the visual editor and Studio. Use one
+   * project per application: projects can share dictionaries.
+   *
+   * @example
+   * ```ts
+   * applicationURL: ['https://example.com', 'https://example.fr']
+   * ```
+   *
+   * Default: `undefined`
+   */
+  applicationURL?: URLType | URLType[];
 };
 
 /**
@@ -1299,7 +1330,7 @@ export type CustomIntlayerConfig = {
    * }
    * ```
    */
-  auth?: Partial<AuthConfig>;
+  auth?: CustomAuthConfig;
 
   /**
    * Visual editor configuration

@@ -8,7 +8,10 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { login } from '../auth/login';
 import { type CliSessionData, readCliSessionToken } from '../auth/sessionToken';
 import { checkConfigConsistency } from './checkConfigConsistency';
-import { toProjectConfiguration } from './toProjectConfiguration';
+import {
+  toProjectConfiguration,
+  withAdditionalApplicationURLs,
+} from './toProjectConfiguration';
 
 export const getAuthenticatedAPI = async (
   configuration?: IntlayerConfig
@@ -42,7 +45,7 @@ const checkProjectConfigConsistency = (
     }
 
     checkConfigConsistency(
-      remoteConfigToCheck,
+      withAdditionalApplicationURLs(remoteConfigToCheck),
       toProjectConfiguration(configuration)
     );
   } catch {

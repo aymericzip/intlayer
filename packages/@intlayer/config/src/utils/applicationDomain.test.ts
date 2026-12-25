@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { isFromApplicationDomain, isLocalURL } from './applicationDomain';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+  isLocalURL,
+  splitApplicationURL,
+} from './applicationDomain';
 
 const APPLICATION_URL = 'https://www.example.com/app';
 
@@ -45,5 +50,31 @@ describe('isLocalURL', () => {
     expect(isLocalURL('http://[::1]:3000')).toBe(true);
     expect(isLocalURL('https://localhost.evil.com')).toBe(false);
     expect(isLocalURL(undefined)).toBe(false);
+  });
+});
+
+describe('several application URLs', () => {
+  const URLS = ['https://example.com', 'https://example.fr'];
+
+  it('keeps the first URL as the main one, without empty or repeated values', () => {
+    expect(splitApplicationURL(['', ...URLS, 'https://example.fr'])).toEqual({
+      applicationURL: 'https://example.com',
+      additionalApplicationURLs: ['https://example.fr'],
+    });
+    expect(splitApplicationURL('https://example.com')).toEqual({
+      applicationURL: 'https://example.com',
+    });
+    expect(splitApplicationURL('')).toEqual({ applicationURL: undefined });
+  });
+
+  it('lists every URL, the main one first', () => {
+    expect(getApplicationURLs(splitApplicationURL(URLS))).toEqual(URLS);
+    expect(getApplicationURLs(undefined)).toEqual([]);
+  });
+
+  it('accepts the pages of each domain only', () => {
+    expect(isFromApplicationDomain('https://www.example.fr', URLS)).toBe(true);
+    expect(isFromApplicationDomain('https://example.de', URLS)).toBe(false);
+    expect(isFromApplicationDomain('https://example.fr', [])).toBe(false);
   });
 });

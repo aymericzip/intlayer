@@ -115,6 +115,9 @@
       "flag": [
         "./dist/types/flag.d.ts"
       ],
+      "siteFeatures": [
+        "./dist/types/siteFeatures.d.ts"
+      ],
       "experiment": [
         "./dist/types/experiment.d.ts"
       ],
@@ -262,6 +265,11 @@
       "types": "./dist/types/flag.d.ts",
       "require": "./dist/cjs/flag.cjs",
       "import": "./dist/esm/flag.mjs"
+    },
+    "./siteFeatures": {
+      "types": "./dist/types/siteFeatures.d.ts",
+      "require": "./dist/cjs/siteFeatures.cjs",
+      "import": "./dist/esm/siteFeatures.mjs"
     },
     "./experiment": {
       "types": "./dist/types/experiment.d.ts",

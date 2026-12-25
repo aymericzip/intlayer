@@ -38,6 +38,7 @@ const config: IntlayerConfig = {
   // Project access key: needed by the visual editor, Live Content, analytics
   // and the database. Every card that needs it explains what to do without it.
   auth: {
+    applicationURL: 'http://localhost:3000',
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },

@@ -1,5 +1,8 @@
 import type { AnalyticsSetupStatus } from '@intlayer/backend-contract/analytics';
-import { isFromApplicationDomain } from '@intlayer/config/utils';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+} from '@intlayer/config/utils';
 import { logger } from '@logger';
 import { ProjectModel } from '@schemas/project.schema';
 import { guardPageRequests } from '@utils/puppeteer/guardPageRequests';
@@ -30,19 +33,19 @@ export type ObservedApplication = {
  * Status of an analytics setup, from what its application did.
  *
  * @param application - Observed behaviour of the application.
- * @param applicationURL - `auth.applicationURL` of the project.
+ * @param applicationURLs - `auth.applicationURL` of the project.
  * @param clientIds - Access keys of the project.
  */
 export const getAnalyticsSetupStatus = (
   { isReachable, origin, clientId }: ObservedApplication,
-  applicationURL: string,
+  applicationURLs: readonly string[],
   clientIds: readonly string[]
 ): AnalyticsSetupStatus => {
   if (!isReachable) return 'unreachable';
   if (!clientId) return 'notDetected';
   if (!clientIds.includes(clientId)) return 'unknownAccessKey';
 
-  return isFromApplicationDomain(origin, applicationURL)
+  return isFromApplicationDomain(origin, applicationURLs)
     ? 'working'
     : 'otherDomain';
 };
@@ -124,40 +127,48 @@ const observeApplication = async (
   }
 };
 
-/** Running checks by project, so repeated clicks share one browser. */
+/** Running checks by project and site, so repeated clicks share one browser. */
 const runningChecks = new Map<string, Promise<AnalyticsSetupStatus>>();
-
-const runCheck = async (projectId: string): Promise<AnalyticsSetupStatus> => {
-  const project = await ProjectModel.findById(projectId)
-    .select('configuration.editor.applicationURL oAuth2Access.clientId')
-    .lean();
-  const applicationURL = project?.configuration?.editor?.applicationURL;
-
-  if (!applicationURL) return 'missingApplicationURL';
-
-  return getAnalyticsSetupStatus(
-    await observeApplication(applicationURL),
-    applicationURL,
-    (project?.oAuth2Access ?? []).map(({ clientId }) => clientId)
-  );
-};
 
 /**
  * Checks that the live application of a project sends analytics events, by
  * visiting it. Nothing has to be added to the application.
  *
  * @param projectId - Project to check.
+ * @param url - Page of the site to check, when the application has several. Only
+ * selects a declared URL, and is never visited itself.
  */
-export const checkAnalyticsSetup = (
-  projectId: string
+export const checkAnalyticsSetup = async (
+  projectId: string,
+  url?: string
 ): Promise<AnalyticsSetupStatus> => {
-  const runningCheck = runningChecks.get(projectId);
+  const project = await ProjectModel.findById(projectId)
+    .select(
+      'configuration.editor.applicationURL configuration.editor.additionalApplicationURLs oAuth2Access.clientId'
+    )
+    .lean();
+  const applicationURLs = getApplicationURLs(project?.configuration?.editor);
+  const visitedURL =
+    applicationURLs.find((applicationURL) =>
+      isFromApplicationDomain(url, applicationURL)
+    ) ?? applicationURLs[0];
+
+  if (!visitedURL) return 'missingApplicationURL';
+
+  const checkKey = `${projectId} ${visitedURL}`;
+  const runningCheck = runningChecks.get(checkKey);
   if (runningCheck) return runningCheck;
 
-  const check = runCheck(projectId).finally(() =>
-    runningChecks.delete(projectId)
-  );
-  runningChecks.set(projectId, check);
+  const check = observeApplication(visitedURL)
+    .then((application) =>
+      getAnalyticsSetupStatus(
+        application,
+        applicationURLs,
+        (project?.oAuth2Access ?? []).map(({ clientId }) => clientId)
+      )
+    )
+    .finally(() => runningChecks.delete(checkKey));
+  runningChecks.set(checkKey, check);
 
   return check;
 };

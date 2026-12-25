@@ -8,15 +8,18 @@ const organizations = [
 const createProject = (
   id: string,
   organizationId: string,
-  applicationURL: string
+  applicationURL: string,
+  additionalApplicationURLs?: string[]
 ) => ({
   id,
   organizationId,
-  configuration: { editor: { applicationURL } },
+  configuration: { editor: { applicationURL, additionalApplicationURLs } },
 });
 const projects = [
   createProject('current', 'mine', 'https://current.com'),
-  createProject('sibling', 'mine', 'https://www.example.com'),
+  createProject('sibling', 'mine', 'https://www.example.com', [
+    'https://example.fr',
+  ]),
   createProject('foreign', 'other', 'https://example.com'),
 ];
 const findProjects = vi.fn(async () => projects);
@@ -78,6 +81,10 @@ describe('findAnalyticsProjectsByURL', () => {
     expect(await findIds('https://fr.example.com/pricing')).toEqual([
       'sibling',
     ]);
+  });
+
+  it('finds a project from any of its domains', async () => {
+    expect(await findIds('https://example.fr')).toEqual(['sibling']);
   });
 
   it('finds nothing for another domain or an invalid URL', async () => {
