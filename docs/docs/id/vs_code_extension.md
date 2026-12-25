@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) adalah ekstensi resmi Visual Studio Code untuk **Intlayer**, yang dirancang untuk meningkatkan pengalaman pengembang saat bekerja dengan konten yang dilokalisasi dalam proyek Anda.
 
-![Ekstensi Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Tautan ekstensi](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Tautan ekstensi: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Ekstensi Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Fitur
 
+### Ekstrak Konten
+
+Ekstrak konten dari komponen React / Vue / Svelte / Angular Anda, sekaligus atau teks demi teks dengan petunjuk `Extract · Ignore` di akhir setiap baris.
+
 ![Ekstrak konten](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Ekstrak Konten** – Ekstrak konten dari komponen React / Vue / Svelte / Angular Anda, sekaligus atau teks demi teks dengan petunjuk `Extract · Ignore` di akhir setiap baris
+### Isi Kamus
+
+Terjemahkan bahasa yang belum ada di file konten dengan AI.
 
 ![Isi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Isi Kamus** – Terjemahkan bahasa yang belum ada di file konten dengan AI.
+### Navigasi Instan
+
+Arahkan kursor ke kunci untuk membaca terjemahannya, lalu klik untuk membuka file kontennya.
 
 ![Berpindah antara komponen dan file kontennya](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Navigasi Instan** – Arahkan kursor ke kunci untuk membaca terjemahannya, lalu klik untuk membuka file kontennya.
+### Ganti Nama Kunci
+
+Tekan `F2` pada kunci kamus untuk mengganti namanya di file kontennya dan di setiap komponen yang menggunakannya.
 
 ![Mengganti nama kunci kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Ganti Nama Kunci** – Tekan `F2` pada kunci kamus untuk mengganti namanya di file kontennya dan di setiap komponen yang menggunakannya.
+### Generator Deklarasi Konten
 
-![Daftar perintah](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Akses Mudah ke Perintah Intlayer** – Membangun, mendorong, menarik, mengisi, menguji kamus konten dengan mudah.
+Membuat file konten kamus dalam berbagai format (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Buat file konten](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Generator Deklarasi Konten** – Membuat file konten kamus dalam berbagai format (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Uji Kamus
+
+Uji kamus untuk terjemahan yang hilang.
 
 ![Uji kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Uji Kamus** – Uji kamus untuk terjemahan yang hilang.
+### Perbarui kamus Anda
+
+Perbarui kamus Anda dengan konten terbaru dari proyek Anda.
 
 ![Bangun ulang kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Perbarui kamus Anda** – Perbarui kamus Anda dengan konten terbaru dari proyek Anda.
+### Pemindaian Proyek
 
-![Tab Intlayer (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Tab Intlayer (Activity Bar)** – Lihat kamus mana yang terjemahannya belum lengkap, isi, dan cari konten Anda berdasarkan kunci atau teks dari tab samping khusus.
+Tampilkan komponen yang teksnya masih di-hardcode, serta kamus yang tidak pernah digunakan kode Anda.
 
 ![Komponen yang belum diekstrak dan konten yang tidak digunakan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Pemindaian Proyek** – Tampilkan komponen yang teksnya masih di-hardcode, serta kamus yang tidak pernah digunakan kode Anda.
 
 ## Library i18n yang kompatibel
 
@@ -136,6 +144,10 @@ Saat Anda membuka proyek yang menggunakan salah satu library ini tanpa Intlayer,
 
 ### Tab Intlayer (Activity Bar)
 
+Lihat kamus mana yang terjemahannya belum lengkap, isi, dan cari konten Anda berdasarkan kunci atau teks dari tab samping khusus.
+
+![Tab Intlayer (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Gunakan tab samping untuk menjelajahi dan mengelola kamus:
 
 - Buka ikon Intlayer di Activity Bar. Badge-nya menghitung kamus yang terjemahannya belum lengkap.
@@ -149,6 +161,10 @@ Gunakan tab samping untuk menjelajahi dan mengelola kamus:
 - Gunakan tongkat ajaib di sebuah baris untuk mengisi terjemahan yang belum ada. Klik kanan sebuah baris untuk melakukan pull atau push.
 
 ### Mengakses perintah
+
+Membangun, mendorong, menarik, mengisi, menguji kamus konten dengan mudah.
+
+![Daftar perintah](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Anda dapat mengakses perintah dari **Command Palette**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 Ekstensi ini mengikuti versi mayor Intlayer. Jika proyek Anda menggunakan versi mayor yang lebih lama (misalnya Intlayer v9 dengan ekstensi v10), format file konten, konfigurasi, dan language server-nya berbeda, sehingga ekstensi menampilkan peringatan dengan dua aksi:
 
-- **Run intlayer upgrade** – Menjalankan [perintah `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/upgrade.md) dari versi baru di terminal. Perintah ini meng-upgrade paket, lalu memigrasikan konfigurasi dan file konten.
-- **Migration guide** – Membuka catatan rilis setiap versi mayor yang harus dilewati.
+- **Run intlayer upgrade**: Menjalankan [perintah `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/upgrade.md) dari versi baru di terminal. Perintah ini meng-upgrade paket, lalu memigrasikan konfigurasi dan file konten.
+- **Migration guide**: Membuka catatan rilis setiap versi mayor yang harus dilewati.
 
 Perintah ini hanya memigrasikan file dari versi mayor sebelumnya. Dari versi yang lebih lama, seperti v6, ikuti panduan migrasi secara berurutan. Ekstensi juga mengarahkan ke panduan tersebut jika upgrade tidak selesai.
 

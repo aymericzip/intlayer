@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) is the official Visual Studio Code extension for **Intlayer**, designed to improve the developer experience when working with localised content in your projects.
 
-![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Extension link](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Extension link: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Features
 
+### Extract Content
+
+Extract content from your React / Vue / Svelte / Angular components, all at once or one text at a time with the `Extract · Ignore` hints at the end of each line.
+
 ![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Extract Content** – Extract content from your React / Vue / Svelte / Angular components, all at once or one text at a time with the `Extract · Ignore` hints at the end of each line
+### Fill Dictionaries
+
+Translate the missing locales of a content file with AI.
 
 ![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Fill Dictionaries** – Translate the missing locales of a content file with AI.
+### Instant Navigation
+
+Hover over a key to read its translations, and click it to jump to its content file.
 
 ![Navigate between a component and its content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Instant Navigation** – Hover over a key to read its translations, and click it to jump to its content file.
+### Rename Keys
+
+Press `F2` on a dictionary key to rename it in its content files and in every component using it.
 
 ![Rename a dictionary key](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Rename Keys** – Press `F2` on a dictionary key to rename it in its content files and in every component using it.
+### Content Declaration Generator
 
-![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Easy access to Intlayer Commands** – Build, push, pull, fill, test content dictionaries with ease.
+Create dictionary content files in various formats (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Create content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Content Declaration Generator** – Create dictionary content files in various formats (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Test Dictionaries
+
+Test dictionaries for missing translations.
 
 ![Test dictionaties](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Test Dictionaries** – Test dictionaries for missing translations.
+### Keep your dictionaries up to date
+
+Keep your dictionaries up to date with the latest content from your project.
 
 ![Rebuild dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Keep your dictionaries up to date** – Keep your dictionaries up to date with the latest content from your project.
+### Project Scan
 
-![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer Tab (Activity Bar)** – See which dictionaries are missing translations, fill them, and search your content by key or by text from a dedicated side tab.
+List the components whose texts are still hard-coded, and the dictionaries your code never uses.
 
 ![Components not extracted and unused content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Project Scan** – List the components whose texts are still hard-coded, and the dictionaries your code never uses.
 
 ## Compatible i18n libraries
 
@@ -136,6 +144,10 @@ When you open a project that uses one of these libraries without Intlayer, the e
 
 ### Intlayer Tab (Activity Bar)
 
+See which dictionaries are missing translations, fill them, and search your content by key or by text from a dedicated side tab.
+
+![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Use the side tab to browse and manage dictionaries:
 
 - Open the Intlayer icon in the Activity Bar. Its badge counts the dictionaries with missing translations.
@@ -149,6 +161,10 @@ Use the side tab to browse and manage dictionaries:
 - Use the wand of a row to fill its missing translations. Right-click a row to pull or push it.
 
 ### Accessing the commands
+
+Build, push, pull, fill, test content dictionaries with ease.
+
+![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 You can access the commands from the **Command Palette**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 The extension follows the major version of Intlayer. When your project uses an older major version (for example Intlayer v9 with the v10 extension), the content file format, the configuration and the language server differ, so the extension shows a warning with two actions:
 
-- **Run intlayer upgrade** – Runs the [`upgrade` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/upgrade.md) of the new version in a terminal. It upgrades the packages, then migrates the configuration and content files.
-- **Migration guide** – Opens the release notes of each major version to migrate through.
+- **Run intlayer upgrade**: Runs the [`upgrade` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/upgrade.md) of the new version in a terminal. It upgrades the packages, then migrates the configuration and content files.
+- **Migration guide**: Opens the release notes of each major version to migrate through.
 
 The command migrates files from the previous major version only. From an older version, such as v6, follow the migration guides in order. The extension also points to them when the upgrade does not complete.
 

@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)는 프로젝트에서 현지화된 콘텐츠 작업 시 개발자 경험을 향상시키기 위해 설계된 **Intlayer**의 공식 Visual Studio Code 확장입니다.
 
-![Intlayer VS 코드 확장](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [확장 링크](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-확장 링크: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS 코드 확장](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## 기능
 
+### 콘텐츠 추출
+
+React / Vue / Svelte / Angular 컴포넌트에서 콘텐츠를 추출합니다. 한 번에 모두 추출하거나, 각 줄 끝의 `Extract · Ignore` 힌트로 텍스트 하나씩 추출할 수 있습니다.
+
 ![콘텐츠 추출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **콘텐츠 추출** – React / Vue / Svelte / Angular 컴포넌트에서 콘텐츠를 추출합니다. 한 번에 모두 추출하거나, 각 줄 끝의 `Extract · Ignore` 힌트로 텍스트 하나씩 추출할 수 있습니다
+### 사전 채우기
+
+콘텐츠 파일에 누락된 언어를 AI로 번역합니다.
 
 ![사전 채우기](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **사전 채우기** – 콘텐츠 파일에 누락된 언어를 AI로 번역합니다.
+### 즉시 탐색
+
+키에 마우스를 올리면 번역을 확인할 수 있고, 클릭하면 콘텐츠 파일로 이동합니다.
 
 ![컴포넌트와 콘텐츠 파일 간 이동](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **즉시 탐색** – 키에 마우스를 올리면 번역을 확인할 수 있고, 클릭하면 콘텐츠 파일로 이동합니다.
+### 키 이름 변경
+
+사전 키에서 `F2`를 누르면 콘텐츠 파일과 해당 키를 사용하는 모든 컴포넌트에서 이름이 변경됩니다.
 
 ![사전 키 이름 변경](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **키 이름 변경** – 사전 키에서 `F2`를 누르면 콘텐츠 파일과 해당 키를 사용하는 모든 컴포넌트에서 이름이 변경됩니다.
+### 콘텐츠 선언 생성기
 
-![명령어 목록](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Intlayer 명령어에 쉽게 접근** – 콘텐츠 사전을 빌드, 푸시, 풀, 채우기, 테스트를 손쉽게 수행합니다.
+다양한 형식(TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML)으로 사전 콘텐츠 파일을 생성합니다.
 
 ![콘텐츠 파일 생성](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **콘텐츠 선언 생성기** – 다양한 형식(TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML)으로 사전 콘텐츠 파일을 생성합니다.
+### 사전 테스트
+
+누락된 번역이 있는지 사전을 테스트합니다.
 
 ![사전 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **사전 테스트** – 누락된 번역이 있는지 사전을 테스트합니다.
+### 사전을 최신 상태로 유지
+
+프로젝트의 최신 콘텐츠로 사전을 최신 상태로 유지합니다.
 
 ![사전 재구성](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **사전을 최신 상태로 유지** – 프로젝트의 최신 콘텐츠로 사전을 최신 상태로 유지합니다.
+### 프로젝트 스캔
 
-![Intlayer 탭 (활동 표시줄)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer 탭 (활동 표시줄)** – 전용 사이드 탭에서 번역이 누락된 사전을 확인하고 채우며, 키나 텍스트로 콘텐츠를 검색합니다.
+텍스트가 아직 하드코딩된 컴포넌트와 코드에서 전혀 사용하지 않는 사전을 나열합니다.
 
 ![추출되지 않은 컴포넌트와 사용되지 않는 콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **프로젝트 스캔** – 텍스트가 아직 하드코딩된 컴포넌트와 코드에서 전혀 사용하지 않는 사전을 나열합니다.
 
 ## 호환되는 i18n 라이브러리
 
@@ -136,6 +144,10 @@ author: aymericzip
 
 ### Intlayer 탭 (활동 표시줄)
 
+전용 사이드 탭에서 번역이 누락된 사전을 확인하고 채우며, 키나 텍스트로 콘텐츠를 검색합니다.
+
+![Intlayer 탭 (활동 표시줄)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 사이드 탭을 사용하여 사전을 탐색하고 관리하세요:
 
 - 활동 표시줄에서 Intlayer 아이콘을 엽니다. 배지는 번역이 누락된 사전의 수를 표시합니다.
@@ -149,6 +161,10 @@ author: aymericzip
 - 행의 마술봉을 사용하면 누락된 번역을 채울 수 있습니다. 행을 마우스 오른쪽 버튼으로 클릭하면 풀 또는 푸시할 수 있습니다.
 
 ### 명령어 접근
+
+콘텐츠 사전을 빌드, 푸시, 풀, 채우기, 테스트를 손쉽게 수행합니다.
+
+![명령어 목록](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 명령어는 **명령 팔레트**에서 접근할 수 있습니다.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 확장은 Intlayer의 메이저 버전을 따릅니다. 프로젝트가 더 오래된 메이저 버전을 사용하면(예: v10 확장과 Intlayer v9) 콘텐츠 파일 형식, 설정, 언어 서버가 다르기 때문에 확장이 두 가지 작업이 포함된 경고를 표시합니다:
 
-- **Run intlayer upgrade** – 터미널에서 새 버전의 [`upgrade` 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/upgrade.md)를 실행합니다. 패키지를 업그레이드한 다음 설정과 콘텐츠 파일을 마이그레이션합니다.
-- **Migration guide** – 거쳐야 하는 각 메이저 버전의 릴리스 노트를 엽니다.
+- **Run intlayer upgrade**: 터미널에서 새 버전의 [`upgrade` 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/upgrade.md)를 실행합니다. 패키지를 업그레이드한 다음 설정과 콘텐츠 파일을 마이그레이션합니다.
+- **Migration guide**: 거쳐야 하는 각 메이저 버전의 릴리스 노트를 엽니다.
 
 이 명령어는 바로 이전 메이저 버전의 파일만 마이그레이션합니다. v6처럼 더 오래된 버전에서는 마이그레이션 가이드를 순서대로 따르세요. 업그레이드가 완료되지 않은 경우에도 확장이 해당 가이드를 안내합니다.
 

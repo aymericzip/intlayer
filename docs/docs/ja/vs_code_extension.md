@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) は、プロジェクト内のローカライズされたコンテンツを扱う際の開発者体験を向上させるために設計された、**Intlayer** の公式 Visual Studio Code 拡張機能です。
 
-![Intlayer VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [拡張機能リンク](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-拡張機能リンク: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## 機能
 
+### コンテンツを抽出
+
+React / Vue / Svelte / Angular コンポーネントからコンテンツを抽出します。一括でも、各行末の `Extract · Ignore` ヒントからテキストごとでも抽出できます。
+
 ![コンテンツを抽出](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **コンテンツを抽出** – React / Vue / Svelte / Angular コンポーネントからコンテンツを抽出します。一括でも、各行末の `Extract · Ignore` ヒントからテキストごとでも抽出できます
+### 辞書の埋め込み
+
+コンテンツファイルに不足している言語を AI で翻訳します。
 
 ![辞書を埋める](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **辞書の埋め込み** – コンテンツファイルに不足している言語を AI で翻訳します。
+### インスタントナビゲーション
+
+キーにカーソルを合わせると翻訳を確認でき、クリックするとコンテンツファイルに移動します。
 
 ![コンポーネントとコンテンツファイル間の移動](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **インスタントナビゲーション** – キーにカーソルを合わせると翻訳を確認でき、クリックするとコンテンツファイルに移動します。
+### キーの名前変更
+
+辞書キーの上で `F2` を押すと、コンテンツファイルと、そのキーを使用しているすべてのコンポーネントで名前が変更されます。
 
 ![辞書キーの名前変更](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **キーの名前変更** – 辞書キーの上で `F2` を押すと、コンテンツファイルと、そのキーを使用しているすべてのコンポーネントで名前が変更されます。
+### コンテンツ宣言ジェネレーター
 
-![コマンド一覧](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Intlayerコマンドへの簡単アクセス** – コンテンツ辞書のビルド、プッシュ、プル、埋め込み、テストを簡単に行えます。
+さまざまな形式（TypeScript、ESM、CommonJS、JSON、JSONC、JSON5、Markdown、YAML）で辞書コンテンツファイルを作成します。
 
 ![コンテンツファイル作成](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **コンテンツ宣言ジェネレーター** – さまざまな形式（TypeScript、ESM、CommonJS、JSON、JSONC、JSON5、Markdown、YAML）で辞書コンテンツファイルを作成します。
+### 辞書のテスト
+
+翻訳漏れがないか辞書をテストします。
 
 ![辞書のテスト](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **辞書のテスト** – 翻訳漏れがないか辞書をテストします。
+### 辞書を最新の状態に保つ
+
+プロジェクトの最新コンテンツで辞書を常に最新の状態に保ちます。
 
 ![辞書の再構築](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **辞書を最新の状態に保つ** – プロジェクトの最新コンテンツで辞書を常に最新の状態に保ちます。
+### プロジェクトのスキャン
 
-![Intlayer タブ（アクティビティバー）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer タブ（アクティビティバー）** – 翻訳が不足している辞書の確認と補完、キーやテキストによるコンテンツの検索を、専用のサイドタブで行えます。
+テキストがまだハードコードされているコンポーネントと、コードで一度も使われていない辞書を一覧表示します。
 
 ![未抽出のコンポーネントと未使用のコンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **プロジェクトのスキャン** – テキストがまだハードコードされているコンポーネントと、コードで一度も使われていない辞書を一覧表示します。
 
 ## 互換性のある i18n ライブラリ
 
@@ -136,6 +144,10 @@ author: aymericzip
 
 ### Intlayer タブ（アクティビティバー）
 
+翻訳が不足している辞書の確認と補完、キーやテキストによるコンテンツの検索を、専用のサイドタブで行えます。
+
+![Intlayer タブ（アクティビティバー）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 サイドタブを使って辞書を閲覧・管理します：
 
 - アクティビティバーの Intlayer アイコンを開きます。バッジには、翻訳が不足している辞書の数が表示されます。
@@ -149,6 +161,10 @@ author: aymericzip
 - 行の杖アイコンをクリックすると、不足している翻訳が補完されます。行を右クリックすると、プルまたはプッシュできます。
 
 ### コマンドへのアクセス
+
+コンテンツ辞書のビルド、プッシュ、プル、埋め込み、テストを簡単に行えます。
+
+![コマンド一覧](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 コマンドは **コマンドパレット** からアクセスできます。
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 拡張機能は Intlayer のメジャーバージョンに対応しています。プロジェクトが古いメジャーバージョンを使用している場合（例: v10 の拡張機能と Intlayer v9）、コンテンツファイルの形式、設定、言語サーバーが異なるため、拡張機能は 2 つのアクションを含む警告を表示します。
 
-- **Run intlayer upgrade** – 新しいバージョンの [`upgrade` コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/upgrade.md)をターミナルで実行します。パッケージをアップグレードした後、設定とコンテンツファイルを移行します。
-- **Migration guide** – 移行の際に経由する各メジャーバージョンのリリースノートを開きます。
+- **Run intlayer upgrade**：新しいバージョンの [`upgrade` コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/upgrade.md)をターミナルで実行します。パッケージをアップグレードした後、設定とコンテンツファイルを移行します。
+- **Migration guide**：移行の際に経由する各メジャーバージョンのリリースノートを開きます。
 
 このコマンドが移行するのは、1 つ前のメジャーバージョンのファイルのみです。v6 などのより古いバージョンからは、移行ガイドに順番に従ってください。アップグレードが完了しなかった場合も、拡張機能がガイドを案内します。
 

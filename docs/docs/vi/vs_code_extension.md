@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) là tiện ích mở rộng chính thức của Visual Studio Code dành cho **Intlayer**, được thiết kế để cải thiện trải nghiệm của nhà phát triển khi làm việc với nội dung được bản địa hóa trong các dự án của bạn.
 
-![Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Liên kết tiện ích mở rộng](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Liên kết tiện ích mở rộng: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Tính năng
 
+### Trích xuất Nội dung
+
+Trích xuất nội dung từ các component React / Vue / Svelte / Angular của bạn, toàn bộ một lần hoặc từng văn bản với gợi ý `Extract · Ignore` ở cuối mỗi dòng.
+
 ![Trích xuất nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Trích xuất Nội dung** – Trích xuất nội dung từ các component React / Vue / Svelte / Angular của bạn, toàn bộ một lần hoặc từng văn bản với gợi ý `Extract · Ignore` ở cuối mỗi dòng
+### Điền từ điển
+
+Dịch bằng AI các ngôn ngữ còn thiếu của một tệp nội dung.
 
 ![Điền từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Điền từ điển** – Dịch bằng AI các ngôn ngữ còn thiếu của một tệp nội dung.
+### Điều hướng tức thì
+
+Di chuột lên một khóa để đọc các bản dịch của nó, và nhấp vào khóa để mở tệp nội dung.
 
 ![Di chuyển giữa một component và tệp nội dung của nó](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Điều hướng tức thì** – Di chuột lên một khóa để đọc các bản dịch của nó, và nhấp vào khóa để mở tệp nội dung.
+### Đổi tên khóa
+
+Nhấn `F2` trên một khóa từ điển để đổi tên khóa đó trong các tệp nội dung và trong mọi component sử dụng nó.
 
 ![Đổi tên khóa từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Đổi tên khóa** – Nhấn `F2` trên một khóa từ điển để đổi tên khóa đó trong các tệp nội dung và trong mọi component sử dụng nó.
+### Trình tạo khai báo nội dung
 
-![Liệt kê các lệnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Truy cập dễ dàng các lệnh Intlayer** – Xây dựng, đẩy, kéo, điền, kiểm tra từ điển nội dung một cách dễ dàng.
+Tạo các tệp nội dung từ điển ở nhiều định dạng khác nhau (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Tạo tệp nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Trình tạo khai báo nội dung** – Tạo các tệp nội dung từ điển ở nhiều định dạng khác nhau (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Kiểm tra từ điển
+
+Kiểm tra từ điển để phát hiện các bản dịch còn thiếu.
 
 ![Kiểm tra từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Kiểm tra từ điển** – Kiểm tra từ điển để phát hiện các bản dịch còn thiếu.
+### Giữ cho từ điển của bạn luôn cập nhật
+
+Giữ cho từ điển của bạn luôn cập nhật với nội dung mới nhất từ dự án của bạn.
 
 ![Xây dựng lại từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Giữ cho từ điển của bạn luôn cập nhật** – Giữ cho từ điển của bạn luôn cập nhật với nội dung mới nhất từ dự án của bạn.
+### Quét dự án
 
-![Tab Intlayer (Thanh hoạt động)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Tab Intlayer (Thanh hoạt động)** – Xem từ điển nào còn thiếu bản dịch, điền các bản dịch đó và tìm kiếm nội dung theo khóa hoặc theo văn bản từ một tab bên chuyên dụng.
+Liệt kê các component có văn bản vẫn còn bị hardcode, và các từ điển mà code của bạn không bao giờ sử dụng.
 
 ![Component chưa trích xuất và nội dung không sử dụng](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Quét dự án** – Liệt kê các component có văn bản vẫn còn bị hardcode, và các từ điển mà code của bạn không bao giờ sử dụng.
 
 ## Các thư viện i18n tương thích
 
@@ -136,6 +144,10 @@ Khi bạn mở một dự án dùng một trong các thư viện này mà chưa 
 
 ### Tab Intlayer (Thanh hoạt động)
 
+Xem từ điển nào còn thiếu bản dịch, điền các bản dịch đó và tìm kiếm nội dung theo khóa hoặc theo văn bản từ một tab bên chuyên dụng.
+
+![Tab Intlayer (Thanh hoạt động)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Sử dụng tab bên để duyệt và quản lý từ điển:
 
 - Mở biểu tượng Intlayer trên Thanh hoạt động. Huy hiệu của biểu tượng cho biết số từ điển còn thiếu bản dịch.
@@ -149,6 +161,10 @@ Sử dụng tab bên để duyệt và quản lý từ điển:
 - Dùng đũa thần trên một hàng để điền các bản dịch còn thiếu. Nhấp chuột phải vào một hàng để pull hoặc push.
 
 ### Truy cập các lệnh
+
+Xây dựng, đẩy, kéo, điền, kiểm tra từ điển nội dung một cách dễ dàng.
+
+![Liệt kê các lệnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Bạn có thể truy cập các lệnh từ **Command Palette**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 Tiện ích mở rộng đi theo phiên bản chính của Intlayer. Khi dự án của bạn dùng một phiên bản chính cũ hơn (ví dụ Intlayer v9 với tiện ích mở rộng v10), định dạng tệp nội dung, cấu hình và language server sẽ khác, vì vậy tiện ích mở rộng hiển thị cảnh báo kèm hai hành động:
 
-- **Run intlayer upgrade** – Chạy [lệnh `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/upgrade.md) của phiên bản mới trong terminal. Lệnh này nâng cấp các package, sau đó di chuyển cấu hình và các tệp nội dung.
-- **Migration guide** – Mở ghi chú phát hành của từng phiên bản chính cần đi qua.
+- **Run intlayer upgrade**: Chạy [lệnh `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/upgrade.md) của phiên bản mới trong terminal. Lệnh này nâng cấp các package, sau đó di chuyển cấu hình và các tệp nội dung.
+- **Migration guide**: Mở ghi chú phát hành của từng phiên bản chính cần đi qua.
 
 Lệnh này chỉ di chuyển các tệp từ phiên bản chính liền trước. Từ một phiên bản cũ hơn, chẳng hạn v6, hãy làm theo các hướng dẫn di chuyển theo thứ tự. Tiện ích mở rộng cũng dẫn đến các hướng dẫn này khi việc nâng cấp không hoàn tất.
 

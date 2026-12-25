@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) ist die offizielle Visual Studio Code Erweiterung für **Intlayer**, die entwickelt wurde, um die Entwicklererfahrung beim Arbeiten mit lokalisierten Inhalten in Ihren Projekten zu verbessern.
 
-![Intlayer VS Code Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Erweiterungslink](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Erweiterungslink: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS Code Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Funktionen
 
+### Inhalt extrahieren
+
+Extrahieren Sie Inhalte aus Ihren React / Vue / Svelte / Angular Komponenten, alle auf einmal oder Text für Text über die Hinweise `Extract · Ignore` am Zeilenende.
+
 ![Inhalt extrahieren](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Inhalt extrahieren** – Extrahieren Sie Inhalte aus Ihren React / Vue / Svelte / Angular Komponenten, alle auf einmal oder Text für Text über die Hinweise `Extract · Ignore` am Zeilenende
+### Wörterbücher füllen
+
+Übersetzen Sie die fehlenden Sprachen einer Inhaltsdatei mit KI.
 
 ![Wörterbücher füllen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Wörterbücher füllen** – Übersetzen Sie die fehlenden Sprachen einer Inhaltsdatei mit KI.
+### Sofortige Navigation
+
+Fahren Sie mit der Maus über einen Schlüssel, um seine Übersetzungen zu lesen, und klicken Sie darauf, um seine Inhaltsdatei zu öffnen.
 
 ![Zwischen einer Komponente und ihrer Inhaltsdatei navigieren](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Sofortige Navigation** – Fahren Sie mit der Maus über einen Schlüssel, um seine Übersetzungen zu lesen, und klicken Sie darauf, um seine Inhaltsdatei zu öffnen.
+### Schlüssel umbenennen
+
+Drücken Sie `F2` auf einem Wörterbuchschlüssel, um ihn in seinen Inhaltsdateien und in allen Komponenten, die ihn verwenden, umzubenennen.
 
 ![Einen Wörterbuchschlüssel umbenennen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Schlüssel umbenennen** – Drücken Sie `F2` auf einem Wörterbuchschlüssel, um ihn in seinen Inhaltsdateien und in allen Komponenten, die ihn verwenden, umzubenennen.
+### Generator für Inhaltsdeklarationen
 
-![Befehle auflisten](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Einfacher Zugriff auf Intlayer-Befehle** – Erstellen, pushen, pullen, füllen und testen Sie Inhaltswörterbücher mühelos.
+Erstellen Sie Wörterbuch-Inhaltsdateien in verschiedenen Formaten (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Inhaltsdatei erstellen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Generator für Inhaltsdeklarationen** – Erstellen Sie Wörterbuch-Inhaltsdateien in verschiedenen Formaten (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Wörterbücher testen
+
+Testen Sie Wörterbücher auf fehlende Übersetzungen.
 
 ![Wörterbücher testen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Wörterbücher testen** – Testen Sie Wörterbücher auf fehlende Übersetzungen.
+### Halten Sie Ihre Wörterbücher aktuell
+
+Halten Sie Ihre Wörterbücher mit den neuesten Inhalten aus Ihrem Projekt auf dem neuesten Stand.
 
 ![Wörterbuch neu aufbauen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Halten Sie Ihre Wörterbücher aktuell** – Halten Sie Ihre Wörterbücher mit den neuesten Inhalten aus Ihrem Projekt auf dem neuesten Stand.
+### Projektanalyse
 
-![Intlayer-Tab (Aktivitätsleiste)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer-Tab (Aktivitätsleiste)** – Sehen Sie, in welchen Wörterbüchern Übersetzungen fehlen, füllen Sie diese und durchsuchen Sie Ihre Inhalte nach Schlüssel oder Text in einem eigenen Seiten-Tab.
+Listen Sie die Komponenten mit noch hartcodierten Texten und die Wörterbücher auf, die Ihr Code nie verwendet.
 
 ![Nicht extrahierte Komponenten und ungenutzte Inhalte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Projektanalyse** – Listen Sie die Komponenten mit noch hartcodierten Texten und die Wörterbücher auf, die Ihr Code nie verwendet.
 
 ## Kompatible i18n-Bibliotheken
 
@@ -136,6 +144,10 @@ Wenn Sie ein Projekt öffnen, das eine dieser Bibliotheken ohne Intlayer verwend
 
 ### Intlayer-Tab (Aktivitätsleiste)
 
+Sehen Sie, in welchen Wörterbüchern Übersetzungen fehlen, füllen Sie diese und durchsuchen Sie Ihre Inhalte nach Schlüssel oder Text in einem eigenen Seiten-Tab.
+
+![Intlayer-Tab (Aktivitätsleiste)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Verwenden Sie den Seiten-Tab, um Wörterbücher zu durchsuchen und zu verwalten:
 
 - Öffnen Sie das Intlayer-Symbol in der Aktivitätsleiste. Sein Badge zählt die Wörterbücher mit fehlenden Übersetzungen.
@@ -149,6 +161,10 @@ Verwenden Sie den Seiten-Tab, um Wörterbücher zu durchsuchen und zu verwalten:
 - Mit dem Zauberstab einer Zeile füllen Sie ihre fehlenden Übersetzungen. Per Rechtsklick auf eine Zeile können Sie sie pullen oder pushen.
 
 ### Zugriff auf die Befehle
+
+Erstellen, pushen, pullen, füllen und testen Sie Inhaltswörterbücher mühelos.
+
+![Befehle auflisten](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Sie können auf die Befehle über die **Befehlspalette** zugreifen.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 Die Erweiterung folgt der Hauptversion von Intlayer. Verwendet Ihr Projekt eine ältere Hauptversion (zum Beispiel Intlayer v9 mit der v10-Erweiterung), unterscheiden sich das Format der Inhaltsdateien, die Konfiguration und der Language Server. Die Erweiterung zeigt dann eine Warnung mit zwei Aktionen:
 
-- **Run intlayer upgrade** – Führt den [Befehl `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/upgrade.md) der neuen Version in einem Terminal aus. Er aktualisiert die Pakete und migriert dann die Konfiguration und die Inhaltsdateien.
-- **Migration guide** – Öffnet die Release Notes jeder Hauptversion, die durchlaufen werden muss.
+- **Run intlayer upgrade**: Führt den [Befehl `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/upgrade.md) der neuen Version in einem Terminal aus. Er aktualisiert die Pakete und migriert dann die Konfiguration und die Inhaltsdateien.
+- **Migration guide**: Öffnet die Release Notes jeder Hauptversion, die durchlaufen werden muss.
 
 Der Befehl migriert nur Dateien der vorherigen Hauptversion. Folgen Sie bei einer älteren Version wie v6 den Migrationsanleitungen der Reihe nach. Die Erweiterung verweist auch darauf, wenn das Upgrade nicht abgeschlossen wird.
 

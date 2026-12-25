@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) est l'extension officielle Visual Studio Code pour **Intlayer**, conçue pour améliorer l'expérience développeur lors du travail avec du contenu localisé dans vos projets.
 
-![Extension Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Lien de l'extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Lien de l'extension : [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Extension Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Fonctionnalités
 
+### Extraire le contenu
+
+Extrayez le contenu de vos composants React / Vue / Svelte / Angular, en une fois ou texte par texte grâce aux indications `Extract · Ignore` en fin de ligne.
+
 ![Extraire le contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Extraire le contenu** – Extrayez le contenu de vos composants React / Vue / Svelte / Angular, en une fois ou texte par texte grâce aux indications `Extract · Ignore` en fin de ligne
+### Remplir les dictionnaires
+
+Traduisez avec l'IA les langues manquantes d'un fichier de contenu.
 
 ![Remplir les dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Remplir les dictionnaires** – Traduisez avec l'IA les langues manquantes d'un fichier de contenu.
+### Navigation instantanée
+
+Survolez une clé pour lire ses traductions, et cliquez dessus pour ouvrir son fichier de contenu.
 
 ![Naviguer entre un composant et son fichier de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Navigation instantanée** – Survolez une clé pour lire ses traductions, et cliquez dessus pour ouvrir son fichier de contenu.
+### Renommer les clés
+
+Appuyez sur `F2` sur une clé de dictionnaire pour la renommer dans ses fichiers de contenu et dans tous les composants qui l'utilisent.
 
 ![Renommer une clé de dictionnaire](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Renommer les clés** – Appuyez sur `F2` sur une clé de dictionnaire pour la renommer dans ses fichiers de contenu et dans tous les composants qui l'utilisent.
+### Générateur de déclaration de contenu
 
-![Liste des commandes](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Accès facile aux commandes Intlayer** – Construisez, poussez, tirez, remplissez, testez les dictionnaires de contenu en toute simplicité.
+Créez des fichiers de contenu de dictionnaire dans divers formats (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Créer un fichier de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Générateur de déclaration de contenu** – Créez des fichiers de contenu de dictionnaire dans divers formats (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Tester les dictionnaires
+
+Testez les dictionnaires pour détecter les traductions manquantes.
 
 ![Tester les dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Tester les dictionnaires** – Testez les dictionnaires pour détecter les traductions manquantes.
+### Gardez vos dictionnaires à jour
+
+Maintenez vos dictionnaires à jour avec le contenu le plus récent de votre projet.
 
 ![Reconstruire le dictionnaire](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Gardez vos dictionnaires à jour** – Maintenez vos dictionnaires à jour avec le contenu le plus récent de votre projet.
+### Analyse du projet
 
-![Onglet Intlayer (Barre d'activité)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Onglet Intlayer (Barre d'activité)** – Voyez quels dictionnaires ont des traductions manquantes, remplissez-les et recherchez votre contenu par clé ou par texte depuis un onglet latéral dédié.
+Listez les composants dont les textes sont encore codés en dur, et les dictionnaires que votre code n'utilise jamais.
 
 ![Composants non extraits et contenu inutilisé](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Analyse du projet** – Listez les composants dont les textes sont encore codés en dur, et les dictionnaires que votre code n'utilise jamais.
 
 ## Bibliothèques i18n compatibles
 
@@ -136,6 +144,10 @@ Lorsque vous ouvrez un projet qui utilise l'une de ces bibliothèques sans Intla
 
 ### Onglet Intlayer (Barre d'activité)
 
+Voyez quels dictionnaires ont des traductions manquantes, remplissez-les et recherchez votre contenu par clé ou par texte depuis un onglet latéral dédié.
+
+![Onglet Intlayer (Barre d'activité)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Utilisez l'onglet latéral pour parcourir et gérer les dictionnaires :
 
 - Ouvrez l'icône Intlayer dans la Barre d'activité. Son badge compte les dictionnaires dont des traductions manquent.
@@ -149,6 +161,10 @@ Utilisez l'onglet latéral pour parcourir et gérer les dictionnaires :
 - Utilisez la baguette d'une ligne pour remplir ses traductions manquantes. Faites un clic droit sur une ligne pour la tirer (pull) ou la pousser (push).
 
 ### Accéder aux commandes
+
+Construisez, poussez, tirez, remplissez, testez les dictionnaires de contenu en toute simplicité.
+
+![Liste des commandes](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Vous pouvez accéder aux commandes depuis la **Palette de commandes**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 L'extension suit la version majeure d'Intlayer. Si votre projet utilise une version majeure plus ancienne (par exemple Intlayer v9 avec l'extension v10), le format des fichiers de contenu, la configuration et le serveur de langage diffèrent. L'extension affiche alors un avertissement avec deux actions :
 
-- **Run intlayer upgrade** – Exécute dans un terminal la [commande `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/upgrade.md) de la nouvelle version. Elle met à jour les packages, puis migre la configuration et les fichiers de contenu.
-- **Migration guide** – Ouvre les notes de version de chaque version majeure à traverser.
+- **Run intlayer upgrade** : Exécute dans un terminal la [commande `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/upgrade.md) de la nouvelle version. Elle met à jour les packages, puis migre la configuration et les fichiers de contenu.
+- **Migration guide** : Ouvre les notes de version de chaque version majeure à traverser.
 
 La commande migre uniquement les fichiers de la version majeure précédente. Depuis une version plus ancienne, comme la v6, suivez les guides de migration dans l'ordre. L'extension les propose aussi lorsque la mise à jour n'aboutit pas.
 

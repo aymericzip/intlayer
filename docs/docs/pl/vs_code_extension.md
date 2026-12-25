@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) to oficjalne rozszerzenie Visual Studio Code dla **Intlayer**, zaprojektowane w celu poprawy doświadczenia programisty podczas pracy z zlokalizowanymi treściami w Twoich projektach.
 
-![Rozszerzenie Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Link do rozszerzenia](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Link do rozszerzenia: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Rozszerzenie Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Funkcje
 
+### Wyodrębnij Zawartość
+
+Wyodrębniaj zawartość ze swoich komponentów React / Vue / Svelte / Angular, wszystko naraz lub tekst po tekście dzięki podpowiedziom `Extract · Ignore` na końcu linii.
+
 ![Wyodrębnij zawartość](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Wyodrębnij Zawartość** – Wyodrębniaj zawartość ze swoich komponentów React / Vue / Svelte / Angular, wszystko naraz lub tekst po tekście dzięki podpowiedziom `Extract · Ignore` na końcu linii
+### Wypełnianie Słowników
+
+Przetłumacz za pomocą AI brakujące języki pliku z treścią.
 
 ![Wypełnianie słowników](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Wypełnianie Słowników** – Przetłumacz za pomocą AI brakujące języki pliku z treścią.
+### Natychmiastowa Nawigacja
+
+Najedź kursorem na klucz, aby przeczytać jego tłumaczenia, i kliknij go, aby otworzyć plik z treścią.
 
 ![Przechodzenie między komponentem a jego plikiem z treścią](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Natychmiastowa Nawigacja** – Najedź kursorem na klucz, aby przeczytać jego tłumaczenia, i kliknij go, aby otworzyć plik z treścią.
+### Zmiana nazw kluczy
+
+Naciśnij `F2` na kluczu słownika, aby zmienić jego nazwę w plikach z treścią i we wszystkich komponentach, które go używają.
 
 ![Zmiana nazwy klucza słownika](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Zmiana nazw kluczy** – Naciśnij `F2` na kluczu słownika, aby zmienić jego nazwę w plikach z treścią i we wszystkich komponentach, które go używają.
+### Generator deklaracji treści
 
-![Lista poleceń](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Łatwy dostęp do poleceń Intlayer** – Buduj, pushuj, pulluj, wypełniaj, testuj słowniki treści z łatwością.
+Twórz pliki słowników treści w różnych formatach (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Tworzenie pliku z treścią](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Generator deklaracji treści** – Twórz pliki słowników treści w różnych formatach (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Testowanie słowników
+
+Testuj słowniki pod kątem brakujących tłumaczeń.
 
 ![Testowanie słowników](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Testowanie słowników** – Testuj słowniki pod kątem brakujących tłumaczeń.
+### Aktualizuj swoje słowniki
+
+Utrzymuj swoje słowniki na bieżąco z najnowszą zawartością z Twojego projektu.
 
 ![Odbudowa słownika](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Aktualizuj swoje słowniki** – Utrzymuj swoje słowniki na bieżąco z najnowszą zawartością z Twojego projektu.
+### Analiza projektu
 
-![Zakładka Intlayer (pasek aktywności)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Zakładka Intlayer (pasek aktywności)** – Zobacz, w których słownikach brakuje tłumaczeń, uzupełnij je i wyszukuj treści po kluczu lub tekście w dedykowanej bocznej zakładce.
+Lista komponentów, których teksty są nadal zahardkodowane, oraz słowników, których Twój kod nigdy nie używa.
 
 ![Niewyodrębnione komponenty i nieużywana treść](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Analiza projektu** – Lista komponentów, których teksty są nadal zahardkodowane, oraz słowników, których Twój kod nigdy nie używa.
 
 ## Zgodne biblioteki i18n
 
@@ -136,6 +144,10 @@ Gdy otworzysz projekt, który używa jednej z tych bibliotek bez Intlayer, rozsz
 
 ### Zakładka Intlayer (pasek aktywności)
 
+Zobacz, w których słownikach brakuje tłumaczeń, uzupełnij je i wyszukuj treści po kluczu lub tekście w dedykowanej bocznej zakładce.
+
+![Zakładka Intlayer (pasek aktywności)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Użyj bocznej zakładki do przeglądania i zarządzania słownikami:
 
 - Otwórz ikonę Intlayer na pasku aktywności. Jej plakietka pokazuje liczbę słowników z brakującymi tłumaczeniami.
@@ -149,6 +161,10 @@ Użyj bocznej zakładki do przeglądania i zarządzania słownikami:
 - Użyj różdżki w wierszu, aby uzupełnić brakujące tłumaczenia. Kliknij wiersz prawym przyciskiem myszy, aby wykonać pull lub push.
 
 ### Dostęp do poleceń
+
+Buduj, pushuj, pulluj, wypełniaj, testuj słowniki treści z łatwością.
+
+![Lista poleceń](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Do poleceń możesz uzyskać dostęp z **Command Palette**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 Rozszerzenie podąża za główną wersją Intlayer. Gdy Twój projekt używa starszej głównej wersji (na przykład Intlayer v9 z rozszerzeniem v10), format plików z treścią, konfiguracja i serwer języka są inne, dlatego rozszerzenie wyświetla ostrzeżenie z dwiema akcjami:
 
-- **Run intlayer upgrade** – Uruchamia w terminalu [polecenie `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/upgrade.md) nowej wersji. Aktualizuje ono pakiety, a następnie migruje konfigurację i pliki z treścią.
-- **Migration guide** – Otwiera informacje o wydaniu każdej głównej wersji, przez którą trzeba przejść.
+- **Run intlayer upgrade**: Uruchamia w terminalu [polecenie `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/upgrade.md) nowej wersji. Aktualizuje ono pakiety, a następnie migruje konfigurację i pliki z treścią.
+- **Migration guide**: Otwiera informacje o wydaniu każdej głównej wersji, przez którą trzeba przejść.
 
 Polecenie migruje tylko pliki z poprzedniej głównej wersji. Ze starszej wersji, takiej jak v6, przejdź przez przewodniki migracji po kolei. Rozszerzenie wskazuje je również wtedy, gdy aktualizacja się nie powiedzie.
 

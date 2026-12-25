@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) **Intlayer** के लिए आधिकारिक विजुअल स्टूडियो कोड एक्सटेंशन है, जिसे आपके प्रोजेक्ट्स में स्थानीयकृत सामग्री के साथ काम करते समय डेवलपर अनुभव को बेहतर बनाने के लिए डिज़ाइन किया गया है।
 
-![Intlayer VS कोड एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [एक्सटेंशन लिंक](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-एक्सटेंशन लिंक: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS कोड एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## विशेषताएँ
 
+### सामग्री निकालें
+
+अपने React / Vue / Svelte / Angular कंपोनेंट्स से कंटेंट निकालें, एक साथ या हर लाइन के अंत में दिखने वाले `Extract · Ignore` संकेतों से एक-एक टेक्स्ट करके।
+
 ![सामग्री निकालें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **सामग्री निकालें** – अपने React / Vue / Svelte / Angular कंपोनेंट्स से कंटेंट निकालें, एक साथ या हर लाइन के अंत में दिखने वाले `Extract · Ignore` संकेतों से एक-एक टेक्स्ट करके
+### शब्दकोश भरें
+
+सामग्री फ़ाइल की लापता भाषाओं का AI से अनुवाद करें।
 
 ![शब्दकोश भरें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **शब्दकोश भरें** – सामग्री फ़ाइल की लापता भाषाओं का AI से अनुवाद करें।
+### तत्काल नेविगेशन
+
+किसी कुंजी के अनुवाद पढ़ने के लिए उस पर होवर करें, और उसकी सामग्री फ़ाइल पर जाने के लिए क्लिक करें।
 
 ![कंपोनेंट और उसकी सामग्री फ़ाइल के बीच नेविगेट करना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **तत्काल नेविगेशन** – किसी कुंजी के अनुवाद पढ़ने के लिए उस पर होवर करें, और उसकी सामग्री फ़ाइल पर जाने के लिए क्लिक करें।
+### कुंजियों का नाम बदलें
+
+किसी शब्दकोश कुंजी पर `F2` दबाएं, और उसका नाम उसकी सामग्री फ़ाइलों और उसे उपयोग करने वाले सभी कंपोनेंट्स में बदल जाएगा।
 
 ![शब्दकोश कुंजी का नाम बदलना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **कुंजियों का नाम बदलें** – किसी शब्दकोश कुंजी पर `F2` दबाएं, और उसका नाम उसकी सामग्री फ़ाइलों और उसे उपयोग करने वाले सभी कंपोनेंट्स में बदल जाएगा।
+### सामग्री घोषणा जनरेटर
 
-![कमांड सूची](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Intlayer कमांड्स तक आसान पहुँच** – सामग्री शब्दकोशों को आसानी से बनाएं, पुश करें, पुल करें, भरें, और परीक्षण करें।
+विभिन्न स्वरूपों (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML) में शब्दकोश सामग्री फ़ाइलें बनाएं।
 
 ![सामग्री फ़ाइल बनाएँ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **सामग्री घोषणा जनरेटर** – विभिन्न स्वरूपों (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML) में शब्दकोश सामग्री फ़ाइलें बनाएं।
+### शब्दकोश परीक्षण
+
+लापता अनुवादों के लिए शब्दकोशों का परीक्षण करें।
 
 ![शब्दकोशों का परीक्षण करें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **शब्दकोश परीक्षण** – लापता अनुवादों के लिए शब्दकोशों का परीक्षण करें।
+### अपने शब्दकोशों को अद्यतित रखें
+
+अपने प्रोजेक्ट की नवीनतम सामग्री के साथ अपने शब्दकोशों को अद्यतित रखें।
 
 ![शब्दकोश पुनर्निर्माण करें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **अपने शब्दकोशों को अद्यतित रखें** – अपने प्रोजेक्ट की नवीनतम सामग्री के साथ अपने शब्दकोशों को अद्यतित रखें।
+### प्रोजेक्ट स्कैन
 
-![Intlayer टैब (गतिविधि बार)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer टैब (गतिविधि बार)** – समर्पित साइड टैब में देखें कि किन शब्दकोशों में अनुवाद लापता हैं, उन्हें भरें, और कुंजी या टेक्स्ट से अपनी सामग्री खोजें।
+उन कंपोनेंट्स की सूची देखें जिनके टेक्स्ट अभी भी हार्ड-कोडेड हैं, और उन शब्दकोशों की जिन्हें आपका कोड कभी उपयोग नहीं करता।
 
 ![न निकाले गए कंपोनेंट्स और अनुपयोगी सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **प्रोजेक्ट स्कैन** – उन कंपोनेंट्स की सूची देखें जिनके टेक्स्ट अभी भी हार्ड-कोडेड हैं, और उन शब्दकोशों की जिन्हें आपका कोड कभी उपयोग नहीं करता।
 
 ## संगत i18n लाइब्रेरी
 
@@ -136,6 +144,10 @@ author: aymericzip
 
 ### Intlayer टैब (गतिविधि बार)
 
+समर्पित साइड टैब में देखें कि किन शब्दकोशों में अनुवाद लापता हैं, उन्हें भरें, और कुंजी या टेक्स्ट से अपनी सामग्री खोजें।
+
+![Intlayer टैब (गतिविधि बार)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 शब्दकोशों को ब्राउज़ और प्रबंधित करने के लिए साइड टैब का उपयोग करें:
 
 - गतिविधि बार में Intlayer आइकन खोलें। इसका बैज लापता अनुवाद वाले शब्दकोशों की संख्या दिखाता है।
@@ -149,6 +161,10 @@ author: aymericzip
 - लापता अनुवाद भरने के लिए पंक्ति की जादुई छड़ी का उपयोग करें। पुल या पुश करने के लिए पंक्ति पर राइट-क्लिक करें।
 
 ### कमांड्स तक पहुँच
+
+सामग्री शब्दकोशों को आसानी से बनाएं, पुश करें, पुल करें, भरें, और परीक्षण करें।
+
+![कमांड सूची](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 आप **Command Palette** से कमांड्स तक पहुँच सकते हैं।
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 एक्सटेंशन Intlayer के मेजर संस्करण के अनुसार चलता है। जब आपका प्रोजेक्ट पुराना मेजर संस्करण उपयोग करता है (जैसे v10 एक्सटेंशन के साथ Intlayer v9), तो सामग्री फ़ाइलों का फ़ॉर्मेट, कॉन्फ़िगरेशन और लैंग्वेज सर्वर अलग होते हैं, इसलिए एक्सटेंशन दो विकल्पों के साथ चेतावनी दिखाता है:
 
-- **Run intlayer upgrade** – टर्मिनल में नए संस्करण की [`upgrade` कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/upgrade.md) चलाता है। यह पहले पैकेज अपग्रेड करती है, फिर कॉन्फ़िगरेशन और सामग्री फ़ाइलों को माइग्रेट करती है।
-- **Migration guide** – उन सभी मेजर संस्करणों के रिलीज़ नोट्स खोलता है जिनसे होकर माइग्रेट करना है।
+- **Run intlayer upgrade**: टर्मिनल में नए संस्करण की [`upgrade` कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/upgrade.md) चलाता है। यह पहले पैकेज अपग्रेड करती है, फिर कॉन्फ़िगरेशन और सामग्री फ़ाइलों को माइग्रेट करती है।
+- **Migration guide**: उन सभी मेजर संस्करणों के रिलीज़ नोट्स खोलता है जिनसे होकर माइग्रेट करना है।
 
 यह कमांड केवल पिछले मेजर संस्करण की फ़ाइलें माइग्रेट करती है। v6 जैसे पुराने संस्करण से, माइग्रेशन गाइड का क्रम से पालन करें। अपग्रेड पूरा न होने पर भी एक्सटेंशन इन गाइड की ओर इशारा करता है।
 

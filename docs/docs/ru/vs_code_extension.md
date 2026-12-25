@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension), официальное расширение Visual Studio Code для **Intlayer**, разработанное для улучшения опыта разработчика при работе с локализованным контентом в ваших проектах.
 
-![Расширение Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Ссылка на расширение](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Ссылка на расширение: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Расширение Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Возможности
 
+### Извлечение контента
+
+Извлекайте контент из ваших компонентов React / Vue / Svelte / Angular, сразу всё или по одному тексту с помощью подсказок `Extract · Ignore` в конце строки.
+
 ![Извлечение контента](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **Извлечение контента** – Извлекайте контент из ваших компонентов React / Vue / Svelte / Angular, сразу всё или по одному тексту с помощью подсказок `Extract · Ignore` в конце строки
+### Заполнение словарей
+
+Переводите с помощью ИИ недостающие языки файла контента.
 
 ![Заполнение словарей](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Заполнение словарей** – Переводите с помощью ИИ недостающие языки файла контента.
+### Мгновенная навигация
+
+Наведите курсор на ключ, чтобы прочитать его переводы, и кликните по нему, чтобы открыть файл контента.
 
 ![Переход между компонентом и его файлом контента](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Мгновенная навигация** – Наведите курсор на ключ, чтобы прочитать его переводы, и кликните по нему, чтобы открыть файл контента.
+### Переименование ключей
+
+Нажмите `F2` на ключе словаря, чтобы переименовать его в файлах контента и во всех компонентах, где он используется.
 
 ![Переименование ключа словаря](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Переименование ключей** – Нажмите `F2` на ключе словаря, чтобы переименовать его в файлах контента и во всех компонентах, где он используется.
+### Генератор деклараций контента
 
-![Список команд](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Простой доступ к командам Intlayer** – Легко собирайте, отправляйте, загружайте, заполняйте и тестируйте словари контента.
+Создавайте файлы словарей контента в различных форматах (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Создание файла контента](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Генератор деклараций контента** – Создавайте файлы словарей контента в различных форматах (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Тестирование словарей
+
+Проверяйте словари на наличие отсутствующих переводов.
 
 ![Тестирование словарей](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Тестирование словарей** – Проверяйте словари на наличие отсутствующих переводов.
+### Держите ваши словари в актуальном состоянии
+
+Обновляйте словари с последним содержимым из вашего проекта.
 
 ![Пересобрать словарь](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Держите ваши словари в актуальном состоянии** – Обновляйте словари с последним содержимым из вашего проекта.
+### Анализ проекта
 
-![Вкладка Intlayer (Панель активности)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Вкладка Intlayer (Панель активности)** – Смотрите, в каких словарях не хватает переводов, заполняйте их и ищите контент по ключу или по тексту в отдельной боковой вкладке.
+Список компонентов, тексты которых всё ещё захардкожены, и словарей, которые ваш код никогда не использует.
 
 ![Неизвлечённые компоненты и неиспользуемый контент](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Анализ проекта** – Список компонентов, тексты которых всё ещё захардкожены, и словарей, которые ваш код никогда не использует.
 
 ## Совместимые i18n-библиотеки
 
@@ -136,6 +144,10 @@ author: aymericzip
 
 ### Вкладка Intlayer (Панель активности)
 
+Смотрите, в каких словарях не хватает переводов, заполняйте их и ищите контент по ключу или по тексту в отдельной боковой вкладке.
+
+![Вкладка Intlayer (Панель активности)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Используйте боковую вкладку для просмотра и управления словарями:
 
 - Откройте иконку Intlayer на панели активности. Её значок показывает количество словарей с отсутствующими переводами.
@@ -149,6 +161,10 @@ author: aymericzip
 - Нажмите на волшебную палочку в строке, чтобы заполнить недостающие переводы. Кликните по строке правой кнопкой мыши, чтобы выполнить pull или push.
 
 ### Доступ к командам
+
+Легко собирайте, отправляйте, загружайте, заполняйте и тестируйте словари контента.
+
+![Список команд](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Вы можете получить доступ к командам через **Палитру команд**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 Расширение следует мажорной версии Intlayer. Если ваш проект использует более старую мажорную версию (например, Intlayer v9 с расширением v10), формат файлов контента, конфигурация и языковой сервер отличаются, поэтому расширение показывает предупреждение с двумя действиями:
 
-- **Run intlayer upgrade** – Запускает в терминале [команду `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/upgrade.md) новой версии. Она обновляет пакеты, затем мигрирует конфигурацию и файлы контента.
-- **Migration guide** – Открывает примечания к выпуску каждой мажорной версии, через которую нужно пройти.
+- **Run intlayer upgrade**: Запускает в терминале [команду `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/upgrade.md) новой версии. Она обновляет пакеты, затем мигрирует конфигурацию и файлы контента.
+- **Migration guide**: Открывает примечания к выпуску каждой мажорной версии, через которую нужно пройти.
 
 Команда мигрирует только файлы предыдущей мажорной версии. Если версия старше, например v6, следуйте руководствам по миграции по порядку. Расширение также указывает на них, если обновление не завершилось.
 

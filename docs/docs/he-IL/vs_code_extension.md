@@ -53,51 +53,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) היא ההרחבה הרשמית ל-Visual Studio Code עבור **Intlayer**, שנועדה לשפר את חוויית המפתח בעת עבודה עם תוכן מקומי בפרויקטים שלך.
 
-![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [קישור להרחבה](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-קישור להרחבה: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## תכונות
 
+### חילוץ תוכן (Extract Content)
+
+חלצו תוכן מקומפוננטות React / Vue / Svelte / Angular שלכם, הכול בבת אחת או טקסט אחר טקסט בעזרת רמזי `Extract · Ignore` בסוף כל שורה.
+
 ![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **חילוץ תוכן (Extract Content)**, חלצו תוכן מקומפוננטות React / Vue / Svelte / Angular שלכם, הכול בבת אחת או טקסט אחר טקסט בעזרת רמזי `Extract · Ignore` בסוף כל שורה
+### השלמת מילונים (Fill Dictionaries)
+
+תרגום השפות החסרות בקובץ תוכן בעזרת AI.
 
 ![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **השלמת מילונים (Fill Dictionaries)**, תרגום השפות החסרות בקובץ תוכן בעזרת AI.
+### ניווט מיידי
+
+העבירו את העכבר מעל מפתח כדי לקרוא את התרגומים שלו, ולחצו עליו כדי לעבור לקובץ התוכן.
 
 ![ניווט בין קומפוננטה לקובץ התוכן שלה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **ניווט מיידי** – העבירו את העכבר מעל מפתח כדי לקרוא את התרגומים שלו, ולחצו עליו כדי לעבור לקובץ התוכן.
+### שינוי שם מפתחות
+
+לחצו על `F2` על מפתח מילון כדי לשנות את שמו בקובצי התוכן ובכל הקומפוננטות שמשתמשות בו.
 
 ![שינוי שם של מפתח מילון](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **שינוי שם מפתחות** – לחצו על `F2` על מפתח מילון כדי לשנות את שמו בקובצי התוכן ובכל הקומפוננטות שמשתמשות בו.
+### מחולל הצהרות תוכן
 
-![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **גישה קלה לפקודות Intlayer**, בנייה, העלאה, משיכה, השלמה ובדיקה של מילוני תוכן בקלות.
+צור קובצי תוכן של מילונים בפורמטים שונים (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Create content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **מחולל הצהרות תוכן**, צור קובצי תוכן של מילונים בפורמטים שונים (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### בדיקת מילונים (Test Dictionaries)
+
+בדוק מילונים עבור תרגומים חסרים.
 
 ![Test dictionaties](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **בדיקת מילונים (Test Dictionaries)**, בדוק מילונים עבור תרגומים חסרים.
+### שמור על המילונים שלך מעודכנים
+
+שמור על המילונים שלך מעודכנים עם התוכן העדכני ביותר מהפרויקט שלך.
 
 ![Rebuild dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **שמור על המילונים שלך מעודכנים**, שמור על המילונים שלך מעודכנים עם התוכן העדכני ביותר מהפרויקט שלך.
+### סריקת הפרויקט
 
-![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **לשונית Intlayer (בסרגל הפעילות - Activity Bar)**, ראו באילו מילונים חסרים תרגומים, השלימו אותם וחפשו תוכן לפי מפתח או לפי טקסט מתוך לשונית צד ייעודית.
+רשימת הקומפוננטות שהטקסטים שלהן עדיין hard-coded, והמילונים שהקוד שלכם אף פעם לא משתמש בהם.
 
 ![קומפוננטות שלא חולצו ותוכן שאינו בשימוש](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **סריקת הפרויקט** – רשימת הקומפוננטות שהטקסטים שלהן עדיין hard-coded, והמילונים שהקוד שלכם אף פעם לא משתמש בהם.
 
 ## ספריות i18n תואמות
 
@@ -139,6 +147,10 @@ author: aymericzip
 
 ### לשונית Intlayer (סרגל הפעילות)
 
+ראו באילו מילונים חסרים תרגומים, השלימו אותם וחפשו תוכן לפי מפתח או לפי טקסט מתוך לשונית צד ייעודית.
+
+![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 השתמש בלשונית הצדדית כדי לעיין ולנהל מילונים:
 
 - פתחו את סמל Intlayer בסרגל הפעילות. התג שלו מציג את מספר המילונים שחסרים בהם תרגומים.
@@ -152,6 +164,10 @@ author: aymericzip
 - השתמשו בשרביט של שורה כדי להשלים את התרגומים החסרים שלה. לחצו על שורה בלחצן הימני כדי לבצע pull או push.
 
 ### גישה לפקודות
+
+בנייה, העלאה, משיכה, השלמה ובדיקה של מילוני תוכן בקלות.
+
+![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 תוכל לגשת לפקודות מתוך **לוח הפקודות (Command Palette)**:
 
@@ -170,8 +186,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 ההרחבה תואמת לגרסה הראשית של Intlayer. כשהפרויקט משתמש בגרסה ראשית ישנה יותר (למשל Intlayer v9 עם הרחבה v10), פורמט קובצי התוכן, הקונפיגורציה ושרת השפה שונים, ולכן ההרחבה מציגה אזהרה עם שתי פעולות:
 
-- **Run intlayer upgrade** – מריצה בטרמינל את [הפקודה `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/upgrade.md) של הגרסה החדשה. הפקודה משדרגת את החבילות, ואז מבצעת מיגרציה של הקונפיגורציה וקובצי התוכן.
-- **Migration guide** – פותחת את הערות הגרסה של כל גרסה ראשית שצריך לעבור דרכה.
+- **Run intlayer upgrade**: מריצה בטרמינל את [הפקודה `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/upgrade.md) של הגרסה החדשה. הפקודה משדרגת את החבילות, ואז מבצעת מיגרציה של הקונפיגורציה וקובצי התוכן.
+- **Migration guide**: פותחת את הערות הגרסה של כל גרסה ראשית שצריך לעבור דרכה.
 
 הפקודה מבצעת מיגרציה רק לקבצים של הגרסה הראשית הקודמת. מגרסה ישנה יותר, כמו v6, עקבו אחרי מדריכי המיגרציה לפי הסדר. ההרחבה מפנה אליהם גם כשהשדרוג לא הושלם.
 

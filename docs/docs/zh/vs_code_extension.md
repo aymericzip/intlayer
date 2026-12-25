@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) 是 **Intlayer** 的官方 Visual Studio Code 扩展，旨在提升开发者在项目中处理本地化内容时的体验。
 
-![Intlayer VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [扩展链接](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-扩展链接: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## 功能
 
+### 提取内容
+
+从您的 React / Vue / Svelte / Angular 组件中提取内容，可一次性全部提取，也可通过每行末尾的 `Extract · Ignore` 提示逐条提取。
+
 ![提取内容](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **提取内容** – 从您的 React / Vue / Svelte / Angular 组件中提取内容，可一次性全部提取，也可通过每行末尾的 `Extract · Ignore` 提示逐条提取
+### 填充词典
+
+使用 AI 翻译内容文件中缺失的语言。
 
 ![填充词典](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **填充词典** – 使用 AI 翻译内容文件中缺失的语言。
+### 即时导航
+
+将鼠标悬停在键上即可查看其翻译，点击即可跳转到对应的内容文件。
 
 ![在组件与其内容文件之间导航](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **即时导航** – 将鼠标悬停在键上即可查看其翻译，点击即可跳转到对应的内容文件。
+### 重命名键
+
+在词典键上按 `F2`，即可在其内容文件和所有使用它的组件中重命名。
 
 ![重命名词典键](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **重命名键** – 在词典键上按 `F2`，即可在其内容文件和所有使用它的组件中重命名。
+### 内容声明生成器
 
-![列出命令](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **轻松访问 Intlayer 命令** – 轻松构建、推送、拉取、填充和测试内容词典。
+以多种格式创建词典内容文件（TypeScript、ESM、CommonJS、JSON、JSONC、JSON5、Markdown、YAML）。
 
 ![创建内容文件](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **内容声明生成器** – 以多种格式创建词典内容文件（TypeScript、ESM、CommonJS、JSON、JSONC、JSON5、Markdown、YAML）。
+### 测试词典
+
+测试词典中缺失的翻译。
 
 ![测试词典](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **测试词典** – 测试词典中缺失的翻译。
+### 保持词典最新
+
+使您的词典内容保持与项目最新内容同步。
 
 ![重建词典](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **保持词典最新** – 使您的词典内容保持与项目最新内容同步。
+### 项目扫描
 
-![Intlayer 侧边栏标签 (活动栏)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer 侧边栏标签 (活动栏)** – 在专用侧边标签中查看哪些词典缺少翻译、填充这些翻译，并按键或文本搜索内容。
+列出文本仍为硬编码的组件，以及代码从未使用的词典。
 
 ![未提取的组件和未使用的内容](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **项目扫描** – 列出文本仍为硬编码的组件，以及代码从未使用的词典。
 
 ## 兼容的 i18n 库
 
@@ -136,6 +144,10 @@ author: aymericzip
 
 ### Intlayer 侧边栏（活动栏）
 
+在专用侧边标签中查看哪些词典缺少翻译、填充这些翻译，并按键或文本搜索内容。
+
+![Intlayer 侧边栏标签 (活动栏)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 使用侧边栏浏览和管理字典：
 
 - 打开活动栏中的 Intlayer 图标。图标上的徽标显示缺少翻译的词典数量。
@@ -149,6 +161,10 @@ author: aymericzip
 - 使用某一行的魔棒可填充其缺失的翻译。右键点击某一行可执行 pull 或 push。
 
 ### 访问命令
+
+轻松构建、推送、拉取、填充和测试内容词典。
+
+![列出命令](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 你可以通过 **命令面板** 访问这些命令。
 
@@ -167,8 +183,8 @@ Cmd + Shift + P（macOS）/ Ctrl + Shift + P（Windows/Linux）
 
 扩展与 Intlayer 的主版本保持一致。当项目使用较旧的主版本时（例如 Intlayer v9 搭配 v10 扩展），内容文件格式、配置和语言服务器都不同，因此扩展会显示警告，并提供两个操作：
 
-- **Run intlayer upgrade** – 在终端中运行新版本的 [`upgrade` 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/upgrade.md)。它会先升级包，再迁移配置和内容文件。
-- **Migration guide** – 打开需要依次迁移的每个主版本的发布说明。
+- **Run intlayer upgrade**：在终端中运行新版本的 [`upgrade` 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/upgrade.md)。它会先升级包，再迁移配置和内容文件。
+- **Migration guide**：打开需要依次迁移的每个主版本的发布说明。
 
 该命令只迁移上一个主版本的文件。如果版本更旧（例如 v6），请按顺序遵循各迁移指南。升级未完成时，扩展也会指向这些指南。
 

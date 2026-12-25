@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) هو الملحق الرسمي لـ Visual Studio Code الخاص بـ **Intlayer**، مصمم لتحسين تجربة المطور عند العمل مع المحتوى المحلي في مشاريعك.
 
-![ملحق Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [رابط الملحق](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-رابط الملحق: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![ملحق Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## الميزات
 
+### استخراج المحتوى
+
+استخرج المحتوى من مكونات React / Vue / Svelte / Angular الخاصة بك، دفعة واحدة أو نصًّا نصًّا عبر تلميحات `Extract · Ignore` في نهاية كل سطر.
+
 ![استخراج المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **استخراج المحتوى** – استخرج المحتوى من مكونات React / Vue / Svelte / Angular الخاصة بك، دفعة واحدة أو نصًّا نصًّا عبر تلميحات `Extract · Ignore` في نهاية كل سطر
+### ملء القواميس
+
+ترجم اللغات المفقودة في ملف المحتوى باستخدام الذكاء الاصطناعي.
 
 ![ملء القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **ملء القواميس** – ترجم اللغات المفقودة في ملف المحتوى باستخدام الذكاء الاصطناعي.
+### التنقل الفوري
+
+مرّر المؤشر فوق مفتاح لقراءة ترجماته، وانقر عليه للانتقال إلى ملف المحتوى الخاص به.
 
 ![التنقل بين المكوّن وملف المحتوى الخاص به](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **التنقل الفوري** – مرّر المؤشر فوق مفتاح لقراءة ترجماته، وانقر عليه للانتقال إلى ملف المحتوى الخاص به.
+### إعادة تسمية المفاتيح
+
+اضغط `F2` على مفتاح قاموس لإعادة تسميته في ملفات المحتوى الخاصة به وفي كل المكونات التي تستخدمه.
 
 ![إعادة تسمية مفتاح القاموس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **إعادة تسمية المفاتيح** – اضغط `F2` على مفتاح قاموس لإعادة تسميته في ملفات المحتوى الخاصة به وفي كل المكونات التي تستخدمه.
+### مولد إعلان المحتوى
 
-![قائمة الأوامر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **الوصول السهل إلى أوامر Intlayer** – بناء، دفع، سحب، ملء، اختبار قواميس المحتوى بسهولة.
+إنشاء ملفات محتوى القاموس بصيغ مختلفة (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![إنشاء ملف محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **مولد إعلان المحتوى** – إنشاء ملفات محتوى القاموس بصيغ مختلفة (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### اختبار القواميس
+
+اختبار القواميس للترجمات المفقودة.
 
 ![اختبار القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **اختبار القواميس** – اختبار القواميس للترجمات المفقودة.
+### حافظ على تحديث قواميسك
+
+حافظ على تحديث قواميسك بأحدث المحتويات من مشروعك.
 
 ![إعادة بناء القاموس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **حافظ على تحديث قواميسك** – حافظ على تحديث قواميسك بأحدث المحتويات من مشروعك.
+### فحص المشروع
 
-![علامة تبويب Intlayer (شريط النشاط)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **علامة تبويب Intlayer (شريط النشاط)** – اعرف القواميس التي تنقصها ترجمات، واملأها، وابحث في المحتوى حسب المفتاح أو النص من علامة تبويب جانبية مخصصة.
+اعرض المكونات التي لا تزال نصوصها مكتوبة مباشرة في الكود (hard-coded)، والقواميس التي لا يستخدمها الكود أبدًا.
 
 ![المكونات غير المستخرجة والمحتوى غير المستخدم](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **فحص المشروع** – اعرض المكونات التي لا تزال نصوصها مكتوبة مباشرة في الكود (hard-coded)، والقواميس التي لا يستخدمها الكود أبدًا.
 
 ## مكتبات i18n المتوافقة
 
@@ -136,6 +144,10 @@ author: aymericzip
 
 ### علامة تبويب Intlayer (شريط النشاط)
 
+اعرف القواميس التي تنقصها ترجمات، واملأها، وابحث في المحتوى حسب المفتاح أو النص من علامة تبويب جانبية مخصصة.
+
+![علامة تبويب Intlayer (شريط النشاط)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 استخدم علامة التبويب الجانبية لتصفح وإدارة القواميس:
 
 - افتح أيقونة Intlayer في شريط النشاط. تعرض شارتها عدد القواميس التي تنقصها ترجمات.
@@ -149,6 +161,10 @@ author: aymericzip
 - استخدم العصا السحرية في الصف لملء ترجماته المفقودة. وانقر بزر الفأرة الأيمن على الصف لسحبه (pull) أو دفعه (push).
 
 ### الوصول إلى الأوامر
+
+بناء، دفع، سحب، ملء، اختبار قواميس المحتوى بسهولة.
+
+![قائمة الأوامر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 يمكنك الوصول إلى الأوامر من **لوحة الأوامر**.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 يتبع الملحق الإصدار الرئيسي من Intlayer. عندما يستخدم مشروعك إصدارًا رئيسيًا أقدم (مثل Intlayer v9 مع ملحق v10)، يختلف تنسيق ملفات المحتوى والإعدادات وخادم اللغة، لذلك يعرض الملحق تحذيرًا مع إجراءين:
 
-- **Run intlayer upgrade** – يشغّل [أمر `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/upgrade.md) من الإصدار الجديد في الطرفية. يقوم بترقية الحزم، ثم ينقل الإعدادات وملفات المحتوى.
-- **Migration guide** – يفتح ملاحظات الإصدار لكل إصدار رئيسي يجب المرور به.
+- **Run intlayer upgrade**: يشغّل [أمر `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/upgrade.md) من الإصدار الجديد في الطرفية. يقوم بترقية الحزم، ثم ينقل الإعدادات وملفات المحتوى.
+- **Migration guide**: يفتح ملاحظات الإصدار لكل إصدار رئيسي يجب المرور به.
 
 ينقل الأمر ملفات الإصدار الرئيسي السابق فقط. من إصدار أقدم، مثل v6، اتبع أدلة الترحيل بالترتيب. كما يشير الملحق إليها عندما لا تكتمل الترقية.
 

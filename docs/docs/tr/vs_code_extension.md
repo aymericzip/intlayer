@@ -50,51 +50,59 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension), projelerinizde yerelleştirilmiş içeriklerle çalışırken geliştirici deneyimini iyileştirmek için tasarlanmış **Intlayer**'ın resmi Visual Studio Code eklentisidir.
 
-![Intlayer VS Code Eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
+- [Eklenti bağlantısı](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
-Eklenti bağlantısı: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
+![Intlayer VS Code Eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 ## Özellikler
 
+### İçerik Çıkar
+
+React / Vue / Svelte / Angular bileşenlerinizden içeriği tek seferde veya satır sonundaki `Extract · Ignore` ipuçlarıyla metin metin çıkarın.
+
 ![İçerik çıkar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
-- **İçerik Çıkar** – React / Vue / Svelte / Angular bileşenlerinizden içeriği tek seferde veya satır sonundaki `Extract · Ignore` ipuçlarıyla metin metin çıkarın
+### Sözlükleri Doldur
+
+Bir içerik dosyasındaki eksik dilleri yapay zeka ile çevirin.
 
 ![Sözlükleri doldur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Sözlükleri Doldur** – Bir içerik dosyasındaki eksik dilleri yapay zeka ile çevirin.
+### Anında Gezinme
+
+Çevirilerini okumak için bir anahtarın üzerine gelin, içerik dosyasına gitmek için tıklayın.
 
 ![Bir bileşen ile içerik dosyası arasında gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
 
-- **Anında Gezinme** – Çevirilerini okumak için bir anahtarın üzerine gelin, içerik dosyasına gitmek için tıklayın.
+### Anahtarları Yeniden Adlandır
+
+Bir sözlük anahtarının üzerindeyken `F2` tuşuna basın; anahtar, içerik dosyalarında ve onu kullanan tüm bileşenlerde yeniden adlandırılır.
 
 ![Sözlük anahtarını yeniden adlandırma](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
 
-- **Anahtarları Yeniden Adlandır** – Bir sözlük anahtarının üzerindeyken `F2` tuşuna basın; anahtar, içerik dosyalarında ve onu kullanan tüm bileşenlerde yeniden adlandırılır.
+### İçerik Beyanı Oluşturucu
 
-![Komutları listele](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
-
-- **Intlayer Komutlarına Kolay Erişim** – İçerik sözlüklerini kolayca oluşturun, gönderin, çekin, doldurun ve test edin.
+Sözlük içerik dosyalarını çeşitli formatlarda oluşturun (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![İçerik dosyası oluştur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **İçerik Beyanı Oluşturucu** – Sözlük içerik dosyalarını çeşitli formatlarda oluşturun (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
+### Sözlükleri Test Et
+
+Eksik çeviriler için sözlükleri test edin.
 
 ![Sözlükleri test et](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
-- **Sözlükleri Test Et** – Eksik çeviriler için sözlükleri test edin.
+### Sözlüklerinizi güncel tutun
+
+Projenizden en son içeriklerle sözlüklerinizi güncel tutun.
 
 ![Sözlüğü yeniden oluştur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
-- **Sözlüklerinizi güncel tutun** – Projenizden en son içeriklerle sözlüklerinizi güncel tutun.
+### Proje Taraması
 
-![Intlayer Sekmesi (Aktivite Çubuğu)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
-
-- **Intlayer Sekmesi (Aktivite Çubuğu)** – Hangi sözlüklerde çeviri eksik olduğunu görün, bunları doldurun ve içeriğinizi özel bir yan sekmeden anahtara veya metne göre arayın.
+Metinleri hâlâ hardcoded olan bileşenleri ve kodunuzun hiç kullanmadığı sözlükleri listeleyin.
 
 ![Çıkarılmamış bileşenler ve kullanılmayan içerik](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
-
-- **Proje Taraması** – Metinleri hâlâ hardcoded olan bileşenleri ve kodunuzun hiç kullanmadığı sözlükleri listeleyin.
 
 ## Uyumlu i18n kütüphaneleri
 
@@ -136,6 +144,10 @@ Bu kütüphanelerden birini Intlayer olmadan kullanan bir proje açtığınızda
 
 ### Intlayer Sekmesi (Aktivite Çubuğu)
 
+Hangi sözlüklerde çeviri eksik olduğunu görün, bunları doldurun ve içeriğinizi özel bir yan sekmeden anahtara veya metne göre arayın.
+
+![Intlayer Sekmesi (Aktivite Çubuğu)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
+
 Yan sekmeyi kullanarak sözlüklerde gezinin ve yönetin:
 
 - Aktivite Çubuğu'ndaki Intlayer simgesini açın. Rozeti, çevirisi eksik olan sözlüklerin sayısını gösterir.
@@ -149,6 +161,10 @@ Yan sekmeyi kullanarak sözlüklerde gezinin ve yönetin:
 - Eksik çevirileri doldurmak için satırdaki sihirli değneği kullanın. Pull veya push yapmak için satıra sağ tıklayın.
 
 ### Komutlara Erişim
+
+İçerik sözlüklerini kolayca oluşturun, gönderin, çekin, doldurun ve test edin.
+
+![Komutları listele](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 Komutlara **Komut Paleti** üzerinden erişebilirsiniz.
 
@@ -167,8 +183,8 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 Eklenti, Intlayer'ın ana sürümünü takip eder. Projeniz daha eski bir ana sürüm kullandığında (örneğin v10 eklentisiyle Intlayer v9) içerik dosyası formatı, yapılandırma ve dil sunucusu farklıdır. Bu nedenle eklenti, iki eylem içeren bir uyarı gösterir:
 
-- **Run intlayer upgrade** – Yeni sürümün [`upgrade` komutunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/upgrade.md) bir terminalde çalıştırır. Paketleri yükseltir, ardından yapılandırmayı ve içerik dosyalarını taşır.
-- **Migration guide** – Geçiş sırasında uğranması gereken her ana sürümün sürüm notlarını açar.
+- **Run intlayer upgrade**: Yeni sürümün [`upgrade` komutunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/upgrade.md) bir terminalde çalıştırır. Paketleri yükseltir, ardından yapılandırmayı ve içerik dosyalarını taşır.
+- **Migration guide**: Geçiş sırasında uğranması gereken her ana sürümün sürüm notlarını açar.
 
 Komut yalnızca bir önceki ana sürümün dosyalarını taşır. v6 gibi daha eski bir sürümden geçerken geçiş kılavuzlarını sırayla izleyin. Yükseltme tamamlanmadığında eklenti de sizi bu kılavuzlara yönlendirir.
 
