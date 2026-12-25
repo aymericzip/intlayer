@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "MCP-сервер Intlayer для ШІ-асистентів"
 description: "Підключіть MCP-сервер Intlayer до Cursor, VS Code або Claude Desktop, щоб ШІ-асистент читав документацію та допомагав налаштувати Intlayer."
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Додано інструменти входу за сесією, ключів доступу та надсилання конфігурації"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Додано інструменти аналітики й автентифікацію ключем доступу на віддаленому сервері"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ author: aymericzip
 
 > Перегляньте повний список команд та опцій у [документації Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
 
+- **Доступ до Studio та аналітики**
+  Після входу асистент може налаштувати ваш проєкт Intlayer Studio, керувати його словниками та аналізувати аудиторію: трафік за локалями й сторінками, покази контенту, конверсії та A/B-тести.
+
 ## Локальний сервер (stdio) проти Віддаленого сервера (Streamable HTTP)
 
 MCP server можна використовувати двома способами:
@@ -65,9 +74,9 @@ Intlayer надає пакет NPM, який можна встановити л�
 
 ### Віддалений сервер (Streamable HTTP)
 
-MCP‑сервер також можна використовувати віддалено, використовуючи транспортний метод SSE. Цей сервер хоститься Intlayer і доступний за адресою https://mcp.intlayer.org. До сервера можна підключитися публічно, без автентифікації, і його використання безкоштовне.
+Intlayer розміщує його за адресою https://mcp.intlayer.org з транспортом Streamable HTTP. Він публічний, безкоштовний і не потребує автентифікації.
 
-Зверніть увагу, що віддалений сервер не інтегрує CLI-інструменти, AI-автозавершення тощо. Дистанційний сервер призначений лише для взаємодії з документацією, щоб допомогти вашому AI-асистентові з екосистемою Intlayer.
+У ньому немає інструментів CLI, AI-автодоповнення тощо. Без облікових даних працюють лише інструменти документації. Передайте ключ доступу, щоб використовувати також інструменти Studio та аналітики, див. [Інструменти аналітики](#інструменти-аналітики).
 
 > Через витрати на хостинг доступність віддаленого сервера не може бути гарантована. Ми обмежуємо кількість одночасних підключень. Для найнадійнішої роботи ми рекомендуємо використовувати локальний сервер з транспортом stdio.
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 Ця команда:
 
-1. Запитає, яку платформу ви використовуєте (Cursor, VS Code, Claude Desktop тощо).
+1. Запитає, яку платформу ви використовуєте (Cursor, VS Code, Claude Code тощо).
 2. Запитає, який метод транспортування ви хочете використовувати (локальний сервер (stdio) або віддалений сервер (Streamable HTTP)).
-3. Автоматично оновить ваш файл конфігурації (наприклад, `.cursor/mcp.json`, `.vscode/mcp.json` або глобальну конфігурацію Claude Desktop).
+3. Оновить файл конфігурації (наприклад, `.cursor/mcp.json`, `.vscode/mcp.json` або `.mcp.json` для Claude Code).
 
 ## Setup via Intlayer VS Code extension
 
 1. Відкрийте палітру команд (Ctrl+Shift+P або Cmd+Shift+P).
-2. Введіть `Intlayer: Setup AI Agent Skills`
+2. Введіть `Intlayer: Setup MCP`
 3. Виберіть платформу, яку ви використовуєте (наприклад, `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace` тощо).
 4. Виберіть MCP для встановлення (stdio, Streamable HTTP)
 5. Натисніть Enter.
@@ -123,7 +132,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ bun x intlayer init mcp
 
 #### Віддалений сервер (Streamable HTTP)
 
-Для підключення до віддаленого Intlayer MCP сервера за допомогою Server-Sent Events (Streamable HTTP), ви можете налаштувати ваш MCP клієнт на підключення до хостингу.
+Вкажіть MCP-клієнту розміщений сервіс:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ bun x intlayer init mcp
 }
 ```
 
-Це вказує вашому IDE запускати Intlayer MCP server за допомогою `npx`, гарантує, що він завжди використовує останню доступну версію, якщо ви її не закріпите.
+З `@latest` `npx` під час кожного запуску бере останню опубліковану версію, а не копію з кешу.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ bun x intlayer init mcp
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ bun x intlayer init mcp
 
 #### Віддалений сервер (Streamable HTTP)
 
-Щоб підключитися до віддаленого Intlayer MCP сервера через Server-Sent Events (Streamable HTTP), ви можете налаштувати ваш MCP-клієнт на підключення до хостингованого сервісу.
+Вкажіть MCP-клієнту розміщений сервіс:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ bun x intlayer init mcp
 Щоб підключити Intlayer MCP сервер до Claude Code, використовуючи stdio:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### Віддалений сервер (Streamable HTTP)
 
-Щоб підключити сервер Intlayer MCP до Claude Code за допомогою Streamable HTTP (SSE):
+Щоб підключити сервер Intlayer MCP до Claude Code за допомогою Streamable HTTP:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # Або використовувати безпосередньо через npx (рекомендовано)
 npx @intlayer/mcp
 ```
+
+## Налаштування Intlayer Studio з асистента
+
+На локальному сервері асистент може увійти від вашого імені та підключити застосунок до Intlayer Studio. Наприклад, попросіть:
+
+> Увійди в Intlayer Studio під моїм акаунтом, створи проєкт для цього застосунку, підключи його та опублікуй конфігурацію й контент.
+
+| Інструмент                                       | Для чого потрібен                                                             |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Вхід через браузер. Сесія триває 2 години та спільна з CLI                    |
+| `intlayer-session-get`                           | Показати користувача, що увійшов, і вибрані організацію, проєкт та середовище |
+| `intlayer-organization-select`                   | Працювати в іншій організації                                                 |
+| `intlayer-cms-project-create`, `-select`         | Створити або вибрати проєкт                                                   |
+| `intlayer-cms-environment-create`, `-select`     | Створити або вибрати середовище                                               |
+| `intlayer-access-key-create`, `-list`, `-delete` | Керувати ключами доступу проєкту                                              |
+| `intlayer-config-push`                           | Опублікувати локальну конфігурацію: локалі, редактор, feature flags           |
+| `intlayer-push`                                  | Опублікувати локальний контент                                                |
+| `intlayer-logout`                                | Видалити сесію з вашого комп'ютера                                            |
+
+`intlayer-access-key-create` записує `INTLAYER_CLIENT_ID` і `INTLAYER_CLIENT_SECRET` у файл середовища застосунку, додає цей файл до `.gitignore` та вмикає облікові дані в `intlayer.config`. Secret не показується в розмові. За замовчуванням ключ може читати й змінювати контент, конфігурацію та feature flags, але не видаляти їх.
+
+Вибрані так організація, проєкт і середовище діють лише в межах сесії: ваш dashboard не змінюється. CLI використовує ту саму сесію, тому `intlayer push` працює з останнім вибраним середовищем. Передайте `--env production`, щоб повернутися в production.
+
+> Сесія має ті самі права, що й ваш акаунт, окрім видалення проєктів та організацій.
+
+На віддаленому сервері `intlayer-login` недоступний. Передайте токен сесії в заголовку `Authorization: Bearer <session-token>` або скористайтеся ключем доступу. Тоді `intlayer-access-key-create` поверне secret просто в розмові.
+
+## Інструменти аналітики
+
+Сервер відповідає на запитання на кшталт «які локалі зросли цього місяця?», «на які сторінки потрапляють відвідувачі з Франції?» чи «чому минулого тижня впали конверсії?» за аналітикою вашого проєкту Intlayer Studio.
+
+| Інструмент                               | Для чого потрібен                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | Список доступних вимірів і метрик, термін зберігання даних, локалі та A/B-експерименти                      |
+| `intlayer-analytics-run-report`          | Перегляди сторінок, відвідувачі, сторінки входу, покази контенту та конверсії за датою, локаллю, сторінкою… |
+| `intlayer-analytics-run-realtime-report` | Активність за останні 60 хвилин                                                                             |
+| `intlayer-analytics-list-annotations`    | Датовані події, що пояснюють зміну: редагування контенту, коміти в репозиторії, нові локалі, експерименти   |
+| `intlayer-analytics-page-flow`           | Шляхи навігації від сторінки                                                                                |
+
+Звіти містять лише агреговані анонімні дані. Усі дати в UTC.
+
+### Автентифікація
+
+На локальному сервері увійдіть через `intlayer-login`. Для постійного доступу створіть ключ доступу в dashboard проєкту (**Project settings > Access keys**) і ввімкніть право **ANALYTICS : READ**. Залиште лише ті права, які потрібні асистенту.
+
+<Tabs>
+  <Tab label="Локальний сервер (stdio)" value="local-server">
+
+Задайте облікові дані як змінні середовища сервера:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Віддалений сервер (Streamable HTTP)" value="remote-server">
+
+Передавайте облікові дані в заголовках:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> Не вставляйте client secret у чат: він збережеться в історії розмови.

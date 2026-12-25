@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 8
 title: "מעצבים (Formatters): מספרים, תאריכים ומטבעות לפי שפה"
 description: "עצבו מספרים, אחוזים, מטבעות, תאריכים, זמן יחסי ויחידות מידה לפי שפה באמצעות עזרי ה-Intl השמורים במטמון של Intlayer."
@@ -21,6 +21,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "ייבאו את ה-formatters מ-`intlayer/format`, ה-exports שלהם מ-`intlayer` הוצאו משימוש"
   - version: 9.6.0
     date: 2026-10-02
     changes: "מעצבים נסוגים לשפת הבקשה, ולאחר מכן לשפה השמורה, כאשר לא מועברת שפה"
@@ -29,10 +32,10 @@ history:
     changes: "עדכון לארכיטקטורת Next.js >= 9.4.0"
   - version: 8.0.0
     date: 2026-01-20
-    changes: "הוספת useIntl"
+    changes: "נוסף useIntl"
   - version: 6.2.0
     date: 2025-10-14
-    changes: "הסרת getIntlayerAsync ממעצבים"
+    changes: "getIntlayerAsync הוסר מה-formatters"
   - version: 5.8.0
     date: 2025-08-20
     changes: "הוספת מעצבי vue. הוספת תיעוד מעצבים. הוספת תיעוד מעצב רשימות. הוספת כלי שירות נוספים של Intl (DisplayNames, Collator, PluralRules). הוספת כלי שירות לשפות (getLocaleName, getLocaleLang, getLocaleFromPath וכו'). הוספת כלי עזר לטיפול בתוכן (getContent, getTranslation, getIntlayer וכו')"
@@ -44,50 +47,60 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-## תוכן עניינים
+## תוכן העניינים
 
 <TOC/>
 
 ## סקירה כללית
 
-Intlayer מספק כלי עזר לעיצוב מודע-שפה הבנויים על גבי ה-APIs המקוריים של `Intl`. מעצבים אלו משתמשים אוטומטית בשפה הנוכחית מתוך הקשר האפליקציה שלכם, מה שמייתר את הצורך להעביר פרמטרי שפה ידנית.
+Intlayer מעצב מספרים, מטבעות, תאריכים ורשימות לפי ה-locale הנוכחי, מעל ממשקי `Intl` המובנים. אין צורך להעביר locale.
 
-**עבור React, Vue, ושלדי פיתוח נוספים**, השתמשו ב-hooks/composables הייעודיים לכל framework הנקשרים אוטומטית להקשר השפה של האפליקציה שלכם:
+**בתוך framework**, ייבאו את ה-hooks או ה-composables הקשורים ל-locale של האפליקציה:
 
-| Framework                | ייבוא (Import)                          |
-| ------------------------ | --------------------------------------- |
-| **React** (לקוח)         | `react-intlayer/format`                 |
-| **React** (שרת)          | `react-intlayer/server/format`          |
-| **Next.js** (לקוח)       | `next-intlayer/client/format`           |
-| **Next.js** (שרת)        | `next-intlayer/server/format`           |
-| **Vue**                  | `vue-intlayer/format`                   |
-| **Preact**               | `preact-intlayer/format`                |
-| **Vanilla JS / Node.js** | `intlayer/format` (אין צורך ב-provider) |
+| Framework                | Import                           |
+| ------------------------ | -------------------------------- |
+| **React** (לקוח)         | `react-intlayer/format`          |
+| **React** (שרת)          | `react-intlayer/server/format`   |
+| **Next.js** (לקוח)       | `next-intlayer/format`           |
+| **Next.js** (שרת)        | `next-intlayer/server/format`    |
+| **React Native**         | `react-native-intlayer/format`   |
+| **Vue**                  | `vue-intlayer/format`            |
+| **Preact**               | `preact-intlayer/format`         |
+| **Solid**                | `solid-intlayer/format`          |
+| **Svelte**               | `svelte-intlayer/format`         |
+| **Angular**              | `angular-intlayer/format`        |
+| **Lit**                  | `lit-intlayer/format`            |
+| **Astro**                | `astro-intlayer/format`          |
+| **Remix**                | `remix-intlayer/format`          |
+| **Vanilla JS** (לקוח)    | `vanilla-intlayer/format`        |
+| **Vanilla JS / Node.js** | `intlayer/format` (ללא provider) |
 
-## באיזו שפה נעשה שימוש?
+מה ש-hook מחזיר תלוי ב-framework: פונקציה (React, Next.js, Preact, Solid, Astro, Remix, Vanilla JS), computed ref (Vue), store (Svelte), signal (Angular) או controller שחושף `.value` (Lit, העבירו את ה-host: `useNumber(this)`). `useIntl` מחזיר accessor ב-Solid, ו-`{ intl, subscribe }` ב-Astro, Remix ו-Vanilla JS.
 
-כאשר אתם מעבירים אפשרות `locale`, היא תמיד קובעת. אחרת, המעצבים, ה-hooks שלהם (`useNumber`, `useDate`, `useList` וכו') ו-`useIntl` מפענחים את השפה בסדר הבא:
+## באיזה locale משתמשים?
 
-1. **השפה של ה-provider** (`IntlayerProvider`), עבור hooks ו-composables.
-2. **השפה של הבקשה הנוכחית**, בשרת, כאשר אינטגרציה של Intlayer מטפלת בה (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer` וכו').
-3. **השפה השמורה בדפדפן** (cookie, `localStorage`, `sessionStorage`), זו שבורר השפות שלכם שומר.
-4. **ה-`defaultLocale`** של התצורה שלכם.
+אפשרות `locale` תמיד גוברת. אחרת, ה-formatters, ה-hooks שלהם (`useNumber`, `useDate`, `useList`…) ו-`useIntl` קובעים אותו לפי הסדר הבא:
+
+1. **ה-locale של ה-provider** (`IntlayerProvider`), עבור hooks ו-composables.
+2. **ה-locale של הבקשה הנוכחית**, בשרת, כאשר אינטגרציה של Intlayer מטפלת בה (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
+3. **ה-locale השמור בדפדפן** (cookie, `localStorage`, `sessionStorage`), זה שבורר השפה שלכם שומר.
+4. **ה-`defaultLocale`** מהקונפיגורציה שלכם.
 
 ```ts
 import { number, list } from "intlayer/format";
 
-// שפה שמורה: fr
+// Locale שמור: fr
 number(1234.5); // "1 234,5"
-list(["apple", "banana"]); // "apple et banana"
+list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-מחוץ ל-provider או לאינטגרציית שרת, השרת מעצב עם ה-`defaultLocale` בעוד שהדפדפן משתמש בשפה השמורה, מה שעלול לגרום לאי-התאמת הידרציה (hydration mismatch). עבור דפים מרונדרי שרת, השתמשו ב-provider או העבירו את ה-`locale` במפורש.
+מחוץ ל-provider או לאינטגרציית שרת, השרת מעצב עם `defaultLocale` בעוד הדפדפן משתמש ב-locale השמור, מה שעלול לגרום לאי-התאמה ב-hydration. בדפים שמרונדרים בשרת, השתמשו ב-provider או העבירו `locale` במפורש.
 
-- [האם ניתן להשתמש ב-Intlayer ללא provider גלובלי?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/he/use_without_provider.md)
+- [האם אפשר להשתמש ב-Intlayer ללא provider גלובלי?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/he-IL/use_without_provider.md)
 
-## מעצבי React
+## Formatters ל-React
 
-### תחילת עבודה מהירה
+### התחלה מהירה
 
 ```tsx
 import {
@@ -101,8 +114,8 @@ import {
   useUnit,
   useIntl,
 } from "react-intlayer/format";
-// לקוח Next.js: "next-intlayer/client/format"
-// שרת Next.js: "next-intlayer/server/format"
+// Next.js לקוח: "next-intlayer/format"
+// Next.js שרת: "next-intlayer/server/format"
 // Preact: "preact-intlayer/format"
 
 const PriceDisplay = () => {
@@ -120,19 +133,19 @@ const PriceDisplay = () => {
 
 ### Hooks זמינים
 
-כל ה-hooks משתמשים אוטומטית בשפה מתוך `IntlayerProvider` (או `IntlayerClientProvider` / `IntlayerServerProvider`).
+כל ה-hooks משתמשים ב-locale של `IntlayerProvider` (או `IntlayerClientProvider` / `IntlayerServerProvider`).
 
-| Hook                | תיאור                        | דוגמת פלט                     |
-| ------------------- | ---------------------------- | ----------------------------- |
-| `useNumber()`       | עיצוב מספרים עם הפרדת אלפים  | `"123,456.789"`               |
-| `useCurrency()`     | עיצוב ערכי מטבע              | `"€1,234.50"`                 |
-| `usePercentage()`   | עיצוב אחוזים                 | `"25%"`                       |
-| `useDate()`         | עיצוב תאריכים ושעות          | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | עיצוב זמן יחסי               | `"in 3 days"`                 |
-| `useUnit()`         | עיצוב ערכים עם יחידות מידה   | `"5 kilometers"`              |
-| `useCompact()`      | עיצוב מספרים בסימון קומפקטי  | `"1.2K"`                      |
-| `useList()`         | עיצוב מערכים כרשימות         | `"apple, banana, and orange"` |
-| `useIntl()`         | קבלת אובייקט `Intl` קשור-שפה | גישה מלאה ל-API של `Intl`     |
+| Hook                | תיאור                              | פלט לדוגמה                    |
+| ------------------- | ---------------------------------- | ----------------------------- |
+| `useNumber()`       | עיצוב מספרים עם מפרידי אלפים       | `"123,456.789"`               |
+| `useCurrency()`     | עיצוב ערכי מטבע                    | `"€1,234.50"`                 |
+| `usePercentage()`   | עיצוב אחוזים                       | `"25%"`                       |
+| `useDate()`         | עיצוב תאריכים ושעות                | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | עיצוב זמן יחסי                     | `"in 3 days"`                 |
+| `useUnit()`         | עיצוב ערכים עם יחידות              | `"5 km"`                      |
+| `useCompact()`      | עיצוב מספרים בכתיב מקוצר           | `"1.2K"`                      |
+| `useList()`         | עיצוב מערכים כרשימות               | `"apple, banana, and orange"` |
+| `useIntl()`         | קבלת אובייקט `Intl` הקשור ל-locale | גישה מלאה ל-API של `Intl`     |
 
 ### דוגמה מלאה
 
@@ -173,28 +186,28 @@ const MyComponent = () => {
 };
 ```
 
-### Hook ה-`useIntl`
+### ה-Hook `useIntl`
 
-ה-hook‏ `useIntl` מספק גישה ישירה לאובייקט `Intl` הקשור לשפה הנוכחית. הדבר שימושי כאשר אתם זקוקים ל-API המלא של `Intl` (למשל `DisplayNames`,‏ `Collator`,‏ `PluralRules`) עם הזרקת שפה אוטומטית.
+`useIntl` מחזיר אובייקט `Intl` הקשור ל-locale, עבור ממשקים כמו `DisplayNames`, `Collator` או `PluralRules`. ב-React server components ייבאו אותו מ-`react-intlayer/server` או מ-`next-intlayer/server/format`.
 
 ```tsx
 import { useIntl } from "react-intlayer/format";
 
 const MyComponent = () => {
-  const intl = useIntl(); // משתמש בשפת ההקשר
+  const intl = useIntl(); // משתמש ב-locale מהקונטקסט
 
-  // API סטנדרטי של Intl, אך השפה מוזרקת אוטומטית כאשר אינה מוגדרת
+  // API רגיל של Intl, ה-locale מוזרק כשהוא undefined
   const formatted = new intl.NumberFormat(undefined, {
     style: "currency",
     currency: "USD",
   }).format(123.45);
 
-  // ניתן עדיין לעקוף את השפה במידת הצורך
+  // עדיין אפשר לדרוס את ה-locale
   const date = new intl.DateTimeFormat("fr-FR").format(new Date());
 
-  // גישה לתכונות Intl נוספות
+  // גישה ליכולות נוספות של Intl
   const displayNames = new intl.DisplayNames(undefined, { type: "language" });
-  const languageName = displayNames.of("fr"); // "French" (או מותאם לשפה)
+  const languageName = displayNames.of("fr"); // "French" (או בתרגום)
 
   return (
     <div>
@@ -206,9 +219,9 @@ const MyComponent = () => {
 };
 ```
 
-## מעצבי Vue
+## Formatters ל-Vue
 
-### תחילת עבודה מהירה
+### התחלה מהירה
 
 ```vue
 <script setup>
@@ -230,27 +243,27 @@ const percentage = usePercentage();
 
 <template>
   <div>
-    <p>מחיר: {{ currency.value(1234.5, { currency: "EUR" }) }}</p>
-    <p>הנחה: {{ percentage.value(0.25) }}</p>
+    <p>מחיר: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>הנחה: {{ percentage(0.25) }}</p>
   </div>
 </template>
 ```
 
 ### Composables זמינים
 
-כל ה-composables מחזירים computed refs המשתמשים אוטומטית בשפה מתוך ה-`IntlayerProvider` המוזרק.
+כל ה-composables מחזירים computed refs שעוקבים אחרי ה-locale של ה-`IntlayerProvider` המוזרק. ב-`<script>` קראו `.value`; ה-template פורק אותם לבד.
 
-| Composable          | תיאור                        | דוגמת פלט                     |
-| ------------------- | ---------------------------- | ----------------------------- |
-| `useNumber()`       | עיצוב מספרים עם הפרדת אלפים  | `"123,456.789"`               |
-| `useCurrency()`     | עיצוב ערכי מטבע              | `"€1,234.50"`                 |
-| `usePercentage()`   | עיצוב אחוזים                 | `"25%"`                       |
-| `useDate()`         | עיצוב תאריכים ושעות          | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | עיצוב זמן יחסי               | `"in 3 days"`                 |
-| `useUnit()`         | עיצוב ערכים עם יחידות מידה   | `"5 kilometers"`              |
-| `useCompact()`      | עיצוב מספרים בסימון קומפקטי  | `"1.2K"`                      |
-| `useList()`         | עיצוב מערכים כרשימות         | `"apple, banana, and orange"` |
-| `useIntl()`         | קבלת אובייקט `Intl` קשור-שפה | גישה מלאה ל-API של `Intl`     |
+| Composable          | תיאור                              | פלט לדוגמה                    |
+| ------------------- | ---------------------------------- | ----------------------------- |
+| `useNumber()`       | עיצוב מספרים עם מפרידי אלפים       | `"123,456.789"`               |
+| `useCurrency()`     | עיצוב ערכי מטבע                    | `"€1,234.50"`                 |
+| `usePercentage()`   | עיצוב אחוזים                       | `"25%"`                       |
+| `useDate()`         | עיצוב תאריכים ושעות                | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | עיצוב זמן יחסי                     | `"in 3 days"`                 |
+| `useUnit()`         | עיצוב ערכים עם יחידות              | `"5 km"`                      |
+| `useCompact()`      | עיצוב מספרים בכתיב מקוצר           | `"1.2K"`                      |
+| `useList()`         | עיצוב מערכים כרשימות               | `"apple, banana, and orange"` |
+| `useIntl()`         | קבלת אובייקט `Intl` הקשור ל-locale | גישה מלאה ל-API של `Intl`     |
 
 ### דוגמה מלאה
 
@@ -279,38 +292,38 @@ const unit = useUnit();
 
 <template>
   <div>
-    <p>{{ number.value(123456.789) }}</p>
-    <p>{{ currency.value(1234.5, { currency: "EUR" }) }}</p>
-    <p>{{ date.value(new Date(), "short") }}</p>
-    <p>{{ percentage.value(0.25) }}</p>
-    <p>{{ compact.value(1200) }}</p>
-    <p>{{ list.value(["apple", "banana", "orange"]) }}</p>
-    <p>{{ relativeTime.value(new Date(), new Date(Date.now() + 86400000)) }}</p>
-    <p>{{ unit.value(5, { unit: "kilometer" }) }}</p>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
   </div>
 </template>
 ```
 
-### Composable ה-`useIntl`
+### ה-Composable `useIntl`
 
-ה-composable‏ `useIntl` מספק גישה ישירה לאובייקט `Intl` הקשור לשפה הנוכחית. הדבר שימושי כאשר אתם זקוקים ל-API המלא של `Intl` עם הזרקת שפה אוטומטית.
+`useIntl` מחזיר computed ref של אובייקט `Intl` הקשור ל-locale, כשצריך את כל ה-API של `Intl`.
 
 ```vue
 <script setup>
 import { useIntl } from "vue-intlayer/format";
 
-const intl = useIntl(); // משתמש בשפת ההקשר
+const intl = useIntl(); // משתמש ב-locale מהקונטקסט
 
-// API סטנדרטי של Intl, אך השפה מוזרקת אוטומטית כאשר אינה מוגדרת
+// API רגיל של Intl, ה-locale מוזרק כשהוא undefined
 const formatted = new intl.value.NumberFormat(undefined, {
   style: "currency",
   currency: "USD",
 }).format(123.45);
 
-// ניתן עדיין לעקוף את השפה במידת הצורך
+// עדיין אפשר לדרוס את ה-locale
 const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
 
-// גישה לתכונות Intl נוספות
+// גישה ליכולות נוספות של Intl
 const displayNames = new intl.value.DisplayNames(undefined, {
   type: "language",
 });
@@ -326,11 +339,11 @@ const languageName = displayNames.of("fr");
 </template>
 ```
 
-## מעצבי Vanilla JS / Node.js
+## Formatters ל-Vanilla JS / Node.js
 
-עבור הקשרים שאינם משתמשים ב-framework, ייבאו מעצבים ישירות מתוך `intlayer/format`. האפשרות `locale` היא אופציונלית: בלעדיה, נעשה שימוש בשפת הבקשה, לאחר מכן בשפה השמורה, ולבסוף ב-`defaultLocale`.
+ללא framework, ייבאו את ה-formatters מ-`intlayer/format`. האפשרות `locale` אינה חובה: ראו [באיזה locale משתמשים](#באיזה-locale-משתמשים?).
 
-### ייבוא (Import)
+### ייבוא
 
 ```ts
 import {
@@ -350,20 +363,20 @@ import {
 
 #### `number(value, options?)`
 
-מעצב ערך מספרי באמצעות קיבוץ אלפים ונקודה עשרונית מותאמי שפה.
+מעצבת מספר עם מפרידים ושברים עשרוניים לפי ה-locale.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (ב-en-US)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-מעצב מספר כמחרוזת אחוזים. ערכים הגדולים מ-1 מנורמלים (למשל `25` ← `25%`, `0.25` ← `25%`).
+מעצבת מספר כאחוז. ערכים גדולים מ-1 נקראים כבר כאחוזים (`25` ו-`0.25` נותנים `25%`).
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -376,11 +389,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-מעצב ערך כמטבע מקומי. ברירת המחדל היא `USD`.
+מעצבת ערך כמטבע. ברירת המחדל היא `USD`, עם שתי ספרות אחרי הנקודה.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - נפוצים: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - אפשרויות נפוצות: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -389,49 +402,50 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-מעצב ערך תאריך/שעה.
+מעצבת תאריך או שעה.
 
 - **date**: `Date | string | number`
-- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` או תבנית מוגדרת מראש (preset): `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
+- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` או preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // למשל "08/02/25, 14:30"
+date(new Date(), "short"); // למשל "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-מעצב זמן יחסי בין שני מועדים.
+מעצבת את הזמן בין שני רגעים. העבירו קודם את הרגע הנוכחי ואחריו את היעד.
 
 - **from**: `Date | string | number`
-- **to**: `Date | string | number` (ברירת מחדל: `new Date()`)
+- **to**: `Date | string | number` (ברירת מחדל `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - ברירת המחדל של `unit` היא `"second"`.
 
 ```ts
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "בעוד 3 ימים"
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
 
 const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "לפני שעתיים"
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
 ```
 
 #### `units(value, options?)`
 
-מעצב ערך מספרי עם יחידת מידה.
+מעצבת מספר עם יחידה.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - נפוצים: `unit` (למשל `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - מוחלים רק `unit` (ברירת מחדל `"day"`, למשל `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`, ברירת מחדל `"short"`) ו-`useGrouping` (ברירת מחדל `false`).
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-מעצב מספר בסימון קומפקטי.
+מעצבת מספר בכתיב מקוצר.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -443,50 +457,53 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-מעצב מערך למחרוזת רשימה מקומית.
+מעצבת מערך כרשימה מותאמת לשפה.
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - נפוצים: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - אפשרויות נפוצות: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## Intl שמור במטמון (Cached Intl)
+## Intl עם cache
 
-האובייקט `Intl` המיוצא מ-`intlayer/format` הוא מעטפת שמורה במטמון (cached wrapper) סביב `Intl` הגלובלי. הוא שומר ב-memoization מופעי מעצבים (`NumberFormat`, `DateTimeFormat` וכו') כדי למנוע את יצירתם מחדש שוב ושוב, ובכך משפר ביצועים.
+`Intl` מתוך `intlayer/format` עוטף את `Intl` הגלובלי ושומר ב-cache מופעי formatters (`NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `ListFormat`, `DisplayNames`, `Collator`, `PluralRules`, `Segmenter`), כך שהם לא נבנים מחדש בכל קריאה.
+
+> אם במנוע אין `Intl.DisplayNames`, `ListFormat` או `Segmenter` (למשל Hermes של React Native), נעשה שימוש ב-fallback בסיסי ונרשמת אזהרה פעם אחת בפיתוח. טענו polyfill.
 
 ```ts
 import { Intl } from "intlayer/format";
 
-// עיצוב מספרים ומטבע
+// עיצוב מספרים
 const numberFormat = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "GBP",
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// שמות תצוגה עבור שפות, אזורים וכו'
+// שמות תצוגה של שפות, אזורים ועוד
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
-// Collation לצורך מיון מחרוזות
+// השוואה למיון
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
-collator.compare("é", "e"); // 0 (שווה)
+collator.compare("é", "e"); // 0 (שווים)
 
-// חוקי רבים (Plural rules)
+// כללי רבים
 const pluralRules = new Intl.PluralRules("fr");
 pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### תכונות Intl נוספות
+### יכולות Intl נוספות
 
 #### `Intl.DisplayNames`
 
-עבור שמות מקומיים של שפות, אזורים, מטבעות ומערכות כתב:
+שמות מתורגמים של שפות, אזורים, מטבעות ומערכות כתב:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -500,7 +517,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-להשוואת מחרוזות ומיון מודע-שפה:
+השוואה ומיון של סטרינגים לפי locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -516,7 +533,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-לקביעת צורות רבים בשפות שונות:
+צורות הרבים בכל locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -529,11 +546,11 @@ pluralRules.select(3); // "few"
 pluralRules.select(11); // "many"
 ```
 
-## כלי עזר לשפות (Locale Utilities)
+## כלי עזר ל-locale
 
 ### `getLocaleName(displayLocale, targetLocale?)`
 
-מחזיר את שמה המקומי של שפה:
+מחזירה את השם המתורגם של locale:
 
 ```ts
 import { getLocaleName } from "intlayer";
@@ -545,52 +562,62 @@ getLocaleName("de", "es"); // "Alemán"
 
 ### `getLocaleLang(locale?)`
 
-מחלץ את קוד השפה מתוך מחרוזת שפה מלאה:
+מחלצת את קוד השפה מ-locale:
 
 ```ts
 import { getLocaleLang } from "intlayer";
 
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
 ```
 
 ### `getLocaleFromPath(inputUrl)`
 
-מחלץ את מקטע השפה מתוך URL או pathname:
+מחלצת את ה-locale מ-URL או pathname. ללא קידומת, התוצאה תלויה במצב ה-routing: ה-locale שברירת המחדל ב-`prefix-no-default`, ו-`undefined` ב-`prefix-all`.
 
 ```ts
 import { getLocaleFromPath } from "intlayer";
 
 getLocaleFromPath("/en/dashboard"); // "en"
 getLocaleFromPath("/fr/dashboard"); // "fr"
-getLocaleFromPath("/dashboard"); // "en" (שפת ברירת מחדל)
+getLocaleFromPath("/dashboard"); // "en" (locale ברירת מחדל)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
 ### `getPathWithoutLocale(inputUrl, locales?)`
 
-מסיר את מקטע השפה מתוך URL:
+מסירה את מקטע ה-locale מ-URL או pathname:
 
 ```ts
 import { getPathWithoutLocale } from "intlayer";
 
 getPathWithoutLocale("/en/dashboard"); // "/dashboard"
 getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-מייצר כתובת URL מותאמת לשפה:
+יוצרת URL מותאם לשפה. `options` מקבל `locales`, `defaultLocale`, `mode` ושאר הגדרות ה-routing; ברירת המחדל של כל אחת מגיעה מהקונפיגורציה שלכם.
 
 ```ts
 import { getLocalizedUrl } from "intlayer";
 
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-מחזיר את כיוון הטקסט (LTR / RTL) עבור שפה:
+מחזירה את כיוון הטקסט של locale:
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -602,23 +629,23 @@ getHTMLTextDir("he"); // "rtl"
 
 ## כלי עזר לטיפול בתוכן
 
-### `getContent(node, nodeProps, locale?)`
+### `getContent(node, nodeProps, plugins?)`
 
-ממיר צומת תוכן עם כל התוספים הזמינים:
+ממירה צומת תוכן באמצעות ה-plugins שאתם מעבירים. היא מיוצאת מ-`@intlayer/core/interpreter`, לא מ-`intlayer`.
 
 ```ts
-import { getContent } from "intlayer";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
 
 const content = getContent(
   contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
 );
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `getTranslation(languageContent, locale, fallback?)`
 
-מחלץ תוכן עבור שפה ספציפית:
+מחלצת את התוכן של locale אחד. `fallback` הוא ה-locale שבו משתמשים כשאין תוכן ל-`locale`.
 
 ```ts
 import { getTranslation } from "intlayer";
@@ -626,22 +653,23 @@ import { getTranslation } from "intlayer";
 const content = getTranslation(
   { en: "Hello", fr: "Bonjour", de: "Hallo" },
   "fr",
-  true
+  "en"
 ); // "Bonjour"
 ```
 
 ### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-שולף וממיר תוכן מתוך מילון:
+שולפת וממירה את התוכן של מילון:
 
 ```ts
 import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
 ## הערות
 
-- כל פונקציות העזר מקבלות גם קלטי מחרוזת (`string`); הם מומרים פנימית למספרים או תאריכים.
-- השפה מוגדרת כברירת מחדל לפי `internationalization.defaultLocale` אם לא סופקה במפורש.
-- כלי שירות אלו הם מעטפות קלות (thin wrappers); לצורכי עיצוב מתקדמים, העבירו את אפשרויות ה-`Intl` הסטנדרטיות.
+- פונקציות המספרים והתאריכים מקבלות גם סטרינגים, שמומרים פנימית למספרים או לתאריכים.
+- ללא האפשרות `locale` חל [סדר הקביעה](#באיזה-locale-משתמשים?); `defaultLocale` אחרון.
+- כלי העזר האלה הם wrappers דקים: לעיצוב מתקדם העבירו את אפשרויות `Intl` הרגילות.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "خادم MCP من Intlayer لمساعدي الذكاء الاصطناعي"
 description: "اربط خادم MCP من Intlayer بـ Cursor أو VS Code أو Claude Desktop ليقرأ مساعد الذكاء الاصطناعي التوثيق ويساعد في إعداد Intlayer."
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "إضافة أدوات تسجيل الدخول بالجلسة ومفاتيح الوصول ودفع الإعدادات"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "إضافة أدوات التحليلات والمصادقة بمفتاح الوصول على الخادم البعيد"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ author: aymericzip
 
   > عرض القائمة الكاملة للأوامر والخيارات في [توثيق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
 
+- **الوصول إلى Studio والتحليلات**
+  بعد تسجيل الدخول، يمكن لمساعدك إعداد مشروعك في Intlayer Studio وإدارة قواميسه وتحليل جمهوره: الزيارات حسب اللغة والصفحة، وظهور المحتوى، والتحويلات، واختبارات A/B.
+
 ## الخادم المحلي (stdio) مقابل الخادم البعيد (Streamable HTTP)
 
 يمكن استخدام خادم MCP بطريقتين:
@@ -65,9 +74,9 @@ author: aymericzip
 
 ### الخادم البعيد (Streamable HTTP)
 
-يمكن أيضًا استخدام خادم MCP عن بُعد، باستخدام طريقة النقل SSE. يستضيف هذا الخادم Intlayer، وهو متاح على https://mcp.intlayer.org. يمكن الوصول إلى هذا الخادم علنًا، بدون أي مصادقة، وهو مجاني للاستخدام.
+تستضيفه Intlayer على https://mcp.intlayer.org باستخدام النقل Streamable HTTP. وهو عام ومجاني ولا يتطلب مصادقة.
 
-لاحظ أن الخادم البعيد لا يدمج أدوات CLI، الإكمال التلقائي بالذكاء الاصطناعي، إلخ. الخادم البعيد مخصص فقط للتفاعل مع الوثائق لمساعدة مساعد الذكاء الاصطناعي الخاص بك في نظام Intlayer البيئي.
+لا يتضمن أدوات CLI ولا الإكمال التلقائي بالذكاء الاصطناعي وغيرها. بدون بيانات اعتماد تعمل أدوات التوثيق فقط. أرسل مفتاح وصول لاستخدام أدوات Studio والتحليلات أيضًا، راجع [أدوات التحليلات](#أدوات-التحليلات).
 
 > بسبب تكاليف استضافة الخادم، لا يمكن ضمان توفر الخادم البعيد. نحن نحد من عدد الاتصالات المتزامنة. نوصي باستخدام طريقة النقل للخادم المحلي (stdio) للحصول على تجربة أكثر موثوقية.
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 سيقوم هذا الأمر بما يلي:
 
-1. سؤالك عن النظام الأساسي الذي تستخدمه (Cursor، VS Code، Claude Desktop، إلخ).
+1. سؤالك عن النظام الأساسي الذي تستخدمه (Cursor، VS Code، Claude Code، إلخ).
 2. سؤالك عن طريقة النقل التي تريد استخدامها (خادم محلي (stdio) أو خادم بعيد (Streamable HTTP)).
-3. تحديث ملف التكوين الخاص بك تلقائيًا (على سبيل المثال، `.cursor/mcp.json` أو `.vscode/mcp.json` أو تكوين Claude Desktop العام).
+3. تحديث ملف الإعدادات لديك (مثل `.cursor/mcp.json` أو `.vscode/mcp.json` أو `.mcp.json` لـ Claude Code).
 
 ## Setup via Intlayer VS Code extension
 
 1. افتح لوحة الأوامر (Ctrl+Shift+P أو Cmd+Shift+P).
-2. اكتب `Intlayer: Setup AI Agent Skills`
+2. اكتب `Intlayer: Setup MCP`
 3. اختر المنصة التي تستخدمها (مثل `VS Code` و `Cursor` و `Windsurf` و `OpenCode` و `Claude Code` و `GitHub Copilot Workspace` وما إلى ذلك).
 4. اختر MCP المراد تثبيته (stdio، Streamable HTTP)
 5. اضغط على Enter.
@@ -123,7 +132,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ bun x intlayer init mcp
 
 #### الخادم البعيد (Streamable HTTP)
 
-للاتصال بخادم Intlayer MCP البعيد باستخدام أحداث الخادم المرسلة (Streamable HTTP)، يمكنك تكوين عميل MCP الخاص بك للاتصال بالخدمة المستضافة.
+وجّه عميل MCP إلى الخدمة المستضافة:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ bun x intlayer init mcp
 }
 ```
 
-هذا يخبر بيئة التطوير المتكاملة (IDE) الخاصة بك بتشغيل خادم Intlayer MCP باستخدام `npx`، مما يضمن دائمًا استخدام أحدث إصدار متاح ما لم تقم بتثبيته.
+مع `@latest` يجلب `npx` أحدث إصدار منشور عند كل تشغيل بدلًا من إعادة استخدام النسخة المخزنة مؤقتًا.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ bun x intlayer init mcp
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ bun x intlayer init mcp
 
 #### الخادم البعيد (Streamable HTTP)
 
-للاتصال بخادم Intlayer MCP البعيد باستخدام أحداث الخادم المرسلة (Streamable HTTP)، يمكنك تكوين عميل MCP الخاص بك للاتصال بالخدمة المستضافة.
+وجّه عميل MCP إلى الخدمة المستضافة:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ bun x intlayer init mcp
 لربط خادم Intlayer MCP بـ Claude Code باستخدام stdio:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### خادم بعيد (Streamable HTTP)
 
-لربط خادم Intlayer MCP بـ Claude Code باستخدام Streamable HTTP (SSE):
+لربط خادم Intlayer MCP بـ Claude Code باستخدام Streamable HTTP:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # أو الاستخدام مباشرة مع npx (موصى به)
 npx @intlayer/mcp
 ```
+
+## إعداد Intlayer Studio من مساعدك
+
+على الخادم المحلي، يمكن لمساعدك تسجيل الدخول نيابةً عنك وربط تطبيقك بـ Intlayer Studio. اطلب مثلًا:
+
+> سجّل دخولي إلى Intlayer Studio، وأنشئ مشروعًا لهذا التطبيق، واربطه، ثم ادفع إعداداته ومحتواه.
+
+| الأداة                                            | استخدامها                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| `intlayer-login`                                 | تسجيل الدخول عبر المتصفح. تدوم الجلسة ساعتين وتُشارك مع CLI |
+| `intlayer-session-get`                           | عرض المستخدم المسجَّل والمؤسسة والمشروع والبيئة المحددة      |
+| `intlayer-organization-select`                   | العمل في مؤسسة أخرى                                        |
+| `intlayer-cms-project-create`, `-select`         | إنشاء المشروع أو اختياره                                   |
+| `intlayer-cms-environment-create`, `-select`     | إنشاء بيئة أو اختيارها                                     |
+| `intlayer-access-key-create`, `-list`, `-delete` | إدارة مفاتيح الوصول للمشروع                                |
+| `intlayer-config-push`                           | نشر الإعدادات المحلية: اللغات، المحرر، feature flags        |
+| `intlayer-push`                                  | نشر المحتوى المحلي                                         |
+| `intlayer-logout`                                | إزالة الجلسة من جهازك                                      |
+
+تكتب `intlayer-access-key-create` القيمتين `INTLAYER_CLIENT_ID` و `INTLAYER_CLIENT_SECRET` في ملف البيئة لتطبيقك، وتضيف هذا الملف إلى `.gitignore`، وتفعّل بيانات الاعتماد في `intlayer.config`. لا يظهر السر في المحادثة. افتراضيًا يستطيع المفتاح قراءة وكتابة المحتوى والإعدادات و feature flags، لكن لا يمكنه حذفها.
+
+المؤسسة والمشروع والبيئة المحددة بهذه الطريقة تنطبق على الجلسة فقط: لوحة التحكم لديك لا تتغير. تشارك CLI الجلسة، لذا يستخدم `intlayer push` آخر بيئة محددة. مرّر `--env production` للعودة إلى الإنتاج.
+
+> للجلسة نفس صلاحيات حسابك، باستثناء حذف المشاريع والمؤسسات.
+
+على الخادم البعيد، `intlayer-login` غير متاح. أرسل رمز الجلسة في ترويسة `Authorization: Bearer <session-token>`، أو استخدم مفتاح وصول. عندها تعيد `intlayer-access-key-create` السر داخل المحادثة.
+
+## أدوات التحليلات
+
+يجيب الخادم عن أسئلة مثل "ما اللغات التي نمت هذا الشهر؟" و"ما الصفحات التي يصل إليها الزوار الفرنسيون؟" و"لماذا انخفضت التحويلات الأسبوع الماضي؟" باستخدام التحليلات التي يجمعها مشروعك في Intlayer Studio.
+
+| الأداة                                    | استخدامها                                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | سرد الأبعاد والمقاييس المتاحة ومدة الاحتفاظ بالبيانات واللغات وتجارب A/B                    |
+| `intlayer-analytics-run-report`          | مشاهدات الصفحات والزوار وصفحات الوصول وظهور المحتوى والتحويلات حسب التاريخ واللغة والصفحة… |
+| `intlayer-analytics-run-realtime-report` | النشاط خلال آخر 60 دقيقة                                                                   |
+| `intlayer-analytics-list-annotations`    | أحداث مؤرخة تفسر التغيير: تعديلات المحتوى، commits المستودع، اللغات الجديدة، التجارب       |
+| `intlayer-analytics-page-flow`           | مسارات التنقل انطلاقًا من صفحة                                                              |
+
+تحتوي التقارير على بيانات مجمّعة ومجهولة الهوية فقط. جميع التواريخ بتوقيت UTC.
+
+### المصادقة
+
+على الخادم المحلي، سجّل الدخول باستخدام `intlayer-login`. للوصول الدائم، أنشئ مفتاح وصول في لوحة تحكم مشروعك (**Project settings > Access keys**) وفعّل صلاحية **ANALYTICS : READ**. أبقِ فقط الصلاحيات التي يحتاجها مساعدك.
+
+<Tabs>
+  <Tab label="الخادم المحلي (stdio)" value="local-server">
+
+عيّن بيانات الاعتماد كمتغيرات بيئة للخادم:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="الخادم البعيد (Streamable HTTP)" value="remote-server">
+
+أرسل بيانات الاعتماد في الترويسات:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> تجنّب لصق client secret في الدردشة: سيُحفظ في سجل المحادثة.

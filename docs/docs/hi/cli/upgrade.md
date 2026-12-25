@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Intlayer पैकेज अपग्रेड करें
 description: अपने प्रोजेक्ट या मोनोरेपो के प्रत्येक Intlayer पैकेज को अपग्रेड करने, और उसकी configuration और content फ़ाइलों को migrate करने के लिए Intlayer CLI upgrade कमांड का उपयोग करना सीखें।
@@ -63,7 +63,7 @@ bun x intlayer upgrade
 
 1. **Intlayer पैकेजों को सूचीबद्ध करता है** - `intlayer`, `@intlayer/*`, `*-intlayer` और `intlayer-*` निर्भरताओं और devDependencies के लिए प्रोजेक्ट की प्रत्येक `package.json` (`node_modules` और बिल्ड आउटपुट को छोड़कर) को स्कैन करता है।
 2. **लक्षित संस्करण प्राप्त करता है** - npm रजिस्ट्री से प्रत्येक पैकेज के चयनित dist-tag (डिफ़ॉल्ट रूप से `latest`) का संस्करण पढ़ता है।
-3. **रेंज को फिर से लिखता है** - इसके ऑपरेटर (`^`, `~` या कोई नहीं) और फ़ाइल इंडेंटेशन को बनाए रखते हुए प्रत्येक पुराने रेंज को सीधे फ़ाइल में अपडेट करता है। जो पैकेज अब Intlayer का हिस्सा नहीं हैं, जैसे `@intlayer/dictionaries-entry`, `@intlayer/chokidar` या `intlayer-cli`, उन्हें `package.json` से हटा दिया जाता है: वे जो देते थे, वह `intlayer` पहले से देता है।
+3. **रेंज को फिर से लिखता है** - इसके ऑपरेटर (`^`, `~` या कोई नहीं) और फ़ाइल इंडेंटेशन को बनाए रखते हुए प्रत्येक पुराने रेंज को सीधे फ़ाइल में अपडेट करता है। dist-tag (`latest`, `canary`) को caret रेंज से बदल दिया जाता है: किसी tag के लिए npm पहले से इंस्टॉल या cache किया गया कोई भी संस्करण रख लेता है, इसलिए आपके CI पर पुराने पैकेज बने रह सकते थे। जो पैकेज अब Intlayer का हिस्सा नहीं हैं, जैसे `@intlayer/dictionaries-entry`, `@intlayer/chokidar` या `intlayer-cli`, उन्हें `package.json` से हटा दिया जाता है: वे जो देते थे, वह `intlayer` पहले से देता है।
 4. **एक बार इंस्टॉल करता है** - लॉक फ़ाइल के स्वामी पैकेज मैनेजर का उपयोग करके वर्कस्पेस रूट (लॉक फ़ाइल वाली निकटतम डायरेक्टरी) से एकल इंस्टॉलेशन चलाता है:
 
 | लॉक फ़ाइल                       | कमांड           |
@@ -78,7 +78,7 @@ bun x intlayer upgrade
 वे रेंज जो रजिस्ट्री की ओर इंगित नहीं करते हैं, जैसे `workspace:*`, `file:`, `link:`, `catalog:` या git URL, कभी भी संशोधित नहीं होते हैं।
 
 5. **Configuration फ़ाइलें** - प्रोजेक्ट और हर workspace की `intlayer.config.*` या `.intlayerrc` फ़ाइल को मौजूदा keys पर migrate करता है, जैसा [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/configuration.md#कॉन्फ़िगरेशन-माइग्रेट-करें) करता है।
-6. **Content declarations** - आपके content rules द्वारा पढ़ी जाने वाली हर `.content.json`, `.jsonc`, `.json5`, `.yaml` और `.yml` फ़ाइल के content nodes को v9 के `nodeType` रूप से [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md#content-nodes-dollar-syntax-का-उपयोग-करते-हैं) में convert करता है: `{ "nodeType": "translation", "translation": { … } }` बन जाता है `{ "$t": { … } }`। Comments और keys का क्रम बना रहता है। `.content.ts` या `.content.js` फ़ाइल में `nodeType` के साथ हाथ से लिखे गए objects को उनकी फ़ाइल और line के साथ सूचीबद्ध किया जाता है, फिर से लिखा नहीं जाता: उन्हें matching function (`t()`, `enu()`…) से बदलें। जो फ़ाइलें पहले से `$` syntax में हैं, वे अपरिवर्तित रहती हैं।
+6. **Content declarations** - प्रोजेक्ट की हर `.json`, `.jsonc`, `.json5`, `.yaml` और `.yml` फ़ाइल (`.content.*` declarations और content rules के sources, दोनों) के content nodes को v9 के `nodeType` रूप से [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md#content-nodes-dollar-syntax-का-उपयोग-करते-हैं) में convert करता है: `{ "nodeType": "translation", "translation": { … } }` बन जाता है `{ "$t": { … } }`। Comments और keys का क्रम बना रहता है। जिस फ़ाइल में यह संभव न हो, उसे उसके data से दोबारा लिखा जाता है और warning दी जाती है। `.content.ts` या `.content.js` फ़ाइल में `nodeType` के साथ हाथ से लिखे गए objects को उनकी फ़ाइल और line के साथ सूचीबद्ध किया जाता है, फिर से लिखा नहीं जाता: उन्हें matching function (`t()`, `enu()`…) से बदलें। जो फ़ाइलें पहले से `$` syntax में हैं, वे अपरिवर्तित रहती हैं।
 7. **Lint और Prettier plugins** - जब प्रोजेक्ट ESLint / oxlint से lint या Prettier से format करता है, तो `eslint-plugin-intlayer` / `prettier-plugin-intlayer` न होने पर उन्हें इंस्टॉल करके register करता है: ESLint flat config में `...intlayer.configs.recommended`, `.oxlintrc.json` में rules, और Prettier config (JSON, YAML, JavaScript या TypeScript) में plugin। जिस config का आकार सुरक्षित रूप से संपादित नहीं हो सकता, उसके लिए paste करने लायक snippet दिखाता है।
 8. **MCP server** - प्रोजेक्ट की stdio Intlayer MCP entries (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) को `@intlayer/mcp@<tag>` की ओर इंगित करता है, ताकि `npx` cached copy की जगह अपग्रेड किया गया server शुरू करे।
 9. **Skills** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) से install किए गए Intlayer skills (`intlayer-usage`, `intlayer-react`…) को हर AI tool के folder (`.claude/skills`, `.cursor/skills`, `.agents/skills`…) में खोजता है, वर्कस्पेस सहित। जो फ़ाइलें वर्तमान version से अलग हैं, documentation references सहित, उन्हें फिर से लिखा जाता है, इसलिए उनमें किए गए आपके बदलाव replace हो जाते हैं। कोई नया skill नहीं जोड़ा जाता, और आपके बाकी skills अपरिवर्तित रहते हैं।
@@ -139,6 +139,6 @@ Running bun install...
 
 - प्रत्येक वर्कस्पेस को अपग्रेड करने के लिए अपने रिपॉजिटरी के रूट से कमांड चलाएं। केवल उस वर्कस्पेस को अपग्रेड करने के लिए किसी विशिष्ट वर्कस्पेस से इसे चलाएं।
 - अगर आपका अपना कोड किसी deprecated पैकेज को सीधे import करता है, तो उस import को अपडेट करें: पैकेज आपकी source फ़ाइलों की जाँच किए बिना हटा दिया जाता है।
-- जिन पैकेजों का संस्करण प्राप्त नहीं किया जा सकता (ऑफ़लाइन, निजी या अप्रकाशित पैकेज) उन्हें सूचीबद्ध किया जाता है और अपरिवर्तित छोड़ दिया जाता है।
+- जिन पैकेजों का संस्करण प्राप्त नहीं किया जा सकता (निजी या अप्रकाशित पैकेज) उन्हें सूचीबद्ध किया जाता है और अपरिवर्तित छोड़ दिया जाता है। यदि कोई भी संस्करण प्राप्त न हो सके (ऑफ़लाइन, proxy, अज्ञात dist-tag), तो command कोई भी फ़ाइल लिखने से पहले रुक जाता है।
 - Skills उस CLI version से आते हैं जिसे आप चलाते हैं। नवीनतम skills पाने के लिए `npx intlayer@latest upgrade` का उपयोग करें।
 - यदि इंस्टॉलेशन विफल हो जाता है, तो अपग्रेड की गई रेंज `package.json` में रखी जाती हैं। अपने पैकेज मैनेजर के इंस्टॉल कमांड को मैन्युअल रूप से चलाएं।

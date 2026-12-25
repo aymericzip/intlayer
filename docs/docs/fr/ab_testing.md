@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B testing : testez votre contenu avec les feature flags"
 description: "Lancez des tests A/B sur votre contenu avec Intlayer : déclarez une expérience dans intlayer.config.ts et servez une variante de dictionnaire par bras dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, sans flash ni erreur d'hydratation."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # A/B testing avec Intlayer
 
-Un test A/B montre deux versions d'une page à deux groupes de visiteurs et compare leur comportement. Avec Intlayer, une expérience est une règle d'un [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md) : le flag répartit vos visiteurs entre des bras, et chaque bras peut servir sa propre variante d'un dictionnaire. Vos composants continuent de lire leur contenu comme d'habitude.
+Avec Intlayer, une expérience est une règle d'un [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md) : le flag répartit vos visiteurs entre des bras, et chaque bras peut servir sa propre variante d'un dictionnaire. Vos composants continuent de lire leur contenu comme d'habitude.
 
 > Les tests A/B sont en preview : leur API peut encore changer.
 
@@ -48,7 +48,7 @@ Chaque visiteur reçoit un id anonyme, stocké dans le cookie `INTLAYER_VISITOR`
 </Accordion>
 <Accordion header="Typé et traduit">
 
-Les bras sont les valeurs d'un flag typé : une faute de frappe dans un bras échoue à la compilation. Chaque bras peut être une variante de dictionnaire, traduite dans toutes les locales comme le reste de votre contenu.
+Les bras sont les valeurs d'un flag typé : une faute de frappe dans un bras échoue à la vérification des types dans votre code, et la validation de la configuration signale une valeur de règle absente de `values`. Chaque bras peut être une variante de dictionnaire, traduite dans toutes les locales comme le reste de votre contenu.
 
 </Accordion>
 <Accordion header="Gratuit si vous ne l'utilisez pas">
@@ -240,7 +240,7 @@ Séparez plusieurs flags par une virgule : `?intlayer_force=cta-copy:urgent,new-
 
 ## Mesurer les résultats
 
-Avec [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md), il n'y a rien à brancher : chaque page vue enregistre le bras servi au visiteur. Appelez `track()` là où le visiteur atteint l'objectif :
+Avec [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md), chaque page vue enregistre le bras servi au visiteur. Appelez `track()` là où le visiteur atteint l'objectif :
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -280,7 +280,7 @@ Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild.
 
 ## Terminer une expérience
 
-1. Définissez le `default` du flag sur la valeur gagnante. Tous les visiteurs hors du test la reçoivent.
+1. Définissez le `default` du flag sur la valeur gagnante (une valeur définie dans Studio ou dans `flags.json` la remplace : mettez-la aussi à jour). Tous les visiteurs hors du test la reçoivent.
 2. Retirez l'expérience de `experiments`. Tous les visiteurs reçoivent maintenant la gagnante.
 3. Une fois déployé, déplacez le contenu gagnant dans l'entrée par défaut du dictionnaire, supprimez les autres variantes, puis retirez le flag.
 
@@ -288,7 +288,7 @@ Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild.
 
 Le serveur ne connaît pas encore le visiteur. Il rend la valeur de l'environnement, le navigateur s'hydrate avec le même rendu, et le bras du visiteur s'applique juste après l'hydratation. Une single-page app affiche le bon bras dès le premier rendu.
 
-Pour rendre le bras du visiteur côté serveur, indiquez à Intlayer qui est le visiteur de la requête. Voir [Rendu côté serveur](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md#rendu-cote-serveur).
+Pour lire le bras du visiteur côté serveur (`getFlag`, server components), indiquez à Intlayer qui a envoyé la requête. Les client components rendent toujours la valeur de l'environnement jusqu'à l'hydratation. Voir [Rendu côté serveur](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md#rendu-cote-serveur).
 
 ## FAQ
 
@@ -296,7 +296,7 @@ Pour rendre le bras du visiteur côté serveur, indiquez à Intlayer qui est le 
 
 <Question title="Un visiteur voit-il le contrôle avant son bras ?">
 
-Dans une single-page app, non : le bras est connu avant le premier rendu. Avec le rendu côté serveur, le serveur rend la valeur de l'environnement tant que vous ne fournissez pas le visiteur de la requête avec `setFlagContextResolver`.
+Dans une single-page app, non : le bras est connu avant le premier rendu. Avec le rendu côté serveur, les client components rendent la valeur de l'environnement jusqu'à l'hydratation. Les lectures côté serveur obtiennent le bras du visiteur dès que vous fournissez celui-ci avec `setFlagContextResolver`.
 
 </Question>
 <Question title="Que se passe-t-il quand les cookies sont effacés ?">

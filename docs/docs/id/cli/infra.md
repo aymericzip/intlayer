@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init infra: self-host Intlayer Studio"
 description: "Pasang aplikasi desktop Intlayer atau self-host Intlayer Studio dengan Docker, sebagai container all-in-one atau stack Docker Compose."
@@ -29,15 +29,15 @@ author: aymericzip
 
 ## Deskripsi
 
-Perintah `init infra` menyiapkan infrastruktur Intlayer di komputer Anda. Perintah ini mengunduh penginstal yang dihosting untuk platform Anda (`https://intlayer.org/install.sh` di macOS / Linux, `https://intlayer.org/install.ps1` di Windows) dan menjalankannya di terminal Anda, sehingga menu dan proses penginstalan dapat terlihat langsung.
+`init infra` menyiapkan Intlayer di komputer Anda: aplikasi desktop atau Studio self-hosted. Perintah ini mengunduh penginstal yang dihosting (`https://intlayer.org/install.sh` di macOS / Linux, `https://intlayer.org/install.ps1` di Windows) dan menjalankannya di terminal Anda, sehingga pertanyaan dan progresnya tampil apa adanya.
 
-Penginstal akan menanyakan cara Anda ingin menjalankan Intlayer:
+Perintah ini menanyakan cara Anda ingin menjalankan Intlayer, atau membiarkan Anda melewati langkah ini:
 
-- **Aplikasi desktop**: mengunduh dasbor native untuk OS dan CPU Anda lalu membuka atau menginstalnya. Build desktop terhubung ke backend Intlayer Cloud.
-- **All-in-one Docker**: dasbor + API + MongoDB + Redis + MinIO dalam satu wadah dengan satu volume. Menulis `./intlayer.env` dengan rahasia yang dihasilkan dan menarik citra `intlayer/cms-all`.
+- **Aplikasi desktop**: mengunduh dasbor native untuk OS dan CPU Anda, lalu membuka atau menginstalnya. Dasbor terhubung ke backend Intlayer Cloud.
+- **All-in-one Docker**: dasbor + API + MongoDB + Redis + MinIO dalam satu wadah dengan satu volume. Menulis rahasia yang dihasilkan ke `./intlayer.env` dan menarik `intlayer/cms-all`.
 - **Docker Compose**: satu wadah per layanan, untuk self-hosting yang skalabel. Menulis `docker-compose.yml` dan `.env` ke `./intlayer/` serta menarik citra.
 
-Penginstal yang dihosting adalah sumber kebenaran tunggal untuk alur penyiapan: CLI menjalankannya daripada mengimplementasikan ulang langkah yang sama, jadi `npx intlayer init infra` dan `curl -fsSL https://intlayer.org/install.sh | sh` melakukan hal yang persis sama.
+CLI menjalankan penginstal yang dihosting alih-alih mengimplementasikan ulang langkahnya, jadi `npx intlayer init infra` dan `curl -fsSL https://intlayer.org/install.sh | sh` menjalankan penyiapan yang sama.
 
 ## Penggunaan
 
@@ -61,7 +61,7 @@ Langkah yang sama ditawarkan dari daftar periksa `npx intlayer init --interactiv
 
 ## Opsi
 
-- `-m, --mode <mode>` - Opsional. Lewati menu penginstal dan jalankan satu mode secara langsung. Nilai yang diterima: `desktop`, `docker` (all-in-one), atau `compose`. Nilai lain akan keluar dengan kesalahan yang mencantumkan mode yang diterima.
+- `-m, --mode <mode>` - Opsional, tetapi wajib tanpa terminal. Melewati menu: `desktop`, `docker` (all-in-one), atau `compose`. Nilai lain akan keluar dengan kesalahan yang mencantumkan mode tersebut.
 
 ## Contoh
 
@@ -96,57 +96,67 @@ npx intlayer init infra --mode compose
 ◇  Installer downloaded
 ▸ Fetching docker-compose.yml into ./intlayer
 ▸ Writing ./intlayer/.env
+
+  Let's fill in .env. Press Enter to accept a suggestion;
+  every value can be changed later in the file.
+
+? Domain Intlayer will be served on (empty = localhost only):
+
+  How should Intlayer send emails? The first account cannot be verified
+  without a working mailer.
+
+    1) Resend            API key from resend.com
+    2) SMTP relay        Your own SMTP server
+    3) Later             Fill in the file by hand before starting
+
+? Choice [1-3]: 1
+? Resend API key:
+? Sender address [Intlayer <no-reply@example.com>]:
+? OpenAI API key, enables AI translation (empty = skip):
 ▸ Pulling images
 
-  Everything is installed. Two steps left.
+  Everything is installed.
 
-  1. Configure a mailer in:
-
-       ./intlayer/.env
-
-     Either RESEND_API_KEY (resend.com) or the MAIL_SMTP_* block, the first
-     account cannot be verified without a working mailer.
-  2. Start the stack:
+  1. Start the stack:
 
        cd ./intlayer && docker compose up -d
 
-  Then open http://localhost:3000, first boot initialises the
-  datastores, so give it a minute. The first account you create becomes the
-  super admin.
+  Then open http://localhost:3000
+  First boot initialises the datastores, so give it a minute. The first
+  account you create becomes the super admin.
 
     Logs      docker compose logs -f
     Stop      docker compose down
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Jika diberikan sebuah domain (misalnya `example.org`), penginstal menyarankan `https://studio.example.org`, `https://back.example.org`, dan `https://s3.example.org/intlayer` untuk dasbor, API, dan penyimpanan objek, menuliskannya ke file lingkungan, dan mengganti perintah start menjadi build dari repositori, karena image dasbor yang dipublikasikan hanya berfungsi di `localhost`. Lihat [Domain kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#custom-domain).
+Jika diberi domain (misalnya `example.org`), penginstal menyarankan `https://studio.example.org` untuk dasbor dan `https://back.example.org` untuk API, lalu menuliskannya ke file lingkungan. Karena citra dasbor yang dipublikasikan hanya berfungsi di `localhost`, penginstal kemudian meminta Anda melakukan build dari repositori.
 
 - [Domain kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#custom-domain)
 
 ## Pengaturan penginstal
 
-Penginstal membaca beberapa variabel lingkungan yang diteruskan oleh CLI tanpa diubah. Tetapkan di shell Anda sebelum menjalankan perintah:
+CLI meneruskan variabel lingkungan ini ke penginstal. Tetapkan sebelum menjalankan perintah:
 
 ```bash
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| Variabel                  | Default                   | Berlaku untuk | Deskripsi                                                  |
-| ------------------------- | ------------------------- | ------------- | ---------------------------------------------------------- |
-| `INTLAYER_MODE`           | _(ditanyakan)_            | semua         | `desktop`, `docker`, atau `compose`, sama dengan `--mode`  |
-| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop       | Lokasi penyimpanan penginstal aplikasi                     |
-| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker        | Citra all-in-one yang akan diambil                         |
-| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker        | Lokasi penulisan file lingkungan                           |
-| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker        | Nama wadah                                                 |
-| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker        | Volume bernama yang dipasang di `/data`                    |
-| `INTLAYER_APP_PORT`       | `3000`                    | docker        | Port host untuk dasbor                                     |
-| `INTLAYER_API_PORT`       | `3100`                    | docker        | Port host untuk API                                        |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker        | Port host untuk MinIO S3 API                               |
-| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker        | Port host untuk konsol MinIO                               |
-| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose       | Lokasi penulisan `docker-compose.yml` dan `.env`           |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | keduanya      | Referensi Git tempat file compose dan template env diambil |
+| Variabel                  | Default                   | Berlaku untuk | Deskripsi                                                                  |
+| ------------------------- | ------------------------- | ------------- | -------------------------------------------------------------------------- |
+| `INTLAYER_MODE`           | _(ditanyakan)_            | semua         | `desktop`, `docker`, atau `compose`, saat skrip dijalankan (CLI: `--mode`) |
+| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop       | Lokasi penyimpanan penginstal aplikasi                                     |
+| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker        | Citra all-in-one yang akan diambil                                         |
+| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker        | Lokasi penulisan file lingkungan                                           |
+| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker        | Nama wadah                                                                 |
+| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker        | Volume bernama yang dipasang di `/data`                                    |
+| `INTLAYER_APP_PORT`       | `3000`                    | docker        | Port host untuk dasbor                                                     |
+| `INTLAYER_API_PORT`       | `3100`                    | docker        | Port host untuk API                                                        |
+| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker        | Port host untuk konsol MinIO                                               |
+| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose       | Lokasi penulisan `docker-compose.yml` dan `.env`                           |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | keduanya      | Referensi Git tempat file compose dan template env diambil                 |
 
-> Variabel port hanya mengubah sisi **host** dari pemetaan. Citra yang diterbitkan telah mengompilasi `http://localhost:3000`, `http://localhost:3100`, dan `http://localhost:9000` ke dalam bundel dasbor, jadi pertahankan nilai default kecuali Anda membangun citra sendiri: lihat [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#limitations).
+> Variabel port hanya mengubah sisi **host** dari pemetaan. Citra yang diterbitkan telah mengompilasi `http://localhost:3000` dan `http://localhost:3100` ke dalam bundel dasbor, jadi pertahankan nilai default kecuali Anda membangun citra sendiri.
 
 - [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#limitations)
 
@@ -157,10 +167,10 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 ## Catatan
 
-- Menjalankan ulang perintah aman: file lingkungan yang ada tidak pernah ditimpa, yang juga berfungsi sebagai jalur peningkatan (penginstal menarik citra terbaru dan menyimpan rahasia Anda).
+- Menjalankan ulang aman dan sekaligus menjadi jalur peningkatan: penginstal tidak pernah menimpa file lingkungan yang ada, menarik citra terbaru, dan mempertahankan rahasia Anda.
 - Penginstal diunduh ke direktori sementara dan dihapus setelah keluar, apa pun hasilnya.
-- Kode keluar perintah adalah kode keluar penginstal. Jika pengunduhan gagal, CLI mencetak perintah `curl … | sh` (atau `irm … | iex`) yang setara agar Anda dapat menjalankan penginstal secara langsung.
-- Mode Docker masih memerlukan pengirim email untuk mengirim email masuk. Setelah penginstal selesai, konfigurasikan Resend atau SMTP di file lingkungan yang dihasilkan: lihat [Mailer Global](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#global-mailer).
+- Perintah keluar dengan kode penginstal. Jika pengunduhan gagal, CLI mencetak perintah `curl … | sh` (atau `irm … | iex`) untuk menjalankan penginstal secara langsung.
+- Mode Docker memerlukan mailer untuk mengirim email masuk. Penginstal akan memintanya. Jika Anda melewati pertanyaan itu, atau menjalankannya tanpa terminal (semua pertanyaan dilewati), konfigurasikan Resend atau SMTP di file lingkungan yang dihasilkan: lihat [Mailer Global](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#global-mailer).
 
 ## Terkait
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: قراءة الإعدادات وإرسالها"
 description: "استخدم واجهة سطر أوامر Intlayer لعرض إعداداتك النهائية وإرسالها إلى Intlayer Studio لتبقى لوحة التحكم والمشروع متزامنين."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## الحصول على التكوين
 
-يقوم الأمر `configuration get` باسترجاع التكوين الحالي لـ Intlayer، وخاصة إعدادات اللغة (locale). هذا مفيد للتحقق من إعداداتك.
+يعرض الأمر `configuration get` تكوين Intlayer النهائي، بما في ذلك إعدادات اللغة (locale). استخدمه للتحقق من إعداداتك.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## دفع التكوين
 
-يقوم الأمر `configuration push` بتحميل تكوينك إلى نظام إدارة المحتوى (Studio) ومحرر Intlayer. هذه الخطوة ضرورية لتمكين استخدام القواميس البعيدة في محرر Intlayer المرئي.
+يرفع الأمر `configuration push` تكوينك إلى Intlayer Studio والمحرر، ومعه feature flags وجداول قاعدة البيانات إن وُجدت. وهو ضروري لاستخدام القواميس البعيدة في محرر Intlayer المرئي.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## الوسائط:
 
-- **`--env`**: تحديد البيئة (مثل `development`، `production`).
+- **`--env`**: تحديد البيئة (مثل `development`، `production`). مع `--env staging`، يُحفظ التكوين في [بيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging` فقط. افتراضيًا يُحدَّث المشروع نفسه.
 - **`--env-file`**: توفير ملف بيئة مخصص لتحميل المتغيرات منه.
 - **`--base-dir`**: تحديد الدليل الأساسي للمشروع.
 - **`--verbose`**: تمكين التسجيل التفصيلي لأغراض التصحيح. (افتراضيًا true باستخدام CLI)
 - **`--no-cache`**: تعطيل التخزين المؤقت.
 - **`--ci`**: ينفّذ الأمر في كل مشروع Intlayer في الـ monorepo (أو في المشروع الحالي فقط عند التشغيل من مجلد مشروع). يمكن حقن بيانات اعتماد لكل مشروع عبر `INTLAYER_PROJECT_CREDENTIALS`، وهو كائن JSON يربط مسار كل مشروع بـ `{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: يعرض تغييرات جداول قاعدة البيانات دون تطبيقها. لا يُدفع التكوين ولا feature flags.
+- **`--force`**: يطبّق تغييرات الجداول غير المتوافقة. تُعلَّم السجلات التي لا تستوفي الـ schema الجديد بأنها غير صالحة.
 
-من خلال دفع التكوين، يتم دمج مشروعك بالكامل مع نظام إدارة المحتوى Intlayer، مما يتيح إدارة القواميس بسلاسة عبر الفرق.
+بعد الدفع يصبح مشروعك متصلًا بـ Intlayer Studio، فتستطيع فرقك إدارة قواميسه.
 
 ## ترحيل التكوين
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (أقل دقة)
-  - القاعدة الاحتياطية: **/* (تُطبَّق القاعدة الاحتياطية أخيرًا)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

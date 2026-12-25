@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B-Testing: Content-Experimente mit Feature Flags"
 description: "Führen Sie A/B-Tests für Ihren Content mit Intlayer durch: Deklarieren Sie ein Experiment in intlayer.config.ts und liefern Sie pro Arm eine Dictionary-Variante in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit oder Vanilla JS aus, ohne Flackern oder Hydration-Mismatch."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # A/B-Testing mit Intlayer
 
-Ein A/B-Test zeigt zwei Besuchergruppen zwei Versionen einer Seite und vergleicht ihr Verhalten. Bei Intlayer ist ein Experiment eine Regel eines [Feature Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md): Das Flag teilt Ihre Besucher auf Arme auf, und jeder Arm kann seine eigene Variante eines Dictionarys ausliefern. Ihre Komponenten lesen ihren Content wie gewohnt.
+Bei Intlayer ist ein Experiment eine Regel eines [Feature Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md): Das Flag teilt Ihre Besucher auf Arme auf, und jeder Arm kann seine eigene Variante eines Dictionarys ausliefern. Ihre Komponenten lesen ihren Content wie gewohnt.
 
 > A/B-Tests sind in der Preview: Ihre API kann sich noch ändern.
 
@@ -48,7 +48,7 @@ Jeder Besucher erhält eine anonyme ID, die im Cookie `INTLAYER_VISITOR` gespeic
 </Accordion>
 <Accordion header="Typisiert und übersetzt">
 
-Arme sind Werte eines typisierten Flags, ein falsch geschriebener Arm schlägt also schon beim Kompilieren fehl. Jeder Arm kann eine Dictionary-Variante sein, die wie Ihr übriger Content in jede Locale übersetzt ist.
+Arme sind Werte eines typisierten Flags, ein falsch geschriebener Arm fällt also beim Type-Checking Ihres Codes auf, und die Prüfung der Konfiguration meldet einen Regelwert, der in `values` fehlt. Jeder Arm kann eine Dictionary-Variante sein, die wie Ihr übriger Content in jede Locale übersetzt ist.
 
 </Accordion>
 <Accordion header="Kostenlos, wenn ungenutzt">
@@ -242,7 +242,7 @@ Mehrere Flags werden durch ein Komma getrennt: `?intlayer_force=cta-copy:urgent,
 
 ## Ergebnisse messen
 
-Mit [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md) müssen Sie nichts verdrahten: Jeder Seitenaufruf erfasst den Arm, der dem Besucher ausgeliefert wurde. Rufen Sie `track()` dort auf, wo der Besucher das Ziel erreicht:
+Mit [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md) erfasst jeder Seitenaufruf den Arm, der dem Besucher ausgeliefert wurde. Rufen Sie `track()` dort auf, wo der Besucher das Ziel erreicht:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ In `intlayer.config.ts` deklarierte Experimente ändern sich mit einem Rebuild. 
 
 ## Ein Experiment beenden
 
-1. Setzen Sie den `default` des Flags auf den Gewinnerwert. Jeder Besucher außerhalb des Tests erhält ihn.
+1. Setzen Sie den `default` des Flags auf den Gewinnerwert (ein in Studio oder `flags.json` gesetzter Wert überschreibt ihn: Passen Sie ihn dort ebenfalls an). Jeder Besucher außerhalb des Tests erhält ihn.
 2. Entfernen Sie das Experiment aus `experiments`. Jetzt erhält jeder Besucher den Gewinner.
 3. Verschieben Sie nach dem Deployment den Gewinner-Content in den Standardeintrag des Dictionarys, löschen Sie die anderen Varianten und entfernen Sie dann das Flag.
 
@@ -290,7 +290,7 @@ In `intlayer.config.ts` deklarierte Experimente ändern sich mit einem Rebuild. 
 
 Der Server kennt den Besucher noch nicht. Er rendert den Wert der Umgebung, der Browser hydriert mit derselben Ausgabe, und der Arm des Besuchers greift direkt nach der Hydration. Eine Single-Page-App zeigt ab dem ersten Rendern den richtigen Arm.
 
-Um den Arm des Besuchers auf dem Server zu rendern, teilen Sie Intlayer mit, wer der Besucher des Requests ist. Siehe [Serverseitiges Rendering](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md#serverseitiges-rendering).
+Um den Arm des Besuchers auf dem Server zu lesen (`getFlag`, Server Components), teilen Sie Intlayer mit, wer den Request gesendet hat. Client Components rendern bis zur Hydration weiterhin den Wert der Umgebung. Siehe [Serverseitiges Rendering](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md#serverseitiges-rendering).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ Um den Arm des Besuchers auf dem Server zu rendern, teilen Sie Intlayer mit, wer
 
 <Question title="Sieht ein Besucher die Kontrolle vor seinem Arm?">
 
-In einer Single-Page-App nicht: Der Arm ist vor dem ersten Rendern bekannt. Beim serverseitigen Rendering rendert der Server den Wert der Umgebung, bis Sie den Besucher des Requests mit `setFlagContextResolver` angeben.
+In einer Single-Page-App nicht: Der Arm ist vor dem ersten Rendern bekannt. Beim serverseitigen Rendering rendern Client Components bis zur Hydration den Wert der Umgebung. Serverseitige Lesezugriffe erhalten den Arm des Besuchers, sobald Sie den Besucher mit `setFlagContextResolver` angeben.
 
 </Question>
 <Question title="Was passiert, wenn Cookies gelöscht werden?">

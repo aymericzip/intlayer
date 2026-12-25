@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc translate：翻译 Markdown 文档"
 description: 学习如何使用 AI 翻译服务自动翻译文档文件。
@@ -25,27 +25,29 @@ author: aymericzip
 
 ## 关键要点：
 
-- 将大型 markdown 文件拆分为块，以保持在 AI 模型的上下文窗口限制内。
-- 如果输出格式不正确，会重试翻译。
-- 结合应用程序和文件特定的上下文以提高翻译准确性。
-- 通过不覆盖现有翻译来保留它们。
-- 使用队列系统并行处理文件、块和语言环境以提高速度。
+- 将大型 markdown 文件拆分为适合 AI 模型上下文窗口的块。
+- 当输出格式不正确时，重试该块。
+- 发送您的应用上下文和前后相邻的块，以提高准确性。
+- 覆盖现有翻译。传入 `--skip-if-exists` 可保留它们。
+- 使用队列并行处理文件、块和语言环境。
 
 ```bash packageManager="npm"
-npx intlayer doc translate
+npx intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc translate
+yarn intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc translate
+pnpm intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc translate
+bun x intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
+
+`--doc-pattern`、`--base-locale` 和 `--locales` 为必填项。下面的示例省略了它们，以便每次只展示一个选项。
 
 ## 参数：
 
@@ -60,16 +62,16 @@ bun x intlayer doc translate
   > 示例：`npx intlayer doc translate --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**：如果文件在指定时间之前被修改，则跳过该文件。
-  - 可以是绝对时间，如 "2025-12-05"（字符串或 Date 类型）
-  - 可以是相对时间，单位为毫秒，如 `1 * 60 * 60 * 1000`（1 小时）
-  - 此选项通过 `fs.stat` 方法检查文件的更新时间，因此可能会受到 Git 或其他修改文件工具的影响。
+  - 绝对时间，如 "2025-12-05"（字符串或 Date 类型）
+  - 相对时间，单位为毫秒，如 `1 * 60 * 60 * 1000`（1 小时）
+  - 通过 `fs.stat` 读取译文文件的更新时间，因此可能受到 Git 或其他修改文件工具的影响。
 
   > 示例：`npx intlayer doc translate --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**：如果文件在指定时间内被修改，则跳过该文件。
-  - 可以是绝对时间，如 "2025-12-05"（字符串或 Date 类型）
-  - 可以是相对时间，单位为毫秒，如 `1 * 60 * 60 * 1000`（1 小时）
-  - 此选项通过 `fs.stat` 方法检查文件的更新时间，因此可能会受到 Git 或其他修改文件工具的影响。
+  - 绝对时间，如 "2025-12-05"（字符串或 Date 类型）
+  - 相对时间，单位为毫秒，如 `1 * 60 * 60 * 1000`（1 小时）
+  - 通过 `fs.stat` 读取译文文件的更新时间，因此可能受到 Git 或其他修改文件工具的影响。
 
   > 示例：`npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
 
@@ -89,7 +91,7 @@ bun x intlayer doc translate
 
 **文件处理选项：**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**：同时处理翻译的文件数量。
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**：所有文件和语言环境中同时翻译的块数量。默认值：20。
 
   > 示例：`npx intlayer doc translate --nb-simultaneous-file-processed 5`
 
@@ -100,7 +102,8 @@ bun x intlayer doc translate
 - **`--temperature [temperature]`**：AI 模型的温度设置。
 - **`--api-key [apiKey]`**：为 AI 服务提供您自己的 API 密钥。
 - **`--application-context [applicationContext]`**：为 AI 翻译提供额外的上下文信息。
-- **`--custom-prompt [prompt]`**：自定义用于翻译的基础提示。（注意：对于大多数用例，建议使用 `--custom-instructions` 选项，因为它能更好地控制翻译行为。）
+- **`--data-serialization [dataSerialization]`**：Intlayer AI 功能使用的数据序列化格式。选项：`json`（标准、可靠）、`toon`（token 更少、一致性较低）。
+- **`--custom-prompt [prompt]`**：自定义基础翻译提示。大多数情况下建议使用 `--custom-instructions`。
 
   > 示例：`npx intlayer doc translate --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -125,10 +128,7 @@ bun x intlayer doc translate
 
 **自定义指令选项:**
 
-- **`--custom-instructions [customInstructions]`**: 添加到提示中的自定义指令。用于应用关于格式、URL 翻译等的特定规则。
-  - 可以是绝对时间，如 "2025-12-05"（字符串或 Date 类型）
-  - 可以是以毫秒为单位的相对时间，如 `1 * 60 * 60 * 1000`（1 小时）
-  - 该选项通过 `fs.stat` 方法检查文件的更新时间，因此可能会受到 Git 或其他修改文件工具的影响。
+- **`--custom-instructions [customInstructions]`**: 添加到提示中的指令，例如格式或 URL 翻译规则。
 
   > 示例: `npx intlayer doc translate --custom-instructions "避免翻译网址，并保持 markdown 格式"`
 
@@ -136,7 +136,7 @@ bun x intlayer doc translate
 
 **Git 选项:**
 
-- **`--git-diff`**: 仅针对包含从基础分支（默认 `origin/main`）到当前分支（默认 `HEAD`）的更改的字典运行。
+- **`--git-diff`**: 仅针对基础分支（默认 `origin/main`）与当前分支（默认 `HEAD`）之间发生更改的文件运行。
 - **`--git-diff-base`**: 指定 git diff 的基础参考（默认 `origin/main`）。
 - **`--git-diff-current`**: 指定 git diff 的当前参考（默认 `HEAD`）。
 - **`--uncommitted`**: 包含未提交的更改。
@@ -145,14 +145,14 @@ bun x intlayer doc translate
 
   > 示例: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-> 示例: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > 示例: `npx intlayer doc translate --uncommitted --unpushed --untracked`
 
-> 请注意，输出文件路径将通过替换以下模式来确定
+> 输出文件路径通过替换以下模式生成：
 >
 > - `/{{baseLocale}}/` 替换为 `/{{locale}}/`（Unix）
 > - `\{{baseLocale}}\` 替换为 `\{{locale}}\`（Windows）
 > - `_{{baseLocale}}.` 替换为 `_{{locale}}.`
 > - `{{baseLocale}}_` 替换为 `{{locale}}_`
-> - `.{{baseLocaleName}}.` 替换为 `.{{localeName}}.`
+> - `.{{baseLocale}}.` 替换为 `.{{locale}}.`
 >
-> 如果未找到上述模式，输出文件将在文件扩展名后添加 `.{{locale}}`。例如，`./my/file.md` 将被翻译为法语版本 `./my/file.fr.md`。
+> 如果没有匹配的模式，`.{{locale}}` 会添加在文件扩展名之前：法语版本的 `./my/file.md` 变为 `./my/file.fr.md`。

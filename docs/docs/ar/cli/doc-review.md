@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review: مراجعة التوثيق المترجم"
 description: تعلّم كيفية مراجعة ملفات التوثيق من حيث الجودة، الاتساق، والكمال عبر اللغات المختلفة.
@@ -32,58 +32,58 @@ author: aymericzip
 
 ## النقاط الرئيسية:
 
-- يقسم ملفات markdown الكبيرة إلى أجزاء للبقاء ضمن حدود نافذة سياق نموذج الذكاء الاصطناعي.
-- يحسن الأجزاء المراد مراجعتها ويتخطى الأجزاء التي تم ترجمتها بالفعل ولم تتغير.
-- يعالج الملفات والأجزاء واللغات بالتوازي باستخدام نظام قائمة انتظار لزيادة السرعة.
+- يقسّم ملفات markdown الكبيرة إلى chunks تناسب نافذة سياق نموذج الذكاء الاصطناعي.
+- يتخطى الـ chunks المترجمة مسبقًا وغير المعدلة.
+- يعالج الملفات واللغات بالتوازي باستخدام قائمة انتظار.
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-يمكن استخدامه لمراجعة الملفات التي تم ترجمتها بالفعل، وللتحقق مما إذا كانت الترجمة صحيحة.
+الخيارات `--doc-pattern` و`--base-locale` و`--locales` مطلوبة. تحذفها الأمثلة أدناه لعرض خيار واحد في كل مرة.
 
-في معظم حالات الاستخدام،
+استخدمه للتحقق من صحة الملفات المترجمة مسبقًا. في معظم الحالات:
 
-- يُفضل استخدام `doc translate` عندما لا تتوفر النسخة المترجمة من هذا الملف.
-- يُفضل استخدام `doc review` عندما تكون النسخة المترجمة من هذا الملف موجودة بالفعل.
+- استخدم `doc translate` عندما لا يكون الملف المترجم موجودًا بعد.
+- استخدم `doc review` عندما يكون موجودًا بالفعل.
 
-> لاحظ أن عملية المراجعة تستهلك عددًا أكبر من رموز الإدخال مقارنة بعملية الترجمة لمراجعة نفس الملف بالكامل. ومع ذلك، ستقوم عملية المراجعة بتحسين الأجزاء التي يجب مراجعتها، وستتخطى الأجزاء التي لم تتغير.
+> مراجعة ملف كامل تستهلك رموز إدخال (tokens) أكثر من ترجمته، لكن `doc review` يتخطى الأجزاء غير المعدلة.
 
 ## الوسائط:
 
 **خيارات قائمة الملفات:**
 
-- **`--doc-pattern [docPattern...]`**: أنماط glob لمطابقة ملفات التوثيق التي سيتم مراجعتها.
+- **`--doc-pattern [docPattern...]`**: أنماط glob للملفات المراد مراجعتها.
 
   > مثال: `npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**: أنماط glob لاستبعادها من المراجعة.
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**: أنماط glob للملفات المراد استبعادها.
 
   > مثال: `npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: تخطى الملف إذا تم تعديله قبل الوقت المحدد.
-  - يمكن أن يكون وقتًا مطلقًا مثل "2025-12-05" (نص أو تاريخ)
-  - يمكن أن يكون وقتًا نسبيًا بالميلي ثانية `1 * 60 * 60 * 1000` (ساعة واحدة)
-  - هذا الخيار يتحقق من وقت تحديث الملف باستخدام طريقة `fs.stat`. لذلك قد يتأثر بأدوات مثل Git أو غيرها التي تعدل الملف.
+  - وقت مطلق، مثل "2025-12-05" (سلسلة نصية أو Date)
+  - وقت نسبي بالمللي ثانية، مثل `1 * 60 * 60 * 1000` (ساعة واحدة)
+  - يقرأ وقت تحديث الملف عبر `fs.stat`، لذا قد يؤثر Git أو أدوات أخرى تعدّل الملفات على النتيجة.
 
   > مثال: `npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: تخطى الملف إذا تم تعديله خلال الوقت المحدد.
-  - يمكن أن يكون وقتًا مطلقًا مثل "2025-12-05" (نص أو تاريخ)
-  - يمكن أن يكون وقتًا نسبيًا بالميلي ثانية `1 * 60 * 60 * 1000` (ساعة واحدة)
-  - هذا الخيار يتحقق من وقت تحديث الملف باستخدام طريقة `fs.stat`. لذلك قد يتأثر بأدوات مثل Git أو غيرها التي تعدل الملف.
+  - وقت مطلق، مثل "2025-12-05" (سلسلة نصية أو Date)
+  - وقت نسبي بالمللي ثانية، مثل `1 * 60 * 60 * 1000` (ساعة واحدة)
+  - يقرأ وقت تحديث الملف عبر `fs.stat`، لذا قد يؤثر Git أو أدوات أخرى تعدّل الملفات على النتيجة.
 
   > مثال: `npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -93,21 +93,21 @@ bun x intlayer doc review
 
 **خيارات وضع المراجعة:**
 
-- **`--log`**: وضع السجل فقط. لا يترجم باستخدام الذكاء الاصطناعي؛ بدلاً من ذلك، يسجل الكتل التي تحتاج إلى اهتمام (مع أرقام الأسطر والمحتوى) للغتين الأساسية والمستهدفة، لمساعدة وكيل آخر في توليد الترجمات.
+- **`--mode [mode]`**: طريقة تشغيل المراجعة. القيمة الافتراضية `apply`.
 
-- If **`apply`**: Translate any missing or diverging content and provide the complete updated Arabic file
-- If **`report`**: Log all blocks requiring attention with line numbers and content differences
-- If **`synthesis`**: Provide only a final recap of documents that are up-to-date vs. those needing edits
+  - `apply`: يترجم الكتل المختلفة بالذكاء الاصطناعي ويكتب الملفات.
+  - `report`: دون استدعاء الذكاء الاصطناعي. يسجل الكتل التي تحتاج إلى انتباه (أرقام الأسطر والمحتوى، اللغة الأساسية واللغات المستهدفة)، ليتمكن وكيل آخر من كتابة الترجمات.
+  - `synthesis`: دون استدعاء الذكاء الاصطناعي ودون مخرجات لكل كتلة. يسجل الملخص النهائي فقط.
 
-> مثال: `npx intlayer doc review --mode report`
+  > مثال: `npx intlayer doc review --mode report`
 
-> مثال: `npx intlayer doc review --log`
+  > مثال: `npx intlayer doc review --mode synthesis`
 
-بغض النظر عن الوضع، ينتهي التشغيل بملخص يسرد المستندات المحاذاة مع المستند الأساسي الخاص بها والمستندات التي لا تزال تحتوي على كتل يتعين تحريرها.
+ينتهي كل وضع بملخص: المستندات المتوافقة مع مستندها الأساسي، والمستندات التي لا تزال فيها كتل تحتاج إلى تعديل.
 
 **خيارات إخراج الإدخال:**
 
-- **`--locales [locales...]`**: اللغات المستهدفة لمراجعة الوثائق لها.
+- **`--locales [locales...]`**: اللغات المستهدفة للمراجعة.
 
   > مثال: `npx intlayer doc review --locales fr es de`
 
@@ -117,19 +117,19 @@ bun x intlayer doc review
 
 **خيارات معالجة الملفات:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: عدد الملفات التي تتم معالجتها في نفس الوقت للمراجعة.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: عدد المراجعات (ملف واحد بلغة واحدة) التي تعمل في الوقت نفسه. الافتراضي: 3، الحد الأقصى: 10.
 
   > مثال: `npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **خيارات الذكاء الاصطناعي:**
 
-- **`--model [model]`**: نموذج الذكاء الاصطناعي المستخدم للمراجعة (مثل `gpt-3.5-turbo`).
-- **`--provider [provider]`**: مزود الذكاء الاصطناعي المستخدم للمراجعة.
-- **`--temperature [temperature]`**: إعداد درجة الحرارة لنموذج الذكاء الاصطناعي.
-- **`--api-key [apiKey]`**: توفير مفتاح API الخاص بك لخدمة الذكاء الاصطناعي.
-- **`--application-context [applicationContext]`**: توفير سياق إضافي لمراجعة الذكاء الاصطناعي.
-- **`--data-serialization [dataSerialization]`**: تنسيق تسلسل البيانات لاستخدامه في ميزات الذكاء الاصطناعي لـ Intlayer. الخيارات: `json` (قياسي، موثوق)، `toon` (رموز أقل، أقل اتساقًا).
-- **`--custom-prompt [prompt]`**: تخصيص الموجه الأساسي المستخدم للمراجعة. (ملاحظة: في معظم حالات الاستخدام، يُفضل استخدام خيار `--custom-instructions` بدلاً من ذلك لأنه يوفر تحكمًا أفضل.)
+- **`--model [model]`**: نموذج الذكاء الاصطناعي (مثل `gpt-3.5-turbo`).
+- **`--provider [provider]`**: مزود الذكاء الاصطناعي.
+- **`--temperature [temperature]`**: درجة حرارة (temperature) النموذج.
+- **`--api-key [apiKey]`**: مفتاح API الخاص بك لخدمة الذكاء الاصطناعي.
+- **`--application-context [applicationContext]`**: سياق إضافي للذكاء الاصطناعي.
+- **`--data-serialization [dataSerialization]`**: تنسيق البيانات لميزات الذكاء الاصطناعي: `json` (قياسي، موثوق)، `toon` (رموز أقل، اتساق أقل).
+- **`--custom-prompt [prompt]`**: يخصص prompt المراجعة الأساسي. في معظم الحالات، يُفضّل استخدام `--custom-instructions`.
 
   > مثال: `npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "تطبيقي هو متجر للقطط"`
 
@@ -154,7 +154,7 @@ bun x intlayer doc review
 
 **خيارات التعليمات المخصصة:**
 
-- **`--custom-instructions [customInstructions]`**: تعليمات مخصصة تضاف إلى الموجه. مفيدة لتطبيق قواعد محددة بخصوص التنسيق، ترجمة الروابط، إلخ.
+- **`--custom-instructions [customInstructions]`**: تعليمات تُضاف إلى الـ prompt، مثل قواعد التنسيق أو ترجمة عناوين URL.
 
   > مثال: `npx intlayer doc review --custom-instructions "تجنب ترجمة الروابط، واحتفظ بتنسيق الماركداون"`
 
@@ -162,7 +162,7 @@ bun x intlayer doc review
 
 **خيارات Git:**
 
-- **`--git-diff`**: تشغيل فقط على الملفات التي تتضمن تغييرات من القاعدة (الافتراضي `origin/main`) إلى الفرع الحالي (الافتراضي: `HEAD`).
+- **`--git-diff`**: يعمل فقط على الملفات التي تغيرت بين الأساس (الافتراضي `origin/main`) والفرع الحالي (الافتراضي `HEAD`).
 - **`--git-diff-base`**: تحديد المرجع الأساسي لـ git diff (الافتراضي `origin/main`).
 - **`--git-diff-current`**: تحديد المرجع الحالي لـ git diff (الافتراضي: `HEAD`).
 - **`--uncommitted`**: تضمين التغييرات غير الملتزمة.
@@ -173,12 +173,12 @@ bun x intlayer doc review
 
   > مثال: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> لاحظ أن مسار ملف الإخراج سيتم تحديده عن طريق استبدال الأنماط التالية:
+> يُبنى مسار ملف الإخراج باستبدال الأنماط التالية:
 >
 > - `/{{baseLocale}}/` بـ `/{{locale}}/` (يونكس)
 > - `\{{baseLocale}}\` بـ `\{{locale}}\` (ويندوز)
 > - `_{{baseLocale}}.` بـ `_{{locale}}.`
 > - `{{baseLocale}}_` بـ `{{locale}}_`
-> - `.{{baseLocaleName}}.` بـ `.{{localeName}}.`
+> - `.{{baseLocale}}.` بـ `.{{locale}}.`
 >
-> إذا لم يتم العثور على النمط، فسيتم إضافة `.{{locale}}` إلى امتدادات الملف. على سبيل المثال، `./my/file.md` سيتم مراجعته وتحديثه إلى `./my/file.fr.md` للغة الفرنسية.
+> إذا لم يتطابق أي نمط، يُضاف `.{{locale}}` قبل امتداد الملف: يصبح `./my/file.md` بالنسبة إلى الفرنسية `./my/file.fr.md`.

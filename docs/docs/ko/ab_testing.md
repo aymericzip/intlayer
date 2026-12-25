@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B 테스트: feature flags로 하는 콘텐츠 실험"
 description: "Intlayer로 콘텐츠 A/B 테스트를 실행하세요. intlayer.config.ts에 실험을 선언하고 React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 그룹마다 사전 변형을 제공합니다. 깜빡임이나 hydration 불일치가 없습니다."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Intlayer로 하는 A/B 테스트
 
-A/B 테스트는 페이지의 두 버전을 두 방문자 그룹에 보여 주고 행동을 비교합니다. Intlayer에서 실험은 [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)의 규칙입니다. flag가 방문자를 그룹으로 나누고, 각 그룹은 사전의 고유한 변형을 제공할 수 있습니다. 컴포넌트는 평소처럼 콘텐츠를 읽습니다.
+Intlayer에서 실험은 [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)의 규칙입니다. flag가 방문자를 그룹으로 나누고, 각 그룹은 사전의 고유한 변형을 제공할 수 있습니다. 컴포넌트는 평소처럼 콘텐츠를 읽습니다.
 
 > A/B 테스트는 프리뷰 단계입니다. API가 아직 바뀔 수 있습니다.
 
@@ -48,7 +48,7 @@ A/B 테스트는 페이지의 두 버전을 두 방문자 그룹에 보여 주�
 </Accordion>
 <Accordion header="타입 지원과 번역">
 
-그룹은 타입이 지정된 flag의 값이므로 그룹 이름을 잘못 쓰면 컴파일 시점에 오류가 납니다. 각 그룹은 사전 변형이 될 수 있으며, 다른 콘텐츠처럼 모든 로케일로 번역됩니다.
+그룹은 타입이 지정된 flag의 값이므로 그룹 이름을 잘못 쓰면 코드의 타입 검사에서 오류가 나며, 설정 검증은 `values`에 없는 규칙 값을 보고합니다. 각 그룹은 사전 변형이 될 수 있으며, 다른 콘텐츠처럼 모든 로케일로 번역됩니다.
 
 </Accordion>
 <Accordion header="사용하지 않으면 비용 없음">
@@ -242,7 +242,7 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 ## 결과 측정하기
 
-[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)를 사용하면 연결할 것이 없습니다. 페이지 뷰마다 방문자에게 제공된 그룹이 기록됩니다. 방문자가 목표에 도달하는 곳에서 `track()`을 호출하세요.
+[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)를 사용하면 페이지 뷰마다 방문자에게 제공된 그룹이 기록됩니다. 방문자가 목표에 도달하는 곳에서 `track()`을 호출하세요.
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ getFlagDecision("cta-copy");
 
 ## 실험 종료하기
 
-1. flag의 `default`를 이긴 값으로 설정합니다. 테스트 밖의 모든 방문자가 이 값을 받습니다.
+1. flag의 `default`를 이긴 값으로 설정합니다(Studio나 `flags.json`에 설정한 값이 우선하므로 그곳도 업데이트하세요). 테스트 밖의 모든 방문자가 이 값을 받습니다.
 2. `experiments`에서 실험을 제거합니다. 이제 모든 방문자가 이긴 값을 받습니다.
 3. 배포한 뒤에는 이긴 콘텐츠를 사전의 기본 항목으로 옮기고, 다른 변형을 삭제한 다음 flag를 제거합니다.
 
@@ -290,7 +290,7 @@ getFlagDecision("cta-copy");
 
 서버는 아직 방문자를 모릅니다. 서버가 환경의 값을 렌더링하고 브라우저가 같은 출력으로 hydration한 직후에 방문자의 그룹이 적용됩니다. 싱글 페이지 앱은 첫 렌더링부터 올바른 그룹을 표시합니다.
 
-서버에서 방문자의 그룹을 렌더링하려면 요청의 방문자가 누구인지 Intlayer에 알려 주세요. [서버 사이드 렌더링](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md#서버-사이드-렌더링)을 참고하세요.
+서버에서 방문자의 그룹을 읽으려면(`getFlag`, server components) 요청을 보낸 사람이 누구인지 Intlayer에 알려 주세요. client components는 hydration 전까지 환경의 값을 렌더링합니다. [서버 사이드 렌더링](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md#서버-사이드-렌더링)을 참고하세요.
 
 ## FAQ
 
@@ -298,7 +298,7 @@ getFlagDecision("cta-copy");
 
 <Question title="방문자가 자기 그룹보다 대조군을 먼저 보나요?">
 
-싱글 페이지 앱에서는 아닙니다. 첫 렌더링 전에 그룹을 알 수 있습니다. 서버 사이드 렌더링에서는 `setFlagContextResolver`로 요청의 방문자를 제공할 때까지 서버가 환경의 값을 렌더링합니다.
+싱글 페이지 앱에서는 아닙니다. 첫 렌더링 전에 그룹을 알 수 있습니다. 서버 사이드 렌더링에서 client components는 hydration 전까지 환경의 값을 렌더링합니다. `setFlagContextResolver`로 방문자를 제공하면 서버에서의 읽기는 방문자의 그룹을 받습니다.
 
 </Question>
 <Question title="쿠키를 지우면 어떻게 되나요?">

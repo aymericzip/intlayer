@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "Intlayer Language Server (LSP) for Your IDE"
 description: Learn how the Intlayer Language Server brings Go-to-Definition, Find References, hover previews, key autocompletion, and diagnostics to your IDE and AI agent.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Intlayer LSP Server
 
-The **Intlayer Language Server** is a [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) implementation that makes your IDE, and your AI agent, Intlayer-aware. It connects a call like `useIntlayer("home")` to the `.content.ts` file that declares it, in both directions.
+The **Intlayer Language Server** connects a call like `useIntlayer("home")` to the `.content.ts` file that declares it, in both directions. It implements the [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), so your IDE and your AI agent can use it.
 
 ## Features
 
@@ -47,9 +47,7 @@ The **Intlayer Language Server** is a [Language Server Protocol (LSP)](https://m
 | **Value hints**         | automatic           | Show each field's value in the default locale at the end of the line                               |
 | **Unused content**      | automatic           | Fade the dictionaries and fields no component reads                                                |
 
-A few extra behaviours are worth knowing:
-
-- **Merged dictionaries**: a key split across several content files returns one result per file, so you can navigate to every declaration.
+- **Merged dictionaries**: a key split across several content files returns one result per file.
 - **Monorepo-aware**: the server resolves the _closest_ `intlayer.config.*` to each file, so several projects in one workspace each get their own dictionaries.
 - **Both directions**: in a content file, Go to Definition lists the components using the key or field.
 - **Vue, Svelte and Astro**: single-file components are analysed through their script blocks.
@@ -67,9 +65,9 @@ The key is read either from a positional string argument or from an options obje
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-This works for every `*-intlayer` package (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`), and for the compat adapter packages that let you keep your existing i18n syntax.
+Supported packages: every `*-intlayer` package (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) and the compat adapter packages that keep your existing i18n syntax.
 
-> Dictionaries are read from the build output, so run `npx intlayer build`, or keep your dev server running, to give the server something to resolve.
+> The server reads dictionaries from the build output: run `npx intlayer build` or keep your dev server running.
 
 ## Installation
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Install it globally instead (`npm install -g @intlayer/lsp`) if your editor needs `intlayer-lsp` on the `PATH`. This is the case for the Claude Code plugin and for any configuration below that calls the binary directly.
+Install it globally (`npm install -g @intlayer/lsp`) if your editor needs `intlayer-lsp` on the `PATH`, as the Claude Code plugin and the configurations below that call the binary directly do.
 
 ## Setup
 
@@ -100,19 +98,19 @@ Install it globally instead (`npm install -g @intlayer/lsp`) if your editor need
 
 Install the [Intlayer VS Code extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). The language server is bundled since v8.12.0 and starts automatically, **no configuration required**.
 
-See the [VS Code extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md) for its other features.
+Other features of the extension:
 
 - [VS Code extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) and [Windsurf](https://windsurf.com/) are VS Code forks and use the same extension ecosystem. Install the [Intlayer VS Code extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) once and the server activates automatically, **no configuration required**.
+[Cursor](https://www.cursor.com/) and [Windsurf](https://windsurf.com/) are VS Code forks: install the [Intlayer VS Code extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) once and the server activates automatically, **no configuration required**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer ships a **Claude Code plugin** hosted in the Intlayer repository. It gives Claude Code real symbol resolution for your dictionary keys instead of falling back to `grep`.
+The **Claude Code plugin**, hosted in the Intlayer repository, resolves your dictionary keys as symbols instead of falling back to `grep`.
 
 Put the binary on your `PATH`, then register the marketplace and install the plugin:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` also enables the plugin. **Restart Claude Code**, language servers are loaded at startup, so the plugin has no effect until then.
+`install` also enables the plugin. **Restart Claude Code**: language servers are loaded at startup, so the plugin has no effect until then.
 
 Claude Code then starts the server on `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` and `.svelte` files, and uses `goToDefinition`, `findReferences` and `hover` when navigating your code.
 
@@ -281,7 +279,7 @@ Consult your editor's LSP documentation for the exact configuration format.
 
 ## How It Works
 
-For each file, the server locates the closest `intlayer.config.*` and loads that project's configuration to find the compiled dictionaries. Configuration, dictionaries and the source-file list are cached with short TTLs, and invalidated whenever a watched content file changes.
+The server loads the `intlayer.config.*` closest to each file to find the compiled dictionaries. Configuration, dictionaries and the source-file list are cached with short TTLs, and invalidated when a watched file changes (content, configuration or built dictionary).
 
 On a request, the server parses the document (via [oxc](https://oxc.rs/)) and inspects the cursor position:
 
@@ -298,7 +296,7 @@ On a request, the server parses the document (via [oxc](https://oxc.rs/)) and in
 | No definitions found for a key          | Dictionaries not built         | Run `npx intlayer build`, or start your dev server                       |
 | Every key reported as undeclared        | Config not resolved            | Verify an `intlayer.config.ts` (or `.js`) exists at your project root    |
 | Wrong project used in a monorepo        | Missing per-package config     | Add an `intlayer.config.*` to each package that declares its own content |
-| Server crashes on start                 | Node.js version too old        | Requires Node.js ≥ 14.18                                                 |
+| Server crashes on start                 | Node.js version too old        | Requires Node.js ^20.19 or ≥ 22.12                                       |
 | No value hints in Zed                   | Inlay hints are off by default | Set `inlay_hints.enabled` to `true`                                      |
 
 In VS Code, the server logs to **View → Output → "Intlayer LSP"**, useful to confirm which config was resolved and how many dictionaries were found.

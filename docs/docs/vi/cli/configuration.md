@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: lấy và đẩy cấu hình"
 description: "Dùng CLI Intlayer để in cấu hình đã giải quyết và đẩy lên Intlayer Studio, giúp bảng điều khiển và dự án luôn đồng bộ."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## Lấy Cấu hình
 
-Lệnh `configuration get` lấy cấu hình hiện tại cho Intlayer, đặc biệt là các thiết lập locale. Điều này hữu ích để kiểm tra cấu hình của bạn.
+Lệnh `configuration get` in ra cấu hình Intlayer đã giải quyết của bạn, bao gồm các thiết lập locale. Dùng lệnh này để kiểm tra cấu hình.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## Đẩy Cấu hình
 
-Lệnh `configuration push` tải cấu hình của bạn lên Intlayer Studio và trình chỉnh sửa. Bước này cần thiết để cho phép sử dụng từ điển từ xa trong Intlayer Visual Editor.
+Lệnh `configuration push` tải cấu hình của bạn lên Intlayer Studio và trình chỉnh sửa, cùng với feature flags và các bảng cơ sở dữ liệu, nếu có. Lệnh này cần thiết để sử dụng từ điển từ xa trong Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## Tham số:
 
-- **`--env`**: Chỉ định môi trường (ví dụ: `development`, `production`).
+- **`--env`**: Chỉ định môi trường (ví dụ: `development`, `production`). Với `--env staging`, cấu hình chỉ được lưu trên [môi trường](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. Mặc định, chính dự án được cập nhật.
 - **`--env-file`**: Cung cấp file môi trường tùy chỉnh để tải biến từ đó.
 - **`--base-dir`**: Chỉ định thư mục gốc cho dự án.
 - **`--verbose`**: Bật ghi log chi tiết để gỡ lỗi. (mặc định là true khi sử dụng CLI)
 - **`--no-cache`**: Vô hiệu hóa bộ nhớ đệm.
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: Báo cáo các thay đổi của bảng cơ sở dữ liệu mà không áp dụng. Cấu hình và feature flags không được đẩy lên.
+- **`--force`**: Áp dụng các thay đổi bảng không tương thích. Các bản ghi không đạt schema mới bị đánh dấu là không hợp lệ.
 
-Bằng cách đẩy cấu hình, dự án của bạn được tích hợp hoàn toàn với Intlayer Studio, cho phép quản lý từ điển liền mạch giữa các nhóm.
+Sau khi đẩy, dự án của bạn được kết nối với Intlayer Studio và các nhóm có thể quản lý từ điển của dự án.
 
 ## Migrate Cấu hình
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (kém chính xác hơn)
-  - rule dự phòng: **/* (rule dự phòng áp dụng sau cùng)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

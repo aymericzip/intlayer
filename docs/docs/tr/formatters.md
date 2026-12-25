@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 8
 title: "Biçimlendiriciler: locale'e göre sayı, tarih ve para birimi"
 description: "Intlayer'ın önbellekli Intl yardımcılarıyla sayıları, yüzdeleri, para birimlerini, tarihleri, göreli zamanı ve birimleri locale'e göre biçimlendirin."
@@ -20,9 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Formatter'ları `intlayer/format` içinden içe aktarın, `intlayer` üzerindeki export'ları kullanımdan kaldırıldı"
   - version: 9.6.0
     date: 2026-10-02
     changes: "Yerel ayar verilmediğinde biçimlendiriciler isteğin yerel ayarını, ardından saklanan yerel ayarı kullanır"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Next.js >= 9.4.0 mimarisine güncelleme"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "useIntl eklendi"
+  - version: 6.2.0
+    date: 2025-10-14
+    changes: "getIntlayerAsync formatter'lardan kaldırıldı"
   - version: 5.8.0
     date: 2025-08-20
     changes: "Vue biçimlendiricileri eklendi. Biçimlendiriciler dokümantasyonu eklendi. Liste biçimlendirici dokümantasyonu eklendi. Ek Intl yardımcıları eklendi (DisplayNames, Collator, PluralRules). Yerel ayar yardımcıları eklendi (getLocaleName, getLocaleLang, getLocaleFromPath, vb.). İçerik işleme yardımcıları eklendi (getContent, getTranslation, getIntlayer, vb.)"
@@ -34,145 +46,336 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="i18n hakkında her şey: Web uluslararasılaştırmasının tam rehberi" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
+## İçindekiler
+
+<TOC/>
+
 ## Genel Bakış
 
-Intlayer, yerel `Intl` API'leri üzerine inşa edilmiş hafif yardımcılar kümesi sağlar, ayrıca ağır biçimlendiricileri tekrar tekrar oluşturmaktan kaçınmak için önbelleğe alınmış bir `Intl` sarmalayıcısı. Bu yardımcılar tamamen yerel ayar duyarlıdır ve `intlayer/format` paketinden kullanılabilir.
+Intlayer sayıları, para birimlerini, tarihleri ve listeleri yerel `Intl` API'leri üzerinde geçerli locale'e göre biçimlendirir. Locale geçirmeniz gerekmez.
 
-## Hangi yerel ayar kullanılır?
+**Bir framework'te**, uygulamanızın locale'ine bağlı hook'ları veya composable'ları içe aktarın:
 
-Bir `locale` seçeneği verdiğinizde her zaman önceliklidir. Aksi halde biçimlendiriciler, hook'ları (`useNumber`, `useDate`, `useList`…) ve `useIntl` onu şu sırayla belirler:
+| Framework                | Import                                |
+| ------------------------ | ------------------------------------- |
+| **React** (istemci)      | `react-intlayer/format`               |
+| **React** (sunucu)       | `react-intlayer/server/format`        |
+| **Next.js** (istemci)    | `next-intlayer/format`                |
+| **Next.js** (sunucu)     | `next-intlayer/server/format`         |
+| **React Native**         | `react-native-intlayer/format`        |
+| **Vue**                  | `vue-intlayer/format`                 |
+| **Preact**               | `preact-intlayer/format`              |
+| **Solid**                | `solid-intlayer/format`               |
+| **Svelte**               | `svelte-intlayer/format`              |
+| **Angular**              | `angular-intlayer/format`             |
+| **Lit**                  | `lit-intlayer/format`                 |
+| **Astro**                | `astro-intlayer/format`               |
+| **Remix**                | `remix-intlayer/format`               |
+| **Vanilla JS** (istemci) | `vanilla-intlayer/format`             |
+| **Vanilla JS / Node.js** | `intlayer/format` (provider gerekmez) |
 
-1. **Provider'ın yerel ayarı** (`IntlayerProvider`), hook'lar ve composable'lar için.
-2. **Geçerli isteğin yerel ayarı**, sunucuda, bir Intlayer entegrasyonu isteği işlediğinde (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
-3. **Tarayıcıda saklanan yerel ayar** (cookie, `localStorage`, `sessionStorage`), dil seçicinizin kaydettiği.
+Bir hook'un ne döndürdüğü framework'e bağlıdır: fonksiyon (React, Next.js, Preact, Solid, Astro, Remix, Vanilla JS), computed ref (Vue), store (Svelte), signal (Angular) veya `.value` sunan bir controller (Lit, host'u geçirin: `useNumber(this)`). `useIntl` Solid'de accessor, Astro, Remix ve Vanilla JS'te `{ intl, subscribe }` döndürür.
+
+## Hangi locale kullanılır?
+
+`locale` seçeneği her zaman önceliklidir. Aksi halde formatter'lar, hook'ları (`useNumber`, `useDate`, `useList`…) ve `useIntl` locale'i şu sırayla belirler:
+
+1. **Provider'ın locale'i** (`IntlayerProvider`), hook ve composable'lar için.
+2. **Geçerli isteğin locale'i**, sunucuda, bir Intlayer entegrasyonu isteği işlediğinde (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
+3. **Tarayıcıda saklanan locale** (cookie, `localStorage`, `sessionStorage`), dil seçicinizin kaydettiği değer.
 4. Yapılandırmanızdaki **`defaultLocale`**.
 
 ```ts
 import { number, list } from "intlayer/format";
 
-// Saklanan yerel ayar: fr
+// Saklanan locale: fr
 number(1234.5); // "1 234,5"
-list(["elma", "muz"]); // "elma et muz"
+list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-Bir provider veya sunucu entegrasyonu dışında sunucu `defaultLocale` ile biçimlendirirken tarayıcı saklanan yerel ayarı kullanır, bu da bir hydration uyuşmazlığına neden olabilir. Sunucuda render edilen sayfalar için bir provider kullanın veya `locale` değerini açıkça verin.
+Provider veya sunucu entegrasyonu dışında sunucu `defaultLocale` ile, tarayıcı ise saklanan locale ile biçimlendirir; bu da hydration uyuşmazlığına yol açabilir. Sunucuda render edilen sayfalar için provider kullanın veya `locale` değerini açıkça geçirin.
 
 - [Intlayer'ı global bir provider olmadan kullanabilir miyim?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/tr/use_without_provider.md)
 
-## Önbelleğe Alınmış Intl
+## React Formatter'ları
 
-Biçimlendirici yapımı nispeten pahalı olduğundan, bu önbelleğe alma davranış değiştirmeden performansı iyileştirir. Sarmalayıcı yerel `Intl` ile aynı API'yi gösterir, bu yüzden kullanım aynıdır.
+### Hızlı Başlangıç
 
-> Eğer `Intl.DisplayNames` ortamda mevcut değilse, tek bir dev-only uyarısı yazdırılır (polyfill düşünün).
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js istemci: "next-intlayer/format"
+// Next.js sunucu: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
 
-Örnekler:
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
 
-## Yerel Ayar Yardımcıları
-
-### `getLocaleFromPath(inputUrl)`
-
-```ts
-import { getLocaleFromPath } from "intlayer";
-
-getLocaleFromPath("/en/dashboard"); // "en"
-getLocaleFromPath("/fr/dashboard"); // "fr"
-getLocaleFromPath("/dashboard"); // "en" (varsayılan yerel ayar)
-getLocaleFromPath("https://example.com/es/about"); // "es"
+  return (
+    <div>
+      <p>Fiyat: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>İndirim: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### `getPathWithoutLocale(inputUrl, locales?)`
+### Kullanılabilir Hook'lar
 
-Bir URL veya yol adından yerel ayar segmentini kaldırır:
+Tüm hook'lar `IntlayerProvider` (veya `IntlayerClientProvider` / `IntlayerServerProvider`) locale'ini kullanır.
 
-- **inputUrl**: İşlenecek tam URL dizesi veya yol adı
-- **locales**: İsteğe bağlı desteklenen yerel ayarlar dizisi (varsayılan olarak yapılandırılmış yerel ayarlar)
-- **returns**: Yerel ayar segmenti olmadan URL
+| Hook                | Açıklama                                    | Örnek Çıktı                   |
+| ------------------- | ------------------------------------------- | ----------------------------- |
+| `useNumber()`       | Sayıları basamak ayırıcılarla biçimlendirir | `"123,456.789"`               |
+| `useCurrency()`     | Para değerlerini biçimlendirir              | `"€1,234.50"`                 |
+| `usePercentage()`   | Yüzdeleri biçimlendirir                     | `"25%"`                       |
+| `useDate()`         | Tarih ve saatleri biçimlendirir             | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Göreli zamanı biçimlendirir                 | `"in 3 days"`                 |
+| `useUnit()`         | Birimli değerleri biçimlendirir             | `"5 km"`                      |
+| `useCompact()`      | Sayıları kompakt gösterimle biçimlendirir   | `"1.2K"`                      |
+| `useList()`         | Dizileri liste olarak biçimlendirir         | `"apple, banana, and orange"` |
+| `useIntl()`         | Locale'e bağlı `Intl` nesnesini verir       | `Intl` API'sine tam erişim    |
 
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
+### Tam Örnek
 
-```ts
-import { getLocalizedUrl } from "intlayer";
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "react-intlayer/format";
 
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-getLocalizedUrl("https://example.com/about", "fr", ["en", "fr"], "en", true); // "https://example.com/fr/about"
+const MyComponent = () => {
+  const number = useNumber();
+  const currency = useCurrency();
+  const date = useDate();
+  const percentage = usePercentage();
+  const compact = useCompact();
+  const list = useList();
+  const relativeTime = useRelativeTime();
+  const unit = useUnit();
+
+  return (
+    <div>
+      <p>{number(123456.789)}</p>
+      <p>{currency(1234.5, { currency: "EUR" })}</p>
+      <p>{date(new Date(), "short")}</p>
+      <p>{percentage(0.25)}</p>
+      <p>{compact(1200)}</p>
+      <p>{list(["apple", "banana", "orange"])}</p>
+      <p>{relativeTime(new Date(), new Date(Date.now() + 86400000))}</p>
+      <p>{unit(5, { unit: "kilometer" })}</p>
+    </div>
+  );
+};
 ```
 
-### `getHTMLTextDir(locale?)`
+### `useIntl` Hook'u
 
-Bir yerel ayar için metin yönünü döndürür:
+`useIntl`, `DisplayNames`, `Collator` veya `PluralRules` gibi API'ler için locale'e bağlı bir `Intl` nesnesi döndürür. React server components içinde `react-intlayer/server` veya `next-intlayer/server/format` üzerinden içe aktarın.
 
-```ts
-import { getHTMLTextDir } from "intlayer";
+```tsx
+import { useIntl } from "react-intlayer/format";
 
-getHTMLTextDir("en-US"); // "ltr"
-getHTMLTextDir("ar"); // "rtl"
-getHTMLTextDir("he"); // "rtl"
+const MyComponent = () => {
+  const intl = useIntl(); // context locale'ini kullanır
+
+  // Standart Intl API'si, locale undefined ise otomatik eklenir
+  const formatted = new intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  }).format(123.45);
+
+  // İsterseniz locale'i yine değiştirebilirsiniz
+  const date = new intl.DateTimeFormat("fr-FR").format(new Date());
+
+  // Diğer Intl özelliklerine erişin
+  const displayNames = new intl.DisplayNames(undefined, { type: "language" });
+  const languageName = displayNames.of("fr"); // "French" (veya çevirisi)
+
+  return (
+    <div>
+      <p>{formatted}</p>
+      <p>{date}</p>
+      <p>{languageName}</p>
+    </div>
+  );
+};
 ```
 
-## İçerik İşleme Yardımcıları
+## Vue Formatter'ları
 
-### `getContent(node, nodeProps, locale?)`
+### Hızlı Başlangıç
 
-```ts
-import { getContent } from "intlayer";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
 
-const content = getContent(
-  contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
-);
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
+
+<template>
+  <div>
+    <p>Fiyat: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>İndirim: {{ percentage(0.25) }}</p>
+  </div>
+</template>
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### Kullanılabilir Composable'lar
 
-Bir dil içerik nesnesinden belirli bir yerel ayar için içerik çıkarır:
+Tüm composable'lar, inject edilen `IntlayerProvider` locale'ini izleyen computed ref döndürür. `<script>` içinde `.value` okuyun; template bunları kendisi açar.
 
-- **languageContent**: Yerel ayarları içeriğe eşleyen nesne
-- **locale**: Hedef yerel ayar (varsayılan olarak yapılandırılmış varsayılan yerel ayar)
-- **fallback**: Varsayılan yerel ayara geri dönülüp dönülmeyeceği (varsayılan olarak true)
+| Composable          | Açıklama                                    | Örnek Çıktı                   |
+| ------------------- | ------------------------------------------- | ----------------------------- |
+| `useNumber()`       | Sayıları basamak ayırıcılarla biçimlendirir | `"123,456.789"`               |
+| `useCurrency()`     | Para değerlerini biçimlendirir              | `"€1,234.50"`                 |
+| `usePercentage()`   | Yüzdeleri biçimlendirir                     | `"25%"`                       |
+| `useDate()`         | Tarih ve saatleri biçimlendirir             | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Göreli zamanı biçimlendirir                 | `"in 3 days"`                 |
+| `useUnit()`         | Birimli değerleri biçimlendirir             | `"5 km"`                      |
+| `useCompact()`      | Sayıları kompakt gösterimle biçimlendirir   | `"1.2K"`                      |
+| `useList()`         | Dizileri liste olarak biçimlendirir         | `"apple, banana, and orange"` |
+| `useIntl()`         | Locale'e bağlı `Intl` nesnesini verir       | `Intl` API'sine tam erişim    |
 
-### `getIntlayer(dictionaryKey, locale?, plugins?)`
+### Tam Örnek
 
-```ts
-import { getIntlayer } from "intlayer";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "vue-intlayer/format";
 
-const content = getIntlayer("common", "fr");
-const nestedContent = getIntlayer("common", "fr", customPlugins);
+const number = useNumber();
+const currency = useCurrency();
+const date = useDate();
+const percentage = usePercentage();
+const compact = useCompact();
+const list = useList();
+const relativeTime = useRelativeTime();
+const unit = useUnit();
+</script>
+
+<template>
+  <div>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
+  </div>
+</template>
 ```
 
-## Biçimlendiriciler
+### `useIntl` Composable'ı
 
-Aşağıdaki tüm yardımcılar `intlayer/format`'dan dışa aktarılır.
+`useIntl`, tüm `Intl` API'sine ihtiyaç duyduğunuzda locale'e bağlı bir `Intl` nesnesinin computed ref'ini döndürür.
 
-### `percentage(value, options?)`
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
 
-```ts
-import { percentage } from "intlayer/format";
+const intl = useIntl(); // context locale'ini kullanır
 
-percentage(0.25); // "25%"
-percentage(25); // "25%"
-percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
+// Standart Intl API'si, locale undefined ise otomatik eklenir
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// İsterseniz locale'i yine değiştirebilirsiniz
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// Diğer Intl özelliklerine erişin
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
+});
+const languageName = displayNames.of("fr");
+</script>
+
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
 ```
 
-### Ek Intl Özellikleri
+## Vanilla JS / Node.js Formatter'ları
+
+Framework kullanmadan formatter'ları `intlayer/format` içinden içe aktarın. `locale` seçeneği isteğe bağlıdır: bkz. [hangi locale kullanılır](#hangi-locale-kullanılır?).
+
+### İçe Aktarma
+
+```ts
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
+```
+
+### Biçimlendirme Fonksiyonları
 
 #### `number(value, options?)`
 
-Sayısal bir değeri yerel ayara duyarlı gruplama ve ondalık sayılarla biçimlendirir.
+Bir sayıyı locale'in ayırıcıları ve ondalıklarıyla biçimlendirir.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (en-US'de)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-Bir sayıyı yüzde dizesi olarak biçimlendirir. 1'den büyük değerler normalize edilir (örneğin, `25` → `25%`, `0.25` → `25%`).
+Bir sayıyı yüzde olarak biçimlendirir. 1'den büyük değerler zaten yüzde sayılır (`25` ve `0.25`, ikisi de `25%` verir).
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -185,11 +388,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-Bir değeri yerelleştirilmiş para biriminde biçimlendirir. Varsayılan olarak `USD` kullanılır.
+Bir değeri para birimi olarak biçimlendirir. Varsayılan `USD`, iki ondalık basamaklıdır.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Ortak: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - Sık kullanılanlar: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -198,49 +401,50 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-Bir tarih/saat değerini biçimlendirir.
+Bir tarih veya saati biçimlendirir.
 
 - **date**: `Date | string | number`
-- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` veya preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
+- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` veya bir preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // örn., "08/02/25, 14:30"
+date(new Date(), "short"); // örn. "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-İki zaman noktası arasındaki göreceli zamanı biçimlendirir.
+İki an arasındaki süreyi biçimlendirir. İlk olarak şu anı, ikinci olarak hedefi geçirin.
 
 - **from**: `Date | string | number`
-- **to**: `Date | string | number` (varsayılan olarak `new Date()`)
+- **to**: `Date | string | number` (varsayılan `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` varsayılan olarak `"second"` değeridir.
 
 ```ts
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "3 gün içinde"
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
 
 const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 saat önce"
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
 ```
 
 #### `units(value, options?)`
 
-Bir sayısal değeri bir birimle biçimlendirir.
+Bir sayıyı birimiyle biçimlendirir.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Yaygın: `unit` (örn. `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - Yalnızca `unit` (varsayılan `"day"`, örn. `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`, varsayılan `"short"`) ve `useGrouping` (varsayılan `false`) uygulanır.
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-Bir sayıyı compact gösterimini kullanarak biçimlendirir.
+Bir sayıyı kompakt gösterimle biçimlendirir.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -252,20 +456,23 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-Bir diziyi yerelleştirilmiş bir liste dizesine biçimlendirir.
+Bir diziyi yerelleştirilmiş liste olarak biçimlendirir.
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - Yaygın: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - Sık kullanılanlar: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## Cached Intl
+## Cache'li Intl
 
-`intlayer/format`'dan dışa aktarılan `Intl`, global `Intl` etrafında bir cache wrapper'ıdır. Formatter örneklerini (`NumberFormat`, `DateTimeFormat`, vb.) memoize eder, bunları tekrar tekrar oluşturmaktan kaçınır ve performansı artırır.
+`intlayer/format` içindeki `Intl`, global `Intl` nesnesini sarar ve formatter instance'larını (`NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `ListFormat`, `DisplayNames`, `Collator`, `PluralRules`, `Segmenter`) cache'ler; böylece her çağrıda yeniden oluşturulmazlar.
+
+> Engine'de `Intl.DisplayNames`, `ListFormat` veya `Segmenter` yoksa (örneğin React Native'in Hermes'i), basit bir fallback kullanılır ve geliştirme sırasında bir kez uyarı verilir. Bir polyfill yükleyin.
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -277,11 +484,11 @@ const numberFormat = new Intl.NumberFormat("en-GB", {
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// Diller, bölgeler vb. için görünen adlar
+// Dil, bölge vb. görünen adları
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
-// Sıralama için harflerin sıralanması
+// Sıralama için karşılaştırma
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
 collator.compare("é", "e"); // 0 (eşit)
 
@@ -291,11 +498,11 @@ pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### Ek Intl Özellikleri
+### Diğer Intl Özellikleri
 
 #### `Intl.DisplayNames`
 
-Diller, bölgeler, para birimleri ve yazı sistemlerinin yerelleştirilmiş adları için:
+Dillerin, bölgelerin, para birimlerinin ve yazı sistemlerinin yerelleştirilmiş adları:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -309,7 +516,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-Locale'a duyarlı string karşılaştırması ve sıralaması için:
+Locale'e duyarlı string karşılaştırma ve sıralama:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -325,7 +532,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-Farklı yerel ayarlarda çoğul formlarını belirlemek için:
+Her locale'deki çoğul biçimleri:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -338,34 +545,35 @@ pluralRules.select(3); // "few"
 pluralRules.select(11); // "many"
 ```
 
-## Locale Utilities
+## Locale Yardımcıları
 
-### `list(values, options?)`
+### `getLocaleName(displayLocale, targetLocale?)`
 
-Örnekler:
+Bir locale'in yerelleştirilmiş adını verir:
 
 ```ts
-import { list } from "intlayer/format";
+import { getLocaleName } from "intlayer";
 
-list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
+getLocaleName("fr", "en"); // "French"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`
 
-Bir locale stringinden dil kodunu çıkarır:
+Bir locale'den dil kodunu çıkarır:
 
 ```ts
 import { getLocaleLang } from "intlayer";
 
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
 ```
 
 ### `getLocaleFromPath(inputUrl)`
 
-Bir URL veya pathname'den locale segmentini çıkarır:
+Bir URL veya pathname'den locale'i çıkarır. Önek yoksa sonuç routing moduna bağlıdır: `prefix-no-default` modunda varsayılan locale, `prefix-all` modunda `undefined`.
 
 ```ts
 import { getLocaleFromPath } from "intlayer";
@@ -373,50 +581,42 @@ import { getLocaleFromPath } from "intlayer";
 getLocaleFromPath("/en/dashboard"); // "en"
 getLocaleFromPath("/fr/dashboard"); // "fr"
 getLocaleFromPath("/dashboard"); // "en" (varsayılan locale)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
 ### `getPathWithoutLocale(inputUrl, locales?)`
 
-URL'den yerel ayar segmentini kaldırır:
+Bir URL veya pathname'den locale segmentini kaldırır:
 
 ```ts
 import { getPathWithoutLocale } from "intlayer";
 
 getPathWithoutLocale("/en/dashboard"); // "/dashboard"
 getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### React
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-İstemci bileşenleri:
+Yerelleştirilmiş bir URL üretir. `options`; `locales`, `defaultLocale`, `mode` ve diğer routing ayarlarını alır; her biri varsayılan olarak yapılandırmanızdan gelir.
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "react-intlayer/server/format";
-// veya Next.js uygulamalarında
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "next-intlayer/server/format";
+import { getLocalizedUrl } from "intlayer";
+
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-Bir locale için metin yönünü döndürür:
+Bir locale'in metin yönünü verir:
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -426,28 +626,25 @@ getHTMLTextDir("ar"); // "rtl"
 getHTMLTextDir("he"); // "rtl"
 ```
 
-## Content Handling Utilities
+## İçerik İşleme Yardımcıları
 
-### Vue
+### `getContent(node, nodeProps, plugins?)`
 
-İstemci bileşenleri:
+Bir içerik düğümünü geçirdiğiniz plugin'lerle dönüştürür. `intlayer` değil, `@intlayer/core/interpreter` tarafından export edilir.
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "vue-intlayer/format";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
+
+const content = getContent(
+  contentNode,
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
+);
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `getTranslation(languageContent, locale, fallback?)`
 
-Belirli bir locale için içeriği çıkarır:
+Tek bir locale'in içeriğini çıkarır. `fallback`, `locale` için içerik olmadığında kullanılan locale'dir.
 
 ```ts
 import { getTranslation } from "intlayer";
@@ -455,22 +652,23 @@ import { getTranslation } from "intlayer";
 const content = getTranslation(
   { en: "Hello", fr: "Bonjour", de: "Hallo" },
   "fr",
-  true
+  "en"
 ); // "Bonjour"
 ```
 
 ### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-Bir sözlükten içeriği alır ve dönüştürür:
+Bir sözlüğün içeriğini alır ve dönüştürür:
 
 ```ts
 import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
 ## Notlar
 
-- Tüm yardımcılar `string` girdilerini kabul eder; dahili olarak sayılara veya tarihlere dönüştürülür.
-- Yerel ayar sağlanmadıysa, yapılandırılmış `internationalization.defaultLocale` değerine varsayılan olarak ayarlanır.
-- Bu yardımcılar ince sarmalayıcılardır; gelişmiş biçimlendirme için standart `Intl` seçeneklerinden geçin.
+- Sayı ve tarih yardımcıları string de kabul eder; bunlar içeride sayıya veya tarihe dönüştürülür.
+- `locale` seçeneği verilmezse [belirleme sırası](#hangi-locale-kullanılır?) uygulanır; `defaultLocale` en son gelir.
+- Bu araçlar ince wrapper'lardır: gelişmiş biçimlendirme için standart `Intl` seçeneklerini geçirin.

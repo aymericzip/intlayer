@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 8
 title: "フォーマッター：ロケールに応じた数値・日付・通貨"
 description: "Intlayer のキャッシュ付き Intl ヘルパーで、数値、パーセント、通貨、日付、相対時間、単位をロケールに応じて整形します。"
@@ -20,9 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "formatter は `intlayer/format` からインポートします。`intlayer` からの export は非推奨です"
   - version: 9.6.0
     date: 2026-10-02
     changes: "ロケールが渡されない場合、フォーマッターはリクエストのロケール、次に保存されたロケールを使用"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Next.js >= 9.4.0 のアーキテクチャに更新"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "useIntl を追加"
+  - version: 6.2.0
+    date: 2025-10-14
+    changes: "formatter から getIntlayerAsync を削除"
   - version: 5.8.0
     date: 2025-08-20
     changes: "Vueフォーマッターを追加。フォーマッターのドキュメントを追加。リストフォーマッターのドキュメントを追加。追加のIntlユーティリティ（DisplayNames、Collator、PluralRules）を追加。ロケールユーティリティ（getLocaleName、getLocaleLang、getLocaleFromPathなど）を追加。コンテンツ処理ユーティリティ（getContent、getTranslation、getIntlayerなど）を追加"
@@ -34,17 +46,43 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="i18nのすべて：Web国際化の完全ガイド" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
+## 目次
+
+<TOC/>
+
 ## 概要
 
-Intlayerは、ネイティブの`Intl` APIの上に構築された軽量なヘルパー群と、重いフォーマッターを繰り返し構築することを避けるためのキャッシュされた`Intl`ラッパーを提供します。これらのユーティリティは完全にロケール対応しており、`intlayer/format`から利用可能です。
+Intlayer はネイティブの `Intl` API を使い、数値、通貨、日付、リストを現在のロケールに合わせて整形します。ロケールを渡す必要はありません。
+
+**フレームワークでは**、アプリのロケールに紐づく hooks または composables をインポートします。
+
+| Framework                     | Import                            |
+| ----------------------------- | --------------------------------- |
+| **React** (クライアント)      | `react-intlayer/format`           |
+| **React** (サーバー)          | `react-intlayer/server/format`    |
+| **Next.js** (クライアント)    | `next-intlayer/format`            |
+| **Next.js** (サーバー)        | `next-intlayer/server/format`     |
+| **React Native**              | `react-native-intlayer/format`    |
+| **Vue**                       | `vue-intlayer/format`             |
+| **Preact**                    | `preact-intlayer/format`          |
+| **Solid**                     | `solid-intlayer/format`           |
+| **Svelte**                    | `svelte-intlayer/format`          |
+| **Angular**                   | `angular-intlayer/format`         |
+| **Lit**                       | `lit-intlayer/format`             |
+| **Astro**                     | `astro-intlayer/format`           |
+| **Remix**                     | `remix-intlayer/format`           |
+| **Vanilla JS** (クライアント) | `vanilla-intlayer/format`         |
+| **Vanilla JS / Node.js**      | `intlayer/format` (provider 不要) |
+
+hook の戻り値はフレームワークによって異なります。関数 (React、Next.js、Preact、Solid、Astro、Remix、Vanilla JS)、computed ref (Vue)、store (Svelte)、signal (Angular)、または `.value` を持つ controller (Lit。host を渡します: `useNumber(this)`) です。`useIntl` は Solid では accessor を、Astro、Remix、Vanilla JS では `{ intl, subscribe }` を返します。
 
 ## どのロケールが使われますか？
 
-`locale` オプションを渡した場合は常にそれが優先されます。渡さない場合、フォーマッター、そのフック（`useNumber`、`useDate`、`useList`…）および `useIntl` は次の順序でロケールを決定します：
+`locale` オプションは常に優先されます。指定がない場合、formatter、その hooks (`useNumber`、`useDate`、`useList`…) と `useIntl` は次の順でロケールを決定します。
 
-1. **プロバイダーのロケール**（`IntlayerProvider`）、フックとコンポーザブルの場合。
-2. **現在のリクエストのロケール**、サーバー上で Intlayer の統合がリクエストを処理している場合（`express-intlayer`、`fastify-intlayer`、`hono-intlayer`、`remix-intlayer`、`astro-intlayer`…）。
-3. **ブラウザに保存されたロケール**（cookie、`localStorage`、`sessionStorage`）、ロケールスイッチャーが保存するもの。
+1. **provider のロケール** (`IntlayerProvider`)。hooks と composables が対象です。
+2. **現在のリクエストのロケール**。サーバー上で Intlayer の統合がリクエストを処理している場合です (`express-intlayer`、`fastify-intlayer`、`hono-intlayer`、`remix-intlayer`、`astro-intlayer`…)。
+3. **ブラウザに保存されたロケール** (cookie、`localStorage`、`sessionStorage`)。言語切り替えが保存する値です。
 4. 設定の **`defaultLocale`**。
 
 ```ts
@@ -55,122 +93,289 @@ number(1234.5); // "1 234,5"
 list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-プロバイダーやサーバー統合の外では、サーバーは `defaultLocale` でフォーマットし、ブラウザは保存されたロケールを使うため、ハイドレーションの不一致が起きることがあります。サーバーでレンダリングするページでは、プロバイダーを使うか `locale` を明示的に渡してください。
+provider やサーバー統合の外では、サーバーは `defaultLocale` で、ブラウザは保存されたロケールで整形するため、hydration の不一致が起きることがあります。サーバーレンダリングするページでは、provider を使うか `locale` を明示的に渡してください。
 
-- [グローバルプロバイダーなしで Intlayer を使えますか？](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/ja/use_without_provider.md)
+- [グローバルな provider なしで Intlayer を使えますか？](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/ja/use_without_provider.md)
 
-## キャッシュされたIntl
+## React の formatter
 
-エクスポートされる`Intl`は、グローバルな`Intl`の薄いキャッシュラッパーです。`NumberFormat`、`DateTimeFormat`、`RelativeTimeFormat`、`ListFormat`、`DisplayNames`、`Collator`、および`PluralRules`のインスタンスをメモ化し、同じフォーマッターを繰り返し再構築するのを防ぎます。
+### クイックスタート
 
-> 環境に`Intl.DisplayNames`が存在しない場合、開発者向けの警告が一度だけ表示されます（ポリフィルの検討を推奨）。
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js クライアント: "next-intlayer/format"
+// Next.js サーバー: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
 
-例：
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
 
-## ロケールユーティリティ
-
-### `getLocaleLang(locale?)`
-
-```ts
-import { getLocaleLang } from "intlayer";
-
-getLocaleLang("en-US"); // "en"
-getLocaleLang("fr-CA"); // "fr"
-getLocaleLang("de"); // "de"
+  return (
+    <div>
+      <p>価格: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>割引: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### `getLocaleFromPath(inputUrl)`
+### 利用できる hooks
 
-URLまたはパス名からロケール部分を抽出します：
+すべての hooks は `IntlayerProvider` (または `IntlayerClientProvider` / `IntlayerServerProvider`) のロケールを使います。
 
-- **inputUrl**: 処理する完全なURL文字列またはパス名
-- **returns**: 検出されたロケール、またはロケールが見つからない場合はデフォルトのロケール
+| Hook                | 説明                                       | 出力例                        |
+| ------------------- | ------------------------------------------ | ----------------------------- |
+| `useNumber()`       | 桁区切り付きの数値を整形                   | `"123,456.789"`               |
+| `useCurrency()`     | 通貨の値を整形                             | `"€1,234.50"`                 |
+| `usePercentage()`   | パーセントを整形                           | `"25%"`                       |
+| `useDate()`         | 日付と時刻を整形                           | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | 相対時間を整形                             | `"in 3 days"`                 |
+| `useUnit()`         | 単位付きの値を整形                         | `"5 km"`                      |
+| `useCompact()`      | 数値をコンパクト表記に整形                 | `"1.2K"`                      |
+| `useList()`         | 配列をリストに整形                         | `"apple, banana, and orange"` |
+| `useIntl()`         | ロケールに紐づく `Intl` オブジェクトを取得 | `Intl` API 全体にアクセス     |
 
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
+### 完全な例
 
-```ts
-import { getLocalizedUrl } from "intlayer";
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "react-intlayer/format";
 
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-getLocalizedUrl("https://example.com/about", "fr", ["en", "fr"], "en", true); // "https://example.com/fr/about"
+const MyComponent = () => {
+  const number = useNumber();
+  const currency = useCurrency();
+  const date = useDate();
+  const percentage = usePercentage();
+  const compact = useCompact();
+  const list = useList();
+  const relativeTime = useRelativeTime();
+  const unit = useUnit();
+
+  return (
+    <div>
+      <p>{number(123456.789)}</p>
+      <p>{currency(1234.5, { currency: "EUR" })}</p>
+      <p>{date(new Date(), "short")}</p>
+      <p>{percentage(0.25)}</p>
+      <p>{compact(1200)}</p>
+      <p>{list(["apple", "banana", "orange"])}</p>
+      <p>{relativeTime(new Date(), new Date(Date.now() + 86400000))}</p>
+      <p>{unit(5, { unit: "kilometer" })}</p>
+    </div>
+  );
+};
 ```
 
-### `getHTMLTextDir(locale?)`
+### `useIntl` hook
 
-ロケールに対するテキストの方向を返します：
+`useIntl` はロケールに紐づく `Intl` オブジェクトを返します。`DisplayNames`、`Collator`、`PluralRules` などの API に使います。React server components では `react-intlayer/server` または `next-intlayer/server/format` からインポートしてください。
 
-```ts
-import { getHTMLTextDir } from "intlayer";
+```tsx
+import { useIntl } from "react-intlayer/format";
 
-getHTMLTextDir("en-US"); // "ltr"
-getHTMLTextDir("ar"); // "rtl"
-getHTMLTextDir("he"); // "rtl"
+const MyComponent = () => {
+  const intl = useIntl(); // コンテキストのロケールを使用
+
+  // 標準の Intl API。undefined の場合はロケールが自動で入ります
+  const formatted = new intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  }).format(123.45);
+
+  // 必要ならロケールを上書きできます
+  const date = new intl.DateTimeFormat("fr-FR").format(new Date());
+
+  // その他の Intl 機能
+  const displayNames = new intl.DisplayNames(undefined, { type: "language" });
+  const languageName = displayNames.of("fr"); // "French" (または翻訳された名前)
+
+  return (
+    <div>
+      <p>{formatted}</p>
+      <p>{date}</p>
+      <p>{languageName}</p>
+    </div>
+  );
+};
 ```
 
-## コンテンツ処理ユーティリティ
+## Vue の formatter
 
-### `getContent(node, nodeProps, locale?)`
+### クイックスタート
 
-```ts
-import { getContent } from "intlayer";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
 
-const content = getContent(
-  contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
-);
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
+
+<template>
+  <div>
+    <p>価格: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>割引: {{ percentage(0.25) }}</p>
+  </div>
+</template>
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### 利用できる composables
 
-言語コンテンツオブジェクトから特定のロケールのコンテンツを抽出します：
+すべての composables は、注入された `IntlayerProvider` のロケールに追従する computed ref を返します。`<script>` では `.value` を読みます。テンプレートでは自動で展開されます。
 
-- **languageContent**: ロケールをコンテンツにマッピングしたオブジェクト
-- **locale**: 対象のロケール（デフォルトは設定されたデフォルトロケール）
-- **fallback**: デフォルトロケールにフォールバックするかどうか（デフォルトは true）
+| Composable          | 説明                                       | 出力例                        |
+| ------------------- | ------------------------------------------ | ----------------------------- |
+| `useNumber()`       | 桁区切り付きの数値を整形                   | `"123,456.789"`               |
+| `useCurrency()`     | 通貨の値を整形                             | `"€1,234.50"`                 |
+| `usePercentage()`   | パーセントを整形                           | `"25%"`                       |
+| `useDate()`         | 日付と時刻を整形                           | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | 相対時間を整形                             | `"in 3 days"`                 |
+| `useUnit()`         | 単位付きの値を整形                         | `"5 km"`                      |
+| `useCompact()`      | 数値をコンパクト表記に整形                 | `"1.2K"`                      |
+| `useList()`         | 配列をリストに整形                         | `"apple, banana, and orange"` |
+| `useIntl()`         | ロケールに紐づく `Intl` オブジェクトを取得 | `Intl` API 全体にアクセス     |
 
-### `getIntlayer(dictionaryKey, locale?, plugins?)`
+### 完全な例
 
-```ts
-import { getIntlayer } from "intlayer";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "vue-intlayer/format";
 
-const content = getIntlayer("common", "fr");
-const nestedContent = getIntlayer("common", "fr", customPlugins);
+const number = useNumber();
+const currency = useCurrency();
+const date = useDate();
+const percentage = usePercentage();
+const compact = useCompact();
+const list = useList();
+const relativeTime = useRelativeTime();
+const unit = useUnit();
+</script>
+
+<template>
+  <div>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
+  </div>
+</template>
 ```
 
-## フォーマッター
+### `useIntl` composable
 
-以下のすべてのヘルパーは `intlayer/format` からエクスポートされています。
+`useIntl` は、`Intl` API 全体が必要な場合に、ロケールに紐づく `Intl` オブジェクトの computed ref を返します。
 
-### `percentage(value, options?)`
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
 
-```ts
-import { percentage } from "intlayer/format";
+const intl = useIntl(); // コンテキストのロケールを使用
 
-percentage(0.25); // "25%"
-percentage(25); // "25%"
-percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
+// 標準の Intl API。undefined の場合はロケールが自動で入ります
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// 必要ならロケールを上書きできます
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// その他の Intl 機能
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
+});
+const languageName = displayNames.of("fr");
+</script>
+
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
 ```
 
-### フォーマッター関数
+## Vanilla JS / Node.js の formatter
+
+フレームワークを使わない場合は、`intlayer/format` から formatter をインポートします。`locale` オプションは任意です。[使われるロケール](#どのロケールが使われますか？)を参照してください。
+
+### インポート
+
+```ts
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
+```
+
+### formatter 関数
 
 #### `number(value, options?)`
 
-ロケール対応のグループ化と小数点を使用して数値をフォーマットします。
+数値をロケールの桁区切りと小数で整形します。
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (in en-US)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-数値をパーセンテージ文字列としてフォーマットします。1より大きい値は正規化されます（例：`25` → `25%`、`0.25` → `25%`）。
+数値をパーセントとして整形します。1 より大きい値はすでにパーセントとみなします (`25` と `0.25` はどちらも `25%`)。
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -183,11 +388,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-値をローカライズされた通貨としてフォーマットします。デフォルトは `USD` です。
+値を通貨として整形します。デフォルトは `USD`、小数は 2 桁です。
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - 一般的: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - 主なオプション: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -196,49 +401,50 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-日時の値をフォーマットします。
+日付または時刻を整形します。
 
 - **date**: `Date | string | number`
 - **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` またはプリセット: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // 例: "08/02/25, 14:30"
+date(new Date(), "short"); // 例: "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-2つの時刻間の相対時間をフォーマットします。
+2 つの時点の間の時間を整形します。最初に現在、次に対象を渡します。
 
 - **from**: `Date | string | number`
 - **to**: `Date | string | number` (デフォルトは `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` のデフォルトは `"second"` です。
 
 ```ts
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "3日後"
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
 
 const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2時間前"
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
 ```
 
 #### `units(value, options?)`
 
-数値を単位付きでフォーマットします。
+数値を単位付きで整形します。
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - 一般的: `unit` (例: `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - 適用されるのは `unit` (デフォルト `"day"`、例: `"kilometer"`、`"byte"`)、`unitDisplay` (`"short" | "narrow" | "long"`、デフォルト `"short"`)、`useGrouping` (デフォルト `false`) だけです。
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-コンパクト記法を使用して数値をフォーマットします。
+数値をコンパクト表記で整形します。
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -250,32 +456,35 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-配列をローカライズされたリスト文字列にフォーマットします。
+配列をローカライズされたリストに整形します。
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - 共通: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - 主なオプション: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## キャッシュされた Intl
+## キャッシュ付き Intl
 
-`intlayer/format` からエクスポートされた `Intl` は、グローバル `Intl` のキャッシュされたラッパーです。フォーマッター インスタンス（`NumberFormat`、`DateTimeFormat` など）をメモ化して、繰り返しの構築を避け、パフォーマンスを向上させます。
+`intlayer/format` の `Intl` はグローバルの `Intl` をラップし、formatter のインスタンス (`NumberFormat`、`DateTimeFormat`、`RelativeTimeFormat`、`ListFormat`、`DisplayNames`、`Collator`、`PluralRules`、`Segmenter`) をキャッシュするため、呼び出しのたびに再生成されません。
+
+> エンジンに `Intl.DisplayNames`、`ListFormat`、`Segmenter` がない場合 (React Native の Hermes など)、簡易な fallback が使われ、開発中に一度だけ警告が出ます。polyfill を読み込んでください。
 
 ```ts
 import { Intl } from "intlayer/format";
 
-// 数値のフォーマット
+// 数値の整形
 const numberFormat = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "GBP",
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// 言語、地域などの表示名
+// 言語や地域などの表示名
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
@@ -283,17 +492,17 @@ displayNames.of("en"); // "anglais"
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
 collator.compare("é", "e"); // 0 (等しい)
 
-// 複数形ルール
+// 複数形のルール
 const pluralRules = new Intl.PluralRules("fr");
 pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### 追加の Intl 機能
+### その他の Intl 機能
 
 #### `Intl.DisplayNames`
 
-言語、地域、通貨、スクリプトのローカライズされた名前の場合:
+言語、地域、通貨、文字体系のローカライズされた名前:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -307,7 +516,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-ロケール対応の文字列比較とソート:
+ロケールを考慮した文字列の比較とソート:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -323,7 +532,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-異なるロケールで複数形を決定するため:
+ロケールごとの複数形:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -336,67 +545,78 @@ pluralRules.select(3); // "few"
 pluralRules.select(11); // "many"
 ```
 
-## ロケールユーティリティ
+## ロケールのユーティリティ
 
-### `units(value, options?)`
+### `getLocaleName(displayLocale, targetLocale?)`
 
-例:
+ロケールのローカライズされた名前を取得します。
 
 ```ts
-import { units } from "intlayer/format";
+import { getLocaleName } from "intlayer";
 
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"（ロケール依存）
+getLocaleName("fr", "en"); // "French"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`
 
-ロケール文字列から言語コードを抽出します:
+ロケールから言語コードを取り出します。
 
 ```ts
 import { getLocaleLang } from "intlayer";
 
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
 ```
 
-### `compact(value, options?)`
+### `getLocaleFromPath(inputUrl)`
 
-例:
+URL または pathname からロケールを取り出します。プレフィックスがない場合、結果は routing モードで決まります。`prefix-no-default` ではデフォルトロケール、`prefix-all` では `undefined` です。
 
 ```ts
-import { compact } from "intlayer/format";
+import { getLocaleFromPath } from "intlayer";
 
-compact(1200); // "1.2K"
-compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
+getLocaleFromPath("/en/dashboard"); // "en"
+getLocaleFromPath("/fr/dashboard"); // "fr"
+getLocaleFromPath("/dashboard"); // "en" (デフォルトロケール)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
 ### `getPathWithoutLocale(inputUrl, locales?)`
 
-URLからロケールセグメントを削除します:
+URL または pathname からロケールのセグメントを取り除きます。
 
 ```ts
 import { getPathWithoutLocale } from "intlayer";
 
 getPathWithoutLocale("/en/dashboard"); // "/dashboard"
 getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### `list(values, options?)`
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-例:
+ローカライズされた URL を生成します。`options` には `locales`、`defaultLocale`、`mode` などの routing 設定を渡せます。省略した項目は設定ファイルの値になります。
 
 ```ts
-import { list } from "intlayer/format";
+import { getLocalizedUrl } from "intlayer";
 
-list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-ロケールのテキスト方向を返します:
+ロケールの文字方向を返します。
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -406,39 +626,25 @@ getHTMLTextDir("ar"); // "rtl"
 getHTMLTextDir("he"); // "rtl"
 ```
 
-## コンテンツ処理ユーティリティ
+## コンテンツ処理のユーティリティ
 
-### React
+### `getContent(node, nodeProps, plugins?)`
 
-クライアントコンポーネント:
+渡した plugins でコンテンツノードを変換します。`intlayer` ではなく `@intlayer/core/interpreter` から export されています。
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "intlayer/server/format";
-// または Next.js アプリの場合
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "next-intlayer/server/format";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
+
+const content = getContent(
+  contentNode,
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
+);
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `getTranslation(languageContent, locale, fallback?)`
 
-特定のロケールのコンテンツを抽出します：
+1 つのロケールのコンテンツを取り出します。`fallback` は `locale` のコンテンツがない場合に使うロケールです。
 
 ```ts
 import { getTranslation } from "intlayer";
@@ -446,29 +652,23 @@ import { getTranslation } from "intlayer";
 const content = getTranslation(
   { en: "Hello", fr: "Bonjour", de: "Hallo" },
   "fr",
-  true
+  "en"
 ); // "Bonjour"
 ```
 
-### Vue
+### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-クライアントコンポーネント:
+辞書のコンテンツを取得して変換します。
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "vue-intlayer/format";
+import { getIntlayer } from "intlayer";
+
+const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
-## 注記
+## 補足
 
-- すべてのヘルパーは `string` 入力を受け入れます。内部的には数値または日付に強制されます。
-- ロケールが提供されていない場合、設定された `internationalization.defaultLocale` がデフォルトになります。
-- これらのユーティリティは薄いラッパーです。高度なフォーマットについては、標準の `Intl` オプションをパスしてください。
+- 数値と日付のヘルパーは文字列も受け付け、内部で数値や日付に変換します。
+- `locale` オプションがない場合は[解決順序](#どのロケールが使われますか？)が適用され、`defaultLocale` が最後になります。
+- これらのユーティリティは薄い wrapper です。高度な整形には標準の `Intl` オプションを渡してください。

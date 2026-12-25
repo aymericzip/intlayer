@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Upgrade Intlayer packages
 description: Learn how to use the Intlayer CLI upgrade command to upgrade every Intlayer package of your project or monorepo, and migrate its configuration and content files.
@@ -63,7 +63,7 @@ The `upgrade` command lists the Intlayer packages declared in every `package.jso
 
 1. **Lists the Intlayer packages** - Scans every `package.json` of the project (skipping `node_modules` and build outputs) for `intlayer`, `@intlayer/*`, `*-intlayer` and `intlayer-*` dependencies and dev dependencies.
 2. **Fetches the target version** - Reads the version of the selected dist-tag (`latest` by default) of each package from the npm registry.
-3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation. Packages that are no longer part of Intlayer, such as `@intlayer/dictionaries-entry`, `@intlayer/chokidar` or `intlayer-cli`, are removed from `package.json`: `intlayer` already ships what they provided.
+3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation. A dist-tag (`latest`, `canary`) is replaced with a caret range: npm keeps any version already installed or cached for a tag, so the previous packages could stay in place on your CI. Packages that are no longer part of Intlayer, such as `@intlayer/dictionaries-entry`, `@intlayer/chokidar` or `intlayer-cli`, are removed from `package.json`: `intlayer` already ships what they provided.
 4. **Installs once** - Runs a single install from the workspace root (the nearest directory with a lock file), using the package manager that owns the lock file:
 
 | Lock file                      | Command        |
@@ -78,7 +78,7 @@ If there is no lock file, the `packageManager` field of `package.json` (for exam
 Ranges that do not point to the registry, such as `workspace:*`, `file:`, `link:`, `catalog:` or git URLs, are never modified.
 
 5. **Configuration files** - Migrates the `intlayer.config.*` or `.intlayerrc` file of the project and of each workspace to the current keys, as [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/configuration.md#migrate-configuration) does.
-6. **Content declarations** - Converts the content nodes of every `.content.json`, `.jsonc`, `.json5`, `.yaml` and `.yml` file that your content rules read, from the v9 `nodeType` form to the [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/releases/v10.md#content-nodes-use-the-dollar-syntax): `{ "nodeType": "translation", "translation": { … } }` becomes `{ "$t": { … } }`. Comments and key order are kept. Objects written by hand with `nodeType` in a `.content.ts` or `.content.js` file are listed with their file and line, not rewritten: replace them with the matching function (`t()`, `enu()`…). Files already in the `$` syntax are left unchanged.
+6. **Content declarations** - Converts the content nodes of every `.json`, `.jsonc`, `.json5`, `.yaml` and `.yml` file of the project (`.content.*` declarations and content rule sources alike), from the v9 `nodeType` form to the [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/releases/v10.md#content-nodes-use-the-dollar-syntax): `{ "nodeType": "translation", "translation": { … } }` becomes `{ "$t": { … } }`. Comments and key order are kept. A file where they cannot be is printed again, with a warning. Objects written by hand with `nodeType` in a `.content.ts` or `.content.js` file are listed with their file and line, not rewritten: replace them with the matching function (`t()`, `enu()`…). Files already in the `$` syntax are left unchanged.
 7. **Lint and Prettier plugins** - When the project lints with ESLint / oxlint or formats with Prettier, installs `eslint-plugin-intlayer` / `prettier-plugin-intlayer` if missing and registers them: `...intlayer.configs.recommended` in the ESLint flat config, the rules in `.oxlintrc.json`, and the plugin in the Prettier config (JSON, YAML, JavaScript or TypeScript). A config whose shape cannot be edited safely gets the snippet to paste instead.
 8. **MCP server** - Points the stdio Intlayer MCP entries of the project (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) at `@intlayer/mcp@<tag>`, so `npx` starts the upgraded server instead of a cached copy.
 9. **Skills** - Looks for the Intlayer skills (`intlayer-usage`, `intlayer-react`…) installed by [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) in the folder of each AI tool (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), workspaces included. The files that differ from the current version, documentation references included, are rewritten, so changes you made to them are replaced. No new skill is added, and your other skills are left unchanged.
@@ -139,6 +139,6 @@ Running bun install...
 
 - Run the command from the root of your repository to upgrade every workspace. Run it from a workspace to upgrade that workspace only.
 - If your own code imports a deprecated package directly, update that import: the package is removed without checking your source files.
-- Packages whose version cannot be fetched (offline, private or unpublished package) are listed and left unchanged.
+- Packages whose version cannot be fetched (private or unpublished package) are listed and left unchanged. If none can be fetched (offline, proxy, unknown dist-tag), the command stops before writing any file.
 - The skills come from the version of the CLI you run. Use `npx intlayer@latest upgrade` to get the latest ones.
 - If the install fails, the upgraded ranges are kept in `package.json`. Run your package manager's install command manually.

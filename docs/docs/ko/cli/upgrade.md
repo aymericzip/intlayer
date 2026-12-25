@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Intlayer 패키지 업그레이드
 description: Intlayer CLI upgrade 명령어를 사용하여 프로젝트 또는 모노레포의 모든 Intlayer 패키지를 업그레이드하고, 설정 파일과 콘텐츠 파일을 마이그레이션하는 방법을 알아봅니다.
@@ -64,7 +64,7 @@ bun x intlayer upgrade
 
 1. **Intlayer 패키지 나열** - 프로젝트의 각 `package.json`(`node_modules` 및 빌드 출력 제외)을 스캔하여 `intlayer`, `@intlayer/*`, `*-intlayer`, `intlayer-*` 종속성 및 devDependencies를 찾습니다.
 2. **대상 버전 가져오기** - npm 레지스트리에서 각 패키지의 선택된 dist-tag(기본값: `latest`) 버전을 읽어옵니다.
-3. **버전 범위 재작성** - 각 오래된 범위를 파일 내에서 직접 업데이트하며, 연산자(`^`, `~` 또는 없음) 및 파일 들여쓰기를 유지합니다. `@intlayer/dictionaries-entry`, `@intlayer/chokidar`, `intlayer-cli`처럼 더 이상 Intlayer에 속하지 않는 패키지는 `package.json`에서 제거됩니다: 이 패키지들이 제공하던 기능은 이미 `intlayer`에 포함되어 있습니다.
+3. **버전 범위 재작성** - 각 오래된 범위를 파일 내에서 직접 업데이트하며, 연산자(`^`, `~` 또는 없음) 및 파일 들여쓰기를 유지합니다. dist-tag(`latest`, `canary`)는 캐럿 범위로 바뀝니다: 태그의 경우 npm은 이미 설치되었거나 캐시된 버전을 그대로 유지하므로 CI에 이전 패키지가 남을 수 있습니다. `@intlayer/dictionaries-entry`, `@intlayer/chokidar`, `intlayer-cli`처럼 더 이상 Intlayer에 속하지 않는 패키지는 `package.json`에서 제거됩니다: 이 패키지들이 제공하던 기능은 이미 `intlayer`에 포함되어 있습니다.
 4. **한 번만 설치** - 잠금 파일(lock file)을 소유한 패키지 관리자를 사용하여 워크스페이스 루트(잠금 파일이 있는 가장 가까운 디렉터리)에서 단일 설치를 실행합니다:
 
 | 잠금 파일                     | 명령어         |
@@ -79,7 +79,7 @@ bun x intlayer upgrade
 `workspace:*`, `file:`, `link:`, `catalog:` 또는 git URL과 같이 레지스트리를 가리키지 않는 범위는 수정되지 않습니다.
 
 5. **설정 파일** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/configuration.md#구성-마이그레이션)와 마찬가지로, 프로젝트와 각 workspace의 `intlayer.config.*` 또는 `.intlayerrc` 파일을 현재 키로 마이그레이션합니다.
-6. **콘텐츠 선언** - 콘텐츠 규칙이 읽는 모든 `.content.json`, `.jsonc`, `.json5`, `.yaml`, `.yml` 파일의 콘텐츠 노드를 v9의 `nodeType` 형식에서 [`$` 구문](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md#콘텐츠-노드는-달러-문법-사용)으로 변환합니다: `{ "nodeType": "translation", "translation": { … } }`는 `{ "$t": { … } }`가 됩니다. 주석과 키 순서는 유지됩니다. `.content.ts` 또는 `.content.js` 파일에 `nodeType`으로 직접 작성한 객체는 다시 쓰지 않고 파일과 줄 번호와 함께 나열됩니다: 해당하는 함수(`t()`, `enu()`…)로 바꾸세요. 이미 `$` 구문을 사용하는 파일은 변경되지 않습니다.
+6. **콘텐츠 선언** - 프로젝트의 모든 `.json`, `.jsonc`, `.json5`, `.yaml`, `.yml` 파일(`.content.*` 선언과 콘텐츠 규칙 소스 모두)의 콘텐츠 노드를 v9의 `nodeType` 형식에서 [`$` 구문](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md#콘텐츠-노드는-달러-문법-사용)으로 변환합니다: `{ "nodeType": "translation", "translation": { … } }`는 `{ "$t": { … } }`가 됩니다. 주석과 키 순서는 유지됩니다. 유지할 수 없는 파일은 데이터로부터 다시 출력되며 경고가 표시됩니다. `.content.ts` 또는 `.content.js` 파일에 `nodeType`으로 직접 작성한 객체는 다시 쓰지 않고 파일과 줄 번호와 함께 나열됩니다: 해당하는 함수(`t()`, `enu()`…)로 바꾸세요. 이미 `$` 구문을 사용하는 파일은 변경되지 않습니다.
 7. **Lint 및 Prettier 플러그인** - 프로젝트가 ESLint / oxlint로 lint하거나 Prettier로 포맷하는 경우, `eslint-plugin-intlayer` / `prettier-plugin-intlayer`가 없으면 설치하고 등록합니다: ESLint flat config에 `...intlayer.configs.recommended`, `.oxlintrc.json`에 규칙, Prettier 설정(JSON, YAML, JavaScript, TypeScript)에 플러그인. 안전하게 수정할 수 없는 형태의 설정에는 붙여 넣을 snippet을 대신 보여줍니다.
 8. **MCP 서버** - 프로젝트의 stdio Intlayer MCP 항목(`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…)이 `@intlayer/mcp@<tag>`를 가리키게 해서, `npx`가 캐시된 사본 대신 업그레이드된 서버를 시작하도록 합니다.
 9. **스킬** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)로 설치된 Intlayer 스킬(`intlayer-usage`, `intlayer-react`…)을 워크스페이스를 포함해 각 AI 도구의 폴더(`.claude/skills`, `.cursor/skills`, `.agents/skills`…)에서 찾습니다. 문서 참조를 포함해 현재 버전과 다른 파일은 다시 작성되므로, 해당 파일에 직접 적용한 변경 사항은 대체됩니다. 새로운 스킬은 추가되지 않으며, 다른 스킬은 변경되지 않습니다.
@@ -140,6 +140,6 @@ Running bun install...
 
 - 리포지토리 루트에서 명령어를 실행하면 모든 워크스페이스가 업그레이드됩니다. 특정 워크스페이스에서 실행하면 해당 워크스페이스만 업그레이드됩니다.
 - 직접 작성한 코드에서 더 이상 사용되지 않는 패키지를 import하고 있다면 해당 import를 수정하세요: 패키지는 소스 파일을 확인하지 않고 제거됩니다.
-- 버전을 가져올 수 없는 패키지(오프라인, 비공개 또는 미게시 패키지)는 목록에 표시되지만 변경되지 않습니다.
+- 버전을 가져올 수 없는 패키지(비공개 또는 미게시 패키지)는 목록에 표시되지만 변경되지 않습니다. 하나도 가져올 수 없으면(오프라인, 프록시, 알 수 없는 dist-tag) 명령은 파일을 쓰기 전에 중단됩니다.
 - 스킬은 실행하는 CLI 버전에서 제공됩니다. 최신 스킬을 받으려면 `npx intlayer@latest upgrade`를 사용하세요.
 - 설치에 실패하더라도 업그레이드된 범위는 `package.json`에 유지됩니다. 패키지 관리자의 설치 명령어를 수동으로 실행하세요.

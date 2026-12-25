@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Intlayerパッケージのアップグレード
 description: Intlayer CLIのupgradeコマンドを使用して、プロジェクトまたはモノレポ内のすべてのIntlayerパッケージをアップグレードし、設定ファイルとコンテンツファイルを移行する方法を学びます。
@@ -63,7 +63,7 @@ bun x intlayer upgrade
 
 1. **Intlayerパッケージのリスト化** - プロジェクト内の各 `package.json`（`node_modules` およびビルド出力をスキップ）をスキャンし、`intlayer`、`@intlayer/*`、`*-intlayer`、`intlayer-*` の依存関係および devDependencies を検出します。
 2. **対象バージョンの取得** - 各パッケージの指定されたdist-tag（デフォルトは `latest`）のバージョンをnpmレジストリから読み取ります。
-3. **バージョンの範囲を書き換え** - 各古い範囲をその場で更新し、演算子（`^`、`~`、またはなし）とファイルのインデントを維持します。`@intlayer/dictionaries-entry`、`@intlayer/chokidar`、`intlayer-cli` など、Intlayer に含まれなくなったパッケージは `package.json` から削除されます：それらが提供していた機能は `intlayer` にすでに含まれています。
+3. **バージョンの範囲を書き換え** - 各古い範囲をその場で更新し、演算子（`^`、`~`、またはなし）とファイルのインデントを維持します。dist-tag（`latest`、`canary`）はキャレット範囲に置き換えられます：タグ指定では、npm はインストール済みまたはキャッシュ済みのバージョンをそのまま使うため、CI に古いパッケージが残る可能性があります。`@intlayer/dictionaries-entry`、`@intlayer/chokidar`、`intlayer-cli` など、Intlayer に含まれなくなったパッケージは `package.json` から削除されます：それらが提供していた機能は `intlayer` にすでに含まれています。
 4. **一度だけインストール** - ロックファイルが存在する最も近いディレクトリ（ワークスペースルート）から、そのロックファイルを管理するパッケージマネージャーを使用して一度だけインストールを実行します:
 
 | ロックファイル                       | コマンド       |
@@ -78,7 +78,7 @@ bun x intlayer upgrade
 `workspace:*`、`file:`、`link:`、`catalog:`、またはgit URLなど、レジストリを指していない範囲は変更されません。
 
 5. **設定ファイル** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/configuration.md#設定の移行) と同じように、プロジェクトと各 workspace の `intlayer.config.*` または `.intlayerrc` ファイルを現在のキーに移行します。
-6. **コンテンツ宣言** - コンテンツルールが読み込むすべての `.content.json`、`.jsonc`、`.json5`、`.yaml`、`.yml` ファイルのコンテンツノードを、v9 の `nodeType` 形式から [`$` 構文](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md#コンテンツノードはドル構文を使う)に変換します：`{ "nodeType": "translation", "translation": { … } }` は `{ "$t": { … } }` になります。コメントとキーの順序は保持されます。`.content.ts` や `.content.js` ファイルに `nodeType` を使って手書きされたオブジェクトは、書き換えずにファイルと行とともに一覧表示されます：対応する関数（`t()`、`enu()`…）に置き換えてください。すでに `$` 構文のファイルは変更されません。
+6. **コンテンツ宣言** - プロジェクト内のすべての `.json`、`.jsonc`、`.json5`、`.yaml`、`.yml` ファイル（`.content.*` 宣言もコンテンツルールのソースも含む）のコンテンツノードを、v9 の `nodeType` 形式から [`$` 構文](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md#コンテンツノードはドル構文を使う)に変換します：`{ "nodeType": "translation", "translation": { … } }` は `{ "$t": { … } }` になります。コメントとキーの順序は保持されます。保持できないファイルはデータから出力し直され、警告が表示されます。`.content.ts` や `.content.js` ファイルに `nodeType` を使って手書きされたオブジェクトは、書き換えずにファイルと行とともに一覧表示されます：対応する関数（`t()`、`enu()`…）に置き換えてください。すでに `$` 構文のファイルは変更されません。
 7. **Lint と Prettier のプラグイン** - プロジェクトが ESLint / oxlint で lint、または Prettier でフォーマットしている場合、`eslint-plugin-intlayer` / `prettier-plugin-intlayer` がなければインストールして登録します：ESLint の flat config に `...intlayer.configs.recommended`、`.oxlintrc.json` にルール、Prettier の設定（JSON、YAML、JavaScript、TypeScript）にプラグイン。安全に編集できない形の設定には、貼り付ける snippet を表示します。
 8. **MCP サーバー** - プロジェクトの stdio の Intlayer MCP エントリ（`.mcp.json`、`.cursor/mcp.json`、`.vscode/mcp.json`…）を `@intlayer/mcp@<tag>` に向け、`npx` がキャッシュされたコピーではなく更新後のサーバーを起動するようにします。
 9. **スキル** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) でインストールされた Intlayer スキル（`intlayer-usage`、`intlayer-react`…）を、ワークスペースも含めて各 AI ツールのフォルダー（`.claude/skills`、`.cursor/skills`、`.agents/skills`…）から探します。ドキュメントの参照ファイルを含め、現在のバージョンと異なるファイルは書き直されるため、加えた変更は置き換えられます。新しいスキルは追加されず、その他のスキルは変更されません。
@@ -139,6 +139,6 @@ Running bun install...
 
 - すべてのワークスペースをアップグレードするにはリポジトリのルートからコマンドを実行します。特定のワークスペースのみをアップグレードするにはそのワークスペースから実行します。
 - 自分のコードで非推奨のパッケージを直接 import している場合は、その import を更新してください：パッケージはソースファイルを確認せずに削除されます。
-- バージョンを取得できないパッケージ（オフライン、プライベート、または未公開パッケージ）はリストに表示され、変更されずに残ります。
+- バージョンを取得できないパッケージ（プライベートまたは未公開パッケージ）はリストに表示され、変更されずに残ります。1つも取得できない場合（オフライン、プロキシ、不明な dist-tag）、コマンドはファイルを一切書き込まずに停止します。
 - スキルは実行する CLI のバージョンに含まれるものです。最新のスキルを取得するには `npx intlayer@latest upgrade` を使用してください。
 - インストールが失敗した場合でも、更新された範囲は `package.json` に保持されます。パッケージマネージャーのインストールコマンドを手動で実行してください。

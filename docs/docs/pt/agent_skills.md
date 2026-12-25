@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "Agent Skills do Intlayer para agentes de código com IA"
 description: "Dê ao seu agente de código com IA as skills do Intlayer: guias de configuração para conteúdo, metadados, sitemaps e server actions."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### Usando a CLI
 
-O comando `intlayer init skills` é a maneira mais fácil de configurar as Agent Skills em seu projeto. Ele detecta seu ambiente e instala os arquivos de configuração necessários para suas plataformas preferidas.
+`intlayer init skills` é a maneira mais fácil de configurar as Agent Skills. Deteta o seu ambiente e instala os arquivos de configuração de que as suas plataformas precisam.
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. Abra a Paleta de Comandos (Ctrl+Shift+P ou Cmd+Shift+P).
 2. Digite `Intlayer: Setup AI Agent Skills`.
 3. Escolha a plataforma que você usa (ex: `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, etc.).
-4. Escolha as Agent Skills que deseja instalar (ex: `Next.js`, `React`, `Vite`, `Compiler`, `Configuration`).
+4. Escolha as Agent Skills que deseja instalar (ex: `Next.js`, `React`, `Content`, `Compiler`, `Configuration`).
 5. Pressione Enter.
 
 ## Lista de Agent Skills
 
 **intlayer-config**
 
-- Capacita o agente a entender as configurações de i18n específicas do seu projeto, permitindo-lhe configurar com precisão os locais, os padrões de roteamento e as estratégias de fallback.
+- Ensina ao agente as configurações i18n do seu projeto, para configurar com precisão localidades, padrões de roteamento e estratégias de fallback.
 
 **intlayer-cli**
 
-- Permite que o agente gerencie autonomamente o seu ciclo de vida de tradução, incluindo a auditoria de traduções em falta, a criação de dicionários e a sincronização de conteúdos através da linha de comandos.
+- Permite ao agente gerenciar sozinho as traduções pela linha de comando: auditar traduções ausentes, construir dicionários e sincronizar conteúdo.
 
 **intlayer-angular**
 
-- Equipar o agente com conhecimentos específicos da framework para implementar corretamente padrões i18n reativos e sinais de acordo com as melhores práticas Angular.
+- Ensina o agente a implementar padrões i18n reativos e sinais seguindo as melhores práticas do Angular.
 
 **intlayer-astro**
 
-- Fornece ao agente os conhecimentos necessários para lidar com traduções do lado do servidor e padrões de roteamento por localeizados exclusivos do ecossistema Astro.
+- Cobre traduções do lado do servidor e os padrões de roteamento localizado específicos do Astro.
 
 **intlayer-content**
 
-- Ensina o agente a utilizar nós de conteúdo avançados – tais como pluralização, condições e markdown – para construir dicionários ricos, dinâmicos e localizados.
+- Ensina o agente a construir dicionários ricos, dinâmicos e localizados com nós de conteúdo como pluralização, condições e markdown.
 
 **intlayer-next-js**
 
-- Dá ao agente a profundidade necessária para implementar i18n em componentes Server e Client de Next.js, assegurando a otimização SEO e um roteamento por localeizado suave.
+- Cobre i18n em componentes Server e Client do Next.js, com otimização de SEO e roteamento localizado.
 
 **intlayer-react**
 
-- Fornece conhecimentos especializados para o agente implementar componentes e hooks i18n declarativos de forma eficiente em qualquer ambiente baseado em React.
+- Cobre componentes e hooks i18n declarativos em qualquer ambiente baseado em React.
 
 **intlayer-preact**
 
-- Otimiza a capacidade do agente para implementar i18n para Preact, permitindo-lhe escrever componentes leves e localizados usando sinais e padrões reativos eficientes.
+- Ensina o agente a escrever componentes Preact leves e localizados com o hook `useIntlayer`.
 
 **intlayer-solid**
 
-- Permite ao agente tirar partido da reatividade de grão fino do SolidJS para uma gestão de conteúdos localizados de alto desempenho.
+- Usa a reatividade granular do SolidJS para conteúdo localizado de alto desempenho.
 
 **intlayer-svelte**
 
-- Ensina o agente a utilizar stores Svelte e uma sintaxe idiomática para conteúdos localizados reativos e com tipagem segura nas aplicações Svelte e SvelteKit.
+- Ensina o agente a usar stores do Svelte e sintaxe idiomática para conteúdo localizado reativo e com segurança de tipos em aplicativos Svelte e SvelteKit.
 
 **intlayer-remote-content**
 
-- Permite ao agente integrar e gerir conteúdos remotos, permitindo-lhe lidar com fluxos de trabalho de sincronização em tempo real e tradução remota através do Intlayer Studio.
+- Permite ao agente integrar e gerenciar conteúdo remoto, incluindo sincronização em tempo real e tradução remota via Intlayer Studio.
 
 **intlayer-usage**
 
-- Normaliza a abordagem do agente quanto à estrutura do projeto e à declaração de conteúdos, assegurando que este segue os fluxos de trabalho mais eficazes para o seu projeto i18n.
+- Ensina ao agente a estrutura de projeto e os fluxos de declaração de conteúdo mais eficientes para i18n.
 
 **intlayer-vue**
 
-- Equipar o agente com padrões específicos de Vue – incluindo Composables e suporte Nuxt – para criar aplicações web modernas e localizadas.
+- Cobre padrões do Vue, incluindo Composables e suporte a Nuxt, para aplicações web localizadas.
 
 **intlayer-compiler**
 
-- Simplifica o fluxo de trabalho do agente ao permitir a extração automática de conteúdos, permitindo-lhe escrever strings traduzíveis diretamente no código sem ficheiros de dicionários manuais.
+- O agente escreve as strings traduzíveis diretamente no seu código: o conteúdo é extraído automaticamente, sem arquivos de dicionário manuais.
 
 **intlayer-bundle-optimization**
 
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Ensina o agente a medir as visualizações de página e os conteúdos apresentados com `@intlayer/analytics`, a fazer testes A/B com variantes de conteúdo através de `useTracker` e a ler os resultados por variante.
+- Ensina o agente a medir as visualizações de página e os conteúdos apresentados com `@intlayer/analytics`, a registar objetivos com `useTracker` e a ler os resultados dos testes A/B por variante.
 
 **intlayer-feature-flags**
 

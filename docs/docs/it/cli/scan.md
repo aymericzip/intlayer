@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer scan: verificare i18n e SEO di un sito"
 description: Scopri come utilizzare il comando scan della CLI di Intlayer per misurare la dimensione della pagina e controllare la salute i18n/SEO di qualsiasi sito web.
@@ -19,6 +19,9 @@ slugs:
   - cli
   - scan
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Aggiunti i controlli di indicizzabilità e di titolo / descrizione tradotti"
   - version: 9.5.11
     date: 2026-09-26
     changes: "Rileva la strategia di routing e lo stack i18n (librerie, TMS); aggiunge controlli di reciprocità hreflang, og:locale e selettore di lingua; segue sitemap di robots.txt, indici di sitemap e sitemap compresse gzip"
@@ -33,11 +36,11 @@ author: aymericzip
 
 # Scansiona il sito web
 
-Il comando `scan` recupera un URL pubblico, misura la dimensione totale della pagina e controlla la salute i18n e SEO della pagina. Produce un rapporto con punteggio (0–100) che copre attributi HTML, collegamenti canonici, tag hreflang e relativi link di ritorno, robots.txt, sitemap, collegamenti interni localizzati e il peso della locale nel bundle JavaScript.
+Il comando `scan` recupera un URL pubblico, misura la dimensione totale della pagina e assegna un punteggio da 0 a 100 alla sua salute i18n e SEO. Controlla attributi HTML, link canonici, tag hreflang e relativi link di ritorno, robots.txt, sitemap, link interni localizzati e il peso delle locale nei bundle JavaScript.
 
-Indica inoltre in che modo il sito codifica la locale nei suoi URL (strategia di routing) e quale framework, libreria i18n, sistema di gestione delle traduzioni (TMS) o proxy di traduzione utilizza. Gli stessi controlli alimentano lo [scanner SEO i18n online](https://intlayer.org/i18n-seo-scanner) e l'estensione Chrome di Intlayer.
+Il rapporto mostra anche come il sito codifica la locale nei suoi URL (strategia di routing) e quale framework, libreria i18n, sistema di gestione delle traduzioni (TMS) o proxy di traduzione utilizza. Lo [scanner SEO i18n online](https://intlayer.org/i18n-seo-scanner) e l'estensione Chrome di Intlayer eseguono gli stessi controlli.
 
-Non sono richieste dipendenze aggiuntive. Quando [puppeteer](https://pptr.dev/) è installato, la scansione può catturare frammenti JavaScript caricati in modo ritardato (lazy-loaded) per un'analisi del bundle più precisa; in caso contrario, ricorre all'ispezione degli script caricati direttamente dichiarati nell'HTML.
+Non sono richieste dipendenze aggiuntive. Con [puppeteer](https://pptr.dev/) installato, la scansione cattura anche i chunk JavaScript lazy-loaded per un'analisi del bundle più precisa. Senza, vengono ispezionati solo gli script a caricamento immediato dichiarati nell'HTML.
 
 ## Utilizzo
 
@@ -60,7 +63,7 @@ bun x intlayer scan <url>
 ### Esempio
 
 ```bash packageManager="npm"
-npx intlayer scan https://example.com
+npx intlayer scan https://example.com/fr
 ```
 
 Esempio di output:
@@ -68,7 +71,7 @@ Esempio di output:
 ```
 🔍 Scanned https://example.com/fr (basic mode)
 
-Score: 91/100
+Score: 92/100
 Page size: 10.60 MB (HTML 42.31 KB)
 Locales: fr, en, es, de
 Routing: locale prefix except for the default locale (every hreflang alternate but "en" starts with a locale segment, default locale: en)
@@ -83,11 +86,13 @@ Checks:
   ✓ locale signals consistent (lang, URL, hreflang)
   ⚠ og:locale meta tag
       Missing <meta property="og:locale">: social previews default to en_US
+  ✓ page open to indexing
   ✓ canonical link
   ✓ hreflang tags
   ✓ x-default hreflang
+  ✓ title and description translated
   ✓ hreflang alternates link back
-  ✓ unused bundle locale content
+  ✗ unused bundle locale content
   ✓ localized internal links
   ⚠ all internal links keep the locale
       2 internal links leave the "fr" locale (0 to another locale, 2 without locale)
@@ -102,28 +107,28 @@ Checks:
 
 Bundle locale weight:
   Translations shipped: 120.50 KB
-  Unused (other locales): 45.20 KB (37%)
+  Unused (other locales): 45.20 KB (38%)
 ```
 
 ## Opzioni
 
 ### `<url>` (richiesto)
 
-L'URL completo da scansionare (ad esempio, `https://example.com`).
+L'URL da scansionare (ad esempio `https://example.com`). Va bene anche un semplice dominio: `https://` è sottinteso.
 
 ### `--no-deep`
 
-Disabilita la scansione approfondita basata sul rendering.
+Salta la scansione basata sul rendering.
 
-Per impostazione predefinita, il comando tenta di utilizzare [puppeteer](https://pptr.dev/) per eseguire il rendering della pagina in un browser headless, catturare frammenti JavaScript caricati in modo ritardato e misurare la dimensione reale del trasferimento. Se puppeteer non è installato, il comando ricorre automaticamente alla modalità base.
+Per impostazione predefinita, [puppeteer](https://pptr.dev/) renderizza la pagina in un browser headless, cattura i chunk JavaScript lazy-loaded e misura la dimensione di ogni risposta caricata. Senza puppeteer, il comando ricorre alla modalità base.
 
-Passa `--no-deep` per forzare la modalità base anche quando puppeteer è disponibile.
+`--no-deep` forza la modalità base anche quando puppeteer è installato.
 
 > Esempio: `npx intlayer scan https://example.com --no-deep`
 
 ### `--json`
 
-Mostra il risultato completo della scansione come oggetto JSON invece di un rapporto formattato. Utile per l'integrazione programmatica o pipeline di CI.
+Mostra il risultato completo come oggetto JSON invece del rapporto formattato, per script e pipeline di CI.
 
 > Esempio: `npx intlayer scan https://example.com --json`
 
@@ -139,7 +144,7 @@ Mostra il risultato completo della scansione come oggetto JSON invece di un rapp
 
 ## Strategia di routing
 
-Il pattern di locale condiviso dalle alternative hreflang della pagina rivela come il sito instrada le sue locale. Senza alternative, viene utilizzato unicamente l'URL scansionato (basso livello di confidenza).
+Il pattern condiviso dalle alternative hreflang della pagina rivela la strategia di routing. Con meno di due alternative viene utilizzato solo l'URL scansionato (basso livello di confidenza).
 
 | Strategia           | Esempio                                    |
 | ------------------- | ------------------------------------------ |
@@ -150,7 +155,7 @@ Il pattern di locale condiviso dalle alternative hreflang della pagina rivela co
 | `domain`            | `example.fr`, `example.de`                 |
 | `no-prefix`         | Un solo URL per ogni locale (cookie)       |
 
-I controlli su collegamenti, link canonici, robots.txt e sitemap leggono ogni URL attraverso questa strategia. Ad esempio, un link non prefissato è corretto nella locale predefinita di un sito `prefix-no-default`, e un link senza `?lang=` abbandona la locale su un sito `search-params`.
+I controlli su link, link canonici e sitemap leggono ogni URL attraverso questa strategia. Ad esempio, un link senza prefisso è corretto nella locale predefinita di un sito `prefix-no-default`, mentre un link senza `?lang=` abbandona la locale su un sito `search-params`.
 
 ## Stack rilevato
 
@@ -158,28 +163,30 @@ Framework, librerie i18n (Intlayer, i18next, react-i18next, next-i18next, next-i
 
 ## Cosa viene controllato
 
-| Controllo                       | Descrizione                                                                                                | Peso del punteggio |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
-| `html lang`                     | `<html lang>` è presente ed è un tag BCP 47 valido                                                         | 9                  |
-| `html dir`                      | `dir="rtl"` è impostato per lingue con scrittura da destra a sinistra (`ltr` è il valore predefinito)      | 3                  |
-| `locale signals consistent`     | `<html lang>`, la locale dell'URL e la voce hreflang auto-riferita concordano                              | 5                  |
-| `og:locale`                     | `og:locale` è impostato e corrisponde a `<html lang>`                                                      | 3                  |
-| `canonical`                     | Esiste un link canonico e non punta a un'altra versione linguistica                                        | 10                 |
-| `hreflang`                      | I tag hreflang esistono, con codici validi, URL assoluti, senza duplicati e con auto-riferimento           | 9                  |
-| `x-default hreflang`            | Esiste un'alternativa hreflang `x-default`                                                                 | 7                  |
-| `hreflang alternates link back` | Le alternative rispondono con stato 200, non sono reindirizzate, rimandano indietro e dichiarano la lingua | 8                  |
-| `localized links`               | I link interni puntano alla locale della pagina                                                            | 8                  |
-| `all links keep the locale`     | Nessun link interno commuta o perde la locale                                                              | 6                  |
-| `language switcher`             | Esistono link `<a href>` scansionabili verso le altre versioni linguistiche                                | 6                  |
-| `robots.txt present`            | `/robots.txt` restituisce una risposta 200                                                                 | 10                 |
-| `robots.txt localized URLs`     | Né il sito né i suoi URL localizzati sono bloccati per Googlebot                                           | 8                  |
-| `sitemap present`               | Viene trovata una sitemap (direttive `Sitemap:` in robots.txt, `/sitemap.xml`, `/sitemap_index.xml`)       | 10                 |
-| `sitemap locale coverage`       | Ogni locale è elencata e le voci con alternative elencano se stesse                                        | 9                  |
-| `sitemap alternates`            | La sitemap contiene collegamenti alternativi `hreflang`                                                    | 8                  |
-| `sitemap x-default`             | La sitemap contiene un hreflang `x-default`                                                                | 7                  |
-| `unused bundle content`         | Il bundle JS principale non include traduzioni di altre locale                                             | 8                  |
+| Controllo                          | Descrizione                                                                                                | Peso del punteggio |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
+| `html lang`                        | `<html lang>` è presente ed è un tag BCP 47 valido                                                         | 9                  |
+| `html dir`                         | `dir="rtl"` è impostato per lingue con scrittura da destra a sinistra (`ltr` è il valore predefinito)      | 3                  |
+| `locale signals consistent`        | `<html lang>`, la locale dell'URL e la voce hreflang auto-riferita concordano                              | 5                  |
+| `og:locale`                        | `og:locale` è impostato e corrisponde a `<html lang>`                                                      | 3                  |
+| `page open to indexing`            | Nessuna direttiva `noindex` o `none` nei meta tag `robots` e `googlebot`                                   | 10                 |
+| `title and description translated` | Titolo e descrizione differiscono da quelli delle altre lingue (ignorato senza alternative)                | 6                  |
+| `canonical`                        | Esiste un link canonico e non punta a un'altra versione linguistica                                        | 10                 |
+| `hreflang`                         | I tag hreflang esistono, con codici validi, URL assoluti, senza duplicati e con auto-riferimento           | 9                  |
+| `x-default hreflang`               | Esiste un'alternativa hreflang `x-default`                                                                 | 7                  |
+| `hreflang alternates link back`    | Le alternative rispondono con stato 200, non sono reindirizzate, rimandano indietro e dichiarano la lingua | 8                  |
+| `localized links`                  | I link interni puntano alla locale della pagina                                                            | 8                  |
+| `all links keep the locale`        | Nessun link interno commuta o perde la locale                                                              | 6                  |
+| `language switcher`                | Esistono link `<a href>` scansionabili verso le altre versioni linguistiche                                | 6                  |
+| `robots.txt present`               | `/robots.txt` restituisce una risposta 200                                                                 | 10                 |
+| `robots.txt localized URLs`        | Né il sito né i suoi URL localizzati sono bloccati per Googlebot                                           | 8                  |
+| `sitemap present`                  | Viene trovata una sitemap (direttive `Sitemap:` in robots.txt, `/sitemap.xml`, `/sitemap_index.xml`)       | 10                 |
+| `sitemap locale coverage`          | Ogni locale è elencata e le voci con alternative elencano se stesse                                        | 9                  |
+| `sitemap alternates`               | La sitemap contiene collegamenti alternativi `hreflang`                                                    | 8                  |
+| `sitemap x-default`                | La sitemap contiene un hreflang `x-default`                                                                | 7                  |
+| `unused bundle content`            | Il bundle JS principale non include traduzioni di altre locale                                             | 8                  |
 
-Un avviso assegna metà del punteggio. Il punteggio finale è la somma ponderata dei controlli eseguiti espressa in percentuale (0–100). I controlli non superati stampano i primi problemi rilevati; usa `--json` per tutti i dettagli.
+Un avviso assegna metà del peso. Il punteggio è la somma ponderata dei controlli eseguiti, in percentuale (0–100). Avvisi ed errori stampano i primi problemi; usa `--json` per tutti i dettagli.
 
 ## Utilizzo programmatico della funzione di scansione
 

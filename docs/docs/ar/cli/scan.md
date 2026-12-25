@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer scan: تدقيق i18n وتحسين محركات البحث لموقع"
 description: تعرف على كيفية استخدام أمر scan في Intlayer CLI لقياس حجم الصفحة وتدقيق صحة i18n/SEO لأي موقع ويب.
@@ -19,6 +19,9 @@ slugs:
   - cli
   - scan
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "إضافة فحوصات قابلية الفهرسة وترجمة العنوان / الوصف"
   - version: 9.5.11
     date: 2026-09-26
     changes: "اكتشاف استراتيجية التوجيه ومجموعة تقنيات i18n (المكتبات، TMS)؛ إضافة فحوصات التبادلية لـ hreflang و og:locale ومبدل اللغة؛ وتتبع خرائط المواقع في robots.txt وفهارس خرائط المواقع وخرائط المواقع المضغوطة بـ gzip"
@@ -33,11 +36,11 @@ author: aymericzip
 
 # مسح موقع الويب
 
-يقوم الأمر `scan` بجلب عنوان URL عام، وقياس الحجم الإجمالي للصفحة، وتدقيق صحة i18n و SEO للصفحة. ينتج عنه تقرير بنقاط (0-100) يغطي سمات HTML، والروابط الأساسية، وعلامات hreflang وروابط العودة المقابلة لها، و robots.txt، وخرائط المواقع، والروابط الداخلية المترجمة، ووزن اللغة لحزمة JavaScript.
+يجلب الأمر `scan` عنوان URL عامًا، ويقيس الحجم الإجمالي للصفحة، ويقيّم صحة i18n و SEO للصفحة من 0 إلى 100. وهو يفحص سمات HTML، والروابط الأساسية، وعلامات hreflang وروابط العودة المقابلة لها، و robots.txt، وخرائط المواقع، والروابط الداخلية المترجمة، ووزن اللغات في حزم JavaScript.
 
-كما يوضح كيفية ترميز الموقع للغة في عناوين URL الخاصة به (استراتيجية التوجيه) وأي إطار عمل، أو مكتبة i18n، أو نظام إدارة الترجمة (TMS) أو وكيل ترجمة يستخدمه. تعمل نفس الفحوصات في [أداة فحص i18n SEO عبر الإنترنت](https://intlayer.org/i18n-seo-scanner) وملحق Intlayer لمتصفح Chrome.
+يوضح التقرير أيضًا كيف يرمّز الموقع اللغة في عناوين URL (استراتيجية التوجيه)، وأي إطار عمل أو مكتبة i18n أو نظام إدارة ترجمة (TMS) أو وكيل ترجمة يستخدمه. تجري [أداة فحص i18n SEO عبر الإنترنت](https://intlayer.org/i18n-seo-scanner) وملحق Intlayer لمتصفح Chrome الفحوصات نفسها.
 
-لا توجد تبعيات إضافية مطلوبة. عندما يكون [puppeteer](https://pptr.dev/) مثبتًا، يمكن للمسح التقاط أجزاء JavaScript التي يتم تحميلها بشكل كسول (lazy-loaded) لتحليل حزمة أكثر دقة؛ وإلا فإنه يتراجع عن فحص البرامج النصية المحملة بلهفة المعلن عنها في HTML.
+لا توجد تبعيات إضافية مطلوبة. عند تثبيت [puppeteer](https://pptr.dev/)، يلتقط المسح أيضًا أجزاء JavaScript التي يتم تحميلها بشكل كسول (lazy-loaded) لتحليل أدق للحزمة. وبدونه، تُفحص فقط البرامج النصية المحمّلة فورًا والمعلنة في HTML.
 
 ## الاستخدام
 
@@ -60,7 +63,7 @@ bun x intlayer scan <url>
 ### مثال
 
 ```bash packageManager="npm"
-npx intlayer scan https://example.com
+npx intlayer scan https://example.com/fr
 ```
 
 نموذج المخرجات:
@@ -68,7 +71,7 @@ npx intlayer scan https://example.com
 ```
 🔍 Scanned https://example.com/fr (basic mode)
 
-Score: 91/100
+Score: 92/100
 Page size: 10.60 MB (HTML 42.31 KB)
 Locales: fr, en, es, de
 Routing: locale prefix except for the default locale (every hreflang alternate but "en" starts with a locale segment, default locale: en)
@@ -83,11 +86,13 @@ Checks:
   ✓ locale signals consistent (lang, URL, hreflang)
   ⚠ og:locale meta tag
       Missing <meta property="og:locale">: social previews default to en_US
+  ✓ page open to indexing
   ✓ canonical link
   ✓ hreflang tags
   ✓ x-default hreflang
+  ✓ title and description translated
   ✓ hreflang alternates link back
-  ✓ unused bundle locale content
+  ✗ unused bundle locale content
   ✓ localized internal links
   ⚠ all internal links keep the locale
       2 internal links leave the "fr" locale (0 to another locale, 2 without locale)
@@ -102,28 +107,28 @@ Checks:
 
 Bundle locale weight:
   Translations shipped: 120.50 KB
-  Unused (other locales): 45.20 KB (37%)
+  Unused (other locales): 45.20 KB (38%)
 ```
 
 ## الخيارات
 
 ### `<url>` (مطلوب)
 
-عنوان URL المؤهل بالكامل للمسح (على سبيل المثال `https://example.com`).
+عنوان URL المراد مسحه (مثل `https://example.com`). يكفي اسم النطاق أيضًا: يُفترض `https://`.
 
 ### `--no-deep`
 
-تعطيل المسح العميق القائم على العرض.
+تخطي المسح القائم على العرض.
 
-بشكل افتراضي ، يحاول الأمر استخدام [puppeteer](https://pptr.dev/) لعرض الصفحة في متصفح بدون رأس ، والتقاط أجزاء JavaScript التي يتم تحميلها بشكل كسول ، وقياس حجم نقل السلك الحقيقي. إذا لم يكن puppeteer مثبتًا ، يتراجع الأمر تلقائيًا إلى الوضع الأساسي.
+بشكل افتراضي، يعرض [puppeteer](https://pptr.dev/) الصفحة في متصفح بدون واجهة (headless)، ويلتقط أجزاء JavaScript المحمّلة بشكل كسول، ويقيس حجم كل استجابة محمّلة. بدون puppeteer، يتراجع الأمر إلى الوضع الأساسي.
 
-قم بتمرير `--no-deep` لفرض الوضع الأساسي حتى عند توفر puppeteer.
+يفرض `--no-deep` الوضع الأساسي حتى عند تثبيت puppeteer.
 
 > مثال: `npx intlayer scan https://example.com --no-deep`
 
 ### `--json`
 
-إخراج نتيجة المسح الكاملة ككائن JSON بدلاً من تقرير منسق. مفيد للاستهلاك البرمجي أو خطوط أنابيب CI.
+طباعة النتيجة الكاملة ككائن JSON بدلاً من التقرير المنسق، للبرامج النصية وخطوط أنابيب CI.
 
 > مثال: `npx intlayer scan https://example.com --json`
 
@@ -139,7 +144,7 @@ Bundle locale weight:
 
 ## استراتيجية التوجيه
 
-يكشف نمط اللغة المشترك بين بدائل hreflang للصفحة عن كيفية توجيه الموقع للغاته. في حالة عدم وجود بدائل، يتم استخدام عنوان URL الممسوح بمفرده (مستوى ثقة منخفض).
+يكشف النمط المشترك بين بدائل hreflang للصفحة عن استراتيجية التوجيه. إذا قلّت البدائل عن اثنين، يُستخدم عنوان URL الممسوح وحده (مستوى ثقة منخفض).
 
 | الاستراتيجية         | مثال                                    |
 | ------------------- | --------------------------------------- |
@@ -150,7 +155,7 @@ Bundle locale weight:
 | `domain`            | `example.fr`, `example.de`              |
 | `no-prefix`         | عنوان URL واحد لكل لغة (cookie)         |
 
-تقرأ فحوصات الروابط والروابط الأساسية و robots.txt وخريطة الموقع كل عنوان URL عبر هذه الاستراتيجية. على سبيل المثال، يكون الرابط بدون بادئة صحيحًا في اللغة الافتراضية لموقع يعتمد `prefix-no-default`، بينما يؤدي الرابط بدون `?lang=` إلى الخروج من اللغة في موقع يعتمد `search-params`.
+تقرأ فحوصات الروابط والروابط الأساسية وخريطة الموقع كل عنوان URL عبر هذه الاستراتيجية. على سبيل المثال، يكون الرابط بدون بادئة صحيحًا في اللغة الافتراضية لموقع يعتمد `prefix-no-default`، بينما يخرج الرابط بدون `?lang=` من اللغة في موقع يعتمد `search-params`.
 
 ## التقنيات المكتشفة
 
@@ -158,28 +163,30 @@ Bundle locale weight:
 
 ## ما يتم فحصه
 
-| الفحص                           | الوصف                                                                                                 | وزن النتيجة |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
-| `html lang`                     | سمة `<html lang>` موجودة وتمثل علامة BCP 47 صالحة                                                      | 9           |
-| `html dir`                      | تم تعيين `dir="rtl"` للغات التي تكتب من اليمين إلى اليسار (`ltr` هو الافتراضي)                         | 3           |
-| `locale signals consistent`     | تتطابق إشارات `<html lang>` ولغة عنوان URL ومدخل hreflang المرجعي الذاتي                              | 5           |
-| `og:locale`                     | تم تعيين `og:locale` ويتطابق مع `<html lang>`                                                         | 3           |
-| `canonical`                     | يوجد رابط أساسي ولا يشير إلى إصدار لغة أخرى                                                            | 10          |
-| `hreflang`                      | علامات hreflang موجودة، برموز صالحة، وعناوين URL مطلقة، وبدون تكرار ومع إشارة ذاتية                    | 9           |
-| `x-default hreflang`            | بديل hreflang `x-default` موجود                                                                       | 7           |
-| `hreflang alternates link back` | تستجيب البدائل برمز 200، ولا تتم إعادة توجيهها، وترتبط مرة أخرى وتعلن عن اللغة                         | 8           |
-| `localized links`               | تشير الروابط الداخلية إلى لغة الصفحة                                                                  | 8           |
-| `all links keep the locale`     | لا يقوم أي رابط داخلي بتغيير اللغة أو إسقاطها                                                          | 6           |
-| `language switcher`             | توجد روابط `<a href>` قابلة للزحف تشير إلى إصدارات اللغات الأخرى                                       | 6           |
-| `robots.txt present`            | يعيد `/robots.txt` استجابة 200                                                                        | 10          |
-| `robots.txt localized URLs`     | لا يتم حظر الموقع ولا عناوين URL المترجمة الخاصة به لـ Googlebot                                        | 8           |
-| `sitemap present`               | تم العثور على خريطة موقع (توجيهات `Sitemap:` في robots.txt، و `/sitemap.xml`، و `/sitemap_index.xml`) | 10          |
-| `sitemap locale coverage`       | يتم سرد كل لغة، وتسرد المدخلات التي تحتوي على بدائل نفسها                                              | 9           |
-| `sitemap alternates`            | تحتوي خريطة الموقع على روابط بديلة `hreflang`                                                         | 8           |
-| `sitemap x-default`             | تحتوي خريطة الموقع على `x-default` hreflang                                                           | 7           |
-| `unused bundle content`         | لا تتضمن حزمة JS الرئيسية ترجمات للغات أخرى                                                            | 8           |
+| الفحص                              | الوصف                                                                                                 | وزن النتيجة |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
+| `html lang`                        | سمة `<html lang>` موجودة وتمثل علامة BCP 47 صالحة                                                      | 9           |
+| `html dir`                         | تم تعيين `dir="rtl"` للغات التي تكتب من اليمين إلى اليسار (`ltr` هو الافتراضي)                         | 3           |
+| `locale signals consistent`        | تتطابق إشارات `<html lang>` ولغة عنوان URL ومدخل hreflang المرجعي الذاتي                              | 5           |
+| `og:locale`                        | تم تعيين `og:locale` ويتطابق مع `<html lang>`                                                         | 3           |
+| `page open to indexing`            | لا يوجد توجيه `noindex` أو `none` في وسوم meta `robots` و `googlebot`                                  | 10          |
+| `title and description translated` | يختلف العنوان والوصف عن نظيريهما في اللغات الأخرى (يُتخطى بدون بدائل)                                   | 6           |
+| `canonical`                        | يوجد رابط أساسي ولا يشير إلى إصدار لغة أخرى                                                            | 10          |
+| `hreflang`                         | علامات hreflang موجودة، برموز صالحة، وعناوين URL مطلقة، وبدون تكرار ومع إشارة ذاتية                    | 9           |
+| `x-default hreflang`               | بديل hreflang `x-default` موجود                                                                       | 7           |
+| `hreflang alternates link back`    | تستجيب البدائل برمز 200، ولا تتم إعادة توجيهها، وترتبط مرة أخرى وتعلن عن اللغة                         | 8           |
+| `localized links`                  | تشير الروابط الداخلية إلى لغة الصفحة                                                                  | 8           |
+| `all links keep the locale`        | لا يقوم أي رابط داخلي بتغيير اللغة أو إسقاطها                                                          | 6           |
+| `language switcher`                | توجد روابط `<a href>` قابلة للزحف تشير إلى إصدارات اللغات الأخرى                                       | 6           |
+| `robots.txt present`               | يعيد `/robots.txt` استجابة 200                                                                        | 10          |
+| `robots.txt localized URLs`        | لا يتم حظر الموقع ولا عناوين URL المترجمة الخاصة به لـ Googlebot                                        | 8           |
+| `sitemap present`                  | تم العثور على خريطة موقع (توجيهات `Sitemap:` في robots.txt، و `/sitemap.xml`، و `/sitemap_index.xml`) | 10          |
+| `sitemap locale coverage`          | يتم سرد كل لغة، وتسرد المدخلات التي تحتوي على بدائل نفسها                                              | 9           |
+| `sitemap alternates`               | تحتوي خريطة الموقع على روابط بديلة `hreflang`                                                         | 8           |
+| `sitemap x-default`                | تحتوي خريطة الموقع على `x-default` hreflang                                                           | 7           |
+| `unused bundle content`            | لا تتضمن حزمة JS الرئيسية ترجمات للغات أخرى                                                            | 8           |
 
-يمنح التحذير نصف الوزن. النتيجة النهائية هي المجموع الموزون للفحوصات التي تم تشغيلها، معبرًا عنها كنسبة مئوية (0-100). تطبع الفحوصات الفاشلة المشاكل الأولى التي تم العثور عليها؛ استخدم `--json` للحصول على التفاصيل الكاملة.
+يمنح التحذير نصف الوزن. النتيجة هي المجموع الموزون للفحوصات التي تم تشغيلها، كنسبة مئوية (0-100). تطبع التحذيرات والأخطاء أولى المشاكل؛ استخدم `--json` للحصول على التفاصيل الكاملة.
 
 ## استخدام وظيفة المسح برمجياً
 

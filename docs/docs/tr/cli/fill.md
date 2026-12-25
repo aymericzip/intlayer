@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: sözlükleri yapay zekayla çevirin"
 description: "CLI'dan, yerelde veya CI'da eksik çevirileri tamamlayın, mevcut olanları denetleyin ve Intlayer sözlüklerini yapay zekayla çevirin."
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-Bu komut, içerik bildirim dosyalarınızı eksik çeviriler, yapısal tutarsızlıklar veya tür uyuşmazlıkları gibi potansiyel sorunlar açısından analiz eder. Herhangi bir problem bulursa, **intlayer fill** sözlüklerinizi tutarlı ve eksiksiz tutmak için güncellemeler önerir veya uygular.
+`intlayer fill`, içerik bildirim dosyalarınızda eksik çevirileri, yapısal tutarsızlıkları ve tür uyuşmazlıklarını arar, ardından sözlüklerinizi tutarlı ve eksiksiz tutan güncellemeleri yazar.
 
 ## Ana Noktalar:
 
@@ -46,14 +46,12 @@ Bu komut, içerik bildirim dosyalarınızı eksik çeviriler, yapısal tutarsız
 - Çıktı formatı yanlışsa çeviriye yeniden dener.
 - Çeviri doğruluğunu artırmak için uygulamaya ve dosyaya özgü context'i içerir.
 - Derleyicinin çıkardığı içerik için kaynak bileşeni string'lerle birlikte gönderir, böylece her biri nerede gösterildiği bilinerek çevrilir (buton, başlık, placeholder…).
-- Mevcut çevirileri korur ve bunların üzerine yazılmasını engeller.
+- `complete` modunda mevcut çevirilerin üzerine asla yazmaz.
 - Dosyaları, parçaları ve locale'leri bir kuyruk sistemi kullanarak paralel olarak işler hız artışı için.
 
 ## Takma İsimler:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- `fill` için alias yoktur: `intlayer dictionary` (`dictionaries`, `dic`) yalnızca `build`, `watch`, `pull` ve `push` komutlarını gruplar.
 
 ## Çıktı örnekleri:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Dosya listesi seçenekleri:**
 
-- **`-f, --file [files...]`**: Denetlenecek belirli içerik bildirim dosyalarının listesi. Sağlanmazsa, yapılandırma dosyanızın ayarlarına göre bulunan tüm `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` dosyaları denetlenecektir.
+- **`-f, --file [files...]`**: Denetlenecek belirli içerik bildirim dosyalarının listesi. Sağlanmazsa, yapılandırma dosyanızın ayarlarına göre bulunan tüm `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` dosyaları denetlenecektir.
 
-  > Örnek: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > Örnek: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: Anahtarlara göre sözlükleri filtreler. Sağlanmazsa, tüm sözlükler denetlenecektir.
 
-  > Örnek: `npx intlayer dictionary fill -k key1 key2`
+  > Örnek: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: Anahtarlara göre sözlükleri filtreler (--keys için takma isim).
 
-  > Örnek: `npx intlayer dictionary fill --key key1 key2`
+  > Örnek: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: Anahtarlara göre sözlükleri filtre dışı bırakır. Sağlanmazsa, tüm sözlükler denetlenecektir.
 
-  > Örnek: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > Örnek: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: Anahtarlara göre sözlükleri hariç tutar (--excluded-keys için takma isim).
 
-  > Örnek: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > Örnek: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: Dosya yolları için glob desenine göre sözlükleri filtreler.
+- **`--path-filter [pathFilters...]`**: Sözlükleri dosya yoluna göre filtreler. Yollar temel dizine göre birebir eşleştirilir: glob desenleri genişletilmez.
 
-  > Örnek: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > Örnek: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **Girdi çıktı seçenekleri:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: Gönderilmemiş değişiklikleri dahil eder.
 - **`--untracked`**: Takip edilmeyen dosyaları dahil eder.
 
-  > Örnek: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > Örnek: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > Örnek: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > Örnek: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **AI seçenekleri:**
 
-- **`--model [model]`**: Çeviri için kullanılacak AI modeli (örneğin, `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Çeviri için kullanılacak AI sağlayıcısı.
+- **`--model [model]`**: Çeviri için kullanılacak AI modeli (varsayılan: `claude-haiku-5-5`). Yalnızca kendi API anahtarınızla veya `ollama` / `lmstudio` ile uygulanır.
+- **`--provider [provider]`**: Çeviri için kullanılacak AI sağlayıcısı. Varsayılan olarak yapılandırmanızdaki `ai.provider`, yoksa `anthropic` kullanılır.
 - **`--temperature [temperature]`**: AI modelinin temperature ayarı.
 - **`--api-key [apiKey]`**: AI servisi için kendi API anahtarınızı sağlayın.
 - **`--custom-prompt [prompt]`**: Çeviri talimatlarınız için özel bir prompt sağlayın.
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Ortam değişkenleri seçenekleri:**
 
-- **`--env`**: Ortamı belirtin (örneğin, `development`, `production`).
+- **`-e, --env`**: Ortamı belirtin (örneğin, `development`, `production`).
 - **`--env-file [envFile]`**: Değişkenleri yüklemek için özel bir ortam dosyası sağlayın.
 
   > Örnek: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: Önbelleği devre dışı bırakın.
 
-  > Örnek: `npx intlayer build --no-cache`
+  > Örnek: `npx intlayer fill --no-cache`
 
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Hazırlık seçenekleri:**
 
-- **`--build`**: İçeriğin güncel olmasını sağlamak için itmeden önce sözlükleri oluşturun. True yapı oluşturmayı zorlar, false yapı oluşturmayı atlar, undefined ise yapının önbelleğini kullanmaya izin verir.
+- **`--build`**: Doldurmadan önce sözlüklerin oluşturulmasını zorlar, `--build false` bunu atlar. Bayrak verilmezse yapı önbelleği kullanılır.
 
 - **`--skip-metadata`**: Sözlükler için eksik meta verilerin (açıklama, başlık, etiketler) doldurulmasını atlayın.
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## Örnek:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-Bu komut, `src/home/` dizinindeki tüm içerik bildirim dosyaları için içeriği İngilizceden Fransızca ve İspanyolcaya GPT-3.5 Turbo modeli kullanarak çevirecektir.
+Bu komut, `src/home/` dizinindeki tüm içerik bildirim dosyaları için içeriği İngilizceden Fransızca ve İspanyolcaya Claude Haiku 5.5 modeli kullanarak çevirecektir.

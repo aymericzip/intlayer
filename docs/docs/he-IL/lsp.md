@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "שרת השפה של Intlayer (LSP) עבור סביבת הפיתוח שלך"
 description: למד כיצד שרת השפה של Intlayer מביא מעבר להגדרה (Go-to-Definition), חיפוש הפניות, תצוגות מקדימות בריחוף, השלמה אוטומטית של מפתחות ואבחון לסביבת הפיתוח (IDE) ולסוכן ה-AI שלך.
@@ -37,7 +37,7 @@ author: aymericzip
 
 # שרת השפה Intlayer LSP
 
-**שרת השפה של Intlayer** הוא מימוש של [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) שהופך את ה-IDE וסוכן ה-AI שלך למודעים ל-Intlayer. הוא מחבר קריאה כמו `useIntlayer("home")` לקובץ ה-`.content.ts` שמצהיר עליה, בשני הכיוונים.
+**שרת השפה של Intlayer** מחבר קריאה כמו `useIntlayer("home")` לקובץ ה-`.content.ts` שמצהיר עליה, בשני הכיוונים. הוא מממש את [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), כך שה-IDE וסוכן ה-AI שלך יכולים להשתמש בו.
 
 ## תכונות
 
@@ -51,9 +51,7 @@ author: aymericzip
 | **תצוגה מקדימה של ערכים**                  | אוטומטי             | הצגת הערך של כל שדה ב-locale ברירת המחדל בסוף השורה                                                |
 | **תוכן שאינו בשימוש**                      | אוטומטי             | עמעום מילונים ושדות שאף רכיב לא קורא                                                               |
 
-יש עוד כמה התנהגויות שכדאי להכיר:
-
-- **מילונים ממוזגים**: מפתח המפוצל על פני מספר קובצי תוכן מחזיר תוצאה אחת לכל קובץ, כך שתוכל לנווט לכל הצהרה.
+- **מילונים ממוזגים**: מפתח המפוצל על פני מספר קובצי תוכן מחזיר תוצאה אחת לכל קובץ.
 - **מודעות למונוריפו**: השרת מאתר את קובץ ה-`intlayer.config.*` ה*קרוב ביותר* לכל קובץ, כך שמספר פרויקטים בסביבת עבודה אחת מקבלים כל אחד את המילונים שלו.
 - **בשני הכיוונים**: בקובץ תוכן, Go-to-Definition מציג את הרכיבים שמשתמשים במפתח או בשדה.
 - **Vue, Svelte ו-Astro**: רכיבי single-file מנותחים דרך בלוקי ה-script שלהם.
@@ -71,9 +69,9 @@ author: aymericzip
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-הדבר פועל עבור כל חבילת `*-intlayer` (כגון `next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`), ועבור חבילות מתאמי התאימות (compat adapters) המאפשרות לך לשמור על תחביר ה-i18n הקיים שלך.
+חבילות נתמכות: כל חבילת `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) וחבילות מתאמי התאימות (compat adapters) ששומרות על תחביר ה-i18n הקיים שלך.
 
-> מילונים נקראים מתוך תוצרי הבנייה, לכן הרץ את `npx intlayer build` או השאר את שרת הפיתוח שלך פעיל, כדי לספק לשרת נתונים לפענוח.
+> השרת קורא את המילונים מתוצרי הבנייה: הרץ את `npx intlayer build` או השאר את שרת הפיתוח שלך פעיל.
 
 ## התקנה
 
@@ -95,7 +93,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-התקן אותו באופן גלובלי במקום זאת (`npm install -g @intlayer/lsp`) אם העורך שלך דורש את `intlayer-lsp` ב-`PATH`. זהו המצב עבור תוסף Claude Code ועבור כל תצורה למטה שקוראת לקובץ הבינארי ישירות.
+התקן אותו באופן גלובלי (`npm install -g @intlayer/lsp`) אם העורך שלך דורש את `intlayer-lsp` ב-`PATH`, כמו תוסף Claude Code והתצורות למטה שקוראות לקובץ הבינארי ישירות.
 
 ## הגדרה
 
@@ -104,19 +102,19 @@ bun add --dev @intlayer/lsp
 
 התקן את [הרחבת Intlayer ל-VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). שרת השפה מובנה החל מגרסה v8.12.0 ומתחיל לפעול אוטומטית, **אין צורך בהגדרה נוספת**.
 
-ראה את [תיעוד הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) עבור שאר התכונות שלה.
+תכונות נוספות של ההרחבה:
 
 - [תיעוד הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) ו-[Windsurf](https://windsurf.com/) הם פיצולים (forks) של VS Code ומשתמשים באותה מערכת הרחבות. התקן את [הרחבת Intlayer ל-VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) פעם אחת והשרת יופעל אוטומטית, **אין צורך בהגדרה נוספת**.
+[Cursor](https://www.cursor.com/) ו-[Windsurf](https://windsurf.com/) הם פיצולים (forks) של VS Code: התקן את [הרחבת Intlayer ל-VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) פעם אחת והשרת יופעל אוטומטית, **אין צורך בהגדרה נוספת**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer מציע **תוסף ל-Claude Code** המאוחסן במאגר Intlayer. הוא מעניק ל-Claude Code פענוח סמלים אמיתי עבור מפתחות המילון שלך במקום להסתמך על `grep`.
+**התוסף ל-Claude Code**, המאוחסן במאגר Intlayer, מפענח את מפתחות המילון שלך כסמלים במקום להסתמך על `grep`.
 
 הצב את הקובץ הבינארי ב-`PATH` שלך, לאחר מכן רשום את ה-marketplace והתקן את התוסף:
 
@@ -127,7 +125,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-הפקודה `install` גם מפעילה את התוסף. **הפעל מחדש את Claude Code**, שרתי שפה נטענים בעת ההפעלה, ולכן לתוסף לא תהיה השפעה עד אז.
+הפקודה `install` גם מפעילה את התוסף. **הפעל מחדש את Claude Code**: שרתי שפה נטענים בעת ההפעלה, ולכן לתוסף לא תהיה השפעה עד אז.
 
 לאחר מכן Claude Code מפעיל את השרת על קובצי `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` ו-`.svelte`, ומשתמש ב-`goToDefinition`, `findReferences` ו-`hover` בעת ניווט בקוד שלך.
 
@@ -285,7 +283,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 
 ## כיצד זה עובד
 
-עבור כל קובץ, השרת מאתר את ה-`intlayer.config.*` הקרוב ביותר וטוען את תצורת הפרויקט כדי למצוא את המילונים המהודרים. התצורה, המילונים ורשימת קובצי המקור נשמרים במטמון עם זמני TTL קצרים, ומנוקים בכל פעם שקובץ תוכן מנוטר משתנה.
+השרת טוען את ה-`intlayer.config.*` הקרוב ביותר לכל קובץ כדי למצוא את המילונים המהודרים. התצורה, המילונים ורשימת קובצי המקור נשמרים במטמון עם זמני TTL קצרים, ומנוקים כאשר קובץ מנוטר משתנה (תוכן, תצורה או מילון בנוי).
 
 בעת בקשה, השרת מפענח את המסמך (באמצעות [oxc](https://oxc.rs/)) ובודק את מיקום הסמן:
 
@@ -302,7 +300,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | לא נמצאו הגדרות עבור מפתח       | המילונים לא נבנו               | הרץ `npx intlayer build`, או הפעל את שרת הפיתוח שלך              |
 | כל מפתח מדווח כלא מוצהר         | התצורה לא פוענחה               | ודא שקובץ `intlayer.config.ts` (או `.js`) קיים בשורש הפרויקט שלך |
 | פרויקט שגוי נבחר במונוריפו      | חסרה תצורה ייעודית לחבילה      | הוסף `intlayer.config.*` לכל חבילה המצהירה על תוכן משלה          |
-| השרת קורס בהפעלה                | גרסת ה-Node.js ישנה מדי        | נדרש Node.js בגרסה ≥ 14.18                                       |
+| השרת קורס בהפעלה                | גרסת ה-Node.js ישנה מדי        | נדרש Node.js בגרסה ^20.19 או ≥ 22.12                             |
 | אין תצוגה מקדימה של ערכים ב-Zed | Inlay hints כבויים כברירת מחדל | הגדר את `inlay_hints.enabled` ל-`true`                           |
 
 ב-VS Code, השרת רושם ליומן ב-**View → Output → "Intlayer LSP"**, דבר שימושי לאימות התצורה שפוענחה וכמות המילונים שנמצאו.

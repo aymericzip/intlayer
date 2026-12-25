@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill：AI で辞書を翻訳する"
 description: "CLI から、ローカルでも CI でも、不足している翻訳の補完、既存翻訳の監査、Intlayer 辞書の AI 翻訳を行います。"
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-このコマンドは、翻訳の欠落、構造の不整合、型の不一致などの潜在的な問題を検出するために、コンテンツ宣言ファイルを解析します。問題が見つかった場合、**intlayer fill** は辞書を一貫性があり完全な状態に保つために、更新を提案または適用します。
+`intlayer fill` はコンテンツ宣言ファイルの翻訳の欠落、構造の不整合、型の不一致を確認し、辞書を一貫性があり完全な状態に保つ更新を書き込みます。
 
 ## 主なポイント:
 
@@ -46,14 +46,12 @@ bun x intlayer fill
 - 出力形式が正しくない場合は翻訳を再試行します。
 - アプリケーション固有とファイル固有のコンテキストを組み込んで、翻訳精度を向上させます。
 - コンパイラが抽出したコンテンツでは、文字列と一緒にソースコンポーネントを送信し、各文字列がどこに表示されるか（ボタン、見出し、プレースホルダーなど）を踏まえて翻訳します。
-- 既存の翻訳を保持し、上書きしません。
+- `complete` モードでは、既存の翻訳を上書きしません。
 - キューシステムを使用してファイル、チャンク、ロケールを並列処理して、速度を向上させます。
 
 ## エイリアス:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- `fill` にエイリアスはありません。`intlayer dictionary`（`dictionaries`、`dic`）がまとめるのは `build`、`watch`、`pull`、`push` のみです。
 
 ## 出力例:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **ファイルリストオプション:**
 
-- **`-f, --file [files...]`**: 監査する特定のコンテンツ宣言ファイルのリスト。指定しない場合は、設定ファイルのセットアップに基づいて検出されたすべての `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` ファイルが監査されます。
+- **`-f, --file [files...]`**: 監査する特定のコンテンツ宣言ファイルのリスト。指定しない場合は、設定ファイルのセットアップに基づいて検出されたすべての `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` ファイルが監査されます。
 
-  > 例: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > 例: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: キーに基づいて辞書をフィルタリングします。指定しない場合は、すべての辞書が監査されます。
 
-  > 例: `npx intlayer dictionary fill -k key1 key2`
+  > 例: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: キーに基づいて辞書をフィルタリングします（--keys のエイリアス）。
 
-  > 例: `npx intlayer dictionary fill --key key1 key2`
+  > 例: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: キーに基づいて辞書を除外します。指定しない場合は、すべての辞書が監査されます。
 
-  > 例: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > 例: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: キーに基づいて辞書を除外します（--excluded-keys のエイリアス）。
 
-  > 例: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > 例: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: ファイルパスのグロブパターンに基づいて辞書をフィルタリングします。
+- **`--path-filter [pathFilters...]`**: ファイルパスで辞書をフィルタリングします。パスはベースディレクトリからの相対パスで完全一致します。グロブパターンは展開されません。
 
-  > 例: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > 例: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **エントリ出力オプション:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: プッシュされていない変更を含めます。
 - **`--untracked`**: トラッキングされていないファイルを含めます。
 
-  > 例: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > 例: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > 例: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > 例: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **AIオプション:**
 
-- **`--model [model]`**: 翻訳に使用するAIモデル（例: `gpt-3.5-turbo`）。
-- **`--provider [provider]`**: 翻訳に使用するAIプロバイダー。
+- **`--model [model]`**: 翻訳に使用するAIモデル（デフォルト: `claude-haiku-5-5`）。自分のAPIキーを使う場合、または `ollama` / `lmstudio` の場合にのみ適用されます。
+- **`--provider [provider]`**: 翻訳に使用するAIプロバイダー。デフォルトは設定の `ai.provider`、未設定なら `anthropic` です。
 - **`--temperature [temperature]`**: AIモデルの温度設定。
 - **`--api-key [apiKey]`**: AIサービス用の独自APIキーを提供。
 - **`--custom-prompt [prompt]`**: 翻訳指示用のカスタムプロンプトを提供。
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **環境変数オプション:**
 
-- **`--env`**: 環境を指定します（例: `development`、`production`）。
+- **`-e, --env`**: 環境を指定します（例: `development`、`production`）。
 - **`--env-file [envFile]`**: 変数を読み込むためのカスタム環境ファイルを指定します。
 
   > 例: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: キャッシュを無効にします。
 
-  > 例: `npx intlayer build --no-cache`
+  > 例: `npx intlayer fill --no-cache`
 
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **準備オプション:**
 
-- **`--build`**: プッシュ前に辞書をビルドしてコンテンツを最新に保ちます。`true` はビルドを強制し、`false` はビルドをスキップし、`undefined` はビルドのキャッシュを使用します。
+- **`--build`**: 補完の前に辞書のビルドを強制します。`--build false` はスキップします。フラグがない場合はビルドキャッシュを使用します。
 
 - **`--skip-metadata`**: 辞書の不足しているメタデータ（説明、タイトル、タグ）の補完をスキップします。
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## 例:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-このコマンドは、`src/home/` ディレクトリ内のすべてのコンテンツ宣言ファイルに対して、GPT-3.5 Turboモデルを使用して英語からフランス語およびスペイン語にコンテンツを翻訳します。
+このコマンドは、`src/home/` ディレクトリ内のすべてのコンテンツ宣言ファイルに対して、Claude Haiku 5.5モデルを使用して英語からフランス語およびスペイン語にコンテンツを翻訳します。

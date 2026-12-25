@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "Language server di Intlayer (LSP) per il tuo IDE"
 description: Scopri come il language server di Intlayer porta Go-to-Definition, ricerca dei riferimenti, anteprime al passaggio del mouse, autocompletamento delle chiavi e diagnostica nel tuo IDE e nel tuo agente IA.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Server LSP di Intlayer
 
-Il **language server di Intlayer** è un'implementazione del [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) che rende il tuo IDE, e il tuo agente IA, consapevole di Intlayer. Collega una chiamata come `useIntlayer("home")` al file `.content.ts` che la dichiara, in entrambe le direzioni.
+Il **language server di Intlayer** collega una chiamata come `useIntlayer("home")` al file `.content.ts` che la dichiara, in entrambe le direzioni. Implementa il [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), quindi il tuo IDE e il tuo agente IA possono usarlo.
 
 ## Funzionalità
 
@@ -47,9 +47,7 @@ Il **language server di Intlayer** è un'implementazione del [Language Server Pr
 | **Anteprima dei valori**      | automatico          | Mostrare il valore di ogni campo nella locale predefinita a fine riga                                                        |
 | **Contenuto inutilizzato**    | automatico          | Attenuare i dizionari e i campi che nessun componente legge                                                                  |
 
-Vale la pena conoscere alcuni comportamenti aggiuntivi:
-
-- **Dizionari uniti**: una chiave suddivisa su più file di contenuto restituisce un risultato per file, così puoi navigare a ogni dichiarazione.
+- **Dizionari uniti**: una chiave suddivisa su più file di contenuto restituisce un risultato per file.
 - **Compatibile con i monorepo**: il server risolve l'`intlayer.config.*` _più vicino_ a ciascun file, così più progetti in uno stesso workspace hanno ciascuno i propri dizionari.
 - **In entrambe le direzioni**: in un file di contenuto, Go-to-Definition elenca i componenti che usano la chiave o il campo.
 - **Vue, Svelte e Astro**: i single-file component vengono analizzati tramite i loro blocchi script.
@@ -67,9 +65,9 @@ La chiave viene letta da un argomento posizionale di tipo stringa oppure da un o
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-Funziona per ogni pacchetto `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) e per i pacchetti adattatori compat che ti permettono di mantenere la sintassi i18n esistente.
+Pacchetti supportati: ogni pacchetto `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) e i pacchetti adattatori compat che mantengono la sintassi i18n esistente.
 
-> I dizionari vengono letti dall'output di build: esegui `npx intlayer build`, o tieni attivo il server di sviluppo, per dare al server qualcosa da risolvere.
+> Il server legge i dizionari dall'output di build: esegui `npx intlayer build` o tieni attivo il server di sviluppo.
 
 ## Installazione
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Installalo invece globalmente (`npm install -g @intlayer/lsp`) se il tuo editor richiede `intlayer-lsp` nel `PATH`, è il caso del plugin per Claude Code e di qualsiasi configurazione qui sotto che invochi direttamente il binario.
+Installalo globalmente (`npm install -g @intlayer/lsp`) se il tuo editor richiede `intlayer-lsp` nel `PATH`, come il plugin per Claude Code e le configurazioni qui sotto che invocano direttamente il binario.
 
 ## Configurazione
 
@@ -100,19 +98,19 @@ Installalo invece globalmente (`npm install -g @intlayer/lsp`) se il tuo editor 
 
 Installa l'[estensione VS Code di Intlayer](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). Il language server è incluso dalla v8.12.0 e si avvia automaticamente, **nessuna configurazione richiesta**.
 
-Consulta la [documentazione dell'estensione VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md) per le altre funzionalità.
+Altre funzionalità dell'estensione:
 
 - [documentazione dell'estensione VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) e [Windsurf](https://windsurf.com/) sono fork di VS Code e usano lo stesso ecosistema di estensioni. Installa una volta l'[estensione VS Code di Intlayer](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) e il server si attiva automaticamente, **nessuna configurazione richiesta**.
+[Cursor](https://www.cursor.com/) e [Windsurf](https://windsurf.com/) sono fork di VS Code: installa una volta l'[estensione VS Code di Intlayer](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) e il server si attiva automaticamente, **nessuna configurazione richiesta**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer fornisce un **plugin per Claude Code** ospitato nel repository di Intlayer. Dà a Claude Code una vera risoluzione dei simboli per le tue chiavi di dizionario, invece di ripiegare su `grep`.
+Il **plugin per Claude Code**, ospitato nel repository di Intlayer, risolve le tue chiavi di dizionario come simboli, invece di ripiegare su `grep`.
 
 Metti il binario nel tuo `PATH`, poi registra il marketplace e installa il plugin:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` abilita anche il plugin. **Riavvia Claude Code**, i language server vengono caricati all'avvio, quindi il plugin non ha effetto prima di allora.
+`install` abilita anche il plugin. **Riavvia Claude Code**: i language server vengono caricati all'avvio, quindi il plugin non ha effetto prima di allora.
 
 Claude Code avvia poi il server sui file `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` e `.svelte`, e usa `goToDefinition`, `findReferences` e `hover` durante la navigazione del codice.
 
@@ -281,7 +279,7 @@ Consulta la documentazione LSP del tuo editor per il formato di configurazione e
 
 ## Come funziona
 
-Per ogni file, il server individua l'`intlayer.config.*` più vicino e carica la configurazione di quel progetto per trovare i dizionari compilati. Configurazione, dizionari ed elenco dei file sorgente sono memorizzati in cache con TTL brevi e invalidati ogni volta che cambia un file di contenuto monitorato.
+Il server carica l'`intlayer.config.*` più vicino a ciascun file per trovare i dizionari compilati. Configurazione, dizionari ed elenco dei file sorgente sono memorizzati in cache con TTL brevi e invalidati quando cambia un file monitorato (contenuto, configurazione o dizionario compilato).
 
 A ogni richiesta, il server analizza il documento (tramite [oxc](https://oxc.rs/)) ed esamina la posizione del cursore:
 
@@ -298,7 +296,7 @@ A ogni richiesta, il server analizza il documento (tramite [oxc](https://oxc.rs/
 | Nessuna definizione trovata per una chiave | Dizionari non compilati                                      | Esegui `npx intlayer build`, oppure avvia il server di sviluppo                |
 | Ogni chiave segnalata come non dichiarata  | Configurazione non risolta                                   | Verifica che esista un `intlayer.config.ts` (o `.js`) alla radice del progetto |
 | Progetto sbagliato usato in un monorepo    | Manca la configurazione per pacchetto                        | Aggiungi un `intlayer.config.*` a ogni pacchetto che dichiara contenuti propri |
-| Il server va in crash all'avvio            | Versione di Node.js troppo vecchia                           | Richiede Node.js ≥ 14.18                                                       |
+| Il server va in crash all'avvio            | Versione di Node.js troppo vecchia                           | Richiede Node.js ^20.19 o ≥ 22.12                                              |
 | Nessuna anteprima dei valori in Zed        | Gli inlay hint sono disattivati per impostazione predefinita | Imposta `inlay_hints.enabled` a `true`                                         |
 
 In VS Code il server scrive i log in **Visualizza → Output → «Intlayer LSP»**, utile per confermare quale configurazione è stata risolta e quanti dizionari sono stati trovati.

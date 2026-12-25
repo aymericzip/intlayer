@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: перевод словарей с помощью ИИ"
 description: "Заполняйте недостающие переводы, проверяйте существующие и переводите словари Intlayer с ИИ через CLI, локально или в CI."
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-Эта команда анализирует ваши файлы деклараций контента на предмет возможных проблем, таких как отсутствующие переводы, структурные несоответствия или несоответствия типов. Если будут обнаружены какие-либо проблемы, **intlayer fill** предложит или применит обновления для поддержания ваших словарей в согласованном и полном состоянии.
+`intlayer fill` ищет в файлах деклараций контента отсутствующие переводы, структурные несоответствия и несоответствия типов, а затем записывает обновления, поддерживающие словари согласованными и полными.
 
 ## Ключевые моменты:
 
@@ -46,14 +46,12 @@ bun x intlayer fill
 - Повторяет перевод, если формат вывода некорректен.
 - Включает контекст приложения и файла для улучшенной точности перевода.
 - Для контента, извлечённого компилятором, отправляет исходный компонент вместе со строками, чтобы каждая строка переводилась с учётом того, где она отображается (кнопка, заголовок, placeholder…).
-- Сохраняет существующие переводы, не перезаписывая их.
+- В режиме `complete` никогда не перезаписывает существующие переводы.
 - Обрабатывает файлы, chunks и locales параллельно, используя систему очередей для увеличения скорости.
 
 ## Псевдонимы:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- У `fill` нет алиасов: `intlayer dictionary` (`dictionaries`, `dic`) объединяет только `build`, `watch`, `pull` и `push`.
 
 ## Примеры вывода:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Опции списка файлов:**
 
-- **`-f, --file [files...]`**: Список конкретных файлов деклараций контента для проверки. Если не указано, будут проверены все обнаруженные файлы `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` на основе вашей конфигурации.
+- **`-f, --file [files...]`**: Список конкретных файлов деклараций контента для проверки. Если не указано, будут проверены все обнаруженные файлы `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` на основе вашей конфигурации.
 
-  > Пример: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > Пример: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: Фильтрация словарей по ключам. Если не указано, будут проверены все словари.
 
-  > Пример: `npx intlayer dictionary fill -k key1 key2`
+  > Пример: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: Фильтрация словарей по ключам (псевдоним для --keys).
 
-  > Пример: `npx intlayer dictionary fill --key key1 key2`
+  > Пример: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: Исключение словарей на основе ключей. Если не указано, будут проверены все словари.
 
-  > Пример: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > Пример: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: Исключение словарей на основе ключей (псевдоним для --excluded-keys).
 
-  > Пример: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > Пример: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: Фильтрация словарей на основе шаблона glob для путей файлов.
+- **`--path-filter [pathFilters...]`**: Фильтрация словарей по пути к файлу. Пути сравниваются точно, относительно базовой директории: шаблоны glob не раскрываются.
 
-  > Пример: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > Пример: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **Опции вывода записей:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: Включить непушенные изменения.
 - **`--untracked`**: Включить неотслеживаемые файлы.
 
-  > Пример: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > Пример: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > Пример: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > Пример: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **Опции ИИ:**
 
-- **`--model [model]`**: Модель ИИ для использования при переводе (например, `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Провайдер ИИ для использования при переводе.
+- **`--model [model]`**: Модель ИИ для перевода (по умолчанию: `claude-haiku-5-5`). Применяется только с вашим собственным ключом API либо с `ollama` / `lmstudio`.
+- **`--provider [provider]`**: Провайдер ИИ для перевода. По умолчанию `ai.provider` из конфигурации, иначе `anthropic`.
 - **`--temperature [temperature]`**: Параметр температуры для модели ИИ.
 - **`--api-key [apiKey]`**: Предоставить собственный API-ключ для сервиса ИИ.
 - **`--custom-prompt [prompt]`**: Предоставить пользовательский запрос для инструкций по переводу.
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
   **Опции переменных окружения:**
 
-- **`--env`**: Указать окружение (например, `development`, `production`).
+- **`-e, --env`**: Указать окружение (например, `development`, `production`).
 - **`--env-file [envFile]`**: Указать пользовательский файл окружения для загрузки переменных.
 
   > Пример: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: Отключить кэш.
 
-  > Пример: `npx intlayer build --no-cache`
+  > Пример: `npx intlayer fill --no-cache`
 
 - **`--ci`**: Выполняет команду в каждом проекте Intlayer монорепозитория (или только в текущем при запуске из директории проекта). Учетные данные для каждого проекта можно подставить через `INTLAYER_PROJECT_CREDENTIALS`, JSON-объект, сопоставляющий путь проекта с `{ "clientId", "clientSecret" }`.
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Опции подготовки:**
 
-- **`--build`**: Собрать словари перед пушем, чтобы гарантировать актуальность контента. Значение true принудительно запускает сборку, false пропускает сборку, undefined позволяет использовать кэш сборки.
+- **`--build`**: Принудительно собирает словари перед заполнением, `--build false` пропускает сборку. Без флага используется кэш сборки.
 
 - **`--skip-metadata`**: Пропустить заполнение отсутствующих метаданных (описание, заголовок, теги) для словарей.
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## Пример:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-Эта команда переведет контент с английского на французский и испанский для всех файлов декларации контента в директории `src/home/` с использованием модели GPT-3.5 Turbo.
+Эта команда переведет контент с английского на французский и испанский для всех файлов декларации контента в директории `src/home/` с использованием модели Claude Haiku 5.5.

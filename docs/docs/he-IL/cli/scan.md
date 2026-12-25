@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer scan: ביקורת i18n ו-SEO של אתר אינטרנט"
 description: למד כיצד להשתמש בפקודת scan של Intlayer CLI כדי למדוד את גודל הדף ולבצע ביקורת על תקינות ה-i18n וה-SEO של כל אתר אינטרנט.
@@ -22,6 +22,9 @@ slugs:
   - cli
   - scan
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "הוספת בדיקות לאפשרות אינדוקס ולתרגום הכותרת / התיאור"
   - version: 9.5.11
     date: 2026-09-26
     changes: "זיהוי אסטרטגיית ניתוב ומחסנית ה-i18n (ספריות, מערכות TMS), הוספת בדיקות הדדיות של hreflang, תגית og:locale ובורר שפות, מעקב אחר מפות אתר ב-robots.txt, אינדקסי מפות אתר ומפות אתר דחוסות"
@@ -36,11 +39,11 @@ author: aymericzip
 
 # סריקת אתר אינטרנט (Scan Website)
 
-הפקודה `scan` טוענת כתובת URL ציבורית, מודדת את גודל הדף הכולל ומבצעת ביקורת על תקינות ה-i18n וה-SEO של הדף. היא מפיקה דוח עם ציון (0 עד 100) המכסה מאפייני HTML, קישורים קנוניים (canonical), תגיות hreflang וקישורי החזרה שלהן, robots.txt, מפות אתר (sitemaps), קישורים פנימיים מותאמים לשפה ומשקל שפות בבאנדל ה-JavaScript.
+הפקודה `scan` טוענת כתובת URL ציבורית, מודדת את גודל הדף הכולל ומדרגת את תקינות ה-i18n וה-SEO של הדף מ-0 עד 100. היא בודקת מאפייני HTML, קישורים קנוניים (canonical), תגיות hreflang וקישורי החזרה שלהן, robots.txt, מפות אתר (sitemaps), קישורים פנימיים מותאמים לשפה ומשקל השפות בבאנדלים של JavaScript.
 
-היא גם מדווחת כיצד האתר מקודד את השפה בכתובות ה-URL שלו (אסטרטגיית ניתוב) ובאיזה פריימוורק, ספריית i18n, מערכת ניהול תרגום (TMS) או פרוקסי תרגום נעשה שימוש. אותן בדיקות מפעילות גם את [סורק ה-i18n SEO המקוון](https://intlayer.org/i18n-seo-scanner) ואת תוסף הדפדפן של Intlayer ל-Chrome.
+הדוח מציג גם כיצד האתר מקודד את השפה בכתובות ה-URL שלו (אסטרטגיית ניתוב) ובאיזה פריימוורק, ספריית i18n, מערכת ניהול תרגום (TMS) או פרוקסי תרגום הוא משתמש. [סורק ה-i18n SEO המקוון](https://intlayer.org/i18n-seo-scanner) ותוסף Intlayer ל-Chrome מריצים את אותן בדיקות.
 
-אין צורך בתלויות נוספות. כאשר [puppeteer](https://pptr.dev/) מותקן, הסריקה יכולה ללכוד מקטעי JavaScript הנטענים בטעינה עצלה (lazy-loaded chunks) לצורך ניתוח באנדל מדויק יותר; אחרת היא משתמשת כברירת מחדל בבדיקת סקריפטים הנטענים באופן מיידי ומוצהרים ב-HTML.
+אין צורך בתלויות נוספות. כאשר [puppeteer](https://pptr.dev/) מותקן, הסריקה לוכדת גם מקטעי JavaScript בטעינה עצלה (lazy-loaded chunks) לניתוח באנדל מדויק יותר. בלעדיו נבדקים רק הסקריפטים הנטענים מיידית ומוצהרים ב-HTML.
 
 ## שימוש
 
@@ -63,7 +66,7 @@ bun x intlayer scan <url>
 ### דוגמה
 
 ```bash packageManager="npm"
-npx intlayer scan https://example.com
+npx intlayer scan https://example.com/fr
 ```
 
 דוגמה לפלט:
@@ -71,7 +74,7 @@ npx intlayer scan https://example.com
 ```
 🔍 Scanned https://example.com/fr (basic mode)
 
-Score: 91/100
+Score: 92/100
 Page size: 10.60 MB (HTML 42.31 KB)
 Locales: fr, en, es, de
 Routing: locale prefix except for the default locale (every hreflang alternate but "en" starts with a locale segment, default locale: en)
@@ -86,11 +89,13 @@ Checks:
   ✓ locale signals consistent (lang, URL, hreflang)
   ⚠ og:locale meta tag
       Missing <meta property="og:locale">: social previews default to en_US
+  ✓ page open to indexing
   ✓ canonical link
   ✓ hreflang tags
   ✓ x-default hreflang
+  ✓ title and description translated
   ✓ hreflang alternates link back
-  ✓ unused bundle locale content
+  ✗ unused bundle locale content
   ✓ localized internal links
   ⚠ all internal links keep the locale
       2 internal links leave the "fr" locale (0 to another locale, 2 without locale)
@@ -105,28 +110,28 @@ Checks:
 
 Bundle locale weight:
   Translations shipped: 120.50 KB
-  Unused (other locales): 45.20 KB (37%)
+  Unused (other locales): 45.20 KB (38%)
 ```
 
 ## אפשרויות
 
 ### `<url>` (חובה)
 
-כתובת ה-URL המלאה לסריקה (למשל `https://example.com`).
+כתובת ה-URL לסריקה (למשל `https://example.com`). אפשר גם דומיין בלבד: `https://` מתווסף כברירת מחדל.
 
 ### `--no-deep`
 
-השבתת הסריקה המעמיקה מבוססת הרינדור.
+דילוג על הסריקה מבוססת הרינדור.
 
-כברירת מחדל הפקודה מנסה להשתמש ב-[puppeteer](https://pptr.dev/) כדי לרנדר את הדף בדפדפן נטול ממשק (headless browser), ללכוד מקטעי JavaScript הנטענים בטעינה עצלה ולמדוד את גודל ההעברה האמיתי ברשת. אם puppeteer אינו מותקן, הפקודה עוברת אוטומטית למצב בסיסי.
+כברירת מחדל, [puppeteer](https://pptr.dev/) מרנדר את הדף בדפדפן headless, לוכד מקטעי JavaScript בטעינה עצלה ומודד את הגודל של כל תגובה שנטענה. ללא puppeteer הפקודה עוברת למצב בסיסי.
 
-העבר את `--no-deep` כדי לכפות מצב בסיסי גם כאשר puppeteer זמין.
+`--no-deep` כופה מצב בסיסי גם כאשר puppeteer מותקן.
 
 > דוגמה: `npx intlayer scan https://example.com --no-deep`
 
 ### `--json`
 
-הצגת תוצאת הסריקה המלאה כאובייקט JSON במקום דוח מעוצב. שימושי לצריכה תכנותית או לצינורות CI.
+הדפסת התוצאה המלאה כאובייקט JSON במקום הדוח המעוצב, עבור סקריפטים וצינורות CI.
 
 > דוגמה: `npx intlayer scan https://example.com --json`
 
@@ -142,7 +147,7 @@ Bundle locale weight:
 
 ## אסטרטגיית ניתוב (Routing strategy)
 
-תבנית השפה המשותפת על ידי חלופות ה-hreflang של הדף חושפת כיצד האתר מנתב את שפותיו. ללא חלופות, נעשה שימוש בכתובת ה-URL הנסרקת בלבד (ברמת ביטחון נמוכה).
+התבנית המשותפת לחלופות ה-hreflang של הדף חושפת את אסטרטגיית הניתוב. כשיש פחות משתי חלופות, נעשה שימוש בכתובת ה-URL הנסרקת בלבד (ברמת ביטחון נמוכה).
 
 | אסטרטגיה            | דוגמה                                  |
 | ------------------- | -------------------------------------- |
@@ -153,7 +158,7 @@ Bundle locale weight:
 | `domain`            | `example.fr`, `example.de`             |
 | `no-prefix`         | כתובת URL אחת לכל שפה (cookie)         |
 
-בדיקות קישורים, קישורים קנוניים, robots.txt ומפות אתר קוראות כל כתובת URL דרך אסטרטגיה זו. לדוגמה, קישור ללא קידומת הוא תקין בשפת ברירת המחדל של אתר בעל `prefix-no-default`, וקישור ללא `?lang=` עוזב את השפה באתר בעל `search-params`.
+בדיקות הקישורים, הקישורים הקנוניים ומפות האתר קוראות כל כתובת URL דרך אסטרטגיה זו. לדוגמה, קישור ללא קידומת הוא תקין בשפת ברירת המחדל של אתר `prefix-no-default`, ואילו קישור ללא `?lang=` עוזב את השפה באתר `search-params`.
 
 ## מחסנית טכנולוגית שזוהתה (Detected stack)
 
@@ -161,28 +166,30 @@ Bundle locale weight:
 
 ## מה נבדק
 
-| בדיקה                           | תיאור                                                                                | משקל בציון |
-| ------------------------------- | ------------------------------------------------------------------------------------ | ---------- |
-| `html lang`                     | `<html lang>` קיים וכולל תגית BCP 47 חוקית                                           | 9          |
-| `html dir`                      | `dir="rtl"` מוגדר עבור שפות הנכתבות מימין לשמאל (`ltr` הוא ברירת המחדל)              | 3          |
-| `locale signals consistent`     | `<html lang>`, שפת ה-URL ורשומת ה-hreflang העצמית תואמות                             | 5          |
-| `og:locale`                     | `og:locale` מוגדר ותואם ל-`<html lang>`                                              | 3          |
-| `canonical`                     | קיים קישור קנוני ואינו מצביע על גרסת שפה אחרת                                        | 10         |
-| `hreflang`                      | קיימות תגיות hreflang, עם קודים חוקיים, כתובות מוחלטות, ללא כפילויות ועם הפניה עצמית | 9          |
-| `x-default hreflang`            | קיימת חלופת hreflang מסוג `x-default`                                                | 7          |
-| `hreflang alternates link back` | החלופות מחזירות תשובת 200, אינן מופנות מחדש, מקשרות בחזרה ומצהירות על השפה           | 8          |
-| `localized links`               | קישורים פנימיים מצביעים על שפת הדף                                                   | 8          |
-| `all links keep the locale`     | אין קישור פנימי שמחליף או משמיט את השפה                                              | 6          |
-| `language switcher`             | קיימים קישורי `<a href>` הניתנים לסריקה אל גרסאות השפה האחרות                        | 6          |
-| `robots.txt present`            | הקובץ `/robots.txt` מחזיר תשובת 200                                                  | 10         |
-| `robots.txt localized URLs`     | האתר או כתובות ה-URL המתורגמות שלו אינם חסומים עבור Googlebot                        | 8          |
-| `sitemap present`               | מפת אתר נמצאה (הוראות `Sitemap:` ב-robots.txt,‏ `/sitemap.xml`,‏ `/sitemap_index.xml`) | 10         |
-| `sitemap locale coverage`       | כל שפה רשומה, ורשומות עם חלופות רושמות גם את עצמן                                    | 9          |
-| `sitemap alternates`            | מפת האתר מכילה קישורי חלופה של `hreflang`                                            | 8          |
-| `sitemap x-default`             | מפת האתר מכילה `x-default` עבור hreflang                                             | 7          |
-| `unused bundle content`         | באנדל ה-JS הראשי אינו כולל תרגומים של שפות אחרות                                     | 8          |
+| בדיקה                              | תיאור                                                                                | משקל בציון |
+| ---------------------------------- | ------------------------------------------------------------------------------------ | ---------- |
+| `html lang`                        | `<html lang>` קיים וכולל תגית BCP 47 חוקית                                           | 9          |
+| `html dir`                         | `dir="rtl"` מוגדר עבור שפות הנכתבות מימין לשמאל (`ltr` הוא ברירת המחדל)              | 3          |
+| `locale signals consistent`        | `<html lang>`, שפת ה-URL ורשומת ה-hreflang העצמית תואמות                             | 5          |
+| `og:locale`                        | `og:locale` מוגדר ותואם ל-`<html lang>`                                              | 3          |
+| `page open to indexing`            | אין הנחיית `noindex` או `none` בתגיות ה-meta `robots` ו-`googlebot`                  | 10         |
+| `title and description translated` | הכותרת והתיאור שונים מאלה של השפות האחרות (מדולג ללא חלופות)                         | 6          |
+| `canonical`                        | קיים קישור קנוני ואינו מצביע על גרסת שפה אחרת                                        | 10         |
+| `hreflang`                         | קיימות תגיות hreflang, עם קודים חוקיים, כתובות מוחלטות, ללא כפילויות ועם הפניה עצמית | 9          |
+| `x-default hreflang`               | קיימת חלופת hreflang מסוג `x-default`                                                | 7          |
+| `hreflang alternates link back`    | החלופות מחזירות תשובת 200, אינן מופנות מחדש, מקשרות בחזרה ומצהירות על השפה           | 8          |
+| `localized links`                  | קישורים פנימיים מצביעים על שפת הדף                                                   | 8          |
+| `all links keep the locale`        | אין קישור פנימי שמחליף או משמיט את השפה                                              | 6          |
+| `language switcher`                | קיימים קישורי `<a href>` הניתנים לסריקה אל גרסאות השפה האחרות                        | 6          |
+| `robots.txt present`               | הקובץ `/robots.txt` מחזיר תשובת 200                                                  | 10         |
+| `robots.txt localized URLs`        | האתר או כתובות ה-URL המתורגמות שלו אינם חסומים עבור Googlebot                        | 8          |
+| `sitemap present`                  | מפת אתר נמצאה (הוראות `Sitemap:` ב-robots.txt,‏ `/sitemap.xml`,‏ `/sitemap_index.xml`) | 10         |
+| `sitemap locale coverage`          | כל שפה רשומה, ורשומות עם חלופות רושמות גם את עצמן                                    | 9          |
+| `sitemap alternates`               | מפת האתר מכילה קישורי חלופה של `hreflang`                                            | 8          |
+| `sitemap x-default`                | מפת האתר מכילה `x-default` עבור hreflang                                             | 7          |
+| `unused bundle content`            | באנדל ה-JS הראשי אינו כולל תרגומים של שפות אחרות                                     | 8          |
 
-אזהרה מקבלת מחצית מהמשקל. הציון הסופי הוא הסכום המשוקלל של הבדיקות שרצו, מבוטא באחוזים (0 עד 100). בדיקות שנכשלות מדפיסות את הבעיות הראשונות שנמצאו; השתמש ב-`--json` לפרטים המלאים.
+אזהרה מקבלת מחצית מהמשקל. הציון הוא הסכום המשוקלל של הבדיקות שרצו, באחוזים (0 עד 100). אזהרות ושגיאות מדפיסות את הבעיות הראשונות שלהן; השתמש ב-`--json` לפרטים המלאים.
 
 ## שימוש בפונקציית scan באופן תכנותי
 

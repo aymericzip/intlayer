@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "Intlayer MCP-Server für KI-Assistenten"
 description: "Verbinden Sie den Intlayer MCP-Server mit Cursor, VS Code oder Claude Desktop, damit Ihr KI-Assistent die Doku liest und bei der Einrichtung hilft."
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Tools für Session-Login, Access Keys und Konfigurations-Push hinzugefügt"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Analytics-Tools und Access-Key-Authentifizierung auf dem Remote-Server hinzugefügt"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ Durch die Aktivierung des Intlayer MCP Servers in Ihrer IDE erhalten Sie:
 
   > Die vollständige Liste der Befehle und Optionen finden Sie in der [Intlayer CLI-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md).
 
+- **Zugriff auf Studio und Analytics**
+  Nach der Anmeldung kann Ihr Assistent Ihr Intlayer-Studio-Projekt einrichten, dessen Dictionaries verwalten und die Zielgruppe analysieren: Traffic pro Locale und Seite, Content-Ausspielungen, Conversions und A/B-Tests.
+
 ## Lokaler Server (stdio) vs. Remote-Server (Streamable HTTP)
 
 Der MCP-Server kann auf zwei Arten verwendet werden:
@@ -65,9 +74,9 @@ Dieser Server ist die empfohlene Methode zur Nutzung des MCP-Servers, da er alle
 
 ### Remote-Server (Streamable HTTP)
 
-Der MCP-Server kann auch remote über die SSE-Transportmethode verwendet werden. Dieser Server wird von Intlayer gehostet und ist unter https://mcp.intlayer.org verfügbar. Auf diesen Server kann öffentlich, ohne Authentifizierung zuzugreifen, und die Nutzung ist kostenlos.
+Intlayer hostet ihn unter https://mcp.intlayer.org mit dem Transport Streamable HTTP. Er ist öffentlich, kostenlos und erfordert keine Authentifizierung.
 
-Beachten Sie, dass der Remote-Server keine CLI-Tools, keine KI-Autovervollständigung usw. integriert. Der entfernte Server dient nur zur Interaktion mit der Dokumentation, um Ihrem KI-Assistenten im Intlayer-Ökosystem zu helfen.
+Er hat keine CLI-Tools, keine KI-Autovervollständigung usw. Ohne Zugangsdaten funktionieren nur die Dokumentations-Tools. Senden Sie einen Access Key, um auch die Studio- und Analytics-Tools zu nutzen, siehe [Analytics-Tools](#analytics-tools).
 
 > Aufgrund der Hosting-Kosten für den Server kann die Verfügbarkeit des Remote-Servers nicht garantiert werden. Wir begrenzen die Anzahl gleichzeitiger Verbindungen. Für die zuverlässigste Erfahrung empfehlen wir die Verwendung der lokalen Server-Transportmethode (stdio).
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 Dieser Befehl wird:
 
-1. Sie fragen, welche Plattform Sie verwenden (Cursor, VS Code, Claude Desktop usw.).
+1. Sie fragen, welche Plattform Sie verwenden (Cursor, VS Code, Claude Code usw.).
 2. Sie fragen, welche Transportmethode Sie verwenden möchten (lokal (stdio) oder remote (Streamable HTTP)).
-3. Automatisch Ihre Konfigurationsdatei aktualisieren (z. B. `.cursor/mcp.json`, `.vscode/mcp.json` oder die globale Claude Desktop-Konfiguration).
+3. Automatisch Ihre Konfigurationsdatei aktualisieren (z. B. `.cursor/mcp.json`, `.vscode/mcp.json` oder `.mcp.json` für Claude Code).
 
 ## Setup via Intlayer VS Code extension
 
 1. Öffnen Sie die Befehlspalette (Strg+Umschalt+P oder Cmd+Umschalt+P).
-2. Geben Sie `Intlayer: Setup AI Agent Skills` ein.
+2. Geben Sie `Intlayer: Setup MCP` ein.
 3. Wählen Sie die von Ihnen verwendete Plattform aus (z. B. `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace` usw.).
 4. Wählen Sie den zu installierenden MCP aus (stdio, Streamable HTTP).
 5. Drücken Sie die Eingabetaste.
@@ -123,7 +132,7 @@ Fügen Sie im Stammverzeichnis Ihres Projekts die folgende Konfigurationsdatei `
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ Fügen Sie im Stammverzeichnis Ihres Projekts die folgende Konfigurationsdatei `
 
 #### Remote-Server (Streamable HTTP)
 
-Um eine Verbindung zu einem entfernten Intlayer MCP-Server über Server-Sent Events (Streamable HTTP) herzustellen, können Sie Ihren MCP-Client so konfigurieren, dass er sich mit dem gehosteten Dienst verbindet.
+Richten Sie Ihren MCP-Client auf den gehosteten Dienst:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ Um eine Verbindung zu einem entfernten Intlayer MCP-Server über Server-Sent Eve
 }
 ```
 
-Dies weist Ihre IDE an, den Intlayer MCP-Server mit `npx` zu starten, wodurch sichergestellt wird, dass immer die neueste verfügbare Version verwendet wird, sofern Sie diese nicht festlegen.
+Mit `@latest` lädt `npx` bei jedem Start die neueste veröffentlichte Version, statt die Kopie aus dem Cache zu verwenden.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ Erstellen Sie eine Datei `.vscode/mcp.json` im Stammverzeichnis Ihres Projekts:
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ Erstellen Sie eine Datei `.vscode/mcp.json` im Stammverzeichnis Ihres Projekts:
 
 #### Remote-Server (Streamable HTTP)
 
-Um eine Verbindung zu einem entfernten Intlayer MCP-Server über Server-Sent Events (Streamable HTTP) herzustellen, können Sie Ihren MCP-Client so konfigurieren, dass er sich mit dem gehosteten Dienst verbindet.
+Richten Sie Ihren MCP-Client auf den gehosteten Dienst:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ Pfad der Konfigurationsdatei:
 "mcpServers": {
   "intlayer": {
     "command": "npx",
-    "args": ["-y", "@intlayer/mcp"]
+    "args": ["-y", "@intlayer/mcp@latest"]
   }
 }
 ```
@@ -257,12 +266,12 @@ Folgen Sie der [offiziellen Dokumentation](https://modelcontextprotocol.io/quick
 Um den Intlayer MCP Server mit Claude Code über stdio zu verbinden:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### Remote server (Streamable HTTP)
 
-Um den Intlayer MCP Server mit Claude Code über Streamable HTTP (SSE) zu verbinden:
+Um den Intlayer MCP Server mit Claude Code über Streamable HTTP zu verbinden:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -282,3 +291,91 @@ npm install -g @intlayer/mcp
 # Oder direkt mit npx verwenden (empfohlen)
 npx @intlayer/mcp
 ```
+
+## Intlayer Studio über Ihren Assistenten einrichten
+
+Auf dem lokalen Server kann sich Ihr Assistent in Ihrem Namen anmelden und Ihre Anwendung mit Intlayer Studio verbinden. Fragen Sie zum Beispiel:
+
+> Melde mich bei Intlayer Studio an, erstelle ein Projekt für diese Anwendung, verbinde sie und veröffentliche dann ihre Konfiguration und Inhalte.
+
+| Tool                                             | Verwendung                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Anmeldung über den Browser. Die Sitzung dauert 2 Stunden und wird mit der CLI geteilt |
+| `intlayer-session-get`                           | Angemeldeten Benutzer sowie ausgewählte Organisation, Projekt und Umgebung anzeigen   |
+| `intlayer-organization-select`                   | In einer anderen Organisation arbeiten                                                |
+| `intlayer-cms-project-create`, `-select`         | Projekt erstellen oder auswählen                                                      |
+| `intlayer-cms-environment-create`, `-select`     | Umgebung erstellen oder auswählen                                                     |
+| `intlayer-access-key-create`, `-list`, `-delete` | Access Keys des Projekts verwalten                                                    |
+| `intlayer-config-push`                           | Lokale Konfiguration veröffentlichen: Locales, Editor, Feature Flags                  |
+| `intlayer-push`                                  | Lokale Inhalte veröffentlichen                                                        |
+| `intlayer-logout`                                | Sitzung von Ihrem Rechner entfernen                                                   |
+
+`intlayer-access-key-create` schreibt `INTLAYER_CLIENT_ID` und `INTLAYER_CLIENT_SECRET` in die Environment-Datei Ihrer Anwendung, fügt diese Datei zu `.gitignore` hinzu und aktiviert die Zugangsdaten in `intlayer.config`. Das Secret wird nicht in der Unterhaltung angezeigt. Standardmäßig darf der Key Inhalte, Konfiguration und Feature Flags lesen und schreiben, aber nicht löschen.
+
+Die so ausgewählte Organisation, das Projekt und die Umgebung gelten nur für die Sitzung: Ihr Dashboard ändert sich nicht. Die CLI teilt die Sitzung, daher verwendet `intlayer push` die zuletzt ausgewählte Umgebung. Mit `--env production` kehren Sie zur Produktion zurück.
+
+> Die Sitzung hat dieselben Rechte wie Ihr Konto, außer dem Löschen von Projekten und Organisationen.
+
+Auf dem Remote-Server ist `intlayer-login` nicht verfügbar. Senden Sie das Session-Token als Header `Authorization: Bearer <session-token>` oder verwenden Sie einen Access Key. `intlayer-access-key-create` gibt das Secret dann in der Unterhaltung zurück.
+
+## Analytics-Tools
+
+Der Server beantwortet Fragen wie „Welche Locales sind diesen Monat gewachsen?“, „Auf welchen Seiten landen französische Besucher?“ oder „Warum sind die Conversions letzte Woche gesunken?“ anhand der Analytics Ihres Intlayer-Studio-Projekts.
+
+| Tool                                     | Verwendung                                                                                                        |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | Verfügbare Dimensionen und Metriken, Datenaufbewahrung, Locales und A/B-Experimente auflisten                     |
+| `intlayer-analytics-run-report`          | Seitenaufrufe, Besucher, Einstiegsseiten, Content-Ausspielungen und Conversions nach Datum, Locale, Seite…        |
+| `intlayer-analytics-run-realtime-report` | Aktivität der letzten 60 Minuten                                                                                  |
+| `intlayer-analytics-list-annotations`    | Datierte Ereignisse, die eine Änderung erklären: Inhaltsänderungen, Repository-Commits, neue Locales, Experimente |
+| `intlayer-analytics-page-flow`           | Navigationspfade ab einer Seite                                                                                   |
+
+Berichte enthalten nur aggregierte, anonyme Daten. Alle Daten sind in UTC.
+
+### Authentifizierung
+
+Melden Sie sich auf dem lokalen Server mit `intlayer-login` an. Für dauerhaften Zugriff erstellen Sie einen Access Key im Dashboard Ihres Projekts (**Project settings > Access keys**) und aktivieren das Recht **ANALYTICS : READ**. Behalten Sie nur die Rechte, die Ihr Assistent braucht.
+
+<Tabs>
+  <Tab label="Lokaler Server (stdio)" value="local-server">
+
+Setzen Sie die Zugangsdaten als Umgebungsvariablen des Servers:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Remote-Server (Streamable HTTP)" value="remote-server">
+
+Senden Sie die Zugangsdaten als Header:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> Fügen Sie Ihr Client Secret nicht in den Chat ein: Es würde im Unterhaltungsverlauf gespeichert.

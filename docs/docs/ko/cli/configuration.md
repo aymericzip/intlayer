@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: 설정 조회와 푸시"
 description: "Intlayer CLI로 해석된 설정을 출력하고 Intlayer Studio에 푸시하여 대시보드와 프로젝트를 동기화합니다."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## 구성 가져오기
 
-`configuration get` 명령어는 Intlayer의 현재 구성을, 특히 로케일 설정을 가져옵니다. 이는 설정을 확인하는 데 유용합니다.
+`configuration get` 명령어는 로케일 설정을 포함해 해석된 Intlayer 구성을 출력합니다. 설정을 확인할 때 사용하세요.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## 구성 푸시
 
-`configuration push` 명령어는 구성을 Intlayer Studio 및 에디터에 업로드합니다. 이 단계는 Intlayer Visual Editor에서 원격 사전을 사용할 수 있도록 하는 데 필요합니다.
+`configuration push` 명령어는 구성을 Intlayer Studio와 에디터에 업로드하며, feature flags와 데이터베이스 테이블이 있으면 함께 업로드합니다. Intlayer Visual Editor에서 원격 사전을 사용하려면 필요합니다.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## 인수:
 
-- **`--env`**: 환경을 지정합니다 (예: `development`, `production`).
+- **`--env`**: 환경을 지정합니다 (예: `development`, `production`). `--env staging`을 사용하면 구성이 `staging` [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)에만 저장됩니다. 기본적으로는 프로젝트 자체가 업데이트됩니다.
 - **`--env-file`**: 변수 로드를 위한 사용자 정의 환경 파일을 제공합니다.
 - **`--base-dir`**: 프로젝트의 기본 디렉토리를 지정합니다.
 - **`--verbose`**: 디버깅을 위해 자세한 로깅을 활성화합니다. (CLI에서 기본값은 true입니다)
 - **`--no-cache`**: 캐시를 비활성화합니다.
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
+- **`--dry-run`**: 데이터베이스 테이블 변경 사항을 적용하지 않고 보고합니다. 구성과 feature flags는 푸시되지 않습니다.
+- **`--force`**: 호환되지 않는 테이블 변경을 적용합니다. 새 스키마를 충족하지 않는 레코드는 유효하지 않음으로 표시됩니다.
 
-구성을 푸시하면 프로젝트가 Intlayer Studio와 완전히 통합되어 팀 간 원활한 사전 관리를 가능하게 합니다.
+푸시하고 나면 프로젝트가 Intlayer Studio에 연결되어 팀이 프로젝트의 사전을 관리할 수 있습니다.
 
 ## 구성 마이그레이션
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (덜 정밀함)
-  - 대체 규칙: **/* (대체 규칙은 마지막에 적용)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

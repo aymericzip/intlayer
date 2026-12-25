@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "Yapay zeka asistanları için Intlayer MCP sunucusu"
 description: "Intlayer MCP sunucusunu Cursor, VS Code veya Claude Desktop'a bağlayın; yapay zeka asistanınız dokümanları okuyup Intlayer kurulumuna yardım etsin."
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Oturumla giriş, erişim anahtarı ve yapılandırma gönderme araçları eklendi"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Analitik araçları ve uzak sunucuda erişim anahtarıyla kimlik doğrulama eklendi"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ IDE'nizde Intlayer MCP Sunucusunu etkinleştirerek şunları açığa çıkarır
 
   > Komutların ve seçeneklerin tam listesini [Intlayer CLI dokümantasyonunda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) görüntüleyin.
 
+- **Studio ve analitik erişimi**
+  Oturum açıldıktan sonra asistanınız Intlayer Studio projenizi kurabilir, sözlüklerini yönetebilir ve kitlesini analiz edebilir: locale ve sayfa bazında trafik, içerik gösterimleri, dönüşümler ve A/B testleri.
+
 ## Yerel sunucu (stdio) vs Uzak sunucu (Streamable HTTP)
 
 MCP sunucusu iki şekilde kullanılabilir:
@@ -65,9 +74,9 @@ Bu sunucu, MCP sunucusunun tüm özelliklerini entegre ettiği için önerilen y
 
 ### Uzak sunucu (Streamable HTTP)
 
-MCP sunucusu ayrıca uzak olarak, Streamable HTTP aktarım yöntemini kullanarak kullanılabilir. Bu sunucu Intlayer tarafından barındırılır ve https://mcp.intlayer.org adresinde kullanılabilir. Bu sunucuya herkese açık olarak, herhangi bir kimlik doğrulaması olmadan erişilebilir ve kullanımı ücretsizdir.
+Intlayer bu sunucuyu Streamable HTTP transport ile https://mcp.intlayer.org adresinde barındırır. Herkese açık ve ücretsizdir, kimlik doğrulama gerektirmez.
 
-Uzak sunucunun CLI araçlarını, AI otomatik tamamlama vb. entegre etmediğini unutmayın. Uzak sunucu sadece AI asistanınızın Intlayer ekosistemiyle etkileşim kurması için dokümantasyon içindir.
+CLI araçları, yapay zeka otomatik tamamlama vb. içermez. Kimlik bilgisi olmadan yalnızca dokümantasyon araçları çalışır. Studio ve analitik araçlarını da kullanmak için bir erişim anahtarı gönderin, bkz. [Analitik araçları](#analitik-aracları).
 
 > Sunucu barındırma maliyetleri nedeniyle, uzak sunucunun kullanılabilirliği garanti edilemez. Eşzamanlı bağlantı sayısını sınırlıyoruz. En güvenilir deneyim için yerel sunucu (stdio) aktarım yöntemini kullanmanızı öneririz.
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 Bu komut şunları yapacaktır:
 
-1. Hangi platformu kullandığınızı soracaktır (Cursor, VS Code, Claude Desktop vb.).
+1. Hangi platformu kullandığınızı soracaktır (Cursor, VS Code, Claude Code vb.).
 2. Hangi taşıma yöntemini kullanmak istediğinizi soracaktır (Yerel sunucu (stdio) veya Uzak sunucu (Streamable HTTP)).
-3. Yapılandırma dosyanızı otomatik olarak güncelleyecektir (örneğin, `.cursor/mcp.json`, `.vscode/mcp.json` veya genel Claude Desktop yapılandırması).
+3. Yapılandırma dosyanızı güncelleyecektir (örn. `.cursor/mcp.json`, `.vscode/mcp.json` veya Claude Code için `.mcp.json`).
 
 ## Setup via Intlayer VS Code extension
 
 1. Komut Paletini açın (Ctrl+Shift+P veya Cmd+Shift+P).
-2. `Intlayer: Setup AI Agent Skills` yazın
+2. `Intlayer: Setup MCP` yazın
 3. Kullandığınız platformu seçin (örn. `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace` vb.).
 4. Kurulacak MCP'yi seçin (stdio, Streamable HTTP)
 5. Enter'a basın.
@@ -123,7 +132,7 @@ Proje kökünüzde aşağıdaki `.cursor/mcp.json` yapılandırma dosyasını ek
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ Proje kökünüzde aşağıdaki `.cursor/mcp.json` yapılandırma dosyasını ek
 
 #### Uzak sunucu (Streamable HTTP)
 
-Server-Sent Events (Streamable HTTP) kullanarak uzak bir Intlayer MCP sunucusuna bağlanmak için, MCP istemcinizi barındırılan servise bağlanacak şekilde yapılandırabilirsiniz.
+MCP istemcinizi barındırılan servise yönlendirin:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ Server-Sent Events (Streamable HTTP) kullanarak uzak bir Intlayer MCP sunucusuna
 }
 ```
 
-Bu, IDE'nize Intlayer MCP sunucusunu `npx` kullanarak başlatmasını söyler, böylece sabitlemediğiniz sürece her zaman en son kullanılabilir sürümü kullanır.
+`@latest` ile `npx`, önbellekteki kopyayı kullanmak yerine her başlatmada yayınlanan son sürümü alır.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ Proje kökünüzde bir `.vscode/mcp.json` dosyası oluşturun:
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ Proje kökünüzde bir `.vscode/mcp.json` dosyası oluşturun:
 
 #### Uzak sunucu (Streamable HTTP)
 
-Server-Sent Events (Streamable HTTP) kullanarak uzak bir Intlayer MCP sunucusuna bağlanmak için, MCP istemcinizi barındırılan servise bağlanacak şekilde yapılandırabilirsiniz.
+MCP istemcinizi barındırılan servise yönlendirin:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ Yapılandırma dosyasının yolu:
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ MCP sunucusunu Claude Code'da yapılandırmak için [resmi dokumentasyonu](https
 Intlayer MCP sunucusunu Claude Code'a stdio kullanarak bağlamak için:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### Uzak sunucu (Streamable HTTP)
 
-Intlayer MCP sunucusunu Claude Code'a Streamable HTTP (SSE) kullanarak bağlamak için:
+Intlayer MCP sunucusunu Claude Code'a Streamable HTTP kullanarak bağlamak için:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # Veya doğrudan npx ile kullanın (önerilen)
 npx @intlayer/mcp
 ```
+
+## Intlayer Studio'yu asistanınızdan kurun
+
+Yerel sunucuda asistanınız sizin adınıza oturum açabilir ve uygulamanızı Intlayer Studio'ya bağlayabilir. Örneğin şunu isteyin:
+
+> Intlayer Studio'da oturumumu aç, bu uygulama için bir proje oluştur, bağla, ardından yapılandırmasını ve içeriğini yayınla.
+
+| Araç                                             | Ne için kullanılır                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Tarayıcı üzerinden oturum açar. Oturum 2 saat sürer ve CLI ile paylaşılır |
+| `intlayer-session-get`                           | Oturum açan kullanıcıyı ve seçili organizasyon, proje ve ortamı gösterir  |
+| `intlayer-organization-select`                   | Başka bir organizasyonda çalışma                                          |
+| `intlayer-cms-project-create`, `-select`         | Proje oluşturma veya seçme                                                |
+| `intlayer-cms-environment-create`, `-select`     | Ortam oluşturma veya seçme                                                |
+| `intlayer-access-key-create`, `-list`, `-delete` | Projenin erişim anahtarlarını yönetme                                     |
+| `intlayer-config-push`                           | Yerel yapılandırmayı yayınlar: locale'ler, editör, feature flag'ler       |
+| `intlayer-push`                                  | Yerel içeriği yayınlar                                                    |
+| `intlayer-logout`                                | Oturumu makinenizden kaldırır                                             |
+
+`intlayer-access-key-create`, `INTLAYER_CLIENT_ID` ve `INTLAYER_CLIENT_SECRET` değerlerini uygulamanızın ortam dosyasına yazar, bu dosyayı `.gitignore`'a ekler ve kimlik bilgilerini `intlayer.config` içinde etkinleştirir. Secret sohbette gösterilmez. Varsayılan olarak anahtar içerik, yapılandırma ve feature flag'leri okuyup yazabilir, ancak silemez.
+
+Bu şekilde seçilen organizasyon, proje ve ortam yalnızca oturum için geçerlidir: dashboard'unuz değişmez. CLI oturumu paylaşır, bu yüzden `intlayer push` en son seçilen ortamı kullanır. Production'a dönmek için `--env production` verin.
+
+> Oturum, proje ve organizasyon silme dışında hesabınızla aynı haklara sahiptir.
+
+Uzak sunucuda `intlayer-login` kullanılamaz. Oturum token'ını `Authorization: Bearer <session-token>` header'ı olarak gönderin veya bir erişim anahtarı kullanın. Bu durumda `intlayer-access-key-create` secret'ı sohbette döndürür.
+
+## Analitik araçları
+
+Sunucu, "bu ay hangi locale'ler büyüdü?", "Fransız ziyaretçiler hangi sayfalara geliyor?" veya "geçen hafta dönüşümler neden düştü?" gibi soruları Intlayer Studio projenizin topladığı analitiklerle yanıtlar.
+
+| Araç                                     | Ne için kullanılır                                                                                                    |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | Kullanılabilir boyutları ve metrikleri, veri saklama süresini, locale'leri ve A/B deneylerini listeler                |
+| `intlayer-analytics-run-report`          | Tarih, locale, sayfa… bazında sayfa görüntülemeleri, ziyaretçiler, giriş sayfaları, içerik gösterimleri ve dönüşümler |
+| `intlayer-analytics-run-realtime-report` | Son 60 dakikadaki etkinlik                                                                                            |
+| `intlayer-analytics-list-annotations`    | Bir değişikliği açıklayan tarihli olaylar: içerik düzenlemeleri, repository commit'leri, yeni locale'ler, deneyler    |
+| `intlayer-analytics-page-flow`           | Bir sayfadan başlayan gezinme yolları                                                                                 |
+
+Raporlar yalnızca toplu ve anonim veriler içerir. Tüm tarihler UTC'dir.
+
+### Kimlik doğrulama
+
+Yerel sunucuda `intlayer-login` ile oturum açın. Kalıcı erişim için projenizin dashboard'unda bir erişim anahtarı oluşturun (**Project settings > Access keys**) ve **ANALYTICS : READ** hakkını etkinleştirin. Yalnızca asistanınızın ihtiyaç duyduğu hakları bırakın.
+
+<Tabs>
+  <Tab label="Yerel sunucu (stdio)" value="local-server">
+
+Kimlik bilgilerini sunucunun ortam değişkenleri olarak ayarlayın:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Uzak sunucu (Streamable HTTP)" value="remote-server">
+
+Kimlik bilgilerini header olarak gönderin:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> Client secret'ınızı sohbete yapıştırmayın: sohbet geçmişinde saklanır.

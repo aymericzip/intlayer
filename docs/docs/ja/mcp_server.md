@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "AI アシスタント向け Intlayer MCP サーバー"
 description: "Intlayer MCP サーバーを Cursor、VS Code、Claude Desktop に接続し、AI アシスタントがドキュメントを読んで Intlayer のセットアップを手伝えるようにします。"
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "セッションログイン、アクセスキー、設定プッシュのツールを追加"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "アナリティクスツールと、リモートサーバーのアクセスキー認証を追加"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ Intlayer MCPサーバーをIDEで有効にすると、以下の機能が利用�
 
   > コマンドとオプションの完全なリストは、[Intlayer CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)でご覧ください。
 
+- **Studio とアナリティクスへのアクセス**
+  サインインすると、アシスタントは Intlayer Studio プロジェクトのセットアップ、辞書の管理、オーディエンス分析（ロケール別・ページ別のトラフィック、コンテンツ表示、コンバージョン、A/B テスト）ができます。
+
 ## ローカルサーバー（stdio）とリモートサーバー（Streamable HTTP）
 
 MCPサーバーは以下の2つの方法で使用できます：
@@ -65,9 +74,9 @@ Intlayerは、あなたのマシンにローカルインストールできるNPM
 
 ### リモートサーバー（Streamable HTTP）
 
-MCPサーバーはSSEトランスポート方式を使用してリモートでも利用可能です。このサーバーはIntlayerによってホストされており、https://mcp.intlayer.org で利用できます。このサーバーは認証不要で公開アクセス可能で、無料で使用できます。
+Intlayer が https://mcp.intlayer.org でホストしており、Streamable HTTP トランスポートを使います。公開されていて無料で、認証は不要です。
 
-リモートサーバーはCLIツールやAIの自動補完などを統合していないことに注意してください。リモートサーバーは、IntlayerエコシステムのAIアシスタントを支援するためのドキュメントとのやり取り専用です。
+CLI ツールや AI 自動補完などはありません。認証情報がない場合、動作するのはドキュメントツールのみです。Studio とアナリティクスのツールも使うにはアクセスキーを送信してください。[アナリティクスツール](#アナリティクスツール) を参照。
 
 > サーバーのホスティングコストのため、リモートサーバーの可用性は保証できません。同時接続数を制限しています。最も信頼性の高い体験のために、ローカルサーバー（stdio）トランスポート方式の使用を推奨します。
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 このコマンドは以下のことを行います：
 
-1. 使用しているプラットフォーム（Cursor、VS Code、Claude Desktopなど）を尋ねます。
+1. 使用しているプラットフォーム（Cursor、VS Code、Claude Codeなど）を尋ねます。
 2. 使用するトランスポート方法（ローカルサーバー (stdio) またはリモートサーバー (Streamable HTTP)）を尋ねます。
-3. 構成ファイル（例：`.cursor/mcp.json`、`.vscode/mcp.json`、またはグローバルなClaude Desktop構成）を自動的に更新します。
+3. 構成ファイルを更新します（例：`.cursor/mcp.json`、`.vscode/mcp.json`、Claude Code の場合は `.mcp.json`）。
 
 ## Setup via Intlayer VS Code extension
 
 1. コマンドパレットを開きます（Ctrl+Shift+P または Cmd+Shift+P）。
-2. `Intlayer: Setup AI Agent Skills` と入力します。
+2. `Intlayer: Setup MCP` と入力します。
 3. 使用するプラットフォームを選択します（例：`VS Code`、`Cursor`、`Windsurf`、`OpenCode`、`Claude Code`、`GitHub Copilot Workspace` など）。
 4. インストールするMCPを選択します（stdio、Streamable HTTP）。
 5. Enterキーを押します。
@@ -123,7 +132,7 @@ CursorでMCPサーバーを設定するには、[公式ドキュメント](https
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ CursorでMCPサーバーを設定するには、[公式ドキュメント](https
 
 #### リモートサーバー（Streamable HTTP）
 
-Server-Sent Events（Streamable HTTP）を使用してリモートのIntlayer MCPサーバーに接続するには、ホストされているサービスに接続するようにMCPクライアントを設定できます。
+MCP クライアントをホスト版サービスに向けます。
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ Server-Sent Events（Streamable HTTP）を使用してリモートのIntlayer MC
 }
 ```
 
-これは、IDEに対して`npx`を使用してIntlayer MCPサーバーを起動するよう指示し、特定のバージョンを固定しない限り常に最新の利用可能なバージョンを使用することを保証します。
+`@latest` を付けると、`npx` はキャッシュされたコピーを再利用せず、起動のたびに最新の公開版を取得します。
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ VS CodeでIntlayer MCPサーバーを使用するには、ワークスペース�
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ VS CodeでIntlayer MCPサーバーを使用するには、ワークスペース�
 
 #### リモートサーバー（Streamable HTTP）
 
-Server-Sent Events（Streamable HTTP）を使用してリモートの Intlayer MCP サーバーに接続する場合、MCP クライアントをホストされているサービスに接続するように設定できます。
+MCP クライアントをホスト版サービスに向けます。
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ ChatGPT で MCP サーバーを設定するには、[公式ドキュメント](h
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ ChatGPT で MCP サーバーを設定するには、[公式ドキュメント](h
 Intlayer MCP サーバーを Claude Code に stdio を使用して接続するには:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### リモートサーバー (Streamable HTTP)
 
-Intlayer MCPサーバーをStreamable HTTP (SSE)を使用してClaude Codeに接続するには:
+Intlayer MCPサーバーをStreamable HTTPを使用してClaude Codeに接続するには:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # または npx で直接使用（推奨）
 npx @intlayer/mcp
 ```
+
+## アシスタントから Intlayer Studio をセットアップする
+
+ローカルサーバーでは、アシスタントがあなたとしてサインインし、アプリケーションを Intlayer Studio に接続できます。例えば次のように依頼します。
+
+> Intlayer Studio にサインインして、このアプリケーション用のプロジェクトを作成し、接続してから、設定とコンテンツをプッシュして。
+
+| ツール                                           | 用途                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| `intlayer-login`                                 | ブラウザからサインインします。セッションは2時間有効で、CLI と共有されます |
+| `intlayer-session-get`                           | サインイン中のユーザーと、選択中の組織・プロジェクト・環境を表示します    |
+| `intlayer-organization-select`                   | 別の組織で作業する                                                        |
+| `intlayer-cms-project-create`, `-select`         | プロジェクトを作成または選択する                                          |
+| `intlayer-cms-environment-create`, `-select`     | 環境を作成または選択する                                                  |
+| `intlayer-access-key-create`, `-list`, `-delete` | プロジェクトのアクセスキーを管理する                                      |
+| `intlayer-config-push`                           | ローカル設定を公開する：ロケール、エディター、feature flag                |
+| `intlayer-push`                                  | ローカルコンテンツを公開する                                              |
+| `intlayer-logout`                                | マシンからセッションを削除する                                            |
+
+`intlayer-access-key-create` は `INTLAYER_CLIENT_ID` と `INTLAYER_CLIENT_SECRET` をアプリケーションの環境ファイルに書き込み、そのファイルを `.gitignore` に追加し、`intlayer.config` で認証情報を有効にします。シークレットは会話に表示されません。デフォルトでは、キーはコンテンツ・設定・feature flag の読み書きができますが、削除はできません。
+
+この方法で選択した組織・プロジェクト・環境はセッションにのみ適用され、ダッシュボードは変わりません。CLI はセッションを共有するため、`intlayer push` は最後に選択した環境を使います。本番に戻すには `--env production` を指定します。
+
+> セッションは、プロジェクトと組織の削除を除き、アカウントと同じ権限を持ちます。
+
+リモートサーバーでは `intlayer-login` は使えません。セッショントークンを `Authorization: Bearer <session-token>` ヘッダーで送るか、アクセスキーを使用してください。この場合、`intlayer-access-key-create` はシークレットを会話内に返します。
+
+## アナリティクスツール
+
+サーバーは「今月伸びたロケールは？」「フランスの訪問者はどのページに着地する？」「先週コンバージョンが下がった理由は？」といった質問に、Intlayer Studio プロジェクトが収集したアナリティクスを使って答えます。
+
+| ツール                                   | 用途                                                                                                     |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | 利用可能なディメンションと指標、データ保持期間、ロケール、A/B テストを一覧表示する                       |
+| `intlayer-analytics-run-report`          | 日付・ロケール・ページなどごとのページビュー、訪問者、ランディングページ、コンテンツ表示、コンバージョン |
+| `intlayer-analytics-run-realtime-report` | 直近60分のアクティビティ                                                                                 |
+| `intlayer-analytics-list-annotations`    | 変化を説明する日付付きイベント：コンテンツ編集、リポジトリのコミット、新しいロケール、テスト             |
+| `intlayer-analytics-page-flow`           | あるページからのナビゲーション経路                                                                       |
+
+レポートには集計された匿名データのみが含まれます。日付はすべて UTC です。
+
+### 認証
+
+ローカルサーバーでは `intlayer-login` でサインインします。継続的にアクセスするには、プロジェクトのダッシュボード（**Project settings > Access keys**）でアクセスキーを作成し、**ANALYTICS : READ** 権限を有効にします。アシスタントに必要な権限だけを残してください。
+
+<Tabs>
+  <Tab label="ローカルサーバー（stdio）" value="local-server">
+
+認証情報をサーバーの環境変数として設定します。
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="リモートサーバー（Streamable HTTP）" value="remote-server">
+
+認証情報をヘッダーとして送信します。
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> クライアントシークレットをチャットに貼り付けないでください。会話履歴に保存されます。

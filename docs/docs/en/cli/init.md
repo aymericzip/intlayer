@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init: Set Up Intlayer in Your Project"
 description: "Run intlayer init to add Intlayer to an existing project: it detects your framework or current i18n library, installs the packages, writes the config and wires your bundler."
@@ -63,7 +63,7 @@ yarn dlx intlayer init
 bunx intlayer init
 ```
 
-`intlayer init` adds Intlayer to an existing project. It detects your framework, your package manager and the i18n library you already use, then installs the packages and writes the setup for you. Once it finishes, follow the guide of your framework to declare your content.
+`intlayer init` adds Intlayer to an existing project: it detects your framework, package manager and current i18n library, installs the packages and writes the setup. Then declare your content by following the guide of your framework.
 
 Everything else (AI translation, CI workflows, agent skills, MCP server, editor tooling, Studio, visual editor, analytics, database, infrastructure) is opt-in: pick it from the [`--interactive` checklist](#interactive-mode), or run its [dedicated sub-command](#set-up-one-step-at-a-time).
 
@@ -78,11 +78,11 @@ Run from the project root, `intlayer init`:
 1. **Installs the packages** for your stack (e.g. `intlayer`, `react-intlayer`, `vite-intlayer`) and upgrades the outdated Intlayer packages.
 2. **Creates the configuration file**: `intlayer.config.ts`, or `intlayer.config.mjs` in a JavaScript project. An existing configuration file is never overwritten.
 3. **Configures TypeScript**: adds the Intlayer types (`.intlayer/**/*.ts`) to every `tsconfig.json`.
-4. **Updates `.gitignore`**: adds the generated `.intlayer` folder (skip it with `--no-gitignore`).
+4. **Updates `.gitignore`**: adds the generated `.intlayer` folder to an existing file (`--no-gitignore` skips it).
 5. **Wires your framework**, see the [table below](#framework-setup).
-6. **Registers the lint and format plugins**: if the project lints with ESLint or oxlint, or formats with Prettier, it installs `eslint-plugin-intlayer` / `prettier-plugin-intlayer` and adds them to your config. A config it cannot edit safely gets the snippet to paste instead.
+6. **Registers the lint and format plugins**: if the project uses ESLint (9+), oxlint or Prettier, installs `eslint-plugin-intlayer` / `prettier-plugin-intlayer` and adds them to your config. For a config it cannot edit safely, it prints the snippet to paste.
 
-The generated configuration declares English only. Add your locales to `internationalization.locales`, see the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+The generated configuration declares English only, or the locales of the JSON message files it finds. Add yours to `internationalization.locales` ([configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)).
 
 ### Framework setup
 
@@ -95,11 +95,11 @@ The generated configuration declares English only. Add your locales to `internat
 | Nuxt                                                                           | Adds the `nuxt-intlayer` module to `nuxt.config.ts`                                                                                                                                           |
 | Astro                                                                          | Adds the `intlayer()` integration to `astro.config.mjs`                                                                                                                                       |
 | React Native / Expo                                                            | Adds the Intlayer Metro plugin to `metro.config.js`, or creates the file                                                                                                                      |
-| Express, Fastify, Hono, Elysia, NestJS                                         | Registers the Intlayer middleware in your server entry file                                                                                                                                   |
+| Express, Fastify, Hono, Elysia, NestJS (on Express)                            | Registers the Intlayer middleware in your server entry file                                                                                                                                   |
 
 - Pages and routes move under a locale segment only when the locale is part of the URL (`prefix-no-default` or `prefix-all` [routing](#options)).
-- Code it cannot transform safely is left untouched: the command prints what to add by hand instead.
-- `--no-framework-setup` only installs the packages, without touching the project files.
+- Code it cannot transform safely stays untouched, and the command prints what to add by hand.
+- `--no-framework-setup` skips the project setup: config file, `tsconfig.json`, `.gitignore` and framework files.
 
 ### Migrating from another i18n library
 
@@ -151,14 +151,14 @@ The routing and content questions are skipped when an existing i18n library is d
 - `--content-format <format>`: with `--content`. `ts` or `json` for `multilingual` / `per-locale`, `json` or `po` for `centralized` / `namespaces`. Defaults to the first one.
 - `--message-format <format>`: with `--content centralized` or `namespaces` in JSON. The message syntax of the files, written to the `format` of the rule: `icu` (default), `i18next`, `vue-i18n` or `intlayer`.
 - `--no-gitignore`: do not add `.intlayer` to `.gitignore`.
-- `--no-framework-setup`: only install the packages.
+- `--no-framework-setup`: skip the project setup.
 - `--no-eslint`: do not enable the Intlayer lint rules.
 - `--no-prettier`: do not add the Intlayer Prettier plugin.
 - `--no-github-actions`: with `--interactive`, never scaffold the CI pipelines, even if selected.
 
 ## Set up one step at a time
 
-Every step of the `--interactive` checklist has its own sub-command. They never prompt when their values are passed as flags, so they are safe to run from an AI agent or a CI job.
+Every step of the `--interactive` checklist has its own sub-command. With values passed as flags, they never prompt, so AI agents and CI jobs can run them (`studio` and `repository` still wait for your browser).
 
 | Command                                                                        | What it sets up                                                                                                                  |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ Every step of the `--interactive` checklist has its own sub-command. They never 
 | `intlayer init editor`                                                         | Installs `intlayer-editor` as a dev dependency and enables the editor in your config                                             |
 | `intlayer init analytics`                                                      | Installs `@intlayer/analytics` to track which content is shown and run A/B tests on it                                           |
 | `intlayer init database`                                                       | Installs `@intlayer/db` and `zod` to store app data in multilingual tables                                                       |
-| `intlayer init repository`                                                     | Connects your git repository to Studio project and sets its build settings, through your browser                                 |
+| `intlayer init repository`                                                     | Connects your git repository to its Studio project and sets its build settings, through your browser                             |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | The desktop app or a self-hosted stack                                                                                           |
 
 ### From an AI agent or a CI job
@@ -224,7 +224,7 @@ npx intlayer init --no-gitignore
 npx intlayer init infra
 ```
 
-Downloads and runs the hosted installer (`https://intlayer.org/install.sh`, or `install.ps1` on Windows), which asks how you want to run Intlayer:
+Asks how you want to run Intlayer, then downloads and runs the hosted installer (`https://intlayer.org/install.sh`, or `install.ps1` on Windows):
 
 - **Desktop app**: installs the native dashboard on your machine, connected to the Intlayer Cloud.
 - **All-in-one Docker**: dashboard + API + MongoDB + Redis + MinIO in a single container.
@@ -258,7 +258,7 @@ https://intlayer.org/doc/environment/vite-and-react
 
 ## Notes
 
-- The command is idempotent: run it again safely, it skips what is already set up.
+- The command is idempotent: a second run skips what is already set up.
 - An existing configuration file is never overwritten.
 - `tsconfig.json` files without an `include` array (solution-style configs with references) are skipped.
 - The command exits with an error when no `package.json` is found in the project root.

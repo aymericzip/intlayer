@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: תרגום מילונים באמצעות AI"
 description: "השלם תרגומים חסרים, בצע ביקורת על תרגומים קיימים ותרגם את מילוני ה-Intlayer שלך באמצעות AI משורת הפקודה, באופן מקומי או ב-CI."
@@ -42,7 +42,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-פקודה זו מנתחת את קובצי הצהרת התוכן שלך עבור בעיות פוטנציאליות כגון תרגומים חסרים, חוסר עקביות מבנית או אי-התאמות של טיפוסים. אם היא מוצאת בעיות כלשהן, **intlayer fill** תציע או תחיל עדכונים כדי לשמור על המילונים שלך עקביים ומלאים.
+`intlayer fill` בודקת בקובצי הצהרת התוכן תרגומים חסרים, חוסר עקביות מבנית ואי-התאמות של טיפוסים, ואז כותבת את העדכונים ששומרים על המילונים שלך עקביים ומלאים.
 
 ## נקודות מפתח:
 
@@ -50,14 +50,12 @@ bun x intlayer fill
 - ניסיון חוזר של התרגום אם פורמט הפלט שגוי.
 - שילוב הקשר ספציפי של האפליקציה והקובץ לדיוק תרגום משופר.
 - עבור תוכן שחולץ על ידי הקומפיילר, שולח את קומפוננטת המקור יחד עם הסטרינגים, כך שכל סטרינג מתורגם בידיעה היכן הוא מוצג (כפתור, כותרת, placeholder…).
-- שימור תרגומים קיימים על ידי הימנעות מדריסתם.
+- במצב `complete`, לעולם לא דורסת תרגומים קיימים.
 - עיבוד קבצים, מקטעים ושפות במקביל באמצעות מערכת תורים להגברת המהירות.
 
 ## כינויים (Aliases):
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- ל-`fill` אין כינוי: `intlayer dictionary` (`dictionaries`, `dic`) מאגדת רק את `build`, `watch`, `pull` ו-`push`.
 
 ## דוגמה לפלט:
 
@@ -92,29 +90,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **אפשרויות רשימת קבצים:**
 
-- **`-f, --file [files...]`**: רשימה של קובצי הצהרת תוכן ספציפיים לביקורת. אם לא סופקה, כל קובצי `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` שהתגלו בהתאם לתצורת הקובץ שלך ייבדקו.
+- **`-f, --file [files...]`**: רשימה של קובצי הצהרת תוכן ספציפיים לביקורת. אם לא סופקה, כל קובצי `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` שהתגלו בהתאם לתצורת הקובץ שלך ייבדקו.
 
-  > דוגמה: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > דוגמה: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: סינון מילונים לפי מפתחות. אם לא סופק, כל המילונים ייבדקו.
 
-  > דוגמה: `npx intlayer dictionary fill -k key1 key2`
+  > דוגמה: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: סינון מילונים לפי מפתחות (כינוי עבור --keys).
 
-  > דוגמה: `npx intlayer dictionary fill --key key1 key2`
+  > דוגמה: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: החרגת מילונים לפי מפתחות. אם לא סופק, כל המילונים ייבדקו.
 
-  > דוגמה: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > דוגמה: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: החרגת מילונים לפי מפתחות (כינוי עבור --excluded-keys).
 
-  > דוגמה: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > דוגמה: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: סינון מילונים לפי תבנית glob של נתיבי קבצים.
+- **`--path-filter [pathFilters...]`**: סינון מילונים לפי נתיב קובץ. הנתיבים מושווים בדיוק, ביחס לספריית הבסיס: תבניות glob אינן מורחבות.
 
-  > דוגמה: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > דוגמה: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **אפשרויות שפות קלט ופלט:**
 
@@ -133,14 +131,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: הכללת שינויים שטרם נדחפו (unpushed).
 - **`--untracked`**: הכללת קבצים שאינם במעקב (untracked).
 
-  > דוגמה: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > דוגמה: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > דוגמה: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > דוגמה: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **אפשרויות בינה מלאכותית (AI):**
 
-- **`--model [model]`**: מודל ה-AI לשימוש עבור התרגום (למשל, `gpt-3.5-turbo`).
-- **`--provider [provider]`**: ספק ה-AI לשימוש עבור התרגום.
+- **`--model [model]`**: מודל ה-AI לשימוש עבור התרגום (ברירת מחדל: `claude-haiku-5-5`). חל רק עם מפתח API משלך, או עם `ollama` / `lmstudio`.
+- **`--provider [provider]`**: ספק ה-AI לשימוש עבור התרגום. ברירת המחדל היא `ai.provider` מהתצורה שלך, אחרת `anthropic`.
 - **`--temperature [temperature]`**: הגדרת טמפרטורה עבור מודל ה-AI.
 - **`--api-key [apiKey]`**: מפתח API מותאם אישית עבור שירות ה-AI.
 - **`--custom-prompt [prompt]`**: פרומפט מותאם אישית עבור הוראות התרגום.
@@ -151,7 +149,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **אפשרויות משתני סביבה:**
 
-- **`--env`**: ציון הסביבה (למשל, `development`, `production`).
+- **`-e, --env`**: ציון הסביבה (למשל, `development`, `production`).
 - **`--env-file [envFile]`**: קובץ סביבה מותאם אישית לטעינת משתנים ממנו.
 
   > דוגמה: `npx intlayer fill --env-file .env.production.local`
@@ -166,7 +164,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: השבתת המטמון.
 
-  > דוגמה: `npx intlayer build --no-cache`
+  > דוגמה: `npx intlayer fill --no-cache`
 
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בנוכחי בהרצה מתוך תיקיית פרויקט). ניתן להזריק אישורים דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 
@@ -174,7 +172,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **אפשרויות הכנה (Preparation):**
 
-- **`--build`**: בניית המילונים לפני ההעלאה כדי לוודא שהתוכן מעודכן. True יכפה בנייה, false ידלג על בנייה, undefined יאפשר שימוש במטמון של הבנייה.
+- **`--build`**: כופה בניית מילונים לפני המילוי, `--build false` מדלג עליה. ללא הדגל נעשה שימוש במטמון הבנייה.
 
 - **`--skip-metadata`**: דילוג על מילוי מטא-דאטה חסרה (description, title, tags) עבור מילונים.
 
@@ -187,19 +185,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## דוגמה:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-פקודה זו תתרגם תוכן מאנגלית לצרפתית וספרדית עבור כל קובצי הצהרת התוכן בתיקיית `src/home/` באמצעות מודל GPT-3.5 Turbo.
+פקודה זו תתרגם תוכן מאנגלית לצרפתית וספרדית עבור כל קובצי הצהרת התוכן בתיקיית `src/home/` באמצעות מודל Claude Haiku 5.5.

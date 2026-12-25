@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: AI से डिक्शनरी का अनुवाद"
 description: "CLI से, लोकल या CI में, छूटे अनुवाद भरें, मौजूदा की जाँच करें और अपनी Intlayer डिक्शनरी का AI से अनुवाद करें।"
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-यह कमांड आपकी सामग्री घोषणा फ़ाइलों का विश्लेषण संभावित समस्याओं के लिए करता है जैसे कि गायब अनुवाद, संरचनात्मक असंगतियां, या प्रकार असंगतताएं। यदि यह कोई समस्या पाता है, तो **intlayer fill** आपके शब्दकोशों को सुसंगत और पूर्ण बनाए रखने के लिए अपडेट प्रस्तावित या लागू करेगा।
+`intlayer fill` आपकी सामग्री घोषणा फ़ाइलों में गायब अनुवाद, संरचनात्मक असंगतियां और प्रकार असंगतताएं जांचता है, फिर वे अपडेट लिखता है जो आपके शब्दकोशों को सुसंगत और पूर्ण रखते हैं।
 
 ## मुख्य बिंदु:
 
@@ -46,14 +46,12 @@ bun x intlayer fill
 - यदि आउटपुट format गलत है तो translation को retry करता है।
 - बेहतर translation accuracy के लिए application और file-specific context को शामिल करता है।
 - Compiler द्वारा extract किए गए content के लिए, strings के साथ source component भी भेजता है, ताकि हर string का translation यह जानते हुए हो कि वह कहाँ दिखती है (button, heading, placeholder…)।
-- मौजूदा translations को preserve करता है और उन्हें overwrite नहीं करता है।
+- `complete` मोड में मौजूदा translations को कभी overwrite नहीं करता।
 - Speed बढ़ाने के लिए queue system का उपयोग करके files, chunks, और locales को parallel में process करता है।
 
 ## उपनाम:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- `fill` का कोई alias नहीं है: `intlayer dictionary` (`dictionaries`, `dic`) में केवल `build`, `watch`, `pull` और `push` हैं।
 
 ## आउटपुट के उदाहरण:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **फ़ाइल सूची विकल्प:**
 
-- **`-f, --file [files...]`**: ऑडिट करने के लिए विशिष्ट सामग्री घोषणा फ़ाइलों की सूची। यदि प्रदान नहीं किया गया है, तो आपकी कॉन्फ़िगरेशन फ़ाइल सेटअप के आधार पर सभी खोजी गई `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` फ़ाइलों का ऑडिट किया जाएगा।
+- **`-f, --file [files...]`**: ऑडिट करने के लिए विशिष्ट सामग्री घोषणा फ़ाइलों की सूची। यदि प्रदान नहीं किया गया है, तो आपकी कॉन्फ़िगरेशन फ़ाइल सेटअप के आधार पर सभी खोजी गई `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` फ़ाइलों का ऑडिट किया जाएगा।
 
-  > उदाहरण: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > उदाहरण: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: कुंजियों के आधार पर शब्दकोशों को फ़िल्टर करें। यदि प्रदान नहीं किया गया है, तो सभी शब्दकोशों का ऑडिट किया जाएगा।
 
-  > उदाहरण: `npx intlayer dictionary fill -k key1 key2`
+  > उदाहरण: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: कुंजियों के आधार पर शब्दकोशों को फ़िल्टर करें (alias --keys के लिए)।
 
-  > उदाहरण: `npx intlayer dictionary fill --key key1 key2`
+  > उदाहरण: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: कुंजियों के आधार पर शब्दकोशों को बाहर करें। यदि प्रदान नहीं किया गया है, तो सभी शब्दकोशों का ऑडिट किया जाएगा।
 
-  > उदाहरण: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > उदाहरण: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: कुंजियों के आधार पर शब्दकोशों को बाहर फ़िल्टर करें (alias --excluded-keys के लिए)।
 
-  > उदाहरण: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > उदाहरण: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: फ़ाइल पथों के लिए ग्लोब पैटर्न के आधार पर शब्दकोशों को फ़िल्टर करें।
+- **`--path-filter [pathFilters...]`**: फ़ाइल पथ के आधार पर शब्दकोशों को फ़िल्टर करें। पथ बेस डायरेक्टरी के सापेक्ष हूबहू मिलाए जाते हैं: glob पैटर्न expand नहीं होते।
 
-  > उदाहरण: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > उदाहरण: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **एंट्री आउटपुट विकल्प:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: बिना पुश किए गए परिवर्तनों को शामिल करें।
 - **`--untracked`**: बिना ट्रैक किए गए फ़ाइलों को शामिल करें।
 
-  > उदाहरण: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > उदाहरण: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > उदाहरण: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > उदाहरण: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **AI विकल्प:**
 
-- **`--model [model]`**: अनुवाद के लिए उपयोग किया जाने वाला AI मॉडल (जैसे, `gpt-3.5-turbo`)।
-- **`--provider [provider]`**: अनुवाद के लिए उपयोग किया जाने वाला AI प्रदाता।
+- **`--model [model]`**: अनुवाद के लिए उपयोग किया जाने वाला AI मॉडल (डिफ़ॉल्ट: `claude-haiku-5-5`)। केवल आपकी अपनी API कुंजी, या `ollama` / `lmstudio` के साथ लागू होता है।
+- **`--provider [provider]`**: अनुवाद के लिए उपयोग किया जाने वाला AI प्रदाता। डिफ़ॉल्ट आपके कॉन्फ़िगरेशन का `ai.provider` है, अन्यथा `anthropic`।
 - **`--temperature [temperature]`**: AI मॉडल के लिए तापमान सेटिंग।
 - **`--api-key [apiKey]`**: AI सेवा के लिए अपनी API कुंजी प्रदान करें।
 - **`--custom-prompt [prompt]`**: अपने अनुवाद निर्देशों के लिए एक कस्टम प्रॉम्प्ट प्रदान करें।
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
   **पर्यावरण चर विकल्प:**
 
-- **`--env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)।
+- **`-e, --env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)।
 - **`--env-file [envFile]`**: चर लोड करने के लिए एक कस्टम पर्यावरण फ़ाइल प्रदान करें।
 
   > उदाहरण: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: कैश को अक्षम करें।
 
-  > उदाहरण: `npx intlayer build --no-cache`
+  > उदाहरण: `npx intlayer fill --no-cache`
 
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **तैयारी विकल्प:**
 
-- **`--build`**: पुश करने से पहले डिक्शनरीज़ बनाएं ताकि सामग्री अद्यतित रहे। True से बिल्ड ज़बरदस्ती होगा, false से बिल्ड छोड़ दिया जाएगा, undefined से बिल्ड के कैश का उपयोग करने की अनुमति होगी।
+- **`--build`**: भरने से पहले डिक्शनरी build को ज़बरदस्ती चलाता है, `--build false` उसे छोड़ देता है। फ़्लैग के बिना build cache उपयोग होता है।
 
 - **`--skip-metadata`**: शब्दकोशों के लिए गायब मेटाडेटा (विवरण, शीर्षक, टैग) भरने से बचें।
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## उदाहरण:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-यह कमांड GPT-3.5 टर्बो मॉडल का उपयोग करते हुए `src/home/` डायरेक्टरी में सभी कंटेंट घोषणा फ़ाइलों के लिए अंग्रेज़ी से फ्रेंच और स्पेनिश में सामग्री का अनुवाद करेगा।
+यह कमांड Claude Haiku 5.5 मॉडल का उपयोग करते हुए `src/home/` डायरेक्टरी में सभी कंटेंट घोषणा फ़ाइलों के लिए अंग्रेज़ी से फ्रेंच और स्पेनिश में सामग्री का अनुवाद करेगा।

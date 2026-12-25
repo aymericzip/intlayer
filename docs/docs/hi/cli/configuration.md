@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: कॉन्फ़िग पढ़ें और भेजें"
 description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer Studio पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## कॉन्फ़िगरेशन प्राप्त करें
 
-`configuration get` कमांड Intlayer के लिए वर्तमान कॉन्फ़िगरेशन प्राप्त करता है, विशेष रूप से locale सेटिंग्स। यह आपकी सेटअप की पुष्टि करने के लिए उपयोगी है।
+`configuration get` कमांड आपकी resolved Intlayer कॉन्फ़िगरेशन दिखाता है, जिसमें locale सेटिंग्स शामिल हैं। अपना सेटअप जाँचने के लिए इसका उपयोग करें।
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## कॉन्फ़िगरेशन पुश करें
 
-`configuration push` कमांड आपकी कॉन्फ़िगरेशन को Intlayer Studio और संपादक पर अपलोड करता है। यह कदम Intlayer Visual Editor में दूरस्थ शब्दकोशों के उपयोग को सक्षम करने के लिए आवश्यक है।
+`configuration push` कमांड आपकी कॉन्फ़िगरेशन को Intlayer Studio और संपादक पर अपलोड करता है, साथ में आपके feature flags और database tables भी, यदि हों। Intlayer Visual Editor में दूरस्थ शब्दकोशों का उपयोग करने के लिए यह आवश्यक है।
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## तर्क:
 
-- **`--env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)।
+- **`--env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)। `--env staging` के साथ कॉन्फ़िगरेशन केवल `staging` [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) पर सहेजा जाता है। डिफ़ॉल्ट रूप से प्रोजेक्ट स्वयं अपडेट होता है।
 - **`--env-file`**: वेरिएबल्स लोड करने के लिए एक कस्टम पर्यावरण फ़ाइल प्रदान करें।
 - **`--base-dir`**: परियोजना के लिए बेस डायरेक्टरी निर्दिष्ट करें।
 - **`--verbose`**: डिबगिंग के लिए विस्तृत लॉगिंग सक्षम करें। (CLI का उपयोग करते समय डिफ़ॉल्ट रूप से true)
 - **`--no-cache`**: कैश को अक्षम करें।
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
+- **`--dry-run`**: Database table बदलावों को लागू किए बिना उनकी रिपोर्ट देता है। कॉन्फ़िगरेशन और feature flags पुश नहीं किए जाते।
+- **`--force`**: असंगत table बदलाव लागू करता है। नए schema पर खरे न उतरने वाले records को invalid चिह्नित किया जाता है।
 
-कॉन्फ़िगरेशन को पुश करने से, आपकी परियोजना पूरी तरह से Intlayer Studio के साथ एकीकृत हो जाती है, जिससे टीमों के बीच निर्बाध शब्दकोश प्रबंधन सक्षम होता है।
+पुश करने के बाद आपका प्रोजेक्ट Intlayer Studio से जुड़ जाता है, और आपकी टीमें उसके शब्दकोश प्रबंधित कर सकती हैं।
 
 ## कॉन्फ़िगरेशन माइग्रेट करें
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (कम सटीक)
-  - fallback rule: **/* (fallback rule सबसे आखिर में लागू होता है)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "Intlayer Agent Skills for AI Coding Agents"
 description: "Give your AI coding agent Intlayer skills: setup guides for content, metadata, sitemaps and server actions it can follow in your project."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### Using CLI
 
-The `intlayer init skills` command is the easiest way to set up agent skills in your project. It detects your environment and installs the necessary configuration files for your preferred platforms.
+`intlayer init skills` is the easiest way to set up agent skills. It detects your environment and installs the configuration files your platforms need.
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. Open the Command Palette (Ctrl+Shift+P or Cmd+Shift+P).
 2. Type `Intlayer: Setup AI Agent Skills`
 3. Pick the platform you use (e.g. `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, etc.).
-4. Pick the Skills you want to install (e.g. `Next.js`, `React`, `Vite`, `Compiler`, `Configuration`).
+4. Pick the Skills you want to install (e.g. `Next.js`, `React`, `Content`, `Compiler`, `Configuration`).
 5. Press Enter.
 
 ## Skills List
 
 **intlayer-config**
 
-- Empowers the agent to understand your project's specific i18n settings, enabling it to accurately configure locales, routing patterns, and fallback strategies.
+- Teaches the agent your project's i18n settings, so it can accurately configure locales, routing patterns and fallback strategies.
 
 **intlayer-cli**
 
-- Enables the agent to autonomously manage your translation lifecycle, including auditing missing translations, building dictionaries, and syncing content via the command line.
+- Lets the agent manage translations on its own from the command line: audit missing translations, build dictionaries and sync content.
 
 **intlayer-angular**
 
-- Equips the agent with framework-specific expertise to correctly implement reactive i18n patterns and signals according to Angular best practices.
+- Teaches the agent to implement reactive i18n patterns and signals following Angular best practices.
 
 **intlayer-astro**
 
-- Provides the agent with the knowledge to handle server-side translations and localized routing patterns unique to the Astro ecosystem.
+- Covers server-side translations and the localized routing patterns specific to Astro.
 
 **intlayer-content**
 
-- Teaches the agent how to utilize advanced content nodes-such as pluralization, conditions, and markdown-to construct rich, dynamic, and localized dictionaries.
+- Teaches the agent to build rich, dynamic, localized dictionaries with content nodes such as pluralization, conditions and markdown.
 
 **intlayer-next-js**
 
-- Gives the agent the depth to implement i18n across Next.js Server and Client components, ensuring SEO optimization and seamless localized routing.
+- Covers i18n across Next.js Server and Client components, with SEO optimization and localized routing.
 
 **intlayer-react**
 
-- Provides specialized knowledge for the agent to implement declarative i18n components and hooks efficiently within any React-based environment.
+- Covers declarative i18n components and hooks in any React-based environment.
 
 **intlayer-preact**
 
-- Optimizes the agent's ability to implement i18n for Preact, allowing it to write lightweight, localized components using signals and efficient reactive patterns.
+- Teaches the agent to write lightweight, localized Preact components with the `useIntlayer` hook.
 
 **intlayer-solid**
 
-- Enables the agent to leverage SolidJS's fine-grained reactivity for high-performance, localized content management.
+- Uses SolidJS's fine-grained reactivity for high-performance localized content.
 
 **intlayer-svelte**
 
-- Teaches the agent to use Svelte stores and idiomatic syntax for reactive and type-safe localized content across Svelte and SvelteKit apps.
+- Teaches the agent to use Svelte stores and idiomatic syntax for reactive, type-safe localized content in Svelte and SvelteKit apps.
 
 **intlayer-remote-content**
 
-- Allows the agent to integrate and manage remote content, enabling it to handle live-syncing and remote translation workflows via Intlayer Studio.
+- Lets the agent integrate and manage remote content, including live sync and remote translation through Intlayer Studio.
 
 **intlayer-usage**
 
-- Standardizes the agent's approach to project structure and content declaration, ensuring it follows the most efficient workflows for your i18n project.
+- Teaches the agent the most efficient project structure and content declaration workflows for i18n.
 
 **intlayer-vue**
 
-- Equips the agent with Vue-specific patterns-including Composables and Nuxt support-to build modern, localized web applications.
+- Covers Vue patterns, including Composables and Nuxt support, for localized web apps.
 
 **intlayer-compiler**
 
-- Simplifies the agent's workflow by enabling automatic content extraction, allowing it to write translatable strings directly in your code without manual dictionary files.
+- The agent writes translatable strings directly in your code: content is extracted automatically, without manual dictionary files.
 
 **intlayer-bundle-optimization**
 

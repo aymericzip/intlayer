@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: yapılandırmayı alın ve gönderin"
 description: "Intlayer CLI ile çözümlenmiş yapılandırmanızı görüntüleyin ve Intlayer Studio'e gönderin; panel ile projeniz senkron kalsın."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## Yapılandırmayı Al
 
-`configuration get` komutu, özellikle yerel ayarlar olmak üzere Intlayer için mevcut yapılandırmayı alır. Bu, kurulumunuzu doğrulamak için faydalıdır.
+`configuration get` komutu, yerel ayarlar dahil çözümlenmiş Intlayer yapılandırmanızı görüntüler. Kurulumunuzu doğrulamak için kullanın.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## Yapılandırmayı Gönder
 
-`configuration push` komutu, yapılandırmanızı Intlayer Studio ve editörüne yükler. Bu adım, Intlayer Görsel Editörü'nde uzak sözlüklerin kullanılabilmesini sağlamak için gereklidir.
+`configuration push` komutu, yapılandırmanızı Intlayer Studio'ya ve editöre, varsa feature flag'lerinizi ve veritabanı tablolarınızı da yükler. Intlayer Görsel Editörü'nde uzak sözlükleri kullanmak için gereklidir.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## Argümanlar:
 
-- **`--env`**: Ortamı belirtin (örneğin, `development`, `production`).
+- **`--env`**: Ortamı belirtin (örneğin, `development`, `production`). `--env staging` ile yapılandırma yalnızca `staging` [ortamına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) kaydedilir. Varsayılan olarak projenin kendisi güncellenir.
 - **`--env-file`**: Değişkenleri yüklemek için özel bir ortam dosyası sağlayın.
 - **`--base-dir`**: Proje için temel dizini belirtin.
 - **`--verbose`**: Hata ayıklama için ayrıntılı günlüklemeyi etkinleştirin. (CLI kullanılarak varsayılan olarak true)
 - **`--no-cache`**: Önbelleği devre dışı bırakın.
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
+- **`--dry-run`**: Veritabanı tablo değişikliklerini uygulamadan raporlar. Yapılandırma ve feature flag'ler gönderilmez.
+- **`--force`**: Uyumsuz tablo değişikliklerini uygular. Yeni şemaya uymayan kayıtlar geçersiz olarak işaretlenir.
 
-Yapılandırmayı göndererek, projeniz Intlayer Studio ile tamamen entegre olur ve ekipler arasında sorunsuz sözlük yönetimi sağlar.
+Gönderdikten sonra projeniz Intlayer Studio'ya bağlanır ve ekipleriniz projenin sözlüklerini yönetebilir.
 
 ## Yapılandırmayı Taşı
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (daha az kesin)
-  - yedek kural: **/* (yedek kural en son uygulanır)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

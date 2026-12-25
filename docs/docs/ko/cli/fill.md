@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: AI로 사전 번역하기"
 description: "CLI에서 로컬 또는 CI로 누락된 번역을 채우고, 기존 번역을 점검하며, Intlayer 사전을 AI로 번역합니다."
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-이 명령어는 누락된 번역, 구조적 불일치 또는 타입 불일치와 같은 잠재적인 문제를 찾기 위해 콘텐츠 선언 파일을 분석합니다. 문제가 발견되면, **intlayer fill**은 사전을 일관되고 완전하게 유지하기 위해 업데이트를 제안하거나 적용합니다.
+`intlayer fill`은 콘텐츠 선언 파일에서 누락된 번역, 구조적 불일치, 타입 불일치를 확인한 다음, 사전을 일관되고 완전하게 유지하는 업데이트를 작성합니다.
 
 ## 주요 포인트:
 
@@ -46,14 +46,12 @@ bun x intlayer fill
 - 출력 형식이 올바르지 않으면 번역을 다시 시도합니다.
 - 번역 정확도 향상을 위해 애플리케이션 및 파일별 컨텍스트를 통합합니다.
 - 컴파일러가 추출한 콘텐츠의 경우, 문자열과 함께 소스 컴포넌트를 전송하여 각 문자열이 어디에 표시되는지(버튼, 제목, placeholder 등)를 고려해 번역합니다.
-- 기존 번역을 덮어쓰지 않음으로써 보존합니다.
+- `complete` 모드에서는 기존 번역을 절대 덮어쓰지 않습니다.
 - 큐 시스템을 사용하여 파일, 청크 및 로케일을 병렬로 처리하여 속도를 높입니다.
 
 ## 별칭:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- `fill`에는 별칭이 없습니다. `intlayer dictionary`(`dictionaries`, `dic`)는 `build`, `watch`, `pull`, `push`만 묶습니다.
 
 ## 출력 예시:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **파일 목록 옵션:**
 
-- **`-f, --file [files...]`**: 감사할 특정 콘텐츠 선언 파일 목록입니다. 제공하지 않으면 구성 파일 설정에 따라 발견된 모든 `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` 파일이 감사됩니다.
+- **`-f, --file [files...]`**: 감사할 특정 콘텐츠 선언 파일 목록입니다. 제공하지 않으면 구성 파일 설정에 따라 발견된 모든 `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` 파일이 감사됩니다.
 
-  > 예시: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > 예시: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: 키를 기준으로 사전을 필터링합니다. 제공하지 않으면 모든 사전이 감사됩니다.
 
-  > 예시: `npx intlayer dictionary fill -k key1 key2`
+  > 예시: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: 키를 기준으로 사전을 필터링합니다 (--keys의 별칭).
 
-  > 예시: `npx intlayer dictionary fill --key key1 key2`
+  > 예시: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: 키를 기준으로 사전을 제외합니다. 제공하지 않으면 모든 사전이 감사됩니다.
 
-  > 예시: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > 예시: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: 키를 기준으로 사전을 제외합니다 (--excluded-keys의 별칭).
 
-  > 예시: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > 예시: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: 파일 경로에 대한 glob 패턴을 기준으로 사전을 필터링합니다.
+- **`--path-filter [pathFilters...]`**: 파일 경로로 사전을 필터링합니다. 경로는 기본 디렉토리 기준으로 정확히 일치해야 하며, glob 패턴은 확장되지 않습니다.
 
-  > 예시: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > 예시: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **엔트리 출력 옵션:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: 푸시되지 않은 변경 사항을 포함합니다.
 - **`--untracked`**: 추적되지 않은 파일을 포함합니다.
 
-  > 예시: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > 예시: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > 예시: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > 예시: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **AI 옵션:**
 
-- **`--model [model]`**: 번역에 사용할 AI 모델 (예: `gpt-3.5-turbo`).
-- **`--provider [provider]`**: 번역에 사용할 AI 제공자.
+- **`--model [model]`**: 번역에 사용할 AI 모델 (기본값: `claude-haiku-5-5`). 자체 API 키를 사용하거나 `ollama` / `lmstudio`를 사용할 때만 적용됩니다.
+- **`--provider [provider]`**: 번역에 사용할 AI 제공자. 기본값은 구성의 `ai.provider`이며, 없으면 `anthropic`입니다.
 - **`--temperature [temperature]`**: AI 모델의 온도 설정.
 - **`--api-key [apiKey]`**: AI 서비스에 사용할 API 키 제공.
 - **`--custom-prompt [prompt]`**: 번역 지침을 위한 커스텀 프롬프트 제공.
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **환경 변수 옵션:**
 
-- **`--env`**: 환경을 지정합니다 (예: `development`, `production`).
+- **`-e, --env`**: 환경을 지정합니다 (예: `development`, `production`).
 - **`--env-file [envFile]`**: 변수를 로드할 사용자 정의 환경 파일을 제공합니다.
 
   > 예시: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: 캐시를 비활성화합니다.
 
-  > 예시: `npx intlayer build --no-cache`
+  > 예시: `npx intlayer fill --no-cache`
 
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **준비 옵션:**
 
-- **`--build`**: 푸시 전에 사전을 빌드하여 콘텐츠가 최신 상태인지 확인합니다. true는 빌드를 강제 실행하며, false는 빌드를 건너뛰고, undefined는 빌드 캐시를 사용할 수 있도록 합니다.
+- **`--build`**: 채우기 전에 사전 빌드를 강제하며, `--build false`는 건너뜁니다. 플래그가 없으면 빌드 캐시를 사용합니다.
 
 - **`--skip-metadata`**: 사전의 누락된 메타데이터(설명, 제목, 태그) 채우기를 건너뜁니다.
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## 예시:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-이 명령어는 `src/home/` 디렉토리 내 모든 콘텐츠 선언 파일에 대해 GPT-3.5 Turbo 모델을 사용하여 영어에서 프랑스어 및 스페인어로 콘텐츠를 번역합니다.
+이 명령어는 `src/home/` 디렉토리 내 모든 콘텐츠 선언 파일에 대해 Claude Haiku 5.5 모델을 사용하여 영어에서 프랑스어 및 스페인어로 콘텐츠를 번역합니다.

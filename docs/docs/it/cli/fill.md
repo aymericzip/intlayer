@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: tradurre i dizionari con l'IA"
 description: "Completa le traduzioni mancanti, verifica quelle esistenti e traduci i dizionari di Intlayer con l'IA dalla CLI, in locale o in CI."
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-Questo comando analizza i tuoi file di dichiarazione dei contenuti per potenziali problemi come traduzioni mancanti, incoerenze strutturali o discrepanze di tipo. Se trova problemi, **intlayer fill** proporrà o applicherà aggiornamenti per mantenere i tuoi dizionari coerenti e completi.
+`intlayer fill` controlla i tuoi file di dichiarazione dei contenuti alla ricerca di traduzioni mancanti, incoerenze strutturali e discrepanze di tipo, poi scrive gli aggiornamenti che mantengono i tuoi dizionari coerenti e completi.
 
 ## Punti Chiave:
 
@@ -46,14 +46,12 @@ Questo comando analizza i tuoi file di dichiarazione dei contenuti per potenzial
 - Riprova la traduzione se il formato dell'output è errato.
 - Incorpora il contesto specifico dell'applicazione e del file per migliorare l'accuratezza della traduzione.
 - Per i contenuti estratti dal compilatore, invia il componente sorgente insieme alle stringhe, così che ognuna venga tradotta sapendo dove viene mostrata (pulsante, titolo, placeholder…).
-- Preserva le traduzioni esistenti senza sovrascriverle.
+- In modalità `complete`, non sovrascrive mai le traduzioni esistenti.
 - Elabora file, chunk e locale in parallelo utilizzando un sistema di queue per aumentare la velocità.
 
 ## Alias:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- `fill` non ha alias: `intlayer dictionary` (`dictionaries`, `dic`) raggruppa solo `build`, `watch`, `pull` e `push`.
 
 ## Esempi di output:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Opzioni lista file:**
 
-- **`-f, --file [files...]`**: Una lista di file specifici di dichiarazione dei contenuti da controllare. Se non fornito, verranno controllati tutti i file `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` scoperti in base alla configurazione del tuo file.
+- **`-f, --file [files...]`**: Una lista di file specifici di dichiarazione dei contenuti da controllare. Se non fornito, verranno controllati tutti i file `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` scoperti in base alla configurazione del tuo file.
 
-  > Esempio: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > Esempio: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: Filtra i dizionari in base alle chiavi. Se non fornito, verranno controllati tutti i dizionari.
 
-  > Esempio: `npx intlayer dictionary fill -k key1 key2`
+  > Esempio: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: Filtra i dizionari in base alle chiavi (alias di --keys).
 
-  > Esempio: `npx intlayer dictionary fill --key key1 key2`
+  > Esempio: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: Esclude i dizionari in base alle chiavi. Se non fornito, verranno controllati tutti i dizionari.
 
-  > Esempio: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > Esempio: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: Esclude i dizionari in base alle chiavi (alias di --excluded-keys).
 
-  > Esempio: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > Esempio: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: Filtra i dizionari in base a un pattern glob per i percorsi dei file.
+- **`--path-filter [pathFilters...]`**: Filtra i dizionari per percorso del file. La corrispondenza è esatta, relativa alla directory base: i pattern glob non vengono espansi.
 
-  > Esempio: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > Esempio: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **Opzioni di output delle voci:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: Includi le modifiche non pushate.
 - **`--untracked`**: Includi i file non tracciati.
 
-  > Esempio: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > Esempio: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > Esempio: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > Esempio: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **Opzioni AI:**
 
-- **`--model [model]`**: Il modello AI da utilizzare per la traduzione (es. `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Il provider AI da utilizzare per la traduzione.
+- **`--model [model]`**: Il modello AI da utilizzare per la traduzione (predefinito: `claude-haiku-5-5`). Applicato solo con la tua chiave API, o con `ollama` / `lmstudio`.
+- **`--provider [provider]`**: Il provider AI da utilizzare per la traduzione. Predefinito: `ai.provider` della tua configurazione, altrimenti `anthropic`.
 - **`--temperature [temperature]`**: Impostazione della temperatura per il modello AI.
 - **`--api-key [apiKey]`**: Fornisci la tua chiave API per il servizio AI.
 - **`--custom-prompt [prompt]`**: Fornisci un prompt personalizzato per le tue istruzioni di traduzione.
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Opzioni per le variabili d'ambiente:**
 
-- **`--env`**: Specifica l'ambiente (es. `development`, `production`).
+- **`-e, --env`**: Specifica l'ambiente (es. `development`, `production`).
 - **`--env-file [envFile]`**: Fornisce un file di ambiente personalizzato da cui caricare le variabili.
 
   > Esempio: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: Disabilita la cache.
 
-  > Esempio: `npx intlayer build --no-cache`
+  > Esempio: `npx intlayer fill --no-cache`
 
 - **`--ci`**: Esegue il comando in ogni progetto Intlayer del monorepo (o solo in quello corrente se lanciato da una directory di progetto). Le credenziali per progetto possono essere iniettate tramite `INTLAYER_PROJECT_CREDENTIALS`, un oggetto JSON che associa ogni percorso di progetto a `{ "clientId", "clientSecret" }`.
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Opzioni di preparazione:**
 
-- **`--build`**: Costruisce i dizionari prima del push per assicurarsi che il contenuto sia aggiornato. True forza la build, false la salta, undefined permette di usare la cache della build.
+- **`--build`**: Forza la build dei dizionari prima del riempimento, `--build false` la salta. Senza l'opzione viene usata la cache della build.
 
 - **`--skip-metadata`**: Salta il riempimento dei metadati mancanti (descrizione, titolo, tag) per i dizionari.
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## Esempio:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-Questo comando tradurrà il contenuto dall'inglese al francese e allo spagnolo per tutti i file di dichiarazione del contenuto nella directory `src/home/` utilizzando il modello GPT-3.5 Turbo.
+Questo comando tradurrà il contenuto dall'inglese al francese e allo spagnolo per tutti i file di dichiarazione del contenuto nella directory `src/home/` utilizzando il modello Claude Haiku 5.5.

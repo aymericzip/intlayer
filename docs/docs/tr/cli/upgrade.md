@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Intlayer Paketlerini Yükseltme
 description: Projenizin veya monorepo'nuzun her Intlayer paketini yükseltmek, yapılandırmasını ve içerik dosyalarını taşımak için Intlayer CLI upgrade komutunu nasıl kullanacağınızı öğrenin.
@@ -63,7 +63,7 @@ bun x intlayer upgrade
 
 1. **Intlayer paketlerini listeler** - `intlayer`, `@intlayer/*`, `*-intlayer` ve `intlayer-*` bağımlılıkları ve devDependencies için projenin her `package.json` dosyasını (`node_modules` ve derleme çıktılarını atlayarak) tarar.
 2. **Hedef sürümü getirir** - Her paketin seçilen dist-tag (varsayılan olarak `latest`) sürümünü npm kayıt defterinden okur.
-3. **Aralıkları yeniden yazar** - İşlecini (`^`, `~` veya hiçbiri) ve dosya girintisini koruyarak güncelliğini yitirmiş her aralığı doğrudan dosya içinde günceller. `@intlayer/dictionaries-entry`, `@intlayer/chokidar` veya `intlayer-cli` gibi artık Intlayer'ın parçası olmayan paketler `package.json` dosyasından kaldırılır: sağladıkları her şey zaten `intlayer` içinde gelir.
+3. **Aralıkları yeniden yazar** - İşlecini (`^`, `~` veya hiçbiri) ve dosya girintisini koruyarak güncelliğini yitirmiş her aralığı doğrudan dosya içinde günceller. Bir dist-tag (`latest`, `canary`) `^` aralığıyla değiştirilir: npm bir etiket için kurulu veya önbellekteki herhangi bir sürümü korur, bu yüzden eski paketler CI ortamınızda kalabilirdi. `@intlayer/dictionaries-entry`, `@intlayer/chokidar` veya `intlayer-cli` gibi artık Intlayer'ın parçası olmayan paketler `package.json` dosyasından kaldırılır: sağladıkları her şey zaten `intlayer` içinde gelir.
 4. **Tek seferde yükler** - Kilit dosyasına sahip paket yöneticisini kullanarak çalışma alanı kökünden (kilit dosyası olan en yakın dizin) tek bir yükleme çalıştırır:
 
 | Kilit dosyası                      | Komut          |
@@ -78,7 +78,7 @@ Kilit dosyası yoksa, npm'e geri dönmeden önce `package.json` dosyasının `pa
 `workspace:*`, `file:`, `link:`, `catalog:` veya git URL'leri gibi kayıt defterini işaret etmeyen aralıklar asla değiştirilmez.
 
 5. **Yapılandırma dosyaları** - Projenin ve her workspace'in `intlayer.config.*` veya `.intlayerrc` dosyasını, [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/configuration.md#yapılandırmayı-tası) gibi güncel anahtarlara taşır.
-6. **İçerik bildirimleri** - İçerik kurallarınızın okuduğu her `.content.json`, `.jsonc`, `.json5`, `.yaml` ve `.yml` dosyasının içerik düğümlerini v9 `nodeType` biçiminden [`$` sözdizimine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md#dolar-sozdizimli-icerik-dugumleri) dönüştürür: `{ "nodeType": "translation", "translation": { … } }`, `{ "$t": { … } }` olur. Yorumlar ve anahtar sırası korunur. Bir `.content.ts` veya `.content.js` dosyasında elle `nodeType` ile yazılmış nesneler yeniden yazılmaz, dosyası ve satırıyla birlikte listelenir: bunları karşılık gelen fonksiyonla (`t()`, `enu()`…) değiştirin. Zaten `$` sözdizimini kullanan dosyalar değiştirilmez.
+6. **İçerik bildirimleri** - Projedeki her `.json`, `.jsonc`, `.json5`, `.yaml` ve `.yml` dosyasının (hem `.content.*` bildirimleri hem de içerik kuralı kaynakları) içerik düğümlerini v9 `nodeType` biçiminden [`$` sözdizimine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md#dolar-sozdizimli-icerik-dugumleri) dönüştürür: `{ "nodeType": "translation", "translation": { … } }`, `{ "$t": { … } }` olur. Yorumlar ve anahtar sırası korunur. Bunların korunamadığı bir dosya verilerinden yeniden yazdırılır ve bir uyarı gösterilir. Bir `.content.ts` veya `.content.js` dosyasında elle `nodeType` ile yazılmış nesneler yeniden yazılmaz, dosyası ve satırıyla birlikte listelenir: bunları karşılık gelen fonksiyonla (`t()`, `enu()`…) değiştirin. Zaten `$` sözdizimini kullanan dosyalar değiştirilmez.
 7. **Lint ve Prettier eklentileri** - Proje lint için ESLint / oxlint veya biçimlendirme için Prettier kullanıyorsa, eksikse `eslint-plugin-intlayer` / `prettier-plugin-intlayer`'ı kurar ve kaydeder: ESLint flat config'e `...intlayer.configs.recommended`, `.oxlintrc.json`'a kurallar ve Prettier yapılandırmasına (JSON, YAML, JavaScript veya TypeScript) eklenti. Biçimi güvenle düzenlenemeyen bir yapılandırma için yapıştırılacak bir snippet gösterir.
 8. **MCP sunucusu** - Projedeki stdio Intlayer MCP girdilerini (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) `@intlayer/mcp@<tag>`'e yönlendirir, böylece `npx` önbellekteki kopya yerine yükseltilmiş sunucuyu başlatır.
 9. **Skill'ler** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) ile yüklenen Intlayer skill'lerini (`intlayer-usage`, `intlayer-react`…), çalışma alanları dahil, her AI aracının klasöründe (`.claude/skills`, `.cursor/skills`, `.agents/skills`…) arar. Dokümantasyon referansları dahil, güncel sürümden farklı olan dosyalar yeniden yazılır; bu nedenle bu dosyalarda yaptığınız değişikliklerin yerini yeni içerik alır. Yeni skill eklenmez ve diğer skill'leriniz değiştirilmez.
@@ -139,6 +139,6 @@ Running bun install...
 
 - Her çalışma alanını yükseltmek için komutu deponuzun kökünden çalıştırın. Yalnızca ilgili çalışma alanını yükseltmek için o çalışma alanından çalıştırın.
 - Kendi kodunuz kullanımdan kaldırılan bir paketi doğrudan import ediyorsa bu import'u güncelleyin: paket, kaynak dosyalarınız kontrol edilmeden kaldırılır.
-- Sürümü alınamayan paketler (çevrimdışı, özel veya yayınlanmamış paket) listelenir ve değiştirilmeden bırakılır.
+- Sürümü alınamayan paketler (özel veya yayınlanmamış paket) listelenir ve değiştirilmeden bırakılır. Hiçbiri alınamazsa (çevrimdışı, proxy, bilinmeyen dist-tag), komut herhangi bir dosya yazmadan durur.
 - Skill'ler, çalıştırdığınız CLI sürümünden gelir. En yenilerini almak için `npx intlayer@latest upgrade` kullanın.
 - Yükleme başarısız olursa, yükseltilen aralıklar `package.json` dosyasında tutulur. Paket yöneticinizin yükleme komutunu manuel olarak çalıştırın.

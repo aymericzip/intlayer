@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review：审阅已翻译的文档"
 description: 学习如何审核不同语言版本的文档文件，以确保质量、一致性和完整性。
@@ -32,58 +32,58 @@ author: aymericzip
 
 ## 关键要点：
 
-- 将大型 markdown 文件拆分为块，以保持在 AI 模型的上下文窗口限制内。
-- 优化要审查的块，跳过已翻译且未更改的部分。
-- 使用队列系统并行处理文件、块和语言环境以提高速度。
+- 将大型 markdown 文件拆分为适合 AI 模型上下文窗口的块。
+- 跳过已翻译且未更改的块。
+- 通过队列并行处理文件和语言环境。
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-该命令可用于审核已翻译的文件，并检查翻译是否正确。
+`--doc-pattern`、`--base-locale` 和 `--locales` 是必填项。下面的示例省略了它们，以便每次只展示一个选项。
 
-在大多数使用场景中，
+用它检查已翻译的文件是否正确。大多数情况下：
 
-- 当该文件的翻译版本不可用时，优先使用 `doc translate`。
-- 当该文件的翻译版本已存在时，优先使用 `doc review`。
+- 当翻译文件尚不存在时，使用 `doc translate`。
+- 当翻译文件已存在时，使用 `doc review`。
 
-> 请注意，审核过程比翻译过程消耗更多的输入令牌来完整审核同一文件。然而，审核过程会优化需要审核的块，并跳过未更改的部分。
+> 审核整个文件比翻译它消耗更多输入 token，但 `doc review` 会跳过未更改的部分。
 
 ## 参数：
 
 **文件列表选项：**
 
-- **`--doc-pattern [docPattern...]`**：匹配要审核的文档文件的全局模式。
+- **`--doc-pattern [docPattern...]`**：要审核的文件的 glob 模式。
 
   > 示例：`npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**：排除不审核的文件的全局匹配模式。
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**：要排除的文件的 glob 模式。
 
   > 示例：`npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**：如果文件在指定时间之前被修改，则跳过该文件。
-  - 可以是绝对时间，如 "2025-12-05"（字符串或 Date 类型）
-  - 可以是相对时间，单位为毫秒，如 `1 * 60 * 60 * 1000`（1 小时）
-  - 此选项通过 `fs.stat` 方法检查文件的更新时间，因此可能会受到 Git 或其他修改文件工具的影响。
+  - 绝对时间，例如 "2025-12-05"（字符串或 Date）
+  - 以毫秒为单位的相对时间，例如 `1 * 60 * 60 * 1000`（1 小时）
+  - 通过 `fs.stat` 读取文件更新时间，因此 Git 或其他修改文件的工具可能影响结果。
 
   > 示例：`npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**：如果文件在指定时间内被修改，则跳过该文件。
-  - 可以是绝对时间，如 "2025-12-05"（字符串或 Date 类型）
-  - 可以是相对时间，单位为毫秒，如 `1 * 60 * 60 * 1000`（1 小时）
-  - 此选项通过 `fs.stat` 方法检查文件的更新时间，因此可能会受到 Git 或其他修改文件工具的影响。
+  - 绝对时间，例如 "2025-12-05"（字符串或 Date）
+  - 以毫秒为单位的相对时间，例如 `1 * 60 * 60 * 1000`（1 小时）
+  - 通过 `fs.stat` 读取文件更新时间，因此 Git 或其他修改文件的工具可能影响结果。
 
   > 示例：`npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -93,19 +93,21 @@ bun x intlayer doc review
 
 **审核模式选项：**
 
-- **`--log`**：仅记录模式。不使用 AI 进行翻译；而是记录需要关注的块（带有行号和内容），供基础语言环境和目标语言环境参考，以帮助另一个代理生成翻译。
+- **`--mode [mode]`**：审核的运行方式。默认为 `apply`。
 
-2. **For `report` mode**: Log blocks requiring attention without using AI, noting line numbers and content for both source and target.
+  - `apply`：用 AI 翻译有差异的块并写入文件。
+  - `report`：不调用 AI。记录需要关注的块（行号和内容、基础和目标语言环境），以便其他代理编写翻译。
+  - `synthesis`：不调用 AI，也没有逐块输出。只记录最终汇总。
 
-> 示例: `npx intlayer doc review --mode report`
+  > 示例：`npx intlayer doc review --mode report`
 
-> 示例：`npx intlayer doc review --log`
+  > 示例：`npx intlayer doc review --mode synthesis`
 
-无论采用哪种模式，运行都会以一份综合报告结束，该报告列出与其基础文档对齐的文档和仍有需要编辑的块的文档。
+每种模式都以一份汇总结束：与基础文档对齐的文档，以及仍有块需要编辑的文档。
 
 **入口输出选项：**
 
-- **`--locales [locales...]`**：目标语言，用于审核文档。
+- **`--locales [locales...]`**：要审核的目标语言环境。
 
   > 示例：`npx intlayer doc review --locales fr es de`
 
@@ -115,19 +117,19 @@ bun x intlayer doc review
 
 **文件处理选项：**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**：同时处理审核的文件数量。
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**：同时运行的审核数量（一个语言环境中的一个文件）。默认：3，最大：10。
 
   > 示例：`npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **AI 选项：**
 
-- **`--model [model]`**：用于审核的 AI 模型（例如，`gpt-3.5-turbo`）。
-- **`--provider [provider]`**：用于审核的 AI 提供商。
-- **`--temperature [temperature]`**：AI 模型的温度设置。
-- **`--api-key [apiKey]`**：为 AI 服务提供您自己的 API 密钥。
-- **`--application-context [applicationContext]`**：为 AI 审核提供额外的上下文信息。
-- **`--data-serialization [dataSerialization]`**：用于 Intlayer AI 功能的数据序列化格式。选项：`json`（标准、可靠），`toon`（更少 token，但一致性较低）。
-- **`--custom-prompt [prompt]`**：自定义用于审核的基础提示。（注意：对于大多数用例，建议使用 `--custom-instructions` 选项，因为它能更好地控制审核行为。）
+- **`--model [model]`**：AI 模型（例如 `gpt-3.5-turbo`）。
+- **`--provider [provider]`**：AI 提供商。
+- **`--temperature [temperature]`**：AI 模型的 temperature。
+- **`--api-key [apiKey]`**：你自己的 AI 服务 API 密钥。
+- **`--application-context [applicationContext]`**：提供给 AI 的额外上下文。
+- **`--data-serialization [dataSerialization]`**：AI 功能的数据格式：`json`（标准、可靠）、`toon`（token 更少，一致性较差）。
+- **`--custom-prompt [prompt]`**：自定义基础审核提示词。大多数情况下，建议使用 `--custom-instructions`。
 
   > 示例：`npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -152,7 +154,7 @@ bun x intlayer doc review
 
 **自定义指令选项:**
 
-- **`--custom-instructions [customInstructions]`**: 添加到提示中的自定义指令。用于应用关于格式、URL 翻译等的特定规则。
+- **`--custom-instructions [customInstructions]`**: 添加到提示词的指令，例如格式或 URL 翻译规则。
 
   > 示例: `npx intlayer doc review --custom-instructions "避免翻译网址，并保持 markdown 格式"`
 
@@ -160,7 +162,7 @@ bun x intlayer doc review
 
 **Git 选项:**
 
-- **`--git-diff`**: 仅针对包含从基础分支（默认 `origin/main`）到当前分支（默认 `HEAD`）的更改的文件运行。
+- **`--git-diff`**: 仅处理基准（默认 `origin/main`）与当前分支（默认 `HEAD`）之间更改过的文件。
 - **`--git-diff-base`**: 指定 git diff 的基础参考（默认 `origin/main`）。
 - **`--git-diff-current`**: 指定 git diff 的当前参考（默认 `HEAD`）。
 - **`--uncommitted`**: 包含未提交的更改。
@@ -171,12 +173,12 @@ bun x intlayer doc review
 
   > 示例: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> 请注意，输出文件路径将通过替换以下模式来确定：
+> 输出文件路径通过替换以下模式生成：
 >
 > - `/{{baseLocale}}/` 替换为 `/{{locale}}/`（Unix）
 > - `\{{baseLocale}}\` 替换为 `\{{locale}}\`（Windows）
 > - `_{{baseLocale}}.` 替换为 `_{{locale}}.`
 > - `{{baseLocale}}_` 替换为 `{{locale}}_`
-> - `.{{baseLocaleName}}.` 替换为 `.{{localeName}}.`
+> - `.{{baseLocale}}.` 替换为 `.{{locale}}.`
 >
-> 如果未找到上述模式，输出文件将在文件扩展名后添加 `.{{locale}}`。例如，`./my/file.md` 将被审核并为法语版本更新为 `./my/file.fr.md`。
+> 如果没有匹配的模式，会在文件扩展名前添加 `.{{locale}}`：对于法语，`./my/file.md` 变为 `./my/file.fr.md`。

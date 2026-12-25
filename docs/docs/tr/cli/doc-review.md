@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review: çevrilmiş dokümanları inceleyin"
 description: Farklı yerellerdeki dokümantasyon dosyalarını kalite, tutarlılık ve tamlık açısından nasıl inceleyeceğinizi öğrenin.
@@ -32,58 +32,58 @@ author: aymericzip
 
 ## Önemli noktalar:
 
-- Büyük markdown dosyalarını AI modelinin bağlam penceresi sınırları içinde kalmak için parçalara böler.
-- İncelenecek parçaları optimize eder ve zaten çevrilmiş ve değiştirilmemiş kısımları atlar.
-- Hızı artırmak için bir kuyruk sistemi kullanarak dosyaları, parçaları ve yerel ayarları paralel olarak işler.
+- Büyük markdown dosyalarını yapay zeka modelinin bağlam penceresine sığan chunk'lara böler.
+- Zaten çevrilmiş ve değişmemiş chunk'ları atlar.
+- Dosyaları ve yerel ayarları bir kuyrukla paralel işler.
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-Zaten çevrilmiş dosyaları incelemek ve çevirinin doğru olup olmadığını kontrol etmek için kullanılabilir.
+`--doc-pattern`, `--base-locale` ve `--locales` zorunludur. Aşağıdaki örnekler her seferinde tek bir seçeneği göstermek için bunları atlar.
 
-Çoğu kullanım durumu için,
+Zaten çevrilmiş dosyaların doğruluğunu kontrol etmek için kullanın. Çoğu durumda:
 
-- bu dosyanın çevrilmiş versiyonu mevcut değilse `doc translate` kullanmayı tercih edin.
-- bu dosyanın çevrilmiş versiyonu zaten mevcutsa `doc review` kullanmayı tercih edin.
+- Çevrilmiş dosya henüz yoksa `doc translate` kullanın.
+- Zaten varsa `doc review` kullanın.
 
-> İnceleme sürecinin, aynı dosyayı tamamen incelemek için çeviri sürecinden daha fazla giriş tokeni tükettiğini unutmayın. Ancak, inceleme süreci incelenecek parçaları optimize edecek ve değişmeyen kısımları atlayacaktır.
+> Bir dosyanın tamamını incelemek, onu çevirmekten daha fazla girdi token'ı tüketir; ancak `doc review` değişmeyen kısımları atlar.
 
 ## Argümanlar:
 
 **Dosya listesi seçenekleri:**
 
-- **`--doc-pattern [docPattern...]`**: İncelemek için dokümantasyon dosyalarını eşleştirmek üzere glob desenleri.
+- **`--doc-pattern [docPattern...]`**: İncelenecek dosyaların glob desenleri.
 
   > Örnek: `npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**: İncelemeden hariç tutulacak dosyaları eşleştirmek için glob desenleri.
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Hariç tutulacak dosyaların glob desenleri.
 
   > Örnek: `npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Dosya belirtilen zamandan önce değiştirilmişse atla.
-  - Mutlak bir zaman olabilir, örneğin "2025-12-05" (string veya Date)
-  - Göreceli bir zaman olabilir, ms cinsinden `1 * 60 * 60 * 1000` (1 saat)
-  - Bu seçenek, dosyanın güncelleme zamanını `fs.stat` yöntemi ile kontrol eder. Bu nedenle, dosyayı değiştiren Git veya diğer araçlardan etkilenebilir.
+  - "2025-12-05" gibi mutlak bir zaman (string veya Date)
+  - `1 * 60 * 60 * 1000` (1 saat) gibi ms cinsinden göreli bir zaman
+  - Dosyanın güncellenme zamanını `fs.stat` ile okur; bu yüzden Git veya dosyaları değiştiren diğer araçlar bunu etkileyebilir.
 
   > Örnek: `npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Dosya belirtilen zaman içinde değiştirilmişse atla.
-  - Mutlak bir zaman olabilir, örneğin "2025-12-05" (string veya Date)
-  - Göreceli bir zaman olabilir, ms cinsinden `1 * 60 * 60 * 1000` (1 saat)
-  - Bu seçenek, dosyanın güncelleme zamanını `fs.stat` yöntemi ile kontrol eder. Bu nedenle, dosyayı değiştiren Git veya diğer araçlardan etkilenebilir.
+  - "2025-12-05" gibi mutlak bir zaman (string veya Date)
+  - `1 * 60 * 60 * 1000` (1 saat) gibi ms cinsinden göreli bir zaman
+  - Dosyanın güncellenme zamanını `fs.stat` ile okur; bu yüzden Git veya dosyaları değiştiren diğer araçlar bunu etkileyebilir.
 
   > Örnek: `npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -93,21 +93,21 @@ Zaten çevrilmiş dosyaları incelemek ve çevirinin doğru olup olmadığını 
 
 **İnceleme modu seçenekleri:**
 
-- **`--mode [mode]`**: İncelemenin nasıl çalışacağı. Varsayılan olarak `apply`.
+- **`--mode [mode]`**: İncelemenin nasıl çalışacağı. Varsayılan `apply`.
 
-  - `apply`: farklılaşan blokları yapay zeka ile çevirin ve dosyaları yazın.
-  - `report`: herhangi bir yapay zeka çağırmayın; başka bir temsilcinin çevirileri oluşturmasına yardımcı olmak için temel ve hedef yerel ayarlar için dikkat gerektiren blokları (satır numaraları ve içerikleriyle birlikte) günlüğe kaydedin.
-  - `synthesis`: herhangi bir yapay zeka çağırmayın ve blok başına çıktıyı atlayın; yalnızca güncel olan belgelerin ve düzenlenecek blokları olan belgelerin son özetini günlüğe kaydedin.
+  - `apply`: farklılaşan blokları yapay zeka ile çevirir ve dosyaları yazar.
+  - `report`: yapay zeka çağrısı yok. Başka bir ajanın çevirileri yazabilmesi için dikkat gerektiren blokları (satır numaraları ve içerik, temel ve hedef yerel ayarlar) günlüğe kaydeder.
+  - `synthesis`: yapay zeka çağrısı ve blok başına çıktı yok. Yalnızca son özeti günlüğe kaydeder.
 
   > Örnek: `npx intlayer doc review --mode report`
 
   > Örnek: `npx intlayer doc review --mode synthesis`
 
-Hangi mod olursa olsun, çalıştırma, temel belgesiyle hizalı olan belgeleri ve düzenlenmesi gereken blokların hala var olan belgelerini listeleyen bir sentez ile sona erer.
+Her mod bir sentezle biter: temel belgesiyle hizalı belgeler ve düzenlenecek bloğu kalan belgeler.
 
 **Girdi çıktı seçenekleri:**
 
-- **`--locales [locales...]`**: Dokümantasyonun inceleneceği hedef diller.
+- **`--locales [locales...]`**: İncelenecek hedef yerel ayarlar.
 
   > Örnek: `npx intlayer doc review --locales fr es de`
 
@@ -117,19 +117,19 @@ Hangi mod olursa olsun, çalıştırma, temel belgesiyle hizalı olan belgeleri 
 
 **Dosya işleme seçenekleri:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: İnceleme için eşzamanlı işlenecek dosya sayısı.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Aynı anda çalışan inceleme sayısı (bir yerel ayarda bir dosya). Varsayılan: 3, en fazla: 10.
 
   > Örnek: `npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **Yapay Zeka seçenekleri:**
 
-- **`--model [model]`**: İnceleme için kullanılacak yapay zeka modeli (örneğin, `gpt-3.5-turbo`).
-- **`--provider [provider]`**: İnceleme için kullanılacak yapay zeka sağlayıcısı.
-- **`--temperature [temperature]`**: Yapay zeka modeli için sıcaklık ayarı.
-- **`--api-key [apiKey]`**: Yapay zeka servisi için kendi API anahtarınızı sağlayın.
-- **`--application-context [applicationContext]`**: Yapay zeka incelemesi için ek bağlam sağlayın.
-- **`--data-serialization [dataSerialization]`**: Intlayer'ın AI özellikleri için kullanılacak veri serileştirme formatı. Seçenekler: `json` (standart, güvenilir), `toon` (daha az jeton, daha az tutarlı).
-- **`--custom-prompt [prompt]`**: İnceleme için kullanılan temel promptu özelleştirin. (Not: Çoğu durum için, davranış üzerinde daha iyi kontrol sağladığı için `--custom-instructions` seçeneği önerilir.)
+- **`--model [model]`**: Yapay zeka modeli (ör. `gpt-3.5-turbo`).
+- **`--provider [provider]`**: Yapay zeka sağlayıcısı.
+- **`--temperature [temperature]`**: Yapay zeka modelinin sıcaklık değeri.
+- **`--api-key [apiKey]`**: Yapay zeka hizmeti için kendi API anahtarınız.
+- **`--application-context [applicationContext]`**: Yapay zeka için ek bağlam.
+- **`--data-serialization [dataSerialization]`**: Yapay zeka özelliklerinin veri formatı: `json` (standart, güvenilir), `toon` (daha az token, daha az tutarlı).
+- **`--custom-prompt [prompt]`**: Temel inceleme prompt'unu özelleştirir. Çoğu durumda `--custom-instructions` tercih edin.
 
   > Örnek: `npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -154,7 +154,7 @@ Hangi mod olursa olsun, çalıştırma, temel belgesiyle hizalı olan belgeleri 
 
 **Özel talimatlar seçenekleri:**
 
-- **`--custom-instructions [customInstructions]`**: Prompt'a eklenen özel talimatlar. Biçimlendirme, URL çevirisi vb. konularda belirli kurallar uygulamak için kullanışlıdır.
+- **`--custom-instructions [customInstructions]`**: Biçimlendirme veya URL çevirisi kuralları gibi, prompt'a eklenen talimatlar.
 
   > Örnek: `npx intlayer doc review --custom-instructions "URL çevirilerini yapmaktan kaçının ve markdown formatını koruyun"`
 
@@ -162,7 +162,7 @@ Hangi mod olursa olsun, çalıştırma, temel belgesiyle hizalı olan belgeleri 
 
 **Git seçenekleri:**
 
-- **`--git-diff`**: Sadece temel (varsayılan `origin/main`) ile mevcut dal (varsayılan: `HEAD`) arasındaki değişiklikleri içeren dosyalarda çalıştırır.
+- **`--git-diff`**: Yalnızca temel (varsayılan `origin/main`) ile geçerli dal (varsayılan `HEAD`) arasında değişen dosyalarda çalışır.
 - **`--git-diff-base`**: git diff için temel referansı belirtir (varsayılan `origin/main`).
 - **`--git-diff-current`**: git diff için mevcut referansı belirtir (varsayılan `HEAD`).
 - **`--uncommitted`**: İşlenmemiş değişiklikleri dahil eder.
@@ -173,12 +173,12 @@ Hangi mod olursa olsun, çalıştırma, temel belgesiyle hizalı olan belgeleri 
 
   > Örnek: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> Çıktı dosya yolunun aşağıdaki kalıplar değiştirilerek belirleneceğini unutmayın:
+> Çıktı dosyasının yolu şu desenler değiştirilerek oluşturulur:
 >
 > - `/{{baseLocale}}/` yerine `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` yerine `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` yerine `_{{locale}}.`
 > - `{{baseLocale}}_` yerine `{{locale}}_`
-> - `.{{baseLocaleName}}.` yerine `.{{localeName}}.`
+> - `.{{baseLocale}}.` yerine `.{{locale}}.`
 >
-> Eğer kalıp bulunamazsa, çıktı dosyasının uzantısına `.{{locale}}` eklenecektir. Örneğin `./my/file.md` dosyası incelenecek ve Fransızca için `./my/file.fr.md` olarak güncellenecektir.
+> Hiçbir desen eşleşmezse `.{{locale}}` dosya uzantısının önüne eklenir: `./my/file.md`, Fransızca için `./my/file.fr.md` olur.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review: סקירת מסמכים מתורגמים"
 description: למד כיצד לסקור קובצי תיעוד עבור איכות, עקביות ושלמות בין שפות שונות.
@@ -36,58 +36,58 @@ author: aymericzip
 
 ## נקודות מפתח:
 
-- פיצול קובצי markdown גדולים למקטעים (chunks) כדי להישאר בתוך גבולות חלון ההקשר (context window) של מודל ה-AI.
-- אופטימיזציה של המקטעים לסקירה, ודילוג על החלקים שכבר מתורגמים ולא השתנו.
-- עיבוד קבצים, מקטעים ושפות במקביל באמצעות מערכת תורים להגברת המהירות.
+- מפצל קבצי markdown גדולים ל-chunks שמתאימים לחלון ההקשר של מודל ה-AI.
+- מדלג על chunks שכבר תורגמו ולא השתנו.
+- מעבד קבצים ושפות במקביל באמצעות תור.
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-ניתן להשתמש בפקודה זו כדי לסקור קבצים שכבר מתורגמים, ולבדוק אם התרגום תקין.
+`--doc-pattern`, `--base-locale` ו-`--locales` הם חובה. הדוגמאות שלהלן משמיטות אותם כדי להציג אפשרות אחת בכל פעם.
 
-עבור מרבית מקרי השימוש:
+השתמשו בו כדי לבדוק שקבצים שכבר תורגמו תקינים. ברוב המקרים:
 
-- העדף להשתמש ב-`doc translate` כאשר הגרסה המתורגמת של קובץ זה אינה קיימת עדיין.
-- העדף להשתמש ב-`doc review` כאשר הגרסה המתורגמת של קובץ זה כבר קיימת.
+- השתמשו ב-`doc translate` כשהקובץ המתורגם עדיין לא קיים.
+- השתמשו ב-`doc review` כשהוא כבר קיים.
 
-> שים לב שתהליך הסקירה צורך יותר אסימוני קלט (input tokens) מאשר תהליך התרגום לצורך סקירת אותו קובץ במלואו. עם זאת, תהליך הסקירה יבצע אופטימיזציה של המקטעים לסקירה, וידלג על חלקים שלא השתנו.
+> סקירת קובץ שלם צורכת יותר טוקני קלט מתרגומו, אך `doc review` מדלג על החלקים שלא השתנו.
 
 ## ארגומנטים:
 
 **אפשרויות רשימת קבצים:**
 
-- **`--doc-pattern [docPattern...]`**: תבניות גלוב (glob) להתאמת קובצי תיעוד לסקירה.
+- **`--doc-pattern [docPattern...]`**: תבניות glob של הקבצים לסקירה.
 
   > דוגמה: `npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**: תבניות גלוב להחרגה מהסקירה.
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**: תבניות glob של הקבצים להחרגה.
 
   > דוגמה: `npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: דילוג על הקובץ אם שונה לפני הזמן שצוין.
-  - יכול להיות זמן מוחלט כמו "2025-12-05" (מחרוזת או Date)
-  - יכול להיות זמן יחסי במילי-שניות `1 * 60 * 60 * 1000` (שעה אחת)
-  - אפשרות זו בודקת את זמן העדכון של הקובץ באמצעות שיטת `fs.stat`. לכן היא עשויה להיות מושפעת מ-Git או מכלים אחרים שמשנים את הקובץ.
+  - זמן מוחלט, כגון "2025-12-05" (מחרוזת או Date)
+  - זמן יחסי ב-ms, כגון `1 * 60 * 60 * 1000` (שעה אחת)
+  - קורא את זמן העדכון של הקובץ באמצעות `fs.stat`, ולכן Git או כלים אחרים שמשנים קבצים עלולים להשפיע עליו.
 
   > דוגמה: `npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: דילוג על הקובץ אם שונה לאחר הזמן שצוין.
-  - יכול להיות זמן מוחלט כמו "2025-12-05" (מחרוזת או Date)
-  - יכול להיות זמן יחסי במילי-שניות `1 * 60 * 60 * 1000` (שעה אחת)
-  - אפשרות זו בודקת את זמן העדכון של הקובץ באמצעות שיטת `fs.stat`. לכן היא עשויה להיות מושפעת מ-Git או מכלים אחרים שמשנים את הקובץ.
+  - זמן מוחלט, כגון "2025-12-05" (מחרוזת או Date)
+  - זמן יחסי ב-ms, כגון `1 * 60 * 60 * 1000` (שעה אחת)
+  - קורא את זמן העדכון של הקובץ באמצעות `fs.stat`, ולכן Git או כלים אחרים שמשנים קבצים עלולים להשפיע עליו.
 
   > דוגמה: `npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -100,18 +100,18 @@ bun x intlayer doc review
 - **`--mode [mode]`**: אופן הרצת הסקירה. ברירת המחדל היא `apply`.
 
   - `apply`: תרגום הבלוקים השונים באמצעות AI וכתיבת הקבצים.
-  - `report`: אינו מפעיל AI כלל; רושם ליומן (logs) את הבלוקים הדורשים תשומת לב (עם מספרי שורות ותוכן) עבור שפת הבסיס ושפות היעד, כדי לעזור לסוכן אחר לייצר את התרגומים.
-  - `synthesis`: אינו מפעיל AI כלל ומדלג על פלט פר-בלוק; מציג רק סיכום סופי של המסמכים המעודכנים ואלו שיש בהם בלוקים לעריכה.
+  - `report`: ללא קריאה ל-AI. רושם ליומן את הבלוקים הדורשים תשומת לב (מספרי שורות ותוכן, שפת הבסיס ושפות היעד), כדי שסוכן אחר יוכל לכתוב את התרגומים.
+  - `synthesis`: ללא קריאה ל-AI וללא פלט לכל בלוק. רושם רק את הסיכום הסופי.
 
   > דוגמה: `npx intlayer doc review --mode report`
 
   > דוגמה: `npx intlayer doc review --mode synthesis`
 
-בכל מצב שייבחר, הריצה מסתיימת בסיכום המפרט את המסמכים המתואמים עם מסמך הבסיס שלהם ואת אלו שעדיין כוללים בלוקים לעריכה.
+כל מצב מסתיים בסיכום: המסמכים המתואמים עם מסמך הבסיס שלהם, ואלה שנותרו בהם בלוקים לעריכה.
 
 **אפשרויות שפות קלט ופלט:**
 
-- **`--locales [locales...]`**: שפות יעד שעבורן תבוצע סקירת התיעוד.
+- **`--locales [locales...]`**: שפות היעד לסקירה.
 
   > דוגמה: `npx intlayer doc review --locales fr es de`
 
@@ -121,19 +121,19 @@ bun x intlayer doc review
 
 **אפשרויות עיבוד קבצים:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: מספר קבצים לעיבוד בו-זמני לצורך סקירה.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: מספר הסקירות (קובץ אחד בשפה אחת) שרצות בו-זמנית. ברירת מחדל: 3, מקסימום: 10.
 
   > דוגמה: `npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **אפשרויות בינה מלאכותית (AI):**
 
-- **`--model [model]`**: מודל ה-AI לשימוש עבור הסקירה (למשל, `gpt-3.5-turbo`).
-- **`--provider [provider]`**: ספק ה-AI לשימוש עבור הסקירה.
-- **`--temperature [temperature]`**: הגדרת טמפרטורה עבור מודל ה-AI.
-- **`--api-key [apiKey]`**: מפתח API מותאם אישית עבור שירות ה-AI.
-- **`--application-context [applicationContext]`**: הקשר נוסף עבור סקירת ה-AI.
-- **`--data-serialization [dataSerialization]`**: פורמט סריאליזציית הנתונים עבור תכונות ה-AI של Intlayer. אפשרויות: `json` (סטנדרטי, אמין), `toon` (פחות אסימונים, פחות עקבי).
-- **`--custom-prompt [prompt]`**: התאמה אישית של הפרומפט הבסיסי לסקירה. (הערה: עבור רוב מקרי השימוש, מומלץ להשתמש באפשרות `--custom-instructions` במקום זאת).
+- **`--model [model]`**: מודל AI (למשל `gpt-3.5-turbo`).
+- **`--provider [provider]`**: ספק AI.
+- **`--temperature [temperature]`**: ה-temperature של מודל ה-AI.
+- **`--api-key [apiKey]`**: מפתח API משלכם לשירות ה-AI.
+- **`--application-context [applicationContext]`**: הקשר נוסף עבור ה-AI.
+- **`--data-serialization [dataSerialization]`**: פורמט הנתונים של תכונות ה-AI: `json` (סטנדרטי, אמין), `toon` (פחות טוקנים, פחות עקבי).
+- **`--custom-prompt [prompt]`**: התאמה אישית של prompt הסקירה הבסיסי. ברוב המקרים עדיף `--custom-instructions`.
 
   > דוגמה: `npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -158,7 +158,7 @@ bun x intlayer doc review
 
 **אפשרויות הנחיות מותאמות אישית (Custom instructions):**
 
-- **`--custom-instructions [customInstructions]`**: הנחיות מותאמות אישית שנוספות לפרומפט. שימושי להחלת כללים ספציפיים לגבי עיצוב, תרגום קישורים וכדומה.
+- **`--custom-instructions [customInstructions]`**: הוראות שמתווספות ל-prompt, כגון כללי עיצוב או תרגום כתובות URL.
 
   > דוגמה: `npx intlayer doc review --custom-instructions "Avoid translating urls, and keep the markdown format"`
 
@@ -166,7 +166,7 @@ bun x intlayer doc review
 
 **אפשרויות Git:**
 
-- **`--git-diff`**: הרצה רק על קבצים הכוללים שינויים מגרסת הבסיס (ברירת מחדל `origin/main`) לענף הנוכחי (ברירת מחדל: `HEAD`).
+- **`--git-diff`**: רץ רק על קבצים שהשתנו בין הבסיס (ברירת מחדל `origin/main`) לענף הנוכחי (ברירת מחדל `HEAD`).
 - **`--git-diff-base`**: הפניית בסיס להשוואת git diff (ברירת מחדל `origin/main`).
 - **`--git-diff-current`**: הפנייה נוכחית להשוואת git diff (ברירת מחדל: `HEAD`).
 - **`--uncommitted`**: הכללת שינויים שטרם בוצע להם commit.
@@ -177,12 +177,12 @@ bun x intlayer doc review
 
   > דוגמה: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> שים לב שנתיב קובץ הפלט ייקבע על ידי החלפת התבניות הבאות:
+> נתיב קובץ הפלט נבנה על ידי החלפת התבניות הבאות:
 >
 > - `/{{baseLocale}}/` ב-`/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` ב-`\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` ב-`_{{locale}}.`
 > - `{{baseLocale}}_` ב-`{{locale}}_`
-> - `.{{baseLocaleName}}.` ב-`.{{localeName}}.`
+> - `.{{baseLocale}}.` ב-`.{{locale}}.`
 >
-> אם התבנית לא נמצאה, קובץ הפלט יוסיף את `.{{locale}}` לסיומת הקובץ. הקובץ `./my/file.md` ייסקר ויעודכן ל-`./my/file.fr.md` עבור השפה הצרפתית.
+> אם אף תבנית לא מתאימה, `.{{locale}}` מתווסף לפני סיומת הקובץ: עבור צרפתית, `./my/file.md` הופך ל-`./my/file.fr.md`.

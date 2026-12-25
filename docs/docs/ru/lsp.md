@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "Языковой сервер Intlayer (LSP) для вашей IDE"
 description: Узнайте, как языковой сервер Intlayer добавляет переход к определению, поиск ссылок, всплывающие подсказки, автодополнение ключей и диагностику в вашу IDE и вашего ИИ-агента.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # LSP-сервер Intlayer
 
-**Языковой сервер Intlayer**: это реализация [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), которая делает вашу IDE, и вашего ИИ-агента, осведомлёнными об Intlayer. Он связывает вызов вида `useIntlayer("home")` с файлом `.content.ts`, который его объявляет, в обоих направлениях.
+**Языковой сервер Intlayer** связывает вызов вида `useIntlayer("home")` с файлом `.content.ts`, который его объявляет, в обоих направлениях. Он реализует [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), поэтому им могут пользоваться ваша IDE и ваш ИИ-агент.
 
 ## Возможности
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **Предпросмотр значений**  | автоматически       | Показывать значение каждого поля в локали по умолчанию в конце строки                                   |
 | **Неиспользуемый контент** | автоматически       | Приглушать словари и поля, которые не читает ни один компонент                                          |
 
-Стоит знать ещё несколько особенностей:
-
-- **Объединённые словари**: ключ, разделённый между несколькими файлами контента, возвращает по одному результату на файл, поэтому вы можете перейти к каждому объявлению.
+- **Объединённые словари**: ключ, разделённый между несколькими файлами контента, возвращает по одному результату на файл.
 - **Поддержка монорепозиториев**: сервер находит _ближайший_ к каждому файлу `intlayer.config.*`, поэтому несколько проектов в одном рабочем пространстве получают собственные словари.
 - **В обе стороны**: в файле контента Go-to-Definition показывает компоненты, которые используют ключ или поле.
 - **Vue, Svelte и Astro**: single-file components анализируются через их блоки script.
@@ -67,9 +65,9 @@ author: aymericzip
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-Это работает для каждого пакета `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`), а также для пакетов-адаптеров совместимости, позволяющих сохранить существующий синтаксис i18n.
+Поддерживаемые пакеты: все пакеты `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) и пакеты-адаптеры совместимости, сохраняющие существующий синтаксис i18n.
 
-> Словари читаются из результата сборки, поэтому выполните `npx intlayer build`, или держите dev-сервер запущенным, чтобы серверу было что разрешать.
+> Сервер читает словари из результата сборки: выполните `npx intlayer build` или держите dev-сервер запущенным.
 
 ## Установка
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Установите его глобально (`npm install -g @intlayer/lsp`), если вашему редактору нужен `intlayer-lsp` в `PATH` это относится к плагину Claude Code и к любой конфигурации ниже, которая вызывает бинарный файл напрямую.
+Установите его глобально (`npm install -g @intlayer/lsp`), если вашему редактору нужен `intlayer-lsp` в `PATH`, как плагину Claude Code и конфигурациям ниже, вызывающим бинарный файл напрямую.
 
 ## Настройка
 
@@ -100,19 +98,19 @@ bun add --dev @intlayer/lsp
 
 Установите [расширение Intlayer для VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). Языковой сервер входит в него начиная с v8.12.0 и запускается автоматически, **настройка не требуется**.
 
-Другие возможности описаны в [документации расширения VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
+Другие возможности расширения:
 
 - [документации расширения VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) и [Windsurf](https://windsurf.com/), форки VS Code, использующие ту же экосистему расширений. Установите [расширение Intlayer для VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) один раз, и сервер активируется автоматически, **настройка не требуется**.
+[Cursor](https://www.cursor.com/) и [Windsurf](https://windsurf.com/) являются форками VS Code: установите [расширение Intlayer для VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) один раз, и сервер активируется автоматически, **настройка не требуется**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer поставляет **плагин для Claude Code**, размещённый в репозитории Intlayer. Он даёт Claude Code настоящее разрешение символов для ваших ключей словарей вместо отката к `grep`.
+**Плагин для Claude Code**, размещённый в репозитории Intlayer, разрешает ваши ключи словарей как символы вместо отката к `grep`.
 
 Поместите бинарный файл в `PATH`, затем зарегистрируйте маркетплейс и установите плагин:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` также включает плагин. **Перезапустите Claude Code**, языковые серверы загружаются при старте, поэтому до перезапуска плагин не действует.
+`install` также включает плагин. **Перезапустите Claude Code**: языковые серверы загружаются при старте, поэтому до перезапуска плагин не действует.
 
 После этого Claude Code запускает сервер для файлов `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` и `.svelte` и использует `goToDefinition`, `findReferences` и `hover` при навигации по коду.
 
@@ -281,7 +279,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 
 ## Как это работает
 
-Для каждого файла сервер находит ближайший `intlayer.config.*` и загружает конфигурацию этого проекта, чтобы найти скомпилированные словари. Конфигурация, словари и список исходных файлов кешируются с коротким TTL и сбрасываются при изменении отслеживаемого файла контента.
+Сервер загружает ближайший к каждому файлу `intlayer.config.*`, чтобы найти скомпилированные словари. Конфигурация, словари и список исходных файлов кешируются с коротким TTL и сбрасываются при изменении отслеживаемого файла (контента, конфигурации или собранного словаря).
 
 При запросе сервер разбирает документ (через [oxc](https://oxc.rs/)) и анализирует позицию курсора:
 
@@ -298,7 +296,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | Определения для ключа не найдены             | Словари не собраны                 | Выполните `npx intlayer build` или запустите dev-сервер                      |
 | Все ключи отмечены как необъявленные         | Конфигурация не разрешена          | Проверьте, что `intlayer.config.ts` (или `.js`) есть в корне проекта         |
 | В монорепозитории используется не тот проект | Нет конфигурации в пакете          | Добавьте `intlayer.config.*` в каждый пакет, объявляющий собственный контент |
-| Сервер падает при запуске                    | Слишком старая версия Node.js      | Требуется Node.js ≥ 14.18                                                    |
+| Сервер падает при запуске                    | Слишком старая версия Node.js      | Требуется Node.js ^20.19 или ≥ 22.12                                         |
 | Нет предпросмотра значений в Zed             | Inlay hints по умолчанию отключены | Задайте `inlay_hints.enabled` равным `true`                                  |
 
 В VS Code сервер пишет логи в **Вид → Вывод → «Intlayer LSP»** это помогает убедиться, какая конфигурация была разрешена и сколько словарей найдено.

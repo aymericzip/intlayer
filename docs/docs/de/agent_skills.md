@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "Intlayer Agent Skills für KI-Coding-Agenten"
 description: "Geben Sie Ihrem KI-Coding-Agenten die Intlayer-Skills: Einrichtungsanleitungen für Inhalte, Metadaten, Sitemaps und Server Actions."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### CLI verwenden
 
-Der Befehl `intlayer init skills` ist der am einfachsten Weg, um Agenten-Skills in Ihrem Projekt einzurichten. Er erkennt Ihre Umgebung und installiert die notwendigen Konfigurationsdateien für Ihre bevorzugten Plattformen.
+`intlayer init skills` ist der einfachste Weg, Agenten-Skills einzurichten. Der Befehl erkennt Ihre Umgebung und installiert die Konfigurationsdateien, die Ihre Plattformen benötigen.
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. Öffnen Sie die Befehlspalette (Strg+Umschalt+P oder Cmd+Umschalt+P).
 2. Geben Sie `Intlayer: Setup AI Agent Skills` ein.
 3. Wählen Sie die Plattform, die Sie verwenden (z. B. `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace` usw.).
-4. Wählen Sie die Skills aus, die Sie installieren möchten (z. B. `Next.js`, `React`, `Vite`, `Compiler`, `Configuration`).
+4. Wählen Sie die Skills aus, die Sie installieren möchten (z. B. `Next.js`, `React`, `Content`, `Compiler`, `Configuration`).
 5. Drücken Sie die Eingabetaste.
 
 ## Skills-Liste
 
 **intlayer-config**
 
-- Ermöglicht dem Agenten, die spezifischen i18n-Einstellungen Ihres Projekts zu verstehen, wodurch er Locales, Routing-Muster und Fallback-Strategien genau konfigurieren kann.
+- Vermittelt dem Agenten die i18n-Einstellungen Ihres Projekts, damit er Locales, Routing-Muster und Fallback-Strategien präzise konfigurieren kann.
 
 **intlayer-cli**
 
-- Ermöglicht dem Agenten, Ihren Übersetzungslebenszyklus autonom zu verwalten, einschließlich der Prüfung fehlender Übersetzungen, des Aufbaus von Wörterbüchern und der Synchronisierung von Inhalten über die Kommandozeile.
+- Der Agent verwaltet Übersetzungen selbstständig über die Kommandozeile: fehlende Übersetzungen prüfen, Wörterbücher bauen und Inhalte synchronisieren.
 
 **intlayer-angular**
 
-- Statten Sie den Agenten mit Framework-spezifischem Fachwissen aus, um reaktive i18n-Muster und Signale gemäß den Best Practices von Angular korrekt zu implementieren.
+- Zeigt dem Agenten, wie er reaktive i18n-Muster und Signale nach den Best Practices von Angular implementiert.
 
 **intlayer-astro**
 
-- Vermittelt dem Agenten das Wissen für den Umgang mit serverseitigen Übersetzungen und lokalisierten Routing-Mustern, die für das Astro-Ökosystem spezifisch sind.
+- Deckt serverseitige Übersetzungen und die Astro-spezifischen Muster für lokalisiertes Routing ab.
 
 **intlayer-content**
 
-- Lehrt den Agenten die Nutzung fortgeschrittener Inhaltsknoten – wie Pluralisierung, Bedingungen und Markdown – um reichhaltige, dynamische und lokalisierte Wörterbücher aufzubauen.
+- Zeigt dem Agenten, wie er mit Content-Knoten wie Pluralisierung, Bedingungen und Markdown reichhaltige, dynamische und lokalisierte Wörterbücher aufbaut.
 
 **intlayer-next-js**
 
-- Verleiht dem Agenten die Tiefe, um i18n über Next.js Server- und Client-Komponenten hinweg zu implementieren und so SEO-Optimierung sowie nahtloses lokalisiertes Routing sicherzustellen.
+- Deckt i18n in Server- und Client-Komponenten von Next.js ab, mit SEO-Optimierung und lokalisiertem Routing.
 
 **intlayer-react**
 
-- Bietet dem Agenten spezialisiertes Wissen für die effiziente Implementierung deklarativer i18n-Komponenten und Hooks in jeder React-basierten Umgebung.
+- Deckt deklarative i18n-Komponenten und Hooks in jeder React-basierten Umgebung ab.
 
 **intlayer-preact**
 
-- Optimiert die Fähigkeit des Agenten, i18n für Preact zu implementieren, sodass er leichtgewichtige, lokalisierte Komponenten mit Signalen und effizienten reaktiven Mustern schreiben kann.
+- Zeigt dem Agenten, wie er mit dem Hook `useIntlayer` leichtgewichtige, lokalisierte Preact-Komponenten schreibt.
 
 **intlayer-solid**
 
-- Ermöglicht dem Agenten, die feinkörnige Reaktivität von SolidJS für ein leistungsstarkes, lokalisiertes Inhaltsmanagement zu nutzen.
+- Nutzt die feingranulare Reaktivität von SolidJS für performante lokalisierte Inhalte.
 
 **intlayer-svelte**
 
-- Lehrt den Agenten Svelte-Stores und idiomatische Syntax für reaktive und typsichere lokalisierte Inhalte in Svelte- und SvelteKit-Apps zu verwenden.
+- Zeigt dem Agenten, wie er mit Svelte-Stores und idiomatischer Syntax reaktive, typsichere lokalisierte Inhalte in Svelte- und SvelteKit-Apps umsetzt.
 
 **intlayer-remote-content**
 
-- Ermöglicht dem Agenten die Integration und Verwaltung von Remote-Inhalten, sodass er Live-Synchronisierung und Remote-Übersetzungs-Workflows über Intlayer Studio abwickeln kann.
+- Der Agent kann Remote-Inhalte integrieren und verwalten, einschließlich Live-Synchronisation und Remote-Übersetzung über Intlayer Studio.
 
 **intlayer-usage**
 
-- Standardisiert den Ansatz des Agenten für Projektstruktur und Inhaltsdeklaration und stellt sicher, dass er den effizientesten Workflows für Ihr i18n-Projekt folgt.
+- Vermittelt dem Agenten die effizienteste Projektstruktur und die Workflows zur Content-Deklaration für i18n.
 
 **intlayer-vue**
 
-- Statten Sie den Agenten mit Vue-spezifischen Mustern aus – einschließlich Composables und Nuxt-Unterstützung –, um moderne, lokalisierte Webanwendungen zu erstellen.
+- Deckt Vue-Muster ab, einschließlich Composables und Nuxt-Unterstützung, für lokalisierte Web-Apps.
 
 **intlayer-compiler**
 
-- Vereinfacht den Workflow des Agenten durch die automatische Inhaltsextraktion, sodass er übersetzbare Strings direkt in Ihren Code schreiben kann, ohne manuelle Wörterbuchdateien.
+- Der Agent schreibt übersetzbare Strings direkt in Ihren Code: Inhalte werden automatisch extrahiert, ohne manuelle Wörterbuchdateien.
 
 **intlayer-bundle-optimization**
 
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Zeigt dem Agenten, wie er Seitenaufrufe und angezeigte Inhalte mit `@intlayer/analytics` erfasst, A/B-Tests mit Content-Varianten über `useTracker` durchführt und die Ergebnisse pro Variante auswertet.
+- Zeigt dem Agenten, wie er Seitenaufrufe und angezeigte Inhalte mit `@intlayer/analytics` erfasst, Ziele mit `useTracker` trackt und die Ergebnisse von A/B-Tests pro Variante auswertet.
 
 **intlayer-feature-flags**
 

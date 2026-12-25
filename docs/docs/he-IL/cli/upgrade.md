@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI, שדרוג חבילות Intlayer
 description: למד כיצד להשתמש בפקודת upgrade של Intlayer CLI כדי לשדרג את כל חבילות Intlayer בפרויקט או במונוריפו שלך, ולהעביר את התצורה ואת קבצי התוכן שלו.
@@ -67,7 +67,7 @@ bun x intlayer upgrade
 
 1. **מציגה את חבילות Intlayer** - סורקת כל `package.json` בפרויקט (מדלגת על `node_modules` ותוצרי בנייה) עבור תלויות ותלויות פיתוח מסוג `intlayer`, `@intlayer/*`, `*-intlayer` ו-`intlayer-*`.
 2. **מאחזרת את גרסת היעד** - קוראת ממאגר npm את הגרסה של תגית ה-dist-tag שנבחרה (`latest` כברירת מחדל) עבור כל חבילה.
-3. **משכתבת את טווחי הגרסאות** - מעדכנת כל טווח גרסאות מיושן ישירות בקובץ, תוך שמירה על האופרטור שלו (`^`, `~` או ללא) ועל ההזחה (indentation) של הקובץ. חבילות שכבר אינן חלק מ-Intlayer, כמו `@intlayer/dictionaries-entry`, `@intlayer/chokidar` או `intlayer-cli`, מוסרות מ-`package.json`: `intlayer` כבר כולל את מה שהן סיפקו.
+3. **משכתבת את טווחי הגרסאות** - מעדכנת כל טווח גרסאות מיושן ישירות בקובץ, תוך שמירה על האופרטור שלו (`^`, `~` או ללא) ועל ההזחה (indentation) של הקובץ. dist-tag‏ (`latest`, `canary`) מוחלף בטווח עם `^`: עבור תג, npm שומר כל גרסה שכבר מותקנת או שמורה במטמון, כך שהחבילות הקודמות עלולות להישאר ב-CI שלכם. חבילות שכבר אינן חלק מ-Intlayer, כמו `@intlayer/dictionaries-entry`, `@intlayer/chokidar` או `intlayer-cli`, מוסרות מ-`package.json`: `intlayer` כבר כולל את מה שהן סיפקו.
 4. **מתקינה בפעם אחת** - מריצה התקנה יחידה משורש סביבת העבודה (הספרייה הקרובה ביותר עם קובץ נעילה lockfile), באמצעות מנהל החבילות שמחזיק בקובץ הנעילה:
 
 | קובץ נעילה                       | פקודה          |
@@ -82,7 +82,7 @@ bun x intlayer upgrade
 טווחים שאינם מצביעים על ה-registry, כגון `workspace:*`, `file:`, `link:`, `catalog:` או כתובות URL של git, לעולם אינם משתנים.
 
 5. **קבצי תצורה** - מעבירה את קובץ ה-`intlayer.config.*` או ה-`.intlayerrc` של הפרויקט ושל כל workspace למפתחות הנוכחיים, כמו [`intlayer config migrate`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/configuration.md#העברת-תצורה-(migrate-configuration)>).
-6. **הצהרות תוכן** - ממירה את צומתי התוכן של כל קובץ `.content.json`, `.jsonc`, `.json5`, `.yaml` ו-`.yml` שכללי התוכן שלכם קוראים, מצורת ה-`nodeType` של v9 ל[תחביר `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#צמתי-התוכן-משתמשים-בתחביר-הדולר): `{ "nodeType": "translation", "translation": { … } }` הופך ל-`{ "$t": { … } }`. ההערות וסדר המפתחות נשמרים. אובייקטים שנכתבו ידנית עם `nodeType` בקובץ `.content.ts` או `.content.js` מוצגים ברשימה עם הקובץ והשורה שלהם, ולא נכתבים מחדש: החליפו אותם בפונקציה המתאימה (`t()`, `enu()`…). קבצים שכבר כתובים בתחביר `$` נשארים ללא שינוי.
+6. **הצהרות תוכן** - ממירה את צומתי התוכן של כל קובץ `.json`, `.jsonc`, `.json5`, `.yaml` ו-`.yml` בפרויקט (הן הצהרות `.content.*` והן מקורות של כללי תוכן), מצורת ה-`nodeType` של v9 ל[תחביר `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#צמתי-התוכן-משתמשים-בתחביר-הדולר): `{ "nodeType": "translation", "translation": { … } }` הופך ל-`{ "$t": { … } }`. ההערות וסדר המפתחות נשמרים. קובץ שבו הדבר אינו אפשרי מודפס מחדש מהנתונים שלו, עם אזהרה. אובייקטים שנכתבו ידנית עם `nodeType` בקובץ `.content.ts` או `.content.js` מוצגים ברשימה עם הקובץ והשורה שלהם, ולא נכתבים מחדש: החליפו אותם בפונקציה המתאימה (`t()`, `enu()`…). קבצים שכבר כתובים בתחביר `$` נשארים ללא שינוי.
 7. **תוספי lint ו-Prettier** - כשהפרויקט משתמש ב-ESLint / oxlint ל-lint או ב-Prettier לעיצוב, מתקינה את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` אם חסרים ורושמת אותם: `...intlayer.configs.recommended` ב-flat config של ESLint, הכללים ב-`.oxlintrc.json` והתוסף בתצורת Prettier (JSON, YAML, JavaScript או TypeScript). עבור תצורה שאת מבנה שלה אי אפשר לערוך בבטחה, מוצג snippet להדבקה.
 8. **שרת MCP** - מפנה את רשומות Intlayer MCP מסוג stdio בפרויקט (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) אל `@intlayer/mcp@<tag>`, כדי ש-`npx` יפעיל את השרת המשודרג ולא עותק שמור במטמון.
 9. **Skills** - מחפש את ה-skills של Intlayer (`intlayer-usage`, `intlayer-react`…) שהותקנו על ידי [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md) בתיקייה של כל כלי AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), כולל סביבות עבודה. קבצים ששונים מהגרסה הנוכחית, כולל הפניות התיעוד, נכתבים מחדש, ולכן שינויים שביצעת בהם מוחלפים. לא נוסף אף skill חדש, וה-skills האחרים שלך נשארים ללא שינוי.
@@ -143,6 +143,6 @@ Running bun install...
 
 - הרץ את הפקודה משורש המאגר שלך כדי לשדרג כל סביבת עבודה. הרץ אותה מתוך סביבת עבודה כדי לשדרג את אותה סביבה בלבד.
 - אם הקוד שלך מייבא ישירות חבילה שהוצאה משימוש, עדכן את ה-import הזה: החבילה מוסרת בלי לבדוק את קבצי המקור שלך.
-- חבילות שלא ניתן לאחזר את גרסתן (מצב לא מקוון, חבילה פרטית או שטרם פורסמה) יירשמו ויישארו ללא שינוי.
+- חבילות שלא ניתן לאחזר את גרסתן (חבילה פרטית או שטרם פורסמה) יירשמו ויישארו ללא שינוי. אם לא ניתן לאחזר אף גרסה (מצב לא מקוון, proxy, ‏dist-tag לא מוכר), הפקודה נעצרת לפני כתיבת קובץ כלשהו.
 - ה-skills מגיעים מגרסת ה-CLI שאתה מריץ. השתמש ב-`npx intlayer@latest upgrade` כדי לקבל את העדכניים ביותר.
 - אם ההתקנה נכשלת, טווחי הגרסאות המשודרגים נשמרים ב-`package.json`. הרץ את פקודת ההתקנה של מנהל החבילות שלך באופן ידני.

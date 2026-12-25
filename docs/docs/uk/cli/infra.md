@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init infra: власний хостинг Intlayer Studio"
 description: "Встановіть десктопний застосунок Intlayer або розгорніть Intlayer Studio у себе в Docker: єдиним контейнером або стеком Docker Compose."
@@ -29,15 +29,15 @@ author: aymericzip
 
 ## Опис
 
-Команда `init infra` налаштовує інфраструктуру Intlayer на вашому комп'ютері. Вона завантажує інсталятор для вашої платформи (`https://intlayer.org/install.sh` на macOS / Linux, `https://intlayer.org/install.ps1` на Windows) і запускає його у вашому терміналі, тому меню інсталятора та вивід прогресу відображаються без змін.
+`init infra` розгортає Intlayer на вашому комп'ютері: десктопний застосунок або Studio на власному хостингу. Команда завантажує розміщений інсталятор (`https://intlayer.org/install.sh` на macOS / Linux, `https://intlayer.org/install.ps1` на Windows) і запускає його у вашому терміналі, тож запитання та вивід прогресу відображаються без змін.
 
-Інсталятор запитує, як саме ви хочете запускати Intlayer:
+Команда запитує, як запускати Intlayer, і дозволяє пропустити цей крок:
 
-- **Десктопний застосунок**: завантажує нативну панель керування для вашої ОС та процесора і відкриває або встановлює її. Десктопна версія взаємодіє з бекендом Intlayer Cloud.
-- **All-in-one Docker**: панель керування + API + MongoDB + Redis + MinIO в одному контейнері з одним томом даних. Записує `./intlayer.env` зі згенерованими секретами та завантажує образ `intlayer/cms-all`.
+- **Десктопний застосунок**: завантажує нативну панель керування для вашої ОС та процесора, потім відкриває або встановлює її. Вона взаємодіє з бекендом Intlayer Cloud.
+- **All-in-one Docker**: панель керування + API + MongoDB + Redis + MinIO в одному контейнері з одним томом. Записує згенеровані секрети в `./intlayer.env` і завантажує `intlayer/cms-all`.
 - **Docker Compose**: один контейнер на сервіс для масштабованого власного хостингу. Записує `docker-compose.yml` та `.env` у `./intlayer/` і завантажує образи.
 
-Розміщений інсталятор є єдиним джерелом правди для процесу встановлення: CLI запускає його замість повторної реалізації тих самих кроків, тому `npx intlayer init infra` та `curl -fsSL https://intlayer.org/install.sh | sh` роблять абсолютно те саме.
+CLI запускає розміщений інсталятор замість повторної реалізації його кроків, тому `npx intlayer init infra` та `curl -fsSL https://intlayer.org/install.sh | sh` виконують те саме встановлення.
 
 ## Використання
 
@@ -61,7 +61,7 @@ bun x intlayer init infra [options]
 
 ## Опції
 
-- `-m, --mode <mode>` - Необов'язково. Пропускає меню інсталятора та запускає вибраний режим безпосередньо. Допустимі значення: `desktop`, `docker` (all-in-one) або `compose`. Будь-яке інше значення завершує роботу з помилкою.
+- `-m, --mode <mode>` - Необов'язково, але потрібно без термінала. Пропускає меню: `desktop`, `docker` (all-in-one) або `compose`. За будь-якого іншого значення команда завершується з помилкою, що перелічує ці режими.
 
 ## Приклади
 
@@ -96,57 +96,67 @@ npx intlayer init infra --mode compose
 ◇  Installer downloaded
 ▸ Fetching docker-compose.yml into ./intlayer
 ▸ Writing ./intlayer/.env
+
+  Let's fill in .env. Press Enter to accept a suggestion;
+  every value can be changed later in the file.
+
+? Domain Intlayer will be served on (empty = localhost only):
+
+  How should Intlayer send emails? The first account cannot be verified
+  without a working mailer.
+
+    1) Resend            API key from resend.com
+    2) SMTP relay        Your own SMTP server
+    3) Later             Fill in the file by hand before starting
+
+? Choice [1-3]: 1
+? Resend API key:
+? Sender address [Intlayer <no-reply@example.com>]:
+? OpenAI API key, enables AI translation (empty = skip):
 ▸ Pulling images
 
-  Everything is installed. Two steps left.
+  Everything is installed.
 
-  1. Configure a mailer in:
-
-       ./intlayer/.env
-
-     Either RESEND_API_KEY (resend.com) or the MAIL_SMTP_* block, the first
-     account cannot be verified without a working mailer.
-  2. Start the stack:
+  1. Start the stack:
 
        cd ./intlayer && docker compose up -d
 
-  Then open http://localhost:3000, first boot initialises the
-  datastores, so give it a minute. The first account you create becomes the
-  super admin.
+  Then open http://localhost:3000
+  First boot initialises the datastores, so give it a minute. The first
+  account you create becomes the super admin.
 
     Logs      docker compose logs -f
     Stop      docker compose down
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Якщо вказано домен (наприклад, `example.org`), інсталятор пропонує `https://studio.example.org`, `https://back.example.org` і `https://s3.example.org/intlayer` для панелі керування, API та об’єктного сховища, записує їх у файл середовища та перемикає команду запуску на збірку з репозиторію, оскільки опублікований образ панелі керування працює лише на `localhost`. Див. [Власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#custom-domain).
+Якщо вказано домен (наприклад, `example.org`), інсталятор пропонує `https://studio.example.org` для панелі керування та `https://back.example.org` для API і записує їх у файл середовища. Опублікований образ панелі працює лише на `localhost`, тому далі потрібно зібрати образ із репозиторію.
 
 - [Власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#custom-domain)
 
 ## Налаштування інсталятора
 
-Інсталятор зчитує кілька змінних середовища, які CLI передає без змін. Задайте їх у командній оболонці перед запуском команди:
+CLI передає інсталятору ці змінні середовища. Задайте їх перед запуском команди:
 
 ```bash
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| Змінна                    | За замовчуванням          | Застосовується до | Опис                                                             |
-| ------------------------- | ------------------------- | ----------------- | ---------------------------------------------------------------- |
-| `INTLAYER_MODE`           | _(запитується)_           | всі               | `desktop`, `docker` або `compose`, аналогічно до `--mode`        |
-| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop           | Куди зберігається інсталятор застосунку                          |
-| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker            | Образ all-in-one для завантаження                                |
-| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker            | Куди записувати файл середовища                                  |
-| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker            | Назва контейнера                                                 |
-| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker            | Іменований том, змонтований у `/data`                            |
-| `INTLAYER_APP_PORT`       | `3000`                    | docker            | Порт хоста для панелі керування                                  |
-| `INTLAYER_API_PORT`       | `3100`                    | docker            | Порт хоста для API                                               |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker            | Порт хоста для MinIO S3 API                                      |
-| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker            | Порт хоста для консолі MinIO                                     |
-| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose           | Куди записуються `docker-compose.yml` та `.env`                  |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | обидва            | Git-посилання, з якого завантажуються compose-файл та шаблон env |
+| Змінна                    | За замовчуванням          | Застосовується до | Опис                                                                     |
+| ------------------------- | ------------------------- | ----------------- | ------------------------------------------------------------------------ |
+| `INTLAYER_MODE`           | _(запитується)_           | всі               | `desktop`, `docker` або `compose`, при прямому запуску (в CLI: `--mode`) |
+| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop           | Куди зберігається інсталятор застосунку                                  |
+| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker            | Образ all-in-one для завантаження                                        |
+| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker            | Куди записувати файл середовища                                          |
+| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker            | Назва контейнера                                                         |
+| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker            | Іменований том, змонтований у `/data`                                    |
+| `INTLAYER_APP_PORT`       | `3000`                    | docker            | Порт хоста для панелі керування                                          |
+| `INTLAYER_API_PORT`       | `3100`                    | docker            | Порт хоста для API                                                       |
+| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker            | Порт хоста для консолі MinIO                                             |
+| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose           | Куди записуються `docker-compose.yml` та `.env`                          |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | обидва            | Git-посилання, з якого завантажуються compose-файл та шаблон env         |
 
-> Змінні портів змінюють лише сторону **хоста** у відображенні. Опубліковані образи мають значення `http://localhost:3000`, `http://localhost:3100` та `http://localhost:9000`, скомпільовані в пакет панелі керування, тому залишайте значення за замовчуванням, якщо не збираєте власні образи: див. [посібник із власного хостингу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#limitations).
+> Змінні портів змінюють лише сторону **хоста**. В опублікованих образах `http://localhost:3000` та `http://localhost:3100` скомпільовані в бандл панелі керування, тому залишайте значення за замовчуванням, якщо не збираєте власні образи.
 
 - [посібник із власного хостингу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#limitations)
 
@@ -157,10 +167,10 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 ## Примітки
 
-- Повторний запуск команди є безпечним: наявний файл середовища ніколи не перезаписується, що також слугує шляхом оновлення (інсталятор завантажує найновіші образи та зберігає ваші секрети).
+- Повторний запуск безпечний і слугує оновленням: інсталятор не перезаписує наявний файл середовища, завантажує найновіші образи та зберігає ваші секрети.
 - Інсталятор завантажується в тимчасовий каталог і видаляється після завершення незалежно від результату.
-- Код виходу команди відповідає коду інсталятора. Якщо завантаження не вдалося, CLI виводить еквівалентну команду `curl … | sh` (або `irm … | iex`).
-- Режимам Docker все ще потрібен поштовий сервіс для надсилання листів для входу. Після завершення роботи інсталятора налаштуйте Resend або SMTP у згенерованому файлі середовища: див. [Глобальний поштовий сервіс](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#global-mailer).
+- Команда завершується з кодом інсталятора. Якщо завантаження не вдалося, CLI виводить команду `curl … | sh` (або `irm … | iex`) для прямого запуску інсталятора.
+- Режимам Docker потрібен поштовий сервіс для надсилання листів для входу. Інсталятор запитує про нього. Якщо пропустити запитання або запустити без термінала (тоді всі запитання пропускаються), налаштуйте Resend або SMTP у згенерованому файлі середовища: див. [Глобальний поштовий сервіс](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#global-mailer).
 
 ## Пов'язані посилання
 

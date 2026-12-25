@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: dịch từ điển bằng AI"
 description: "Bổ sung bản dịch còn thiếu, kiểm tra bản dịch hiện có và dịch từ điển Intlayer bằng AI từ CLI, cục bộ hoặc trong CI."
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-Lệnh này phân tích các tệp khai báo nội dung của bạn để tìm các vấn đề tiềm ẩn như thiếu bản dịch, không nhất quán về cấu trúc hoặc không khớp kiểu dữ liệu. Nếu phát hiện bất kỳ vấn đề nào, **intlayer fill** sẽ đề xuất hoặc áp dụng các cập nhật để giữ cho từ điển của bạn nhất quán và đầy đủ.
+`intlayer fill` kiểm tra các tệp khai báo nội dung của bạn để tìm bản dịch còn thiếu, không nhất quán về cấu trúc và không khớp kiểu dữ liệu, rồi ghi các cập nhật giữ cho từ điển của bạn nhất quán và đầy đủ.
 
 ## Những Điểm Chính:
 
@@ -46,14 +46,12 @@ Lệnh này phân tích các tệp khai báo nội dung của bạn để tìm c
 - Thử lại dịch nếu định dạng đầu ra không chính xác.
 - Kết hợp ngữ cảnh cụ thể cho ứng dụng và tệp để cải thiện độ chính xác của bản dịch.
 - Với nội dung được compiler trích xuất, gửi kèm component nguồn cùng các string, để mỗi string được dịch khi biết nó hiển thị ở đâu (nút, tiêu đề, placeholder…).
-- Bảo tồn các bản dịch hiện có bằng cách không ghi đè chúng.
+- Ở chế độ `complete`, không bao giờ ghi đè các bản dịch hiện có.
 - Xử lý các tệp, chunks và locales song song bằng cách sử dụng hệ thống queue để tăng tốc độ.
 
 ## Bí danh:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- `fill` không có alias: `intlayer dictionary` (`dictionaries`, `dic`) chỉ gồm `build`, `watch`, `pull` và `push`.
 
 ## Ví dụ về đầu ra:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Tùy chọn danh sách tệp:**
 
-- **`-f, --file [files...]`**: Danh sách các tệp khai báo nội dung cụ thể để kiểm tra. Nếu không được cung cấp, tất cả các tệp `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` được phát hiện dựa trên cấu hình của bạn sẽ được kiểm tra.
+- **`-f, --file [files...]`**: Danh sách các tệp khai báo nội dung cụ thể để kiểm tra. Nếu không được cung cấp, tất cả các tệp `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` được phát hiện dựa trên cấu hình của bạn sẽ được kiểm tra.
 
-  > Ví dụ: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > Ví dụ: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: Lọc từ điển dựa trên các khóa. Nếu không được cung cấp, tất cả các từ điển sẽ được kiểm tra.
 
-  > Ví dụ: `npx intlayer dictionary fill -k key1 key2`
+  > Ví dụ: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: Lọc từ điển dựa trên các khóa (bí danh của --keys).
 
-  > Ví dụ: `npx intlayer dictionary fill --key key1 key2`
+  > Ví dụ: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: Loại bỏ các từ điển dựa trên các khóa. Nếu không được cung cấp, tất cả các từ điển sẽ được kiểm tra.
 
-  > Ví dụ: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > Ví dụ: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: Loại bỏ các từ điển dựa trên các khóa (bí danh của --excluded-keys).
 
-  > Ví dụ: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > Ví dụ: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: Lọc các từ điển dựa trên mẫu glob cho đường dẫn tệp.
+- **`--path-filter [pathFilters...]`**: Lọc từ điển theo đường dẫn tệp. Đường dẫn được so khớp chính xác, tương đối với thư mục gốc: mẫu glob không được mở rộng.
 
-  > Ví dụ: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > Ví dụ: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **Tùy chọn xuất mục nhập:**
 
@@ -129,24 +127,25 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: Bao gồm các thay đổi chưa được đẩy lên.
 - **`--untracked`**: Bao gồm các tệp chưa được theo dõi.
 
-  > Ví dụ: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > Ví dụ: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > Ví dụ: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > Ví dụ: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **Tùy chọn AI:**
 
-- **`--model [model]`**: Mô hình AI được sử dụng cho việc dịch (ví dụ: `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Nhà cung cấp AI được sử dụng cho việc dịch.
+- **`--model [model]`**: Mô hình AI được sử dụng cho việc dịch (mặc định: `claude-haiku-5-5`). Chỉ áp dụng khi dùng API key của riêng bạn, hoặc với `ollama` / `lmstudio`.
+- **`--provider [provider]`**: Nhà cung cấp AI được sử dụng cho việc dịch. Mặc định là `ai.provider` trong cấu hình của bạn, nếu không có thì là `anthropic`.
 - **`--temperature [temperature]`**: Thiết lập nhiệt độ cho mô hình AI.
 - **`--api-key [apiKey]`**: Cung cấp khóa API riêng của bạn cho dịch vụ AI.
 - **`--custom-prompt [prompt]`**: Cung cấp một prompt tùy chỉnh cho hướng dẫn dịch của bạn.
 - **`--application-context [applicationContext]`**: Cung cấp ngữ cảnh bổ sung cho việc dịch AI.
+- **`--data-serialization [dataSerialization]`**: Định dạng tuần tự hóa dữ liệu cho các tính năng AI của Intlayer. Tùy chọn: `json` (chuẩn, đáng tin cậy), `toon` (ít token hơn, kém nhất quán hơn).
 
   > Ví dụ: `npx intlayer fill --model gpt-3.5-turbo --provider openai --temperature 0.5 --api-key sk-1234567890 --application-context "Ứng dụng của tôi là một cửa hàng mèo"`
 
 **Tùy chọn biến môi trường:**
 
-- **`--env`**: Chỉ định môi trường (ví dụ: `development`, `production`).
+- **`-e, --env`**: Chỉ định môi trường (ví dụ: `development`, `production`).
 - **`--env-file [envFile]`**: Cung cấp một file môi trường tùy chỉnh để tải các biến.
 
   > Ví dụ: `npx intlayer fill --env-file .env.production.local`
@@ -161,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: Vô hiệu hóa bộ nhớ đệm.
 
-  > Ví dụ: `npx intlayer build --no-cache`
+  > Ví dụ: `npx intlayer fill --no-cache`
 
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
 
@@ -169,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **Tùy chọn chuẩn bị:**
 
-- **`--build`**: Xây dựng các từ điển trước khi đẩy để đảm bảo nội dung được cập nhật. True sẽ bắt buộc xây dựng, false sẽ bỏ qua việc xây dựng, undefined sẽ cho phép sử dụng bộ nhớ đệm của lần xây dựng trước đó.
+- **`--build`**: Buộc build từ điển trước khi điền, `--build false` bỏ qua. Không có cờ này thì bộ nhớ đệm build được dùng.
 
 - **`--skip-metadata`**: Bỏ qua việc điền các metadata còn thiếu (mô tả, tiêu đề, thẻ) cho các từ điển.
 
@@ -182,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## Ví dụ:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-Lệnh này sẽ dịch nội dung từ tiếng Anh sang tiếng Pháp và tiếng Tây Ban Nha cho tất cả các file khai báo nội dung trong thư mục `src/home/` sử dụng mô hình GPT-3.5 Turbo.
+Lệnh này sẽ dịch nội dung từ tiếng Anh sang tiếng Pháp và tiếng Tây Ban Nha cho tất cả các file khai báo nội dung trong thư mục `src/home/` sử dụng mô hình Claude Haiku 5.5.

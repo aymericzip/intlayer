@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B Testing: thử nghiệm nội dung bằng feature flag"
 description: "Chạy A/B test trên nội dung của bạn với Intlayer: khai báo một thử nghiệm trong intlayer.config.ts và phục vụ một biến thể dictionary cho mỗi nhánh trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, không nhấp nháy hay hydration mismatch."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # A/B Testing với Intlayer
 
-A/B test hiển thị hai phiên bản của một trang cho hai nhóm khách truy cập và so sánh hành vi của họ. Với Intlayer, một thử nghiệm là một quy tắc của [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md): flag chia khách truy cập thành các nhánh, và mỗi nhánh có thể phục vụ biến thể dictionary của riêng nó. Component của bạn vẫn đọc nội dung như bình thường.
+Với Intlayer, một thử nghiệm là một quy tắc của [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md): flag chia khách truy cập thành các nhánh, và mỗi nhánh có thể phục vụ biến thể dictionary của riêng nó. Component của bạn vẫn đọc nội dung như bình thường.
 
 > A/B test đang ở giai đoạn preview: API vẫn có thể thay đổi.
 
@@ -48,7 +48,7 @@ Mỗi khách truy cập nhận một id ẩn danh, lưu trong cookie `INTLAYER_V
 </Accordion>
 <Accordion header="Có kiểu và được dịch">
 
-Các nhánh là giá trị của một flag có kiểu, nên nhánh viết sai sẽ báo lỗi khi biên dịch. Mỗi nhánh có thể là một biến thể dictionary, được dịch sang mọi locale như phần nội dung còn lại.
+Các nhánh là giá trị của một flag có kiểu, nên nhánh viết sai sẽ lỗi type check trong code của bạn, và bước kiểm tra cấu hình sẽ báo giá trị của quy tắc không có trong `values`. Mỗi nhánh có thể là một biến thể dictionary, được dịch sang mọi locale như phần nội dung còn lại.
 
 </Accordion>
 <Accordion header="Không tốn gì khi không dùng">
@@ -242,7 +242,7 @@ Phân tách nhiều flag bằng dấu phẩy: `?intlayer_force=cta-copy:urgent,n
 
 ## Đo lường kết quả
 
-Với [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md), bạn không cần kết nối gì: mỗi lượt xem trang ghi lại nhánh đã phục vụ khách truy cập. Gọi `track()` ở nơi khách truy cập đạt mục tiêu:
+Với [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md), mỗi lượt xem trang ghi lại nhánh đã phục vụ khách truy cập. Gọi `track()` ở nơi khách truy cập đạt mục tiêu:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ Thử nghiệm khai báo trong `intlayer.config.ts` thay đổi khi rebuild. Th�
 
 ## Kết thúc một thử nghiệm
 
-1. Đặt `default` của flag thành giá trị thắng. Mọi khách truy cập ngoài thử nghiệm sẽ nhận giá trị này.
+1. Đặt `default` của flag thành giá trị thắng (giá trị đặt trong Studio hoặc `flags.json` sẽ ghi đè nó: hãy cập nhật cả ở đó). Mọi khách truy cập ngoài thử nghiệm sẽ nhận giá trị này.
 2. Xóa thử nghiệm khỏi `experiments`. Giờ mọi khách truy cập đều nhận giá trị thắng.
 3. Sau khi deploy, chuyển nội dung thắng vào mục mặc định của dictionary, xóa các biến thể khác rồi xóa flag.
 
@@ -290,7 +290,7 @@ Thử nghiệm khai báo trong `intlayer.config.ts` thay đổi khi rebuild. Th�
 
 Server chưa biết khách truy cập là ai. Nó render giá trị của môi trường, trình duyệt hydrate với cùng kết quả, và nhánh của khách truy cập được áp dụng ngay sau khi hydrate. Single-page app hiển thị đúng nhánh ngay từ lần render đầu tiên.
 
-Để render nhánh của khách truy cập trên server, hãy cho Intlayer biết khách truy cập của request là ai. Xem [Render phía server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md#render-phia-server).
+Để đọc nhánh của khách truy cập trên server (`getFlag`, server components), hãy cho Intlayer biết ai đã gửi request. Client components vẫn render giá trị của môi trường cho đến khi hydrate. Xem [Render phía server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md#render-phia-server).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ Server chưa biết khách truy cập là ai. Nó render giá trị của môi t
 
 <Question title="Khách truy cập có thấy nhánh đối chứng trước nhánh của mình không?">
 
-Trong single-page app thì không: nhánh đã được biết trước lần render đầu tiên. Với render phía server, server render giá trị của môi trường cho đến khi bạn cung cấp khách truy cập của request bằng `setFlagContextResolver`.
+Trong single-page app thì không: nhánh đã được biết trước lần render đầu tiên. Với render phía server, client components render giá trị của môi trường cho đến khi hydrate. Các lần đọc trên server nhận được nhánh của khách truy cập khi bạn cung cấp khách truy cập bằng `setFlagContextResolver`.
 
 </Question>
 <Question title="Điều gì xảy ra khi cookie bị xóa?">

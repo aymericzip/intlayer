@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "Language server Intlayer (LSP) untuk IDE Anda"
 description: Pelajari bagaimana language server Intlayer menghadirkan Go-to-Definition, pencarian referensi, pratinjau saat hover, autocomplete kunci, dan diagnostik ke IDE dan agen AI Anda.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Server LSP Intlayer
 
-**Language server Intlayer** adalah implementasi [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) yang membuat IDE, dan agen AI, Anda memahami Intlayer. Ia menghubungkan pemanggilan seperti `useIntlayer("home")` dengan berkas `.content.ts` yang mendeklarasikannya, dua arah.
+**Language server Intlayer** menghubungkan pemanggilan seperti `useIntlayer("home")` dengan berkas `.content.ts` yang mendeklarasikannya, dua arah. Ia mengimplementasikan [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), sehingga IDE dan agen AI Anda dapat memakainya.
 
 ## Fitur
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **Pratinjau nilai**       | otomatis            | Menampilkan nilai setiap field dalam locale default di akhir baris                                                  |
 | **Konten tidak terpakai** | otomatis            | Memudarkan kamus dan field yang tidak dibaca komponen mana pun                                                      |
 
-Ada beberapa perilaku tambahan yang perlu diketahui:
-
-- **Kamus tergabung**: kunci yang terbagi di beberapa berkas konten mengembalikan satu hasil per berkas, sehingga Anda dapat menuju setiap deklarasi.
+- **Kamus tergabung**: kunci yang terbagi di beberapa berkas konten mengembalikan satu hasil per berkas.
 - **Ramah monorepo**: server menyelesaikan `intlayer.config.*` yang _terdekat_ dengan setiap berkas, sehingga beberapa proyek dalam satu workspace masing-masing memiliki kamusnya sendiri.
 - **Dua arah**: di file konten, Go-to-Definition menampilkan komponen yang menggunakan key atau field tersebut.
 - **Vue, Svelte, dan Astro**: single-file component dianalisis melalui blok script-nya.
@@ -67,9 +65,9 @@ Kunci dibaca dari argumen string posisional atau dari objek opsi (`{ namespace }
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-Ini berlaku untuk semua paket `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`), serta untuk paket adapter compat yang memungkinkan Anda mempertahankan sintaks i18n yang sudah ada.
+Paket yang didukung: semua paket `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) dan paket adapter compat yang mempertahankan sintaks i18n Anda yang sudah ada.
 
-> Kamus dibaca dari hasil build, jadi jalankan `npx intlayer build`, atau biarkan dev server tetap berjalan, agar server punya sesuatu untuk diselesaikan.
+> Server membaca kamus dari hasil build: jalankan `npx intlayer build` atau biarkan dev server tetap berjalan.
 
 ## Instalasi
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Pasang secara global (`npm install -g @intlayer/lsp`) bila editor Anda membutuhkan `intlayer-lsp` di `PATH`, ini berlaku untuk plugin Claude Code dan untuk setiap konfigurasi di bawah yang memanggil biner secara langsung.
+Pasang secara global (`npm install -g @intlayer/lsp`) bila editor Anda membutuhkan `intlayer-lsp` di `PATH`, seperti plugin Claude Code dan konfigurasi di bawah yang memanggil biner secara langsung.
 
 ## Penyiapan
 
@@ -100,19 +98,19 @@ Pasang secara global (`npm install -g @intlayer/lsp`) bila editor Anda membutuhk
 
 Pasang [ekstensi Intlayer untuk VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). Language server sudah disertakan sejak v8.12.0 dan berjalan otomatis, **tanpa konfigurasi apa pun**.
 
-Lihat [dokumentasi ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) untuk fitur lainnya.
+Fitur lain dari ekstensi ini:
 
 - [dokumentasi ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) dan [Windsurf](https://windsurf.com/) adalah fork VS Code dan memakai ekosistem ekstensi yang sama. Pasang [ekstensi Intlayer untuk VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) sekali dan server aktif otomatis, **tanpa konfigurasi apa pun**.
+[Cursor](https://www.cursor.com/) dan [Windsurf](https://windsurf.com/) adalah fork VS Code: pasang [ekstensi Intlayer untuk VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) sekali dan server aktif otomatis, **tanpa konfigurasi apa pun**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer menyediakan **plugin Claude Code** yang dihosting di repositori Intlayer. Plugin ini memberi Claude Code resolusi simbol yang sesungguhnya untuk kunci kamus Anda, alih-alih kembali memakai `grep`.
+**Plugin Claude Code**, yang dihosting di repositori Intlayer, menyelesaikan kunci kamus Anda sebagai simbol alih-alih kembali memakai `grep`.
 
 Letakkan biner di `PATH` Anda, lalu daftarkan marketplace dan pasang plugin:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` sekaligus mengaktifkan plugin. **Mulai ulang Claude Code**, language server dimuat saat startup, jadi sebelum itu plugin belum berpengaruh.
+`install` sekaligus mengaktifkan plugin. **Mulai ulang Claude Code**: language server dimuat saat startup, jadi sebelum itu plugin belum berpengaruh.
 
 Claude Code kemudian menjalankan server pada berkas `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro`, dan `.svelte`, serta memakai `goToDefinition`, `findReferences`, dan `hover` saat menelusuri kode Anda.
 
@@ -281,7 +279,7 @@ Lihat dokumentasi LSP editor Anda untuk format konfigurasi yang tepat.
 
 ## Cara kerjanya
 
-Untuk setiap berkas, server mencari `intlayer.config.*` terdekat dan memuat konfigurasi proyek tersebut guna menemukan kamus hasil kompilasi. Konfigurasi, kamus, dan daftar berkas sumber di-cache dengan TTL singkat, dan dibatalkan setiap kali berkas konten yang dipantau berubah.
+Server memuat `intlayer.config.*` yang terdekat dengan setiap berkas untuk menemukan kamus hasil kompilasi. Konfigurasi, kamus, dan daftar berkas sumber di-cache dengan TTL singkat, dan dibatalkan saat berkas yang dipantau berubah (konten, konfigurasi, atau kamus hasil build).
 
 Pada setiap permintaan, server mem-parsing dokumen (via [oxc](https://oxc.rs/)) dan memeriksa posisi kursor:
 
@@ -298,7 +296,7 @@ Pada setiap permintaan, server mem-parsing dokumen (via [oxc](https://oxc.rs/)) 
 | Definisi untuk sebuah kunci tidak ditemukan | Kamus belum dibangun                | Jalankan `npx intlayer build`, atau mulai dev server Anda                              |
 | Semua kunci dilaporkan tidak dideklarasikan | Konfigurasi tidak terselesaikan     | Pastikan ada `intlayer.config.ts` (atau `.js`) di root proyek Anda                     |
 | Proyek yang salah dipakai di monorepo       | Konfigurasi per paket tidak ada     | Tambahkan `intlayer.config.*` pada setiap paket yang mendeklarasikan kontennya sendiri |
-| Server crash saat mulai                     | Versi Node.js terlalu lama          | Membutuhkan Node.js ≥ 14.18                                                            |
+| Server crash saat mulai                     | Versi Node.js terlalu lama          | Membutuhkan Node.js ^20.19 atau ≥ 22.12                                                |
 | Tidak ada pratinjau nilai di Zed            | Inlay hints nonaktif secara default | Atur `inlay_hints.enabled` ke `true`                                                   |
 
 Di VS Code, server menulis log ke **View → Output → "Intlayer LSP"**, berguna untuk memastikan konfigurasi mana yang terselesaikan dan berapa kamus yang ditemukan.

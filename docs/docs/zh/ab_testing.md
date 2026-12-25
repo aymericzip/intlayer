@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B 测试：用 feature flags 进行内容实验"
 description: "使用 Intlayer 对内容运行 A/B 测试：在 intlayer.config.ts 中声明实验，并在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中为每个分组提供一个字典变体，没有闪烁，也没有 hydration 不匹配。"
@@ -30,7 +30,7 @@ author: aymericzip
 
 # 使用 Intlayer 进行 A/B 测试
 
-A/B 测试向两组访客展示页面的两个版本，并比较他们的行为。在 Intlayer 中，实验是 [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 的一条规则：flag 把访客划分到不同分组，每个分组都可以提供字典的专属变体。你的组件照常读取内容。
+在 Intlayer 中，实验是 [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 的一条规则：flag 把访客划分到不同分组，每个分组都可以提供字典的专属变体。你的组件照常读取内容。
 
 > A/B 测试处于预览阶段：其 API 仍可能变化。
 
@@ -48,7 +48,7 @@ A/B 测试向两组访客展示页面的两个版本，并比较他们的行为�
 </Accordion>
 <Accordion header="类型安全且已翻译">
 
-分组是带类型的 flag 的值，因此拼错的分组会在编译时报错。每个分组都可以是一个字典变体，并像其他内容一样翻译成所有语言。
+分组是带类型的 flag 的值，因此拼错的分组会在代码的类型检查中报错，配置校验也会报告不在 `values` 中的规则值。每个分组都可以是一个字典变体，并像其他内容一样翻译成所有语言。
 
 </Accordion>
 <Accordion header="不使用则零成本">
@@ -242,7 +242,7 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 ## 衡量结果
 
-使用 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md) 时无需任何接入工作：每次页面浏览都会记录向访客提供的分组。在访客达成目标的位置调用 `track()`：
+使用 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md) 时，每次页面浏览都会记录向访客提供的分组。在访客达成目标的位置调用 `track()`：
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ getFlagDecision("cta-copy");
 
 ## 结束实验
 
-1. 将 flag 的 `default` 设为胜出的值。测试之外的所有访客都会获得它。
+1. 将 flag 的 `default` 设为胜出的值（Studio 或 `flags.json` 中设置的值会覆盖它：也请在那里更新）。测试之外的所有访客都会获得它。
 2. 从 `experiments` 中移除该实验。现在所有访客都会获得胜出的值。
 3. 部署后，将胜出的内容移到字典的默认条目，删除其他变体，然后移除该 flag。
 
@@ -290,7 +290,7 @@ getFlagDecision("cta-copy");
 
 服务器还不认识访客。它渲染环境的值，浏览器以相同的输出进行 hydration，随后立即应用访客的分组。单页应用从首次渲染起就显示正确的分组。
 
-要在服务器上渲染访客的分组，请告诉 Intlayer 发出请求的访客是谁。请参阅[服务端渲染](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md#服务端渲染)。
+要在服务器上读取访客的分组（`getFlag`、server components），请告诉 Intlayer 是谁发出的请求。client components 在 hydration 之前仍渲染环境的值。请参阅[服务端渲染](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md#服务端渲染)。
 
 ## FAQ
 
@@ -298,7 +298,7 @@ getFlagDecision("cta-copy");
 
 <Question title="访客会在看到自己的分组之前先看到对照组吗？">
 
-在单页应用中不会：首次渲染前分组就已确定。使用服务端渲染时，服务器会渲染环境的值，直到你通过 `setFlagContextResolver` 提供请求的访客。
+在单页应用中不会：首次渲染前分组就已确定。使用服务端渲染时，client components 在 hydration 之前渲染环境的值。通过 `setFlagContextResolver` 提供访客后，服务器端的读取会得到该访客的分组。
 
 </Question>
 <Question title="清除 cookie 后会怎样？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-25
 priority: 8
 title: "Formatter: số, ngày và tiền tệ theo locale"
 description: "Định dạng số, phần trăm, tiền tệ, ngày, thời gian tương đối và đơn vị theo locale bằng các helper Intl có bộ nhớ đệm của Intlayer."
@@ -20,12 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Import các formatter từ `intlayer/format`, các export của chúng từ `intlayer` đã bị deprecated"
   - version: 9.6.0
     date: 2026-10-02
     changes: "Formatter dùng locale của request, sau đó là locale đã lưu, khi không truyền locale"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Cập nhật theo kiến trúc Next.js >= 9.4.0"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "Thêm useIntl"
   - version: 6.2.0
     date: 2025-10-14
-    changes: "Loại bỏ getIntlayerAsync khỏi bộ định dạng"
+    changes: "Gỡ getIntlayerAsync khỏi các formatter"
   - version: 5.8.0
     date: 2025-08-20
     changes: "Thêm bộ định dạng cho vue. Thêm tài liệu cho bộ định dạng. Thêm tài liệu cho bộ định dạng danh sách. Thêm các tiện ích Intl bổ sung (DisplayNames, Collator, PluralRules). Thêm các tiện ích locale (getLocaleName, getLocaleLang, getLocaleFromPath, v.v.). Thêm các tiện ích xử lý nội dung (getContent, getTranslation, getIntlayer, v.v.)"
@@ -43,23 +52,33 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Tổng quan
 
-Intlayer cung cấp một bộ helper nhẹ xây dựng trên các API `Intl` gốc, cùng với một wrapper `Intl` được lưu trong bộ nhớ đệm để tránh việc tạo lại các bộ định dạng nặng nhiều lần. Các tiện ích này hoàn toàn nhận biết locale và có thể được sử dụng từ `intlayer/format`.
+Intlayer định dạng số, tiền tệ, ngày tháng và danh sách theo locale hiện tại, dựa trên các API `Intl` gốc. Bạn không cần truyền locale.
 
-**Đối với React, Vue và các framework khác**, hãy sử dụng các hooks/composables dành riêng cho từng framework mà tự động liên kết với ngữ cảnh locale của ứng dụng của bạn:
+**Trong một framework**, hãy import các hook hoặc composable gắn với locale của ứng dụng:
 
 | Framework                | Import                                 |
 | ------------------------ | -------------------------------------- |
 | **React** (client)       | `react-intlayer/format`                |
 | **React** (server)       | `react-intlayer/server/format`         |
-| **Next.js** (client)     | `next-intlayer/client/format`          |
+| **Next.js** (client)     | `next-intlayer/format`                 |
 | **Next.js** (server)     | `next-intlayer/server/format`          |
+| **React Native**         | `react-native-intlayer/format`         |
 | **Vue**                  | `vue-intlayer/format`                  |
 | **Preact**               | `preact-intlayer/format`               |
+| **Solid**                | `solid-intlayer/format`                |
+| **Svelte**               | `svelte-intlayer/format`               |
+| **Angular**              | `angular-intlayer/format`              |
+| **Lit**                  | `lit-intlayer/format`                  |
+| **Astro**                | `astro-intlayer/format`                |
+| **Remix**                | `remix-intlayer/format`                |
+| **Vanilla JS** (client)  | `vanilla-intlayer/format`              |
 | **Vanilla JS / Node.js** | `intlayer/format` (không cần provider) |
+
+Giá trị hook trả về phụ thuộc vào framework: một hàm (React, Next.js, Preact, Solid, Astro, Remix, Vanilla JS), computed ref (Vue), store (Svelte), signal (Angular) hoặc controller có `.value` (Lit, truyền host: `useNumber(this)`). `useIntl` trả về accessor trong Solid, và `{ intl, subscribe }` trong Astro, Remix và Vanilla JS.
 
 ## Locale nào được sử dụng?
 
-Khi bạn truyền tùy chọn `locale`, nó luôn được ưu tiên. Nếu không, các formatter, các hook của chúng (`useNumber`, `useDate`, `useList`…) và `useIntl` xác định locale theo thứ tự sau:
+Tùy chọn `locale` luôn được ưu tiên. Nếu không, các formatter, hook của chúng (`useNumber`, `useDate`, `useList`…) và `useIntl` xác định locale theo thứ tự sau:
 
 1. **Locale của provider** (`IntlayerProvider`), cho hook và composable.
 2. **Locale của request hiện tại**, trên server, khi một tích hợp Intlayer xử lý request đó (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
@@ -78,52 +97,56 @@ Bên ngoài provider hoặc tích hợp server, server định dạng với `def
 
 - [Tôi có thể dùng Intlayer mà không cần provider toàn cục không?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/vi/use_without_provider.md)
 
-## React Formatters
+## Formatter cho React
 
-### Import
+### Bắt đầu nhanh
 
-```ts
+```tsx
 import {
-  getLocaleName,
-  getLocaleLang,
-  getLocaleFromPath,
-  getPathWithoutLocale,
-  getLocalizedUrl,
-  getHTMLTextDir,
-  getContent,
-  getTranslation,
-  getIntlayer,
-} from "intlayer";
-import {
-  Intl,
-  number,
-  percentage,
-  currency,
-  date,
-  relativeTime,
-  units,
-  compact,
-  list,
-} from "intlayer/format";
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js client: "next-intlayer/format"
+// Next.js server: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
+
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
+
+  return (
+    <div>
+      <p>Giá: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>Giảm giá: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### Các Hook Có Sẵn
+### Các hook có sẵn
 
-Tất cả các hook tự động sử dụng locale từ `IntlayerProvider` hoặc `IntlayerServerProvider`.
+Tất cả hook dùng locale của `IntlayerProvider` (hoặc `IntlayerClientProvider` / `IntlayerServerProvider`).
 
-| Hook                | Description                         | Example Output                |
+| Hook                | Mô tả                               | Ví dụ đầu ra                  |
 | ------------------- | ----------------------------------- | ----------------------------- |
-| `useNumber()`       | Định dạng số với phân nhóm          | `"123,456.789"`               |
+| `useNumber()`       | Định dạng số có phân nhóm           | `"123,456.789"`               |
 | `useCurrency()`     | Định dạng giá trị tiền tệ           | `"€1,234.50"`                 |
 | `usePercentage()`   | Định dạng phần trăm                 | `"25%"`                       |
 | `useDate()`         | Định dạng ngày và giờ               | `"Aug 2, 2025"`               |
 | `useRelativeTime()` | Định dạng thời gian tương đối       | `"in 3 days"`                 |
-| `useUnit()`         | Định dạng giá trị với đơn vị        | `"5 kilometers"`              |
-| `useCompact()`      | Định dạng số ở dạng ký hiệu compact | `"1.2K"`                      |
-| `useList()`         | Định dạng mảng dưới dạng danh sách  | `"apple, banana, and orange"` |
-| `useIntl()`         | Lấy object `Intl` được gắn locale   | Full `Intl` API access        |
+| `useUnit()`         | Định dạng giá trị kèm đơn vị        | `"5 km"`                      |
+| `useCompact()`      | Định dạng số dạng rút gọn           | `"1.2K"`                      |
+| `useList()`         | Định dạng mảng thành danh sách      | `"apple, banana, and orange"` |
+| `useIntl()`         | Lấy đối tượng `Intl` gắn với locale | Truy cập toàn bộ API `Intl`   |
 
-### Ví dụ Hoàn chỉnh
+### Ví dụ hoàn chỉnh
 
 ```tsx
 import {
@@ -164,26 +187,26 @@ const MyComponent = () => {
 
 ### Hook `useIntl`
 
-Hook `useIntl` cung cấp quyền truy cập trực tiếp vào một đối tượng `Intl` được ràng buộc với locale. Điều này hữu ích khi bạn cần toàn bộ API `Intl` (ví dụ: `DisplayNames`, `Collator`, `PluralRules`) với việc tiêm locale tự động.
+`useIntl` trả về đối tượng `Intl` gắn với locale, dành cho các API như `DisplayNames`, `Collator` hoặc `PluralRules`. Trong React server components, import nó từ `react-intlayer/server` hoặc `next-intlayer/server/format`.
 
 ```tsx
 import { useIntl } from "react-intlayer/format";
 
 const MyComponent = () => {
-  const intl = useIntl(); // sử dụng locale từ context
+  const intl = useIntl(); // dùng locale của context
 
-  // API Intl tiêu chuẩn, nhưng locale được tiêm tự động khi undefined
+  // API Intl chuẩn, locale được tự chèn khi là undefined
   const formatted = new intl.NumberFormat(undefined, {
     style: "currency",
     currency: "USD",
   }).format(123.45);
 
-  // Bạn vẫn có thể ghi đè locale nếu cần
+  // Bạn vẫn có thể ghi đè locale
   const date = new intl.DateTimeFormat("fr-FR").format(new Date());
 
   // Truy cập các tính năng Intl khác
   const displayNames = new intl.DisplayNames(undefined, { type: "language" });
-  const languageName = displayNames.of("fr"); // "French" (hoặc được bản địa hóa)
+  const languageName = displayNames.of("fr"); // "French" (hoặc bản dịch)
 
   return (
     <div>
@@ -195,37 +218,53 @@ const MyComponent = () => {
 };
 ```
 
-## Vue Formatters
+## Formatter cho Vue
 
-### `Intl.DisplayNames`
+### Bắt đầu nhanh
 
-```ts
-import { Intl } from "intlayer/format";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
 
-const languageNames = new Intl.DisplayNames("en", { type: "language" });
-languageNames.of("fr"); // "French"
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
 
-const regionNames = new Intl.DisplayNames("fr", { type: "region" });
-regionNames.of("US"); // "États-Unis"
+<template>
+  <div>
+    <p>Giá: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>Giảm giá: {{ percentage(0.25) }}</p>
+  </div>
+</template>
 ```
 
-### Các Composables Có Sẵn
+### Các composable có sẵn
 
-Tất cả các composables trả về computed refs tự động sử dụng locale từ `IntlayerProvider` được inject.
+Tất cả composable trả về computed ref đi theo locale của `IntlayerProvider` được inject. Đọc `.value` trong `<script>`; template tự unwrap.
 
-| Composable          | Mô tả                                | Ví dụ Output                  |
-| ------------------- | ------------------------------------ | ----------------------------- |
-| `useNumber()`       | Định dạng số với nhóm                | `"123,456.789"`               |
-| `useCurrency()`     | Định dạng giá trị tiền tệ            | `"€1,234.50"`                 |
-| `usePercentage()`   | Định dạng phần trăm                  | `"25%"`                       |
-| `useDate()`         | Định dạng ngày và giờ                | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | Định dạng thời gian tương đối        | `"in 3 days"`                 |
-| `useUnit()`         | Định dạng giá trị với đơn vị         | `"5 kilometers"`              |
-| `useCompact()`      | Định dạng số ở ký hiệu compact       | `"1.2K"`                      |
-| `useList()`         | Định dạng mảng dưới dạng danh sách   | `"apple, banana, and orange"` |
-| `useIntl()`         | Lấy đối tượng `Intl` liên kết locale | Full `Intl` API access        |
+| Composable          | Mô tả                               | Ví dụ đầu ra                  |
+| ------------------- | ----------------------------------- | ----------------------------- |
+| `useNumber()`       | Định dạng số có phân nhóm           | `"123,456.789"`               |
+| `useCurrency()`     | Định dạng giá trị tiền tệ           | `"€1,234.50"`                 |
+| `usePercentage()`   | Định dạng phần trăm                 | `"25%"`                       |
+| `useDate()`         | Định dạng ngày và giờ               | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Định dạng thời gian tương đối       | `"in 3 days"`                 |
+| `useUnit()`         | Định dạng giá trị kèm đơn vị        | `"5 km"`                      |
+| `useCompact()`      | Định dạng số dạng rút gọn           | `"1.2K"`                      |
+| `useList()`         | Định dạng mảng thành danh sách      | `"apple, banana, and orange"` |
+| `useIntl()`         | Lấy đối tượng `Intl` gắn với locale | Truy cập toàn bộ API `Intl`   |
 
-### Ví Dụ Hoàn Chỉnh
+### Ví dụ hoàn chỉnh
 
 ```vue
 <script setup>
@@ -252,69 +291,91 @@ const unit = useUnit();
 
 <template>
   <div>
-    <p>{{ number.value(123456.789) }}</p>
-    <p>{{ currency.value(1234.5, { currency: "EUR" }) }}</p>
-    <p>{{ date.value(new Date(), "short") }}</p>
-    <p>{{ percentage.value(0.25) }}</p>
-    <p>{{ compact.value(1200) }}</p>
-    <p>{{ list.value(["apple", "banana", "orange"]) }}</p>
-    <p>{{ relativeTime.value(new Date(), new Date(Date.now() + 86400000)) }}</p>
-    <p>{{ unit.value(5, { unit: "kilometer" }) }}</p>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
   </div>
 </template>
 ```
 
-### `Intl.Collator`
+### Composable `useIntl`
 
-Dùng để so sánh và sắp xếp chuỗi theo ngữ cảnh địa phương:
+`useIntl` trả về computed ref của một đối tượng `Intl` gắn với locale, khi bạn cần toàn bộ API `Intl`.
 
-```ts
-import { Intl } from "intlayer/format";
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
 
-const collator = new Intl.Collator("de", {
-  sensitivity: "base",
-  numeric: true,
+const intl = useIntl(); // dùng locale của context
+
+// API Intl chuẩn, locale được tự chèn khi là undefined
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// Bạn vẫn có thể ghi đè locale
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// Truy cập các tính năng Intl khác
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
 });
+const languageName = displayNames.of("fr");
+</script>
 
-const words = ["äpfel", "zebra", "100", "20"];
-words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
 ```
 
-## Vanilla JS / Node.js Formatters
+## Formatter cho Vanilla JS / Node.js
 
-Đối với các ngữ cảnh không sử dụng framework, hãy import các formatter trực tiếp từ `intlayer/format`. Tùy chọn `locale` là không bắt buộc: nếu không có, locale của request được dùng, sau đó là locale đã lưu, rồi đến `defaultLocale`.
+Khi không dùng framework, import các formatter từ `intlayer/format`. Tùy chọn `locale` là không bắt buộc: xem [locale nào được sử dụng](#locale-nao-đuoc-su-dung?).
 
-### `Intl.PluralRules`
+### Import
 
 ```ts
-import { Intl } from "intlayer/format";
-
-const pluralRules = new Intl.PluralRules("ar");
-pluralRules.select(0); // "zero" // số không
-pluralRules.select(1); // "one" // số một
-pluralRules.select(2); // "two" // số hai
-pluralRules.select(3); // "few" // số ít
-pluralRules.select(11); // "many" // số nhiều
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
 ```
 
-### Các Hàm Định Dạng
+### Các hàm định dạng
 
 #### `number(value, options?)`
 
-Định dạng một giá trị số sử dụng nhóm và thập phân nhận biết địa phương.
+Định dạng một số với phân nhóm và phần thập phân theo locale.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (in en-US)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-Định dạng một số dưới dạng chuỗi phần trăm. Các giá trị lớn hơn 1 được chuẩn hóa (ví dụ: `25` → `25%`, `0.25` → `25%`).
+Định dạng một số thành phần trăm. Giá trị lớn hơn 1 được hiểu sẵn là phần trăm (`25` và `0.25` đều cho `25%`).
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -327,11 +388,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-Định dạng một giá trị dưới dạng tiền tệ được bản địa hóa. Mặc định là `USD`.
+Định dạng một giá trị thành tiền tệ. Mặc định là `USD`, với hai chữ số thập phân.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - Thường dùng: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -340,23 +401,24 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-Định dạng một giá trị ngày/giờ.
+Định dạng ngày hoặc giờ.
 
 - **date**: `Date | string | number`
-- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` hoặc preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
+- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` hoặc một preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // ví dụ: "08/02/25, 14:30"
+date(new Date(), "short"); // ví dụ "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-Định dạng thời gian tương đối giữa hai thời điểm.
+Định dạng khoảng thời gian giữa hai thời điểm. Truyền thời điểm hiện tại trước, mốc đích sau.
 
 - **from**: `Date | string | number`
 - **to**: `Date | string | number` (mặc định là `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` mặc định là `"second"`.
 
 ```ts
 const now = new Date();
@@ -369,20 +431,20 @@ relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours a
 
 #### `units(value, options?)`
 
-Định dạng một giá trị số với một đơn vị.
+Định dạng một số kèm đơn vị.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `unit` (e.g., `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - Chỉ áp dụng `unit` (mặc định `"day"`, ví dụ `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`, mặc định `"short"`) và `useGrouping` (mặc định `false`).
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-Định dạng một số sử dụng ký hiệu compact.
+Định dạng một số theo ký hiệu rút gọn.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -394,20 +456,23 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-Định dạng một mảng thành một chuỗi danh sách đã được bản địa hóa.
+Định dạng một mảng thành danh sách đã bản địa hóa.
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - Common: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - Thường dùng: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## Cached Intl
+## Intl có cache
 
-`Intl` được xuất từ `intlayer/format` là một wrapper được lưu trong bộ nhớ cache xung quanh `Intl` toàn cục. Nó memoizes các instance formatter (`NumberFormat`, `DateTimeFormat`, v.v.) để tránh việc xây dựng lại chúng liên tục, cải thiện hiệu suất.
+`Intl` từ `intlayer/format` bọc `Intl` toàn cục và cache các instance formatter (`NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `ListFormat`, `DisplayNames`, `Collator`, `PluralRules`, `Segmenter`), nên chúng không bị tạo lại ở mỗi lần gọi.
+
+> Nếu engine thiếu `Intl.DisplayNames`, `ListFormat` hoặc `Segmenter` (ví dụ Hermes của React Native), một fallback cơ bản được dùng và cảnh báo được ghi một lần khi phát triển. Hãy nạp polyfill.
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -419,11 +484,11 @@ const numberFormat = new Intl.NumberFormat("en-GB", {
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// Hiển thị tên cho các ngôn ngữ, khu vực, v.v.
+// Tên hiển thị của ngôn ngữ, khu vực, v.v.
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
-// Collation để sắp xếp
+// So sánh để sắp xếp
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
 collator.compare("é", "e"); // 0 (bằng nhau)
 
@@ -433,11 +498,11 @@ pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### Các Tính Năng Intl Bổ Sung
+### Các tính năng Intl khác
 
 #### `Intl.DisplayNames`
 
-Để có được tên được bản địa hóa của các ngôn ngữ, khu vực, tiền tệ và chữ viết:
+Tên đã bản địa hóa của ngôn ngữ, khu vực, tiền tệ và chữ viết:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -451,7 +516,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-Để so sánh và sắp xếp chuỗi ký tự theo locale:
+So sánh và sắp xếp chuỗi theo locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -467,7 +532,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-Để xác định các dạng số nhiều trong các locale khác nhau:
+Các dạng số nhiều ở từng locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -480,23 +545,23 @@ pluralRules.select(3); // "few"
 pluralRules.select(11); // "many"
 ```
 
-## Tiện ích Locale
+## Tiện ích locale
 
 ### `getLocaleName(displayLocale, targetLocale?)`
 
-Lấy tên địa phương hóa của một locale trong một locale khác:
+Lấy tên đã bản địa hóa của một locale:
 
 ```ts
 import { getLocaleName } from "intlayer";
 
-getLocaleName("fr", "en"); // "French" // tiếng Pháp
-getLocaleName("en", "fr"); // "Anglais" // tiếng Anh
-getLocaleName("de", "es"); // "Alemán" // tiếng Đức
+getLocaleName("fr", "en"); // "French"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`
 
-Trích xuất mã ngôn ngữ từ một chuỗi locale:
+Trích mã ngôn ngữ từ một locale:
 
 ```ts
 import { getLocaleLang } from "intlayer";
@@ -508,7 +573,7 @@ getLocaleLang("de"); // "de"
 
 ### `getLocaleFromPath(inputUrl)`
 
-Trích xuất phần locale từ một URL hoặc pathname:
+Trích locale từ một URL hoặc pathname. Khi không có tiền tố, kết quả phụ thuộc vào chế độ routing: locale mặc định với `prefix-no-default`, `undefined` với `prefix-all`.
 
 ```ts
 import { getLocaleFromPath } from "intlayer";
@@ -516,36 +581,42 @@ import { getLocaleFromPath } from "intlayer";
 getLocaleFromPath("/en/dashboard"); // "en"
 getLocaleFromPath("/fr/dashboard"); // "fr"
 getLocaleFromPath("/dashboard"); // "en" (locale mặc định)
-getLocaleFromPath("https://example.com/es/about"); // "es"
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
 ### `getPathWithoutLocale(inputUrl, locales?)`
 
-Loại bỏ phần locale khỏi URL hoặc đường dẫn:
+Loại bỏ phần locale khỏi URL hoặc pathname:
 
 ```ts
 import { getPathWithoutLocale } from "intlayer";
 
 getPathWithoutLocale("/en/dashboard"); // "/dashboard"
 getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
-getPathWithoutLocale("https://example.com/en/about"); // "https://example.com/about"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-Tạo URL có địa phương hóa cho locale hiện tại:
+Tạo URL đã bản địa hóa. `options` nhận `locales`, `defaultLocale`, `mode` và các thiết lập routing khác; mỗi mục mặc định lấy từ cấu hình của bạn.
 
 ```ts
 import { getLocalizedUrl } from "intlayer";
 
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-getLocalizedUrl("https://example.com/about", "fr", ["en", "fr"], "en", true); // "https://example.com/fr/about"
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-Trả về hướng văn bản cho một locale:
+Trả về hướng văn bản của một locale:
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -555,43 +626,39 @@ getHTMLTextDir("ar"); // "rtl"
 getHTMLTextDir("he"); // "rtl"
 ```
 
-## Tiện ích Xử lý Nội dung
+## Tiện ích xử lý nội dung
 
-### `getContent(node, nodeProps, locale?)`
+### `getContent(node, nodeProps, plugins?)`
 
-Chuyển đổi một node nội dung với tất cả các plugin có sẵn (dịch thuật, đánh số, chèn, v.v.):
+Chuyển đổi một node nội dung bằng các plugin bạn truyền vào. Hàm được export bởi `@intlayer/core/interpreter`, không phải `intlayer`.
 
 ```ts
-import { getContent } from "intlayer";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
 
 const content = getContent(
   contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
 );
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `getTranslation(languageContent, locale, fallback?)`
 
-Trích xuất nội dung cho một locale cụ thể từ một đối tượng nội dung ngôn ngữ:
+Trích nội dung của một locale. `fallback` là locale được dùng khi `locale` không có nội dung.
 
 ```ts
 import { getTranslation } from "intlayer";
 
 const content = getTranslation(
-  {
-    en: "Hello",
-    fr: "Bonjour",
-    de: "Hallo",
-  },
+  { en: "Hello", fr: "Bonjour", de: "Hallo" },
   "fr",
-  true
+  "en"
 ); // "Bonjour"
 ```
 
 ### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-Lấy và chuyển đổi nội dung từ một từ điển theo key:
+Lấy và chuyển đổi nội dung của một từ điển:
 
 ```ts
 import { getIntlayer } from "intlayer";
@@ -602,6 +669,6 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## Ghi chú
 
-- Tất cả các helper chấp nhận `string` inputs; chúng được chuyển đổi nội bộ thành numbers hoặc dates.
-- Locale mặc định là `internationalization.defaultLocale` được cấu hình của bạn nếu không được cung cấp.
-- Các tiện ích này là thin wrappers; để định dạng nâng cao, hãy sử dụng các tùy chọn `Intl` tiêu chuẩn.
+- Các helper số và ngày cũng nhận string, được chuyển nội bộ thành số hoặc ngày.
+- Khi không có tùy chọn `locale`, áp dụng [thứ tự xác định](#locale-nao-đuoc-su-dung?); `defaultLocale` đứng cuối.
+- Các tiện ích này là wrapper mỏng: để định dạng nâng cao, hãy truyền các tùy chọn `Intl` tiêu chuẩn.

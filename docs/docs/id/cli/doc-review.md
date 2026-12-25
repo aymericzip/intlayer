@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review: tinjau dokumentasi terjemahan"
 description: Pelajari cara meninjau file dokumentasi untuk kualitas, konsistensi, dan kelengkapan di berbagai lokal.
@@ -32,58 +32,58 @@ Perintah `doc review` menganalisis file dokumentasi untuk kualitas, konsistensi,
 
 ## Poin-poin penting:
 
-- Membagi file markdown besar menjadi potongan-potongan untuk tetap berada dalam batas jendela konteks model AI.
-- Mengoptimalkan potongan untuk ditinjau dan melewatkan bagian yang sudah diterjemahkan dan tidak berubah.
-- Memproses file, potongan, dan locale secara paralel menggunakan sistem antrian untuk meningkatkan kecepatan.
+- Membagi file markdown besar menjadi chunk yang muat dalam context window model AI.
+- Melewati chunk yang sudah diterjemahkan dan tidak berubah.
+- Memproses file dan locale secara paralel dengan antrean.
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-Perintah ini dapat digunakan untuk meninjau file yang sudah diterjemahkan, dan untuk memeriksa apakah terjemahannya sudah benar.
+`--doc-pattern`, `--base-locale`, dan `--locales` wajib diisi. Contoh di bawah menghilangkannya agar tiap contoh hanya menunjukkan satu opsi.
 
-Untuk sebagian besar kasus penggunaan,
+Gunakan untuk memeriksa apakah file yang sudah diterjemahkan benar. Dalam kebanyakan kasus:
 
-- lebih baik menggunakan `doc translate` ketika versi terjemahan dari file ini belum tersedia.
-- lebih baik menggunakan `doc review` ketika versi terjemahan dari file ini sudah ada.
+- Gunakan `doc translate` jika file terjemahan belum ada.
+- Gunakan `doc review` jika sudah ada.
 
-> Perlu dicatat bahwa proses review mengonsumsi lebih banyak token entri dibandingkan proses translate untuk meninjau file yang sama secara keseluruhan. Namun, proses review akan mengoptimalkan chunk yang ditinjau, dan akan melewati bagian yang tidak berubah.
+> Meninjau satu file penuh memakai lebih banyak token input daripada menerjemahkannya, tetapi `doc review` melewati bagian yang tidak berubah.
 
 ## Argumen:
 
 **Opsi daftar file:**
 
-- **`--doc-pattern [docPattern...]`**: Pola glob untuk mencocokkan file dokumentasi yang akan ditinjau.
+- **`--doc-pattern [docPattern...]`**: Pola glob file yang akan ditinjau.
 
   > Contoh: `npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Pola glob untuk mengecualikan file dari peninjauan.
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Pola glob file yang dikecualikan.
 
   > Contoh: `npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Lewati file jika telah dimodifikasi sebelum waktu yang diberikan.
-  - Bisa berupa waktu absolut seperti "2025-12-05" (string atau Date)
-  - Bisa berupa waktu relatif dalam ms `1 * 60 * 60 * 1000` (1 jam)
-  - Opsi ini memeriksa waktu pembaruan file menggunakan metode `fs.stat`. Jadi bisa terpengaruh oleh Git atau alat lain yang memodifikasi file.
+  - Waktu absolut, seperti "2025-12-05" (string atau Date)
+  - Waktu relatif dalam ms, seperti `1 * 60 * 60 * 1000` (1 jam)
+  - Membaca waktu pembaruan file dengan `fs.stat`, sehingga Git atau alat lain yang mengubah file dapat memengaruhinya.
 
   > Contoh: `npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Lewati file jika telah dimodifikasi dalam waktu yang diberikan.
-  - Bisa berupa waktu absolut seperti "2025-12-05" (string atau Date)
-  - Bisa berupa waktu relatif dalam ms `1 * 60 * 60 * 1000` (1 jam)
-  - Opsi ini memeriksa waktu pembaruan file menggunakan metode `fs.stat`. Jadi bisa terpengaruh oleh Git atau alat lain yang memodifikasi file.
+  - Waktu absolut, seperti "2025-12-05" (string atau Date)
+  - Waktu relatif dalam ms, seperti `1 * 60 * 60 * 1000` (1 jam)
+  - Membaca waktu pembaruan file dengan `fs.stat`, sehingga Git atau alat lain yang mengubah file dapat memengaruhinya.
 
   > Contoh: `npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -93,21 +93,21 @@ Untuk sebagian besar kasus penggunaan,
 
 **Opsi mode peninjauan:**
 
-- **`--log`**: Mode hanya log. Jangan menerjemahkan dengan AI; alih-alih log blok yang memerlukan perhatian (dengan nomor baris dan konten) untuk lokal dasar dan target, untuk membantu agen lain menghasilkan terjemahan.
+- **`--mode [mode]`**: Cara peninjauan berjalan. Default `apply`.
 
-- ✅ Konten bahasa Inggris (BLOCK 1 of 3)
-- ✅ Konten bahasa Indonesia saat ini (BLOCK 2 of 3)
-- ✅ Mode operasi yang diinginkan (`apply`, `report`, atau `synthesis`)
+  - `apply`: menerjemahkan blok yang berbeda dengan AI dan menulis file.
+  - `report`: tanpa panggilan AI. Mencatat blok yang perlu diperhatikan (nomor baris dan isi, locale dasar dan target), agar agen lain dapat menulis terjemahannya.
+  - `synthesis`: tanpa panggilan AI dan tanpa output per blok. Hanya mencatat rekap akhir.
 
-> Contoh: `npx intlayer doc review --mode report`
+  > Contoh: `npx intlayer doc review --mode report`
 
-> Contoh: `npx intlayer doc review --log`
+  > Contoh: `npx intlayer doc review --mode synthesis`
 
-Apa pun modusnya, proses run berakhir dengan sintesis yang mencantumkan dokumen yang selaras dengan dokumen dasarnya dan dokumen yang masih memiliki blok untuk diedit.
+Setiap mode diakhiri dengan sintesis: dokumen yang selaras dengan dokumen dasarnya, dan yang masih punya blok untuk diedit.
 
 **Opsi output entri:**
 
-- **`--locales [locales...]`**: Lokalisasi target untuk meninjau dokumentasi.
+- **`--locales [locales...]`**: Locale target yang akan ditinjau.
 
   > Contoh: `npx intlayer doc review --locales fr es de`
 
@@ -117,19 +117,19 @@ Apa pun modusnya, proses run berakhir dengan sintesis yang mencantumkan dokumen 
 
 **Opsi pemrosesan file:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Jumlah file yang diproses secara bersamaan untuk peninjauan.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Jumlah peninjauan (satu file dalam satu locale) yang berjalan bersamaan. Default: 3, maks: 10.
 
   > Contoh: `npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **Opsi AI:**
 
-- **`--model [model]`**: Model AI yang digunakan untuk peninjauan (misalnya, `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Penyedia AI yang digunakan untuk peninjauan.
-- **`--temperature [temperature]`**: Pengaturan temperature untuk model AI.
-- **`--api-key [apiKey]`**: Berikan API key Anda sendiri untuk layanan AI.
-- **`--application-context [applicationContext]`**: Berikan konteks tambahan untuk peninjauan AI.
-- **`--data-serialization [dataSerialization]`**: Format serialisasi data yang digunakan untuk fitur AI Intlayer. Opsi: `json` (standar, andal), `toon` (lebih sedikit token, kurang konsisten).
-- **`--custom-prompt [prompt]`**: Sesuaikan prompt dasar yang digunakan untuk peninjauan. (Catatan: Untuk sebagian besar kasus penggunaan, opsi `--custom-instructions` lebih disarankan karena memberikan kontrol yang lebih baik.)
+- **`--model [model]`**: Model AI (mis. `gpt-3.5-turbo`).
+- **`--provider [provider]`**: Penyedia AI.
+- **`--temperature [temperature]`**: Temperature model AI.
+- **`--api-key [apiKey]`**: API key Anda sendiri untuk layanan AI.
+- **`--application-context [applicationContext]`**: Konteks tambahan untuk AI.
+- **`--data-serialization [dataSerialization]`**: Format data fitur AI: `json` (standar, andal), `toon` (lebih sedikit token, kurang konsisten).
+- **`--custom-prompt [prompt]`**: Menyesuaikan prompt dasar peninjauan. Dalam kebanyakan kasus, utamakan `--custom-instructions`.
 
   > Contoh: `npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -154,7 +154,7 @@ Apa pun modusnya, proses run berakhir dengan sintesis yang mencantumkan dokumen 
 
 **Opsi instruksi khusus:**
 
-- **`--custom-instructions [customInstructions]`**: Instruksi khusus yang ditambahkan ke prompt. Berguna untuk menerapkan aturan spesifik terkait format, penerjemahan URL, etc.
+- **`--custom-instructions [customInstructions]`**: Instruksi yang ditambahkan ke prompt, seperti aturan format atau penerjemahan URL.
 
   > Contoh: `npx intlayer doc review --custom-instructions "Hindari menerjemahkan url, dan pertahankan format markdown"`
 
@@ -162,7 +162,7 @@ Apa pun modusnya, proses run berakhir dengan sintesis yang mencantumkan dokumen 
 
 **Opsi Git:**
 
-- **`--git-diff`**: Hanya jalankan pada file yang mencakup perubahan dari base (default `origin/main`) ke cabang saat ini (default: `HEAD`).
+- **`--git-diff`**: Hanya berjalan pada file yang berubah antara base (default `origin/main`) dan branch saat ini (default `HEAD`).
 - **`--git-diff-base`**: Tentukan referensi base untuk git diff (default `origin/main`).
 - **`--git-diff-current`**: Tentukan referensi saat ini untuk git diff (default: `HEAD`).
 - **`--uncommitted`**: Sertakan perubahan yang belum dikomit.
@@ -173,12 +173,12 @@ Apa pun modusnya, proses run berakhir dengan sintesis yang mencantumkan dokumen 
 
   > Contoh: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> Perlu diperhatikan bahwa jalur file keluaran akan ditentukan dengan mengganti pola-pola berikut:
+> Path file output dibentuk dengan mengganti pola berikut:
 >
 > - `/{{baseLocale}}/` menjadi `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` menjadi `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` menjadi `_{{locale}}.`
 > - `{{baseLocale}}_` menjadi `{{locale}}_`
-> - `.{{baseLocaleName}}.` menjadi `.{{localeName}}.`
+> - `.{{baseLocale}}.` menjadi `.{{locale}}.`
 >
-> Jika pola tidak ditemukan, file keluaran akan menambahkan `.{{locale}}` pada ekstensi file. Misalnya `./my/file.md` akan ditinjau dan diperbarui menjadi `./my/file.fr.md` untuk locale Prancis.
+> Jika tidak ada pola yang cocok, `.{{locale}}` ditambahkan sebelum ekstensi file: `./my/file.md` menjadi `./my/file.fr.md` untuk bahasa Prancis.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "AI असिस्टेंट के लिए Intlayer MCP सर्वर"
 description: "Intlayer MCP सर्वर को Cursor, VS Code या Claude Desktop से जोड़ें, ताकि आपका AI असिस्टेंट डॉक्स पढ़े और Intlayer सेटअप में मदद करे।"
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Session login, access key और configuration push tools जोड़े गए"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Analytics tools और रिमोट सर्वर पर access key authentication जोड़े गए"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ Intlayer MCP सर्वर को अपने IDE में सक्षम �
 
   > कमांड्स और विकल्पों की पूरी सूची देखने के लिए [Intlayer CLI दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
 
+- **Studio और Analytics एक्सेस**
+  साइन इन के बाद आपका assistant आपका Intlayer Studio project सेट कर सकता है, उसकी dictionaries प्रबंधित कर सकता है और audience का विश्लेषण कर सकता है: प्रति locale और page traffic, content exposure, conversions और A/B tests।
+
 ## लोकल सर्वर (stdio) बनाम रिमोट सर्वर (Streamable HTTP)
 
 MCP सर्वर का उपयोग दो तरीकों से किया जा सकता है:
@@ -65,9 +74,9 @@ Intlayer एक NPM पैकेज प्रदान करता है ज�
 
 ### रिमोट सर्वर (Streamable HTTP)
 
-MCP सर्वर को दूरस्थ रूप से भी उपयोग किया जा सकता है, Streamable HTTP ट्रांसपोर्ट विधि का उपयोग करके। यह सर्वर Intlayer द्वारा होस्ट किया जाता है, और https://mcp.intlayer.org पर उपलब्ध है। इस सर्वर तक सार्वजनिक रूप से, बिना किसी प्रमाणीकरण के पहुंचा जा सकता है, और यह उपयोग के लिए मुफ्त है।
+Intlayer इसे https://mcp.intlayer.org पर Streamable HTTP transport के साथ host करता है। यह सार्वजनिक, मुफ़्त है और किसी authentication की ज़रूरत नहीं।
 
-ध्यान दें कि रिमोट सर्वर CLI टूल्स, AI ऑटोकम्प्लीशन आदि को एकीकृत नहीं करता है। दूरस्थ सर्वर केवल दस्तावेज़ीकरण के साथ इंटरैक्शन के लिए है ताकि आपका AI असिस्टेंट Intlayer इकोसिस्टम में मदद कर सके।
+इसमें CLI tools, AI autocompletion आदि नहीं हैं। Credentials के बिना केवल documentation tools काम करते हैं। Studio और analytics tools भी उपयोग करने के लिए access key भेजें, [Analytics टूल](#analytics-टूल) देखें।
 
 > सर्वर होस्टिंग लागतों के कारण, रिमोट सर्वर की उपलब्धता की गारंटी नहीं दी जा सकती। हम एक साथ कनेक्शनों की संख्या सीमित करते हैं। सबसे विश्वसनीय अनुभव के लिए हम लोकल सर्वर (stdio) ट्रांसपोर्ट विधि का उपयोग करने की सलाह देते हैं।
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 यह कमांड:
 
-1. आपसे पूछेगा कि आप किस प्लेटफॉर्म का उपयोग कर रहे हैं (Cursor, VS Code, Claude Desktop, आदि)।
+1. आपसे पूछेगा कि आप किस प्लेटफॉर्म का उपयोग कर रहे हैं (Cursor, VS Code, Claude Code, आदि)।
 2. आपसे पूछेगा कि आप किस ट्रांसपोर्ट विधि का उपयोग करना चाहते हैं (लोकल सर्वर (stdio) या रिमोट सर्वर (Streamable HTTP))।
-3. आपकी कॉन्फ़िगरेशन फ़ाइल (जैसे, `.cursor/mcp.json`, `.vscode/mcp.json`, या ग्लोबल Claude Desktop कॉन्फ़िगरेशन) को स्वचालित रूप से अपडेट करेगा।
+3. आपकी configuration फ़ाइल अपडेट करेगा (जैसे `.cursor/mcp.json`, `.vscode/mcp.json`, या Claude Code के लिए `.mcp.json`)।
 
 ## Setup via Intlayer VS Code extension
 
 1. कमांड पैलेट खोलें (Ctrl+Shift+P या Cmd+Shift+P)।
-2. `Intlayer: Setup AI Agent Skills` टाइप करें।
+2. `Intlayer: Setup MCP` टाइप करें।
 3. वह प्लेटफॉर्म चुनें जिसका आप उपयोग करते हैं (जैसे `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, आदि)।
 4. इंस्टॉल करने के लिए MCP चुनें (stdio, Streamable HTTP)।
 5. Enter दबाएं।
@@ -123,7 +132,7 @@ Cursor में MCP सर्वर को कॉन्फ़िगर कर�
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ Cursor में MCP सर्वर को कॉन्फ़िगर कर�
 
 #### रिमोट सर्वर (Streamable HTTP)
 
-रिमोट Intlayer MCP सर्वर से Server-Sent Events (Streamable HTTP) का उपयोग करके कनेक्ट करने के लिए, आप अपने MCP क्लाइंट को होस्टेड सेवा से कनेक्ट करने के लिए कॉन्फ़िगर कर सकते हैं।
+अपने MCP client को hosted service पर पॉइंट करें:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ Cursor में MCP सर्वर को कॉन्फ़िगर कर�
 }
 ```
 
-यह आपके IDE को `npx` का उपयोग करके Intlayer MCP सर्वर लॉन्च करने के लिए बताता है, जिससे यह सुनिश्चित होता है कि जब तक आप इसे पिन न करें, यह हमेशा नवीनतम उपलब्ध संस्करण का उपयोग करता है।
+`@latest` के साथ `npx` cache की गई कॉपी दोबारा उपयोग करने के बजाय हर बार शुरू होने पर नवीनतम प्रकाशित version लेता है।
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ VS Code के साथ Intlayer MCP सर्वर का उपयोग क
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ VS Code के साथ Intlayer MCP सर्वर का उपयोग क
 
 #### रिमोट सर्वर (Streamable HTTP)
 
-रिमोट Intlayer MCP सर्वर से Server-Sent Events (Streamable HTTP) का उपयोग करके कनेक्ट करने के लिए, आप अपने MCP क्लाइंट को होस्टेड सेवा से कनेक्ट करने के लिए कॉन्फ़िगर कर सकते हैं।
+अपने MCP client को hosted service पर पॉइंट करें:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ Claude Desktop में MCP सर्वर कॉन्फ़िगर कर�
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ MCP server को Claude Code में कॉन्फ़िगर करने
 Intlayer MCP सर्वर को Claude Code से stdio का उपयोग करके कनेक्ट करने के लिए:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### रिमोट सर्वर (Streamable HTTP)
 
-Intlayer MCP सर्वर को Claude Code से Streamable HTTP (SSE) का उपयोग करके कनेक्ट करने के लिए:
+Intlayer MCP सर्वर को Claude Code से Streamable HTTP का उपयोग करके कनेक्ट करने के लिए:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # या सीधे npx के साथ उपयोग करें (अनुशंसित)
 npx @intlayer/mcp
 ```
+
+## अपने assistant से Intlayer Studio सेट करें
+
+लोकल सर्वर पर आपका assistant आपकी ओर से साइन इन करके आपके एप्लिकेशन को Intlayer Studio से जोड़ सकता है। उदाहरण के लिए कहें:
+
+> मुझे Intlayer Studio में साइन इन करो, इस एप्लिकेशन के लिए एक project बनाओ, उसे connect करो, फिर उसकी configuration और content push करो।
+
+| टूल                                               | उपयोग                                                             |
+| ------------------------------------------------ | ----------------------------------------------------------------- |
+| `intlayer-login`                                 | ब्राउज़र से साइन इन करें। Session 2 घंटे चलता है और CLI के साथ साझा होता है |
+| `intlayer-session-get`                           | साइन इन user और चुने गए organization, project और environment दिखाएँ  |
+| `intlayer-organization-select`                   | किसी दूसरे organization में काम करें                                    |
+| `intlayer-cms-project-create`, `-select`         | Project बनाएँ या चुनें                                                |
+| `intlayer-cms-environment-create`, `-select`     | Environment बनाएँ या चुनें                                            |
+| `intlayer-access-key-create`, `-list`, `-delete` | Project की access keys प्रबंधित करें                                  |
+| `intlayer-config-push`                           | लोकल configuration प्रकाशित करें: locales, editor, feature flags     |
+| `intlayer-push`                                  | लोकल content प्रकाशित करें                                           |
+| `intlayer-logout`                                | अपनी मशीन से session हटाएँ                                          |
+
+`intlayer-access-key-create` आपके एप्लिकेशन की environment फ़ाइल में `INTLAYER_CLIENT_ID` और `INTLAYER_CLIENT_SECRET` लिखता है, उस फ़ाइल को `.gitignore` में जोड़ता है और `intlayer.config` में credentials सक्षम करता है। Secret बातचीत में नहीं दिखाया जाता। डिफ़ॉल्ट रूप से key content, configuration और feature flags को पढ़ और लिख सकती है, पर हटा नहीं सकती।
+
+इस तरह चुने गए organization, project और environment केवल session पर लागू होते हैं: आपका dashboard नहीं बदलता। CLI वही session साझा करता है, इसलिए `intlayer push` आखिरी चुना गया environment उपयोग करता है। Production पर लौटने के लिए `--env production` दें।
+
+> Session के पास आपके account जैसे ही अधिकार होते हैं, projects और organizations हटाने को छोड़कर।
+
+रिमोट सर्वर पर `intlayer-login` उपलब्ध नहीं है। Session token को `Authorization: Bearer <session-token>` header के रूप में भेजें, या access key का उपयोग करें। तब `intlayer-access-key-create` secret बातचीत में लौटाता है।
+
+## Analytics टूल
+
+सर्वर आपके Intlayer Studio project द्वारा एकत्र किए गए analytics से ऐसे सवालों के जवाब देता है: "इस महीने कौन से locales बढ़े?", "फ़्रेंच visitors किन pages पर आते हैं?" या "पिछले हफ़्ते conversions क्यों गिरे?"
+
+| टूल                                       | उपयोग                                                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | उपलब्ध dimensions और metrics, data retention, locales और A/B experiments की सूची                     |
+| `intlayer-analytics-run-report`          | तारीख, locale, page… के अनुसार page views, visitors, landing pages, content exposure और conversions  |
+| `intlayer-analytics-run-realtime-report` | पिछले 60 मिनट की गतिविधि                                                                            |
+| `intlayer-analytics-list-annotations`    | किसी बदलाव को समझाने वाली दिनांकित घटनाएँ: content edits, repository commits, नए locales, experiments |
+| `intlayer-analytics-page-flow`           | किसी page से navigation paths                                                                       |
+
+Reports में केवल aggregated, anonymous डेटा होता है। सभी तारीखें UTC में हैं।
+
+### Authentication
+
+लोकल सर्वर पर `intlayer-login` से साइन इन करें। स्थायी access के लिए अपने project के dashboard (**Project settings > Access keys**) में access key बनाएँ और **ANALYTICS : READ** अधिकार सक्षम करें। केवल वही अधिकार रखें जिनकी आपके assistant को ज़रूरत है।
+
+<Tabs>
+  <Tab label="लोकल सर्वर (stdio)" value="local-server">
+
+Credentials को सर्वर के environment variables के रूप में सेट करें:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="रिमोट सर्वर (Streamable HTTP)" value="remote-server">
+
+Credentials को headers के रूप में भेजें:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> अपना client secret चैट में पेस्ट न करें: वह बातचीत के इतिहास में सेव हो जाएगा।

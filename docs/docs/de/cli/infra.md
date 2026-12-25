@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init infra: Intlayer Studio selbst hosten"
 description: "Installieren Sie die Intlayer-Desktop-App oder hosten Sie Intlayer Studio selbst mit Docker, als All-in-one-Container oder Docker-Compose-Stack."
@@ -29,15 +29,15 @@ author: aymericzip
 
 ## Beschreibung
 
-Der Befehl `init infra` richtet die Intlayer-Infrastruktur auf Ihrem Computer ein. Er lädt das gehostete Installationsprogramm für Ihre Plattform herunter (`https://intlayer.org/install.sh` unter macOS / Linux, `https://intlayer.org/install.ps1` unter Windows) und führt es im Terminal aus, sodass das Menü und die Fortschrittsausgabe unverändert angezeigt werden.
+`init infra` richtet Intlayer auf Ihrem Computer ein: die Desktop-App oder ein selbst gehostetes Studio. Der Befehl lädt das gehostete Installationsprogramm herunter (`https://intlayer.org/install.sh` unter macOS / Linux, `https://intlayer.org/install.ps1` unter Windows) und führt es in Ihrem Terminal aus, sodass Sie dessen Fragen und Fortschritt unverändert sehen.
 
-Das Installationsprogramm fragt, wie Sie Intlayer ausführen möchten:
+Der Befehl fragt, wie Sie Intlayer ausführen möchten, oder lässt Sie den Schritt überspringen:
 
-- **Desktop-App**: Lädt das native Dashboard für Ihr Betriebssystem und Ihre CPU herunter und öffnet oder installiert es. Die Desktop-Version verbindet sich mit dem Intlayer Cloud-Backend.
-- **All-in-One Docker**: Dashboard + API + MongoDB + Redis + MinIO in einem einzigen Container mit einem Volume. Schreibt `./intlayer.env` mit generierten Secrets und lädt das Image `intlayer/cms-all` herunter.
+- **Desktop-App**: Lädt das native Dashboard für Ihr Betriebssystem und Ihre CPU herunter und öffnet oder installiert es. Es verbindet sich mit dem Intlayer Cloud-Backend.
+- **All-in-One Docker**: Dashboard + API + MongoDB + Redis + MinIO in einem Container mit einem Volume. Schreibt die generierten Secrets nach `./intlayer.env` und lädt `intlayer/cms-all` herunter.
 - **Docker Compose**: Ein Container pro Dienst für skalierbares Self-Hosting. Schreibt `docker-compose.yml` und `.env` nach `./intlayer/` und lädt die Images herunter.
 
-Das gehostete Installationsprogramm ist die zentrale Referenz für den Einrichtungsprozess: Die CLI führt es aus, anstatt die Schritte neu zu implementieren, sodass `npx intlayer init infra` und `curl -fsSL https://intlayer.org/install.sh | sh` genau dasselbe tun.
+Die CLI führt das gehostete Installationsprogramm aus, statt dessen Schritte neu zu implementieren: `npx intlayer init infra` und `curl -fsSL https://intlayer.org/install.sh | sh` starten dasselbe Setup.
 
 ## Verwendung
 
@@ -61,7 +61,7 @@ Derselbe Schritt wird auch in der Checkliste von `npx intlayer init --interactiv
 
 ## Optionen
 
-- `-m, --mode <mode>` - Optional. Überspringt das Menü und führt einen Modus direkt aus. Zulässige Werte: `desktop`, `docker` (All-in-One) oder `compose`. Jeder andere Wert wird mit einer Fehlermeldung beendet.
+- `-m, --mode <mode>` - Optional, aber ohne Terminal erforderlich. Überspringt das Menü: `desktop`, `docker` (All-in-One) oder `compose`. Jeder andere Wert bricht mit einer Fehlermeldung ab, die diese Modi auflistet.
 
 ## Beispiele
 
@@ -96,57 +96,67 @@ npx intlayer init infra --mode compose
 ◇  Installer downloaded
 ▸ Fetching docker-compose.yml into ./intlayer
 ▸ Writing ./intlayer/.env
+
+  Let's fill in .env. Press Enter to accept a suggestion;
+  every value can be changed later in the file.
+
+? Domain Intlayer will be served on (empty = localhost only):
+
+  How should Intlayer send emails? The first account cannot be verified
+  without a working mailer.
+
+    1) Resend            API key from resend.com
+    2) SMTP relay        Your own SMTP server
+    3) Later             Fill in the file by hand before starting
+
+? Choice [1-3]: 1
+? Resend API key:
+? Sender address [Intlayer <no-reply@example.com>]:
+? OpenAI API key, enables AI translation (empty = skip):
 ▸ Pulling images
 
-  Everything is installed. Two steps left.
+  Everything is installed.
 
-  1. Configure a mailer in:
-
-       ./intlayer/.env
-
-     Either RESEND_API_KEY (resend.com) or the MAIL_SMTP_* block, the first
-     account cannot be verified without a working mailer.
-  2. Start the stack:
+  1. Start the stack:
 
        cd ./intlayer && docker compose up -d
 
-  Then open http://localhost:3000, first boot initialises the
-  datastores, so give it a minute. The first account you create becomes the
-  super admin.
+  Then open http://localhost:3000
+  First boot initialises the datastores, so give it a minute. The first
+  account you create becomes the super admin.
 
     Logs      docker compose logs -f
     Stop      docker compose down
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Wenn eine Domain angegeben wird (zum Beispiel `example.org`), schlägt das Installationsprogramm `https://studio.example.org`, `https://back.example.org` und `https://s3.example.org/intlayer` für das Dashboard, die API und den Objektspeicher vor, schreibt sie in die Umgebungsdatei und stellt den Startbefehl auf einen Build aus dem Repository um, da das veröffentlichte Dashboard-Image nur auf `localhost` funktioniert. Siehe [Benutzerdefinierte Domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md#custom-domain).
+Bei Angabe einer Domain (z. B. `example.org`) schlägt das Installationsprogramm `https://studio.example.org` für das Dashboard und `https://back.example.org` für die API vor und schreibt beide in die Umgebungsdatei. Da das veröffentlichte Dashboard-Image nur auf `localhost` funktioniert, lässt es Sie dann aus dem Repository bauen.
 
 - [Benutzerdefinierte Domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md#custom-domain)
 
 ## Installationsprogramm-Einstellungen
 
-Das Installationsprogramm liest einige Umgebungsvariablen, die die CLI unverändert weitergibt. Setzen Sie diese vor dem Ausführen in der Shell:
+Die CLI gibt diese Umgebungsvariablen an das Installationsprogramm weiter. Setzen Sie sie vor dem Ausführen des Befehls:
 
 ```bash
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| Variable                  | Standard                  | Gilt für | Beschreibung                                                    |
-| ------------------------- | ------------------------- | -------- | --------------------------------------------------------------- |
-| `INTLAYER_MODE`           | _(gefragt)_               | alle     | `desktop`, `docker` oder `compose`, entspricht `--mode`         |
-| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop  | Speicherort für das Installationsprogramm der App               |
-| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker   | All-in-One-Image zum Herunterladen                              |
-| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker   | Speicherort für die Umgebungsdatei                              |
-| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker   | Containername                                                   |
-| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker   | Benanntes Volume gemountet unter `/data`                        |
-| `INTLAYER_APP_PORT`       | `3000`                    | docker   | Host-Port für das Dashboard                                     |
-| `INTLAYER_API_PORT`       | `3100`                    | docker   | Host-Port für die API                                           |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker   | Host-Port für die MinIO S3-API                                  |
-| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker   | Host-Port für die MinIO-Konsole                                 |
-| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose  | Speicherort für `docker-compose.yml` und `.env`                 |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | beide    | Git-Ref, von der die Compose-Datei und Vorlage abgerufen werden |
+| Variable                  | Standard                  | Gilt für | Beschreibung                                                             |
+| ------------------------- | ------------------------- | -------- | ------------------------------------------------------------------------ |
+| `INTLAYER_MODE`           | _(gefragt)_               | alle     | `desktop`, `docker` oder `compose`, beim direkten Aufruf (CLI: `--mode`) |
+| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop  | Speicherort für das Installationsprogramm der App                        |
+| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker   | All-in-One-Image zum Herunterladen                                       |
+| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker   | Speicherort für die Umgebungsdatei                                       |
+| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker   | Containername                                                            |
+| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker   | Benanntes Volume gemountet unter `/data`                                 |
+| `INTLAYER_APP_PORT`       | `3000`                    | docker   | Host-Port für das Dashboard                                              |
+| `INTLAYER_API_PORT`       | `3100`                    | docker   | Host-Port für die API                                                    |
+| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker   | Host-Port für die MinIO-Konsole                                          |
+| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose  | Speicherort für `docker-compose.yml` und `.env`                          |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | beide    | Git-Ref, von der die Compose-Datei und Vorlage abgerufen werden          |
 
-> Die Portvariablen ändern nur die **Host**-Seite des Mappings. Die veröffentlichten Images haben `http://localhost:3000`, `http://localhost:3100` und `http://localhost:9000` im Bundle kompiliert. Behalten Sie die Standardwerte bei, es sei denn, Sie erstellen eigene Images: siehe den [Self-Hosting-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md#limitations).
+> Die Portvariablen ändern nur die **Host**-Seite des Mappings. In den veröffentlichten Images sind `http://localhost:3000` und `http://localhost:3100` in das Dashboard-Bundle kompiliert. Behalten Sie die Standardwerte bei, sofern Sie keine eigenen Images bauen.
 
 - [Self-Hosting-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md#limitations)
 
@@ -157,10 +167,10 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 ## Hinweise
 
-- Das erneute Ausführen des Befehls ist sicher: Eine vorhandene Umgebungsdatei wird nie überschrieben, was auch als Upgrade-Pfad dient (neue Images werden geladen, Secrets bleiben erhalten).
-- Das Installationsprogramm wird in ein temporäres Verzeichnis heruntergeladen und nach dem Beenden gelöscht.
-- Der Exit-Code des Befehls entspricht dem des Installationsprogramms. Schlägt der Download fehl, gibt die CLI den entsprechenden `curl … | sh` bzw. `irm … | iex`-Befehl aus.
-- Die Docker-Modi benötigen einen Mailer für Anmelde-E-Mails. Konfigurieren Sie nach Abschluss Resend oder SMTP in der erstellten Umgebungsdatei: siehe [Globaler Mailer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md#global-mailer).
+- Erneutes Ausführen ist sicher und dient zugleich als Upgrade: Das Installationsprogramm überschreibt nie eine vorhandene Umgebungsdatei, lädt die neuesten Images und behält Ihre Secrets.
+- Das Installationsprogramm wird in ein temporäres Verzeichnis heruntergeladen und nach dem Beenden gelöscht, unabhängig vom Ergebnis.
+- Der Befehl endet mit dem Exit-Code des Installationsprogramms. Schlägt der Download fehl, gibt die CLI den Befehl `curl … | sh` (oder `irm … | iex`) aus, mit dem Sie es direkt ausführen.
+- Die Docker-Modi benötigen einen Mailer für Anmelde-E-Mails. Das Installationsprogramm fragt danach. Wenn Sie die Frage überspringen oder ohne Terminal ausführen (dann entfallen alle Fragen), konfigurieren Sie Resend oder SMTP in der erstellten Umgebungsdatei: siehe [Globaler Mailer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md#global-mailer).
 
 ## Verwandt
 

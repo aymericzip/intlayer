@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc translate: переклад Markdown-документації"
 description: Дізнайтеся, як автоматично перекладати файли документації за допомогою AI-сервісів перекладу.
@@ -25,27 +25,29 @@ author: aymericzip
 
 ## Ключові моменти:
 
-- Розділяє великі markdown-файли на частини, щоб залишатися в межах вікна контексту моделі AI.
-- Повторює переклад, якщо формат виводу невірний.
-- Включає контекст, специфічний для додатка та файлу, для підвищення точності перекладу.
-- Зберігає існуючі переклади, не перезаписуючи їх.
-- Обробляє файли, частини та локалі паралельно, використовуючи систему черг для збільшення швидкості.
+- Розділяє великі markdown-файли на частини, що вміщуються у вікно контексту моделі AI.
+- Повторює обробку частини, якщо формат виводу невірний.
+- Передає контекст вашого додатка та сусідні частини для підвищення точності.
+- Перезаписує наявні переклади. Передайте `--skip-if-exists`, щоб зберегти їх.
+- Обробляє файли, частини та локалі паралельно за допомогою черги.
 
 ```bash packageManager="npm"
-npx intlayer doc translate
+npx intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc translate
+yarn intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc translate
+pnpm intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc translate
+bun x intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
+
+`--doc-pattern`, `--base-locale` і `--locales` є обов'язковими. У прикладах нижче їх пропущено, щоб показувати по одному параметру.
 
 ## Аргументи:
 
@@ -60,36 +62,36 @@ bun x intlayer doc translate
   > Приклад: `npx intlayer doc translate --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Пропустити файл, якщо він був змінений до вказаного часу.
-  - Може бути абсолютним часом у форматі "2025-12-05" (рядок або Date)
-  - Може бути відносним часом у мс `1 * 60 * 60 * 1000` (1 година)
-  - Ця опція перевіряє час оновлення файлу за допомогою методу `fs.stat`. Тому на неї можуть вплинути Git або інші інструменти, що змінюють файл.
+  - Абсолютний час, наприклад "2025-12-05" (рядок або Date)
+  - Відносний час у мс, наприклад `1 * 60 * 60 * 1000` (1 година)
+  - Зчитує час оновлення перекладеного файлу через `fs.stat`, тому Git та інші інструменти, що змінюють файли, можуть на нього впливати.
 
   > Приклад: `npx intlayer doc translate --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Пропустити файл, якщо він був змінений протягом вказаного проміжку часу.
-  - Може бути абсолютним часом, наприклад "2025-12-05" (рядок або Date)
-  - Може бути відносним часом у мс `1 * 60 * 60 * 1000` (1 година)
-  - Ця опція перевіряє час оновлення файлу за допомогою методу `fs.stat`. Тому вона може залежати від Git або інших інструментів, які змінюють файл.
+  - Абсолютний час, наприклад "2025-12-05" (рядок або Date)
+  - Відносний час у мс, наприклад `1 * 60 * 60 * 1000` (1 година)
+  - Зчитує час оновлення перекладеного файлу через `fs.stat`, тому Git та інші інструменти, що змінюють файли, можуть на нього впливати.
 
-  > Example: `npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
+  > Приклад: `npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
 
 - **`--skip-if-exists`**: Пропустити файл, якщо він уже існує.
 
-  > Example: `npx intlayer doc translate --skip-if-exists`
+  > Приклад: `npx intlayer doc translate --skip-if-exists`
 
 **Параметри виводу записів:**
 
 - **`--locales [locales...]`**: Цільові локалі для перекладу документації.
 
-  > Example: `npx intlayer doc translate --locales fr es de`
+  > Приклад: `npx intlayer doc translate --locales fr es de`
 
 - **`--base-locale [baseLocale]`**: Базова локаль, з якої перекладати.
 
-  > Example: `npx intlayer doc translate --base-locale en`
+  > Приклад: `npx intlayer doc translate --base-locale en`
 
 **Параметри обробки файлів:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Кількість файлів для одночасної обробки під час перекладу.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Кількість частин, що перекладаються одночасно, для всіх файлів і локалей. За замовчуванням: 20.
 
   > Приклад: `npx intlayer doc translate --nb-simultaneous-file-processed 5`
 
@@ -101,7 +103,7 @@ bun x intlayer doc translate
 - **`--api-key [apiKey]`**: Надати власний API-ключ для сервісу AI.
 - **`--application-context [applicationContext]`**: Надати додатковий контекст для перекладу AI.
 - **`--data-serialization [dataSerialization]`**: Формат серіалізації даних для використання у функціях ШІ Intlayer. Опції: `json` (стандартний, надійний), `toon` (менше токенів, менш стабільний).
-- **`--custom-prompt [prompt]`**: Налаштувати базовий prompt, який використовується для перекладу. (Примітка: у більшості випадків натомість рекомендується використовувати опцію `--custom-instructions`, оскільки вона дає кращий контроль над поведінкою перекладу.)
+- **`--custom-prompt [prompt]`**: Налаштовує базовий prompt перекладу. У більшості випадків краще використовувати `--custom-instructions`.
 
   > Приклад: `npx intlayer doc translate --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -126,10 +128,7 @@ bun x intlayer doc translate
 
 **Параметри користувацьких інструкцій:**
 
-- **`--custom-instructions [customInstructions]`**: Користувацькі інструкції, додані до prompt. Корисно для застосування специфічних правил щодо форматування, перекладу URL тощо.
-  - Може бути абсолютним часом, наприклад "2025-12-05" (рядок або Date)
-  - Може бути відносним часом у мс `1 * 60 * 60 * 1000` (1 година)
-  - Ця опція перевіряє час оновлення файлу за допомогою методу `fs.stat`. Тож це може залежати від Git або інших інструментів, які змінюють файл.
+- **`--custom-instructions [customInstructions]`**: Інструкції, додані до prompt, наприклад правила форматування чи перекладу URL.
 
   > Приклад: `npx intlayer doc translate --custom-instructions "Avoid translating urls, and keep the markdown format"`
 
@@ -137,7 +136,7 @@ bun x intlayer doc translate
 
 **Опції Git:**
 
-- **`--git-diff`**: Запускати лише для словників, які містять зміни від бази (за замовчуванням `origin/main`) до поточної гілки (за замовчуванням: `HEAD`).
+- **`--git-diff`**: Запускати лише для файлів, змінених між базою (за замовчуванням `origin/main`) і поточною гілкою (за замовчуванням `HEAD`).
 - **`--git-diff-base`**: Вказати базову ревізію для git diff (за замовчуванням `origin/main`).
 - **`--git-diff-current`**: Вказати поточну ревізію для git diff (за замовчуванням `HEAD`).
 - **`--uncommitted`**: Включати незакомічені зміни.
@@ -148,12 +147,12 @@ bun x intlayer doc translate
 
   > Приклад: `npx intlayer doc translate --uncommitted --unpushed --untracked`
 
-> Зверніть увагу, що шлях вихідного файлу визначається заміною наступних шаблонів
+> Шлях вихідного файлу будується заміною таких шаблонів:
 >
 > - `/{{baseLocale}}/` на `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` на `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` на `_{{locale}}.`
 > - `{{baseLocale}}_` на `{{locale}}_`
-> - `.{{baseLocaleName}}.` на `.{{localeName}}.`
+> - `.{{baseLocale}}.` на `.{{locale}}.`
 >
-> Якщо шаблон не знайдено, до розширення файлу буде додано `.{{locale}}`. `./my/file.md` буде перекладено на `./my/file.fr.md` для французької локалі.
+> Якщо жоден шаблон не підходить, `.{{locale}}` додається перед розширенням файлу: `./my/file.md` стає `./my/file.fr.md` для французької.

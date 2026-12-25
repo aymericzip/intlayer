@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Testy A/B: eksperymenty na treści z feature flagami"
 description: "Uruchamiaj testy A/B treści z Intlayer: zadeklaruj eksperyment w intlayer.config.ts i serwuj osobny wariant słownika dla każdego ramienia w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS, bez migotania i niezgodności hydratacji."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Testy A/B z Intlayer
 
-Test A/B pokazuje dwie wersje strony dwóm grupom odwiedzających i porównuje ich zachowanie. W Intlayer eksperyment to reguła [feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md): flaga dzieli odwiedzających na ramiona, a każde ramię może serwować własny wariant słownika. Komponenty nadal odczytują treść jak zwykle.
+W Intlayer eksperyment to reguła [feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md): flaga dzieli odwiedzających na ramiona, a każde ramię może serwować własny wariant słownika. Komponenty nadal odczytują treść jak zwykle.
 
 > Testy A/B są w wersji preview: ich API może się jeszcze zmienić.
 
@@ -48,7 +48,7 @@ Każdy odwiedzający dostaje anonimowe id, zapisane w cookie `INTLAYER_VISITOR`.
 </Accordion>
 <Accordion header="Typowane i przetłumaczone">
 
-Ramiona to wartości typowanej flagi, więc literówka w ramieniu powoduje błąd kompilacji. Każde ramię może być wariantem słownika, przetłumaczonym na wszystkie locale jak reszta treści.
+Ramiona to wartości typowanej flagi, więc literówka w ramieniu powoduje błąd sprawdzania typów w kodzie, a walidacja konfiguracji zgłasza wartość reguły, której brakuje w `values`. Każde ramię może być wariantem słownika, przetłumaczonym na wszystkie locale jak reszta treści.
 
 </Accordion>
 <Accordion header="Bez kosztów, gdy nieużywane">
@@ -242,7 +242,7 @@ Kilka flag oddziel przecinkiem: `?intlayer_force=cta-copy:urgent,new-checkout:tr
 
 ## Mierzenie wyników
 
-Z [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md) nie trzeba niczego podłączać: każde wyświetlenie strony zapisuje ramię pokazane odwiedzającemu. Wywołaj `track()` tam, gdzie odwiedzający osiąga cel:
+Z [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md) każde wyświetlenie strony zapisuje ramię pokazane odwiedzającemu. Wywołaj `track()` tam, gdzie odwiedzający osiąga cel:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ Eksperymenty zadeklarowane w `intlayer.config.ts` zmieniają się z rebuildem. E
 
 ## Kończenie eksperymentu
 
-1. Ustaw `default` flagi na zwycięską wartość. Dostają ją wszyscy odwiedzający spoza testu.
+1. Ustaw `default` flagi na zwycięską wartość (wartość ustawiona w Studio lub `flags.json` ją nadpisuje: zaktualizuj ją także tam). Dostają ją wszyscy odwiedzający spoza testu.
 2. Usuń eksperyment z `experiments`. Teraz zwycięzcę dostają wszyscy odwiedzający.
 3. Po wdrożeniu przenieś zwycięską treść do domyślnego wpisu słownika, usuń pozostałe warianty, a potem flagę.
 
@@ -290,7 +290,7 @@ Eksperymenty zadeklarowane w `intlayer.config.ts` zmieniają się z rebuildem. E
 
 Serwer nie zna jeszcze odwiedzającego. Renderuje wartość środowiska, przeglądarka wykonuje hydratację z tym samym wynikiem, a ramię odwiedzającego zaczyna obowiązywać zaraz po niej. Aplikacja single-page pokazuje właściwe ramię od pierwszego renderu.
 
-Aby renderować ramię odwiedzającego na serwerze, wskaż Intlayer, kto wysłał request. Zobacz [Renderowanie po stronie serwera](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md#renderowanie-po-stronie-serwera).
+Aby odczytać ramię odwiedzającego na serwerze (`getFlag`, server components), wskaż Intlayer, kto wysłał request. Client components nadal renderują wartość środowiska aż do hydratacji. Zobacz [Renderowanie po stronie serwera](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md#renderowanie-po-stronie-serwera).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ Aby renderować ramię odwiedzającego na serwerze, wskaż Intlayer, kto wysła�
 
 <Question title="Czy odwiedzający widzi kontrolę przed swoim ramieniem?">
 
-W aplikacji single-page nie: ramię jest znane przed pierwszym renderem. Przy renderowaniu po stronie serwera serwer renderuje wartość środowiska, dopóki nie podasz odwiedzającego przez `setFlagContextResolver`.
+W aplikacji single-page nie: ramię jest znane przed pierwszym renderem. Przy renderowaniu po stronie serwera client components renderują wartość środowiska aż do hydratacji. Odczyty po stronie serwera dostają ramię odwiedzającego, gdy podasz go przez `setFlagContextResolver`.
 
 </Question>
 <Question title="Co się dzieje po wyczyszczeniu cookies?">

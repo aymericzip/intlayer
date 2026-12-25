@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: ambil dan kirim konfigurasi"
 description: "Gunakan CLI Intlayer untuk menampilkan konfigurasi yang sudah di-resolve dan mengirimnya ke Intlayer Studio agar dashboard dan proyek tetap sinkron."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## Dapatkan Konfigurasi
 
-Perintah `configuration get` mengambil konfigurasi saat ini untuk Intlayer, khususnya pengaturan locale. Ini berguna untuk memverifikasi pengaturan Anda.
+Perintah `configuration get` menampilkan konfigurasi Intlayer Anda yang sudah di-resolve, termasuk pengaturan locale. Gunakan untuk memverifikasi pengaturan Anda.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## Kirim Konfigurasi
 
-Perintah `configuration push` mengunggah konfigurasi Anda ke Intlayer Studio dan editor. Langkah ini diperlukan untuk mengaktifkan penggunaan kamus jarak jauh di Intlayer Visual Editor.
+Perintah `configuration push` mengunggah konfigurasi Anda ke Intlayer Studio dan editor, beserta feature flags dan tabel database jika ada. Perintah ini diperlukan untuk menggunakan kamus jarak jauh di Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,13 +85,16 @@ bun x intlayer configuration push
 
 ## Argumen:
 
-- **`--env`**: Tentukan environment (misalnya, `development`, `production`).
+- **`--env`**: Tentukan environment (misalnya, `development`, `production`). Dengan `--env staging`, konfigurasi hanya disimpan di [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. Secara default, proyek itu sendiri yang diperbarui.
 - **`--env-file`**: Berikan file environment kustom untuk memuat variabel dari.
+- **`--base-dir`**: Tentukan direktori dasar untuk proyek.
 - **`--verbose`**: Aktifkan logging verbose untuk debugging. (default true menggunakan CLI)
 - **`--no-cache`**: Nonaktifkan cache.
 - **`--ci`**: Menjalankan perintah di setiap proyek Intlayer dalam monorepo (atau hanya proyek saat ini jika dijalankan dari direktori proyek). Kredensial per proyek dapat disuntikkan melalui `INTLAYER_PROJECT_CREDENTIALS`, sebuah objek JSON yang memetakan path proyek ke `{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: Melaporkan perubahan tabel database tanpa menerapkannya. Konfigurasi dan feature flags tidak dikirim.
+- **`--force`**: Menerapkan perubahan tabel yang tidak kompatibel. Record yang tidak memenuhi schema baru ditandai tidak valid.
 
-Dengan mengirim konfigurasi, proyek Anda sepenuhnya terintegrasi dengan Intlayer Studio, memungkinkan manajemen kamus yang mulus di seluruh tim.
+Setelah dikirim, proyek Anda terhubung ke Intlayer Studio sehingga tim dapat mengelola kamusnya.
 
 ## Migrasi Konfigurasi
 
@@ -160,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (kurang presisi)
-  - aturan fallback: **/* (aturan fallback berlaku terakhir)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

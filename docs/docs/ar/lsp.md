@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "خادم لغة Intlayer (LSP) لبيئة التطوير لديك"
 description: تعرّف على كيفية إتاحة خادم اللغة الخاص بـ Intlayer للانتقال إلى التعريف، والبحث عن المراجع، والمعاينة عند التحويم، والإكمال التلقائي للمفاتيح، والتشخيصات داخل محرّرك ووكيل الذكاء الاصطناعي لديك.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # خادم LSP الخاص بـ Intlayer
 
-**خادم اللغة الخاص بـ Intlayer** هو تنفيذ لـ [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) يجعل محرّرك، ووكيل الذكاء الاصطناعي لديك، على دراية بـ Intlayer. فهو يربط استدعاءً مثل `useIntlayer("home")` بملف `.content.ts` الذي يصرّح عنه، في الاتجاهين معًا.
+يربط **خادم اللغة الخاص بـ Intlayer** استدعاءً مثل `useIntlayer("home")` بملف `.content.ts` الذي يصرّح عنه، في الاتجاهين معًا. وهو ينفّذ [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/)، لذا يمكن لمحرّرك ووكيل الذكاء الاصطناعي لديك استخدامه.
 
 ## المزايا
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **معاينة القيم**         | تلقائي              | عرض قيمة كل حقل باللغة الافتراضية في نهاية السطر                                     |
 | **المحتوى غير المستخدم** | تلقائي              | تعتيم القواميس والحقول التي لا يقرؤها أي مكوّن                                        |
 
-هناك بعض السلوكيات الإضافية الجديرة بالمعرفة:
-
-- **القواميس المدمجة**: المفتاح الموزّع على عدة ملفات محتوى يُعيد نتيجة واحدة لكل ملف، بحيث يمكنك الانتقال إلى كل تصريح.
+- **القواميس المدمجة**: المفتاح الموزّع على عدة ملفات محتوى يُعيد نتيجة واحدة لكل ملف.
 - **متوافق مع المستودعات الأحادية**: يحدّد الخادم ملف `intlayer.config.*` _الأقرب_ إلى كل ملف، بحيث يحصل كل مشروع ضمن مساحة العمل نفسها على قواميسه الخاصة.
 - **في الاتجاهين**: في ملف المحتوى، يعرض Go-to-Definition المكوّنات التي تستخدم المفتاح أو الحقل.
 - **Vue وSvelte وAstro**: تُحلَّل المكوّنات أحادية الملف عبر كتل script الخاصة بها.
@@ -67,9 +65,9 @@ author: aymericzip
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-يعمل هذا مع كل حزم `*-intlayer` (`next-intlayer`، `react-intlayer`، `vue-intlayer`، `svelte-intlayer`، `solid-intlayer`، `preact-intlayer`، `angular-intlayer`، `lit-intlayer`، `express-intlayer`، `hono-intlayer`، `fastify-intlayer`، `intlayer`)، ومع حزم المحوّلات التوافقية التي تتيح لك الإبقاء على صياغة i18n الحالية لديك.
+الحزم المدعومة: كل حزم `*-intlayer` (`next-intlayer`، `react-intlayer`، `vue-intlayer`، `svelte-intlayer`، `solid-intlayer`، `preact-intlayer`، `angular-intlayer`، `lit-intlayer`، `express-intlayer`، `hono-intlayer`، `fastify-intlayer`، `intlayer`) وحزم المحوّلات التوافقية التي تُبقي على صياغة i18n الحالية لديك.
 
-> تُقرأ القواميس من ناتج البناء، لذا شغّل `npx intlayer build`، أو أبقِ خادم التطوير قيد التشغيل، كي يجد الخادم ما يحلّه.
+> يقرأ الخادم القواميس من ناتج البناء: شغّل `npx intlayer build` أو أبقِ خادم التطوير قيد التشغيل.
 
 ## التثبيت
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-ثبّته عالميًا بدلًا من ذلك (`npm install -g @intlayer/lsp`) إذا كان محرّرك يحتاج إلى `intlayer-lsp` ضمن `PATH`، وهذا ينطبق على إضافة Claude Code وعلى أي إعداد أدناه يستدعي الملف التنفيذي مباشرة.
+ثبّته عالميًا (`npm install -g @intlayer/lsp`) إذا كان محرّرك يحتاج إلى `intlayer-lsp` ضمن `PATH`، كما تفعل إضافة Claude Code والإعدادات أدناه التي تستدعي الملف التنفيذي مباشرة.
 
 ## الإعداد
 
@@ -100,19 +98,19 @@ bun add --dev @intlayer/lsp
 
 ثبّت [إضافة Intlayer لـ VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). خادم اللغة مُضمَّن منذ الإصدار v8.12.0 ويبدأ تلقائيًا، **لا حاجة إلى أي إعداد**.
 
-راجع [توثيق إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) للاطلاع على بقية المزايا.
+مزايا أخرى للإضافة:
 
 - [توثيق إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) و[Windsurf](https://windsurf.com/) نسختان مشتقتان من VS Code وتستخدمان منظومة الإضافات نفسها. ثبّت [إضافة Intlayer لـ VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) مرة واحدة ليُفعَّل الخادم تلقائيًا، **لا حاجة إلى أي إعداد**.
+[Cursor](https://www.cursor.com/) و[Windsurf](https://windsurf.com/) نسختان مشتقتان من VS Code: ثبّت [إضافة Intlayer لـ VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) مرة واحدة ليُفعَّل الخادم تلقائيًا، **لا حاجة إلى أي إعداد**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-يوفّر Intlayer **إضافة لـ Claude Code** مستضافة في مستودع Intlayer. وهي تمنح Claude Code تحليلًا حقيقيًا للرموز الخاصة بمفاتيح قواميسك بدلًا من اللجوء إلى `grep`.
+**إضافة Claude Code**، المستضافة في مستودع Intlayer، تحلّل مفاتيح قواميسك بوصفها رموزًا بدلًا من اللجوء إلى `grep`.
 
 ضَع الملف التنفيذي ضمن `PATH`، ثم سجّل الـ marketplace وثبّت الإضافة:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-يقوم `install` بتفعيل الإضافة أيضًا. **أعد تشغيل Claude Code**، إذ تُحمَّل خوادم اللغة عند بدء التشغيل، فلا تأثير للإضافة قبل ذلك.
+يقوم `install` بتفعيل الإضافة أيضًا. **أعد تشغيل Claude Code**: إذ تُحمَّل خوادم اللغة عند بدء التشغيل، فلا تأثير للإضافة قبل ذلك.
 
 عندئذٍ يشغّل Claude Code الخادم على ملفات `.ts` و`.tsx` و`.js` و`.jsx` و`.vue` و`.astro` و`.svelte`، ويستخدم `goToDefinition` و`findReferences` و`hover` أثناء تنقّلك في الشيفرة.
 
@@ -281,7 +279,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 
 ## آلية العمل
 
-لكل ملف، يحدّد الخادم أقرب ملف `intlayer.config.*` ويحمّل إعدادات ذلك المشروع للعثور على القواميس المُصرَّفة. وتُخزَّن الإعدادات والقواميس وقائمة الملفات المصدرية مؤقتًا بمُدد صلاحية قصيرة، ويُبطَل التخزين كلما تغيّر ملف محتوى مُراقَب.
+يحمّل الخادم ملف `intlayer.config.*` الأقرب إلى كل ملف للعثور على القواميس المُصرَّفة. وتُخزَّن الإعدادات والقواميس وقائمة الملفات المصدرية مؤقتًا بمُدد صلاحية قصيرة، ويُبطَل التخزين عند تغيّر ملف مُراقَب (محتوى أو إعدادات أو قاموس مبني).
 
 عند كل طلب، يحلّل الخادم المستند (عبر [oxc](https://oxc.rs/)) ويفحص موضع المؤشر:
 
@@ -298,7 +296,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | لا يُعثر على تعريفات لمفتاح ما            | لم تُبنَ القواميس              | شغّل `npx intlayer build`، أو ابدأ خادم التطوير             |
 | الإبلاغ عن كل المفاتيح بأنها غير مصرّح بها | تعذّر تحليل الإعدادات          | تأكّد من وجود `intlayer.config.ts` (أو `.js`) في جذر مشروعك |
 | استخدام مشروع خاطئ داخل مستودع أحادي    | غياب إعداد لكل حزمة          | أضف `intlayer.config.*` إلى كل حزمة تصرّح بمحتواها الخاص    |
-| تعطّل الخادم عند البدء                   | إصدار Node.js قديم جدًا       | يتطلّب Node.js ‏≥ 14.18                                      |
+| تعطّل الخادم عند البدء                   | إصدار Node.js قديم جدًا       | يتطلّب Node.js ‏^20.19 أو ≥ 22.12                            |
 | لا تظهر معاينة القيم في Zed              | تلميحات inlay معطّلة افتراضيًا | اضبط `inlay_hints.enabled` على `true`                      |
 
 في VS Code، يسجّل الخادم مخرجاته في **عرض ← الإخراج ← «Intlayer LSP»**، وهو مفيد لتأكيد أي إعداد جرى تحليله وكم قاموسًا عُثر عليه.

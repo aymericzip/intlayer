@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Tingkatkan Paket Intlayer
 description: Pelajari cara menggunakan perintah upgrade Intlayer CLI untuk meng-upgrade setiap paket Intlayer dari proyek atau monorepo Anda, serta memigrasikan file konfigurasi dan file kontennya.
@@ -63,7 +63,7 @@ Perintah `upgrade` mendaftar paket Intlayer yang dideklarasikan di setiap `packa
 
 1. **Mencantumkan paket Intlayer** - Memindai setiap `package.json` proyek (melewati `node_modules` dan output build) untuk menemukan dependensi dan devDependencies `intlayer`, `@intlayer/*`, `*-intlayer`, dan `intlayer-*`.
 2. **Mengambil versi target** - Membaca versi dist-tag yang dipilih (default `latest`) dari setiap paket dari npm registry.
-3. **Menulis ulang rentang versi** - Memperbarui setiap rentang yang kedaluwarsa langsung di tempat, mempertahankan operatornya (`^`, `~` atau tidak ada) dan indentasi file. Paket yang tidak lagi menjadi bagian dari Intlayer, seperti `@intlayer/dictionaries-entry`, `@intlayer/chokidar`, atau `intlayer-cli`, dihapus dari `package.json`: `intlayer` sudah menyediakan apa yang mereka sediakan.
+3. **Menulis ulang rentang versi** - Memperbarui setiap rentang yang kedaluwarsa langsung di tempat, mempertahankan operatornya (`^`, `~` atau tidak ada) dan indentasi file. Sebuah dist-tag (`latest`, `canary`) diganti dengan rentang `^`: untuk sebuah tag, npm mempertahankan versi apa pun yang sudah terpasang atau ada di cache, sehingga paket lama bisa tetap ada di CI Anda. Paket yang tidak lagi menjadi bagian dari Intlayer, seperti `@intlayer/dictionaries-entry`, `@intlayer/chokidar`, atau `intlayer-cli`, dihapus dari `package.json`: `intlayer` sudah menyediakan apa yang mereka sediakan.
 4. **Menginstal sekali saja** - Menjalankan instalasi tunggal dari root workspace (direktori terdekat dengan file lock), menggunakan manajer paket pemilik file lock:
 
 | File lock                           | Perintah       |
@@ -78,7 +78,7 @@ Jika tidak ada file lock, bidang `packageManager` dari `package.json` (misalnya 
 Rentang yang tidak mengarah ke registry, seperti `workspace:*`, `file:`, `link:`, `catalog:` atau URL git, tidak pernah diubah.
 
 5. **File konfigurasi** - Memigrasikan file `intlayer.config.*` atau `.intlayerrc` proyek dan setiap workspace ke kunci saat ini, seperti yang dilakukan [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/configuration.md#migrasi-konfigurasi).
-6. **Deklarasi konten** - Mengonversi node konten dari setiap file `.content.json`, `.jsonc`, `.json5`, `.yaml`, dan `.yml` yang dibaca oleh aturan konten Anda, dari bentuk `nodeType` v9 ke [sintaks `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md#content-node-memakai-sintaks-dolar): `{ "nodeType": "translation", "translation": { … } }` menjadi `{ "$t": { … } }`. Komentar dan urutan kunci dipertahankan. Objek yang ditulis manual dengan `nodeType` di file `.content.ts` atau `.content.js` dicantumkan beserta file dan barisnya, tanpa ditulis ulang: ganti dengan fungsi yang sesuai (`t()`, `enu()`…). File yang sudah menggunakan sintaks `$` dibiarkan tidak berubah.
+6. **Deklarasi konten** - Mengonversi node konten dari setiap file `.json`, `.jsonc`, `.json5`, `.yaml`, dan `.yml` di proyek (baik deklarasi `.content.*` maupun sumber aturan konten), dari bentuk `nodeType` v9 ke [sintaks `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md#content-node-memakai-sintaks-dolar): `{ "nodeType": "translation", "translation": { … } }` menjadi `{ "$t": { … } }`. Komentar dan urutan kunci dipertahankan. File yang tidak memungkinkan hal itu dicetak ulang dari datanya, disertai peringatan. Objek yang ditulis manual dengan `nodeType` di file `.content.ts` atau `.content.js` dicantumkan beserta file dan barisnya, tanpa ditulis ulang: ganti dengan fungsi yang sesuai (`t()`, `enu()`…). File yang sudah menggunakan sintaks `$` dibiarkan tidak berubah.
 7. **Plugin lint dan Prettier** - Saat proyek menggunakan ESLint / oxlint untuk lint atau Prettier untuk format, menginstal `eslint-plugin-intlayer` / `prettier-plugin-intlayer` jika belum ada dan mendaftarkannya: `...intlayer.configs.recommended` di flat config ESLint, aturan di `.oxlintrc.json`, dan plugin di konfigurasi Prettier (JSON, YAML, JavaScript, atau TypeScript). Untuk konfigurasi yang bentuknya tidak dapat diedit dengan aman, snippet untuk ditempel ditampilkan sebagai gantinya.
 8. **Server MCP** - Mengarahkan entri Intlayer MCP stdio di proyek (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) ke `@intlayer/mcp@<tag>`, sehingga `npx` menjalankan server yang sudah di-upgrade, bukan salinan dari cache.
 9. **Skill** - Mencari skill Intlayer (`intlayer-usage`, `intlayer-react`…) yang dipasang oleh [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) di folder setiap tool AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), termasuk workspace. File yang berbeda dari versi saat ini, termasuk referensi dokumentasi, ditulis ulang, sehingga perubahan yang Anda buat di dalamnya akan digantikan. Tidak ada skill baru yang ditambahkan, dan skill Anda yang lain tidak diubah.
@@ -139,6 +139,6 @@ Running bun install...
 
 - Jalankan perintah dari root repositori Anda untuk meningkatkan setiap workspace. Jalankan dari workspace tertentu untuk hanya meningkatkan workspace tersebut.
 - Jika kode Anda sendiri meng-import paket yang deprecated secara langsung, perbarui import tersebut: paket dihapus tanpa memeriksa file sumber Anda.
-- Paket yang versinya tidak dapat diambil (offline, paket pribadi atau belum dipublikasikan) dicantumkan dan dibiarkan tidak berubah.
+- Paket yang versinya tidak dapat diambil (paket pribadi atau belum dipublikasikan) dicantumkan dan dibiarkan tidak berubah. Jika tidak ada satu pun yang dapat diambil (offline, proxy, dist-tag tidak dikenal), perintah berhenti sebelum menulis file apa pun.
 - Skill berasal dari versi CLI yang Anda jalankan. Gunakan `npx intlayer@latest upgrade` untuk mendapatkan yang terbaru.
 - Jika instalasi gagal, rentang yang telah ditingkatkan tetap dipertahankan di `package.json`. Jalankan perintah instalasi manajer paket Anda secara manual.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "Intlayer Agent Skills untuk agen coding AI"
 description: "Berikan skill Intlayer kepada agen coding AI Anda: panduan pengaturan untuk konten, metadata, sitemap, dan server actions."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### Menggunakan CLI
 
-Perintah `intlayer init skills` adalah cara termudah untuk mengatur Agent Skills di proyek Anda. Perintah ini mendeteksi lingkungan Anda dan menginstal file konfigurasi yang diperlukan untuk platform pilihan Anda.
+`intlayer init skills` adalah cara termudah untuk mengatur Agent Skills. Perintah ini mendeteksi lingkungan Anda dan menginstal file konfigurasi yang dibutuhkan platform Anda.
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. Buka Command Palette (Ctrl+Shift+P atau Cmd+Shift+P).
 2. Ketik `Intlayer: Setup AI Agent Skills`
 3. Pilih platform yang Anda gunakan (misalnya `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, dll.).
-4. Pilih Agent Skills yang ingin Anda instal (misalnya `Next.js`, `React`, `Vite`, `Compiler`, `Configuration`).
+4. Pilih Agent Skills yang ingin Anda instal (misalnya `Next.js`, `React`, `Content`, `Compiler`, `Configuration`).
 5. Tekan Enter.
 
 ## Daftar Agent Skills
 
 **intlayer-config**
 
-- Memberdayakan agen untuk memahami pengaturan i18n spesifik proyek Anda, memungkinkan agen untuk mengonfigurasi lokal, pola perutean, dan strategi fallback secara akurat.
+- Mengajarkan agen pengaturan i18n proyek Anda, agar dapat mengonfigurasi locale, pola routing, dan strategi fallback secara akurat.
 
 **intlayer-cli**
 
-- Memungkinkan agen untuk mengelola siklus hidup terjemahan Anda secara mandiri, termasuk mengaudit terjemahan yang hilang, membangun kamus, dan menyelaraskan konten melalui baris perintah.
+- Memungkinkan agen mengelola terjemahan sendiri dari command line: mengaudit terjemahan yang hilang, membangun kamus, dan menyinkronkan konten.
 
 **intlayer-angular**
 
-- Membekali agen dengan keahlian khusus kerangka kerja untuk menerapkan pola i18n reaktif dan sinyal dengan benar sesuai dengan praktik terbaik Angular.
+- Mengajarkan agen menerapkan pola i18n reaktif dan signals sesuai praktik terbaik Angular.
 
 **intlayer-astro**
 
-- Memberikan pengetahuan kepada agen untuk menangani terjemahan sisi server dan pola perutean lokal yang unik untuk ekosistem Astro.
+- Mencakup terjemahan sisi server dan pola routing lokal yang khas di Astro.
 
 **intlayer-content**
 
-- Mengajarkan agen cara memanfaatkan simpul konten tingkat lanjut-seperti pluralisasi, kondisi, dan markdown-untuk membangun kamus yang kaya, dinamis, dan terlokalisasi.
+- Mengajarkan agen membangun kamus yang kaya, dinamis, dan terlokalisasi dengan node konten seperti pluralisasi, kondisi, dan markdown.
 
 **intlayer-next-js**
 
-- Memberikan kedalaman bagi agen untuk menerapkan i18n di seluruh komponen Server dan Client Next.js, memastikan pengoptimalan SEO dan perutean lokal yang mulus.
+- Mencakup i18n di komponen Server dan Client Next.js, dengan optimasi SEO dan routing lokal.
 
 **intlayer-react**
 
-- Memberikan pengetahuan khusus bagi agen untuk menerapkan komponen dan hook i18n deklaratif secara efisien dalam lingkungan berbasis React apa pun.
+- Mencakup komponen dan hook i18n deklaratif di lingkungan berbasis React apa pun.
 
 **intlayer-preact**
 
-- Mengoptimalkan kemampuan agen untuk menerapkan i18n bagi Preact, memungkinkannya menulis komponen lokal yang ringan menggunakan sinyal dan pola reaktif yang efisien.
+- Mengajarkan agen menulis komponen Preact yang ringan dan terlokalisasi dengan hook `useIntlayer`.
 
 **intlayer-solid**
 
-- Memungkinkan agen untuk memanfaatkan reaktivitas halus SolidJS untuk manajemen konten lokal berkinerja tinggi.
+- Memanfaatkan reaktivitas fine-grained SolidJS untuk konten lokal berperforma tinggi.
 
 **intlayer-svelte**
 
-- Mengajarkan agen untuk menggunakan store Svelte dan sintaksis idiomatik untuk konten lokal yang reaktif dan aman secara tipe di seluruh aplikasi Svelte dan SvelteKit.
+- Mengajarkan agen memakai store Svelte dan sintaks idiomatik untuk konten lokal yang reaktif dan type-safe di aplikasi Svelte dan SvelteKit.
 
 **intlayer-remote-content**
 
-- Memungkinkan agen untuk mengintegrasikan dan mengelola konten jarak jauh, memungkinkannya menangani penyelarasan langsung dan alur kerja terjemahan jarak jauh melalui Intlayer Studio.
+- Memungkinkan agen mengintegrasikan dan mengelola konten jarak jauh, termasuk sinkronisasi langsung dan terjemahan jarak jauh melalui Intlayer Studio.
 
 **intlayer-usage**
 
-- Menstandardisasi pendekatan agen terhadap struktur proyek dan deklarasi konten, memastikannya mengikuti alur kerja yang paling efisien untuk proyek i18n Anda.
+- Mengajarkan agen struktur proyek dan alur deklarasi konten yang paling efisien untuk i18n.
 
 **intlayer-vue**
 
-- Membekali agen dengan pola khusus Vue-termasuk Composable dan dukungan Nuxt-untuk membangun aplikasi web modern dan terlokalisasi.
+- Mencakup pola Vue, termasuk Composables dan dukungan Nuxt, untuk aplikasi web terlokalisasi.
 
 **intlayer-compiler**
 
-- Menyederhanakan alur kerja agen dengan mengaktifkan ekstraksi konten otomatis, memungkinkannya menulis string yang dapat diterjemahkan langsung dalam kode Anda tanpa file kamus manual.
+- Agen menulis string yang dapat diterjemahkan langsung di kode Anda: konten diekstrak otomatis, tanpa file kamus manual.
 
 **intlayer-bundle-optimization**
 
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Mengajarkan agen cara melacak tampilan halaman dan konten yang ditampilkan dengan `@intlayer/analytics`, menjalankan A/B test pada varian konten dengan `useTracker`, serta membaca hasilnya per varian.
+- Mengajarkan agen melacak tampilan halaman dan konten yang ditampilkan dengan `@intlayer/analytics`, melacak goal dengan `useTracker`, serta membaca hasil A/B test per varian.
 
 **intlayer-feature-flags**
 

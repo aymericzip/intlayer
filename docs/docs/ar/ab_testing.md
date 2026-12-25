@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "اختبارات A/B: تجارب على المحتوى باستخدام feature flags"
 description: "شغّل اختبارات A/B على محتواك مع Intlayer: عرّف تجربة في intlayer.config.ts وقدّم متغيّر قاموس لكل فرع في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، دون وميض أو عدم تطابق في hydration."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # اختبارات A/B مع Intlayer
 
-يعرض اختبار A/B نسختين من صفحة على مجموعتين من الزوار ويقارن سلوكهم. في Intlayer، التجربة هي قاعدة من قواعد [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md): يوزّع الـ flag زوارك على فروع، ويمكن لكل فرع أن يقدّم متغيّره الخاص من القاموس. تواصل مكوّناتك قراءة محتواها كالمعتاد.
+في Intlayer، التجربة هي قاعدة من قواعد [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md): يوزّع الـ flag زوارك على فروع، ويمكن لكل فرع أن يقدّم متغيّره الخاص من القاموس. تواصل مكوّناتك قراءة محتواها كالمعتاد.
 
 > اختبارات A/B في مرحلة المعاينة: قد تتغيّر واجهتها البرمجية.
 
@@ -48,7 +48,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="محدّد الأنواع ومترجم">
 
-الفروع هي قيم flag محدّد النوع، لذا يفشل الفرع المكتوب خطأً عند الترجمة البرمجية (compile). يمكن لكل فرع أن يكون متغيّر قاموس مترجمًا إلى كل اللغات مثل بقية محتواك.
+الفروع هي قيم flag محدّد النوع، لذا يفشل الفرع المكتوب خطأً في فحص الأنواع (type check) في الكود، ويبلّغ فحص الإعدادات عن أي قيمة قاعدة غير موجودة في `values`. يمكن لكل فرع أن يكون متغيّر قاموس مترجمًا إلى كل اللغات مثل بقية محتواك.
 
 </Accordion>
 <Accordion header="بلا تكلفة عند عدم الاستخدام">
@@ -242,7 +242,7 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 ## قياس النتائج
 
-مع [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md) لا حاجة إلى أي ربط: تسجّل كل مشاهدة صفحة الفرع الذي قُدِّم للزائر. استدعِ `track()` حيث يحقّق الزائر الهدف:
+مع [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md) تسجّل كل مشاهدة صفحة الفرع الذي قُدِّم للزائر. استدعِ `track()` حيث يحقّق الزائر الهدف:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ getFlagDecision("cta-copy");
 
 ## إنهاء تجربة
 
-1. اضبط `default` في الـ flag على القيمة الفائزة. ويحصل عليها كل زائر خارج الاختبار.
+1. اضبط `default` في الـ flag على القيمة الفائزة (أي قيمة مضبوطة في Studio أو `flags.json` تتجاوزها: حدّثها هناك أيضًا). ويحصل عليها كل زائر خارج الاختبار.
 2. أزل التجربة من `experiments`. يحصل الآن كل الزوار على القيمة الفائزة.
 3. بعد النشر، انقل المحتوى الفائز إلى الإدخال الافتراضي للقاموس، واحذف المتغيّرات الأخرى، ثم أزل الـ flag.
 
@@ -290,7 +290,7 @@ getFlagDecision("cta-copy");
 
 لا يعرف الخادم الزائر بعد. فهو يعرض قيمة البيئة، وينفّذ المتصفح الـ hydration بالمخرجات نفسها، ثم يُطبَّق فرع الزائر مباشرةً بعدها. يعرض تطبيق الصفحة الواحدة الفرع الصحيح منذ العرض الأول.
 
-لعرض فرع الزائر على الخادم، أخبر Intlayer بهوية زائر الطلب. راجع [العرض من جانب الخادم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md#العرض-من-جانب-الخادم).
+لقراءة فرع الزائر على الخادم (`getFlag` وserver components)، أخبر Intlayer بمن أرسل الطلب. تظل client components تعرض قيمة البيئة حتى اكتمال الـ hydration. راجع [العرض من جانب الخادم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md#العرض-من-جانب-الخادم).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ getFlagDecision("cta-copy");
 
 <Question title="هل يرى الزائر نسخة المقارنة قبل فرعه؟">
 
-في تطبيق الصفحة الواحدة لا: الفرع معروف قبل العرض الأول. ومع العرض من جانب الخادم، يعرض الخادم قيمة البيئة إلى أن تحدّد زائر الطلب باستخدام `setFlagContextResolver`.
+في تطبيق الصفحة الواحدة لا: الفرع معروف قبل العرض الأول. ومع العرض من جانب الخادم، تعرض client components قيمة البيئة حتى اكتمال الـ hydration. تحصل القراءات على الخادم على فرع الزائر بمجرد تحديد الزائر باستخدام `setFlagContextResolver`.
 
 </Question>
 <Question title="ماذا يحدث عند مسح ملفات cookies؟">

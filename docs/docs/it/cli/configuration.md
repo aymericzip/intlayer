@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: leggere e inviare la config"
 description: "Usa la CLI di Intlayer per mostrare la configurazione risolta e inviarla a Intlayer Studio, così dashboard e progetto restano sincronizzati."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## Ottenere la Configurazione
 
-Il comando `configuration get` recupera la configurazione corrente di Intlayer, in particolare le impostazioni della locale. Questo è utile per verificare la tua configurazione.
+Il comando `configuration get` mostra la configurazione Intlayer risolta, comprese le impostazioni della locale. Usalo per verificare il tuo setup.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## Inviare la Configurazione
 
-Il comando `configuration push` carica la tua configurazione in Studio e nell'editor di Intlayer. Questo passaggio è necessario per abilitare l'uso di dizionari remoti nell'Intlayer Visual Editor.
+Il comando `configuration push` carica la tua configurazione in Intlayer Studio e nell'editor, insieme ai feature flag e alle tabelle del database, se presenti. È necessario per usare i dizionari remoti nell'Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## Argomenti:
 
-- **`--env`**: Specifica l'ambiente (es. `development`, `production`).
+- **`--env`**: Specifica l'ambiente (es. `development`, `production`). Con `--env staging`, la configurazione viene salvata solo nell'[ambiente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. Per impostazione predefinita viene aggiornato il progetto stesso.
 - **`--env-file`**: Fornisci un file ambiente personalizzato da cui caricare le variabili.
 - **`--base-dir`**: Specifica la directory base per il progetto.
 - **`--verbose`**: Abilita il logging dettagliato per il debug. (impostato di default su true tramite CLI)
 - **`--no-cache`**: Disabilita la cache.
 - **`--ci`**: Esegue il comando in ogni progetto Intlayer del monorepo (o solo in quello corrente se lanciato da una directory di progetto). Le credenziali per progetto possono essere iniettate tramite `INTLAYER_PROJECT_CREDENTIALS`, un oggetto JSON che associa ogni percorso di progetto a `{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: Segnala le modifiche alle tabelle del database senza applicarle. La configurazione e i feature flag non vengono inviati.
+- **`--force`**: Applica modifiche incompatibili alle tabelle. I record che non rispettano il nuovo schema vengono contrassegnati come non validi.
 
-Spingendo la configurazione, il tuo progetto è completamente integrato con Intlayer Studio, permettendo una gestione fluida dei dizionari tra i team.
+Una volta inviata la configurazione, il progetto è collegato a Intlayer Studio e i tuoi team possono gestirne i dizionari.
 
 ## Migrare la Configurazione
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (meno precisa)
-  - regola di fallback: **/* (la regola di fallback si applica per ultima)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

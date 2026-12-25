@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init infra: אירוח עצמי של Intlayer Studio"
 description: "התקן את אפליקציית שולחן העבודה של Intlayer או ארח בעצמך את Intlayer Studio עם Docker, כקונטיינר All-in-One או כסטאק Docker Compose."
@@ -32,15 +32,15 @@ author: aymericzip
 
 ## תיאור
 
-הפקודה `init infra` מגדירה את תשתית Intlayer במחשב שלך. היא מורידה את תוכנית ההתקנה המקוונת עבור הפלטפורמה שלך (`https://intlayer.org/install.sh` ב-macOS / Linux, `https://intlayer.org/install.ps1` ב-Windows) ומריצה אותה כשהטרמינל שלך מחובר אליה, כך שהתפריט ופלט ההתקדמות של תוכנית ההתקנה מוצגים ישירות.
+`init infra` מגדירה את Intlayer במחשב שלך: אפליקציית שולחן העבודה או Studio באירוח עצמי. היא מורידה את תוכנית ההתקנה המקוונת (`https://intlayer.org/install.sh` ב-macOS / Linux, `https://intlayer.org/install.ps1` ב-Windows) ומריצה אותה בטרמינל שלך, כך שהשאלות וההתקדמות שלה מוצגות ללא שינוי.
 
-תוכנית ההתקנה שואלת כיצד תרצה להריץ את Intlayer:
+הפקודה שואלת כיצד תרצה להריץ את Intlayer, או מאפשרת לדלג על השלב:
 
-- **Desktop app (אפליקציית שולחן עבודה)**: מורידה את לוח הבקרה המקורי עבור מערכת ההפעלה והמעבד שלך ופותחת או מתקינה אותו. גרסת שולחן העבודה מתקשרת עם שרתי Intlayer Cloud.
-- **All-in-one Docker**: לוח בקרה + API + MongoDB + Redis + MinIO בתוך קונטיינר יחיד המגובה ב-volume אחד. כותבת את `./intlayer.env` עם הסודות שנוצרו ומושכת את התמונה `intlayer/cms-all`.
-- **Docker Compose**: קונטיינר אחד לכל שירות, עבור אירוח עצמי הניתן להרחבה (scalable). כותבת `docker-compose.yml` ו-`.env` לתוך `./intlayer/` ומושכת את התמונות.
+- **Desktop app (אפליקציית שולחן עבודה)**: מורידה את לוח הבקרה המקורי עבור מערכת ההפעלה והמעבד שלך, ואז פותחת או מתקינה אותו. הוא מתקשר עם שרתי Intlayer Cloud.
+- **All-in-one Docker**: לוח בקרה + API + MongoDB + Redis + MinIO בקונטיינר אחד עם volume אחד. כותבת את הסודות שנוצרו אל `./intlayer.env` ומושכת את `intlayer/cms-all`.
+- **Docker Compose**: קונטיינר אחד לכל שירות, לאירוח עצמי הניתן להרחבה (scalable). כותבת `docker-compose.yml` ו-`.env` לתוך `./intlayer/` ומושכת את התמונות.
 
-תוכנית ההתקנה המקוונת היא מקור האמת היחיד לתהליך ההגדרה: ה-CLI מריץ אותה במקום לממש מחדש את אותם שלבים, כך ש-`npx intlayer init infra` ו-`curl -fsSL https://intlayer.org/install.sh | sh` מבצעים בדיוק את אותה הפעולה.
+ה-CLI מריץ את תוכנית ההתקנה המקוונת במקום לממש מחדש את שלביה, כך ש-`npx intlayer init infra` ו-`curl -fsSL https://intlayer.org/install.sh | sh` מבצעים את אותה ההתקנה.
 
 ## שימוש
 
@@ -64,7 +64,7 @@ bun x intlayer init infra [options]
 
 ## אפשרויות
 
-- `-m, --mode <mode>` - אופציונלי. דילוג על תפריט ההתקנה והרצת מצב מסוים ישירות. ערכים קבילים: `desktop`, `docker` (all-in-one) או `compose`. כל ערך אחר ייצא עם הודעת שגיאה המפרטת את המצבים הנתמכים.
+- `-m, --mode <mode>` - אופציונלי, אך חובה ללא טרמינל. מדלג על התפריט: `desktop`, `docker` (all-in-one) או `compose`. כל ערך אחר ייצא עם שגיאה המפרטת את המצבים האלה.
 
 ## דוגמאות
 
@@ -133,34 +133,33 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-כאשר מציינים דומיין (למשל `example.org`), תוכנית ההתקנה מציעה את `https://studio.example.org`, `https://back.example.org` ו-`https://s3.example.org/intlayer` עבור לוח הבקרה, ה-API ואחסון האובייקטים, כותבת אותם לקובץ הסביבה ומשנה את פקודת ההפעלה לבנייה מתוך המאגר, שכן תמונת לוח הבקרה המפורסמת פועלת רק על `localhost`. ראה [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#custom-domain).
+כאשר מציינים דומיין (למשל `example.org`), תוכנית ההתקנה מציעה את `https://studio.example.org` ללוח הבקרה ואת `https://back.example.org` ל-API, וכותבת אותם לקובץ הסביבה. תמונת לוח הבקרה המפורסמת פועלת רק על `localhost`, ולכן לאחר מכן עליך לבנות מתוך המאגר.
 
 - [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#custom-domain)
 
 ## הגדרות תוכנית ההתקנה
 
-תוכנית ההתקנה קוראת מספר משתני סביבה, שה-CLI מעביר ללא שינוי. הגדר אותם במעטפת שלך לפני הרצת הפקודה:
+ה-CLI מעביר את משתני הסביבה האלה לתוכנית ההתקנה. הגדר אותם לפני הרצת הפקודה:
 
 ```bash
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| משתנה                     | ברירת מחדל                | תקף עבור | תיאור                                            |
-| ------------------------- | ------------------------- | -------- | ------------------------------------------------ |
-| `INTLAYER_MODE`           | _(נשאל)_                  | הכל      | `desktop`, `docker` או `compose`, זהה ל-`--mode` |
-| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop  | המיקום שבו נשמרת תוכנית ההתקנה של האפליקציה      |
-| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker   | תמונת All-in-one למשיכה                          |
-| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker   | המיקום שבו ייכתב קובץ הסביבה                     |
-| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker   | שם הקונטיינר                                     |
-| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker   | Named volume המעוגן ב-`/data`                    |
-| `INTLAYER_APP_PORT`       | `3000`                    | docker   | פורט במחשב המארח עבור לוח הבקרה                  |
-| `INTLAYER_API_PORT`       | `3100`                    | docker   | פורט במחשב המארח עבור ה-API                      |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker   | פורט במחשב המארח עבור ה-S3 API של MinIO          |
-| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker   | פורט במחשב המארח עבור לוח הניהול של MinIO        |
-| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose  | המיקום שבו ייכתבו `docker-compose.yml` ו-`.env`  |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | שניהם    | Git ref שממנו נמשכים קובץ ה-compose ותבנית ה-env |
+| משתנה                     | ברירת מחדל                | תקף עבור | תיאור                                                           |
+| ------------------------- | ------------------------- | -------- | --------------------------------------------------------------- |
+| `INTLAYER_MODE`           | _(נשאל)_                  | הכל      | `desktop`, `docker` או `compose`, בהרצה ישירה (ב-CLI: `--mode`) |
+| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop  | המיקום שבו נשמרת תוכנית ההתקנה של האפליקציה                     |
+| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker   | תמונת All-in-one למשיכה                                         |
+| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker   | המיקום שבו ייכתב קובץ הסביבה                                    |
+| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker   | שם הקונטיינר                                                    |
+| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker   | Named volume המעוגן ב-`/data`                                   |
+| `INTLAYER_APP_PORT`       | `3000`                    | docker   | פורט במחשב המארח עבור לוח הבקרה                                 |
+| `INTLAYER_API_PORT`       | `3100`                    | docker   | פורט במחשב המארח עבור ה-API                                     |
+| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker   | פורט במחשב המארח עבור לוח הניהול של MinIO                       |
+| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose  | המיקום שבו ייכתבו `docker-compose.yml` ו-`.env`                 |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | שניהם    | Git ref שממנו נמשכים קובץ ה-compose ותבנית ה-env                |
 
-> משתני הפורטים משנים רק את צד ה-**host** של המיפוי. לתמונות המפורסמות יש את `http://localhost:3000`, `http://localhost:3100` ו-`http://localhost:9000` מהודרים לתוך הבאנדל של לוח הבקרה, לכן שמור על ברירות המחדל אלא אם אתה בונה תמונות משלך: ראה [מדריך אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#limitations).
+> משתני הפורטים משנים רק את צד ה-**host** של המיפוי. בתמונות המפורסמות `http://localhost:3000` ו-`http://localhost:3100` מהודרים לתוך הבאנדל של לוח הבקרה, לכן שמור על ברירות המחדל אלא אם אתה בונה תמונות משלך.
 
 - [מדריך אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#limitations)
 
@@ -171,10 +170,10 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 ## הערות
 
-- הרצה חוזרת של הפקודה בטוחה לחלוטין: קובץ סביבה קיים לעולם אינו נדרס, כך שהיא משמשת גם כנתיב שדרוג (תוכנית ההתקנה מושכת את התמונות העדכניות ביותר ושומרת על הסודות שלך).
-- תוכנית ההתקנה מורדת לספרייה זמנית ונמחקת ברגע שהיא מסתיימת, ללא קשר לתוצאה.
-- קוד היציאה של הפקודה הוא זה של תוכנית ההתקנה. אם ההורדה עצמה נכשלת, ה-CLI מדפיס את פקודת `curl … | sh` (או `irm … | iex`) המקבילה כדי שתוכל להריץ את תוכנית ההתקנה ישירות.
-- מצבי Docker דורשים שירות דואר (mailer) כדי לשלוח הודעות אימייל להתחברות. תוכנית ההתקנה שואלת על כך; אם תדלג על השאלה (או תריץ ללא טרמינל אינטראקטיבי, שבו מדלגים על השאלות לחלוטין), הגדר את Resend או SMTP בקובץ הסביבה שנוצר: ראה [שירות דואר גלובלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#global-mailer).
+- הרצה חוזרת בטוחה ומשמשת גם כשדרוג: תוכנית ההתקנה לעולם אינה דורסת קובץ סביבה קיים, מושכת את התמונות העדכניות ושומרת על הסודות שלך.
+- תוכנית ההתקנה מורדת לספרייה זמנית ונמחקת כשהיא מסתיימת, ללא קשר לתוצאה.
+- הפקודה מסתיימת עם קוד היציאה של תוכנית ההתקנה. אם ההורדה נכשלת, ה-CLI מדפיס את הפקודה `curl … | sh` (או `irm … | iex`) להרצה ישירה של תוכנית ההתקנה.
+- מצבי Docker דורשים שירות דואר (mailer) לשליחת הודעות התחברות. תוכנית ההתקנה שואלת עליו. אם תדלג על השאלה, או תריץ ללא טרמינל (ואז כל השאלות מדולגות), הגדר Resend או SMTP בקובץ הסביבה שנוצר: ראה [שירות דואר גלובלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#global-mailer).
 
 ## נושאים קשורים
 

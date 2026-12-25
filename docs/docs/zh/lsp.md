@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "适用于 IDE 的 Intlayer 语言服务器（LSP）"
 description: 了解 Intlayer 语言服务器如何为你的 IDE 和 AI 智能体带来转到定义、查找引用、悬停预览、键名自动补全与诊断能力。
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Intlayer LSP 服务器
 
-**Intlayer 语言服务器**是 [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) 的一个实现，它让你的 IDE，以及你的 AI 智能体，理解 Intlayer。它把 `useIntlayer("home")` 这样的调用与声明它的 `.content.ts` 文件双向关联起来。
+**Intlayer 语言服务器**把 `useIntlayer("home")` 这样的调用与声明它的 `.content.ts` 文件双向关联起来。它实现了 [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/)，因此你的 IDE 和 AI 智能体都可以使用它。
 
 ## 功能
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **值预览**       | 自动                | 在行末显示每个字段在默认语言环境中的值                            |
 | **未使用的内容** | 自动                | 淡化显示没有任何组件读取的字典和字段                              |
 
-还有几项值得了解的行为：
-
-- **合并字典**：分散在多个内容文件中的键会按文件各返回一个结果，因此你可以跳转到每一处声明。
+- **合并字典**：分散在多个内容文件中的键会按文件各返回一个结果。
 - **支持 monorepo**：服务器会解析距离每个文件_最近的_ `intlayer.config.*`，因此同一工作区中的多个项目各自拥有独立的字典。
 - **双向导航**：在内容文件中，跳转到定义会列出使用该键或字段的组件。
 - **Vue、Svelte 和 Astro**：单文件组件通过其 script 块进行分析。
@@ -67,9 +65,9 @@ author: aymericzip
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-它适用于所有 `*-intlayer` 包（`next-intlayer`、`react-intlayer`、`vue-intlayer`、`svelte-intlayer`、`solid-intlayer`、`preact-intlayer`、`angular-intlayer`、`lit-intlayer`、`express-intlayer`、`hono-intlayer`、`fastify-intlayer`、`intlayer`），也适用于让你保留现有 i18n 语法的 compat 适配包。
+支持的包：所有 `*-intlayer` 包（`next-intlayer`、`react-intlayer`、`vue-intlayer`、`svelte-intlayer`、`solid-intlayer`、`preact-intlayer`、`angular-intlayer`、`lit-intlayer`、`express-intlayer`、`hono-intlayer`、`fastify-intlayer`、`intlayer`），以及让你保留现有 i18n 语法的 compat 适配包。
 
-> 字典读取自构建产物，因此请运行 `npx intlayer build`，或保持开发服务器运行，好让服务器有内容可解析。
+> 服务器从构建产物中读取字典：请运行 `npx intlayer build`，或保持开发服务器运行。
 
 ## 安装
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-如果你的编辑器需要在 `PATH` 中找到 `intlayer-lsp`，请改为全局安装（`npm install -g @intlayer/lsp`），Claude Code 插件以及下文中直接调用该可执行文件的配置都属于这种情况。
+如果你的编辑器需要在 `PATH` 中找到 `intlayer-lsp`（Claude Code 插件以及下文中直接调用该可执行文件的配置就是如此），请全局安装（`npm install -g @intlayer/lsp`）。
 
 ## 配置
 
@@ -100,19 +98,19 @@ bun add --dev @intlayer/lsp
 
 安装 [Intlayer VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)。语言服务器自 v8.12.0 起已内置并会自动启动，**无需任何配置**。
 
-其他功能请参阅 [VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
+该扩展的其他功能：
 
 - [VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) 和 [Windsurf](https://windsurf.com/) 是 VS Code 的分支，使用相同的扩展生态。安装一次 [Intlayer VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)，服务器便会自动启用，**无需任何配置**。
+[Cursor](https://www.cursor.com/) 和 [Windsurf](https://windsurf.com/) 是 VS Code 的分支：安装一次 [Intlayer VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)，服务器便会自动启用，**无需任何配置**。
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer 提供了一个托管在 Intlayer 仓库中的 **Claude Code 插件**。它让 Claude Code 能真正解析字典键的符号，而不必退回到 `grep`。
+托管在 Intlayer 仓库中的 **Claude Code 插件**会把字典键作为符号来解析，而不必退回到 `grep`。
 
 先把可执行文件放入 `PATH`，然后注册 marketplace 并安装插件：
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` 同时会启用该插件。**请重启 Claude Code**，语言服务器在启动时加载，因此在重启前插件不会生效。
+`install` 同时会启用该插件。**请重启 Claude Code**：语言服务器在启动时加载，因此在重启前插件不会生效。
 
 之后 Claude Code 会在 `.ts`、`.tsx`、`.js`、`.jsx`、`.vue`、`.astro` 和 `.svelte` 文件上启动该服务器，并在浏览代码时使用 `goToDefinition`、`findReferences` 和 `hover`。
 
@@ -281,7 +279,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 
 ## 工作原理
 
-对每个文件，服务器会定位最近的 `intlayer.config.*`，加载该项目的配置以找到已编译的字典。配置、字典和源文件列表会以较短的 TTL 缓存，并在被监听的内容文件发生变化时失效。
+服务器加载距离每个文件最近的 `intlayer.config.*`，以找到已编译的字典。配置、字典和源文件列表会以较短的 TTL 缓存，并在被监听的文件（内容、配置或已构建字典）发生变化时失效。
 
 收到请求时，服务器会（通过 [oxc](https://oxc.rs/)）解析文档并检查光标位置：
 
@@ -298,7 +296,7 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | 找不到某个键的定义                      | 字典尚未构建         | 运行 `npx intlayer build`，或启动开发服务器            |
 | 所有键都被报告为未声明                  | 配置未解析           | 确认项目根目录存在 `intlayer.config.ts`（或 `.js`）    |
 | 在 monorepo 中使用了错误的项目          | 缺少各自的包级配置   | 为每个声明自有内容的包添加 `intlayer.config.*`         |
-| 服务器启动时崩溃                        | Node.js 版本过低     | 需要 Node.js ≥ 14.18                                   |
+| 服务器启动时崩溃                        | Node.js 版本过低     | 需要 Node.js ^20.19 或 ≥ 22.12                         |
 | Zed 中没有值预览                        | Inlay hints 默认关闭 | 将 `inlay_hints.enabled` 设为 `true`                   |
 
 在 VS Code 中，服务器会将日志输出到 **查看 → 输出 → “Intlayer LSP”**，便于确认解析到的是哪份配置以及找到了多少字典。

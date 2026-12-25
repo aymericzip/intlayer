@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 8
 title: "格式化工具：按语言格式化数字、日期和货币"
 description: "使用 Intlayer 带缓存的 Intl 辅助函数，按语言环境格式化数字、百分比、货币、日期、相对时间和单位。"
@@ -20,9 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "从 `intlayer/format` 导入格式化函数，`intlayer` 中的对应导出已弃用"
   - version: 9.6.0
     date: 2026-10-02
     changes: "未传入语言环境时，格式化器使用请求的语言环境，然后是存储的语言环境"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "更新到 Next.js >= 9.4.0 架构"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "新增 useIntl"
+  - version: 6.2.0
+    date: 2025-10-14
+    changes: "从格式化函数中移除 getIntlayerAsync"
   - version: 5.8.0
     date: 2025-08-20
     changes: "添加了 vue 格式化器。添加了格式化器文档。添加列表格式化器文档。添加额外的 Intl 工具（DisplayNames、Collator、PluralRules）。添加语言环境工具（getLocaleName、getLocaleLang、getLocaleFromPath 等）。添加内容处理工具（getContent、getTranslation、getIntlayer 等）"
@@ -34,16 +46,42 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="关于 i18n 的一切：Web 国际化完整指南" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
+## 目录
+
+<TOC/>
+
 ## 概述
 
-Intlayer 提供了一组基于原生 `Intl` API 构建的轻量级辅助工具，以及一个缓存的 `Intl` 包装器，避免重复构建重量级的格式化器。这些工具完全支持本地化，可以直接从 `intlayer/format` 中使用。
+Intlayer 基于原生 `Intl` API，按当前语言环境格式化数字、货币、日期和列表。你无需传入语言环境。
+
+**在框架中**，导入与应用语言环境绑定的 hooks 或 composables：
+
+| Framework                | Import                            |
+| ------------------------ | --------------------------------- |
+| **React** (客户端)       | `react-intlayer/format`           |
+| **React** (服务端)       | `react-intlayer/server/format`    |
+| **Next.js** (客户端)     | `next-intlayer/format`            |
+| **Next.js** (服务端)     | `next-intlayer/server/format`     |
+| **React Native**         | `react-native-intlayer/format`    |
+| **Vue**                  | `vue-intlayer/format`             |
+| **Preact**               | `preact-intlayer/format`          |
+| **Solid**                | `solid-intlayer/format`           |
+| **Svelte**               | `svelte-intlayer/format`          |
+| **Angular**              | `angular-intlayer/format`         |
+| **Lit**                  | `lit-intlayer/format`             |
+| **Astro**                | `astro-intlayer/format`           |
+| **Remix**                | `remix-intlayer/format`           |
+| **Vanilla JS** (客户端)  | `vanilla-intlayer/format`         |
+| **Vanilla JS / Node.js** | `intlayer/format` (无需 provider) |
+
+hook 的返回值取决于框架：函数（React、Next.js、Preact、Solid、Astro、Remix、Vanilla JS）、computed ref（Vue）、store（Svelte）、signal（Angular），或带 `.value` 的 controller（Lit，需传入 host：`useNumber(this)`）。`useIntl` 在 Solid 中返回 accessor，在 Astro、Remix 和 Vanilla JS 中返回 `{ intl, subscribe }`。
 
 ## 使用哪个语言环境？
 
-当你传入 `locale` 选项时，它始终优先。否则，格式化器、它们的Hook（`useNumber`、`useDate`、`useList`…）以及 `useIntl` 按以下顺序确定语言环境：
+`locale` 选项始终优先。否则，格式化函数、对应的 hooks（`useNumber`、`useDate`、`useList`…）和 `useIntl` 按以下顺序确定语言环境：
 
-1. **provider 的语言环境**（`IntlayerProvider`），适用于Hook和组合式函数。
-2. **当前请求的语言环境**，在服务器上由 Intlayer 集成处理请求时（`express-intlayer`、`fastify-intlayer`、`hono-intlayer`、`remix-intlayer`、`astro-intlayer`…）。
+1. **provider 的语言环境**（`IntlayerProvider`），用于 hooks 和 composables。
+2. **当前请求的语言环境**，在服务端由 Intlayer 集成处理请求时（`express-intlayer`、`fastify-intlayer`、`hono-intlayer`、`remix-intlayer`、`astro-intlayer`…）。
 3. **浏览器中存储的语言环境**（cookie、`localStorage`、`sessionStorage`），即语言切换器保存的值。
 4. 配置中的 **`defaultLocale`**。
 
@@ -55,362 +93,60 @@ number(1234.5); // "1 234,5"
 list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-在 provider 或服务器集成之外，服务器使用 `defaultLocale` 格式化，而浏览器使用存储的语言环境，这可能导致水合不匹配。对于服务器渲染的页面，请使用 provider 或显式传入 `locale`。
+在 provider 或服务端集成之外，服务端使用 `defaultLocale` 格式化，而浏览器使用存储的语言环境，可能导致 hydration 不匹配。对于服务端渲染的页面，请使用 provider 或显式传入 `locale`。
 
-- [可以在没有全局 provider 的情况下使用 Intlayer 吗？](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/zh/use_without_provider.md)
+- [可以不使用全局 provider 就使用 Intlayer 吗？](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/zh/use_without_provider.md)
 
-## 缓存的 Intl
+## React 格式化函数
 
-由于格式化器的构建相对昂贵，这种缓存机制在不改变行为的情况下提升了性能。该包装器暴露了与原生 `Intl` 相同的 API，因此用法完全一致。
+### 快速开始
 
-> 如果环境中不支持 `Intl.DisplayNames`，则只会打印一次仅限开发者的警告（建议使用 polyfill）。
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js 客户端: "next-intlayer/format"
+// Next.js 服务端: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
 
-示例：
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
 
-## 区域设置工具
-
-### `getLocaleLang(locale?)`
-
-```ts
-import { getLocaleLang } from "intlayer";
-
-getLocaleLang("en-US"); // "en"
-getLocaleLang("fr-CA"); // "fr"
-getLocaleLang("de"); // "de"
+  return (
+    <div>
+      <p>价格: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>折扣: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### `getLocaleFromPath(inputUrl)`
-
-从 URL 或路径名中提取语言环境段：
-
-- **inputUrl**：要处理的完整 URL 字符串或路径名
-- **returns**：检测到的语言环境，如果未找到语言环境则返回默认语言环境
-
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
-
-```ts
-import { getLocalizedUrl } from "intlayer";
-
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-getLocalizedUrl("https://example.com/about", "fr", ["en", "fr"], "en", true); // "https://example.com/fr/about"
-```
-
-### `getHTMLTextDir(locale?)`
-
-返回指定语言环境的文本方向：
-
-```ts
-import { getHTMLTextDir } from "intlayer";
-
-getHTMLTextDir("en-US"); // "ltr"
-getHTMLTextDir("ar"); // "rtl"
-getHTMLTextDir("he"); // "rtl"
-```
-
-## 内容处理工具
-
-### `getContent(node, nodeProps, locale?)`
-
-```ts
-import { getContent } from "intlayer";
-
-const content = getContent(
-  contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
-);
-```
-
-### `getTranslation(languageContent, locale?, fallback?)`
-
-从语言内容对象中提取特定语言环境的内容：
-
-- **languageContent**：映射语言环境到内容的对象
-- **locale**：目标语言环境（默认为配置的默认语言环境）
-- **fallback**：是否回退到默认语言环境（默认为 true）
-
-### `getIntlayer(dictionaryKey, locale?, plugins?)`
-
-```ts
-import { getIntlayer } from "intlayer";
-
-const content = getIntlayer("common", "fr");
-const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-## 格式化工具
-
-以下所有辅助函数均从 `intlayer/format` 导出。
-
-### `percentage(value, options?)`
-
-```ts
-import { percentage } from "intlayer/format";
-
-percentage(0.25); // "25%"
-percentage(25); // "25%"
-percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
-```
-
-### 格式化器函数
-
-#### `number(value, options?)`
-
-使用locale感知的分组和小数格式化数值。
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-
-```ts
-number(123456.789); // "123,456.789" (in en-US)
-number("1000000", { locale: "fr" }); // "1 000 000"
-number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
-```
-
-#### `percentage(value, options?)`
-
-将数字格式化为百分比字符串。大于 1 的值会被规范化（例如，`25` → `25%`，`0.25` → `25%`）。
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-
-```ts
-percentage(0.25); // "25%"
-percentage(25); // "25%"
-percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
-```
-
-#### `currency(value, options?)`
-
-将值格式化为本地化货币。默认为 `USD`。
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - 常见: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
-
-```ts
-currency(1234.5, { currency: "EUR" }); // "€1,234.50"
-currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
-```
-
-#### `date(date, optionsOrPreset?)`
-
-格式化日期/时间值。
-
-- **date**: `Date | string | number`
-- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` 或预设: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
-
-```ts
-date(new Date(), "short"); // 例如 "08/02/25, 14:30"
-date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
-```
-
-#### `relativeTime(from, to?, options?)`
-
-格式化两个时刻之间的相对时间。
-
-- **from**: `Date | string | number`
-- **to**: `Date | string | number` (默认值为 `new Date()`)
-- **options**: `{ locale?, unit?, numeric?, style? }`
-
-```ts
-const now = new Date();
-const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
-
-const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
-```
-
-#### `units(value, options?)`
-
-使用单位格式化数值。
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - 常见: `unit` (例如, `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
-
-```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
-```
-
-#### `compact(value, options?)`
-
-使用紧凑记号法格式化数字。
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-
-```ts
-compact(1200); // "1.2K"
-compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
-```
-
-#### `list(values, options?)`
-
-将数组格式化为本地化列表字符串。
-
-- **values**: `(string | number)[]`
-- **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - 常见: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
-
-```ts
-list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-```
-
-## 缓存的 Intl
-
-从 `intlayer/format` 导出的 `Intl` 是围绕全局 `Intl` 的缓存包装器。它会缓存格式化程序实例（`NumberFormat`、`DateTimeFormat` 等），以避免重复构造它们，从而提高性能。
-
-```ts
-import { Intl } from "intlayer/format";
-
-// 数字格式化
-const numberFormat = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "GBP",
-});
-numberFormat.format(1234.5); // "£1,234.50"
-
-// 语言、地区等的显示名称
-const displayNames = new Intl.DisplayNames("fr", { type: "language" });
-displayNames.of("en"); // "anglais"
-
-// 用于排序的排序规则
-const collator = new Intl.Collator("fr", { sensitivity: "base" });
-collator.compare("é", "e"); // 0 (相等)
-
-// 复数规则
-const pluralRules = new Intl.PluralRules("fr");
-pluralRules.select(1); // "one"
-pluralRules.select(2); // "other"
-```
-
-### 额外的 Intl 功能
-
-#### `Intl.DisplayNames`
-
-用于获取本地化的语言、地区、货币和脚本名称：
-
-```ts
-import { Intl } from "intlayer/format";
-
-const languageNames = new Intl.DisplayNames("en", { type: "language" });
-languageNames.of("fr"); // "French"
-
-const regionNames = new Intl.DisplayNames("fr", { type: "region" });
-regionNames.of("US"); // "États-Unis"
-```
-
-#### `Intl.Collator`
-
-用于区域感知的字符串比较和排序：
-
-```ts
-import { Intl } from "intlayer/format";
-
-const collator = new Intl.Collator("de", {
-  sensitivity: "base",
-  numeric: true,
-});
-
-const words = ["äpfel", "zebra", "100", "20"];
-words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
-```
-
-#### `Intl.PluralRules`
-
-用于在不同的 locales 中确定复数形式：
-
-```ts
-import { Intl } from "intlayer/format";
-
-const pluralRules = new Intl.PluralRules("ar");
-pluralRules.select(0); // "zero"
-pluralRules.select(1); // "one"
-pluralRules.select(2); // "two"
-pluralRules.select(3); // "few"
-pluralRules.select(11); // "many"
-```
-
-## 语言环境工具函数
-
-### `date(date, optionsOrPreset?)`
-
-使用 `Intl.DateTimeFormat` 格式化日期/时间值。
-
-```ts
-import { date } from "intlayer/format";
-
-date(new Date(), "short"); // 例如，"08/02/25, 14:30"
-date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
-```
-
-### `units(value, options?)`
-
-使用 `Intl.NumberFormat` 的 `style: 'unit'` 将数值格式化为本地化的单位字符串。
-
-```ts
-import { units } from "intlayer/format";
-
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"（依赖于区域设置）
-```
-
-### `compact(value, options?)`
-
-示例：
-
-```ts
-import { compact } from "intlayer/format";
-
-compact(1200); // "1.2K"
-compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
-```
-
-### `list(values, options?)`
-
-使用 `Intl.ListFormat` 将值数组格式化为本地化的列表字符串。
-
-```ts
-import { list } from "intlayer/format";
-
-list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
-```
-
-### `getPathWithoutLocale(inputUrl, locales?)`
-
-从 URL 中移除语言区域段：
-
-```ts
-import { getPathWithoutLocale } from "intlayer";
-
-getPathWithoutLocale("/en/dashboard"); // "/dashboard"
-getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
-```
-
-### `getHTMLTextDir(locale?)`
-
-返回一个 locale 的文本方向：
-
-```ts
-import { getHTMLTextDir } from "intlayer";
-
-getHTMLTextDir("en-US"); // "ltr"
-getHTMLTextDir("ar"); // "rtl"
-getHTMLTextDir("he"); // "rtl"
-```
-
-## 内容处理工具
-
-### React
-
-客户端组件：
+### 可用的 hooks
+
+所有 hooks 都使用 `IntlayerProvider`（或 `IntlayerClientProvider` / `IntlayerServerProvider`）的语言环境。
+
+| Hook                | 说明                           | 输出示例                      |
+| ------------------- | ------------------------------ | ----------------------------- |
+| `useNumber()`       | 格式化带分组的数字             | `"123,456.789"`               |
+| `useCurrency()`     | 格式化货币金额                 | `"€1,234.50"`                 |
+| `usePercentage()`   | 格式化百分比                   | `"25%"`                       |
+| `useDate()`         | 格式化日期和时间               | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | 格式化相对时间                 | `"in 3 days"`                 |
+| `useUnit()`         | 格式化带单位的值               | `"5 km"`                      |
+| `useCompact()`      | 以紧凑记法格式化数字           | `"1.2K"`                      |
+| `useList()`         | 将数组格式化为列表             | `"apple, banana, and orange"` |
+| `useIntl()`         | 获取绑定语言环境的 `Intl` 对象 | 访问完整的 `Intl` API         |
+
+### 完整示例
 
 ```tsx
 import {
@@ -423,17 +159,6 @@ import {
   useRelativeTime,
   useUnit,
 } from "react-intlayer/format";
-// 或在 Next.js 应用中
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "next-intlayer/client/format";
 
 const MyComponent = () => {
   const number = useNumber();
@@ -453,32 +178,96 @@ const MyComponent = () => {
       <p>{percentage(0.25)}</p>
       <p>{compact(1200)}</p>
       <p>{list(["apple", "banana", "orange"])}</p>
-      <p>{relativeTime(new Date(), new Date() + 1000)}</p>
-      <p>{unit(123456.789, { unit: "kilometer" })}</p>
+      <p>{relativeTime(new Date(), new Date(Date.now() + 86400000))}</p>
+      <p>{unit(5, { unit: "kilometer" })}</p>
     </div>
   );
 };
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `useIntl` hook
 
-为特定语言环境提取内容：
+`useIntl` 返回绑定语言环境的 `Intl` 对象，用于 `DisplayNames`、`Collator`、`PluralRules` 等 API。在 React server components 中，从 `react-intlayer/server` 或 `next-intlayer/server/format` 导入。
 
-```ts
-import { getTranslation } from "intlayer";
+```tsx
+import { useIntl } from "react-intlayer/format";
 
-const content = getTranslation(
-  { zh: "你好", en: "Hello", fr: "Bonjour", de: "Hallo" },
-  "fr",
-  true
-); // "Bonjour"
+const MyComponent = () => {
+  const intl = useIntl(); // 使用上下文中的语言环境
+
+  // 标准 Intl API，语言环境为 undefined 时自动注入
+  const formatted = new intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  }).format(123.45);
+
+  // 需要时仍可覆盖语言环境
+  const date = new intl.DateTimeFormat("fr-FR").format(new Date());
+
+  // 使用其他 Intl 功能
+  const displayNames = new intl.DisplayNames(undefined, { type: "language" });
+  const languageName = displayNames.of("fr"); // "French"（或其本地化名称）
+
+  return (
+    <div>
+      <p>{formatted}</p>
+      <p>{date}</p>
+      <p>{languageName}</p>
+    </div>
+  );
+};
 ```
 
-### Vue
+## Vue 格式化函数
 
-客户端组件：
+### 快速开始
 
-```ts
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
+
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
+
+<template>
+  <div>
+    <p>价格: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>折扣: {{ percentage(0.25) }}</p>
+  </div>
+</template>
+```
+
+### 可用的 composables
+
+所有 composables 都返回 computed ref，并跟随注入的 `IntlayerProvider` 的语言环境。在 `<script>` 中读取 `.value`；模板中会自动解包。
+
+| Composable          | 说明                           | 输出示例                      |
+| ------------------- | ------------------------------ | ----------------------------- |
+| `useNumber()`       | 格式化带分组的数字             | `"123,456.789"`               |
+| `useCurrency()`     | 格式化货币金额                 | `"€1,234.50"`                 |
+| `usePercentage()`   | 格式化百分比                   | `"25%"`                       |
+| `useDate()`         | 格式化日期和时间               | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | 格式化相对时间                 | `"in 3 days"`                 |
+| `useUnit()`         | 格式化带单位的值               | `"5 km"`                      |
+| `useCompact()`      | 以紧凑记法格式化数字           | `"1.2K"`                      |
+| `useList()`         | 将数组格式化为列表             | `"apple, banana, and orange"` |
+| `useIntl()`         | 获取绑定语言环境的 `Intl` 对象 | 访问完整的 `Intl` API         |
+
+### 完整示例
+
+```vue
+<script setup>
 import {
   useNumber,
   useCurrency,
@@ -489,10 +278,397 @@ import {
   useRelativeTime,
   useUnit,
 } from "vue-intlayer/format";
+
+const number = useNumber();
+const currency = useCurrency();
+const date = useDate();
+const percentage = usePercentage();
+const compact = useCompact();
+const list = useList();
+const relativeTime = useRelativeTime();
+const unit = useUnit();
+</script>
+
+<template>
+  <div>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
+  </div>
+</template>
+```
+
+### `useIntl` composable
+
+当你需要完整的 `Intl` API 时，`useIntl` 返回绑定语言环境的 `Intl` 对象的 computed ref。
+
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
+
+const intl = useIntl(); // 使用上下文中的语言环境
+
+// 标准 Intl API，语言环境为 undefined 时自动注入
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// 需要时仍可覆盖语言环境
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// 使用其他 Intl 功能
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
+});
+const languageName = displayNames.of("fr");
+</script>
+
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
+```
+
+## Vanilla JS / Node.js 格式化函数
+
+不使用框架时，从 `intlayer/format` 导入格式化函数。`locale` 选项是可选的，参见[使用哪个语言环境](#使用哪个语言环境？)。
+
+### 导入
+
+```ts
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
+```
+
+### 格式化函数
+
+#### `number(value, options?)`
+
+按语言环境的分组和小数格式化数字。
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+
+```ts
+number(123456.789); // "123,456.789" (en-US)
+number("1000000", { locale: "fr" }); // "1 000 000"
+number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
+```
+
+#### `percentage(value, options?)`
+
+将数字格式化为百分比。大于 1 的值视为已经是百分比（`25` 和 `0.25` 都得到 `25%`）。
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+
+```ts
+percentage(0.25); // "25%"
+percentage(25); // "25%"
+percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
+```
+
+#### `currency(value, options?)`
+
+将值格式化为货币。默认 `USD`，保留两位小数。
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+  - 常用选项: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+
+```ts
+currency(1234.5, { currency: "EUR" }); // "€1,234.50"
+currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
+```
+
+#### `date(date, optionsOrPreset?)`
+
+格式化日期或时间。
+
+- **date**: `Date | string | number`
+- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` 或预设: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
+
+```ts
+date(new Date(), "short"); // 例如 "08/02/25, 02:30 PM"
+date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
+```
+
+#### `relativeTime(from, to?, options?)`
+
+格式化两个时间点之间的间隔。第一个参数传当前时间，第二个传目标时间。
+
+- **from**: `Date | string | number`
+- **to**: `Date | string | number` (默认为 `new Date()`)
+- **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` 默认为 `"second"`。
+
+```ts
+const now = new Date();
+const in3Days = new Date(now.getTime() + 3 * 864e5);
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
+
+const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
+```
+
+#### `units(value, options?)`
+
+格式化带单位的数字。
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+  - 仅应用 `unit`（默认 `"day"`，例如 `"kilometer"`、`"byte"`）、`unitDisplay`（`"short" | "narrow" | "long"`，默认 `"short"`）和 `useGrouping`（默认 `false`）。
+
+```ts
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
+```
+
+#### `compact(value, options?)`
+
+以紧凑记法格式化数字。
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+
+```ts
+compact(1200); // "1.2K"
+compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
+```
+
+#### `list(values, options?)`
+
+将数组格式化为本地化列表。
+
+- **values**: `(string | number)[]`
+- **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
+  - 常用选项: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+
+```ts
+list(["apple", "banana", "orange"]); // "apple, banana, and orange"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
+```
+
+## 带缓存的 Intl
+
+`intlayer/format` 的 `Intl` 封装了全局 `Intl`，并缓存格式化器实例（`NumberFormat`、`DateTimeFormat`、`RelativeTimeFormat`、`ListFormat`、`DisplayNames`、`Collator`、`PluralRules`、`Segmenter`），不会在每次调用时重新创建。
+
+> 如果引擎缺少 `Intl.DisplayNames`、`ListFormat` 或 `Segmenter`（例如 React Native 的 Hermes），会使用简单的 fallback，并在开发环境中警告一次。请加载 polyfill。
+
+```ts
+import { Intl } from "intlayer/format";
+
+// 数字格式化
+const numberFormat = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+});
+numberFormat.format(1234.5); // "£1,234.50"
+
+// 语言、地区等的显示名称
+const displayNames = new Intl.DisplayNames("fr", { type: "language" });
+displayNames.of("en"); // "anglais"
+
+// 用于排序的比较
+const collator = new Intl.Collator("fr", { sensitivity: "base" });
+collator.compare("é", "e"); // 0 (相等)
+
+// 复数规则
+const pluralRules = new Intl.PluralRules("fr");
+pluralRules.select(1); // "one"
+pluralRules.select(2); // "other"
+```
+
+### 其他 Intl 功能
+
+#### `Intl.DisplayNames`
+
+语言、地区、货币和文字的本地化名称：
+
+```ts
+import { Intl } from "intlayer/format";
+
+const languageNames = new Intl.DisplayNames("en", { type: "language" });
+languageNames.of("fr"); // "French"
+
+const regionNames = new Intl.DisplayNames("fr", { type: "region" });
+regionNames.of("US"); // "États-Unis"
+```
+
+#### `Intl.Collator`
+
+按语言环境比较和排序字符串：
+
+```ts
+import { Intl } from "intlayer/format";
+
+const collator = new Intl.Collator("de", {
+  sensitivity: "base",
+  numeric: true,
+});
+
+const words = ["äpfel", "zebra", "100", "20"];
+words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
+```
+
+#### `Intl.PluralRules`
+
+各语言环境的复数形式：
+
+```ts
+import { Intl } from "intlayer/format";
+
+const pluralRules = new Intl.PluralRules("ar");
+pluralRules.select(0); // "zero"
+pluralRules.select(1); // "one"
+pluralRules.select(2); // "two"
+pluralRules.select(3); // "few"
+pluralRules.select(11); // "many"
+```
+
+## 语言环境工具
+
+### `getLocaleName(displayLocale, targetLocale?)`
+
+获取语言环境的本地化名称：
+
+```ts
+import { getLocaleName } from "intlayer";
+
+getLocaleName("fr", "en"); // "French"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
+```
+
+### `getLocaleLang(locale?)`
+
+从语言环境中提取语言代码：
+
+```ts
+import { getLocaleLang } from "intlayer";
+
+getLocaleLang("en-US"); // "en"
+getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
+```
+
+### `getLocaleFromPath(inputUrl)`
+
+从 URL 或 pathname 中提取语言环境。没有前缀时，结果取决于 routing 模式：`prefix-no-default` 下为默认语言环境，`prefix-all` 下为 `undefined`。
+
+```ts
+import { getLocaleFromPath } from "intlayer";
+
+getLocaleFromPath("/en/dashboard"); // "en"
+getLocaleFromPath("/fr/dashboard"); // "fr"
+getLocaleFromPath("/dashboard"); // "en" (默认语言环境)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
+```
+
+### `getPathWithoutLocale(inputUrl, locales?)`
+
+从 URL 或 pathname 中移除语言环境段：
+
+```ts
+import { getPathWithoutLocale } from "intlayer";
+
+getPathWithoutLocale("/en/dashboard"); // "/dashboard"
+getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
+```
+
+### `getLocalizedUrl(url, currentLocale?, options?)`
+
+生成本地化 URL。`options` 接受 `locales`、`defaultLocale`、`mode` 和其他 routing 设置；每项默认取自你的配置。
+
+```ts
+import { getLocalizedUrl } from "intlayer";
+
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
+```
+
+### `getHTMLTextDir(locale?)`
+
+返回语言环境的文字方向：
+
+```ts
+import { getHTMLTextDir } from "intlayer";
+
+getHTMLTextDir("en-US"); // "ltr"
+getHTMLTextDir("ar"); // "rtl"
+getHTMLTextDir("he"); // "rtl"
+```
+
+## 内容处理工具
+
+### `getContent(node, nodeProps, plugins?)`
+
+使用你传入的 plugins 转换内容节点。它由 `@intlayer/core/interpreter` 导出，而不是 `intlayer`。
+
+```ts
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
+
+const content = getContent(
+  contentNode,
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
+);
+```
+
+### `getTranslation(languageContent, locale, fallback?)`
+
+提取某个语言环境的内容。当 `locale` 没有内容时使用 `fallback` 语言环境。
+
+```ts
+import { getTranslation } from "intlayer";
+
+const content = getTranslation(
+  { en: "Hello", fr: "Bonjour", de: "Hallo" },
+  "fr",
+  "en"
+); // "Bonjour"
+```
+
+### `getIntlayer(dictionaryKey, locale?, plugins?)`
+
+获取并转换字典内容：
+
+```ts
+import { getIntlayer } from "intlayer";
+
+const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
 ## 注意事项
 
-- 所有辅助函数接受 `string` 输入；它们在内部被强制转换为数字或日期。
-- 如果未提供 locale，则默认为你配置的 `internationalization.defaultLocale`。
-- 这些实用程序是薄包装器；对于高级格式化，请传递标准 `Intl` 选项。
+- 数字和日期辅助函数也接受字符串，内部会转换为数字或日期。
+- 未传 `locale` 选项时按[解析顺序](#使用哪个语言环境？)处理，`defaultLocale` 排在最后。
+- 这些工具是轻量 wrapper：高级格式化请传入标准的 `Intl` 选项。

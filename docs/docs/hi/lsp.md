@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "आपके IDE के लिए Intlayer लैंग्वेज सर्वर (LSP)"
 description: जानें कि Intlayer लैंग्वेज सर्वर आपके IDE और AI एजेंट में परिभाषा पर जाना, संदर्भ खोजना, होवर पूर्वावलोकन, कुंजी ऑटोकम्प्लीशन और डायग्नोस्टिक्स कैसे लाता है।
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Intlayer LSP सर्वर
 
-**Intlayer लैंग्वेज सर्वर** [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) का एक कार्यान्वयन है जो आपके IDE, और आपके AI एजेंट, को Intlayer के प्रति सजग बनाता है। यह `useIntlayer("home")` जैसे कॉल को उस `.content.ts` फ़ाइल से जोड़ता है जो उसे घोषित करती है, दोनों दिशाओं में।
+**Intlayer लैंग्वेज सर्वर** `useIntlayer("home")` जैसे कॉल को उस `.content.ts` फ़ाइल से जोड़ता है जो उसे घोषित करती है, दोनों दिशाओं में। यह [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) को लागू करता है, इसलिए आपका IDE और आपका AI एजेंट इसका उपयोग कर सकते हैं।
 
 ## विशेषताएँ
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **वैल्यू प्रीव्यू**      | स्वतः                | हर field की डिफ़ॉल्ट locale वाली वैल्यू लाइन के अंत में दिखाता है                    |
 | **अनुपयोगी कंटेंट**    | स्वतः                | जिन dictionaries और fields को कोई कंपोनेंट नहीं पढ़ता, उन्हें धुंधला दिखाता है        |
 
-कुछ और व्यवहार जानने लायक हैं:
-
-- **मर्ज की गई डिक्शनरियाँ**: कई कंटेंट फ़ाइलों में बँटी कुंजी हर फ़ाइल के लिए एक परिणाम लौटाती है, जिससे आप हर घोषणा तक जा सकते हैं।
+- **मर्ज की गई डिक्शनरियाँ**: कई कंटेंट फ़ाइलों में बँटी कुंजी हर फ़ाइल के लिए एक परिणाम लौटाती है।
 - **मोनोरेपो-अनुकूल**: सर्वर हर फ़ाइल के _निकटतम_ `intlayer.config.*` को हल करता है, जिससे एक ही वर्कस्पेस के कई प्रोजेक्ट्स को अपनी-अपनी डिक्शनरियाँ मिलती हैं।
 - **दोनों दिशाओं में**: कंटेंट फ़ाइल में, Go-to-Definition उन कंपोनेंट्स की सूची दिखाता है जो उस key या field का उपयोग करते हैं।
 - **Vue, Svelte और Astro**: single-file components का विश्लेषण उनके script ब्लॉक्स के ज़रिए होता है।
@@ -67,9 +65,9 @@ author: aymericzip
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-यह हर `*-intlayer` पैकेज (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) के लिए काम करता है, और उन compat अडैप्टर पैकेजों के लिए भी जो आपको अपना मौजूदा i18n सिंटैक्स बनाए रखने देते हैं।
+समर्थित पैकेज: हर `*-intlayer` पैकेज (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) और वे compat अडैप्टर पैकेज जो आपका मौजूदा i18n सिंटैक्स बनाए रखते हैं।
 
-> डिक्शनरियाँ बिल्ड आउटपुट से पढ़ी जाती हैं, इसलिए `npx intlayer build` चलाएँ, या अपना डेव सर्वर चालू रखें, ताकि सर्वर के पास हल करने को कुछ हो।
+> सर्वर बिल्ड आउटपुट से डिक्शनरियाँ पढ़ता है: `npx intlayer build` चलाएँ या अपना डेव सर्वर चालू रखें।
 
 ## इंस्टॉलेशन
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-यदि आपके एडिटर को `PATH` में `intlayer-lsp` चाहिए तो इसके बजाय इसे ग्लोबली इंस्टॉल करें (`npm install -g @intlayer/lsp`), Claude Code प्लगइन और नीचे दिए हर उस कॉन्फ़िगरेशन के लिए यही स्थिति है जो बाइनरी को सीधे कॉल करता है।
+यदि आपके एडिटर को `PATH` में `intlayer-lsp` चाहिए, जैसा Claude Code प्लगइन और नीचे बाइनरी को सीधे कॉल करने वाले कॉन्फ़िगरेशन के साथ है, तो इसे ग्लोबली इंस्टॉल करें (`npm install -g @intlayer/lsp`)।
 
 ## सेटअप
 
@@ -100,19 +98,19 @@ bun add --dev @intlayer/lsp
 
 [Intlayer VS Code एक्सटेंशन](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) इंस्टॉल करें। लैंग्वेज सर्वर v8.12.0 से इसमें शामिल है और स्वतः शुरू होता है, **किसी कॉन्फ़िगरेशन की ज़रूरत नहीं**।
 
-अन्य सुविधाओं के लिए [VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें।
+एक्सटेंशन की अन्य सुविधाएँ:
 
 - [VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) और [Windsurf](https://windsurf.com/) VS Code के फ़ोर्क हैं और उसी एक्सटेंशन इकोसिस्टम का उपयोग करते हैं। [Intlayer VS Code एक्सटेंशन](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) एक बार इंस्टॉल करें और सर्वर स्वतः सक्रिय हो जाता है, **किसी कॉन्फ़िगरेशन की ज़रूरत नहीं**।
+[Cursor](https://www.cursor.com/) और [Windsurf](https://windsurf.com/) VS Code के फ़ोर्क हैं: [Intlayer VS Code एक्सटेंशन](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) एक बार इंस्टॉल करें और सर्वर स्वतः सक्रिय हो जाता है, **किसी कॉन्फ़िगरेशन की ज़रूरत नहीं**।
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer एक **Claude Code प्लगइन** देता है जो Intlayer रिपॉज़िटरी में होस्ट है। यह Claude Code को `grep` पर लौटने के बजाय आपकी डिक्शनरी कुंजियों के लिए वास्तविक सिंबल रिज़ॉल्यूशन देता है।
+Intlayer रिपॉज़िटरी में होस्ट किया गया **Claude Code प्लगइन** `grep` पर लौटने के बजाय आपकी डिक्शनरी कुंजियों को सिंबल के रूप में रिज़ॉल्व करता है।
 
 बाइनरी को अपने `PATH` में रखें, फिर marketplace रजिस्टर करें और प्लगइन इंस्टॉल करें:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` प्लगइन को सक्षम भी कर देता है। **Claude Code पुनः आरंभ करें**, लैंग्वेज सर्वर स्टार्टअप पर लोड होते हैं, इसलिए तब तक प्लगइन का कोई असर नहीं होता।
+`install` प्लगइन को सक्षम भी कर देता है। **Claude Code पुनः आरंभ करें**: लैंग्वेज सर्वर स्टार्टअप पर लोड होते हैं, इसलिए तब तक प्लगइन का कोई असर नहीं होता।
 
 इसके बाद Claude Code `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` और `.svelte` फ़ाइलों पर सर्वर शुरू करता है, और आपके कोड में नेविगेट करते समय `goToDefinition`, `findReferences` और `hover` का उपयोग करता है।
 
@@ -281,7 +279,7 @@ LSP सक्षम कोई भी एडिटर `@intlayer/lsp` चला �
 
 ## यह कैसे काम करता है
 
-हर फ़ाइल के लिए सर्वर निकटतम `intlayer.config.*` खोजता है और उस प्रोजेक्ट का कॉन्फ़िगरेशन लोड करके संकलित डिक्शनरियाँ ढूँढता है। कॉन्फ़िगरेशन, डिक्शनरियाँ और स्रोत-फ़ाइल सूची छोटे TTL के साथ कैश होती हैं, और किसी निगरानी-अधीन कंटेंट फ़ाइल के बदलते ही अमान्य कर दी जाती हैं।
+सर्वर संकलित डिक्शनरियाँ ढूँढने के लिए हर फ़ाइल के निकटतम `intlayer.config.*` को लोड करता है। कॉन्फ़िगरेशन, डिक्शनरियाँ और स्रोत-फ़ाइल सूची छोटे TTL के साथ कैश होती हैं, और किसी निगरानी-अधीन फ़ाइल (कंटेंट, कॉन्फ़िगरेशन या बिल्ट डिक्शनरी) के बदलने पर अमान्य कर दी जाती हैं।
 
 अनुरोध पर, सर्वर दस्तावेज़ को ([oxc](https://oxc.rs/) के ज़रिए) पार्स करता है और कर्सर की स्थिति जाँचता है:
 
@@ -298,7 +296,7 @@ LSP सक्षम कोई भी एडिटर `@intlayer/lsp` चला �
 | किसी कुंजी की परिभाषा नहीं मिलती         | डिक्शनरियाँ बिल्ड नहीं हुईं        | `npx intlayer build` चलाएँ, या अपना डेव सर्वर शुरू करें                 |
 | हर कुंजी अघोषित बताई जाती है             | कॉन्फ़िगरेशन हल नहीं हुआ          | सत्यापित करें कि प्रोजेक्ट रूट में `intlayer.config.ts` (या `.js`) मौजूद है |
 | मोनोरेपो में ग़लत प्रोजेक्ट उपयोग हुआ         | प्रति-पैकेज कॉन्फ़िगरेशन नहीं है     | अपना कंटेंट घोषित करने वाले हर पैकेज में `intlayer.config.*` जोड़ें          |
-| शुरू होते ही सर्वर क्रैश हो जाता है          | Node.js संस्करण बहुत पुराना      | Node.js ≥ 14.18 आवश्यक है                                          |
+| शुरू होते ही सर्वर क्रैश हो जाता है          | Node.js संस्करण बहुत पुराना      | Node.js ^20.19 या ≥ 22.12 आवश्यक है                                |
 | Zed में वैल्यू प्रीव्यू नहीं दिखता             | Inlay hints डिफ़ॉल्ट रूप से बंद हैं | `inlay_hints.enabled` को `true` पर सेट करें                         |
 
 VS Code में सर्वर **View → Output → "Intlayer LSP"** में लॉग लिखता है, यह पुष्टि करने में उपयोगी कि कौन-सा कॉन्फ़िगरेशन हल हुआ और कितनी डिक्शनरियाँ मिलीं।

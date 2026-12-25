@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc translate: terjemahkan dokumentasi Markdown"
 description: Pelajari cara menerjemahkan file dokumentasi secara otomatis menggunakan layanan terjemahan AI.
@@ -25,27 +25,29 @@ Perintah `doc translate` secara otomatis menerjemahkan file dokumentasi dari loc
 
 ## Poin-poin penting:
 
-- Membagi file markdown besar menjadi potongan-potongan untuk tetap berada dalam batas jendela konteks model AI.
-- Mencoba ulang terjemahan jika format output tidak benar.
-- Menggabungkan konteks spesifik aplikasi dan file untuk meningkatkan akurasi terjemahan.
-- Mempertahankan terjemahan yang ada dengan tidak menimpa mereka.
-- Memproses file, potongan, dan locale secara paralel menggunakan sistem antrian untuk meningkatkan kecepatan.
+- Membagi file markdown besar menjadi potongan yang muat dalam jendela konteks model AI.
+- Mencoba ulang sebuah potongan jika format output salah.
+- Mengirim konteks aplikasi Anda dan potongan di sekitarnya untuk meningkatkan akurasi.
+- Menimpa terjemahan yang ada. Gunakan `--skip-if-exists` untuk mempertahankannya.
+- Memproses file, potongan, dan locale secara paralel dengan antrian.
 
 ```bash packageManager="npm"
-npx intlayer doc translate
+npx intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc translate
+yarn intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc translate
+pnpm intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc translate
+bun x intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
+
+`--doc-pattern`, `--base-locale`, dan `--locales` wajib diisi. Contoh di bawah menghilangkannya agar menampilkan satu opsi per contoh.
 
 ## Argumen:
 
@@ -60,16 +62,16 @@ bun x intlayer doc translate
   > Contoh: `npx intlayer doc translate --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Lewati file jika telah dimodifikasi sebelum waktu yang diberikan.
-  - Bisa berupa waktu absolut seperti "2025-12-05" (string atau Date)
-  - Bisa berupa waktu relatif dalam ms `1 * 60 * 60 * 1000` (1 jam)
-  - Opsi ini memeriksa waktu pembaruan file menggunakan metode `fs.stat`. Jadi bisa terpengaruh oleh Git atau alat lain yang memodifikasi file.
+  - Waktu absolut, seperti "2025-12-05" (string atau Date)
+  - Waktu relatif dalam ms, seperti `1 * 60 * 60 * 1000` (1 jam)
+  - Membaca waktu pembaruan file terjemahan dengan `fs.stat`, sehingga Git atau alat lain yang memodifikasi file dapat memengaruhinya.
 
   > Contoh: `npx intlayer doc translate --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Lewati file jika telah dimodifikasi dalam waktu yang diberikan.
-  - Bisa berupa waktu absolut seperti "2025-12-05" (string atau Date)
-  - Bisa berupa waktu relatif dalam ms `1 * 60 * 60 * 1000` (1 jam)
-  - Opsi ini memeriksa waktu pembaruan file menggunakan metode `fs.stat`. Jadi bisa terpengaruh oleh Git atau alat lain yang memodifikasi file.
+  - Waktu absolut, seperti "2025-12-05" (string atau Date)
+  - Waktu relatif dalam ms, seperti `1 * 60 * 60 * 1000` (1 jam)
+  - Membaca waktu pembaruan file terjemahan dengan `fs.stat`, sehingga Git atau alat lain yang memodifikasi file dapat memengaruhinya.
 
   > Contoh: `npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
 
@@ -89,7 +91,7 @@ bun x intlayer doc translate
 
 **Opsi pemrosesan file:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Jumlah file yang diproses secara bersamaan untuk penerjemahan.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Jumlah potongan yang diterjemahkan secara bersamaan, di semua file dan locale. Default: 20.
 
   > Contoh: `npx intlayer doc translate --nb-simultaneous-file-processed 5`
 
@@ -101,7 +103,7 @@ bun x intlayer doc translate
 - **`--api-key [apiKey]`**: Berikan API key Anda sendiri untuk layanan AI.
 - **`--application-context [applicationContext]`**: Berikan konteks tambahan untuk penerjemahan AI.
 - **`--data-serialization [dataSerialization]`**: Format serialisasi data yang digunakan untuk fitur AI Intlayer. Opsi: `json` (standar, andal), `toon` (lebih sedikit token, kurang konsisten).
-- **`--custom-prompt [prompt]`**: Sesuaikan prompt dasar yang digunakan untuk penerjemahan. (Catatan: Untuk sebagian besar kasus penggunaan, opsi `--custom-instructions` lebih disarankan karena memberikan kontrol yang lebih baik atas perilaku penerjemahan.)
+- **`--custom-prompt [prompt]`**: Menyesuaikan prompt dasar penerjemahan. Dalam kebanyakan kasus, pilih `--custom-instructions`.
 
   > Contoh: `npx intlayer doc translate --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -126,10 +128,7 @@ bun x intlayer doc translate
 
 **Opsi instruksi khusus:**
 
-- **`--custom-instructions [customInstructions]`**: Instruksi khusus yang ditambahkan ke prompt. Berguna untuk menerapkan aturan spesifik terkait format, penerjemahan URL, dll.
-  - Bisa berupa waktu absolut seperti "2025-12-05" (string atau Date)
-  - Bisa berupa waktu relatif dalam ms `1 * 60 * 60 * 1000` (1 jam)
-  - Opsi ini memeriksa waktu pembaruan file menggunakan metode `fs.stat`. Jadi bisa terpengaruh oleh Git atau alat lain yang memodifikasi file.
+- **`--custom-instructions [customInstructions]`**: Instruksi yang ditambahkan ke prompt, seperti aturan format atau penerjemahan URL.
 
   > Contoh: `npx intlayer doc translate --custom-instructions "Hindari menerjemahkan url, dan pertahankan format markdown"`
 
@@ -137,7 +136,7 @@ bun x intlayer doc translate
 
 **Opsi Git:**
 
-- **`--git-diff`**: Hanya jalankan pada kamus yang mencakup perubahan dari base (default `origin/main`) ke cabang saat ini (default: `HEAD`).
+- **`--git-diff`**: Hanya jalankan pada file yang berubah antara base (default `origin/main`) dan cabang saat ini (default `HEAD`).
 - **`--git-diff-base`**: Tentukan referensi base untuk git diff (default `origin/main`).
 - **`--git-diff-current`**: Tentukan referensi saat ini untuk git diff (default: `HEAD`).
 - **`--uncommitted`**: Sertakan perubahan yang belum dikomit.
@@ -148,12 +147,12 @@ bun x intlayer doc translate
 
   > Contoh: `npx intlayer doc translate --uncommitted --unpushed --untracked`
 
-> Perlu diperhatikan bahwa jalur file keluaran akan ditentukan dengan mengganti pola-pola berikut
+> Jalur file keluaran dibentuk dengan mengganti pola berikut:
 >
 > - `/{{baseLocale}}/` menjadi `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` menjadi `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` menjadi `_{{locale}}.`
 > - `{{baseLocale}}_` menjadi `{{locale}}_`
-> - `.{{baseLocaleName}}.` menjadi `.{{localeName}}.`
+> - `.{{baseLocale}}.` menjadi `.{{locale}}.`
 >
-> Jika pola tidak ditemukan, file keluaran akan menambahkan `.{{locale}}` pada ekstensi file. Misalnya `./my/file.md` akan diterjemahkan menjadi `./my/file.fr.md` untuk locale Prancis.
+> Jika tidak ada pola yang cocok, `.{{locale}}` ditambahkan sebelum ekstensi file: `./my/file.md` menjadi `./my/file.fr.md` untuk bahasa Prancis.

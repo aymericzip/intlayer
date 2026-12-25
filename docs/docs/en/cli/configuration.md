@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: Get and Push Config"
 description: "Use the Intlayer CLI to print your resolved configuration and push it to Intlayer Studio, so the dashboard and your project stay in sync."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## Get Configuration
 
-The `configuration get` command retrieves the current configuration for Intlayer, particularly the locale settings. This is useful for verifying your setup.
+The `configuration get` command prints your resolved Intlayer configuration, including the locale settings. Use it to verify your setup.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -54,13 +54,13 @@ bun x intlayer configuration get
 - **`--env`**: Specify the environment (e.g., `development`, `production`).
 - **`--env-file`**: Provide a custom environment file to load variables from.
 - **`--base-dir`**: Specify the base directory for the project.
-- **`--verbose`**: Enable verbose logging for debugging. (default to true using CLI)
+- **`--verbose`**: Enable verbose logging for debugging. (true by default with the CLI)
 - **`--no-cache`**: Disable the cache.
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 
 ## Push Configuration
 
-The `configuration push` command uploads your configuration to Intlayer Studio and editor. This step is necessary to enable the use of distant dictionaries in the Intlayer Visual Editor.
+The `configuration push` command uploads your configuration to Intlayer Studio and the editor, along with your feature flags and database tables, if any. It is required to use remote dictionaries in the Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -88,11 +88,13 @@ bun x intlayer configuration push
 - **`--env`**: Specify the environment (e.g., `development`, `production`). With `--env staging`, the configuration is saved on the `staging` [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) only. By default, the project itself is updated.
 - **`--env-file`**: Provide a custom environment file to load variables from.
 - **`--base-dir`**: Specify the base directory for the project.
-- **`--verbose`**: Enable verbose logging for debugging. (default to true using CLI)
+- **`--verbose`**: Enable verbose logging for debugging. (true by default with the CLI)
 - **`--no-cache`**: Disable the cache.
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: Report the database table changes without applying them. The configuration and feature flags are not pushed.
+- **`--force`**: Apply incompatible database table changes. Records that fail the new schema are marked invalid.
 
-By pushing the configuration, your project is fully integrated with Intlayer Studio, enabling seamless dictionary management across teams.
+Once pushed, your project is connected to Intlayer Studio, so your teams can manage its dictionaries.
 
 ## Migrate Configuration
 

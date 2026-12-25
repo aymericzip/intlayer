@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "Máy chủ MCP Intlayer cho trợ lý AI"
 description: "Kết nối máy chủ MCP Intlayer với Cursor, VS Code hoặc Claude Desktop để trợ lý AI đọc tài liệu và hỗ trợ thiết lập Intlayer."
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Thêm công cụ đăng nhập theo phiên, access key và đẩy cấu hình"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Thêm công cụ analytics và xác thực bằng access key trên máy chủ từ xa"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ Bằng cách kích hoạt Máy chủ Intlayer MCP trong IDE của bạn, bạn s
 
 > Xem danh sách đầy đủ các lệnh và tùy chọn trong [tài liệu Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
 
+- **Truy cập Studio và Analytics**
+  Sau khi đăng nhập, trợ lý có thể thiết lập dự án Intlayer Studio, quản lý dictionary và phân tích người dùng: lưu lượng theo locale và trang, lượt hiển thị nội dung, chuyển đổi và A/B test.
+
 ## Máy chủ cục bộ (stdio) và máy chủ từ xa (Streamable HTTP)
 
 Máy chủ MCP có thể được sử dụng theo hai cách:
@@ -65,9 +74,9 @@ Máy chủ này là cách được khuyến nghị để sử dụng máy chủ 
 
 ### Máy chủ từ xa (Streamable HTTP)
 
-Máy chủ MCP cũng có thể được sử dụng từ xa, sử dụng phương thức truyền SSE. Máy chủ này được Intlayer lưu trữ và có sẵn tại https://mcp.intlayer.org. Máy chủ này có thể truy cập công khai, không cần xác thực, và miễn phí sử dụng.
+Intlayer host máy chủ này tại https://mcp.intlayer.org, dùng transport Streamable HTTP. Máy chủ công khai, miễn phí và không cần xác thực.
 
-Lưu ý rằng máy chủ từ xa không tích hợp các công cụ CLI, tự động hoàn thành AI, v.v. Máy chủ từ xa chỉ dùng để tương tác với tài liệu nhằm hỗ trợ trợ lý AI của bạn với hệ sinh thái Intlayer.
+Nó không có công cụ CLI, tự động hoàn thành bằng AI, v.v. Không có thông tin xác thực thì chỉ công cụ tài liệu hoạt động. Gửi access key để dùng thêm công cụ Studio và analytics, xem [Công cụ analytics](#cong-cu-analytics).
 
 > Do chi phí lưu trữ máy chủ, không thể đảm bảo tính khả dụng của máy chủ từ xa. Chúng tôi giới hạn số lượng kết nối đồng thời. Chúng tôi khuyến nghị sử dụng phương thức truyền máy chủ cục bộ (stdio) để có trải nghiệm ổn định nhất.
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 Lệnh này sẽ:
 
-1. Hỏi bạn đang sử dụng nền tảng nào (Cursor, VS Code, Claude Desktop, v.v.).
+1. Hỏi bạn đang sử dụng nền tảng nào (Cursor, VS Code, Claude Code, v.v.).
 2. Hỏi bạn muốn sử dụng phương thức vận chuyển nào (Máy chủ cục bộ (stdio) hoặc Máy chủ từ xa (Streamable HTTP)).
-3. Tự động cập nhật tệp cấu hình của bạn (ví dụ: `.cursor/mcp.json`, `.vscode/mcp.json` hoặc cấu hình Claude Desktop chung).
+3. Cập nhật tệp cấu hình của bạn (ví dụ `.cursor/mcp.json`, `.vscode/mcp.json`, hoặc `.mcp.json` cho Claude Code).
 
 ## Setup via Intlayer VS Code extension
 
 1. Mở Command Palette (Ctrl+Shift+P hoặc Cmd+Shift+P).
-2. Nhập `Intlayer: Setup AI Agent Skills`
+2. Nhập `Intlayer: Setup MCP`
 3. Chọn nền tảng bạn sử dụng (ví dụ: `VSC Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, v.v.).
 4. Chọn MCP để cài đặt (stdio, Streamable HTTP)
 5. Nhấn Enter.
@@ -123,7 +132,7 @@ Trong thư mục gốc dự án của bạn, thêm tệp cấu hình `.cursor/mc
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ Trong thư mục gốc dự án của bạn, thêm tệp cấu hình `.cursor/mc
 
 #### Máy chủ từ xa (Streamable HTTP)
 
-Để kết nối với máy chủ Intlayer MCP từ xa sử dụng Server-Sent Events (Streamable HTTP), bạn có thể cấu hình client MCP của mình để kết nối với dịch vụ được lưu trữ.
+Trỏ MCP client của bạn tới dịch vụ được host:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ Trong thư mục gốc dự án của bạn, thêm tệp cấu hình `.cursor/mc
 }
 ```
 
-Điều này cho IDE của bạn biết để khởi chạy máy chủ Intlayer MCP bằng `npx`, đảm bảo luôn sử dụng phiên bản mới nhất trừ khi bạn cố định phiên bản.
+Với `@latest`, `npx` lấy phiên bản phát hành mới nhất mỗi lần khởi động thay vì dùng lại bản trong cache.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ Tạo một file `.vscode/mcp.json` trong thư mục gốc dự án của bạn:
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ Tạo một file `.vscode/mcp.json` trong thư mục gốc dự án của bạn:
 
 #### Máy chủ từ xa (Streamable HTTP)
 
-Để kết nối với máy chủ Intlayer MCP từ xa sử dụng Server-Sent Events (Streamable HTTP), bạn có thể cấu hình client MCP của mình để kết nối với dịch vụ được lưu trữ.
+Trỏ MCP client của bạn tới dịch vụ được host:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ Theo dõi [tài liệu chính thức](https://modelcontextprotocol.io/quickstart
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ Theo dõi [tài liệu chính thức](https://modelcontextprotocol.io/quickstart
 Để kết nối máy chủ Intlayer MCP với Claude Code bằng stdio:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### Remote server (Streamable HTTP)
 
-Để kết nối máy chủ Intlayer MCP với Claude Code bằng Streamable HTTP (SSE):
+Để kết nối máy chủ Intlayer MCP với Claude Code bằng Streamable HTTP:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # Hoặc sử dụng trực tiếp với npx (khuyến nghị)
 npx @intlayer/mcp
 ```
+
+## Thiết lập Intlayer Studio từ trợ lý của bạn
+
+Trên máy chủ cục bộ, trợ lý có thể đăng nhập thay bạn và kết nối ứng dụng của bạn với Intlayer Studio. Ví dụ, hãy yêu cầu:
+
+> Đăng nhập cho tôi vào Intlayer Studio, tạo dự án cho ứng dụng này, kết nối nó, rồi đẩy cấu hình và nội dung lên.
+
+| Công cụ                                          | Dùng để                                                                      |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Đăng nhập qua trình duyệt. Phiên kéo dài 2 giờ và dùng chung với CLI         |
+| `intlayer-session-get`                           | Hiển thị người dùng đã đăng nhập cùng tổ chức, dự án và môi trường đang chọn |
+| `intlayer-organization-select`                   | Làm việc trong tổ chức khác                                                  |
+| `intlayer-cms-project-create`, `-select`         | Tạo hoặc chọn dự án                                                          |
+| `intlayer-cms-environment-create`, `-select`     | Tạo hoặc chọn môi trường                                                     |
+| `intlayer-access-key-create`, `-list`, `-delete` | Quản lý access key của dự án                                                 |
+| `intlayer-config-push`                           | Xuất bản cấu hình cục bộ: locale, editor, feature flag                       |
+| `intlayer-push`                                  | Xuất bản nội dung cục bộ                                                     |
+| `intlayer-logout`                                | Xóa phiên khỏi máy của bạn                                                   |
+
+`intlayer-access-key-create` ghi `INTLAYER_CLIENT_ID` và `INTLAYER_CLIENT_SECRET` vào tệp môi trường của ứng dụng, thêm tệp đó vào `.gitignore` và bật thông tin xác thực trong `intlayer.config`. Secret không hiển thị trong cuộc trò chuyện. Mặc định, key có thể đọc và ghi nội dung, cấu hình và feature flag, nhưng không được xóa.
+
+Tổ chức, dự án và môi trường chọn theo cách này chỉ áp dụng cho phiên: dashboard của bạn không đổi. CLI dùng chung phiên, nên `intlayer push` dùng môi trường được chọn gần nhất. Truyền `--env production` để quay lại production.
+
+> Phiên có cùng quyền với tài khoản của bạn, trừ việc xóa dự án và tổ chức.
+
+Trên máy chủ từ xa, `intlayer-login` không khả dụng. Gửi session token trong header `Authorization: Bearer <session-token>`, hoặc dùng access key. Khi đó `intlayer-access-key-create` trả về secret ngay trong cuộc trò chuyện.
+
+## Công cụ analytics
+
+Máy chủ trả lời các câu hỏi như "locale nào tăng trưởng trong tháng này?", "khách truy cập người Pháp vào trang nào đầu tiên?" hay "vì sao chuyển đổi giảm tuần trước?" dựa trên analytics do dự án Intlayer Studio của bạn thu thập.
+
+| Công cụ                                  | Dùng để                                                                                                    |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | Liệt kê các dimension và metric có sẵn, thời gian lưu dữ liệu, locale và thử nghiệm A/B                    |
+| `intlayer-analytics-run-report`          | Lượt xem trang, khách truy cập, trang đích, lượt hiển thị nội dung và chuyển đổi theo ngày, locale, trang… |
+| `intlayer-analytics-run-realtime-report` | Hoạt động trong 60 phút gần nhất                                                                           |
+| `intlayer-analytics-list-annotations`    | Các sự kiện có ngày giải thích một thay đổi: chỉnh sửa nội dung, commit repository, locale mới, thử nghiệm |
+| `intlayer-analytics-page-flow`           | Luồng điều hướng từ một trang                                                                              |
+
+Báo cáo chỉ chứa dữ liệu tổng hợp, ẩn danh. Mọi ngày tháng theo UTC.
+
+### Xác thực
+
+Trên máy chủ cục bộ, đăng nhập bằng `intlayer-login`. Để truy cập lâu dài, tạo access key trong dashboard dự án (**Project settings > Access keys**) và bật quyền **ANALYTICS : READ**. Chỉ giữ những quyền trợ lý cần.
+
+<Tabs>
+  <Tab label="Máy chủ cục bộ (stdio)" value="local-server">
+
+Đặt thông tin xác thực làm biến môi trường của máy chủ:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Máy chủ từ xa (Streamable HTTP)" value="remote-server">
+
+Gửi thông tin xác thực dưới dạng header:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> Tránh dán client secret vào chat: nó sẽ được lưu trong lịch sử trò chuyện.

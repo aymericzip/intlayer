@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 6
 title: "שרת Intlayer MCP עבור עוזרי AI"
 description: "חבר את שרת Intlayer MCP ל-Cursor, VS Code או Claude Desktop כדי שעוזר ה-AI שלך יוכל לקרוא את התיעוד ולעזור בהגדרת Intlayer."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "נוספו כלים להתחברות עם session, מפתחות גישה ודחיפת תצורה"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "נוספו כלי אנליטיקה ואימות במפתח גישה בשרת המרוחק"
   - version: 9.3.3
     date: 2026-08-21
     changes: "קיבוץ סעיפי הגדרת הפלטפורמות לתוך לשוניות (tabs)"
@@ -55,6 +61,9 @@ author: aymericzip
 
   > צפה ברשימה המלאה של פקודות ואפשרויות ב[תיעוד של Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
 
+- **גישה ל-Studio ולאנליטיקה**
+  לאחר ההתחברות, העוזר שלך יכול להגדיר את פרויקט Intlayer Studio, לנהל את המילונים שלו ולנתח את הקהל: תעבורה לפי locale ודף, חשיפת תוכן, המרות ובדיקות A/B.
+
 ## שרת מקומי (stdio) לעומת שרת מרוחק (Streamable HTTP)
 
 ניתן להשתמש בשרת ה-MCP בשתי דרכים:
@@ -70,9 +79,9 @@ Intlayer מספק חבילת NPM שניתן להתקין מקומית במחשב
 
 ### שרת מרוחק (Streamable HTTP)
 
-ניתן להשתמש בשרת ה-MCP גם מרחוק, באמצעות שיטת התעבורה Streamable HTTP. שרת זה מתארח על ידי Intlayer וזמין בכתובת https://mcp.intlayer.org. הגישה לשרת זה היא ציבורית, ללא צורך באימות, והוא חופשי לשימוש.
+Intlayer מארחת אותו בכתובת https://mcp.intlayer.org, עם תעבורת Streamable HTTP. הוא ציבורי, חינמי ואינו דורש אימות.
 
-שים לב שהשרת המרוחק אינו כולל כלי CLI, השלמת קוד מבוססת AI וכדומה. השרת המרוחק מיועד רק לאינטראקציה עם התיעוד כדי לסייע לעוזר ה-AI שלך באקוסיסטם של Intlayer.
+אין בו כלי CLI, השלמה אוטומטית מבוססת AI וכדומה. ללא פרטי הרשאה פועלים רק כלי התיעוד. שלח מפתח גישה כדי להשתמש גם בכלי Studio והאנליטיקה, ראה [כלי אנליטיקה](#כלי-אנליטיקה).
 
 > עקב עלויות אירוח שרתים, זמינות השרת המרוחק אינה מובטחת בכל עת. אנו מגבילים את מספר החיבורים הבו-זמניים. אנו ממליצים להשתמש בשיטת התעבורה של שרת מקומי (stdio) לחוויה האמינה ביותר.
 
@@ -98,14 +107,14 @@ bun x intlayer init mcp
 
 פקודה זו:
 
-1. תשאל באיזו פלטפורמה אתה משתמש (Cursor, VS Code, Claude Desktop וכו').
+1. תשאל באיזו פלטפורמה אתה משתמש (Cursor, VS Code, Claude Code וכו').
 2. תשאל באיזו שיטת תעבורה תרצה להשתמש (שרת מקומי (stdio) או שרת מרוחק (Streamable HTTP)).
-3. תעדכן אוטומטית את קובץ התצורה שלך (למשל `.cursor/mcp.json`, `.vscode/mcp.json`, או תצורת Claude Desktop הגלובלית).
+3. תעדכן את קובץ התצורה שלך (למשל `.cursor/mcp.json`, `.vscode/mcp.json`, או `.mcp.json` עבור Claude Code).
 
 ## הגדרה דרך הרחבת Intlayer ל-VS Code
 
 1. פתח את לוח הפקודות (Ctrl+Shift+P או Cmd+Shift+P).
-2. הקלד `Intlayer: Setup AI Agent Skills`
+2. הקלד `Intlayer: Setup MCP`
 3. בחר בפלטפורמה שבה אתה משתמש (למשל `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace` ועוד).
 4. בחר את ה-MCP להתקנה (stdio, Streamable HTTP).
 5. לחץ Enter.
@@ -128,7 +137,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -136,7 +145,7 @@ bun x intlayer init mcp
 
 #### שרת מרוחק (Streamable HTTP)
 
-עבור חיבור לשרת Intlayer MCP מרוחק באמצעות Streamable HTTP, תוכל להגדיר את לקוח ה-MCP שלך להתחבר לשירות המאוחסן:
+הפנה את לקוח ה-MCP שלך לשירות המאוחסן:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -149,7 +158,7 @@ bun x intlayer init mcp
 }
 ```
 
-פעולה זו מורה ל-IDE שלך להפעיל את שרת ה-Intlayer MCP באמצעות `npx`, מה שמבטיח שימוש תמידי בגרסה העדכנית ביותר הזמינה אלא אם הצמדת גרסה מסוימת.
+עם `@latest`, `npx` מושך את הגרסה האחרונה שפורסמה בכל הפעלה, במקום להשתמש בעותק מה-cache.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -170,7 +179,7 @@ bun x intlayer init mcp
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -178,7 +187,7 @@ bun x intlayer init mcp
 
 #### שרת מרוחק (Streamable HTTP)
 
-עבור חיבור לשרת Intlayer MCP מרוחק באמצעות Streamable HTTP, תוכל להגדיר את לקוח ה-MCP שלך להתחבר לשירות המאוחסן:
+הפנה את לקוח ה-MCP שלך לשירות המאוחסן:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -232,7 +241,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -263,12 +272,12 @@ bun x intlayer init mcp
 לחיבור שרת Intlayer MCP ל-Claude Code באמצעות stdio:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### שרת מרוחק (Streamable HTTP)
 
-לחיבור שרת Intlayer MCP ל-Claude Code באמצעות Streamable HTTP (SSE):
+לחיבור שרת Intlayer MCP ל-Claude Code באמצעות Streamable HTTP:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -288,3 +297,91 @@ npm install -g @intlayer/mcp
 # או שימוש ישיר באמצעות npx (מומלץ)
 npx @intlayer/mcp
 ```
+
+## הגדרת Intlayer Studio מתוך העוזר שלך
+
+בשרת המקומי, העוזר שלך יכול להתחבר בשמך ולחבר את האפליקציה שלך ל-Intlayer Studio. בקש למשל:
+
+> התחבר בשמי ל-Intlayer Studio, צור פרויקט לאפליקציה הזו, חבר אותה, ואז דחוף את התצורה והתוכן שלה.
+
+| כלי                                              | שימוש                                                     |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| `intlayer-login`                                 | התחברות דרך הדפדפן. ה-session נמשך שעתיים ומשותף עם ה-CLI |
+| `intlayer-session-get`                           | הצגת המשתמש המחובר והארגון, הפרויקט והסביבה שנבחרו        |
+| `intlayer-organization-select`                   | עבודה בארגון אחר                                          |
+| `intlayer-cms-project-create`, `-select`         | יצירה או בחירה של הפרויקט                                 |
+| `intlayer-cms-environment-create`, `-select`     | יצירה או בחירה של סביבה                                   |
+| `intlayer-access-key-create`, `-list`, `-delete` | ניהול מפתחות הגישה של הפרויקט                             |
+| `intlayer-config-push`                           | פרסום התצורה המקומית: locales, עורך, feature flags        |
+| `intlayer-push`                                  | פרסום התוכן המקומי                                        |
+| `intlayer-logout`                                | הסרת ה-session מהמחשב שלך                                 |
+
+`intlayer-access-key-create` כותב את `INTLAYER_CLIENT_ID` ואת `INTLAYER_CLIENT_SECRET` לקובץ הסביבה של האפליקציה, מוסיף את הקובץ ל-`.gitignore` ומפעיל את פרטי ההרשאה ב-`intlayer.config`. ה-secret לא מוצג בשיחה. כברירת מחדל, המפתח יכול לקרוא ולכתוב תוכן, תצורה ו-feature flags, אך לא למחוק אותם.
+
+הארגון, הפרויקט והסביבה שנבחרו כך חלים רק על ה-session: ה-dashboard שלך לא משתנה. ה-CLI משתף את ה-session, ולכן `intlayer push` משתמש בסביבה שנבחרה לאחרונה. העבר `--env production` כדי לחזור ל-production.
+
+> ל-session יש אותן הרשאות כמו לחשבון שלך, למעט מחיקת פרויקטים וארגונים.
+
+בשרת המרוחק `intlayer-login` אינו זמין. שלח את ה-session token בכותרת `Authorization: Bearer <session-token>`, או השתמש במפתח גישה. במקרה כזה `intlayer-access-key-create` מחזיר את ה-secret בתוך השיחה.
+
+## כלי אנליטיקה
+
+השרת עונה על שאלות כמו "אילו locales צמחו החודש?", "לאילו דפים מגיעים מבקרים מצרפת?" או "למה ההמרות ירדו בשבוע שעבר?" בעזרת האנליטיקה שאוסף פרויקט Intlayer Studio שלך.
+
+| כלי                                      | שימוש                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `intlayer-analytics-get-schema`          | רשימת הממדים והמדדים הזמינים, שמירת הנתונים, locales וניסויי A/B                           |
+| `intlayer-analytics-run-report`          | צפיות בדפים, מבקרים, דפי נחיתה, חשיפת תוכן והמרות לפי תאריך, locale, דף…                   |
+| `intlayer-analytics-run-realtime-report` | הפעילות ב-60 הדקות האחרונות                                                                |
+| `intlayer-analytics-list-annotations`    | אירועים מתוארכים שמסבירים שינוי: עריכות תוכן, commits ב-repository, locales חדשים, ניסויים |
+| `intlayer-analytics-page-flow`           | מסלולי ניווט מדף מסוים                                                                     |
+
+הדוחות מכילים רק נתונים מצטברים ואנונימיים. כל התאריכים ב-UTC.
+
+### אימות
+
+בשרת המקומי, התחבר עם `intlayer-login`. לגישה מתמשכת, צור מפתח גישה ב-dashboard של הפרויקט (**Project settings > Access keys**) והפעל את ההרשאה **ANALYTICS : READ**. השאר רק את ההרשאות שהעוזר שלך צריך.
+
+<Tabs>
+  <Tab label="שרת מקומי (stdio)" value="local-server">
+
+הגדר את פרטי ההרשאה כמשתני סביבה של השרת:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="שרת מרוחק (Streamable HTTP)" value="remote-server">
+
+שלח את פרטי ההרשאה ככותרות:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> הימנע מהדבקת ה-client secret בצ'אט: הוא יישמר בהיסטוריית השיחה.

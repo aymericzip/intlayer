@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Actualizar paquetes de Intlayer
 description: Aprende a usar el comando upgrade de Intlayer CLI para actualizar cada paquete de Intlayer de tu proyecto o monorepo, y migrar sus archivos de configuración y de contenido.
@@ -63,7 +63,7 @@ El comando `upgrade` lista los paquetes de Intlayer declarados en cada `package.
 
 1. **Lista los paquetes de Intlayer** - Escanea cada `package.json` del proyecto (omitiendo `node_modules` y salidas de build) en busca de dependencias y devDependencies `intlayer`, `@intlayer/*`, `*-intlayer` e `intlayer-*`.
 2. **Obtiene la versión de destino** - Lee la versión del dist-tag seleccionado (`latest` por defecto) de cada paquete desde el registro de npm.
-3. **Reescribe los rangos** - Actualiza cada rango desactualizado directamente en el archivo, conservando su operador (`^`, `~` o ninguno) y la indentación del archivo. Los paquetes que ya no forman parte de Intlayer, como `@intlayer/dictionaries-entry`, `@intlayer/chokidar` o `intlayer-cli`, se eliminan de `package.json`: `intlayer` ya incluye lo que aportaban.
+3. **Reescribe los rangos** - Actualiza cada rango desactualizado directamente en el archivo, conservando su operador (`^`, `~` o ninguno) y la indentación del archivo. Un dist-tag (`latest`, `canary`) se sustituye por un rango con `^`: npm conserva para un tag cualquier versión ya instalada o en caché, por lo que los paquetes anteriores podrían quedarse en tu CI. Los paquetes que ya no forman parte de Intlayer, como `@intlayer/dictionaries-entry`, `@intlayer/chokidar` o `intlayer-cli`, se eliminan de `package.json`: `intlayer` ya incluye lo que aportaban.
 4. **Instala una sola vez** - Ejecuta una sola instalación desde la raíz del workspace (el directorio más cercano con un lock file), usando el gestor de paquetes propietario del lock file:
 
 | Lock file                      | Comando        |
@@ -78,7 +78,7 @@ Si no hay ningún lock file, se utiliza el campo `packageManager` de `package.js
 Los rangos que no apuntan al registro, como `workspace:*`, `file:`, `link:`, `catalog:` o URLs de git, nunca se modifican.
 
 5. **Archivos de configuración** - Migra el archivo `intlayer.config.*` o `.intlayerrc` del proyecto y de cada workspace a las claves actuales, como hace [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/configuration.md#migrar-la-configuracion).
-6. **Declaraciones de contenido** - Convierte los nodos de contenido de cada archivo `.content.json`, `.jsonc`, `.json5`, `.yaml` y `.yml` que leen tus reglas de contenido, de la forma `nodeType` de la v9 a la [sintaxis `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v10.md#los-nodos-de-contenido-usan-la-sintaxis-dolar): `{ "nodeType": "translation", "translation": { … } }` pasa a ser `{ "$t": { … } }`. Se conservan los comentarios y el orden de las claves. Los objetos escritos a mano con `nodeType` en un archivo `.content.ts` o `.content.js` se listan con su archivo y su línea, sin reescribirse: reemplázalos por la función correspondiente (`t()`, `enu()`…). Los archivos que ya usan la sintaxis `$` no se modifican.
+6. **Declaraciones de contenido** - Convierte los nodos de contenido de cada archivo `.json`, `.jsonc`, `.json5`, `.yaml` y `.yml` del proyecto (tanto declaraciones `.content.*` como fuentes de las reglas de contenido), de la forma `nodeType` de la v9 a la [sintaxis `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v10.md#los-nodos-de-contenido-usan-la-sintaxis-dolar): `{ "nodeType": "translation", "translation": { … } }` pasa a ser `{ "$t": { … } }`. Se conservan los comentarios y el orden de las claves. Un archivo en el que no sea posible se vuelve a generar a partir de sus datos, con una advertencia. Los objetos escritos a mano con `nodeType` en un archivo `.content.ts` o `.content.js` se listan con su archivo y su línea, sin reescribirse: reemplázalos por la función correspondiente (`t()`, `enu()`…). Los archivos que ya usan la sintaxis `$` no se modifican.
 7. **Plugins de lint y Prettier** - Cuando el proyecto usa ESLint / oxlint para el lint o Prettier para el formato, instala `eslint-plugin-intlayer` / `prettier-plugin-intlayer` si faltan y los registra: `...intlayer.configs.recommended` en la flat config de ESLint, las reglas en `.oxlintrc.json` y el plugin en la config de Prettier (JSON, YAML, JavaScript o TypeScript). Si la forma de una config no se puede editar con seguridad, el comando muestra el snippet que debes pegar.
 8. **Servidor MCP** - Apunta las entradas MCP stdio de Intlayer del proyecto (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) a `@intlayer/mcp@<tag>`, para que `npx` inicie el servidor actualizado en lugar de una copia en caché.
 9. **Skills** - Busca los skills de Intlayer (`intlayer-usage`, `intlayer-react`…) instalados por [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) en la carpeta de cada herramienta de IA (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), workspaces incluidos. Los archivos que difieren de la versión actual, incluidas las referencias de documentación, se reescriben, por lo que se reemplazan los cambios que hayas hecho en ellos. No se añade ningún skill nuevo y tus otros skills quedan sin cambios.
@@ -139,6 +139,6 @@ Running bun install...
 
 - Ejecuta el comando desde la raíz de tu repositorio para actualizar todos los workspaces. Ejecútalo desde un workspace para actualizar únicamente ese workspace.
 - Si tu propio código importa directamente un paquete obsoleto, actualiza ese import: el paquete se elimina sin revisar tus archivos fuente.
-- Los paquetes cuya versión no se puede obtener (sin conexión, paquete privado o no publicado) se listan y se dejan sin cambios.
+- Los paquetes cuya versión no se puede obtener (paquete privado o no publicado) se listan y se dejan sin cambios. Si no se puede obtener ninguna (sin conexión, proxy, dist-tag desconocido), el comando se detiene antes de escribir ningún archivo.
 - Los skills provienen de la versión de la CLI que ejecutas. Usa `npx intlayer@latest upgrade` para obtener los más recientes.
 - Si la instalación falla, los rangos actualizados se conservan en `package.json`. Ejecuta manualmente el comando de instalación de tu gestor de paquetes.

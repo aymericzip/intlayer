@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "Language server Intlayer (LSP) cho IDE của bạn"
 description: Tìm hiểu cách máy chủ ngôn ngữ Intlayer mang đến khả năng đi tới định nghĩa, tìm tham chiếu, xem trước khi rê chuột, tự động hoàn thành khóa và chẩn đoán cho IDE và tác nhân AI của bạn.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Máy chủ LSP Intlayer
 
-**Máy chủ ngôn ngữ Intlayer** là một hiện thực của [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) giúp IDE, và tác nhân AI, của bạn hiểu Intlayer. Nó kết nối một lệnh gọi như `useIntlayer("home")` với tệp `.content.ts` khai báo nó, theo cả hai chiều.
+**Máy chủ ngôn ngữ Intlayer** kết nối một lệnh gọi như `useIntlayer("home")` với tệp `.content.ts` khai báo nó, theo cả hai chiều. Nó hiện thực [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), nên IDE và tác nhân AI của bạn có thể sử dụng.
 
 ## Tính năng
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **Xem trước giá trị**      | tự động             | Hiển thị giá trị của từng field trong locale mặc định ở cuối dòng                                         |
 | **Nội dung không dùng**    | tự động             | Làm mờ các từ điển và field không component nào đọc                                                       |
 
-Có thêm một vài hành vi đáng biết:
-
-- **Từ điển được hợp nhất**: một khóa trải trên nhiều tệp nội dung sẽ trả về một kết quả cho mỗi tệp, nhờ đó bạn có thể tới từng khai báo.
+- **Từ điển được hợp nhất**: một khóa trải trên nhiều tệp nội dung sẽ trả về một kết quả cho mỗi tệp.
 - **Hỗ trợ monorepo**: máy chủ phân giải tệp `intlayer.config.*` _gần nhất_ với mỗi tệp, nhờ đó nhiều dự án trong cùng một workspace đều có từ điển riêng.
 - **Theo cả hai chiều**: trong file nội dung, Go-to-Definition liệt kê các component dùng key hoặc field đó.
 - **Vue, Svelte và Astro**: single-file component được phân tích qua các khối script.
@@ -67,9 +65,9 @@ Khóa được đọc từ một đối số chuỗi theo vị trí, hoặc từ
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-Điều này áp dụng cho mọi gói `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`), cũng như cho các gói adapter compat cho phép bạn giữ nguyên cú pháp i18n hiện có.
+Các gói được hỗ trợ: mọi gói `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) và các gói adapter compat giữ nguyên cú pháp i18n hiện có của bạn.
 
-> Từ điển được đọc từ kết quả build, vì vậy hãy chạy `npx intlayer build`, hoặc giữ máy chủ phát triển đang chạy, để máy chủ có dữ liệu mà phân giải.
+> Máy chủ đọc từ điển từ kết quả build: hãy chạy `npx intlayer build` hoặc giữ máy chủ phát triển đang chạy.
 
 ## Cài đặt
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Hãy cài đặt toàn cục (`npm install -g @intlayer/lsp`) nếu trình soạn thảo của bạn cần `intlayer-lsp` nằm trong `PATH`, đây là trường hợp của plugin Claude Code và của mọi cấu hình bên dưới gọi trực tiếp tệp nhị phân.
+Hãy cài đặt toàn cục (`npm install -g @intlayer/lsp`) nếu trình soạn thảo của bạn cần `intlayer-lsp` nằm trong `PATH`, như plugin Claude Code và các cấu hình bên dưới gọi trực tiếp tệp nhị phân.
 
 ## Thiết lập
 
@@ -100,19 +98,19 @@ Hãy cài đặt toàn cục (`npm install -g @intlayer/lsp`) nếu trình soạ
 
 Cài [tiện ích mở rộng Intlayer cho VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). Máy chủ ngôn ngữ đã được đóng gói kèm từ v8.12.0 và tự khởi động, **không cần cấu hình gì**.
 
-Xem [tài liệu tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) để biết các tính năng khác.
+Các tính năng khác của tiện ích:
 
 - [tài liệu tiện ích mở rộng VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) và [Windsurf](https://windsurf.com/) là các bản fork của VS Code và dùng chung hệ sinh thái tiện ích mở rộng. Chỉ cần cài [tiện ích mở rộng Intlayer cho VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) một lần là máy chủ tự kích hoạt, **không cần cấu hình gì**.
+[Cursor](https://www.cursor.com/) và [Windsurf](https://windsurf.com/) là các bản fork của VS Code: chỉ cần cài [tiện ích mở rộng Intlayer cho VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) một lần là máy chủ tự kích hoạt, **không cần cấu hình gì**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer cung cấp một **plugin cho Claude Code** được lưu trữ ngay trong kho mã Intlayer. Nó giúp Claude Code phân giải ký hiệu thật sự cho các khóa từ điển thay vì phải dùng `grep`.
+**Plugin cho Claude Code**, được lưu trữ trong kho mã Intlayer, phân giải các khóa từ điển của bạn thành ký hiệu thay vì phải dùng `grep`.
 
 Đưa tệp nhị phân vào `PATH`, sau đó đăng ký marketplace và cài plugin:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` cũng đồng thời bật plugin. **Hãy khởi động lại Claude Code**, các máy chủ ngôn ngữ được nạp lúc khởi động, nên trước đó plugin chưa có tác dụng.
+`install` cũng đồng thời bật plugin. **Hãy khởi động lại Claude Code**: các máy chủ ngôn ngữ được nạp lúc khởi động, nên trước đó plugin chưa có tác dụng.
 
 Sau đó Claude Code sẽ khởi chạy máy chủ trên các tệp `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` và `.svelte`, đồng thời dùng `goToDefinition`, `findReferences` và `hover` khi duyệt mã của bạn.
 
@@ -281,7 +279,7 @@ Hãy tham khảo tài liệu LSP của trình soạn thảo để biết định
 
 ## Cách hoạt động
 
-Với mỗi tệp, máy chủ tìm tệp `intlayer.config.*` gần nhất và nạp cấu hình của dự án đó để tìm các từ điển đã biên dịch. Cấu hình, từ điển và danh sách tệp nguồn được lưu vào bộ nhớ đệm với TTL ngắn, và bị vô hiệu mỗi khi một tệp nội dung đang được theo dõi thay đổi.
+Máy chủ nạp tệp `intlayer.config.*` gần nhất với mỗi tệp để tìm các từ điển đã biên dịch. Cấu hình, từ điển và danh sách tệp nguồn được lưu vào bộ nhớ đệm với TTL ngắn, và bị vô hiệu khi một tệp đang được theo dõi thay đổi (nội dung, cấu hình hoặc từ điển đã build).
 
 Khi có yêu cầu, máy chủ phân tích tài liệu (qua [oxc](https://oxc.rs/)) và xem xét vị trí con trỏ:
 
@@ -298,7 +296,7 @@ Khi có yêu cầu, máy chủ phân tích tài liệu (qua [oxc](https://oxc.rs
 | Không tìm thấy định nghĩa cho một khóa                             | Từ điển chưa được build          | Chạy `npx intlayer build`, hoặc khởi động máy chủ phát triển                  |
 | Mọi khóa đều bị báo là chưa khai báo                               | Chưa phân giải được cấu hình     | Kiểm tra có tệp `intlayer.config.ts` (hoặc `.js`) ở gốc dự án                 |
 | Dùng nhầm dự án trong monorepo                                     | Thiếu cấu hình cho từng gói      | Thêm `intlayer.config.*` vào mỗi gói có khai báo nội dung riêng               |
-| Máy chủ sập khi khởi động                                          | Phiên bản Node.js quá cũ         | Yêu cầu Node.js ≥ 14.18                                                       |
+| Máy chủ sập khi khởi động                                          | Phiên bản Node.js quá cũ         | Yêu cầu Node.js ^20.19 hoặc ≥ 22.12                                           |
 | Không có xem trước giá trị trong Zed                               | Inlay hints bị tắt theo mặc định | Đặt `inlay_hints.enabled` thành `true`                                        |
 
 Trong VS Code, máy chủ ghi log vào **Xem → Output → “Intlayer LSP”**, hữu ích để xác nhận cấu hình nào đã được phân giải và tìm thấy bao nhiêu từ điển.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 6
 title: "Server MCP Intlayer untuk asisten AI"
 description: "Hubungkan server MCP Intlayer ke Cursor, VS Code, atau Claude Desktop agar asisten AI Anda membaca dokumentasi dan membantu menyiapkan Intlayer."
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Menambahkan tool login sesi, access key, dan push konfigurasi"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "Menambahkan tool analitik dan autentikasi access key pada server jarak jauh"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ Dengan mengaktifkan Intlayer MCP Server di IDE Anda, Anda membuka:
 
 > Lihat daftar lengkap perintah dan opsi di [dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
 
+- **Akses Studio dan Analitik**
+  Setelah masuk, asisten Anda dapat menyiapkan proyek Intlayer Studio Anda, mengelola dictionary-nya, dan menganalisis audiensnya: trafik per locale dan halaman, paparan konten, konversi, dan A/B test.
+
 ## Server lokal (stdio) vs Server jarak jauh (Streamable HTTP)
 
 Server MCP dapat digunakan dengan dua cara:
@@ -65,9 +74,9 @@ Server ini adalah cara yang direkomendasikan untuk menggunakan server MCP. Karen
 
 ### Server jarak jauh (Streamable HTTP)
 
-Server MCP juga dapat digunakan secara jarak jauh, menggunakan metode transport SSE. Server ini dihosting oleh Intlayer, dan tersedia di https://mcp.intlayer.org. Server ini dapat diakses secara publik, tanpa autentikasi, dan gratis untuk digunakan.
+Intlayer meng-host-nya di https://mcp.intlayer.org dengan transport Streamable HTTP. Server ini publik, gratis, dan tidak memerlukan autentikasi.
 
-Perlu dicatat bahwa server jarak jauh tidak mengintegrasikan alat CLI, autocompletion AI, dll. Server jarak jauh hanya untuk interaksi dengan dokumentasi guna membantu asisten AI Anda dengan ekosistem Intlayer.
+Server ini tidak memiliki tool CLI, autocomplete AI, dll. Tanpa kredensial, hanya tool dokumentasi yang berfungsi. Kirim access key untuk juga memakai tool Studio dan analitik, lihat [Tool analitik](#tool-analitik).
 
 > Karena biaya hosting server, ketersediaan server jarak jauh tidak dapat dijamin. Kami membatasi jumlah koneksi simultan. Kami merekomendasikan menggunakan metode transport server lokal (stdio) untuk pengalaman yang paling andal.
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 Perintah ini akan:
 
-1. Menanyakan platform apa yang Anda gunakan (Cursor, VS Code, Claude Desktop, dll.).
+1. Menanyakan platform apa yang Anda gunakan (Cursor, VS Code, Claude Code, dll.).
 2. Menanyakan metode transportasi apa yang ingin Anda gunakan (Server lokal (stdio) atau Server jarak jauh (Streamable HTTP)).
-3. Secara otomatis memperbarui file konfigurasi Anda (misalnya, `.cursor/mcp.json`, `.vscode/mcp.json`, atau konfigurasi global Claude Desktop).
+3. Memperbarui file konfigurasi Anda (mis. `.cursor/mcp.json`, `.vscode/mcp.json`, atau `.mcp.json` untuk Claude Code).
 
 ## Setup via Intlayer VS Code extension
 
 1. Buka Command Palette (Ctrl+Shift+P atau Cmd+Shift+P).
-2. Ketik `Intlayer: Setup AI Agent Skills`
+2. Ketik `Intlayer: Setup MCP`
 3. Pilih platform yang Anda gunakan (mis. `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, dll.).
 4. Pilih MCP yang akan diinstal (stdio, Streamable HTTP)
 5. Tekan Enter.
@@ -123,7 +132,7 @@ Di root proyek Anda, tambahkan file konfigurasi `.cursor/mcp.json` berikut:
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ Di root proyek Anda, tambahkan file konfigurasi `.cursor/mcp.json` berikut:
 
 #### Server jarak jauh (Streamable HTTP)
 
-Untuk menghubungkan ke server Intlayer MCP jarak jauh menggunakan Server-Sent Events (Streamable HTTP), Anda dapat mengonfigurasi klien MCP Anda untuk terhubung ke layanan yang dihosting.
+Arahkan klien MCP Anda ke layanan yang di-host:
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ Untuk menghubungkan ke server Intlayer MCP jarak jauh menggunakan Server-Sent Ev
 }
 ```
 
-Ini memberi tahu IDE Anda untuk meluncurkan server Intlayer MCP menggunakan `npx`, memastikan selalu menggunakan versi terbaru yang tersedia kecuali Anda menguncinya.
+Dengan `@latest`, `npx` mengambil versi terbaru yang dipublikasikan setiap kali dijalankan, bukan memakai salinan cache.
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ Buat file `.vscode/mcp.json` di root proyek Anda:
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ Buat file `.vscode/mcp.json` di root proyek Anda:
 
 #### Server jarak jauh (Streamable HTTP)
 
-Untuk menghubungkan ke server Intlayer MCP jarak jauh menggunakan Server-Sent Events (Streamable HTTP), Anda dapat mengonfigurasi klien MCP Anda untuk terhubung ke layanan yang dihosting.
+Arahkan klien MCP Anda ke layanan yang di-host:
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ Lokasi file konfigurasi:
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ Ikuti [dokumentasi resmi](https://modelcontextprotocol.io/quickstart/user) untuk
 Untuk menghubungkan server Intlayer MCP ke Claude Code menggunakan stdio:
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### Server Jarak Jauh (Streamable HTTP)
 
-Untuk menghubungkan server Intlayer MCP ke Claude Code menggunakan Streamable HTTP (SSE):
+Untuk menghubungkan server Intlayer MCP ke Claude Code menggunakan Streamable HTTP:
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # Atau gunakan langsung dengan npx (direkomendasikan)
 npx @intlayer/mcp
 ```
+
+## Menyiapkan Intlayer Studio dari asisten Anda
+
+Pada server lokal, asisten Anda dapat masuk atas nama Anda dan menghubungkan aplikasi Anda ke Intlayer Studio. Contohnya, minta:
+
+> Masukkan saya ke Intlayer Studio, buat proyek untuk aplikasi ini, hubungkan, lalu publikasikan konfigurasi dan kontennya.
+
+| Tool                                             | Kegunaan                                                                               |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Masuk lewat browser. Sesi berlaku 2 jam dan dibagikan dengan CLI                       |
+| `intlayer-session-get`                           | Menampilkan pengguna yang masuk serta organisasi, proyek, dan environment yang dipilih |
+| `intlayer-organization-select`                   | Bekerja di organisasi lain                                                             |
+| `intlayer-cms-project-create`, `-select`         | Membuat atau memilih proyek                                                            |
+| `intlayer-cms-environment-create`, `-select`     | Membuat atau memilih environment                                                       |
+| `intlayer-access-key-create`, `-list`, `-delete` | Mengelola access key proyek                                                            |
+| `intlayer-config-push`                           | Memublikasikan konfigurasi lokal: locale, editor, feature flag                         |
+| `intlayer-push`                                  | Memublikasikan konten lokal                                                            |
+| `intlayer-logout`                                | Menghapus sesi dari mesin Anda                                                         |
+
+`intlayer-access-key-create` menulis `INTLAYER_CLIENT_ID` dan `INTLAYER_CLIENT_SECRET` ke file environment aplikasi Anda, menambahkan file itu ke `.gitignore`, dan mengaktifkan kredensial di `intlayer.config`. Secret tidak ditampilkan dalam percakapan. Secara default, key dapat membaca dan menulis konten, konfigurasi, dan feature flag, tetapi tidak dapat menghapusnya.
+
+Organisasi, proyek, dan environment yang dipilih dengan cara ini hanya berlaku untuk sesi: dashboard Anda tidak berubah. CLI berbagi sesi tersebut, sehingga `intlayer push` memakai environment yang terakhir dipilih. Berikan `--env production` untuk kembali ke produksi.
+
+> Sesi memiliki hak yang sama dengan akun Anda, kecuali menghapus proyek dan organisasi.
+
+Pada server jarak jauh, `intlayer-login` tidak tersedia. Kirim token sesi sebagai header `Authorization: Bearer <session-token>`, atau gunakan access key. `intlayer-access-key-create` lalu mengembalikan secret di dalam percakapan.
+
+## Tool analitik
+
+Server menjawab pertanyaan seperti "locale mana yang tumbuh bulan ini?", "halaman mana yang dikunjungi pertama oleh pengunjung Prancis?" atau "mengapa konversi turun minggu lalu?" menggunakan analitik yang dikumpulkan proyek Intlayer Studio Anda.
+
+| Tool                                     | Kegunaan                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | Menampilkan dimensi dan metrik yang tersedia, retensi data, locale, dan eksperimen A/B                   |
+| `intlayer-analytics-run-report`          | Page view, pengunjung, landing page, paparan konten, dan konversi per tanggal, locale, halaman…          |
+| `intlayer-analytics-run-realtime-report` | Aktivitas 60 menit terakhir                                                                              |
+| `intlayer-analytics-list-annotations`    | Peristiwa bertanggal yang menjelaskan perubahan: edit konten, commit repository, locale baru, eksperimen |
+| `intlayer-analytics-page-flow`           | Jalur navigasi dari sebuah halaman                                                                       |
+
+Laporan hanya berisi data agregat dan anonim. Semua tanggal dalam UTC.
+
+### Autentikasi
+
+Pada server lokal, masuk dengan `intlayer-login`. Untuk akses jangka panjang, buat access key di dashboard proyek Anda (**Project settings > Access keys**) dan aktifkan hak **ANALYTICS : READ**. Sisakan hanya hak yang dibutuhkan asisten Anda.
+
+<Tabs>
+  <Tab label="Server lokal (stdio)" value="local-server">
+
+Atur kredensial sebagai environment variable server:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="Server jarak jauh (Streamable HTTP)" value="remote-server">
+
+Kirim kredensial sebagai header:
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> Hindari menempelkan client secret Anda di chat: secret akan tersimpan di riwayat percakapan.

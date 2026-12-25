@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review: rà soát tài liệu đã dịch"
 description: Tìm hiểu cách đánh giá các tệp tài liệu về chất lượng, tính nhất quán và độ đầy đủ trên các ngôn ngữ khác nhau.
@@ -32,58 +32,58 @@ Lệnh `doc review` phân tích các tệp tài liệu về chất lượng, tí
 
 ## Điểm chính:
 
-- Chia các tệp markdown lớn thành các phần nhỏ để nằm trong giới hạn cửa sổ ngữ cảnh của mô hình AI.
-- Tối ưu hóa các phần cần đánh giá và bỏ qua các phần đã được dịch và không thay đổi.
-- Xử lý tệp, phần và ngôn ngữ song song bằng hệ thống hàng đợi để tăng tốc độ.
+- Chia các tệp markdown lớn thành các chunk vừa với context window của mô hình AI.
+- Bỏ qua các chunk đã được dịch và không thay đổi.
+- Xử lý song song các tệp và locale bằng hàng đợi.
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-Lệnh này có thể được sử dụng để đánh giá các tệp đã được dịch, và kiểm tra xem bản dịch có chính xác hay không.
+`--doc-pattern`, `--base-locale` và `--locales` là bắt buộc. Các ví dụ bên dưới lược bỏ chúng để mỗi ví dụ chỉ minh họa một tùy chọn.
 
-Đối với hầu hết các trường hợp sử dụng,
+Dùng lệnh này để kiểm tra các tệp đã dịch có chính xác không. Trong hầu hết trường hợp:
 
-- ưu tiên sử dụng `doc translate` khi phiên bản dịch của tệp này chưa có.
-- ưu tiên sử dụng `doc review` khi phiên bản dịch của tệp này đã tồn tại.
+- Dùng `doc translate` khi tệp bản dịch chưa tồn tại.
+- Dùng `doc review` khi tệp đã tồn tại.
 
-> Lưu ý rằng quá trình đánh giá tiêu tốn nhiều token đầu vào hơn so với quá trình dịch để đánh giá toàn bộ tệp. Tuy nhiên, quá trình đánh giá sẽ tối ưu các phần cần đánh giá, và sẽ bỏ qua những phần không thay đổi.
+> Đánh giá toàn bộ một tệp tốn nhiều token đầu vào hơn dịch nó, nhưng `doc review` bỏ qua các phần không thay đổi.
 
 ## Tham số:
 
 **Tùy chọn danh sách tệp:**
 
-- **`--doc-pattern [docPattern...]`**: Các mẫu glob để khớp với các tệp tài liệu cần đánh giá.
+- **`--doc-pattern [docPattern...]`**: Các mẫu glob của tệp cần đánh giá.
 
   > Ví dụ: `npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Các mẫu glob để loại trừ khỏi việc đánh giá.
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Các mẫu glob của tệp cần loại trừ.
 
   > Ví dụ: `npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Bỏ qua tệp nếu nó đã được sửa đổi trước thời gian cho trước.
-  - Có thể là thời gian tuyệt đối như "2025-12-05" (chuỗi hoặc Date)
-  - Có thể là thời gian tương đối tính bằng ms `1 * 60 * 60 * 1000` (1 giờ)
-  - Tùy chọn này kiểm tra thời gian cập nhật của tệp bằng phương thức `fs.stat`. Do đó, nó có thể bị ảnh hưởng bởi Git hoặc các công cụ khác sửa đổi tệp.
+  - Thời điểm tuyệt đối, ví dụ "2025-12-05" (string hoặc Date)
+  - Thời gian tương đối tính bằng ms, ví dụ `1 * 60 * 60 * 1000` (1 giờ)
+  - Đọc thời điểm cập nhật tệp bằng `fs.stat`, nên Git hoặc công cụ khác sửa tệp có thể ảnh hưởng đến kết quả.
 
   > Ví dụ: `npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Bỏ qua tệp nếu nó đã được sửa đổi trong khoảng thời gian cho trước.
-  - Có thể là thời gian tuyệt đối như "2025-12-05" (chuỗi hoặc Date)
-  - Có thể là thời gian tương đối tính bằng ms `1 * 60 * 60 * 1000` (1 giờ)
-  - Tùy chọn này kiểm tra thời gian cập nhật của tệp bằng phương thức `fs.stat`. Do đó, nó có thể bị ảnh hưởng bởi Git hoặc các công cụ khác sửa đổi tệp.
+  - Thời điểm tuyệt đối, ví dụ "2025-12-05" (string hoặc Date)
+  - Thời gian tương đối tính bằng ms, ví dụ `1 * 60 * 60 * 1000` (1 giờ)
+  - Đọc thời điểm cập nhật tệp bằng `fs.stat`, nên Git hoặc công cụ khác sửa tệp có thể ảnh hưởng đến kết quả.
 
   > Ví dụ: `npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -93,21 +93,21 @@ Lệnh này có thể được sử dụng để đánh giá các tệp đã đ�
 
 **Tùy chọn chế độ đánh giá:**
 
-- **`--log`**: Chế độ chỉ ghi log. Không dịch bằng AI; thay vào đó, ghi lại các phần cần lưu ý (kèm số dòng và nội dung) cho ngôn ngữ cơ sở và ngôn ngữ đích, nhằm hỗ trợ một agent khác tạo bản dịch.
+- **`--mode [mode]`**: Cách chạy đánh giá. Mặc định là `apply`.
 
-- **If `apply`**: Translate missing/diverging content and return the complete updated Vietnamese file
-- **If `report`**: Log blocks needing attention with line numbers and content for both locales
-- **If `synthesis`**: Skip per-block output and provide only a final recap of up-to-date vs. documents needing edits
+  - `apply`: dịch các khối khác biệt bằng AI và ghi tệp.
+  - `report`: không gọi AI. Ghi log các khối cần lưu ý (số dòng và nội dung, locale gốc và đích), để một agent khác viết bản dịch.
+  - `synthesis`: không gọi AI và không xuất theo từng khối. Chỉ ghi log bản tổng kết cuối.
 
-> Ví dụ: `npx intlayer doc review --mode report`
+  > Ví dụ: `npx intlayer doc review --mode report`
 
-> Ví dụ: `npx intlayer doc review --log`
+  > Ví dụ: `npx intlayer doc review --mode synthesis`
 
-Bất kể chế độ nào, quá trình chạy kết thúc bằng một tổng hợp liệt kê các tài liệu được căn chỉnh với tài liệu cơ sở của chúng và những tài liệu vẫn còn các khối cần chỉnh sửa.
+Chế độ nào cũng kết thúc bằng một bản tổng hợp: các tài liệu khớp với tài liệu gốc và các tài liệu còn khối cần sửa.
 
 **Tùy chọn xuất đầu vào:**
 
-- **`--locales [locales...]`**: Các ngôn ngữ đích để đánh giá tài liệu.
+- **`--locales [locales...]`**: Các locale đích cần đánh giá.
 
   > Ví dụ: `npx intlayer doc review --locales fr es de`
 
@@ -117,19 +117,19 @@ Bất kể chế độ nào, quá trình chạy kết thúc bằng một tổng 
 
 **Tùy chọn xử lý tệp:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Số lượng tệp được xử lý đồng thời để đánh giá.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Số lượt đánh giá (một tệp trong một locale) chạy đồng thời. Mặc định: 3, tối đa: 10.
 
   > Ví dụ: `npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **Tùy chọn AI:**
 
-- **`--model [model]`**: Mô hình AI được sử dụng để đánh giá (ví dụ: `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Nhà cung cấp AI được sử dụng để đánh giá.
-- **`--temperature [temperature]`**: Thiết lập nhiệt độ cho mô hình AI.
-- **`--api-key [apiKey]`**: Cung cấp khóa API riêng của bạn cho dịch vụ AI.
-- **`--application-context [applicationContext]`**: Cung cấp ngữ cảnh bổ sung cho việc đánh giá AI.
-- **`--data-serialization [dataSerialization]`**: Định dạng tuần tự hóa dữ liệu sử dụng cho các tính năng AI của Intlayer. Các tùy chọn: `json` (tiêu chuẩn, đáng tin cậy), `toon` (ít token hơn, kém nhất quán hơn).
-- **`--custom-prompt [prompt]`**: Tùy chỉnh prompt cơ bản được sử dụng cho việc đánh giá. (Lưu ý: Trong hầu hết các trường hợp, tùy chọn `--custom-instructions` được khuyến nghị vì nó cung cấp khả năng kiểm soát tốt hơn.)
+- **`--model [model]`**: Mô hình AI (ví dụ `gpt-3.5-turbo`).
+- **`--provider [provider]`**: Nhà cung cấp AI.
+- **`--temperature [temperature]`**: Temperature của mô hình AI.
+- **`--api-key [apiKey]`**: API key của riêng bạn cho dịch vụ AI.
+- **`--application-context [applicationContext]`**: Ngữ cảnh bổ sung cho AI.
+- **`--data-serialization [dataSerialization]`**: Định dạng dữ liệu của các tính năng AI: `json` (chuẩn, đáng tin cậy), `toon` (ít token hơn, kém nhất quán hơn).
+- **`--custom-prompt [prompt]`**: Tùy chỉnh prompt đánh giá gốc. Trong hầu hết trường hợp, nên dùng `--custom-instructions`.
 
   > Ví dụ: `npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "Ứng dụng của tôi là một cửa hàng mèo"`
 
@@ -154,7 +154,7 @@ Bất kể chế độ nào, quá trình chạy kết thúc bằng một tổng 
 
 **Tùy chọn hướng dẫn tùy chỉnh:**
 
-- **`--custom-instructions [customInstructions]`**: Hướng dẫn tùy chỉnh được thêm vào prompt. Hữu ích để áp dụng các quy tắc cụ thể liên quan đến định dạng, dịch URL, v.v.
+- **`--custom-instructions [customInstructions]`**: Chỉ dẫn được thêm vào prompt, ví dụ quy tắc định dạng hoặc dịch URL.
 
   > Ví dụ: `npx intlayer doc review --custom-instructions "Tránh dịch các URL, và giữ nguyên định dạng markdown"`
 
@@ -162,7 +162,7 @@ Bất kể chế độ nào, quá trình chạy kết thúc bằng một tổng 
 
 **Tùy chọn Git:**
 
-- **`--git-diff`**: Chỉ chạy trên các tệp có thay đổi từ cơ sở (mặc định `origin/main`) đến nhánh hiện tại (mặc định: `HEAD`).
+- **`--git-diff`**: Chỉ chạy trên các tệp thay đổi giữa base (mặc định `origin/main`) và nhánh hiện tại (mặc định `HEAD`).
 - **`--git-diff-base`**: Chỉ định tham chiếu cơ sở cho git diff (mặc định `origin/main`).
 - **`--git-diff-current`**: Chỉ định tham chiếu hiện tại cho git diff (mặc định: `HEAD`).
 - **`--uncommitted`**: Bao gồm các thay đổi chưa được commit.
@@ -173,12 +173,12 @@ Bất kể chế độ nào, quá trình chạy kết thúc bằng một tổng 
 
   > Ví dụ: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> Lưu ý rằng đường dẫn tệp đầu ra sẽ được xác định bằng cách thay thế các mẫu sau:
+> Đường dẫn tệp đầu ra được tạo bằng cách thay thế các mẫu sau:
 >
 > - `/{{baseLocale}}/` thành `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` thành `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` thành `_{{locale}}.`
 > - `{{baseLocale}}_` thành `{{locale}}_`
-> - `.{{baseLocaleName}}.` thành `.{{localeName}}.`
+> - `.{{baseLocale}}.` thành `.{{locale}}.`
 >
-> Nếu không tìm thấy mẫu, tệp đầu ra sẽ thêm `.{{locale}}` vào phần mở rộng của tệp. Ví dụ, `./my/file.md` sẽ được đánh giá và cập nhật thành `./my/file.fr.md` cho ngôn ngữ Pháp.
+> Nếu không mẫu nào khớp, `.{{locale}}` được thêm vào trước phần mở rộng tệp: `./my/file.md` thành `./my/file.fr.md` cho tiếng Pháp.

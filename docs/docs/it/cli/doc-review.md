@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc review: revisionare le doc tradotte"
 description: Scopri come revisionare i file di documentazione per qualità, coerenza e completezza tra diverse localizzazioni.
@@ -32,58 +32,58 @@ Il comando `doc review` analizza i file di documentazione per qualità, coerenza
 
 ## Punti chiave:
 
-- Divide i file markdown grandi in parti per rimanere entro i limiti della finestra di contesto del modello AI.
-- Ottimizza le parti da revisionare e salta le parti che sono già tradotte e non modificate.
-- Elabora file, parti e locali in parallelo utilizzando un sistema di code per aumentare la velocità.
+- Divide i file markdown grandi in chunk che rientrano nella finestra di contesto del modello di IA.
+- Salta i chunk già tradotti e non modificati.
+- Elabora file e locale in parallelo con una coda.
 
 ```bash packageManager="npm"
-npx intlayer doc review
+npx intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc review
+yarn intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc review
+pnpm intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc review
+bun x intlayer doc review --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
-Può essere utilizzato per revisionare file già tradotti e per verificare se la traduzione è corretta.
+`--doc-pattern`, `--base-locale` e `--locales` sono obbligatori. Gli esempi seguenti li omettono per mostrare un'opzione alla volta.
 
-Per la maggior parte dei casi d'uso,
+Usalo per verificare che i file già tradotti siano corretti. Nella maggior parte dei casi:
 
-- preferisci usare `doc translate` quando la versione tradotta di questo file non è disponibile.
-- preferisci usare `doc review` quando la versione tradotta di questo file esiste già.
+- Usa `doc translate` quando il file tradotto non esiste ancora.
+- Usa `doc review` quando esiste già.
 
-> Nota che il processo di revisione consuma più token di input rispetto al processo di traduzione per revisionare completamente lo stesso file. Tuttavia, il processo di revisione ottimizzerà i chunk da revisionare e salterà le parti che non sono state modificate.
+> Rivedere un intero file consuma più token di input che tradurlo, ma `doc review` salta le parti non modificate.
 
 ## Argomenti:
 
 **Opzioni lista file:**
 
-- **`--doc-pattern [docPattern...]`**: Pattern glob per selezionare i file di documentazione da revisionare.
+- **`--doc-pattern [docPattern...]`**: Pattern glob dei file da rivedere.
 
   > Esempio: `npx intlayer doc review --doc-pattern "docs/**/*.md" "src/**/*.mdx"`
 
-- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Pattern glob da escludere dalla revisione.
+- **`--excluded-glob-pattern [excludedGlobPattern...]`**: Pattern glob dei file da escludere.
 
   > Esempio: `npx intlayer doc review --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Salta il file se è stato modificato prima del tempo indicato.
-  - Può essere un tempo assoluto como "2025-12-05" (stringa o Date)
-  - Può essere un tempo relativo in ms `1 * 60 * 60 * 1000` (1 ora)
-  - Questa opzione controlla il tempo di aggiornamento del file usando il metodo `fs.stat`. Quindi potrebbe essere influenzata da Git o altri strumenti che modificano il file.
+  - Orario assoluto, come "2025-12-05" (string o Date)
+  - Tempo relativo in ms, come `1 * 60 * 60 * 1000` (1 ora)
+  - Legge la data di aggiornamento del file con `fs.stat`, quindi Git o altri strumenti che modificano i file possono influire.
 
   > Esempio: `npx intlayer doc review --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Salta il file se è stato modificato entro il tempo indicato.
-  - Può essere un tempo assoluto como "2025-12-05" (stringa o Date)
-  - Può essere un tempo relativo in ms `1 * 60 * 60 * 1000` (1 ora)
-  - Cette opzione controlla il tempo di aggiornamento del file usando il metodo `fs.stat`. Quindi potrebbe essere influenzata da Git o altri strumenti che modificano il file.
+  - Orario assoluto, come "2025-12-05" (string o Date)
+  - Tempo relativo in ms, come `1 * 60 * 60 * 1000` (1 ora)
+  - Legge la data di aggiornamento del file con `fs.stat`, quindi Git o altri strumenti che modificano i file possono influire.
 
   > Esempio: `npx intlayer doc review --skip-if-modified-after "2025-12-05"`
 
@@ -93,21 +93,21 @@ Per la maggior parte dei casi d'uso,
 
 **Opzioni di modalità di revisione:**
 
-- **`--log`**: Modalità solo log. Non traduce con l'IA; registra invece i blocchi che richiedono attenzione (con numeri di riga e contenuto) per i locali base e target, per aiutare un altro agente a generare le traduzioni.
+- **`--mode [mode]`**: Come viene eseguita la revisione. Il valore predefinito è `apply`.
 
-- **BLOCK 1 of 3** (il contenuto in English)
-- **BLOCK 2 of 3** (il contenuto in Italian da auditare)
-- **BLOCK 3 of 3** (la modalità: `apply`, `report`, o `synthesis`)
+  - `apply`: traduce con l'IA i blocchi divergenti e scrive i file.
+  - `report`: nessuna chiamata IA. Registra i blocchi che richiedono attenzione (numeri di riga e contenuto, locale base e di destinazione), così un altro agente può scrivere le traduzioni.
+  - `synthesis`: nessuna chiamata IA e nessun output per blocco. Registra solo il riepilogo finale.
 
-> Esempio: `npx intlayer doc review --mode report`
+  > Esempio: `npx intlayer doc review --mode report`
 
-> Esempio: `npx intlayer doc review --log`
+  > Esempio: `npx intlayer doc review --mode synthesis`
 
-Qualunque sia la modalità, l'esecuzione termina con una sintesi che elenca i documenti allineati con il loro documento base e quelli che hanno ancora blocchi da modificare.
+Ogni modalità termina con una sintesi: i documenti allineati al documento base e quelli con blocchi ancora da modificare.
 
 **Opzioni di output delle voci:**
 
-- **`--locales [locales...]`**: Locales di destinazione per revisionare la documentazione.
+- **`--locales [locales...]`**: Locale di destinazione da rivedere.
 
   > Esempio: `npx intlayer doc review --locales fr es de`
 
@@ -117,19 +117,19 @@ Qualunque sia la modalità, l'esecuzione termina con una sintesi che elenca i do
 
 **Opzioni di elaborazione dei file:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Numero di file da processare simultaneamente per la revisione.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Numero di revisioni (un file in un locale) eseguite contemporaneamente. Predefinito: 3, max: 10.
 
   > Esempio: `npx intlayer doc review --nb-simultaneous-file-processed 5`
 
 **Opzioni AI:**
 
-- **`--model [model]`**: Il modello AI da utilizzare per la revisione (es. `gpt-3.5-turbo`).
-- **`--provider [provider]`**: Il provider AI da utilizzare per la revisione.
-- **`--temperature [temperature]`**: Impostazione della temperatura per il modello AI.
-- **`--api-key [apiKey]`**: Fornisci la tua chiave API per il servizio AI.
-- **`--application-context [applicationContext]`**: Fornisci un contesto aggiuntivo per la revisione AI.
-- **`--data-serialization [dataSerialization]`**: Il formato di serializzazione dei dati da utilizzare per le funzionalità AI di Intlayer. Opzioni: `json` (standard, affidabile), `toon` (meno token, meno coerente).
-- **`--custom-prompt [prompt]`**: Personalizza il prompt base utilizzato per la revisione. (Nota: per la maggior parte dei casi d'uso, si consiglia invece l'opzione `--custom-instructions` in quanto offre un controllo migliore.)
+- **`--model [model]`**: Modello di IA (es. `gpt-3.5-turbo`).
+- **`--provider [provider]`**: Provider di IA.
+- **`--temperature [temperature]`**: Temperatura del modello di IA.
+- **`--api-key [apiKey]`**: La tua chiave API per il servizio di IA.
+- **`--application-context [applicationContext]`**: Contesto aggiuntivo per l'IA.
+- **`--data-serialization [dataSerialization]`**: Formato dei dati delle funzionalità IA: `json` (standard, affidabile), `toon` (meno token, meno coerente).
+- **`--custom-prompt [prompt]`**: Personalizza il prompt di revisione di base. Nella maggior parte dei casi, preferisci `--custom-instructions`.
 
   > Esempio: `npx intlayer doc review --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "La mia applicazione è un negozio di gatti"`
 
@@ -154,7 +154,7 @@ Qualunque sia la modalità, l'esecuzione termina con una sintesi che elenca i do
 
 **Opzioni istruzioni personalizzate:**
 
-- **`--custom-instructions [customInstructions]`**: Istruzioni personalizzate aggiunte al prompt. Utile per applicare regole specifiche riguardo al formato, alla traduzione degli URL, ecc.
+- **`--custom-instructions [customInstructions]`**: Istruzioni aggiunte al prompt, come regole di formattazione o di traduzione degli URL.
 
   > Esempio: `npx intlayer doc review --custom-instructions "Evita di tradurre gli URL e mantieni il formato markdown"`
 
@@ -162,7 +162,7 @@ Qualunque sia la modalità, l'esecuzione termina con una sintesi che elenca i do
 
 **Opzioni Git:**
 
-- **`--git-diff`**: Esegui solo sui file che includono modifiche dalla base (predefinita `origin/main`) al branch corrente (predefinito: `HEAD`).
+- **`--git-diff`**: Esegue solo sui file modificati tra la base (predefinita `origin/main`) e il branch corrente (predefinito `HEAD`).
 - **`--git-diff-base`**: Specifica il riferimento base per il git diff (predefinito `origin/main`).
 - **`--git-diff-current`**: Specifica il riferimento corrente per il git diff (predefinito `HEAD`).
 - **`--uncommitted`**: Includi le modifiche non committate.
@@ -173,12 +173,12 @@ Qualunque sia la modalità, l'esecuzione termina con una sintesi che elenca i do
 
   > Esempio: `npx intlayer doc review --uncommitted --unpushed --untracked`
 
-> Nota che il percorso del file di output sarà determinato sostituendo i seguenti pattern:
+> Il percorso del file di output si ottiene sostituendo questi pattern:
 >
 > - `/{{baseLocale}}/` con `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` con `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` con `_{{locale}}.`
 > - `{{baseLocale}}_` con `{{locale}}_`
-> - `.{{baseLocaleName}}.` con `.{{localeName}}.`
+> - `.{{baseLocale}}.` con `.{{locale}}.`
 >
-> Se il pattern non viene trovato, il file di output aggiungerà `.{{locale}}` all'estensione del file. `./my/file.md` sarà revisionato e aggiornato in `./my/file.fr.md` per la localizzazione francese.
+> Se nessun pattern corrisponde, `.{{locale}}` viene aggiunto prima dell'estensione del file: `./my/file.md` diventa `./my/file.fr.md` per il francese.

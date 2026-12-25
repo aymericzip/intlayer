@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc translate: Markdown डॉक्स का अनुवाद"
 description: AI अनुवाद सेवाओं का उपयोग करके दस्तावेज़ फ़ाइलों को स्वचालित रूप से अनुवाद करना सीखें।
@@ -25,27 +25,29 @@ author: aymericzip
 
 ## मुख्य बिंदु:
 
-- AI मॉडल की संदर्भ विंडो सीमा के भीतर रहने के लिए बड़ी markdown फ़ाइलों को चंक्स में विभाजित करता है।
-- यदि आउटपुट प्रारूप गलत है तो अनुवाद को पुनः प्रयास करता है।
-- अनुवाद सटीकता में सुधार के लिए एप्लिकेशन और फ़ाइल-विशिष्ट संदर्भ को शामिल करता है।
-- मौजूदा अनुवादों को अधिलेखित न करके उन्हें संरक्षित करता है।
-- गति बढ़ाने के लिए कतार प्रणाली का उपयोग करके फ़ाइलों, चंक्स और लोकेल्स को समानांतर में संसाधित करता है।
+- बड़ी markdown फ़ाइलों को ऐसे चंक्स में विभाजित करता है जो AI मॉडल की संदर्भ विंडो में आ जाएँ।
+- आउटपुट प्रारूप गलत होने पर उस चंक को पुनः प्रयास करता है।
+- सटीकता बढ़ाने के लिए आपका एप्लिकेशन संदर्भ और आसपास के चंक्स भेजता है।
+- मौजूदा अनुवादों को अधिलेखित करता है। उन्हें रखने के लिए `--skip-if-exists` पास करें।
+- कतार के साथ फ़ाइलों, चंक्स और लोकेल्स को समानांतर में संसाधित करता है।
 
 ```bash packageManager="npm"
-npx intlayer doc translate
+npx intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc translate
+yarn intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc translate
+pnpm intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc translate
+bun x intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
+
+`--doc-pattern`, `--base-locale` और `--locales` आवश्यक हैं। नीचे के उदाहरण एक बार में एक विकल्प दिखाने के लिए इन्हें छोड़ देते हैं।
 
 ## तर्क:
 
@@ -60,16 +62,16 @@ bun x intlayer doc translate
   > उदाहरण: `npx intlayer doc translate --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: यदि फ़ाइल दिए गए समय से पहले संशोधित की गई है तो उसे छोड़ दें।
-  - यह एक निश्चित समय हो सकता है जैसे "2025-12-05" (string या Date)
-  - यह एक सापेक्ष समय हो सकता है मिलीसेकंड में `1 * 60 * 60 * 1000` (1 घंटा)
-  - यह विकल्प `fs.stat` मेथड का उपयोग करके फ़ाइल के अपडेट समय की जांच करता है। इसलिए यह Git या अन्य टूल्स से प्रभावित हो सकता है जो फ़ाइल को संशोधित करते हैं।
+  - निश्चित समय, जैसे "2025-12-05" (string या Date)
+  - मिलीसेकंड में सापेक्ष समय, जैसे `1 * 60 * 60 * 1000` (1 घंटा)
+  - अनूदित फ़ाइल का अपडेट समय `fs.stat` से पढ़ता है, इसलिए Git या फ़ाइलें संशोधित करने वाले अन्य टूल्स इसे प्रभावित कर सकते हैं।
 
   > उदाहरण: `npx intlayer doc translate --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: यदि फ़ाइल दिए गए समय के भीतर संशोधित की गई है तो उसे छोड़ दें।
-  - यह एक निश्चित समय हो सकता है जैसे "2025-12-05" (string या Date)
-  - यह एक सापेक्ष समय हो सकता है मिलीसेकंड में `1 * 60 * 60 * 1000` (1 घंटा)
-  - यह विकल्प `fs.stat` मेथड का उपयोग करके फ़ाइल के अपडेट समय की जांच करता है। इसलिए यह Git या अन्य टूल्स से प्रभावित हो सकता है जो फ़ाइल को संशोधित करते हैं।
+  - निश्चित समय, जैसे "2025-12-05" (string या Date)
+  - मिलीसेकंड में सापेक्ष समय, जैसे `1 * 60 * 60 * 1000` (1 घंटा)
+  - अनूदित फ़ाइल का अपडेट समय `fs.stat` से पढ़ता है, इसलिए Git या फ़ाइलें संशोधित करने वाले अन्य टूल्स इसे प्रभावित कर सकते हैं।
 
   > उदाहरण: `npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
 
@@ -89,7 +91,7 @@ bun x intlayer doc translate
 
 **फ़ाइल प्रोसेसिंग विकल्प:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: अनुवाद के लिए एक साथ संसाधित की जाने वाली फ़ाइलों की संख्या।
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: सभी फ़ाइलों और लोकेल्स में एक साथ अनुवादित होने वाले चंक्स की संख्या। डिफ़ॉल्ट: 20।
 
   > उदाहरण: `npx intlayer doc translate --nb-simultaneous-file-processed 5`
 
@@ -101,7 +103,7 @@ bun x intlayer doc translate
 - **`--api-key [apiKey]`**: AI सेवा के लिए अपनी स्वयं की API कुंजी प्रदान करें।
 - **`--application-context [applicationContext]`**: AI अनुवाद के लिए अतिरिक्त संदर्भ प्रदान करें।
 - **`--data-serialization [dataSerialization]`**: Intlayer की AI सुविधाओं के लिए उपयोग किया जाने वाला डेटा सीरियलाइजेशन प्रारूप। विकल्प: `json` (मानक, विश्वसनीय), `toon` (कम टोकन, कम सुसंगत)।
-- **`--custom-prompt [prompt]`**: अनुवाद के लिए उपयोग किए जाने वाले बेस प्रॉम्प्ट को कस्टमाइज़ करें। (ध्यान दें: अधिकांश उपयोग मामलों के लिए, `--custom-instructions` विकल्प की सिफारिश की जाती है क्योंकि यह अनुवाद व्यवहार पर बेहतर नियंत्रण प्रदान करता है।)
+- **`--custom-prompt [prompt]`**: बेस अनुवाद प्रॉम्प्ट को कस्टमाइज़ करें। अधिकांश मामलों में `--custom-instructions` बेहतर है।
 
   > उदाहरण: `npx intlayer doc translate --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -126,10 +128,7 @@ bun x intlayer doc translate
 
 **कस्टम निर्देश विकल्प:**
 
-- **`--custom-instructions [customInstructions]`**: प्रॉम्प्ट में जोड़े गए कस्टम निर्देश। फॉर्मेटिंग, URL अनुवाद आदि के संबंध में विशिष्ट नियम लागू करने के लिए उपयोगी।
-  - यह एक निश्चित समय हो सकता है जैसे "2025-12-05" (string या Date)
-  - यह एक सापेक्ष समय हो सकता है मिलीसेकंड में `1 * 60 * 60 * 1000` (1 घंटा)
-  - यह विकल्प `fs.stat` मेथड का उपयोग करके फ़ाइल के अपडेट समय की जांच करता है। इसलिए यह Git या अन्य टूल्स से प्रभावित हो सकता है जो फ़ाइल को संशोधित करते हैं।
+- **`--custom-instructions [customInstructions]`**: प्रॉम्प्ट में जोड़े गए निर्देश, जैसे फॉर्मेटिंग या URL अनुवाद के नियम।
 
   > उदाहरण: `npx intlayer doc translate --custom-instructions "URLs का अनुवाद न करें, और मार्कडाउन फॉर्मेट बनाए रखें"`
 
@@ -137,7 +136,7 @@ bun x intlayer doc translate
 
 **Git विकल्प:**
 
-- **`--git-diff`**: केवल उन शब्दकोशों पर चलाएं जिनमें बेस (डिफ़ॉल्ट `origin/main`) से वर्तमान ब्रांच (डिफ़ॉल्ट: `HEAD`) तक परिवर्तन शामिल हैं।
+- **`--git-diff`**: केवल बेस (डिफ़ॉल्ट `origin/main`) और वर्तमान ब्रांच (डिफ़ॉल्ट `HEAD`) के बीच बदली गई फ़ाइलों पर चलाएँ।
 - **`--git-diff-base`**: git diff के लिए बेस संदर्भ निर्दिष्ट करें (डिफ़ॉल्ट `origin/main`)।
 - **`--git-diff-current`**: git diff के लिए वर्तमान संदर्भ निर्दिष्ट करें (डिफ़ॉल्ट `HEAD`)।
 - **`--uncommitted`**: बिना कमिट किए गए परिवर्तनों को शामिल करें।
@@ -148,12 +147,12 @@ bun x intlayer doc translate
 
   > उदाहरण: `npx intlayer doc translate --uncommitted --unpushed --untracked`
 
-> ध्यान दें कि आउटपुट फ़ाइल पथ निम्नलिखित पैटर्न को बदलकर निर्धारित किया जाएगा
+> आउटपुट फ़ाइल पथ इन पैटर्न को बदलकर बनाया जाता है:
 >
 > - `/{{baseLocale}}/` को `/{{locale}}/` से (Unix)
 > - `\{{baseLocale}}\` को `\{{locale}}\` से (Windows)
 > - `_{{baseLocale}}.` को `_{{locale}}.` से
 > - `{{baseLocale}}_` को `{{locale}}_` से
-> - `.{{baseLocaleName}}.` को `.{{localeName}}.` से
+> - `.{{baseLocale}}.` को `.{{locale}}.` से
 >
-> यदि पैटर्न नहीं मिलता है, तो आउटपुट फ़ाइल फ़ाइल के एक्सटेंशन में `.{{locale}}` जोड़ देगी। उदाहरण के लिए `./my/file.md` फ्रेंच लोकल के लिए `./my/file.fr.md` में अनुवादित होगा।
+> यदि कोई पैटर्न मेल नहीं खाता, तो `.{{locale}}` फ़ाइल एक्सटेंशन से पहले जोड़ा जाता है: फ्रेंच के लिए `./my/file.md`, `./my/file.fr.md` बन जाती है।

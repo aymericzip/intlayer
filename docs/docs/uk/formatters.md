@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Форматери: числа, дати й валюти за локаллю"
 description: "Форматуйте числа, відсотки, валюти, дати, відносний час і одиниці вимірювання за локаллю за допомогою кешованих помічників Intl в Intlayer."
@@ -20,12 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Імпортуйте форматери з `intlayer/format`, їхні експорти з `intlayer` застаріли"
   - version: 9.6.0
     date: 2026-10-02
     changes: "Форматери використовують локаль запиту, потім збережену локаль, якщо локаль не передано"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Оновлення до архітектури Next.js >= 9.4.0"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "Додано useIntl"
   - version: 6.2.0
     date: 2025-10-14
-    changes: "Видалено getIntlayerAsync з форматерів"
+    changes: "getIntlayerAsync видалено з форматерів"
   - version: 5.8.0
     date: 2025-08-20
     changes: "Додано форматери для Vue. Додано документацію щодо форматерів. Додано документацію для форматера списків. Додано додаткові утиліти Intl (DisplayNames, Collator, PluralRules). Додано утиліти для локалі (getLocaleName, getLocaleLang, getLocaleFromPath тощо). Додано утиліти обробки контенту (getContent, getTranslation, getIntlayer тощо)"
@@ -41,17 +50,35 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <TOC/>
 
-## Кешований Intl
+## Огляд
 
-Оскільки створення форматерів є відносно ресурсомісткою операцією, таке кешування покращує продуктивність без зміни поведінки. Обгортка надає той самий API, що й нативний `Intl`, тому використання є абсолютно ідентичним.
+Intlayer форматує числа, валюти, дати та списки під поточну локаль на основі нативних API `Intl`. Передавати локаль не потрібно.
 
-> Якщо `Intl.DisplayNames` недоступний у середовищі, виводиться одне попередження лише для розробників (розгляньте можливість поліфілу).
+**У фреймворку** імпортуйте hooks або composables, прив’язані до локалі вашого застосунку:
 
-Приклади:
+| Framework                | Import                                    |
+| ------------------------ | ----------------------------------------- |
+| **React** (клієнт)       | `react-intlayer/format`                   |
+| **React** (сервер)       | `react-intlayer/server/format`            |
+| **Next.js** (клієнт)     | `next-intlayer/format`                    |
+| **Next.js** (сервер)     | `next-intlayer/server/format`             |
+| **React Native**         | `react-native-intlayer/format`            |
+| **Vue**                  | `vue-intlayer/format`                     |
+| **Preact**               | `preact-intlayer/format`                  |
+| **Solid**                | `solid-intlayer/format`                   |
+| **Svelte**               | `svelte-intlayer/format`                  |
+| **Angular**              | `angular-intlayer/format`                 |
+| **Lit**                  | `lit-intlayer/format`                     |
+| **Astro**                | `astro-intlayer/format`                   |
+| **Remix**                | `remix-intlayer/format`                   |
+| **Vanilla JS** (клієнт)  | `vanilla-intlayer/format`                 |
+| **Vanilla JS / Node.js** | `intlayer/format` (провайдер не потрібен) |
+
+Що повертає hook, залежить від фреймворку: функцію (React, Next.js, Preact, Solid, Astro, Remix, Vanilla JS), computed ref (Vue), store (Svelte), signal (Angular) або контролер із `.value` (Lit, передайте host: `useNumber(this)`). `useIntl` повертає accessor у Solid і `{ intl, subscribe }` в Astro, Remix та Vanilla JS.
 
 ## Яка локаль використовується?
 
-Якщо ви передаєте опцію `locale`, вона завжди має пріоритет. Інакше форматери, їхні хуки (`useNumber`, `useDate`, `useList`…) і `useIntl` визначають її в такому порядку:
+Опція `locale` завжди має пріоритет. Інакше форматери, їхні хуки (`useNumber`, `useDate`, `useList`…) і `useIntl` визначають локаль у такому порядку:
 
 1. **Локаль провайдера** (`IntlayerProvider`), для хуків і composables.
 2. **Локаль поточного запиту**, на сервері, коли його обробляє інтеграція Intlayer (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
@@ -63,137 +90,292 @@ import { number, list } from "intlayer/format";
 
 // Збережена локаль: fr
 number(1234.5); // "1 234,5"
-list(["яблуко", "банан"]); // "яблуко et банан"
+list(["pomme", "banane"]); // "pomme et banane"
 ```
 
 Поза провайдером або серверною інтеграцією сервер форматує з `defaultLocale`, а браузер використовує збережену локаль, що може спричинити помилку гідратації. Для сторінок із серверним рендерингом використовуйте провайдер або передавайте `locale` явно.
 
 - [Чи можна використовувати Intlayer без глобального провайдера?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/uk/use_without_provider.md)
 
-## Утиліти локалей
+## Форматери React
 
-### `getLocaleName(displayLocale, targetLocale?)`
+### Швидкий старт
 
-```ts
-import { getLocaleName } from "intlayer";
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js клієнт: "next-intlayer/format"
+// Next.js сервер: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
 
-getLocaleName("fr", "en"); // англійською: "French"
-getLocaleName("en", "fr"); // французькою: "Anglais"
-getLocaleName("de", "es"); // іспанською: "Alemán"
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
+
+  return (
+    <div>
+      <p>Ціна: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>Знижка: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
+### Доступні hooks
 
-Генерує локалізований URL для поточної локалі:
+Усі hooks використовують локаль з `IntlayerProvider` (або `IntlayerClientProvider` / `IntlayerServerProvider`).
 
-- **url**: Початковий URL для локалізації
-- **currentLocale**: Поточна локаль
-- **locales**: Необов'язковий масив підтримуваних локалей (за замовчуванням, сконфігуровані локалі)
-- **defaultLocale**: Необов'язкова локаль за замовчуванням (за замовчуванням, сконфігурована локаль за замовчуванням)
-- **prefixDefault**: Чи додавати префікс для локалі за замовчуванням (за замовчуванням, сконфігуроване значення)
+| Hook                | Опис                                 | Приклад виводу                |
+| ------------------- | ------------------------------------ | ----------------------------- |
+| `useNumber()`       | Числа з роздільниками                | `"123,456.789"`               |
+| `useCurrency()`     | Грошові суми                         | `"€1,234.50"`                 |
+| `usePercentage()`   | Відсотки                             | `"25%"`                       |
+| `useDate()`         | Дати й час                           | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Відносний час                        | `"in 3 days"`                 |
+| `useUnit()`         | Значення з одиницями виміру          | `"5 km"`                      |
+| `useCompact()`      | Числа в компактному записі           | `"1.2K"`                      |
+| `useList()`         | Масиви у вигляді списків             | `"apple, banana, and orange"` |
+| `useIntl()`         | Об’єкт `Intl`, прив’язаний до локалі | Повний доступ до API `Intl`   |
 
-### `getContent(node, nodeProps, locale?)`
+### Повний приклад
 
-```ts
-import { getContent } from "intlayer";
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "react-intlayer/format";
 
-const content = getContent(
-  contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
-);
+const MyComponent = () => {
+  const number = useNumber();
+  const currency = useCurrency();
+  const date = useDate();
+  const percentage = usePercentage();
+  const compact = useCompact();
+  const list = useList();
+  const relativeTime = useRelativeTime();
+  const unit = useUnit();
+
+  return (
+    <div>
+      <p>{number(123456.789)}</p>
+      <p>{currency(1234.5, { currency: "EUR" })}</p>
+      <p>{date(new Date(), "short")}</p>
+      <p>{percentage(0.25)}</p>
+      <p>{compact(1200)}</p>
+      <p>{list(["apple", "banana", "orange"])}</p>
+      <p>{relativeTime(new Date(), new Date(Date.now() + 86400000))}</p>
+      <p>{unit(5, { unit: "kilometer" })}</p>
+    </div>
+  );
+};
 ```
 
-### `getIntlayer(dictionaryKey, locale?, plugins?)`
+### Hook `useIntl`
 
-Отримує та трансформує вміст із словника за ключем:
+`useIntl` повертає об’єкт `Intl`, прив’язаний до локалі, для таких API, як `DisplayNames`, `Collator` або `PluralRules`. У React server components імпортуйте його з `react-intlayer/server` або `next-intlayer/server/format`.
 
-```ts
-import { getIntlayer } from "intlayer";
+```tsx
+import { useIntl } from "react-intlayer/format";
 
-const content = getIntlayer("common", "fr");
-const nestedContent = getIntlayer("common", "fr", customPlugins);
+const MyComponent = () => {
+  const intl = useIntl(); // використовує локаль із контексту
+
+  // Стандартний API Intl, локаль підставляється, якщо вона undefined
+  const formatted = new intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  }).format(123.45);
+
+  // Локаль усе ще можна задати явно
+  const date = new intl.DateTimeFormat("fr-FR").format(new Date());
+
+  // Інші можливості Intl
+  const displayNames = new intl.DisplayNames(undefined, { type: "language" });
+  const languageName = displayNames.of("fr"); // "French" (або переклад)
+
+  return (
+    <div>
+      <p>{formatted}</p>
+      <p>{date}</p>
+      <p>{languageName}</p>
+    </div>
+  );
+};
 ```
 
-## Форматувачі
+## Форматери Vue
 
-### `number(value, options?)`
+### Швидкий старт
 
-```ts
-import { number } from "intlayer/format";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
 
-number(123456.789); // "123,456.789" (в en-US)
-number("1000000", { locale: "fr" }); // "1 000 000"
-number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
+
+<template>
+  <div>
+    <p>Ціна: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>Знижка: {{ percentage(0.25) }}</p>
+  </div>
+</template>
 ```
 
-### `currency(value, options?)`
+### Доступні composables
 
-Форматує значення як локалізовану валюту. За замовчуванням `USD` з двома знаками після коми.
+Усі composables повертають computed refs, які слідують локалі впровадженого `IntlayerProvider`. У `<script>` читайте `.value`; шаблон розгортає їх сам.
 
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Типові поля: `currency` (наприклад, `"EUR"`), `currencyDisplay` (`"symbol" | "code" | "name"`)
+| Composable          | Опис                                 | Приклад виводу                |
+| ------------------- | ------------------------------------ | ----------------------------- |
+| `useNumber()`       | Числа з роздільниками                | `"123,456.789"`               |
+| `useCurrency()`     | Грошові суми                         | `"€1,234.50"`                 |
+| `usePercentage()`   | Відсотки                             | `"25%"`                       |
+| `useDate()`         | Дати й час                           | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Відносний час                        | `"in 3 days"`                 |
+| `useUnit()`         | Значення з одиницями виміру          | `"5 km"`                      |
+| `useCompact()`      | Числа в компактному записі           | `"1.2K"`                      |
+| `useList()`         | Масиви у вигляді списків             | `"apple, banana, and orange"` |
+| `useIntl()`         | Об’єкт `Intl`, прив’язаний до локалі | Повний доступ до API `Intl`   |
 
-### `relativeTime(from, to = new Date(), options?)`
+### Повний приклад
 
-```ts
-import { relativeTime } from "intlayer/format";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "vue-intlayer/format";
 
-const now = new Date();
-const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "через 3 дні"
+const number = useNumber();
+const currency = useCurrency();
+const date = useDate();
+const percentage = usePercentage();
+const compact = useCompact();
+const list = useList();
+const relativeTime = useRelativeTime();
+const unit = useUnit();
+</script>
 
-const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 години тому"
+<template>
+  <div>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
+  </div>
+</template>
 ```
 
-### `units(value, options?)`
+### Composable `useIntl`
 
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Загальні поля: `unit` (наприклад, `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
-  - За замовчуванням: `unit: 'day'`, `unitDisplay: 'short'`, `useGrouping: false`
+`useIntl` повертає computed ref об’єкта `Intl`, прив’язаного до локалі, коли потрібен увесь API `Intl`.
 
-```ts
-import { units } from "intlayer/format";
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
 
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 кілометрів"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (залежить від локалі)
+const intl = useIntl(); // використовує локаль із контексту
+
+// Стандартний API Intl, локаль підставляється, якщо вона undefined
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// Локаль усе ще можна задати явно
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// Інші можливості Intl
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
+});
+const languageName = displayNames.of("fr");
+</script>
+
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
 ```
 
-## Vanilla JS / Node.js Formatters
+## Форматери Vanilla JS / Node.js
 
-Для контекстів без фреймворку імпортуйте форматери безпосередньо з `intlayer/format`. Опція `locale` необов'язкова: без неї використовується локаль запиту, потім збережена локаль, потім `defaultLocale`.
+Без фреймворку імпортуйте форматери з `intlayer/format`. Опція `locale` необов’язкова: див. [яка локаль використовується](#яка-локаль-використовується?).
 
-### `list(values, options?)`
+### Імпорт
 
 ```ts
-import { list } from "intlayer/format";
-
-list(["apple", "banana", "orange"]); // результат: "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
 ```
 
 ### Функції форматування
 
 #### `number(value, options?)`
 
-Форматує числове значення з врахуванням локалі для групування та десяткових знаків.
+Форматує число з роздільниками та десятковими знаками локалі.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (in en-US)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-Форматує число як рядок відсотка. Значення більше 1 нормалізуються (наприклад, `25` → `25%`, `0.25` → `25%`).
+Форматує число як відсоток. Значення більше 1 уже вважаються відсотками (`25` і `0.25` дають `25%`).
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -206,11 +388,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-Форматує значення як локалізовану валюту. За замовчуванням використовує `USD`.
+Форматує значення як суму у валюті. За замовчуванням `USD` із двома знаками після коми.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - Типові опції: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -219,49 +401,50 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-Форматує значення дати/часу.
+Форматує дату або час.
 
 - **date**: `Date | string | number`
 - **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` або preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // наприклад, "08/02/25, 14:30"
+date(new Date(), "short"); // наприклад, "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-Форматує відносний час між двома моментами.
+Форматує час між двома моментами. Першим передайте поточний момент, другим цільовий.
 
 - **from**: `Date | string | number`
 - **to**: `Date | string | number` (за замовчуванням `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` за замовчуванням `"second"`.
 
 ```ts
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "через 3 дні"
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
 
 const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 години тому"
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
 ```
 
 #### `units(value, options?)`
 
-Форматує числове значення з одиницею виміру.
+Форматує число з одиницею виміру.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `unit` (e.g., `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - Застосовуються лише `unit` (за замовчуванням `"day"`, наприклад `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`, за замовчуванням `"short"`) та `useGrouping` (за замовчуванням `false`).
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-Форматує число за допомогою компактного запису.
+Форматує число в компактному записі.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -273,20 +456,23 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-Форматує масив у локалізований рядок списку.
+Форматує масив як локалізований список.
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - Поширені: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - Типові опції: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## Cached Intl
+## Кешований Intl
 
-Експортований `Intl` з `intlayer/format` це кешований wrapper навколо глобального `Intl`. Він мемоізує екземпляри форматерів (`NumberFormat`, `DateTimeFormat` тощо), щоб уникнути їхнього повторного створення та поліпшити продуктивність.
+`Intl` з `intlayer/format` обгортає глобальний `Intl` і кешує екземпляри форматерів (`NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `ListFormat`, `DisplayNames`, `Collator`, `PluralRules`, `Segmenter`), тому вони не створюються заново під час кожного виклику.
+
+> Якщо в рушії немає `Intl.DisplayNames`, `ListFormat` або `Segmenter` (наприклад, у Hermes з React Native), використовується простий fallback і один раз під час розробки виводиться попередження. Підключіть polyfill.
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -298,13 +484,13 @@ const numberFormat = new Intl.NumberFormat("en-GB", {
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// Назви відображення для мов, регіонів тощо
+// Назви мов, регіонів тощо
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
-// Collation для сортування
+// Порівняння для сортування
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
-collator.compare("é", "e"); // 0 (equal)
+collator.compare("é", "e"); // 0 (рівні)
 
 // Правила множини
 const pluralRules = new Intl.PluralRules("fr");
@@ -312,11 +498,11 @@ pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### Додаткові функції Intl
+### Інші можливості Intl
 
 #### `Intl.DisplayNames`
 
-Для локалізованих назв мов, регіонів, валют та письмових систем:
+Локалізовані назви мов, регіонів, валют і писемностей:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -330,7 +516,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-Для локалізованого порівняння та сортування рядків:
+Порівняння та сортування рядків з урахуванням локалі:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -346,7 +532,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-Для визначення форм множини в різних локалях:
+Форми множини для кожної локалі:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -359,11 +545,11 @@ pluralRules.select(3); // "few"
 pluralRules.select(11); // "many"
 ```
 
-## Locale Utilities
+## Утиліти локалей
 
 ### `getLocaleName(displayLocale, targetLocale?)`
 
-Отримує локалізовану назву локалі:
+Повертає локалізовану назву локалі:
 
 ```ts
 import { getLocaleName } from "intlayer";
@@ -375,18 +561,19 @@ getLocaleName("de", "es"); // "Alemán"
 
 ### `getLocaleLang(locale?)`
 
-Витягує код мови з рядка локалі:
+Витягує код мови з локалі:
 
 ```ts
 import { getLocaleLang } from "intlayer";
 
 getLocaleLang("en-US"); // "en"
 getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
 ```
 
 ### `getLocaleFromPath(inputUrl)`
 
-Витягує сегмент локалі з URL-адреси або шляху:
+Витягує локаль з URL або pathname. Без префікса результат залежить від режиму routing: локаль за замовчуванням у `prefix-no-default`, `undefined` у `prefix-all`.
 
 ```ts
 import { getLocaleFromPath } from "intlayer";
@@ -394,50 +581,42 @@ import { getLocaleFromPath } from "intlayer";
 getLocaleFromPath("/en/dashboard"); // "en"
 getLocaleFromPath("/fr/dashboard"); // "fr"
 getLocaleFromPath("/dashboard"); // "en" (локаль за замовчуванням)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
 ### `getPathWithoutLocale(inputUrl, locales?)`
 
-Видаляє сегмент локалі з URL:
+Видаляє сегмент локалі з URL або pathname:
 
 ```ts
 import { getPathWithoutLocale } from "intlayer";
 
 getPathWithoutLocale("/en/dashboard"); // "/dashboard"
 getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### React
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-Клієнтські компоненти:
+Генерує локалізований URL. `options` приймає `locales`, `defaultLocale`, `mode` та інші налаштування routing; кожне за замовчуванням береться з вашої конфігурації.
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "react-intlayer/server/format";
-// або в додатках Next.js
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "next-intlayer/server/format";
+import { getLocalizedUrl } from "intlayer";
+
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-Повертає напрямок тексту для локалі:
+Повертає напрямок тексту локалі:
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -449,26 +628,23 @@ getHTMLTextDir("he"); // "rtl"
 
 ## Утиліти обробки вмісту
 
-### Vue
+### `getContent(node, nodeProps, plugins?)`
 
-Клієнтські компоненти:
+Перетворює вузол вмісту з переданими plugins. Експортується з `@intlayer/core/interpreter`, а не з `intlayer`.
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "vue-intlayer/format";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
+
+const content = getContent(
+  contentNode,
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
+);
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `getTranslation(languageContent, locale, fallback?)`
 
-Витягує вміст для конкретної локалі:
+Витягує вміст однієї локалі. `fallback` це локаль, яка використовується, коли для `locale` немає вмісту.
 
 ```ts
 import { getTranslation } from "intlayer";
@@ -476,22 +652,23 @@ import { getTranslation } from "intlayer";
 const content = getTranslation(
   { en: "Hello", fr: "Bonjour", de: "Hallo" },
   "fr",
-  true
+  "en"
 ); // "Bonjour"
 ```
 
 ### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-Отримує та трансформує вміст зі словника:
+Отримує та перетворює вміст словника:
 
 ```ts
 import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
 ## Примітки
 
-- Усі помічники приймають входи типу `string`; внутрішньо вони перетворюються на числа або дати.
-- Locale за замовчуванням використовує ваш налаштований `internationalization.defaultLocale`, якщо він не надано.
-- Ці утиліти є тонкими обгортками; для розширеного форматування передайте стандартні параметри `Intl`.
+- Числові функції та функції дат приймають також рядки, які всередині перетворюються на числа або дати.
+- Без опції `locale` діє [порядок визначення](#яка-локаль-використовується?); `defaultLocale` іде останньою.
+- Ці утиліти є тонкими обгортками: для складного форматування передавайте стандартні опції `Intl`.

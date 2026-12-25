@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 8
 title: "المنسّقات: الأرقام والتواريخ والعملات حسب اللغة"
 description: "نسّق الأرقام والنسب والعملات والتواريخ والوقت النسبي والوحدات حسب اللغة باستخدام أدوات Intl المساعدة المخزّنة مؤقتًا في Intlayer."
@@ -20,9 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "استورد دوال التنسيق من `intlayer/format`، أما تصديرها من `intlayer` فقد أصبح مهملاً"
   - version: 9.6.0
     date: 2026-10-02
     changes: "تستخدم المنسقات لغة الطلب ثم اللغة المخزنة عند عدم تمرير أي لغة"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "التحديث إلى بنية Next.js >= 9.4.0"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "إضافة useIntl"
+  - version: 6.2.0
+    date: 2025-10-14
+    changes: "إزالة getIntlayerAsync من دوال التنسيق"
   - version: 5.8.0
     date: 2025-08-20
     changes: "إضافة منسقات vue. إضافة توثيق المنسقات. إضافة توثيق منسق القوائم. إضافة أدوات Intl إضافية (DisplayNames، Collator، PluralRules). إضافة أدوات التعامل مع اللغة (getLocaleName، getLocaleLang، getLocaleFromPath، إلخ). إضافة أدوات التعامل مع المحتوى (getContent، getTranslation، getIntlayer، إلخ)"
@@ -34,386 +46,107 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="كل شيء عن i18n: الدليل الكامل لتدويل الويب" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
+## جدول المحتويات
+
+<TOC/>
+
 ## نظرة عامة
 
-يوفر Intlayer مجموعة من المساعدين الخفيفين المبنيين على واجهات برمجة التطبيقات الأصلية `Intl`، بالإضافة إلى غلاف `Intl` مخزن مؤقت لتجنب إنشاء أدوات تنسيق ثقيلة بشكل متكرر. هذه الأدوات مدركة تمامًا للغة ويمكن استخدامها من الحزمة `intlayer/format`.
+ينسّق Intlayer الأرقام والعملات والتواريخ والقوائم حسب اللغة الحالية (locale) فوق واجهات `Intl` الأصلية. لا حاجة إلى تمرير locale.
 
-## ما هي اللغة المستخدمة؟
+**مع إطار عمل**، استورد الـ hooks أو الـ composables المرتبطة بلغة تطبيقك:
 
-عندما تمرر خيار `locale`، تكون له الأولوية دائمًا. وإلا، فإن المنسقات وخطافاتها (`useNumber`، `useDate`، `useList`…) و`useIntl` تحددها بهذا الترتيب:
+| Framework                | Import                                  |
+| ------------------------ | --------------------------------------- |
+| **React** (العميل)       | `react-intlayer/format`                 |
+| **React** (الخادم)       | `react-intlayer/server/format`          |
+| **Next.js** (العميل)     | `next-intlayer/format`                  |
+| **Next.js** (الخادم)     | `next-intlayer/server/format`           |
+| **React Native**         | `react-native-intlayer/format`          |
+| **Vue**                  | `vue-intlayer/format`                   |
+| **Preact**               | `preact-intlayer/format`                |
+| **Solid**                | `solid-intlayer/format`                 |
+| **Svelte**               | `svelte-intlayer/format`                |
+| **Angular**              | `angular-intlayer/format`               |
+| **Lit**                  | `lit-intlayer/format`                   |
+| **Astro**                | `astro-intlayer/format`                 |
+| **Remix**                | `remix-intlayer/format`                 |
+| **Vanilla JS** (العميل)  | `vanilla-intlayer/format`               |
+| **Vanilla JS / Node.js** | `intlayer/format` (لا حاجة إلى provider) |
 
-1. **لغة الـ provider** (`IntlayerProvider`)، للخطافات والـ composables.
-2. **لغة الطلب الحالي**، على الخادم، عندما يعالجه تكامل Intlayer (`express-intlayer`، `fastify-intlayer`، `hono-intlayer`، `remix-intlayer`، `astro-intlayer`…).
-3. **اللغة المخزنة في المتصفح** (cookie، `localStorage`، `sessionStorage`)، التي يحفظها مبدل اللغة لديك.
+تختلف القيمة التي يعيدها الـ hook حسب إطار العمل: دالة (React وNext.js وPreact وSolid وAstro وRemix وVanilla JS)، أو computed ref (Vue)، أو store (Svelte)، أو signal (Angular)، أو controller يوفّر `.value` (Lit، مرّر الـ host: `useNumber(this)`). يعيد `useIntl` في Solid دالة accessor، وفي Astro وRemix وVanilla JS يعيد `{ intl, subscribe }`.
+
+## أي locale يُستخدم؟
+
+خيار `locale` له الأولوية دائماً. وإلا فإن دوال التنسيق والـ hooks الخاصة بها (`useNumber` و`useDate` و`useList`…) و`useIntl` تحدده بهذا الترتيب:
+
+1. **locale الخاص بالـ provider** (`IntlayerProvider`)، للـ hooks والـ composables.
+2. **locale الطلب الحالي** على الخادم، عندما يعالجه تكامل Intlayer (`express-intlayer` و`fastify-intlayer` و`hono-intlayer` و`remix-intlayer` و`astro-intlayer`…).
+3. **locale المخزّن في المتصفح** (cookie و`localStorage` و`sessionStorage`)، وهو ما يحفظه مبدّل اللغة لديك.
 4. **`defaultLocale`** في إعداداتك.
 
 ```ts
 import { number, list } from "intlayer/format";
 
-// اللغة المخزنة: fr
+// locale المخزّن: fr
 number(1234.5); // "1 234,5"
 list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-خارج الـ provider أو تكامل الخادم، ينسق الخادم باستخدام `defaultLocale` بينما يستخدم المتصفح اللغة المخزنة، مما قد يسبب عدم تطابق في الـ hydration. للصفحات المعروضة على الخادم، استخدم provider أو مرر `locale` صراحةً.
+خارج الـ provider أو تكامل الخادم، ينسّق الخادم باستخدام `defaultLocale` بينما يستخدم المتصفح الـ locale المخزّن، ما قد يسبب عدم تطابق في الـ hydration. في الصفحات المعروضة على الخادم، استخدم provider أو مرّر `locale` صراحة.
 
-- [هل يمكنني استخدام Intlayer بدون provider عام؟](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/ar/use_without_provider.md)
+- [هل يمكنني استخدام Intlayer دون provider عام؟](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/ar/use_without_provider.md)
 
-## Intl المخزن مؤقتًا
+## دوال التنسيق في React
 
-الـ `Intl` المصدر هو غلاف رقيق مخزن مؤقت حول الـ `Intl` العالمي. يقوم بتخزين نسخ من `NumberFormat`، `DateTimeFormat`، `RelativeTimeFormat`، `ListFormat`، `DisplayNames`، `Collator`، و `PluralRules`، مما يتجنب إعادة بناء نفس أداة التنسيق مرارًا وتكرارًا.
+### البدء السريع
 
-نظرًا لأن إنشاء أداة التنسيق مكلف نسبيًا، فإن هذا التخزين المؤقت يحسن الأداء دون تغيير السلوك. الغلاف يعرض نفس واجهة برمجة التطبيقات `Intl` الأصلية، لذا فإن الاستخدام متطابق.
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js العميل: "next-intlayer/format"
+// Next.js الخادم: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
 
-> إذا لم يكن `Intl.DisplayNames` متاحًا في البيئة، يتم طباعة تحذير واحد مخصص للمطور فقط (فكر في استخدام polyfill).
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
 
-## أدوات اللغة
-
-### `getLocaleFromPath(inputUrl)`
-
-```ts
-import { getLocaleFromPath } from "intlayer";
-
-getLocaleFromPath("/en/dashboard"); // "en"
-getLocaleFromPath("/fr/dashboard"); // "fr"
-getLocaleFromPath("/dashboard"); // "en" (اللغة الافتراضية)
-getLocaleFromPath("https://example.com/es/about"); // "es"
+  return (
+    <div>
+      <p>السعر: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>الخصم: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### `getPathWithoutLocale(inputUrl, locales?)`
-
-يزيل جزء اللغة من عنوان URL أو مسار:
-
-- **inputUrl**: سلسلة عنوان URL الكاملة أو مسار المعالجة
-- **locales**: مصفوفة اختيارية من اللغات المدعومة (افتراضيًا إلى اللغات المُعدة)
-- **returns**: عنوان URL بدون جزء اللغة
-
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
-
-```ts
-import { getLocalizedUrl } from "intlayer";
-
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-getLocalizedUrl("https://example.com/about", "fr", ["en", "fr"], "en", true); // "https://example.com/fr/about"
-```
-
-### `getHTMLTextDir(locale?)`
-
-يعيد اتجاه النص للغة معينة:
-
-```ts
-import { getHTMLTextDir } from "intlayer";
-
-getHTMLTextDir("en-US"); // "ltr"
-getHTMLTextDir("ar"); // "rtl"
-getHTMLTextDir("he"); // "rtl"
-```
-
-## أدوات معالجة المحتوى
-
-### `getContent(node, nodeProps, locale?)`
-
-```ts
-import { getContent } from "intlayer";
-
-const content = getContent(
-  contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
-);
-```
-
-### `getTranslation(languageContent, locale?, fallback?)`
-
-يستخرج المحتوى للغة معينة من كائن محتوى متعدد اللغات:
-
-- **languageContent**: كائن يربط اللغات بالمحتوى
-- **locale**: اللغة المستهدفة (الافتراضي هو اللغة الافتراضية المُعدة)
-- **fallback**: ما إذا كان يجب الرجوع إلى اللغة الافتراضية (الافتراضي هو true)
-
-### `getIntlayer(dictionaryKey, locale?, plugins?)`
-
-```ts
-import { getIntlayer } from "intlayer";
-
-const content = getIntlayer("common", "fr");
-const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-## أدوات التنسيق
-
-جميع الأدوات التالية مُصدرة من `intlayer/format`.
-
-### `percentage(value, options?)`
-
-```ts
-import { percentage } from "intlayer/format";
-
-percentage(0.25); // "25%"
-percentage(25); // "25%"
-percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
-```
-
-### ميزات Intl إضافية
-
-#### `number(value, options?)`
-
-تنسيق قيمة رقمية باستخدام التجميع والفواصل العشرية الموجهة للغة.
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-
-```ts
-number(123456.789); // "123,456.789" (in en-US)
-number("1000000", { locale: "fr" }); // "1 000 000"
-number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
-```
-
-#### `percentage(value, options?)`
-
-تنسّق رقماً كسلسلة نسبة مئوية. يتم تطبيع القيم الأكبر من 1 (على سبيل المثال، `25` → `25%`، `0.25` → `25%`).
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-
-```ts
-percentage(0.25); // "25%"
-percentage(25); // "25%"
-percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
-```
-
-#### `currency(value, options?)`
-
-تنسيق قيمة كعملة محلية. القيمة الافتراضية هي `USD`.
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
-
-```ts
-currency(1234.5, { currency: "EUR" }); // "€1,234.50"
-currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
-```
-
-#### `date(date, optionsOrPreset?)`
-
-تنسيق قيمة التاريخ/الوقت.
-
-- **date**: `Date | string | number`
-- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` أو preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
-
-```ts
-date(new Date(), "short"); // مثال، "08/02/25, 14:30"
-date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
-```
-
-#### `relativeTime(from, to?, options?)`
-
-تنسيق الوقت النسبي بين لحظتين.
-
-- **from**: `Date | string | number`
-- **to**: `Date | string | number` (الافتراضي `new Date()`)
-- **options**: `{ locale?, unit?, numeric?, style? }`
-
-```ts
-const now = new Date();
-const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "خلال 3 أيام"
-
-const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "قبل ساعتين"
-```
-
-#### `units(value, options?)`
-
-تنسيق قيمة رقمية مع وحدة.
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `unit` (على سبيل المثال، `"kilometer"`، `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
-
-```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
-```
-
-#### `compact(value, options?)`
-
-تنسيق رقم باستخدام الترميز المضغوط.
-
-- **value**: `number | string`
-- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-
-```ts
-compact(1200); // "1.2K"
-compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
-```
-
-#### `list(values, options?)`
-
-تنسيق مصفوفة إلى سلسلة قائمة محلية.
-
-- **values**: `(string | number)[]`
-- **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - Common: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
-
-```ts
-list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-```
-
-## Cached Intl
-
-الـ `Intl` المُصدَّر من `intlayer/format` هو غلاف مُخزّن مؤقتاً حول الـ `Intl` العام. يقوم بحفظ نسخ من instances المُنسِّقات (`NumberFormat`، `DateTimeFormat`، إلخ.) لتجنب بنائها بشكل متكرر، مما يحسّن الأداء.
-
-```ts
-import { Intl } from "intlayer/format";
-
-// تنسيق الأرقام
-const numberFormat = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "GBP",
-});
-numberFormat.format(1234.5); // "£1,234.50"
-
-// عرض الأسماء للغات والمناطق وما إلى ذلك
-const displayNames = new Intl.DisplayNames("fr", { type: "language" });
-displayNames.of("en"); // "anglais"
-
-// المصادفة للفرز
-const collator = new Intl.Collator("fr", { sensitivity: "base" });
-collator.compare("é", "e"); // 0 (متساوية)
-
-// قواعد الجمع
-const pluralRules = new Intl.PluralRules("fr");
-pluralRules.select(1); // "one"
-pluralRules.select(2); // "other"
-```
-
-### ميزات Intl إضافية
-
-#### `Intl.DisplayNames`
-
-للحصول على الأسماء المحلية للغات والمناطق والعملات والنصوص:
-
-```ts
-import { Intl } from "intlayer/format";
-
-const languageNames = new Intl.DisplayNames("en", { type: "language" });
-languageNames.of("fr"); // "French"
-
-const regionNames = new Intl.DisplayNames("fr", { type: "region" });
-regionNames.of("US"); // "États-Unis"
-```
-
-#### `Intl.Collator`
-
-لمقارنة وترتيب السلاسل النصية مع الوعي بالإعدادات المحلية:
-
-```ts
-import { Intl } from "intlayer/format";
-
-const collator = new Intl.Collator("de", {
-  sensitivity: "base",
-  numeric: true,
-});
-
-const words = ["äpfel", "zebra", "100", "20"];
-words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
-```
-
-#### `Intl.PluralRules`
-
-لتحديد أشكال الجمع في لغات مختلفة:
-
-```ts
-import { Intl } from "intlayer/format";
-
-const pluralRules = new Intl.PluralRules("ar");
-pluralRules.select(0); // "zero"
-pluralRules.select(1); // "one"
-pluralRules.select(2); // "two"
-pluralRules.select(3); // "few"
-pluralRules.select(11); // "many"
-```
-
-## أدوات المناطق الإقليمية
-
-### `list(values, options?)`
-
-أمثلة:
-
-```ts
-import { list } from "intlayer/format";
-
-list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
-```
-
-### `getLocaleLang(locale?)`
-
-استخراج رمز اللغة من سلسلة نصية للإعدادات المحلية:
-
-```ts
-import { getLocaleLang } from "intlayer";
-
-getLocaleLang("en-US"); // "en"
-getLocaleLang("fr-CA"); // "fr"
-```
-
-### `getLocaleFromPath(inputUrl)`
-
-استخراج جزء اللغة من عنوان URL أو مسار:
-
-```ts
-import { getLocaleFromPath } from "intlayer";
-
-getLocaleFromPath("/en/dashboard"); // "en"
-getLocaleFromPath("/fr/dashboard"); // "fr"
-getLocaleFromPath("/dashboard"); // "en" (اللغة الافتراضية)
-```
-
-### `getPathWithoutLocale(inputUrl, locales?)`
-
-يزيل جزء اللغة من عنوان URL:
-
-```ts
-import { getPathWithoutLocale } from "intlayer";
-
-getPathWithoutLocale("/en/dashboard"); // "/dashboard"
-getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
-```
-
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
-
-ينشئ عنوان URL موطن:
-
-```ts
-import { getLocalizedUrl } from "intlayer";
-
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-```
-
-### `getHTMLTextDir(locale?)`
-
-يعيد اتجاه النص للغة معينة:
-
-```ts
-import { getHTMLTextDir } from "intlayer";
-
-getHTMLTextDir("en-US"); // "ltr"
-getHTMLTextDir("ar"); // "rtl"
-getHTMLTextDir("he"); // "rtl"
-```
-
-## أدوات معالجة المحتوى
-
-### React
-
-مكونات العميل:
+### الـ hooks المتاحة
+
+تستخدم جميع الـ hooks الـ locale الخاص بـ `IntlayerProvider` (أو `IntlayerClientProvider` / `IntlayerServerProvider`).
+
+| Hook                | الوصف                                      | مثال على الناتج               |
+| ------------------- | ------------------------------------------ | ----------------------------- |
+| `useNumber()`       | تنسيق الأرقام مع فواصل المجموعات            | `"123,456.789"`               |
+| `useCurrency()`     | تنسيق قيم العملات                           | `"€1,234.50"`                 |
+| `usePercentage()`   | تنسيق النسب المئوية                        | `"25%"`                       |
+| `useDate()`         | تنسيق التواريخ والأوقات                     | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | تنسيق الوقت النسبي                         | `"in 3 days"`                 |
+| `useUnit()`         | تنسيق القيم ذات الوحدات                    | `"5 km"`                      |
+| `useCompact()`      | تنسيق الأرقام بصيغة مختصرة                  | `"1.2K"`                      |
+| `useList()`         | تنسيق المصفوفات كقوائم                     | `"apple, banana, and orange"` |
+| `useIntl()`         | الحصول على كائن `Intl` المرتبط بالـ locale | وصول كامل إلى واجهة `Intl`    |
+
+### مثال كامل
 
 ```tsx
 import {
@@ -426,17 +159,6 @@ import {
   useRelativeTime,
   useUnit,
 } from "react-intlayer/format";
-// أو في تطبيقات Next.js
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "next-intlayer/client/format";
 
 const MyComponent = () => {
   const number = useNumber();
@@ -456,32 +178,96 @@ const MyComponent = () => {
       <p>{percentage(0.25)}</p>
       <p>{compact(1200)}</p>
       <p>{list(["apple", "banana", "orange"])}</p>
-      <p>{relativeTime(new Date(), new Date() + 1000)}</p>
-      <p>{unit(123456.789, { unit: "kilometer" })}</p>
+      <p>{relativeTime(new Date(), new Date(Date.now() + 86400000))}</p>
+      <p>{unit(5, { unit: "kilometer" })}</p>
     </div>
   );
 };
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### الـ hook `useIntl`
 
-استخراج المحتوى لمحلية معينة:
+يعيد `useIntl` كائن `Intl` مرتبطاً بالـ locale، لواجهات مثل `DisplayNames` و`Collator` و`PluralRules`. في React server components، استورده من `react-intlayer/server` أو `next-intlayer/server/format`.
 
-```ts
-import { getTranslation } from "intlayer";
+```tsx
+import { useIntl } from "react-intlayer/format";
 
-const content = getTranslation(
-  { ar: "مرحبا", en: "Hello", fr: "Bonjour", de: "Hallo" },
-  "fr",
-  true
-); // "Bonjour"
+const MyComponent = () => {
+  const intl = useIntl(); // يستخدم locale السياق
+
+  // واجهة Intl القياسية، ويُحقن الـ locale تلقائياً عندما يكون undefined
+  const formatted = new intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  }).format(123.45);
+
+  // لا يزال بإمكانك تحديد locale آخر
+  const date = new intl.DateTimeFormat("fr-FR").format(new Date());
+
+  // استخدام ميزات Intl الأخرى
+  const displayNames = new intl.DisplayNames(undefined, { type: "language" });
+  const languageName = displayNames.of("fr"); // "French" (أو الاسم المترجم)
+
+  return (
+    <div>
+      <p>{formatted}</p>
+      <p>{date}</p>
+      <p>{languageName}</p>
+    </div>
+  );
+};
 ```
 
-### Vue
+## دوال التنسيق في Vue
 
-مكونات العميل:
+### البدء السريع
 
-```ts
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
+
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
+
+<template>
+  <div>
+    <p>السعر: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>الخصم: {{ percentage(0.25) }}</p>
+  </div>
+</template>
+```
+
+### الـ composables المتاحة
+
+تعيد جميع الـ composables قيم computed ref تتبع الـ locale الخاص بـ `IntlayerProvider` المحقون. اقرأ `.value` داخل `<script>`؛ أما الـ template فيفكّها تلقائياً.
+
+| Composable          | الوصف                                      | مثال على الناتج               |
+| ------------------- | ------------------------------------------ | ----------------------------- |
+| `useNumber()`       | تنسيق الأرقام مع فواصل المجموعات            | `"123,456.789"`               |
+| `useCurrency()`     | تنسيق قيم العملات                           | `"€1,234.50"`                 |
+| `usePercentage()`   | تنسيق النسب المئوية                        | `"25%"`                       |
+| `useDate()`         | تنسيق التواريخ والأوقات                     | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | تنسيق الوقت النسبي                         | `"in 3 days"`                 |
+| `useUnit()`         | تنسيق القيم ذات الوحدات                    | `"5 km"`                      |
+| `useCompact()`      | تنسيق الأرقام بصيغة مختصرة                  | `"1.2K"`                      |
+| `useList()`         | تنسيق المصفوفات كقوائم                     | `"apple, banana, and orange"` |
+| `useIntl()`         | الحصول على كائن `Intl` المرتبط بالـ locale | وصول كامل إلى واجهة `Intl`    |
+
+### مثال كامل
+
+```vue
+<script setup>
 import {
   useNumber,
   useCurrency,
@@ -492,10 +278,397 @@ import {
   useRelativeTime,
   useUnit,
 } from "vue-intlayer/format";
+
+const number = useNumber();
+const currency = useCurrency();
+const date = useDate();
+const percentage = usePercentage();
+const compact = useCompact();
+const list = useList();
+const relativeTime = useRelativeTime();
+const unit = useUnit();
+</script>
+
+<template>
+  <div>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
+  </div>
+</template>
+```
+
+### الـ composable `useIntl`
+
+يعيد `useIntl` قيمة computed ref لكائن `Intl` مرتبط بالـ locale، عندما تحتاج إلى واجهة `Intl` كاملة.
+
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
+
+const intl = useIntl(); // يستخدم locale السياق
+
+// واجهة Intl القياسية، ويُحقن الـ locale تلقائياً عندما يكون undefined
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// لا يزال بإمكانك تحديد locale آخر
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// استخدام ميزات Intl الأخرى
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
+});
+const languageName = displayNames.of("fr");
+</script>
+
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
+```
+
+## دوال التنسيق في Vanilla JS / Node.js
+
+دون إطار عمل، استورد دوال التنسيق من `intlayer/format`. خيار `locale` اختياري: راجع [أي locale يُستخدم](#أي-locale-يُستخدم؟).
+
+### الاستيراد
+
+```ts
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
+```
+
+### دوال التنسيق
+
+#### `number(value, options?)`
+
+تنسّق رقماً بفواصل المجموعات والكسور العشرية الخاصة بالـ locale.
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+
+```ts
+number(123456.789); // "123,456.789" (en-US)
+number("1000000", { locale: "fr" }); // "1 000 000"
+number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
+```
+
+#### `percentage(value, options?)`
+
+تنسّق رقماً كنسبة مئوية. تُعامل القيم الأكبر من 1 على أنها نسب مئوية أصلاً (`25` و`0.25` تعطيان `25%`).
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+
+```ts
+percentage(0.25); // "25%"
+percentage(25); // "25%"
+percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
+```
+
+#### `currency(value, options?)`
+
+تنسّق قيمة كعملة. الافتراضي `USD` بمنزلتين عشريتين.
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+  - خيارات شائعة: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+
+```ts
+currency(1234.5, { currency: "EUR" }); // "€1,234.50"
+currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
+```
+
+#### `date(date, optionsOrPreset?)`
+
+تنسّق تاريخاً أو وقتاً.
+
+- **date**: `Date | string | number`
+- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` أو preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
+
+```ts
+date(new Date(), "short"); // مثلاً "08/02/25, 02:30 PM"
+date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
+```
+
+#### `relativeTime(from, to?, options?)`
+
+تنسّق المدة بين لحظتين. مرّر اللحظة الحالية أولاً ثم الهدف.
+
+- **from**: `Date | string | number`
+- **to**: `Date | string | number` (الافتراضي `new Date()`)
+- **options**: `{ locale?, unit?, numeric?, style? }`
+  - القيمة الافتراضية لـ `unit` هي `"second"`.
+
+```ts
+const now = new Date();
+const in3Days = new Date(now.getTime() + 3 * 864e5);
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
+
+const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
+```
+
+#### `units(value, options?)`
+
+تنسّق رقماً مع وحدة.
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+  - لا يُطبّق سوى `unit` (الافتراضي `"day"`، مثل `"kilometer"` و`"byte"`) و`unitDisplay` (`"short" | "narrow" | "long"`، الافتراضي `"short"`) و`useGrouping` (الافتراضي `false`).
+
+```ts
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
+```
+
+#### `compact(value, options?)`
+
+تنسّق رقماً بصيغة مختصرة.
+
+- **value**: `number | string`
+- **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
+
+```ts
+compact(1200); // "1.2K"
+compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
+```
+
+#### `list(values, options?)`
+
+تنسّق مصفوفة كقائمة مترجمة.
+
+- **values**: `(string | number)[]`
+- **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
+  - خيارات شائعة: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+
+```ts
+list(["apple", "banana", "orange"]); // "apple, banana, and orange"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
+```
+
+## Intl مع التخزين المؤقت
+
+يغلّف `Intl` من `intlayer/format` كائن `Intl` العام ويخزّن مؤقتاً نسخ دوال التنسيق (`NumberFormat` و`DateTimeFormat` و`RelativeTimeFormat` و`ListFormat` و`DisplayNames` و`Collator` و`PluralRules` و`Segmenter`)، فلا يعاد إنشاؤها في كل استدعاء.
+
+> إذا كان المحرك يفتقر إلى `Intl.DisplayNames` أو `ListFormat` أو `Segmenter` (مثل Hermes في React Native)، يُستخدم fallback بسيط ويظهر تحذير مرة واحدة أثناء التطوير. حمّل polyfill.
+
+```ts
+import { Intl } from "intlayer/format";
+
+// تنسيق الأرقام
+const numberFormat = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+});
+numberFormat.format(1234.5); // "£1,234.50"
+
+// أسماء اللغات والمناطق وغيرها
+const displayNames = new Intl.DisplayNames("fr", { type: "language" });
+displayNames.of("en"); // "anglais"
+
+// المقارنة لأغراض الفرز
+const collator = new Intl.Collator("fr", { sensitivity: "base" });
+collator.compare("é", "e"); // 0 (متساويان)
+
+// قواعد الجمع
+const pluralRules = new Intl.PluralRules("fr");
+pluralRules.select(1); // "one"
+pluralRules.select(2); // "other"
+```
+
+### ميزات Intl إضافية
+
+#### `Intl.DisplayNames`
+
+أسماء مترجمة للغات والمناطق والعملات وأنظمة الكتابة:
+
+```ts
+import { Intl } from "intlayer/format";
+
+const languageNames = new Intl.DisplayNames("en", { type: "language" });
+languageNames.of("fr"); // "French"
+
+const regionNames = new Intl.DisplayNames("fr", { type: "region" });
+regionNames.of("US"); // "États-Unis"
+```
+
+#### `Intl.Collator`
+
+مقارنة النصوص وفرزها حسب الـ locale:
+
+```ts
+import { Intl } from "intlayer/format";
+
+const collator = new Intl.Collator("de", {
+  sensitivity: "base",
+  numeric: true,
+});
+
+const words = ["äpfel", "zebra", "100", "20"];
+words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
+```
+
+#### `Intl.PluralRules`
+
+صيغ الجمع في كل locale:
+
+```ts
+import { Intl } from "intlayer/format";
+
+const pluralRules = new Intl.PluralRules("ar");
+pluralRules.select(0); // "zero"
+pluralRules.select(1); // "one"
+pluralRules.select(2); // "two"
+pluralRules.select(3); // "few"
+pluralRules.select(11); // "many"
+```
+
+## أدوات الـ locale
+
+### `getLocaleName(displayLocale, targetLocale?)`
+
+تعيد الاسم المترجم لـ locale:
+
+```ts
+import { getLocaleName } from "intlayer";
+
+getLocaleName("fr", "en"); // "French"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
+```
+
+### `getLocaleLang(locale?)`
+
+تستخرج رمز اللغة من locale:
+
+```ts
+import { getLocaleLang } from "intlayer";
+
+getLocaleLang("en-US"); // "en"
+getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
+```
+
+### `getLocaleFromPath(inputUrl)`
+
+تستخرج الـ locale من URL أو pathname. دون بادئة، تعتمد النتيجة على وضع الـ routing: الـ locale الافتراضي في `prefix-no-default`، و`undefined` في `prefix-all`.
+
+```ts
+import { getLocaleFromPath } from "intlayer";
+
+getLocaleFromPath("/en/dashboard"); // "en"
+getLocaleFromPath("/fr/dashboard"); // "fr"
+getLocaleFromPath("/dashboard"); // "en" (الـ locale الافتراضي)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
+```
+
+### `getPathWithoutLocale(inputUrl, locales?)`
+
+تزيل مقطع الـ locale من URL أو pathname:
+
+```ts
+import { getPathWithoutLocale } from "intlayer";
+
+getPathWithoutLocale("/en/dashboard"); // "/dashboard"
+getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
+```
+
+### `getLocalizedUrl(url, currentLocale?, options?)`
+
+تنشئ URL مترجماً. يقبل `options` القيم `locales` و`defaultLocale` و`mode` وباقي إعدادات الـ routing؛ وتؤخذ كل قيمة افتراضياً من إعداداتك.
+
+```ts
+import { getLocalizedUrl } from "intlayer";
+
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
+```
+
+### `getHTMLTextDir(locale?)`
+
+تعيد اتجاه النص لـ locale:
+
+```ts
+import { getHTMLTextDir } from "intlayer";
+
+getHTMLTextDir("en-US"); // "ltr"
+getHTMLTextDir("ar"); // "rtl"
+getHTMLTextDir("he"); // "rtl"
+```
+
+## أدوات معالجة المحتوى
+
+### `getContent(node, nodeProps, plugins?)`
+
+تحوّل عقدة محتوى باستخدام الـ plugins التي تمررها. تُصدَّر من `@intlayer/core/interpreter` وليس من `intlayer`.
+
+```ts
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
+
+const content = getContent(
+  contentNode,
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
+);
+```
+
+### `getTranslation(languageContent, locale, fallback?)`
+
+تستخرج محتوى locale واحد. `fallback` هو الـ locale المستخدم عندما لا يتوفر محتوى لـ `locale`.
+
+```ts
+import { getTranslation } from "intlayer";
+
+const content = getTranslation(
+  { en: "Hello", fr: "Bonjour", de: "Hallo" },
+  "fr",
+  "en"
+); // "Bonjour"
+```
+
+### `getIntlayer(dictionaryKey, locale?, plugins?)`
+
+تجلب محتوى قاموس وتحوّله:
+
+```ts
+import { getIntlayer } from "intlayer";
+
+const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
 ## ملاحظات
 
-- جميع المساعدات تقبل مدخلات `string`؛ يتم تحويلها داخليًا إلى أرقام أو تواريخ.
-- يتم تعيين اللغة الافتراضية إلى `internationalization.defaultLocale` المُكوّن لديك في حالة عدم توفيره.
-- هذه الأدوات عبارة عن أغلفة رقيقة؛ للتنسيق المتقدم، قم بتمرير خيارات `Intl` القياسية.
+- تقبل دوال الأرقام والتواريخ النصوص أيضاً، وتحوّلها داخلياً إلى أرقام أو تواريخ.
+- دون خيار `locale` يُطبَّق [ترتيب التحديد](#أي-locale-يُستخدم؟)، ويأتي `defaultLocale` أخيراً.
+- هذه الأدوات wrappers خفيفة: للتنسيق المتقدم، مرّر خيارات `Intl` القياسية.

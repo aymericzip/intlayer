@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "IDE'niz için Intlayer dil sunucusu (LSP)"
 description: Intlayer dil sunucusunun IDE’nize ve yapay zekâ ajanınıza tanıma gitme, referans arama, imleçle önizleme, anahtar otomatik tamamlama ve tanılama özelliklerini nasıl kazandırdığını öğrenin.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Intlayer LSP Sunucusu
 
-**Intlayer dil sunucusu**, IDE’nizi, ve yapay zekâ ajanınızı, Intlayer’dan haberdar kılan bir [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) uygulamasıdır. `useIntlayer("home")` gibi bir çağrıyı, onu bildiren `.content.ts` dosyasına iki yönlü olarak bağlar.
+**Intlayer dil sunucusu**, `useIntlayer("home")` gibi bir çağrıyı, onu bildiren `.content.ts` dosyasına iki yönlü olarak bağlar. [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) protokolünü uygular; böylece IDE’niz ve yapay zekâ ajanınız onu kullanabilir.
 
 ## Özellikler
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **Değer önizlemesi**     | otomatik               | Her alanın varsayılan locale’deki değerini satır sonunda gösterir                                               |
 | **Kullanılmayan içerik** | otomatik               | Hiçbir bileşenin okumadığı sözlükleri ve alanları soluk gösterir                                                |
 
-Bilinmesi gereken birkaç ek davranış daha var:
-
-- **Birleştirilmiş sözlükler**: birkaç içerik dosyasına bölünmüş bir anahtar, dosya başına bir sonuç döndürür; böylece her bildirime gidebilirsiniz.
+- **Birleştirilmiş sözlükler**: birkaç içerik dosyasına bölünmüş bir anahtar, dosya başına bir sonuç döndürür.
 - **Monorepo uyumlu**: sunucu her dosyaya _en yakın_ `intlayer.config.*` dosyasını çözer; böylece tek bir çalışma alanındaki birden çok proje kendi sözlüklerine sahip olur.
 - **İki yönde**: bir içerik dosyasında Go-to-Definition, anahtarı veya alanı kullanan bileşenleri listeler.
 - **Vue, Svelte ve Astro**: single-file component’ler script blokları üzerinden analiz edilir.
@@ -67,9 +65,9 @@ Anahtar, konumsal bir dize argümanından ya da bir seçenekler nesnesinden (`{ 
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-Bu, tüm `*-intlayer` paketleri (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) ve mevcut i18n sözdiziminizi korumanızı sağlayan compat adaptör paketleri için çalışır.
+Desteklenen paketler: tüm `*-intlayer` paketleri (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) ve mevcut i18n sözdiziminizi koruyan compat adaptör paketleri.
 
-> Sözlükler derleme çıktısından okunur; bu nedenle sunucunun çözecek bir şeyi olması için `npx intlayer build` çalıştırın veya geliştirme sunucunuzu açık tutun.
+> Sunucu sözlükleri derleme çıktısından okur: `npx intlayer build` çalıştırın veya geliştirme sunucunuzu açık tutun.
 
 ## Kurulum
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Editörünüz `intlayer-lsp` komutunu `PATH` üzerinde arıyorsa bunun yerine küresel olarak kurun (`npm install -g @intlayer/lsp`), Claude Code eklentisi ve aşağıdaki ikili dosyayı doğrudan çağıran her yapılandırma için durum budur.
+Claude Code eklentisinde ve ikili dosyayı doğrudan çağıran aşağıdaki yapılandırmalarda olduğu gibi, editörünüz `intlayer-lsp` komutunu `PATH` üzerinde arıyorsa küresel olarak kurun (`npm install -g @intlayer/lsp`).
 
 ## Kurulum ve yapılandırma
 
@@ -100,19 +98,19 @@ Editörünüz `intlayer-lsp` komutunu `PATH` üzerinde arıyorsa bunun yerine k�
 
 [Intlayer VS Code eklentisini](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) kurun. Dil sunucusu v8.12.0’dan beri paketin içindedir ve otomatik başlar, **yapılandırma gerekmez**.
 
-Diğer özellikler için [VS Code eklentisi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakın.
+Eklentinin diğer özellikleri:
 
 - [VS Code eklentisi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) ve [Windsurf](https://windsurf.com/), VS Code çatallarıdır ve aynı eklenti ekosistemini kullanır. [Intlayer VS Code eklentisini](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) bir kez kurun; sunucu otomatik olarak etkinleşir, **yapılandırma gerekmez**.
+[Cursor](https://www.cursor.com/) ve [Windsurf](https://windsurf.com/), VS Code çatallarıdır: [Intlayer VS Code eklentisini](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) bir kez kurun; sunucu otomatik olarak etkinleşir, **yapılandırma gerekmez**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer, Intlayer deposunda barındırılan bir **Claude Code eklentisi** sunar. Bu eklenti, Claude Code’a `grep`’e geri düşmek yerine sözlük anahtarlarınız için gerçek sembol çözümlemesi kazandırır.
+Intlayer deposunda barındırılan **Claude Code eklentisi**, `grep`’e geri düşmek yerine sözlük anahtarlarınızı sembol olarak çözümler.
 
 İkili dosyayı `PATH`’inize ekleyin, ardından marketplace’i kaydedip eklentiyi kurun:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` eklentiyi aynı zamanda etkinleştirir. **Claude Code’u yeniden başlatın**, dil sunucuları başlangıçta yüklenir, bu nedenle eklenti o ana kadar etkili olmaz.
+`install` eklentiyi aynı zamanda etkinleştirir. **Claude Code’u yeniden başlatın**: dil sunucuları başlangıçta yüklenir, bu nedenle eklenti o ana kadar etkili olmaz.
 
 Claude Code ardından sunucuyu `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` ve `.svelte` dosyalarında başlatır ve kodunuzda gezinirken `goToDefinition`, `findReferences` ve `hover` kullanır.
 
@@ -281,7 +279,7 @@ Tam yapılandırma biçimi için editörünüzün LSP belgelerine bakın.
 
 ## Nasıl çalışır
 
-Sunucu her dosya için en yakın `intlayer.config.*` dosyasını bulur ve derlenmiş sözlükleri bulmak üzere o projenin yapılandırmasını yükler. Yapılandırma, sözlükler ve kaynak dosya listesi kısa TTL’lerle önbelleğe alınır ve izlenen bir içerik dosyası değiştiğinde geçersiz kılınır.
+Sunucu, derlenmiş sözlükleri bulmak için her dosyaya en yakın `intlayer.config.*` dosyasını yükler. Yapılandırma, sözlükler ve kaynak dosya listesi kısa TTL’lerle önbelleğe alınır ve izlenen bir dosya (içerik, yapılandırma veya derlenmiş sözlük) değiştiğinde geçersiz kılınır.
 
 Bir istek geldiğinde sunucu belgeyi ([oxc](https://oxc.rs/) ile) ayrıştırır ve imleç konumunu inceler:
 
@@ -298,7 +296,7 @@ Bir istek geldiğinde sunucu belgeyi ([oxc](https://oxc.rs/) ile) ayrıştırır
 | Bir anahtar için tanım bulunamıyor            | Sözlükler derlenmemiş                      | `npx intlayer build` çalıştırın veya geliştirme sunucunuzu başlatın       |
 | Her anahtar bildirilmemiş olarak raporlanıyor | Yapılandırma çözülemedi                    | Proje kökünüzde bir `intlayer.config.ts` (veya `.js`) olduğunu doğrulayın |
 | Monorepo’da yanlış proje kullanılıyor         | Paket başına yapılandırma eksik            | Kendi içeriğini bildiren her pakete bir `intlayer.config.*` ekleyin       |
-| Sunucu başlangıçta çöküyor                    | Node.js sürümü çok eski                    | Node.js ≥ 14.18 gerektirir                                                |
+| Sunucu başlangıçta çöküyor                    | Node.js sürümü çok eski                    | Node.js ^20.19 veya ≥ 22.12 gerektirir                                    |
 | Zed’de değer önizlemesi yok                   | Inlay hint’ler varsayılan olarak kapalıdır | `inlay_hints.enabled` değerini `true` yapın                               |
 
 VS Code’da sunucu **Görünüm → Çıktı → “Intlayer LSP”** altına log yazar, hangi yapılandırmanın çözüldüğünü ve kaç sözlük bulunduğunu doğrulamak için kullanışlıdır.

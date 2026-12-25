@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init：在项目中配置 Intlayer"
 description: "运行 intlayer init 将 Intlayer 添加到现有项目：它会检测你的框架或当前的 i18n 库，安装依赖包，写入配置并接入你的打包工具。"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "init ci 可生成 GitLab CI、Bitbucket Pipelines 和 Codeberg 流水线"
   - version: 10.0.0
     date: 2026-12-19
     changes: "写入内容规则，取代 `compiler.output` 和 sync 插件"
@@ -75,11 +78,11 @@ bunx intlayer init
 1. 为你的技术栈**安装依赖包**（如 `intlayer`、`react-intlayer`、`vite-intlayer`），并更新过时的 Intlayer 包。
 2. **创建配置文件**：`intlayer.config.ts`，在 JavaScript 项目中为 `intlayer.config.mjs`。已有的配置文件绝不会被覆盖。
 3. **配置 TypeScript**：将 Intlayer 类型（`.intlayer/**/*.ts`）添加到每个 `tsconfig.json`。
-4. **更新 `.gitignore`**：添加生成的 `.intlayer` 文件夹（用 `--no-gitignore` 跳过）。
+4. **更新 `.gitignore`**：在已有文件中添加生成的 `.intlayer` 文件夹（用 `--no-gitignore` 跳过）。
 5. **接入你的框架**，参见[下表](#框架配置)。
-6. **注册 lint 和格式化插件**：如果项目使用 ESLint 或 oxlint 进行 lint，或使用 Prettier 格式化，它会安装 `eslint-plugin-intlayer` / `prettier-plugin-intlayer` 并添加到你的配置中。对于无法安全修改的配置，它会输出需要粘贴的 snippet。
+6. **注册 lint 和格式化插件**：如果项目使用 ESLint (9+) 或 oxlint 进行 lint，或使用 Prettier 格式化，它会安装 `eslint-plugin-intlayer` / `prettier-plugin-intlayer` 并添加到你的配置中。对于无法安全修改的配置，它会输出需要粘贴的 snippet。
 
-生成的配置只声明了英语。在 `internationalization.locales` 中添加你的语言，参见[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+生成的配置只声明英语，或所找到的 JSON 消息文件对应的语言。在 `internationalization.locales` 中添加你的语言（[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)）。
 
 ### 框架配置
 
@@ -92,11 +95,11 @@ bunx intlayer init
 | Nuxt                                                                            | 在 `nuxt.config.ts` 中添加 `nuxt-intlayer` 模块                                                                                                                      |
 | Astro                                                                           | 在 `astro.config.mjs` 中添加 `intlayer()` 集成                                                                                                                       |
 | React Native / Expo                                                             | 在 `metro.config.js` 中添加 Intlayer 的 Metro 插件，或创建该文件                                                                                                     |
-| Express, Fastify, Hono, Elysia, NestJS                                          | 在服务器入口文件中注册 Intlayer 中间件                                                                                                                               |
+| Express, Fastify, Hono, Elysia, NestJS （基于 Express）                         | 在服务器入口文件中注册 Intlayer 中间件                                                                                                                               |
 
 - 只有当 locale 是 URL 的一部分时（[路由](#选项) `prefix-no-default` 或 `prefix-all`），页面和路由才会移到 locale 段下。
 - 无法安全转换的代码保持不变：命令会输出需要手动添加的内容。
-- `--no-framework-setup` 只安装依赖包，不改动项目文件。
+- `--no-framework-setup` 跳过项目配置：配置文件、`tsconfig.json`、`.gitignore` 和框架文件。
 
 ### 从其他 i18n 库迁移
 
@@ -119,7 +122,7 @@ npx intlayer init --interactive
 `--interactive`（`-i`）让你选择要配置的内容：
 
 1. **配置步骤清单**，除 Chrome 扩展、可视化编辑器、数据分析、数据库和基础设施外全部预先勾选（lint 和 Prettier 仅在项目已使用时勾选）：
-   - **Codebase**：依赖包、项目配置、AI 翻译、GitHub Actions workflows
+   - **Codebase**：依赖包、项目配置、AI 翻译、CI 流水线
    - **DevTools**：VS Code 扩展、lint 规则、Prettier 插件、Chrome 扩展
    - **编码助手**：AI skills、MCP 服务器、编辑器 LSP
    - **Studio**：Studio 登录、本地可视化编辑器、数据分析、数据库、git 仓库、基础设施（桌面应用或自托管）
@@ -148,34 +151,34 @@ npx intlayer init --interactive
 - `--content-format <format>`: 与 `--content` 一起使用。`multilingual` / `per-locale` 可选 `ts` 或 `json`，`centralized` / `namespaces` 可选 `json` 或 `po`。默认为前者。
 - `--message-format <format>`：在 JSON 中与 `--content centralized` 或 `namespaces` 一起使用。文件的消息语法，写入规则的 `format`：`icu`（默认）、`i18next`、`vue-i18n` 或 `intlayer`。
 - `--no-gitignore`: 不将 `.intlayer` 添加到 `.gitignore`。
-- `--no-framework-setup`: 只安装依赖包。
+- `--no-framework-setup`: 跳过项目配置。
 - `--no-eslint`: 不启用 Intlayer 的 lint 规则。
 - `--no-prettier`: 不添加 Intlayer 的 Prettier 插件。
-- `--no-github-actions`: 与 `--interactive` 一起使用时，即使已勾选也不生成 GitHub Actions workflows。
+- `--no-github-actions`: 与 `--interactive` 一起使用时，即使已勾选也不生成 CI 流水线。
 
 ## 逐步配置
 
-`--interactive` 清单中的每个步骤都有自己的子命令。当值通过 flags 传入时，它们不会提问，因此可以在 AI 代理或 CI 任务中运行。
+`--interactive` 清单中的每个步骤都有自己的子命令。当值通过 flags 传入时，它们不会提问，因此可以在 AI 代理或 CI 任务中运行（`studio` 和 `repository` 仍会等待你在浏览器中操作）。
 
-| 命令                                                                           | 配置内容                                                          |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `intlayer init packages`                                                       | 安装缺失的 Intlayer 包并更新过时的包                              |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | 配置文件、TypeScript、`.gitignore` 以及[框架配置](#框架配置)      |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | 安装 AI 提供商的 SDK，列出其模型，并将 API key 保存到 `.env`      |
-| `intlayer init github-actions`                                                 | `fill` 和 `test` GitHub Actions workflows                         |
-| `intlayer init vscode-extension`                                               | 在 `.vscode/extensions.json` 中推荐 Intlayer 扩展                 |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` 中的 Intlayer 语言服务器                  |
-| `intlayer init eslint`                                                         | Intlayer lint 规则（ESLint / oxlint），前提是项目已在进行 lint    |
-| `intlayer init prettier`                                                       | Intlayer Prettier 插件，前提是项目已在使用 Prettier 格式化        |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | 以 AI 代理 skills 形式提供的 Intlayer 文档                        |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 服务器                                               |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                                |
-| `intlayer init studio`                                                         | 通过浏览器登录 Intlayer Studio，并将凭据保存到 `.env`             |
-| `intlayer init editor`                                                         | 将 `intlayer-editor` 安装为开发依赖项，并在配置中启用编辑器       |
-| `intlayer init analytics`                                                      | 安装 `@intlayer/analytics`，统计实际展示的内容并对其进行 A/B 测试 |
-| `intlayer init database`                                                       | 安装 `@intlayer/db` 和 `zod`，将应用数据存储在多语言表中          |
-| `intlayer init repository`                                                     | 通过浏览器将你的 git 仓库连接到 Studio 项目，并设置其构建参数     |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | 桌面应用或自托管 stack                                            |
+| 命令                                                                           | 配置内容                                                                                                    |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | 安装缺失的 Intlayer 包并更新过时的包                                                                        |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | 配置文件、TypeScript、`.gitignore` 以及[框架配置](#框架配置)                                                |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | 安装 AI 提供商的 SDK，列出其模型，并将 API key 保存到 `.env`                                                |
+| `intlayer init ci [--provider <provider>]`                                     | `github`、`gitlab`、`bitbucket` 或 `codeberg` 的 `fill` 和 `test` 流水线。默认取 `origin` remote 的托管平台 |
+| `intlayer init vscode-extension`                                               | 在 `.vscode/extensions.json` 中推荐 Intlayer 扩展                                                           |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` 中的 Intlayer 语言服务器                                                            |
+| `intlayer init eslint`                                                         | Intlayer lint 规则（ESLint / oxlint），前提是项目已在进行 lint                                              |
+| `intlayer init prettier`                                                       | Intlayer Prettier 插件，前提是项目已在使用 Prettier 格式化                                                  |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | 以 AI 代理 skills 形式提供的 Intlayer 文档                                                                  |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 服务器                                                                                         |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                                                                          |
+| `intlayer init studio`                                                         | 通过浏览器登录 Intlayer Studio，并将凭据保存到 `.env`                                                       |
+| `intlayer init editor`                                                         | 将 `intlayer-editor` 安装为开发依赖项，并在配置中启用编辑器                                                 |
+| `intlayer init analytics`                                                      | 安装 `@intlayer/analytics`，统计实际展示的内容并对其进行 A/B 测试                                           |
+| `intlayer init database`                                                       | 安装 `@intlayer/db` 和 `zod`，将应用数据存储在多语言表中                                                    |
+| `intlayer init repository`                                                     | 通过浏览器将你的 git 仓库连接到 Studio 项目，并设置其构建参数                                               |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | 桌面应用或自托管 stack                                                                                      |
 
 ### 在 AI 代理或 CI 任务中运行
 
@@ -221,7 +224,7 @@ npx intlayer init --no-gitignore
 npx intlayer init infra
 ```
 
-下载并运行托管的安装程序（`https://intlayer.org/install.sh`，Windows 上为 `install.ps1`），它会询问你想如何运行 Intlayer：
+先询问你想如何运行 Intlayer，然后下载并运行托管的安装程序（`https://intlayer.org/install.sh`，Windows 上为 `install.ps1`）：
 
 - **桌面应用**：在你的机器上安装原生 dashboard，并连接到 Intlayer Cloud。
 - **一体化 Docker**：dashboard + API + MongoDB + Redis + MinIO 在一个容器中。

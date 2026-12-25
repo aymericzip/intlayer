@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-25
 priority: 8
 title: "Formatter: angka, tanggal, dan mata uang per locale"
 description: "Format angka, persentase, mata uang, tanggal, waktu relatif, dan satuan sesuai locale dengan helper Intl ber-cache milik Intlayer."
@@ -20,12 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Impor formatter dari `intlayer/format`, export-nya dari `intlayer` sudah deprecated"
   - version: 9.6.0
     date: 2026-10-02
     changes: "Formatter menggunakan locale request, lalu locale tersimpan, saat tidak ada locale yang diberikan"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Pembaruan ke arsitektur Next.js >= 9.4.0"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "Menambahkan useIntl"
   - version: 6.2.0
     date: 2025-10-14
-    changes: "Menghapus getIntlayerAsync dari formatters"
+    changes: "Menghapus getIntlayerAsync dari formatter"
   - version: 5.8.0
     date: 2025-08-20
     changes: "Menambahkan formatters untuk vue. Menambahkan dokumentasi formatters. Menambahkan dokumentasi list formatter. Menambahkan utilitas Intl tambahan (DisplayNames, Collator, PluralRules). Menambahkan utilitas lokal (getLocaleName, getLocaleLang, getLocaleFromPath, dll.). Menambahkan utilitas penanganan konten (getContent, getTranslation, getIntlayer, dll.)"
@@ -43,27 +52,37 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Ikhtisar
 
-Intlayer menyediakan serangkaian pembantu ringan yang dibangun di atas API `Intl` asli, ditambah pembungkus `Intl` yang di-cache untuk menghindari pembuatan formatter berat berulang kali. Utilitas ini sepenuhnya sadar lokal dan dapat digunakan dari `intlayer/format`.
+Intlayer memformat angka, mata uang, tanggal, dan daftar sesuai locale saat ini, di atas API `Intl` bawaan. Anda tidak perlu meneruskan locale.
 
-**Untuk React, Vue, dan framework lainnya**, gunakan hooks/composables spesifik framework yang secara otomatis terikat ke konteks lokal aplikasi Anda:
+**Di dalam framework**, impor hook atau composable yang terikat ke locale aplikasi Anda:
 
 | Framework                | Import                             |
 | ------------------------ | ---------------------------------- |
 | **React** (client)       | `react-intlayer/format`            |
 | **React** (server)       | `react-intlayer/server/format`     |
-| **Next.js** (client)     | `next-intlayer/client/format`      |
+| **Next.js** (client)     | `next-intlayer/format`             |
 | **Next.js** (server)     | `next-intlayer/server/format`      |
+| **React Native**         | `react-native-intlayer/format`     |
 | **Vue**                  | `vue-intlayer/format`              |
 | **Preact**               | `preact-intlayer/format`           |
+| **Solid**                | `solid-intlayer/format`            |
+| **Svelte**               | `svelte-intlayer/format`           |
+| **Angular**              | `angular-intlayer/format`          |
+| **Lit**                  | `lit-intlayer/format`              |
+| **Astro**                | `astro-intlayer/format`            |
+| **Remix**                | `remix-intlayer/format`            |
+| **Vanilla JS** (client)  | `vanilla-intlayer/format`          |
 | **Vanilla JS / Node.js** | `intlayer/format` (tanpa provider) |
+
+Nilai yang dikembalikan hook bergantung pada framework: fungsi (React, Next.js, Preact, Solid, Astro, Remix, Vanilla JS), computed ref (Vue), store (Svelte), signal (Angular), atau controller yang menyediakan `.value` (Lit, teruskan host: `useNumber(this)`). `useIntl` mengembalikan accessor di Solid, dan `{ intl, subscribe }` di Astro, Remix, dan Vanilla JS.
 
 ## Locale mana yang digunakan?
 
-Saat Anda memberikan opsi `locale`, opsi itu selalu diutamakan. Jika tidak, formatter, hook-nya (`useNumber`, `useDate`, `useList`…) dan `useIntl` menentukannya dengan urutan berikut:
+Opsi `locale` selalu diutamakan. Jika tidak ada, formatter, hook-nya (`useNumber`, `useDate`, `useList`…), dan `useIntl` menentukannya dengan urutan berikut:
 
 1. **Locale dari provider** (`IntlayerProvider`), untuk hook dan composable.
 2. **Locale dari request saat ini**, di server, ketika integrasi Intlayer menanganinya (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
-3. **Locale yang disimpan di browser** (cookie, `localStorage`, `sessionStorage`), yang disimpan oleh pemilih bahasa Anda.
+3. **Locale yang tersimpan di browser** (cookie, `localStorage`, `sessionStorage`), yang disimpan oleh pengalih bahasa Anda.
 4. **`defaultLocale`** dari konfigurasi Anda.
 
 ```ts
@@ -74,52 +93,58 @@ number(1234.5); // "1 234,5"
 list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-Di luar provider atau integrasi server, server memformat dengan `defaultLocale` sementara browser menggunakan locale tersimpan, yang dapat menyebabkan hydration mismatch. Untuk halaman yang di-render di server, gunakan provider atau berikan `locale` secara eksplisit.
+Di luar provider atau integrasi server, server memformat dengan `defaultLocale` sementara browser memakai locale tersimpan, sehingga bisa terjadi hydration mismatch. Untuk halaman yang dirender di server, gunakan provider atau teruskan `locale` secara eksplisit.
 
 - [Bisakah saya menggunakan Intlayer tanpa provider global?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/id/use_without_provider.md)
 
-## React Formatters
+## Formatter React
 
-### Impor
+### Mulai Cepat
 
-```ts
+```tsx
 import {
-  Intl,
-  number,
-  percentage,
-  currency,
-  date,
-  relativeTime,
-  units,
-  compact,
-  list,
-  getLocaleName,
-  getLocaleLang,
-  getLocaleFromPath,
-  getPathWithoutLocale,
-  getLocalizedUrl,
-  getHTMLTextDir,
-  getContent,
-  getTranslation,
-  getIntlayer,
-} dari "intlayer";
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js client: "next-intlayer/format"
+// Next.js server: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
+
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
+
+  return (
+    <div>
+      <p>Harga: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>Diskon: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
 ### Hook yang Tersedia
 
-Semua hook secara otomatis menggunakan locale dari `IntlayerProvider` atau `IntlayerServerProvider`.
+Semua hook memakai locale dari `IntlayerProvider` (atau `IntlayerClientProvider` / `IntlayerServerProvider`).
 
-| Hook                | Description                          | Example Output                |
-| ------------------- | ------------------------------------ | ----------------------------- |
-| `useNumber()`       | Format angka dengan pengelompokan    | `"123,456.789"`               |
-| `useCurrency()`     | Format nilai mata uang               | `"€1,234.50"`                 |
-| `usePercentage()`   | Format persentase                    | `"25%"`                       |
-| `useDate()`         | Format tanggal dan waktu             | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | Format waktu relatif                 | `"in 3 days"`                 |
-| `useUnit()`         | Format nilai dengan satuan           | `"5 kilometers"`              |
-| `useCompact()`      | Format angka dalam notasi kompak     | `"1.2K"`                      |
-| `useList()`         | Format array sebagai daftar          | `"apple, banana, and orange"` |
-| `useIntl()`         | Dapatkan objek `Intl` terikat locale | Akses penuh API `Intl`        |
+| Hook                | Deskripsi                                    | Contoh Output                 |
+| ------------------- | -------------------------------------------- | ----------------------------- |
+| `useNumber()`       | Memformat angka dengan pemisah               | `"123,456.789"`               |
+| `useCurrency()`     | Memformat nilai mata uang                    | `"€1,234.50"`                 |
+| `usePercentage()`   | Memformat persentase                         | `"25%"`                       |
+| `useDate()`         | Memformat tanggal dan waktu                  | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Memformat waktu relatif                      | `"in 3 days"`                 |
+| `useUnit()`         | Memformat nilai dengan satuan                | `"5 km"`                      |
+| `useCompact()`      | Memformat angka dalam notasi ringkas         | `"1.2K"`                      |
+| `useList()`         | Memformat array sebagai daftar               | `"apple, banana, and orange"` |
+| `useIntl()`         | Mendapatkan objek `Intl` yang terikat locale | Akses penuh ke API `Intl`     |
 
 ### Contoh Lengkap
 
@@ -162,26 +187,26 @@ const MyComponent = () => {
 
 ### Hook `useIntl`
 
-Hook `useIntl` menyediakan akses langsung ke objek `Intl` yang terikat pada locale. Ini berguna ketika Anda memerlukan API `Intl` lengkap (misalnya, `DisplayNames`, `Collator`, `PluralRules`) dengan injeksi locale otomatis.
+`useIntl` mengembalikan objek `Intl` yang terikat locale, untuk API seperti `DisplayNames`, `Collator`, atau `PluralRules`. Di React server components, impor dari `react-intlayer/server` atau `next-intlayer/server/format`.
 
 ```tsx
 import { useIntl } from "react-intlayer/format";
 
 const MyComponent = () => {
-  const intl = useIntl(); // menggunakan locale konteks
+  const intl = useIntl(); // memakai locale dari context
 
-  // API Intl standar, tetapi locale disuntikkan secara otomatis ketika undefined
+  // API Intl standar, locale disisipkan otomatis saat undefined
   const formatted = new intl.NumberFormat(undefined, {
     style: "currency",
     currency: "USD",
   }).format(123.45);
 
-  // Anda masih dapat menimpa locale jika diperlukan
+  // Anda tetap bisa mengganti locale
   const date = new intl.DateTimeFormat("fr-FR").format(new Date());
 
   // Akses fitur Intl lainnya
   const displayNames = new intl.DisplayNames(undefined, { type: "language" });
-  const languageName = displayNames.of("fr"); // "French" (atau terlokalisasi)
+  const languageName = displayNames.of("fr"); // "French" (atau terjemahannya)
 
   return (
     <div>
@@ -193,35 +218,51 @@ const MyComponent = () => {
 };
 ```
 
-## Vue Formatters
+## Formatter Vue
 
-### `Intl.DisplayNames`
+### Mulai Cepat
 
-```ts
-import { Intl } from "intlayer/format";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
 
-const languageNames = new Intl.DisplayNames("en", { type: "language" });
-languageNames.of("fr"); // "French"
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
 
-const regionNames = new Intl.DisplayNames("fr", { type: "region" });
-regionNames.of("US"); // "États-Unis"
+<template>
+  <div>
+    <p>Harga: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>Diskon: {{ percentage(0.25) }}</p>
+  </div>
+</template>
 ```
 
-### Composables yang Tersedia
+### Composable yang Tersedia
 
-Semua composables mengembalikan computed refs yang secara otomatis menggunakan locale dari `IntlayerProvider` yang diinjeksi.
+Semua composable mengembalikan computed ref yang mengikuti locale dari `IntlayerProvider` yang di-inject. Baca `.value` di `<script>`; template membukanya otomatis.
 
-| Composable          | Deskripsi                            | Contoh Output                 |
-| ------------------- | ------------------------------------ | ----------------------------- |
-| `useNumber()`       | Format angka dengan pengelompokan    | `"123,456.789"`               |
-| `useCurrency()`     | Format nilai mata uang               | `"€1,234.50"`                 |
-| `usePercentage()`   | Format persentase                    | `"25%"`                       |
-| `useDate()`         | Format tanggal dan waktu             | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | Format waktu relatif                 | `"in 3 days"`                 |
-| `useUnit()`         | Format nilai dengan unit             | `"5 kilometers"`              |
-| `useCompact()`      | Format angka dalam notasi kompak     | `"1.2K"`                      |
-| `useList()`         | Format array sebagai daftar          | `"apple, banana, and orange"` |
-| `useIntl()`         | Dapatkan objek `Intl` terikat locale | Akses API `Intl` lengkap      |
+| Composable          | Deskripsi                                    | Contoh Output                 |
+| ------------------- | -------------------------------------------- | ----------------------------- |
+| `useNumber()`       | Memformat angka dengan pemisah               | `"123,456.789"`               |
+| `useCurrency()`     | Memformat nilai mata uang                    | `"€1,234.50"`                 |
+| `usePercentage()`   | Memformat persentase                         | `"25%"`                       |
+| `useDate()`         | Memformat tanggal dan waktu                  | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Memformat waktu relatif                      | `"in 3 days"`                 |
+| `useUnit()`         | Memformat nilai dengan satuan                | `"5 km"`                      |
+| `useCompact()`      | Memformat angka dalam notasi ringkas         | `"1.2K"`                      |
+| `useList()`         | Memformat array sebagai daftar               | `"apple, banana, and orange"` |
+| `useIntl()`         | Mendapatkan objek `Intl` yang terikat locale | Akses penuh ke API `Intl`     |
 
 ### Contoh Lengkap
 
@@ -250,69 +291,91 @@ const unit = useUnit();
 
 <template>
   <div>
-    <p>{{ number.value(123456.789) }}</p>
-    <p>{{ currency.value(1234.5, { currency: "EUR" }) }}</p>
-    <p>{{ date.value(new Date(), "short") }}</p>
-    <p>{{ percentage.value(0.25) }}</p>
-    <p>{{ compact.value(1200) }}</p>
-    <p>{{ list.value(["apple", "banana", "orange"]) }}</p>
-    <p>{{ relativeTime.value(new Date(), new Date(Date.now() + 86400000)) }}</p>
-    <p>{{ unit.value(5, { unit: "kilometer" }) }}</p>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
   </div>
 </template>
 ```
 
-### `Intl.Collator`
+### Composable `useIntl`
 
-Untuk perbandingan dan pengurutan string yang sadar lokal:
+`useIntl` mengembalikan computed ref dari objek `Intl` yang terikat locale, saat Anda membutuhkan seluruh API `Intl`.
 
-```ts
-import { Intl } from "intlayer/format";
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
 
-const collator = new Intl.Collator("de", {
-  sensitivity: "base",
-  numeric: true,
+const intl = useIntl(); // memakai locale dari context
+
+// API Intl standar, locale disisipkan otomatis saat undefined
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// Anda tetap bisa mengganti locale
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// Akses fitur Intl lainnya
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
 });
+const languageName = displayNames.of("fr");
+</script>
 
-const words = ["äpfel", "zebra", "100", "20"];
-words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
 ```
 
-## Vanilla JS / Node.js Formatters
+## Formatter Vanilla JS / Node.js
 
-Untuk konteks non-framework, impor formatter langsung dari `intlayer/format`. Opsi `locale` bersifat opsional: tanpanya, digunakan locale request, lalu locale tersimpan, lalu `defaultLocale`.
+Tanpa framework, impor formatter dari `intlayer/format`. Opsi `locale` bersifat opsional: lihat [locale mana yang digunakan](#locale-mana-yang-digunakan?).
 
-### `Intl.PluralRules`
+### Impor
 
 ```ts
-import { Intl } from "intlayer/format";
-
-const pluralRules = new Intl.PluralRules("ar");
-pluralRules.select(0); // "zero"
-pluralRules.select(1); // "one"
-pluralRules.select(2); // "two"
-pluralRules.select(3); // "few"
-pluralRules.select(11); // "many"
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
 ```
 
 ### Fungsi Formatter
 
 #### `number(value, options?)`
 
-Memformat nilai numerik menggunakan pengelompokan dan desimal yang menyadari lokal.
+Memformat angka dengan pemisah dan desimal sesuai locale.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (in en-US)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-Memformat angka sebagai string persentase. Nilai lebih besar dari 1 dinormalisasi (misalnya, `25` → `25%`, `0.25` → `25%`).
+Memformat angka sebagai persentase. Nilai lebih besar dari 1 dianggap sudah berupa persentase (`25` dan `0.25` sama-sama menghasilkan `25%`).
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -325,11 +388,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-Memformat nilai sebagai mata uang yang dilokalisasi. Default ke `USD`.
+Memformat nilai sebagai mata uang. Default `USD`, dengan dua angka desimal.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - Opsi umum: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -338,49 +401,50 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-Memformat nilai tanggal/waktu.
+Memformat tanggal atau waktu.
 
 - **date**: `Date | string | number`
 - **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` atau preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // misalnya, "08/02/25, 14:30"
+date(new Date(), "short"); // misalnya "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-Memformat waktu relatif antara dua momen.
+Memformat selang waktu antara dua titik waktu. Teruskan waktu sekarang lebih dulu, lalu targetnya.
 
 - **from**: `Date | string | number`
-- **to**: `Date | string | number` (default ke `new Date()`)
+- **to**: `Date | string | number` (default `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` secara default adalah `"second"`.
 
 ```ts
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "dalam 3 hari"
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
 
 const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 jam yang lalu"
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
 ```
 
 #### `units(value, options?)`
 
-Memformat nilai numerik dengan unit.
+Memformat angka dengan satuan.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `unit` (e.g., `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - Hanya `unit` (default `"day"`, misalnya `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`, default `"short"`), dan `useGrouping` (default `false`) yang diterapkan.
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-Memformat angka menggunakan notasi kompak.
+Memformat angka dalam notasi ringkas.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -392,20 +456,23 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-Memformat array menjadi string list yang terlokalisasi.
+Memformat array sebagai daftar yang dilokalkan.
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - Common: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - Opsi umum: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## Cached Intl
+## Intl dengan Cache
 
-`Intl` yang diekspor dari `intlayer/format` adalah wrapper yang di-cache di sekitar `Intl` global. Ini memoizes instance formatter (`NumberFormat`, `DateTimeFormat`, dll.) untuk menghindari pengulangan konstruksinya, meningkatkan performance.
+`Intl` dari `intlayer/format` membungkus `Intl` global dan menyimpan instance formatter di cache (`NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `ListFormat`, `DisplayNames`, `Collator`, `PluralRules`, `Segmenter`), sehingga tidak dibuat ulang di setiap pemanggilan.
+
+> Jika engine tidak memiliki `Intl.DisplayNames`, `ListFormat`, atau `Segmenter` (misalnya Hermes pada React Native), fallback sederhana digunakan dan peringatan dicatat sekali saat development. Muat polyfill.
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -417,25 +484,25 @@ const numberFormat = new Intl.NumberFormat("en-GB", {
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// Nama tampilan untuk bahasa, region, dll.
+// Nama tampilan bahasa, wilayah, dll.
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
 // Collation untuk pengurutan
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
-collator.compare("é", "e"); // 0 (equal)
+collator.compare("é", "e"); // 0 (sama)
 
-// Aturan plural
+// Aturan jamak
 const pluralRules = new Intl.PluralRules("fr");
 pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### Fitur Intl Tambahan
+### Fitur Intl Lainnya
 
 #### `Intl.DisplayNames`
 
-Untuk nama-nama terlokalisasi dari bahasa, region, mata uang, dan skrip:
+Nama bahasa, wilayah, mata uang, dan aksara yang dilokalkan:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -449,7 +516,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-Untuk perbandingan dan pengurutan string yang peka terhadap locale:
+Perbandingan dan pengurutan string sesuai locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -465,7 +532,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-Untuk menentukan bentuk plural dalam lokal yang berbeda:
+Bentuk jamak di tiap locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -482,7 +549,7 @@ pluralRules.select(11); // "many"
 
 ### `getLocaleName(displayLocale, targetLocale?)`
 
-Mendapatkan nama yang dilokalkan dari sebuah locale dalam locale lain:
+Mengambil nama locale yang dilokalkan:
 
 ```ts
 import { getLocaleName } from "intlayer";
@@ -494,7 +561,7 @@ getLocaleName("de", "es"); // "Alemán"
 
 ### `getLocaleLang(locale?)`
 
-Mengambil kode bahasa dari string locale:
+Mengambil kode bahasa dari sebuah locale:
 
 ```ts
 import { getLocaleLang } from "intlayer";
@@ -506,7 +573,7 @@ getLocaleLang("de"); // "de"
 
 ### `getLocaleFromPath(inputUrl)`
 
-Mengambil segmen locale dari URL atau pathname:
+Mengambil locale dari URL atau pathname. Tanpa prefiks, hasilnya bergantung pada mode routing: locale default pada `prefix-no-default`, `undefined` pada `prefix-all`.
 
 ```ts
 import { getLocaleFromPath } from "intlayer";
@@ -514,7 +581,7 @@ import { getLocaleFromPath } from "intlayer";
 getLocaleFromPath("/en/dashboard"); // "en"
 getLocaleFromPath("/fr/dashboard"); // "fr"
 getLocaleFromPath("/dashboard"); // "en" (locale default)
-getLocaleFromPath("https://example.com/es/about"); // "es"
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
 ### `getPathWithoutLocale(inputUrl, locales?)`
@@ -526,24 +593,30 @@ import { getPathWithoutLocale } from "intlayer";
 
 getPathWithoutLocale("/en/dashboard"); // "/dashboard"
 getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
-getPathWithoutLocale("https://example.com/en/about"); // "https://example.com/about"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-Menghasilkan URL yang dilokalkan untuk locale saat ini:
+Membuat URL yang dilokalkan. `options` menerima `locales`, `defaultLocale`, `mode`, dan pengaturan routing lainnya; masing-masing secara default diambil dari konfigurasi Anda.
 
 ```ts
 import { getLocalizedUrl } from "intlayer";
 
-getLocalizedUrl("/about", "fr", ["en", "fr"], "en", false); // "/fr/about"
-getLocalizedUrl("/about", "en", ["en", "fr"], "en", false); // "/about"
-getLocalizedUrl("https://example.com/about", "fr", ["en", "fr"], "en", true); // "https://example.com/fr/about"
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-Mengembalikan arah teks untuk sebuah locale:
+Mengembalikan arah teks sebuah locale:
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -553,43 +626,39 @@ getHTMLTextDir("ar"); // "rtl"
 getHTMLTextDir("he"); // "rtl"
 ```
 
-## Utilitas Penanganan Konten
+## Utilitas Pengelolaan Konten
 
-### `getContent(node, nodeProps, locale?)`
+### `getContent(node, nodeProps, plugins?)`
 
-Mengubah node konten dengan semua plugin yang tersedia (terjemahan, enumerasi, penyisipan, dll.):
+Mentransformasi node konten dengan plugin yang Anda teruskan. Diekspor oleh `@intlayer/core/interpreter`, bukan oleh `intlayer`.
 
 ```ts
-import { getContent } from "intlayer";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
 
 const content = getContent(
   contentNode,
-  { dictionaryKey: "common", dictionaryPath: "/path/to/dict" },
-  "fr"
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
 );
 ```
 
-### `getTranslation(languageContent, locale?, fallback?)`
+### `getTranslation(languageContent, locale, fallback?)`
 
-Mengambil konten untuk locale tertentu dari objek konten bahasa:
+Mengambil konten satu locale. `fallback` adalah locale yang dipakai ketika `locale` tidak memiliki konten.
 
 ```ts
 import { getTranslation } from "intlayer";
 
 const content = getTranslation(
-  {
-    en: "Hello",
-    fr: "Bonjour",
-    de: "Hallo",
-  },
+  { en: "Hello", fr: "Bonjour", de: "Hallo" },
   "fr",
-  true
+  "en"
 ); // "Bonjour"
 ```
 
 ### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-Mengambil dan mengubah konten dari kamus berdasarkan kunci:
+Mengambil dan mentransformasi konten sebuah dictionary:
 
 ```ts
 import { getIntlayer } from "intlayer";
@@ -600,6 +669,6 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## Catatan
 
-- Semua helper menerima input `string`; secara internal akan dikonversi menjadi angka atau tanggal.
-- Locale default adalah `internationalization.defaultLocale` yang telah Anda konfigurasi jika tidak disediakan.
-- Utilitas ini adalah pembungkus tipis; untuk pemformatan lanjutan, gunakan opsi standar `Intl`.
+- Helper angka dan tanggal juga menerima string, yang secara internal dikonversi menjadi angka atau tanggal.
+- Tanpa opsi `locale`, berlaku [urutan penentuan](#locale-mana-yang-digunakan?); `defaultLocale` menjadi yang terakhir.
+- Utilitas ini adalah wrapper tipis: untuk pemformatan lanjutan, teruskan opsi `Intl` standar.

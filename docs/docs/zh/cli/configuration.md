@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration：获取与推送配置"
 description: "使用 Intlayer CLI 输出解析后的配置并推送到 Intlayer Studio，让控制台与项目保持同步。"
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## 获取配置
 
-`configuration get` 命令用于检索当前 Intlayer 的配置，特别是语言环境设置。这对于验证您的设置非常有用。
+`configuration get` 命令输出解析后的 Intlayer 配置，包括语言环境设置。可用它验证您的设置。
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## 推送配置
 
-`configuration push` 命令将您的配置上传到 Intlayer Studio 和编辑器。此步骤对于启用 Intlayer 可视化编辑器中远程词典的使用是必要的。
+`configuration push` 命令将您的配置上传到 Intlayer Studio 和编辑器，如有 feature flags 和数据库表，也会一并上传。要在 Intlayer 可视化编辑器中使用远程词典，必须先执行此命令。
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## 参数：
 
-- **`--env`**：指定环境（例如，`development`，`production`）。
+- **`--env`**：指定环境（例如，`development`，`production`）。使用 `--env staging` 时，配置仅保存到 `staging` [环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)。默认情况下，更新的是项目本身。
 - **`--env-file`**：提供自定义环境文件以加载变量。
 - **`--base-dir`**：指定项目的基础目录。
 - **`--verbose`**：启用详细日志以便调试。（CLI 默认启用）
 - **`--no-cache`**：禁用缓存。
 - **`--ci`**：在 monorepo 的每个 Intlayer 项目中执行该命令（在项目目录内运行时仅处理当前项目）。可通过 `INTLAYER_PROJECT_CREDENTIALS`（将项目路径映射到 `{ "clientId", "clientSecret" }` 的 JSON 对象）为每个项目注入凭据。
+- **`--dry-run`**：报告数据库表的变更但不应用。配置和 feature flags 不会被推送。
+- **`--force`**：应用不兼容的数据表变更。不符合新 schema 的记录会被标记为无效。
 
-通过推送配置，您的项目将完全集成到 Intlayer Studio 中，实现团队间无缝的词典管理。
+推送后，您的项目即连接到 Intlayer Studio，团队可以管理其词典。
 
 ## 迁移配置
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx（精确度较低）
-  - 兜底规则: **/*（兜底规则最后生效）
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

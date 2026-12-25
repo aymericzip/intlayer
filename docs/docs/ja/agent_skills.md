@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "AI コーディングエージェント向け Intlayer Agent Skills"
 description: "AI コーディングエージェントに Intlayer のスキルを：コンテンツ、メタデータ、サイトマップ、Server Actions のセットアップガイド。"
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### CLI を使用する
 
-`intlayer init skills` コマンドは、プロジェクトに Agent Skills をセットアップする最も簡単な方法です。環境を検出し、好みのプラットフォームに必要な設定ファイルをインストールします。
+`intlayer init skills` は Agent Skills をセットアップする最も簡単な方法です。環境を検出し、利用するプラットフォームに必要な設定ファイルをインストールします。
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. コマンドパレットを開きます (Ctrl+Shift+P または Cmd+Shift+P)。
 2. `Intlayer: Setup AI Agent Skills` と入力します。
 3. 使用しているプラットフォームを選択します (例: `VS Code`、`Cursor`、`Windsurf`、`OpenCode`、`Claude Code`、`GitHub Copilot Workspace` など)。
-4. インストールしたい Agent Skills を選択します (例: `Next.js`、`React`、`Vite`、`Compiler`、`Configuration`)。
+4. インストールしたい Agent Skills を選択します (例: `Next.js`、`React`、`Content`、`Compiler`、`Configuration`)。
 5. Enter キーを押します。
 
 ## Agent Skills 一覧
 
 **intlayer-config**
 
-- エージェントがプロジェクト固有の i18n 設定を理解できるようにし、ロケール、ルーティングパターン、フォールバック戦略を正確に構成できるようにします。
+- プロジェクトの i18n 設定をエージェントに教え、ロケール、ルーティングパターン、フォールバック戦略を正確に設定できるようにします。
 
 **intlayer-cli**
 
-- エージェントが翻訳ライフサイクルを自律的に管理できるようにします。これには、不足している翻訳の監査、辞書の構築、コマンドラインを介したコンテンツの同期が含まれます。
+- エージェントがコマンドラインから翻訳を自律的に管理できるようにします。不足している翻訳の監査、辞書のビルド、コンテンツの同期が可能です。
 
 **intlayer-angular**
 
-- Angular のベストプラクティスに従って、リアクティブな i18n パターンとシグナルを正しく実装するためのフレームワーク固有の専門知識をエージェントに提供します。
+- Angular のベストプラクティスに沿ったリアクティブな i18n パターンとシグナルの実装を教えます。
 
 **intlayer-astro**
 
-- Astro エコシステム固有のサーバーサイド翻訳やローカライズされたルーティングパターンを処理するための知識をエージェントに提供します。
+- サーバーサイド翻訳と、Astro 特有のローカライズされたルーティングパターンを扱います。
 
 **intlayer-content**
 
-- 複数形化、条件分岐、マークダウンなどの高度なコンテンツノードを活用して、リッチで動的なローカライズ辞書を構築する方法をエージェントに教えます。
+- 複数形、条件分岐、markdown などのコンテンツノードで、リッチで動的なローカライズ辞書を構築する方法を教えます。
 
 **intlayer-next-js**
 
-- Next.js のサーバーコンポーネントおよびクライアントコンポーネント全体で i18n を実装するための知識をエージェントに提供し、SEO の最適化とシームレスなローカライズルーティングを実現します。
+- Next.js の Server / Client コンポーネントにおける i18n を、SEO 最適化とローカライズルーティングを含めて扱います。
 
 **intlayer-react**
 
-- React ベースのあらゆる環境において、宣言的な i18n コンポーネントやフックを効率的に実装するための専門知識をエージェントに提供します。
+- React ベースのあらゆる環境での宣言的な i18n コンポーネントとフックを扱います。
 
 **intlayer-preact**
 
-- Preact の i18n 実装能力を最適化し、シグナルや効率的なリアクティブパターンを使用して、軽量でローカライズされたコンポーネントを作成できるようにします。
+- `useIntlayer` フックを使って、軽量でローカライズされた Preact コンポーネントを書く方法を教えます。
 
 **intlayer-solid**
 
-- SolidJS のきめ細かなリアクティビティを活用して、高性能なローカライズコンテンツ管理をエージェントができるようにします。
+- SolidJS の細粒度リアクティビティを活用し、高性能なローカライズコンテンツを実現します。
 
 **intlayer-svelte**
 
-- Svelte ステアとイディオマティックな構文を使用して、Svelte および SvelteKit アプリ全体でリアクティブかつ型安全なローカライズコンテンツを扱う方法をエージェントに教えます。
+- Svelte と SvelteKit のアプリで、Svelte ストアと慣用的な構文を使ったリアクティブで型安全なローカライズコンテンツの書き方を教えます。
 
 **intlayer-remote-content**
 
-- リモートコンテンツの統合と管理を可能にし、Intlayer Studio を介したライブ同期やリモート翻訳ワークフローをエージェントが処理できるようにします。
+- Intlayer Studio を通じたライブ同期やリモート翻訳を含め、リモートコンテンツの統合と管理を可能にします。
 
 **intlayer-usage**
 
-- プロジェクト構造とコンテンツ宣言に対するエージェントのアプローチを標準化し、i18n プロジェクトで最も効率的なワークフローに従うようにします。
+- i18n に最も効率的なプロジェクト構造とコンテンツ宣言のワークフローを教えます。
 
 **intlayer-vue**
 
-- Composables や Nuxt サポートを含む Vue 固有のパターンをエージェントに提供し、現代的でローカライズされた Web アプリケーションを構築できるようにします。
+- Composables や Nuxt 対応を含む Vue のパターンで、ローカライズされた Web アプリを扱います。
 
 **intlayer-compiler**
 
-- 自動コンテンツ抽出を可能にすることでエージェントのワークフローを簡素化し、手動で辞書ファイルを作成することなく、コード内に翻訳可能な文字列を直接記述できるようにします。
+- エージェントは翻訳対象の文字列をコードに直接書きます。コンテンツは自動抽出されるため、手動の辞書ファイルは不要です。
 
 **intlayer-bundle-optimization**
 
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- `@intlayer/analytics` でページビューと表示されたコンテンツを計測し、`useTracker` でコンテンツのバリアントを A/B テストして、バリアントごとの結果を確認する方法をエージェントに教えます。
+- `@intlayer/analytics` でページビューと表示されたコンテンツを計測し、`useTracker` でゴールを追跡して、A/B テストの結果をバリアントごとに確認する方法をエージェントに教えます。
 
 **intlayer-feature-flags**
 

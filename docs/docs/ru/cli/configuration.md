@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: получение и отправка конфигурации"
 description: "Выведите итоговую конфигурацию через CLI Intlayer и отправьте её в Intlayer Studio, чтобы панель и проект оставались синхронизированными."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## Получение конфигурации
 
-Команда `configuration get` получает текущую конфигурацию для Intlayer, в частности настройки локали. Это полезно для проверки вашей настройки.
+Команда `configuration get` выводит итоговую конфигурацию Intlayer, включая настройки локали. Используйте её, чтобы проверить настройку.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## Отправка конфигурации
 
-Команда `configuration push` загружает вашу конфигурацию в Intlayer Studio и редактор. Этот шаг необходим для включения использования удалённых словарей в визуальном редакторе Intlayer.
+Команда `configuration push` загружает вашу конфигурацию в Intlayer Studio и редактор, а также feature flags и таблицы базы данных, если они есть. Она нужна для использования удалённых словарей в визуальном редакторе Intlayer.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## Аргументы:
 
-- **`--env`**: Укажите окружение (например, `development`, `production`).
+- **`--env`**: Укажите окружение (например, `development`, `production`). С `--env staging` конфигурация сохраняется только в [окружении](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. По умолчанию обновляется сам проект.
 - **`--env-file`**: Укажите пользовательский файл окружения для загрузки переменных.
 - **`--base-dir`**: Укажите базовый каталог для проекта.
 - **`--verbose`**: Включить подробное логирование для отладки. (по умолчанию true при использовании CLI)
 - **`--no-cache`**: Отключить кэш.
 - **`--ci`**: Выполняет команду в каждом проекте Intlayer монорепозитория (или только в текущем при запуске из директории проекта). Учетные данные для каждого проекта можно подставить через `INTLAYER_PROJECT_CREDENTIALS`, JSON-объект, сопоставляющий путь проекта с `{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: Сообщает об изменениях таблиц базы данных, не применяя их. Конфигурация и feature flags не отправляются.
+- **`--force`**: Применяет несовместимые изменения таблиц. Записи, не соответствующие новой схеме, помечаются как недействительные.
 
-Отправляя конфигурацию, ваш проект полностью интегрируется с Intlayer Studio, что обеспечивает бесшовное управление словарями между командами.
+После отправки проект подключён к Intlayer Studio, и ваши команды могут управлять его словарями.
 
 ## Миграция конфигурации
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (менее точное)
-  - резервное правило: **/* (резервное правило применяется последним)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

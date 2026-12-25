@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init infra: Intlayer Studio'i kendiniz barındırın"
 description: "Intlayer masaüstü uygulamasını kurun veya Intlayer Studio'i Docker ile, hepsi bir arada konteyner ya da Docker Compose olarak kendiniz barındırın."
@@ -29,15 +29,15 @@ author: aymericzip
 
 ## Açıklama
 
-`init infra` komutu makinenizde Intlayer altyapısını kurar. Platformunuz için barındırılan yükleyiciyi indirir (macOS / Linux'ta `https://intlayer.org/install.sh`, Windows'ta `https://intlayer.org/install.ps1`) ve terminalinize bağlı olarak çalıştırır, böylece yükleyicinin menüsü ve ilerleme çıktısı doğrudan size ulaşır.
+`init infra`, makinenize Intlayer'ı kurar: masaüstü uygulaması veya kendi sunucunuzda barındırılan bir Studio. Barındırılan yükleyiciyi indirir (macOS / Linux'ta `https://intlayer.org/install.sh`, Windows'ta `https://intlayer.org/install.ps1`) ve terminalinizde çalıştırır; soruları ve ilerleme çıktısı size değişmeden ulaşır.
 
-Yükleyici, Intlayer'ı nasıl çalıştırmak istediğinizi sorar:
+Komut, Intlayer'ı nasıl çalıştırmak istediğinizi sorar veya adımı atlamanıza izin verir:
 
-- **Masaüstü uygulaması**: İşletim sisteminiz ve işlemciniz için yerel gösterge panelini indirir ve açar veya yükler. Masaüstü sürümü Intlayer Cloud arka ucuyla iletişim kurar.
-- **Hepsi bir arada Docker**: Tek bir birim tarafından desteklenen tek bir kapsayıcıda gösterge paneli + API + MongoDB + Redis + MinIO. Oluşturulan gizli anahtarlarla birlikte `./intlayer.env` dosyasını yazar ve `intlayer/cms-all` imajını çeker.
+- **Masaüstü uygulaması**: İşletim sisteminiz ve işlemciniz için yerel gösterge panelini indirir, ardından açar veya yükler. Intlayer Cloud arka ucuyla iletişim kurar.
+- **Hepsi bir arada Docker**: Tek birimli tek bir kapsayıcıda gösterge paneli + API + MongoDB + Redis + MinIO. Oluşturulan gizli anahtarları `./intlayer.env` dosyasına yazar ve `intlayer/cms-all` imajını çeker.
 - **Docker Compose**: Ölçeklenebilir kendi sunucunuzda barındırma için hizmet başına bir kapsayıcı. `./intlayer/` dizinine `docker-compose.yml` ve `.env` yazar ve imajları çeker.
 
-Barındırılan yükleyici kurulum akışının tek doğruluk kaynağıdır: CLI aynı adımları yeniden uygulamak yerine onu çalıştırır, bu nedenle `npx intlayer init infra` ve `curl -fsSL https://intlayer.org/install.sh | sh` tamamen aynı işlemi yapar.
+CLI, yükleyicinin adımlarını yeniden uygulamak yerine onu çalıştırır; bu nedenle `npx intlayer init infra` ve `curl -fsSL https://intlayer.org/install.sh | sh` aynı kurulumu yapar.
 
 ## Kullanım
 
@@ -61,7 +61,7 @@ Aynı adım, `npx intlayer init --interactive` kontrol listesinde **Altyapı (ma
 
 ## Seçenekler
 
-- `-m, --mode <mode>` - İsteğe bağlı. Yükleyici menüsünü atlayıp doğrudan bir modu çalıştırır. Kabul edilen değerler: `desktop`, `docker` (hepsi bir arada) veya `compose`. Diğer değerler kabul edilen modları listeleyen bir hatayla sonlanır.
+- `-m, --mode <mode>` - İsteğe bağlı, ancak terminal yoksa zorunlu. Menüyü atlar: `desktop`, `docker` (hepsi bir arada) veya `compose`. Diğer değerler bu modları listeleyen bir hatayla sonlanır.
 
 ## Örnekler
 
@@ -96,57 +96,67 @@ npx intlayer init infra --mode compose
 ◇  Installer downloaded
 ▸ Fetching docker-compose.yml into ./intlayer
 ▸ Writing ./intlayer/.env
+
+  Let's fill in .env. Press Enter to accept a suggestion;
+  every value can be changed later in the file.
+
+? Domain Intlayer will be served on (empty = localhost only):
+
+  How should Intlayer send emails? The first account cannot be verified
+  without a working mailer.
+
+    1) Resend            API key from resend.com
+    2) SMTP relay        Your own SMTP server
+    3) Later             Fill in the file by hand before starting
+
+? Choice [1-3]: 1
+? Resend API key:
+? Sender address [Intlayer <no-reply@example.com>]:
+? OpenAI API key, enables AI translation (empty = skip):
 ▸ Pulling images
 
-  Everything is installed. Two steps left.
+  Everything is installed.
 
-  1. Configure a mailer in:
-
-       ./intlayer/.env
-
-     Either RESEND_API_KEY (resend.com) or the MAIL_SMTP_* block, the first
-     account cannot be verified without a working mailer.
-  2. Start the stack:
+  1. Start the stack:
 
        cd ./intlayer && docker compose up -d
 
-  Then open http://localhost:3000, first boot initialises the
-  datastores, so give it a minute. The first account you create becomes the
-  super admin.
+  Then open http://localhost:3000
+  First boot initialises the datastores, so give it a minute. The first
+  account you create becomes the super admin.
 
     Logs      docker compose logs -f
     Stop      docker compose down
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Bir alan adı verildiğinde (örneğin `example.org`), yükleyici gösterge paneli, API ve nesne depolama için `https://studio.example.org`, `https://back.example.org` ve `https://s3.example.org/intlayer` adreslerini önerir, bunları ortam dosyasına yazar ve yayınlanan gösterge paneli imajı yalnızca `localhost` üzerinde çalıştığı için başlatma komutunu depodan derlemeye geçirir. Bkz. [Özel alan adı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#custom-domain).
+Bir alan adı verildiğinde (örneğin `example.org`), yükleyici gösterge paneli için `https://studio.example.org`, API için `https://back.example.org` adresini önerir ve bunları ortam dosyasına yazar. Yayınlanan gösterge paneli imajı yalnızca `localhost` üzerinde çalıştığından, ardından depodan derlemenizi ister.
 
 - [Özel alan adı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#custom-domain)
 
 ## Yükleyici ayarları
 
-Yükleyici, CLI'nin değiştirmeden ilettiği birkaç ortam değişkenini okur. Komutu çalıştırmadan önce bunları kabuğunuzda tanımlayın:
+CLI bu ortam değişkenlerini yükleyiciye iletir. Komutu çalıştırmadan önce tanımlayın:
 
 ```bash
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| Değişken                  | Varsayılan                | Uygulandığı Yer | Açıklama                                                      |
-| ------------------------- | ------------------------- | --------------- | ------------------------------------------------------------- |
-| `INTLAYER_MODE`           | _(sorulur)_               | hepsi           | `desktop`, `docker` veya `compose`, `--mode` ile aynı         |
-| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop         | Uygulama yükleyicisinin kaydedildiği yer                      |
-| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker          | Çekilecek hepsi bir arada imaj                                |
-| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker          | Ortam dosyasının yazılacağı yer                               |
-| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker          | Kapsayıcı adı                                                 |
-| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker          | `/data` konumuna bağlanan adlandırılmış birim                 |
-| `INTLAYER_APP_PORT`       | `3000`                    | docker          | Gösterge paneli için ana bilgisayar bağlantı noktası          |
-| `INTLAYER_API_PORT`       | `3100`                    | docker          | API için ana bilgisayar bağlantı noktası                      |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker          | MinIO S3 API için ana bilgisayar bağlantı noktası             |
-| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker          | MinIO konsolu için ana bilgisayar bağlantı noktası            |
-| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose         | `docker-compose.yml` ve `.env` dosyalarının yazıldığı yer     |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | ikisi de        | Compose dosyası ve ortam şablonunun getirildiği Git referansı |
+| Değişken                  | Varsayılan                | Uygulandığı Yer | Açıklama                                                                  |
+| ------------------------- | ------------------------- | --------------- | ------------------------------------------------------------------------- |
+| `INTLAYER_MODE`           | _(sorulur)_               | hepsi           | `desktop`, `docker` veya `compose`, doğrudan çalıştırmada (CLI: `--mode`) |
+| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop         | Uygulama yükleyicisinin kaydedildiği yer                                  |
+| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker          | Çekilecek hepsi bir arada imaj                                            |
+| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker          | Ortam dosyasının yazılacağı yer                                           |
+| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker          | Kapsayıcı adı                                                             |
+| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker          | `/data` konumuna bağlanan adlandırılmış birim                             |
+| `INTLAYER_APP_PORT`       | `3000`                    | docker          | Gösterge paneli için ana bilgisayar bağlantı noktası                      |
+| `INTLAYER_API_PORT`       | `3100`                    | docker          | API için ana bilgisayar bağlantı noktası                                  |
+| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker          | MinIO konsolu için ana bilgisayar bağlantı noktası                        |
+| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose         | `docker-compose.yml` ve `.env` dosyalarının yazıldığı yer                 |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | ikisi de        | Compose dosyası ve ortam şablonunun getirildiği Git referansı             |
 
-> Bağlantı noktası değişkenleri eşlemenin yalnızca **ana bilgisayar (host)** tarafını değiştirir. Yayınlanan imajlarda gösterge paneli paketinde `http://localhost:3000`, `http://localhost:3100` ve `http://localhost:9000` derlenmiştir; bu nedenle kendi imajlarınızı oluşturmadığınız sürece varsayılan değerleri koruyun: [kendi sunucunuzda barındırma kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#limitations) bakın.
+> Bağlantı noktası değişkenleri eşlemenin yalnızca **ana bilgisayar (host)** tarafını değiştirir. Yayınlanan imajlarda `http://localhost:3000` ve `http://localhost:3100` gösterge paneli paketine derlenmiştir; kendi imajlarınızı oluşturmadığınız sürece varsayılan değerleri koruyun.
 
 - [kendi sunucunuzda barındırma kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#limitations)
 
@@ -157,10 +167,10 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 ## Notlar
 
-- Komutu yeniden çalıştırmak güvenlidir: Mevcut bir ortam dosyasının üzerine asla yazılmaz, bu nedenle bir yükseltme yolu olarak da çalışır (yükleyici en son imajları çeker ve gizli anahtarlarınızı korur).
+- Yeniden çalıştırmak güvenlidir ve yükseltme yolu olarak da çalışır: yükleyici mevcut bir ortam dosyasının üzerine asla yazmaz, en son imajları çeker ve gizli anahtarlarınızı korur.
 - Yükleyici geçici bir dizine indirilir ve sonuç ne olursa olsun çıktığında silinir.
-- Komutun çıkış kodu yükleyicininkidir. İndirme işlemi başarısız olursa, CLI yükleyiciyi doğrudan çalıştırabilmeniz için eşdeğer `curl … | sh` (veya `irm … | iex`) komutunu yazdırır.
-- Docker modlarının oturum açma e-postalarını gönderebilmesi için yine de bir posta ileticisine ihtiyacı vardır. Yükleyici tamamlandıktan sonra oluşturulan ortam dosyasında Resend veya SMTP yapılandırın: bkz. [Global Posta Sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#global-mailer).
+- Komut, yükleyicinin çıkış koduyla sonlanır. İndirme başarısız olursa CLI, yükleyiciyi doğrudan çalıştırmanız için `curl … | sh` (veya `irm … | iex`) komutunu yazdırır.
+- Docker modlarının oturum açma e-postaları gönderebilmesi için bir posta ileticisi gerekir. Yükleyici bunu sorar. Soruyu atlarsanız veya terminal olmadan çalıştırırsanız (tüm sorular atlanır), oluşturulan ortam dosyasında Resend veya SMTP yapılandırın: bkz. [Global Posta Sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#global-mailer).
 
 ## İlgili Bağlantılar
 

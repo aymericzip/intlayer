@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc translate: Translate Markdown Docs"
 description: Learn how to automatically translate documentation files using AI translation services.
@@ -21,31 +21,33 @@ author: aymericzip
 
 # Translate Document
 
-The `doc translate` command automatically translates documentation files from a base locale to target locales using AI translation services.
+The `doc translate` command translates documentation files from a base locale to target locales with AI.
 
 ## Key Points:
 
-- Split large markdown files into chunks to stay within the AI model's context window limits.
-- Retry translation if the output format is incorrect.
-- Incorporates application and file-specific context for improved translation accuracy.
-- Preserves existing translations by not overwriting them.
-- Processes files, chunks, and locales in parallel using a queue system to increase speed.
+- Split large markdown files into chunks that fit the AI model's context window.
+- Retry a chunk when the output format is wrong.
+- Send your application context and the surrounding chunks to improve accuracy.
+- Overwrite existing translations. Pass `--skip-if-exists` to keep them.
+- Process files, chunks, and locales in parallel with a queue.
 
 ```bash packageManager="npm"
-npx intlayer doc translate
+npx intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc translate
+yarn intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc translate
+pnpm intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc translate
+bun x intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
+
+`--doc-pattern`, `--base-locale` and `--locales` are required. The examples below omit them to show one option at a time.
 
 ## Arguments:
 
@@ -59,17 +61,17 @@ bun x intlayer doc translate
 
   > Example: `npx intlayer doc translate --excluded-glob-pattern "docs/internal/**"`
 
-- **`--skip-if-modified-before [skipIfModifiedBefore]`**: Skip the file if it has been modified before the specified time.
-  - Can be an absolute time such as "2025-12-05" (string or Date)
-  - Can be a relative time in ms `1 * 60 * 60 * 1000` (1 hour)
-  - This option checks the update time of the file using the `fs.stat` method. Therefore, it could be affected by Git or other tools that modify the file.
+- **`--skip-if-modified-before [skipIfModifiedBefore]`**: Skip the file if it has been modified before the given time.
+  - Absolute time, such as "2025-12-05" (string or Date)
+  - Relative time in ms, such as `1 * 60 * 60 * 1000` (1 hour)
+  - Reads the translated file's update time with `fs.stat`, so Git or other tools that modify files can affect it.
 
   > Example: `npx intlayer doc translate --skip-if-modified-before "2025-12-05"`
 
-- **`--skip-if-modified-after [skipIfModifiedAfter]`**: Skip the file if it has been modified within the specified time.
-  - Can be an absolute time such as "2025-12-05" (string or Date)
-  - Can be a relative time in ms `1 * 60 * 60 * 1000` (1 hour)
-  - This option checks the update time of the file using the `fs.stat` method. Therefore, it could be affected by Git or other tools that modify the file.
+- **`--skip-if-modified-after [skipIfModifiedAfter]`**: Skip the file if it has been modified within the given time.
+  - Absolute time, such as "2025-12-05" (string or Date)
+  - Relative time in ms, such as `1 * 60 * 60 * 1000` (1 hour)
+  - Reads the translated file's update time with `fs.stat`, so Git or other tools that modify files can affect it.
 
   > Example: `npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
 
@@ -79,7 +81,7 @@ bun x intlayer doc translate
 
 **Entry output options:**
 
-- **`--locales [locales...]`**: Target locales to translate the documentation into.
+- **`--locales [locales...]`**: Target locales to translate documentation to.
 
   > Example: `npx intlayer doc translate --locales fr es de`
 
@@ -89,7 +91,7 @@ bun x intlayer doc translate
 
 **File processing options:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Number of files to process simultaneously for translation.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Number of chunks translated simultaneously, across all files and locales. Default: 20.
 
   > Example: `npx intlayer doc translate --nb-simultaneous-file-processed 5`
 
@@ -101,7 +103,7 @@ bun x intlayer doc translate
 - **`--api-key [apiKey]`**: Provide your own API key for the AI service.
 - **`--application-context [applicationContext]`**: Provide additional context for the AI translation.
 - **`--data-serialization [dataSerialization]`**: The data serialization format to use for the AI features of Intlayer. Options: `json` (standard, reliable), `toon` (fewer tokens, less consistent).
-- **`--custom-prompt [prompt]`**: Customise the base prompt used for translation. (Note: For most use cases, the `--custom-instructions` option is recommended instead as it provides better control over translation behaviour.)
+- **`--custom-prompt [prompt]`**: Customise the base translation prompt. In most cases, prefer `--custom-instructions`.
 
   > Example: `npx intlayer doc translate --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -120,24 +122,21 @@ bun x intlayer doc translate
 
 **Log options:**
 
-- **`--verbose`**: Enable verbose logging for debugging. (defaults to true when using CLI)
+- **`--verbose`**: Enable verbose logging for debugging. (default to true using CLI)
 
   > Example: `npx intlayer doc translate --verbose`
 
 **Custom instructions options:**
 
-- **`--custom-instructions [customInstructions]`**: Custom instructions added to the prompt. Useful for applying specific rules regarding formatting, URL translation, etc.
-  - Can be an absolute time such as "2025-12-05" (string or Date)
-  - Can be a relative time in ms `1 * 60 * 60 * 1000` (1 hour)
-  - This option checks the update time of the file using the `fs.stat` method. Therefore, it could be affected by Git or other tools that modify the file.
+- **`--custom-instructions [customInstructions]`**: Instructions added to the prompt, such as formatting or URL translation rules.
 
-  > Example: `npx intlayer doc translate --custom-instructions "Avoid translating URLs, and keep the markdown format"`
+  > Example: `npx intlayer doc translate --custom-instructions "Avoid translating urls, and keep the markdown format"`
 
   > Example: `npx intlayer doc translate --custom-instructions "$(cat ./instructions.md)"`
 
 **Git options:**
 
-- **`--git-diff`**: Only run on dictionaries that include changes from the base (default `origin/main`) to the current branch (default: `HEAD`).
+- **`--git-diff`**: Only run on files changed between the base (default `origin/main`) and the current branch (default `HEAD`).
 - **`--git-diff-base`**: Specify the base reference for git diff (default `origin/main`).
 - **`--git-diff-current`**: Specify the current reference for git diff (default: `HEAD`).
 - **`--uncommitted`**: Include uncommitted changes.
@@ -148,12 +147,12 @@ bun x intlayer doc translate
 
   > Example: `npx intlayer doc translate --uncommitted --unpushed --untracked`
 
-> Note that the output file path will be determined by replacing the following patterns
+> The output file path is built by replacing these patterns:
 >
-> - `/{{baseLocale}}/` with `/{{locale}}/` (Unix)
-> - `\{{baseLocale}}\` with `\{{locale}}\` (Windows)
-> - `_{{baseLocale}}.` with `_{{locale}}.`
-> - `{{baseLocale}}_` with `{{locale}}_`
-> - `.{{baseLocaleName}}.` with `.{{localeName}}.`
+> - `/{{baseLocale}}/` by `/{{locale}}/` (Unix)
+> - `\{{baseLocale}}\` by `\{{locale}}\` (Windows)
+> - `_{{baseLocale}}.` by `_{{locale}}.`
+> - `{{baseLocale}}_` by `{{locale}}_`
+> - `.{{baseLocale}}.` by `.{{locale}}.`
 >
-> If the pattern is not found, the output file will add `.{{locale}}` to the file extension. For example, `./my/file.md` will be translated to `./my/file.fr.md` for the French locale.
+> If no pattern matches, `.{{locale}}` is added before the file extension: `./my/file.md` becomes `./my/file.fr.md` for French.

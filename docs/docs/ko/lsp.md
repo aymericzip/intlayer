@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "IDE를 위한 Intlayer 언어 서버 (LSP)"
 description: Intlayer 언어 서버가 정의로 이동, 참조 찾기, 호버 미리보기, 키 자동 완성, 진단 기능을 IDE와 AI 에이전트에 제공하는 방법을 알아보세요.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Intlayer LSP 서버
 
-**Intlayer 언어 서버**는 IDE와 AI 에이전트가 Intlayer를 인식하도록 만드는 [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/) 구현입니다. `useIntlayer("home")` 같은 호출과 이를 선언하는 `.content.ts` 파일을 양방향으로 연결합니다.
+**Intlayer 언어 서버**는 `useIntlayer("home")` 같은 호출과 이를 선언하는 `.content.ts` 파일을 양방향으로 연결합니다. [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/)을 구현하므로 IDE와 AI 에이전트에서 사용할 수 있습니다.
 
 ## 기능
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **값 미리보기**          | 자동                | 각 필드의 기본 로케일 값을 줄 끝에 표시합니다                                   |
 | **사용되지 않는 콘텐츠** | 자동                | 어떤 컴포넌트도 읽지 않는 사전과 필드를 흐리게 표시합니다                       |
 
-알아 두면 좋은 동작이 몇 가지 더 있습니다.
-
-- **병합된 사전**: 여러 콘텐츠 파일에 나뉜 키는 파일마다 하나씩 결과를 반환하므로 모든 선언으로 이동할 수 있습니다.
+- **병합된 사전**: 여러 콘텐츠 파일에 나뉜 키는 파일마다 하나씩 결과를 반환합니다.
 - **모노레포 지원**: 서버는 각 파일에서 _가장 가까운_ `intlayer.config.*`를 해석하므로, 한 워크스페이스의 여러 프로젝트가 각자의 사전을 갖습니다.
 - **양방향**: 콘텐츠 파일에서는 정의로 이동이 해당 키나 필드를 사용하는 컴포넌트를 나열합니다.
 - **Vue, Svelte, Astro**: 싱글 파일 컴포넌트는 script 블록을 통해 분석됩니다.
@@ -67,9 +65,9 @@ author: aymericzip
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-이는 모든 `*-intlayer` 패키지(`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`)와, 기존 i18n 문법을 유지할 수 있게 해 주는 compat 어댑터 패키지에서 동작합니다.
+지원 패키지: 모든 `*-intlayer` 패키지(`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`)와 기존 i18n 문법을 유지해 주는 compat 어댑터 패키지.
 
-> 사전은 빌드 결과물에서 읽으므로, 서버가 해석할 대상이 있도록 `npx intlayer build`를 실행하거나 개발 서버를 계속 켜 두세요.
+> 서버는 빌드 결과물에서 사전을 읽습니다. `npx intlayer build`를 실행하거나 개발 서버를 계속 켜 두세요.
 
 ## 설치
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-에디터가 `PATH`의 `intlayer-lsp`를 필요로 한다면 대신 전역으로 설치하세요(`npm install -g @intlayer/lsp`). Claude Code 플러그인과 아래에서 바이너리를 직접 호출하는 모든 설정이 여기에 해당합니다.
+Claude Code 플러그인이나 아래에서 바이너리를 직접 호출하는 설정처럼 에디터가 `PATH`의 `intlayer-lsp`를 필요로 한다면 전역으로 설치하세요(`npm install -g @intlayer/lsp`).
 
 ## 설정
 
@@ -100,19 +98,19 @@ bun add --dev @intlayer/lsp
 
 [Intlayer VS Code 확장](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)을 설치하세요. 언어 서버는 v8.12.0부터 포함되어 있으며 자동으로 시작됩니다. **설정이 필요 없습니다**.
 
-다른 기능은 [VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)를 참고하세요.
+확장의 다른 기능:
 
 - [VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/)와 [Windsurf](https://windsurf.com/)는 VS Code 포크로 동일한 확장 생태계를 사용합니다. [Intlayer VS Code 확장](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)을 한 번 설치하면 서버가 자동으로 활성화됩니다. **설정이 필요 없습니다**.
+[Cursor](https://www.cursor.com/)와 [Windsurf](https://windsurf.com/)는 VS Code 포크입니다. [Intlayer VS Code 확장](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)을 한 번 설치하면 서버가 자동으로 활성화됩니다. **설정이 필요 없습니다**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer는 Intlayer 저장소에서 호스팅되는 **Claude Code 플러그인**을 제공합니다. 이를 통해 Claude Code는 `grep`에 의존하는 대신 사전 키에 대한 실제 심볼 해석을 수행합니다.
+Intlayer 저장소에서 호스팅되는 **Claude Code 플러그인**은 `grep`에 의존하는 대신 사전 키를 심볼로 해석합니다.
 
 바이너리를 `PATH`에 두고, 마켓플레이스를 등록한 뒤 플러그인을 설치하세요.
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install`은 플러그인 활성화도 함께 수행합니다. **Claude Code를 재시작하세요**, 언어 서버는 시작 시 로드되므로 그전까지는 플러그인이 적용되지 않습니다.
+`install`은 플러그인 활성화도 함께 수행합니다. **Claude Code를 재시작하세요**: 언어 서버는 시작 시 로드되므로 그전까지는 플러그인이 적용되지 않습니다.
 
 이후 Claude Code는 `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro`, `.svelte` 파일에서 서버를 시작하고, 코드를 탐색할 때 `goToDefinition`, `findReferences`, `hover`를 사용합니다.
 
@@ -281,7 +279,7 @@ LSP를 지원하는 모든 에디터에서 `@intlayer/lsp`를 실행할 수 있�
 
 ## 동작 방식
 
-서버는 파일마다 가장 가까운 `intlayer.config.*`를 찾아 해당 프로젝트의 설정을 불러오고 컴파일된 사전을 찾습니다. 설정, 사전, 소스 파일 목록은 짧은 TTL로 캐시되며, 감시 중인 콘텐츠 파일이 변경되면 무효화됩니다.
+서버는 각 파일에서 가장 가까운 `intlayer.config.*`를 불러와 컴파일된 사전을 찾습니다. 설정, 사전, 소스 파일 목록은 짧은 TTL로 캐시되며, 감시 중인 파일(콘텐츠, 설정, 빌드된 사전)이 변경되면 무효화됩니다.
 
 요청이 오면 서버는 ([oxc](https://oxc.rs/)로) 문서를 파싱하고 커서 위치를 살펴봅니다.
 
@@ -298,7 +296,7 @@ LSP를 지원하는 모든 에디터에서 `@intlayer/lsp`를 실행할 수 있�
 | 키의 정의를 찾지 못함                       | 사전이 빌드되지 않음               | `npx intlayer build`를 실행하거나 개발 서버를 시작하세요             |
 | 모든 키가 미선언으로 보고됨                 | 설정이 해석되지 않음               | 프로젝트 루트에 `intlayer.config.ts`(또는 `.js`)가 있는지 확인하세요 |
 | 모노레포에서 잘못된 프로젝트가 사용됨       | 패키지별 설정 누락                 | 자체 콘텐츠를 선언하는 각 패키지에 `intlayer.config.*`를 추가하세요  |
-| 시작 시 서버가 충돌함                       | Node.js 버전이 너무 낮음           | Node.js 14.18 이상이 필요합니다                                      |
+| 시작 시 서버가 충돌함                       | Node.js 버전이 너무 낮음           | Node.js ^20.19 또는 22.12 이상이 필요합니다                          |
 | Zed에서 값 미리보기가 보이지 않음           | 인레이 힌트가 기본적으로 꺼져 있음 | `inlay_hints.enabled`를 `true`로 설정하세요                          |
 
 VS Code에서 서버는 **보기 → 출력 → "Intlayer LSP"**에 로그를 남깁니다. 어떤 설정이 해석되었고 사전이 몇 개 발견되었는지 확인하는 데 유용합니다.

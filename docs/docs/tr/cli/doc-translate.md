@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer doc translate: Markdown dokümanları çevirin"
 description: AI çeviri servislerini kullanarak dokümantasyon dosyalarının otomatik olarak nasıl çevrileceğini öğrenin.
@@ -25,27 +25,29 @@ author: aymericzip
 
 ## Önemli noktalar:
 
-- Büyük markdown dosyalarını AI modelinin bağlam penceresi sınırları içinde kalmak için parçalara böler.
-- Çıktı formatı yanlışsa çeviriyi yeniden dener.
-- Çeviri doğruluğunu artırmak için uygulama ve dosya özel bağlamını dahil eder.
-- Mevcut çevirileri üzerine yazmayarak korur.
-- Hızı artırmak için bir kuyruk sistemi kullanarak dosyaları, parçaları ve yerel ayarları paralel olarak işler.
+- Büyük markdown dosyalarını AI modelinin bağlam penceresine sığan parçalara böler.
+- Çıktı formatı yanlışsa parçayı yeniden dener.
+- Doğruluğu artırmak için uygulama bağlamınızı ve komşu parçaları gönderir.
+- Mevcut çevirilerin üzerine yazar. Korumak için `--skip-if-exists` kullanın.
+- Dosyaları, parçaları ve yerel ayarları bir kuyrukla paralel olarak işler.
 
 ```bash packageManager="npm"
-npx intlayer doc translate
+npx intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer doc translate
+yarn intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer doc translate
+pnpm intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
 
 ```bash packageManager="bun"
-bun x intlayer doc translate
+bun x intlayer doc translate --doc-pattern "docs/en/**/*.md" --base-locale en --locales fr es
 ```
+
+`--doc-pattern`, `--base-locale` ve `--locales` zorunludur. Aşağıdaki örnekler her seferinde tek bir seçeneği göstermek için bunları atlar.
 
 ## Argümanlar:
 
@@ -60,16 +62,16 @@ bun x intlayer doc translate
   > Örnek: `npx intlayer doc translate --excluded-glob-pattern "docs/internal/**"`
 
 - **`--skip-if-modified-before [skipIfModifiedBefore]`**: Dosya belirtilen zamandan önce değiştirilmişse atla.
-  - Mutlak bir zaman olabilir, örneğin "2025-12-05" (string veya Date)
-  - Göreceli bir zaman olabilir, ms cinsinden `1 * 60 * 60 * 1000` (1 saat)
-  - Bu seçenek, dosyanın güncelleme zamanını `fs.stat` yöntemi ile kontrol eder. Bu nedenle, dosyayı değiştiren Git veya diğer araçlardan etkilenebilir.
+  - "2025-12-05" gibi mutlak bir zaman (string veya Date)
+  - `1 * 60 * 60 * 1000` gibi ms cinsinden göreli bir zaman (1 saat)
+  - Çevrilen dosyanın güncelleme zamanını `fs.stat` ile okur, bu yüzden Git veya dosyaları değiştiren diğer araçlar bunu etkileyebilir.
 
   > Örnek: `npx intlayer doc translate --skip-if-modified-before "2025-12-05"`
 
 - **`--skip-if-modified-after [skipIfModifiedAfter]`**: Dosya belirtilen zaman içinde değiştirilmişse atla.
-  - Mutlak bir zaman olabilir, örneğin "2025-12-05" (string veya Date)
-  - Göreceli bir zaman olabilir, ms cinsinden `1 * 60 * 60 * 1000` (1 saat)
-  - Bu seçenek, dosyanın güncelleme zamanını `fs.stat` yöntemi ile kontrol eder. Bu nedenle, dosyayı değiştiren Git veya diğer araçlardan etkilenebilir.
+  - "2025-12-05" gibi mutlak bir zaman (string veya Date)
+  - `1 * 60 * 60 * 1000` gibi ms cinsinden göreli bir zaman (1 saat)
+  - Çevrilen dosyanın güncelleme zamanını `fs.stat` ile okur, bu yüzden Git veya dosyaları değiştiren diğer araçlar bunu etkileyebilir.
 
   > Örnek: `npx intlayer doc translate --skip-if-modified-after "2025-12-05"`
 
@@ -89,7 +91,7 @@ bun x intlayer doc translate
 
 **Dosya işleme seçenekleri:**
 
-- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Çeviri için eşzamanlı işlenecek dosya sayısı.
+- **`--nb-simultaneous-file-processed [nbSimultaneousFileProcessed]`**: Tüm dosyalar ve yerel ayarlar genelinde eşzamanlı çevrilen parça sayısı. Varsayılan: 20.
 
   > Örnek: `npx intlayer doc translate --nb-simultaneous-file-processed 5`
 
@@ -101,7 +103,7 @@ bun x intlayer doc translate
 - **`--api-key [apiKey]`**: Yapay zeka servisi için kendi API anahtarınızı sağlayın.
 - **`--application-context [applicationContext]`**: Yapay zeka çevirisi için ek bağlam sağlayın.
 - **`--data-serialization [dataSerialization]`**: Intlayer'ın AI özellikleri için kullanılacak veri serileştirme formatı. Seçenekler: `json` (standart, güvenilir), `toon` (daha az jeton, daha az tutarlı).
-- **`--custom-prompt [prompt]`**: Çeviri için kullanılan temel promptu özelleştirin. (Not: Çoğu kullanım durumu için, çeviri davranışı üzerinde daha iyi kontrol sağladığı için `--custom-instructions` seçeneği önerilir.)
+- **`--custom-prompt [prompt]`**: Temel çeviri promptunu özelleştirir. Çoğu durumda `--custom-instructions` tercih edin.
 
   > Örnek: `npx intlayer doc translate --model deepseek-chat --provider deepseek --temperature 0.5 --api-key sk-1234567890 --application-context "My application is a cat store"`
 
@@ -126,10 +128,7 @@ bun x intlayer doc translate
 
 **Özel talimatlar seçenekleri:**
 
-- **`--custom-instructions [customInstructions]`**: Prompt'a eklenen özel talimatlar. Biçimlendirme, URL çevirisi vb. konularda belirli kurallar uygulamak için kullanışlıdır.
-  - "2025-12-05" gibi mutlak bir tarih olabilir (string veya Date)
-  - ms cinsinden göreli bir zaman olabilir `1 * 60 * 60 * 1000` (1 saat)
-  - Bu seçenek, dosyanın güncelleme zamanını `fs.stat` yöntemi ile kontrol eder. Bu nedenle Git veya dosyayı değiştiren diğer araçlardan etkilenebilir.
+- **`--custom-instructions [customInstructions]`**: Prompt'a eklenen talimatlar, örneğin biçimlendirme veya URL çevirisi kuralları.
 
   > Örnek: `npx intlayer doc translate --custom-instructions "URL çevirilerini yapmaktan kaçının ve markdown formatını koruyun"`
 
@@ -137,7 +136,7 @@ bun x intlayer doc translate
 
 **Git seçenekleri:**
 
-- **`--git-diff`**: Sadece temel (varsayılan `origin/main`) ile mevcut dal (varsayılan: `HEAD`) arasındaki değişiklikleri içeren sözlüklerde çalıştırır.
+- **`--git-diff`**: Yalnızca temel (varsayılan `origin/main`) ile mevcut dal (varsayılan `HEAD`) arasında değişen dosyalarda çalıştırır.
 - **`--git-diff-base`**: git diff için temel referansı belirtir (varsayılan `origin/main`).
 - **`--git-diff-current`**: git diff için mevcut referansı belirtir (varsayılan `HEAD`).
 - **`--uncommitted`**: İşlenmemiş değişiklikleri dahil eder.
@@ -148,12 +147,12 @@ bun x intlayer doc translate
 
   > Örnek: `npx intlayer doc translate --uncommitted --unpushed --untracked`
 
-> Çıktı dosya yolunun aşağıdaki kalıplar değiştirilerek belirleneceğini unutmayın
+> Çıktı dosya yolu şu kalıplar değiştirilerek oluşturulur:
 >
 > - `/{{baseLocale}}/` yerine `/{{locale}}/` (Unix)
 > - `\{{baseLocale}}\` yerine `\{{locale}}\` (Windows)
 > - `_{{baseLocale}}.` yerine `_{{locale}}.`
 > - `{{baseLocale}}_` yerine `{{locale}}_`
-> - `.{{baseLocaleName}}.` yerine `.{{localeName}}.`
+> - `.{{baseLocale}}.` yerine `.{{locale}}.`
 >
-> Eğer kalıp bulunamazsa, çıktı dosyasının uzantısına `.{{locale}}` eklenecektir. Örneğin `./my/file.md` dosyası Fransızca için `./my/file.fr.md` olarak çevrilecektir.
+> Hiçbir kalıp eşleşmezse `.{{locale}}` dosya uzantısından önce eklenir: `./my/file.md`, Fransızca için `./my/file.fr.md` olur.

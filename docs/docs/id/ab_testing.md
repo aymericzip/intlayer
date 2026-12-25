@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B Testing: eksperimen konten dengan feature flag"
 description: "Jalankan uji A/B pada konten Anda dengan Intlayer: deklarasikan eksperimen di intlayer.config.ts dan sajikan satu varian kamus per lengan di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, tanpa flicker atau hydration mismatch."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # A/B Testing dengan Intlayer
 
-Uji A/B menampilkan dua versi halaman kepada dua kelompok pengunjung dan membandingkan perilaku mereka. Di Intlayer, eksperimen adalah aturan dari sebuah [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md): flag membagi pengunjung ke dalam lengan, dan setiap lengan dapat menyajikan varian kamusnya sendiri. Komponen Anda tetap membaca kontennya seperti biasa.
+Di Intlayer, eksperimen adalah aturan dari sebuah [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md): flag membagi pengunjung ke dalam lengan, dan setiap lengan dapat menyajikan varian kamusnya sendiri. Komponen Anda tetap membaca kontennya seperti biasa.
 
 > Uji A/B masih dalam tahap preview: API-nya masih bisa berubah.
 
@@ -48,7 +48,7 @@ Setiap pengunjung mendapat id anonim yang disimpan di cookie `INTLAYER_VISITOR`.
 </Accordion>
 <Accordion header="Bertipe dan diterjemahkan">
 
-Lengan adalah nilai dari flag bertipe, jadi lengan yang salah eja gagal saat kompilasi. Setiap lengan dapat berupa varian kamus, diterjemahkan ke semua locale seperti konten Anda yang lain.
+Lengan adalah nilai dari flag bertipe, jadi lengan yang salah eja gagal pada type check di kode Anda, dan pemeriksaan konfigurasi melaporkan nilai aturan yang tidak ada di `values`. Setiap lengan dapat berupa varian kamus, diterjemahkan ke semua locale seperti konten Anda yang lain.
 
 </Accordion>
 <Accordion header="Tanpa biaya jika tidak dipakai">
@@ -242,7 +242,7 @@ Pisahkan beberapa flag dengan koma: `?intlayer_force=cta-copy:urgent,new-checkou
 
 ## Mengukur hasil
 
-Dengan [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md), tidak ada yang perlu disambungkan: setiap tampilan halaman mencatat lengan yang disajikan kepada pengunjung. Panggil `track()` di tempat pengunjung mencapai tujuan:
+Dengan [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md), setiap tampilan halaman mencatat lengan yang disajikan kepada pengunjung. Panggil `track()` di tempat pengunjung mencapai tujuan:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. E
 
 ## Mengakhiri eksperimen
 
-1. Setel `default` flag ke nilai pemenang. Semua pengunjung di luar uji mendapatkannya.
+1. Setel `default` flag ke nilai pemenang (nilai yang disetel di Studio atau `flags.json` menimpanya: perbarui juga di sana). Semua pengunjung di luar uji mendapatkannya.
 2. Hapus eksperimen dari `experiments`. Kini semua pengunjung mendapat pemenangnya.
 3. Setelah di-deploy, pindahkan konten pemenang ke entri default kamus, hapus varian lainnya, lalu hapus flag-nya.
 
@@ -290,7 +290,7 @@ Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. E
 
 Server belum mengenal pengunjung. Server me-render nilai environment, browser melakukan hydrate dengan output yang sama, dan lengan pengunjung berlaku tepat setelah hydration. Single-page app menampilkan lengan yang benar sejak render pertama.
 
-Untuk me-render lengan pengunjung di server, beri tahu Intlayer siapa pengunjung dari request tersebut. Lihat [Rendering sisi server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md#rendering-sisi-server).
+Untuk membaca lengan pengunjung di server (`getFlag`, server components), beri tahu Intlayer siapa yang mengirim request. Client components tetap me-render nilai environment sampai hydration. Lihat [Rendering sisi server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md#rendering-sisi-server).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ Untuk me-render lengan pengunjung di server, beri tahu Intlayer siapa pengunjung
 
 <Question title="Apakah pengunjung melihat kontrol sebelum lengannya?">
 
-Di single-page app, tidak: lengan sudah diketahui sebelum render pertama. Dengan rendering sisi server, server me-render nilai environment sampai Anda memberikan pengunjung dari request dengan `setFlagContextResolver`.
+Di single-page app, tidak: lengan sudah diketahui sebelum render pertama. Dengan rendering sisi server, client components me-render nilai environment sampai hydration. Pembacaan di server mendapatkan lengan pengunjung setelah Anda memberikan pengunjung dengan `setFlagContextResolver`.
 
 </Question>
 <Question title="Apa yang terjadi saat cookie dihapus?">

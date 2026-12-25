@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init infra: tự host Intlayer Studio"
 description: "Cài ứng dụng desktop Intlayer hoặc tự host Intlayer Studio bằng Docker, dưới dạng container all-in-one hoặc stack Docker Compose."
@@ -29,15 +29,15 @@ author: aymericzip
 
 ## Mô tả
 
-Lệnh `init infra` thiết lập cơ sở hạ tầng Intlayer trên máy của bạn. Nó tải xuống trình cài đặt được lưu trữ cho nền tảng của bạn (`https://intlayer.org/install.sh` trên macOS / Linux, `https://intlayer.org/install.ps1` trên Windows) và chạy nó trong terminal của bạn, hiển thị trực tiếp menu và tiến trình cài đặt.
+`init infra` thiết lập Intlayer trên máy của bạn: ứng dụng desktop hoặc Studio tự host. Lệnh tải trình cài đặt được lưu trữ (`https://intlayer.org/install.sh` trên macOS / Linux, `https://intlayer.org/install.ps1` trên Windows) và chạy trong terminal của bạn, nên các câu hỏi và tiến trình hiển thị nguyên vẹn.
 
-Trình cài đặt sẽ hỏi bạn muốn chạy Intlayer như thế nào:
+Lệnh sẽ hỏi bạn muốn chạy Intlayer như thế nào, hoặc cho phép bỏ qua bước này:
 
-- **Ứng dụng máy tính để bàn**: tải xuống bảng điều khiển gốc cho hệ điều hành và CPU của bạn rồi mở hoặc cài đặt nó. Phiên bản máy tính để bàn kết nối với backend Intlayer Cloud.
-- **Docker tất cả trong một (All-in-one)**: bảng điều khiển + API + MongoDB + Redis + MinIO trong một vùng chứa duy nhất với một ổ đĩa lưu trữ. Ghi tệp `./intlayer.env` với các khóa bí mật được tạo và kéo hình ảnh `intlayer/cms-all`.
+- **Ứng dụng máy tính để bàn**: tải bảng điều khiển gốc cho hệ điều hành và CPU của bạn, sau đó mở hoặc cài đặt. Nó kết nối với backend Intlayer Cloud.
+- **Docker tất cả trong một (All-in-one)**: bảng điều khiển + API + MongoDB + Redis + MinIO trong một vùng chứa với một ổ đĩa. Ghi các khóa bí mật được tạo vào `./intlayer.env` và kéo `intlayer/cms-all`.
 - **Docker Compose**: một vùng chứa cho mỗi dịch vụ, để tự lưu trữ có thể mở rộng. Ghi `docker-compose.yml` và `.env` vào `./intlayer/` và kéo các hình ảnh.
 
-Trình cài đặt được lưu trữ là nguồn chân lý duy nhất cho quy trình thiết lập: CLI chạy nó thay vì triển khai lại các bước tương tự, do đó `npx intlayer init infra` và `curl -fsSL https://intlayer.org/install.sh | sh` thực hiện hoàn toàn giống nhau.
+CLI chạy trình cài đặt được lưu trữ thay vì triển khai lại các bước của nó, nên `npx intlayer init infra` và `curl -fsSL https://intlayer.org/install.sh | sh` thực hiện cùng một quá trình cài đặt.
 
 ## Cách sử dụng
 
@@ -61,7 +61,7 @@ Bước tương tự cũng được cung cấp trong danh sách kiểm tra của
 
 ## Tùy chọn
 
-- `-m, --mode <mode>` - Tùy chọn. Bỏ qua menu của trình cài đặt và chạy trực tiếp một chế độ. Các giá trị được chấp nhận: `desktop`, `docker` (tất cả trong một) hoặc `compose`. Bất kỳ giá trị nào khác sẽ thoát với lỗi liệt kê các chế độ hợp lệ.
+- `-m, --mode <mode>` - Tùy chọn, nhưng bắt buộc khi không có terminal. Bỏ qua menu: `desktop`, `docker` (tất cả trong một) hoặc `compose`. Giá trị khác sẽ thoát với lỗi liệt kê các chế độ này.
 
 ## Ví dụ
 
@@ -96,57 +96,67 @@ npx intlayer init infra --mode compose
 ◇  Installer downloaded
 ▸ Fetching docker-compose.yml into ./intlayer
 ▸ Writing ./intlayer/.env
+
+  Let's fill in .env. Press Enter to accept a suggestion;
+  every value can be changed later in the file.
+
+? Domain Intlayer will be served on (empty = localhost only):
+
+  How should Intlayer send emails? The first account cannot be verified
+  without a working mailer.
+
+    1) Resend            API key from resend.com
+    2) SMTP relay        Your own SMTP server
+    3) Later             Fill in the file by hand before starting
+
+? Choice [1-3]: 1
+? Resend API key:
+? Sender address [Intlayer <no-reply@example.com>]:
+? OpenAI API key, enables AI translation (empty = skip):
 ▸ Pulling images
 
-  Everything is installed. Two steps left.
+  Everything is installed.
 
-  1. Configure a mailer in:
-
-       ./intlayer/.env
-
-     Either RESEND_API_KEY (resend.com) or the MAIL_SMTP_* block, the first
-     account cannot be verified without a working mailer.
-  2. Start the stack:
+  1. Start the stack:
 
        cd ./intlayer && docker compose up -d
 
-  Then open http://localhost:3000, first boot initialises the
-  datastores, so give it a minute. The first account you create becomes the
-  super admin.
+  Then open http://localhost:3000
+  First boot initialises the datastores, so give it a minute. The first
+  account you create becomes the super admin.
 
     Logs      docker compose logs -f
     Stop      docker compose down
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Khi được cung cấp một tên miền (ví dụ `example.org`), trình cài đặt đề xuất `https://studio.example.org`, `https://back.example.org` và `https://s3.example.org/intlayer` cho bảng điều khiển, API và bộ lưu trữ đối tượng, ghi chúng vào tệp môi trường và chuyển lệnh khởi động sang build từ repository, vì image bảng điều khiển đã phát hành chỉ hoạt động trên `localhost`. Xem [Tên miền tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#custom-domain).
+Khi có tên miền (ví dụ `example.org`), trình cài đặt đề xuất `https://studio.example.org` cho bảng điều khiển và `https://back.example.org` cho API, rồi ghi vào tệp môi trường. Vì image bảng điều khiển đã phát hành chỉ hoạt động trên `localhost`, sau đó bạn cần build từ repository.
 
 - [Tên miền tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#custom-domain)
 
 ## Cài đặt của trình cài đặt
 
-Trình cài đặt đọc một số biến môi trường mà CLI chuyển tiếp nguyên vẹn. Hãy đặt chúng trong shell của bạn trước khi chạy lệnh:
+CLI chuyển các biến môi trường này cho trình cài đặt. Đặt chúng trước khi chạy lệnh:
 
 ```bash
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| Biến                      | Mặc định                  | Áp dụng cho | Mô tả                                                     |
-| ------------------------- | ------------------------- | ----------- | --------------------------------------------------------- |
-| `INTLAYER_MODE`           | _(được hỏi)_              | tất cả      | `desktop`, `docker` hoặc `compose`, tương tự như `--mode` |
-| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop     | Nơi lưu trình cài đặt ứng dụng                            |
-| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker      | Hình ảnh tất cả trong một cần tải                         |
-| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker      | Nơi ghi tệp cấu hình môi trường                           |
-| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker      | Tên vùng chứa                                             |
-| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker      | Ổ đĩa có tên được gắn tại `/data`                         |
-| `INTLAYER_APP_PORT`       | `3000`                    | docker      | Cổng máy chủ cho bảng điều khiển                          |
-| `INTLAYER_API_PORT`       | `3100`                    | docker      | Cổng máy chủ cho API                                      |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker      | Cổng máy chủ cho MinIO S3 API                             |
-| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker      | Cổng máy chủ cho bảng điều khiển MinIO                    |
-| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose     | Nơi ghi `docker-compose.yml` và `.env`                    |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | cả hai      | Nhánh Git dùng để lấy tệp compose và mẫu env              |
+| Biến                      | Mặc định                  | Áp dụng cho | Mô tả                                                                  |
+| ------------------------- | ------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `INTLAYER_MODE`           | _(được hỏi)_              | tất cả      | `desktop`, `docker` hoặc `compose`, khi chạy trực tiếp (CLI: `--mode`) |
+| `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop     | Nơi lưu trình cài đặt ứng dụng                                         |
+| `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker      | Hình ảnh tất cả trong một cần tải                                      |
+| `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker      | Nơi ghi tệp cấu hình môi trường                                        |
+| `INTLAYER_CONTAINER_NAME` | `intlayer`                | docker      | Tên vùng chứa                                                          |
+| `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker      | Ổ đĩa có tên được gắn tại `/data`                                      |
+| `INTLAYER_APP_PORT`       | `3000`                    | docker      | Cổng máy chủ cho bảng điều khiển                                       |
+| `INTLAYER_API_PORT`       | `3100`                    | docker      | Cổng máy chủ cho API                                                   |
+| `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker      | Cổng máy chủ cho bảng điều khiển MinIO                                 |
+| `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose     | Nơi ghi `docker-compose.yml` và `.env`                                 |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | cả hai      | Nhánh Git dùng để lấy tệp compose và mẫu env                           |
 
-> Các biến cổng chỉ thay đổi phía **máy chủ (host)** của ánh xạ. Các hình ảnh đã xuất bản đã biên dịch sẵn `http://localhost:3000`, `http://localhost:3100` và `http://localhost:9000` vào gói bảng điều khiển, vì vậy hãy giữ nguyên mặc định trừ khi bạn tự xây dựng hình ảnh: xem [hướng dẫn tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#limitations).
+> Các biến cổng chỉ thay đổi phía **máy chủ (host)** của ánh xạ. Các hình ảnh đã xuất bản biên dịch sẵn `http://localhost:3000` và `http://localhost:3100` vào bundle bảng điều khiển, vì vậy hãy giữ mặc định trừ khi bạn tự xây dựng hình ảnh.
 
 - [hướng dẫn tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#limitations)
 
@@ -157,10 +167,10 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 ## Ghi chú
 
-- Chạy lại lệnh là an toàn: tệp môi trường hiện có không bao giờ bị ghi đè, đóng vai trò là cách nâng cấp (trình cài đặt kéo các hình ảnh mới nhất và giữ nguyên khóa bí mật của bạn).
-- Trình cài đặt được tải xuống một thư mục tạm thời và bị xóa ngay sau khi thoát, bất kể kết quả thế nào.
-- Mã thoát của lệnh là mã thoát của trình cài đặt. Nếu quá trình tải xuống không thành công, CLI sẽ in lệnh tương đương `curl … | sh` (hoặc `irm … | iex`) để bạn có thể chạy trực tiếp trình cài đặt.
-- Các chế độ Docker vẫn cần một dịch vụ gửi email để gửi email đăng nhập. Sau khi trình cài đặt hoàn tất, hãy định cấu hình Resend hoặc SMTP trong tệp môi trường được tạo: xem [Trình gửi thư toàn cầu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#global-mailer).
+- Chạy lại lệnh là an toàn và cũng là cách nâng cấp: trình cài đặt không bao giờ ghi đè tệp môi trường hiện có, kéo các hình ảnh mới nhất và giữ nguyên khóa bí mật của bạn.
+- Trình cài đặt được tải xuống một thư mục tạm thời và bị xóa khi thoát, bất kể kết quả.
+- Lệnh thoát với mã của trình cài đặt. Nếu tải xuống thất bại, CLI in lệnh `curl … | sh` (hoặc `irm … | iex`) để bạn chạy trực tiếp trình cài đặt.
+- Các chế độ Docker cần một dịch vụ gửi email để gửi email đăng nhập. Trình cài đặt sẽ hỏi thông tin này. Nếu bạn bỏ qua câu hỏi, hoặc chạy không có terminal (mọi câu hỏi đều bị bỏ qua), hãy cấu hình Resend hoặc SMTP trong tệp môi trường được tạo: xem [Trình gửi thư toàn cầu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#global-mailer).
 
 ## Liên quan
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 5
 title: CLI - Aktualizacja pakietów Intlayer
 description: Dowiedz się, jak używać polecenia upgrade w Intlayer CLI, aby zaktualizować wszystkie pakiety Intlayer w projekcie lub monorepo oraz zmigrować jego konfigurację i pliki treści.
@@ -63,7 +63,7 @@ Polecenie `upgrade` wypisuje pakiety Intlayer zadeklarowane w każdym `package.j
 
 1. **Wyświetla listę pakietów Intlayer** - Skanuje każdy plik `package.json` w projekcie (pomijając `node_modules` oraz katalogi wyjściowe kompilacji) w poszukiwaniu zależności i devDependencies `intlayer`, `@intlayer/*`, `*-intlayer` oraz `intlayer-*`.
 2. **Pobiera wersję docelową** - Odczytuje wersję wybranego dist-tagu (domyślnie `latest`) dla każdego pakietu z rejestru npm.
-3. **Przepisuje zakresy wersji** - Aktualizuje każdy przestarzały zakres bezpośrednio w pliku, zachowując jego operator (`^`, `~` lub brak) oraz wcięcia pliku. Pakiety, które nie są już częścią Intlayer, takie jak `@intlayer/dictionaries-entry`, `@intlayer/chokidar` czy `intlayer-cli`, są usuwane z `package.json`: `intlayer` dostarcza już to, co one zapewniały.
+3. **Przepisuje zakresy wersji** - Aktualizuje każdy przestarzały zakres bezpośrednio w pliku, zachowując jego operator (`^`, `~` lub brak) oraz wcięcia pliku. Dist-tag (`latest`, `canary`) jest zastępowany zakresem z `^`: dla tagu npm zachowuje każdą już zainstalowaną lub zapisaną w cache wersję, więc poprzednie pakiety mogłyby zostać na Twoim CI. Pakiety, które nie są już częścią Intlayer, takie jak `@intlayer/dictionaries-entry`, `@intlayer/chokidar` czy `intlayer-cli`, są usuwane z `package.json`: `intlayer` dostarcza już to, co one zapewniały.
 4. **Instaluje jednorazowo** - Uruchamia pojedynczą instalację z poziomu katalogu głównego obszaru roboczego (najbliższy katalog z plikiem blokady), używając menedżera pakietów, do którego należy plik blokady:
 
 | Plik blokady (Lock file)           | Polecenie      |
@@ -78,7 +78,7 @@ Jeśli nie ma pliku blokady, przed powrotem do npm używane jest pole `packageMa
 Zakresy, które nie wskazują na rejestr, takie jak `workspace:*`, `file:`, `link:`, `catalog:` lub adresy URL git, nigdy nie są modyfikowane.
 
 5. **Pliki konfiguracyjne** - Migruje plik `intlayer.config.*` lub `.intlayerrc` projektu i każdego workspace'u do aktualnych kluczy, tak jak [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/configuration.md#migracja-konfiguracji).
-6. **Deklaracje treści** - Konwertuje węzły treści każdego pliku `.content.json`, `.jsonc`, `.json5`, `.yaml` i `.yml` odczytywanego przez Twoje reguły treści z formy v9 z `nodeType` do [składni `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md#wezły-tresci-uzywaja-składni-z-dolarem): `{ "nodeType": "translation", "translation": { … } }` staje się `{ "$t": { … } }`. Komentarze i kolejność kluczy są zachowywane. Obiekty z `nodeType` napisane ręcznie w pliku `.content.ts` lub `.content.js` są wypisywane z plikiem i linią, ale nie są przepisywane: zastąp je odpowiednią funkcją (`t()`, `enu()`…). Pliki, które już używają składni `$`, pozostają bez zmian.
+6. **Deklaracje treści** - Konwertuje węzły treści każdego pliku `.json`, `.jsonc`, `.json5`, `.yaml` i `.yml` w projekcie (zarówno deklaracji `.content.*`, jak i źródeł reguł treści) z formy v9 z `nodeType` do [składni `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md#wezły-tresci-uzywaja-składni-z-dolarem): `{ "nodeType": "translation", "translation": { … } }` staje się `{ "$t": { … } }`. Komentarze i kolejność kluczy są zachowywane. Plik, w którym nie da się tego zrobić, jest generowany od nowa z jego danych, z ostrzeżeniem. Obiekty z `nodeType` napisane ręcznie w pliku `.content.ts` lub `.content.js` są wypisywane z plikiem i linią, ale nie są przepisywane: zastąp je odpowiednią funkcją (`t()`, `enu()`…). Pliki, które już używają składni `$`, pozostają bez zmian.
 7. **Pluginy lint i Prettier** - Gdy projekt używa ESLint / oxlint do lintowania lub Prettier do formatowania, instaluje brakujące `eslint-plugin-intlayer` / `prettier-plugin-intlayer` i je rejestruje: `...intlayer.configs.recommended` w flat config ESLint, reguły w `.oxlintrc.json` i plugin w konfiguracji Prettier (JSON, YAML, JavaScript lub TypeScript). Dla konfiguracji, której kształtu nie da się bezpiecznie edytować, wyświetla snippet do wklejenia.
 8. **Serwer MCP** - Kieruje wpisy stdio Intlayer MCP w projekcie (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) na `@intlayer/mcp@<tag>`, aby `npx` uruchamiał zaktualizowany serwer zamiast kopii z cache.
 9. **Skille** - Wyszukuje skille Intlayer (`intlayer-usage`, `intlayer-react`…) zainstalowane przez [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md) w folderze każdego narzędzia AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), łącznie z obszarami roboczymi. Pliki różniące się od bieżącej wersji, w tym referencje do dokumentacji, są nadpisywane, więc wprowadzone w nich zmiany zostają zastąpione. Żaden nowy skill nie jest dodawany, a pozostałe skille pozostają bez zmian.
@@ -139,6 +139,6 @@ Running bun install...
 
 - Uruchom polecenie z poziomu katalogu głównego repozytorium, aby zaktualizować każdy obszar roboczy. Uruchom je z poziomu danego obszaru roboczego, aby zaktualizować tylko ten obszar roboczy.
 - Jeśli Twój własny kod importuje przestarzały pakiet bezpośrednio, zaktualizuj ten import: pakiet jest usuwany bez sprawdzania Twoich plików źródłowych.
-- Pakiety, których wersji nie można pobrać (tryb offline, pakiet prywatny lub nieopublikowany), są wymieniane na liście i pozostawiane bez zmian.
+- Pakiety, których wersji nie można pobrać (pakiet prywatny lub nieopublikowany), są wymieniane na liście i pozostawiane bez zmian. Jeśli nie można pobrać żadnej (tryb offline, proxy, nieznany dist-tag), polecenie zatrzymuje się przed zapisaniem jakiegokolwiek pliku.
 - Skille pochodzą z wersji CLI, którą uruchamiasz. Użyj `npx intlayer@latest upgrade`, aby uzyskać najnowsze.
 - Jeśli instalacja się nie powiedzie, zaktualizowane zakresy zostaną zachowane w `package.json`. Uruchom polecenie instalacji menedżera pakietów ręcznie.

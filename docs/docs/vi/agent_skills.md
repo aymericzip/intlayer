@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "Intlayer Agent Skills cho agent lập trình AI"
 description: "Trang bị kỹ năng Intlayer cho agent lập trình AI của bạn: hướng dẫn thiết lập nội dung, metadata, sitemap và server actions."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### Sử dụng CLI
 
-Lệnh `intlayer init skills` là cách dễ nhất để thiết lập Agent Skills trong dự án của bạn. Nó phát hiện môi trường và cài đặt các tập tin cấu hình cần thiết cho các nền tảng bạn ưu tiên.
+`intlayer init skills` là cách dễ nhất để thiết lập Agent Skills. Lệnh phát hiện môi trường của bạn và cài đặt các tập tin cấu hình mà nền tảng của bạn cần.
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. Mở Command Palette (Ctrl+Shift+P hoặc Cmd+Shift+P).
 2. Nhập `Intlayer: Setup AI Agent Skills`
 3. Chọn nền tảng bạn sử dụng (ví dụ: `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace`, v.v.).
-4. Chọn các Agent Skills bạn muốn cài đặt (ví dụ: `Next.js`, `React`, `Vite`, `Compiler`, `Configuration`).
+4. Chọn các Agent Skills bạn muốn cài đặt (ví dụ: `Next.js`, `React`, `Content`, `Compiler`, `Configuration`).
 5. Nhấn Enter.
 
 ## Danh sách Agent Skills
 
 **intlayer-config**
 
-- Hiệu quả hóa việc truyền đạt cho agent hiểu các cấu hình i18n cụ thể cho dự án của bạn, cho phép nó định cấu hình chính xác các ngôn ngữ (locales), mẫu định tuyến và chiến lược dự phòng.
+- Cho agent biết cài đặt i18n của dự án, để cấu hình chính xác ngôn ngữ, mẫu định tuyến và chiến lược dự phòng.
 
 **intlayer-cli**
 
-- Cho phép agent tự động quản lý vòng đời dịch thuật của bạn, bao gồm kiểm tra các bản dịch bị thiếu, xây dựng từ điển và đồng bộ hóa nội dung qua dòng lệnh.
+- Cho phép agent tự quản lý bản dịch từ dòng lệnh: kiểm tra bản dịch còn thiếu, build từ điển và đồng bộ nội dung.
 
 **intlayer-angular**
 
-- Trang bị cho agent chuyên môn cụ thể về framework để triển khai chính xác các mẫu i18n phản ứng và tín hiệu (signals) theo các phương pháp hay nhất của Angular.
+- Hướng dẫn agent triển khai các mẫu i18n phản ứng và signals theo thực hành tốt nhất của Angular.
 
 **intlayer-astro**
 
-- Cung cấp cho agent kiến thức để xử lý các bản dịch phía máy chủ và các mẫu định tuyến được bản địa hóa duy nhất cho hệ sinh thái Astro.
+- Bao gồm dịch phía máy chủ và các mẫu định tuyến bản địa hóa riêng của Astro.
 
 **intlayer-content**
 
-- Dạy agent cách sử dụng các nút nội dung nâng cao-như số nhiều, điều kiện và markdown-để xây dựng các từ điển phong phú, động và được bản địa hóa.
+- Hướng dẫn agent xây dựng từ điển phong phú, động, đã bản địa hóa với các node nội dung như số nhiều, điều kiện và markdown.
 
 **intlayer-next-js**
 
-- Mang lại cho agent chiều sâu kiến thức để triển khai i18n trên các thành phần Server và Client của Next.js, đảm bảo tối ưu hóa SEO và định tuyến bản địa hóa liền mạch.
+- Bao gồm i18n trong Server và Client components của Next.js, kèm tối ưu SEO và định tuyến bản địa hóa.
 
 **intlayer-react**
 
-- Cung cấp kiến thức chuyên sâu để agent triển khai hiệu quả các thành phần và hook i18n khai báo (declarative) trong bất kỳ môi trường nào dựa trên React.
+- Bao gồm các component và hook i18n khai báo trong mọi môi trường dựa trên React.
 
 **intlayer-preact**
 
-- Tối ưu hóa khả năng của agent trong việc triển khai i18n cho Preact, cho phép nó viết các thành phần bản địa hóa nhẹ nhàng bằng cách sử dụng các tín hiệu và mẫu phản ứng hiệu quả.
+- Hướng dẫn agent viết các component Preact nhẹ, đã bản địa hóa với hook `useIntlayer`.
 
 **intlayer-solid**
 
-- Cho phép agent tận dụng khả năng phản ứng tinh vi của SolidJS để quản lý nội dung bản địa hóa hiệu suất cao.
+- Tận dụng khả năng phản ứng chi tiết của SolidJS cho nội dung bản địa hóa hiệu suất cao.
 
 **intlayer-svelte**
 
-- Dạy agent sử dụng các store của Svelte và cú pháp đặc trưng cho nội dung được bản địa hóa an toàn về kiểu dữ liệu và phản ứng trên các ứng dụng Svelte và SvelteKit.
+- Hướng dẫn agent dùng Svelte stores và cú pháp đặc trưng cho nội dung bản địa hóa phản ứng, an toàn kiểu trong ứng dụng Svelte và SvelteKit.
 
 **intlayer-remote-content**
 
-- Cho phép agent tích hợp và quản lý nội dung từ xa, cho phép nó xử lý việc đồng bộ hóa trực tiếp và quy trình dịch thuật từ xa thông qua Intlayer Studio.
+- Cho phép agent tích hợp và quản lý nội dung từ xa, gồm đồng bộ trực tiếp và dịch từ xa qua Intlayer Studio.
 
 **intlayer-usage**
 
-- Tiêu chuẩn hóa phương pháp tiếp cận của agent đối với cấu trúc dự án và khai báo nội dung, đảm bảo nó tuân theo các quy trình làm việc hiệu quả nhất cho dự án i18n của bạn.
+- Hướng dẫn agent cấu trúc dự án và quy trình khai báo nội dung hiệu quả nhất cho i18n.
 
 **intlayer-vue**
 
-- Trang bị cho agent các mẫu cụ thể của Vue-bao gồm Composables và hỗ trợ Nuxt-để xây dựng các ứng dụng web hiện đại, được bản địa hóa.
+- Bao gồm các mẫu của Vue, gồm Composables và hỗ trợ Nuxt, cho ứng dụng web bản địa hóa.
 
 **intlayer-compiler**
 
-- Đơn giản hóa quy trình làm việc của agent bằng cách cho phép trích xuất nội dung tự động, cho phép nó viết các chuỗi có thể dịch trực tiếp trong mã của bạn mà không cần các tệp từ điển thủ công.
+- Agent viết các string cần dịch ngay trong mã của bạn: nội dung được trích xuất tự động, không cần tập tin từ điển thủ công.
 
 **intlayer-bundle-optimization**
 
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Hướng dẫn agent đo lượt xem trang và nội dung được hiển thị bằng `@intlayer/analytics`, chạy A/B test trên các biến thể nội dung với `useTracker`, rồi đọc kết quả theo từng biến thể.
+- Hướng dẫn agent theo dõi lượt xem trang và nội dung được hiển thị bằng `@intlayer/analytics`, theo dõi goal với `useTracker`, rồi đọc kết quả A/B test theo từng biến thể.
 
 **intlayer-feature-flags**
 

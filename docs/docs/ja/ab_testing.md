@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/Bテスト：feature flagsで行うコンテンツ実験"
 description: "IntlayerでコンテンツのA/Bテストを実行できます。intlayer.config.tsで実験を宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでアームごとに辞書のバリアントを配信します。ちらつきやhydrationの不一致はありません。"
@@ -30,7 +30,7 @@ author: aymericzip
 
 # IntlayerでのA/Bテスト
 
-A/Bテストは、ページの2つのバージョンを2つの訪問者グループに見せ、行動を比較します。Intlayerでは、実験は[feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)のルールです。フラグが訪問者をアームに振り分け、各アームは辞書の専用バリアントを配信できます。コンポーネントはこれまでどおりコンテンツを読み取ります。
+Intlayerでは、実験は[feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)のルールです。フラグが訪問者をアームに振り分け、各アームは辞書の専用バリアントを配信できます。コンポーネントはこれまでどおりコンテンツを読み取ります。
 
 > A/Bテストはプレビュー段階です。APIは今後変わる可能性があります。
 
@@ -48,7 +48,7 @@ A/Bテストは、ページの2つのバージョンを2つの訪問者グルー
 </Accordion>
 <Accordion header="型付きで翻訳済み">
 
-アームは型付きフラグの値なので、綴りを間違えるとコンパイル時にエラーになります。各アームは辞書のバリアントにでき、他のコンテンツと同じようにすべてのロケールに翻訳されます。
+アームは型付きフラグの値なので、綴りを間違えるとコードの型チェックでエラーになり、設定の検証は`values`にないルールの値を報告します。各アームは辞書のバリアントにでき、他のコンテンツと同じようにすべてのロケールに翻訳されます。
 
 </Accordion>
 <Accordion header="使わなければコストなし">
@@ -242,7 +242,7 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 ## 結果を測定する
 
-[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)を使えば、接続作業は不要です。ページビューごとに、訪問者に配信されたアームが記録されます。訪問者がゴールに到達する場所で`track()`を呼び出します。
+[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)を使えば、ページビューごとに、訪問者に配信されたアームが記録されます。訪問者がゴールに到達する場所で`track()`を呼び出します。
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ getFlagDecision("cta-copy");
 
 ## 実験を終了する
 
-1. フラグの`default`を勝った値に設定します。テスト外のすべての訪問者がその値を受け取ります。
+1. フラグの`default`を勝った値に設定します（Studioや`flags.json`に設定した値が優先されるため、そちらも更新してください）。テスト外のすべての訪問者がその値を受け取ります。
 2. `experiments`から実験を削除します。これですべての訪問者が勝った値を受け取ります。
 3. デプロイ後、勝ったコンテンツを辞書のデフォルトのエントリに移し、他のバリアントを削除してから、フラグを削除します。
 
@@ -290,7 +290,7 @@ getFlagDecision("cta-copy");
 
 サーバーはまだ訪問者を知りません。サーバーは環境の値をレンダリングし、ブラウザは同じ出力でhydrationを行い、その直後に訪問者のアームが適用されます。シングルページアプリでは、最初のレンダリングから正しいアームが表示されます。
 
-サーバーで訪問者のアームをレンダリングするには、リクエストの訪問者が誰かをIntlayerに伝えます。[サーバーサイドレンダリング](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md#サーバーサイドレンダリング)を参照してください。
+サーバーで訪問者のアームを読み取るには（`getFlag`、server components）、リクエストの送信者をIntlayerに伝えます。client componentsはhydrationまで環境の値をレンダリングします。[サーバーサイドレンダリング](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md#サーバーサイドレンダリング)を参照してください。
 
 ## FAQ
 
@@ -298,7 +298,7 @@ getFlagDecision("cta-copy");
 
 <Question title="訪問者は自分のアームの前にコントロールを見ますか？">
 
-シングルページアプリでは見ません。アームは最初のレンダリング前に決まっています。サーバーサイドレンダリングでは、`setFlagContextResolver`でリクエストの訪問者を渡すまで、サーバーは環境の値をレンダリングします。
+シングルページアプリでは見ません。アームは最初のレンダリング前に決まっています。サーバーサイドレンダリングでは、client componentsはhydrationまで環境の値をレンダリングします。`setFlagContextResolver`で訪問者を渡すと、サーバー側の読み取りは訪問者のアームを取得します。
 
 </Question>
 <Question title="cookieが削除されるとどうなりますか？">

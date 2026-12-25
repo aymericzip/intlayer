@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # A/B Testing with Intlayer
 
-An A/B test shows two versions of a page to two groups of visitors and compares how they behave. With Intlayer, an experiment is a rule of a [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md): the flag splits your visitors into arms, and each arm can serve its own variant of a dictionary. Your components keep reading their content as usual.
+With Intlayer, an experiment is a rule of a [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md): the flag splits your visitors into arms, and each arm can serve its own variant of a dictionary. Your components keep reading their content as usual.
 
 > A/B tests are in preview: their API can still change.
 
@@ -48,7 +48,7 @@ Each visitor gets an anonymous id, stored in the `INTLAYER_VISITOR` cookie. The 
 </Accordion>
 <Accordion header="Typed and translated">
 
-Arms are values of a typed flag, so a misspelled arm fails at compile time. Each arm can be a dictionary variant, translated in every locale like the rest of your content.
+Arms are values of a typed flag, so a misspelled arm fails type checking in your code, and the configuration check reports a rule value missing from `values`. Each arm can be a dictionary variant, translated in every locale like the rest of your content.
 
 </Accordion>
 <Accordion header="Free when unused">
@@ -242,7 +242,7 @@ Several flags are separated by a comma: `?intlayer_force=cta-copy:urgent,new-che
 
 ## Measuring results
 
-With [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md), there is nothing to wire: each page view records the arm the visitor was served. Call `track()` where the visitor reaches the goal:
+With [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md), each page view records the arm the visitor was served. Call `track()` where the visitor reaches the goal:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ Experiments declared in `intlayer.config.ts` change with a rebuild. Experiments 
 
 ## Ending an experiment
 
-1. Set the `default` of the flag to the winning value. Every visitor outside the test gets it.
+1. Set the `default` of the flag to the winning value (a value set in Studio or `flags.json` overrides it: update it there too). Every visitor outside the test gets it.
 2. Remove the experiment from `experiments`. Every visitor now gets the winner.
 3. Once deployed, move the winning content into the default entry of the dictionary, delete the other variants, then remove the flag.
 
@@ -290,7 +290,7 @@ Experiments declared in `intlayer.config.ts` change with a rebuild. Experiments 
 
 The server does not know the visitor yet. It renders the value of the environment, the browser hydrates with the same output, and the visitor's arm applies right after hydration. A single-page app shows the right arm from the first render.
 
-To render the visitor's arm on the server, tell Intlayer who the visitor of the request is. See [Server-side rendering](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md#server-side-rendering).
+To read the visitor's arm on the server (`getFlag`, server components), tell Intlayer who sent the request. Client components still render the value of the environment until hydration. See [Server-side rendering](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md#server-side-rendering).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ To render the visitor's arm on the server, tell Intlayer who the visitor of the 
 
 <Question title="Does a visitor see the control before their arm?">
 
-In a single-page app, no: the arm is known before the first render. With server-side rendering, the server renders the value of the environment until you provide the visitor of the request with `setFlagContextResolver`.
+In a single-page app, no: the arm is known before the first render. With server-side rendering, client components render the value of the environment until hydration. Server reads get the visitor's arm once you provide the visitor with `setFlagContextResolver`.
 
 </Question>
 <Question title="What happens when cookies are cleared?">

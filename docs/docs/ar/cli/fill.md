@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-02
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer fill: ترجمة القواميس بالذكاء الاصطناعي"
 description: "أكمل الترجمات الناقصة، وراجع الموجودة، وترجم قواميس Intlayer بالذكاء الاصطناعي من سطر الأوامر، محليًا أو في CI."
@@ -38,7 +38,7 @@ pnpm intlayer fill
 bun x intlayer fill
 ```
 
-يقوم هذا الأمر بتحليل ملفات إعلان المحتوى الخاصة بك للبحث عن مشكلات محتملة مثل الترجمات المفقودة، التناقضات الهيكلية، أو عدم تطابق الأنواع. إذا وجد أي مشاكل، فإن **intlayer fill** سيقترح أو يطبق تحديثات للحفاظ على اتساق وكمال قواميسك.
+يبحث `intlayer fill` في ملفات إعلان المحتوى عن الترجمات المفقودة والتناقضات الهيكلية وعدم تطابق الأنواع، ثم يكتب التحديثات التي تحافظ على اتساق قواميسك وكمالها.
 
 ## النقاط الرئيسية:
 
@@ -46,14 +46,12 @@ bun x intlayer fill
 - إعادة محاولة الترجمة إذا كان تنسيق الإخراج غير صحيح.
 - دمج السياق الخاص بالتطبيق والملف لتحسين دقة الترجمة.
 - بالنسبة للمحتوى الذي يستخرجه المُصرِّف (compiler)، يرسل المكوّن المصدري مع النصوص، بحيث يُترجم كل نص مع معرفة مكان عرضه (زر، عنوان، placeholder…).
-- الحفاظ على الترجمات الموجودة بعدم الكتابة فوقها.
+- في وضع `complete`، لا يكتب فوق الترجمات الموجودة أبدًا.
 - معالجة الملفات والأجزاء والإعدادات المحلية بالتوازي باستخدام نظام طابور لزيادة السرعة.
 
 ## الأسماء المستعارة:
 
-- `npx intlayer dictionaries fill`
-- `npx intlayer dictionary fill`
-- `npx intlayer dic fill`
+- ليس للأمر `fill` اسم مستعار: `intlayer dictionary` (`dictionaries`، `dic`) يجمع فقط `build` و `watch` و `pull` و `push`.
 
 ## أمثلة على الإخراج:
 
@@ -88,29 +86,29 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **خيارات قائمة الملفات:**
 
-- **`-f, --file [files...]`**: قائمة بملفات إعلان المحتوى المحددة التي سيتم تدقيقها. إذا لم يتم توفيرها، فسيتم تدقيق جميع الملفات المكتشفة التي تطابق النمط `*.content.{ts,js,mjs,cjs,tsx,jsx,json}` بناءً على إعداد ملف التكوين الخاص بك.
+- **`-f, --file [files...]`**: قائمة بملفات إعلان المحتوى المحددة التي سيتم تدقيقها. إذا لم يتم توفيرها، فسيتم تدقيق جميع الملفات المكتشفة التي تطابق النمط `*.content.{ts,js,mjs,cjs,tsx,jsx,json,json5,jsonc,md,mdx,yaml,yml}` بناءً على إعداد ملف التكوين الخاص بك.
 
-  > مثال: `npx intlayer dictionary fill -f src/home/app.content.ts`
+  > مثال: `npx intlayer fill -f src/home/app.content.ts`
 
 - **`-k, --keys [keys...]`**: تصفية القواميس بناءً على المفاتيح. إذا لم يتم توفيرها، فسيتم تدقيق جميع القواميس.
 
-  > مثال: `npx intlayer dictionary fill -k key1 key2`
+  > مثال: `npx intlayer fill -k key1 key2`
 
 - **`--key [keys...]`**: تصفية القواميس بناءً على المفاتيح (اسم مستعار لـ --keys).
 
-  > مثال: `npx intlayer dictionary fill --key key1 key2`
+  > مثال: `npx intlayer fill --key key1 key2`
 
 - **`--excluded-keys [excludedKeys...]`**: استبعاد القواميس بناءً على المفاتيح. إذا لم يتم توفيرها، فسيتم تدقيق جميع القواميس.
 
-  > مثال: `npx intlayer dictionary fill --excluded-keys key1 key2`
+  > مثال: `npx intlayer fill --excluded-keys key1 key2`
 
 - **`--excluded-key [excludedKeys...]`**: استبعاد القواميس بناءً على المفاتيح (اسم مستعار لـ --excluded-keys).
 
-  > مثال: `npx intlayer dictionary fill --excluded-key key1 key2`
+  > مثال: `npx intlayer fill --excluded-key key1 key2`
 
-- **`--path-filter [pathFilters...]`**: تصفية القواميس بناءً على نمط glob لمسارات الملفات.
+- **`--path-filter [pathFilters...]`**: تصفية القواميس حسب مسار الملف. تتم مطابقة المسارات حرفيًا، نسبةً إلى الدليل الأساسي: لا يتم توسيع أنماط glob.
 
-  > مثال: `npx intlayer dictionary fill --path-filter "src/home/**"`
+  > مثال: `npx intlayer fill --path-filter "src/home/app.content.ts"`
 
 **خيارات إخراج الإدخال:**
 
@@ -129,14 +127,14 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--unpushed`**: تضمين التغييرات غير المدفوعة.
 - **`--untracked`**: تضمين الملفات غير المتتبعة.
 
-  > مثال: `npx intlayer doc translate --git-diff --git-diff-base origin/main --git-diff-current HEAD`
+  > مثال: `npx intlayer fill --git-diff --git-diff-base origin/main --git-diff-current HEAD`
 
-  > مثال: `npx intlayer doc translate --uncommitted --unpushed --untracked`
+  > مثال: `npx intlayer fill --uncommitted --unpushed --untracked`
 
 **خيارات الذكاء الاصطناعي:**
 
-- **`--model [model]`**: نموذج الذكاء الاصطناعي المستخدم للترجمة (مثلًا، `gpt-3.5-turbo`).
-- **`--provider [provider]`**: مزود خدمة الذكاء الاصطناعي المستخدم للترجمة.
+- **`--model [model]`**: نموذج الذكاء الاصطناعي المستخدم للترجمة (الافتراضي: `claude-haiku-5-5`). يُطبَّق فقط مع مفتاح API الخاص بك، أو مع `ollama` / `lmstudio`.
+- **`--provider [provider]`**: مزود خدمة الذكاء الاصطناعي المستخدم للترجمة. الافتراضي هو `ai.provider` من إعداداتك، وإلا `anthropic`.
 - **`--temperature [temperature]`**: إعداد درجة الحرارة لنموذج الذكاء الاصطناعي.
 - **`--api-key [apiKey]`**: توفير مفتاح API خاص بك لخدمة الذكاء الاصطناعي.
 - **`--custom-prompt [prompt]`**: توفير موجه مخصص لتعليمات الترجمة الخاصة بك.
@@ -147,7 +145,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **خيارات متغيرات البيئة:**
 
-- **`--env`**: تحديد البيئة (مثلًا، `development`، `production`).
+- **`-e, --env`**: تحديد البيئة (مثلًا، `development`، `production`).
 - **`--env-file [envFile]`**: توفير ملف بيئة مخصص لتحميل المتغيرات منه.
 
   > مثال: `npx intlayer fill --env-file .env.production.local`
@@ -162,7 +160,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--no-cache`**: تعطيل التخزين المؤقت.
 
-  > مثال: `npx intlayer build --no-cache`
+  > مثال: `npx intlayer fill --no-cache`
 
 - **`--ci`**: ينفّذ الأمر في كل مشروع Intlayer في الـ monorepo (أو في المشروع الحالي فقط عند التشغيل من مجلد مشروع). يمكن حقن بيانات اعتماد لكل مشروع عبر `INTLAYER_PROJECT_CREDENTIALS`، وهو كائن JSON يربط مسار كل مشروع بـ `{ "clientId", "clientSecret" }`.
 
@@ -170,7 +168,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 **خيارات التحضير:**
 
-- **`--build`**: بناء القواميس قبل الدفع لضمان تحديث المحتوى. القيمة true ستجبر البناء، والقيمة false ستتخطى البناء، والقيمة undefined ستسمح باستخدام التخزين المؤقت للبناء.
+- **`--build`**: يفرض بناء القواميس قبل الملء، ويتخطاه `--build false`. بدون الخيار يُستخدم التخزين المؤقت للبناء.
 
 - **`--skip-metadata`**: تخطي ملء البيانات الوصفية المفقودة (الوصف، العنوان، العلامات) للقواميس.
 
@@ -183,19 +181,19 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 ## مثال:
 
 ```bash packageManager="npm"
-npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+npx intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+yarn intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+pnpm intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
 ```bash packageManager="bun"
-bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model gpt-3.5-turbo
+bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-locales fr es --model claude-haiku-5-5
 ```
 
-يقوم هذا الأمر بترجمة المحتوى من الإنجليزية إلى الفرنسية والإسبانية لجميع ملفات إعلان المحتوى في دليل `src/home/` باستخدام نموذج GPT-3.5 Turbo.
+يقوم هذا الأمر بترجمة المحتوى من الإنجليزية إلى الفرنسية والإسبانية لجميع ملفات إعلان المحتوى في دليل `src/home/` باستخدام نموذج Claude Haiku 5.5.

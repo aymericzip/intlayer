@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-25
 priority: 8
 title: "Formatters: números, datas e moedas por locale"
 description: "Formate números, porcentagens, moedas, datas, tempo relativo e unidades conforme o locale com os helpers Intl em cache do Intlayer."
@@ -20,9 +20,21 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Importe os formatters de `intlayer/format`, seus exports de `intlayer` estão obsoletos"
   - version: 9.6.0
     date: 2026-10-02
     changes: "Os formatadores usam a locale da requisição, depois a locale armazenada, quando nenhuma locale é passada"
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Atualização para a arquitetura do Next.js >= 9.4.0"
+  - version: 8.0.0
+    date: 2026-01-20
+    changes: "Adicionado useIntl"
+  - version: 6.2.0
+    date: 2025-10-14
+    changes: "Removido getIntlayerAsync dos formatters"
   - version: 5.8.0
     date: 2025-08-20
     changes: "Adicionados formatadores para Vue. Adicionada documentação dos formatadores. Adicionar documentação do formatador de listas. Adicionar utilitários adicionais do Intl (DisplayNames, Collator, PluralRules). Adicionar utilitários de locale (getLocaleName, getLocaleLang, getLocaleFromPath, etc.). Adicionar utilitários para manipulação de conteúdo (getContent, getTranslation, getIntlayer, etc.)"
@@ -34,17 +46,43 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="Tudo sobre i18n: o guia completo de internacionalização web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-## Visão Geral
+## Índice
 
-O Intlayer fornece um conjunto de helpers leves construídos sobre as APIs nativas `Intl`, além de um wrapper `Intl` em cache para evitar a construção repetida de formatadores pesados. Esses utilitários são totalmente sensíveis à localidade e podem ser usados a partir de `intlayer/format`.
+<TOC/>
+
+## Visão geral
+
+O Intlayer formata números, moedas, datas e listas de acordo com a locale atual, sobre as APIs nativas `Intl`. Você não precisa passar a locale.
+
+**Em um framework**, importe os hooks ou composables ligados à locale da sua aplicação:
+
+| Framework                | Import                           |
+| ------------------------ | -------------------------------- |
+| **React** (cliente)      | `react-intlayer/format`          |
+| **React** (servidor)     | `react-intlayer/server/format`   |
+| **Next.js** (cliente)    | `next-intlayer/format`           |
+| **Next.js** (servidor)   | `next-intlayer/server/format`    |
+| **React Native**         | `react-native-intlayer/format`   |
+| **Vue**                  | `vue-intlayer/format`            |
+| **Preact**               | `preact-intlayer/format`         |
+| **Solid**                | `solid-intlayer/format`          |
+| **Svelte**               | `svelte-intlayer/format`         |
+| **Angular**              | `angular-intlayer/format`        |
+| **Lit**                  | `lit-intlayer/format`            |
+| **Astro**                | `astro-intlayer/format`          |
+| **Remix**                | `remix-intlayer/format`          |
+| **Vanilla JS** (cliente) | `vanilla-intlayer/format`        |
+| **Vanilla JS / Node.js** | `intlayer/format` (sem provider) |
+
+O que um hook retorna depende do framework: uma função (React, Next.js, Preact, Solid, Astro, Remix, Vanilla JS), uma computed ref (Vue), um store (Svelte), um signal (Angular) ou um controller que expõe `.value` (Lit, passe o host: `useNumber(this)`). `useIntl` retorna um accessor no Solid, e `{ intl, subscribe }` no Astro, no Remix e em Vanilla JS.
 
 ## Qual locale é usada?
 
-Quando você passa uma opção `locale`, ela sempre tem prioridade. Caso contrário, os formatadores, seus hooks (`useNumber`, `useDate`, `useList`…) e `useIntl` a resolvem nesta ordem:
+Uma opção `locale` sempre prevalece. Caso contrário, os formatters, seus hooks (`useNumber`, `useDate`, `useList`…) e `useIntl` a resolvem nesta ordem:
 
 1. **A locale do provider** (`IntlayerProvider`), para hooks e composables.
-2. **A locale da requisição atual**, no servidor, quando uma integração Intlayer a gerencia (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
-3. **A locale armazenada no navegador** (cookie, `localStorage`, `sessionStorage`), a que seu seletor de idioma salva.
+2. **A locale da requisição atual**, no servidor, quando uma integração do Intlayer a trata (`express-intlayer`, `fastify-intlayer`, `hono-intlayer`, `remix-intlayer`, `astro-intlayer`…).
+3. **A locale armazenada no navegador** (cookie, `localStorage`, `sessionStorage`), a que o seu seletor de idioma salva.
 4. **A `defaultLocale`** da sua configuração.
 
 ```ts
@@ -52,109 +90,181 @@ import { number, list } from "intlayer/format";
 
 // Locale armazenada: fr
 number(1234.5); // "1 234,5"
-list(["maçã", "banana"]); // "maçã et banana"
+list(["pomme", "banane"]); // "pomme et banane"
 ```
 
-Fora de um provider ou de uma integração de servidor, o servidor formata com a `defaultLocale` enquanto o navegador usa a locale armazenada, o que pode causar um erro de hidratação. Para páginas renderizadas no servidor, use um provider ou passe a `locale` explicitamente.
+Fora de um provider ou de uma integração de servidor, o servidor formata com a `defaultLocale` enquanto o navegador usa a locale armazenada, o que pode causar um erro de hidratação. Em páginas renderizadas no servidor, use um provider ou passe `locale` explicitamente.
 
 - [Posso usar o Intlayer sem um provider global?](https://github.com/aymericzip/intlayer/blob/main/docs/frequent_questions/pt/use_without_provider.md)
 
-## Intl em Cache
+## Formatters do React
 
-Como a construção do formatador é relativamente dispendiosa, este cache melhora o desempenho sem alterar o comportamento. O wrapper expõe a mesma API do `Intl` nativo, portanto o uso é idêntico.
+### Início rápido
 
-> Se `Intl.DisplayNames` não estiver disponível no ambiente, um único aviso para desenvolvedores é exibido (considere um polyfill).
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "react-intlayer/format";
+// Next.js cliente: "next-intlayer/format"
+// Next.js servidor: "next-intlayer/server/format"
+// Preact: "preact-intlayer/format"
 
-Exemplos:
+const PriceDisplay = () => {
+  const currency = useCurrency();
+  const percentage = usePercentage();
 
-## React Formatters
-
-### `Intl.DisplayNames`
-
-```ts
-import { Intl } from "intlayer/format";
-
-const languageNames = new Intl.DisplayNames("en", { type: "language" });
-languageNames.of("fr"); // "French"
-
-const regionNames = new Intl.DisplayNames("fr", { type: "region" });
-regionNames.of("US"); // "États-Unis"
+  return (
+    <div>
+      <p>Preço: {currency(1234.5, { currency: "EUR" })}</p>
+      <p>Desconto: {percentage(0.25)}</p>
+    </div>
+  );
+};
 ```
 
-### Hooks Disponíveis
+### Hooks disponíveis
 
-Todos os hooks usam automaticamente a locale de `IntlayerProvider` ou `IntlayerServerProvider`.
+Todos os hooks usam a locale do `IntlayerProvider` (ou `IntlayerClientProvider` / `IntlayerServerProvider`).
 
-| Hook                | Description                            | Example Output                |
-| ------------------- | -------------------------------------- | ----------------------------- |
-| `useNumber()`       | Formatar números com agrupamento       | `"123,456.789"`               |
-| `useCurrency()`     | Formatar valores de moeda              | `"€1,234.50"`                 |
-| `usePercentage()`   | Formatar percentagens                  | `"25%"`                       |
-| `useDate()`         | Formatar datas e horas                 | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | Formatar tempo relativo                | `"in 3 days"`                 |
-| `useUnit()`         | Formatar valores com unidades          | `"5 kilometers"`              |
-| `useCompact()`      | Formatar números em notação compacta   | `"1.2K"`                      |
-| `useList()`         | Formatar arrays como listas            | `"apple, banana, and orange"` |
-| `useIntl()`         | Obter objeto `Intl` vinculado à locale | Acesso completo à API `Intl`  |
+| Hook                | Descrição                             | Exemplo de saída              |
+| ------------------- | ------------------------------------- | ----------------------------- |
+| `useNumber()`       | Formatar números com separadores      | `"123,456.789"`               |
+| `useCurrency()`     | Formatar valores monetários           | `"€1,234.50"`                 |
+| `usePercentage()`   | Formatar porcentagens                 | `"25%"`                       |
+| `useDate()`         | Formatar datas e horas                | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Formatar tempo relativo               | `"in 3 days"`                 |
+| `useUnit()`         | Formatar valores com unidades         | `"5 km"`                      |
+| `useCompact()`      | Formatar números em notação compacta  | `"1.2K"`                      |
+| `useList()`         | Formatar arrays como listas           | `"apple, banana, and orange"` |
+| `useIntl()`         | Obter o objeto `Intl` ligado à locale | Acesso completo à API `Intl`  |
 
-### `Intl.Collator`
+### Exemplo completo
 
-```ts
-import { Intl } from "intlayer/format";
+```tsx
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+} from "react-intlayer/format";
 
-const collator = new Intl.Collator("de", {
-  sensitivity: "base",
-  numeric: true,
-});
+const MyComponent = () => {
+  const number = useNumber();
+  const currency = useCurrency();
+  const date = useDate();
+  const percentage = usePercentage();
+  const compact = useCompact();
+  const list = useList();
+  const relativeTime = useRelativeTime();
+  const unit = useUnit();
 
-const words = ["äpfel", "zebra", "100", "20"];
-words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
+  return (
+    <div>
+      <p>{number(123456.789)}</p>
+      <p>{currency(1234.5, { currency: "EUR" })}</p>
+      <p>{date(new Date(), "short")}</p>
+      <p>{percentage(0.25)}</p>
+      <p>{compact(1200)}</p>
+      <p>{list(["apple", "banana", "orange"])}</p>
+      <p>{relativeTime(new Date(), new Date(Date.now() + 86400000))}</p>
+      <p>{unit(5, { unit: "kilometer" })}</p>
+    </div>
+  );
+};
 ```
 
-### `Intl.PluralRules`
+### Hook `useIntl`
 
-Para determinar formas plurais em diferentes locais:
+`useIntl` retorna um objeto `Intl` ligado à locale, para APIs como `DisplayNames`, `Collator` ou `PluralRules`. Em React server components, importe-o de `react-intlayer/server` ou `next-intlayer/server/format`.
 
-```ts
-import { Intl } from "intlayer/format";
+```tsx
+import { useIntl } from "react-intlayer/format";
 
-const pluralRules = new Intl.PluralRules("ar");
-pluralRules.select(0); // "zero"
-pluralRules.select(1); // "one"
-pluralRules.select(2); // "two"
-pluralRules.select(3); // "few"
-pluralRules.select(11); // "many"
+const MyComponent = () => {
+  const intl = useIntl(); // usa a locale do contexto
+
+  // API Intl padrão, a locale é injetada quando é undefined
+  const formatted = new intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  }).format(123.45);
+
+  // Você ainda pode forçar uma locale
+  const date = new intl.DateTimeFormat("fr-FR").format(new Date());
+
+  // Acessar outros recursos do Intl
+  const displayNames = new intl.DisplayNames(undefined, { type: "language" });
+  const languageName = displayNames.of("fr"); // "French" (ou traduzido)
+
+  return (
+    <div>
+      <p>{formatted}</p>
+      <p>{date}</p>
+      <p>{languageName}</p>
+    </div>
+  );
+};
 ```
 
-## Utilitários de Localidade
+## Formatters do Vue
 
-### `getLocaleName(displayLocale, targetLocale?)`
+### Início rápido
 
-```ts
-import { getLocaleName } from "intlayer";
+```vue
+<script setup>
+import {
+  useNumber,
+  useCurrency,
+  useDate,
+  usePercentage,
+  useCompact,
+  useList,
+  useRelativeTime,
+  useUnit,
+  useIntl,
+} from "vue-intlayer/format";
 
-getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "Anglais"
-getLocaleName("de", "es"); // "Alemán"
+const currency = useCurrency();
+const percentage = usePercentage();
+</script>
+
+<template>
+  <div>
+    <p>Preço: {{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>Desconto: {{ percentage(0.25) }}</p>
+  </div>
+</template>
 ```
 
-### Composables Disponíveis
+### Composables disponíveis
 
-Todos os composables retornam computed refs que usam automaticamente a locale do `IntlayerProvider` injetado.
+Todos os composables retornam computed refs que seguem a locale do `IntlayerProvider` injetado. Leia `.value` no `<script>`; o template faz o unwrap.
 
-| Composable          | Descrição                              | Exemplo de Saída              |
-| ------------------- | -------------------------------------- | ----------------------------- |
-| `useNumber()`       | Formatar números com agrupamento       | `"123,456.789"`               |
-| `useCurrency()`     | Formatar valores de moeda              | `"€1,234.50"`                 |
-| `usePercentage()`   | Formatar percentuais                   | `"25%"`                       |
-| `useDate()`         | Formatar datas e horas                 | `"Aug 2, 2025"`               |
-| `useRelativeTime()` | Formatar tempo relativo                | `"in 3 days"`                 |
-| `useUnit()`         | Formatar valores com unidades          | `"5 kilometers"`              |
-| `useCompact()`      | Formatar números em notação compacta   | `"1.2K"`                      |
-| `useList()`         | Formatar arrays como listas            | `"apple, banana, and orange"` |
-| `useIntl()`         | Obter objeto `Intl` vinculado à locale | Acesso completo à API `Intl`  |
+| Composable          | Descrição                             | Exemplo de saída              |
+| ------------------- | ------------------------------------- | ----------------------------- |
+| `useNumber()`       | Formatar números com separadores      | `"123,456.789"`               |
+| `useCurrency()`     | Formatar valores monetários           | `"€1,234.50"`                 |
+| `usePercentage()`   | Formatar porcentagens                 | `"25%"`                       |
+| `useDate()`         | Formatar datas e horas                | `"Aug 2, 2025"`               |
+| `useRelativeTime()` | Formatar tempo relativo               | `"in 3 days"`                 |
+| `useUnit()`         | Formatar valores com unidades         | `"5 km"`                      |
+| `useCompact()`      | Formatar números em notação compacta  | `"1.2K"`                      |
+| `useList()`         | Formatar arrays como listas           | `"apple, banana, and orange"` |
+| `useIntl()`         | Obter o objeto `Intl` ligado à locale | Acesso completo à API `Intl`  |
 
-### Exemplo Completo
+### Exemplo completo
 
 ```vue
 <script setup>
@@ -181,63 +291,91 @@ const unit = useUnit();
 
 <template>
   <div>
-    <p>{{ number.value(123456.789) }}</p>
-    <p>{{ currency.value(1234.5, { currency: "EUR" }) }}</p>
-    <p>{{ date.value(new Date(), "short") }}</p>
-    <p>{{ percentage.value(0.25) }}</p>
-    <p>{{ compact.value(1200) }}</p>
-    <p>{{ list.value(["apple", "banana", "orange"]) }}</p>
-    <p>{{ relativeTime.value(new Date(), new Date(Date.now() + 86400000)) }}</p>
-    <p>{{ unit.value(5, { unit: "kilometer" }) }}</p>
+    <p>{{ number(123456.789) }}</p>
+    <p>{{ currency(1234.5, { currency: "EUR" }) }}</p>
+    <p>{{ date(new Date(), "short") }}</p>
+    <p>{{ percentage(0.25) }}</p>
+    <p>{{ compact(1200) }}</p>
+    <p>{{ list(["apple", "banana", "orange"]) }}</p>
+    <p>{{ relativeTime(new Date(), new Date(Date.now() + 86400000)) }}</p>
+    <p>{{ unit(5, { unit: "kilometer" }) }}</p>
   </div>
 </template>
 ```
 
-### `getLocaleLang(locale?)`
+### Composable `useIntl`
 
-Extrai o código de idioma de uma string de locale:
+`useIntl` retorna uma computed ref de um objeto `Intl` ligado à locale, quando você precisa de toda a API `Intl`.
 
-```ts
-import { getLocaleLang } from "intlayer";
+```vue
+<script setup>
+import { useIntl } from "vue-intlayer/format";
 
-getLocaleLang("en-US"); // "en"
-getLocaleLang("fr-CA"); // "fr"
-getLocaleLang("de"); // "de"
+const intl = useIntl(); // usa a locale do contexto
+
+// API Intl padrão, a locale é injetada quando é undefined
+const formatted = new intl.value.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+}).format(123.45);
+
+// Você ainda pode forçar uma locale
+const date = new intl.value.DateTimeFormat("fr-FR").format(new Date());
+
+// Acessar outros recursos do Intl
+const displayNames = new intl.value.DisplayNames(undefined, {
+  type: "language",
+});
+const languageName = displayNames.of("fr");
+</script>
+
+<template>
+  <div>
+    <p>{{ formatted }}</p>
+    <p>{{ date }}</p>
+    <p>{{ languageName }}</p>
+  </div>
+</template>
 ```
 
-## Formatadores Vanilla JS / Node.js
+## Formatters Vanilla JS / Node.js
 
-Para contextos sem framework, importe formatadores diretamente do `intlayer/format`. A opção `locale` é opcional: sem ela, é usada a locale da requisição, depois a locale armazenada e por fim a `defaultLocale`.
+Sem framework, importe os formatters de `intlayer/format`. A opção `locale` é opcional: veja [qual locale é usada](#qual-locale-e-usada?).
 
-### `getLocaleFromPath(inputUrl)`
+### Importação
 
 ```ts
-import { getLocaleFromPath } from "intlayer";
-
-getLocaleFromPath("/en/dashboard"); // "en"
-getLocaleFromPath("/fr/dashboard"); // "fr"
-getLocaleFromPath("/dashboard"); // "en" (locale padrão)
-getLocaleFromPath("https://example.com/es/about"); // "es"
+import {
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+  Intl,
+} from "intlayer/format";
 ```
 
-### Funções de Formatter
+### Funções de formatação
 
 #### `number(value, options?)`
 
-Formata um valor numérico usando agrupamento e decimais compatíveis com a localidade.
+Formata um número com os separadores e decimais da locale.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
 
 ```ts
-number(123456.789); // "123,456.789" (em en-US)
+number(123456.789); // "123,456.789" (en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
 number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ```
 
 #### `percentage(value, options?)`
 
-Formata um número como uma string de percentual. Valores maiores que 1 são normalizados (ex: `25` → `25%`, `0.25` → `25%`).
+Formata um número como porcentagem. Valores maiores que 1 já são lidos como porcentagens (`25` e `0.25` resultam em `25%`).
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -250,11 +388,11 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 
 #### `currency(value, options?)`
 
-Formata um valor como moeda localizada. Padrão é `USD`.
+Formata um valor como moeda. O padrão é `USD`, com duas casas decimais.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Comuns: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
+  - Opções comuns: `currency`, `currencyDisplay` (`"symbol" | "code" | "name"`)
 
 ```ts
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
@@ -263,49 +401,50 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 
 #### `date(date, optionsOrPreset?)`
 
-Formata um valor de data/hora.
+Formata uma data ou hora.
 
 - **date**: `Date | string | number`
-- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` or preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
+- **optionsOrPreset**: `Intl.DateTimeFormatOptions & { locale?: LocalesValues }` ou um preset: `"short" | "long" | "dateOnly" | "timeOnly" | "full"`
 
 ```ts
-date(new Date(), "short"); // e.g., "08/02/25, 14:30"
+date(new Date(), "short"); // ex.: "08/02/25, 02:30 PM"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
 ```
 
 #### `relativeTime(from, to?, options?)`
 
-Formata tempo relativo entre dois instantes.
+Formata o tempo entre dois instantes. Passe primeiro o momento atual e depois o alvo.
 
 - **from**: `Date | string | number`
-- **to**: `Date | string | number` (padrão para `new Date()`)
+- **to**: `Date | string | number` (padrão: `new Date()`)
 - **options**: `{ locale?, unit?, numeric?, style? }`
+  - `unit` é `"second"` por padrão.
 
 ```ts
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "em 3 dias"
+relativeTime(now, in3Days, { unit: "day" }); // "in 3 days"
 
 const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "há 2 horas"
+relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 hours ago"
 ```
 
 #### `units(value, options?)`
 
-Formata um valor numérico com uma unidade.
+Formata um número com uma unidade.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
-  - Common: `unit` (e.g., `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`)
+  - Apenas `unit` (padrão `"day"`, ex. `"kilometer"`, `"byte"`), `unitDisplay` (`"short" | "narrow" | "long"`, padrão `"short"`) e `useGrouping` (padrão `false`) são aplicados.
 
 ```ts
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"
+units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-US" }); // "5 kilometers"
+units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1024B"
 ```
 
 #### `compact(value, options?)`
 
-Formata um número usando notação compacta.
+Formata um número em notação compacta.
 
 - **value**: `number | string`
 - **options**: `Intl.NumberFormatOptions & { locale?: LocalesValues }`
@@ -317,20 +456,23 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 
 #### `list(values, options?)`
 
-Formata um array em uma string de lista localizada.
+Formata um array como lista localizada.
 
 - **values**: `(string | number)[]`
 - **options**: `Intl.ListFormatOptions & { locale?: LocalesValues }`
-  - Common: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
+  - Opções comuns: `type` (`"conjunction" | "disjunction" | "unit"`), `style` (`"long" | "short" | "narrow"`)
 
 ```ts
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list(["rouge", "vert", "bleu"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
+list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
 ```
 
-## Formatadores
+## Intl em cache
 
-Todos os helpers abaixo são exportados de `intlayer/format`.
+O `Intl` de `intlayer/format` envolve o `Intl` global e guarda em cache as instâncias de formatters (`NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `ListFormat`, `DisplayNames`, `Collator`, `PluralRules`, `Segmenter`), que assim não são recriadas a cada chamada.
+
+> Se o engine não tiver `Intl.DisplayNames`, `ListFormat` ou `Segmenter` (o Hermes do React Native, por exemplo), um fallback básico é usado e um aviso é exibido uma vez em desenvolvimento. Carregue um polyfill.
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -342,11 +484,11 @@ const numberFormat = new Intl.NumberFormat("en-GB", {
 });
 numberFormat.format(1234.5); // "£1,234.50"
 
-// Nomes de exibição para idiomas, regiões, etc.
+// Nomes de idiomas, regiões etc.
 const displayNames = new Intl.DisplayNames("fr", { type: "language" });
 displayNames.of("en"); // "anglais"
 
-// Ordenação para classificação
+// Collation para ordenação
 const collator = new Intl.Collator("fr", { sensitivity: "base" });
 collator.compare("é", "e"); // 0 (igual)
 
@@ -356,11 +498,11 @@ pluralRules.select(1); // "one"
 pluralRules.select(2); // "other"
 ```
 
-### Funcionalidades Intl Adicionais
+### Outros recursos do Intl
 
 #### `Intl.DisplayNames`
 
-Para nomes localizados de idiomas, regiões, moedas e scripts:
+Nomes localizados de idiomas, regiões, moedas e escritas:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -374,7 +516,7 @@ regionNames.of("US"); // "États-Unis"
 
 #### `Intl.Collator`
 
-Para comparação e classificação de strings com reconhecimento de locale:
+Comparação e ordenação de strings conforme a locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -390,7 +532,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 #### `Intl.PluralRules`
 
-Para determinar formas plurais em diferentes locales:
+Formas plurais de cada locale:
 
 ```ts
 import { Intl } from "intlayer/format";
@@ -403,70 +545,78 @@ pluralRules.select(3); // "few"
 pluralRules.select(11); // "many"
 ```
 
-## Utilitários de Locale
+## Utilitários de locale
 
-### `currency(value, options?)`
+### `getLocaleName(displayLocale, targetLocale?)`
 
-Exemplos:
+Obtém o nome localizado de uma locale:
 
 ```ts
-import { currency } from "intlayer/format";
+import { getLocaleName } from "intlayer";
 
-currency(1234.5, { currency: "EUR" }); // "€1,234.50"
-currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
+getLocaleName("fr", "en"); // "French"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
-### `date(date, optionsOrPreset?)`
+### `getLocaleLang(locale?)`
 
-Exemplos:
+Extrai o código de idioma de uma locale:
 
 ```ts
-import { date } from "intlayer/format";
+import { getLocaleLang } from "intlayer";
 
-date(new Date(), "short"); // ex., "08/02/25, 14:30"
-date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
+getLocaleLang("en-US"); // "en"
+getLocaleLang("fr-CA"); // "fr"
+getLocaleLang("de"); // "de"
 ```
 
-### `relativeTime(from, to = new Date(), options?)`
+### `getLocaleFromPath(inputUrl)`
 
-Exemplos:
+Extrai a locale de uma URL ou pathname. Sem prefixo, o resultado depende do modo de routing: a locale padrão em `prefix-no-default`, `undefined` em `prefix-all`.
 
 ```ts
-import { relativeTime } from "intlayer/format";
+import { getLocaleFromPath } from "intlayer";
 
-const now = new Date();
-const in3Days = new Date(now.getTime() + 3 * 864e5);
-relativeTime(now, in3Days, { unit: "day" }); // "em 3 dias"
-
-const twoHoursAgo = new Date(now.getTime() - 2 * 3600e3);
-relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "há 2 horas"
+getLocaleFromPath("/en/dashboard"); // "en"
+getLocaleFromPath("/fr/dashboard"); // "fr"
+getLocaleFromPath("/dashboard"); // "en" (locale padrão)
+getLocaleFromPath("https://example.com/fr/dashboard"); // "fr"
 ```
 
-### `units(value, options?)`
+### `getPathWithoutLocale(inputUrl, locales?)`
 
-Exemplos:
+Remove o segmento de locale de uma URL ou pathname:
 
 ```ts
-import { units } from "intlayer/format";
+import { getPathWithoutLocale } from "intlayer";
 
-units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 quilômetros"
-units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1.024B" (dependente do locale)
+getPathWithoutLocale("/en/dashboard"); // "/dashboard"
+getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
+getPathWithoutLocale("https://example.com/fr/dashboard"); // "https://example.com/dashboard"
 ```
 
-### `compact(value, options?)`
+### `getLocalizedUrl(url, currentLocale?, options?)`
 
-Exemplos:
+Gera uma URL localizada. `options` aceita `locales`, `defaultLocale`, `mode` e as demais configurações de routing; cada uma usa por padrão a sua configuração.
 
 ```ts
-import { compact } from "intlayer/format";
+import { getLocalizedUrl } from "intlayer";
 
-compact(1200); // "1.2K"
-compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 milhão"
+const options = {
+  locales: ["en", "fr"],
+  defaultLocale: "en",
+  mode: "prefix-no-default",
+};
+
+getLocalizedUrl("/about", "fr", options); // "/fr/about"
+getLocalizedUrl("/about", "en", options); // "/about"
+getLocalizedUrl("https://example.com/about", "fr", options); // "https://example.com/fr/about"
 ```
 
 ### `getHTMLTextDir(locale?)`
 
-Retorna a direção do texto para uma localidade:
+Retorna a direção do texto de uma locale:
 
 ```ts
 import { getHTMLTextDir } from "intlayer";
@@ -476,67 +626,49 @@ getHTMLTextDir("ar"); // "rtl"
 getHTMLTextDir("he"); // "rtl"
 ```
 
-## Utilitários de Tratamento de Conteúdo
+## Utilitários de conteúdo
 
-### `list(values, options?)`
+### `getContent(node, nodeProps, plugins?)`
 
-Exemplos:
+Transforma um nó de conteúdo com os plugins que você passar. É exportado por `@intlayer/core/interpreter`, não por `intlayer`.
 
 ```ts
-import { list } from "intlayer/format";
+import { getContent, translationPlugin } from "@intlayer/core/interpreter";
 
-list(["apple", "banana", "orange"]); // "apple, banana e orange"
-list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
-list([1, 2, 3], { type: "unit" }); // "1, 2, 3"
+const content = getContent(
+  contentNode,
+  { dictionaryKey: "common", keyPath: [] },
+  [translationPlugin("fr")]
+);
 ```
 
-### React
+### `getTranslation(languageContent, locale, fallback?)`
 
-Componentes cliente:
+Extrai o conteúdo de uma locale. `fallback` é a locale usada quando `locale` não tem conteúdo.
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "react-intlayer/server/format";
-// ou em apps Next.js
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "next-intlayer/server/format";
+import { getTranslation } from "intlayer";
+
+const content = getTranslation(
+  { en: "Hello", fr: "Bonjour", de: "Hallo" },
+  "fr",
+  "en"
+); // "Bonjour"
 ```
 
-### Vue
+### `getIntlayer(dictionaryKey, locale?, plugins?)`
 
-Componentes cliente:
+Recupera e transforma o conteúdo de um dicionário:
 
 ```ts
-import {
-  useNumber,
-  useCurrency,
-  useDate,
-  usePercentage,
-  useCompact,
-  useList,
-  useRelativeTime,
-  useUnit,
-} from "vue-intlayer/format";
+import { getIntlayer } from "intlayer";
+
+const content = getIntlayer("common", "fr");
+const nestedContent = getIntlayer("common", "fr", customPlugins);
 ```
 
 ## Notas
 
-- Todos os helpers aceitam entradas `string`; elas são internamente coagidas para números ou datas.
-- Locale padrão é sua `internationalization.defaultLocale` configurada, se não fornecida.
-- Esses utilitários são wrappers simples; para formatação avançada, passe pelas opções `Intl` padrão.
+- Os helpers numéricos e de data também aceitam strings, convertidas internamente em números ou datas.
+- Sem a opção `locale`, aplica-se a [ordem de resolução](#qual-locale-e-usada?); `defaultLocale` vem por último.
+- Esses utilitários são wrappers leves: para formatação avançada, passe as opções padrão do `Intl`.

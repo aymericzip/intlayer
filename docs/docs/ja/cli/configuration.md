@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration：設定の取得とプッシュ"
 description: "Intlayer CLI で解決済みの設定を表示し、Intlayer Studio にプッシュして、ダッシュボードとプロジェクトを同期させます。"
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## 設定の取得
 
-`configuration get` コマンドは、Intlayerの現在の設定、特にロケール設定を取得します。これはセットアップの確認に役立ちます。
+`configuration get` コマンドは、ロケール設定を含む解決済みの Intlayer 設定を表示します。セットアップの確認に使います。
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -60,7 +60,7 @@ bun x intlayer configuration get
 
 ## 設定のプッシュ
 
-`configuration push` コマンドは、設定をIntlayer Studioおよびエディターにアップロードします。このステップは、Intlayer Visual Editorで遠隔辞書を使用可能にするために必要です。
+`configuration push` コマンドは、設定を Intlayer Studio とエディターにアップロードします。feature flags とデータベーステーブルがあれば、それらも送信します。Intlayer Visual Editor でリモート辞書を使うには、このコマンドが必要です。
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -85,14 +85,16 @@ bun x intlayer configuration push
 
 ## 引数:
 
-- **`--env`**: 環境を指定します（例：`development`、`production`）。
+- **`--env`**: 環境を指定します（例：`development`、`production`）。`--env staging` を指定すると、設定は `staging` [環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)にのみ保存されます。デフォルトではプロジェクト自体が更新されます。
 - **`--env-file`**: 変数を読み込むためのカスタム環境ファイルを指定します。
 - **`--base-dir`**: プロジェクトのベースディレクトリを指定します。
 - **`--verbose`**: デバッグのために詳細なログ出力を有効にします。（CLIではデフォルトでtrue）
 - **`--no-cache`**: キャッシュを無効にします。
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
+- **`--dry-run`**: データベーステーブルの変更を適用せずに報告します。設定と feature flags はプッシュされません。
+- **`--force`**: 互換性のないテーブル変更を適用します。新しいスキーマを満たさないレコードは無効としてマークされます。
 
-設定をプッシュすることで、プロジェクトはIntlayer Studioと完全に統合され、チーム間での辞書管理がシームレスに行えるようになります。
+プッシュするとプロジェクトが Intlayer Studio に接続され、チームで辞書を管理できます。
 
 ## 設定の移行
 
@@ -161,8 +163,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx（精度が低い）
-  - フォールバックルール: **/*（フォールバックルールは最後に適用）
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

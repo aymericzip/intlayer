@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B Testi: feature flag'lerle içerik deneyleri"
 description: "Intlayer ile içeriğinizde A/B testleri çalıştırın: intlayer.config.ts içinde bir deney tanımlayın ve React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te her kol için bir sözlük varyantı sunun, titreme veya hydration uyuşmazlığı olmadan."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Intlayer ile A/B Testi
 
-A/B testi, bir sayfanın iki sürümünü iki ziyaretçi grubuna gösterir ve davranışlarını karşılaştırır. Intlayer'da deney, bir [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) kuralıdır: flag ziyaretçilerinizi kollara ayırır ve her kol bir sözlüğün kendi varyantını sunabilir. Bileşenleriniz içeriklerini her zamanki gibi okumaya devam eder.
+Intlayer'da deney, bir [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) kuralıdır: flag ziyaretçilerinizi kollara ayırır ve her kol bir sözlüğün kendi varyantını sunabilir. Bileşenleriniz içeriklerini her zamanki gibi okumaya devam eder.
 
 > A/B testleri preview aşamasındadır: API'leri hâlâ değişebilir.
 
@@ -48,7 +48,7 @@ Her ziyaretçi, `INTLAYER_VISITOR` cookie'sinde saklanan anonim bir id alır. Ko
 </Accordion>
 <Accordion header="Tip güvenli ve çevrilmiş">
 
-Kollar, tipli bir flag'in değerleridir; bu yüzden yanlış yazılan bir kol derleme sırasında hata verir. Her kol, içeriğinizin geri kalanı gibi tüm locale'lere çevrilmiş bir sözlük varyantı olabilir.
+Kollar, tipli bir flag'in değerleridir; bu yüzden yanlış yazılan bir kol kodunuzda type check hatası verir ve konfigürasyon kontrolü `values` içinde olmayan bir kural değerini bildirir. Her kol, içeriğinizin geri kalanı gibi tüm locale'lere çevrilmiş bir sözlük varyantı olabilir.
 
 </Accordion>
 <Accordion header="Kullanılmadığında maliyetsiz">
@@ -242,7 +242,7 @@ Birden fazla flag virgülle ayrılır: `?intlayer_force=cta-copy:urgent,new-chec
 
 ## Sonuçları ölçme
 
-[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md) ile bağlanacak bir şey yoktur: her sayfa görüntülemesi ziyaretçiye sunulan kolu kaydeder. Ziyaretçinin hedefe ulaştığı yerde `track()` çağırın:
+[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md) ile her sayfa görüntülemesi ziyaretçiye sunulan kolu kaydeder. Ziyaretçinin hedefe ulaştığı yerde `track()` çağırın:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ Deney adını, kollarını ve ağırlıklarını koruduğu sürece ziyaretçi ko
 
 ## Bir deneyi sonlandırma
 
-1. Flag'in `default` değerini kazanan değere ayarlayın. Test dışındaki tüm ziyaretçiler bunu alır.
+1. Flag'in `default` değerini kazanan değere ayarlayın (Studio'da veya `flags.json` içinde ayarlanan bir değer bunu geçersiz kılar: orada da güncelleyin). Test dışındaki tüm ziyaretçiler bunu alır.
 2. Deneyi `experiments` içinden kaldırın. Artık tüm ziyaretçiler kazananı alır.
 3. Deploy ettikten sonra kazanan içeriği sözlüğün varsayılan girişine taşıyın, diğer varyantları silin, ardından flag'i kaldırın.
 
@@ -290,7 +290,7 @@ Deney adını, kollarını ve ağırlıklarını koruduğu sürece ziyaretçi ko
 
 Sunucu ziyaretçiyi henüz tanımaz. Ortamın değerini render eder, tarayıcı aynı çıktıyla hydrate olur ve ziyaretçinin kolu hydration'ın hemen ardından uygulanır. Tek sayfalı bir uygulama doğru kolu ilk render'dan itibaren gösterir.
 
-Ziyaretçinin kolunu sunucuda render etmek için isteği yapan ziyaretçinin kim olduğunu Intlayer'a bildirin. Bkz. [Sunucu taraflı render](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md#sunucu-taraflı-render).
+Ziyaretçinin kolunu sunucuda okumak için (`getFlag`, server components) isteği kimin gönderdiğini Intlayer'a bildirin. Client components, hydration'a kadar yine ortamın değerini render eder. Bkz. [Sunucu taraflı render](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md#sunucu-taraflı-render).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ Ziyaretçinin kolunu sunucuda render etmek için isteği yapan ziyaretçinin kim
 
 <Question title="Ziyaretçi kendi kolundan önce kontrolü görür mü?">
 
-Tek sayfalı bir uygulamada hayır: kol ilk render'dan önce bilinir. Sunucu taraflı render'da, isteği yapan ziyaretçiyi `setFlagContextResolver` ile belirtene kadar sunucu ortamın değerini render eder.
+Tek sayfalı bir uygulamada hayır: kol ilk render'dan önce bilinir. Sunucu taraflı render'da client components hydration'a kadar ortamın değerini render eder. Ziyaretçiyi `setFlagContextResolver` ile belirttiğinizde sunucu tarafındaki okumalar ziyaretçinin kolunu alır.
 
 </Question>
 <Question title="Cookie'ler silindiğinde ne olur?">

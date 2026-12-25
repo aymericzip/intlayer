@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 6
 title: "面向 AI 助手的 Intlayer MCP 服务器"
 description: "将 Intlayer MCP 服务器连接到 Cursor、VS Code 或 Claude Desktop，让 AI 助手阅读文档并协助配置 Intlayer。"
@@ -16,6 +16,12 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "新增会话登录、访问密钥和配置推送工具"
+  - version: 9.7.3
+    date: 2026-11-10
+    changes: "新增分析工具以及远程服务器的访问密钥身份验证"
   - version: 9.3.3
     date: 2026-08-21
     changes: "Group the platform setup sections into tabs"
@@ -50,6 +56,9 @@ author: aymericzip
 
   > 查看完整的命令和选项列表，请参阅 [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
 
+- **访问 Studio 和分析数据**
+  登录后，助手可以配置您的 Intlayer Studio 项目、管理其词典并分析受众：各语言区域和页面的流量、内容曝光、转化和 A/B 测试。
+
 ## 本地服务器（stdio）与远程服务器（Streamable HTTP）
 
 MCP 服务器可以通过两种方式使用：
@@ -65,9 +74,9 @@ Intlayer 提供了一个可以在您的机器上本地安装的 NPM 包。它可
 
 ### 远程服务器（Streamable HTTP）
 
-MCP 服务器也可以通过 Streamable HTTP 传输方式远程使用。该服务器由 Intlayer 托管，地址为 https://mcp.intlayer.org。该服务器可公开访问，无需任何身份验证，且免费使用。
+由 Intlayer 托管在 https://mcp.intlayer.org，使用 Streamable HTTP 传输。它公开、免费，无需身份验证。
 
-请注意，远程服务器不集成 CLI 工具、AI 自动补全等功能。远程服务器仅用于与文档交互，以帮助您的 AI 助手使用 Intlayer 生态系统。
+它不提供 CLI 工具、AI 自动补全等。没有凭据时，只有文档工具可用。发送访问密钥即可同时使用 Studio 和分析工具，参见[分析工具](#分析工具)。
 
 > 由于服务器托管成本，远程服务器的可用性无法保证。我们限制同时连接的数量。我们建议使用本地服务器（stdio）传输方式，以获得最可靠的体验。
 
@@ -93,14 +102,14 @@ bun x intlayer init mcp
 
 此命令将：
 
-1. 询问您正在使用的平台（Cursor、VS Code、Claude Desktop 等）。
+1. 询问您正在使用的平台（Cursor、VS Code、Claude Code 等）。
 2. 询问您要使用的传输方法（本地服务器 (stdio) 或远程服务器 (Streamable HTTP)）。
-3. 自动更新您的配置文件（例如 `.cursor/mcp.json`、`.vscode/mcp.json` 或全局 Claude Desktop 配置）。
+3. 更新您的配置文件（例如 `.cursor/mcp.json`、`.vscode/mcp.json`，或 Claude Code 使用的 `.mcp.json`）。
 
 ## Setup via Intlayer VS Code extension
 
 1. 打开命令面板 (Ctrl+Shift+P 或 Cmd+Shift+P)。
-2. 输入 `Intlayer: Setup AI Agent Skills`
+2. 输入 `Intlayer: Setup MCP`
 3. 选择您使用的平台（例如 `VS Code`、`Cursor`、`Windsurf`、`OpenCode`、`Claude Code`、`GitHub Copilot Workspace` 等）。
 4. 选择要安装的 MCP (stdio, Streamable HTTP)
 5. 按 Enter 键。
@@ -123,7 +132,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -131,7 +140,7 @@ bun x intlayer init mcp
 
 #### 远程服务器（Streamable HTTP）
 
-要通过服务器发送事件（Streamable HTTP）连接到远程 Intlayer MCP 服务器，您可以配置 MCP 客户端以连接到托管服务。
+将您的 MCP 客户端指向托管服务：
 
 ```json fileName=".cursor/mcp.json"
 {
@@ -144,7 +153,7 @@ bun x intlayer init mcp
 }
 ```
 
-这会告诉您的 IDE 使用 `npx` 启动 Intlayer MCP 服务器，确保它始终使用最新可用版本，除非您进行了版本固定。
+使用 `@latest` 后，`npx` 每次启动都会获取最新发布版本，而不是复用缓存副本。
 
   </Tab>
   <Tab label="VS Code" value="vscode">
@@ -165,7 +174,7 @@ bun x intlayer init mcp
     "intlayer": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -173,7 +182,7 @@ bun x intlayer init mcp
 
 #### 远程服务器（Streamable HTTP）
 
-要连接到使用服务器发送事件（Streamable HTTP）的远程 Intlayer MCP 服务器，你可以配置你的 MCP 客户端以连接到托管服务。
+将您的 MCP 客户端指向托管服务：
 
 ```json fileName=".vscode/mcp.json"
 {
@@ -227,7 +236,7 @@ bun x intlayer init mcp
   "mcpServers": {
     "intlayer": {
       "command": "npx",
-      "args": ["-y", "@intlayer/mcp"]
+      "args": ["-y", "@intlayer/mcp@latest"]
     }
   }
 }
@@ -258,12 +267,12 @@ bun x intlayer init mcp
 要通过 stdio 将 Intlayer MCP 服务器连接到 Claude Code：
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp@latest
 ```
 
 #### 远程服务器 (Streamable HTTP)
 
-要使用 Streamable HTTP (SSE) 将 Intlayer MCP 服务器连接到 Claude Code：
+要使用 Streamable HTTP 将 Intlayer MCP 服务器连接到 Claude Code：
 
 ```bash
 claude mcp add intlayer https://mcp.intlayer.org -t http
@@ -283,3 +292,91 @@ npm install -g @intlayer/mcp
 # 或使用 npx 直接运行（推荐）
 npx @intlayer/mcp
 ```
+
+## 通过助手配置 Intlayer Studio
+
+在本地服务器上，助手可以以您的身份登录，并将您的应用连接到 Intlayer Studio。例如，您可以这样提问：
+
+> 帮我登录 Intlayer Studio，为这个应用创建一个项目并连接，然后推送它的配置和内容。
+
+| 工具                                             | 用途                                             |
+| ------------------------------------------------ | ------------------------------------------------ |
+| `intlayer-login`                                 | 通过浏览器登录。会话有效期 2 小时，并与 CLI 共享 |
+| `intlayer-session-get`                           | 显示已登录用户以及所选的组织、项目和环境         |
+| `intlayer-organization-select`                   | 在其他组织中工作                                 |
+| `intlayer-cms-project-create`, `-select`         | 创建或选择项目                                   |
+| `intlayer-cms-environment-create`, `-select`     | 创建或选择环境                                   |
+| `intlayer-access-key-create`, `-list`, `-delete` | 管理项目的访问密钥                               |
+| `intlayer-config-push`                           | 发布本地配置：语言区域、编辑器、feature flag     |
+| `intlayer-push`                                  | 发布本地内容                                     |
+| `intlayer-logout`                                | 从您的计算机上移除会话                           |
+
+`intlayer-access-key-create` 会将 `INTLAYER_CLIENT_ID` 和 `INTLAYER_CLIENT_SECRET` 写入应用的环境文件，将该文件加入 `.gitignore`，并在 `intlayer.config` 中启用这些凭据。Secret 不会显示在对话中。默认情况下，该密钥可以读写内容、配置和 feature flag，但不能删除它们。
+
+以这种方式选择的组织、项目和环境仅对当前会话生效：您的控制面板不会改变。CLI 共享该会话，因此 `intlayer push` 使用最后选择的环境。传入 `--env production` 即可切回生产环境。
+
+> 除删除项目和组织外，会话拥有与您账户相同的权限。
+
+在远程服务器上无法使用 `intlayer-login`。请以 `Authorization: Bearer <session-token>` 请求头发送会话令牌，或使用访问密钥。此时 `intlayer-access-key-create` 会在对话中返回 secret。
+
+## 分析工具
+
+服务器可以利用 Intlayer Studio 项目收集的分析数据回答诸如“本月哪些语言区域增长了？”、“法语访客会进入哪些页面？”或“上周转化为何下降？”之类的问题。
+
+| 工具                                     | 用途                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| `intlayer-analytics-get-schema`          | 列出可用的维度和指标、数据保留期、语言区域和 A/B 实验                  |
+| `intlayer-analytics-run-report`          | 按日期、语言区域、页面等统计的页面浏览量、访客、着陆页、内容曝光和转化 |
+| `intlayer-analytics-run-realtime-report` | 最近 60 分钟的活动                                                     |
+| `intlayer-analytics-list-annotations`    | 解释变化的带日期事件：内容编辑、代码仓库提交、新增语言区域、实验       |
+| `intlayer-analytics-page-flow`           | 从某个页面出发的导航路径                                               |
+
+报告仅包含聚合后的匿名数据。所有日期均为 UTC。
+
+### 身份验证
+
+在本地服务器上，使用 `intlayer-login` 登录。如需长期访问，请在项目控制面板（**Project settings > Access keys**）中创建访问密钥，并启用 **ANALYTICS : READ** 权限。只保留助手所需的权限。
+
+<Tabs>
+  <Tab label="本地服务器（stdio）" value="local-server">
+
+将凭据设置为服务器的环境变量：
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_CLIENT_ID": "<your-client-id>",
+        "INTLAYER_CLIENT_SECRET": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+  <Tab label="远程服务器（Streamable HTTP）" value="remote-server">
+
+以请求头的形式发送凭据：
+
+```json fileName=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "url": "https://mcp.intlayer.org",
+      "headers": {
+        "x-intlayer-client-id": "<your-client-id>",
+        "x-intlayer-client-secret": "<your-client-secret>"
+      }
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+> 请勿在聊天中粘贴 client secret：它会被保存在对话历史中。

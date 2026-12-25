@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 6
 title: "Yapay zeka kodlama ajanları için Intlayer Agent Skills"
 description: "Yapay zeka kodlama ajanınıza Intlayer yetenekleri verin: içerik, metadata, sitemap ve server actions için kurulum rehberleri."
@@ -26,7 +26,7 @@ author: aymericzip
 
 ### CLI Kullanarak
 
-`intlayer init skills` komutu, projenizde Agent Skills kurmanın en kolay yoludur. Ortamınızı tespit eder ve tercih ettiğiniz platformlar için gerekli yapılandırma dosyalarını yükler.
+`intlayer init skills`, Agent Skills kurmanın en kolay yoludur. Ortamınızı tespit eder ve platformlarınızın ihtiyaç duyduğu yapılandırma dosyalarını yükler.
 
 ```bash packageManager="npm"
 npx intlayer init skills
@@ -55,66 +55,66 @@ npx skills add aymericzip/intlayer-skills
 1. Komut Paletini açın (Ctrl+Shift+P veya Cmd+Shift+P).
 2. `Intlayer: Setup AI Agent Skills` yazın.
 3. Kullandığınız platformu seçin (ör. `VS Code`, `Cursor`, `Windsurf`, `OpenCode`, `Claude Code`, `GitHub Copilot Workspace` vb.).
-4. Yüklemek istediğiniz Agent Skills'i seçin (ör. `Next.js`, `React`, `Vite`, `Compiler`, `Configuration`).
+4. Yüklemek istediğiniz Agent Skills'i seçin (ör. `Next.js`, `React`, `Content`, `Compiler`, `Configuration`).
 5. Enter'a basın.
 
 ## Agent Skills Listesi
 
 **intlayer-config**
 
-- Ajanın projenizin özel i18n ayarlarını anlamasını sağlayarak yerel ayarları, yönlendirme modellerini ve geri dönüş stratejilerini doğru bir şekilde yapılandırmasına olanak tanır.
+- Ajana projenizin i18n ayarlarını öğretir; böylece yerel ayarları, yönlendirme kalıplarını ve fallback stratejilerini doğru yapılandırır.
 
 **intlayer-cli**
 
-- Ajanın, eksik çevirileri denetleme, sözlük oluşturma ve komut satırı üzerinden içerik senkronizasyonu dahil olmak üzere çeviri yaşam döngünüzü özerk bir şekilde yönetmesini sağlar.
+- Ajanın çevirileri komut satırından kendi başına yönetmesini sağlar: eksik çevirileri denetleme, sözlükleri derleme ve içeriği senkronize etme.
 
 **intlayer-angular**
 
-- Angular en iyi uygulamalarına göre reaktif i18n modellerini ve sinyallerini doğru bir şekilde uygulamak için ajanı çerçeveye özgü uzmanlıkla donatır.
+- Ajana Angular en iyi uygulamalarına göre reaktif i18n kalıplarını ve sinyalleri uygulamayı öğretir.
 
 **intlayer-astro**
 
-- Ajana, Astro ekosistemine özgü sunucu tarafı çevirilerini ve yerelleştirilmiş yönlendirme modellerini işlemek için gerekli bilgiyi sağlar.
+- Sunucu tarafı çevirileri ve Astro'ya özgü yerelleştirilmiş yönlendirme kalıplarını kapsar.
 
 **intlayer-content**
 
-- Ajana, zengin, dinamik og yerelleştirilmiş sözlükler oluşturmak için çoğullaştırma, koşullar ve markdown gibi gelişmiş içerik düğümlerini nasıl kullanacağını öğretir.
+- Ajana çoğullaştırma, koşullar ve markdown gibi içerik düğümleriyle zengin, dinamik, yerelleştirilmiş sözlükler oluşturmayı öğretir.
 
 **intlayer-next-js**
 
-- Ajana, Next.js Sunucu ve İstemci bileşenlerinde i18n uygulama derinliği kazandırarak SEO optimizasyonu ve sorunsuz yerelleştirilmiş yönlendirme sağlar.
+- Next.js Sunucu ve İstemci bileşenlerinde i18n'i, SEO optimizasyonu ve yerelleştirilmiş yönlendirmeyle kapsar.
 
 **intlayer-react**
 
-- Ajanın herhangi bir React tabanlı ortamda bildirimsel i18n bileşenlerini ve kancalarını (hooks) verimli bir şekilde uygulaması için özel bilgi sağlar.
+- React tabanlı her ortamda bildirimsel i18n bileşenlerini ve hook'larını kapsar.
 
 **intlayer-preact**
 
-- Ajanın Preact için i18n uygulama yeteneğini optimize ederek sinyaller ve verimli reaktif modeller kullanarak hafif, yerelleştirilmiş bileşenler yazmasına olanak tanır.
+- Ajana `useIntlayer` hook'u ile hafif, yerelleştirilmiş Preact bileşenleri yazmayı öğretir.
 
 **intlayer-solid**
 
-- Ajanın yüksek performanslı, yerelleştirilmiş içerik yönetimi için SolidJS'nin ince taneli reaktifliğinden yararlanmasını sağlar.
+- Yüksek performanslı yerelleştirilmiş içerik için SolidJS'in ince taneli reaktivitesini kullanır.
 
 **intlayer-svelte**
 
-- Ajana, Svelte ve SvelteKit uygulamalarında reaktif ve tip güvenli yerelleştirilmiş içerik için Svelte store'larını ve deyimsel söz dizimini kullanmayı öğretir.
+- Ajana Svelte ve SvelteKit uygulamalarında reaktif, tip güvenli yerelleştirilmiş içerik için Svelte store'larını ve deyimsel sözdizimini kullanmayı öğretir.
 
 **intlayer-remote-content**
 
-- Ajanın uzak içeriği entegre etmesine ve yönetmesine olanak tanıyarak Intlayer Studio aracılığıyla canlı senkronizasyon ve uzak çeviri iş akışlarını işlemesini sağlar.
+- Ajanın, Intlayer Studio üzerinden canlı senkronizasyon ve uzaktan çeviri dahil uzak içeriği entegre edip yönetmesini sağlar.
 
 **intlayer-usage**
 
-- Ajanın proje yapısı ve içerik bildirimi konusundaki yaklaşımını standartlaştırarak i18n projeniz için en verimli iş akışlarını izlemesini sağlar.
+- Ajana i18n için en verimli proje yapısını ve içerik bildirimi iş akışlarını öğretir.
 
 **intlayer-vue**
 
-- Ajana, modern yerelleştirilmiş web uygulamaları oluşturmak için Composables ve Nuxt desteği dahil olmak üzere Vue'ya özgü modeller sağlar.
+- Yerelleştirilmiş web uygulamaları için Composables ve Nuxt desteği dahil Vue kalıplarını kapsar.
 
 **intlayer-compiler**
 
-- Otomatik içerik çıkarmayı etkinleştirerek ajanın iş akışını basitleştirir ve manuel sözlük dosyaları olmadan doğrudan kodunuzda çevrilebilir dizeler yazmasına olanak tanır.
+- Ajan çevrilebilir stringleri doğrudan kodunuza yazar: içerik, elle sözlük dosyası olmadan otomatik çıkarılır.
 
 **intlayer-bundle-optimization**
 
@@ -158,7 +158,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-analytics**
 
-- Ajana `@intlayer/analytics` ile sayfa görüntülemelerini ve gösterilen içeriği ölçmeyi, `useTracker` ile içerik varyantları üzerinde A/B testleri yapmayı ve sonuçları varyant bazında okumayı öğretir.
+- Ajana `@intlayer/analytics` ile sayfa görüntülemelerini ve gösterilen içeriği ölçmeyi, `useTracker` ile hedefleri izlemeyi ve A/B testi sonuçlarını varyant bazında okumayı öğretir.
 
 **intlayer-feature-flags**
 

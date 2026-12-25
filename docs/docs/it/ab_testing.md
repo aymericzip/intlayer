@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Test A/B: sperimenta sui contenuti con i feature flag"
 description: "Esegui test A/B sui tuoi contenuti con Intlayer: dichiara un esperimento in intlayer.config.ts e servi una variante di dizionario per braccio in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit o vanilla JS, senza sfarfallio né mismatch di hydration."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Test A/B con Intlayer
 
-Un test A/B mostra due versioni di una pagina a due gruppi di visitatori e ne confronta il comportamento. Con Intlayer, un esperimento è una regola di un [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/feature_flags.md): il flag suddivide i visitatori in bracci, e ogni braccio può servire la propria variante di un dizionario. I tuoi componenti continuano a leggere i contenuti come sempre.
+Con Intlayer, un esperimento è una regola di un [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/feature_flags.md): il flag suddivide i visitatori in bracci, e ogni braccio può servire la propria variante di un dizionario. I tuoi componenti continuano a leggere i contenuti come sempre.
 
 > I test A/B sono in preview: la loro API può ancora cambiare.
 
@@ -48,7 +48,7 @@ Ogni visitatore riceve un id anonimo, salvato nel cookie `INTLAYER_VISITOR`. Il 
 </Accordion>
 <Accordion header="Tipizzato e tradotto">
 
-I bracci sono valori di un flag tipizzato, quindi un braccio scritto male fallisce in compilazione. Ogni braccio può essere una variante di dizionario, tradotta in ogni locale come il resto dei contenuti.
+I bracci sono valori di un flag tipizzato, quindi un braccio scritto male fallisce il type check del codice, e la validazione della configurazione segnala un valore di regola assente da `values`. Ogni braccio può essere una variante di dizionario, tradotta in ogni locale come il resto dei contenuti.
 
 </Accordion>
 <Accordion header="A costo zero se non lo usi">
@@ -242,7 +242,7 @@ Separa più flag con una virgola: `?intlayer_force=cta-copy:urgent,new-checkout:
 
 ## Misurare i risultati
 
-Con [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md) non c'è nulla da collegare: ogni visualizzazione di pagina registra il braccio servito al visitatore. Chiama `track()` nel punto in cui il visitatore raggiunge l'obiettivo:
+Con [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md) ogni visualizzazione di pagina registra il braccio servito al visitatore. Chiama `track()` nel punto in cui il visitatore raggiunge l'obiettivo:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ Gli esperimenti dichiarati in `intlayer.config.ts` cambiano con un rebuild. Quel
 
 ## Concludere un esperimento
 
-1. Imposta il `default` del flag sul valore vincente. Tutti i visitatori esterni al test lo ricevono.
+1. Imposta il `default` del flag sul valore vincente (un valore impostato in Studio o in `flags.json` lo sovrascrive: aggiornalo anche lì). Tutti i visitatori esterni al test lo ricevono.
 2. Rimuovi l'esperimento da `experiments`. Ora tutti i visitatori ricevono il vincitore.
 3. Dopo il deploy, sposta il contenuto vincente nella voce predefinita del dizionario, elimina le altre varianti e poi rimuovi il flag.
 
@@ -290,7 +290,7 @@ Gli esperimenti dichiarati in `intlayer.config.ts` cambiano con un rebuild. Quel
 
 Il server non conosce ancora il visitatore. Renderizza il valore dell'ambiente, il browser esegue l'hydration con lo stesso output e il braccio del visitatore si applica subito dopo. Una single-page app mostra il braccio giusto fin dal primo render.
 
-Per renderizzare il braccio del visitatore sul server, indica a Intlayer chi è il visitatore della richiesta. Vedi [Rendering lato server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/feature_flags.md#rendering-lato-server).
+Per leggere il braccio del visitatore sul server (`getFlag`, server components), indica a Intlayer chi ha inviato la richiesta. I client components continuano a renderizzare il valore dell'ambiente fino all'hydration. Vedi [Rendering lato server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/feature_flags.md#rendering-lato-server).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ Per renderizzare il braccio del visitatore sul server, indica a Intlayer chi è 
 
 <Question title="Un visitatore vede il controllo prima del proprio braccio?">
 
-In una single-page app no: il braccio è noto prima del primo render. Con il rendering lato server, il server renderizza il valore dell'ambiente finché non indichi il visitatore della richiesta con `setFlagContextResolver`.
+In una single-page app no: il braccio è noto prima del primo render. Con il rendering lato server, i client components renderizzano il valore dell'ambiente fino all'hydration. Le letture sul server ottengono il braccio del visitatore quando indichi il visitatore con `setFlagContextResolver`.
 
 </Question>
 <Question title="Cosa succede quando i cookie vengono cancellati?">

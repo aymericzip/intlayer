@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "בדיקות A/B: ניסויי תוכן עם feature flags"
 description: "הריצו בדיקות A/B על התוכן שלכם עם Intlayer: הגדירו ניסוי ב-intlayer.config.ts והגישו וריאנט מילון לכל זרוע ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, בלי הבהובים ובלי אי-התאמת hydration."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # בדיקות A/B עם Intlayer
 
-בדיקת A/B מציגה שתי גרסאות של עמוד לשתי קבוצות מבקרים ומשווה את ההתנהגות שלהן. ב-Intlayer, ניסוי הוא כלל של [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md): ה-flag מחלק את המבקרים לזרועות, וכל זרוע יכולה להגיש וריאנט משלה של מילון. הקומפוננטות ממשיכות לקרוא את התוכן כרגיל.
+ב-Intlayer, ניסוי הוא כלל של [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md): ה-flag מחלק את המבקרים לזרועות, וכל זרוע יכולה להגיש וריאנט משלה של מילון. הקומפוננטות ממשיכות לקרוא את התוכן כרגיל.
 
 > בדיקות A/B נמצאות ב-preview: ה-API שלהן עוד יכול להשתנות.
 
@@ -48,7 +48,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="עם טיפוסים ומתורגם">
 
-הזרועות הן ערכים של flag עם טיפוסים, ולכן זרוע עם שגיאת כתיב נכשלת בזמן הקומפילציה. כל זרוע יכולה להיות וריאנט של מילון, מתורגם לכל locale כמו שאר התוכן.
+הזרועות הן ערכים של flag עם טיפוסים, ולכן זרוע עם שגיאת כתיב נכשלת ב-type check בקוד, ובדיקת הקונפיגורציה מדווחת על ערך של כלל שחסר ב-`values`. כל זרוע יכולה להיות וריאנט של מילון, מתורגם לכל locale כמו שאר התוכן.
 
 </Accordion>
 <Accordion header="בלי עלות כשלא משתמשים">
@@ -242,7 +242,7 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 ## מדידת התוצאות
 
-עם [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md) אין מה לחבר: כל צפייה בעמוד מתעדת את הזרוע שהוגשה למבקר. קראו ל-`track()` במקום שבו המבקר מגיע ליעד:
+עם [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md) כל צפייה בעמוד מתעדת את הזרוע שהוגשה למבקר. קראו ל-`track()` במקום שבו המבקר מגיע ליעד:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ getFlagDecision("cta-copy");
 
 ## סיום ניסוי
 
-1. הגדירו את `default` של ה-flag לערך המנצח. כל מבקר מחוץ לבדיקה מקבל אותו.
+1. הגדירו את `default` של ה-flag לערך המנצח (ערך שהוגדר ב-Studio או ב-`flags.json` גובר עליו: עדכנו אותו גם שם). כל מבקר מחוץ לבדיקה מקבל אותו.
 2. הסירו את הניסוי מ-`experiments`. עכשיו כל המבקרים מקבלים את המנצח.
 3. אחרי ה-deploy, העבירו את התוכן המנצח לערך ברירת המחדל של המילון, מחקו את שאר הווריאנטים ואז הסירו את ה-flag.
 
@@ -290,7 +290,7 @@ getFlagDecision("cta-copy");
 
 השרת עדיין לא מכיר את המבקר. הוא מרנדר את הערך של הסביבה, הדפדפן מבצע hydration עם אותו פלט, והזרוע של המבקר חלה מיד אחר כך. אפליקציית single-page מציגה את הזרוע הנכונה מהרינדור הראשון.
 
-כדי לרנדר את הזרוע של המבקר בשרת, ספרו ל-Intlayer מי המבקר של הבקשה. ראו [רינדור בצד השרת](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md#רינדור-בצד-השרת).
+כדי לקרוא את הזרוע של המבקר בשרת (`getFlag`, server components), ספרו ל-Intlayer מי שלח את הבקשה. ה-client components עדיין מרנדרים את הערך של הסביבה עד ל-hydration. ראו [רינדור בצד השרת](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md#רינדור-בצד-השרת).
 
 ## FAQ
 
@@ -298,7 +298,7 @@ getFlagDecision("cta-copy");
 
 <Question title="האם מבקר רואה את גרסת הביקורת לפני הזרוע שלו?">
 
-באפליקציית single-page לא: הזרוע ידועה לפני הרינדור הראשון. ברינדור בצד השרת, השרת מרנדר את הערך של הסביבה עד שמעבירים את המבקר של הבקשה עם `setFlagContextResolver`.
+באפליקציית single-page לא: הזרוע ידועה לפני הרינדור הראשון. ברינדור בצד השרת, client components מרנדרים את הערך של הסביבה עד ל-hydration. קריאות בצד השרת מקבלות את הזרוע של המבקר כשמעבירים את המבקר עם `setFlagContextResolver`.
 
 </Question>
 <Question title="מה קורה כשמוחקים cookies?">

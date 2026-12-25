@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer configuration: קבלה והעלאה של תצורה"
 description: "השתמש ב-Intlayer CLI כדי להדפיס את התצורה המפוענחת שלך ולהעלות אותה ל-Intlayer Studio, כך שלוח הבקרה והפרויקט שלך יישארו מסונכרנים."
@@ -27,7 +27,7 @@ author: aymericzip
 
 ## קבלת תצורה (Get Configuration)
 
-הפקודה `configuration get` מאחזרת את התצורה הנוכחית של Intlayer, במיוחד את הגדרות האזורים והשפות (locales). פקודה זו שימושית לאימות ההגדרות שלך.
+הפקודה `configuration get` מדפיסה את תצורת ה-Intlayer המפוענחת שלך, כולל הגדרות ה-locales. השתמשו בה כדי לאמת את ההגדרות.
 
 ```bash packageManager="npm"
 npx intlayer configuration get
@@ -61,7 +61,7 @@ bun x intlayer configuration get
 
 ## העלאת תצורה (Push Configuration)
 
-הפקודה `configuration push` מעלה את התצורה שלך ל-Intlayer Studio ולעורך. שלב זה נחוץ כדי לאפשר שימוש במילונים מרוחקים בעורך הוויזואלי של Intlayer (Visual Editor).
+הפקודה `configuration push` מעלה את התצורה שלך ל-Intlayer Studio ולעורך, יחד עם ה-feature flags וטבלאות מסד הנתונים, אם יש. היא נדרשת כדי להשתמש במילונים מרוחקים בעורך הוויזואלי של Intlayer (Visual Editor).
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -86,14 +86,16 @@ bun x intlayer configuration push
 
 ## ארגומנטים:
 
-- **`--env`**: ציון הסביבה (למשל, `development`, `production`).
+- **`--env`**: ציון הסביבה (למשל, `development`, `production`). עם `--env staging`, התצורה נשמרת רק ב[סביבה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. כברירת מחדל מתעדכן הפרויקט עצמו.
 - **`--env-file`**: סיפוק קובץ סביבה מותאם אישית לטעינת משתנים ממנו.
 - **`--base-dir`**: ציון ספריית הבסיס של הפרויקט.
 - **`--verbose`**: הפעלת רישום מפורט (verbose logging) לצורך ניפוי שגיאות (ברירת מחדל true בשימוש ב-CLI).
 - **`--no-cache`**: השבתת המטמון (cache).
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בפרויקט הנוכחי כאשר מופעלת מתוך תיקיית פרויקט). ניתן להזריק אישורי גישה לכל פרויקט דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
+- **`--dry-run`**: מדווח על השינויים בטבלאות מסד הנתונים בלי להחיל אותם. התצורה וה-feature flags לא מועלים.
+- **`--force`**: מחיל שינויי טבלאות לא תואמים. רשומות שאינן עומדות בסכמה החדשה מסומנות כלא תקינות.
 
-על ידי העלאת התצורה, הפרויקט שלך משולב באופן מלא עם ה-Intlayer Studio, מה שמאפשר ניהול מילונים חלק בין צוותים.
+לאחר ההעלאה הפרויקט מחובר ל-Intlayer Studio, והצוותים שלכם יכולים לנהל את המילונים שלו.
 
 ## העברת תצורה (Migrate Configuration)
 
@@ -162,8 +164,8 @@ bun x intlayer configuration explain src/pages/home/Hero.tsx
 src/pages/home/Hero.tsx (component)
 Rules:
   ✓ content[1]: src/pages/home/**/*.tsx
-  - content[0]: src/**/*.tsx (פחות מדויק)
-  - כלל גיבוי: **/* (כלל הגיבוי חל אחרון)
+  - content[0]: src/**/*.tsx (less precise)
+  - fallback rule: **/* (the fallback rule applies last)
 Dictionary key: hero
 Content written to:
   locales/en/home.json (en)

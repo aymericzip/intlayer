@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "A/B Testing: feature flags से कंटेंट पर प्रयोग"
 description: "Intlayer से अपने कंटेंट पर A/B टेस्ट चलाएँ: intlayer.config.ts में एक प्रयोग घोषित करें और React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में हर arm के लिए dictionary का एक variant दें, बिना flicker या hydration mismatch के।"
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Intlayer के साथ A/B Testing
 
-A/B टेस्ट किसी पेज के दो संस्करण विज़िटर्स के दो समूहों को दिखाता है और उनके व्यवहार की तुलना करता है। Intlayer में प्रयोग किसी [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) का एक नियम है: flag आपके विज़िटर्स को arms में बाँटता है, और हर arm किसी dictionary का अपना variant दे सकता है। आपके कॉम्पोनेंट अपना कंटेंट हमेशा की तरह पढ़ते रहते हैं।
+Intlayer में प्रयोग किसी [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) का एक नियम है: flag आपके विज़िटर्स को arms में बाँटता है, और हर arm किसी dictionary का अपना variant दे सकता है। आपके कॉम्पोनेंट अपना कंटेंट हमेशा की तरह पढ़ते रहते हैं।
 
 > A/B टेस्ट preview में हैं: इनका API अभी बदल सकता है।
 
@@ -48,7 +48,7 @@ A/B टेस्ट किसी पेज के दो संस्करण �
 </Accordion>
 <Accordion header="Typed और अनूदित">
 
-Arms एक typed flag के मान हैं, इसलिए गलत लिखा गया arm compile के समय ही error देता है। हर arm dictionary का एक variant हो सकता है, जो आपके बाकी कंटेंट की तरह हर locale में अनूदित होता है।
+Arms एक typed flag के मान हैं, इसलिए गलत लिखा गया arm आपके कोड के type check में error देता है, और configuration की जाँच ऐसे rule मान को रिपोर्ट करती है जो `values` में नहीं है। हर arm dictionary का एक variant हो सकता है, जो आपके बाकी कंटेंट की तरह हर locale में अनूदित होता है।
 
 </Accordion>
 <Accordion header="इस्तेमाल न हो तो कोई लागत नहीं">
@@ -242,7 +242,7 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 ## नतीजे मापना
 
-[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md) के साथ कुछ जोड़ना नहीं पड़ता: हर page view विज़िटर को परोसा गया arm दर्ज करता है। जहाँ विज़िटर लक्ष्य तक पहुँचता है, वहाँ `track()` कॉल करें:
+[Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md) के साथ हर page view विज़िटर को परोसा गया arm दर्ज करता है। जहाँ विज़िटर लक्ष्य तक पहुँचता है, वहाँ `track()` कॉल करें:
 
 ```tsx fileName="src/Cta.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -282,7 +282,7 @@ getFlagDecision("cta-copy");
 
 ## प्रयोग समाप्त करना
 
-1. Flag के `default` को जीतने वाले मान पर सेट करें। टेस्ट से बाहर के हर विज़िटर को यही मिलता है।
+1. Flag के `default` को जीतने वाले मान पर सेट करें (Studio या `flags.json` में सेट किया गया मान इसे override करता है: उसे वहाँ भी अपडेट करें)। टेस्ट से बाहर के हर विज़िटर को यही मिलता है।
 2. प्रयोग को `experiments` से हटा दें। अब हर विज़िटर को जीतने वाला मान मिलता है।
 3. Deploy के बाद जीतने वाला कंटेंट dictionary की default entry में ले जाएँ, बाकी variants हटाएँ, फिर flag हटा दें।
 
@@ -290,7 +290,7 @@ getFlagDecision("cta-copy");
 
 सर्वर अभी विज़िटर को नहीं जानता। वह environment का मान render करता है, ब्राउज़र उसी आउटपुट से hydrate होता है, और hydration के ठीक बाद विज़िटर का arm लागू होता है। Single-page app पहले render से ही सही arm दिखाता है।
 
-सर्वर पर विज़िटर का arm render करने के लिए Intlayer को बताएँ कि request का विज़िटर कौन है। [सर्वर-साइड रेंडरिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md#सर्वर-साइड-रेंडरिंग) देखें।
+सर्वर पर विज़िटर का arm पढ़ने के लिए (`getFlag`, server components) Intlayer को बताएँ कि request किसने भेजी है। Client components hydration तक environment का मान ही render करते हैं। [सर्वर-साइड रेंडरिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md#सर्वर-साइड-रेंडरिंग) देखें।
 
 ## FAQ
 
@@ -298,7 +298,7 @@ getFlagDecision("cta-copy");
 
 <Question title="क्या विज़िटर को अपने arm से पहले control दिखता है?">
 
-Single-page app में नहीं: arm पहले render से पहले ही पता होता है। सर्वर-साइड रेंडरिंग में सर्वर तब तक environment का मान render करता है, जब तक आप `setFlagContextResolver` से request का विज़िटर नहीं बताते।
+Single-page app में नहीं: arm पहले render से पहले ही पता होता है। सर्वर-साइड रेंडरिंग में client components hydration तक environment का मान render करते हैं। जब आप `setFlagContextResolver` से विज़िटर बताते हैं, तो सर्वर पर होने वाले reads को विज़िटर का arm मिलता है।
 
 </Question>
 <Question title="Cookies मिटाने पर क्या होता है?">

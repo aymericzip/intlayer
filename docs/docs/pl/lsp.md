@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-30
+updatedAt: 2026-12-25
 priority: 6
 title: "Serwer językowy Intlayer (LSP) dla Twojego IDE"
 description: Dowiedz się, jak serwer języka Intlayer wnosi przejście do definicji, wyszukiwanie referencji, podglądy po najechaniu kursorem, autouzupełnianie kluczy i diagnostykę do Twojego IDE oraz agenta AI.
@@ -33,7 +33,7 @@ author: aymericzip
 
 # Serwer LSP Intlayer
 
-**Serwer języka Intlayer** to implementacja [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), która sprawia, że Twoje IDE, i Twój agent AI, rozumieją Intlayer. Łączy wywołanie takie jak `useIntlayer("home")` z plikiem `.content.ts`, który je deklaruje, w obie strony.
+**Serwer języka Intlayer** łączy wywołanie takie jak `useIntlayer("home")` z plikiem `.content.ts`, który je deklaruje, w obie strony. Implementuje [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/), więc mogą z niego korzystać Twoje IDE i Twój agent AI.
 
 ## Funkcje
 
@@ -47,9 +47,7 @@ author: aymericzip
 | **Podgląd wartości**            | automatycznie       | Pokaż wartość każdego pola w domyślnej locale na końcu linii                                                     |
 | **Nieużywana treść**            | automatycznie       | Wyszarzać słowniki i pola, których nie czyta żaden komponent                                                     |
 
-Warto znać jeszcze kilka zachowań:
-
-- **Scalone słowniki**: klucz podzielony na kilka plików treści zwraca jeden wynik na plik, dzięki czemu możesz przejść do każdej deklaracji.
+- **Scalone słowniki**: klucz podzielony na kilka plików treści zwraca jeden wynik na plik.
 - **Obsługa monorepo**: serwer rozwiązuje _najbliższy_ każdemu plikowi `intlayer.config.*`, dzięki czemu wiele projektów w jednym obszarze roboczym ma własne słowniki.
 - **W obu kierunkach**: w pliku treści Go-to-Definition wyświetla komponenty, które używają klucza lub pola.
 - **Vue, Svelte i Astro**: single-file components są analizowane przez ich bloki script.
@@ -67,9 +65,9 @@ Klucz jest odczytywany albo z pozycyjnego argumentu tekstowego, albo z obiektu o
 | **Lingui**                  | `useLingui`, `t`, `Trans`, `_`                           |
 | **vue-i18n**                | `useI18n`                                                |
 
-Działa to dla każdego pakietu `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) oraz dla pakietów adapterów compat, które pozwalają zachować dotychczasową składnię i18n.
+Obsługiwane pakiety: każdy pakiet `*-intlayer` (`next-intlayer`, `react-intlayer`, `vue-intlayer`, `svelte-intlayer`, `solid-intlayer`, `preact-intlayer`, `angular-intlayer`, `lit-intlayer`, `express-intlayer`, `hono-intlayer`, `fastify-intlayer`, `intlayer`) oraz pakiety adapterów compat, które zachowują dotychczasową składnię i18n.
 
-> Słowniki są odczytywane z wyniku budowania, więc uruchom `npx intlayer build`, albo pozostaw działający serwer deweloperski, aby serwer miał co rozwiązywać.
+> Serwer odczytuje słowniki z wyniku budowania: uruchom `npx intlayer build` albo pozostaw działający serwer deweloperski.
 
 ## Instalacja
 
@@ -91,7 +89,7 @@ pnpm add --save-dev @intlayer/lsp
 bun add --dev @intlayer/lsp
 ```
 
-Zainstaluj go globalnie (`npm install -g @intlayer/lsp`), jeśli Twój edytor wymaga `intlayer-lsp` w `PATH`, dotyczy to wtyczki Claude Code oraz każdej poniższej konfiguracji wywołującej binarium bezpośrednio.
+Zainstaluj go globalnie (`npm install -g @intlayer/lsp`), jeśli Twój edytor wymaga `intlayer-lsp` w `PATH`, jak wtyczka Claude Code i poniższe konfiguracje wywołujące binarium bezpośrednio.
 
 ## Konfiguracja
 
@@ -100,19 +98,19 @@ Zainstaluj go globalnie (`npm install -g @intlayer/lsp`), jeśli Twój edytor wy
 
 Zainstaluj [rozszerzenie Intlayer dla VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension). Serwer języka jest w nim zawarty od wersji v8.12.0 i uruchamia się automatycznie, **konfiguracja nie jest wymagana**.
 
-Pozostałe funkcje opisano w [dokumentacji rozszerzenia VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md).
+Pozostałe funkcje rozszerzenia:
 
 - [dokumentacji rozszerzenia VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)
 
   </Tab>
   <Tab label="Cursor / Windsurf" value="cursor">
 
-[Cursor](https://www.cursor.com/) i [Windsurf](https://windsurf.com/) to forki VS Code korzystające z tego samego ekosystemu rozszerzeń. Zainstaluj [rozszerzenie Intlayer dla VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) raz, a serwer aktywuje się automatycznie, **konfiguracja nie jest wymagana**.
+[Cursor](https://www.cursor.com/) i [Windsurf](https://windsurf.com/) to forki VS Code: zainstaluj [rozszerzenie Intlayer dla VS Code](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) raz, a serwer aktywuje się automatycznie, **konfiguracja nie jest wymagana**.
 
   </Tab>
   <Tab label="Claude Code" value="claude-code">
 
-Intlayer dostarcza **wtyczkę do Claude Code** hostowaną w repozytorium Intlayer. Daje ona Claude Code prawdziwe rozwiązywanie symboli dla Twoich kluczy słowników zamiast sięgania po `grep`.
+**Wtyczka do Claude Code**, hostowana w repozytorium Intlayer, rozwiązuje Twoje klucze słowników jako symbole zamiast sięgać po `grep`.
 
 Umieść binarium w `PATH`, następnie zarejestruj marketplace i zainstaluj wtyczkę:
 
@@ -123,7 +121,7 @@ claude plugin marketplace add intlayer@github:aymericzip/intlayer
 claude plugin install intlayer-lsp@intlayer
 ```
 
-`install` również włącza wtyczkę. **Zrestartuj Claude Code**, serwery języka wczytywane są przy starcie, więc wcześniej wtyczka nie działa.
+`install` również włącza wtyczkę. **Zrestartuj Claude Code**: serwery języka wczytywane są przy starcie, więc wcześniej wtyczka nie działa.
 
 Claude Code uruchomi wtedy serwer dla plików `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.astro` i `.svelte` oraz użyje `goToDefinition`, `findReferences` i `hover` podczas nawigacji po kodzie.
 
@@ -281,7 +279,7 @@ Dokładny format konfiguracji znajdziesz w dokumentacji LSP swojego edytora.
 
 ## Jak to działa
 
-Dla każdego pliku serwer lokalizuje najbliższy `intlayer.config.*` i wczytuje konfigurację tego projektu, aby znaleźć skompilowane słowniki. Konfiguracja, słowniki i lista plików źródłowych są buforowane z krótkim TTL i unieważniane, gdy zmieni się obserwowany plik treści.
+Serwer wczytuje `intlayer.config.*` najbliższy każdemu plikowi, aby znaleźć skompilowane słowniki. Konfiguracja, słowniki i lista plików źródłowych są buforowane z krótkim TTL i unieważniane, gdy zmieni się obserwowany plik (treści, konfiguracji lub zbudowanego słownika).
 
 Przy żądaniu serwer parsuje dokument (przez [oxc](https://oxc.rs/)) i bada pozycję kursora:
 
@@ -298,7 +296,7 @@ Przy żądaniu serwer parsuje dokument (przez [oxc](https://oxc.rs/)) i bada poz
 | Nie znaleziono definicji dla klucza         | Słowniki nie zostały zbudowane        | Uruchom `npx intlayer build` albo serwer deweloperski                              |
 | Każdy klucz zgłaszany jako niezadeklarowany | Konfiguracja nierozwiązana            | Sprawdź, czy `intlayer.config.ts` (lub `.js`) istnieje w katalogu głównym projektu |
 | W monorepo użyto niewłaściwego projektu     | Brak konfiguracji w pakiecie          | Dodaj `intlayer.config.*` do każdego pakietu deklarującego własną treść            |
-| Serwer zawiesza się przy starcie            | Zbyt stara wersja Node.js             | Wymaga Node.js ≥ 14.18                                                             |
+| Serwer zawiesza się przy starcie            | Zbyt stara wersja Node.js             | Wymaga Node.js ^20.19 lub ≥ 22.12                                                  |
 | Brak podglądu wartości w Zed                | Inlay hints są domyślnie wyłączone    | Ustaw `inlay_hints.enabled` na `true`                                              |
 
 W VS Code serwer zapisuje logi w **Widok → Dane wyjściowe → „Intlayer LSP”**, przydatne, by potwierdzić, która konfiguracja została rozwiązana i ile słowników znaleziono.

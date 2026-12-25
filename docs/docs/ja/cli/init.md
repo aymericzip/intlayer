@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "init ci が GitLab CI、Bitbucket Pipelines、Codeberg のパイプラインを生成"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`compiler.output` と sync プラグインの代わりにコンテンツルールを書き込む"
@@ -75,11 +78,11 @@ bunx intlayer init
 1. スタックに合った**パッケージをインストール**し（例: `intlayer`、`react-intlayer`、`vite-intlayer`）、古い Intlayer パッケージを更新します。
 2. **設定ファイルを作成**します: `intlayer.config.ts`、JavaScript プロジェクトでは `intlayer.config.mjs`。既存の設定ファイルが上書きされることはありません。
 3. **TypeScript を設定**します: Intlayer の型（`.intlayer/**/*.ts`）を各 `tsconfig.json` に追加します。
-4. **`.gitignore` を更新**します: 生成される `.intlayer` フォルダーを追加します（`--no-gitignore` でスキップ）。
+4. **`.gitignore` を更新**します: 既存のファイルに、生成される `.intlayer` フォルダーを追加します（`--no-gitignore` でスキップ）。
 5. **フレームワークを接続**します。[下の表](#フレームワークのセットアップ)を参照してください。
-6. **lint とフォーマットのプラグインを登録**します: プロジェクトが ESLint や oxlint で lint している、または Prettier でフォーマットしている場合、`eslint-plugin-intlayer` / `prettier-plugin-intlayer` をインストールして設定に追加します。安全に編集できない設定については、貼り付ける snippet を表示します。
+6. **lint とフォーマットのプラグインを登録**します: プロジェクトが ESLint (9+) や oxlint で lint している、または Prettier でフォーマットしている場合、`eslint-plugin-intlayer` / `prettier-plugin-intlayer` をインストールして設定に追加します。安全に編集できない設定については、貼り付ける snippet を表示します。
 
-生成される設定では英語のみが宣言されます。`internationalization.locales` にロケールを追加してください。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+生成される設定で宣言されるのは、英語のみ、または検出した JSON メッセージファイルのロケールです。必要なロケールは `internationalization.locales` に追加してください（[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)）。
 
 ### フレームワークのセットアップ
 
@@ -92,11 +95,11 @@ bunx intlayer init
 | Nuxt                                                                                | `nuxt.config.ts` に `nuxt-intlayer` モジュールを追加します                                                                                                                                           |
 | Astro                                                                               | `astro.config.mjs` に `intlayer()` インテグレーションを追加します                                                                                                                                    |
 | React Native / Expo                                                                 | `metro.config.js` に Intlayer の Metro プラグインを追加するか、ファイルを作成します                                                                                                                  |
-| Express, Fastify, Hono, Elysia, NestJS                                              | サーバーのエントリーファイルに Intlayer のミドルウェアを登録します                                                                                                                                   |
+| Express, Fastify, Hono, Elysia, NestJS （Express 上）                               | サーバーのエントリーファイルに Intlayer のミドルウェアを登録します                                                                                                                                   |
 
 - ページとルートがロケールセグメントの下に移動するのは、ロケールが URL に含まれる場合だけです（[ルーティング](#オプション) `prefix-no-default` または `prefix-all`）。
 - 安全に変換できないコードはそのまま残し、手動で追加する内容を表示します。
-- `--no-framework-setup` はプロジェクトのファイルに触れず、パッケージのインストールだけを行います。
+- `--no-framework-setup` はプロジェクトのセットアップ（設定ファイル、`tsconfig.json`、`.gitignore`、フレームワークのファイル）をスキップします。
 
 ### ほかの i18n ライブラリからの移行
 
@@ -119,7 +122,7 @@ npx intlayer init --interactive
 `--interactive`（`-i`）を使うと、セットアップする項目を選べます。
 
 1. **セットアップ手順のチェックリスト**。Chrome 拡張機能、ビジュアルエディター、アナリティクス、データベース、インフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
-   - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、GitHub Actions ワークフロー
+   - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、CI パイプライン
    - **DevTools**: VS Code 拡張機能、lint ルール、Prettier プラグイン、Chrome 拡張機能
    - **コーディングアシスタント**: AI skills、MCP サーバー、エディター LSP
    - **Studio**: Studio へのログイン、ローカルのビジュアルエディター、アナリティクス、データベース、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
@@ -148,34 +151,34 @@ npx intlayer init --interactive
 - `--content-format <format>`: `--content` と併用。`multilingual` / `per-locale` では `ts` または `json`、`centralized` / `namespaces` では `json` または `po`。デフォルトは前者です。
 - `--message-format <format>`：JSON で `--content centralized` または `namespaces` と併用。ファイルのメッセージ構文で、ルールの `format` に書き込まれます：`icu`（デフォルト）、`i18next`、`vue-i18n`、`intlayer`。
 - `--no-gitignore`: `.intlayer` を `.gitignore` に追加しません。
-- `--no-framework-setup`: パッケージのインストールだけを行います。
+- `--no-framework-setup`: プロジェクトのセットアップをスキップします。
 - `--no-eslint`: Intlayer の lint ルールを有効にしません。
 - `--no-prettier`: Intlayer の Prettier プラグインを追加しません。
-- `--no-github-actions`: `--interactive` と併用した場合、選択されていても GitHub Actions ワークフローを生成しません。
+- `--no-github-actions`: `--interactive` と併用した場合、選択されていても CI パイプラインを生成しません。
 
 ## 手順ごとのセットアップ
 
-`--interactive` のチェックリストの各手順には専用のサブコマンドがあります。値をフラグで渡すと質問をしないため、AI エージェントや CI ジョブから実行できます。
+`--interactive` のチェックリストの各手順には専用のサブコマンドがあります。値をフラグで渡すと質問をしないため、AI エージェントや CI ジョブから実行できます（`studio` と `repository` はブラウザーでの操作を待ちます）。
 
-| コマンド                                                                       | セットアップ内容                                                                                      |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | 不足している Intlayer パッケージをインストールし、古いパッケージを更新します                          |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | 設定ファイル、TypeScript、`.gitignore`、[フレームワークのセットアップ](#フレームワークのセットアップ) |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI プロバイダーの SDK をインストールし、モデルを一覧表示して、API キーを `.env` に保存します          |
-| `intlayer init github-actions`                                                 | `fill` と `test` の GitHub Actions ワークフロー                                                       |
-| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` で Intlayer 拡張機能を推奨します                                            |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` に Intlayer の言語サーバー                                                    |
-| `intlayer init eslint`                                                         | Intlayer の lint ルール（ESLint / oxlint）、プロジェクトがすでに lint している場合                    |
-| `intlayer init prettier`                                                       | Intlayer の Prettier プラグイン、プロジェクトがすでに Prettier でフォーマットしている場合             |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI エージェント用 skills としての Intlayer ドキュメント                                               |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                              |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                   |
-| `intlayer init studio`                                                         | ブラウザー経由で Intlayer Studio にログインし、認証情報を `.env` に保存します                         |
-| `intlayer init editor`                                                         | `intlayer-editor` を開発依存関係としてインストールし、設定でエディターを有効にします                  |
-| `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします         |
-| `intlayer init database`                                                       | `@intlayer/db` と `zod` をインストールし、アプリのデータを多言語テーブルに保存できるようにします      |
-| `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを Studio プロジェクトに接続し、ビルド設定を行います                   |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                        |
+| コマンド                                                                       | セットアップ内容                                                                                                               |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `intlayer init packages`                                                       | 不足している Intlayer パッケージをインストールし、古いパッケージを更新します                                                   |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | 設定ファイル、TypeScript、`.gitignore`、[フレームワークのセットアップ](#フレームワークのセットアップ)                          |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI プロバイダーの SDK をインストールし、モデルを一覧表示して、API キーを `.env` に保存します                                   |
+| `intlayer init ci [--provider <provider>]`                                     | `github`、`gitlab`、`bitbucket`、`codeberg` 向けの `fill` と `test` のパイプライン。デフォルトは `origin` リモートのホストです |
+| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` で Intlayer 拡張機能を推奨します                                                                     |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` に Intlayer の言語サーバー                                                                             |
+| `intlayer init eslint`                                                         | Intlayer の lint ルール（ESLint / oxlint）、プロジェクトがすでに lint している場合                                             |
+| `intlayer init prettier`                                                       | Intlayer の Prettier プラグイン、プロジェクトがすでに Prettier でフォーマットしている場合                                      |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI エージェント用 skills としての Intlayer ドキュメント                                                                        |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                                                       |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                                            |
+| `intlayer init studio`                                                         | ブラウザー経由で Intlayer Studio にログインし、認証情報を `.env` に保存します                                                  |
+| `intlayer init editor`                                                         | `intlayer-editor` を開発依存関係としてインストールし、設定でエディターを有効にします                                           |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします                                  |
+| `intlayer init database`                                                       | `@intlayer/db` と `zod` をインストールし、アプリのデータを多言語テーブルに保存できるようにします                               |
+| `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを Studio プロジェクトに接続し、ビルド設定を行います                                            |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                                                 |
 
 ### AI エージェントや CI ジョブから実行する
 
@@ -221,7 +224,7 @@ npx intlayer init --no-gitignore
 npx intlayer init infra
 ```
 
-ホストされたインストーラー（`https://intlayer.org/install.sh`、Windows では `install.ps1`）をダウンロードして実行します。インストーラーは Intlayer の実行方法を尋ねます。
+Intlayer の実行方法を尋ねてから、ホストされたインストーラー（`https://intlayer.org/install.sh`、Windows では `install.ps1`）をダウンロードして実行します。
 
 - **デスクトップアプリ**: Intlayer Cloud に接続されたネイティブのダッシュボードをマシンにインストールします。
 - **オールインワン Docker**: ダッシュボード + API + MongoDB + Redis + MinIO を 1 つのコンテナーで。
