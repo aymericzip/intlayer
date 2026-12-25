@@ -707,7 +707,7 @@ export const TranslationStatusAside: FC = () => {
         </Button>
 
         <PopoverStatic.Detail identifier="translation-status" xAlign="end">
-          <span className="flex gap-4 py-2 ps-4 pe-2 text-sm text-nowrap text-neutral">
+          <span className="flex gap-4 py-2 ps-4 pe-2 text-sm text-nowrap text-text">
             {content.translationStatusButtonDescription}
           </span>
         </PopoverStatic.Detail>

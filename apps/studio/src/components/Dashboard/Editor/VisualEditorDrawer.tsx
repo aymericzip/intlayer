@@ -38,7 +38,7 @@ export const VisualEditorDrawer: FC = memo(() => {
           isActive={isOpen}
         />
         <PopoverStatic.Detail identifier={DRAWER_ID} xAlign="end">
-          <span className="flex gap-4 py-2 ps-4 pe-2 text-sm text-nowrap text-neutral">
+          <span className="flex gap-4 py-2 ps-4 pe-2 text-sm text-nowrap text-text">
             {buttonDescription}
           </span>
         </PopoverStatic.Detail>

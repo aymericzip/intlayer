@@ -35,6 +35,10 @@ import {
   Stat,
   StatStrip,
 } from '../Insights/Insights';
+import type {
+  SettingsScope,
+  SettingsSectionId,
+} from '../SettingsSectionLayout/settingsSections';
 import { DashboardAudience } from './DashboardAudience';
 import { DashboardOverviewSkeleton } from './DashboardOverviewSkeleton';
 import { LocaleCompletionList } from './LocaleCompletionList';
@@ -50,6 +54,8 @@ type ConfigRowProps = {
   isActive?: boolean;
   /** Dashboard page the row navigates to, when the setting is editable there. */
   to?: string;
+  /** Settings section of that page to open (`#repository`). */
+  hash?: SettingsSectionId<SettingsScope>;
 };
 
 /** One key/value line of the team and configuration list. */
@@ -59,6 +65,7 @@ const ConfigRow: FC<ConfigRowProps> = ({
   value,
   isActive,
   to,
+  hash,
 }) => {
   const rowContent = (
     <>
@@ -80,7 +87,12 @@ const ConfigRow: FC<ConfigRowProps> = ({
   return (
     <li className="border-t border-neutral/10 first:border-t-0">
       {to ? (
-        <Link to={to} label="" className="flex h-10 items-center gap-3 text-sm">
+        <Link
+          to={to}
+          hash={hash}
+          label=""
+          className="flex h-10 items-center gap-3 text-sm"
+        >
           {rowContent}
         </Link>
       ) : (
@@ -316,6 +328,7 @@ export const DashboardOverview: FC = () => {
           <ul className="flex flex-col">
             <ConfigRow
               to={App_Dashboard_Organization_Path}
+              hash="members"
               isActive
               icon={<Users className="size-4" />}
               label={content.members}
@@ -330,6 +343,7 @@ export const DashboardOverview: FC = () => {
             />
             <ConfigRow
               to={App_Dashboard_Projects_Path}
+              hash="ai"
               isActive={insights.autoFill}
               icon={<Languages className="size-4" />}
               label={content.autoFill}
@@ -337,6 +351,7 @@ export const DashboardOverview: FC = () => {
             />
             <ConfigRow
               to={App_Dashboard_Projects_Path}
+              hash="ai"
               isActive={insights.aiConfigured}
               icon={<Bot className="size-4" />}
               label={content.aiAssistant}
@@ -346,6 +361,8 @@ export const DashboardOverview: FC = () => {
             />
             {!hasAIUsage && (
               <ConfigRow
+                to={App_Dashboard_Projects_Path}
+                hash="usage"
                 icon={<MessageSquare className="size-4" />}
                 label={content.aiUsage}
                 value={content.aiNoData}
@@ -353,6 +370,7 @@ export const DashboardOverview: FC = () => {
             )}
             <ConfigRow
               to={App_Dashboard_Projects_Path}
+              hash="repository"
               isActive={Boolean(insights.repositoryProvider)}
               icon={<GitBranch className="size-4" />}
               label={content.repository}

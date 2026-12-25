@@ -45,7 +45,15 @@ import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { ArrowRight, ArrowUp, Plus, WandSparkles } from 'lucide-react';
-import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type FC,
+  Fragment,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
@@ -69,6 +77,7 @@ import {
 } from '../DictionaryListDashboard/dictionaryFilterType';
 import { EmptyDictionaries } from '../DictionaryListDashboard/EmptyDictionaries';
 import { FiltersModal } from '../DictionaryListDashboard/FiltersModal';
+import { DictionaryIdentity, DictionaryRowMarker } from './DictionaryIdentity';
 import {
   type FlattenedDictionaryNode,
   flattenDictionary,
@@ -175,96 +184,95 @@ const TranslateRow: FC<{
               gridTemplateColumns: `repeat(${selectedLocales.length}, minmax(28rem, 1fr))`,
             }}
           >
-            {selectedLocales.map((locale) => (
-              <div key={locale} className="flex flex-col gap-2">
-                {nodes.map((node, index) => {
-                  const { dictionary, content: originalContent } = node;
-                  const editedDictionaryContent =
-                    editedContent?.[dictionary.localId!]?.content;
-                  const content =
-                    typeof editedDictionaryContent === 'undefined'
-                      ? originalContent
-                      : getContentNodeByKeyPath(
-                          editedDictionaryContent,
-                          keyPath
-                        );
+            {nodes.map((node, index) => {
+              const { dictionary, content: originalContent } = node;
+              const editedDictionaryContent =
+                editedContent?.[dictionary.localId!]?.content;
+              const content =
+                typeof editedDictionaryContent === 'undefined'
+                  ? originalContent
+                  : getContentNodeByKeyPath(editedDictionaryContent, keyPath);
 
-                  const translations = (
-                    NodeTypes.isNodeOfType(content, NodeTypes.TRANSLATION)
-                      ? NodeTypes.getNodeContent(content, NodeTypes.TRANSLATION)
-                      : undefined
-                  ) as Record<string, ContentNode> | undefined;
-                  const translationContent = translations?.[locale];
+              const translations = (
+                NodeTypes.isNodeOfType(content, NodeTypes.TRANSLATION)
+                  ? NodeTypes.getNodeContent(content, NodeTypes.TRANSLATION)
+                  : undefined
+              ) as Record<string, ContentNode> | undefined;
 
-                  if (typeof translationContent === 'undefined') {
-                    return (
-                      <div
-                        key={dictionary.localId || index}
-                        className="mt-5 mb-auto flex w-full justify-center"
-                      >
-                        <Button
-                          label={addTranslation.value}
-                          variant="fade"
-                          Icon={Plus}
-                          color="neutral"
-                          onClick={() => {
-                            const contentMap = translations ?? {};
-                            const referenceContent =
-                              contentMap[defaultLocale] ??
-                              contentMap[Object.keys(contentMap)[0]!];
+              return (
+                <Fragment key={dictionary.localId || index}>
+                  {nodes.length > 1 && (
+                    <div className="col-span-full">
+                      <DictionaryRowMarker dictionary={dictionary} />
+                    </div>
+                  )}
+                  {selectedLocales.map((locale) => {
+                    const translationContent = translations?.[locale];
 
-                            const newContent = NodeTypes.formatNodeType(
-                              NodeTypes.TRANSLATION,
-                              {
-                                ...contentMap,
-                                [locale]: getEmptyNode(referenceContent),
-                              }
-                            ) as ContentNode;
-
-                            addEditedContent(
-                              dictionary.localId!,
-                              newContent,
-                              keyPath
-                            );
-                          }}
+                    if (typeof translationContent === 'undefined') {
+                      return (
+                        <div
+                          key={locale}
+                          className="my-auto flex w-full justify-center"
                         >
-                          {addTranslation}
-                        </Button>
+                          <Button
+                            label={addTranslation.value}
+                            variant="fade"
+                            Icon={Plus}
+                            color="neutral"
+                            onClick={() => {
+                              const contentMap = translations ?? {};
+                              const referenceContent =
+                                contentMap[defaultLocale] ??
+                                contentMap[Object.keys(contentMap)[0]!];
+
+                              const newContent = NodeTypes.formatNodeType(
+                                NodeTypes.TRANSLATION,
+                                {
+                                  ...contentMap,
+                                  [locale]: getEmptyNode(referenceContent),
+                                }
+                              ) as ContentNode;
+
+                              addEditedContent(
+                                dictionary.localId!,
+                                newContent,
+                                keyPath
+                              );
+                            }}
+                          >
+                            {addTranslation}
+                          </Button>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div handles focus events bubbling up from nested input elements.
+                      <div
+                        key={locale}
+                        className="w-full"
+                        onFocus={() =>
+                          onFocusField(dictionary.key, dictionary.localId, [
+                            ...keyPath,
+                            { type: nodeType, key: locale } as any,
+                          ])
+                        }
+                      >
+                        <TextEditor
+                          section={translationContent}
+                          keyPath={[
+                            ...keyPath,
+                            { type: nodeType, key: locale } as any,
+                          ]}
+                          dictionary={dictionary}
+                        />
                       </div>
                     );
-                  }
-
-                  return (
-                    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div handles focus events bubbling up from nested input elements.
-                    <div
-                      key={dictionary.localId || index}
-                      className="w-full"
-                      onFocus={() =>
-                        onFocusField(dictionary.key, dictionary.localId, [
-                          ...keyPath,
-                          { type: nodeType, key: locale } as any,
-                        ])
-                      }
-                    >
-                      {nodes.length > 1 && dictionary.localId && (
-                        <span className="ms-8 mb-0.5 block text-xs text-neutral/60">
-                          {dictionary.localId}
-                        </span>
-                      )}
-
-                      <TextEditor
-                        section={translationContent}
-                        keyPath={[
-                          ...keyPath,
-                          { type: nodeType, key: locale } as any,
-                        ]}
-                        dictionary={dictionary}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                  })}
+                </Fragment>
+              );
+            })}
           </div>
         </Container>
       </div>
@@ -305,10 +313,10 @@ const TranslateRow: FC<{
                   onFocusField(dictionary.key, dictionary.localId, keyPath)
                 }
               >
-                {nodes.length > 1 && dictionary.localId && (
-                  <span className="ms-8 mb-0.5 block text-xs text-neutral/60">
-                    {dictionary.localId.split('::').slice(-2).join('  :  ')}
-                  </span>
+                {nodes.length > 1 && (
+                  <div className="mb-1">
+                    <DictionaryRowMarker dictionary={dictionary} />
+                  </div>
                 )}
                 <TextEditor
                   section={content}
@@ -500,12 +508,15 @@ const TranslateDashboardList: FC = () => {
     filteredLocaleOnlyDicts
   );
 
-  const handleTranslateCurrentDictionary = async () => {
-    const dictionariesToTranslate = Object.values(allLoadedDictionaries).filter(
-      (dict) => dict.key === currentDictionaryKey && dict.id
-    );
+  /** Dictionaries sharing the key shown in the toolbar (variants, items) */
+  const currentDictionaries = Object.values(allLoadedDictionaries).filter(
+    (dictionary) => dictionary.key === currentDictionaryKey
+  );
 
-    const dictionaryIds = dictionariesToTranslate.map((dict) => dict.id!);
+  const handleTranslateCurrentDictionary = async () => {
+    const dictionaryIds = currentDictionaries.flatMap((dictionary) =>
+      dictionary.id ? [dictionary.id] : []
+    );
 
     if (dictionaryIds.length > 0) {
       openDrawer('translation-status');
@@ -641,7 +652,7 @@ const TranslateDashboardList: FC = () => {
               }}
             />
             <PopoverStatic.Detail identifier="scroll-to-top">
-              <span className="flex gap-4 py-2 ps-4 pe-2 text-nowrap text-neutral">
+              <span className="flex gap-4 py-2 ps-4 pe-2 text-nowrap text-text">
                 {scrollToTop}
                 <KeyboardShortcut
                   shortcut="Alt + ArrowUp"
@@ -656,7 +667,7 @@ const TranslateDashboardList: FC = () => {
             </PopoverStatic.Detail>
           </PopoverStatic>
 
-          <span className="ms-10">{currentDictionaryKey}</span>
+          <span className="ms-10 shrink-0">{currentDictionaryKey}</span>
 
           {currentDictionaryKey && (
             <PopoverStatic identifier="go-to-dictionary">
@@ -673,27 +684,40 @@ const TranslateDashboardList: FC = () => {
                 />
               </Link>
               <PopoverStatic.Detail identifier="go-to-dictionary">
-                <span className="flex gap-4 py-2 ps-4 pe-2 text-nowrap text-neutral">
+                <span className="flex gap-4 py-2 ps-4 pe-2 text-nowrap text-text">
                   {goToDictionary}
                 </span>
               </PopoverStatic.Detail>
             </PopoverStatic>
           )}
 
-          <PopoverStatic identifier="translate-dictionary" className="ms-auto">
+          <div className="ms-auto flex min-w-0 items-center gap-4 overflow-x-auto">
+            {currentDictionaries.map((dictionary) => (
+              <DictionaryIdentity
+                key={dictionary.localId}
+                dictionary={dictionary}
+              />
+            ))}
+          </div>
+
+          <PopoverStatic identifier="translate-dictionary" className="shrink-0">
             <Button
               label={fillAllContent.value}
-              variant="outline"
-              color="neutral"
-              size="sm"
-              roundedSize="md"
+              variant="outline-subtle"
+              size="custom"
+              roundedSize="sm"
+              className="h-9 px-3 text-sm"
               Icon={WandSparkles}
+              iconClassName="me-2 size-4"
               onClick={handleTranslateCurrentDictionary}
             >
               {fillAllContent}
             </Button>
-            <PopoverStatic.Detail identifier="translate-dictionary">
-              <span className="flex gap-4 py-2 ps-4 pe-2 text-nowrap text-neutral">
+            <PopoverStatic.Detail
+              identifier="translate-dictionary"
+              xAlign="end"
+            >
+              <span className="block px-4 py-2 text-nowrap text-text">
                 {translateDictionary}
               </span>
             </PopoverStatic.Detail>

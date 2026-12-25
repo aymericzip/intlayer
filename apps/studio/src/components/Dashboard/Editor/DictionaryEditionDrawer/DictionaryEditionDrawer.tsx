@@ -116,7 +116,7 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
                 onClick={() => setEditionModalOpen(true)}
               />
               <Popover.Detail identifier="open-dictionary-editor">
-                <span className="p-2 text-xs whitespace-nowrap text-neutral">
+                <span className="p-2 text-xs whitespace-nowrap text-text">
                   {openDictionaryInEditor}
                 </span>
               </Popover.Detail>

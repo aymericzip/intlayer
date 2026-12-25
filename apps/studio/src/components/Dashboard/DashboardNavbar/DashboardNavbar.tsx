@@ -2,7 +2,7 @@ import {
   useSession,
   getSessionApplicationURL,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { Button, buttonVariants } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
@@ -21,10 +21,7 @@ import { ChevronRight, ExternalLink, MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AppBrand } from '#components/AppBrand/AppBrand';
-import {
-  GlobalSearch,
-  SEARCH_TRIGGER_CLASS_NAME,
-} from '#components/GlobalSearch';
+import { GlobalSearch } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import {
@@ -205,10 +202,12 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={content.visitWebsite.value}
-                className={cn(
-                  SEARCH_TRIGGER_CLASS_NAME,
-                  'h-9 rtl-mirror-icons gap-2 max-md:w-9 max-md:justify-center md:px-3'
-                )}
+                className={buttonVariants({
+                  variant: 'outline-subtle',
+                  size: 'custom',
+                  roundedSize: 'sm',
+                  className: 'h-9 gap-2 text-sm max-md:w-9 md:px-3',
+                })}
               >
                 <ExternalLink className="size-4 shrink-0" />
                 <span className="hidden text-nowrap md:inline">
@@ -219,7 +218,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                 identifier={VISIT_WEBSITE_POPOVER_ID}
                 xAlign="end"
               >
-                <span className="block px-4 py-2 text-sm text-nowrap text-neutral">
+                <span className="block px-4 py-2 text-sm text-nowrap text-text">
                   {content.visitWebsite}
                 </span>
               </PopoverStatic.Detail>

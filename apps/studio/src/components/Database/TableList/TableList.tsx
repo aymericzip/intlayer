@@ -7,6 +7,7 @@ import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
+import { ViewSwitch } from '@intlayer/design-system/switch-selector';
 import { Tag } from '@intlayer/design-system/tag';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { RowSelectionState } from '@tanstack/react-table';
@@ -29,7 +30,6 @@ import {
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
-import { ViewSwitch } from '#components/ViewMode/ViewSwitch';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';

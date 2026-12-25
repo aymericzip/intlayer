@@ -1,8 +1,8 @@
+import { ViewSwitch } from '@intlayer/design-system/switch-selector';
 import { LayoutGrid, List } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ViewMode } from '#hooks/useViewMode';
-import { ViewSwitch } from './ViewSwitch';
 
 type ViewModeToggleProps = {
   value: ViewMode;
