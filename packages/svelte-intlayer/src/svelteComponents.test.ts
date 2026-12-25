@@ -17,6 +17,8 @@ registerSvelteLoader('server');
 const { renderToHTML } = await import('../test/renderToHTML');
 const { default: ContentSelector } =
   await import('./editor/ContentSelector.svelte');
+const { default: InsertionRenderer } =
+  await import('./InsertionRenderer.svelte');
 const { default: IntlayerNodeWrapper } =
   await import('./IntlayerNodeWrapper.svelte');
 const { default: MarkdownProviderHarness } =
@@ -129,21 +131,14 @@ describe('ContentSelector', () => {
     keyPath: [{ type: 'object', key: 'title' }],
   };
 
-  it('renders its children inside the wrapper', () => {
+  it('renders its children alone on the server, never in the editor', () => {
     const html = renderToHTML(IntlayerNodeWrapper, {
       Renderer: ContentSelector,
       rendererProps: selectorProps,
       value: 'Hello',
     });
 
-    expect(html).toBe(
-      `<intlayer-content-selector-wrapper key-path="${JSON.stringify(
-        selectorProps.keyPath
-      ).replaceAll(
-        '"',
-        '&quot;'
-      )}" dictionary-key="app">Hello</intlayer-content-selector-wrapper>`
-    );
+    expect(html).toBe('Hello');
   });
 
   it('receives the slot content of a legacy-mode parent as children', () => {
@@ -151,7 +146,19 @@ describe('ContentSelector', () => {
       dictionaryKey: 'app',
     });
 
-    expect(html).toContain('dictionary-key="app"><b>legacy child</b></');
+    expect(html).toContain('<b>legacy child</b>');
+  });
+});
+
+describe('InsertionRenderer', () => {
+  it('renders the text and the components, in order', () => {
+    const html = renderToHTML(InsertionRenderer, {
+      dictionaryKey: 'app',
+      keyPath: [{ type: 'insertion' }],
+      parts: ['Running in ', LegacyContentSelectorHarness, '!'],
+    });
+
+    expect(html).toContain('Running in <b>legacy child</b>!');
   });
 });
 

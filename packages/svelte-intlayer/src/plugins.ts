@@ -7,6 +7,7 @@ import {
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   type InsertValues,
   type MergedTextFields,
+  type NodeProps,
   type Plugins,
   splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
@@ -31,6 +32,7 @@ import { default as ContentSelector } from './editor/ContentSelector.svelte';
 import HTMLWithSelector from './html/HTMLWithSelector.svelte';
 import { HTMLRenderer } from './html/index';
 import type { HTMLComponents } from './html/types';
+import InsertionRenderer from './InsertionRenderer.svelte';
 import { compileMarkdown } from './markdown/compiler';
 import MarkdownMetadataRenderer from './markdown/MarkdownMetadataRenderer.svelte';
 import MarkdownMetadataWithSelector from './markdown/MarkdownMetadataWithSelector.svelte';
@@ -170,11 +172,22 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends Record<
 const joinInsertion: InsertValues = (template, values) =>
   splitInsertionTemplate(template, values).parts;
 
+/** Renders the text and components as one component. */
+const renderInsertion = (
+  parts: unknown[],
+  { dictionaryKey, keyPath }: NodeProps
+) =>
+  renderIntlayerNode({
+    value: '[[svelte-component]]',
+    component: InsertionRenderer,
+    props: { parts, dictionaryKey, keyPath },
+  });
+
 /** Insertion plugin for Svelte. Handles component/node insertion. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion, renderInsertion);
 
 /**
  * MARKDOWN PLUGIN
