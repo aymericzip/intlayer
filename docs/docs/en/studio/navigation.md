@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Studio Navigation: Where to Find Every Page and Setting"
 description: "Find the right Intlayer Studio URL for each task: create an access key, add members, manage dictionaries, switch environment, change plan or delete your account."
@@ -23,9 +23,9 @@ author: aymericzip
 
 # Intlayer Studio Navigation
 
-This page lists where to go in [Intlayer Studio](https://studio.intlayer.org) for each task, with the direct URL.
+The direct URL for each task in [Intlayer Studio](https://studio.intlayer.org).
 
-If you self-host Studio, replace `https://studio.intlayer.org` with your own URL. The paths are the same.
+Self-hosted? Replace `https://studio.intlayer.org` with your URL. The paths are the same.
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ Studio has three levels:
 - A **project** holds the content, the access keys and the configuration of one application.
 - An **environment** (`production`, `staging`…) holds its own version of the content of a project.
 
-Studio URLs do not contain the project name. **Each page shows the organization, project and environment selected in the top bar**, so check them first if a link opens the wrong content.
+Studio URLs do not contain the project name. **Each page shows the organization, project and environment selected in the top bar**: if a link opens the wrong content, check them first.
 
 <StudioView page="overview" highlight="projects" />
 
@@ -147,7 +147,7 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 
 ### Show a hidden section
 
-Some pages are not in the sidebar by default:
+Hidden by default:
 
 | Section                                        | How to show it                                                                                                                                                        |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

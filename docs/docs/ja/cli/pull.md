@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull：Studio から辞書を取得"
 description: "Intlayer のビジュアルエディターや Studio で編集された辞書をプロジェクトにダウンロードし、リモートの変更をコードに取り込みます。"
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-[Intlayerエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)がインストールされている場合、エディターからも辞書をプルできます。この方法で、アプリケーションのニーズに合わせて辞書の内容を上書きすることが可能です。
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md) がインストールされていれば、`pull` は辞書の内容をエディターの内容で上書きします。
 
 - [Intlayerエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer pull
 
 - **`--base-dir`**: プロジェクトのベースディレクトリを指定します。intlayerの設定を取得するために、コマンドはベースディレクトリ内の `intlayer.config.{ts,js,json,cjs,mjs}` ファイルを探します。
 
-  > 例: `npx intlayer dictionary push --env-file .env.production.local`
+  > 例: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: キャッシュを無効にします。
 
-  > 例: `npx intlayer build --no-cache`
+  > 例: `npx intlayer pull --no-cache`
 
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
 
@@ -77,11 +77,10 @@ bun x intlayer pull
 
 - **`--env`**: 環境を指定します（例: `development`、`production`）。
 - **`--env-file`**: 変数を読み込むためのカスタム環境ファイルを指定します。
-- **`--base-dir`**: プロジェクトのベースディレクトリを指定します。intlayerの設定を取得するために、コマンドはベースディレクトリ内の `intlayer.config.{ts,js,json,cjs,mjs}` ファイルを探します。
 
-  > 例: `npx intlayer dictionary push --env-file .env.production.local`
+  > 例: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > 例: `npx intlayer dictionary push --env production`
+  > 例: `npx intlayer dictionary pull --env production`
 
 **出力オプション:**
 

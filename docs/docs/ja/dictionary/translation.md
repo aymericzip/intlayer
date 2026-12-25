@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "翻訳コンテンツ：t() 関数"
 description: "Intlayer の t() 関数でロケールごとの翻訳を宣言。型チェックによりビルド時に不足しているロケールを検出します。"
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## 翻訳の定義
 
-`intlayer` の `t` 関数を使うと、複数言語でコンテンツを宣言できます。この関数は型安全性を保証し、翻訳が欠けている場合にエラーを発生させます。これは特に TypeScript 環境で役立ちます。
+`t` は複数言語でコンテンツを宣言します。翻訳が欠けていると TypeScript がエラーを出します。
 
-以下は翻訳付きのコンテンツを宣言する例です。
+例:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default {
 
 ## ロケールの設定
 
-適切な翻訳処理を行うために、`intlayer.config.ts`で受け入れるロケールを設定できます。この設定により、アプリケーションがサポートする言語を定義できます。
+対応する言語を `intlayer.config.ts` で設定します:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -93,7 +93,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-With `react-intlayer`, you can use translations in React components. 以下は使用例です：
+React コンポーネントでは `react-intlayer` を使います:
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -112,12 +112,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-This component fetches the corresponding translation based on the current locale set in your application.
+コンポーネントは現在のロケールの翻訳をレンダリングします。
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-With `next-intlayer`, you can use translations in React Server Components or Client Components. 以下は使用例です：
+`next-intlayer` では、React Server Components と Client Components の両方で使えます。Client Component の例:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -141,7 +141,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-With `vue-intlayer`, you can use translations in Vue components. 以下は使用例です：
+Vue コンポーネントでは `vue-intlayer` を使います:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -160,7 +160,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-With `svelte-intlayer`, you can use translations in Svelte components. The hook returns a Svelte store. 以下は使用例です：
+このフックは Svelte ストアを返します。Svelte コンポーネントでは `svelte-intlayer` を使います:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -177,7 +177,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-With `preact-intlayer`, you can use translations in Preact components. 以下は使用例です：
+Preact コンポーネントでは `preact-intlayer` を使います:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -199,7 +199,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-With `solid-intlayer`, you can use translations in SolidJS components. 以下は使用例です：
+SolidJS コンポーネントでは `solid-intlayer` を使います:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -221,7 +221,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-With `angular-intlayer`, you can use translations in Angular components. 以下は使用例です：
+Angular コンポーネントでは `angular-intlayer` を使います:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -243,7 +243,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-With `vanilla-intlayer`, you can use translations by subscribing to content changes. 以下は使用例です：
+`vanilla-intlayer` では、コンテンツの変更を購読します:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

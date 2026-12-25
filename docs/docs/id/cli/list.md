@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Daftar File Deklarasi Konten
 description: "Tampilkan semua file deklarasi konten di proyek Anda dengan CLI Intlayer untuk melihat di mana kamus dideklarasikan."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Perintah ini menampilkan semua file deklarasi konten dalam proyek Anda, menunjukkan kunci kamus dan jalur file mereka. Ini berguna untuk mendapatkan gambaran semua file konten Anda dan memverifikasi bahwa mereka ditemukan dengan benar oleh Intlayer.
+Menampilkan kunci kamus dan path setiap file deklarasi konten, agar Anda dapat memeriksa bahwa Intlayer menemukannya.
 
 ## Argumen:
 
@@ -136,5 +136,3 @@ Perintah ini akan menampilkan:
 
 - Daftar terformat dari semua file deklarasi konten dengan kunci dan jalur file relatifnya
 - Total jumlah file deklarasi konten yang ditemukan
-
-Output ini membantu Anda memverifikasi bahwa semua file konten Anda dikonfigurasi dengan benar dan dapat ditemukan oleh sistem Intlayer.

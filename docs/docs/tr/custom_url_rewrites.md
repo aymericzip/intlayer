@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Özel URL yeniden yazma: yerelleştirilmiş yollar"
 description: Intlayer'da yerel-dil özgü yollar tanımlamak için özel URL yeniden yazımlarının nasıl yapılandırılacağını ve kullanılacağını öğrenin.
@@ -26,7 +26,7 @@ Intlayer, standart `/locale/path` yapısından farklı olan yerel-dil özgü yol
 
 ## Yapılandırma
 
-Özel yeniden yazımlar, framework'e özgü formatters kullanılarak `intlayer.config.ts` dosyanızın `routing` bölümünde yapılandırılır. Bu formatters, tercih ettiğiniz router için doğru sözdizimini sağlar.
+Özel yeniden yazımlar, framework'e özgü formatters kullanılarak `intlayer.config.ts` dosyanızın `routing` bölümünde yapılandırılır.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Tarayıcı adres çubuğunun her zaman "pretty" (gösterişli) yerelleştirilmi�
 Intlayer'in sunucu tarafı proxy'leri (Vite ve Next.js), SEO tutarlılığını sağlamak için özel yeniden yazmaları otomatik olarak yönetir.
 
 1. **Dahili Yeniden Yazmalar**: Bir kullanıcı `/fr/a-propos` adresini ziyaret ettiğinde, proxy bunu dahili olarak `/fr/about` adresine eşler, böylece framework doğru rotayla eşleşir.
-2. **Yetkili Yönlendirmeler**: Bir kullanıcı elle `/fr/about` yazarsa, proxy `/fr/a-propos`'a 301/302 yönlendirmesi yapar; böylece arama motorları sayfanın yalnızca tek bir sürümünü dizine ekler.
+2. **Yetkili Yönlendirmeler**: Bir kullanıcı elle `/fr/about` yazarsa, proxy `/fr/a-propos`'a 307/302 yönlendirmesi yapar; böylece arama motorları sayfanın yalnızca tek bir sürümünü dizine ekler.
 
 ### Next.js Entegrasyonu
 
 Next.js entegrasyonu `intlayerProxy` middleware'i aracılığıyla tamamen yönetilir.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 SolidJS, Vue ve Svelte için `intlayerProxy` Vite eklentisi geliştirme sırasında yeniden yazmaları (rewrites) yönetir.
 
-> Intlayer v9'dan itibaren, `intlayerProxy()` doğrudan `intlayer()` eklentisinin içinde paketlenmiş ve `routing.enableProxy` seçeneği (`varsayılan olarak true`) aracılığıyla varsayılan olarak etkinleştirilmiştir. Aşağıda gösterildiği gibi ayrı olarak kaydetmek artık isteğe bağlıdır, geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için tutulmuştur. Çıkmak için `routing.enableProxy: false` ayarlayın. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
+> Intlayer v9'dan itibaren, `intlayerProxy()` doğrudan `intlayer()` eklentisinin içinde paketlenmiş ve `routing.enableProxy` seçeneği (`varsayılan olarak true`) aracılığıyla varsayılan olarak etkinleştirilmiştir. Aşağıda gösterildiği gibi ayrı olarak kaydetmek artık isteğe bağlıdır, geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için tutulmuştur. Çıkmak için `routing.enableProxy: false` ayarlayın.
 
 - [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "函数获取：从函数加载内容"
 description: "从同步或异步函数声明 Intlayer 内容，例如在构建时从 API 获取翻译。"
@@ -26,13 +26,13 @@ author: aymericzip
 
 # 函数获取
 
-Intlayer 允许您在内容模块中声明内容函数，这些函数可以是同步的也可以是异步的。当应用程序构建时，Intlayer 会执行这些函数以获取函数的结果。返回值必须是一个 JSON 对象或简单值，如字符串或数字。
+内容字段可以是同步或异步函数。Intlayer 在构建时执行它并保存结果，结果必须是 JSON 对象或字符串、数字等简单值。
 
 > 警告：函数获取当前不支持 JSON 内容声明和远程内容声明文件。
 
 ## 函数声明
 
-以下是一个简单的同步函数获取内容的示例：
+同步函数：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-在此示例中，`text` 键包含一个返回字符串的函数。您可以使用 Intlayer 的解释器包（如 `react-intlayer`）在您的 React 组件中渲染此内容。
+`text` 函数返回一个字符串。在 React 中可用 `react-intlayer` 等解释器包渲染。
 
 ## 异步函数获取
 
-除了同步函数外，Intlayer 还支持异步函数，允许您从外部来源获取数据或使用模拟数据来模拟数据检索。
+异步函数可以从外部来源获取数据，或返回模拟数据。
 
-下面是一个模拟服务器获取的异步函数示例：
+下例模拟一次服务器请求：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -86,11 +86,11 @@ export default asyncFunctionContent;
 无法从JSON文件获取内容，请改用.ts或.js文件
 ```
 
-在这种情况下，`fakeFetch` 函数模拟了一个延迟以模拟服务器响应时间。Intlayer 会执行异步函数，并将结果用作 `text` 键的内容。
+`fakeFetch` 通过等待来模拟服务器响应时间。Intlayer 执行它，并将结果用作 `text` 的内容。
 
 ## 获取远程内容
 
-你也可以直接将一个 Promise 赋值给内容字段。Intlayer 会在构建字典时等待它，并将解析后的值内联进字典：
+你也可以将 Promise 赋给内容字段。Intlayer 在构建字典时等待它，并内联解析后的值：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ export default remoteContent;
 
 ## 在 React 组件中使用基于函数的内容
 
-要在 React 组件中使用基于函数的内容，您需要从 `react-intlayer` 导入 `useIntlayer` 并使用内容 ID 调用它以获取内容。示例如下：
+在 React 组件中，用内容 ID 调用 `react-intlayer` 的 `useIntlayer`：
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

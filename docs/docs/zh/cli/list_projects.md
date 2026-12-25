@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list：查找 Intlayer 项目"
 description: 了解如何在目录或 git 仓库中列出所有 Intlayer 项目。
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-此命令通过查找包含 Intlayer 配置文件的目录来搜索并列出所有 Intlayer 项目。对于在 monorepo、workspace 或 git 仓库中发现所有 Intlayer 项目非常有用。
+列出 monorepo、工作区或 git 仓库中所有包含 Intlayer 配置文件的目录。
 
 ## 别名：
 
@@ -61,9 +61,9 @@ bun x intlayer projects list
 
   > 示例：`npx intlayer projects list --json`
 
-- **`--absolute`**：以绝对路径输出结果，而不是相对路径。
+- **`--absolute`**：与 `--json` 一起使用时，输出绝对路径而非相对路径。仅 `projects-list` / `pl` 支持。
 
-  > 示例：`npx intlayer projects list --absolute`
+  > 示例：`npx intlayer projects-list --json --absolute`
 
 ## 工作原理：
 
@@ -72,6 +72,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## 使用场景：
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**：在自动化工作流中验证 Intlayer 项目
 - **文档**：生成列出所有使用 Intlayer 的项目的文档
 
-输出提供每个项目目录的绝对路径，便于导航或对多个 Intlayer 项目进行脚本化操作。
+文本输出显示绝对路径。`--json` 返回相对于搜索目录的路径，除非指定了 `--absolute`。

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "HTML-Inhalte mit eigenen Komponenten"
 description: "Deklarieren Sie HTML-Inhalte in Intlayer und ersetzen Sie Tags beim Rendern durch eigene Komponenten, für übersetzten Rich Text ohne dangerouslySetInnerHTML."
@@ -36,7 +36,7 @@ author: aymericzip
 
 # HTML-Inhalte / HTML in Intlayer
 
-Intlayer unterstützt HTML-Inhalte, sodass Sie reichhaltige, strukturierte Inhalte in Ihre Dictionaries einbetten können. Diese Inhalte können mit Standard-HTML-Tags gerendert oder zur Laufzeit durch benutzerdefinierte Komponenten ersetzt werden.
+Deklarieren Sie HTML in Ihren Wörterbüchern und rendern Sie es mit Standard-Tags oder eigenen Komponenten.
 
 ## HTML-Inhalte deklarieren
 
@@ -97,7 +97,7 @@ Sie können HTML-Inhalte mit der `html`-Funktion oder einfach als String deklari
 
 ### Der `html()`-Knoten
 
-Die `html()`-Funktion ist ein neues Feature in Intlayer v8, mit dem Sie HTML-Inhalte in Ihren Wörterbüchern explizit definieren können. Während Intlayer HTML-Inhalte oft automatisch erkennt, bietet die Verwendung der `html()`-Funktion mehrere Vorteile:
+`html()`, neu in Intlayer v8, deklariert HTML explizit, statt sich auf die automatische Erkennung zu verlassen:
 
 - **Typsicherheit**: Mit der `html()`-Funktion können Sie die erwarteten Props für benutzerdefinierte Komponenten definieren, was eine bessere Autovervollständigung und Typprüfung in Ihrem Editor ermöglicht.
 - **Explizite Deklaration**: Sie stellt sicher, dass eine Zeichenfolge immer als HTML behandelt wird, auch wenn sie keine Standard-HTML-Tags enthält, die die automatische Erkennung auslösen würden.
@@ -121,7 +121,7 @@ Wenn Sie die Methode `.use()` auf einem HTML-Knoten verwenden, werden die von Ih
 
 ## HTML rendern
 
-Das Rendern kann automatisch durch das Inhaltssystem von Intlayer oder manuell mit spezialisierten Tools erfolgen.
+`useIntlayer` bereitet HTML-Knoten für Sie auf; die Werkzeuge weiter unten rendern sie manuell.
 
 ### Automatisches Rendern (mit `useIntlayer`)
 
@@ -318,7 +318,7 @@ Wenn Sie auf Inhalte über `useIntlayer` zugreifen, sind HTML-Knoten bereits fü
 
 ## Globale Konfiguration mit `HTMLProvider`
 
-Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren. Dies ist ideal, um benutzerdefinierte Komponenten zu definieren, die in allen HTML-Inhalten verfügbar sein sollen.
+Definieren Sie eigene Komponenten einmal für alle HTML-Inhalte.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -355,7 +355,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
     );
     ```
 
-    > Das dynamische Importieren Ihres HTML-Renderers ist eine gute Möglichkeit, die Bundle-Größe Ihrer Anwendung zu reduzieren.
+    > Importieren Sie Ihren HTML-Renderer dynamisch, um die Bundle-Größe zu verringern.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -400,7 +400,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
     app.mount("#app");
     ```
 
-    > Das dynamische Importieren Ihres HTML-Renderers ist eine gute Möglichkeit, die Bundle-Größe Ihrer Anwendung zu reduzieren.
+    > Importieren Sie Ihren HTML-Renderer dynamisch, um die Bundle-Größe zu verringern.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -437,7 +437,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
     </HTMLProvider>
     ```
 
-    > Das dynamische Importieren Ihres HTML-Renderers ist eine gute Möglichkeit, die Bundle-Größe Ihrer Anwendung zu reduzieren.
+    > Importieren Sie Ihren HTML-Renderer dynamisch, um die Bundle-Größe zu verringern.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -473,7 +473,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
     );
     ```
 
-    > Das dynamische Importieren Ihres HTML-Renderers ist eine gute Möglichkeit, die Bundle-Größe Ihrer Anwendung zu reduzieren.
+    > Importieren Sie Ihren HTML-Renderer dynamisch, um die Bundle-Größe zu verringern.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -509,7 +509,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
     );
     ```
 
-    > Das dynamische Importieren Ihres HTML-Renderers ist eine gute Möglichkeit, die Bundle-Größe Ihrer Anwendung zu reduzieren.
+    > Importieren Sie Ihren HTML-Renderer dynamisch, um die Bundle-Größe zu verringern.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -546,7 +546,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
     };
     ```
 
-    > Das dynamische Importieren Ihres HTML-Renderers ist eine gute Möglichkeit, die Bundle-Größe Ihrer Anwendung zu reduzieren.
+    > Importieren Sie Ihren HTML-Renderer dynamisch, um die Bundle-Größe zu verringern.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -588,7 +588,7 @@ Sie können das HTML-Rendering global für Ihre gesamte Anwendung konfigurieren.
 
 ### Manuelles Rendering & Erweiterte Tools
 
-Wenn Sie rohe HTML-Strings rendern müssen oder mehr Kontrolle über die Komponentenzuordnung benötigen, verwenden Sie die folgenden Tools.
+Um rohe HTML-Strings zu rendern oder die Komponentenzuordnung zu steuern:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

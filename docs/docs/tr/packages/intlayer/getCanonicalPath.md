@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getCanonicalPath Fonksiyon Dokümantasyonu | intlayer
 description: "getCanonicalPath ile /a-propos gibi yerelleştirilmiş bir yolu yönlendirme için /about gibi dahili rotasına geri çevirin."
@@ -43,7 +43,7 @@ author: aymericzip
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Gerekli
-  locale: Locales,               // Gerekli
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Opsiyonel
 ): string
 ```

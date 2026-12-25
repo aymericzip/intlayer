@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: değişiklikte sözlükleri yeniden derleyin"
 description: İçerik bildirim dosyalarınızdaki değişiklikleri nasıl izleyeceğinizi ve sözlükleri otomatik olarak nasıl oluşturacağınızı öğrenin.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-Bu komut, içerik bildirim dosyalarınızdaki değişiklikleri izleyecek ve `.intlayer` dizininde sözlükleri oluşturacaktır.
-Bu komut, `npx intlayer build --watch --skip-prepare` komutunun eşdeğeridir.
+Bir içerik bildirim dosyası değiştiğinde `.intlayer` içindeki sözlükleri yeniden derler. `npx intlayer build --watch --skip-prepare` ile eşdeğerdir.
 
 ## Kısaltmalar:
 

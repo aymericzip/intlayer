@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Gunakan useLocale di Next.js untuk membaca locale saat ini dan mengganti bahasa, dengan rute terlokalisasi diperbarui otomatis."
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Hook useLocale | next-intlayer
 history:
@@ -78,7 +78,7 @@ const LocaleSwitcher: FC = () => {
 
 Hook `useLocale` menerima parameter berikut:
 
-- **`onLocaleChange`**: Sebuah string yang menentukan bagaimana URL harus diperbarui saat locale berubah. Nilainya bisa `"replace"`, `"push"`, atau `"none"`.
+- **`onChange`**: Sebuah string yang menentukan bagaimana URL harus diperbarui saat locale berubah. Nilainya bisa `"replace"`, `"push"`, atau `"none"`.
 
   > Mari kita ambil contoh:
   >
@@ -87,7 +87,7 @@ Hook `useLocale` menerima parameter berikut:
   > 3. Anda beralih ke `/es/about`
   > 4. Anda mengklik tombol "kembali" pada browser
   >
-  > Perilaku akan berbeda berdasarkan nilai `onLocaleChange`:
+  > Perilaku akan berbeda berdasarkan nilai `onChange`:
   >
   > - `"replace"` (default): Mengganti URL saat ini dengan URL lokal baru, dan mengatur cookie.
   >   -> Tombol "kembali" akan menuju ke `/es/home`
@@ -95,7 +95,7 @@ Hook `useLocale` menerima parameter berikut:
   >   -> Tombol "kembali" akan menuju ke `/fr/about`
   > - `"none"`: Hanya memperbarui locale dalam konteks klien, dan mengatur cookie, tanpa mengubah URL.
   >   -> Tombol "kembali" akan menuju ke `/fr/home`
-  > - `(locale) => void`: Mengatur cookie dan memicu fungsi kustom yang akan dipanggil saat locale berubah.
+  > - `({ locale, path }) => void`: Mengatur cookie dan memicu fungsi kustom yang akan dipanggil saat locale berubah.
   >
   >   Opsi `undefined` adalah perilaku default karena kami merekomendasikan menggunakan komponen `Link` untuk menavigasi ke locale baru.
   >   Contoh:

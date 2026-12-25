@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Varyantlar: A/B testleri ve alternatif içerik"
 description: "Intlayer varyantlarıyla adlandırılmış içerik alternatifleri tanımlayın; A/B testleri, sezonluk banner'lar, feature flag'ler veya kullanıcıya özel metinler için."
@@ -390,7 +390,7 @@ Lit fonksiyonu host'un her güncellemesinden önce, vanilla JS ise her okumada �
 
 ## Nesne (yapılandırılmış) varyantlar
 
-Bir nesne varyantı, `variant` alanında bildirilen rastgele bir anahtar-değer çiftleri kümesiyle içeriği adresler, bu da CMS kayıtlarını, kullanıcıya özel metni veya anahtarı opak bir kimlik olan herhangi bir içeriği modellemeyi mümkün kılar. Kimlik **nesnenin tamamıdır**: girdinin çözümlenmesi için seçici eşit bir nesne sağlamalıdır.
+Nesne varyantı, `variant` alanındaki anahtar-değer çiftleridir; Studio kayıtları, kullanıcıya özel metinler veya opak ID'li içerikler için kullanılır. Kimlik **nesnenin tamamıdır**.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Ortam varyantı
 
-Bazı varyant boyutları tüm oturum boyunca sabittir, kiracı, okul türü, plan seviyesi. Bir kez çözümlenirler ve hiçbir bileşenin bunları elle geçirmesi gerekmemelidir.
+Kiracı, okul türü veya plan seviyesi gibi bazı varyant boyutları oturum boyunca sabittir. Her bileşende değil, bir kez ayarlayın.
 
 > Bunları enjekte etmek için `useIntlayer`'ı kendi hook'unuza sarmayın. Derleme zamanı optimizasyonu yalnızca framework paketinden içe aktarılan düz bir `useIntlayer("key")` çağrısını yeniden yazar; bir sarmalayıcının arkasındaki hiçbir şey paketlenmez.
 

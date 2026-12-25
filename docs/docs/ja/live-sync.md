@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | 再ビルドなしで本番アプリのコンテンツを更新
 description: 実行中のアプリケーションのコンテンツを、本番環境でも、Intlayer Studio やビジュアルエディターから再ビルドや再デプロイなしで更新します。
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "`liveSync` 設定を `liveContent` に名前変更。プロキシモード（`intlayer live 3000:4143`）、`/_intlayer`以下のliveルート、任意になった`liveSyncURL`（originのみ）、すべてのimportモードでリロードなしにページが更新、`.intlayer`には何も書き込まない"
+    date: 2026-12-22
+    changes: "TanStack Start、React Router、Nuxt、SvelteKit、SolidStartは新しいコンテンツをサーバーでレンダリングします。`/_intlayer/health`ルートと`--snapshot`オプションを追加し、`intlayer live`はアプリと一緒に停止します。`liveSync`設定を`liveContent`に改名。プロキシモード（`intlayer live 3000:4143`）、`/_intlayer`配下のliveルート、`liveSyncURL`は任意（originのみ）、すべてのimportモードでリロードなしにページを更新、`.intlayer`への書き込みなし"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Intlayer CMS ドキュメントから独立したページに移動"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## intlayer liveの2つの実行方法
+
+|                               | `intlayer live`の背後（プロキシ）             | 専用ポート                                                                    |
+| ----------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| コマンド                      | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                           |
+| `liveContent.url`             | 設定しない                                    | `intlayer live`の公開origin                                                   |
+| 公開ポート                    | 1つ                                           | 2つ：アプリと`intlayer live`                                                  |
+| CSPの`connect-src`            | 変更不要                                      | `liveContent.url`の許可が必要                                                 |
+| `intlayer live`が停止した場合 | サイトも停止                                  | サイトは最後に受け取ったコンテンツを保持                                      |
+| 選ぶ場面                      | アプリのサーバーを自分で起動する              | アプリがCDN上の静的サイト、デバイス上、またはすでに自前のプロキシの背後にある |
+
+### intlayer liveの背後
+
+![プロキシモード：ブラウザはintlayer liveとだけ通信し、intlayer liveはリクエストをWebサーバーに転送してStudioから変更を受け取ります](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live`はアクセスキーでStudioに接続し、各変更を受け取ります。
+2. `/_intlayer`配下を除くすべてのリクエストをWebサーバーに転送します。
+3. ブラウザはページと変更を同じoriginから受け取ります。
+
+### 専用ポート
+
+![専用ポート：ブラウザはWebサーバーからページを、別のポートで待ち受けるintlayer liveから変更を受け取ります](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live`はアクセスキーでStudioに接続し、各変更を受け取ります。
+2. Webサーバーはページをレンダリングするために、変更されたコンテンツを`intlayer live`から読み取ります。
+3. ブラウザはページをサイトから、変更を`liveContent.url`から受け取ります。
+
 ## コンテンツが更新される仕組み
 
 ```
@@ -176,18 +203,31 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **ブラウザー**は、コンポーネントがコンテンツを表示している間、イベントストリームを1つ開いたままにします。表示中の辞書が変更されると、表示中のロケールの分だけその辞書を読み込み、それを読み取るコンポーネントを再レンダリングします。
-- **サーバー**は、レンダリング中に状態を最大で1秒に1回確認し、その間は以前のコンテンツを提供します。`intlayer live`で起動した場合は、変更をリアルタイムで受け取ります。
+- **サーバー**は変更された辞書をメモリに保持します。ページのレンダリングでリクエストが送られることはありません。`intlayer live`（`--with`）で起動した場合は現在のコンテンツで起動し、変更をリアルタイムで受け取ります。単独で起動した場合は、レンダリング中に状態を最大で1秒に1回確認し、その間は以前のコンテンツを提供します。
 - **React Native**は、アプリがフォアグラウンドにある間、10秒ごとに状態を確認します。
 
 各フレームワークは、変更を次のようにレンダリングします。
 
-| フレームワーク                                            | サーバーレンダリング                                                                                        | ブラウザー                                                             |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Next.js                                                   | 新しいコンテンツをレンダリングし、HTMLと一緒に送信します。開いているページはServer Componentsを更新します。 | サーバーが送ったコンテンツでhydrateし、その後は変更に追従します。      |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | コンポーネントはbuild時のコンテンツをレンダリングします。                                                   | build時のコンテンツでhydrateし、その後に新しいコンテンツを表示します。 |
-| Viteのシングルページアプリ                                | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
-| Astroのページ、loader、APIルート（`getIntlayer`）         | 新しいコンテンツを読み取ります。                                                                            | islandは上記の各フレームワークに従います。                             |
-| React Native                                              | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
+| フレームワーク                                             | サーバーレンダリング                                                                                        | ブラウザー                                                             |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Next.js                                                    | 新しいコンテンツをレンダリングし、HTMLと一緒に送信します。開いているページはServer Componentsを更新します。 | サーバーが送ったコンテンツでhydrateし、その後は変更に追従します。      |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart  | 新しいコンテンツをレンダリングし、HTMLと一緒に送信します。                                                  | サーバーが送ったコンテンツでhydrateし、その後は変更に追従します。      |
+| その他のサーバー（Angular、Preact、Lit、Solid 2、Vue SSR） | コンポーネントはbuild時のコンテンツをレンダリングします。                                                   | build時のコンテンツでhydrateし、その後に新しいコンテンツを表示します。 |
+| Viteのシングルページアプリ                                 | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
+| Astroのページ、loader、APIルート（`getIntlayer`）          | 新しいコンテンツを読み取ります。                                                                            | islandは上記の各フレームワークに従います。                             |
+| React Native                                               | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
+
+SvelteKitがHTMLと一緒にコンテンツを送るにはhookが必要です。hookがない場合、コンポーネントはサーバーでビルド時のコンテンツをレンダリングします：
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale`は既存のhookです（ある場合）
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+変更後、開いているNext.jsのページは3秒以内のランダムなタイミングでServer Componentsを更新するため、サーバーへのアクセスが一斉に集中しません。
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。 Live Contentを使わない場合でも、アクセスキーが設定されていれば`intlayer build`がStudioのflagの値と実験を取り込みます。
 
@@ -209,11 +249,71 @@ Intlayer Studio ──▶ intlayer live (in memory)
 `intlayer live`は、Studioの変更を受け取るために`studio.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
 
 </Step>
+<Step number={4} title="Studioなしで再起動する" isOptional={true}>
+
+起動時に`intlayer live`は、ビルド以降にStudioで行われた変更を読み込んでからアプリを起動します。待つのは最大3秒です。Studioが時間内に応答しない場合、アプリはビルド時のコンテンツで起動し、Studioが応答した時点で更新されます。
+
+最後に受け取ったコンテンツで起動するには、再起動後も残るボリューム上のファイルを指定します：
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+ビルドより古いファイルは無視されます。
+
+</Step>
 </Steps>
+
+## 動作を確認する
+
+### ブラウザ拡張機能を使う
+
+[Intlayer拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/chrome_extension.md)は、デプロイ済みサイトで上の図の各経路をテストします。まず`npx intlayer config push`で設定を送信し、プロジェクトがLive Contentを使うことをStudioに知らせます。
+
+1. サイトを開き、拡張機能を開いて**ライブサーバーのテスト**をクリックします。
+2. Studioにサインインし、**Live content**の行で**ライブサーバーをテスト**をクリックします。
+
+Studioが`intlayer live`にテストを送り、拡張機能がページから読み取れるか確認します：
+
+| 経路                         | 失敗した場合                                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Studioから`intlayer live`    | `intlayer live`が起動しているか、アクセスキーがこのプロジェクトと環境のものか、`studio.backendURL`に到達できるか確認します。              |
+| `intlayer live`とWebサーバー | プロキシ：アプリは2つ目のポートで待ち受ける必要があります。専用ポート：静的サイトには変更を読むサーバーがないため、警告のみです。         |
+| `intlayer live`からブラウザ  | `liveContent.url`、CSPの`connect-src`、`auth.applicationURL`、リバースプロキシが`/_intlayer/events`をバッファしていないことを確認します。 |
+
+### リクエストで確認する
+
+`/_intlayer/health`は`intlayer live`の状態を返します。プロキシモードではサイト上で、専用ポートでは`liveContent.url`で呼び出します：
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`：`proxy`、専用ポートでは`standalone`。
+- `isStudioConnected`：Studioへの接続が開いているか。
+- `lastCheckId`：Studioが最後に送ったテスト。
+- `isApplicationReachable`：アプリがそのポートで応答するか。専用ポートでは`null`。
+- `isReadByServer`：`intlayer live`の起動以降、サーバーがliveルートを読み取ったか。
 
 ## 注意事項と制約
 
-- build時にレンダリングされる（静的な）Next.jsのページは、Server Componentsでbuild時のコンテンツを保持します。変更を表示するには動的にしてください。クライアントコンポーネントはすべてのページで更新されます。
+- ビルド時にレンダリングされた（静的な）ページは、ビルド時のコンテンツで配信されます。コンポーネントはブラウザで変更を表示しますが、Next.jsのServer Componentsは例外です。更新するにはページを動的にします。
+- `intlayer live`は、`--with`で起動したアプリが停止すると同じ終了コードで停止します。コンテナやプロセスマネージャーが両方を再起動します。
 - `liveContent.url` がサイトと別のオリジンにある場合、live ルートを読み取れるのは `auth.applicationURL` のドメインのページとローカルのページだけです。その他のオリジンには `403` が返ります。
 - サイトとは別のoriginにある`liveContent.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
 - `intlayer live`に接続できない場合、開いているページは最後に受け取ったコンテンツを保持し、自動で再接続します。
@@ -244,6 +344,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 
 ## 役立つリンク
 
+- [ブラウザ拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [Intlayer ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)

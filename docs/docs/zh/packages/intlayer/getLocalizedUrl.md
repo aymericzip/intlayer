@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedUrl 函数文档 | intlayer
 description: "使用 getLocalizedUrl 为相对或绝对 URL 添加语言前缀，遵循你的路由模式和默认语言设置。"
@@ -45,7 +45,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // 必需
-  currentLocale: Locales,        // 必需
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // 可选
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -226,7 +226,7 @@ getLocalizedUrl(
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // 支持的语言和默认语言配置
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

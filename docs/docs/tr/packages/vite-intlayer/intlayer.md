@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Vite Eklenti Dokümantasyonu | vite-intlayer
 description: vite-intlayer paketi için intlayer eklentisinin nasıl kullanılacağını inceleyin
@@ -111,10 +111,10 @@ Geliştirme modunda bir `chokidar` watcher başlatılır. Bir `.content.ts` dosy
 Intlayer v9'dan beri `intlayerProxy` middleware'i `intlayer()` içinde otomatik olarak kaydedilir. Şunları işler:
 
 - URL ön eki, çerezler ve `Accept-Language` başlığından yerel ayar algılaması.
-- Algılanan yerel ayar geçerli URL ile eşleşmediğinde 301 yönlendirmeleri.
+- Algılanan yerel ayar geçerli URL ile eşleşmediğinde 302 yönlendirmeleri.
 - Framework'ün doğru `[locale]` rota parametresini görmesi için iç URL yeniden yazmaları.
 
-Proxy, Intlayer yapılandırmanızda `routing.enableProxy` (varsayılan `true`) tarafından kontrol edilir. Tamamen devre dışı bırakmak için:
+Proxy, Intlayer yapılandırmanızda `routing.enableProxy` (varsayılan olarak tanımsızdır, bu da auto modu seçer) tarafından kontrol edilir. Tamamen devre dışı bırakmak için:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

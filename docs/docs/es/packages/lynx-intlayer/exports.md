@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación del paquete lynx-intlayer
 description: "El paquete lynx-intlayer integra Intlayer en apps Lynx, con los polyfills y helpers necesarios para gestionar las locales en móvil."
@@ -52,7 +52,7 @@ El paquete `lynx-intlayer` proporciona un plugin de Rsbuild para integrar Intlay
 Importación:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | Función              | Descripción                                                 |

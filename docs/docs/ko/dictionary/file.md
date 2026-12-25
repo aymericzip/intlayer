@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "파일 콘텐츠: 외부 파일 포함하기"
 description: "file() 함수로 마크다운이나 텍스트 같은 외부 파일을 Intlayer 사전에 포함하고 원본 파일과 동기화합니다."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # Intlayer의 파일 콘텐츠 / 파일 임베딩
 
-Intlayer에서 `file` 함수는 외부 파일 콘텐츠를 딕셔너리에 임베드할 수 있게 합니다. 이 방식은 Intlayer이 소스 파일을 인식하도록 하여 Intlayer Visual Editor 및 Studio와의 seamless 통합을 가능하게 합니다.
+`file()` 함수는 외부 파일을 사전에 삽입합니다. Intlayer가 원본 파일을 알고 있으므로 Intlayer Visual Editor 및 Studio와 함께 작동합니다.
 
-## 파일 임베딩 작동 방식
+## `import`, `require`, `fs` 대신 `file`을 사용하는 이유
 
-Intlayer에서 `file` 함수는 외부 파일 콘텐츠를 사전에 임베드할 수 있도록 합니다. 이 방법은 Intlayer가 소스 파일을 인식하게 하여 Intlayer 비주얼 에디터와 Studio와의 원활한 통합을 가능하게 합니다. 직접적인 `import`, `require` 또는 `fs` 파일 읽기 방식과 달리, `file`을 사용하면 파일이 사전에 연결되어 파일이 수정될 때 Intlayer가 콘텐츠를 동적으로 추적하고 업데이트할 수 있습니다.
+`import`, `require`, `fs`와 달리 `file`은 파일을 사전에 연결합니다. Intlayer가 파일을 추적하고 파일을 수정하면 콘텐츠를 업데이트하므로 Visual Editor 및 Studio와 더 잘 통합됩니다.
 
 ## 파일 콘텐츠 설정하기
 
-Intlayer 프로젝트에 파일 콘텐츠를 임베드하려면 콘텐츠 모듈에서 `file` 함수를 사용하세요. 아래는 다양한 구현 예시입니다.
+콘텐츠 파일에서 `file()`을 호출합니다:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use embedded file content in a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This retrieves the content from the specified key and allows it to be displayed dynamically.
+`react-intlayer`의 `useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use embedded file content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Client Component에서는 `useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use embedded file content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use embedded file content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+`useIntlayer`로 읽고 `$`로 스토어에 접근합니다:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use embedded file content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use embedded file content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use embedded file content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use embedded file content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+`vanilla-intlayer`에서는 `useIntlayer`로 읽습니다:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## 다국어 마크다운 예제
 
-다국어 편집 가능한 마크다운 파일을 지원하기 위해, `file`을 `t()` 및 `md()`와 결합하여 마크다운 콘텐츠 파일의 다양한 언어 버전을 정의할 수 있습니다.
+`file`을 `t()`, `md()`와 결합하여 언어마다 편집 가능한 Markdown 파일을 선언합니다:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -260,11 +260,19 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-이 설정은 사용자의 언어 선호도에 따라 콘텐츠를 동적으로 가져올 수 있도록 합니다. Intlayer 비주얼 에디터나 Studio에서 사용될 때, 시스템은 콘텐츠가 지정된 마크다운 파일에서 온 것임을 인식하고 해당 콘텐츠가 편집 가능하도록 보장합니다.
+콘텐츠는 사용자의 언어를 따릅니다. Visual Editor와 Studio는 콘텐츠가 이 Markdown 파일에서 온 것을 인식하고 편집 가능하게 유지합니다.
+
+## 경로 유형
+
+`file`은 세 가지 경로를 허용합니다:
+
+- `file("./path/to/file.txt")` - 현재 파일 기준 상대 경로
+- `file("path/to/file.txt")` - 프로젝트 루트 디렉터리 기준 상대 경로
+- `file("/users/username/path/to/file.txt")` - 절대 경로
 
 ## Intlayer가 파일 콘텐츠를 처리하는 방법
 
-`file` 함수는 Node.js의 `fs` 모듈을 기반으로 지정된 파일의 내용을 읽어 사전에 삽입합니다. Intlayer 비주얼 에디터나 Studio와 함께 사용될 때, Intlayer는 사전과 파일 간의 관계를 추적할 수 있습니다. 이를 통해 Intlayer는 다음을 수행할 수 있습니다:
+`file`은 Node.js `fs` 모듈로 파일을 읽어 사전에 삽입합니다. Visual Editor나 Studio에서는 Intlayer가 둘의 연결을 추적하므로 다음이 가능합니다:
 
 - 콘텐츠가 특정 파일에서 비롯되었음을 인식합니다.
 - 연결된 파일이 편집될 때 사전 콘텐츠를 자동으로 업데이트합니다.
@@ -272,22 +280,8 @@ export default myMultilingualContent;
 
 ## 추가 자료
 
-Intlayer에서 파일 임베딩을 구성하고 사용하는 방법에 대한 자세한 내용은 다음 자료를 참조하세요:
-
 - [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 - [React Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_create_react_app.md)
 - [Next Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_15.md)
 - [Markdown 콘텐츠 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)
-- 파일과 사전 간의 동기화를 보장하여 콘텐츠의 무결성을 유지합니다.
-
-## 추가 자료
-
-Intlayer에서 파일 임베딩을 구성하고 사용하는 방법에 대한 자세한 내용은 다음 자료를 참조하세요:
-
-- [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
-- [React Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_create_react_app.md)
-- [Next Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_15.md)
-- [마크다운 콘텐츠 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)
 - [번역 콘텐츠 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md)
-
-이 자료들은 파일 임베딩, 콘텐츠 관리 및 Intlayer가 다양한 프레임워크와 통합되는 방법에 대한 추가적인 통찰을 제공합니다.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: Studio'e giriş yapın"
 description: Intlayer CLI'nin login komutunu kullanarak Intlayer Studio ile nasıl kimlik doğrulaması yapacağınızı ve erişim kimlik bilgileri elde edeceğinizi öğrenin.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Açıklama
 
-Intlayer CLI'nin `login` komutu, Intlayer Studio ile kimlik doğrulaması yapmanıza olanak tanır. Bu komut, kimlik doğrulama işlemini tamamlamak ve Intlayer hizmetlerini kullanmak için gerekli kimlik bilgilerini (Client ID ve Client Secret) almak üzere varsayılan tarayıcınızı otomatik olarak açar.
+`login` komutu CLI'yi Intlayer Studio ile kimlik doğrulamasından geçirir. Varsayılan tarayıcınızı açar; burada 2 saatlik bir oturum anahtarı oluşturur veya bir erişim anahtarı (Client ID ve Client Secret) seçersiniz.
 
 ## Kullanım
 
@@ -89,13 +89,13 @@ Ayrıca ortak yapılandırma seçeneklerini de kullanabilirsiniz:
 
 1. **Yerel Sunucu Başlatma**: Komut, Studio'den kimlik bilgilerini almak için rastgele bir portta yerel bir HTTP sunucusu başlatır
 2. **Tarayıcı Açma**: Komut varsayılan tarayıcınızı Studio giriş URL'siyle otomatik olarak açar
-3. **Kimlik Doğrulama**: Tarayıcıda Intlayer hesabınızı kullanarak kimlik doğrulamayı tamamlayın
-4. **Kimlik Bilgilerinin Alınması**: Yerel sunucu, Studio'den Client ID ve Client Secret'i alır
-5. **Talimatlar**: Komut, projenizde kimlik bilgilerini yapılandırmak için talimatlar gösterir
+3. **Kimlik Doğrulama**: Intlayer hesabınızla oturum açın, kuruluşunuzu ve projenizi seçin, ardından 2 saatlik oturum anahtarı veya erişim anahtarı seçin
+4. **Kimlik Bilgilerinin Alınması**: Yerel sunucu seçiminizi Studio'dan alır. Oturum anahtarı süresi dolana kadar `.intlayer/tmp/cli-session.json` dosyasında saklanır
+5. **Talimatlar**: Erişim anahtarında, terminal ve tarayıcı sayfası projenize ne eklemeniz gerektiğini gösterir
 
 ## Çıktı
 
-Başarılı bir girişten sonra, komut şunları gösterecektir:
+Oturum anahtarında komut son kullanma tarihini yazdırır. Erişim anahtarında ise şunları gösterir:
 
 1. **Alınan kimlik bilgileri** (Client ID ve Client Secret)
 2. **`.env` dosyası için talimatlar**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Erişim anahtarını güvende tutma
 
-`intlayer login` bir **erişim anahtarı** yayınlar: her kimlik doğrulamalı komut (`push`, `pull`, `fill`, `configuration push`, `live`, …) tarafından kimlik doğrulaması için kullanılan bir `clientId` / `clientSecret` çiftidir.
+**Erişim anahtarı**, her kimlik doğrulamalı komutun (`push`, `pull`, `fill`, `configuration push`, `live`, …) kimlik doğrulaması için kullandığı bir `clientId` / `clientSecret` çiftidir. `intlayer login` sırasında oluşturur veya seçersiniz.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Документация плагина Vite intlayerProxy | vite-intlayer
 description: Middleware локализации роутинга для серверов dev/preview в Vite и серверного рендеринга (SSR) в продакшене. Обрабатывает определение языка, перенаправления URL и внутренние перезаписи путей.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy`: это плагин Vite, который регистрирует промежуточное ПО (middleware) локализации роутинга для **любой среды**: dev-сервера, preview-сервера и продакшен SSR (Nitro / TanStack Start).
 
-> **Начиная с Intlayer v9** `intlayerProxy` автоматически включается в основной плагин [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayer.md) и активирован по умолчанию с помощью настройки `routing.enableProxy: true`. Вам нужно регистрировать его отдельно только в том случае, если вам нужен низкоуровневый контроль или если вы используете его за пределами стандартной конфигурации `intlayer()`.
+> **Начиная с Intlayer v9** `intlayerProxy` автоматически включается в основной плагин [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayer.md) и активирован по умолчанию с помощью настройки `routing.enableProxy`. Вам нужно регистрировать его отдельно только в том случае, если вам нужен низкоуровневый контроль или если вы используете его за пределами стандартной конфигурации `intlayer()`.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ export default fromNodeMiddleware(
 
 ### Режимы роутинга
 
-| Режим           | URL виден в браузере     | Поведение                                                                                                                         |
-| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/ru/about`              | По умолчанию. Префикс языка в URL. Язык по умолчанию перенаправляет на URL без префикса, если не активен `prefix-all`.            |
-| `prefix-all`    | `/en/about`, `/ru/about` | Все языки (включая язык по умолчанию) всегда имеют префикс в URL.                                                                 |
-| `no-prefix`     | `/about`                 | Нет языка в URL. Язык сохраняется только в cookies; перезапись URL происходит на внутреннем уровне.                               |
-| `search-params` | `/about?locale=ru`       | Язык передается как query-параметр. Перенаправляет для добавления/обновления параметра `locale`, если он отсутствует или устарел. |
+| Режим               | URL виден в браузере     | Поведение                                                                                                                         |
+| ------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | По умолчанию. Локаль по умолчанию без префикса, остальные с префиксом.                                                            |
+| `prefix-all`        | `/en/about`, `/ru/about` | Все языки (включая язык по умолчанию) всегда имеют префикс в URL.                                                                 |
+| `no-prefix`         | `/about`                 | Нет языка в URL. Язык сохраняется только в cookies; перезапись URL происходит на внутреннем уровне.                               |
+| `search-params`     | `/about?locale=ru`       | Язык передается как query-параметр. Перенаправляет для добавления/обновления параметра `locale`, если он отсутствует или устарел. |
 
 ### Приоритет определения
 
 1. Префикс пути URL (например, `/ru/about` → `ru`).
-2. Значение в cookie / localStorage (`intlayer-locale`).
+2. Сохранённая локаль: cookie `INTLAYER_LOCALE` или заголовок `x-intlayer-locale` (на dev-сервере в режиме auto игнорируется).
 3. Заголовок `Accept-Language`.
 4. `defaultLocale` из конфигурации.
 

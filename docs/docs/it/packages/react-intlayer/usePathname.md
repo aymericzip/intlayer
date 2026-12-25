@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-06-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione dell'Hook usePathname | react-intlayer
 description: Scopri come utilizzare l'hook usePathname dal pacchetto react-intlayer per ottenere il percorso dell'URL corrente senza il segmento della lingua.
@@ -79,8 +79,8 @@ export default Navigation;
 ## Comportamento
 
 - **Rimozione della Locale**: Utilizza l'utilità `getPathWithoutLocale` dietro le quinte per rilevare e rimuovere automaticamente la locale dal pathname in base alla configurazione Intlayer dell'applicazione.
-- **Reattività**: Ascolta l'evento `popstate`. Quando l'utente naviga utilizzando i pulsanti avanti/indietro del browser o quando viene chiamato `pushState`/`replaceState`, l'hook aggiorna il percorso restituito.
-- **Fallback SSR**: Sul server (dove `window` è indefinito), per impostazione predefinita restituisce `/` poiché non ha accesso all'URL della richiesta di default in un contesto React puro.
+- **Reattività**: Ascolta l'evento `popstate` (indietro/avanti del browser). Le chiamate a `pushState`/`replaceState` non lo attivano.
+- **Fallback SSR**: Sul server (dove `window` è indefinito), per impostazione predefinita restituisce `''` poiché non ha accesso all'URL della richiesta di default in un contesto React puro.
 
 ## Documentazione Correlata
 

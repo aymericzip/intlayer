@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة t | next-intlayer
 description: "استخدم الدالة t من next-intlayer لتعريف الترجمات مباشرة داخل مكوّنات Next.js، دون ملف محتوى منفصل."
@@ -44,7 +44,10 @@ author: aymericzip
 ## توقيع الدالة
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### المعاملات
@@ -131,16 +134,13 @@ export const ServerComponentExample: FC = () => (
 دالة `t` آمنة من حيث النوع عند استخدامها مع TypeScript، مما يضمن توفير جميع اللغات المطلوبة.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### اكتشاف اللغة والسياق
@@ -196,16 +196,14 @@ const Page: FC<{ locale: Locales }> = ({ locale }) => (
 ### الترجمات المفقودة في TypeScript
 
 - **السبب**: كائن الترجمات لا يلبي اللغات المطلوبة، مما يؤدي إلى أخطاء في TypeScript.
-- **الحل**: استخدم نوع `IConfigLocales` لضمان اكتمال الترجمات الخاصة بك.
+- **الحل**: استخدم `t<string>` حتى يفرض TypeScript وجود كل اللغات المطلوبة.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // عدم وجود 'es' سيسبب خطأ في TypeScript [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## نصائح للاستخدام الفعال
@@ -219,8 +217,8 @@ const text = t(translations);
 
 دالة `t` في `next-intlayer` هي أداة قوية ومريحة لإدارة الترجمات داخل السطر في تطبيقات Next.js الخاصة بك. من خلال دمجها بشكل فعال، تعزز قدرات التدويل في تطبيقك، مما يوفر تجربة أفضل للمستخدمين حول العالم.
 
-لمزيد من الاستخدام التفصيلي والميزات المتقدمة، يرجى الرجوع إلى [توثيق next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md).
+لمزيد من الاستخدام التفصيلي والميزات المتقدمة، يرجى الرجوع إلى [توثيق next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md).
 
-- [توثيق next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
+- [توثيق next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md)
 
 **ملاحظة**: تذكر إعداد `IntlayerClientProvider` و `IntlayerServerProvider` بشكل صحيح لضمان تمرير اللغة الحالية بشكل صحيح إلى مكوناتك. هذا أمر بالغ الأهمية لكي تقوم دالة `t` بإرجاع الترجمات الصحيحة.

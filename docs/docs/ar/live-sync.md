@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | حدّث محتوى تطبيقك في الإنتاج دون إعادة بناء
 description: حدّث محتوى تطبيق قيد التشغيل، في الإنتاج أيضًا، من Intlayer Studio أو المحرر المرئي، دون إعادة البناء أو إعادة النشر.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "إعادة تسمية إعداد `liveSync` إلى `liveContent`. وضع proxy (`intlayer live 3000:4143`)، ومسارات live تحت `/_intlayer`، و`liveSyncURL` اختياري (origin فقط)، وتتحدث الصفحات دون إعادة تحميل في كل أوضاع الاستيراد، ولا يُكتب شيء في `.intlayer`"
+    date: 2026-12-22
+    changes: "تعرض TanStack Start وReact Router وNuxt وSvelteKit وSolidStart المحتوى الجديد على الخادم، مع مسار `/_intlayer/health` وخيار `--snapshot`، ويتوقف `intlayer live` مع تطبيقك. إعادة تسمية التكوين `liveSync` إلى `liveContent`. وضع الوكيل (`intlayer live 3000:4143`)، ومسارات live تحت `/_intlayer`، و`liveSyncURL` اختياري (origin فقط)، وتتحدث الصفحات دون إعادة تحميل في كل أوضاع الاستيراد، ولا يُكتب شيء في `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "تم نقله من توثيق Intlayer CMS إلى صفحة مستقلة خاصة به"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## طريقتان لتشغيل intlayer live
+
+|                          | خلف `intlayer live` (وكيل)                    | على منفذه الخاص                                                |
+| ------------------------ | --------------------------------------------- | -------------------------------------------------------------- |
+| الأمر                     | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                            |
+| `liveContent.url`        | غير محدد                                      | الـ origin العام لـ `intlayer live`                            |
+| المنافذ العامة           | واحد                                          | اثنان: تطبيقك و`intlayer live`                                 |
+| `connect-src` في CSP     | دون تغيير                                     | يجب أن يسمح بـ `liveContent.url`                               |
+| إذا توقف `intlayer live` | يتوقف موقعك أيضًا                              | يحتفظ موقعك بآخر محتوى استلمه                                  |
+| اختره عندما              | تشغّل خادم تطبيقك بنفسك                        | يكون تطبيقك ثابتًا على CDN أو على جهاز أو خلف وكيلك الخاص مسبقًا |
+
+### خلف intlayer live
+
+![وضع الوكيل: يتحدث المتصفح إلى intlayer live فقط، الذي يمرر الطلبات إلى خادم الويب ويستقبل التغييرات من Studio](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. يتصل `intlayer live` بـ Studio بمفتاح الوصول الخاص بك ويستقبل كل تغيير.
+2. ويمرر كل طلب إلى خادم الويب، باستثناء ما تحت `/_intlayer`.
+3. يحصل المتصفح على الصفحات والتغييرات من الـ origin نفسه.
+
+### على منفذه الخاص
+
+![منفذ مستقل: يحصل المتصفح على الصفحات من خادم الويب وعلى التغييرات من intlayer live الذي يستمع على منفذ آخر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. يتصل `intlayer live` بـ Studio بمفتاح الوصول الخاص بك ويستقبل كل تغيير.
+2. يقرأ خادم الويب المحتوى المتغير من `intlayer live` لعرض الصفحات.
+3. يحصل المتصفح على الصفحات من موقعك، وعلى التغييرات من `liveContent.url`.
+
 ## كيف يتحدث المحتوى
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **المتصفحات** تُبقي تدفق أحداث واحدًا مفتوحًا طالما يعرض مكوّن ما محتوى. عندما يتغير قاموس تعرضه، تحمّل هذا القاموس في اللغة المعروضة فقط، ثم تعيد عرض المكوّنات التي تقرأه.
-- **خادمك** يتحقق من الحالة مرة واحدة في الثانية على الأكثر أثناء العرض، ويقدّم المحتوى السابق في هذه الأثناء. وعندما يبدأه `intlayer live`، يستقبل التغييرات فور حدوثها.
+- **خادمك** يحتفظ بالقواميس المتغيرة في الذاكرة: عرض صفحة لا يرسل أي طلب. عندما يبدأه `intlayer live` (`--with`)، يبدأ بالمحتوى الحالي ويستقبل التغييرات فور حدوثها. وعند تشغيله وحده، يتحقق من الحالة مرة واحدة في الثانية على الأكثر أثناء العرض، ويقدّم المحتوى السابق في هذه الأثناء.
 - **React Native** يتحقق من الحالة كل 10 ثوانٍ طالما أن التطبيق في المقدمة.
 
 يعرض كل إطار عمل التغيير بالطريقة التالية:
@@ -184,10 +211,23 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | إطار العمل                                                | العرض على الخادم                                                             | المتصفح                                                         |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Next.js                                                   | يعرض المحتوى الجديد ويرسله مع HTML. تحدّث الصفحات المفتوحة Server Components. | يقوم بـ hydrate بالمحتوى الذي أرسله الخادم، ثم يتابع التغييرات. |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | تعرض المكوّنات محتوى الـ build.                                               | تقوم بـ hydrate بمحتوى الـ build، ثم تعرض المحتوى الجديد.       |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | يعرض المحتوى الجديد ويرسله مع HTML.                                          | يقوم بـ hydrate بالمحتوى الذي أرسله الخادم، ثم يتابع التغييرات. |
+| خوادم أخرى (Angular وPreact وLit وSolid 2 وVue SSR)       | تعرض المكوّنات محتوى الـ build.                                               | تقوم بـ hydrate بمحتوى الـ build، ثم تعرض المحتوى الجديد.       |
 | تطبيقات Vite ذات الصفحة الواحدة                           | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
 | صفحات Astro وloaders ومسارات API (`getIntlayer`)          | يقرأ المحتوى الجديد.                                                         | تتبع islands إطار العمل الخاص بها أعلاه.                         |
 | React Native                                              | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
+
+يحتاج SvelteKit إلى hook لإرسال المحتوى مع HTML. دونه تعرض المكونات على الخادم محتوى البناء:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` هو الـ hook الموجود لديك، إن وُجد
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+بعد أي تغيير، تحدّث صفحات Next.js المفتوحة مكونات الخادم في لحظة عشوائية خلال 3 ثوانٍ، حتى لا تصل كلها إلى خادمك دفعة واحدة.
 
 تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Content، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ Studio عند إعداد مفتاح وصول.
 
@@ -209,11 +249,71 @@ Intlayer Studio ──▶ intlayer live (in memory)
 يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `studio.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات Studio. اسمح بهذا الاتصال الصادر.
 
 </Step>
+<Step number={4} title="إعادة التشغيل دون Studio" isOptional={true}>
+
+عند البدء، يحمّل `intlayer live` التغييرات التي أُجريت في Studio منذ البناء ثم يشغّل تطبيقك. ينتظر 3 ثوانٍ على الأكثر: إذا لم يستجب Studio في الوقت المناسب، يبدأ تطبيقك بمحتوى البناء ويتحدث عندما يستجيب Studio.
+
+للبدء بدلًا من ذلك بآخر محتوى مستلم، أعطه ملفًا على وحدة تخزين تبقى بعد إعادة التشغيل:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+يُتجاهل أي ملف أقدم من البناء.
+
+</Step>
 </Steps>
+
+## التحقق من أنه يعمل
+
+### باستخدام إضافة المتصفح
+
+تختبر [إضافة Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/chrome_extension.md) كل وصلة في المخططات أعلاه على موقعك المنشور. أرسل تكوينك أولًا باستخدام `npx intlayer config push` ليعرف Studio أن المشروع يستخدم Live Content.
+
+1. افتح موقعك ثم الإضافة، وانقر على **Test Intlayer features**.
+2. سجّل الدخول إلى Studio، ثم انقر على **Test live server** في سطر **Live content**.
+
+يرسل Studio اختبارًا إلى `intlayer live`، وتتحقق الإضافة من قدرة صفحتك على قراءته:
+
+| الوصلة                         | عند الفشل                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| من Studio إلى `intlayer live`  | تحقق من أن `intlayer live` يعمل، وأن مفتاح وصوله يخص هذا المشروع وهذه البيئة، وأنه يصل إلى `studio.backendURL`.                   |
+| `intlayer live` وخادم الويب    | الوكيل: يجب أن يستمع تطبيقك على المنفذ الثاني. المنفذ الخاص: تحذير فقط، لأن الموقع الثابت لا يملك خادمًا يقرأ التغييرات.             |
+| من `intlayer live` إلى المتصفح | تحقق من `liveContent.url` و`connect-src` في CSP و`auth.applicationURL`، ومن أن أي reverse proxy لا يخزّن `/_intlayer/events` مؤقتًا. |
+
+### باستخدام طلب
+
+يُرجع `/_intlayer/health` حالة `intlayer live`. في وضع الوكيل استدعه على موقعك، وعلى المنفذ الخاص استدعه على `liveContent.url`:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`، أو `standalone` على منفذه الخاص.
+- `isStudioConnected`: هل الاتصال بـ Studio مفتوح.
+- `lastCheckId`: آخر اختبار أرسله Studio.
+- `isApplicationReachable`: هل يستجيب تطبيقك على منفذه. `null` على المنفذ الخاص.
+- `isReadByServer`: هل قرأ خادم مسارات live منذ بدء `intlayer live`.
 
 ## ملاحظات وقيود
 
-- صفحة Next.js يتم عرضها وقت الـ build (ثابتة) تحتفظ بمحتوى الـ build الخاص بها في Server Components: اجعلها ديناميكية لإظهار التغييرات. تتحدث مكوّنات العميل في كل صفحة.
+- الصفحة المعروضة وقت البناء (ثابتة) تُقدَّم بمحتوى بنائها. تُظهر مكوناتها التغييرات في المتصفح، باستثناء Next.js Server Components: اجعل الصفحة ديناميكية لتحديثها.
+- يتوقف `intlayer live` عندما يتوقف التطبيق الذي بدأه `--with`، بنفس رمز الخروج: تعيد الحاوية أو مدير العمليات تشغيل الاثنين.
 - عندما يكون `liveContent.url` على origin مختلف عن موقعك، لا يمكن قراءة مسارات live إلا من صفحات نطاقات `auth.applicationURL` والصفحات المحلية. تتلقى الـ origins الأخرى `403`.
 - يجب السماح بـ `liveContent.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
 - إذا تعذّر الوصول إلى `intlayer live`، تحتفظ الصفحات المفتوحة بآخر محتوى استقبلته وتعيد الاتصال من تلقاء نفسها.
@@ -244,6 +344,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 
 ## روابط مفيدة
 
+- [إضافة المتصفح](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 - [المحرر المرئي لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [مرجع التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)

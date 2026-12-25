@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "使用 Schema 校验字典 (Zod)"
 description: "在 intlayer.config.ts 中声明 Zod schema 并将其关联到字典，在构建时校验每个 locale，并在编辑器中为内容提供类型。"
@@ -33,22 +33,22 @@ Schema 描述了字典内容的预期结构。你只需在 `intlayer.config.ts` 
 - 在构建字典时针对每个 locale **校验**字典，并报告每个问题所在的 locale 和字段路径。
 - 在编辑器中为字典内容**提供类型**，让缺失或类型错误的字段在构建之前就被发现。
 
-当多个字典需要共享相同结构（SEO 元数据、商品卡片、类 Studio 条目），或者内容需要满足 TypeScript 无法表达的约束（例如每条翻译的最大长度）时，Schema 非常有用。
+当多个字典结构相同（SEO 元数据、商品卡片、Studio 类条目），或需要施加 TypeScript 无法表达的限制（如每条翻译的最大长度）时，使用 schema。
 
 <AccordionGroup>
 <Accordion header="Markdown 前置元数据">
 
-在渲染 Markdown 前，验证 frontmatter 中的 `title`、`description`、`date` 和 `tags` 等字段。构建词典时会检查必填字段及其预期类型，并报告错误元数据对应的语言和字段路径。
+在渲染 Markdown 之前检查 `title`、`description`、`date`、`tags` 等 frontmatter 字段。格式错误的元数据会在构建时报告，并附带语言区域和字段路径。
 
 </Accordion>
 <Accordion header="页面 SEO 元数据">
 
-验证用于生成页面标题、描述、规范 URL、社交图片和索引指令的元数据。Schema 可以要求标题长度为 1 到 60 个字符，将描述限制为 160 个字符，并检查 URL 是否有效。某个语言的无效内容会在导致页面渲染错误前被拒绝。
+校验页面标题、描述、canonical URL、社交图片和索引指令。例如要求标题为 1 到 60 个字符、描述不超过 160 个字符，并检查 URL。无效的语言内容会在破坏页面渲染之前被拒绝。
 
 </Accordion>
 <Accordion header="共享结构化内容">
 
-为具有相同内容约定的词典使用同一个 Schema，例如产品条目、导航项或邮件模板。缺少字段或字段值类型错误会使该词典在构建时校验失败，避免不一致的内容进入应用。
+将同一个 schema 用于商品条目、导航项或邮件模板。缺少字段或类型错误会在构建时使字典无效，从而让不一致的内容进不了应用。
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ export default aboutMetadataContent;
 </Step>
 <Step number={3} title="构建并查看报告">
 
-每次 Intlayer 构建字典时都会执行校验：无论是通过 `npx intlayer build`，还是在 dev 和 build 模式下通过打包工具插件。如果某条翻译违反了 schema，Intlayer 会输出 locale、字段路径和 Zod 的错误信息：
+每次 Intlayer 构建字典时都会校验：通过 `npx intlayer build`，或在开发和构建模式下通过打包器插件。违反 schema 的翻译会连同语言区域、字段路径和 Zod 消息一起记录：
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## 校验内容
 
-对于 `internationalization.locales` 中列出的每个 locale，Intlayer 会先解析该 locale 下的字典内容，再校验结果。因此 schema 描述的是字段的最终值（`title: string`），而不是保存翻译的 `t()` 节点。
+Intlayer 先为 `internationalization.locales` 中的每个语言区域解析内容，再进行校验。因此 schema 描述的是字段的最终值（`title: string`），而不是 `t()` 节点。
 
 - **缺失的翻译**：在默认的 `strictMode` 下，缺失的翻译会在校验前回退到默认 locale。在 `strictMode: "strict"` 下，缺失的翻译会导致必填字段校验失败。
 - **其他内容节点**：`enu()`、`plural()`、`cond()`、`gender()`、`select()` 和 `insert()` 会被解析为函数，`md()` 或 `html()` 会被解析为节点。请使用 `z.any()` 声明这些字段，并将约束放在解析为普通值的字段上。
@@ -210,7 +210,7 @@ export default productCardContent;
 
 ## 使用其他校验库
 
-`schemas` 中的条目并不限定于 Zod。任何提供与 Zod 兼容的 `safeParse(data)` 方法的对象都可以使用，只要它返回 `{ success: true }` 或 `{ success: false, error: { issues } }`，其中每个 issue 都包含 `path` 数组和 `message`。内容类型只会从 Zod schema 生成：使用其他库时，关联字典的内容类型为 `any`。
+任何带有 Zod 兼容 `safeParse(data)` 方法的对象都可用，只要返回 `{ success: true }` 或 `{ success: false, error: { issues } }`，且每个问题包含 `path` 数组和 `message`。类型仅从 Zod 生成：使用其他库时内容类型为 `any`。
 
 ## 常见问题
 
@@ -218,12 +218,12 @@ export default productCardContent;
 
 <Question title="schema 错误会中断我的构建吗？">
 
-单次运行 `intlayer build` 时，如果字典不符合其 schema，构建就会失败。在监听模式下，Intlayer 会记录错误并排除无效的字典，直到你修正并保存它。
+一次性的 `intlayer build` 会失败。在 watch 模式下，Intlayer 记录问题并排除该字典，直到您修复并保存。
 
 </Question>
 <Question title="多个字典可以共享同一个 schema 吗？">
 
-可以。schema 通过名称引用，因此任意数量的字典都可以指向它。这正是主要用例：为所有页面元数据、商品条目或邮件模板强制统一的结构。
+可以。schema 按名称引用，因此一个 schema 可以为所有页面元数据、商品条目或邮件模板强制同一结构。
 
 </Question>
 <Question title="如果 schema 名称不存在会怎样？">
@@ -233,7 +233,7 @@ export default productCardContent;
 </Question>
 <Question title="会校验所有 locale，还是只校验默认 locale？">
 
-会校验 `internationalization.locales` 中列出的所有 locale。报告会标明失败的 locale，因此很容易发现只在德语中过长的翻译。
+`internationalization.locales` 中的每一个。报告会指出失败的语言区域，因此只在德语中过长的翻译很容易发现。
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja pakietu intlayer
 description: Główny pakiet Intlayer, dostarczający podstawowe funkcje i typy do internacjonalizacji.
@@ -155,7 +155,7 @@ import "intlayer";
 Import:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Function       | Opis                                  |

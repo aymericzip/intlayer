@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: tìm các dự án Intlayer"
 description: Tìm hiểu cách liệt kê tất cả dự án Intlayer trong một thư mục hoặc kho git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Lệnh này tìm kiếm và liệt kê tất cả các dự án Intlayer bằng cách tìm các thư mục chứa các tệp cấu hình Intlayer. Nó hữu ích để phát hiện tất cả các dự án Intlayer trong một monorepo, workspace, hoặc kho git.
+Liệt kê mọi thư mục chứa tệp cấu hình Intlayer trong monorepo, workspace hoặc kho git.
 
 ## Bí danh:
 
@@ -61,9 +61,9 @@ Lệnh này tìm kiếm và liệt kê tất cả các dự án Intlayer bằng 
 
   > Ví dụ: `npx intlayer projects list --json`
 
-- **`--absolute`**: Xuất kết quả dưới dạng đường dẫn tuyệt đối thay vì đường dẫn tương đối.
+- **`--absolute`**: Khi dùng với `--json`, xuất đường dẫn tuyệt đối thay vì tương đối. Chỉ có trên `projects-list` / `pl`.
 
-  > Ví dụ: `npx intlayer projects list --absolute`
+  > Ví dụ: `npx intlayer projects-list --json --absolute`
 
 ## Cách hoạt động:
 
@@ -72,6 +72,8 @@ Lệnh sẽ tìm các tệp cấu hình Intlayer trong thư mục được chỉ
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Tìm thấy 3 dự án Intlayer:
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Các trường hợp sử dụng:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Xác minh các dự án Intlayer trong các workflow tự động
 - **Tài liệu**: Tạo tài liệu liệt kê tất cả các dự án sử dụng Intlayer
 
-Đầu ra cung cấp đường dẫn tuyệt đối đến từng thư mục dự án, giúp dễ dàng điều hướng đến hoặc viết script thao tác trên nhiều dự án Intlayer.
+Đầu ra dạng văn bản hiển thị đường dẫn tuyệt đối. `--json` trả về đường dẫn tương đối so với thư mục tìm kiếm, trừ khi dùng `--absolute`.

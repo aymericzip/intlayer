@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t 関数ドキュメント | express-intlayer
 description: "express-intlayer の t 関数で、リクエストごとに検出されたロケールに応じて Express でローカライズされたレスポンスを返します。"
@@ -43,12 +43,16 @@ author: aymericzip
 ## 関数シグネチャ
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### パラメータ
 
 - `translations`: キーがロケールコード（例：`en`、`fr`、`es-MX`）、値が対応する翻訳文字列のオブジェクト。
+- `locale`（任意）: リクエストで検出されたロケールを上書きします。
 
 ### 戻り値
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **ロケール検出**: `intlayer` ミドルウェアは、ヘッダー、クッキー、またはその他の設定された方法に基づいて、ユーザーの希望するロケールを検出するためにリクエストを処理します。
 - **翻訳コンテキスト**: `t` 関数が正しく動作するために必要なコンテキストを設定し、翻訳が正しい言語で返されることを保証します。
-- **エラー防止**: このミドルウェアがないと、`t` 関数を使用した際に必要なロケール情報が利用できず、実行時エラーが発生します。
+- **エラー防止**: ミドルウェアがなくても `t` はエラーを投げません。`defaultLocale` のコンテンツを返し、`NODE_ENV=development` のときはデバッグメッセージを出力します。
 
 ## 使用例
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 さまざまな言語でローカライズされたコンテンツを提供します：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 複数の言語でエラーメッセージを提供します：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 ロケール固有のバリアントに対する翻訳を指定します:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ export default config;
 
 `t` 関数を設定して、宣言されたロケールに厳密に従うように強制します：
 
-| モード      | 動作                                                                                                             |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| `strict`    | 宣言されたすべてのロケールに翻訳が提供されている必要があります。欠落しているロケールがあるとエラーが発生します。 |
-| `inclusive` | 宣言されたロケールには翻訳が必要です。翻訳が欠落しているロケールは警告が発生しますが許容されます。               |
-| `loose`     | 宣言されていなくても、存在するロケールはすべて受け入れられます。                                                 |
+| モード      | 動作                                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | 型チェック: すべての必須ロケール（`requiredLocales`、デフォルトは全 `locales`）の翻訳が必要です。未宣言のロケールは型エラーになります。 |
+| `inclusive` | デフォルト。型チェック: すべての必須ロケールの翻訳が必要です。他のロケールも指定できます。                                              |
+| `loose`     | 型チェック: すべてのロケールが任意です。                                                                                                |
 
 設定例:
 
@@ -228,9 +242,10 @@ export default config;
 `t` 関数は TypeScript と一緒に使うと型安全です。型安全な翻訳オブジェクトを定義します:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### よくあるエラーとトラブルシューティング
 
-| 問題                     | 原因                                         | 解決策                                                                      |
-| ------------------------ | -------------------------------------------- | --------------------------------------------------------------------------- |
-| `t` 関数が動作しない     | ミドルウェアが読み込まれていない             | ルートの前に `app.use(intlayer())` が追加されていることを確認してください。 |
-| 翻訳が見つからないエラー | すべてのロケールがない状態で厳格モードが有効 | 必要なすべての翻訳を提供してください。                                      |
+| 問題                               | 原因                                         | 解決策                                                                      |
+| ---------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------- |
+| `t` が常にデフォルトロケールを返す | ミドルウェアが読み込まれていない             | ルートの前に `app.use(intlayer())` が追加されていることを確認してください。 |
+| 翻訳が見つからないエラー           | すべてのロケールがない状態で厳格モードが有効 | 必要なすべての翻訳を提供してください。                                      |
 
 ## 結論
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "사용자 정의 도메인: 로케일별 도메인"
 description: 전용 호스트 이름에서 서로 다른 로케일을 제공하기 위해 Intlayer에서 도메인 기반 로케ール 라우팅을 구성하는 방법을 알아봅니다.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "routing.domains를 기준으로 getLocalizedUrl과 getLocalizedPath의 반환 타입을 좁히고, 도메인을 반영한 sitemap alternates를 생성합니다."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "routing.domains 구성을 통해 도메인 기반 로케일 라우팅을 추가했습니다."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Intlayer는 도메인 기반 로케일 라우팅을 지원하므로 전용 호�
 2. **서버 프록시** (Next.js & Vite): 들어오는 요청은 도달한 도메인에 따라 리디렉션되거나 다시 작성됩니다.
 
 ### 독점 도메인 vs 공유 도메인
-
-주요 차이점은 **독점성**입니다.
 
 - **독점 도메인** - 하나의 로케일만 해당 호스트 이름에 매핑됩니다(예: `zh → intlayer.zh`). 도메인 자체가 로케일을 식별하므로 경로에 로케일 접두사가 추가되지 않습니다. `https://intlayer.zh/about`은 중국어 콘텐츠를 제공합니다.
 - **공유 도메인** - 여러 로케일이 동일한 호스트 이름에 매핑됩니다(예: `en`과 `fr` 모두 `intlayer.org`에 매핑됨). 일반적인 접두사 기반 라우팅이 적용됩니다. `intlayer.org/fr/about`은 프랑스어 콘텐츠를 제공합니다.
@@ -72,8 +73,6 @@ export default config;
 
 ## URL 생성
 
-`getLocalizedUrl`은 호출 컨텍스트에 따라 올바른 URL 유형을 자동으로 생성합니다.
-
 ### 동일 도메인 로케일 (상대 URL)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. 절대 입력 URL의 호스트 이름(예: `https://intlayer.org/about` → `intlayer.org`).
 2. 브라우저 환경의 `window.location.hostname`.
-3. 둘 다 사용할 수 없는 경우(명시적 옵션이 없는 SSR), 동일 도메인 로케일에 대해 상대 URL이 반환되고 절대 URL은 생성되지 않습니다. 이것이 안전한 폴백입니다.
+3. 둘 다 사용할 수 없으면(SSR, 정적 생성) 해당 로케일 도메인의 절대 URL이 반환됩니다. 이것이 안전한 폴백입니다. 상대 URL은 신뢰할 수 없습니다. 전용 도메인 로케일의 접두사는 이미 제거되었으므로, 페이지를 제공하는 도메인에서 잘못된 로케일로 해석됩니다.
 
 ```ts
 // 브라우저 - window.location.hostname === 'intlayer.org'
@@ -189,7 +188,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **다시 쓰기 (Rewrite)** - 요청이 접두사 없이 로케일의 독점 도메인에 도달한 경우:
@@ -203,7 +202,7 @@ GET intlayer.zh/about
 
 `intlayerProxy` Vite 플러그인은 개발 중에 동일한 로직을 적용합니다.
 
-> Intlayer v9부터 `intlayerProxy()`는 `intlayer()` 플러그인에 직접 번들로 포함되어 있으며 `routing.enableProxy` 옵션(`true`이 기본값)을 통해 기본적으로 활성화됩니다. 아래와 같이 별도로 등록하는 것은 이제 선택 사항이며, 이전 버전과의 호환성과 플러그인 순서를 제어해야 하는 설정을 위해 유지됩니다. `routing.enableProxy: false`로 설정하여 옵트아웃할 수 있습니다. [v9 릴리즈 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)를 참조하세요.
+> Intlayer v9부터 `intlayerProxy()`는 `intlayer()` 플러그인에 직접 번들로 포함되어 있으며 `routing.enableProxy` 옵션(`true`이 기본값)을 통해 기본적으로 활성화됩니다. 아래와 같이 별도로 등록하는 것은 이제 선택 사항이며, 이전 버전과의 호환성과 플러그인 순서를 제어해야 하는 설정을 위해 유지됩니다. `routing.enableProxy: false`로 설정하여 옵트아웃할 수 있습니다.
 
 - [v9 릴리즈 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)
 
@@ -292,3 +291,5 @@ export const generateMetadata = (): Metadata => {
 | `getLocalizedUrl(url, locale, { currentDomain })` | 대상 로케일이 현재 도메인인지 여부에 따라 상대 또는 절대 URL을 반환합니다.           |
 | `getMultilingualUrls(url, { currentDomain })`     | 필요한 경우 상대 및 절대 URL을 혼합하여 로케일 키 로컬라이즈된 URL 맵을 반환합니다.  |
 | `getPrefix(locale, { domains })`                  | 독점 도메인 로케일에는 빈 접두사를 반환하고, 그렇지 않으면 일반 접두사를 반환합니다. |
+| `getLocalizedPath(path, locale, { domains })`     | 로케일 도메인에서 제공되는 경로를 접두사 없이 반환하며, origin은 포함하지 않습니다.  |
+| `generateSitemap(entries, { domains })`           | 각 로케일의 도메인을 가리키는 `hreflang` alternates를 생성합니다.                    |

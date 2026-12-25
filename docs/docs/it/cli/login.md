@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: autenticarsi a Studio"
 description: Scopri come utilizzare il comando login della CLI di Intlayer per autenticarti con Intlayer Studio e ottenere le credenziali di accesso.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Descrizione
 
-Il comando `login` della CLI di Intlayer ti consente di autenticarti con Intlayer Studio. Questo comando apre automaticamente il tuo browser predefinito per completare il processo di autenticazione e ricevere le credenziali necessarie (Client ID e Client Secret) per utilizzare i servizi di Intlayer.
+Il comando `login` autentica la CLI con Intlayer Studio. Apre il browser predefinito, dove generi un token di sessione di 2 ore o scegli una chiave di accesso (Client ID e Client Secret).
 
 ## Utilizzo
 
@@ -89,13 +89,13 @@ Puoi anche utilizzare le opzioni di configurazione comuni:
 
 1. **Avvio del Server Locale**: Il comando avvia un server HTTP locale su una porta casuale per ricevere le credenziali dal Studio
 2. **Apertura del Browser**: Il comando apre automaticamente il tuo browser predefinito all'URL di login di Studio
-3. **Autenticazione**: Completa l'autenticazione nel browser utilizzando il tuo account Intlayer
-4. **Ricezione Credenziali**: Il server locale riceve il Client ID e il Client Secret dal Studio
-5. **Istruzioni**: Il comando mostra le istruzioni per configurare le credenziali nel tuo progetto
+3. **Autenticazione**: Accedi con il tuo account Intlayer, scegli organizzazione e progetto, poi un token di sessione di 2 ore o una chiave di accesso
+4. **Ricezione Credenziali**: Il server locale riceve la tua scelta da Studio. Il token di sessione viene salvato in `.intlayer/tmp/cli-session.json` fino alla scadenza
+5. **Istruzioni**: Con una chiave di accesso, il terminale e la pagina del browser mostrano cosa aggiungere al tuo progetto
 
 ## Output
 
-Dopo un login riuscito, il comando mostrerà:
+Con un token di sessione, il comando stampa la data di scadenza. Con una chiave di accesso, mostra:
 
 1. **Le credenziali ricevute** (Client ID e Client Secret)
 2. **Istruzioni per il file `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Mantenere la chiave di accesso al sicuro
 
-`intlayer login` rilascia una **chiave di accesso**: una coppia `clientId` / `clientSecret` che ogni comando autenticato (`push`, `pull`, `fill`, `configuration push`, `live`, …) utilizza per autenticarsi.
+Una **chiave di accesso** è una coppia `clientId` / `clientSecret` che ogni comando autenticato (`push`, `pull`, `fill`, `configuration push`, `live`, …) utilizza per autenticarsi. La crei o la scegli durante `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

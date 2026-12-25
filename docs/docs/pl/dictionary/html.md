@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Treść HTML z własnymi komponentami"
 description: "Deklaruj treść HTML w Intlayer i zastępuj tagi własnymi komponentami przy renderowaniu, dla przetłumaczonego bogatego tekstu bez dangerouslySetInnerHTML."
@@ -38,7 +38,7 @@ author: aymericzip
 
 # Zawartość HTML / HTML w Intlayer
 
-Intlayer obsługuje zawartość HTML, umożliwiając osadzanie bogatej, strukturalnej treści w Twoich słownikach. Ta zawartość może być renderowana za pomocą standardowych tagów HTML lub zastępowana niestandardowymi komponentami w czasie wykonywania.
+Zadeklaruj HTML w słownikach i renderuj go standardowymi znacznikami lub własnymi komponentami.
 
 ## Deklarowanie treści HTML
 
@@ -100,7 +100,7 @@ Możesz zadeklarować treść HTML, używając funkcji `html` lub po prostu jako
 
 ### Węzeł `html()`
 
-Funkcja `html()` to nowa funkcja w Intlayer v8, która pozwala na jawne definiowanie treści HTML w słownikach. Chociaż Intlayer często potrafi automatycznie wykryć treść HTML, użycie funkcji `html()` zapewnia kilka korzyści:
+`html()`, dodana w Intlayer v8, deklaruje HTML jawnie, bez polegania na automatycznym wykrywaniu:
 
 - **Bezpieczeństwo typów**: Funkcja `html()` pozwala zdefiniować oczekiwane właściwości (props) dla niestandardowych komponentów, co zapewnia lepsze autouzupełnianie i sprawdzanie typów w edytorze.
 - **Jawna deklaracja**: Gwarantuje, że ciąg znaków będzie zawsze traktowany jako HTML, nawet jeśli nie zawiera standardowych tagów HTML, które wyzwoliłyby automatyczne wykrywanie.
@@ -124,7 +124,7 @@ Podczas korzystania z metody `.use()` na węźle HTML, dostarczone komponenty zo
 
 ## Renderowanie HTML
 
-Renderowaniem można zająć się automatycznie za pomocą systemu treści Intlayer lub ręcznie przy użyciu specjalistycznych narzędzi.
+`useIntlayer` przygotowuje węzły HTML za Ciebie; narzędzia poniżej renderują je ręcznie.
 
 ### Automatyczne renderowanie (z użyciem `useIntlayer`)
 
@@ -321,7 +321,7 @@ Kiedy uzyskujesz dostęp do treści za pomocą `useIntlayer`, węzły HTML są j
 
 ## Konfiguracja globalna z `HTMLProvider`
 
-Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idealne rozwiązanie do zdefiniowania niestandardowych komponentów, które powinny być dostępne we wszystkich treściach HTML.
+Zdefiniuj własne komponenty raz dla całej treści HTML.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -358,7 +358,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
     );
     ```
 
-    > Dynamiczne importowanie silnika renderującego HTML to dobry sposób na zmniejszenie rozmiaru paczki (bundle) Twojej aplikacji.
+    > Importuj renderer HTML dynamicznie, aby zmniejszyć rozmiar bundla.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -403,7 +403,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
     app.mount("#app");
     ```
 
-    > Dynamiczne importowanie silnika renderującego HTML to dobry sposób na zmniejszenie rozmiaru paczki (bundle) Twojej aplikacji.
+    > Importuj renderer HTML dynamicznie, aby zmniejszyć rozmiar bundla.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -440,7 +440,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
     </HTMLProvider>
     ```
 
-    > Dynamiczne importowanie silnika renderującego HTML to dobry sposób na zmniejszenie rozmiaru paczki (bundle) Twojej aplikacji.
+    > Importuj renderer HTML dynamicznie, aby zmniejszyć rozmiar bundla.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -476,7 +476,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
     );
     ```
 
-    > Dynamiczne importowanie silnika renderującego HTML to dobry sposób na zmniejszenie rozmiaru paczki (bundle) Twojej aplikacji.
+    > Importuj renderer HTML dynamicznie, aby zmniejszyć rozmiar bundla.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -512,7 +512,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
     );
     ```
 
-    > Dynamiczne importowanie silnika renderującego HTML to dobry sposób na zmniejszenie rozmiaru paczki (bundle) Twojej aplikacji.
+    > Importuj renderer HTML dynamicznie, aby zmniejszyć rozmiar bundla.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -549,7 +549,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
     };
     ```
 
-    > Dynamiczne importowanie silnika renderującego HTML to dobry sposób na zmniejszenie rozmiaru paczki (bundle) Twojej aplikacji.
+    > Importuj renderer HTML dynamicznie, aby zmniejszyć rozmiar bundla.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -591,7 +591,7 @@ Możesz skonfigurować renderowanie HTML globalnie dla całej aplikacji. To idea
 
 ### Ręczne renderowanie i zaawansowane narzędzia
 
-Jeśli musisz renderować surowe łańcuchy HTML lub potrzebujesz większej kontroli nad mapowaniem komponentów, użyj poniższych narzędzi.
+Aby renderować surowe ciągi HTML lub kontrolować mapowanie komponentów:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

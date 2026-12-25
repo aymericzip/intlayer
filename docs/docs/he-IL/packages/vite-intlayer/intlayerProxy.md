@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד תוסף Vite intlayerProxy | vite-intlayer
 description: תוכנת תיווך לניתוב שפות עבור שרתי פיתוח/תצוגה מקדימה של Vite ו-SSR בייצור. מטפלת בזיהוי שפה, הפניות URL ושכתובים פנימיים.
@@ -35,7 +35,7 @@ author: aymericzip
 
 `intlayerProxy` הוא תוסף Vite הרושם תוכנת תיווך (middleware) לניתוב שפות עבור **כל סביבה**: שרת פיתוח, שרת תצוגה מקדימה (preview) ו-SSR בייצור (Nitro / TanStack Start).
 
-> **החל מ-Intlayer גרסה 9** `intlayerProxy` נכלל אוטומטית בתוך תוסף ה-[`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md) הראשי ומופעל כברירת מחדל באמצעות `routing.enableProxy: true`. עליך לרשום אותו בנפרד רק אם אתה זקוק לשליטה ברמה נמוכה יותר או משתמש בו מחוץ להגדרת ה-`intlayer()` הסטנדרטית.
+> **החל מ-Intlayer גרסה 9** `intlayerProxy` נכלל אוטומטית בתוך תוסף ה-[`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md) הראשי ומופעל כברירת מחדל באמצעות `routing.enableProxy`. עליך לרשום אותו בנפרד רק אם אתה זקוק לשליטה ברמה נמוכה יותר או משתמש בו מחוץ להגדרת ה-`intlayer()` הסטנדרטית.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md)
 
@@ -64,10 +64,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -128,17 +128,17 @@ export default fromNodeMiddleware(
 
 ### מצבי ניתוב (Routing modes)
 
-| מצב             | כתובת URL המוצגת בדפדפן  | התנהגות                                                                                               |
-| --------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/en/about`              | ברירת מחדל. קידומת שפה ב-URL. שפת ברירת המחדל מופנית ל-URL ללא קידומת אלא אם מוגדר `prefix-all`.      |
-| `prefix-all`    | `/en/about`, `/fr/about` | לכל השפות, כולל ברירת המחדל, תמיד יש קידומת.                                                          |
-| `no-prefix`     | `/about`                 | אין שפה ב-URL. השפה נשמרת בעוגיות בלבד; שכתוב ה-URL מתבצע פנימית.                                     |
-| `search-params` | `/about?locale=en`       | השפה מועברת כפרמטר שאילתה. מתבצעת הפניה להוספה או עדכון של פרמטר ה-`locale` כאשר הוא חסר או לא עדכני. |
+| מצב                 | כתובת URL המוצגת בדפדפן  | התנהגות                                                                                               |
+| ------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | ברירת מחדל. לשפת ברירת המחדל אין קידומת, לשאר השפות יש.                                               |
+| `prefix-all`        | `/en/about`, `/fr/about` | לכל השפות, כולל ברירת המחדל, תמיד יש קידומת.                                                          |
+| `no-prefix`         | `/about`                 | אין שפה ב-URL. השפה נשמרת בעוגיות בלבד; שכתוב ה-URL מתבצע פנימית.                                     |
+| `search-params`     | `/about?locale=en`       | השפה מועברת כפרמטר שאילתה. מתבצעת הפניה להוספה או עדכון של פרמטר ה-`locale` כאשר הוא חסר או לא עדכני. |
 
 ### סדר עדיפויות בזיהוי
 
 1. קידומת נתיב ה-URL (לדוגמה `/fr/about` ← `fr`).
-2. ערך Cookie / localStorage (`intlayer-locale`).
+2. שפה שמורה: ה-cookie‏ `INTLAYER_LOCALE` או הכותרת `x-intlayer-locale` (בשרת פיתוח במצב auto מתעלמים ממנה).
 3. כותרת `Accept-Language`.
 4. `defaultLocale` מתוך התצורה.
 

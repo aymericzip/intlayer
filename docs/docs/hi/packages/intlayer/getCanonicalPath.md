@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getCanonicalPath फ़ंक्शन डॉक्यूमेंटेशन | intlayer
 description: "getCanonicalPath से /a-propos जैसे स्थानीयकृत पाथ को रूटिंग के लिए /about जैसे आंतरिक रूट में बदलें।"
@@ -43,7 +43,7 @@ author: aymericzip
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // आवश्यक
-  locale: Locales,               // आवश्यक
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // वैकल्पिक
 ): string
 ```

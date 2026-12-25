@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: lynx-intlayer Paket Dokümantasyonu
 description: "lynx-intlayer paketi Intlayer'ı Lynx uygulamalarına entegre eder; mobilde locale desteği için gereken polyfill'leri ve yardımcıları sağlar."
@@ -52,7 +52,7 @@ import "lynx-intlayer";
 Import:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | Function             | Description                                                    |

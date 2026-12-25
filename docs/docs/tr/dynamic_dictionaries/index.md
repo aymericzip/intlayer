@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Dinamik sözlükler: koleksiyonlar ve varyantlar"
 description: Intlayer'in dinamik sözlük özelliklerine, koleksiyonlar ve varyantlar, genel bakış; esnek, çalışma zamanında yönlendirilen i18n içeriği oluşturmak için.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Dinamik sözlükler
 
-Intlayer, anahtar başına tek bir statik sözlüğün ötesine geçen içeriği ifade etmek için iki mekanizmayı destekler. Her biri içerik dosyasında bir **üst düzey meta veri alanı** aracılığıyla bildirilir; sarmalayıcı bir fonksiyona gerek yoktur.
+Üst düzeydeki iki meta veri alanı, bir anahtarın birden fazla statik sözlük tutmasını sağlar. Bunlar, sarmalayıcı fonksiyon olmadan içerik dosyasında bildirilir.
 
 | Özellik                                                                                                            | Meta veri alanı                           | `useIntlayer` içindeki seçici                     |
 | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------- |
 | [Koleksiyonlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md) | `item: N`                                 | `{ item: N }`                                     |
 | [Varyantlar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md)       | `variant: "name"` _veya_ `variant: { … }` | `{ variant: "name" }` _veya_ `{ variant: { … } }` |
 
-Her ikisi de locale argümanıyla birlikte çalışır ve `importMode` aracılığıyla seçici / tembel yüklemeyi destekler.
+İkisi de locale argümanıyla birleşir ve `importMode` ile lazy loading destekler.
 
 ## Hangisini ne zaman kullanmalı
 
@@ -45,11 +45,11 @@ Her ikisi de locale argümanıyla birlikte çalışır ve `importMode` aracılı
   - A/B testleri, sezonluk afişler veya özellik bayrakları için bir **dize** varyantı;
   - Studio kayıtları, kullanıcıya özel metin veya bir alan kümesiyle adreslenen herhangi bir içerik için bir **nesne** varyantı (eski "dinamik kayıtlar").
 
-> Önceki sürümler kayda dayalı içerik için ayrı bir `meta` alanı sunuyordu. Bu, `variant` içine birleştirildi: `meta` kullanmak yerine `variant`'a bir **nesne** geçirin.
+> Kayıt anahtarlı içerik için eski `meta` alanı artık `variant` içindedir: `variant`'a bir **nesne** geçin.
 
 ## Seçici belirsizlik giderme
 
-Bir anahtar her iki boyutu da aynı anda bildirebilir (ör. her öğesinin bir varyantı olan bir koleksiyon). Bunlar şu sırayla çözümlenir:
+Bir anahtar ikisini de bildirebilir (ör. her öğesinin bir varyantı olan koleksiyon). Çözümleme sırası:
 
 ```
 variant → item

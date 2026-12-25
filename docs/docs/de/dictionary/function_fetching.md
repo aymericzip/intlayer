@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function Fetching: Inhalte aus Funktionen laden"
 description: "Deklarieren Sie Intlayer-Inhalte aus synchronen oder asynchronen Funktionen, etwa um Übersetzungen beim Build von einer API zu holen."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Funktionsabruf
 
-Intlayer ermöglicht es Ihnen, Inhaltsfunktionen in Ihren Inhaltsmodulen zu deklarieren, die entweder synchron oder asynchron sein können. Wenn die Anwendung gebaut wird, führt Intlayer diese Funktionen aus, um das Ergebnis der Funktion zu erhalten. Der Rückgabewert muss ein JSON-Objekt oder ein einfacher Wert wie ein String oder eine Zahl sein.
+Ein Inhaltsfeld kann eine synchrone oder asynchrone Funktion sein. Intlayer führt sie beim Build aus und speichert das Ergebnis, das ein JSON-Objekt oder ein einfacher Wert wie String oder Zahl sein muss.
 
 > Warnung: Funktionsabruf ist derzeit in JSON-Inhaltsdeklarationen und entfernten Inhaltsdeklarationsdateien nicht verfügbar.
 
 ## Funktionsdeklarationen
 
-Hier ist ein Beispiel für eine einfache synchrone Funktion, die Inhalte abruft:
+Eine synchrone Funktion:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-In diesem Beispiel enthält der Schlüssel `text` eine Funktion, die einen String zurückgibt. Dieser Inhalt kann in Ihren React-Komponenten mit den Interpreter-Paketen von Intlayer wie `react-intlayer` gerendert werden.
+Die Funktion `text` gibt einen String zurück. Rendern Sie ihn in React mit einem Interpreter-Paket wie `react-intlayer`.
 
 ## Asynchrone Funktionsabfrage
 
-Neben synchronen Funktionen unterstützt Intlayer auch asynchrone Funktionen, die es ermöglichen, Daten aus externen Quellen abzurufen oder die Datenabfrage mit Mock-Daten zu simulieren.
+Eine asynchrone Funktion kann Daten aus einer externen Quelle abrufen oder Mock-Daten zurückgeben.
 
-Nachfolgend ein Beispiel für eine asynchrone Funktion, die einen Serverabruf simuliert:
+Diese simuliert eine Serveranfrage:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 Es ist nicht möglich, Inhalte aus einer JSON-Datei abzurufen, verwenden Sie stattdessen eine .ts- oder .js-Datei
 ```
 
-In diesem Fall simuliert die Funktion `fakeFetch` eine Verzögerung, um die Serverantwortzeit nachzuahmen. Intlayer führt die asynchrone Funktion aus und verwendet das Ergebnis als Inhalt für den Schlüssel `text`.
+`fakeFetch` wartet, um die Antwortzeit eines Servers nachzuahmen. Intlayer führt die Funktion aus und nutzt das Ergebnis als Inhalt von `text`.
 
 ## Remote-Inhalte abrufen
 
-Sie können einem Inhaltsfeld auch direkt ein Promise zuweisen. Intlayer wartet es beim Erstellen der Wörterbücher ab und fügt den aufgelösten Wert ein:
+Sie können einem Inhaltsfeld auch ein Promise zuweisen. Intlayer wartet beim Erstellen der Wörterbücher darauf und setzt den aufgelösten Wert ein:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ Es ist nicht möglich, Inhalte aus einer JSON-Datei abzurufen, verwenden Sie sta
 
 ## Verwendung von funktionsbasierten Inhalten in React-Komponenten
 
-Um funktionsbasierte Inhalte in einer React-Komponente zu verwenden, müssen Sie `useIntlayer` aus `react-intlayer` importieren und mit der Inhalts-ID aufrufen, um den Inhalt abzurufen. Hier ist ein Beispiel:
+Rufen Sie in einer React-Komponente `useIntlayer` aus `react-intlayer` mit der Content-ID auf:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

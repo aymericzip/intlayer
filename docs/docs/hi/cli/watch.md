@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: बदलाव पर डिक्शनरी दोबारा बिल्ड करें"
 description: जानें कि अपनी कंटेंट घोषणा फ़ाइलों में परिवर्तनों को कैसे देखें और स्वचालित रूप से डिक्शनरी बनाएं।
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-यह कमांड आपकी कंटेंट घोषणा फ़ाइलों में परिवर्तनों को देखेगा और `.intlayer` निर्देशिका में डिक्शनरी बनाएगा।
-यह कमांड `npx intlayer build --watch --skip-prepare` के समान है।
+content declaration फ़ाइल बदलने पर `.intlayer` के dictionaries को दोबारा build करता है। `npx intlayer build --watch --skip-prepare` के बराबर।
 
 ## उपनाम:
 

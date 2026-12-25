@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Tích hợp CI/CD của Intlayer cho bản dịch"
 description: Tìm hiểu cách tích hợp Intlayer vào pipeline CI/CD của bạn để quản lý và triển khai nội dung tự động.
@@ -35,6 +35,8 @@ Intlayer cho phép tự động tạo các bản dịch cho các file khai báo 
 
 Với Intlayer, bạn có thể áp dụng một quy trình làm việc trong đó chỉ một locale duy nhất được khai báo cục bộ, trong khi tất cả các bản dịch được quản lý từ xa thông qua CMS. Điều này cho phép nội dung và các bản dịch hoàn toàn tách biệt khỏi codebase, mang lại sự linh hoạt hơn cho các biên tập viên nội dung và kích hoạt Live Content (không cần phải xây dựng lại ứng dụng để áp dụng các thay đổi).
 
+<StudioView page="translate" />
+
 ### Cấu hình ví dụ
 
 ```ts fileName="intlayer.config.ts"
@@ -47,7 +49,7 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    // Thông tin xác thực Studio nếu bạn sử dụng Studio
+    // Thông tin xác thực Studio nếu bạn dùng Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -55,7 +57,7 @@ const config: IntlayerConfig = {
     enabled: true,
   },
   ai: {
-    applicationContext: "Đây là một ứng dụng thử nghiệm", // Giúp đảm bảo việc tạo bản dịch nhất quán
+    applicationContext: "This is a test application", // Giúp bản dịch được tạo ra nhất quán
   },
 };
 
@@ -78,7 +80,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // Các ngôn ngữ tùy chọn được xử lý từ xa
+    requiredLocales: [Locales.ENGLISH], // Các locale tùy chọn sẽ được quản lý từ xa
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -87,9 +89,9 @@ const config: IntlayerConfig = {
   },
   ai: {
     provider: "openai",
-    apiKey: process.env.OPENAI_API_KEY, // Sử dụng khóa API của bạn
+    apiKey: process.env.OPENAI_API_KEY, // Use your own API key
 
-    applicationContext: "Đây là một ứng dụng thử nghiệm", // Giúp đảm bảo việc tạo bản dịch nhất quán
+    applicationContext: "This is a test application", // Giúp bản dịch được tạo ra nhất quán
   },
 };
 
@@ -98,7 +100,7 @@ export default config;
 
 ```bash fileName=".husky/pre-push"
 npx intlayer build                          # Để đảm bảo từ điển được cập nhật
-npx intlayer fill --unpushed --mode fill    # Chỉ điền nội dung còn thiếu, không cập nhật những nội dung đã có
+npx intlayer fill --unpushed --mode complete    # Chỉ điền nội dung còn thiếu, không cập nhật nội dung đã có
 ```
 
 > Để biết thêm thông tin về các lệnh Intlayer CLI và cách sử dụng chúng, hãy tham khảo [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
@@ -108,101 +110,73 @@ npx intlayer fill --unpushed --mode fill    # Chỉ điền nội dung còn thi�
 > Nếu bạn có nhiều ứng dụng trong kho mã của mình sử dụng các instance intlayer riêng biệt, bạn có thể sử dụng đối số `--base-dir` như sau:
 
 ```bash fileName=".husky/pre-push"
-# Ứng dụng 1
+# App 1
 npx intlayer build --base-dir ./app1
-npx intlayer fill --base-dir ./app1 --unpushed --mode fill
+npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 
-# Ứng dụng 2
+# App 2
 npx intlayer build --base-dir ./app2
-npx intlayer fill --base-dir ./app2 --unpushed --mode fill
+npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## Sử dụng GitHub Actions
+## Trong pipeline CI của bạn
 
-Intlayer cung cấp một lệnh CLI để tự động điền và xem lại nội dung từ điển. Điều này có thể được tích hợp vào quy trình CI/CD của bạn bằng cách sử dụng GitHub Actions.
+`intlayer init ci` ghi hai job, chạy trên mỗi pull request hoặc merge request:
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: Tự động điền Intlayer
-# Điều kiện kích hoạt cho workflow này
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill** dùng AI dịch nội dung còn thiếu của pull request, rồi commit vào branch.
+- **test** thất bại khi các locale bắt buộc còn thiếu bản dịch.
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # Bước 1: Lấy mã nguồn mới nhất từ kho lưu trữ
-      - name: ⬇️ Kiểm tra kho lưu trữ
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # Giữ lại thông tin xác thực để tạo PR
-          fetch-depth: 0 # Lấy toàn bộ lịch sử git để phân tích sự khác biệt
-
-      # Bước 2: Thiết lập môi trường Node.js
-      - name: 🟢 Thiết lập Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # Sử dụng Node.js 20 LTS để đảm bảo ổn định
-
-      # Bước 3: Cài đặt các phụ thuộc của dự án
-      - name: 📦 Cài đặt phụ thuộc
-        run: npm install
-
-      # Bước 4: Cài đặt Intlayer CLI toàn cục để quản lý bản dịch
-      - name: 📦 Cài đặt Intlayer
-        run: npm install -g @intlayer/cli
-
-      # Bước 5: Xây dựng dự án Intlayer để tạo các file bản dịch
-      - name: ⚙️ Xây dựng dự án Intlayer
-        run: npx intlayer build
-
-      # Bước 6: Sử dụng AI để tự động điền các bản dịch còn thiếu
-      - name: 🤖 Tự động điền bản dịch còn thiếu
-        run: npx intlayer fill --git-diff --mode fill --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # Bước 7: Kiểm tra xem có thay đổi nào không và commit chúng
-      - name: � Kiểm tra thay đổi
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # Bước 8: Commit và đẩy các thay đổi nếu có
-      - name: 📤 Commit và đẩy thay đổi
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: tự động điền bản dịch còn thiếu [skip ci]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-Để thiết lập các biến môi trường, hãy vào GitHub → Settings → Secrets and variables → Actions và thêm secret .
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> Tương tự như với Husky, trong trường hợp monorepo, bạn có thể sử dụng đối số `--base-dir` để xử lý tuần tự từng ứng dụng.
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> Mặc định, đối số `--git-diff` lọc các từ điển bao gồm các thay đổi từ base (mặc định `origin/main`) đến nhánh hiện tại (mặc định: `HEAD`).
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> Để biết thêm thông tin về các lệnh Intlayer CLI và cách sử dụng chúng, hãy tham khảo [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
+Nhà cung cấp được lấy từ remote `origin` của bạn. Chỉ định bằng `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| Nhà cung cấp                 | Tệp                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions               | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, kể cả bản tự host | `.gitlab/intlayer.gitlab-ci.yml`, được include từ `.gitlab-ci.yml`             |
+| Bitbucket Pipelines          | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)   | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+`.gitlab-ci.yml` hoặc `bitbucket-pipelines.yml` đã có không bao giờ bị sửa: lệnh sẽ in ra các dòng cần thêm.
+
+### Cấp quyền truy cập AI cho pipeline
+
+Thêm một trong các mục sau vào secret hoặc biến của repository:
+
+- `AI_API_KEY`: key nhà cung cấp AI của riêng bạn. `AI_PROVIDER` và `AI_MODEL` chọn model.
+- `INTLAYER_CLIENT_ID` và `INTLAYER_CLIENT_SECRET`: [access key Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/access_keys.md) của bạn. Trên GitHub và Codeberg, hãy bỏ comment cả các dòng này trong workflow.
+
+Thêm chúng ở đâu:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. Để trống ô "Protect variable".
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### Cho phép GitLab push bản dịch
+
+Job GitLab cần quyền push. Hoặc cho phép yêu cầu Git push tại Settings → CI/CD → Job token permissions, hoặc thêm biến `INTLAYER_GIT_TOKEN` chứa project access token có scope `write_repository`.
+
+### Mã component làm ngữ cảnh
+
+Job chạy trên bản checkout mã của bạn, nên `intlayer fill` gửi cho AI mã nguồn của các component được [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) trích xuất, giống như khi chạy cục bộ. Chỉ cần sửa một component là từ điển của nó được chọn. Thêm `--no-component-context` vào lệnh để tắt.
+
+> Trong monorepo, `--ci` chạy từng lệnh trong mọi dự án Intlayer của repository.
+
+> `--git-diff` chỉ chọn nội dung thay đổi so với branch đích, đặt bằng `--git-diff-base` (mặc định `origin/main`).
 
 - [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)

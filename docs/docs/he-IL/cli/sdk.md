@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "Intlayer CLI SDK: הרצת פקודות מתוך קוד"
 description: "קרא לפקודות Intlayer CLI כגון build, push, pull ו-fill באופן תכנותי מתוך סקריפטי Node.js משלך באמצעות ה-CLI SDK."
@@ -21,7 +21,7 @@ author: aymericzip
 
 # ערכת פיתוח CLI (CLI SDK)
 
-ה-CLI SDK היא ספרייה המאפשרת לך להשתמש ב-Intlayer CLI בתוך קוד משלך.
+ה-CLI SDK מריץ פקודות של Intlayer CLI מתוך הקוד שלך.
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -49,8 +49,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -66,9 +66,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

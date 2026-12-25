@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: надсилання словників у Studio"
 description: "Надішліть локальні словники Intlayer у візуальний редактор і Studio, щоб перекладачі та контент-менеджери могли їх редагувати."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Якщо [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) встановлено, ви також можете передавати словники до редактора. Ця команда дозволяє зробити словники доступними в [редакторі](https://studio.intlayer.org/). Таким чином ви можете ділитися своїми словниками з командою та редагувати вміст без редагування коду вашого додатка.
+Якщо встановлено [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md), `push` робить словники доступними в [Studio](https://studio.intlayer.org/), і команда може редагувати контент, не торкаючись коду.
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ bun x intlayer dictionary push
 
 **Параметри словників:**
 
-- **`-d`, `--dictionaries`**: ідентифікатори словників для завантаження (pull). Якщо не вказано, будуть відправлені всі словники.
+- **`-d`, `--dictionaries`**: ідентифікатори словників для відправлення. Якщо не вказано, будуть відправлені всі словники.
 
   > Example: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: ідентифікатори словників для завантаження (аліас для --dictionaries).
+- **`--dictionary`**: ідентифікатори словників для відправлення (аліас для --dictionaries).
 
   > Example: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: Вказати базову директорію проекту. Щоб отримати конфігурацію intlayer, команда шукатиме файл `intlayer.config.{ts,js,json,cjs,mjs}` у базовій директорії.
 
-  > Example: `npx intlayer dictionary push --env-file .env.production.local`
+  > Example: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Вимкнути кеш.
 
-  > Приклад: `npx intlayer build --no-cache`
+  > Приклад: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Виконує команду в кожному проєкті Intlayer монорепозиторію (або лише в поточному при запуску з директорії проєкту). Облікові дані для кожного проєкту можна підставити через `INTLAYER_PROJECT_CREDENTIALS`, JSON-об'єкт, що зіставляє шлях проєкту з `{ "clientId", "clientSecret" }`.
 

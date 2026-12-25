@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useI18n フック ドキュメント | react-intlayer
 description: "React の useI18n で辞書にひも付いた翻訳関数を取得。キーベースのライブラリからの移行時に便利です。"
@@ -51,7 +51,7 @@ author: aymericzip
 
 - **サーバーコンポーネント:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // サーバーサイドの React コンポーネントで使用
   ```
 
@@ -170,9 +170,9 @@ const ServerComponentExample = () => {
 
 属性をローカライズする際は、翻訳値に適切にアクセスしてください：
 
-```html
-<!-- アクセシビリティ属性（例：aria-label）には、純粋な文字列が必要なため .value を使用します -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// アクセシビリティ属性（例：aria-label）には、純粋な文字列が必要なため .value を使用します
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## 追加リソース

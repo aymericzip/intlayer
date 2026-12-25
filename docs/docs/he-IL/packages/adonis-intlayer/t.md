@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה t | adonis-intlayer"
 description: "השתמש בפונקציה t מתוך adonis-intlayer כדי להחזיר תגובות מותאמות שפה ב-AdonisJS, תוך בחירת תוכן על פי השפה שזוהתה עבור כל בקשה."
@@ -42,12 +42,16 @@ author: aymericzip
 ## חתימת הפונקציה
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### פרמטרים
 
 - `translations`: אובייקט שבו המפתחות הם קודי שפה (למשל, `he`, `en`, `fr`, `es`) והערכים הם תוכן התרגום התואם.
+- `locale` (אופציונלי): עוקף את השפה שזוהתה עבור הבקשה.
 
 ### ערך מוחזר
 

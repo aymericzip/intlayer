@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer の性別に応じたコンテンツ"
 description: "Intlayer の gender() ノードで読み手の性別にメッセージを合わせます。男性、女性、デフォルトのバリエーションを一か所で宣言。"
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## 性別の仕組み
 
-Intlayerでは、性別に基づくコンテンツは`gender`関数を通じて実現されます。この関数は特定の性別の値（'male'、'female'）を対応するコンテンツにマッピングします。この方法により、指定された性別に基づいて動的にコンテンツを選択することが可能です。React IntlayerやNext Intlayerと統合すると、実行時に提供された性別に応じて適切なコンテンツが自動的に選択されます。
+`gender()` 関数は性別の値（`male`、`female`）をコンテンツに対応付けます。React Intlayer または Next Intlayer では、実行時に渡した性別に応じてコンテンツが選ばれます。
 
 ## 性別に基づくコンテンツの設定
 
-Intlayerプロジェクトで性別に基づくコンテンツを設定するには、性別特有の定義を含むコンテンツモジュールを作成します。以下に様々な形式の例を示します。
+コンテンツファイルで性別のバリアントを宣言します。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { gender, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myGenderContent;
 
 > `.content.json` および `.content.yaml` ファイルでは、TypeScript の `gender()` と同じように、`$gender` キーで性別ノードを宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
-> フォールバックが宣言されていない場合、性別が指定されていないか、定義された性別に一致しない場合は、最後に宣言されたキーがフォールバックとして使用されます。
+> `fallback` がない場合、性別が未指定または不明なときは最後に宣言したキーが使われます。
 
 ## React Intlayerでの性別ベースのコンテンツの使用
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネント内で性別に応じたコンテンツを使用するには、`react-intlayer` パッケージから `useIntlayer` フックをインポートして使用します。このフックは指定されたキーのコンテンツを取得し、適切な出力を選択するための条件を渡すことができます。
+`useIntlayer`（`react-intlayer`）が返すノードを、性別を渡して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -136,7 +136,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js のクライアントコンポーネントで性別に応じたコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+Client Component では `useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -161,7 +161,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue コンポーネントで性別に応じたコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { myGender } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントで性別に応じたコンテンツを使用するには、`useIntlayer` フック経由で取得します。ストアは `$` で参照します。以下は使用例です：
+`useIntlayer` で読み込み、`$` でストアにアクセスします。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントで性別に応じたコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントで性別に応じたコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +245,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントで性別に応じたコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -268,7 +268,7 @@ export class GenderComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` で性別に応じたコンテンツを使用するには、`useIntlayer` を経由して取得します。以下は使用例です：
+`vanilla-intlayer` では `useIntlayer` で読み込みます。
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -293,10 +293,6 @@ document.getElementById("gender-female")!.textContent =
 
 ## 追加リソース
 
-設定や使用方法の詳細については、以下のリソースを参照してください：
-
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-
-これらのリソースは、さまざまな環境やフレームワークにおけるIntlayerのセットアップと使用方法について、さらに詳しい情報を提供します。

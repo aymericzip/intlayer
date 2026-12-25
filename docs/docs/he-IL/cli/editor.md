@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer editor: פקודות CLI של העורך הוויזואלי"
 description: "הפעל והגדר את העורך הוויזואלי של Intlayer משורת הפקודה כדי לערוך את התוכן שלך בהקשר, ישירות על האפליקציה הרצה שלך."
@@ -21,9 +21,9 @@ author: aymericzip
 
 # פקודות עורך (Editor commands)
 
-הפקודה `editor` עוטפת מחדש את פקודות `intlayer-editor`.
+הפקודה `editor` עוטפת את פקודות `intlayer-editor`.
 
-> כדי שתוכל להשתמש בפקודת `editor`, חבילת `intlayer-editor` חייבת להיות מותקנת. (ראה [העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)).
+> היא מריצה את החבילה `intlayer-editor` המותקנת. אם אין כזו, ה-CLI מריץ את הגרסה התואמת לו באמצעות `bun x` או `npx`. (ראה [העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)).
 
 - [העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 

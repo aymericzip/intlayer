@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Function Documentation | react-intlayer
 description: "Use the t function from react-intlayer to declare translations inline in your React components, without a separate content file."
@@ -43,7 +43,10 @@ The `t` function is used to provide translations for different locales directly 
 ## Function Signature
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parameters
@@ -112,15 +115,13 @@ The `t` function is particularly useful for inline translations in JSX attribute
 The `t` function is type-safe when used with TypeScript, ensuring that all required locales are provided.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Locale Detection and Context
@@ -153,16 +154,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### Missing Translations in TypeScript
 
 - **Cause**: Translations object doesn't satisfy the required locales, leading to TypeScript errors.
-- **Solution**: Use the `IConfigLocales` type to enforce completeness of your translations.
+- **Solution**: Call `t<string>` so that TypeScript requires every required locale.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // Missing 'es' will cause a TypeScript error
-};
-
-const text = t(translations);
+});
 ```
 
 ## Tips for Effective Usage
@@ -176,8 +175,8 @@ const text = t(translations);
 
 The `t` function in `react-intlayer` is a powerful and convenient tool for managing inline translations in your React applications. By integrating it effectively, you enhance the internationalization capabilities of your app, providing a better experience for users worldwide.
 
-For more detailed usage and advanced features, refer to the [react-intlayer documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md).
+For more detailed usage and advanced features, refer to the [react-intlayer documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/exports.md).
 
-- [react-intlayer documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
+- [react-intlayer documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/exports.md)
 
 **Note**: Remember to set up your `IntlayerProvider` properly to ensure that the current locale is correctly passed down to your components. This is crucial for the `t` function to return the correct translations.

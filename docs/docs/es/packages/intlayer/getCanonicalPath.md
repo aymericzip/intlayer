@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la función getCanonicalPath | intlayer
 description: "Usa getCanonicalPath para convertir una ruta localizada como /acerca-de en su ruta interna como /about para el enrutamiento."
@@ -43,7 +43,7 @@ La función `getCanonicalPath` resuelve una ruta URL localizada (p. ej., `/a-pro
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Requerido
-  locale: Locales,               // Requerido
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Opcional
 ): string
 ```

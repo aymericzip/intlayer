@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Use useLocale in Next.js to read the current locale and switch languages, updating the localised route automatically."
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale Hook Documentation | next-intlayer
 history:
@@ -75,7 +75,7 @@ const LocaleSwitcher: FC = () => {
 
 The `useLocale` hook accepts the following parameters:
 
-- **`onLocaleChange`**: A string that determines how the URL should be updated when the locale changes. It can be `"replace"`, `"push"` or `"none"`.
+- **`onChange`**: A string that determines how the URL should be updated when the locale changes. It can be `"replace"`, `"push"` or `"none"`.
 
   > Let's take an example:
   >
@@ -84,7 +84,7 @@ The `useLocale` hook accepts the following parameters:
   > 3. You change the locale to `/es/about`
   > 4. You click the browser's "back" button
   >
-  > The behaviour will differ based on the `onLocaleChange` value:
+  > The behaviour will differ based on the `onChange` value:
   >
   > - `"replace"` (default): Replaces the current URL with the new localised URL, and set the cookie.
   >   -> The "back" button will go to `/es/home`
@@ -92,7 +92,7 @@ The `useLocale` hook accepts the following parameters:
   >   -> The "back" button will go to `/fr/about`
   > - `"none"`: Only updates the locale in the client context, and set the cookie, without changing the URL.
   >   -> The "back" button will go to `/fr/home`
-  > - `(locale) => void`: Set the cookie and trigger a custom function that will be called when the locale changes.
+  > - `({ locale, path }) => void`: Set the cookie and trigger a custom function that will be called when the locale changes.
   >
   >   The `undefined` option is the default behaviour as we recommend to use the `Link` component to navigate to the new locale.
   >   Example:

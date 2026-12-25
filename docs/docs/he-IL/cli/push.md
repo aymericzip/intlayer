@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: העלאת מילונים ל-Studio"
 description: "העלה את מילוני ה-Intlayer המקומיים שלך לעורך הוויזואלי ול-Studio כדי שמתרגמים ומנהלי תוכן יוכלו לערוך אותם."
@@ -40,7 +40,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-אם [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מותקן, תוכל גם להעלות מילונים לעורך. פקודה זו תאפשר להפוך את המילונים לזמינים ב[עורך](https://studio.intlayer.org/). בדרך זו תוכל לשתף את המילונים שלך עם הצוות שלך ולערוך את התוכן ללא צורך בעריכת קוד האפליקציה.
+כאשר [עורך intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מותקן, `push` מנגיש את המילונים שלך ב-[Studio](https://studio.intlayer.org/), כך שהצוות יכול לערוך תוכן בלי לגעת בקוד.
 
 - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
@@ -66,11 +66,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: ציון ספריית הבסיס של הפרויקט. כדי לאחזר את תצורת Intlayer, הפקודה תחפש את הקובץ `intlayer.config.{ts,js,json,cjs,mjs}` בספריית הבסיס.
 
-  > דוגמה: `npx intlayer dictionary push --env-file .env.production.local`
+  > דוגמה: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: השבתת המטמון.
 
-  > דוגמה: `npx intlayer build --no-cache`
+  > דוגמה: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בנוכחי בהרצה מתוך תיקיית פרויקט). ניתן להזריק אישורים דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 

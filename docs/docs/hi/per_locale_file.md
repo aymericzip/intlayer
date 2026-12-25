@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "प्रति लोकेल कंटेंट डिक्लेरेशन फ़ाइलें"
 description: Intlayer में प्रति-स्थान सामग्री कैसे घोषित करें यह जानें। विभिन्न प्रारूपों और उपयोग मामलों को समझने के लिए दस्तावेज़ का पालन करें।
@@ -29,7 +29,7 @@ Intlayer बहुभाषी सामग्री घोषित करन�
 - सभी अनुवादों के साथ एकल फ़ाइल
 - प्रत्येक स्थान के लिए एक फ़ाइल (प्रति-स्थान प्रारूप)
 
-यह लचीलापन सक्षम करता है:
+इससे संभव होता है:
 
 - अन्य i18n टूल्स से आसान माइग्रेशन
 - स्वचालित अनुवाद वर्कफ़्लो के लिए समर्थन
@@ -37,12 +37,12 @@ Intlayer बहुभाषी सामग्री घोषित करन�
 
 ## एकल फ़ाइल में कई अनुवाद
 
-यह प्रारूप आदर्श है:
+इस फ़ॉर्मैट का उपयोग तब करें जब:
 
 - कोड में त्वरित पुनरावृत्ति के लिए।
 - Studio के साथ सहज एकीकरण के लिए।
 
-यह अधिकांश उपयोग मामलों के लिए अनुशंसित दृष्टिकोण है। यह अनुवादों को केंद्रीकृत करता है, जिससे पुनरावृत्ति करना और Studio के साथ एकीकृत करना आसान हो जाता है।
+हर भाषा के लिए एक फ़ाइल लिखने हेतु `locale` फ़ील्ड सेट करें:
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -60,7 +60,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -89,7 +89,7 @@ module.exports = helloWorldContent;
 }
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -104,13 +104,13 @@ module.exports = helloWorldContent;
 }
 ```
 
-> महत्वपूर्ण: सुनिश्चित करें कि locale फ़ील्ड परिभाषित है। यह Intlayer को बताता है कि फ़ाइल किस भाषा का प्रतिनिधित्व करती है।
+> महत्वपूर्ण: `locale` फ़ील्ड Intlayer को बताता है कि फ़ाइल किस भाषा की है।
 
-> अनुशंसित: यह प्रारूप तब सबसे अच्छा होता है जब आप Intlayer के विज़ुअल एडिटर का उपयोग कर रहे हों या सीधे कोड में अनुवादों का प्रबंधन कर रहे हों।
+> नोट: दोनों फ़ॉर्मैट में फ़ाइल का नाम `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` से मेल खाना चाहिए। `.[locale]` प्रत्यय केवल एक वैकल्पिक नामकरण परंपरा है।
 
 ### प्रति-लोकेल फ़ाइलों के लिए ग्लोबल कॉन्फ़िगरेशन
 
-आप अपनी `intlayer.config.ts` फ़ाइल में निम्नलिखित जोड़कर प्रति-लोकेल फ़ाइलों के लिए ग्लोबल कॉन्फ़िगरेशन कॉन्फ़िगर कर सकते हैं:
+per-locale फ़ाइलों का डिफ़ॉल्ट locale `intlayer.config.ts` में सेट करें:
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -124,20 +124,20 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-इस कॉन्फ़िगरेशन का उपयोग करते हुए, सभी प्रति-लोकेल फ़ाइलें डिफ़ॉल्ट लोकेल को अंग्रेज़ी पर सेट करके जेनरेट की जाएंगी। इसमें `extract` कमांड और कंपाइलर का उपयोग करके `.content` फ़ाइलों का जनरेशन भी शामिल है। (अधिक जानकारी के लिए [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) या [Extract](https://github.com/aymericzip/intlayer/edit/main/docs/docs/hi/cli/extract.md) देखें।)
+तब per-locale फ़ाइलें डिफ़ॉल्ट रूप से अंग्रेज़ी होती हैं, `extract` कमांड और कंपाइलर से बनी `.content` फ़ाइलें भी। (देखें [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md).)
 
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 
 ## प्रति-स्थान प्रारूप
 
-यह प्रारूप तब उपयोगी होता है जब:
+इनके लिए आदर्श:
 
 - आप अनुवादों को स्वतंत्र रूप से संस्करणित या ओवरराइड करना चाहते हैं।
 - आप मशीन या मानव अनुवाद कार्यप्रवाहों को एकीकृत कर रहे हैं।
 
-आप अनुवादों को व्यक्तिगत स्थान फ़ाइलों में भी विभाजित कर सकते हैं, स्थान फ़ील्ड निर्दिष्ट करके:
+अधिकांश मामलों में अनुशंसित: सभी अनुवाद एक जगह रहते हैं।
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -172,16 +172,16 @@ export default helloWorldContent;
 }
 ```
 
-> महत्वपूर्ण: सुनिश्चित करें कि locale फ़ील्ड परिभाषित है। यह Intlayer को बताता है कि फ़ाइल किस भाषा का प्रतिनिधित्व करती है।
+> Intlayer के विज़ुअल एडिटर के साथ, या कोड में अनुवाद प्रबंधित करते समय सबसे उपयुक्त।
 
 ## प्रारूपों का मिश्रण
 
-आप एक ही सामग्री कुंजी के लिए दोनों घोषणा दृष्टिकोणों को संयोजित कर सकते हैं। उदाहरण के लिए:
+एक ही content key के लिए दोनों फ़ॉर्मैट मिला सकते हैं। उदाहरण:
 
 - अपनी मूल सामग्री को स्थैतिक रूप से एक फ़ाइल में घोषित करें जैसे कि index.content.ts।
 - विशिष्ट अनुवादों को अलग-अलग फ़ाइलों में जोड़ें या ओवरराइड करें जैसे कि index.fr.content.ts या index.content.json।
 
-यह सेटअप विशेष रूप से उपयोगी है जब:
+उपयोगी जब:
 
 - आप कोड में प्रारंभिक सामग्री संरचना को परिभाषित करना चाहते हैं।
 - आप बाद में Studio या स्वचालित उपकरणों का उपयोग करके अनुवादों को समृद्ध या पूरा करने की योजना बनाते हैं।
@@ -197,7 +197,7 @@ export default helloWorldContent;
 
 ### उदाहरण
 
-यहाँ एक बहुभाषी सामग्री घोषणा फ़ाइल है:
+एक ही key वाली एक per-locale फ़ाइल और एक बहुभाषी फ़ाइल:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -243,18 +243,18 @@ console.log(JSON.stringify(intlayer, null, 2));
 //  "projectName": "मेरा प्रोजेक्ट"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.SPANISH);
+const spanishContent = getIntlayer("hello-world", Locales.SPANISH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(spanishContent, null, 2));
 // परिणाम:
 // {
 //  "multilingualContent": "Título de mi componente",
 //  "projectName": "मेरा प्रोजेक्ट"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.FRENCH);
+const frenchContent = getIntlayer("hello-world", Locales.FRENCH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(frenchContent, null, 2));
 // परिणाम:
 // {
 //  "multilingualContent": "Titre de mon composant",
@@ -264,6 +264,6 @@ console.log(JSON.stringify(intlayer, null, 2));
 
 ### स्वचालित अनुवाद निर्माण
 
-अपने पसंदीदा सेवाओं के आधार पर गायब अनुवादों को स्वचालित रूप से भरने के लिए [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) का उपयोग करें।
+अपनी पसंद की सेवा से छूटे अनुवाद भरने के लिए [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) का उपयोग करें।
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)

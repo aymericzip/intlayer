@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Variants: A/B Tests and Alternative Content"
 description: "Declare named content alternatives with Intlayer variants for A/B tests, seasonal banners, feature flags or user-specific copy."
@@ -390,7 +390,7 @@ Lit calls the function before each update of the host, vanilla JS on each read. 
 
 ## Object (structured) variants
 
-An object variant addresses content by an arbitrary set of key-value pairs declared in the `variant` field, making it possible to model Studio records, user-specific copy, or any content whose key is an opaque ID. The **whole object** is the identity: the selector must provide an equal object for the entry to resolve.
+An object variant is a set of key-value pairs in the `variant` field, used for Studio records, user-specific copy or any content keyed by an opaque ID. The **whole object** is the identity.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Ambient variant
 
-Some variant dimensions are fixed for a whole session, the tenant, the school type, the plan tier. They are resolved once, and no component should have to pass them by hand.
+Some variant dimensions, such as tenant, school type or plan tier, are fixed for a whole session. Set them once, not in every component.
 
 > Do not wrap `useIntlayer` in your own hook to inject them. The build-time optimisation only rewrites a literal `useIntlayer("key")` imported from the framework package, so nothing behind a wrapper gets bundled.
 

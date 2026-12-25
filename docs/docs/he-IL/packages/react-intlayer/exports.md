@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת react-intlayer
 description: מימוש מותאם ל-React של Intlayer, המספק הוקים (hooks) וספקים (providers) עבור יישומי React.
@@ -45,6 +45,7 @@ npm install react-intlayer
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | רכיב                      | תיאור                                                                                       | תיעוד קשור                                                                                                                       |
@@ -59,6 +60,9 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | הוק                    | תיאור                                                                                                        | תיעוד קשור                                                                                                                 |
@@ -86,6 +90,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | פונקציה              | תיאור                                                                                                                    | תיעוד קשור                                                                                                |
@@ -103,7 +109,7 @@ import "react-intlayer";
 ייבוא:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 או

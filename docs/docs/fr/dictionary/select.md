@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Contenu par sélection dans Intlayer"
 description: "Choisissez un contenu à partir d'une valeur texte avec le nœud select d'Intlayer, une alternative de type switch pour statuts, rôles ou variantes."
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Comment fonctionne la Sélection (Select)
 
-Dans Intlayer, le contenu basé sur la sélection est réalisé grâce à la fonction `select`, qui mappe des valeurs de chaîne arbitraires à leur contenu correspondant. C'est l'équivalent d'un message ICU `{value, select, …}`, ou d'une instruction `switch` dans le code de votre application.
+La fonction `select` associe des chaînes arbitraires à du contenu, comme un message ICU `{value, select, …}` ou une instruction `switch`.
 
 Utilisez `select` lorsque le discriminant est une chaîne de caractères libre, un statut, un forfait, une plateforme, un rôle. Pour les autres discriminants, Intlayer fournit des nœuds dédiés :
 
@@ -46,7 +46,7 @@ Utilisez `select` lorsque le discriminant est une chaîne de caractères libre, 
 
 ## Configuration du contenu basé sur la sélection
 
-Pour configurer le contenu basé sur la sélection dans votre projet Intlayer, créez un module de contenu qui inclut vos définitions de sélection. Vous trouverez ci-dessous des exemples dans différents formats.
+Déclarez les cas dans un fichier de contenu :
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -85,7 +85,7 @@ export default myPostContent;
 
 > Dans les fichiers `.content.json` et `.content.yaml`, la clé `$select` déclare un nœud de sélection, comme le fait `select()` en TypeScript. Voir [Nœuds de contenu en JSON et YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md#nœuds-de-contenu-en-json-et-yaml).
 
-> Si aucun `fallback` n'est déclaré, la dernière clé déclarée sera prise comme valeur par défaut lorsque la valeur fournie ne correspond à aucun cas déclaré, le même contrat que pour `cond()` et `gender()`.
+> Sans `fallback`, une valeur non reconnue renvoie le cas `other` s’il est déclaré, sinon le dernier cas déclaré. Comme pour `cond()` et `gender()`.
 
 ### Sécurité du typage
 
@@ -121,7 +121,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Pour utiliser le contenu basé sur la sélection dans un composant React, importez et utilisez le hook `useIntlayer` du package `react-intlayer`. Ce hook récupère le contenu de la clé spécifiée et vous permet de transmettre une valeur pour sélectionner la sortie appropriée.
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -160,7 +160,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Pour utiliser le contenu basé sur la sélection dans les composants clients Next.js, récupérez-le via le hook `useIntlayer`. Voici un exemple :
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -185,7 +185,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Pour utiliser le contenu basé sur la sélection dans des composants Vue, récupérez-le via le hook `useIntlayer`. Voici un exemple :
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -205,7 +205,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Pour utiliser le contenu basé sur la sélection dans des composants Svelte, récupérez-le via le hook `useIntlayer`. Le store est accessible avec `$`. Voici un exemple :
+On accède au store avec `$`. Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -223,7 +223,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Pour utiliser le contenu basé sur la sélection dans des composants Preact, récupérez-le via le hook `useIntlayer`. Voici un exemple :
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -246,7 +246,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Pour utiliser le contenu basé sur la sélection dans des composants SolidJS, récupérez-le via le hook `useIntlayer`. Voici un exemple :
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -269,7 +269,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Pour utiliser le contenu basé sur la sélection dans des composants Angular, récupérez-le via le hook `useIntlayer`. Voici un exemple :
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -292,7 +292,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Pour utiliser le contenu basé sur la sélection avec `vanilla-intlayer`, récupérez-le via le hook `useIntlayer`. Voici un exemple :
+Passez la valeur au nœud renvoyé par `useIntlayer` :
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -391,10 +391,6 @@ Le cas `other` d'ICU est renommé en `fallback`, qui est le nom canonique d'Intl
 
 ## Ressources Supplémentaires
 
-Pour des informations plus détaillées sur la configuration et l'utilisation, consultez les ressources suivantes :
-
 - [Documentation de la CLI Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md)
 - [Documentation de React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_create_react_app.md)
 - [Documentation de Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_nextjs_15.md)
-
-Ces ressources offrent des informations approfondies sur la configuration et l'utilisation d'Intlayer dans divers environnements et frameworks.

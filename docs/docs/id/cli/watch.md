@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: build ulang kamus saat berubah"
 description: Pelajari cara memantau perubahan pada file deklarasi konten Anda dan secara otomatis membangun kamus.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-Perintah ini akan memantau perubahan pada file deklarasi konten Anda dan membangun kamus di direktori `.intlayer`.
-Perintah ini setara dengan `npx intlayer build --watch --skip-prepare`.
+Membangun ulang kamus di `.intlayer` saat file deklarasi konten berubah. Setara dengan `npx intlayer build --watch --skip-prepare`.
 
 ## Alias:
 

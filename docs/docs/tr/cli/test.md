@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Eksik Çevirileri Test Etme
 description: Sözlüklerinizdeki eksik çevirileri nasıl test edeceğinizi ve tespit edeceğinizi öğrenin.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Bu komut, içerik bildirim dosyalarınızı analiz ederek yapılandırılmış tüm yerellerdeki eksik çevirileri tespit eder. Hangi çeviri anahtarlarının hangi yerellerde eksik olduğunu gösteren kapsamlı bir rapor sunar ve çok dilli içeriğinizde tutarlılığı sağlamanıza yardımcı olur.
+Yapılandırılmış her yerel için eksik çevirileri sözlük anahtarına göre listeler. Zorunlu bir yerel eksikse 1 koduyla çıkar.
 
 ## Örnek çıktı:
 
@@ -69,7 +69,7 @@ Toplam gerekli eksik yerel sayısı: 0
 
 - **`--no-cache`**: Önbelleği devre dışı bırakır.
 
-  > Örnek: `npx intlayer build --no-cache`
+  > Örnek: `npx intlayer test --no-cache`
 
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 
@@ -77,7 +77,7 @@ Toplam gerekli eksik yerel sayısı: 0
 
 **Hazırlık seçenekleri:**
 
-- **`--build`**: İçeriğin güncel olmasını sağlamak için gönderme işleminden önce sözlükleri derler. True derlemeyi zorlar, false derlemeyi atlar, undefined ise derleme önbelleğinin kullanılmasına izin verir.
+- **`--build`**: İçeriğin güncel olmasını sağlamak için testten önce sözlükleri derler. True derlemeyi zorlar, false derlemeyi atlar, undefined ise derleme önbelleğinin kullanılmasına izin verir.
 
 **Günlük seçenekleri:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-Çıktı, uygulamanızın yapılandırılmış tüm yerellerde düzgün çalışmasını sağlamak için hangi çevirilerin tamamlanması gerektiğini hızlıca belirlemenize yardımcı olur.

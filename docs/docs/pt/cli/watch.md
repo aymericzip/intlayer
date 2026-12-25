@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: reconstruir dicionários ao alterar"
 description: Aprenda como monitorar alterações nos seus arquivos de declaração de conteúdo e construir dicionários automaticamente.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-Este comando irá monitorar alterações nos seus arquivos de declaração de conteúdo e construir os dicionários no diretório `.intlayer`.
-Este comando é o equivalente a `npx intlayer build --watch --skip-prepare`.
+Recompila os dicionários em `.intlayer` quando um arquivo de declaração de conteúdo muda. Equivale a `npx intlayer build --watch --skip-prepare`.
 
 ## Apelidos:
 

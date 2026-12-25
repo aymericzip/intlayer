@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق خطاف useI18n | react-intlayer
 description: "استخدم useI18n في React للحصول على دالة ترجمة مرتبطة بقاموس، وهي مفيدة عند الانتقال من مكتبات قائمة على المفاتيح."
@@ -47,7 +47,7 @@ author: aymericzip
 
 - **مكونات الخادم:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // استخدم في مكونات React على جانب الخادم
   ```
 
@@ -166,9 +166,9 @@ const ServerComponentExample = () => {
 
 عند تعريب السمات، قم بالوصول إلى قيم الترجمة بشكل مناسب:
 
-```html
-<!-- بالنسبة لسمات الوصول (مثل aria-label)، استخدم .value لأن السلاسل النصية البحتة مطلوبة -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// بالنسبة لسمات الوصول (مثل aria-label)، استخدم .value لأن السلاسل النصية البحتة مطلوبة
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## موارد إضافية

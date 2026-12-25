@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getPrefix Function Documentation | intlayer
 description: "Use getPrefix to get the URL prefix of a locale according to your routing mode, in three formats ready for links and routes."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// Returns: { prefix: '/en', localePrefix: 'en' }
+// Returns: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: No prefix when locale matches default
 getPrefix(Locales.ENGLISH, {

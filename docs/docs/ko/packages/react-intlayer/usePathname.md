@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-06-22
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Hook 문서 | react-intlayer
 description: react-intlayer 패키지의 usePathname hook을 사용하여 로케일 세그먼트가 없는 현재 URL 경로 이름(pathname)을 가져오는 방법을 알아보세요.
@@ -79,8 +79,8 @@ export default Navigation;
 ## 동작
 
 - **로케일 제거**: 내부적으로 `getPathWithoutLocale` 유틸리티를 사용하여 애플리케이션의 Intlayer 구성에 따라 pathname에서 로케일을 자동으로 감지하고 제거합니다.
-- **반응성**: `popstate` 이벤트를 수신합니다. 사용자가 브라우저의 뒤로/앞으로 가기 버튼을 사용하여 탐색하거나 `pushState`/`replaceState`가 호출될 때 hook은 반환된 경로 이름을 업데이트합니다.
-- **SSR 폴백**: 서버(즉, `window`가 정의되지 않은 환경)에서는 기본적으로 `/`를 반환합니다. 순수 React 컨텍스트에서는 기본적으로 요청 URL에 접근할 수 없기 때문입니다.
+- **반응성**: `popstate` 이벤트(브라우저 뒤로/앞으로)를 수신합니다. `pushState`/`replaceState` 호출은 이 이벤트를 발생시키지 않습니다.
+- **SSR 폴백**: 서버(즉, `window`가 정의되지 않은 환경)에서는 기본적으로 `''`를 반환합니다. 순수 React 컨텍스트에서는 기본적으로 요청 URL에 접근할 수 없기 때문입니다.
 
 ## 관련 문서
 

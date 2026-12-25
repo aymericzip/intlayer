@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: العثور على مشاريع Intlayer"
 description: تعرّف كيف تُدرَج جميع مشاريع Intlayer في دليل أو مستودع git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-يبحث هذا الأمر عن جميع مشاريع Intlayer ويسردها عن طريق العثور على الأدلة التي تحتوي على ملفات تكوين Intlayer. يكون هذا مفيدًا لاكتشاف جميع مشاريع Intlayer في monorepo أو workspace أو مستودع git.
+يسرد كل مجلد يحتوي على ملف إعدادات Intlayer، ضمن monorepo أو مساحة عمل أو مستودع git.
 
 ## الاختصارات:
 
@@ -61,9 +61,9 @@ bun x intlayer projects list
 
   > مثال: `npx intlayer projects list --json`
 
-- **`--absolute`**: إخراج النتائج كمسارات مطلقة بدلاً من المسارات النسبية.
+- **`--absolute`**: مع `--json`، يُخرج مسارات مطلقة بدلاً من النسبية. متاح في `projects-list` / `pl` فقط.
 
-  > مثال: `npx intlayer projects list --absolute`
+  > مثال: `npx intlayer projects-list --json --absolute`
 
 ## كيف يعمل:
 
@@ -72,6 +72,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## حالات الاستخدام:
@@ -200,4 +202,4 @@ $ npx intlayer projects list --json
 - **التوثيق**: توليد توثيق يسرد جميع المشاريع التي تستخدم Intlayer
 - **التوثيق**: إنشاء توثيق يسرد جميع المشاريع التي تستخدم Intlayer
 
-تُرجع المخرجات مسارات مطلقة لكل دليل مشروع، مما يسهل التنقل إليها أو تشغيل عمليات نصية (scripting) على عدة مشاريع Intlayer.
+يعرض الإخراج النصي مسارات مطلقة. أما `--json` فيُرجع مسارات نسبية إلى مجلد البحث، ما لم يُستخدم `--absolute`.

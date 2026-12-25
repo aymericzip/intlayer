@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 6
 title: "Manage Your Intlayer Studio Organization: Plan, Billing and SSO"
 description: "Change your Intlayer Studio plan, find your invoices, follow AI credits and storage, set up SSO or a custom mailer, and delete an organization."
@@ -54,12 +54,12 @@ A self-hosted instance has no plan, so this section only shows AI credits.
 
 ## Follow AI credits and storage
 
-- [/organization#plan](https://studio.intlayer.org/organization#plan) shows the credits used this month and the storage of the organization.
-- [/projects#usage](https://studio.intlayer.org/projects#usage) shows the AI usage per day. Organization admins can switch it from **Project** to **Organization**. See [Follow the usage of a project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#follow-the-usage-of-a-project).
+- [/organization#plan](https://studio.intlayer.org/organization#plan): credits used this month and organization storage.
+- [/projects#usage](https://studio.intlayer.org/projects#usage): AI usage per day. Organization admins can switch it from **Project** to **Organization**. See [Follow the usage of a project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#follow-the-usage-of-a-project).
 - **Personal usage** shows the AI provider, model and key of the current project, once it has its own key. A project admin can click the pencil next to **Model** to change it.
-- The ring in the top bar shows what is left.
+- Top bar ring: what is left.
 
-When all credits are used, AI features stop until the monthly reset. To keep going, upgrade your plan or [use your own AI key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#set-up-ai-and-auto-fill).
+Once all credits are used, AI features stop until the monthly reset. To continue, upgrade your plan or [use your own AI key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#set-up-ai-and-auto-fill).
 
 ## Set up SSO
 

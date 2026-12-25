@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: डिक्शनरी बिल्ड करें"
 description: कंटेंट घोषणा फ़ाइलों से अपने Intlayer शब्दकोश बनाने का तरीका सीखें।
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # शब्दकोश बनाएं
-
-अपने शब्दकोश बनाने के लिए, आप निम्नलिखित कमांड चला सकते हैं:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-यह कमांड डिफ़ॉल्ट रूप से आपकी घोषणा कंटेंट फ़ाइलों को `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` के रूप में खोजेगा। और `.intlayer` डायरेक्टरी में शब्दकोश बनाएगा।
+content declaration फ़ाइलों (डिफ़ॉल्ट रूप से `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) को `.intlayer` डायरेक्टरी में dictionaries में build करता है।
 
 ## उपनाम:
 

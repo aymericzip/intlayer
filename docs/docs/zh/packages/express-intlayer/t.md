@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: t 函数文档 | express-intlayer
 description: "使用 express-intlayer 的 t 函数，根据每个请求检测到的语言在 Express 中返回本地化响应。"
@@ -43,12 +43,16 @@ author: aymericzip
 ## 函数签名
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### 参数
 
 - `translations`：一个对象，键为语言环境代码（例如 `en`、`fr`、`es-MX`），值为对应的翻译字符串。
+- `locale`（可选）：覆盖为该请求检测到的语言环境。
 
 ### 返回值
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **语言环境检测**：`intlayer` 中间件处理传入请求，根据请求头、Cookie 或其他配置的方法检测用户偏好的语言环境。
 - **翻译上下文**：为 `t` 函数设置必要的上下文，确保返回正确语言的翻译内容。
-- **防止错误**：如果没有此中间件，使用 `t` 函数将导致运行时错误，因为缺少必要的语言环境信息。
+- **防止错误**：没有该中间件时，`t` 不会抛出错误：它返回 `defaultLocale` 的内容，并在 `NODE_ENV=development` 时记录一条调试消息。
 
 ## 使用示例
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 提供不同语言的本地化内容：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 提供多语言的错误信息：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 为特定区域的变体指定翻译：
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ export default config;
 
 配置 `t` 函数以强制严格遵守声明的语言环境：
 
-| 模式        | 行为                                                           |
-| ----------- | -------------------------------------------------------------- |
-| `strict`    | 所有声明的语言环境必须提供翻译。缺少的语言环境将抛出错误。     |
-| `inclusive` | 声明的语言必须有对应的翻译。缺失的语言会触发警告，但仍被接受。 |
-| `loose`     | 接受任何存在的语言，即使未声明。                               |
+| 模式        | 行为                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `strict`    | 类型检查：每个必需语言环境（`requiredLocales`，默认为全部 `locales`）都必须翻译。未声明的语言环境会导致类型错误。 |
+| `inclusive` | 默认值。类型检查：每个必需语言环境都必须翻译。接受其他语言环境。                                                  |
+| `loose`     | 类型检查：所有语言环境均为可选。                                                                                  |
 
 配置示例：
 
@@ -228,9 +242,10 @@ export default config;
 当与 TypeScript 一起使用时，`t` 函数是类型安全的。定义一个类型安全的翻译对象：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### 常见错误与故障排除
 
-| 问题             | 原因                             | 解决方案                                   |
-| ---------------- | -------------------------------- | ------------------------------------------ |
-| `t` 函数无法工作 | 中间件未加载                     | 确保在路由之前添加 `app.use(intlayer())`。 |
-| 缺少翻译错误     | 严格模式启用但未提供所有语言版本 | 提供所有必需的翻译。                       |
+| 问题                     | 原因                             | 解决方案                                   |
+| ------------------------ | -------------------------------- | ------------------------------------------ |
+| `t` 总是返回默认语言环境 | 中间件未加载                     | 确保在路由之前添加 `app.use(intlayer())`。 |
+| 缺少翻译错误             | 严格模式启用但未提供所有语言版本 | 提供所有必需的翻译。                       |
 
 ## 有效使用技巧
 

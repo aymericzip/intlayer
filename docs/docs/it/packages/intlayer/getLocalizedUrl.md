@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione getLocalizedUrl | intlayer
 description: "Usa getLocalizedUrl per aggiungere il prefisso di locale a un URL relativo o assoluto, secondo la modalità di routing e la locale predefinita."
@@ -45,7 +45,7 @@ La funzione `getLocalizedUrl` genera un URL localizzato aggiungendo un prefisso 
 ```typescript
 getLocalizedUrl(
   url: string,                   // Obbligatorio
-  currentLocale: Locales,        // Obbligatorio
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // Opzionale
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -226,7 +226,7 @@ In un'applicazione multilingue, configurare le impostazioni di internazionalizza
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Configurazione delle lingue supportate e della lingua predefinita
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

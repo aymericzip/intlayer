@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Hacer multilingüe un componente de React o Next.js"
 description: Aprende a declarar y recuperar contenido localizado para construir un componente multilingüe de React o Next.js con Intlayer.
@@ -26,8 +26,6 @@ Esta guía muestra los pasos mínimos para hacer que un componente de interfaz s
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Primero declararás tu contenido y luego lo recuperarás en tu componente.
 
 ## 1) Declara tu contenido (compartido para React y Next.js)
 
@@ -80,7 +78,7 @@ También se admite JSON si prefieres archivos de configuración.
 
 ### Caso A. Aplicación React (Vite/SPA)
 
-Enfoque por defecto: usa `useIntlayer` para recuperar por clave. Esto mantiene los componentes ligeros y tipados.
+Enfoque por defecto: usa `useIntlayer` para recuperar por clave.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -167,11 +165,11 @@ Consejo: Para metadatos de página y SEO, también puedes obtener contenido con 
 
 ## Por qué el enfoque de componentes de Intlayer es el mejor
 
-- Colocación: Las declaraciones de contenido viven cerca de los componentes, reduciendo la deriva y mejorando la reutilización en los sistemas de diseño.
-- Seguridad de tipos: Las claves y estructuras están fuertemente tipadas; las traducciones faltantes aparecen en tiempo de build en lugar de en runtime.
-- Server-first: Funciona de forma nativa en componentes de servidor para mejor seguridad y rendimiento; los hooks de cliente siguen siendo ergonómicos.
-- Tree-shaking: Solo se incluye el contenido usado por el componente, manteniendo cargas pequeñas en aplicaciones grandes.
-- DX y herramientas: Middleware incorporado, asistentes de SEO y traducciones opcionales mediante Editor Visual/IA agilizan el trabajo diario.
+- **Colocación**: Las declaraciones de contenido viven cerca de los componentes, reduciendo la deriva y mejorando la reutilización en los sistemas de diseño.
+- **Seguridad de tipos**: Las claves y estructuras están fuertemente tipadas; las traducciones faltantes aparecen en tiempo de build en lugar de en runtime.
+- **Server-first**: Funciona de forma nativa en componentes de servidor para mejor seguridad y rendimiento.
+- **Tree-shaking**: Solo se incluye el contenido usado por el componente, manteniendo cargas pequeñas en aplicaciones grandes.
+- **DX y herramientas**: Middleware incorporado, asistentes de SEO y traducciones opcionales mediante Editor Visual/IA agilizan el trabajo diario.
 
 Consulta las comparaciones y patrones en el resumen enfocado en Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/next-i18next_vs_next-intl_vs_intlayer.md
 

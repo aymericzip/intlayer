@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Testear traducciones faltantes
 description: Aprende cómo probar e identificar traducciones faltantes en tus diccionarios.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Este comando analiza tus archivos de declaración de contenido para identificar traducciones faltantes en todos los locales configurados. Proporciona un informe completo que muestra qué claves de traducción faltan para qué locales, ayudándote a mantener la consistencia en tu contenido multilingüe.
+Lista las traducciones que faltan en cada locale configurada, por clave de diccionario. Termina con el código 1 cuando falta una locale requerida.
 
 ## Ejemplo de salida:
 
@@ -69,7 +69,7 @@ Total de locales requeridos faltantes: 0
 
 - **`--no-cache`**: Deshabilita la caché.
 
-  > Ejemplo: `npx intlayer build --no-cache`
+  > Ejemplo: `npx intlayer test --no-cache`
 
 - **`--ci`**: Ejecuta el comando en cada proyecto Intlayer del monorepo (o solo en el actual si se ejecuta desde un directorio de proyecto). Se pueden inyectar credenciales por proyecto mediante `INTLAYER_PROJECT_CREDENTIALS`, un objeto JSON que asocia cada ruta de proyecto a `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Total de locales requeridos faltantes: 0
 
 **Opciones de preparación:**
 
-- **`--build`**: Construye los diccionarios antes de hacer push para asegurar que el contenido esté actualizado. True forzará la construcción, false la omitirá, undefined permitirá usar la caché de la construcción.
+- **`--build`**: Construye los diccionarios antes de probar para asegurar que el contenido esté actualizado. True forzará la construcción, false la omitirá, undefined permitirá usar la caché de la construcción.
 
 **Opciones de registro:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-La salida te ayuda a identificar rápidamente qué traducciones necesitan completarse para asegurar que tu aplicación funcione correctamente en todos los locales configurados.

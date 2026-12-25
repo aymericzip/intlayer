@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Rendre multilingue un composant React ou Next.js"
 description: Apprenez à déclarer et récupérer du contenu localisé pour créer un composant React ou Next.js multilingue avec Intlayer.
@@ -26,8 +26,6 @@ Ce guide montre les étapes minimales pour rendre un composant d'interface utili
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Vous commencerez par déclarer votre contenu, puis vous le récupérerez dans votre composant.
 
 ## 1) Déclarez votre contenu (partagé pour React et Next.js)
 
@@ -80,7 +78,7 @@ Le JSON est également supporté si vous préférez les fichiers de configuratio
 
 ### Cas A. Application React (Vite/SPA)
 
-Approche par défaut : utilisez `useIntlayer` pour récupérer par clé. Cela permet de garder les composants légers et typés.
+Approche par défaut : utilisez `useIntlayer` pour récupérer par clé.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ Astuce : Pour les métadonnées de page et le SEO, vous pouvez également récup
 
 - **Collocation** : Les déclarations de contenu vivent à proximité des composants, réduisant les dérives et améliorant la réutilisation à travers les systèmes de design.
 - **Sécurité des types** : Les clés et structures sont fortement typées ; les traductions manquantes apparaissent à la compilation plutôt qu’à l’exécution.
-- **Serveur d'abord** : Fonctionne nativement dans les composants serveur pour une meilleure sécurité et performance ; les hooks client restent ergonomiques.
+- **Serveur d'abord** : Fonctionne nativement dans les composants serveur pour une meilleure sécurité et performance.
 - **Tree-shaking** : Seul le contenu utilisé par le composant est inclus, ce qui maintient les charges utiles légères dans les grandes applications.
 - **Expérience développeur & outils** : Middleware intégré, assistants SEO, et traductions optionnelles via éditeur visuel/IA facilitent le travail quotidien.
 

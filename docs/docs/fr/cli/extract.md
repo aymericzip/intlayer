@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract : extraire les textes des composants"
 description: Apprenez comment extraire des chaînes depuis vos composants dans un fichier .content proche du composant.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Cette commande analyse vos fichiers de code pour extraire les chaînes des composants dans un fichier .content proche du composant. Elle prend en charge la sélection interactive des fichiers ou le ciblage de fichiers spécifiques.
+Extrait les chaînes de vos composants dans un fichier `.content` placé à côté de chacun. Sélectionnez les fichiers de façon interactive ou ciblez-en certains.
 
 ## Alias:
 
@@ -46,9 +46,9 @@ Cette commande analyse vos fichiers de code pour extraire les chaînes des compo
 
 **Options de sélection des fichiers :**
 
-/// **`-f, --file [files...]`** : Liste des fichiers spécifiques à extraire. Si non fourni, la CLI analysera les fichiers correspondants (`**/*.{tsx,jsx,vue,svelte,ts,js}`) et vous invitera à sélectionner ceux que vous souhaitez extraire.
+- **`-f, --file [files...]`** : Liste des fichiers spécifiques à extraire. Si non fourni, la CLI analysera les fichiers correspondants (`**/*.{tsx,jsx,vue,svelte,ts,js}`) et vous invitera à sélectionner ceux que vous souhaitez extraire.
 
-> Exemple : `npx intlayer extract -f src/components/MyComponent.tsx`
+  > Exemple : `npx intlayer extract -f src/components/MyComponent.tsx`
 
 - **`--code-only`** : N'extraire que le code du composant (ne pas écrire de déclaration de contenu).
 

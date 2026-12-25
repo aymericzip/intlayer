@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Вставлення: змінні в перекладеному контенті"
 description: "Вставляйте динамічні значення в перекладені рядки за допомогою вузла insert() в Intlayer і {{плейсхолдерів}}, типізованих з оголошення контенту."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Як працює вставлення
 
-В Intlayer вставки контенту реалізуються за допомогою функції `insertion`, яка виявляє поля-плейсхолдери в рядку (наприклад `{{name}}` або `{{age}}`), що можуть бути динамічно замінені під час виконання. Такий підхід дозволяє створювати гнучкі, шаблоноподібні рядки, де конкретні частини вмісту визначаються даними, переданими з вашого застосунку.
+Функція `insert` позначає в рядку плейсхолдери, як-от `{{name}}` або `{{age}}`, які застосунок заповнює під час виконання.
 
-При інтеграції з React Intlayer або Next Intlayer достатньо передати об'єкт даних, що містить значення для кожного плейсхолдера, і Intlayer автоматично відрендерить вміст із заміненими плейсхолдерами.
+З React Intlayer або Next Intlayer передайте об'єкт зі значенням для кожного плейсхолдера. Intlayer відрендерить рядок із підстановками.
 
 ## Налаштування Insertion-контенту
 
-Щоб налаштувати insertion-контент у вашому проєкті Intlayer, створіть модуль контенту, який містить визначення вставок.
+Оголошуйте вставки в модулі контенту.
 
 <Tabs>
   <Tab label="Ручне обгортання" value="manual-wrapping">
-    Використовуйте функцію `insert`, щоб явно оголосити вміст для вставки.
+    Оголосіть вставку функцією `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ author: aymericzip
 
   </Tab>
   <Tab label="Автоматичне виявлення" value="automatic-detection">
-    Якщо рядок містить загальні індикатори вставки (наприклад, `{{name}}`), Intlayer автоматично перетворить його.
+    Рядки з маркерами вставки, як-от `{{name}}`, Intlayer перетворює автоматично.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ author: aymericzip
 
 ## Використання вставного контенту з React Intlayer
 
-Щоб використовувати insertion контент у React-компоненті, імпортуйте та використайте хук `useIntlayer` з пакету `react-intlayer`. Цей хук отримує контент для вказаного ключа і дозволяє передати об'єкт, який зіставляє кожен заповнювач (placeholder) у вашому контенті зі значенням, яке ви хочете відобразити.
+У React-компоненті отримайте ключ через `useIntlayer` з `react-intlayer` і викличте вставку з об'єктом, що зіставляє кожен плейсхолдер зі значенням.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## Додаткові ресурси
 
-Для більш детальної інформації щодо конфігурації та використання, зверніться до наступних ресурсів:
+Пов'язана документація:
 
 - [Документація Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
 - [Документація Intlayer для React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_create_react_app.md)
 - [Документація Intlayer для Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_15.md)
-
-Ці ресурси надають додаткову інформацію щодо налаштування та використання Intlayer у різних середовищах та фреймворках.

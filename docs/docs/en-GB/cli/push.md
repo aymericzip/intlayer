@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: Push Dictionaries to Studio"
 description: "Upload your local Intlayer dictionaries to the visual editor and Studio so translators and content managers can edit them."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-If the [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) is installed, you can also push dictionaries to the editor. This command will allow you to make the dictionaries available to [the editor](https://studio.intlayer.org/). In this way, you can share your dictionaries with your team and edit your content without modifying the code of your application.
+With the [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) installed, `push` makes your dictionaries available in [Studio](https://studio.intlayer.org/), so your team can edit content without touching your code.
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ If the [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 - **`--base-dir`**: Specify the base directory for the project. To retrieve the Intlayer configuration, the command will look for the `intlayer.config.{ts,js,json,cjs,mjs}` file in the base directory.
 
-  > Example: `npx intlayer dictionary push --env-file .env.production.local`
+  > Example: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Disable the cache.
 
-  > Example: `npx intlayer build --no-cache`
+  > Example: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 

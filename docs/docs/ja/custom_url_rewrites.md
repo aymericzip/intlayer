@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "カスタム URL リライト：ローカライズされたパス"
 description: Intlayerでロケール固有のパスを定義するためのカスタムURLリライトの設定と使用方法を学びます。
@@ -26,7 +26,7 @@ IntlayerはカスタムURLリライトをサポートしており、標準の`/l
 
 ## 設定
 
-カスタムリライトは、フレームワーク固有のフォーマッターを使用して `intlayer.config.ts` ファイルの `routing` セクションで設定します。これらのフォーマッターは、お使いのルーターに適した正しい構文を提供します。
+カスタムリライトは、フレームワーク固有のフォーマッターを使用して `intlayer.config.ts` ファイルの `routing` セクションで設定します。
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Intlayer はこれらのパターンを内部で統一された構文に正規�
 Intlayer のサーバーサイドプロキシ（Vite と Next.js）は、SEO の一貫性を確保するためにカスタムリライトを自動的に処理します。
 
 1. **内部リライト**: ユーザーが `/fr/a-propos` にアクセスした場合、プロキシは内部的にそれを `/fr/about` にマッピングして、フレームワークが正しいルートに一致するようにします。
-2. **正規化リダイレクト**: ユーザーが手動で `/fr/about` と入力した場合、プロキシは `/fr/a-propos` へ 301/302 リダイレクトを発行し、検索エンジンがページの単一のバージョンのみをインデックスするようにします。
+2. **正規化リダイレクト**: ユーザーが手動で `/fr/about` と入力した場合、プロキシは `/fr/a-propos` へ 307/302 リダイレクトを発行し、検索エンジンがページの単一のバージョンのみをインデックスするようにします。
 
 ### Next.js 統合
 
 Next.js との統合は `intlayerProxy` ミドルウェアで完全に処理されます。
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 SolidJS、Vue、Svelte 向けに、開発中のリライトは `intlayerProxy` Vite プラグインが管理します。
 
-> Intlayer v9 以降、`intlayerProxy()` は `intlayer()` プラグインに直接バンドルされており、`routing.enableProxy` オプション（デフォルトは `true`）を通じてデフォルトで有効になっています。以下のように個別に登録することはオプションになりました。これは後方互換性とプラグインの順序を制御する必要があるセットアップのために保持されています。`routing.enableProxy: false` を設定してオプトアウトできます。[v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)を参照してください。
+> Intlayer v9 以降、`intlayerProxy()` は `intlayer()` プラグインに直接バンドルされており、`routing.enableProxy` オプション（デフォルトは `true`）を通じてデフォルトで有効になっています。以下のように個別に登録することはオプションになりました。これは後方互換性とプラグインの順序を制御する必要があるセットアップのために保持されています。`routing.enableProxy: false` を設定してオプトアウトできます。
 
 - [v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)
 

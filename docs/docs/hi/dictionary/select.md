@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer में सेलेक्ट आधारित कंटेंट"
 description: "Intlayer के select नोड से किसी भी स्ट्रिंग मान के आधार पर कंटेंट चुनें, स्टेटस, रोल या वेरिएंट के लिए switch जैसा विकल्प।"
@@ -34,7 +34,7 @@ author: aymericzip
 
 ## Select कैसे काम करता है
 
-Intlayer में, चयन-आधारित सामग्री को `select` फ़ंक्शन के माध्यम से प्राप्त किया जाता है, जो मनमाने स्ट्रिंग मानों को उनके संबंधित सामग्री में मैप करता है। यह ICU संदेश `{value, select, …}` के बराबर है, या आपके एप्लिकेशन कोड में `switch` कथन के समान है।
+`select` फ़ंक्शन किसी भी string मान को content से जोड़ता है, ICU `{value, select, …}` संदेश या `switch` statement की तरह।
 
 `select` का उपयोग तब करें जब विवेचक (discriminant) एक मुक्त-स्वरूप स्ट्रिंग हो: एक स्थिति (status), एक योजना (plan), एक प्लेटफ़ॉर्म (platform), एक भूमिका (role)। अन्य विवेचकों के लिए, Intlayer समर्पित नोड्स प्रदान करता है:
 
@@ -47,7 +47,7 @@ Intlayer में, चयन-आधारित सामग्री को `s
 
 ## चयन-आधारित सामग्री सेट अप करना
 
-अपने Intlayer प्रोजेक्ट में चयन-आधारित सामग्री सेट अप करने के लिए, एक सामग्री मॉड्यूल (content module) बनाएं जिसमें आपकी चयन परिभाषाएं शामिल हों। नीचे विभिन्न प्रारूपों में उदाहरण दिए गए हैं।
+cases को content फ़ाइल में घोषित करें:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -86,7 +86,7 @@ export default myPostContent;
 
 > `.content.json` और `.content.yaml` फ़ाइलों में, `$select` key एक select node declare करती है, जैसे TypeScript में `select()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
-> यदि कोई `fallback` घोषित नहीं किया गया है, तो प्रदान किया गया मान किसी भी घोषित स्थिति से मेल न खाने पर अंतिम घोषित कुंजी (key) को फ़ॉलबैक के रूप में माना जाता है: ठीक `cond()` और `gender()` अनुबंध (contract) की तरह।
+> `fallback` न होने पर, मेल न खाने वाला मान घोषित `other` case लौटाता है, अन्यथा आखिरी घोषित case। `cond()` और `gender()` की तरह।
 
 ### टाइप सुरक्षा (Type Safety)
 
@@ -122,7 +122,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React घटक के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, `react-intlayer` पैकेज से `useIntlayer` हुक आयात करें और उपयोग करें। यह हुक निर्दिष्ट कुंजी के लिए सामग्री प्राप्त करता है और आपको उचित आउटपुट का चयन करने के लिए मान पारित करने की अनुमति देता है।
+`useIntlayer` से मिले node को मान पास करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -161,7 +161,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js क्लाइंट घटकों के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को मान पास करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -186,7 +186,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue घटकों के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को मान पास करें:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -206,7 +206,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte घटकों के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। स्टोर को `$` का उपयोग करके एक्सेस किया जाता है। यहाँ एक उदाहरण है:
+store को `$` से एक्सेस किया जाता है। `useIntlayer` से मिले node को मान पास करें:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -224,7 +224,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact घटकों के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को मान पास करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -247,7 +247,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS घटकों के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को मान पास करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -270,7 +270,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular घटकों के भीतर चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को मान पास करें:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -293,7 +293,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` के साथ चयन-आधारित सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को मान पास करें:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -395,10 +395,6 @@ ICU की `other` स्थिति को `fallback` के रूप मे�
 
 ## अतिरिक्त संसाधन
 
-कॉन्फ़िगरेशन (configuration) और उपयोग के बारे में अधिक विस्तृत जानकारी के लिए, निम्नलिखित संसाधनों को देखें:
-
 - [Intlayer CLI दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 - [Intlayer React दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_create_react_app.md)
 - [Intlayer Next.js दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_15.md)
-
-ये संसाधन विभिन्न परिवेशों और रूपरेखाओं (frameworks) के भीतर Intlayer को सेट अप और उपयोग करने में और अधिक जानकारी प्रदान करते हैं।

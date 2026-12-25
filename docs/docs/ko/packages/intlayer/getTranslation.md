@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: getTranslation 함수 문서 | intlayer
 description: "getTranslation(별칭 t)으로 번역 맵에서 특정 로케일의 콘텐츠를 선택하고, 없으면 기본 로케일로 대체합니다."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // 출력: "Bonjour"

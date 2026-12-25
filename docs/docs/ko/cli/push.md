@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: 사전을 Studio에 푸시"
 description: "로컬 Intlayer 사전을 비주얼 에디터와 Studio에 업로드하여 번역가와 콘텐츠 관리자가 편집할 수 있게 합니다."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-[intlayer 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)가 설치되어 있다면, 사전을 에디터로도 푸시할 수 있습니다. 이 명령어는 사전을 [에디터](https://studio.intlayer.org/)에서 사용할 수 있도록 합니다. 이를 통해 팀과 사전을 공유하고 애플리케이션 코드를 수정하지 않고도 콘텐츠를 편집할 수 있습니다.
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)가 설치되어 있으면 `push`로 딕셔너리를 [Studio](https://studio.intlayer.org/)에서 사용할 수 있어, 팀이 코드를 건드리지 않고 콘텐츠를 편집할 수 있습니다.
 
 - [intlayer 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ bun x intlayer dictionary push
 
 **사전 옵션:**
 
-- **`-d`, `--dictionaries`**: 가져올 사전의 ID들입니다. 지정하지 않으면 모든 사전이 푸시됩니다.
+- **`-d`, `--dictionaries`**: 푸시할 사전의 ID들입니다. 지정하지 않으면 모든 사전이 푸시됩니다.
 
   > 예시: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: 가져올 사전의 ID들 (--dictionaries의 별칭).
+- **`--dictionary`**: 푸시할 사전의 ID들 (--dictionaries의 별칭).
 
   > 예시: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: 프로젝트의 기본 디렉토리를 지정합니다. intlayer 설정을 가져오기 위해, 이 명령어는 기본 디렉토리에서 `intlayer.config.{ts,js,json,cjs,mjs}` 파일을 찾습니다.
 
-  > 예시: `npx intlayer dictionary push --env-file .env.production.local`
+  > 예시: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: 캐시를 비활성화합니다.
 
-  > 예시: `npx intlayer build --no-cache`
+  > 예시: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
 

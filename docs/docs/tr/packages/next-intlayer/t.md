@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: t Fonksiyonu Dokümantasyonu | next-intlayer
 description: "next-intlayer'ın t fonksiyonuyla çevirileri ayrı bir içerik dosyası olmadan doğrudan Next.js bileşenlerinizde tanımlayın."
@@ -44,7 +44,10 @@ author: aymericzip
 ## Fonksiyon İmzası
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parametreler
@@ -131,16 +134,13 @@ export const ServerComponentExample: FC = () => (
 `t` fonksiyonu TypeScript ile kullanıldığında tür güvenlidir, tüm gerekli yerel ayarların sağlandığından emin olur.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Yerel Algılama ve Bağlam
@@ -196,16 +196,14 @@ const Page: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScript'te Eksik Çeviriler
 
 - **Neden**: Çeviriler nesnesi gerekli yerel ayarları karşılamıyor, TypeScript hatalarına yol açıyor.
-- **Çözüm**: Çevirilerinizin eksiksizliğini zorunlu kılmak için `IConfigLocales` türünü kullanın.
+- **Çözüm**: TypeScript'in gerekli tüm dilleri zorunlu kılması için `t<string>` kullanın.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // Eksik 'es' TypeScript hatasına neden olur [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## Etkili Kullanım İçin İpuçları
@@ -219,8 +217,8 @@ const text = t(translations);
 
 `next-intlayer`'daki `t` fonksiyonu, Next.js uygulamalarınızda satır içi çevirileri yönetmek için güçlü ve kullanışlı bir araçtır. Bunu etkili bir şekilde entegre ederek, uygulamanızın uluslararasılaştırma yeteneklerini geliştirir, dünya çapındaki kullanıcılar için daha iyi bir deneyim sağlar.
 
-Daha detaylı kullanım ve gelişmiş özellikler için [next-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) bakın.
+Daha detaylı kullanım ve gelişmiş özellikler için [next-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md) bakın.
 
-- [next-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
+- [next-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md)
 
 **Not**: `t` fonksiyonunun doğru çevirileri döndürmesi için mevcut yerel ayarınızın bileşenlerinize doğru şekilde aktarıldığından emin olun. Bu, `IntlayerClientProvider` ve `IntlayerServerProvider`'ı düzgün şekilde kurmak için çok önemlidir.

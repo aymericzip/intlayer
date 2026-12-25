@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документация функции validatePrefix | intlayer
-description: "Используйте validatePrefix, чтобы проверить, является ли сегмент URL допустимым префиксом локали по конфигурации Intlayer."
+description: "Используйте validatePrefix, чтобы проверить, является ли сегмент URL допустимым префиксом локали по вашей конфигурации Intlayer."
 keywords:
   - validatePrefix
   - перевод
@@ -25,24 +25,26 @@ author: aymericzip
 
 # Документация функции validatePrefix
 
-Функция `validatePrefix` проверяет, является ли заданный префикс допустимым префиксом локали в соответствии с конфигурацией.
+Функция `validatePrefix` проверяет, является ли сегмент URL допустимым префиксом локали согласно конфигурации.
 
 ## Использование
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Вывод: { isValid: true, localePrefix: "fr" }
 
-// Вывод: true
+validatePrefix("de");
+// Вывод: { isValid: false, localePrefix: undefined }
 ```
 
 ## Параметры
 
-| Параметр | Тип      | Описание              |
-| -------- | -------- | --------------------- |
-| `prefix` | `string` | Префикс для проверки. |
+| Параметр | Тип      | Описание                                                                                                                    |
+| -------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `locale` | `string` | Проверяемый сегмент без слешей (`'fr'`). Необязательный второй аргумент переопределяет `locales`, `defaultLocale` и `mode`. |
 
 ## Возвращаемое значение
 
-`true`, если префикс действителен, `false` в противном случае.
+Объект `{ isValid, localePrefix }`. `isValid` всегда равен `true` в режимах `no-prefix` и `search-params`, а также для сегментов, не похожих на код локали.

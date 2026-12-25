@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "File deklarasi konten per locale"
 description: Temukan cara mendeklarasikan konten per locale di Intlayer. Ikuti dokumentasi untuk memahami berbagai format dan kasus penggunaan.
@@ -29,7 +29,7 @@ Intlayer mendukung dua cara untuk mendeklarasikan konten multibahasa:
 - Satu file dengan semua terjemahan
 - Satu file per locale (format per-locale)
 
-Fleksibilitas ini memungkinkan:
+Ini memungkinkan:
 
 - Migrasi mudah dari alat i18n lainnya
 - Dukungan untuk alur kerja terjemahan otomatis
@@ -37,12 +37,12 @@ Fleksibilitas ini memungkinkan:
 
 ## Satu File dengan Banyak Terjemahan
 
-Format ini ideal untuk:
+Gunakan format ini ketika:
 
 - Iterasi cepat dalam kode.
 - Integrasi mulus dengan Studio.
 
-Ini adalah pendekatan yang direkomendasikan untuk sebagian besar kasus penggunaan. Format ini memusatkan terjemahan, sehingga memudahkan iterasi dan integrasi dengan Studio.
+Set field `locale` untuk menulis satu file per bahasa:
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -60,7 +60,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -89,7 +89,7 @@ module.exports = helloWorldContent;
 }
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -104,13 +104,13 @@ module.exports = helloWorldContent;
 }
 ```
 
-> Direkomendasikan: Format ini paling baik digunakan saat memakai editor visual Intlayer atau mengelola terjemahan langsung di dalam kode.
+> Penting: field `locale` memberi tahu Intlayer bahasa yang diwakili file.
 
-> Catatan: Dalam kedua kasus, file deklarasi konten harus mengikuti pola penamaan `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` untuk dikenali oleh Intlayer. Akhiran `.[locale]` bersifat opsional dan hanya digunakan sebagai konvensi penamaan.
+> Catatan: di kedua format, nama file harus cocok dengan `*.content.{ts,tsx,js,jsx,mjs,cjs,json}`. Akhiran `.[locale]` hanyalah konvensi penamaan opsional.
 
 ### Konfigurasi Global untuk File Per-Locale
 
-Anda dapat mengonfigurasi konfigurasi global untuk file per-locale dengan menambahkan hal berikut ke file `intlayer.config.ts` Anda:
+Tetapkan locale default file per-bahasa di `intlayer.config.ts`:
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -124,20 +124,20 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Dengan menggunakan konfigurasi ini, semua file per-locale akan dibuat dengan locale default yang diatur ke bahasa Inggris. Ini juga mencakup pembuatan file `.content` menggunakan perintah `extract`, dan compiler. (Lihat [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) atau [Extract](https://github.com/aymericzip/intlayer/edit/main/docs/docs/id/cli/extract.md) untuk informasi lebih lanjut.)
+File per-bahasa lalu memakai bahasa Inggris secara default, termasuk file `.content` hasil perintah `extract` dan compiler. (Lihat [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md).)
 
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
 ## Format Per-Locale
 
-Format ini berguna ketika:
+Ideal untuk:
 
 - Anda ingin melakukan versioning atau menimpa terjemahan secara independen.
 - Anda mengintegrasikan alur kerja terjemahan mesin atau manusia.
 
-Anda juga dapat memisahkan terjemahan ke dalam file locale individual dengan menentukan field locale:
+Direkomendasikan untuk sebagian besar kasus: semua terjemahan ada di satu tempat.
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -172,16 +172,16 @@ export default helloWorldContent;
 }
 ```
 
-> Penting: Pastikan field locale didefinisikan. Ini memberitahu Intlayer bahasa apa yang diwakili oleh file tersebut.
+> Paling cocok dengan editor visual Intlayer, atau saat mengelola terjemahan di kode.
 
 ## Menggabungkan Format
 
-Anda dapat menggabungkan kedua pendekatan deklarasi untuk kunci konten yang sama. Sebagai contoh:
+Kedua format bisa digabung untuk key konten yang sama. Contoh:
 
 - Deklarasikan konten dasar Anda secara statis dalam file seperti index.content.ts.
 - Tambahkan atau timpa terjemahan spesifik dalam file terpisah seperti index.fr.content.ts atau index.content.json.
 
-Pengaturan ini sangat berguna ketika:
+Berguna ketika:
 
 - Anda ingin mendefinisikan struktur konten awal dalam kode.
 - Anda berencana untuk memperkaya atau melengkapi terjemahan nanti menggunakan Studio atau alat otomatis.
@@ -197,7 +197,7 @@ Pengaturan ini sangat berguna ketika:
 
 ### Contoh
 
-Berikut adalah file deklarasi konten multibahasa:
+File per-bahasa dan file multibahasa dengan key yang sama:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -243,18 +243,18 @@ console.log(JSON.stringify(intlayer, null, 2));
 //  "projectName": "Proyek saya"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.SPANISH);
+const spanishContent = getIntlayer("hello-world", Locales.SPANISH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(spanishContent, null, 2));
 // Hasil:
 // {
 //  "multilingualContent": "Título de mi componente",
 //  "projectName": "Proyek saya"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.FRENCH);
+const frenchContent = getIntlayer("hello-world", Locales.FRENCH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(frenchContent, null, 2));
 // Hasil:
 // {
 //  "multilingualContent": "Titre de mon composant",
@@ -264,6 +264,6 @@ console.log(JSON.stringify(intlayer, null, 2));
 
 ### Pembuatan Terjemahan Otomatis
 
-Gunakan [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk mengisi otomatis terjemahan yang hilang berdasarkan layanan yang Anda pilih.
+Gunakan [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk mengisi terjemahan yang hilang dengan layanan pilihan Anda.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)

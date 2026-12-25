@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 8
 title: "自定义域名：每个语言一个域名"
 description: 了解如何在 Intlayer 中配置基于域名的语言路由，以便从专用主机名提供不同的语言版本。
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "根据 routing.domains 收窄 getLocalizedUrl 和 getLocalizedPath 的返回类型，并生成区分域名的 sitemap alternates。"
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "通过 routing.domains 配置添加基于域名的语言路由。"
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Intlayer 支持基于域名的语言路由，允许您从专用主机名提供�
 2. **服务器代理** (Next.js & Vite)：进入的请求根据到达到达的域名进行重定向或重写。
 
 ### 专用域名 vs 共享域名
-
-关键区别在于 **专用性**：
 
 - **专用域名** - 只有一种语言映射到该主机名（例如 `zh → intlayer.zh`）。域名本身标识了语言，因此路径中不添加语言前缀。`https://intlayer.zh/about` 提供中文内容。
 - **共享域名** - 多种语言映射到同一个主机名（例如 `en` 和 `fr` 都映射到 `intlayer.org`）。应用正规的基于前缀的路由。`intlayer.org/fr/about` 提供法语内容。
@@ -72,8 +73,6 @@ export default config;
 
 ## URL 生成
 
-`getLocalizedUrl` 根据调用上下文自动产生正确的 URL 类型。
-
 ### 同域名语言（相对 URL）
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. 绝对输入 URL 的主机名（例如 `https://intlayer.org/about` → `intlayer.org`）。
 2. 浏览器环境中的 `window.location.hostname`。
-3. 如果两者均不可用（不带显式选项的 SSR），则为同域名语言返回相对 URL，并且不生成绝对 URL - 这是安全的回退方案。
+3. 如果两者都不可用（SSR、静态生成），则返回该语言域名上的绝对 URL，这是安全的回退方案。此时相对 URL 不可信：独占域名语言的前缀已被去除，它会在提供页面的域名上解析为错误的语言。
 
 ```ts
 // 浏览器 - window.location.hostname === 'intlayer.org'
@@ -182,7 +181,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **重写** - 请求到达了语言的专用域名且没有前缀：
@@ -196,7 +195,7 @@ GET intlayer.zh/about
 
 `intlayerProxy` Vite 插件在开发期间应用相同的逻辑：
 
-> 从 Intlayer v9 开始，`intlayerProxy()` 已直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项默认启用（`true` 为默认值）。如下所示单独注册现已成为可选项，保留它是为了向后兼容性以及需要控制插件顺序的设置。设置 `routing.enableProxy: false` 以选择退出。请参阅 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 从 Intlayer v9 开始，`intlayerProxy()` 已直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项默认启用（`true` 为默认值）。如下所示单独注册现已成为可选项，保留它是为了向后兼容性以及需要控制插件顺序的设置。设置 `routing.enableProxy: false` 以选择退出。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
@@ -285,3 +284,5 @@ export const generateMetadata = (): Metadata => {
 | `getLocalizedUrl(url, locale, { currentDomain })` | 返回相对或绝对 URL，取决于目标语言是否在当前域名上。        |
 | `getMultilingualUrls(url, { currentDomain })`     | 返回语言键控的本地化 URL 映射，根据需要混合相对和绝对 URL。 |
 | `getPrefix(locale, { domains })`                  | 为专用域名语言返回空前缀，否则返回普通前缀。                |
+| `getLocalizedPath(path, locale, { domains })`     | 返回在该语言域名上提供的路径，不带前缀，且从不包含 origin。 |
+| `generateSitemap(entries, { domains })`           | 生成指向各语言自身域名的 `hreflang` alternates。            |

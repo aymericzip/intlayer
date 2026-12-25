@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Nesting: riutilizzare contenuti tra dizionari"
 description: "Fai riferimento a un dizionario da un altro con il nodo nest() di Intlayer per riutilizzare contenuti condivisi senza duplicare le traduzioni."
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## Come Funziona l'Annidamento
 
-In Intlayer, l'annidamento viene realizzato tramite la funzione `nest`, che consente di fare riferimento e riutilizzare contenuti da un altro dizionario. Invece di duplicare i contenuti, è possibile puntare a un modulo di contenuto esistente tramite la sua chiave.
+La funzione `nest()` fa riferimento al contenuto di un altro dizionario tramite la sua chiave, senza duplicarlo.
 
 ## Configurazione del Nesting
 
-Per configurare il nesting nel tuo progetto Intlayer, prima definisci il contenuto di base che desideri riutilizzare. Quindi, in un modulo di contenuto separato, utilizzi la funzione `nest` per importare quel contenuto.
+Definisci il contenuto da riutilizzare, poi importalo in un altro file di contenuto con `nest()`.
 
 ### Dizionario di base
 
-Di seguito è riportato un esempio di un dizionario di base da annidare in un altro dizionario:
+Il dizionario da riutilizzare:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -72,9 +72,9 @@ export default firstDictionary;
 }
 ```
 
-### Referencing with Nest
+### Riferimento con Nest
 
-Ora, crea un altro modulo di contenuto che utilizza la funzione `nest` per fare riferimento al contenuto precedente. Puoi fare riferimento all'intero contenuto o a un valore annidato specifico:
+Referenzialo da un altro file di contenuto, per intero o per un singolo valore:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > Nei file `.content.json` e `.content.yaml`, `$nest` contiene la chiave del dizionario referenziato e l'attributo opzionale `$path` il percorso del valore. Vedi [Nodi di contenuto in JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md#nodi-di-contenuto-in-json-e-yaml).
 
-Come secondo parametro, puoi specificare un percorso a un valore annidato all'interno di quel contenuto. Quando non viene fornito alcun percorso, viene restituito l'intero contenuto del dizionario di riferimento.
+Il secondo argomento è un percorso opzionale verso un valore del contenuto referenziato. Senza, ottieni l'intero contenuto del dizionario.
 
 ## Configurazione dell'Annidamento
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use nested content in a React component, leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified key. Here's an example of how to use it:
+Leggilo con `useIntlayer` di `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use nested content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+In un Client Component, leggilo con `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use nested content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leggilo con `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use nested content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Leggilo con `useIntlayer` e accedi allo store con `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use nested content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leggilo con `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use nested content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leggilo con `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use nested content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leggilo con `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use nested content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Con `vanilla-intlayer`, leggilo con `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## Risorse Aggiuntive
 
-Per informazioni più dettagliate sulla configurazione e sull'utilizzo, consulta le seguenti risorse:
-
 - [Documentazione CLI di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md)
 - [Documentazione React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_create_react_app.md)
 - [Documentazione Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_nextjs_15.md)
-
-Queste risorse forniscono ulteriori approfondimenti sulla configurazione e sull'utilizzo di Intlayer in diversi ambienti e con vari framework.

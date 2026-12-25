@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación del plugin Vite intlayerProxy | vite-intlayer
 description: Middleware de enrutamiento de idiomas para los servidores dev/preview de Vite y SSR de producción. Maneja la detección de idioma, redireccionamientos de URL y reescrituras internas.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` es un plugin de Vite que registra un middleware de enrutamiento de idiomas para **todos los entornos**: servidor de desarrollo, servidor de vista previa y SSR de producción (Nitro / TanStack Start).
 
-> **Desde Intlayer v9**, `intlayerProxy` se incluye automáticamente dentro del plugin principal [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vite-intlayer/intlayer.md) y está habilitado por defecto mediante `routing.enableProxy: true`. Solo necesita registrarlo por separado si requiere un control de nivel inferior o si lo está utilizando fuera de la configuración estándar de `intlayer()`.
+> **Desde Intlayer v9**, `intlayerProxy` se incluye automáticamente dentro del plugin principal [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vite-intlayer/intlayer.md) y está habilitado por defecto mediante `routing.enableProxy`. Solo necesita registrarlo por separado si requiere un control de nivel inferior o si lo está utilizando fuera de la configuración estándar de `intlayer()`.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ El middleware refleja la lógica de enrutamiento del middleware de `next-intlaye
 
 ### Modos de enrutamiento
 
-| Modo            | URL visible en el navegador | Comportamiento                                                                                                                          |
-| --------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/es/about`                 | Por defecto. Prefijo de idioma en la URL. El idioma por defecto redirige a la URL sin prefijo a menos que `prefix-all` esté habilitado. |
-| `prefix-all`    | `/en/about`, `/es/about`    | Todos los idiomas, incluido el por defecto, siempre tienen prefijo.                                                                     |
-| `no-prefix`     | `/about`                    | Sin idioma en la URL. El idioma se almacena únicamente en las cookies; las reescrituras de URL ocurren internamente.                    |
-| `search-params` | `/about?locale=es`          | Idioma pasado como parámetro de consulta. Redirige para agregar/actualizar el parámetro `locale` cuando falta o está obsoleto.          |
+| Modo                | URL visible en el navegador | Comportamiento                                                                                                                 |
+| ------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `prefix-no-default` | `/about`, `/fr/about`       | Por defecto. El locale por defecto no lleva prefijo; los demás sí.                                                             |
+| `prefix-all`        | `/en/about`, `/es/about`    | Todos los idiomas, incluido el por defecto, siempre tienen prefijo.                                                            |
+| `no-prefix`         | `/about`                    | Sin idioma en la URL. El idioma se almacena únicamente en las cookies; las reescrituras de URL ocurren internamente.           |
+| `search-params`     | `/about?locale=es`          | Idioma pasado como parámetro de consulta. Redirige para agregar/actualizar el parámetro `locale` cuando falta o está obsoleto. |
 
 ### Prioridad de detección
 
 1. Prefijo de ruta URL (por ejemplo, `/es/about` → `es`).
-2. Valor de cookie / localStorage (`intlayer-locale`).
+2. Locale almacenado: cookie `INTLAYER_LOCALE` o cabecera `x-intlayer-locale` (se ignora en un servidor de desarrollo en modo auto).
 3. Cabecera `Accept-Language`.
 4. `defaultLocale` de la configuración.
 

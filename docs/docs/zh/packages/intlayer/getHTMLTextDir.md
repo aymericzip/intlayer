@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 5
 title: getHTMLTextDir 函数文档 | intlayer
 description: "使用 getHTMLTextDir 获取语言的文字方向（ltr、rtl 或 auto），并设置 HTML 的 dir 属性。"
@@ -71,14 +71,14 @@ getHTMLTextDir(Locales.ARABIC); // 输出: "rtl"
 `getHTMLTextDir` 函数可用于根据语言环境动态设置 HTML 文档中的 `dir` 属性，以实现正确的文本渲染。
 
 ```tsx codeFormat={["typescript", "esm", "commonjs"]}
-import type { FC } from "react";
+import type { FC, PropsWithChildren } from "react";
 import { getHTMLTextDir, type Locales } from "intlayer";
 
 export const HTMLLayout: FC<PropsWithChildren<{ locale: Locales }>> = ({
   children,
   locale,
 }) => (
-  <html dir={getHTMLTextDir(locale)} locale={locale}>
+  <html dir={getHTMLTextDir(locale)} lang={locale}>
     <body>{children}</body>
   </html>
 );

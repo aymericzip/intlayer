@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useI18n Hook Documentation | react-intlayer
 description: "Use useI18n in React to get a translation function scoped to a dictionary, handy when migrating from key-based libraries."
@@ -51,7 +51,7 @@ The `useI18n` hook can be imported and integrated into React applications accord
 
 - **Server Components:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Use in server-side React components
   ```
 

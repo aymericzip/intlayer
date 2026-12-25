@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Contenido condicional en Intlayer"
 description: "Muestra contenido distinto según una condición booleana con el nodo cond() de Intlayer, declarado una vez y resuelto al renderizar."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## Cómo Funciona la Condición
 
-En Intlayer, el contenido condicional se logra a través de la función `cond`, que asigna condiciones específicas (típicamente valores booleanos) a su contenido correspondiente. Este enfoque permite seleccionar dinámicamente el contenido basado en una condición dada. Cuando se integra con React Intlayer o Next Intlayer, el contenido apropiado se elige automáticamente según la condición proporcionada en runtime.
+La función `cond()` asocia una condición (normalmente un booleano) con contenido. Con React Intlayer o Next Intlayer, el valor que pasas en tiempo de ejecución selecciona el contenido correspondiente.
 
 ## Configuración de Contenido Condicional
 
-Para configurar contenido condicional en tu proyecto Intlayer, crea un módulo de contenido que incluya tus definiciones condicionales. A continuación, se muestran ejemplos en varios formatos.
+Declara las condiciones en un archivo de contenido:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { cond, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myConditionalContent;
 
 > En los archivos `.content.json` y `.content.yaml`, la clave `$cond` declara una condición, como hace `cond()` en TypeScript. Consulta [Nodos de contenido en JSON y YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md#nodos-de-contenido-en-json-y-yaml).
 
-> Si no se declara un fallback, la última clave declarada se tomará como fallback si la condición no se valida.
+> Sin `fallback`, se usa la última clave declarada cuando la condición no coincide.
 
 ## Uso de Contenido Condicional con React Intlayer
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To utilize conditional content within a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This hook fetches the content for the specified key and allows you to pass in a condition to select the appropriate output.
+Llama al nodo que devuelve `useIntlayer` (de `react-intlayer`) con una condición:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -124,7 +124,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To utilize conditional content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+En un Client Component, léelo con `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -149,7 +149,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To utilize conditional content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Léelo con `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -169,7 +169,7 @@ const { myCondition } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To utilize conditional content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Léelo con `useIntlayer` y accede al store con `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -187,7 +187,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To utilize conditional content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Léelo con `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -210,7 +210,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To utilize conditional content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Léelo con `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -233,7 +233,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To utilize conditional content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Léelo con `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -256,7 +256,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To utilize conditional content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Con `vanilla-intlayer`, léelo con `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -282,10 +282,6 @@ document.getElementById("false-content")!.textContent =
 
 ## Recursos Adicionales
 
-Para obtener información más detallada sobre la configuración y el uso, consulta los siguientes recursos:
-
 - [Documentación de Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md)
 - [Documentación de React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_create_react_app.md)
 - [Documentación de Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_nextjs_15.md)
-
-Estos recursos ofrecen más información sobre la configuración y el uso de Intlayer en diversos entornos y frameworks.

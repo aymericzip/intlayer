@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: t 関数のドキュメント | next-intlayer
 description: "next-intlayer の t 関数で、別のコンテンツファイルなしに Next.js コンポーネント内で直接翻訳を宣言します。"
@@ -44,7 +44,10 @@ author: aymericzip
 ## 関数シグネチャ
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### パラメータ
@@ -132,16 +135,13 @@ export const ServerComponentExample: FC = () => (
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 typescript;
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### ロケール検出とコンテキスト
@@ -197,16 +197,14 @@ const Page: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScriptでの翻訳の欠落
 
 - **原因**: 翻訳オブジェクトが必要なロケールを満たしておらず、TypeScriptのエラーが発生する。
-- **解決策**: `IConfigLocales` 型を使用して翻訳の完全性を強制してください。
+- **解決策**: `t<string>` を使うと、TypeScript が必須ロケールをすべて要求します。
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // 'es'が欠落しているとTypeScriptエラーが発生します [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## 効果的な使用のためのヒント
@@ -220,8 +218,8 @@ const text = t(translations);
 
 `next-intlayer` の `t` 関数は、Next.js アプリケーション内でインライン翻訳を管理するための強力で便利なツールです。これを効果的に統合することで、アプリの国際化機能が向上し、世界中のユーザーにより良い体験を提供できます。
 
-より詳細な使用方法や高度な機能については、[next-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を参照してください。
+より詳細な使用方法や高度な機能については、[next-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)を参照してください。
 
-- [next-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
+- [next-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)
 
 **注意**: `IntlayerClientProvider` と `IntlayerServerProvider` を適切に設定し、現在のロケールがコンポーネントに正しく渡されるようにしてください。これは、`t` 関数が正しい翻訳を返すために非常に重要です。

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedUrl 함수 문서 | intlayer
 description: "getLocalizedUrl로 상대 또는 절대 URL에 로케일 접두사를 붙입니다. 라우팅 모드와 기본 로케일 설정을 따릅니다."
@@ -45,7 +45,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // 필수
-  currentLocale: Locales,        // 필수
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // 선택사항
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -226,7 +226,7 @@ getLocalizedUrl(
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // 지원되는 로케일과 기본 로케일 설정
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

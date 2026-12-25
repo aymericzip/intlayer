@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "محتوى الترجمة: الدالة t()"
 description: "عرّف الترجمات لكل لغة باستخدام الدالة t() في Intlayer، مع فحص أنواع ينبّه إلى اللغات الناقصة أثناء البناء."
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## تعريف الترجمات
 
-تسمح لك دالة `t` في `intlayer` بإعلان المحتوى بعدة لغات. تضمن هذه الدالة سلامة النوع، حيث ترفع خطأً إذا كانت هناك ترجمات مفقودة، وهو أمر مفيد بشكل خاص في بيئات TypeScript.
+تُعلن `t` المحتوى بعدة لغات. ويرفع TypeScript خطأً إذا كانت إحدى الترجمات مفقودة.
 
-إليك مثالًا على كيفية إعلان المحتوى مع الترجمات.
+مثال:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -82,7 +82,7 @@ export default {
 
 ## التهيئة للغات
 
-لضمان التعامل الصحيح مع الترجمات، يمكنك تكوين اللغات المقبولة في `intlayer.config.ts`. يتيح لك هذا التكوين تحديد اللغات التي يدعمها تطبيقك:
+حدد اللغات المدعومة في `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -101,7 +101,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-باستخدام `react-intlayer`، يمكنك استخدام الترجمات في مكونات React. فيما يلي مثال:
+في مكونات React، باستخدام `react-intlayer`:
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -120,12 +120,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-يجلب هذا المكون الترجمة المقابلة بناءً على اللغة الحالية المحددة في تطبيقك.
+يعرض المكون ترجمة اللغة الحالية.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-باستخدام `next-intlayer`، يمكنك استخدام الترجمات في مكونات خادم React أو مكونات العميل. فيما يلي مثال في مكون عميل:
+باستخدام `next-intlayer`، في مكونات خادم React أو مكونات العميل. مثال لمكون عميل:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -149,7 +149,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-باستخدام `vue-intlayer`، يمكنك استخدام الترجمات في مكونات Vue. فيما يلي مثال:
+في مكونات Vue، باستخدام `vue-intlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -168,7 +168,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-باستخدام `svelte-intlayer`، يمكنك استخدام الترجمات في مكونات Svelte. يُرجع الخطاف مخزن Svelte store. فيما يلي مثال:
+يُرجع الـ hook مخزن Svelte. في مكونات Svelte، باستخدام `svelte-intlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -185,7 +185,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-باستخدام `preact-intlayer`، يمكنك استخدام الترجمات في مكونات Preact. فيما يلي مثال:
+في مكونات Preact، باستخدام `preact-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -207,7 +207,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-باستخدام `solid-intlayer`، يمكنك استخدام الترجمات في مكونات SolidJS. فيما يلي مثال:
+في مكونات SolidJS، باستخدام `solid-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -229,7 +229,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-باستخدام `angular-intlayer`، يمكنك استخدام الترجمات في مكونات Angular. فيما يلي مثال:
+في مكونات Angular، باستخدام `angular-intlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -251,7 +251,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-باستخدام `vanilla-intlayer`، يمكنك استخدام الترجمات من خلال الاشتراك في تغييرات المحتوى. فيما يلي مثال:
+باستخدام `vanilla-intlayer`، اشترك في تغييرات المحتوى:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

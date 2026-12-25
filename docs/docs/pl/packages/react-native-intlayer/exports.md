@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja pakietu react-native-intlayer
 description: Wsparcie React Native dla Intlayer, zapewniające providerów, hooki, polyfille i konfigurację Metro.
@@ -71,6 +71,7 @@ Są reeksportowane z `react-intlayer`, więc możesz importować je bezpośredni
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
+import { useIntl } from "react-native-intlayer/format";
 ```
 
 ### Polyfill

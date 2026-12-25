@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 8
 title: "自定义 URL 重写：本地化路径"
 description: 了解如何在 Intlayer 中配置并使用自定义 URL 重写，以定义特定于 locale 的路径。
@@ -26,7 +26,7 @@ Intlayer 支持自定义 URL 重写，允许你定义与标准 `/locale/path` �
 
 ## 配置
 
-自定义重写在你的 `intlayer.config.ts` 文件的 `routing` 部分使用针对具体框架的格式化器（formatters）进行配置。 这些格式化器会为你所选的路由器提供正确的语法。
+自定义重写在你的 `intlayer.config.ts` 文件的 `routing` 部分使用针对具体框架的格式化器（formatters）进行配置。
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Intlayer 在内部将这些模式规范化为统一语法，允许复杂的路�
 Intlayer 的服务端代理（Vite 与 Next.js）会自动处理自定义重写规则，以确保 SEO 的一致性。
 
 1. **内部重写**：当用户访问 `/fr/a-propos` 时，代理会在内部将其映射到 `/fr/about`，这样你的框架就能匹配正确的路由。
-2. **权威重定向**：如果用户手动输入 `/fr/about`，代理会发出 301/302 重定向到 `/fr/a-propos`，确保搜索引擎只索引页面的单一版本。
+2. **权威重定向**：如果用户手动输入 `/fr/about`，代理会发出 307/302 重定向到 `/fr/a-propos`，确保搜索引擎只索引页面的单一版本。
 
 ### Next.js 集成
 
 Next.js 集成通过 `intlayerProxy` 中间件完全处理。
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 对于 SolidJS、Vue 和 Svelte，`intlayerProxy` Vite 插件在开发期间管理重写。
 
-> 自 Intlayer v9 起，`intlayerProxy()` 已直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项默认启用（默认为 `true`）。如下所示单独注册现在是可选的，它保留用于向后兼容性和需要控制插件顺序的设置。设置 `routing.enableProxy: false` 来禁用。查看 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 自 Intlayer v9 起，`intlayerProxy()` 已直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项默认启用（默认为 `true`）。如下所示单独注册现在是可选的，它保留用于向后兼容性和需要控制插件顺序的设置。设置 `routing.enableProxy: false` 来禁用。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 

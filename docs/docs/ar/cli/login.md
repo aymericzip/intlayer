@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: تسجيل الدخول إلى Studio"
 description: تعلم كيفية استخدام أمر login في Intlayer CLI للمصادقة مع نظام إدارة المحتوى Intlayer والحصول على بيانات الاعتماد.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## الوصف
 
-يتيح أمر `login` في Intlayer CLI المصادقة مع نظام إدارة المحتوى Intlayer. يقوم هذا الأمر تلقائيًا بفتح متصفحك الافتراضي لإكمال عملية المصادقة واستلام بيانات الاعتماد اللازمة (Client ID و Client Secret) لاستخدام خدمات Intlayer.
+يصادق أمر `login` واجهة CLI مع Intlayer Studio. يفتح متصفحك الافتراضي، حيث تنشئ رمز جلسة صالحًا لساعتين أو تختار مفتاح وصول (Client ID و Client Secret).
 
 ## الاستخدام
 
@@ -89,13 +89,13 @@ bun x intlayer login --studio-url https://studio.intlayer.org
 
 1. **بدء خادم محلي**: يقوم الأمر بتشغيل خادم HTTP محلي على منفذ عشوائي لاستقبال بيانات الاعتماد من الـ Studio
 2. **فتح المتصفح**: يقوم الأمر تلقائيًا بفتح متصفحك الافتراضي إلى عنوان تسجيل الدخول الخاص بالـ Studio
-3. **المصادقة**: أكمل عملية المصادقة في المتصفح باستخدام حساب Intlayer الخاص بك
-4. **استلام بيانات الاعتماد**: يستقبل الخادم المحلي معرف العميل (Client ID) وسر العميل (Client Secret) من الـ Studio
-5. **التعليمات**: يعرض الأمر تعليمات لتكوين بيانات الاعتماد في مشروعك
+3. **المصادقة**: سجّل الدخول بحساب Intlayer، واختر مؤسستك ومشروعك، ثم اختر رمز جلسة لساعتين أو مفتاح وصول
+4. **استلام بيانات الاعتماد**: يستقبل الخادم المحلي اختيارك من Studio. يُحفظ رمز الجلسة في `.intlayer/tmp/cli-session.json` حتى انتهاء صلاحيته
+5. **التعليمات**: عند اختيار مفتاح وصول، تعرض الطرفية وصفحة المتصفح ما يجب إضافته إلى مشروعك
 
 ## المخرجات
 
-بعد تسجيل دخول ناجح، سيعرض الأمر:
+مع رمز الجلسة، يطبع الأمر تاريخ انتهاء صلاحيته. ومع مفتاح الوصول، يعرض:
 
 1. **بيانات الاعتماد المستلمة** (Client ID و Client Secret)
 2. **تعليمات لملف `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## الحفاظ على مفتاح الوصول آمناً
 
-يصدر `intlayer login` **مفتاح وصول**: زوج `clientId` / `clientSecret` يستخدمه كل أمر مفوّض (`push`, `pull`, `fill`, `configuration push`, `live`, …) للمصادقة.
+**مفتاح الوصول** هو زوج `clientId` / `clientSecret` يستخدمه كل أمر مفوّض (`push`, `pull`, `fill`, `configuration push`, `live`, …) للمصادقة. تنشئه أو تختاره أثناء `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja pakietu next-intlayer
 description: Integracja Intlayer specyficzna dla Next.js, zapewniająca middleware i providery dla App Router i Page Router.
@@ -77,6 +77,9 @@ or
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | Komponent                | Opis                                                                                                                                                                                          | Powiązany dokument |
@@ -96,6 +99,9 @@ Import:
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 Ponownie eksportuje większość hooków z `react-intlayer`.

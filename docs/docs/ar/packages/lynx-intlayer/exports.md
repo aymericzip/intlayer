@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: وثائق حزمة lynx-intlayer
 description: "تدمج الحزمة lynx-intlayer مكتبة Intlayer في تطبيقات Lynx، مع الـ polyfills والأدوات المساعدة اللازمة لدعم اللغات على الجوّال."
@@ -52,7 +52,7 @@ import "lynx-intlayer";
 استيراد:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | الدالة               | الوصف                                               |

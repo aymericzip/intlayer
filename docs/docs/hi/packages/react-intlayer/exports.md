@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: react-intlayer पैकेज प्रलेखन
 description: Intlayer का React-विशिष्ट इम्प्लिमेंटेशन, जो React एप्लिकेशन के लिए hooks और providers प्रदान करता है।
@@ -42,6 +42,7 @@ npm install react-intlayer
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | कंपोनेंट                     | विवरण                                                                                                          | संबंधित दस्तावेज़                                                                                                                  |
@@ -56,6 +57,9 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | हुक                     | विवरण                                                                                                                                                    | संबंधित दस्तावेज़                                                                                                            |
@@ -83,6 +87,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | फ़ंक्शन                 | विवरण                                                                                                                                       | संबंधित दस्तावेज़                                                                                     |
@@ -100,7 +106,7 @@ import "react-intlayer";
 इम्पोर्ट:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 or

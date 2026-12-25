@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Enumeração: mensagens por quantidade"
 description: "Use as enumerações do Intlayer para exibir conteúdo diferente conforme um número ou intervalo, com o nó enu() e condições como '<-1' ou '>5'."
@@ -34,11 +34,11 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Como a Enumeração Funciona
 
-No Intlayer, a enumeração é realizada através da função `enu`, que mapeia chaves específicas para seu conteúdo correspondente. Essas chaves podem representar valores numéricos, intervalos ou identificadores personalizados. Quando usada com React Intlayer ou Next Intlayer, o conteúdo apropriado é selecionado automaticamente com base na localidade da aplicação e nas regras definidas.
+A função `enu` associa conteúdo a chaves (números, intervalos ou identificadores personalizados). O Intlayer seleciona a entrada a partir do valor passado.
 
 ## Configurando a Enumeração
 
-Para configurar a enumeração no seu projeto Intlayer, você precisa criar um módulo de conteúdo que inclua definições de enumeração. Aqui está um exemplo de uma enumeração simples para o número de carros:
+Declare os casos num ficheiro de conteúdo, aqui para um número de carros:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, type Dictionary } from "intlayer";
@@ -51,8 +51,8 @@ const carEnumeration = {
       "-1": "Menos um carro",
       "0": "Nenhum carro",
       "1": "Um carro",
-      ">5": "Alguns carros",
       ">19": "Muitos carros",
+      ">5": "Alguns carros",
       "fallback": "Valor padrão", // Opcional
     }),
   },
@@ -72,8 +72,8 @@ export default carEnumeration;
         "-1": "Menos um carro",
         "0": "Nenhum carro",
         "1": "Um carro",
-        ">5": "Alguns carros",
         ">19": "Muitos carros",
+        ">5": "Alguns carros",
         "fallback": "Valor padrão" // Opcional
       }
     }
@@ -82,8 +82,6 @@ export default carEnumeration;
 ```
 
 > Nos arquivos `.content.json` e `.content.yaml`, a chave `$enu` declara uma enumeração, como `enu()` faz em TypeScript. Veja [Nós de conteúdo em JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#nos-de-conteudo-em-json-e-yaml).
-
-Neste exemplo, `enu` mapeia várias condições para conteúdos específicos. Quando usado em um componente React, o Intlayer pode automaticamente escolher o conteúdo apropriado com base na variável fornecida.
 
 > A ordem de declaração é importante nas enumerações do Intlayer. A primeira declaração válida é a que será selecionada. Se múltiplas condições se aplicarem, certifique-se de que estão ordenadas corretamente para evitar comportamentos inesperados.
 
@@ -94,7 +92,7 @@ Neste exemplo, `enu` mapeia várias condições para conteúdos específicos. Qu
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use enumeration in a React component, you can leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified ID. Here's an example of how to use it:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +131,7 @@ const CarComponent: FC = () => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use enumeration in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +155,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use enumeration in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -176,7 +174,7 @@ const { numberOfCar } = useIntlayer("car-count");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use enumeration in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+O store é acedido com `$`. Chame o nó devolvido por `useIntlayer` com um número:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -193,7 +191,7 @@ const content = useIntlayer("car-count");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use enumeration in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -215,7 +213,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use enumeration in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -237,7 +235,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use enumeration in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -259,7 +257,7 @@ export class CarComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use enumeration with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Chame o nó devolvido por `useIntlayer` com um número:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -277,22 +275,51 @@ document.getElementById("cars")!.textContent = content.numberOfCar(6);
   </Tab>
 </Tabs>
 
-## Recursos Adicionais
+## Combinar a enumeração com Insert para números ordinais
 
-Para informações mais detalhadas sobre configuração e uso, consulte os seguintes recursos:
+Um caso comum é apresentar números ordinais (1st, 2nd, 3rd, etc.). Combine `enu` com `insert` para criar conteúdo ordinal dinâmico:
 
-- [Documentação do Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
-- [Documentação do React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_create_react_app.md)
-- [Documentação do Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_15.md)
+```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { enu, insert, type Dictionary } from "intlayer";
 
-Estes recursos fornecem mais informações sobre a configuração e uso do Intlayer em diferentes ambientes e com vários frameworks.
+const rankingContent = {
+  key: "ranking-component",
+  content: {
+    ordinal: enu({
+      1: insert("{{count}}st place"),
+      2: insert("{{count}}nd place"),
+      3: insert("{{count}}rd place"),
+      fallback: insert("{{count}}th place"),
+    }),
+  },
+} satisfies Dictionary;
 
-### Using Ordinal Enumeration
+export default rankingContent;
+```
+
+```json fileName="**/*.content.json" contentDeclarationFormat="json"
+{
+  "$schema": "https://intlayer.org/schema.json",
+  "key": "ranking-component",
+  "content": {
+    "ordinal": {
+      "$enu": {
+        "1": { "$insert": "{{count}}st place" },
+        "2": { "$insert": "{{count}}nd place" },
+        "3": { "$insert": "{{count}}rd place" },
+        "fallback": { "$insert": "{{count}}th place" }
+      }
+    }
+  }
+}
+```
+
+### Usar a enumeração ordinal
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use this in a React component, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -319,7 +346,7 @@ const RankingComponent: FC<{ count: number }> = ({ count }) => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use this in Next.js Client Components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -344,7 +371,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use this in Vue components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -365,7 +392,7 @@ const { ordinal } = useIntlayer("ranking-component");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use this in Svelte components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -385,7 +412,7 @@ $: lastDigit = Math.abs(count) % 10;
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use this in Preact components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -408,7 +435,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use this in SolidJS components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -430,7 +457,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use this in Angular components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -458,7 +485,7 @@ export class RankingComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use this with `vanilla-intlayer`, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Chame a enumeração com o último dígito para obter o sufixo e passe o número completo como valor de inserção:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -476,12 +503,8 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
   </Tab>
 </Tabs>
 
-## Additional Resources
-
-For more detailed information on configuration and usage, refer to the following resources:
+## Recursos Adicionais
 
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
 - [React Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_create_react_app.md)
 - [Next Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_15.md)
-
-These resources provide further insights into the setup and usage of Intlayer in different environments and with various frameworks.

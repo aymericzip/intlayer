@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary Hook 文档 | next-intlayer
 description: "在 Next.js 中使用 useDictionary 解析你自己声明的字典对象，并获取当前语言的翻译。"
@@ -130,12 +130,12 @@ import { useDictionary } from "next-intlayer/server";
 import clientComponentExampleContent from "./component.content";
 
 const ServerComponentExample: FC = () => {
-  const { content } = useDictionary(clientComponentExampleContent);
+  const { title, content } = useDictionary(clientComponentExampleContent);
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <h1>{title}</h1>
+      <p>{content}</p>
     </div>
   );
 };

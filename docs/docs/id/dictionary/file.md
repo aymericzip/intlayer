@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Konten file: sematkan file eksternal"
 description: "Sematkan file eksternal seperti markdown atau teks ke kamus Intlayer dengan fungsi file(), tetap sinkron dengan file sumber."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # Konten File / Menyematkan File di Intlayer
 
-Di Intlayer, fungsi `file` memungkinkan penyematan konten file eksternal ke dalam sebuah kamus. Pendekatan ini memastikan bahwa Intlayer mengenali file sumber, memungkinkan integrasi mulus dengan Intlayer Visual Editor dan Studio.
+Fungsi `file()` menyematkan file eksternal ke dalam dictionary. Intlayer mengetahui file sumbernya, sehingga bekerja dengan Intlayer Visual Editor dan Studio.
 
 ## Mengapa menggunakan `file` daripada `import`, `require`, atau `fs`?
 
-To use embedded file content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Berbeda dengan `import`, `require`, atau `fs`, `file` menautkan file ke dictionary. Intlayer melacaknya dan memperbarui konten saat Anda mengedit file, sehingga terintegrasi lebih baik dengan Visual Editor dan Studio.
 
 ## Menyiapkan Konten File
 
-Untuk menyematkan konten file dalam proyek Intlayer Anda, gunakan fungsi `file` dalam modul konten. Berikut adalah contoh yang menunjukkan berbagai implementasi.
+Panggil `file()` di file konten:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use embedded file content in a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This retrieves the content from the specified key and allows it to be displayed dynamically.
+Baca dengan `useIntlayer` dari `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use embedded file content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Di Client Component, baca dengan `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use embedded file content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Baca dengan `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use embedded file content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Baca dengan `useIntlayer`, dan akses store dengan `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use embedded file content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Baca dengan `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use embedded file content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Baca dengan `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use embedded file content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Baca dengan `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use embedded file content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Dengan `vanilla-intlayer`, baca dengan `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## Contoh Markdown Multibahasa
 
-Untuk mendukung file Markdown yang dapat diedit dalam berbagai bahasa, Anda dapat menggunakan `file` bersama dengan `t()` dan `md()` untuk mendefinisikan versi bahasa yang berbeda dari sebuah file konten Markdown.
+Gabungkan `file` dengan `t()` dan `md()` untuk mendeklarasikan satu file Markdown yang bisa diedit per bahasa:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -260,11 +260,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-Pengaturan ini memungkinkan konten diambil secara dinamis berdasarkan preferensi bahasa pengguna. Saat digunakan di Intlayer Visual Editor atau Studio, sistem akan mengenali bahwa konten berasal dari file Markdown yang ditentukan dan memastikan konten tersebut tetap dapat diedit.
+Konten mengikuti bahasa pengguna. Visual Editor dan Studio mengenali bahwa konten berasal dari file Markdown ini dan menjaganya tetap bisa diedit.
 
 ## Jenis-jenis path yang berbeda
 
-Saat menggunakan fungsi `file`, Anda dapat menggunakan berbagai jenis path untuk menentukan file yang akan disematkan.
+`file` menerima tiga jenis path:
 
 - `file("./path/to/file.txt")` - Path relatif terhadap file saat ini
 - `file("path/to/file.txt")` - Path relatif terhadap direktori root proyek
@@ -272,7 +272,7 @@ Saat menggunakan fungsi `file`, Anda dapat menggunakan berbagai jenis path untuk
 
 ## Cara Intlayer Menangani Konten File
 
-Fungsi `file` didasarkan pada modul `fs` Node.js untuk membaca konten file yang ditentukan dan memasukkannya ke dalam dictionary. Saat digunakan bersama dengan Intlayer Visual Editor atau Studio, Intlayer dapat melacak hubungan antara dictionary dan file. Ini memungkinkan Intlayer untuk:
+`file` membaca file dengan modul `fs` Node.js dan memasukkannya ke dictionary. Dengan Visual Editor atau Studio, Intlayer melacak hubungan keduanya, sehingga dapat:
 
 - Mengenali bahwa konten berasal dari file tertentu.
 - Secara otomatis memperbarui konten dictionary ketika file yang terhubung diedit.
@@ -280,12 +280,8 @@ Fungsi `file` didasarkan pada modul `fs` Node.js untuk membaca konten file yang 
 
 ## Sumber Daya Tambahan
 
-Untuk detail lebih lanjut tentang konfigurasi dan penggunaan penyematan file di Intlayer, lihat sumber daya berikut:
-
 - [Dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 - [Dokumentasi React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_create_react_app.md)
 - [Dokumentasi Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_15.md)
 - [Dokumentasi Konten Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md)
 - [Dokumentasi Konten Terjemahan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md)
-
-Sumber daya ini memberikan wawasan lebih lanjut tentang embedding file, manajemen konten, dan integrasi Intlayer dengan berbagai framework.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Özel bileşenlerle HTML içeriği"
 description: "Intlayer'da HTML içerik tanımlayın ve render sırasında etiketleri kendi bileşenlerinizle değiştirin; dangerouslySetInnerHTML olmadan çevrilmiş zengin metin."
@@ -38,7 +38,7 @@ author: aymericzip
 
 # HTML İçeriği / Intlayer içinde HTML
 
-Intlayer, sözlükleriniz içinde zengin, yapılandırılmış içerik gömmenize olanak tanıyan HTML içeriğini destekler. Bu içerik, standart HTML etiketleriyle render edilebilir veya çalışma zamanında özel bileşenlerle değiştirilebilir.
+HTML’i sözlüklerinizde tanımlayın, ardından standart etiketlerle veya kendi bileşenlerinizle işleyin.
 
 ## HTML İçeriğini Tanımlama
 
@@ -100,7 +100,7 @@ HTML içeriğini `html` fonksiyonunu kullanarak veya basitçe bir string olarak 
 
 ### `html()` Düğümü
 
-`html()` fonksiyonu, Intlayer v8'de sözlüklerinizde HTML içeriğini açıkça tanımlamanıza olanak tanıyan yeni bir özelliktir. Intlayer genellikle HTML içeriğini otomatik olarak algılayabilse de, `html()` fonksiyonunu kullanmak birkaç avantaj sağlar:
+Intlayer v8 ile eklenen `html()`, otomatik algılamaya güvenmek yerine HTML’i açıkça tanımlar:
 
 - **Tür Güvenliği**: `html()` fonksiyonu, özel bileşenler için beklenen propları tanımlamanıza olanak tanıyarak editörünüzde daha iyi otomatik tamamlama ve tür denetimi sağlar.
 - **Açık Bildirim**: Otomatik algılamayı tetikleyecek standart HTML etiketleri içermese bile bir dizenin her zaman HTML olarak değerlendirilmesini sağlar.
@@ -124,7 +124,7 @@ Bir HTML düğümü üzerinde `.use()` yöntemini kullanırken, sağladığını
 
 ## HTML'i Render Etme
 
-Render işlemi Intlayer'ın içerik sistemi tarafından otomatik olarak veya özel araçlar kullanılarak manuel olarak yapılabilir.
+`useIntlayer` HTML düğümlerini sizin için hazırlar; aşağıdaki araçlar bunları elle işler.
 
 ### Otomatik Renderleme ( `useIntlayer` kullanarak)
 
@@ -321,7 +321,7 @@ Render işlemi Intlayer'ın içerik sistemi tarafından otomatik olarak veya öz
 
 ## `HTMLProvider` ile Genel Yapılandırma
 
-HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirsiniz. Bu, tüm HTML içeriğinde kullanılabilir olması gereken özel bileşenleri tanımlamak için idealdir.
+Özel bileşenleri tüm HTML içeriği için bir kez tanımlayın.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -358,7 +358,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
     );
     ```
 
-    > HTML oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın iyi bir yoludur.
+    > Paket boyutunu küçültmek için HTML işleyicinizi dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -403,7 +403,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
     app.mount("#app");
     ```
 
-    > HTML oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın iyi bir yoludur.
+    > Paket boyutunu küçültmek için HTML işleyicinizi dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -440,7 +440,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
     </HTMLProvider>
     ```
 
-    > HTML oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın iyi bir yoludur.
+    > Paket boyutunu küçültmek için HTML işleyicinizi dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -476,7 +476,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
     );
     ```
 
-    > HTML oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın iyi bir yoludur.
+    > Paket boyutunu küçültmek için HTML işleyicinizi dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -512,7 +512,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
     );
     ```
 
-    > HTML oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın iyi bir yoludur.
+    > Paket boyutunu küçültmek için HTML işleyicinizi dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -549,7 +549,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
     };
     ```
 
-    > HTML oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın iyi bir yoludur.
+    > Paket boyutunu küçültmek için HTML işleyicinizi dinamik olarak içe aktarın.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -591,7 +591,7 @@ HTML render'lamasını tüm uygulamanız için global olarak yapılandırabilirs
 
 ### Manuel Renderlama ve Gelişmiş Araçlar
 
-Ham HTML string'lerini render etmeniz gerekiyorsa veya bileşen eşlemesinde daha fazla kontrole ihtiyacınız varsa, aşağıdaki araçları kullanın.
+Ham HTML metinlerini işlemek veya bileşen eşlemesini kontrol etmek için:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm validatePrefix | intlayer
-description: "Dùng validatePrefix để kiểm tra một phân đoạn URL có phải tiền tố locale hợp lệ theo cấu hình Intlayer hay không."
+description: "Dùng validatePrefix để kiểm tra một segment URL có phải là tiền tố locale hợp lệ theo cấu hình Intlayer của bạn hay không."
 keywords:
   - validatePrefix
   - dịch
@@ -25,24 +25,26 @@ author: aymericzip
 
 # Tài liệu hàm validatePrefix
 
-Hàm `validatePrefix` kiểm tra xem một tiền tố được cung cấp có phải là tiền tố locale hợp lệ theo cấu hình hay không.
+Hàm `validatePrefix` kiểm tra một segment URL có phải là tiền tố locale hợp lệ theo cấu hình hay không.
 
 ## Cách sử dụng
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Output: { isValid: true, localePrefix: "fr" }
 
-// Output: true
+validatePrefix("de");
+// Output: { isValid: false, localePrefix: undefined }
 ```
 
 ## Tham số
 
-| Tham số  | Kiểu     | Mô tả                 |
-| -------- | -------- | --------------------- |
-| `prefix` | `string` | Tiền tố cần xác thực. |
+| Tham số  | Kiểu     | Mô tả                                                                                                                       |
+| -------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `locale` | `string` | Segment cần kiểm tra, không có dấu gạch chéo (`'fr'`). Đối số thứ hai tùy chọn ghi đè `locales`, `defaultLocale` và `mode`. |
 
 ## Trả về
 
-`true` nếu tiền tố hợp lệ, `false` nếu không.
+Một object `{ isValid, localePrefix }`. `isValid` luôn là `true` ở chế độ `no-prefix` và `search-params`, và với các segment không giống mã locale.

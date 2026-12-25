@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: construir los diccionarios"
 description: Aprende cómo construir tus diccionarios de Intlayer a partir de archivos de declaración de contenido.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Construir Diccionarios
-
-Para construir tus diccionarios, puedes ejecutar los comandos:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Este comando encontrará tus archivos de declaración de contenido por defecto en `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`. Y construirá los diccionarios en el directorio `.intlayer`.
+Compila los archivos de declaración de contenido (por defecto `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) en diccionarios dentro del directorio `.intlayer`.
 
 ## Alias:
 

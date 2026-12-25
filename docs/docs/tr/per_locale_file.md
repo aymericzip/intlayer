@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale başına içerik bildirim dosyaları"
 description: Intlayer'da yerel ayar başına içerik bildiriminin nasıl yapılacağını keşfedin. Farklı formatları ve kullanım durumlarını anlamak için dokümantasyonu takip edin.
@@ -29,7 +29,7 @@ Intlayer çok dilli içeriği bildirmek için iki yol destekler:
 - Tüm çevirilerle tek dosya
 - Yerel ayar başına bir dosya (yerel ayar başına format)
 
-Bu esneklik şunları sağlar:
+Bunun sağladıkları:
 
 - Diğer i18n araçlarından kolay geçiş
 - Otomatik çeviri iş akışları desteği
@@ -37,12 +37,12 @@ Bu esneklik şunları sağlar:
 
 ## Tüm Çevirilerle Tek Dosya
 
-Bu format şunlar için idealdir:
+Bu formatı şu durumlarda kullanın:
 
 - Kodda hızlı yineleme.
 - Studio ile sorunsuz entegrasyon.
 
-Bu, çoğu kullanım durumu için önerilen yaklaşımdır. Çevirileri merkezileştirir, yinelemeyi ve Studio ile entegrasyonu kolaylaştırır.
+Her dil için bir dosya yazmak üzere `locale` alanını ayarlayın:
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -60,7 +60,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -88,7 +88,7 @@ module.exports = helloWorldContent;
 }
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -103,13 +103,13 @@ module.exports = helloWorldContent;
 }
 ```
 
-> Önerilen: Bu format, Intlayer'ın görsel düzenleyicisini kullanırken veya çevirileri doğrudan kodda yönetirken en iyisidir.
+> Önemli: `locale` alanı, dosyanın hangi dili temsil ettiğini Intlayer'a bildirir.
 
-> Not: Her iki durumda da, içerik deklarasyon dosyası Intlayer tarafından tanınması için `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` adlandırma desenini takip etmelidir. `.[locale]` son eki isteğe bağlıdır ve yalnızca bir adlandırma kuralı olarak kullanılır.
+> Not: her iki formatta da dosya adı `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` ile eşleşmelidir. `.[locale]` eki yalnızca isteğe bağlı bir adlandırma kuralıdır.
 
 ### Yerel Ayar Başına Dosyalar İçin Global Yapılandırma
 
-Aşağıdakileri `intlayer.config.ts` dosyanıza ekleyerek yerel ayar başına dosyalar için global yapılandırmayı ayarlayabilirsiniz:
+Dile özel dosyaların varsayılan yerel ayarını `intlayer.config.ts` içinde belirleyin:
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -123,20 +123,20 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Bu yapılandırmayı kullanarak, tüm yerel ayar başına dosyalar varsayılan yerel ayar İngilizce olarak ayarlanmış şekilde oluşturulacaktır. Ayrıca `extract` komutu kullanılarak `.content` dosyalarının oluşturulmasını ve derleyiciyi (compiler) içerir. (Daha fazla bilgi için [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) veya [Extract](https://github.com/aymericzip/intlayer/edit/main/docs/docs/tr/cli/extract.md) bölümlerine bakın.)
+Böylece bu dosyalar, `extract` komutu ve derleyicinin ürettiği `.content` dosyaları dahil, varsayılan olarak İngilizce olur. (Bakınız [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md).)
 
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
 ## Yerel Ayar Başına Format
 
-Bu format şunlar için yararlıdır:
+Şunlar için idealdir:
 
 - Çevirileri bağımsız olarak sürümlemek veya geçersiz kılmak istediğinizde.
 - Makine veya insan çeviri iş akışlarını entegre ettiğinizde.
 
-Yerel ayar alanını belirterek çevirileri ayrı yerel ayar dosyalarına bölebilirsiniz:
+Çoğu durumda önerilir: tüm çeviriler tek yerde durur.
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -171,16 +171,16 @@ export default helloWorldContent;
 }
 ```
 
-> Önemli: Yerel ayar alanının tanımlandığından emin olun. Bu, Intlayer'a dosyanın hangi dili temsil ettiğini söyler.
+> Intlayer görsel editörüyle veya çevirileri kodda yönetirken en uygunudur.
 
 ## Formatları Karıştırma
 
-Aynı içerik anahtarı için her iki bildirim yaklaşımını da birleştirebilirsiniz. Örneğin:
+Aynı içerik anahtarı için iki formatı birleştirebilirsiniz. Örneğin:
 
 - Temel içeriğinizi index.content.ts gibi bir dosyada statik olarak bildirin.
 - Belirli çevirileri index.fr.content.ts veya index.content.json gibi ayrı dosyalarda ekleyin veya geçersiz kılın.
 
-Bu kurulum özellikle şunlar için yararlıdır:
+Şu durumlarda kullanışlıdır:
 
 - İlk içerik yapısını kodda tanımlamak istediğinizde.
 - Daha sonra CMS veya otomatik araçları kullanarak çevirileri zenginleştirmeyi veya tamamlamayı planladığınızda.
@@ -196,7 +196,7 @@ Bu kurulum özellikle şunlar için yararlıdır:
 
 ### Örnek
 
-İşte çok dilli bir içerik bildirim dosyası:
+Aynı anahtarı paylaşan tek dilli bir dosya ve çok dilli bir dosya:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -242,18 +242,18 @@ console.log(JSON.stringify(intlayer, null, 2));
 //  "projectName": "My project"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.SPANISH);
+const spanishContent = getIntlayer("hello-world", Locales.SPANISH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(spanishContent, null, 2));
 // Sonuç:
 // {
 //  "multilingualContent": "Título de mi componente",
 //  "projectName": "My project"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.FRENCH);
+const frenchContent = getIntlayer("hello-world", Locales.FRENCH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(frenchContent, null, 2));
 // Sonuç:
 // {
 //  "multilingualContent": "Titre de mon composant",
@@ -263,6 +263,6 @@ console.log(JSON.stringify(intlayer, null, 2));
 
 ### Otomatik Çeviri Oluşturma
 
-Eksik çevirileri tercih ettiğiniz servisler temelinde otomatik olarak doldurmak için [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)'yi kullanın.
+Eksik çevirileri seçtiğiniz servisle doldurmak için [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) kullanın.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)

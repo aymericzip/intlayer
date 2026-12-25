@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi paket react-intlayer
 description: Implementasi khusus React dari Intlayer, menyediakan hooks dan providers untuk aplikasi React.
@@ -42,6 +42,7 @@ Impor:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | Komponen                  | Deskripsi                                                                                                                  | Dokumen Terkait                                                                                                               |
@@ -56,6 +57,9 @@ Impor:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | Hook                   | Deskripsi                                                                                                                                               | Dokumen Terkait                                                                                                         |
@@ -83,6 +87,8 @@ Impor:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | Fungsi               | Deskripsi                                                                                                                                                          | Dokumen Terkait                                                                                       |
@@ -100,7 +106,7 @@ import "react-intlayer";
 Impor:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 atau

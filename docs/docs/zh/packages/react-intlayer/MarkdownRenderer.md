@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: MarkdownRenderer 组件文档 | react-intlayer
 description: 查看如何使用 react-intlayer 包的 MarkdownRenderer 组件
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## 属性（Props）
 
-| Prop         | Type              | 描述                                           |
-| ------------ | ----------------- | ---------------------------------------------- |
-| `children`   | `string`          | 要渲染的 Markdown 内容。                       |
-| `components` | `Overrides`       | 用于为特定 Markdown 元素指定自定义组件的映射。 |
-| `options`    | `MarkdownOptions` | Markdown 渲染器的附加选项。                    |
+| Prop                                                            | Type             | 描述                                           |
+| --------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
+| `children`                                                      | `string`         | 要渲染的 Markdown 内容。                       |
+| `components`                                                    | `HTMLComponents` | 用于为特定 Markdown 元素指定自定义组件的映射。 |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Markdown 渲染器的附加选项。                    |

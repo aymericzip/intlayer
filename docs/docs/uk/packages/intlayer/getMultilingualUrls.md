@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документація функції getMultilingualUrls | intlayer
 description: "Використовуйте getMultilingualUrls, щоб згенерувати локалізовану версію URL для кожної підтримуваної локалі для тегів hreflang і sitemap."
@@ -221,7 +221,7 @@ getMultilingualUrls("/dashboard", {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Конфігурація підтримуваних локалей та локалі за замовчуванням
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

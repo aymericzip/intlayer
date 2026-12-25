@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "المحتوى حسب الجنس في Intlayer"
 description: "كيّف الرسائل حسب جنس القارئ باستخدام العقدة gender() في Intlayer: صيغ المذكر والمؤنث والافتراضي في مكان واحد."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## كيف يعمل النوع الاجتماعي
 
-في Intlayer، يتم تحقيق المحتوى القائم على النوع الاجتماعي من خلال دالة `gender`، التي تربط قيم النوع المحددة ('male'، 'female') بالمحتوى المقابل لها. تتيح لك هذه الطريقة اختيار المحتوى ديناميكيًا بناءً على النوع المعطى. عند التكامل مع React Intlayer أو Next Intlayer، يتم اختيار المحتوى المناسب تلقائيًا وفقًا للنوع المقدم أثناء وقت التشغيل.
+تربط الدالة `gender()` قيم الجنس (`male`، `female`) بالمحتوى. مع React Intlayer أو Next Intlayer، يحدد الجنس الذي تمرره وقت التشغيل المحتوى المطابق.
 
 ## إعداد المحتوى القائم على النوع الاجتماعي
 
-لإعداد المحتوى القائم على النوع الاجتماعي في مشروع Intlayer الخاص بك، قم بإنشاء وحدة محتوى تتضمن تعريفات النوع الخاصة بك. فيما يلي أمثلة بصيغ مختلفة.
+صرّح بمتغيرات الجنس في ملف محتوى:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { gender, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myGenderContent;
 
 > في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$gender` عقدة نوع (gender)، كما تفعل `gender()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
-> إذا لم يتم إعلان قيمة بديلة، فسيتم أخذ آخر مفتاح معلن كقيمة بديلة إذا لم يتم تحديد النوع أو لم يتطابق مع أي نوع معرف.
+> بدون `fallback`، يُستخدم آخر مفتاح مصرّح به عندما يكون الجنس مفقودًا أو غير معروف.
 
 ## استخدام المحتوى المعتمد على النوع مع React Intlayer
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-لاستخدام المحتوى المستند إلى الجنس داخل مكون React، استورد واستخدم خطاف `useIntlayer` من حزمة `react-intlayer`. يجلب هذا الخطاف المحتوى للمفتاح المحدد ويسمح لك بتمرير الجنس لتحديد المخرجات المناسبة.
+استدعِ العقدة التي يعيدها `useIntlayer` (من `react-intlayer`) مع تمرير الجنس:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -136,7 +136,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-لاستخدام المحتوى المستند إلى الجنس في مكونات عميل Next.js، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+في Client Component، اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -161,7 +161,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-لاستخدام المحتوى المستند إلى الجنس في مكونات Vue، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { myGender } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-لاستخدام المحتوى المستند إلى الجنس في مكونات Svelte، استرجعه عبر خطاف `useIntlayer`. يتم الوصول إلى المخزن باستخدام `$`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`، وادخل إلى الـ store باستخدام `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-لاستخدام المحتوى المستند إلى الجنس في مكونات Preact، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-لاستخدام المحتوى المستند إلى الجنس في مكونات SolidJS، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +245,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-لاستخدام المحتوى المستند إلى الجنس في مكونات Angular، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -268,7 +268,7 @@ export class GenderComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-لاستخدام المحتوى المستند إلى الجنس مع `vanilla-intlayer`، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+مع `vanilla-intlayer`، اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -293,10 +293,6 @@ document.getElementById("gender-female")!.textContent =
 
 ## موارد إضافية
 
-لمزيد من المعلومات التفصيلية حول التهيئة والاستخدام، يرجى الرجوع إلى الموارد التالية:
-
 - [توثيق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [توثيق React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_create_react_app.md)
 - [توثيق Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_15.md)
-
-توفر هذه الموارد رؤى إضافية حول إعداد واستخدام Intlayer عبر بيئات وأُطُر عمل مختلفة.

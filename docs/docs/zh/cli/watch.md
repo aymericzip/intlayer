@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch：内容变化时重新构建字典"
 description: 学习如何监视内容声明文件的更改并自动构建字典。
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-此命令将监视内容声明文件的更改，并在 `.intlayer` 目录中构建字典。
-此命令等同于 `npx intlayer build --watch --skip-prepare`。
+内容声明文件变更时重新构建 `.intlayer` 中的字典。等同于 `npx intlayer build --watch --skip-prepare`。
 
 ## 别名：
 

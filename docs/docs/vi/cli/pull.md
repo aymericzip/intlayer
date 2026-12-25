@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: kéo từ điển từ Studio"
 description: "Tải về dự án các từ điển đã sửa trong trình chỉnh sửa trực quan hoặc Intlayer Studio, đưa thay đổi từ xa vào mã nguồn."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Nếu đã cài đặt [trình chỉnh sửa intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), bạn cũng có thể kéo từ điển từ trình chỉnh sửa. Bằng cách này, bạn có thể ghi đè nội dung của các từ điển để phục vụ nhu cầu ứng dụng của bạn.
+Khi đã cài [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), `pull` ghi đè nội dung từ điển của bạn bằng nội dung trong trình chỉnh sửa.
 
 - [trình chỉnh sửa intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Nếu đã cài đặt [trình chỉnh sửa intlayer](https://github.com/aymeri
 
 - **`--base-dir`**: Chỉ định thư mục gốc cho dự án. Để lấy cấu hình intlayer, lệnh sẽ tìm file `intlayer.config.{ts,js,json,cjs,mjs}` trong thư mục gốc.
 
-  > Ví dụ: `npx intlayer dictionary push --env-file .env.production.local`
+  > Ví dụ: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Vô hiệu hóa bộ nhớ đệm.
 
-  > Ví dụ: `npx intlayer build --no-cache`
+  > Ví dụ: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
 
@@ -77,11 +77,10 @@ Nếu đã cài đặt [trình chỉnh sửa intlayer](https://github.com/aymeri
 
 - **`--env`**: Chỉ định môi trường (ví dụ: `development`, `production`).
 - **`--env-file`**: Cung cấp file môi trường tùy chỉnh để tải các biến.
-- **`--base-dir`**: Chỉ định thư mục gốc cho dự án. Để lấy cấu hình intlayer, lệnh sẽ tìm file `intlayer.config.{ts,js,json,cjs,mjs}` trong thư mục gốc.
 
-  > Ví dụ: `npx intlayer dictionary push --env-file .env.production.local`
+  > Ví dụ: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Ví dụ: `npx intlayer dictionary push --env production`
+  > Ví dụ: `npx intlayer dictionary pull --env production`
 
 **Tùy chọn đầu ra:**
 

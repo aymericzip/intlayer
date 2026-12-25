@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Documentation du hook useRewriteURL | solid-intlayer"
@@ -31,7 +31,6 @@ Appelez le hook à l'intérieur d'un composant faisant partie de votre applicati
 ```tsx
 import { useRewriteURL } from "solid-intlayer";
 
-tsx;
 const Layout = (props) => {
   // Corrige automatiquement /fr/tests en /fr/essais dans la barre d'adresse si une règle de réécriture existe
   useRewriteURL();

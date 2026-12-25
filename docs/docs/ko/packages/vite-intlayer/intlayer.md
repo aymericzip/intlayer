@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Vite 플러그인 문서 | vite-intlayer
 description: vite-intlayer 패키지에서 intlayer 플러그인을 사용하는 방법을 확인하세요
@@ -111,10 +111,10 @@ export default defineConfig({
 Intlayer v9 이후로 `intlayerProxy` 미들웨어는 `intlayer()` 내부에 자동으로 등록됩니다. 다음을 처리합니다:
 
 - URL 접두사, 쿠키 및 `Accept-Language` 헤더에서 locale 감지.
-- 감지된 locale이 현재 URL과 일치하지 않을 때 301 리다이렉트.
+- 감지된 locale이 현재 URL과 일치하지 않을 때 302 리다이렉트.
 - 프레임워크가 올바른 `[locale]` 경로 매개변수를 인식하도록 하는 내부 URL 재작성.
 
-프록시는 Intlayer 구성의 `routing.enableProxy`(기본값 `true`)로 제어됩니다. 완전히 비활성화하려면:
+프록시는 Intlayer 구성의 `routing.enableProxy` (기본값은 미설정이며 auto 모드가 선택됩니다)로 제어됩니다. 완전히 비활성화하려면:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

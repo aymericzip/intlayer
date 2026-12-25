@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "스키마로 딕셔너리 검증하기 (Zod)"
 description: "intlayer.config.ts에 Zod 스키마를 선언하고 딕셔너리에 연결해, 빌드 시 모든 로케일을 검증하고 에디터에서 콘텐츠 타입을 지정하세요."
@@ -33,22 +33,22 @@ author: aymericzip
 - 딕셔너리를 빌드할 때 모든 로케일에 대해 딕셔너리를 **검증**하고, 각 오류를 로케일과 필드 경로와 함께 보고합니다.
 - 에디터에서 딕셔너리 콘텐츠에 **타입을 지정**하므로, 누락되었거나 타입이 잘못된 필드를 빌드 전에 발견할 수 있습니다.
 
-스키마는 여러 딕셔너리가 같은 구조를 공유해야 할 때(SEO 메타데이터, 상품 카드, Studio 형태의 항목 등)나, 각 번역의 최대 길이처럼 TypeScript로는 표현할 수 없는 제약을 콘텐츠에 적용해야 할 때 유용합니다.
+여러 사전이 같은 구조를 공유하거나(SEO 메타데이터, 상품 카드, Studio 형태 항목), 모든 번역의 최대 길이처럼 TypeScript로 표현할 수 없는 제약이 필요할 때 스키마를 사용합니다.
 
 <AccordionGroup>
 <Accordion header="Markdown 프런트매터">
 
-Markdown을 렌더링하기 전에 `title`, `description`, `date`, `tags`와 같은 frontmatter 필드를 검증합니다. 필수 필드와 예상 타입은 사전 빌드 중 확인되며, 잘못된 메타데이터는 로케일과 필드 경로와 함께 보고됩니다.
+Markdown을 렌더링하기 전에 `title`, `description`, `date`, `tags` 같은 frontmatter 필드를 확인합니다. 잘못된 메타데이터는 빌드 시 로케일, 필드 경로와 함께 보고됩니다.
 
 </Accordion>
 <Accordion header="페이지 SEO 메타데이터">
 
-페이지 제목과 설명, canonical URL, 소셜 이미지, 색인 지시문에 쓰이는 메타데이터를 검증합니다. 스키마에서 제목을 1~60자로 제한하고 설명을 160자로 제한하며 URL의 유효성도 확인할 수 있습니다. 로케일의 잘못된 콘텐츠는 페이지 렌더링 오류를 일으키기 전에 거부됩니다.
+페이지 제목, 설명, canonical URL, 소셜 이미지, 색인 지시어를 검증합니다. 예를 들어 제목은 1~60자, 설명은 160자 이하로 제한하고 URL을 확인합니다. 잘못된 로케일 콘텐츠는 페이지 렌더링을 깨뜨리기 전에 거부됩니다.
 
 </Accordion>
 <Accordion header="공유 구조화 콘텐츠">
 
-제품 항목, 탐색 메뉴, 이메일 템플릿처럼 같은 콘텐츠 구조를 공유하는 사전에 동일한 스키마를 연결합니다. 필드가 없거나 값의 타입이 잘못되면 빌드 중 해당 사전이 유효하지 않은 것으로 처리되어 일관되지 않은 콘텐츠가 앱에 들어가는 것을 막습니다.
+상품 항목, 내비게이션 항목, 이메일 템플릿에 하나의 스키마를 연결합니다. 누락된 필드나 잘못된 타입은 빌드 중에 사전을 무효화하여 일관성 없는 콘텐츠가 앱에 들어가지 않게 합니다.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ export default aboutMetadataContent;
 </Step>
 <Step number={3} title="빌드하고 리포트 확인하기">
 
-검증은 Intlayer가 딕셔너리를 빌드할 때마다 실행됩니다. `npx intlayer build`로 실행하거나, dev 및 build 모드에서 번들러 플러그인을 통해 실행됩니다. 번역이 스키마를 위반하면 Intlayer는 로케일, 필드 경로, Zod 메시지를 로그로 출력합니다.
+검증은 Intlayer가 사전을 빌드할 때마다 실행됩니다. `npx intlayer build` 또는 dev·build 모드의 번들러 플러그인을 통해서입니다. 위반한 번역은 로케일, 필드 경로, Zod 메시지와 함께 기록됩니다:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## 검증 대상
 
-`internationalization.locales`에 나열된 각 로케일에 대해 Intlayer는 해당 로케일의 딕셔너리 콘텐츠를 해석한 뒤 그 결과를 검증합니다. 따라서 스키마는 번역을 담고 있는 `t()` 노드가 아니라 필드의 최종 값(`title: string`)을 설명합니다.
+Intlayer는 `internationalization.locales`의 각 로케일 콘텐츠를 해석한 뒤 검증합니다. 따라서 스키마는 `t()` 노드가 아니라 필드의 최종 값(`title: string`)을 설명합니다.
 
 - **누락된 번역**: 기본 `strictMode`에서는 누락된 번역이 검증 전에 기본 로케일로 대체됩니다. `strictMode: "strict"`에서는 누락된 번역 때문에 필수 필드가 실패합니다.
 - **기타 콘텐츠 노드**: `enu()`, `plural()`, `cond()`, `gender()`, `select()`, `insert()`는 함수로, `md()`나 `html()`은 노드로 해석됩니다. 이런 필드는 `z.any()`로 선언하고, 제약은 일반 값으로 해석되는 필드에 두세요.
@@ -210,7 +210,7 @@ export default productCardContent;
 
 ## 다른 검증 라이브러리 사용하기
 
-`schemas` 항목은 Zod에 묶여 있지 않습니다. Zod와 호환되는 `safeParse(data)` 메서드를 가진 객체라면 `{ success: true }` 또는 `{ success: false, error: { issues } }`를 반환하는 한 모두 동작하며, 각 issue는 `path` 배열과 `message`를 가집니다. 콘텐츠 타입은 Zod 스키마에서만 생성되므로, 다른 라이브러리를 사용하면 연결된 딕셔너리의 콘텐츠는 `any` 타입이 됩니다.
+Zod 호환 `safeParse(data)` 메서드가 `{ success: true }` 또는 `{ success: false, error: { issues } }`를 반환하고 각 issue에 `path` 배열과 `message`가 있으면 어떤 객체든 됩니다. 타입은 Zod에서만 생성되며, 다른 라이브러리를 쓰면 콘텐츠 타입은 `any`입니다.
 
 ## 자주 묻는 질문
 
@@ -218,12 +218,12 @@ export default productCardContent;
 
 <Question title="스키마 오류가 빌드를 중단시키나요?">
 
-`intlayer build`를 한 번만 실행하면 딕셔너리가 스키마와 일치하지 않을 때 빌드가 실패합니다. 감시 모드에서는 Intlayer가 오류를 기록하고 수정한 딕셔너리를 저장할 때까지 빌드에서 제외합니다.
+일회성 `intlayer build`는 실패합니다. watch 모드에서는 문제를 기록하고, 수정해 저장할 때까지 사전을 제외합니다.
 
 </Question>
 <Question title="여러 딕셔너리가 같은 스키마를 공유할 수 있나요?">
 
-네. 스키마는 이름으로 참조되므로 원하는 수만큼의 딕셔너리가 같은 스키마를 가리킬 수 있습니다. 이것이 주요 사용 사례로, 모든 페이지 메타데이터, 상품 항목, 이메일 템플릿에 하나의 구조를 강제할 수 있습니다.
+네. 스키마는 이름으로 참조하므로 하나로 모든 페이지 메타데이터, 상품 항목, 이메일 템플릿에 같은 구조를 강제할 수 있습니다.
 
 </Question>
 <Question title="스키마 이름이 존재하지 않으면 어떻게 되나요?">
@@ -233,7 +233,7 @@ export default productCardContent;
 </Question>
 <Question title="모든 로케일이 검증되나요, 아니면 기본 로케일만 검증되나요?">
 
-`internationalization.locales`에 나열된 모든 로케일이 검증됩니다. 리포트에 실패한 로케일이 표시되므로, 독일어에서만 너무 긴 번역도 쉽게 찾을 수 있습니다.
+`internationalization.locales`의 모든 로케일입니다. 보고서에 실패한 로케일이 표시되므로 독일어에서만 너무 긴 번역도 쉽게 찾습니다.
 
 </Question>
 

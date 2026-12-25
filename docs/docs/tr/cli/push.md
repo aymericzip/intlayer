@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: sözlükleri Studio'e gönderin"
 description: "Yerel Intlayer sözlüklerinizi görsel editöre ve Studio'e yükleyin; çevirmenler ve içerik yöneticileri düzenleyebilsin."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Eğer [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) yüklüyse, sözlükleri editöre de gönderebilirsiniz. Bu komut, sözlüklerin [editörde](https://studio.intlayer.org/) kullanılabilir olmasını sağlar. Bu sayede, sözlüklerinizi ekibinizle paylaşabilir ve uygulamanızın kodunu düzenlemeden içeriğinizi düzenleyebilirsiniz.
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) kuruluyken `push`, sözlüklerinizi [Studio](https://studio.intlayer.org/) üzerinde kullanıma açar; ekibiniz koda dokunmadan içeriği düzenleyebilir.
 
 - [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ Eğer [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs
 
 **Sözlük seçenekleri:**
 
-- **`-d`, `--dictionaries`**: çekilecek sözlüklerin kimlikleri. Belirtilmezse, tüm sözlükler gönderilir.
+- **`-d`, `--dictionaries`**: gönderilecek sözlüklerin kimlikleri. Belirtilmezse, tüm sözlükler gönderilir.
 
   > Örnek: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: çekilecek sözlüklerin kimlikleri (--dictionaries için takma ad).
+- **`--dictionary`**: gönderilecek sözlüklerin kimlikleri (--dictionaries için takma ad).
 
   > Örnek: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ Eğer [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--base-dir`**: Proje için temel dizini belirtir. Intlayer yapılandırmasını almak için komut, temel dizinde `intlayer.config.{ts,js,json,cjs,mjs}` dosyasını arar.
 
-  > Örnek: `npx intlayer dictionary push --env-file .env.production.local`
+  > Örnek: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Önbelleği devre dışı bırakır.
 
-  > Örnek: `npx intlayer build --no-cache`
+  > Örnek: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: Extract Strings from Components"
 description: Learn how to extract strings from your components into a .content file close to the component.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-This command analyzes your code files to extract strings from components into a .content file close to the component. It supports interactive file selection or specific file targeting.
+Extracts the strings of your components into a `.content` file next to each one. Select files interactively or target specific ones.
 
 ## Aliases:
 

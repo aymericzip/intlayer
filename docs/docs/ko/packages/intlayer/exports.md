@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer 패키지 문서
 description: Intlayer의 핵심 패키지로, 국제화용 기본 함수와 타입을 제공합니다.
@@ -155,7 +155,7 @@ import "intlayer";
 임포트:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | 함수           | 설명                             |

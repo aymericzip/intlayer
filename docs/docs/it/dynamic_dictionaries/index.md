@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Dizionari dinamici: collezioni e varianti"
 description: Panoramica delle funzionalità dei dizionari dinamici di Intlayer, collezioni e varianti, per creare contenuti i18n flessibili e guidati a runtime.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Dizionari dinamici
 
-Intlayer supporta due meccanismi per esprimere contenuti che vanno oltre un singolo dizionario statico per chiave. Ciascuno è dichiarato tramite un **campo di metadati di primo livello** nel file di contenuto; non è necessaria alcuna funzione wrapper.
+Due campi di metadati di primo livello permettono a una chiave di avere più di un dizionario statico. Si dichiarano nel file di contenuto, senza funzione wrapper.
 
 | Funzionalità                                                                                                    | Campo di metadati                      | Selettore in `useIntlayer`                     |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------- |
 | [Collezioni](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dynamic_dictionaries/collections.md) | `item: N`                              | `{ item: N }`                                  |
 | [Varianti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dynamic_dictionaries/variants.md)      | `variant: "name"` _o_ `variant: { … }` | `{ variant: "name" }` _o_ `{ variant: { … } }` |
 
-Entrambi si combinano con l'argomento locale e supportano il caricamento selettivo / differito tramite `importMode`.
+Entrambi si combinano con l'argomento locale e supportano il caricamento lazy tramite `importMode`.
 
 ## Quando usare cosa
 
@@ -45,11 +45,11 @@ Entrambi si combinano con l'argomento locale e supportano il caricamento seletti
   - una variante **stringa** per test A/B, banner stagionali o feature flag;
   - una variante **oggetto** per record di Studio, contenuti specifici per utente o qualsiasi contenuto indirizzato da un insieme di campi (i precedenti «record dinamici»).
 
-> Le versioni precedenti esponevano un campo `meta` separato per i contenuti indicizzati per record. È stato unito in `variant`: passa un **oggetto** a `variant` invece di usare `meta`.
+> Il precedente campo `meta` per contenuti indicizzati per record fa ora parte di `variant`: passa un **oggetto** a `variant`.
 
 ## Disambiguazione del selettore
 
-Una chiave può dichiarare entrambe le dimensioni contemporaneamente (ad es. una collezione i cui elementi hanno ciascuno una variante). Vengono risolte nell'ordine:
+Una chiave può dichiararli entrambi (es. una collezione i cui elementi hanno una variante). Ordine di risoluzione:
 
 ```
 variant → item

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Variantes : tests A/B et contenus alternatifs"
 description: "Déclarez des alternatives de contenu nommées avec les variantes Intlayer pour tests A/B, bannières saisonnières, feature flags ou textes par utilisateur."
@@ -390,7 +390,7 @@ Lit appelle la fonction avant chaque mise à jour du host, le vanilla JS à chaq
 
 ## Variantes objet (structurées)
 
-Une variante objet adresse le contenu par un ensemble arbitraire de paires clé-valeur déclarées dans le champ `variant`, permettant de modéliser des enregistrements de Studio, du contenu propre à un utilisateur ou tout contenu dont la clé est un identifiant opaque. L'**objet entier** constitue l'identité : le sélecteur doit fournir un objet égal pour que l'entrée soit résolue.
+Une variante objet est un ensemble de paires clé-valeur dans le champ `variant`, pour les enregistrements Studio, les textes propres à un utilisateur ou tout contenu identifié par un ID opaque. **L'objet entier** constitue l'identité.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Variante ambiante
 
-Certaines dimensions de variante sont fixes pour toute une session, le locataire, le type d'établissement, le niveau d'abonnement. Elles sont résolues une seule fois, et aucun composant ne devrait avoir à les passer à la main.
+Certaines dimensions de variante, comme le tenant, le type d'école ou le niveau d'abonnement, sont fixes pour toute la session. Définissez-les une seule fois, pas dans chaque composant.
 
 > N'encapsulez pas `useIntlayer` dans votre propre hook pour les injecter. L'optimisation à la compilation ne réécrit qu'un appel littéral `useIntlayer("key")` importé depuis le paquet du framework : rien derrière un wrapper n'est intégré au bundle.
 

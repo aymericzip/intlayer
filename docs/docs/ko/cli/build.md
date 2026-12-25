@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: 사전 빌드하기"
 description: 콘텐츠 선언 파일에서 Intlayer 사전을 빌드하는 방법을 알아보세요.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # 사전 빌드하기
-
-사전을 빌드하려면 다음 명령어를 실행할 수 있습니다:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-이 명령어는 기본적으로 `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` 경로에서 선언된 콘텐츠 파일을 찾아 `.intlayer` 디렉토리에 사전을 빌드합니다.
+콘텐츠 선언 파일(기본값 `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`)을 `.intlayer` 디렉터리의 딕셔너리로 빌드합니다.
 
 ## 별칭:
 

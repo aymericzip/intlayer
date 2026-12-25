@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: extraer textos de componentes"
 description: Aprende cómo extraer cadenas de tus componentes a un archivo .content ubicado cerca del componente.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Este comando analiza tus archivos de código para extraer cadenas de los componentes a un archivo .content ubicado junto al componente. Admite selección interactiva de archivos o la especificación de archivos concretos.
+Extrae las cadenas de sus componentes a un archivo `.content` junto a cada uno. Seleccione los archivos de forma interactiva o indique archivos concretos.
 
 ## Alias:
 

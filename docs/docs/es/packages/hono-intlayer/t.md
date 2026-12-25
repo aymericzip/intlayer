@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la Función t | hono-intlayer
 description: "Usa la función t de hono-intlayer para devolver respuestas localizadas en Hono, según la locale detectada en cada petición."
@@ -42,12 +42,16 @@ La función `t` se utiliza para definir y recuperar traducciones para un conjunt
 ## Firma de la Función
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parámetros
 
 - `translations`: Un objeto donde las claves son códigos de idioma (por ejemplo, `en`, `fr`, `es-MX`) y los valores son las cadenas traducidas correspondientes.
+- `locale` (opcional): sustituye el locale detectado para la petición.
 
 ### Retorno
 
@@ -61,7 +65,7 @@ Coloque el middleware `app.use("*", intlayer())` **antes de cualquier ruta** en 
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -84,7 +88,7 @@ app.get("/", (c) => {
 
 - **Detección de Idioma**: El middleware `intlayer` procesa las solicitudes entrantes para detectar el idioma preferido del usuario basado en encabezados, cookies u otros métodos configurados.
 - **Contexto de Traducción**: Configura el contexto necesario para que la función `t` funcione correctamente, asegurando que las traducciones se devuelvan en el idioma correcto.
-- **Prevención de Errores**: Sin este middleware, el uso de la función `t` resultará en errores de ejecución porque la información de idioma necesaria no estará disponible.
+- **Prevención de Errores**: Sin el middleware, `t` no lanza errores: devuelve el contenido de `defaultLocale` y registra un mensaje de depuración cuando `NODE_ENV=development`.
 
 ## Ejemplos de Uso
 
@@ -93,6 +97,8 @@ app.get("/", (c) => {
 Servir contenido localizado en diferentes idiomas:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -115,6 +121,8 @@ app.get("/", (c) => {
 Proporcionar mensajes de error en varios idiomas:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (c) => {
 Especifique traducciones para variantes específicas de idioma:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 Configure la función `t` para reforzar el cumplimiento estricto de los idiomas declarados:
 
-| Modo        | Comportamiento                                                                                                  |
-| ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `strict`    | Todos los idiomas declarados deben tener traducciones proporcionadas. Los idiomas faltantes lanzarán errores.   |
-| `inclusive` | Los idiomas declarados deben tener traducciones. Los idiomas faltantes activan advertencias pero son aceptados. |
-| `loose`     | Cualquier idioma existente es aceptado, incluso si no está declarado.                                           |
+| Modo        | Comportamiento                                                                                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Comprobación de tipos: cada locale requerido (`requiredLocales`, todos los `locales` por defecto) debe estar traducido. Los locales no declarados son errores de tipo. |
+| `inclusive` | Por defecto. Comprobación de tipos: cada locale requerido debe estar traducido. Se aceptan otros locales.                                                              |
+| `loose`     | Comprobación de tipos: todos los locales son opcionales.                                                                                                               |
 
 ### Integración con TypeScript
 
 La función `t` es segura en cuanto a tipos cuando se usa con TypeScript. Defina un objeto de traducciones seguro:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Errores Comunes y Solución de Problemas
 
-| Problema                        | Causa                                          | Solución                                                                 |
-| ------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------ |
-| La función `t` no funciona      | Middleware no cargado                          | Asegúrese de que `app.use("*", intlayer())` se añada antes de las rutas. |
-| Error de traducciones faltantes | Modo estricto habilitado sin todos los idiomas | Proporcione todas las traducciones requeridas.                           |
+| Problema                                   | Causa                                          | Solución                                                                 |
+| ------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ |
+| `t` devuelve siempre el locale por defecto | Middleware no cargado                          | Asegúrese de que `app.use("*", intlayer())` se añada antes de las rutas. |
+| Error de traducciones faltantes            | Modo estricto habilitado sin todos los idiomas | Proporcione todas las traducciones requeridas.                           |
 
 ## Conclusión
 

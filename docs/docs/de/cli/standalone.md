@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: Intlayer für jede Seite bündeln"
 description: "Erstellen Sie ein einzelnes JavaScript-Bundle aus Intlayer und den benötigten Paketen, für Seiten ohne Paketmanager oder Bundler."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Eigenständiges Bundle (Standalone)
 
-Der Befehl `standalone` ermöglicht es Ihnen, ein eigenständiges JavaScript-Bundle zu erstellen, das Intlayer und alle anderen angegebenen Pakete enthält. Dies ist besonders nützlich, um Intlayer in Umgebungen ohne Paketmanager oder Bundler zu verwenden, wie z. B. in einer reinen HTML/JS-Anwendung.
+Der Befehl `standalone` bündelt Intlayer und die gewählten Pakete in einer JavaScript-Datei, für Seiten ohne Paketmanager oder Bundler (reines HTML/JS).
 
-Das Bundle verwendet [esbuild](https://esbuild.github.io/), um die angeforderten Pakete und deren Abhängigkeiten in einer einzigen Datei zu kombinieren, die einfach in jedes Webprojekt importiert werden kann.
+Er nutzt [esbuild](https://esbuild.github.io/), um diese Pakete und ihre Abhängigkeiten zusammenzuführen.
 
 ## Verwendung
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [pakete...] [optionen]
 ## Optionen
 
 - `-o, --outfile [outfile]` - Optional. Der Name der Ausgabedatei. Standardmäßig `intlayer-bundle.js`.
-- `--packages [pakete...]` - Erforderlich. Eine Liste von Paketen, die in das Bundle aufgenommen werden sollen (z. B. `intlayer`, `vanilla-intlayer`).
+- `--packages [pakete...]` - Optional. Einzuschließende Pakete (`intlayer`, `vanilla-intlayer`). Standard: alle Intlayer-Pakete.
 - `--version [version]` - Optional. Die Version der zu bündelnden Pakete. Wenn nicht angegeben, wird standardmäßig die Version des Intlayer-CLI verwendet.
 - `--minify` - Optional. Legt fest, ob die Ausgabe minifiziert werden soll. Standardmäßig `true`.
 - `--platform [platform]` - Optional. Die Zielplattform für das Bundle (z. B. `browser`, `node`). Standardmäßig `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-Dies erstellt eine Datei `intlayer.js`, die sowohl die Pakete `intlayer` als auch `vanilla-intlayer` enthält, minifiziert und im ESM-Format, bereit für die Verwendung im Browser über ein `<script>`-Tag.
+So entsteht `intlayer.js` mit `intlayer` und `vanilla-intlayer`, minifiziert, im ESM-Format, bereit für ein `<script>`-Tag.
 
 ### Eine spezifische Version bündeln:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## Globale Variablen
 
-Wenn das Bundle in einem Browser geladen wird, stellt es die angeforderten Pakete als globale Variablen auf dem `window`-Objekt bereit. Die Variablennamen leiten sich von den Paketnamen ab (z. B. wird `intlayer` zu `Intlayer`, `vanilla-intlayer` zu `VanillaIntlayer`).
+Im Browser ist jedes Paket über `window` verfügbar, unter einem vom Paketnamen abgeleiteten Namen (`intlayer` wird zu `Intlayer`, `vanilla-intlayer` zu `VanillaIntlayer`).
 
 ```javascript
 // Zugriff auf Intlayer aus dem Bundle

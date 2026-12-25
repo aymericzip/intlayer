@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: remix-intlayer पैकेज प्रलेखन
 description: remix-intlayer पैकेज के एक्सपोर्ट्स का प्रलेखन, जो Remix 3 एप्लिकेशनों के लिए अंतर्राष्ट्रीयकरण (i18n) प्रदान करता है।
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "`setVariant`, `serializeLocaleCookies`, `remix-intlayer/flags` और `remix-intlayer/analytics` subpaths जोड़े गए, तथा `useIntl` की return value दस्तावेज़ित की गई"
   - version: 9.12.0
     date: 2026-12-12
     changes: "`remix-intlayer/navigation` और `remix-intlayer/jsx-runtime` subpaths जोड़े गए"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 इम्पोर्ट:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| फ़ंक्शन                  | विवरण                                                                                                                             | संबंधित दस्तावेज़ |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `createLocaleRouting` | एक शुद्ध फ़ंक्शन जो किसी अनुरोध, कॉन्फ़िगरेशन और विकल्पों के आधार पर लोकेल रूटिंग निर्णयों (`redirect`, `rewrite` या `pass`) की गणना करता है।       | -            |
-| `getIntlayerState`    | React घटकों के बाहर `AsyncLocalStorage` अनुरोध दायरे से वर्तमान `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) पढ़ता है। | -            |
+| फ़ंक्शन                     | विवरण                                                                                                                                                                  | संबंधित दस्तावेज़ |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `createLocaleRouting`    | एक शुद्ध फ़ंक्शन जो किसी अनुरोध, कॉन्फ़िगरेशन और विकल्पों के आधार पर लोकेल रूटिंग निर्णयों (`redirect`, `rewrite` या `pass`) की गणना करता है।                                            | -            |
+| `getIntlayerState`       | React घटकों के बाहर `AsyncLocalStorage` अनुरोध दायरे से वर्तमान `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) पढ़ता है।                                      | -            |
+| `setVariant`             | प्रोसेस हो रहे request का ambient variant सेट करता है: उस request का हर बाद का `useIntlayer` / `useDictionary` इसे पढ़ता है, React `IntlayerProvider` के `variant` prop की तरह। | -            |
+| `serializeLocaleCookies` | locale स्टोर करने वाली `document.cookie` strings लौटाता है। इन्हें locale switcher की client entry को पास करें, जो navigate करने से पहले इन्हें लिखती है।                             | -            |
+| `getAnalyticsProps`      | प्रोसेस हो रहे request के लिए `IntlayerAnalytics` client entry के props: `intlayer.config.ts` की client settings, locale, visitor और experiments।                           | -            |
 
 ### फॉर्मैटर्स (remix-intlayer/format)
 
@@ -108,17 +120,19 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| हुक                | विवरण                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------ |
-| `useIntl`         | अनुरोध या क्लाइंट लोकेल से बंधा एक Intl उदाहरण लौटाता है जिसमें कैशिंग और सदस्यता क्षमताएँ होती हैं। |
-| `useDate`         | वर्तमान लोकेल से पूर्व-बद्ध दिनांक फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.DateTimeFormat`)।           |
-| `useNumber`       | वर्तमान लोकेल से पूर्व-बद्ध संख्या फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.NumberFormat`)।              |
-| `useCurrency`     | वर्तमान लोकेल से पूर्व-बद्ध मुद्रा फ़ॉर्मेटिंग फ़ंक्शन लौटाता है।                                    |
-| `usePercentage`   | वर्तमान लोकेल से पूर्व-बद्ध प्रतिशत फ़ॉर्मेटिंग फ़ंक्शन लौटाता है।                                  |
-| `useRelativeTime` | वर्तमान लोकेल से पूर्व-बद्ध सापेक्ष समय फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.RelativeTimeFormat`)।   |
-| `useList`         | वर्तमान लोकेल से पूर्व-बद्ध सूची फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.ListFormat`).                 |
-| `useUnit`         | वर्तमान लोकेल से पूर्व-बद्ध इकाई फ़ॉर्मेटिंग फ़ंक्शन लौटाता है।                                    |
-| `useCompact`      | वर्तमान लोकेल से पूर्व-बद्ध संक्षिप्त संख्या फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (उदा. `1.5K`)।               |
+| हुक                | विवरण                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| `useIntl`         | `{ intl, subscribe }` लौटाता है: `intl` request के locale से बंधा cached Intl है। नीचे का नोट देखें। |
+| `useDate`         | वर्तमान लोकेल से पूर्व-बद्ध दिनांक फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.DateTimeFormat`)।                  |
+| `useNumber`       | वर्तमान लोकेल से पूर्व-बद्ध संख्या फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.NumberFormat`)।                     |
+| `useCurrency`     | वर्तमान लोकेल से पूर्व-बद्ध मुद्रा फ़ॉर्मेटिंग फ़ंक्शन लौटाता है।                                           |
+| `usePercentage`   | वर्तमान लोकेल से पूर्व-बद्ध प्रतिशत फ़ॉर्मेटिंग फ़ंक्शन लौटाता है।                                         |
+| `useRelativeTime` | वर्तमान लोकेल से पूर्व-बद्ध सापेक्ष समय फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.RelativeTimeFormat`)।          |
+| `useList`         | वर्तमान लोकेल से पूर्व-बद्ध सूची फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (`Intl.ListFormat`).                        |
+| `useUnit`         | वर्तमान लोकेल से पूर्व-बद्ध इकाई फ़ॉर्मेटिंग फ़ंक्शन लौटाता है।                                           |
+| `useCompact`      | वर्तमान लोकेल से पूर्व-बद्ध संक्षिप्त संख्या फ़ॉर्मेटिंग फ़ंक्शन लौटाता है (उदा. `1.5K`)।                      |
+
+`useIntl()` `{ intl, subscribe }` लौटाता है, जबकि `react-intlayer` स्वयं Intl object लौटाता है। इसे destructure करें: `const { intl } = useIntl();`। browser में locale बदलने पर `subscribe` नए `intl` के साथ callback करता है। server component प्रति request एक बार render होता है: `intl` को सीधे पढ़ें।
 
 ### HTML उपयोगिताएँ (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 render के समय अपने `<a>` elements का `href` localize करने के लिए `tsconfig.json` में `"jsxImportSource": "remix-intlayer"` (`remix-intlayer/jsx-runtime`) सेट करें।
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Export                  | विवरण                                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | request के visitor के लिए `intlayer.config.ts` के किसी flag की value: उसकी `INTLAYER_VISITOR` cookie, locale, path, देश, device और `?intlayer_force=` से force की गई values। |
+| `useFlags` / `getFlags` | request के visitor के लिए हर flag की value, key के अनुसार।                                                                                                                  |
+
+`intlayer()` middleware हर request का visitor सेट करता है। `INTLAYER_VISITOR` cookie तभी लिखी जाती है जब कोई flag या experiment visitor id पढ़ता है।
+
+### Analytics (remix-intlayer/analytics)
+
+`@intlayer/analytics` install करें, फिर server पर पढ़े गए props के साथ document में client entry render करें:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Export              | विवरण                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `IntlayerAnalytics` | client entry जो browser में analytics client शुरू करती है: page views, locale बदलाव और content exposures।                                       |
+| `useTracker`        | client entry से goal रिकॉर्ड करने के लिए `{ track }` लौटाता है: `track('signup', { value: 49 })`। server पर और analytics बंद होने पर कुछ नहीं करता। |
+
+settings server से props के रूप में आती हैं, इसलिए browser कभी configuration नहीं पढ़ता। `remix-intlayer` को asset server से serve करें (`allowPackages`)।
 
 ### प्रकार
 

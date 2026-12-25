@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer 翻译的 CI/CD 集成"
 description: 了解如何将 Intlayer 集成到您的 CI/CD 流水线中，实现内容管理和部署的自动化。
@@ -29,11 +29,13 @@ Intlayer 允许自动生成内容声明文件的翻译。根据您的工作流�
 
 ## 使用 Studio
 
-使用 Intlayer，你可以采用一种工作流程，其中只需在本地声明单一语言环境，而所有翻译都通过 Studio 远程管理。这允许内容和翻译与代码库完全分离，为内容编辑提供更多灵活性，并支持 Live Content（无需重新构建应用程序即可应用更改）。
+<TOC/>
 
 ## 使用 Studio
 
 使用 Intlayer，您可以采用一种工作流程，其中仅在本地声明单个语言环境，而所有翻译都通过 Studio 远程管理。这样可以使内容和翻译完全与代码库分离，为内容编辑人员提供更多灵活性，并支持实时同步（无需重建应用程序即可应用更改）。
+
+<StudioView page="translate" />
 
 ### 示例配置
 
@@ -43,20 +45,19 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // 可选语言环境将由远程管理
+    requiredLocales: [Locales.ENGLISH], // 可选语言将远程管理
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // Studio 使用的应用程序 URL
-
-    clientId: process.env.INTLAYER_CLIENT_ID, // Studio 凭证
+    // 使用 Studio 时的 Studio 凭据
+    clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  studio: {
-    dictionaryPriorityStrategy: "distant_first", // 远程内容优先
+  liveContent: {
+    enabled: true,
   },
   ai: {
-    applicationContext: "这是一个测试应用程序", // 有助于确保一致的翻译生成
+    applicationContext: "This is a test application", // 有助于保证翻译生成的一致性
   },
 };
 
@@ -79,7 +80,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // 可选语言由远程处理
+    requiredLocales: [Locales.ENGLISH], // 可选语言将远程管理
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -88,9 +89,9 @@ const config: IntlayerConfig = {
   },
   ai: {
     provider: "openai",
-    apiKey: process.env.OPENAI_API_KEY, // 使用您自己的 API 密钥
+    apiKey: process.env.OPENAI_API_KEY, // Use your own API key
 
-    applicationContext: "这是一个测试应用程序", // 有助于确保翻译生成的一致性
+    applicationContext: "This is a test application", // 有助于保证翻译生成的一致性
   },
 };
 
@@ -99,7 +100,7 @@ export default config;
 
 ```bash fileName=".husky/pre-push"
 npx intlayer build                          # 确保词典是最新的
-npx intlayer fill --unpushed --mode fill    # 仅填充缺失内容，不更新已有内容
+npx intlayer fill --unpushed --mode complete    # 只填充缺失内容，不更新已有内容
 ```
 
 > 有关 Intlayer CLI 命令及其用法的更多信息，请参阅 [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
@@ -109,101 +110,73 @@ npx intlayer fill --unpushed --mode fill    # 仅填充缺失内容，不更新�
 > 如果您的仓库中有多个应用使用独立的 intlayer 实例，可以使用 `--base-dir` 参数，如下所示：
 
 ```bash fileName=".husky/pre-push"
-# 应用 1
+# App 1
 npx intlayer build --base-dir ./app1
-npx intlayer fill --base-dir ./app1 --unpushed --mode fill
+npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 
-# 应用 2
+# App 2
 npx intlayer build --base-dir ./app2
-npx intlayer fill --base-dir ./app2 --unpushed --mode fill
+npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## 使用 GitHub Actions
+## 在 CI 流水线中
 
-Intlayer 提供了一个 CLI 命令，用于自动填充和审查词典内容。您可以将其集成到使用 GitHub Actions 的 CI/CD 工作流中。
+`intlayer init ci` 会写入两个任务，在每个 pull request 或 merge request 上运行：
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: Intlayer 自动填充
-# 触发此工作流的条件
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill** 用 AI 翻译 pull request 中缺失的内容，然后提交到分支。
+- **test** 在必需语言缺少翻译时失败。
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # 第一步：从仓库获取最新代码
-      - name: ⬇️ 签出仓库
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # 保留凭据以创建拉取请求
-          fetch-depth: 0 # 获取完整的 git 历史以进行差异分析
-
-      # 步骤 2：设置 Node.js 环境
-      - name: 🟢 设置 Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # 使用 Node.js 20 LTS 以保证稳定性
-
-      # 步骤 3：安装项目依赖
-      - name: 📦 安装依赖
-        run: npm install
-
-      # 步骤 4：全局安装 Intlayer CLI 以管理翻译
-      - name: 📦 安装 Intlayer
-        run: npm install -g @intlayer/cli
-
-      # 步骤 5：构建 Intlayer 项目以生成翻译文件
-      - name: ⚙️ 构建 Intlayer 项目
-        run: npx intlayer build
-
-      # 步骤 6：使用 AI 自动填充缺失的翻译
-      - name: 🤖 自动填充缺失的翻译
-        run: npx intlayer fill --git-diff --mode fill --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # 第7步：检查是否有更改并提交
-      - name: � 检查更改
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # 第8步：如果存在更改，则提交并推送
-      - name: 📤 提交并推送更改
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: 自动填充缺失的翻译 [skip ci]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-要设置环境变量，请前往 GitHub → 设置 → Secrets and variables → Actions 并添加密钥（API_KEY）。
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> 与 Husky 相同，在单一仓库（monorepo）的情况下，可以使用 `--base-dir` 参数依次处理每个应用。
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> 默认情况下，`--git-diff` 参数会筛选包含从基线（默认 `origin/main`）到当前分支（默认 `HEAD`）的更改的字典。
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> 有关 Intlayer CLI 命令及其用法的更多信息，请参阅 [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
+提供方根据你的 `origin` 远程仓库确定。也可用 `--provider <github|gitlab|bitbucket|codeberg>` 指定。
+
+| 提供方                     | 文件                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions             | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI（包括自托管）    | `.gitlab/intlayer.gitlab-ci.yml`, 引入自 `.gitlab-ci.yml`                      |
+| Bitbucket Pipelines        | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions) | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+已有的 `.gitlab-ci.yml` 或 `bitbucket-pipelines.yml` 永远不会被修改：命令会打印需要添加的行。
+
+### 为流水线提供 AI 访问权限
+
+将以下任一项添加到仓库的 secrets 或变量中：
+
+- `AI_API_KEY`：你自己的 AI 提供方密钥。`AI_PROVIDER` 和 `AI_MODEL` 用于选择模型。
+- `INTLAYER_CLIENT_ID` 和 `INTLAYER_CLIENT_SECRET`：你的 [Studio 访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/access_keys.md)。在 GitHub 和 Codeberg 上，还需取消 workflow 中这些行的注释。
+
+添加位置：
+
+- **GitHub**：Settings → Secrets and variables → Actions
+- **GitLab**：Settings → CI/CD → Variables. 不要勾选 "Protect variable"。
+- **Bitbucket**：Repository settings → Repository variables
+- **Codeberg**：Settings → Actions → Secrets
+
+### 允许 GitLab 推送翻译
+
+GitLab 任务需要推送权限。可以在 Settings → CI/CD → Job token permissions 中允许 Git push 请求，或添加 `INTLAYER_GIT_TOKEN` 变量，存放带 `write_repository` 权限范围的项目访问令牌。
+
+### 将组件代码作为上下文
+
+任务在代码的 checkout 中运行，因此 `intlayer fill` 会像在本地一样，将 [编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 提取的组件源码发送给 AI。只要编辑组件，就足以选中它的词典。给命令添加 `--no-component-context` 可关闭此功能。
+
+> 在 monorepo 中，`--ci` 会在仓库的每个 Intlayer 项目中运行各条命令。
+
+> `--git-diff` 只选择自目标分支以来变更的内容，目标分支用 `--git-diff-base` 设置（默认 `origin/main`）。
 
 - [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)

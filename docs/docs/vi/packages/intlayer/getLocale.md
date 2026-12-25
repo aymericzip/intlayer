@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getLocale | intlayer
-description: "Dùng getLocale để nhận diện locale từ một chuỗi như URL hoặc đường dẫn, có dự phòng về locale mặc định."
+description: "Dùng getLocale để phát hiện locale của một request từ cookie hoặc header, và quay về locale mặc định nếu không tìm thấy."
 keywords:
   - getLocale
   - dịch
@@ -25,24 +25,27 @@ author: aymericzip
 
 # Tài liệu hàm getLocale
 
-Hàm `getLocale` cho phép bạn phát hiện locale từ một chuỗi được cung cấp, chẳng hạn như một URL hoặc một đường dẫn.
+Hàm `getLocale` phát hiện locale của một request. Hàm đọc locale đã lưu (cookie hoặc header), sau đó `Accept-Language`, cuối cùng dùng locale mặc định. Để đọc locale từ URL hoặc đường dẫn, hãy dùng [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/exports.md).
 
 ## Cách sử dụng
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
 // Output: 'fr'
 ```
 
 ## Tham số
 
-| Tham số | Kiểu     | Mô tả                                      |
-| ------- | -------- | ------------------------------------------ |
-| `path`  | `string` | Đường dẫn hoặc chuỗi để trích xuất locale. |
+| Tham số     | Kiểu                                            | Mô tả                                          |
+| ----------- | ----------------------------------------------- | ---------------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | Đọc một header của request theo tên. Tùy chọn. |
+| `getCookie` | `(name: string) => string \| null \| undefined` | Đọc một cookie của request theo tên. Tùy chọn. |
 
 ## Trả về
 
-Locale được phát hiện, hoặc locale mặc định nếu không phát hiện được locale.
+Một `Promise` trả về locale phát hiện được, hoặc locale mặc định.

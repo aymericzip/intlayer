@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: inviare i dizionari a Studio"
 description: "Carica i dizionari locali di Intlayer nell'editor visuale e in Studio, così traduttori e content manager possono modificarli."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Se l'[editor di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) è installato, puoi anche inviare i dizionari all'editor. Questo comando permette di rendere i dizionari disponibili all'[editor](https://studio.intlayer.org/). In questo modo, puoi condividere i tuoi dizionari con il tuo team e modificare i contenuti senza dover modificare il codice della tua applicazione.
+Con l'[editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) installato, `push` rende i dizionari disponibili in [Studio](https://studio.intlayer.org/), così il team può modificare i contenuti senza toccare il codice.
 
 - [editor di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Se l'[editor di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/
 
 - **`--base-dir`**: Specifica la directory base del progetto. Per recuperare la configurazione di intlayer, il comando cercherà il file `intlayer.config.{ts,js,json,cjs,mjs}` nella directory base.
 
-  > Esempio: `npx intlayer dictionary push --env-file .env.production.local`
+  > Esempio: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Disabilita la cache.
 
-  > Esempio: `npx intlayer build --no-cache`
+  > Esempio: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Esegue il comando in ogni progetto Intlayer del monorepo (o solo in quello corrente se lanciato da una directory di progetto). Le credenziali per progetto possono essere iniettate tramite `INTLAYER_PROJECT_CREDENTIALS`, un oggetto JSON che associa ogni percorso di progetto a `{ "clientId", "clientSecret" }`.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação da Função t | hono-intlayer
 description: "Use a função t do hono-intlayer para retornar respostas localizadas no Hono, conforme o locale detectado em cada requisição."
@@ -42,12 +42,16 @@ A função `t` é usada para definir e recuperar traduções para um determinado
 ## Assinatura da Função
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parâmetros
 
 - `translations`: Um objeto onde as chaves são códigos de localidade (ex: `en`, `fr`, `pt`) e os valores são as strings traduzidas correspondentes.
+- `locale` (opcional): substitui o locale detectado para a requisição.
 
 ### Retorno
 
@@ -61,7 +65,7 @@ Coloque o middleware `app.use("*", intlayer())` **antes de quaisquer rotas** na 
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **Detecção de Localidade**: O middleware `intlayer` processa as solicitações recebidas para detectar a localidade preferida do usuário com base em cabeçalhos, cookies ou outros métodos configurados.
 - **Contexto de Tradução**: Configura o contexto necessário para que a função `t` opere corretamente, garantindo que as traduções sejam retornadas no idioma correto.
-- **Prevenção de Erros**: Sem este middleware, o uso da função `t` resultará em erros de tempo de execução porque as informações de localidade necessárias não estarão disponíveis.
+- **Prevenção de Erros**: Sem o middleware, `t` não lança erros: devolve o conteúdo de `defaultLocale` e regista uma mensagem de depuração quando `NODE_ENV=development`.
 
 ## Exemplos de Uso
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 Sirva conteúdo localizado em diferentes idiomas:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 Forneça mensagens de erro em vários idiomas:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 Especifique traduções para variantes específicas de localidade:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 Configure a função `t` para reforçar a adesão estrita aos locais declarados:
 
-| Modo        | Comportamento                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `strict`    | Todos os locais declarados devem ter traduções fornecidas. Locais ausentes lançarão erros. |
-| `inclusive` | Locais declarados devem ter traduções. Locais ausentes acionam avisos, mas são aceitos.    |
-| `loose`     | Qualquer local existente é aceito, mesmo que não seja declarado.                           |
+| Modo        | Comportamento                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Verificação de tipos: cada locale obrigatório (`requiredLocales`, todos os `locales` por padrão) deve estar traduzido. Locales não declarados são erros de tipo. |
+| `inclusive` | Padrão. Verificação de tipos: cada locale obrigatório deve estar traduzido. Outros locales são aceites.                                                          |
+| `loose`     | Verificação de tipos: todos os locales são opcionais.                                                                                                            |
 
 ### Integração com TypeScript
 
 A função `t` é type-safe quando usada com TypeScript. Defina um objeto de traduções type-safe:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   pt: "Bom dia!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Erros Comuns e Solução de Problemas
 
-| Problema                   | Causa                                    | Solução                                                                          |
-| -------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
-| Função `t` não funciona    | Middleware não carregado                 | Certifique-se de que `app.use("*", intlayer())` seja adicionado antes das rotas. |
-| Erro de traduções ausentes | Modo estrito ativado sem todos os locais | Forneça todas as traduções necessárias.                                          |
+| Problema                           | Causa                                    | Solução                                                                          |
+| ---------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
+| `t` devolve sempre o locale padrão | Middleware não carregado                 | Certifique-se de que `app.use("*", intlayer())` seja adicionado antes das rotas. |
+| Erro de traduções ausentes         | Modo estrito ativado sem todos os locais | Forneça todas as traduções necessárias.                                          |
 
 ## Conclusão
 

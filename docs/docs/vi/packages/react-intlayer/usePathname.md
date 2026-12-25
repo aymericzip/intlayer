@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-06-22
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu usePathname Hook | react-intlayer
 description: Tìm hiểu cách sử dụng hook usePathname từ gói react-intlayer để lấy đường dẫn (pathname) của URL hiện tại mà không có phân đoạn locale.
@@ -79,8 +79,8 @@ export default Navigation;
 ## Hành vi
 
 - **Loại bỏ Locale**: Bên dưới, nó sử dụng tiện ích `getPathWithoutLocale` để tự động phát hiện và loại bỏ locale khỏi pathname dựa trên cấu hình Intlayer của ứng dụng.
-- **Khả năng Phản hồi (Reactivity)**: Lắng nghe sự kiện `popstate`. Khi người dùng điều hướng bằng các nút tiến/lùi của trình duyệt hoặc khi gọi `pushState`/`replaceState`, hook sẽ cập nhật pathname được trả về.
-- **SSR Fallback**: Trên server (nơi `window` là undefined), mặc định nó trả về `/` vì trong ngữ cảnh React thuần túy, mặc định nó không thể truy cập vào request URL.
+- **Khả năng Phản hồi (Reactivity)**: Lắng nghe sự kiện `popstate` (lùi/tiến của trình duyệt). Các lệnh gọi `pushState`/`replaceState` không kích hoạt sự kiện này.
+- **SSR Fallback**: Trên server (nơi `window` là undefined), mặc định nó trả về `''` vì trong ngữ cảnh React thuần túy, mặc định nó không thể truy cập vào request URL.
 
 ## Tài liệu Liên quan
 

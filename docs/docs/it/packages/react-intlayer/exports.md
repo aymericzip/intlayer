@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del pacchetto react-intlayer
 description: Implementazione specifica per React di Intlayer, che fornisce hook e provider per applicazioni React.
@@ -42,6 +42,7 @@ Importazione:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | Componente                | Descrizione                                                                                                                         | Documento correlato                                                                                                           |
@@ -56,6 +57,9 @@ Importazione:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | Hook                   | Descrizione                                                                                                                                                   | Documentazione correlata                                                                                                |
@@ -83,6 +87,8 @@ Importazione:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | Funzione | Descrizione | Doc correlata |
@@ -99,7 +105,7 @@ import "react-intlayer";
 Importazione:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 or

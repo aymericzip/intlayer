@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer में लिंग आधारित कंटेंट"
 description: "Intlayer के gender() नोड से पाठक के लिंग के अनुसार संदेश बदलें: पुरुष, महिला और डिफ़ॉल्ट वेरिएंट एक ही जगह।"
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## लिंग कैसे काम करता है
 
-Intlayer में, लिंग-आधारित सामग्री `gender` फ़ंक्शन के माध्यम से प्राप्त की जाती है, जो विशिष्ट लिंग मानों ('male', 'female') को उनके संबंधित सामग्री से मैप करता है। यह तरीका आपको दिए गए लिंग के आधार पर सामग्री को गतिशील रूप से चुनने में सक्षम बनाता है। जब इसे React Intlayer या Next Intlayer के साथ एकीकृत किया जाता है, तो रनटाइम पर प्रदान किए गए लिंग के अनुसार उपयुक्त सामग्री स्वचालित रूप से चुनी जाती है।
+`gender()` फ़ंक्शन जेंडर मानों (`male`, `female`) को कंटेंट से जोड़ता है। React Intlayer या Next Intlayer के साथ, runtime पर पास किया गया जेंडर मेल खाता कंटेंट चुनता है।
 
 ## लिंग-आधारित सामग्री सेटअप करना
 
-अपने Intlayer प्रोजेक्ट में लिंग-आधारित सामग्री सेटअप करने के लिए, एक सामग्री मॉड्यूल बनाएं जिसमें आपके लिंग-विशिष्ट परिभाषाएँ शामिल हों। नीचे विभिन्न प्रारूपों में उदाहरण दिए गए हैं।
+किसी कंटेंट फ़ाइल में जेंडर वेरिएंट घोषित करें:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { gender, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myGenderContent;
 
 > `.content.json` और `.content.yaml` फ़ाइलों में, `$gender` key एक gender node declare करती है, जैसे TypeScript में `gender()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
-> यदि कोई फॉलबैक घोषित नहीं किया गया है, तो अंतिम घोषित कुंजी को फॉलबैक के रूप में लिया जाएगा यदि लिंग निर्दिष्ट नहीं है या किसी परिभाषित लिंग से मेल नहीं खाता है।
+> `fallback` न होने पर, जेंडर अनुपस्थित या अज्ञात हो तो आखिरी घोषित key इस्तेमाल होती है।
 
 ## React Intlayer के साथ लिंग-आधारित सामग्री का उपयोग करना
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To utilize gender-based content within a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This hook fetches the content for the specified key and allows you to pass in a gender to select the appropriate output.
+`useIntlayer` (`react-intlayer` से) से मिले नोड को जेंडर के साथ कॉल करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -136,7 +136,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To utilize gender-based content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Client Component में इसे `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -161,7 +161,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To utilize gender-based content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { myGender } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To utilize gender-based content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+इसे `useIntlayer` से पढ़ें, और `$` से store एक्सेस करें:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To utilize gender-based content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To utilize gender-based content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +245,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To utilize gender-based content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -268,7 +268,7 @@ export class GenderComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To utilize gender-based content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+`vanilla-intlayer` में इसे `useIntlayer` से पढ़ें:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -293,10 +293,6 @@ document.getElementById("gender-female")!.textContent =
 
 ## अतिरिक्त संसाधन
 
-कॉन्फ़िगरेशन और उपयोग के बारे में अधिक विस्तृत जानकारी के लिए, निम्नलिखित संसाधनों को देखें:
-
 - [Intlayer CLI दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 - [React Intlayer दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_create_react_app.md)
 - [Next Intlayer दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_15.md)
-
-ये संसाधन विभिन्न वातावरणों और फ्रेमवर्क्स में Intlayer की सेटअप और उपयोग के बारे में और अधिक जानकारी प्रदान करते हैं।

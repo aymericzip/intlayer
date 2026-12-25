@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Enumerasi: pesan berdasarkan jumlah"
 description: "Gunakan enumerasi Intlayer untuk menampilkan konten berbeda berdasarkan angka atau rentang, dengan node enu() dan kondisi seperti '<-1' atau '>5'."
@@ -34,11 +34,11 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Cara Enumerasi Bekerja
 
-Di Intlayer, enumerasi dicapai melalui fungsi `enu`, yang memetakan kunci tertentu ke konten yang sesuai. Kunci-kunci ini dapat mewakili nilai numerik, rentang, atau pengenal khusus. Ketika digunakan dengan React Intlayer atau Next Intlayer, konten yang tepat secara otomatis dipilih berdasarkan locale aplikasi dan aturan yang telah ditentukan.
+Fungsi `enu` memetakan kunci (angka, rentang, atau pengenal kustom) ke konten. Intlayer memilih entri berdasarkan nilai yang Anda berikan.
 
 ## Menyiapkan Enumerasi
 
-Untuk menyiapkan enumerasi dalam proyek Intlayer Anda, Anda perlu membuat modul konten yang mencakup definisi enumerasi. Berikut adalah contoh enumerasi sederhana untuk jumlah mobil:
+Deklarasikan kasus-kasusnya dalam file konten, di sini untuk jumlah mobil:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, type Dictionary } from "intlayer";
@@ -51,8 +51,8 @@ const carEnumeration = {
       "-1": "Minus satu mobil",
       "0": "Tidak ada mobil",
       "1": "Satu mobil",
-      ">5": "Beberapa mobil",
       ">19": "Banyak mobil",
+      ">5": "Beberapa mobil",
       "fallback": "Nilai cadangan", // Opsional
     }),
   },
@@ -72,8 +72,8 @@ export default carEnumeration;
         "-1": "Minus satu mobil",
         "0": "Tidak ada mobil",
         "1": "Satu mobil",
-        ">5": "Beberapa mobil",
         ">19": "Banyak mobil",
+        ">5": "Beberapa mobil",
         "fallback": "Nilai cadangan" // Opsional
       }
     }
@@ -82,8 +82,6 @@ export default carEnumeration;
 ```
 
 > Di file `.content.json` dan `.content.yaml`, kunci `$enu` mendeklarasikan enumerasi, seperti `enu()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
-
-Dalam contoh ini, `enu` memetakan berbagai kondisi ke konten spesifik. Ketika digunakan dalam komponen React, Intlayer dapat secara otomatis memilih konten yang sesuai berdasarkan variabel yang diberikan.
 
 > Urutan deklarasi penting dalam enumerasi Intlayer. Deklarasi valid pertama adalah yang akan dipilih. Jika beberapa kondisi berlaku, pastikan mereka diurutkan dengan benar untuk menghindari perilaku yang tidak diinginkan.
 
@@ -94,7 +92,7 @@ Dalam contoh ini, `enu` memetakan berbagai kondisi ke konten spesifik. Ketika di
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use enumeration in a React component, you can leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified ID. Here's an example of how to use it:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +131,7 @@ const CarComponent: FC = () => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use enumeration in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +155,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use enumeration in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -176,7 +174,7 @@ const { numberOfCar } = useIntlayer("car-count");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use enumeration in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Store diakses dengan `$`. Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -193,7 +191,7 @@ const content = useIntlayer("car-count");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use enumeration in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -215,7 +213,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use enumeration in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -237,7 +235,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use enumeration in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -259,7 +257,7 @@ export class CarComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use enumeration with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah angka:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -277,22 +275,51 @@ document.getElementById("cars")!.textContent = content.numberOfCar(6);
   </Tab>
 </Tabs>
 
-## Sumber Daya Tambahan
+## Menggabungkan Enumerasi dengan Insert untuk Bilangan Urutan
 
-Untuk informasi lebih rinci tentang konfigurasi dan penggunaan, lihat sumber daya berikut:
+Kasus umum adalah menampilkan bilangan urutan (1st, 2nd, 3rd, dst.). Gabungkan `enu` dengan `insert` untuk membuat konten urutan yang dinamis:
 
-- [Dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
-- [Dokumentasi React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_create_react_app.md)
-- [Dokumentasi Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_15.md)
+```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { enu, insert, type Dictionary } from "intlayer";
 
-Sumber daya ini memberikan wawasan lebih lanjut tentang pengaturan dan penggunaan Intlayer di berbagai lingkungan dan dengan berbagai framework.
+const rankingContent = {
+  key: "ranking-component",
+  content: {
+    ordinal: enu({
+      1: insert("{{count}}st place"),
+      2: insert("{{count}}nd place"),
+      3: insert("{{count}}rd place"),
+      fallback: insert("{{count}}th place"),
+    }),
+  },
+} satisfies Dictionary;
 
-### Using Ordinal Enumeration
+export default rankingContent;
+```
+
+```json fileName="**/*.content.json" contentDeclarationFormat="json"
+{
+  "$schema": "https://intlayer.org/schema.json",
+  "key": "ranking-component",
+  "content": {
+    "ordinal": {
+      "$enu": {
+        "1": { "$insert": "{{count}}st place" },
+        "2": { "$insert": "{{count}}nd place" },
+        "3": { "$insert": "{{count}}rd place" },
+        "fallback": { "$insert": "{{count}}th place" }
+      }
+    }
+  }
+}
+```
+
+### Menggunakan Enumerasi Urutan
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use this in a React component, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -319,7 +346,7 @@ const RankingComponent: FC<{ count: number }> = ({ count }) => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use this in Next.js Client Components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -344,7 +371,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use this in Vue components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -365,7 +392,7 @@ const { ordinal } = useIntlayer("ranking-component");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use this in Svelte components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -385,7 +412,7 @@ $: lastDigit = Math.abs(count) % 10;
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use this in Preact components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -408,7 +435,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use this in SolidJS components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -430,7 +457,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use this in Angular components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -458,7 +485,7 @@ export class RankingComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use this with `vanilla-intlayer`, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Panggil enumerasi dengan digit terakhir untuk mendapatkan akhiran, lalu teruskan jumlah lengkap sebagai nilai sisipan:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -476,12 +503,8 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
   </Tab>
 </Tabs>
 
-## Additional Resources
-
-For more detailed information on configuration and usage, refer to the following resources:
+## Sumber Daya Tambahan
 
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 - [React Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_create_react_app.md)
 - [Next Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_15.md)
-
-These resources provide further insights into the setup and usage of Intlayer in different environments and with various frameworks.

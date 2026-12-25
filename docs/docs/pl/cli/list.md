@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Lista plików deklaracji zawartości
 description: "Wyświetl za pomocą CLI Intlayer wszystkie pliki deklaracji treści w projekcie, aby zobaczyć, gdzie są zadeklarowane słowniki."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-To polecenie wyświetla wszystkie pliki deklaracji zawartości w Twoim projekcie, pokazując ich klucze słownika oraz ścieżki do plików. Jest to przydatne, aby uzyskać przegląd wszystkich plików zawartości i zweryfikować, czy są one poprawnie wykrywane przez Intlayer.
+Wyświetla klucz słownika i ścieżkę każdego pliku deklaracji treści, aby sprawdzić, czy Intlayer je wykrywa.
 
 ## Argumenty:
 
@@ -136,5 +136,3 @@ To polecenie wyświetli:
 
 - Sformatowaną listę wszystkich plików deklaracji zawartości wraz z ich kluczami i względnymi ścieżkami do plików
 - Łączną liczbę znalezionych plików deklaracji zawartości
-
-Wynik pomaga zweryfikować, czy wszystkie Twoje pliki zawartości są poprawnie skonfigurowane i wykrywalne przez system Intlayer.

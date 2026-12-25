@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale Hook文档 | astro-intlayer
 description: 了解如何在 Astro 应用程序中使用 useLocale Hook访问和管理当前语言环境。
@@ -57,7 +57,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
       <nav>
         <ul>
           {availableLocales.map((localeItem) => (
-            <li key={localeItem} className="p-1">
+            <li class="p-1">
               <a
                 href={getLocalizedUrl(pathWithoutLocale, localeItem)}
                 aria-current={localeItem === locale ? "page" : undefined}

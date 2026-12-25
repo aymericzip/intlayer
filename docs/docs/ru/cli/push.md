@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: отправка словарей в Studio"
 description: "Отправьте локальные словари Intlayer в визуальный редактор и Studio, чтобы переводчики и контент-менеджеры могли их редактировать."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Если установлен [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md), вы также можете отправлять словари в редактор. Эта команда позволит сделать словари доступными в [редакторе](https://studio.intlayer.org/). Таким образом, вы можете делиться своими словарями с командой и редактировать контент без изменения кода вашего приложения.
+Если установлен [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md), `push` делает словари доступными в [Studio](https://studio.intlayer.org/), и команда может редактировать контент, не трогая код.
 
 - [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: Укажите базовый каталог проекта. Для получения конфигурации intlayer команда будет искать файл `intlayer.config.{ts,js,json,cjs,mjs}` в базовом каталоге.
 
-  > Пример: `npx intlayer dictionary push --env-file .env.production.local`
+  > Пример: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Отключить кэш.
 
-  > Пример: `npx intlayer build --no-cache`
+  > Пример: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Выполняет команду в каждом проекте Intlayer монорепозитория (или только в текущем при запуске из директории проекта). Учетные данные для каждого проекта можно подставить через `INTLAYER_PROJECT_CREDENTIALS`, JSON-объект, сопоставляющий путь проекта с `{ "clientId", "clientSecret" }`.
 

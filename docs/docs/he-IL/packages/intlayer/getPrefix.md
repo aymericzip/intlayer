@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה getPrefix | intlayer"
 description: "השתמש ב-getPrefix כדי לקבל את קידומת ה-URL של שפה בהתאם למצב הניתוב שלך, בשני פורמטים המוכנים לקישורים ולנתיבים."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// מחזירה: { prefix: '/en', localePrefix: 'en' }
+// מחזירה: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: אין קידומת כאשר השפה תואמת לברירת המחדל
 getPrefix(Locales.ENGLISH, {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "שליפת תוכן באמצעות פונקציות: טעינת תוכן מפונקציות"
 description: "הגדר תוכן Intlayer מפונקציות סינכרוניות או אסינכרוניות, למשל כדי לשלוף תרגומים מ-API בזמן בנייה."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # שליפת תוכן באמצעות פונקציות (Function Fetching)
 
-Intlayer מאפשר לך להגדיר פונקציות תוכן במודולי התוכן שלך, שיכולות להיות סינכרוניות או אסינכרוניות. בעת בניית האפליקציה, Intlayer מריץ פונקציות אלו כדי לקבל את תוצאת הפונקציה. ערך ההחזרה חייב להיות אובייקט JSON או ערך פשוט כגון מחרוזת או מספר.
+שדה תוכן יכול להיות פונקציה סינכרונית או אסינכרונית. Intlayer מריץ אותה בזמן ה-build ושומר את התוצאה, שחייבת להיות אובייקט JSON או ערך פשוט כמו מחרוזת או מספר.
 
 > אזהרה: שליפת תוכן באמצעות פונקציה אינה זמינה כרגע בקובצי הגדרת תוכן מסוג JSON ובקובצי הגדרת תוכן מרוחקים.
 
 ## הצהרות פונקציה
 
-הנה דוגמה לפונקציה סינכרונית פשוטה השולפת תוכן:
+פונקציה סינכרונית:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-בדוגמה זו, המפתח `text` מכיל פונקציה המחזירה מחרוזת. ניתן לרנדר תוכן זה ברכיבי ה-React שלך באמצעות חבילות האינטגרציה של Intlayer כגון `react-intlayer`.
+הפונקציה `text` מחזירה מחרוזת. הציגו אותה ב-React עם חבילת מפרש כמו `react-intlayer`.
 
 ## שליפת תוכן באמצעות פונקציה אסינכרונית
 
-בנוסף לפונקציות סינכרוניות, Intlayer תומך בפונקציות אסינכרוניות, המאפשרות לך לשלוף נתונים ממקורות חיצוניים או לדמות שליפת נתונים באמצעות נתוני מוק (mock data).
+פונקציה אסינכרונית יכולה לשלוף נתונים ממקור חיצוני או להחזיר נתוני דמה.
 
-להלן דוגמה לפונקציה אסינכרונית המדמה שליפה משרת:
+זו מדמה שליפה משרת:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 אין אפשרות לשלוף תוכן מקובץ JSON, השתמש בקובץ .ts או .js במקום זאת
 ```
 
-במקרה זה, הפונקציה `fakeFetch` מדמה השהיה של זמן תגובת שרת. Intlayer מריץ את הפונקציה האסינכרונית ומשתמש בתוצאה כתוכן עבור המפתח `text`.
+`fakeFetch` ממתינה כדי לדמות זמן תגובה של שרת. Intlayer מריץ אותה ומשתמש בתוצאה כתוכן של `text`.
 
 ## שליפת תוכן מרוחק
 
-ניתן גם להקצות Promise ישירות לשדה תוכן. Intlayer ממתין לו בעת בניית המילונים ומטמיע את הערך שנפתר:
+אפשר גם להקצות promise לשדה תוכן. Intlayer ממתין לו בזמן בניית המילונים ומטמיע את הערך שהתקבל:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ export default remoteContent;
 
 ## שימוש בתוכן מבוסס פונקציה ברכיבי React
 
-כדי להשתמש בתוכן מבוסס פונקציה ברכיב React, עליך לייבא את `useIntlayer` מתוך `react-intlayer` ולקרוא לו עם מזהה התוכן כדי לאחזר את התוכן. הנה דוגמה:
+ברכיב React, קראו ל-`useIntlayer` מתוך `react-intlayer` עם מזהה התוכן:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

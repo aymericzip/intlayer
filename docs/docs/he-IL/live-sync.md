@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | עדכנו את תוכן האפליקציה בפרודקשן בלי rebuild
 description: עדכנו את התוכן של אפליקציה שרצה, גם בפרודקשן, מתוך Intlayer Studio או מהעורך החזותי, בלי בנייה מחדש ובלי פריסה מחדש.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "שינוי שם ההגדרה `liveSync` ל-`liveContent`. מצב proxy (`intlayer live 3000:4143`), נתיבי live תחת `/_intlayer`, ‏`liveSyncURL` אופציונלי (origin בלבד), דפים מתעדכנים בלי רענון בכל מצב import, שום דבר לא נכתב ל-`.intlayer`"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit ו-SolidStart מרנדרים את התוכן החדש בשרת, נתיב `/_intlayer/health`, אפשרות `--snapshot`, ו-`intlayer live` נעצר יחד עם האפליקציה. התצורה `liveSync` שונתה ל-`liveContent`. מצב proxy (`intlayer live 3000:4143`), נתיבי live תחת `/_intlayer`, `liveSyncURL` אופציונלי (origin בלבד), דפים מתעדכנים ללא טעינה מחדש בכל מצבי הייבוא, ושום דבר לא נכתב ל-`.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "חולץ מתיעוד Intlayer CMS לדף עצמאי"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## שתי דרכים להריץ את intlayer live
+
+|                         | מאחורי `intlayer live` (proxy)                | בפורט משלו                                                               |
+| ----------------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
+| פקודה                   | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                      |
+| `liveContent.url`       | לא מוגדר                                      | ה-origin הציבורי של `intlayer live`                                      |
+| פורטים ציבוריים         | אחד                                           | שניים: האפליקציה ו-`intlayer live`                                       |
+| `connect-src` ב-CSP     | ללא שינוי                                     | חייב לאפשר את `liveContent.url`                                          |
+| אם `intlayer live` נופל | גם האתר נופל                                  | האתר שומר את התוכן האחרון שקיבל                                          |
+| מתי לבחור               | כשאתם מפעילים את שרת האפליקציה                | כשהאפליקציה סטטית על CDN, רצה על מכשיר, או כבר נמצאת מאחורי ה-proxy שלכם |
+
+### מאחורי intlayer live
+
+![מצב proxy: הדפדפן מדבר רק עם intlayer live, שמעביר בקשות לשרת ה-web ומקבל שינויים מ-Studio](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` מתחבר ל-Studio עם מפתח הגישה שלכם ומקבל כל שינוי.
+2. הוא מעביר כל בקשה לשרת ה-web, מלבד אלו שתחת `/_intlayer`.
+3. הדפדפן מקבל את הדפים והשינויים מאותו origin.
+
+### בפורט משלו
+
+![פורט נפרד: הדפדפן מקבל את הדפים משרת ה-web ואת השינויים מ-intlayer live, שמאזין בפורט אחר](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` מתחבר ל-Studio עם מפתח הגישה שלכם ומקבל כל שינוי.
+2. שרת ה-web קורא את התוכן שהשתנה מ-`intlayer live` כדי לרנדר את הדפים.
+3. הדפדפן מקבל את הדפים מהאתר, ואת השינויים מ-`liveContent.url`.
+
 ## איך התוכן מתעדכן
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **דפדפנים** שומרים זרם אירועים אחד פתוח כל עוד קומפוננטה מציגה תוכן. כשמילון שהם מציגים משתנה, הם טוענים את המילון הזה ב-locale המוצג בלבד, ואז מרנדרים מחדש את הקומפוננטות שקוראות אותו.
-- **השרת שלכם** בודק את המצב לכל היותר פעם בשנייה בזמן הרינדור, ובינתיים מגיש את התוכן הקודם. כשהוא מופעל על ידי `intlayer live`, הוא מקבל את השינויים ברגע שהם קורים.
+- **השרת שלכם** שומר בזיכרון את המילונים שהשתנו: רינדור דף לעולם לא שולח בקשה. כשהוא מופעל על ידי `intlayer live` (`--with`), הוא עולה עם התוכן הנוכחי ומקבל את השינויים ברגע שהם קורים. כשהוא מופעל לבדו, הוא בודק את המצב לכל היותר פעם בשנייה בזמן הרינדור, ובינתיים מגיש את התוכן הקודם.
 - **React Native** בודק את המצב כל 10 שניות בזמן שהאפליקציה בחזית.
 
 כל framework מרנדר את השינוי בדרך הבאה:
@@ -184,10 +211,23 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | Framework                                                 | רינדור בשרת                                                                         | דפדפן                                                        |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Next.js                                                   | מרנדר את התוכן החדש ושולח אותו עם ה-HTML. דפים פתוחים מרעננים את Server Components. | עושה hydrate עם התוכן שהשרת שלח, ואז עוקב אחר השינויים.      |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | הקומפוננטות מרנדרות את התוכן של ה-build.                                            | עושות hydrate עם התוכן של ה-build, ואז מציגות את התוכן החדש. |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | מרנדר את התוכן החדש ושולח אותו עם ה-HTML.                                           | עושה hydrate עם התוכן שהשרת שלח, ואז עוקב אחר השינויים.      |
+| שרתים אחרים (Angular, Preact, Lit, Solid 2, Vue SSR)      | הקומפוננטות מרנדרות את התוכן של ה-build.                                            | עושות hydrate עם התוכן של ה-build, ואז מציגות את התוכן החדש. |
 | אפליקציות Vite בעמוד יחיד                                 | אין.                                                                                | מציג את התוכן החדש.                                          |
 | דפי Astro, ‏loaders, נתיבי API (`getIntlayer`)             | קורא את התוכן החדש.                                                                 | ה-islands עוקבים אחר ה-framework שלהם שלמעלה.                |
 | React Native                                              | אין.                                                                                | מציג את התוכן החדש.                                          |
+
+SvelteKit צריך hook כדי לשלוח את התוכן עם ה-HTML. בלעדיו, הרכיבים מרנדרים בשרת את תוכן ה-build:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` הוא ה-hook הקיים שלכם, אם יש
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+לאחר שינוי, דפי Next.js פתוחים מרעננים את ה-Server Components ברגע אקראי בתוך 3 שניות, כדי שלא יגיעו כולם לשרת בבת אחת.
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) משתמשים באותו חיבור. בלי Live Content, `intlayer build` כולל את ערכי ה-flags והניסויים מה-Studio כשמוגדר מפתח גישה.
 
@@ -209,11 +249,71 @@ Intlayer Studio ──▶ intlayer live (in memory)
 `intlayer live` שומר חיבור HTTPS פתוח אל `studio.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-Studio. אפשרו את החיבור היוצא הזה.
 
 </Step>
+<Step number={4} title="הפעלה מחדש ללא Studio" isOptional={true}>
+
+בעלייה, `intlayer live` טוען את השינויים שבוצעו ב-Studio מאז ה-build ואז מפעיל את האפליקציה. הוא ממתין 3 שניות לכל היותר: אם Studio לא עונה בזמן, האפליקציה עולה עם תוכן ה-build ומתעדכנת כש-Studio עונה.
+
+כדי לעלות במקום זאת עם התוכן האחרון שהתקבל, תנו לו קובץ על volume ששורד הפעלות מחדש:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+קובץ ישן יותר מה-build נדחה.
+
+</Step>
 </Steps>
+
+## בדיקה שזה עובד
+
+### עם תוסף הדפדפן
+
+[תוסף Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/chrome_extension.md) בודק באתר הפרוס כל חוליה בתרשימים שלמעלה. דחפו קודם את התצורה עם `npx intlayer config push`, כדי ש-Studio ידע שהפרויקט משתמש ב-Live Content.
+
+1. פתחו את האתר, ואז את התוסף, ולחצו על **Test Intlayer features**.
+2. התחברו ל-Studio, ואז לחצו על **Test live server** בשורה **Live content**.
+
+Studio שולח בדיקה ל-`intlayer live`, והתוסף מוודא שהדף יכול לקרוא אותה:
+
+| חוליה                      | כשהיא נכשלת                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Studio אל `intlayer live`  | ודאו ש-`intlayer live` רץ, שמפתח הגישה שלו שייך לפרויקט ולסביבה האלה, ושהוא מגיע אל `studio.backendURL`.                        |
+| `intlayer live` ושרת ה-web | Proxy: האפליקציה חייבת להאזין בפורט השני. פורט משלו: אזהרה בלבד, כי לאתר סטטי אין שרת שקורא את השינויים.                        |
+| `intlayer live` אל הדפדפן  | בדקו את `liveContent.url`, את `connect-src` ב-CSP, את `auth.applicationURL`, ושאף reverse proxy לא אוגר את `/_intlayer/events`. |
+
+### עם בקשה
+
+`/_intlayer/health` מחזיר את מצב `intlayer live`. במצב proxy קראו לו באתר שלכם. בפורט משלו קראו לו ב-`liveContent.url`:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`, או `standalone` בפורט משלו.
+- `isStudioConnected`: האם החיבור ל-Studio פתוח.
+- `lastCheckId`: הבדיקה האחרונה ששלח Studio.
+- `isApplicationReachable`: האם האפליקציה עונה בפורט שלה. `null` בפורט משלו.
+- `isReadByServer`: האם שרת קרא את נתיבי ה-live מאז ש-`intlayer live` עלה.
 
 ## הערות ומגבלות
 
-- דף Next.js שמרונדר בזמן ה-build (סטטי) שומר ב-Server Components את התוכן של ה-build שלו: הפכו אותו לדינמי כדי להציג את השינויים. קומפוננטות client מתעדכנות בכל דף.
+- דף שרונדר בזמן ה-build (סטטי) מוגש עם תוכן ה-build. הרכיבים שלו מציגים את השינויים בדפדפן, מלבד Server Components של Next.js: הפכו את הדף לדינמי כדי לעדכן אותם.
+- `intlayer live` נעצר כשהאפליקציה שהופעלה עם `--with` נעצרת, עם אותו קוד יציאה: ה-container או מנהל התהליכים מפעיל מחדש את שניהם.
 - כאשר `liveContent.url` נמצא ב-origin שונה מזה של האתר, רק דפים מהדומיינים של `auth.applicationURL` ודפים מקומיים יכולים לקרוא את נתיבי ה-live. מקורות אחרים מקבלים `403`.
 - `liveContent.url` ב-origin שונה מזה של האתר שלכם חייב להיות מותר ב-`connect-src` של מדיניות האבטחה (CSP) שלכם.
 - אם אי אפשר להגיע ל-`intlayer live`, דפים פתוחים שומרים את התוכן האחרון שקיבלו ומתחברים מחדש מעצמם.
@@ -244,6 +344,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 
 ## קישורים שימושיים
 
+- [תוסף דפדפן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)

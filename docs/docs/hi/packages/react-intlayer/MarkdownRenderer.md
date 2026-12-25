@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: MarkdownRenderer कॉम्पोनेंट डॉक्यूमेंटेशन | react-intlayer
 description: देखें कि react-intlayer पैकेज के लिए MarkdownRenderer component का उपयोग कैसे करें
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## प्रॉप्स
 
-| प्रॉपर्टी      | प्रकार             | विवरण                                                               |
-| ------------ | ----------------- | ------------------------------------------------------------------- |
-| `children`   | `string`          | रेंडर करने के लिए Markdown सामग्री।                                      |
-| `components` | `Overrides`       | विशिष्ट Markdown तत्वों के लिए उपयोग किए जाने वाले कस्टम components का मैप। |
-| `options`    | `MarkdownOptions` | Markdown renderer के लिए अतिरिक्त विकल्प।                              |
+| प्रॉपर्टी                                                         | प्रकार            | विवरण                                                               |
+| --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| `children`                                                      | `string`         | रेंडर करने के लिए Markdown सामग्री।                                      |
+| `components`                                                    | `HTMLComponents` | विशिष्ट Markdown तत्वों के लिए उपयोग किए जाने वाले कस्टम components का मैप। |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Markdown renderer के लिए अतिरिक्त विकल्प।                              |

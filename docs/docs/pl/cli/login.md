@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: logowanie do Studio"
 description: Dowiedz się, jak użyć polecenia login w Intlayer CLI, aby uwierzytelnić się w Intlayer Studio i uzyskać dane dostępowe.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Opis
 
-Polecenie `login` w Intlayer CLI umożliwia uwierzytelnienie w Intlayer Studio. Polecenie to automatycznie otwiera domyślną przeglądarkę, aby dokończyć proces uwierzytelniania i otrzymać niezbędne dane dostępowe (Client ID i Client Secret) do korzystania z usług Intlayer.
+Polecenie `login` uwierzytelnia CLI w Intlayer Studio. Otwiera domyślną przeglądarkę, w której generujesz 2-godzinny token sesji lub wybierasz klucz dostępu (Client ID i Client Secret).
 
 ## Użycie
 
@@ -43,7 +43,7 @@ pnpm intlayer login [options]
 bun x intlayer login [options]
 ```
 
-or
+lub
 
 ```bash
 intlayer login [options]
@@ -88,14 +88,14 @@ Możesz również użyć ogólnych opcji konfiguracyjnych:
 ## Jak to działa
 
 1. **Uruchomienie lokalnego serwera**: Polecenie uruchamia lokalny serwer HTTP na losowym porcie, aby odebrać dane dostępowe od Studio
-2. **Otwieranie przeglądarki**: Polecenie automatycznie otworzy domyślną przeglądarkę do adresu logowania CMS
-3. **Uwierzytelnianie**: Ukończ proces uwierzytelniania w przeglądarce, używając konta Intlayer
-4. **Odbiór poświadczeń**: Serwer lokalny otrzymuje Client ID i Client Secret od Studio
-5. **Instrukcje**: Polecenie wyświetla instrukcje konfiguracji poświadczeń w Twoim projekcie
+2. **Otwieranie przeglądarki**: Polecenie automatycznie otworzy domyślną przeglądarkę do adresu logowania Studio
+3. **Uwierzytelnianie**: Zaloguj się na konto Intlayer, wybierz organizację i projekt, a następnie 2-godzinny token sesji lub klucz dostępu
+4. **Odbiór poświadczeń**: Serwer lokalny otrzymuje Twój wybór od Studio. Token sesji jest zapisywany w `.intlayer/tmp/cli-session.json` do czasu wygaśnięcia
+5. **Instrukcje**: Przy kluczu dostępu terminal i strona w przeglądarce pokazują, co dodać do projektu
 
 ## Wyjście
 
-Po pomyślnym logowaniu polecenie wyświetli:
+Przy tokenie sesji polecenie wypisuje datę jego wygaśnięcia. Przy kluczu dostępu wyświetla:
 
 1. **Otrzymane poświadczenia** (Client ID i Client Secret)
 2. **Instrukcje dla pliku `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -125,7 +128,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Bezpieczeństwo klucza dostępu
 
-`intlayer login` wydaje **klucz dostępu**: parę `clientId` / `clientSecret`, którą każde polecenie wymagające uwierzytelnienia (`push`, `pull`, `fill`, `configuration push`, `live`, …) wykorzystuje do autentykacji.
+**Klucz dostępu** to para `clientId` / `clientSecret`, której każde polecenie wymagające uwierzytelnienia (`push`, `pull`, `fill`, `configuration push`, `live`, …) używa do autentykacji. Tworzysz go lub wybierasz podczas `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -144,7 +147,7 @@ export default config;
 
 Intlayer wymusza to zamiast tylko tego dokumentować:
 
-- `clientSecret` jest **usuwany z konfiguracji, którą bundler встраивает**, więc nie może dotrzeć do bundle'a przeglądarki niezależnie od używanej integracji frameworka. Jest odczytywany tylko po stronie serwera, w czasie wykonania, ze środowiska.
+- `clientSecret` jest **usuwany z konfiguracji, którą bundler wstawia inline**, więc nie może dotrzeć do bundle'a przeglądarki niezależnie od używanej integracji frameworka. Jest odczytywany tylko po stronie serwera, w czasie wykonania, ze środowiska.
 - `clientId` jest inny: to **publiczny** klucz projektu, bezpieczny do wysyłki i używany przez [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md#configuration) do uzyskania krótkotrwałego tokenu tylko do pozyskiwania danych.
 
 Zakomentowanie `clientId` wystarczy, aby wyłączyć każde zachowanie wymagające uwierzytelnienia (pobieranie słowników zdalnych, dostęp do Studio, analizę) nawet gdy zmienne środowiskowe są jeszcze zdefiniowane.
@@ -224,8 +227,6 @@ Jeśli wystąpią problemy z połączeniem, sprawdź:
 1. Czy adres URL Studio jest poprawny
 2. Czy połączenie internetowe działa poprawnie
 3. Czy żadne zapory sieciowe (firewalle) nie blokują połączenia
-4. Że Twoje połączenie z internetem działa poprawnie
-5. Że żadne zapory sieciowe nie blokują połączenia
 
 ### Nie otrzymano poświadczeń
 

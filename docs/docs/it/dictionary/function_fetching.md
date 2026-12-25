@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: caricare contenuti da funzioni"
 description: "Dichiara contenuti Intlayer da funzioni sincrone o asincrone, ad esempio per recuperare traduzioni da un'API durante la build."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Recupero Funzioni
 
-Intlayer ti permette di dichiarare funzioni di contenuto nei tuoi moduli di contenuto, che possono essere sia sincrone che asincrone. Quando l'applicazione viene compilata, Intlayer esegue queste funzioni per ottenere il risultato della funzione. Il valore di ritorno deve essere un oggetto JSON o un valore semplice come una stringa o un numero.
+Un campo di contenuto può essere una funzione sincrona o asincrona. Intlayer la esegue in fase di build e salva il risultato, che deve essere un oggetto JSON o un valore semplice come una stringa o un numero.
 
 > Attenzione: il recupero di funzioni non è attualmente disponibile nelle dichiarazioni di contenuto JSON e nei file di dichiarazioni di contenuto remoti.
 
 ## Dichiarazioni di Funzioni
 
-Ecco un esempio di una semplice funzione sincrona che recupera contenuto:
+Una funzione sincrona:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-In questo esempio, la chiave `text` contiene una funzione che restituisce una stringa. Questo contenuto può essere reso nei tuoi componenti React utilizzando i pacchetti interpreti di Intlayer come `react-intlayer`.
+La funzione `text` restituisce una stringa. Renderizzala in React con un pacchetto interprete come `react-intlayer`.
 
 ## Recupero di Funzioni Asincrone
 
-Oltre alle funzioni sincrone, Intlayer supporta funzioni asincrone, permettendoti di recuperare dati da fonti esterne o simulare il recupero di dati con dati fittizi.
+Una funzione asincrona può recuperare dati da una fonte esterna o restituire dati fittizi.
 
-Di seguito un esempio di funzione asincrona che simula un recupero da server:
+Questa simula una richiesta al server:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 Impossibile recuperare contenuti da un file JSON, usa invece un file .ts o .js
 ```
 
-In questo caso, la funzione `fakeFetch` simula un ritardo per imitare il tempo di risposta del server. Intlayer esegue la funzione asincrona e utilizza il risultato come contenuto per la chiave `text`.
+`fakeFetch` attende per imitare il tempo di risposta del server. Intlayer la esegue e usa il risultato come contenuto di `text`.
 
 ## Recupero di Contenuti Remoti
 
-Puoi anche assegnare direttamente una promise a un campo di contenuto. Intlayer la attende durante la costruzione dei dizionari e ne inserisce il valore risolto:
+Puoi anche assegnare una promise a un campo di contenuto. Intlayer la attende durante la build dei dizionari e inserisce il valore risolto:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ Impossibile recuperare contenuti da un file JSON, usa invece un file .ts o .js
 
 ## Utilizzo di Contenuti Basati su Funzioni nei Componenti React
 
-Per utilizzare contenuti basati su funzioni in un componente React, è necessario importare `useIntlayer` da `react-intlayer` e chiamarlo con l'ID del contenuto per recuperare il contenuto. Ecco un esempio:
+In un componente React, chiama `useIntlayer` di `react-intlayer` con l'ID del contenuto:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

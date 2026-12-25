@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push：辞書を Studio にプッシュ"
 description: "ローカルの Intlayer 辞書をビジュアルエディターと Studio にアップロードし、翻訳者やコンテンツ担当者が編集できるようにします。"
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)がインストールされている場合、辞書をエディターにプッシュすることもできます。このコマンドにより、辞書を[エディター](https://studio.intlayer.org/)で利用可能にします。これにより、チームと辞書を共有し、アプリケーションのコードを編集せずにコンテンツを編集できます。
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md) がインストールされていれば、`push` で辞書が [Studio](https://studio.intlayer.org/) で利用できるようになり、チームはコードに触れずにコンテンツを編集できます。
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ bun x intlayer dictionary push
 
 **辞書オプション:**
 
-- **`-d`, `--dictionaries`**: プルする辞書のID。指定しない場合はすべての辞書がプッシュされます。
+- **`-d`, `--dictionaries`**: プッシュする辞書のID。指定しない場合はすべての辞書がプッシュされます。
 
   > 例: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: プルする辞書のID（--dictionariesのエイリアス）。
+- **`--dictionary`**: プッシュする辞書のID（--dictionariesのエイリアス）。
 
   > 例: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: プロジェクトのベースディレクトリを指定します。intlayerの設定を取得するために、コマンドはベースディレクトリ内の `intlayer.config.{ts,js,json,cjs,mjs}` ファイルを探します。
 
-  > 例: `npx intlayer dictionary push --env-file .env.production.local`
+  > 例: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: キャッシュを無効にします。
 
-  > 例: `npx intlayer build --no-cache`
+  > 例: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
 

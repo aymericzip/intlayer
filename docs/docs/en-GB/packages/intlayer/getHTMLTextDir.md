@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 5
 title: getHTMLTextDir Function Documentation | intlayer
 description: "Use getHTMLTextDir to get the text direction of a locale (ltr, rtl or auto) and set the dir attribute of your HTML."
@@ -71,14 +71,14 @@ getHTMLTextDir(Locales.ARABIC); // Output: "rtl"
 The `getHTMLTextDir` function can be used to dynamically set the `dir` attribute in an HTML document for proper text rendering based on the locale.
 
 ```tsx codeFormat={["typescript", "esm", "commonjs"]}
-import type { FC } from "react";
+import type { FC, PropsWithChildren } from "react";
 import { getHTMLTextDir, type Locales } from "intlayer";
 
 export const HTMLLayout: FC<PropsWithChildren<{ locale: Locales }>> = ({
   children,
   locale,
 }) => (
-  <html dir={getHTMLTextDir(locale)} locale={locale}>
+  <html dir={getHTMLTextDir(locale)} lang={locale}>
     <body>{children}</body>
   </html>
 );

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | Inhalte Ihrer App in Produktion ohne Rebuild aktualisieren
 description: Aktualisieren Sie die Inhalte einer laufenden Anwendung, auch in Produktion, über Intlayer Studio oder den visuellen Editor, ohne sie neu zu bauen oder neu zu deployen.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Die Konfiguration `liveSync` in `liveContent` umbenannt. Proxy-Modus (`intlayer live 3000:4143`), Live-Routen unter `/_intlayer`, `liveSyncURL` optional (nur Origin), Seiten aktualisieren sich in jedem Import-Modus ohne Neuladen, es wird nichts nach `.intlayer` geschrieben"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit und SolidStart rendern den neuen Inhalt auf dem Server, Route `/_intlayer/health`, Option `--snapshot`, `intlayer live` stoppt mit deiner App. Konfiguration `liveSync` in `liveContent` umbenannt. Proxy-Modus (`intlayer live 3000:4143`), Live-Routen unter `/_intlayer`, `liveSyncURL` optional (nur Origin), Seiten aktualisieren sich in jedem Importmodus ohne Neuladen, nichts wird nach `.intlayer` geschrieben"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Aus der Intlayer-CMS-Dokumentation in eine eigene Seite verschoben"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## Zwei Arten, intlayer live zu betreiben
+
+|                               | Hinter `intlayer live` (Proxy)                | Auf eigenem Port                                                                       |
+| ----------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Befehl                        | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                                    |
+| `liveContent.url`             | Nicht gesetzt                                 | Öffentlicher Origin von `intlayer live`                                                |
+| Öffentliche Ports             | Einer                                         | Zwei: Ihre App und `intlayer live`                                                     |
+| `connect-src` Ihrer CSP       | Keine Änderung                                | Muss `liveContent.url` erlauben                                                        |
+| Wenn `intlayer live` ausfällt | Fällt auch Ihre Website aus                   | Behält Ihre Website den zuletzt erhaltenen Inhalt                                      |
+| Wählen, wenn                  | Sie den Server Ihrer App selbst starten       | Ihre App statisch auf einem CDN, auf einem Gerät oder bereits hinter Ihrem Proxy läuft |
+
+### Hinter intlayer live
+
+![Proxy-Modus: Der Browser spricht nur mit intlayer live, das Anfragen an Ihren Webserver weiterleitet und Änderungen von Studio empfängt](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` verbindet sich mit Ihrem Zugriffsschlüssel mit Studio und empfängt jede Änderung.
+2. Es leitet jede Anfrage an Ihren Webserver weiter, außer denen unter `/_intlayer`.
+3. Der Browser erhält Seiten und Änderungen vom selben Origin.
+
+### Auf eigenem Port
+
+![Eigener Port: Der Browser erhält die Seiten von Ihrem Webserver und die Änderungen von intlayer live, das auf einem anderen Port lauscht](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` verbindet sich mit Ihrem Zugriffsschlüssel mit Studio und empfängt jede Änderung.
+2. Ihr Webserver liest den geänderten Inhalt von `intlayer live`, um die Seiten zu rendern.
+3. Der Browser erhält die Seiten von Ihrer Website und die Änderungen von `liveContent.url`.
+
 ## So aktualisiert sich der Inhalt
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **Browser** halten einen Event-Stream offen, solange eine Komponente Inhalt anzeigt. Ändert sich ein angezeigtes Dictionary, laden sie dieses Dictionary nur in der angezeigten Locale und rendern dann die Komponenten neu, die es lesen.
-- **Ihr Server** prüft den Zustand beim Rendern höchstens einmal pro Sekunde und liefert in der Zwischenzeit den bisherigen Inhalt aus. Wird er von `intlayer live` gestartet, erhält er die Änderungen sofort.
+- **Ihr Server** hält die geänderten Wörterbücher im Speicher: Beim Rendern einer Seite wird nie eine Anfrage gesendet. Von `intlayer live` (`--with`) gestartet, beginnt er mit dem aktuellen Inhalt und erhält die Änderungen sofort. Eigenständig gestartet, prüft er den Zustand beim Rendern höchstens einmal pro Sekunde und liefert in der Zwischenzeit den bisherigen Inhalt aus.
 - **React Native** prüft den Zustand alle 10 Sekunden, solange die App im Vordergrund ist.
 
 Jedes Framework rendert die Änderung auf folgende Weise:
@@ -184,10 +211,23 @@ Jedes Framework rendert die Änderung auf folgende Weise:
 | Framework                                                 | Server-Rendering                                                                                        | Browser                                                                      |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Next.js                                                   | Rendert den neuen Inhalt und sendet ihn mit dem HTML. Geöffnete Seiten aktualisieren Server Components. | Hydriert mit dem vom Server gesendeten Inhalt und folgt dann den Änderungen. |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Komponenten rendern den Inhalt des Builds.                                                              | Hydrieren mit dem Inhalt des Builds und zeigen dann den neuen Inhalt.        |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Rendert den neuen Inhalt und sendet ihn mit dem HTML.                                                   | Hydriert mit dem vom Server gesendeten Inhalt und folgt dann den Änderungen. |
+| Andere Server (Angular, Preact, Lit, Solid 2, Vue SSR)    | Komponenten rendern den Inhalt des Builds.                                                              | Hydrieren mit dem Inhalt des Builds und zeigen dann den neuen Inhalt.        |
 | Vite Single-Page-Apps                                     | Keines.                                                                                                 | Zeigt den neuen Inhalt.                                                      |
 | Astro-Seiten, Loader, API-Routen (`getIntlayer`)          | Liest den neuen Inhalt.                                                                                 | Islands folgen ihrem Framework oben.                                         |
 | React Native                                              | Keines.                                                                                                 | Zeigt den neuen Inhalt.                                                      |
+
+SvelteKit braucht einen Hook, um den Inhalt mit dem HTML zu senden. Ohne ihn rendern Komponenten auf dem Server den Inhalt des Builds:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` ist Ihr vorhandener Hook, falls Sie einen haben
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+Nach einer Änderung aktualisieren offene Next.js-Seiten ihre Server Components zu einem zufälligen Zeitpunkt innerhalb von 3 Sekunden, damit sie nicht alle gleichzeitig Ihren Server erreichen.
 
 [Feature Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md) nutzen dieselbe Verbindung. Ohne Live Content übernimmt `intlayer build` die Flag-Werte und Experimente aus Studio, wenn ein Access Key konfiguriert ist.
 
@@ -209,11 +249,71 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 `intlayer live` hält eine HTTPS-Verbindung zu `studio.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die Studio-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
 
 </Step>
+<Step number={4} title="Ohne Studio neu starten" isOptional={true}>
+
+Beim Start lädt `intlayer live` die seit dem Build in Studio vorgenommenen Änderungen und startet dann Ihre App. Es wartet höchstens 3 Sekunden: Antwortet Studio nicht rechtzeitig, startet Ihre App mit dem Inhalt ihres Builds und aktualisiert sich, sobald Studio antwortet.
+
+Um stattdessen mit dem zuletzt erhaltenen Inhalt zu starten, geben Sie ihm eine Datei auf einem Volume, das Neustarts übersteht:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+Eine Datei, die älter als der Build ist, wird ignoriert.
+
+</Step>
 </Steps>
+
+## Prüfen, ob es funktioniert
+
+### Mit der Browser-Erweiterung
+
+Die [Intlayer-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/chrome_extension.md) testet jede Verbindung der obigen Schemata auf Ihrer bereitgestellten Website. Übertragen Sie zuerst Ihre Konfiguration mit `npx intlayer config push`, damit Studio weiß, dass das Projekt Live Content nutzt.
+
+1. Öffnen Sie Ihre Website, dann die Erweiterung, und klicken Sie auf **Live-Server-Test**.
+2. Melden Sie sich bei Studio an und klicken Sie in der Zeile **Live-Inhalte** auf **Live-Server testen**.
+
+Studio sendet einen Test an `intlayer live`, und die Erweiterung prüft, ob Ihre Seite ihn lesen kann:
+
+| Verbindung                        | Wenn sie fehlschlägt                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Studio zu `intlayer live`         | Prüfen Sie, ob `intlayer live` läuft, ob sein Zugriffsschlüssel zu diesem Projekt und dieser Umgebung gehört und ob es `studio.backendURL` erreicht.       |
+| `intlayer live` und Ihr Webserver | Proxy: Ihre App muss auf dem zweiten Port lauschen. Eigener Port: nur eine Warnung, da eine statische Website keinen Server hat, der die Änderungen liest. |
+| `intlayer live` zum Browser       | Prüfen Sie `liveContent.url`, das `connect-src` Ihrer CSP, `auth.applicationURL` und ob kein Reverse Proxy `/_intlayer/events` puffert.                    |
+
+### Mit einer Anfrage
+
+`/_intlayer/health` liefert den Zustand von `intlayer live`. Im Proxy-Modus rufen Sie es auf Ihrer Website auf, auf eigenem Port unter `liveContent.url`:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`, oder `standalone` auf eigenem Port.
+- `isStudioConnected`: ob die Verbindung zu Studio offen ist.
+- `lastCheckId`: letzter von Studio gesendeter Test.
+- `isApplicationReachable`: ob Ihre App auf ihrem Port antwortet. `null` auf eigenem Port.
+- `isReadByServer`: ob ein Server seit dem Start von `intlayer live` die Live-Routen gelesen hat.
 
 ## Hinweise und Einschränkungen
 
-- Eine beim Build gerenderte (statische) Next.js-Seite behält in Server Components den Inhalt ihres Builds: Machen Sie sie dynamisch, um die Änderungen anzuzeigen. Client-Komponenten aktualisieren sich auf jeder Seite.
+- Eine beim Build gerenderte (statische) Seite wird mit dem Inhalt ihres Builds ausgeliefert. Ihre Komponenten zeigen die Änderungen im Browser, außer Next.js Server Components: Machen Sie die Seite dynamisch, um sie zu aktualisieren.
+- `intlayer live` stoppt, wenn die mit `--with` gestartete App stoppt, mit demselben Exit-Code: Ihr Container oder Prozessmanager startet beide neu.
 - Liegt `liveContent.url` auf einem anderen Origin als Ihre Website, können nur Seiten der Domains von `auth.applicationURL` und lokale Seiten die Live-Routen lesen. Andere Origins erhalten einen `403`.
 - Eine `liveContent.url` auf einem anderen Origin als Ihre Website muss im `connect-src` Ihrer Sicherheitsrichtlinie (CSP) erlaubt sein.
 - Ist `intlayer live` nicht erreichbar, behalten geöffnete Seiten den zuletzt empfangenen Inhalt und verbinden sich von selbst neu.
@@ -244,6 +344,7 @@ Nein. Jeder Import-Modus folgt den Studio-Änderungen.
 
 ## Nützliche Links
 
+- [Browser-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [Intlayer Visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Konfigurationsreferenz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)

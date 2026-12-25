@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Hook 文档 | react-intlayer
 description: 了解如何使用 react-intlayer 包中的 usePathname hook 获取当前 URL 的 pathname（移除了区域设置段）。
@@ -80,8 +80,8 @@ export default Navigation;
 ## 行为
 
 - **区域设置剥离**：在底层使用 `getPathWithoutLocale` 实用程序，根据应用程序的 Intlayer 配置自动检测并从路径名中移除区域设置。
-- **响应性**：监听 `popstate` 事件。当用户使用浏览器的前进/后退按钮导航时，或调用 `pushState`/`replaceState` 时，hook 会更新返回的路径名。
-- **SSR 回退**：在服务器端（`window` 未定义），它默认返回 `/`，因为在纯 React 上下文中，默认情况下它无法访问请求 URL。
+- **响应性**：监听 `popstate` 事件（浏览器后退/前进）。调用 `pushState`/`replaceState` 不会触发该事件。
+- **SSR 回退**：在服务器端（`window` 未定义），它默认返回 `''`，因为在纯 React 上下文中，默认情况下它无法访问请求 URL。
 
 ## 相关文档
 

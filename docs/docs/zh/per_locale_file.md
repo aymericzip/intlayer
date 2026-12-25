@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "按语言环境拆分的内容声明文件"
 description: 了解如何在 Intlayer 中按语言声明内容。遵循文档以理解不同格式和使用场景。
@@ -29,7 +29,7 @@ Intlayer 支持两种声明多语言内容的方式：
 - 单文件包含所有翻译
 - 每个语言一个文件（每语言格式）
 
-这种灵活性使得：
+这样可以：
 
 - 轻松迁移自其他国际化工具
 - 支持自动化翻译工作流程
@@ -37,12 +37,12 @@ Intlayer 支持两种声明多语言内容的方式：
 
 ## 单文件多语言翻译
 
-这种格式适用于：
+以下情况使用此格式：
 
 - 代码中的快速迭代。
 - 与内容管理系统（Studio）的无缝集成。
 
-这是大多数使用场景推荐的方法。它将翻译集中管理，便于迭代和与 Studio 集成。
+设置 `locale` 字段，即可每种语言一个文件：
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -60,7 +60,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -78,7 +78,7 @@ const helloWorldContent = {
 module.exports = helloWorldContent;
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -104,13 +104,13 @@ module.exports = helloWorldContent;
 }
 ```
 
-> 重要：确保定义了 locale 字段。它告诉 Intlayer 该文件代表哪种语言。
+> 重要：`locale` 字段告诉 Intlayer 该文件代表哪种语言。
 
-> 推荐：当使用 Intlayer 的可视化编辑器或直接在代码中管理翻译时，此格式最佳。
+> 注意：两种格式下，文件名都必须匹配 `*.content.{ts,tsx,js,jsx,mjs,cjs,json}`。`.[locale]` 后缀只是可选的命名约定。
 
 ### 每个语言区域文件的全局配置
 
-您可以通过在 `intlayer.config.ts` 文件中添加以下内容来配置每个语言区域文件的全局配置：
+在 `intlayer.config.ts` 中设置单语言文件的默认语言：
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -124,20 +124,20 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-使用此配置，所有按语言区域的文件都将以默认语言区域设置为英语的方式生成。它还包括使用 `extract` 命令和编译器生成的 `.content` 文件。（有关更多信息，请参阅 [编译器 (Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 或 [提取 (Extract)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)。）
+这样单语言文件默认为英语，`extract` 命令和编译器生成的 `.content` 文件也一样。(参见 [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md).)
 
 - [编译器 (Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
 ## 按语言区域格式
 
-此格式适用于：
+适用于：
 
 - 您希望独立版本控制或覆盖翻译。
 - 您正在集成机器或人工翻译工作流。
 
-您还可以通过指定 locale 字段，将翻译拆分到单独的语言区域文件中：
+多数场景推荐使用：所有翻译集中在一处。
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -172,16 +172,16 @@ export default helloWorldContent;
 }
 ```
 
-> 注意：在这两种情况下，内容声明文件必须遵循命名模式 `*.content.{ts,tsx,js,jsx,mjs,cjs,json}`，以便被 Intlayer 识别。`.[locale]` 后缀是可选的，仅作为命名约定使用。
+> 最适合配合 Intlayer 可视化编辑器，或在代码中管理翻译。
 
 ## 混合格式
 
-您可以将两种声明方法结合使用于同一个内容键。例如：
+同一内容键可以组合两种格式。例如：
 
 - 在像 index.content.ts 这样的文件中静态声明您的基础内容。
 - 在单独的文件中添加或覆盖特定的翻译，例如 index.fr.content.ts 或 index.content.json。
 
-这种设置特别适用于：
+适用于：
 
 - 您想在代码中定义初始内容结构。
 - 您计划稍后使用 Studio 或自动化工具丰富或完善翻译。
@@ -197,7 +197,7 @@ export default helloWorldContent;
 
 ### 示例
 
-这是一个多语言内容声明文件：
+共用同一个键的单语言文件和多语言文件：
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -243,18 +243,18 @@ console.log(JSON.stringify(intlayer, null, 2));
 //  "projectName": "我的项目"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.SPANISH);
+const spanishContent = getIntlayer("hello-world", Locales.SPANISH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(spanishContent, null, 2));
 // 结果:
 // {
 //  "multilingualContent": "Título de mi componente",
 //  "projectName": "我的项目"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.FRENCH);
+const frenchContent = getIntlayer("hello-world", Locales.FRENCH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(frenchContent, null, 2));
 // 结果:
 // {
 //  "multilingualContent": "Titre de mon composant",
@@ -264,6 +264,6 @@ console.log(JSON.stringify(intlayer, null, 2));
 
 ### 自动翻译生成
 
-使用 [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md) 根据您偏好的服务自动填充缺失的翻译。
+使用 [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)，通过你选择的服务补全缺失的翻译。
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)

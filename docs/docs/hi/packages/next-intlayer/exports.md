@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: next-intlayer पैकेज दस्तावेज़
 description: Intlayer के लिए Next.js-विशिष्ट इंटीग्रेशन, जो App Router और Page Router के लिए middleware और providers प्रदान करता है।
@@ -77,6 +77,9 @@ import "next-intlayer";
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | कंपोनेंट                    | विवरण                                                                                                                                                                                  | संबंधित डॉक्स |
@@ -96,6 +99,9 @@ import "next-intlayer/server";
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 पुन:एक्सपोर्ट करता है अधिकांश हुक्स को `react-intlayer` से।

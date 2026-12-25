@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação da Função t | express-intlayer
 description: "Use a função t do express-intlayer para retornar respostas localizadas no Express, conforme o locale detectado em cada requisição."
@@ -43,12 +43,16 @@ A função `t` é usada para definir e recuperar traduções para um conjunto es
 ## Assinatura da Função
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parâmetros
 
 - `translations`: Um objeto onde as chaves são códigos de locale (ex: `en`, `fr`, `es-MX`) e os valores são as strings traduzidas correspondentes.
+- `locale` (opcional): substitui o locale detectado para a requisição.
 
 ### Retorno
 
@@ -62,7 +66,7 @@ Coloque o middleware `app.use(intlayer())` **antes de quaisquer rotas** na sua a
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **Detecção de Localidade**: O middleware `intlayer` processa as requisições recebidas para detectar a localidade preferida do usuário com base nos cabeçalhos, cookies ou outros métodos configurados.
 - **Contexto de Tradução**: Configura o contexto necessário para que a função `t` opere corretamente, garantindo que as traduções sejam retornadas no idioma correto.
-- **Prevenção de Erros**: Sem este middleware, usar a função `t` resultará em erros de tempo de execução porque as informações necessárias sobre a localidade não estarão disponíveis.
+- **Prevenção de Erros**: Sem o middleware, `t` não lança erros: devolve o conteúdo de `defaultLocale` e regista uma mensagem de depuração quando `NODE_ENV=development`.
 
 ## Exemplos de Uso
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 Sirva conteúdo localizado em diferentes idiomas:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 Forneça mensagens de erro em vários idiomas:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 Especifique traduções para variantes específicas de localidade:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ Por exemplo:
 
 Configure a função `t` para impor a aderência estrita às localidades declaradas:
 
-| Modo        | Comportamento                                                                                       |
-| ----------- | --------------------------------------------------------------------------------------------------- |
-| `strict`    | Todas as localidades declaradas devem ter traduções fornecidas. Localidades ausentes gerarão erros. |
-| `inclusive` | As localidades declaradas devem ter traduções. Localidades ausentes geram avisos, mas são aceitas.  |
-| `loose`     | Qualquer localidade existente é aceita, mesmo que não declarada.                                    |
+| Modo        | Comportamento                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Verificação de tipos: cada locale obrigatório (`requiredLocales`, todos os `locales` por padrão) deve estar traduzido. Locales não declarados são erros de tipo. |
+| `inclusive` | Padrão. Verificação de tipos: cada locale obrigatório deve estar traduzido. Outros locales são aceites.                                                          |
+| `loose`     | Verificação de tipos: todos os locales são opcionais.                                                                                                            |
 
 Exemplo de Configuração:
 
@@ -228,9 +242,10 @@ export default config;
 A função `t` é segura em termos de tipos quando usada com TypeScript. Defina um objeto de traduções com segurança de tipos:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### Erros Comuns e Solução de Problemas
 
-| Problema                   | Causa                                         | Solução                                                                     |
-| -------------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| Função `t` não funcionando | Middleware não carregado                      | Certifique-se de que `app.use(intlayer())` está adicionado antes das rotas. |
-| Erro de traduções faltando | Modo estrito ativado sem todas as localidades | Forneça todas as traduções necessárias.                                     |
+| Problema                           | Causa                                         | Solução                                                                     |
+| ---------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
+| `t` devolve sempre o locale padrão | Middleware não carregado                      | Certifique-se de que `app.use(intlayer())` está adicionado antes das rotas. |
+| Erro de traduções faltando         | Modo estrito ativado sem todas as localidades | Forneça todas as traduções necessárias.                                     |
 
 ## Dicas para Uso Eficaz
 

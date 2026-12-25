@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: t 関数ドキュメント | react-intlayer
 description: "react-intlayer の t 関数で、別のコンテンツファイルなしに React コンポーネント内で直接翻訳を宣言します。"
@@ -43,7 +43,10 @@ author: aymericzip
 ## 関数シグネチャ
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### パラメータ
@@ -112,15 +115,13 @@ export const ComponentExample: FC = () => {
 `t`関数はTypeScriptで使用すると型安全であり、必要なすべてのロケールが提供されていることを保証します。
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### ロケール検出とコンテキスト
@@ -153,16 +154,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScriptでの翻訳欠落
 
 - **原因**: 翻訳オブジェクトが必要なロケールを満たしておらず、TypeScriptのエラーが発生する。
-- **解決策**: `IConfigLocales` 型を使用して翻訳の完全性を強制する。
+- **解決策**: `t<string>` を使うと、TypeScript が必須ロケールをすべて要求します。
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // 'es' が欠落するとTypeScriptエラーになる
-};
-
-const text = t(translations);
+});
 ```
 
 ## 効果的な使用のためのヒント
@@ -176,8 +175,8 @@ const text = t(translations);
 
 `react-intlayer` の `t` 関数は、Reactアプリケーション内でインライン翻訳を管理するための強力で便利なツールです。これを効果的に統合することで、アプリの国際化機能を強化し、世界中のユーザーにより良い体験を提供できます。
 
-より詳細な使用方法や高度な機能については、[react-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を参照してください。
+より詳細な使用方法や高度な機能については、[react-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/react-intlayer/exports.md)を参照してください。
 
-- [react-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
+- [react-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/react-intlayer/exports.md)
 
 **注意**: `IntlayerProvider` を適切に設定し、現在のロケールがコンポーネントに正しく渡されるようにしてください。これは、`t` 関数が正しい翻訳を返すために非常に重要です。

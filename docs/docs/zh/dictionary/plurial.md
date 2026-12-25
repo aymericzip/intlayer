@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "复数内容：CLDR 复数规则"
 description: "在 Intlayer 中使用 CLDR 类别（zero、one、two、few、many、other）声明按语言环境变化的复数形式，根据数量解析。"
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## 复数如何工作
 
-在 Intlayer 中，复数内容是通过 `plural` 函数实现的，它将 CLDR 复数类别（`zero`、`one`、`two`、`few`、`many`、`other`）映射到相应的内容。系统会根据当前激活的语言区域和计数，通过平台内置的 [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) API 自动选择正确的类别。
+`plural` 函数将 CLDR 类别 (`zero`, `one`, `two`, `few`, `many`, `other`) 映射到内容。Intlayer 通过 [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)，根据当前语言区域和数量选择类别。
 
 与 [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md) 不同，`enu` 是根据您自己定义的数值范围选择内容的，而 `plural` 将选择权交给 CLDR 规则。这使得它能够扩展到具有复杂复数规则的语言（如俄语、波兰语、阿拉伯语或威尔士语），而无需手动编写求余逻辑。
 
@@ -53,7 +53,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## 设置复数内容
 
-要在 Intlayer 项目中设置复数内容，请创建一个使用 `plural` 辅助函数的内容模块。`other` 类别是必需的，并在语言区域未定义更具体类别时作为回退方案。
+用 `plural` 声明各类别。`other` 为必填项：省略的类别都会回退到它。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -111,7 +111,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-要在 React 组件中使用复数内容，请通过 `useIntlayer` Hook获取它，并传入计数进行调用。激活的语言区域和计数将结合在一起以匹配 CLDR 类别。
+用数量调用 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +133,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-要在 Next.js 客户端组件中使用复数内容，通过 `useIntlayer` hook 检索它，并使用计数调用它。以下是一个示例：
+用数量调用 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +157,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-要在 Vue 组件中使用复数内容，请通过 `useIntlayer` hook 检索它，并使用计数调用它。以下是一个示例：
+用数量调用 `useIntlayer` 返回的节点：
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -178,7 +178,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-要在 Svelte 组件中使用复数内容，需要通过 `useIntlayer` hook 检索它，并使用计数调用它。通过 `$` 访问 store。以下是一个示例：
+使用 `$` 访问 store。 用数量调用 `useIntlayer` 返回的节点：
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -197,7 +197,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-要在 Preact 组件中使用复数内容，通过 `useIntlayer` hook 检索它，并使用计数调用它。以下是一个示例：
+用数量调用 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -224,7 +224,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-要在 SolidJS 组件中使用复数内容，请通过 `useIntlayer` hook 检索它，并使用计数调用它。以下是一个示例：
+用数量调用 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -246,7 +246,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-要在 Angular 组件中使用复数内容，通过 `useIntlayer` hook 检索它，并使用计数调用它。以下是一个示例：
+用数量调用 `useIntlayer` 返回的节点：
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -269,6 +269,22 @@ export class OpeningsComponent {
 
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
+
+用数量调用 `useIntlayer` 返回的节点：
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
 
 您可以通过两种等效的方式调用返回的函数：
 
@@ -326,9 +342,7 @@ summary({ count: 7, name: "Alice" });
 
 ## 限制
 
-与其他节点相比，`plural` 目前还不能与子节点嵌套使用。
-
-示例：
+`plural` 暂时不能包裹其他节点：应将 `t()` 放在 `plural()` 外层，而不是内部。
 
 有效：
 
@@ -362,12 +376,8 @@ totalOpenings: plural({
 
 ## 更多资源
 
-有关配置和使用的更多详细信息，请参考以下资源：
-
 - [枚举 (Enumeration) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md)
 - [插值 (Insertion) 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)
 - [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [React Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_create_react_app.md)
 - [Next Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_15.md)
-
-这些资源提供了在各种环境和框架中设置和使用 Intlayer 的深入见解。

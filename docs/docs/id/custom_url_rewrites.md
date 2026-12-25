@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Penulisan ulang URL: path terlokalisasi"
 description: Pelajari cara mengonfigurasi dan menggunakan penulisan ulang URL kustom di Intlayer untuk menentukan jalur spesifik per locale.
@@ -26,7 +26,7 @@ Intlayer mendukung penulisan ulang URL kustom, memungkinkan Anda menentukan jalu
 
 ## Konfigurasi
 
-Penulisan ulang URL kustom dikonfigurasikan di bagian `routing` dari file `intlayer.config.ts` Anda menggunakan formatter khusus framework. Formatter ini menyediakan sintaks yang benar untuk router pilihan Anda.
+Penulisan ulang URL kustom dikonfigurasikan di bagian `routing` dari file `intlayer.config.ts` Anda menggunakan formatter khusus framework.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Untuk memastikan bilah alamat browser selalu mencerminkan URL terlokalisasi yang
 Proxy sisi-server Intlayer (Vite & Next.js) secara otomatis menangani rewrite kustom untuk memastikan konsistensi SEO.
 
 1. **Penulisan Ulang Internal**: Ketika seorang pengguna mengunjungi `/fr/a-propos`, proxy secara internal memetakan ke `/fr/about` sehingga framework Anda mencocokkan route yang benar.
-2. **Pengalihan Otoritatif**: Jika pengguna mengetik `/fr/about` secara manual, proxy mengeluarkan pengalihan 301/302 ke `/fr/a-propos`, memastikan mesin pencari hanya mengindeks satu versi halaman tersebut.
+2. **Pengalihan Otoritatif**: Jika pengguna mengetik `/fr/about` secara manual, proxy mengeluarkan pengalihan 307/302 ke `/fr/a-propos`, memastikan mesin pencari hanya mengindeks satu versi halaman tersebut.
 
 ### Integrasi Next.js
 
 Integrasi Next.js sepenuhnya ditangani melalui middleware `intlayerProxy`.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 Untuk SolidJS, Vue, dan Svelte, plugin Vite `intlayerProxy` mengelola rewrite selama pengembangan.
 
-> Sejak Intlayer v9, `intlayerProxy()` digabungkan langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini sekarang bersifat opsional, ini disimpan untuk kompatibilitas backward dan untuk setup yang perlu mengontrol urutan plugin. Atur `routing.enableProxy: false` untuk opt out. Lihat [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md).
+> Sejak Intlayer v9, `intlayerProxy()` digabungkan langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini sekarang bersifat opsional, ini disimpan untuk kompatibilitas backward dan untuk setup yang perlu mengontrol urutan plugin. Atur `routing.enableProxy: false` untuk opt out.
 
 - [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: trích xuất chuỗi từ component"
 description: Tìm hiểu cách trích xuất chuỗi từ các component của bạn vào một tệp .content nằm gần component.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Lệnh này phân tích các tệp mã của bạn để trích xuất chuỗi từ các component vào một tệp .content nằm gần component. Nó hỗ trợ việc chọn tệp tương tác hoặc chỉ định tệp cụ thể để trích xuất.
+Trích xuất chuỗi trong các component vào tệp `.content` nằm cạnh mỗi component. Chọn tệp theo cách tương tác hoặc chỉ định tệp cụ thể.
 
 ## Bí danh:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getPrefix Fonksiyon Dokümantasyonu | intlayer
 description: "getPrefix ile yönlendirme modunuza göre bir locale'in URL önekini, bağlantılar ve rotalar için hazır üç biçimde alın."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// Döner: { prefix: '/en', localePrefix: 'en' }
+// Döner: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: Locale varsayılanla eşleştiğinde prefix yok
 getPrefix(Locales.ENGLISH, {

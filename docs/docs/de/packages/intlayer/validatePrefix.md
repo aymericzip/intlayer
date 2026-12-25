@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentation der validatePrefix-Funktion | intlayer
 description: "Nutzen Sie validatePrefix, um zu prüfen, ob ein URL-Segment laut Ihrer Intlayer-Konfiguration ein gültiges Locale-Präfix ist."
@@ -25,24 +25,26 @@ author: aymericzip
 
 # Dokumentation der validatePrefix-Funktion
 
-Die Funktion `validatePrefix` prüft, ob ein angegebener Präfix gemäß der Konfiguration ein gültiger Locale-Präfix ist.
+Die Funktion `validatePrefix` prüft, ob ein URL-Segment laut Konfiguration ein gültiges Locale-Präfix ist.
 
 ## Verwendung
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Ausgabe: { isValid: true, localePrefix: "fr" }
 
-// Ausgabe: true
+validatePrefix("de");
+// Ausgabe: { isValid: false, localePrefix: undefined }
 ```
 
 ## Parameter
 
-| Parameter | Typ      | Beschreibung                |
-| --------- | -------- | --------------------------- |
-| `prefix`  | `string` | Das zu validierende Präfix. |
+| Parameter | Typ      | Beschreibung                                                                                                                              |
+| --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`  | `string` | Das zu prüfende Segment, ohne Schrägstriche (`'fr'`). Ein optionales zweites Argument überschreibt `locales`, `defaultLocale` und `mode`. |
 
 ## Rückgabewert
 
-`true`, wenn das Präfix gültig ist, ansonsten `false`.
+Ein Objekt `{ isValid, localePrefix }`. `isValid` ist in den Modi `no-prefix` und `search-params` immer `true`, ebenso für Segmente, die nicht wie ein Locale-Code aussehen.

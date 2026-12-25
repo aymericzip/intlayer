@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 6
 title: "Access Keys: Create and Manage Intlayer Studio Credentials"
 description: "Create an Intlayer Studio access key, get your client ID and client secret, choose its permissions, then refresh or delete it."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Intlayer Studio Access Keys
 
-An access key connects your application, the CLI or your CI to a Studio project. It is made of a **client ID** and a **client secret**.
+A **client ID** and **client secret** that connect your application, the CLI or your CI to a Studio project.
 
 **Where:** [https://studio.intlayer.org/projects#access-keys](https://studio.intlayer.org/projects#access-keys), with the project selected.
 
@@ -32,9 +32,9 @@ An access key connects your application, the CLI or your CI to a Studio project.
 
 ## Create an access key
 
-> The fastest way is [`npx intlayer login`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/login.md): it opens Studio and gives you the credentials.
+> Fastest: [`npx intlayer login`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/login.md) opens Studio and gives you the credentials.
 
-To create one by hand:
+By hand:
 
 <Steps>
 <Step number={1} title="Open the access keys">
@@ -100,7 +100,7 @@ The **Database**, **Development** and **Insights** categories follow the sidebar
 
 ## Who can use a key
 
-A key acts as the member who created it. Only that member can see its client secret, refresh it or delete it. The other members of the project see its name, its rights and a masked secret, even project admins.
+A key acts as the member who created it. Only that member can see its client secret, refresh it or delete it. Other project members, admins included, see its name, rights and a masked secret.
 
 ## Refresh a key
 

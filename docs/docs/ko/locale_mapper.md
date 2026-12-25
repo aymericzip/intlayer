@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "localeMap, localeFlatMap, localeRecord로 로케일 데이터를 변환해 라우트, 정적 파라미터, 로케일별 객체를 생성합니다."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # 로케일 매퍼
 
-로케일 매퍼는 Intlayer 애플리케이션에서 국제화 데이터를 다루는 데 도움을 주는 강력한 유틸리티입니다. 로케일별 데이터를 변환하고 조직하는 세 가지 주요 함수인 `localeMap`, `localeFlatMap`, `localeRecord`를 제공합니다.
+로케일 매퍼는 `localeMap`, `localeFlatMap`, `localeRecord` 세 함수로 각 로케일의 데이터를 생성합니다.
 
 ## 로케일 매퍼 작동 방식
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // 결과:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // 결과:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
   { path: '/about', name: 'en-about', isDefault: true },
   { path: '/fr', name: 'fr', isDefault: false },
   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // 사용자 지정 로케일
   "en", // 사용자 지정 기본 로케일
-  true // URL에 기본 로케일 접두사 추가
+  "prefix-all" // 라우팅 모드: 기본 로케일을 포함한 모든 로케일에 접두사 추가
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## 구성 통합
 
-Locale Mapper는 Intlayer 구성과 원활하게 통합됩니다:
+Locale Mapper는 Intlayer 구성을 읽습니다:
 
 - **Locales**: `configuration.internationalization.locales`를 자동으로 사용합니다
 - **기본 로케일**: `configuration.internationalization.defaultLocale`를 사용합니다
-- **URL 접두사**: `configuration.middleware.prefixDefault`를 준수합니다
-
-이것은 애플리케이션 전반에 걸쳐 일관성을 보장하고 구성 중복을 줄여줍니다.
+- **URL 접두사**: `configuration.routing.mode`를 준수합니다

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Wstawianie: zmienne w przetłumaczonej treści"
 description: "Wstawiaj dynamiczne wartości do przetłumaczonych tekstów za pomocą węzła insert() w Intlayer i {{placeholderów}}, typowanych z deklaracji treści."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Jak działa wstawianie
 
-W Intlayer treść wstawiania jest realizowana za pomocą funkcji `insertion`, która identyfikuje pola zastępcze w ciągu znaków (takie jak `{{name}}` lub `{{age}}`), które mogą być dynamicznie zastępowane w czasie wykonywania. To podejście pozwala tworzyć elastyczne, szablonowe ciągi znaków, w których konkretne części treści są określane przez dane przekazywane z Twojej aplikacji.
+Funkcja `insert` oznacza symbole zastępcze w ciągu, takie jak `{{name}}` lub `{{age}}`, które aplikacja wypełnia w czasie działania.
 
-Po integracji z React Intlayer lub Next Intlayer możesz po prostu dostarczyć obiekt danych zawierający wartości dla każdego pola zastępczego, a Intlayer automatycznie wyrenderuje treść z zastąpionymi polami.
+Z React Intlayer lub Next Intlayer przekaż obiekt z wartością dla każdego symbolu. Intlayer wyrenderuje ciąg z podstawionymi wartościami.
 
 ## Konfiguracja treści wstawiania
 
-Aby skonfigurować treść wstawiania w swoim projekcie Intlayer, utwórz moduł treści, który zawiera definicje wstawek.
+Deklaruj wstawienia w module treści.
 
 <Tabs>
   <Tab label="Ręczne opakowanie" value="manual-wrapping">
-    Użyj funkcji `insert`, aby jawnie zadeklarować treść wstawiania.
+    Zadeklaruj wstawienie funkcją `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ Aby skonfigurować treść wstawiania w swoim projekcie Intlayer, utwórz moduł
 
   </Tab>
   <Tab label="Automatyczne wykrywanie" value="automatic-detection">
-    Jeśli ciąg znaków zawiera typowe wskaźniki wstawiania (takie jak `{{name}}`), Intlayer automatycznie go przekształci.
+    Intlayer automatycznie przekształca ciągi zawierające znaczniki wstawiania, takie jak `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ Aby skonfigurować treść wstawiania w swoim projekcie Intlayer, utwórz moduł
 
 ## Używanie treści wstawianej z React Intlayer
 
-Aby wykorzystać zawartość wstawki w komponencie React, zaimportuj i użyj hooka `useIntlayer` z pakietu `react-intlayer`. Ten hook pobiera zawartość dla określonego klucza i pozwala przekazać obiekt, który mapuje każde miejsce na wartość, którą chcesz wyświetlić.
+W komponencie React odczytaj klucz przez `useIntlayer` z `react-intlayer`, a następnie wywołaj wstawienie z obiektem przypisującym każdemu symbolowi wartość.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## Dodatkowe zasoby
 
-Aby uzyskać bardziej szczegółowe informacje na temat konfiguracji i użytkowania, zapoznaj się z następującymi zasobami:
+Powiązana dokumentacja:
 
 - [Dokumentacja Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Dokumentacja React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_create_react_app.md)
 - [Dokumentacja Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_15.md)
-
-Te zasoby oferują dodatkowe informacje na temat konfiguracji i użytkowania Intlayer w różnych środowiskach i frameworkach.

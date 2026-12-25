@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi t | adonis-intlayer
 description: "Gunakan fungsi t dari adonis-intlayer untuk mengembalikan respons terlokalisasi di AdonisJS sesuai locale yang terdeteksi per request."
@@ -42,12 +42,16 @@ Fungsi `t` digunakan untuk mendefinisikan dan mengambil terjemahan untuk set bah
 ## Tanda Tangan Fungsi
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parameter
 
 - `translations`: Sebuah objek di mana kuncinya adalah kode locale (misalnya, `en`, `fr`, `es`) dan nilainya adalah konten terjemahan yang sesuai.
+- `locale` (opsional): menggantikan locale yang terdeteksi untuk permintaan.
 
 ### Kembalian
 

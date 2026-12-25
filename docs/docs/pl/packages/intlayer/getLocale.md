@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja funkcji getLocale | intlayer
-description: "Użyj getLocale, aby wykryć locale z tekstu takiego jak URL lub ścieżka, z powrotem do domyślnego locale."
+description: "Użyj getLocale, aby wykryć locale żądania na podstawie ciasteczka lub nagłówków, z powrotem do domyślnego locale."
 keywords:
   - getLocale
   - tłumaczenie
@@ -25,24 +25,27 @@ author: aymericzip
 
 # Dokumentacja funkcji getLocale
 
-Funkcja `getLocale` pozwala wykryć locale z podanego ciągu znaków, na przykład z URL-a lub ścieżki.
+Funkcja `getLocale` wykrywa locale żądania. Odczytuje zapisane locale (ciasteczko lub nagłówek), następnie `Accept-Language`, a w ostateczności używa domyślnego locale. Aby odczytać locale z adresu URL lub ścieżki, użyj [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/exports.md).
 
 ## Użycie
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
 // Output: 'fr'
 ```
 
 ## Parametry
 
-| Parametr | Typ      | Opis                                                         |
-| -------- | -------- | ------------------------------------------------------------ |
-| `path`   | `string` | Ścieżka lub ciąg znaków, z którego należy wyodrębnić locale. |
+| Parametr    | Typ                                             | Opis                                                |
+| ----------- | ----------------------------------------------- | --------------------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | Odczytuje nagłówek żądania po nazwie. Opcjonalne.   |
+| `getCookie` | `(name: string) => string \| null \| undefined` | Odczytuje ciasteczko żądania po nazwie. Opcjonalne. |
 
 ## Zwraca
 
-Wykryty locale lub domyślny locale, jeśli nie wykryto żadnego.
+`Promise` zwracający wykryte locale lub domyślne locale.

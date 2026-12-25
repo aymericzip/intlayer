@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerProxy Viteプラグインドキュメント | vite-intlayer
 description: Viteの開発/プレビューサーバーおよび本番SSR用の言語ルーティングミドルウェア。言語検出、URLリダイレクト、および内部書き換えを処理します。
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy`は、開発サーバー、プレビューサーバー、および本番SSR（Nitro / TanStack Start）の**すべての環境**に対応する言語ルーティングミドルウェアを登録するViteプラグインです。
 
-> **Intlayer v9以降**、`intlayerProxy`は自動的にメインの[`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayer.md)プラグインに含まれ、`routing.enableProxy: true`を介してデフォルトで有効になります。より低レベルな制御が必要な場合や、標準の`intlayer()`セットアップ以外で使用する場合にのみ、個別に登録する必要があります。
+> **Intlayer v9以降**、`intlayerProxy`は自動的にメインの[`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayer.md)プラグインに含まれ、`routing.enableProxy`を介してデフォルトで有効になります。より低レベルな制御が必要な場合や、標準の`intlayer()`セットアップ以外で使用する場合にのみ、個別に登録する必要があります。
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ export default fromNodeMiddleware(
 
 ### ルーティングモード
 
-| モード          | ブラウザに表示されるURL  | 動作                                                                                                                                |
-| --------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/ja/about`              | デフォルト。URLの言語プレフィックス。`prefix-all`が有効でない限り、デフォルト言語はプレフィックスなしのURLにリダイレクトします。    |
-| `prefix-all`    | `/en/about`, `/ja/about` | デフォルト言語を含むすべての言語が常にプレフィックス付きになります。                                                                |
-| `no-prefix`     | `/about`                 | URLに言語は含まれません。言語はCookieにのみ保存され、内部的にURLの書き換えが行われます。                                            |
-| `search-params` | `/about?locale=ja`       | クエリパラメータとして渡される言語。パラメータがない、または古い場合に、`locale`パラメータを追加/更新するためにリダイレクトします。 |
+| モード              | ブラウザに表示されるURL  | 動作                                                                                                                                |
+| ------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | デフォルト。デフォルトロケールにはプレフィックスが付かず、他のロケールには付きます。                                                |
+| `prefix-all`        | `/en/about`, `/ja/about` | デフォルト言語を含むすべての言語が常にプレフィックス付きになります。                                                                |
+| `no-prefix`         | `/about`                 | URLに言語は含まれません。言語はCookieにのみ保存され、内部的にURLの書き換えが行われます。                                            |
+| `search-params`     | `/about?locale=ja`       | クエリパラメータとして渡される言語。パラメータがない、または古い場合に、`locale`パラメータを追加/更新するためにリダイレクトします。 |
 
 ### 検出の優先順位
 
 1. URLパスのプレフィックス（例：`/ja/about` → `ja`）。
-2. Cookie / localStorageの値（`intlayer-locale`）。
+2. 保存されたロケール: `INTLAYER_LOCALE` クッキーまたは `x-intlayer-locale` ヘッダー（auto モードの開発サーバーでは無視されます）。
 3. `Accept-Language`ヘッダー。
 4. 設定ファイル内の`defaultLocale`。
 

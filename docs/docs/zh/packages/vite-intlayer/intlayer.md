@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Vite 插件文档 | vite-intlayer
 description: 查看如何在 vite-intlayer 包中使用 intlayer 插件
@@ -111,10 +111,10 @@ export default defineConfig({
 自 Intlayer v9 起，`intlayerProxy` 中间件会自动在 `intlayer()` 内注册。它处理：
 
 - 从 URL 前缀、cookies 和 `Accept-Language` 头进行语言环境检测。
-- 当检测到的语言环境与当前 URL 不匹配时进行 301 重定向。
+- 当检测到的语言环境与当前 URL 不匹配时进行 302 重定向。
 - 内部 URL 重写，以便框架看到正确的 `[locale]` 路由参数。
 
-代理由 Intlayer 配置中的 `routing.enableProxy`（默认 `true`）控制。要完全禁用它：
+代理由 Intlayer 配置中的 `routing.enableProxy`（默认不设置，即 auto 模式）控制。要完全禁用它：
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación del paquete intlayer
 description: El paquete núcleo de Intlayer, que proporciona las funciones y tipos base para la internacionalización.
@@ -155,7 +155,7 @@ import "intlayer";
 Importar:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Función        | Descripción                             |

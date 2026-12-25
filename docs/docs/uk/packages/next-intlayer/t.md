@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Документація функції t | next-intlayer
 description: "Використовуйте функцію t з next-intlayer, щоб оголошувати переклади просто в компонентах Next.js без окремого файлу контенту."
@@ -44,7 +44,10 @@ author: aymericzip
 ## Сигнатура функції
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Параметри
@@ -137,17 +140,14 @@ export const ServerComponentExample: FC = () => (
 Функція `t` є типобезпечною при використанні з TypeScript і гарантує, що всі необхідні локалі вказані.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   uk: "Ласкаво просимо",
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Виявлення локалі та контекст
@@ -203,16 +203,14 @@ const Page: FC<{ locale: Locales }> = ({ locale }) => (
 ### Відсутні переклади в TypeScript
 
 - **Причина**: Об'єкт translations не відповідає вимогам щодо локалей, що призводить до помилок TypeScript.
-- **Рішення**: Використовуйте тип `IConfigLocales`, щоб забезпечити повноту ваших перекладів.
+- **Рішення**: Використовуйте `t<string>`, щоб TypeScript вимагав усі обов'язкові локалі.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // Відсутній 'es' спричинить помилку TypeScript [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## Поради щодо ефективного використання
@@ -226,8 +224,8 @@ const text = t(translations);
 
 Функція `t` у `next-intlayer`, потужний і зручний інструмент для керування вбудованими перекладами у ваших додатках Next.js. Ефективно інтегрувавши її, ви розширюєте можливості інтернаціоналізації вашого застосунку та забезпечуєте кращий досвід для користувачів по всьому світу.
 
-Для детальнішого опису використання та просунутих можливостей див. документацію [next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md).
+Для детальнішого опису використання та просунутих можливостей див. документацію [next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/next-intlayer/exports.md).
 
-- [next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
+- [next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/next-intlayer/exports.md)
 
 **Примітка**: Не забудьте правильно налаштувати ваші `IntlayerClientProvider` та `IntlayerServerProvider`, щоб поточна локаль коректно передавалася вашим компонентам. Це критично для того, щоб функція `t` повертала правильні переклади.

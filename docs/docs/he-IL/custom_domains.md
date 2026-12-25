@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-03
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 8
 title: "דומיינים מותאמים אישית: דומיין אחד לכל שפה"
 description: "הגדירו ניתוב שפות מבוסס דומיין ב-Intlayer כדי להגיש שפות שונות משמות מארח ייעודיים."
@@ -37,8 +37,6 @@ Intlayer תומך בניתוב שפות מבוסס דומיין, מה שמאפש
 
 ### דומיינים בלעדיים מול דומיינים משותפים
 
-ההבחנה המרכזית היא **בלעדיות (exclusivity)**:
-
 - **דומיין בלעדי (Exclusive domain)**, רק שפה אחת ממופה לשם מארח זה (לדוגמה `zh → intlayer.zh`). הדומיין עצמו מזהה את השפה, ולכן לא מתווספת קידומת שפה לנתיב. הכתובת `https://intlayer.zh/about` מגישה תוכן בסינית.
 - **דומיין משותף (Shared domain)**, מספר שפות ממופות לאותו שם מארח (לדוגמה `en` ו-`fr` שתיהן ממופות ל-`intlayer.org`). במקרה זה חל ניתוב רגיל מבוסס קידומת. הכתובת `intlayer.org/fr/about` מגישה תוכן בצרפתית.
 
@@ -69,8 +67,6 @@ export default config;
 שפות שאינן רשומות תחת `domains` ממשיכות להשתמש בניתוב הקידומות הסטנדרטי ללא שום דריסת דומיין.
 
 ## יצירת כתובות URL
-
-הפונקציה `getLocalizedUrl` מייצרת אוטומטית את סוג ה-URL הנכון בהתאם להקשר הקריאה.
 
 ### שפה באותו הדומיין (URL יחסי)
 
@@ -180,7 +176,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **שכתוב (Rewrite)**, בקשה מגיעה לדומיין הבלעדי של השפה ללא קידומת:
@@ -194,7 +190,7 @@ GET intlayer.zh/about
 
 תוסף ה-Vite של `intlayerProxy` מחיל את אותה הלוגיקה בזמן פיתוח:
 
-> החל מ-Intlayer v9, ה-`intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר לצורך תאימות לאחור ועבור מערכות שצריכות לשלוט בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לבטל. עיינו ב[הערות שחרור גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> החל מ-Intlayer v9, ה-`intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר לצורך תאימות לאחור ועבור מערכות שצריכות לשלוט בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לבטל.
 
 - [הערות שחרור גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 

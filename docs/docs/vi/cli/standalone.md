@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: Intlayer cho mọi trang"
 description: "Tạo một bundle JavaScript duy nhất gồm Intlayer và các gói cần thiết, dùng cho trang không có trình quản lý gói hay bundler."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Bản Đóng Gói Độc Lập (Standalone Bundle)
 
-Lệnh `standalone` cho phép bạn tạo một bản đóng gói JavaScript độc lập chứa Intlayer và bất kỳ gói nào khác được chỉ định. Điều này đặc biệt hữu ích khi sử dụng Intlayer trong các môi trường không có trình quản lý gói hoặc trình đóng gói, chẳng hạn như ứng dụng HTML/JS đơn giản.
+Lệnh `standalone` đóng gói Intlayer và các gói bạn chọn thành một tệp JavaScript, dành cho trang không có trình quản lý gói hay bundler (HTML/JS thuần).
 
-Bản đóng gói sử dụng [esbuild](https://esbuild.github.io/) để kết hợp các gói được yêu cầu và các phần phụ thuộc của chúng vào một tệp duy nhất, tệp này có thể dễ dàng nhập vào bất kỳ dự án web nào.
+Lệnh dùng [esbuild](https://esbuild.github.io/) để kết hợp các gói này cùng phụ thuộc của chúng.
 
 ## Cách sử dụng
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [các gói...] [tùy chọn]
 ## Tùy chọn
 
 - `-o, --outfile [outfile]` - Tùy chọn. Tên của tệp đầu ra. Mặc định: `intlayer-bundle.js`.
-- `--packages [các gói...]` - Bắt buộc. Danh sách các gói cần đưa vào bản đóng gói (ví dụ: `intlayer`, `vanilla-intlayer`).
+- `--packages [các gói...]` - Tùy chọn. Các gói cần đưa vào (`intlayer`, `vanilla-intlayer`). Mặc định là tất cả gói Intlayer.
 - `--version [version]` - Tùy chọn. Phiên bản của các gói cần đóng gói. Nếu không được chỉ định, phiên bản Intlayer CLI sẽ được sử dụng theo mặc định.
 - `--minify` - Tùy chọn. Có nén (minify) đầu ra hay không. Mặc định: `true`.
 - `--platform [platform]` - Tùy chọn. Nền tảng mục tiêu cho bản đóng gói (ví dụ: `browser`, `node`). Mặc định: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-Thao tác này sẽ tạo một tệp `intlayer.js` chứa cả hai gói `intlayer` và `vanilla-intlayer`, được nén và ở định dạng ESM, sẵn sàng để sử dụng trong trình duyệt qua thẻ `<script>`.
+Lệnh này tạo `intlayer.js` chứa `intlayer` và `vanilla-intlayer`, đã rút gọn, định dạng ESM, sẵn sàng cho thẻ `<script>`.
 
 ### Đóng gói phiên bản cụ thể:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## Các Biến Toàn Cục
 
-Khi bản đóng gói được tải trong trình duyệt, nó sẽ cung cấp các gói được yêu cầu dưới dạng các biến toàn cục trên đối tượng `window`. Tên biến được lấy từ tên gói (ví dụ: `intlayer` trở thành `Intlayer`, `vanilla-intlayer` trở thành `VanillaIntlayer`).
+Trong trình duyệt, mỗi gói được đưa lên `window` với tên suy ra từ tên gói (`intlayer` thành `Intlayer`, `vanilla-intlayer` thành `VanillaIntlayer`).
 
 ```javascript
 // Truy cập Intlayer từ bản đóng gói

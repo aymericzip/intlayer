@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale フックドキュメント | astro-intlayer
 description: Astro アプリケーションで useLocale フックを使用して現在のロケールにアクセスし管理する方法を説明します。
@@ -57,7 +57,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
       <nav>
         <ul>
           {availableLocales.map((localeItem) => (
-            <li key={localeItem} className="p-1">
+            <li class="p-1">
               <a
                 href={getLocalizedUrl(pathWithoutLocale, localeItem)}
                 aria-current={localeItem === locale ? "page" : undefined}

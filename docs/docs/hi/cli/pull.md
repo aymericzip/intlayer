@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: Studio से डिक्शनरी खींचें"
 description: "Intlayer विज़ुअल एडिटर या Studio में बदली गई डिक्शनरी अपने प्रोजेक्ट में डाउनलोड करें, ताकि रिमोट बदलाव कोड में आ जाएँ।"
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-यदि [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) स्थापित है, तो आप संपादक से भी शब्दकोश खींच सकते हैं। इस तरह, आप अपनी एप्लिकेशन की आवश्यकता के लिए अपने शब्दकोश की सामग्री को अधिलेखित कर सकते हैं।
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) इंस्टॉल होने पर, `pull` आपके dictionaries के content को editor के content से overwrite करता है।
 
 - [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer pull
 
 - **`--base-dir`**: प्रोजेक्ट के लिए बेस डायरेक्टरी निर्दिष्ट करें। intlayer कॉन्फ़िगरेशन प्राप्त करने के लिए, कमांड बेस डायरेक्टरी में `intlayer.config.{ts,js,json,cjs,mjs}` फ़ाइल खोजेगा।
 
-  > उदाहरण: `npx intlayer dictionary push --env-file .env.production.local`
+  > उदाहरण: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: कैश को अक्षम करें।
 
-  > उदाहरण: `npx intlayer build --no-cache`
+  > उदाहरण: `npx intlayer pull --no-cache`
 
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
 
@@ -77,11 +77,10 @@ bun x intlayer pull
 
 - **`--env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)।
 - **`--env-file`**: वेरिएबल्स लोड करने के लिए एक कस्टम पर्यावरण फ़ाइल प्रदान करें।
-- **`--base-dir`**: प्रोजेक्ट के लिए बेस डायरेक्टरी निर्दिष्ट करें। intlayer कॉन्फ़िगरेशन प्राप्त करने के लिए, कमांड बेस डायरेक्टरी में `intlayer.config.{ts,js,json,cjs,mjs}` फ़ाइल खोजेगा।
 
-  > उदाहरण: `npx intlayer dictionary push --env-file .env.production.local`
+  > उदाहरण: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > उदाहरण: `npx intlayer dictionary push --env production`
+  > उदाहरण: `npx intlayer dictionary pull --env production`
 
 **आउटपुट विकल्प:**
 

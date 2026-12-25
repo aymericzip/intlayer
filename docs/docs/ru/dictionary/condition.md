@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Условный контент в Intlayer"
 description: "Показывайте разный контент в зависимости от булева условия с узлом cond() в Intlayer: объявляется один раз и вычисляется при рендеринге."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## Как Работает Условие
 
-В Intlayer условный контент достигается с помощью функции `cond`, которая сопоставляет определенные условия (обычно булевы значения) с соответствующим контентом. Этот подход позволяет динамически выбирать контент на основе заданного условия. При интеграции с React Intlayer или Next Intlayer соответствующий контент автоматически выбирается в зависимости от условия, предоставленного во время выполнения.
+Функция `cond()` сопоставляет условие (обычно boolean) с контентом. В React Intlayer и Next Intlayer значение, переданное во время выполнения, выбирает нужный контент.
 
 ## Настройка Условного Контента
 
-Чтобы настроить условный контент в проекте Intlayer, создайте модуль контента с вашими условиями. Ниже приведены примеры в разных форматах.
+Объявите условия в файле контента:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { cond, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myConditionalContent;
 
 > В файлах `.content.json` и `.content.yaml` ключ `$cond` объявляет условие, как `cond()` в TypeScript. См. [Узлы контента в JSON и YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md#узлы-контента-в-json-и-yaml).
 
-> Если fallback не объявлен, в качестве fallback будет взят последний объявленный ключ, если условие не выполнено.
+> Без `fallback` при несовпадении условия используется последний объявленный ключ.
 
 ## Использование Условного Контента
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Чтобы использовать условный контент в компоненте React, импортируйте и примените хук `useIntlayer` из пакета `react-intlayer`. Этот хук извлекает контент по указанному ключу и позволяет передать условие для выбора нужного вывода.
+Вызовите узел, возвращённый `useIntlayer` (из `react-intlayer`), передав условие:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -124,7 +124,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Чтобы использовать условный контент в клиентских компонентах Next.js, извлеките его через хук `useIntlayer`. Вот пример:
+В Client Component получите его через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -149,7 +149,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Чтобы использовать условный контент в компонентах Vue, извлеките его через `useIntlayer`. Вот пример:
+Получите его через `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -169,7 +169,7 @@ const { myCondition } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Чтобы использовать условный контент в компонентах Svelte, извлеките его через хранилище `useIntlayer`. Доступ к хранилищу осуществляется через `$`. Вот пример:
+Получите его через `useIntlayer`, а к store обращайтесь через `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -187,7 +187,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Чтобы использовать условный контент в компонентах Preact, извлеките его через хук `useIntlayer`. Вот пример:
+Получите его через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -210,7 +210,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Чтобы использовать условный контент в компонентах SolidJS, извлеките его через хук `useIntlayer`. Вот пример:
+Получите его через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -233,7 +233,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Чтобы использовать условный контент в компонентах Angular, извлеките его через `useIntlayer`. Вот пример:
+Получите его через `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -256,7 +256,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Чтобы использовать условный контент с `vanilla-intlayer`, извлеките его через хук `useIntlayer`. Вот пример:
+В `vanilla-intlayer` получите его через `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -282,10 +282,6 @@ document.getElementById("false-content")!.textContent =
 
 ## Дополнительные Ресурсы
 
-Для получения более подробной информации о настройке и использовании обратитесь к следующим ресурсам:
-
 - [Документация Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)
 - [Документация React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_create_react_app.md)
 - [Документация Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_nextjs_15.md)
-
-Эти ресурсы предоставляют дополнительные сведения о настройке и использовании Intlayer в различных средах и фреймворках.

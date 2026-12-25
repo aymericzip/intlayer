@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação da função getCanonicalPath | intlayer
 description: "Use getCanonicalPath para converter um caminho localizado como /sobre na sua rota interna como /about para o roteamento."
@@ -43,7 +43,7 @@ A função `getCanonicalPath` resolve um caminho de URL localizado (por exemplo,
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Obrigatório
-  locale: Locales,               // Obrigatório
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Opcional
 ): string
 ```

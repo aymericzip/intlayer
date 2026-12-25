@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Walidacja słowników za pomocą schematów (Zod)"
 description: "Zadeklaruj schematy Zod w intlayer.config.ts i podepnij je do słowników, aby walidować każdą lokalizację podczas builda i typować treść w edytorze."
@@ -33,22 +33,22 @@ Intlayer wtedy:
 - **Waliduje** słownik dla każdej lokalizacji podczas budowania słowników i zgłasza każdy błąd wraz z lokalizacją i ścieżką pola.
 - **Typuje** zawartość słownika w edytorze, dzięki czemu brakujące pole lub pole o złym typie zostaje wykryte przed buildem.
 
-Schematy przydają się, gdy kilka słowników musi mieć tę samą strukturę (metadane SEO, karty produktów, wpisy w stylu Studio), albo gdy treść musi spełniać ograniczenia, których TypeScript nie potrafi wyrazić, na przykład maksymalną długość każdego tłumaczenia.
+Użyj schematu, gdy kilka słowników ma wspólną strukturę (metadane SEO, karty produktów, wpisy w stylu Studio) lub gdy trzeba narzucić ograniczenia, których TypeScript nie wyrazi, np. maksymalną długość każdego tłumaczenia.
 
 <AccordionGroup>
 <Accordion header="Metadane Markdown">
 
-Weryfikuj pola frontmatter, takie jak `title`, `description`, `date` i `tags`, przed renderowaniem Markdown. Wymagane pola i oczekiwane typy są sprawdzane podczas budowania słowników. Błędne metadane są zgłaszane wraz z lokalizacją i ścieżką pola.
+Sprawdzaj pola frontmatter, takie jak `title`, `description`, `date` i `tags`, przed renderowaniem Markdown. Błędne metadane są zgłaszane podczas builda wraz z locale i ścieżką pola.
 
 </Accordion>
 <Accordion header="Metadane SEO strony">
 
-Weryfikuj metadane używane do wyświetlania tytułów i opisów stron, kanonicznych adresów URL, obrazów społecznościowych i dyrektyw indeksowania. Schemat może wymagać tytułu o długości od 1 do 60 znaków, ograniczyć opis do 160 znaków i sprawdzać poprawność adresów URL. Nieprawidłowa treść lokalizacji zostanie odrzucona, zanim spowoduje błąd wyświetlania strony.
+Waliduj tytuły stron, opisy, adresy kanoniczne, obrazy społecznościowe i dyrektywy indeksowania. Możesz np. wymagać tytułu od 1 do 60 znaków, ograniczyć opisy do 160 i sprawdzać adresy URL. Nieprawidłowa treść dla locale jest odrzucana, zanim zepsuje renderowanie.
 
 </Accordion>
 <Accordion header="Współdzielona treść strukturalna">
 
-Przypisz ten sam schemat słownikom o wspólnej strukturze, takim jak produkty, elementy nawigacji czy szablony e-maili. Brak pola lub wartość niewłaściwego typu unieważnia słownik podczas budowania, pomagając zatrzymać niespójną treść przed dotarciem do aplikacji.
+Przypnij jeden schemat do wpisów produktów, pozycji nawigacji lub szablonów e-mail. Brak pola lub zły typ unieważnia słownik podczas builda, więc niespójna treść nie trafia do aplikacji.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ Ten sam schemat można podpiąć do dowolnej liczby słowników.
 </Step>
 <Step number={3} title="Uruchom build i przeczytaj raport">
 
-Walidacja uruchamia się przy każdym budowaniu słowników: przez `npx intlayer build` lub przez plugin twojego bundlera w trybie dev i build. Jeśli tłumaczenie łamie schemat, Intlayer wypisuje lokalizację, ścieżkę pola i komunikat Zod:
+Walidacja działa przy każdym budowaniu słowników: przez `npx intlayer build` lub wtyczkę bundlera w trybie dev i build. Błędne tłumaczenie jest logowane z locale, ścieżką pola i komunikatem Zod:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## Co jest walidowane
 
-Dla każdej lokalizacji z `internationalization.locales` Intlayer rozwiązuje zawartość słownika dla tej lokalizacji, a następnie waliduje wynik. Schemat opisuje więc końcową wartość pola (`title: string`), a nie węzeł `t()` przechowujący tłumaczenia.
+Intlayer rozwiązuje treść dla każdego locale z `internationalization.locales`, a potem ją waliduje. Schemat opisuje więc końcową wartość pola (`title: string`), a nie węzeł `t()`.
 
 - **Brakujące tłumaczenia**: przy domyślnym `strictMode` brakujące tłumaczenie przed walidacją jest zastępowane domyślną lokalizacją. Przy `strictMode: "strict"` brakujące tłumaczenie powoduje błąd wymaganego pola.
 - **Inne węzły zawartości**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` i `insert()` są rozwiązywane do funkcji, a `md()` lub `html()` do węzłów. Deklaruj takie pola przez `z.any()`, a ograniczenia trzymaj na polach rozwiązywanych do zwykłych wartości.
@@ -210,7 +210,7 @@ Dla każdej lokalizacji z `internationalization.locales` Intlayer rozwiązuje za
 
 ## Użycie innej biblioteki walidacji
 
-Wpisy `schemas` nie są związane z Zod. Działa każdy obiekt udostępniający zgodną z Zod metodę `safeParse(data)`, o ile zwraca `{ success: true }` lub `{ success: false, error: { issues } }`, gdzie każdy issue ma tablicę `path` i `message`. Typowanie zawartości jest generowane tylko ze schematów Zod: przy innej bibliotece zawartość podpiętych słowników ma typ `any`.
+Zadziała dowolny obiekt z metodą `safeParse(data)` zgodną z Zod, jeśli zwraca `{ success: true }` lub `{ success: false, error: { issues } }`, a każdy błąd ma tablicę `path` i `message`. Typy powstają tylko ze schematów Zod: przy innej bibliotece treść ma typ `any`.
 
 ## Często zadawane pytania
 
@@ -218,12 +218,12 @@ Wpisy `schemas` nie są związane z Zod. Działa każdy obiekt udostępniający 
 
 <Question title="Czy błąd schematu zatrzymuje mój build?">
 
-Jednorazowe wywołanie `intlayer build` kończy się błędem, jeśli słownik nie jest zgodny ze swoim schematem. W trybie obserwacji Intlayer rejestruje błędy i pomija nieprawidłowy słownik, dopóki go nie poprawisz i nie zapiszesz.
+Jednorazowe `intlayer build` kończy się błędem. W trybie watch Intlayer loguje problemy i pomija słownik, dopóki go nie poprawisz i nie zapiszesz.
 
 </Question>
 <Question title="Czy kilka słowników może współdzielić ten sam schemat?">
 
-Tak. Schemat jest wskazywany po nazwie, więc może się do niego odwoływać dowolna liczba słowników. To główny przypadek użycia: wymuszenie jednej struktury dla wszystkich metadanych stron, wpisów produktów czy szablonów e-maili.
+Tak. Schematy wskazuje się po nazwie, więc jeden może narzucić tę samą strukturę wszystkim metadanym stron, wpisom produktów czy szablonom e-mail.
 
 </Question>
 <Question title="Co się stanie, jeśli nazwa schematu nie istnieje?">
@@ -233,7 +233,7 @@ TypeScript zgłosi błąd, gdy tylko zadeklarowany jest co najmniej jeden schema
 </Question>
 <Question title="Czy walidowana jest każda lokalizacja, czy tylko domyślna?">
 
-Każda lokalizacja z `internationalization.locales`. Raport wskazuje lokalizację z błędem, więc łatwo znaleźć tłumaczenie, które jest za długie tylko po niemiecku.
+Każde locale z `internationalization.locales`. Raport wskazuje błędne, więc łatwo zauważyć tłumaczenie zbyt długie tylko po niemiecku.
 
 </Question>
 

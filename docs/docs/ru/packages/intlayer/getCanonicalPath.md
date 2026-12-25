@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "Документация: функция getCanonicalPath | intlayer"
 description: "Используйте getCanonicalPath, чтобы сопоставить локализованный путь вроде /o-nas с внутренним маршрутом вроде /about для маршрутизации."
@@ -43,7 +43,7 @@ author: aymericzip
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Обязательно
-  locale: Locales,               // Обязательно
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Необязательно
 ): string
 ```

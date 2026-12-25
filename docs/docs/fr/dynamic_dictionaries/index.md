@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Dictionnaires dynamiques : collections et variantes"
 description: Vue d'ensemble des fonctionnalités de dictionnaires dynamiques d'Intlayer, collections et variantes, pour créer du contenu i18n flexible et piloté à l'exécution.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Dictionnaires dynamiques
 
-Intlayer prend en charge deux mécanismes pour exprimer du contenu qui dépasse un simple dictionnaire statique par clé. Chacun est déclaré via un **champ de métadonnées de premier niveau** dans le fichier de contenu ; aucune fonction d'encapsulation n'est nécessaire.
+Deux champs de métadonnées de premier niveau permettent à une clé de contenir plus d'un dictionnaire statique. Déclarez-les dans le fichier de contenu, sans fonction enveloppe.
 
 | Fonctionnalité                                                                                                   | Champ de métadonnées                    | Sélecteur dans `useIntlayer`                    |
 | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
 | [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/collections.md) | `item: N`                               | `{ item: N }`                                   |
 | [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/variants.md)      | `variant: "name"` _ou_ `variant: { … }` | `{ variant: "name" }` _ou_ `{ variant: { … } }` |
 
-Les deux se combinent avec l'argument de locale et prennent en charge le chargement sélectif / différé via `importMode`.
+Les deux se combinent avec l'argument de locale et permettent le chargement différé via `importMode`.
 
 ## Quand utiliser quoi
 
@@ -45,11 +45,11 @@ Les deux se combinent avec l'argument de locale et prennent en charge le chargem
   - une variante **chaîne** pour les tests A/B, les bannières saisonnières ou les feature flags ;
   - une variante **objet** pour les enregistrements de Studio, le contenu propre à un utilisateur ou tout contenu adressé par un ensemble de champs (les anciens « enregistrements dynamiques »).
 
-> Les versions précédentes exposaient un champ `meta` distinct pour le contenu indexé par enregistrement. Il a été fusionné dans `variant` : passez un **objet** à `variant` au lieu d'utiliser `meta`.
+> L'ancien champ `meta`, pour le contenu indexé par enregistrement, fait désormais partie de `variant` : passez un **objet** à `variant`.
 
 ## Désambiguïsation du sélecteur
 
-Une clé peut déclarer les deux dimensions à la fois (par ex. une collection dont chaque élément possède une variante). Elles sont résolues dans l'ordre :
+Une clé peut déclarer les deux (par ex. une collection dont chaque élément a une variante). Ordre de résolution :
 
 ```
 variant → item

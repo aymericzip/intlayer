@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "Migracja do Intlayer z i18next, next-intl, react-intl, Lingui, vue-i18n i innych"
 description: "Przenieś istniejącą aplikację do Intlayer bez przepisywania wywołań tłumaczeń. Compat adaptery zachowują API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n i ngx-translate."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Migracja do Intlayer z obecnej biblioteki i18n
 
-Przepisanie każdego wywołania tłumaczenia w dużej aplikacji rzadko wchodzi w grę. Intlayer udostępnia **compat adaptery**: packages, które wystawiają **to samo API** co Twoja obecna biblioteka i18n, ale serwują komunikaty ze słowników Intlayer.
+Intlayer udostępnia **compat adaptery**: packages, które wystawiają **to samo API** co Twoja obecna biblioteka i18n, ale serwują komunikaty ze słowników Intlayer.
 
 ## Jak to działa
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
 
-Następnie przejdź do przewodnika migracji dla swojej biblioteki powyżej, aby sprawdzić wynik. Wszystkie opcje znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+Następnie przejdź do przewodnika migracji dla swojej biblioteki powyżej, aby sprawdzić wynik.
 
 - [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
 

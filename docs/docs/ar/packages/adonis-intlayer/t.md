@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة t | adonis-intlayer
 description: "استخدم الدالة t من adonis-intlayer لإرجاع استجابات مترجمة في AdonisJS حسب اللغة المكتشفة لكل طلب."
@@ -42,12 +42,16 @@ author: aymericzip
 ## توقيع الدالة
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### المعلمات
 
 - `translations`: كائن تكون مفاتيحه هي رموز اللغة (مثلاً `en` ، `fr` ، `es`) والقيم هي المحتوى المترجم المقابل.
+- `locale` (اختياري): يتجاوز اللغة المكتشفة للطلب.
 
 ### المرتجعات
 

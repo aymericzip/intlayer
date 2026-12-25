@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Fonksiyonu Dokümantasyonu | react-intlayer
 description: "react-intlayer'ın t fonksiyonuyla çevirileri ayrı bir içerik dosyası olmadan doğrudan React bileşenlerinizde tanımlayın."
@@ -43,7 +43,10 @@ author: aymericzip
 ## Fonksiyon İmzası
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parametreler
@@ -112,15 +115,13 @@ export const ComponentExample: FC = () => {
 `t` fonksiyonu, TypeScript ile kullanıldığında tür güvenlidir, gerekli tüm yerel ayarların sağlandığından emin olur.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Yerel Ayar Algılama ve Bağlam
@@ -153,16 +154,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScript'te Eksik Çeviriler
 
 - **Neden**: Çeviriler nesnesi gerekli yerel ayarları karşılamıyor, TypeScript hatalarına yol açıyor.
-- **Çözüm**: Eksik çevirileri yakalamak için `IConfigLocales` türünü kullanın.
+- **Çözüm**: TypeScript'in gerekli tüm dilleri zorunlu kılması için `t<string>` kullanın.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // 'es' eksik, TypeScript hatasına yol açar
-};
-
-const text = t(translations);
+});
 ```
 
 ## Etkili Kullanım İçin İpuçları
@@ -176,8 +175,8 @@ const text = t(translations);
 
 `react-intlayer`'daki `t` fonksiyonu, React uygulamalarınızda satır içi çevirileri yönetmek için güçlü ve kullanışlı bir araçtır. Etkili bir şekilde entegre ederek, uygulamanızın uluslararasılaştırma yeteneklerini geliştirir, dünya çapındaki kullanıcılara daha iyi bir deneyim sağlar.
 
-Daha detaylı kullanım ve gelişmiş özellikler için [react-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) bakın.
+Daha detaylı kullanım ve gelişmiş özellikler için [react-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/react-intlayer/exports.md) bakın.
 
-- [react-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
+- [react-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/react-intlayer/exports.md)
 
 **Not**: `t` fonksiyonunun doğru çevirileri döndürmesi için `IntlayerProvider`'ınızı doğru şekilde ayarladığınızdan emin olun. Bu, bileşenlerinize mevcut yerel ayarın doğru geçirilmesi için çok önemlidir.

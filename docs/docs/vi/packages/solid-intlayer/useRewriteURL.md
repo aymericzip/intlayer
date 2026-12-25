@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Tài liệu Hook useRewriteURL | solid-intlayer"
@@ -31,7 +31,6 @@ Gọi hook này bên trong một component thuộc ứng dụng của bạn.
 ```tsx
 import { useRewriteURL } from "solid-intlayer";
 
-tsx;
 const Layout = (props) => {
   // Tự động sửa /fr/tests thành /fr/essais trên thanh địa chỉ nếu tồn tại quy tắc rewrite
   useRewriteURL();

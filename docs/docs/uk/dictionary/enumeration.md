@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Перелічення: повідомлення залежно від кількості"
 description: "Використовуйте перелічення Intlayer, щоб показувати різний контент залежно від числа чи діапазону, з вузлом enu() та умовами на кшталт '<-1' чи '>5'."
@@ -34,11 +34,11 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Як працює перелічення
 
-В Intlayer перелічення реалізується за допомогою функції `enu`, яка зіставляє конкретні ключі з відповідним вмістом. Ці ключі можуть представляти числові значення, діапазони або власні ідентифікатори. При використанні з React Intlayer або Next Intlayer відповідний вміст автоматично вибирається на основі локалі застосунку та визначених правил.
+Функція `enu` зіставляє ключі (числа, діапазони або власні ідентифікатори) з контентом. Intlayer обирає запис за переданим значенням.
 
 ## Налаштування перерахувань
 
-Щоб налаштувати перерахування у вашому проєкті Intlayer, потрібно створити модуль контенту, який містить визначення перерахувань. Ось приклад простого перерахування для кількості автомобілів:
+Оголосіть варіанти у файлі контенту, тут для кількості машин:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, type Dictionary } from "intlayer";
@@ -51,8 +51,8 @@ const carEnumeration = {
       "-1": "Мінус один автомобіль",
       "0": "Жодних автомобілів",
       "1": "Один автомобіль",
-      ">5": "Кілька автомобілів",
       ">19": "Багато автомобілів",
+      ">5": "Кілька автомобілів",
       "fallback": "Значення за замовчуванням", // Необов'язково
     }),
   },
@@ -72,8 +72,8 @@ export default carEnumeration;
         "-1": "Minus one car",
         "0": "No cars",
         "1": "One car",
-        ">5": "Some cars",
         ">19": "Many cars",
+        ">5": "Some cars",
         "fallback": "Fallback value" // Optional
       }
     }
@@ -82,8 +82,6 @@ export default carEnumeration;
 ```
 
 > У файлах `.content.json` і `.content.yaml` ключ `$enu` оголошує перерахування, як це робить `enu()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
-
-У цьому прикладі `enu` відображає різні умови на конкретний вміст. При використанні в React-компоненті Intlayer може автоматично вибирати відповідний вміст на основі заданої змінної.
 
 > Порядок оголошення має значення в перерахуваннях Intlayer. Перше допустиме оголошення, те, яке буде обрано. Якщо застосовуються кілька умов, упевніться, що вони розташовані в правильному порядку, щоб уникнути непередбачуваної поведінки.
 
@@ -94,7 +92,7 @@ export default carEnumeration;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Щоб використовувати перелічення у компоненті React, ви можете скористатися хуком `useIntlayer` із пакета `react-intlayer`. Цей хук отримує потрібний контент на основі вказаного ключа. Ось приклад використання:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +131,7 @@ const CarComponent: FC = () => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Щоб використовувати перелічення у клієнтських компонентах Next.js, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +155,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Щоб використовувати перелічення у компонентах Vue, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -176,7 +174,7 @@ const { numberOfCar } = useIntlayer("car-count");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Щоб використовувати перелічення у компонентах Svelte, отримайте його за допомогою хука `useIntlayer`. Доступ до сховища здійснюється через `$`. Ось приклад:
+Доступ до store здійснюється через `$`. Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -193,7 +191,7 @@ const content = useIntlayer("car-count");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Щоб використовувати перелічення у компонентах Preact, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -215,7 +213,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Щоб використовувати перелічення у компонентах SolidJS, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -237,7 +235,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Щоб використовувати перелічення у компонентах Angular, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -259,7 +257,7 @@ export class CarComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Щоб використовувати перелічення з `vanilla-intlayer`, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Викличте вузол, який повертає `useIntlayer`, передавши число:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -277,22 +275,51 @@ document.getElementById("cars")!.textContent = content.numberOfCar(6);
   </Tab>
 </Tabs>
 
-## Додаткові ресурси
+## Поєднання перелічення з Insert для порядкових числівників
 
-Для детальнішої інформації про налаштування та використання зверніться до наступних ресурсів:
+Поширений випадок — показ порядкових числівників (1st, 2nd, 3rd тощо). Поєднайте `enu` з `insert`, щоб створити динамічний порядковий контент:
 
-- [Документація Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
-- [Документація Intlayer для React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_create_react_app.md)
-- [Документація Intlayer для Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_15.md)
+```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { enu, insert, type Dictionary } from "intlayer";
 
-Ці ресурси надають додаткову інформацію про налаштування та використання Intlayer в різних середовищах і з різними фреймворками.
+const rankingContent = {
+  key: "ranking-component",
+  content: {
+    ordinal: enu({
+      1: insert("{{count}}st place"),
+      2: insert("{{count}}nd place"),
+      3: insert("{{count}}rd place"),
+      fallback: insert("{{count}}th place"),
+    }),
+  },
+} satisfies Dictionary;
+
+export default rankingContent;
+```
+
+```json fileName="**/*.content.json" contentDeclarationFormat="json"
+{
+  "$schema": "https://intlayer.org/schema.json",
+  "key": "ranking-component",
+  "content": {
+    "ordinal": {
+      "$enu": {
+        "1": { "$insert": "{{count}}st place" },
+        "2": { "$insert": "{{count}}nd place" },
+        "3": { "$insert": "{{count}}rd place" },
+        "fallback": { "$insert": "{{count}}th place" }
+      }
+    }
+  }
+}
+```
 
 ### Використання порядкового перелічення
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Щоб використовувати це в компоненті React, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -319,7 +346,7 @@ const RankingComponent: FC<{ count: number }> = ({ count }) => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Щоб використовувати це в клієнтських компонентах Next.js, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -344,7 +371,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Щоб використовувати це в компонентах Vue, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -365,7 +392,7 @@ const { ordinal } = useIntlayer("ranking-component");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Щоб використовувати це в компонентах Svelte, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -385,7 +412,7 @@ $: lastDigit = Math.abs(count) % 10;
   </Tab>
   <Tab label="Preact" value="preact">
 
-Щоб використовувати це в компонентах Preact, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -408,7 +435,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Щоб використовувати це в компонентах SolidJS, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -430,7 +457,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Щоб використовувати це в компонентах Angular, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -458,7 +485,7 @@ export class RankingComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Щоб використовувати це з `vanilla-intlayer`, викличте перелічення з останньою цифрою числа для отримання правильного суфікса, а потім передайте повне число як значення вставки:
+Викличте перелік з останньою цифрою, щоб отримати суфікс, потім передайте повне число як значення вставки:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -476,12 +503,8 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
   </Tab>
 </Tabs>
 
-## Additional Resources
-
-Для отримання детальнішої інформації про налаштування та використання зверніться до наступних ресурсів:
+## Додаткові ресурси
 
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
 - [React Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_create_react_app.md)
 - [Next Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_15.md)
-
-Ці ресурси надають глибше розуміння налаштування та використання Intlayer у різних середовищах та фреймворках.

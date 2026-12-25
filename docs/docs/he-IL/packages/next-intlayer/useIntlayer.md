@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד ההוק useIntlayer | next-intlayer
 description: "השתמש ב-useIntlayer ב-Next.js כדי לקרוא את התוכן המתורגם של מילון לפי מפתח ברכיבי לקוח וברכיבי שרת."
@@ -92,8 +92,7 @@ author: aymericzip
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
-import { useIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, useIntlayer } from "next-intlayer/server";
 
 const HomePage: NextPageIntlayer = async ({ params }) => {
   const { locale } = await params;
@@ -142,7 +141,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 </Tabs>
 
 ```tsx fileName="src/components/ClientComponentExample.tsx" codeFormat={["typescript", "esm"]}
-"use-client";
+"use client";
 
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";

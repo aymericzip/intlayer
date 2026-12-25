@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Dynamische Wörterbücher: Collections und Varianten"
 description: Überblick über die Funktionen für dynamische Wörterbücher von Intlayer, Sammlungen und Varianten, zum Erstellen flexibler, zur Laufzeit gesteuerter i18n-Inhalte.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Dynamische Wörterbücher
 
-Intlayer unterstützt zwei Mechanismen, um Inhalte auszudrücken, die über ein einzelnes statisches Wörterbuch pro Schlüssel hinausgehen. Jeder wird über ein **Metadatenfeld auf oberster Ebene** in der Inhaltsdatei deklariert; es ist keine Wrapper-Funktion nötig.
+Zwei Metadatenfelder auf oberster Ebene erlauben einem Key mehr als ein statisches Wörterbuch. Sie werden in der Inhaltsdatei ohne Wrapper-Funktion deklariert.
 
 | Funktion                                                                                                        | Metadatenfeld                             | Selektor in `useIntlayer`                         |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
 | [Sammlungen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/collections.md) | `item: N`                                 | `{ item: N }`                                     |
 | [Varianten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/variants.md)     | `variant: "name"` _oder_ `variant: { … }` | `{ variant: "name" }` _oder_ `{ variant: { … } }` |
 
-Beide lassen sich mit dem locale-Argument kombinieren und unterstützen selektives / verzögertes Laden über `importMode`.
+Beide lassen sich mit dem Locale-Argument kombinieren und unterstützen Lazy Loading über `importMode`.
 
 ## Wann was verwenden
 
@@ -45,11 +45,11 @@ Beide lassen sich mit dem locale-Argument kombinieren und unterstützen selektiv
   - eine **String**-Variante für A/B-Tests, saisonale Banner oder Funktion-Flags;
   - eine **Objekt**-Variante für Studio-Datensätze, benutzerspezifische Inhalte oder beliebige Inhalte, die über eine Reihe von Feldern adressiert werden (die früheren „dynamischen Datensätze").
 
-> Frühere Versionen boten ein separates `meta`-Feld für datensatzbasierte Inhalte. Es wurde in `variant` zusammengeführt: Übergeben Sie ein **Objekt** an `variant`, anstatt `meta` zu verwenden.
+> Das frühere Feld `meta` für Inhalte mit Record-Schlüsseln ist jetzt Teil von `variant`: Übergeben Sie `variant` ein **Objekt**.
 
 ## Selektor-Disambiguierung
 
-Ein Schlüssel kann beide Dimensionen gleichzeitig deklarieren (z. B. eine Sammlung, deren Elemente jeweils eine Variante haben). Sie werden in dieser Reihenfolge aufgelöst:
+Ein Key kann beide deklarieren (z. B. eine Collection, deren Einträge jeweils eine Variante haben). Auflösungsreihenfolge:
 
 ```
 variant → item

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching : charger du contenu via des fonctions"
 description: "Déclarez du contenu Intlayer à partir de fonctions synchrones ou asynchrones, par exemple pour récupérer des traductions depuis une API au build."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Récupération par Fonction
 
-Intlayer vous permet de déclarer des fonctions de contenu dans vos modules de contenu, qui peuvent être soit synchrones, soit asynchrones. Lors de la construction de l'application, Intlayer exécute ces fonctions pour obtenir le résultat de la fonction. La valeur retournée doit être un objet JSON ou une valeur simple comme une chaîne de caractères ou un nombre.
+Un champ de contenu peut être une fonction synchrone ou asynchrone. Intlayer l'exécute au build et stocke le résultat, qui doit être un objet JSON ou une valeur simple comme une chaîne ou un nombre.
 
 > Attention : la récupération par fonction n'est actuellement pas disponible dans la déclaration de contenu JSON ni dans les fichiers de déclaration de contenu distant.
 
 ## Déclarations de Fonction
 
-Voici un exemple d'une fonction simple et synchrone récupérant du contenu :
+Une fonction synchrone :
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-Dans cet exemple, la clé `text` contient une fonction qui retourne une chaîne de caractères. Ce contenu peut être rendu dans vos composants React en utilisant les packages interprètes d'Intlayer comme `react-intlayer`.
+La fonction `text` retourne une chaîne. Affichez-la dans React avec un package interpréteur comme `react-intlayer`.
 
 ## Récupération de Fonction Asynchrone
 
-En plus des fonctions synchrones, Intlayer prend en charge les fonctions asynchrones, ce qui vous permet de récupérer des données depuis des sources externes ou de simuler la récupération de données avec des données factices.
+Une fonction asynchrone peut récupérer des données depuis une source externe ou renvoyer des données factices.
 
-Voici un exemple d'une fonction asynchrone qui simule une récupération depuis un serveur :
+Celle-ci simule une requête serveur :
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 Impossible de récupérer du contenu depuis un fichier JSON, utilisez plutôt un fichier .ts ou .js
 ```
 
-Dans ce cas, la fonction `fakeFetch` imite un délai pour simuler le temps de réponse du serveur. Intlayer exécute la fonction asynchrone et utilise le résultat comme contenu pour la clé `text`.
+`fakeFetch` attend pour imiter le temps de réponse du serveur. Intlayer l'exécute et utilise le résultat comme contenu de `text`.
 
 ## Récupération de contenu distant
 
-Vous pouvez également assigner directement une promesse à un champ de contenu. Intlayer l'attend lors de la construction des dictionnaires et y insère la valeur résolue :
+Vous pouvez aussi assigner une promesse à un champ de contenu. Intlayer l'attend lors de la construction des dictionnaires et insère la valeur résolue :
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ Impossible de récupérer du contenu depuis un fichier JSON, utilisez plutôt un
 
 ## Utilisation de contenu basé sur une fonction dans les composants React
 
-Pour utiliser un contenu basé sur une fonction dans un composant React, vous devez importer `useIntlayer` depuis `react-intlayer` et l'appeler avec l'ID du contenu pour récupérer ce contenu. Voici un exemple :
+Dans un composant React, appelez `useIntlayer` de `react-intlayer` avec l'ID du contenu :
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

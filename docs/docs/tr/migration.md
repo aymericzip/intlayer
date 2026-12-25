@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n ve diğerlerinden Intlayer'a geçiş"
 description: "Mevcut bir uygulamayı çeviri çağrılarını yeniden yazmadan Intlayer'a taşıyın. Compat adapter'lar i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n ve ngx-translate API'sini korur."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # Mevcut i18n kütüphanenizden Intlayer'a geçiş
 
-Büyük bir uygulamadaki her çeviri çağrısını yeniden yazmak nadiren mümkündür. Intlayer **compat adapter'lar** sunar: mevcut i18n kütüphanenizle **aynı API'yi** sunan, ancak mesajları Intlayer sözlüklerinden sağlayan package'lar.
+Intlayer **compat adapter'lar** sunar: mevcut i18n kütüphanenizle **aynı API'yi** sunan, ancak mesajları Intlayer sözlüklerinden sağlayan package'lar.
 
 ## Nasıl çalışır
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
 
-Ardından sonucu kontrol etmek için yukarıdaki kütüphanenize ait geçiş rehberini izleyin. Tüm seçenekler için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+Ardından sonucu kontrol etmek için yukarıdaki kütüphanenize ait geçiş rehberini izleyin.
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Nội dung theo lựa chọn trong Intlayer"
 description: "Chọn nội dung theo một giá trị chuỗi bất kỳ với node select của Intlayer, tương tự switch cho trạng thái, vai trò hoặc biến thể."
@@ -34,7 +34,7 @@ author: aymericzip
 
 ## Select hoạt động như thế nào
 
-Trong Intlayer, nội dung dựa trên lựa chọn đạt được thông qua hàm `select`, hàm này ánh xạ các giá trị chuỗi tùy ý tới nội dung tương ứng của chúng. Hàm này tương đương với thông báo ICU `{value, select, …}`, hoặc giống như một câu lệnh `switch` trong mã ứng dụng của bạn.
+Hàm `select` ánh xạ các chuỗi bất kỳ tới nội dung, giống thông điệp ICU `{value, select, …}` hoặc câu lệnh `switch`.
 
 Sử dụng `select` khi yếu tố phân biệt (discriminant) là một chuỗi dạng tự do: trạng thái (status), gói đăng ký (plan), nền tảng (platform) hoặc vai trò (role). Đối với các yếu tố phân biệt khác, Intlayer cung cấp các nút (nodes) chuyên dụng:
 
@@ -47,7 +47,7 @@ Sử dụng `select` khi yếu tố phân biệt (discriminant) là một chuỗ
 
 ## Thiết lập nội dung dựa trên lựa chọn
 
-Để thiết lập nội dung dựa trên lựa chọn trong dự án Intlayer của bạn, hãy tạo một module nội dung bao gồm các định nghĩa lựa chọn (select) của bạn. Dưới đây là ví dụ trong các định dạng khác nhau.
+Khai báo các trường hợp trong tệp nội dung:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -86,7 +86,7 @@ export default myPostContent;
 
 > Trong các file `.content.json` và `.content.yaml`, key `$select` khai báo một nút select, giống như `select()` trong TypeScript. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
 
-> Nếu không có `fallback` nào được khai báo, khóa (key) được khai báo cuối cùng sẽ được coi là dự phòng khi giá trị được cung cấp không khớp với bất kỳ trường hợp nào đã được khai báo: giống hệt như thỏa thuận (contract) của `cond()` và `gender()`.
+> Nếu không có `fallback`, giá trị không khớp trả về trường hợp `other` nếu được khai báo, nếu không thì trường hợp khai báo cuối cùng. Giống như `cond()` và `gender()`.
 
 ### An toàn kiểu (Type Safety)
 
@@ -122,7 +122,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Để tận dụng nội dung dựa trên lựa chọn trong một component React, hãy nhập khẩu (import) và sử dụng hook `useIntlayer` từ gói `react-intlayer`. Hook này lấy (fetch) nội dung cho khóa (key) đã chỉ định và cho phép bạn truyền một giá trị vào để chọn đầu ra thích hợp.
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -161,7 +161,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Để tận dụng nội dung dựa trên lựa chọn trong các Client Components của Next.js, hãy lấy nội dung thông qua hook `useIntlayer`. Đây là một ví dụ:
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -186,7 +186,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Để tận dụng nội dung dựa trên lựa chọn trong các component Vue, hãy lấy nội dung thông qua hook `useIntlayer`. Đây là một ví dụ:
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -206,7 +206,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Để tận dụng nội dung dựa trên lựa chọn trong các component Svelte, hãy lấy nội dung thông qua hook `useIntlayer`. Store (kho lưu trữ) được truy cập bằng cách sử dụng dấu `$`. Đây là một ví dụ:
+Store được truy cập bằng `$`. Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -224,7 +224,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Để tận dụng nội dung dựa trên lựa chọn trong các component Preact, hãy lấy nội dung thông qua hook `useIntlayer`. Đây là một ví dụ:
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -247,7 +247,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Để tận dụng nội dung dựa trên lựa chọn trong các component SolidJS, hãy lấy nội dung thông qua hook `useIntlayer`. Đây là một ví dụ:
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -270,7 +270,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Để tận dụng nội dung dựa trên lựa chọn trong các component Angular, hãy lấy nội dung thông qua hook `useIntlayer`. Đây là một ví dụ:
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -293,7 +293,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Để tận dụng nội dung dựa trên lựa chọn với `vanilla-intlayer`, hãy lấy nội dung thông qua hàm `useIntlayer`. Đây là một ví dụ:
+Truyền giá trị vào node do `useIntlayer` trả về:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -395,10 +395,6 @@ Trường hợp `other` của ICU được đổi tên thành `fallback`, tên c
 
 ## Tài nguyên Bổ sung
 
-Để biết thêm thông tin chi tiết về cấu hình và cách sử dụng, hãy xem các tài nguyên sau:
-
 - [Tài liệu Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [Tài liệu Intlayer React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_create_react_app.md)
 - [Tài liệu Intlayer Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_15.md)
-
-Các tài nguyên này cung cấp thêm thông tin chi tiết về việc thiết lập và sử dụng Intlayer trong các môi trường và framework khác nhau.

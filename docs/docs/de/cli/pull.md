@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: Wörterbücher aus Studio laden"
 description: "Laden Sie die im visuellen Editor oder in Intlayer Studio bearbeiteten Wörterbücher in Ihr Projekt, damit Remote-Änderungen im Code landen."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Wenn der [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) installiert ist, können Sie Wörterbücher auch direkt aus dem Editor herunterladen. Auf diese Weise können Sie den Inhalt Ihrer Wörterbücher für die Anforderungen Ihrer Anwendung überschreiben.
+Mit installiertem [intlayer-Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) überschreibt `pull` den Inhalt Ihrer Wörterbücher mit dem Inhalt des Editors.
 
 - [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Wenn der [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--base-dir`**: Gibt das Basisverzeichnis für das Projekt an. Um die Intlayer-Konfiguration zu finden, sucht der Befehl im Basisverzeichnis nach der Datei `intlayer.config.{ts,js,json,cjs,mjs}`.
 
-  > Beispiel: `npx intlayer dictionary push --env-file .env.production.local`
+  > Beispiel: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Deaktiviert den Cache.
 
-  > Beispiel: `npx intlayer build --no-cache`
+  > Beispiel: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Führt den Befehl in jedem Intlayer-Projekt des Monorepos aus (oder nur im aktuellen, wenn er aus einem Projektverzeichnis gestartet wird). Projektspezifische Zugangsdaten können über `INTLAYER_PROJECT_CREDENTIALS` eingefügt werden, ein JSON-Objekt, das jedem Projektpfad `{ "clientId", "clientSecret" }` zuordnet.
 
@@ -77,11 +77,10 @@ Wenn der [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--env`**: Gibt die Umgebung an (z. B. `development`, `production`).
 - **`--env-file`**: Gibt eine benutzerdefinierte Umgebungsdatei an, aus der Variablen geladen werden.
-- **`--base-dir`**: Gibt das Basisverzeichnis für das Projekt an. Um die Intlayer-Konfiguration zu finden, sucht der Befehl im Basisverzeichnis nach der Datei `intlayer.config.{ts,js,json,cjs,mjs}`.
 
-  > Beispiel: `npx intlayer dictionary push --env-file .env.production.local`
+  > Beispiel: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Beispiel: `npx intlayer dictionary push --env production`
+  > Beispiel: `npx intlayer dictionary pull --env production`
 
 **Ausgabeoptionen:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: getTranslation Funktionsdokumentation | intlayer
 description: "Nutzen Sie getTranslation (Alias t), um den Inhalt einer Locale aus einer Übersetzungsmap zu wählen, mit Fallback auf die Standard-Locale."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // Ausgabe: "Bonjour"

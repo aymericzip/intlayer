@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Zagnieżdżanie: ponowne użycie treści między słownikami"
 description: "Odwołuj się z jednego słownika do innego za pomocą węzła nest() w Intlayer, aby używać wspólnych treści bez duplikowania tłumaczeń."
@@ -31,98 +31,94 @@ author: aymericzip
 
 ## Jak działa zagnieżdżanie
 
-W Intlayer zagnieżdżanie realizowane jest za pomocą funkcji `nest`, która pozwala na odwoływanie się do treści z innego słownika i jej ponowne wykorzystanie. Zamiast duplikować treść, możesz wskazać istniejący moduł treści za pomocą jego klucza.
+Funkcja `nest()` odwołuje się do treści innego słownika przez jego klucz, bez jej powielania.
 
 ## Konfiguracja zagnieżdżania
 
-Aby skonfigurować zagnieżdżanie w projekcie Intlayer, najpierw definiujesz zawartość bazową, którą chcesz ponownie wykorzystać. Następnie w osobnym module zawartości używasz funkcji `nest` do zaimportowania tej zawartości.
+Zdefiniuj treść do ponownego użycia, a potem zaimportuj ją do innego pliku treści przez `nest()`.
 
 ### Słownik podstawowy
 
-Poniżej znajduje się przykład słownika podstawowego do zagnieżdżenia w innym słowniku:
+Słownik do ponownego użycia:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
+import { type Dictionary } from "intlayer";
 
-const myFirstDictionary = {
+const firstDictionary = {
   key: "key-of-my-first-dictionary",
   content: {
-    mySubContent: t({
-      pl: "Cześć",
-      en: "Hello",
-      fr: "Bonjour",
-      es: "Hola",
-    }),
+    content: "content",
+    subContent: {
+      contentNumber: 0,
+      contentString: "string",
+    },
   },
 } satisfies Dictionary;
 
-export default myFirstDictionary;
+export default firstDictionary;
 ```
 
-```json5 fileName="firstDictionary.content.json" contentDeclarationFormat="json"
+```json fileName="firstDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "key-of-my-first-dictionary",
   "content": {
-    "mySubContent": {
-      "$t": {
-        "pl": "Cześć",
-        "en": "Hello",
-        "fr": "Bonjour",
-        "es": "Hola",
-      },
-    },
-  },
+    "content": "content",
+    "subContent": {
+      "contentNumber": 0,
+      "contentString": "string"
+    }
+  }
 }
 ```
 
 ### Odwoływanie się ze słownika bazowego
 
-Następnie w drugim słowniku używasz funkcji `nest` do odwołania się do pierwszego słownika:
+Odwołaj się do niego z innego pliku treści, do całości lub pojedynczej wartości:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
 
-const mySecondDictionary = {
+const myNestingContent = {
   key: "key-of-my-second-dictionary",
   content: {
-    // Odwołaj się do całego słownika:
+    // Odwołanie do całego słownika:
     fullNestedContent: nest("key-of-my-first-dictionary"),
-
-    // Lub odwołaj się do konkretnej wartości zagnieżdżonej:
-    partialNestedContent: nest("key-of-my-first-dictionary", "mySubContent"),
+    // Odwołanie do konkretnej zagnieżdżonej wartości:
+    partialNestedContent: nest(
+      "key-of-my-first-dictionary",
+      "subContent.contentNumber"
+    ),
   },
 } satisfies Dictionary;
 
-export default mySecondDictionary;
+export default myNestingContent;
 ```
 
-```json5 fileName="secondDictionary.content.json" contentDeclarationFormat="json"
+```json fileName="secondDictionary.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "key-of-my-second-dictionary",
   "content": {
-    "fullNestedContent": {
-      "$nest": "key-of-my-first-dictionary",
-    },
+    "fullNestedContent": { "$nest": "key-of-my-first-dictionary" },
     "partialNestedContent": {
       "$nest": "key-of-my-first-dictionary",
-      "$path": "mySubContent",
-    },
-  },
+      "$path": "subContent.contentNumber"
+    }
+  }
 }
 ```
 
 > W plikach `.content.json` i `.content.yaml` `$nest` zawiera klucz wskazanego słownika, a opcjonalny atrybut `$path` ścieżkę do wartości. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
-Jako drugi parametr możesz określić ścieżkę do wartości zagnieżdżonej w ramach tej zawartości. Jeśli nie zostanie podana żadna ścieżka, zwracana jest cała zawartość wskazanego słownika.
+Drugi argument to opcjonalna ścieżka do wartości wewnątrz wskazanej treści. Bez niej otrzymasz całą treść słownika.
 
 ## Używanie zagnieżdżania
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Aby użyć zagnieżdżonej treści w komponencie React, skorzystaj z hooka `useIntlayer` z pakietu `react-intlayer`. Hook ten pobiera odpowiednią treść na podstawie podanego klucza. Oto przykład użycia:
+Odczytaj go przez `useIntlayer` z `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -135,8 +131,8 @@ const NestComponent: FC = () => {
 
   return (
     <div>
-      <p>Pełna zagnieżdżona treść: {JSON.stringify(fullNestedContent)}</p>
-      <p>Częściowa zagnieżdżona wartość: {partialNestedContent}</p>
+      <p>Full Nested Content: {JSON.stringify(fullNestedContent)}</p>
+      <p>Partial Nested Value: {partialNestedContent}</p>
     </div>
   );
 };
@@ -147,7 +143,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Aby użyć zagnieżdżonej treści w komponentach klienckich Next.js (Client Components), pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+W Client Component odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -162,8 +158,8 @@ const NestComponent: FC = () => {
 
   return (
     <div>
-      <p>{JSON.stringify(fullNestedContent)}</p>
-      <p>{partialNestedContent}</p>
+      <p>Full Nested Content: {JSON.stringify(fullNestedContent)}</p>
+      <p>Partial Nested Value: {partialNestedContent}</p>
     </div>
   );
 };
@@ -174,7 +170,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Aby użyć zagnieżdżonej treści w komponentach Vue, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -187,8 +183,8 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
 
 <template>
   <div>
-    <p>{{ JSON.stringify(fullNestedContent) }}</p>
-    <p>{{ partialNestedContent }}</p>
+    <p>Full Nested Content: {{ JSON.stringify(fullNestedContent) }}</p>
+    <p>Partial Nested Value: {{ partialNestedContent }}</p>
   </div>
 </template>
 ```
@@ -196,7 +192,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Aby użyć zagnieżdżonej treści w komponentach Svelte, pobierz ją za pomocą hooka `useIntlayer`. Dostęp do magazynu (store) uzyskujemy przez `$`. Oto przykład:
+Odczytaj go przez `useIntlayer`, a do store'a odwołaj się przez `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -206,15 +202,15 @@ const content = useIntlayer("key-of-my-second-dictionary");
 </script>
 
 <div>
-  <p>{JSON.stringify($content.fullNestedContent)}</p>
-  <p>{$content.partialNestedContent}</p>
+  <p>Full Nested Content: {JSON.stringify($content.fullNestedContent)}</p>
+  <p>Partial Nested Value: {$content.partialNestedContent}</p>
 </div>
 ```
 
   </Tab>
   <Tab label="Preact" value="preact">
 
-Aby użyć zagnieżdżonej treści w komponentach Preact, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -227,8 +223,8 @@ const NestComponent: FC = () => {
 
   return (
     <div>
-      <p>{JSON.stringify(fullNestedContent)}</p>
-      <p>{partialNestedContent}</p>
+      <p>Full Nested Content: {JSON.stringify(fullNestedContent)}</p>
+      <p>Partial Nested Value: {partialNestedContent}</p>
     </div>
   );
 };
@@ -239,7 +235,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Aby użyć zagnieżdżonej treści w komponentach SolidJS, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -252,8 +248,8 @@ const NestComponent: Component = () => {
 
   return (
     <div>
-      <p>{JSON.stringify(fullNestedContent)}</p>
-      <p>{partialNestedContent}</p>
+      <p>Full Nested Content: {JSON.stringify(fullNestedContent)}</p>
+      <p>Partial Nested Value: {partialNestedContent}</p>
     </div>
   );
 };
@@ -264,7 +260,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Aby użyć zagnieżdżonej treści w komponentach Angular, pobierz ją za pomocą funkcji `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -274,24 +270,23 @@ import { useIntlayer } from "angular-intlayer";
   selector: "app-nest",
   template: `
     <div>
-      <p>{{ fullNestedContent }}</p>
-      <p>{{ content().partialNestedContent }}</p>
+      <p>
+        Full Nested Content: {{ JSON.stringify(content().fullNestedContent) }}
+      </p>
+      <p>Partial Nested Value: {{ content().partialNestedContent }}</p>
     </div>
   `,
 })
 export class NestComponent {
   content = useIntlayer("key-of-my-second-dictionary");
-
-  get fullNestedContent() {
-    return JSON.stringify(this.content().fullNestedContent);
-  }
+  JSON = JSON;
 }
 ```
 
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Aby użyć zagnieżdżonej treści w czystym JavaScript (`vanilla-intlayer`), pobierz ją za pomocą funkcji `useIntlayer`. Oto przykład:
+W `vanilla-intlayer` odczytaj go przez `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -300,19 +295,13 @@ installIntlayer();
 
 const content = useIntlayer("key-of-my-second-dictionary").onChange(
   (newContent) => {
-    document.getElementById("full-nested-content")!.textContent =
-      JSON.stringify(newContent.fullNestedContent);
-    document.getElementById("partial-nested-content")!.textContent =
+    document.getElementById("nested")!.textContent =
       newContent.partialNestedContent;
   }
 );
 
 // Pierwsze renderowanie
-document.getElementById("full-nested-content")!.textContent = JSON.stringify(
-  content.fullNestedContent
-);
-document.getElementById("partial-nested-content")!.textContent =
-  content.partialNestedContent;
+document.getElementById("nested")!.textContent = content.partialNestedContent;
 ```
 
   </Tab>
@@ -320,10 +309,6 @@ document.getElementById("partial-nested-content")!.textContent =
 
 ## Dodatkowe zasoby
 
-Aby uzyskać bardziej szczegółowe informacje na temat konfiguracji i użytkowania, zapoznaj się z następującymi zasobami:
-
 - [Dokumentacja Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Dokumentacja React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_create_react_app.md)
 - [Dokumentacja Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_15.md)
-
-Te zasoby oferują dodatkowe informacje na temat konfiguracji i użytkowania Intlayer w różnych środowiskach oraz frameworkach.

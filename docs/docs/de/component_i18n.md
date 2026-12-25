@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Eine React- oder Next.js-Komponente mehrsprachig machen"
 description: Lernen Sie, wie Sie lokalisierten Inhalt deklarieren und abrufen, um eine mehrsprachige React- oder Next.js-Komponente mit Intlayer zu erstellen.
@@ -26,8 +26,6 @@ Diese Anleitung zeigt die minimalen Schritte, um eine UI-Komponente in zwei gän
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Zuerst deklarieren Sie Ihren Inhalt und rufen ihn dann in Ihrer Komponente ab.
 
 ## 1) Deklarieren Sie Ihren Inhalt (gemeinsam für React und Next.js)
 
@@ -80,7 +78,7 @@ JSON wird ebenfalls unterstützt, wenn Sie Konfigurationsdateien bevorzugen.
 
 ### Fall A. React-App (Vite/SPA)
 
-Standardansatz: Verwenden Sie `useIntlayer`, um per Schlüssel abzurufen. Dies hält Komponenten schlank und typisiert.
+Standardansatz: Verwenden Sie `useIntlayer`, um per Schlüssel abzurufen.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ Tipp: Für Seiten-Metadaten und SEO können Sie Inhalte auch mit `getIntlayer` a
 
 - **Kollokation**: Inhaltsdeklarationen befinden sich nahe bei den Komponenten, was Drift reduziert und die Wiederverwendung in Designsystemen verbessert.
 - **Typsicherheit**: Schlüssel und Strukturen sind stark typisiert; fehlende Übersetzungen werden zur Build-Zeit und nicht zur Laufzeit erkannt.
-- **Server-first**: Funktioniert nativ in Server-Komponenten für bessere Sicherheit und Leistung; Client-Hooks bleiben ergonomisch.
+- **Server-first**: Funktioniert nativ in Server-Komponenten für bessere Sicherheit und Leistung.
 - **Tree-shaking**: Es wird nur der Inhalt gebündelt, der von der Komponente verwendet wird, wodurch die Payloads in großen Apps klein bleiben.
 - **DX & Tooling**: Eingebaute Middleware, SEO-Hilfen und optionale Visual Editor/AI-Übersetzungen optimieren die tägliche Arbeit.
 

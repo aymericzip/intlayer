@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: إعادة بناء القواميس عند التغيير"
 description: تعلّم كيفية مراقبة التغييرات في ملفات إعلان المحتوى الخاصة بك وبناء القواميس تلقائيًا.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-هذا الأمر سيراقب التغييرات في ملفات إعلان المحتوى الخاصة بك ويبني القواميس في دليل `.intlayer`.
-هذا الأمر يعادل `npx intlayer build --watch --skip-prepare`.
+يعيد بناء القواميس في `.intlayer` عند تغيّر ملف تعريف محتوى. يعادل `npx intlayer build --watch --skip-prepare`.
 
 ## الأسماء المستعارة:
 

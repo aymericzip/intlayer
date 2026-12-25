@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer CLI: çok dilli uygulamalar için tüm komutlar"
 description: Çok dilli web sitenizi yönetmek için Intlayer CLI'yı nasıl kullanacağınızı keşfedin. Projenizi birkaç dakika içinde kurmak için bu çevrimiçi belgelerdeki adımları izleyin.
@@ -83,7 +83,7 @@ author: aymericzip
 
 ## Paketi Yükle
 
-Gerekli paketleri npm kullanarak yükleyin:
+CLI'yı global olarak yükleyin:
 
 ```bash packageManager="npm"
 npm install @intlayer/cli -g
@@ -109,7 +109,7 @@ bun add @intlayer/cli -g
 
 - [intlayer bildirimlerinizi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
-Bu paket, `src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` gibi tüm intlayer dosyalarını dönüştürür. [Intlayer bildirim dosyalarınızı nasıl bildireceğinizi görün](https://github.com/aymericzip/intlayer/blob/main/packages/intlayer/README.md).
+Bu paket, `src/**/*.content.{ts|js|mjs|cjs|json|json5|jsonc|tsx|jsx|md|mdx|yaml|yml}` gibi tüm intlayer dosyalarını dönüştürür. [Intlayer bildirim dosyalarınızı nasıl bildireceğinizi görün](https://github.com/aymericzip/intlayer/blob/main/packages/intlayer/README.md).
 
 Intlayer sözlüklerini yorumlamak için [react-intlayer](https://www.npmjs.com/package/react-intlayer) veya [next-intlayer](https://www.npmjs.com/package/next-intlayer) gibi yorumlayıcılar kullanabilirsiniz.
 
@@ -120,6 +120,8 @@ Intlayer birden fazla yapılandırma dosyası biçimini kabul eder:
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`

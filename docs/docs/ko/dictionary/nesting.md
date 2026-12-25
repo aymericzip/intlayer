@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "중첩: 사전 간 콘텐츠 재사용"
 description: "Intlayer의 nest() 노드로 한 사전에서 다른 사전을 참조하여 번역을 중복하지 않고 공통 콘텐츠를 재사용합니다."
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## 중첩 작동 방식
 
-Intlayer에서 중첩은 `nest` 함수를 통해 이루어지며, 이를 통해 다른 사전의 콘텐츠를 참조하고 재사용할 수 있습니다. 콘텐츠를 중복 작성하는 대신, 기존 콘텐츠 모듈의 키를 통해 해당 콘텐츠를 가리킬 수 있습니다.
+`nest()` 함수는 다른 사전의 콘텐츠를 키로 참조하므로 중복 작성할 필요가 없습니다.
 
 ## 중첩 설정
 
-Intlayer 프로젝트에서 중첩을 설정하려면 먼저 재사용하려는 기본 콘텐츠를 정의합니다. 그런 다음 별도의 콘텐츠 모듈에서 `nest` 함수를 사용하여 해당 콘텐츠를 가져옵니다.
+재사용할 콘텐츠를 정의한 다음 `nest()`로 다른 콘텐츠 파일에 가져옵니다.
 
 ### 기본 Dictionary
 
-다른 dictionary에 중첩할 기본 dictionary의 예시입니다:
+재사용할 사전:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default firstDictionary;
 
 ### Nest를 통한 참조
 
-이제 위의 콘텐츠를 참조하기 위해 `nest` 함수를 사용하는 다른 콘텐츠 모듈을 만듭니다. 전체 콘텐츠 또는 특정 중첩된 값을 참조할 수 있습니다:
+다른 콘텐츠 파일에서 전체 또는 단일 값을 참조합니다:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > `.content.json` 및 `.content.yaml` 파일에서는 `$nest`에 참조할 사전의 키를, 선택 사항인 `$path` 속성에 값의 경로를 지정합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
-두 번째 파라미터로는 해당 콘텐츠 내의 중첩된 값으로의 경로를 지정할 수 있습니다. 경로가 제공되지 않으면 참조된 딕셔너리의 전체 콘텐츠가 반환됩니다.
+두 번째 인수는 참조한 콘텐츠 안의 값을 가리키는 선택적 경로입니다. 생략하면 사전의 전체 콘텐츠를 얻습니다.
 
 ## 중첩 설정
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use nested content in a React component, leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified key. Here's an example of how to use it:
+`react-intlayer`의 `useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use nested content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Client Component에서는 `useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use nested content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use nested content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+`useIntlayer`로 읽고 `$`로 스토어에 접근합니다:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use nested content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use nested content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use nested content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+`useIntlayer`로 읽습니다:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use nested content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+`vanilla-intlayer`에서는 `useIntlayer`로 읽습니다:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## 추가 자료
 
-구성 및 사용에 대한 자세한 정보는 다음 리소스를 참조하세요:
-
 - [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 - [React Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_create_react_app.md)
 - [Next Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_15.md)
-
-이 리소스들은 다양한 환경 및 프레임워크에서 Intlayer를 설정하고 사용하는 방법에 대한 추가적인 통찰을 제공합니다.

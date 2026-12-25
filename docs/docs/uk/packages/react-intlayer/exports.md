@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Документація пакета react-intlayer
 description: Реалізація Intlayer для React, що надає хуки та провайдери для React-додатків.
@@ -42,6 +42,7 @@ npm install react-intlayer
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | Компонент                 | Опис                                                                                                                               | Пов'язаний документ                                                                                                           |
@@ -56,6 +57,9 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | Хук                    | Опис                                                                                                                                 | Пов'язаний документ                                                                                                     |
@@ -83,6 +87,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | Функція              | Опис                                                                                                                                         | Пов'язаний документ                                                                                 |
@@ -100,7 +106,7 @@ import "react-intlayer";
 Імпорт:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 або

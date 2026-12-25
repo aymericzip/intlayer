@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: t 函数文档 | adonis-intlayer
 description: "使用 adonis-intlayer 的 t 函数，根据每个请求检测到的语言在 AdonisJS 中返回本地化响应。"
@@ -42,12 +42,16 @@ author: aymericzip
 ## 函数签名
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### 参数
 
 - `translations`：一个对象，其键为语言区域代码（例如 `en`、`fr`、`es`），值为相应的翻译内容。
+- `locale`（可选）：覆盖为该请求检测到的语言环境。
 
 ### 返回值
 

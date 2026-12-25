@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "الترحيل إلى Intlayer من i18next وnext-intl وreact-intl وLingui وvue-i18n وغيرها"
 description: "انقل تطبيقًا قائمًا إلى Intlayer دون إعادة كتابة استدعاءات الترجمة. تحافظ compat adapters على واجهة API الخاصة بـ i18next وreact-i18next وnext-intl وreact-intl وLingui وvue-i18n وsvelte-i18n وngx-translate."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # الترحيل إلى Intlayer من مكتبة i18n الحالية
 
-نادرًا ما تكون إعادة كتابة كل استدعاء ترجمة في تطبيق كبير خيارًا ممكنًا. يوفر Intlayer **compat adapters**: حزم (packages) تعرض **نفس واجهة API** الخاصة بمكتبة i18n الحالية، لكنها تقدم الرسائل من قواميس Intlayer.
+يوفر Intlayer **compat adapters**: حزم (packages) تعرض **نفس واجهة API** الخاصة بمكتبة i18n الحالية، لكنها تقدم الرسائل من قواميس Intlayer.
 
 ## كيف يعمل
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
 
-ثم اتبع دليل الترحيل الخاص بمكتبتك أعلاه لمراجعة النتيجة. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات.
+ثم اتبع دليل الترحيل الخاص بمكتبتك أعلاه لمراجعة النتيجة.
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 

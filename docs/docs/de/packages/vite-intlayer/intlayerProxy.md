@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerProxy Vite-Plugin-Dokumentation | vite-intlayer
 description: Sprach-Routing-Middleware für Vite-Entwicklungs-/Vorschau-Server und Produktions-SSR. Verwaltet Spracherkennung, URL-Redirections und interne Rewrites.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` ist ein Vite-Plugin, das eine Sprach-Routing-Middleware für **jede Umgebung** registriert: Entwicklungs-Server, Vorschau-Server und Produktions-SSR (Nitro / TanStack Start).
 
-> **Seit Intlayer v9** ist `intlayerProxy` automatisch im Hauptplugin [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayer.md) enthalten und standardmäßig über `routing.enableProxy: true` aktiviert. Sie müssen es nur separat registrieren, wenn Sie eine Kontrolle auf niedrigerer Ebene benötigen oder es außerhalb des Standard-Setups von `intlayer()` verwenden.
+> **Seit Intlayer v9** ist `intlayerProxy` automatisch im Hauptplugin [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayer.md) enthalten und standardmäßig über `routing.enableProxy` aktiviert. Sie müssen es nur separat registrieren, wenn Sie eine Kontrolle auf niedrigerer Ebene benötigen oder es außerhalb des Standard-Setups von `intlayer()` verwenden.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ Die Middleware spiegelt die Routing-Logik der `next-intlayer`-Middleware wider u
 
 ### Routing-Modi
 
-| Modus           | URL im Browser sichtbar  | Verhalten                                                                                                                                        |
-| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `prefix`        | `/de/about`              | Standard. Sprachpräfix in der URL. Die Standardsprache leitet auf die URL ohne Präfix um, es sei denn, `prefix-all` ist aktiv.                   |
-| `prefix-all`    | `/en/about`, `/de/about` | Alle Sprachen, einschließlich der Standardsprache, sind immer präfigiert.                                                                        |
-| `no-prefix`     | `/about`                 | Keine Sprache in der URL. Die Sprache wird nur in Cookies gespeichert; URL-Rewrites erfolgen intern.                                             |
-| `search-params` | `/about?locale=de`       | Sprache wird als Query-Parameter übergeben. Leitet um, um den `locale`-Parameter hinzuzufügen/zu aktualisieren, wenn er fehlt oder veraltet ist. |
+| Modus               | URL im Browser sichtbar  | Verhalten                                                                                                                                        |
+| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `prefix-no-default` | `/about`, `/fr/about`    | Standard. Die Standard-Locale hat kein Präfix, andere Locales erhalten eines.                                                                    |
+| `prefix-all`        | `/en/about`, `/de/about` | Alle Sprachen, einschließlich der Standardsprache, sind immer präfigiert.                                                                        |
+| `no-prefix`         | `/about`                 | Keine Sprache in der URL. Die Sprache wird nur in Cookies gespeichert; URL-Rewrites erfolgen intern.                                             |
+| `search-params`     | `/about?locale=de`       | Sprache wird als Query-Parameter übergeben. Leitet um, um den `locale`-Parameter hinzuzufügen/zu aktualisieren, wenn er fehlt oder veraltet ist. |
 
 ### Erkennungspriorität
 
 1. URL-Pfadpräfix (z. B. `/de/about` → `de`).
-2. Cookie- / localStorage-Wert (`intlayer-locale`).
+2. Gespeicherte Locale: Cookie `INTLAYER_LOCALE` oder Header `x-intlayer-locale` (wird im Auto-Modus auf einem Dev-Server ignoriert).
 3. `Accept-Language`-Header.
 4. `defaultLocale` aus der Konfiguration.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja hooka useDictionary | next-intlayer
 description: "Użyj useDictionary w Next.js, aby zinterpretować zadeklarowany przez siebie obiekt słownika z tłumaczeniami dla bieżącego locale."
@@ -130,12 +130,12 @@ import { useDictionary } from "next-intlayer/server";
 import clientComponentExampleContent from "./component.content";
 
 const ServerComponentExample: FC = () => {
-  const { content } = useDictionary(clientComponentExampleContent);
+  const { title, content } = useDictionary(clientComponentExampleContent);
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <h1>{title}</h1>
+      <p>{content}</p>
     </div>
   );
 };

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocale 関数ドキュメント | intlayer
-description: "getLocale で URL やパスなどの文字列からロケールを検出し、見つからなければデフォルトロケールにフォールバックします。"
+description: "getLocale でリクエストの cookie やヘッダーからロケールを検出し、見つからなければデフォルトロケールにフォールバックします。"
 keywords:
   - getLocale
   - 翻訳
@@ -25,24 +25,27 @@ author: aymericzip
 
 # getLocale 関数ドキュメント
 
-`getLocale` 関数は、URL やパスなどの与えられた文字列からロケールを検出することを可能にします。
+`getLocale` 関数はリクエストのロケールを検出します。保存されたロケール（cookie またはヘッダー）、次に `Accept-Language` を読み、最後にデフォルトロケールにフォールバックします。URL やパスからロケールを読むには [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/exports.md) を使用します。
 
 ## 使用例
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
 // Output: 'fr'
 ```
 
 ## パラメータ
 
-| パラメータ | 型       | 説明                                           |
-| ---------- | -------- | ---------------------------------------------- |
-| `path`     | `string` | ロケールを抽出する対象となるパスまたは文字列。 |
+| パラメータ  | 型                                              | 説明                                                     |
+| ----------- | ----------------------------------------------- | -------------------------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | 名前を指定してリクエストヘッダーを読み取ります。任意。   |
+| `getCookie` | `(name: string) => string \| null \| undefined` | 名前を指定してリクエストの cookie を読み取ります。任意。 |
 
 ## 戻り値
 
-検出されたロケール。ロケールが検出されない場合はデフォルトのロケールを返します。
+検出されたロケール、またはデフォルトロケールに解決される `Promise`。

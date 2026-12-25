@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Nội dung file: nhúng file bên ngoài"
 description: "Nhúng file bên ngoài như markdown hoặc văn bản vào từ điển Intlayer bằng hàm file(), luôn đồng bộ với file nguồn."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # Nội dung Tệp tin / Nhúng Tệp tin trong Intlayer
 
-Trong Intlayer, hàm `file` cho phép nhúng nội dung tệp tin bên ngoài vào một từ điển. Cách tiếp cận này đảm bảo Intlayer nhận diện được tệp nguồn, giúp tích hợp liền mạch với Intlayer Visual Editor và Studio.
+Hàm `file()` nhúng một file bên ngoài vào từ điển. Intlayer biết file nguồn nên nó hoạt động được với Intlayer Visual Editor và Studio.
 
 ## Tại sao sử dụng `file` thay vì `import`, `require` hoặc `fs`?
 
-To use embedded file content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Khác với `import`, `require` hay `fs`, `file` liên kết file với từ điển. Intlayer theo dõi và cập nhật nội dung khi bạn sửa file, nhờ đó tích hợp tốt hơn với Visual Editor và Studio.
 
 ## Cài đặt Nội dung Tệp tin
 
-Để nhúng nội dung tệp vào dự án Intlayer của bạn, hãy sử dụng hàm `file` trong một module nội dung. Dưới đây là các ví dụ minh họa các cách triển khai khác nhau.
+Gọi `file()` trong file nội dung:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use embedded file content in a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This retrieves the content from the specified key and allows it to be displayed dynamically.
+Đọc nó bằng `useIntlayer` từ `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use embedded file content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Trong Client Component, đọc nó bằng `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use embedded file content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Đọc nó bằng `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use embedded file content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Đọc nó bằng `useIntlayer`, và truy cập store bằng `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use embedded file content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Đọc nó bằng `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use embedded file content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Đọc nó bằng `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use embedded file content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Đọc nó bằng `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use embedded file content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Với `vanilla-intlayer`, đọc nó bằng `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## Ví dụ Markdown Đa ngôn ngữ
 
-Để hỗ trợ các tệp Markdown có thể chỉnh sửa đa ngôn ngữ, bạn có thể sử dụng `file` kết hợp với `t()` và `md()` để định nghĩa các phiên bản ngôn ngữ khác nhau của một tệp nội dung Markdown.
+Kết hợp `file` với `t()` và `md()` để khai báo mỗi ngôn ngữ một file Markdown có thể chỉnh sửa:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -260,11 +260,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-Cấu hình này cho phép nội dung được truy xuất động dựa trên ngôn ngữ ưu tiên của người dùng. Khi được sử dụng trong Intlayer Visual Editor hoặc Studio, hệ thống sẽ nhận biết rằng nội dung đến từ các tệp Markdown được chỉ định và đảm bảo chúng vẫn có thể chỉnh sửa được.
+Nội dung đi theo ngôn ngữ của người dùng. Visual Editor và Studio nhận ra nội dung đến từ các file Markdown này và giữ cho chúng chỉnh sửa được.
 
 ## Các loại đường dẫn khác nhau
 
-Khi sử dụng hàm `file`, bạn có thể sử dụng các loại đường dẫn khác nhau để chỉ định tệp cần nhúng.
+`file` chấp nhận ba loại đường dẫn:
 
 - `file("./path/to/file.txt")` - Đường dẫn tương đối đến tệp hiện tại
 - `file("path/to/file.txt")` - Đường dẫn tương đối đến thư mục gốc của dự án
@@ -272,7 +272,7 @@ Khi sử dụng hàm `file`, bạn có thể sử dụng các loại đường d
 
 ## Cách Intlayer Xử Lý Nội Dung Tệp
 
-Hàm `file` dựa trên module `fs` của Node.js để đọc nội dung của tệp được chỉ định và chèn nó vào từ điển. Khi được sử dụng kết hợp với Intlayer Visual Editor hoặc Studio, Intlayer có thể theo dõi mối quan hệ giữa từ điển và tệp. Điều này cho phép Intlayer:
+`file` đọc file bằng module `fs` của Node.js và chèn vào từ điển. Với Visual Editor hoặc Studio, Intlayer theo dõi liên kết giữa hai bên, nhờ đó có thể:
 
 - Nhận biết rằng nội dung xuất phát từ một tệp cụ thể.
 - Tự động cập nhật nội dung từ điển khi tệp liên kết được chỉnh sửa.
@@ -280,12 +280,8 @@ Hàm `file` dựa trên module `fs` của Node.js để đọc nội dung của 
 
 ## Tài Nguyên Bổ Sung
 
-Để biết thêm chi tiết về cách cấu hình và sử dụng nhúng tệp trong Intlayer, hãy tham khảo các tài nguyên sau:
-
 - [Tài liệu CLI của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [Tài liệu React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_create_react_app.md)
 - [Tài liệu Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_15.md)
 - [Tài liệu Nội dung Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md)
 - [Tài liệu Nội dung Dịch thuật](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md)
-
-Những tài nguyên này cung cấp thêm những hiểu biết sâu sắc về nhúng tệp, quản lý nội dung, và tích hợp của Intlayer với các framework khác nhau.

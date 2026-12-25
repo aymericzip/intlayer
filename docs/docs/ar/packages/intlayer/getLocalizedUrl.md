@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة getLocalizedUrl | intlayer
 description: "استخدم getLocalizedUrl لإضافة بادئة اللغة إلى عنوان URL نسبي أو مطلق، وفق وضع التوجيه واللغة الافتراضية لديك."
@@ -45,7 +45,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // مطلوب
-  currentLocale: Locales,        // مطلوب
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // اختياري
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -226,7 +226,7 @@ getLocalizedUrl(
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // تكوين اللغات المدعومة واللغة الافتراضية
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

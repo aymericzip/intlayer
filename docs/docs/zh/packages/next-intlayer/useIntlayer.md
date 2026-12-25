@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer Hook 文档 | next-intlayer
 description: "在 Next.js 中使用 useIntlayer，在 Client 和 Server Components 中按键读取字典的本地化内容。"
@@ -89,8 +89,7 @@ author: aymericzip
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
-import { useIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, useIntlayer } from "next-intlayer/server";
 
 const HomePage: NextPageIntlayer = async ({ params }) => {
   const { locale } = await params;
@@ -140,7 +139,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 </Tabs>
 
 ```tsx fileName="src/components/ClientComponentExample.tsx" codeFormat={["typescript", "esm"]}
-"use-client";
+"use client";
 
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";

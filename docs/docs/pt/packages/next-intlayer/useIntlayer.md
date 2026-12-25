@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-05-06
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do Hook useIntlayer | next-intlayer
 description: "Use useIntlayer no Next.js para ler o conteúdo localizado de um dicionário pela chave em Client e Server Components."
@@ -89,8 +89,7 @@ Veja como você pode implementar o hook `useIntlayer` dentro de uma página Next
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
-import { useIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, useIntlayer } from "next-intlayer/server";
 
 const HomePage: NextPageIntlayer = async ({ params }) => {
   const { locale } = await params;
@@ -139,7 +138,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 </Tabs>
 
 ```tsx fileName="src/components/ClientComponentExample.tsx" codeFormat={["typescript", "esm"]}
-"use-client";
+"use client";
 
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";

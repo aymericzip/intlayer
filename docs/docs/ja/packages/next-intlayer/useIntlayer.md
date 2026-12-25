@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-05-06
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer フック ドキュメント | next-intlayer
 description: "Next.js の useIntlayer で、Client Components と Server Components の両方で辞書のローカライズされたコンテンツをキーで取得します。"
@@ -89,8 +89,7 @@ Next.js アプリケーションでクライアントサイドコンポーネン
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
-import { useIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, useIntlayer } from "next-intlayer/server";
 
 const HomePage: NextPageIntlayer = async ({ params }) => {
   const { locale } = await params;
@@ -139,7 +138,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 </Tabs>
 
 ```tsx fileName="src/components/ClientComponentExample.tsx" codeFormat={["typescript", "esm"]}
-"use-client";
+"use client";
 
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";

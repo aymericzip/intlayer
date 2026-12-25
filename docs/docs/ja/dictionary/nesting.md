@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "ネスト：辞書間でコンテンツを再利用"
 description: "Intlayer の nest() ノードで辞書から別の辞書を参照し、翻訳を重複させずに共通コンテンツを再利用します。"
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## ネストの仕組み
 
-Intlayerでは、`nest`関数を使用して、別の辞書からコンテンツを参照および再利用することでネストを実現します。コンテンツを重複させる代わりに、キーを使用して既存のコンテンツモジュールを指すことができます。
+`nest()` 関数は別の辞書のコンテンツをキーで参照するため、重複して書く必要がありません。
 
 ## ネストの設定
 
-Intlayerプロジェクトでネストを設定するには、まず再利用したい基本コンテンツを定義します。次に、別のコンテンツモジュールで`nest`関数を使用してそのコンテンツをインポートします。
+再利用するコンテンツを定義し、`nest()` で別のコンテンツファイルに取り込みます。
 
 ### ベースディクショナリ
 
-別のディクショナリにネストするベースディクショナリの例を以下に示します：
+再利用する辞書：
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default firstDictionary;
 
 ### Nestを使用した参照
 
-次に、`nest`関数を使用して上記のコンテンツを参照する別のコンテンツモジュールを作成します。コンテンツ全体または特定のネストされた値を参照できます:
+別のコンテンツファイルから、全体または単一の値を参照します。
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > `.content.json` および `.content.yaml` ファイルでは、`$nest` に参照する辞書のキーを、省略可能な `$path` 属性に値のパスを指定します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
-2番目のパラメーターとして、そのコンテンツ内のネストされた値へのパスを指定できます。パスが指定されない場合、参照された辞書のコンテンツ全体が返されます。
+第 2 引数は、参照するコンテンツ内の値へのパス（省略可）です。省略すると辞書のコンテンツ全体が返ります。
 
 ## ネストの設定
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネントでネストされたコンテンツを使用するには、`react-intlayer` パッケージの `useIntlayer` フックを利用します。このフックは指定されたキーに基づいてコンテンツを取得します。
+`react-intlayer` の `useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js のクライアントコンポーネントでネストされたコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+Client Component では `useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue コンポーネントでネストされたコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントでネストされたコンテンツを使用するには、`useIntlayer` フック経由で取得します。ストアは `$` で参照します。 以下は使用例です：
+`useIntlayer` で読み込み、`$` でストアにアクセスします。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントでネストされたコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントでネストされたコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントでネストされたコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` でネストされたコンテンツを使用するには、`useIntlayer` を経由して取得します。以下は使用例です：
+`vanilla-intlayer` では `useIntlayer` で読み込みます。
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## 追加リソース
 
-設定や使用方法の詳細については、以下のリソースを参照してください:
-
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-
-これらのリソースは、さまざまな環境やフレームワークでのIntlayerのセットアップと使用方法についてさらに詳しく説明しています。

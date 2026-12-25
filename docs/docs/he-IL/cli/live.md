@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer live: סנכרון תוכן Studio בזמן ריצה"
 description: "השתמש ב-Intlayer Live Content כדי להעביר שינויי תוכן שבוצעו ב-Studio ישירות לאפליקציה הרצה שלך ללא צורך בבנייה מחדש או פריסה מחדש."
@@ -22,17 +22,29 @@ author: aymericzip
 
 # פקודות Live Content
 
-סנכרון חי (Live Content) מאפשר לאפליקציה שלך לשקף שינויי תוכן מה-Studio בזמן ריצה. אין צורך בבנייה מחדש (rebuild) או פריסה מחדש (redeploy). כאשר התכונה מופעלת, העדכונים מוזרמים לשרת Live Content שמרענן את המילונים שהאפליקציה שלך קוראת. ראה [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) לפרטים נוספים.
+Live Content מחיל שינויי תוכן מ-Studio על היישום בזמן ריצה, ללא בנייה או פריסה מחדש. העדכונים מוזרמים לשרת Live Content, שמרענן את המילונים שהיישום קורא. ראו [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {
-  "intlayer:live:start": "npx intlayer live start --with 'next dev --turbopack'"
+  "intlayer:live:start": "npx intlayer live --with 'next dev --turbopack'"
 }
 ```
 
+`intlayer live` רץ לפני היישום (`npx intlayer live 3000:4143 --with 'next start'`) או על פורט משלו (`npx intlayer live --with 'next start'`). ראו את [תרשימי שתי התצורות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) ו[איך בודקים שזה עובד](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+
 ## ארגומנטים:
+
+- **`[ports]`**: פורט ציבורי ופורט היישום, למשל `3000:4143`. `intlayer live` מגיש את היישום ואת נתיבי ה-live בפורט הראשון. ראו [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+
+- **`--with`**: הפקודה שמפעילה את היישום. `intlayer live` נעצר כשהוא נעצר, עם אותו קוד יציאה.
+
+  > דוגמה: `npx intlayer live 3000:4143 --with 'next start'`
+
+- **`--snapshot <path>`**: קובץ ששומר את תוכן Studio בין שתי הרצות. הוא מוגש בעלייה כאשר אין גישה ל-Studio, ומתעלמים ממנו אם הוא ישן מה-build.
+
+  > דוגמה: `npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'`
 
 **אפשרויות תצורה:**
 
@@ -40,7 +52,7 @@ author: aymericzip
 
 - **`--no-cache`**: השבתת המטמון (cache).
 
-  > דוגמה: `npx intlayer dictionary push --env-file .env.production.local`
+  > דוגמה: `npx intlayer live --no-cache`
 
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בנוכחי בהרצה מתוך תיקיית פרויקט). ניתן להזריק אישורים דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 

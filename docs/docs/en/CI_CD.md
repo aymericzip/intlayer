@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer CI/CD Integration for Translations"
 description: Learn how to integrate Intlayer into your CI/CD pipeline for automated content management and deployment.

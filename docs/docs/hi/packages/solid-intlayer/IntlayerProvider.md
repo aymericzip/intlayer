@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: IntlayerProvider कंपोनेंट दस्तावेज़ | solid-intlayer
 description: देखें कि solid-intlayer पैकेज के लिए IntlayerProvider कंपोनेंट का उपयोग कैसे करें
@@ -32,7 +32,6 @@ The `IntlayerProvider` is the root component that provides the internationalizat
 ## उपयोग
 
 ```tsx
-tsx;
 import { IntlayerProvider } from "solid-intlayer";
 
 const App = () => (

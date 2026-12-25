@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "محتوى الجمع: قواعد الجمع في CLDR"
 description: "عرّف صيغ الجمع حسب اللغة في Intlayer باستخدام فئات CLDR (zero وone وtwo وfew وmany وother) التي تُحسم من رقم."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## كيف يعمل الجمع
 
-في Intlayer، يتم تحقيق محتوى الجمع من خلال وظيفة `plural` التي تربط فئات الجمع في CLDR, `zero` و `one` و `two` و `few` و `many` و `other`, بالمحتوى المقابل لها. يتم اختيار الفئة الصحيحة تلقائيًا بناءً على اللغة النشطة وقيمة العدد، باستخدام واجهة برمجة تطبيقات [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) المدمجة في النظام الأساسي.
+تربط الدالة `plural` فئات CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) بمحتواها. يختار Intlayer الفئة حسب اللغة النشطة والعدد، باستخدام [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 على عكس [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md)، الذي يختار المحتوى بناءً على نطاقات رقمية تحددها بنفسك، تفوض وظيفة `plural` الاختيار لقواعد CLDR. وهذا ما يجعلها قابلة للتوسع للغات ذات قواعد الجمع المعقدة, مثل الروسية أو البولندية أو العربية أو الويلزية, دون الحاجة إلى كتابة منطق الحساب يدويًا.
 
@@ -53,7 +53,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## إعداد محتوى الجمع
 
-لإعداد محتوى الجمع في مشروع Intlayer الخاص بك، قم بإنشاء وحدة محتوى تستخدم مساعد `plural`. فئة `other` مطلوبة وتستخدم كبديل عندما لا تحدد اللغة فئة أكثر تحديدًا.
+صرّح بالفئات باستخدام `plural`. الفئة `other` إلزامية، وهي البديل لأي فئة تحذفها.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -121,7 +121,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-لاستخدام محتوى الجمع داخل مكون React، قم باسترجاعه عبر خطاف `useIntlayer` واستدعه مع العدد. يتم دمج اللغة النشطة والعدد لاختيار فئة CLDR المطابقة.
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,7 +143,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-لاستخدام محتوى جمع في Next.js Client Components، استرجعه عبر hook `useIntlayer` واستدعه مع عدد. إليك مثال:
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -167,7 +167,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-لاستخدام محتوى جمع في مكونات Vue، استرجعه عبر hook `useIntlayer` واستدعه مع عدد. إليك مثال:
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -188,7 +188,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-لاستخدام محتوى جمعي في مكونات Svelte، قم باسترجاعه عبر hook `useIntlayer` واستدعه مع عدد. يتم الوصول إلى المتجر باستخدام `$`. إليك مثال:
+يُوصَل إلى المخزن (store) باستخدام `$`. استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -207,7 +207,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-لاستخدام محتوى جمع في مكونات Preact، استرجعه عبر hook `useIntlayer` واستدعه مع عدد. إليك مثال:
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -234,7 +234,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-لاستخدام محتوى جمعي في مكونات SolidJS، استرجعها عبر hook `useIntlayer` واستدعها بعدد. إليك مثال:
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -257,7 +257,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-لاستخدام محتوى الجمع في مكونات Angular، استرجعه عبر hook `useIntlayer` واستدعِه مع عدد. إليك مثال:
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -278,9 +278,26 @@ export class OpeningsComponent {
 }
 ```
 
-يمكنك استدعاء الوظيفة المرجعة بطريقتين متكافئتين:
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
 
-لاستخدام محتوى جمع مع `vanilla-intlayer`، قم باسترجاعه عبر hook `useIntlayer` واستدعه مع عدد. إليك مثال:
+استدعِ العقدة التي يُرجعها `useIntlayer` مع عدد:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+يمكنك استدعاء الوظيفة المرجعة بطريقتين متكافئتين:
 
 ```tsx
 totalOpenings(21); // اختصار: العدد فقط
@@ -337,9 +354,7 @@ summary({ count: 7, name: "Alice" });
 
 ## قيود
 
-مقارنة بالعقد الأخرى، لا يمكن تداخل العقدة `plural` مع العقد الفرعية حتى الآن.
-
-مثال:
+لا يمكن لـ `plural` حتى الآن أن يغلّف عقدًا أخرى: ضع `t()` حول `plural()` لا داخلها.
 
 صالح:
 
@@ -373,12 +388,8 @@ totalOpenings: plural({
 
 ## موارد إضافية
 
-لمزيد من المعلومات التفصيلية حول التكوين والاستخدام، راجع الموارد التالية:
-
 - [توثيق التعداد (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md)
 - [توثيق الإدراج (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)
 - [توثيق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [توثيق React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_create_react_app.md)
 - [توثيق Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_15.md)
-
-تقدم هذه الموارد مزيدًا من الرؤى حول إعداد واستخدام Intlayer عبر بيئات وأطر عمل مختلفة.

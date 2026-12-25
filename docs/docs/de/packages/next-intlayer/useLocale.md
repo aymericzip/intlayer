@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Nutzen Sie useLocale in Next.js, um die aktuelle Locale zu lesen und die Sprache zu wechseln, wobei die lokalisierte Route automatisch aktualisiert wird."
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale Hook Dokumentation | next-intlayer
 history:
@@ -75,7 +75,7 @@ const LocaleSwitcher: FC = () => {
 
 Der `useLocale` Hook akzeptiert die folgenden Parameter:
 
-- **`onLocaleChange`**: Ein String, der bestimmt, wie die URL aktualisiert werden soll, wenn sich die Sprache ändert. Mögliche Werte sind `"replace"`, `"push"` oder `"none"`.
+- **`onChange`**: Ein String, der bestimmt, wie die URL aktualisiert werden soll, wenn sich die Sprache ändert. Mögliche Werte sind `"replace"`, `"push"` oder `"none"`.
 
   > Nehmen wir ein Beispiel:
   >
@@ -84,7 +84,7 @@ Der `useLocale` Hook akzeptiert die folgenden Parameter:
   > 3. Sie ändern die Sprache zu `/es/about`
   > 4. Sie klicken auf die "Zurück"-Schaltfläche des Browsers
   >
-  > Das Verhalten unterscheidet sich je nach Wert von `onLocaleChange`:
+  > Das Verhalten unterscheidet sich je nach Wert von `onChange`:
   >
   > - `"replace"` (Standard): Ersetzt die aktuelle URL durch die neue lokalisierte URL und setzt den Cookie.
   >   -> Die "Zurück"-Schaltfläche führt zu `/es/home`
@@ -92,7 +92,7 @@ Der `useLocale` Hook akzeptiert die folgenden Parameter:
   >   -> Die "Zurück"-Schaltfläche führt zu `/fr/about`
   > - `"none"`: Aktualisiert nur die Sprache im Client-Kontext und setzt den Cookie, ohne die URL zu ändern.
   >   -> Die "Zurück"-Schaltfläche führt zu `/fr/home`
-  > - `(locale) => void`: Setzt den Cookie und löst eine benutzerdefinierte Funktion aus, die aufgerufen wird, wenn sich die Sprache ändert.
+  > - `({ locale, path }) => void`: Setzt den Cookie und löst eine benutzerdefinierte Funktion aus, die aufgerufen wird, wenn sich die Sprache ändert.
   >
   >   Die Option `undefined` ist das Standardverhalten, da wir empfehlen, die `Link`-Komponente zu verwenden, um zur neuen Sprache zu navigieren.
   >   Beispiel:

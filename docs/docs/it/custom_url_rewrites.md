@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Riscrittura degli URL: percorsi localizzati"
 description: Scopri come configurare e utilizzare le riscritture URL personalizzate in Intlayer per definire percorsi specifici per lingua.
@@ -26,7 +26,7 @@ Intlayer supporta riscritture URL personalizzate, permettendoti di definire perc
 
 ## Configurazione
 
-Le riscritture personalizzate vengono configurate nella sezione `routing` del file `intlayer.config.ts`, utilizzando i formatter specifici per framework. Questi formatter forniscono la sintassi corretta per il router che preferisci.
+Le riscritture personalizzate vengono configurate nella sezione `routing` del file `intlayer.config.ts`, utilizzando i formatter specifici per framework.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Per garantire che la barra degli indirizzi del browser rifletta sempre l'URL loc
 I proxy server-side di Intlayer (Vite e Next.js) gestiscono automaticamente le riscritture personalizzate per garantire la coerenza SEO.
 
 1. **Riscritture interne**: quando un utente visita `/fr/a-propos`, il proxy lo mappa internamente a `/fr/about` in modo che il tuo framework corrisponda alla route corretta.
-2. **Reindirizzamenti autorevoli**: se un utente digita manualmente `/fr/about`, il proxy emette un redirect 301/302 verso `/fr/a-propos`, assicurando che i motori di ricerca indicizzino solo una versione della pagina.
+2. **Reindirizzamenti autorevoli**: se un utente digita manualmente `/fr/about`, il proxy emette un redirect 307/302 verso `/fr/a-propos`, assicurando che i motori di ricerca indicizzino solo una versione della pagina.
 
 ### Integrazione Next.js
 
 L'integrazione con Next.js è gestita interamente tramite il middleware `intlayerProxy`.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 Per SolidJS, Vue e Svelte, il plugin Vite `intlayerProxy` gestisce le riscritture durante lo sviluppo.
 
-> A partire da Intlayer v9, `intlayerProxy()` è incluso direttamente nel plugin `intlayer()` e abilitato per impostazione predefinita tramite l'opzione `routing.enableProxy` (`true` per impostazione predefinita). La registrazione separata come mostrato di seguito è ora facoltativa, viene mantenuta per la compatibilità con le versioni precedenti e per le configurazioni che necessitano di controllare l'ordine dei plugin. Impostare `routing.enableProxy: false` per rinunciare. Vedi le [note sulla versione v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/releases/v9.md).
+> A partire da Intlayer v9, `intlayerProxy()` è incluso direttamente nel plugin `intlayer()` e abilitato per impostazione predefinita tramite l'opzione `routing.enableProxy` (`true` per impostazione predefinita). La registrazione separata come mostrato di seguito è ora facoltativa, viene mantenuta per la compatibilità con le versioni precedenti e per le configurazioni che necessitano di controllare l'ordine dei plugin. Impostare `routing.enableProxy: false` per rinunciare.
 
 - [note sulla versione v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/releases/v9.md)
 

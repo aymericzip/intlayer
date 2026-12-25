@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "i18next、next-intl、react-intl、Lingui、vue-i18n などから Intlayer への移行"
 description: "翻訳呼び出しを書き直さずに、既存のアプリを Intlayer に移行できます。compat adapter は i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n、ngx-translate の API をそのまま維持します。"
@@ -30,7 +30,7 @@ author: aymericzip
 
 # 現在の i18n ライブラリから Intlayer へ移行する
 
-大規模なアプリの翻訳呼び出しをすべて書き直すのは、ほとんどの場合現実的ではありません。Intlayer は **compat adapter** を提供します。現在の i18n ライブラリと **同じ API** を公開しつつ、メッセージは Intlayer の辞書から提供する package です。
+Intlayer は **compat adapter** を提供します。現在の i18n ライブラリと **同じ API** を公開しつつ、メッセージは Intlayer の辞書から提供する package です。
 
 ## 仕組み
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
-その後、上記の各ライブラリの移行ガイドに沿って結果を確認してください。すべてのオプションは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+その後、上記の各ライブラリの移行ガイドに沿って結果を確認してください。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 

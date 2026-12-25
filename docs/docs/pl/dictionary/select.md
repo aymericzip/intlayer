@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Treść oparta na wyborze w Intlayer"
 description: "Wybieraj treść na podstawie dowolnej wartości tekstowej za pomocą węzła select w Intlayer, odpowiednika switch dla statusów, ról czy wariantów."
@@ -34,7 +34,7 @@ author: aymericzip
 
 ## Jak Działa Select
 
-W Intlayer treść oparta na wyborze jest osiągana za pomocą funkcji `select`, która mapuje dowolne wartości znakowe na odpowiadającą im treść. Jest to odpowiednik komunikatu ICU `{value, select, …}` lub podobne do instrukcji `switch` w kodzie Twojej aplikacji.
+Funkcja `select` przypisuje treść dowolnym wartościom tekstowym, jak komunikat ICU `{value, select, …}` lub instrukcja `switch`.
 
 Używaj `select`, gdy dyskryminatorem (discriminant) jest dowolny ciąg znaków (string): status, plan, platforma lub rola (role). Dla innych dyskryminatorów Intlayer udostępnia dedykowane węzły:
 
@@ -47,7 +47,7 @@ Używaj `select`, gdy dyskryminatorem (discriminant) jest dowolny ciąg znaków 
 
 ## Konfigurowanie Treści Opartej na Wyborze
 
-Aby skonfigurować treść opartą na wyborze w projekcie Intlayer, utwórz moduł treści zawierający Twoje definicje wyboru. Poniżej znajdują się przykłady w różnych formatach.
+Zadeklaruj przypadki w pliku treści:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -86,7 +86,7 @@ export default myPostContent;
 
 > W plikach `.content.json` i `.content.yaml` klucz `$select` deklaruje węzeł select, tak jak `select()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
-> Jeśli nie zostanie zadeklarowany żaden `fallback`, ostatni zadeklarowany klucz jest uważany za wariant rezerwowy, gdy dostarczona wartość nie pasuje do żadnego z zadeklarowanych przypadków: dokładnie tak samo jak w kontraktach `cond()` i `gender()`.
+> Bez `fallback` niedopasowana wartość zwraca przypadek `other`, jeśli jest zadeklarowany, w przeciwnym razie ostatni zadeklarowany. Tak samo jak w `cond()` i `gender()`.
 
 ### Bezpieczeństwo Typów (Type Safety)
 
@@ -122,7 +122,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Aby wykorzystać treść opartą na wyborze w komponencie React, zaimportuj i użyj hooka `useIntlayer` z pakietu `react-intlayer`. Ten hook pobiera treść dla podanego klucza i pozwala przekazać wartość w celu wybrania odpowiedniego wyniku.
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -161,7 +161,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Aby wykorzystać treść opartą na wyborze w Next.js Client Components, pobierz zawartość za pomocą hooka `useIntlayer`. Oto przykład:
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -186,7 +186,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Aby wykorzystać treść opartą na wyborze w komponentach Vue, pobierz zawartość za pomocą hooka `useIntlayer`. Oto przykład:
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -206,7 +206,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Aby wykorzystać treść opartą na wyborze w komponentach Svelte, pobierz zawartość za pomocą hooka `useIntlayer`. Dostęp do store uzyskuje się za pomocą znaku `$`. Oto przykład:
+Dostęp do store uzyskuje się przez `$`. Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -224,7 +224,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Aby wykorzystać treść opartą na wyborze w komponentach Preact, pobierz zawartość za pomocą hooka `useIntlayer`. Oto przykład:
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -247,7 +247,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Aby wykorzystać treść opartą na wyborze w komponentach SolidJS, pobierz zawartość za pomocą hooka `useIntlayer`. Oto przykład:
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -270,7 +270,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Aby wykorzystać treść opartą na wyborze w komponentach Angular, pobierz zawartość za pomocą hooka `useIntlayer`. Oto przykład:
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -293,7 +293,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Aby wykorzystać treść opartą na wyborze w `vanilla-intlayer`, pobierz zawartość za pomocą funkcji `useIntlayer`. Oto przykład:
+Przekaż wartość do węzła zwróconego przez `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -395,10 +395,6 @@ Przypadek (case) `other` z ICU jest zmieniany na `fallback`, co jest kanoniczną
 
 ## Dodatkowe Zasoby
 
-Aby uzyskać bardziej szczegółowe informacje na temat konfiguracji i użytkowania, zapoznaj się z poniższymi zasobami:
-
 - [Dokumentacja Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Dokumentacja Intlayer React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_create_react_app.md)
 - [Dokumentacja Intlayer Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_15.md)
-
-Powyższe zasoby dostarczają dalszych spostrzeżeń dotyczących konfiguracji i używania Intlayer w różnych środowiskach i frameworkach.

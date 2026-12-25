@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getCanonicalPath 関数ドキュメント | intlayer
 description: "getCanonicalPath で /a-propos のようなローカライズされたパスを、ルーティング用の /about のような内部ルートに戻します。"
@@ -43,7 +43,7 @@ The `getCanonicalPath` 関数は、ローカライズされた URL パス（例�
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // 必須
-  locale: Locales,               // 必須
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // 任意
 ): string
 ```

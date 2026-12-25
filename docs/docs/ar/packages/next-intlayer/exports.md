@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: حزمة next-intlayer
 description: تكامل مخصص لـ Next.js مع Intlayer، يوفر ميدلوير ومزودين لكل من App Router و Page Router.
@@ -77,6 +77,9 @@ import "next-intlayer";
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | المكوّن                   | الوصف                                                                                                                                                                      | الوثيقة ذات الصلة |
@@ -96,6 +99,9 @@ import "next-intlayer/server";
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 يعيد تصدير معظم الـ hooks من `react-intlayer`.

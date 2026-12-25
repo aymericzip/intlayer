@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: remix-intlayer 패키지 문서
 description: Remix 3 애플리케이션에 국제화(i18n)를 제공하는 remix-intlayer 패키지의 내보내기 문서입니다.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "`setVariant`, `serializeLocaleCookies`, `remix-intlayer/flags` 및 `remix-intlayer/analytics` 하위 경로를 추가하고 `useIntl`의 반환값을 문서화"
   - version: 9.12.0
     date: 2026-12-12
     changes: "`remix-intlayer/navigation` 및 `remix-intlayer/jsx-runtime` 서브패스 추가"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 가져오기:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| 함수                  | 설명                                                                                                                                    | 관련 문서 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `createLocaleRouting` | 요청, 구성 및 옵션이 주어졌을 때 로케일 라우팅 결정(`redirect`, `rewrite` 또는 `pass`)을 계산하는 순수 함수입니다.                      | -         |
-| `getIntlayerState`    | React 컴포넌트 외부에서 `AsyncLocalStorage` 요청 범위의 현재 `IntlayerState`(`locale`, `defaultLocale`, `availableLocales`)를 읽습니다. | -         |
+| 함수                     | 설명                                                                                                                                                                   | 관련 문서 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `createLocaleRouting`    | 요청, 구성 및 옵션이 주어졌을 때 로케일 라우팅 결정(`redirect`, `rewrite` 또는 `pass`)을 계산하는 순수 함수입니다.                                                     | -         |
+| `getIntlayerState`       | React 컴포넌트 외부에서 `AsyncLocalStorage` 요청 범위의 현재 `IntlayerState`(`locale`, `defaultLocale`, `availableLocales`)를 읽습니다.                                | -         |
+| `setVariant`             | 처리 중인 요청의 ambient variant를 설정합니다. 이후 해당 요청의 모든 `useIntlayer` / `useDictionary`가 React `IntlayerProvider`의 `variant` prop처럼 이 값을 읽습니다. | -         |
+| `serializeLocaleCookies` | locale을 저장하는 `document.cookie` 문자열을 반환합니다. 언어 전환기의 client entry에 전달하면 이동하기 전에 기록합니다.                                               | -         |
+| `getAnalyticsProps`      | 처리 중인 요청의 `IntlayerAnalytics` client entry props: `intlayer.config.ts`의 클라이언트 설정, locale, 방문자, 실험.                                                 | -         |
 
 ### 포맷터 (remix-intlayer/format)
 
@@ -108,17 +120,19 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| 훅                | 설명                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| `useIntl`         | 캐싱 및 구독 기능과 함께 요청 또는 클라이언트 로케일에 바인딩된 Intl 인스턴스를 반환합니다. |
-| `useDate`         | 현재 로케일에 미리 바인딩된 날짜 형식화 함수를 반환합니다 (`Intl.DateTimeFormat`).          |
-| `useNumber`       | 현재 로케일에 미리 바인딩된 숫자 형식화 함수를 반환합니다 (`Intl.NumberFormat`).            |
-| `useCurrency`     | 현재 로케일에 미리 바인딩된 통화 형식화 함수를 반환합니다.                                  |
-| `usePercentage`   | 현재 로케일에 미리 바인딩된 백분율 형식화 함수를 반환합니다.                                |
-| `useRelativeTime` | 현재 로케일에 미리 바인딩된 상대 시간 형식화 함수를 반환합니다 (`Intl.RelativeTimeFormat`). |
-| `useList`         | 현재 로케일에 미리 바인딩된 목록 형식화 함수를 반환합니다 (`Intl.ListFormat`).              |
-| `useUnit`         | 현재 로케일에 미리 바인딩된 단위 형식화 함수를 반환합니다.                                  |
-| `useCompact`      | 현재 로케일에 미리 바인딩된 컴팩트 숫자 형식화 함수를 반환합니다 (예: `1.5K`).              |
+| 훅                | 설명                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| `useIntl`         | `{ intl, subscribe }`를 반환합니다. `intl`은 요청 locale에 바인딩된 캐시된 Intl입니다. 아래 참고를 확인하세요. |
+| `useDate`         | 현재 로케일에 미리 바인딩된 날짜 형식화 함수를 반환합니다 (`Intl.DateTimeFormat`).                             |
+| `useNumber`       | 현재 로케일에 미리 바인딩된 숫자 형식화 함수를 반환합니다 (`Intl.NumberFormat`).                               |
+| `useCurrency`     | 현재 로케일에 미리 바인딩된 통화 형식화 함수를 반환합니다.                                                     |
+| `usePercentage`   | 현재 로케일에 미리 바인딩된 백분율 형식화 함수를 반환합니다.                                                   |
+| `useRelativeTime` | 현재 로케일에 미리 바인딩된 상대 시간 형식화 함수를 반환합니다 (`Intl.RelativeTimeFormat`).                    |
+| `useList`         | 현재 로케일에 미리 바인딩된 목록 형식화 함수를 반환합니다 (`Intl.ListFormat`).                                 |
+| `useUnit`         | 현재 로케일에 미리 바인딩된 단위 형식화 함수를 반환합니다.                                                     |
+| `useCompact`      | 현재 로케일에 미리 바인딩된 컴팩트 숫자 형식화 함수를 반환합니다 (예: `1.5K`).                                 |
+
+`react-intlayer`는 Intl 객체 자체를 반환하지만 `useIntl()`은 `{ intl, subscribe }`를 반환합니다. 구조 분해하여 사용하세요: `const { intl } = useIntl();`. 브라우저에서 locale이 바뀌면 `subscribe`가 새 `intl`로 콜백합니다. 서버 컴포넌트는 요청당 한 번만 렌더링되므로 `intl`을 바로 읽으세요.
 
 ### HTML 유틸리티 (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 `tsconfig.json`에 `"jsxImportSource": "remix-intlayer"`(`remix-intlayer/jsx-runtime`)를 설정하면 `<a>` 요소의 `href`가 렌더링 시 현지화됩니다.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Export                  | 설명                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | 요청 방문자에 대한 `intlayer.config.ts` flag 값: `INTLAYER_VISITOR` cookie, locale, 경로, 국가, 기기, 그리고 `?intlayer_force=`로 강제한 값을 기준으로 합니다. |
+| `useFlags` / `getFlags` | 요청 방문자에 대한 모든 flag 값(key별).                                                                                                                        |
+
+`intlayer()` middleware가 각 요청의 방문자를 설정합니다. `INTLAYER_VISITOR` cookie는 flag나 실험이 방문자 id를 읽을 때만 기록됩니다.
+
+### Analytics (remix-intlayer/analytics)
+
+`@intlayer/analytics`를 설치한 다음, 서버에서 읽은 props로 문서에 client entry를 렌더링합니다:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Export              | 설명                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | 브라우저에서 analytics 클라이언트를 시작하는 client entry: 페이지 조회, locale 변경, 콘텐츠 노출.                                                          |
+| `useTracker`        | client entry에서 목표를 기록하는 `{ track }`을 반환합니다: `track('signup', { value: 49 })`. 서버이거나 analytics가 꺼져 있으면 아무 동작도 하지 않습니다. |
+
+설정은 서버에서 props로 전달되므로 브라우저는 설정 파일을 읽지 않습니다. `remix-intlayer`는 asset server로 제공하세요(`allowPackages`).
 
 ### 타입
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Контент по выбору в Intlayer"
 description: "Выбирайте контент по произвольному строковому значению с узлом select в Intlayer, аналог switch для статусов, ролей или вариантов."
@@ -34,7 +34,7 @@ author: aymericzip
 
 ## Как работает Select
 
-В Intlayer контент на основе выбора достигается с помощью функции `select`, которая сопоставляет произвольные строковые значения с соответствующим им контентом. Это эквивалентно сообщению ICU `{value, select, …}`, или похоже на оператор `switch` в коде вашего приложения.
+Функция `select` сопоставляет произвольные строковые значения с контентом, как сообщение ICU `{value, select, …}` или оператор `switch`.
 
 Используйте `select`, когда дискриминантом (discriminant) является произвольная строка: статус (status), план (plan), платформа (platform) или роль (role). Для других дискриминантов Intlayer предоставляет специализированные узлы:
 
@@ -47,7 +47,7 @@ author: aymericzip
 
 ## Настройка контента на основе выбора
 
-Чтобы настроить контент на основе выбора в вашем проекте Intlayer, создайте модуль контента, который включает ваши определения выбора. Ниже приведены примеры в различных форматах.
+Объявите варианты в файле контента:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -86,7 +86,7 @@ export default myPostContent;
 
 > В файлах `.content.json` и `.content.yaml` ключ `$select` объявляет узел select, как `select()` в TypeScript. См. [Узлы контента в JSON и YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md#узлы-контента-в-json-и-yaml).
 
-> Если `fallback` не объявлен, последний объявленный ключ рассматривается как резервный (fallback), когда предоставленное значение не совпадает ни с одним из объявленных случаев: точно так же, как в контрактах `cond()` и `gender()`.
+> Без `fallback` несовпавшее значение возвращает вариант `other`, если он объявлен, иначе последний объявленный вариант. Так же, как в `cond()` и `gender()`.
 
 ### Безопасность типов (Type Safety)
 
@@ -122,7 +122,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Чтобы использовать контент на основе выбора в компоненте React, импортируйте и используйте хук `useIntlayer` из пакета `react-intlayer`. Этот хук извлекает контент для указанного ключа и позволяет передать значение для выбора соответствующего вывода.
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -161,7 +161,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Чтобы использовать контент на основе выбора в клиентских компонентах Next.js (Client Components), извлекайте его через хук `useIntlayer`. Вот пример:
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -186,7 +186,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Чтобы использовать контент на основе выбора в компонентах Vue, извлекайте его через хук `useIntlayer`. Вот пример:
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -206,7 +206,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Чтобы использовать контент на основе выбора в компонентах Svelte, извлекайте его через хук `useIntlayer`. Доступ к хранилищу (store) осуществляется с помощью `$`. Вот пример:
+Доступ к store осуществляется через `$`. Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -224,7 +224,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Чтобы использовать контент на основе выбора в компонентах Preact, извлекайте его через хук `useIntlayer`. Вот пример:
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -247,7 +247,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Чтобы использовать контент на основе выбора в компонентах SolidJS, извлекайте его через хук `useIntlayer`. Вот пример:
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -270,7 +270,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Чтобы использовать контент на основе выбора в компонентах Angular, извлекайте его через хук `useIntlayer`. Вот пример:
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -293,7 +293,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Чтобы использовать контент на основе выбора с `vanilla-intlayer`, извлекайте его через функцию `useIntlayer`. Вот пример:
+Передайте значение в узел, который возвращает `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -395,10 +395,6 @@ select(
 
 ## Дополнительные ресурсы
 
-Для получения более подробной информации о конфигурации и использовании ознакомьтесь со следующими ресурсами:
-
 - [Документация Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)
 - [Документация Intlayer React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_create_react_app.md)
 - [Документация Intlayer Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_nextjs_15.md)
-
-Эти ресурсы предоставляют дополнительные сведения о настройке и использовании Intlayer в различных средах и фреймворках.

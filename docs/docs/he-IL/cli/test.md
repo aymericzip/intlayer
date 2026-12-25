@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: בדיקת תרגומים חסרים
 description: למד כיצד לבדוק ולזהות תרגומים חסרים במילונים שלך.
@@ -41,7 +41,7 @@ bun x intlayer test
 
 - `npx intlayer content test`
 
-פקודה זו מנתחת את קובצי הצהרת התוכן שלך כדי לזהות תרגומים חסרים בכל השפות המוגדרות. היא מספקת דוח מקיף המציג אילו מפתחות תרגום חסרים ועבור אילו שפות, ועוזרת לך לשמור על עקביות בכל התוכן הרב-לשוני שלך.
+מציג את התרגומים החסרים בכל locale מוגדר, לפי מפתח מילון. יוצא עם קוד 1 כאשר חסר locale נדרש.
 
 ## דוגמה לפלט:
 
@@ -72,7 +72,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**: השבתת המטמון.
 
-  > דוגמה: `npx intlayer build --no-cache`
+  > דוגמה: `npx intlayer test --no-cache`
 
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בנוכחי בהרצה מתוך תיקיית פרויקט). ניתן להזריק אישורים דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 
@@ -105,5 +105,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-הפלט מסייע לך לזהות במהירות אילו תרגומים יש להשלים כדי להבטיח שהאפליקציה שלך פועלת כראוי בכל השפות המוגדרות.

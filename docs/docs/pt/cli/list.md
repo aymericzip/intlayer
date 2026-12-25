@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Listar Arquivos de Declaração de Conteúdo
 description: "Liste todos os arquivos de declaração de conteúdo do seu projeto com a CLI do Intlayer, para saber onde seus dicionários estão declarados."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Este comando exibe todos os arquivos de declaração de conteúdo no seu projeto, mostrando suas chaves de dicionário e caminhos dos arquivos. É útil para obter uma visão geral de todos os seus arquivos de conteúdo e verificar se eles estão sendo corretamente descobertos pelo Intlayer.
+Lista a chave de dicionário e o caminho de cada arquivo de declaração de conteúdo, para verificar se o Intlayer os deteta.
 
 ## Argumentos:
 
@@ -136,5 +136,3 @@ Este comando exibirá:
 
 - Uma lista formatada de todos os arquivos de declaração de conteúdo com suas chaves e caminhos relativos dos arquivos
 - A contagem total de arquivos de declaração de conteúdo encontrados
-
-A saída ajuda você a verificar se todos os seus arquivos de conteúdo estão corretamente configurados e descobertos pelo sistema Intlayer.

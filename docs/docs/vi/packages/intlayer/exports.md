@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói intlayer
 description: Gói lõi của Intlayer, cung cấp các hàm và kiểu cơ bản cho quốc tế hóa.
@@ -155,7 +155,7 @@ import "intlayer";
 Nhập:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Hàm            | Mô tả                          |

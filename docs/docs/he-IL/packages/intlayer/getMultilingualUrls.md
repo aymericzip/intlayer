@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה getMultilingualUrls | intlayer"
 description: "השתמש ב-getMultilingualUrls כדי לייצר את הגרסה המותאמת של כתובת URL עבור כל שפה נתמכת, עבור תגי hreflang ומפות אתר (sitemaps)."
@@ -221,7 +221,7 @@ getMultilingualUrls("/dashboard", {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // תצורה עבור שפות נתמכות ושפת ברירת מחדל
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

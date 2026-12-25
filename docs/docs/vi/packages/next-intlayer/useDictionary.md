@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Hook useDictionary | next-intlayer
 description: "Dùng useDictionary trong Next.js để diễn giải đối tượng từ điển do bạn tự khai báo, với bản dịch cho locale hiện tại."
@@ -130,12 +130,12 @@ import { useDictionary } from "next-intlayer/server";
 import clientComponentExampleContent from "./component.content";
 
 const ServerComponentExample: FC = () => {
-  const { content } = useDictionary(clientComponentExampleContent);
+  const { title, content } = useDictionary(clientComponentExampleContent);
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <h1>{title}</h1>
+      <p>{content}</p>
     </div>
   );
 };

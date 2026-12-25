@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: masuk ke Studio"
 description: Pelajari cara menggunakan perintah login Intlayer CLI untuk mengautentikasi dengan Intlayer Studio dan memperoleh kredensial akses.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Deskripsi
 
-Perintah `login` dari Intlayer CLI memungkinkan Anda untuk mengautentikasi dengan Intlayer Studio. Perintah ini secara otomatis membuka browser default Anda untuk menyelesaikan proses autentikasi dan menerima kredensial yang diperlukan (Client ID dan Client Secret) untuk menggunakan layanan Intlayer.
+Perintah `login` mengautentikasi CLI dengan Intlayer Studio. Perintah ini membuka browser default Anda, tempat Anda membuat token sesi 2 jam atau memilih access key (Client ID dan Client Secret).
 
 ## Penggunaan
 
@@ -89,13 +89,13 @@ Anda juga dapat menggunakan opsi konfigurasi umum:
 
 1. **Mulai Server Lokal**: Perintah memulai server HTTP lokal pada port acak untuk menerima kredensial dari Studio
 2. **Membuka Browser**: Perintah otomatis membuka browser default Anda ke URL login Studio
-3. **Autentikasi**: Selesaikan autentikasi di browser menggunakan akun Intlayer Anda
-4. **Penerimaan Kredensial**: Server lokal menerima Client ID dan Client Secret dari Studio
-5. **Instruksi**: Perintah menampilkan instruksi untuk mengonfigurasi kredensial di proyek Anda
+3. **Autentikasi**: Masuk dengan akun Intlayer Anda, pilih organisasi dan proyek, lalu pilih token sesi 2 jam atau access key
+4. **Penerimaan Kredensial**: Server lokal menerima pilihan Anda dari Studio. Token sesi disimpan di `.intlayer/tmp/cli-session.json` sampai kedaluwarsa
+5. **Instruksi**: Dengan access key, terminal dan halaman browser menampilkan apa yang perlu ditambahkan ke proyek Anda
 
 ## Keluaran
 
-Setelah login berhasil, perintah akan menampilkan:
+Dengan token sesi, perintah mencetak tanggal kedaluwarsanya. Dengan access key, perintah menampilkan:
 
 1. **Kredensial yang diterima** (Client ID dan Client Secret)
 2. **Instruksi untuk file `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Menjaga akses key tetap aman
 
-`intlayer login` mengeluarkan **access key**: pasangan `clientId` / `clientSecret` yang digunakan oleh setiap perintah terautentikasi (`push`, `pull`, `fill`, `configuration push`, `live`, …) untuk autentikasi.
+**Access key** adalah pasangan `clientId` / `clientSecret` yang digunakan setiap perintah terautentikasi (`push`, `pull`, `fill`, `configuration push`, `live`, …) untuk autentikasi. Anda membuat atau memilihnya saat `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

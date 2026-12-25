@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "挿入：翻訳コンテンツ内の変数"
 description: "Intlayer の insert() ノードと {{プレースホルダー}} で翻訳済みの文字列に動的な値を挿入。コンテンツ宣言から型付けされます。"
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## 挿入の仕組み
 
-Intlayerでは、挿入コンテンツは`insertion`関数を通じて実現されます。この関数は文字列内のプレースホルダー（例えば`{{name}}`や`{{age}}`）を識別し、実行時に動的に置き換えることができます。この方法により、アプリケーションから渡されたデータによって特定の部分が決定される、柔軟でテンプレートのような文字列を作成できます。
+`insert` 関数は、`{{name}}` や `{{age}}` のような文字列内のプレースホルダーを示します。値はアプリケーションが実行時に埋めます。
 
-React IntlayerやNext Intlayerと統合すると、各プレースホルダーの値を含むデータオブジェクトを単に提供するだけで、Intlayerが自動的にプレースホルダーを置き換えたコンテンツをレンダリングします。
+React Intlayer や Next Intlayer では、各プレースホルダーの値を持つオブジェクトを渡すと、置き換え後の文字列がレンダリングされます。
 
 ## 挿入コンテンツの設定
 
-Intlayerプロジェクトで挿入コンテンツを設定するには、挿入定義を含むコンテンツモジュールを作成します。
+挿入はコンテンツモジュールで宣言します。
 
 <Tabs>
   <Tab label="手動ラッピング" value="manual-wrapping">
-    挿入コンテンツを明示的に宣言するには、`insert` 関数を使用します。
+    `insert` 関数で挿入を宣言します。
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
 
   </Tab>
   <Tab label="自動検出" value="automatic-detection">
-    文字列に一般的な挿入インジケーター（`{{name}}` など）が含まれている場合、Intlayer はそれを自動的に変換します。
+    `{{name}}` のような挿入マーカーを含む文字列は、Intlayer が自動的に変換します。
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
 
 ## React Intlayerでの挿入コンテンツの使用
 
-Reactコンポーネント内で挿入コンテンツを利用するには、`react-intlayer`パッケージから`useIntlayer`フックをインポートして使用します。このフックは指定したキーのコンテンツを取得し、コンテンツ内の各プレースホルダーに対応する値をマッピングしたオブジェクトを渡すことができます。
+React コンポーネントでは、`react-intlayer` の `useIntlayer` でキーを読み、各プレースホルダーと値を対応させたオブジェクトで挿入を呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## 追加リソース
 
-設定および使用方法の詳細については、以下のリソースを参照してください。
+関連ドキュメント:
 
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-
-これらのリソースは、さまざまな環境やフレームワークにおける Intlayer のセットアップと使用方法について、さらに詳しい情報を提供します。

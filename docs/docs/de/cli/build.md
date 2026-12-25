@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: Wörterbücher bauen"
 description: Erfahren Sie, wie Sie Ihre Intlayer-Wörterbücher aus Inhaltsdeklarationsdateien erstellen.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Wörterbücher erstellen
-
-Um Ihre Wörterbücher zu erstellen, können Sie die folgenden Befehle ausführen:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Dieser Befehl findet standardmäßig Ihre Deklarations-Inhaltsdateien unter `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` und erstellt die Wörterbücher im Verzeichnis `.intlayer`.
+Baut die Inhaltsdeklarationsdateien (standardmäßig `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) zu Wörterbüchern im Verzeichnis `.intlayer`.
 
 ## Aliase:
 

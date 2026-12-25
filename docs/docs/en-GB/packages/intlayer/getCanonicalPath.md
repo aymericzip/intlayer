@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getCanonicalPath function documentation | intlayer
 description: "Use getCanonicalPath to map a localised URL path such as /a-propos back to its internal route such as /about for routing."
@@ -43,7 +43,7 @@ The `getCanonicalPath` function resolves a localised URL path (e.g., `/a-propos`
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Required
-  locale: Locales,               // Required
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Optional
 ): string
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד ההוק useI18n | react-intlayer
 description: "השתמש ב-useI18n ב-React כדי לקבל פונקציית תרגום התחומה למילון מסוים, שימושי במיוחד בעת מעבר מספריות מבוססות מפתחות."
@@ -54,7 +54,7 @@ author: aymericzip
 
 - **רכיבי שרת (Server Components):**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // לשימוש ברכיבי React צד-שרת
   ```
 
@@ -173,9 +173,9 @@ const ServerComponentExample = () => {
 
 בעת התאמת מאפיינים לשפה מסוימת, גש לערכי התרגום בהתאם:
 
-```html
-<!-- עבור מאפייני נגישות (כגון aria-label), השתמש ב-.value מאחר שנדרשות מחרוזות טהורות -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// עבור מאפייני נגישות (כגון aria-label), השתמש ב-.value מאחר שנדרשות מחרוזות טהורות
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## משאבים נוספים

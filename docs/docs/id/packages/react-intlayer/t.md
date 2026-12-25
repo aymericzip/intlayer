@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi t | react-intlayer
 description: "Gunakan fungsi t dari react-intlayer untuk mendeklarasikan terjemahan langsung di komponen React, tanpa file konten terpisah."
@@ -43,7 +43,10 @@ Fungsi `t` digunakan untuk menyediakan terjemahan untuk berbagai locale langsung
 ## Tanda Tangan Fungsi
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parameter
@@ -113,15 +116,13 @@ Fungsi `t` aman tipe saat digunakan dengan TypeScript, memastikan bahwa semua lo
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 typescript codeFormat="typescript"
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Deteksi Locale dan Konteks
@@ -154,16 +155,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### Terjemahan Hilang di TypeScript
 
 - **Penyebab**: Objek terjemahan tidak memenuhi locale yang diperlukan, menyebabkan kesalahan TypeScript.
-- **Solusi**: Gunakan tipe `IConfigLocales` untuk memastikan kelengkapan terjemahan Anda.
+- **Solusi**: Gunakan `t<string>` agar TypeScript mewajibkan setiap locale yang diperlukan.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // Hilangnya 'es' akan menyebabkan error di TypeScript
-};
-
-const text = t(translations);
+});
 ```
 
 ## Tips untuk Penggunaan Efektif
@@ -177,8 +176,8 @@ const text = t(translations);
 
 Fungsi `t` dalam `react-intlayer` adalah alat yang kuat dan praktis untuk mengelola terjemahan inline dalam aplikasi React Anda. Dengan mengintegrasikannya secara efektif, Anda meningkatkan kemampuan internasionalisasi aplikasi Anda, memberikan pengalaman yang lebih baik bagi pengguna di seluruh dunia.
 
-Untuk penggunaan yang lebih rinci dan fitur lanjutan, lihat [dokumentasi react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md).
+Untuk penggunaan yang lebih rinci dan fitur lanjutan, lihat [dokumentasi react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/exports.md).
 
-- [dokumentasi react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
+- [dokumentasi react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/exports.md)
 
 **Catatan**: Ingat untuk mengatur `IntlayerProvider` Anda dengan benar agar locale saat ini diteruskan dengan tepat ke komponen Anda. Ini sangat penting agar fungsi `t` mengembalikan terjemahan yang benar.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Xác thực từ điển bằng schema (Zod)"
 description: "Khai báo schema Zod trong intlayer.config.ts và gắn chúng vào từ điển để xác thực mọi locale khi build và định kiểu nội dung ngay trong editor."
@@ -33,22 +33,22 @@ Sau đó Intlayer sẽ:
 - **Xác thực** từ điển cho mọi locale khi build các từ điển, và báo cáo từng lỗi kèm locale và đường dẫn trường.
 - **Định kiểu** nội dung từ điển trong editor của bạn, để một trường bị thiếu hoặc sai kiểu được phát hiện trước khi build.
 
-Schema hữu ích khi nhiều từ điển phải dùng chung một cấu trúc (metadata SEO, thẻ sản phẩm, mục dạng Studio), hoặc khi nội dung phải tuân thủ những ràng buộc mà TypeScript không thể biểu diễn, chẳng hạn độ dài tối đa cho mỗi bản dịch.
+Dùng schema khi nhiều từ điển có chung cấu trúc (metadata SEO, thẻ sản phẩm, mục kiểu Studio), hoặc để áp đặt giới hạn mà TypeScript không diễn đạt được, như độ dài tối đa cho mọi bản dịch.
 
 <AccordionGroup>
 <Accordion header="Metadata Markdown">
 
-Kiểm tra các trường frontmatter như `title`, `description`, `date` và `tags` trước khi hiển thị Markdown. Các trường bắt buộc và kiểu dữ liệu dự kiến được kiểm tra khi xây dựng từ điển. Metadata sai được báo kèm locale và đường dẫn trường.
+Kiểm tra các trường frontmatter như `title`, `description`, `date` và `tags` trước khi render Markdown. Metadata sai định dạng được báo lúc build kèm locale và đường dẫn trường.
 
 </Accordion>
 <Accordion header="Metadata SEO của trang">
 
-Kiểm tra metadata dùng để hiển thị tiêu đề, mô tả trang, URL chuẩn, ảnh mạng xã hội và chỉ thị lập chỉ mục. Schema có thể yêu cầu tiêu đề dài từ 1 đến 60 ký tự, giới hạn mô tả ở 160 ký tự và xác thực URL. Nội dung locale không hợp lệ sẽ bị loại trước khi gây lỗi hiển thị trang.
+Xác thực tiêu đề trang, mô tả, URL canonical, ảnh mạng xã hội và chỉ thị lập chỉ mục. Ví dụ, yêu cầu tiêu đề từ 1 đến 60 ký tự, giới hạn mô tả ở 160 và kiểm tra URL. Nội dung locale không hợp lệ bị từ chối trước khi làm hỏng việc render trang.
 
 </Accordion>
 <Accordion header="Nội dung có cấu trúc dùng chung">
 
-Gắn cùng một schema cho các từ điển có cấu trúc nội dung chung, chẳng hạn sản phẩm, mục điều hướng hoặc mẫu email. Trường bị thiếu hoặc giá trị sai kiểu sẽ khiến từ điển không hợp lệ khi build, giúp ngăn nội dung thiếu nhất quán đi vào ứng dụng.
+Gắn một schema cho các mục sản phẩm, mục điều hướng hoặc mẫu email. Thiếu trường hoặc sai kiểu làm từ điển không hợp lệ khi build, giữ nội dung không nhất quán ở ngoài ứng dụng.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ Một schema có thể được gắn vào bao nhiêu từ điển tùy ý.
 </Step>
 <Step number={3} title="Build và đọc báo cáo">
 
-Việc xác thực chạy mỗi khi Intlayer build các từ điển: bằng `npx intlayer build`, hoặc thông qua plugin bundler của bạn ở chế độ dev và build. Nếu một bản dịch vi phạm schema, Intlayer ghi log locale, đường dẫn trường và thông báo của Zod:
+Việc xác thực chạy mỗi khi Intlayer build từ điển: bằng `npx intlayer build`, hoặc qua plugin bundler ở chế độ dev và build. Bản dịch vi phạm được ghi log kèm locale, đường dẫn trường và thông báo Zod:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## Những gì được xác thực
 
-Với mỗi locale được liệt kê trong `internationalization.locales`, Intlayer phân giải nội dung từ điển cho locale đó rồi xác thực kết quả. Vì vậy schema mô tả giá trị cuối cùng của một trường (`title: string`), chứ không phải node `t()` chứa các bản dịch.
+Intlayer phân giải nội dung cho từng locale trong `internationalization.locales` rồi mới xác thực. Vì vậy schema mô tả giá trị cuối của trường (`title: string`), không phải node `t()`.
 
 - **Bản dịch bị thiếu**: với `strictMode` mặc định, bản dịch bị thiếu sẽ dùng locale mặc định thay thế trước khi xác thực. Với `strictMode: "strict"`, bản dịch bị thiếu khiến trường bắt buộc bị lỗi.
 - **Các node nội dung khác**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` và `insert()` được phân giải thành hàm, còn `md()` hoặc `html()` thành node. Hãy khai báo các trường này bằng `z.any()`, và giữ ràng buộc trên các trường được phân giải thành giá trị thường.
@@ -210,7 +210,7 @@ Với mỗi locale được liệt kê trong `internationalization.locales`, Int
 
 ## Dùng thư viện xác thực khác
 
-Các mục trong `schemas` không bị ràng buộc với Zod. Bất kỳ object nào có method `safeParse(data)` tương thích với Zod đều dùng được, miễn là nó trả về `{ success: true }` hoặc `{ success: false, error: { issues } }`, trong đó mỗi issue có một mảng `path` và một `message`. Kiểu nội dung chỉ được sinh từ schema Zod: với thư viện khác, nội dung của các từ điển được gắn sẽ có kiểu `any`.
+Bất kỳ object nào có phương thức `safeParse(data)` tương thích Zod đều dùng được, nếu trả về `{ success: true }` hoặc `{ success: false, error: { issues } }`, mỗi issue có mảng `path` và `message`. Kiểu chỉ được sinh từ Zod: với thư viện khác, nội dung có kiểu `any`.
 
 ## Câu hỏi thường gặp
 
@@ -218,12 +218,12 @@ Các mục trong `schemas` không bị ràng buộc với Zod. Bất kỳ object
 
 <Question title="Lỗi schema có làm dừng build của tôi không?">
 
-Một lần chạy riêng lẻ của lệnh `intlayer build` sẽ thất bại nếu từ điển không khớp với schema của nó. Ở chế độ theo dõi, Intlayer ghi lại lỗi và bỏ qua từ điển không hợp lệ cho đến khi bạn sửa và lưu nó.
+Lệnh `intlayer build` chạy một lần sẽ thất bại. Ở chế độ watch, Intlayer ghi log lỗi và loại từ điển ra cho đến khi bạn sửa và lưu.
 
 </Question>
 <Question title="Nhiều từ điển có thể dùng chung một schema không?">
 
-Có. Schema được tham chiếu theo tên, nên bao nhiêu từ điển cũng có thể trỏ tới nó. Đây là trường hợp sử dụng chính: áp đặt một cấu trúc thống nhất cho mọi metadata trang, mục sản phẩm hay template email.
+Có. Schema được tham chiếu theo tên, nên một schema có thể áp cùng cấu trúc cho mọi metadata trang, mục sản phẩm hay mẫu email.
 
 </Question>
 <Question title="Điều gì xảy ra nếu tên schema không tồn tại?">
@@ -233,7 +233,7 @@ TypeScript báo lỗi ngay khi có ít nhất một schema được khai báo, v
 </Question>
 <Question title="Mọi locale đều được xác thực, hay chỉ locale mặc định?">
 
-Mọi locale được liệt kê trong `internationalization.locales`. Báo cáo nêu rõ locale bị lỗi, nên một bản dịch chỉ quá dài trong tiếng Đức rất dễ phát hiện.
+Mọi locale trong `internationalization.locales`. Báo cáo nêu locale bị lỗi, nên dễ phát hiện bản dịch chỉ quá dài trong tiếng Đức.
 
 </Question>
 

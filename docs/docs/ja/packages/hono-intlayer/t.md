@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t 関数ドキュメント | hono-intlayer
 description: "hono-intlayer の t 関数で、リクエストごとに検出されたロケールに応じて Hono でローカライズされたレスポンスを返します。"
@@ -42,12 +42,16 @@ author: aymericzip
 ## 関数のシグネチャ
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### パラメータ
 
 - `translations`: キーがロケール コード (例: `en`、`fr`、`ja`) で、値が対応する翻訳文字列であるオブジェクト。
+- `locale`（任意）: リクエストで検出されたロケールを上書きします。
 
 ### 戻り値
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **ロケール検出**: `intlayer` ミドルウェアは、ヘッダー、クッキー、またはその他の構成された方法に基づいてユーザーの優先ロケールを検出するために、着信リクエストを処理します。
 - **翻訳コンテキスト**: `t` 関数が正しく動作するために必要なコンテキストを設定し、翻訳が正しい言語で返されるようにします。
-- **エラー防止**: このミドルウェアがないと、必要なロケール情報が利用できないため、`t` 関数を使用するとランタイム エラーが発生します。
+- **エラー防止**: ミドルウェアがなくても `t` はエラーを投げません。`defaultLocale` のコンテンツを返し、`NODE_ENV=development` のときはデバッグメッセージを出力します。
 
 ## 使用例
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 異なる言語でローカライズされたコンテンツを提供します。
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 複数の言語でエラー メッセージを提供します。
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 ロケール固有のバリアントに対する翻訳を指定します。
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 宣言されたロケールの厳守を強制するように `t` 関数を構成します。
 
-| モード      | 動作                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| `strict`    | 宣言されたすべてのロケールに翻訳を提供する必要があります。不足している場合はエラーをスローします。 |
-| `inclusive` | 宣言されたロケールには翻訳が必要です。不足している場合は警告を発しますが、受け入れられます。       |
-| `loose`     | 宣言されていなくても、既存のロケールはすべて受け入れられます。                                     |
+| モード      | 動作                                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | 型チェック: すべての必須ロケール（`requiredLocales`、デフォルトは全 `locales`）の翻訳が必要です。未宣言のロケールは型エラーになります。 |
+| `inclusive` | デフォルト。型チェック: すべての必須ロケールの翻訳が必要です。他のロケールも指定できます。                                              |
+| `loose`     | 型チェック: すべてのロケールが任意です。                                                                                                |
 
 ### TypeScript の統合
 
 TypeScript と一緒に使用すると、`t` 関数は型安全になります。型安全な翻訳オブジェクトを定義します。
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   ja: "おはようございます！",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### よくあるエラーとトラブルシューティング
 
-| 問題                 | 原因                                   | 解決策                                                                           |
-| -------------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
-| `t` 関数が動作しない | ミドルウェアがロードされていない       | ルートの前に `app.use("*", intlayer())` が追加されていることを確認してください。 |
-| 翻訳不足エラー       | すべてのロケールなしで厳格モードが有効 | 必要なすべての翻訳を提供してください。                                           |
+| 問題                               | 原因                                   | 解決策                                                                           |
+| ---------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
+| `t` が常にデフォルトロケールを返す | ミドルウェアがロードされていない       | ルートの前に `app.use("*", intlayer())` が追加されていることを確認してください。 |
+| 翻訳不足エラー                     | すべてのロケールなしで厳格モードが有効 | 必要なすべての翻訳を提供してください。                                           |
 
 ## 結論
 

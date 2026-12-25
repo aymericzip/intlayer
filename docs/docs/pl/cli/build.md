@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: budowanie słowników"
 description: Dowiedz się, jak budować swoje słowniki Intlayer z plików deklaracji treści.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Budowanie słowników
-
-Aby zbudować swoje słowniki, możesz uruchomić polecenia:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-To polecenie domyślnie znajdzie Twoje pliki deklaracji treści w ścieżce `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` i zbuduje słowniki w katalogu `.intlayer`.
+Buduje pliki deklaracji treści (domyślnie `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) do słowników w katalogu `.intlayer`.
 
 ## Alias-y:
 

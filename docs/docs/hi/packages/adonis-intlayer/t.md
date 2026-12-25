@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t फ़ंक्शन दस्तावेज़ीकरण | adonis-intlayer
 description: "adonis-intlayer के t फ़ंक्शन से AdonisJS में हर रिक्वेस्ट के लिए पहचाने गए लोकेल के अनुसार स्थानीयकृत रिस्पॉन्स लौटाएँ।"
@@ -42,12 +42,16 @@ author: aymericzip
 ## फ़ंक्शन सिग्नेचर
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### पैरामीटर
 
 - `translations`: एक ऑब्जेक्ट जहाँ कुंजियाँ लोकेल कोड (जैसे, `en`, `fr`, `es`) हैं और मान संबंधित अनुवादित सामग्री हैं।
+- `locale` (वैकल्पिक): रिक्वेस्ट के लिए पहचाने गए locale को ओवरराइड करता है।
 
 ### रिटर्न
 

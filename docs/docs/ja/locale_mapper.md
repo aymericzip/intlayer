@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper：localeMap、localeFlatMap、localeRecord"
 description: "localeMap、localeFlatMap、localeRecord でロケールデータを変換し、ルート、静的パラメーター、ロケールごとのオブジェクトを生成します。"
@@ -22,7 +22,7 @@ author: aymericzip
 
 # ロケールマッパー
 
-ロケールマッパーは、Intlayerアプリケーションで国際化データを扱うための強力なユーティリティです。ロケール固有のデータを変換・整理するための3つの主要な関数、`localeMap`、`localeFlatMap`、`localeRecord`を提供します。
+ロケールマッパーは、`localeMap`、`localeFlatMap`、`localeRecord`の3つの関数で各ロケールのデータを生成します。
 
 ## ロケールマッパーの仕組み
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // 結果:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // 結果:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
   { path: '/about', name: 'en-about', isDefault: true },
   { path: '/fr', name: 'fr', isDefault: false },
   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // カスタムロケール
   "en", // カスタムデフォルトロケール
-  true // URLにデフォルトロケールをプレフィックスする
+  "prefix-all" // ルーティングモード：デフォルトを含むすべてのロケールにプレフィックスを付ける
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## 設定との統合
 
-Locale MapperはIntlayerの設定とシームレスに統合されます：
+Locale MapperはIntlayerの設定を読み込みます：
 
 - **ロケール**: `configuration.internationalization.locales` を自動的に使用します
 - **デフォルトロケール**: `configuration.internationalization.defaultLocale` を使用します
-- **URLプレフィックス**: `configuration.middleware.prefixDefault` を尊重します
-
-これにより、アプリケーション全体で一貫性が保たれ、設定の重複が削減されます。
+- **URLプレフィックス**: `configuration.routing.mode` を尊重します

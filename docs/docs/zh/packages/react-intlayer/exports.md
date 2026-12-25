@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: react-intlayer 包文档
 description: 面向 React 的 Intlayer 实现，为 React 应用提供 hooks 和 providers。
@@ -42,6 +42,7 @@ npm install react-intlayer
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | 组件                      | 描述                                                                               | 相关文档                                                                                                                      |
@@ -56,6 +57,9 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | Hook                   | 描述                                                                                                           | 相关文档                                                                                                                |
@@ -83,6 +87,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | 函数                 | 描述                                                                                          | 相关文档                                                                                        |
@@ -100,7 +106,7 @@ import "react-intlayer";
 导入：
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 或

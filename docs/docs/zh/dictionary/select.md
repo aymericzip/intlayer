@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer 中基于选择的内容"
 description: "使用 Intlayer 的 select 节点根据任意字符串值选择内容，类似 switch，适用于状态、角色或变体。"
@@ -35,7 +35,7 @@ author: aymericzip
 
 ## Select 的工作原理
 
-在 Intlayer 中，基于选择的内容是通过 `select` 函数实现的，它将任意字符串值映射到相应的内容。这相当于 ICU 的 `{value, select, …}` 消息，或者应用程序代码中的 `switch` 语句。
+`select` 函数将任意字符串值映射到内容，类似 ICU 的 `{value, select, …}` 消息或 `switch` 语句。
 
 当判别条件是一个自由格式的字符串时（如状态、计划、平台、角色），请使用 `select`。对于其他判别条件，Intlayer 提供了专用的节点：
 
@@ -48,7 +48,7 @@ author: aymericzip
 
 ## 设置基于选择的内容
 
-要在您的 Intlayer 项目中设置基于选择的内容，请创建一个包含选择定义的内容模块。下面是不同格式的示例。
+在内容文件中声明各个分支：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -87,7 +87,7 @@ export default myPostContent;
 
 > 在 `.content.json` 和 `.content.yaml` 文件中，`$select` 键声明select 节点，与 TypeScript 中的 `select()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
-> 如果未声明 `fallback`，当提供的值与任何声明的情况不匹配时，最后声明的键将被作为后备项。这与 `cond()` 和 `gender()` 的约定相同。
+> 未声明 `fallback` 时，不匹配的值返回 `other` 分支（如已声明），否则返回最后声明的分支。 这与 `cond()` 和 `gender()` 一致。
 
 ### 类型安全
 
@@ -123,7 +123,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-要在 React 组件中使用基于选择的内容，请导入并使用 `react-intlayer` 包中的 `useIntlayer` Hook。该Hook获取指定键的内容，并允许您传入一个值以选择适当的输出。
+将值传给 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -162,7 +162,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-要在 Next.js 客户端组件中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。示例如下：
+将值传给 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -187,7 +187,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-要在 Vue 组件中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。示例如下：
+将值传给 `useIntlayer` 返回的节点：
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -207,7 +207,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-要在 Svelte 组件中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。可以通过 `$` 访问 store。示例如下：
+使用 `$` 访问 store。 将值传给 `useIntlayer` 返回的节点：
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -225,7 +225,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-要在 Preact 组件中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。示例如下：
+将值传给 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -248,7 +248,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-要在 SolidJS 组件中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。示例如下：
+将值传给 `useIntlayer` 返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -271,7 +271,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-要在 Angular 组件中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。示例如下：
+将值传给 `useIntlayer` 返回的节点：
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -294,7 +294,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-要在 `vanilla-intlayer` 中使用基于选择的内容，请通过 `useIntlayer` Hook获取它。示例如下：
+将值传给 `useIntlayer` 返回的节点：
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -396,10 +396,6 @@ ICU 中的 `other` 情况被重命名为 `fallback`，这是 Intlayer 用于所�
 
 ## 其他资源
 
-有关配置和使用的更多详细信息，请参阅以下资源：
-
 - [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [Intlayer React 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_create_react_app.md)
 - [Intlayer Next.js 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_15.md)
-
-这些资源深入探讨了在不同环境和框架中配置和使用 Intlayer 的方法。

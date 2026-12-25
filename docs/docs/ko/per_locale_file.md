@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "로케일별 콘텐츠 선언 파일"
 description: Intlayer에서 지역별로 콘텐츠를 선언하는 방법을 알아보세요. 다양한 형식과 사용 사례를 이해하기 위해 문서를 따라가세요.
@@ -29,7 +29,7 @@ Intlayer는 다국어 콘텐츠를 선언하는 두 가지 방식을 지원합�
 - 모든 번역을 포함한 단일 파일
 - 지역별로 하나씩 파일을 나누는 방식 (지역별 형식)
 
-이 유연성은 다음을 가능하게 합니다:
+이를 통해 가능한 것:
 
 - 다른 i18n 도구에서의 손쉬운 마이그레이션
 - 자동 번역 워크플로우 지원
@@ -37,12 +37,12 @@ Intlayer는 다국어 콘텐츠를 선언하는 두 가지 방식을 지원합�
 
 ## 여러 번역을 포함한 단일 파일
 
-이 형식은 다음에 적합합니다:
+다음 경우에 이 형식을 사용합니다:
 
 - 코드 내 빠른 반복 작업
 - Studio와의 원활한 통합
 
-대부분의 사용 사례에 권장되는 접근 방식입니다. 번역을 중앙 집중화하여 반복 작업과 Studio 통합을 쉽게 만듭니다.
+언어별로 파일 하나를 작성하려면 `locale` 필드를 설정합니다:
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -60,7 +60,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -89,7 +89,7 @@ module.exports = helloWorldContent;
 }
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -104,13 +104,13 @@ module.exports = helloWorldContent;
 }
 ```
 
-> 권장: 이 형식은 Intlayer의 시각적 편집기를 사용하거나 코드 내에서 직접 번역을 관리할 때 가장 적합합니다.
+> 중요: `locale` 필드는 파일이 어떤 언어인지 Intlayer에 알려줍니다.
 
-> 참고: 두 경우 모두 콘텐츠 선언 파일은 Intlayer에서 인식되도록 `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` 명명 패턴을 따라야 합니다. `.[locale]` 접미사는 선택 사항이며 명명 규칙으로만 사용됩니다.
+> 참고: 두 형식 모두 파일 이름이 `*.content.{ts,tsx,js,jsx,mjs,cjs,json}`와 일치해야 합니다. `.[locale]` 접미사는 선택적인 명명 규칙일 뿐입니다.
 
 ### 로케일별 파일에 대한 전역 설정
 
-`intlayer.config.ts` 파일에 다음을 추가하여 로케일별 파일에 대한 전역 설정을 구성할 수 있습니다:
+언어별 파일의 기본 로케일을 `intlayer.config.ts`에 설정합니다:
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -124,20 +124,20 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-이 구성을 사용하면 모든 로케일별 파일이 기본 로케일이 영어로 설정된 상태로 생성됩니다. 또한 `extract` 명령어와 컴파일러를 사용한 `.content` 파일 생성도 포함됩니다. (자세한 내용은 [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md) 또는 [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)를 참조하세요.)
+그러면 언어별 파일은 기본적으로 영어가 되며, `extract` 명령과 컴파일러가 생성하는 `.content` 파일도 마찬가지입니다. (참고: [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md).)
 
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 
 ## 로케일별 형식
 
-이 형식은 다음과 같은 경우에 유용합니다:
+적합한 경우:
 
 - 번역을 독립적으로 버전 관리하거나 재정의하려는 경우.
 - 기계 번역 또는 인간 번역 워크플로우를 통합하는 경우.
 
-로케일 필드를 지정하여 번역을 개별 로케일 파일로 분리할 수도 있습니다:
+대부분의 경우에 권장됩니다. 모든 번역이 한곳에 있습니다.
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -172,16 +172,16 @@ export default helloWorldContent;
 }
 ```
 
-> 중요: locale 필드가 정의되어 있는지 반드시 확인하세요. 이 필드는 Intlayer에 해당 파일이 어떤 언어를 나타내는지 알려줍니다.
+> Intlayer 비주얼 에디터를 쓰거나 코드에서 번역을 관리할 때 가장 좋습니다.
 
 ## 형식 혼합
 
-동일한 콘텐츠 키에 대해 두 가지 선언 방식을 결합할 수 있습니다. 예를 들어:
+같은 콘텐츠 키에 두 형식을 함께 쓸 수 있습니다. 예:
 
 - index.content.ts와 같은 파일에서 기본 콘텐츠를 정적으로 선언합니다.
 - index.fr.content.ts 또는 index.content.json과 같은 별도의 파일에서 특정 번역을 추가하거나 덮어씁니다.
 
-이 설정은 특히 다음과 같은 경우에 유용합니다:
+유용한 경우:
 
 - 코드에서 초기 콘텐츠 구조를 정의하려는 경우.
 - 나중에 Studio 또는 자동화 도구를 사용하여 번역을 보완하거나 완성하려는 경우.
@@ -197,7 +197,7 @@ export default helloWorldContent;
 
 ### 예시
 
-다국어 콘텐츠 선언 파일 예시:
+같은 키를 쓰는 언어별 파일과 다국어 파일:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -243,18 +243,18 @@ console.log(JSON.stringify(intlayer, null, 2));
 //  "projectName": "내 프로젝트"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.SPANISH);
+const spanishContent = getIntlayer("hello-world", Locales.SPANISH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(spanishContent, null, 2));
 // 결과:
 // {
 //  "multilingualContent": "Título de mi componente",
 //  "projectName": "내 프로젝트"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.FRENCH);
+const frenchContent = getIntlayer("hello-world", Locales.FRENCH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(frenchContent, null, 2));
 // 결과:
 // {
 //  "multilingualContent": "Titre de mon composant",
@@ -264,6 +264,6 @@ console.log(JSON.stringify(intlayer, null, 2));
 
 ### 자동 번역 생성
 
-[intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 사용하여 선호하는 서비스를 기반으로 누락된 번역을 자동으로 채우세요.
+[intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)로 원하는 서비스를 사용해 누락된 번역을 채웁니다.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)

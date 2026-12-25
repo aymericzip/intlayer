@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Kiểm tra bản dịch thiếu
 description: Tìm hiểu cách kiểm tra và xác định các bản dịch thiếu trong từ điển của bạn.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Lệnh này phân tích các tệp khai báo nội dung của bạn để xác định các bản dịch thiếu trên tất cả các locale đã cấu hình. Nó cung cấp một báo cáo toàn diện cho thấy các khóa dịch nào đang thiếu ở các locale nào, giúp bạn duy trì sự nhất quán trong nội dung đa ngôn ngữ của mình.
+Liệt kê các bản dịch còn thiếu ở từng locale đã cấu hình, theo khóa từ điển. Thoát với mã 1 khi thiếu một locale bắt buộc.
 
 ## Ví dụ đầu ra:
 
@@ -69,7 +69,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**: Vô hiệu hóa bộ nhớ đệm.
 
-  > Ví dụ: `npx intlayer build --no-cache`
+  > Ví dụ: `npx intlayer test --no-cache`
 
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Total missing required locales: 0
 
 **Tùy chọn chuẩn bị:**
 
-- **`--build`**: Xây dựng các từ điển trước khi đẩy để đảm bảo nội dung được cập nhật. True sẽ bắt buộc xây dựng, false sẽ bỏ qua việc xây dựng, undefined sẽ cho phép sử dụng bộ nhớ đệm của bản xây dựng.
+- **`--build`**: Xây dựng các từ điển trước khi kiểm tra để đảm bảo nội dung được cập nhật. True sẽ bắt buộc xây dựng, false sẽ bỏ qua việc xây dựng, undefined sẽ cho phép sử dụng bộ nhớ đệm của bản xây dựng.
 
 **Tùy chọn ghi log:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-Kết quả đầu ra giúp bạn nhanh chóng xác định các bản dịch cần được hoàn thành để đảm bảo ứng dụng của bạn hoạt động đúng trên tất cả các locale đã cấu hình.

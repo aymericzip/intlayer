@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق هوك useDictionary | next-intlayer
 description: "استخدم useDictionary في Next.js لتفسير كائن قاموس تعرّفه بنفسك، مع حسم الترجمات للغة الحالية."
@@ -130,12 +130,12 @@ import { useDictionary } from "next-intlayer/server";
 import clientComponentExampleContent from "./component.content";
 
 const ServerComponentExample: FC = () => {
-  const { content } = useDictionary(clientComponentExampleContent);
+  const { title, content } = useDictionary(clientComponentExampleContent);
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <h1>{title}</h1>
+      <p>{content}</p>
     </div>
   );
 };

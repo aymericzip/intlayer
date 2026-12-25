@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: вход в Studio"
 description: Узнайте, как использовать команду login в Intlayer CLI для аутентификации в Intlayer Studio и получения учетных данных доступа.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Описание
 
-Команда `login` Intlayer CLI позволяет аутентифицироваться в Intlayer Studio. Эта команда автоматически открывает ваш браузер по умолчанию, чтобы завершить процесс аутентификации и получить необходимые учетные данные (Client ID и Client Secret) для использования сервисов Intlayer.
+Команда `login` аутентифицирует CLI в Intlayer Studio. Она открывает браузер по умолчанию, где вы создаёте сессионный токен на 2 часа или выбираете ключ доступа (Client ID и Client Secret).
 
 ## Использование
 
@@ -89,13 +89,13 @@ bun x intlayer login --studio-url https://studio.intlayer.org
 
 1. **Запуск локального сервера**: команда запускает локальный HTTP-сервер на случайном порту для получения учетных данных от Studio
 2. **Открытие браузера**: команда автоматически открывает ваш браузер по умолчанию на URL входа в Studio
-3. **Аутентификация**: завершите аутентификацию в браузере, используя вашу учетную запись Intlayer
-4. **Получение учетных данных**: локальный сервер получает Client ID и Client Secret от Studio
-5. **Инструкции**: команда отображает инструкции по настройке учетных данных в вашем проекте
+3. **Аутентификация**: Войдите в учетную запись Intlayer, выберите организацию и проект, затем сессионный токен на 2 часа или ключ доступа
+4. **Получение учетных данных**: Локальный сервер получает ваш выбор от Studio. Сессионный токен сохраняется в `.intlayer/tmp/cli-session.json` до истечения срока действия
+5. **Инструкции**: При выборе ключа доступа терминал и страница в браузере показывают, что добавить в проект
 
 ## Вывод
 
-После успешного входа команда выведет:
+Для сессионного токена команда выводит дату окончания его действия. Для ключа доступа она выводит:
 
 1. **Полученные учетные данные** (Client ID и Client Secret)
 2. **Инструкции для файла `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Безопасность ключа доступа
 
-`intlayer login` выдает **ключ доступа**: пару `clientId` / `clientSecret`, которую используют все аутентифицированные команды (`push`, `pull`, `fill`, `configuration push`, `live`, …) для аутентификации.
+**Ключ доступа** это пара `clientId` / `clientSecret`, которую используют для аутентификации все аутентифицированные команды (`push`, `pull`, `fill`, `configuration push`, `live`, …). Вы создаёте или выбираете его во время `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

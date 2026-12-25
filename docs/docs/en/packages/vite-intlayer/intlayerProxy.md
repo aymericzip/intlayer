@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerProxy Vite Plugin Documentation | vite-intlayer
 description: Locale-routing middleware for Vite dev/preview servers and production SSR. Handles locale detection, URL redirects, and internal rewrites.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` is a Vite plugin that registers locale-routing middleware for **every environment**: dev server, preview server, and production SSR (Nitro / TanStack Start).
 
-> **Since Intlayer v9** `intlayerProxy` is automatically included inside the main [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayer.md) plugin and enabled by default via `routing.enableProxy: true`. You only need to register it separately if you need lower-level control or are using it outside the standard `intlayer()` setup.
+> **Since Intlayer v9** `intlayerProxy` is automatically included inside the main [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayer.md) plugin and enabled by default via `routing.enableProxy`. You only need to register it separately if you need lower-level control or are using it outside the standard `intlayer()` setup.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ The middleware mirrors the routing logic from `next-intlayer` middleware and sup
 
 ### Routing modes
 
-| Mode            | URL visible in browser   | Behaviour                                                                                               |
-| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/en/about`              | Default. Locale prefix in the URL. Default locale redirects to the un-prefixed URL unless `prefix-all`. |
-| `prefix-all`    | `/en/about`, `/fr/about` | All locales, including default, are always prefixed.                                                    |
-| `no-prefix`     | `/about`                 | No locale in the URL. Locale is stored in cookies only; URL rewrites happen internally.                 |
-| `search-params` | `/about?locale=en`       | Locale passed as a query parameter. Redirects to add/update the `locale` param when missing or stale.   |
+| Mode                | URL visible in browser   | Behaviour                                                                                             |
+| ------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | Default. The default locale has no prefix, other locales are prefixed.                                |
+| `prefix-all`        | `/en/about`, `/fr/about` | All locales, including default, are always prefixed.                                                  |
+| `no-prefix`         | `/about`                 | No locale in the URL. Locale is stored in cookies only; URL rewrites happen internally.               |
+| `search-params`     | `/about?locale=en`       | Locale passed as a query parameter. Redirects to add/update the `locale` param when missing or stale. |
 
 ### Detection priority
 
 1. URL path prefix (e.g. `/fr/about` → `fr`).
-2. Cookie / localStorage value (`intlayer-locale`).
+2. Stored locale: `INTLAYER_LOCALE` cookie or `x-intlayer-locale` header (ignored on a dev server in auto mode).
 3. `Accept-Language` header.
 4. `defaultLocale` from config.
 

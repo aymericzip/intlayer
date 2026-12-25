@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Konten HTML dengan komponen kustom"
 description: "Deklarasikan konten HTML di Intlayer dan ganti tag dengan komponen Anda saat render, untuk teks kaya terjemahan tanpa dangerouslySetInnerHTML."
@@ -36,7 +36,7 @@ author: aymericzip
 
 # Konten HTML / HTML di Intlayer
 
-Intlayer mendukung konten HTML, memungkinkan Anda menyematkan konten yang kaya dan terstruktur dalam dictionaries Anda. Konten ini dapat dirender dengan tag HTML standar atau digantikan dengan komponen kustom saat runtime.
+Deklarasikan HTML di kamus Anda, lalu render dengan tag standar atau komponen Anda sendiri.
 
 ## Mendeklarasikan Konten HTML
 
@@ -97,7 +97,7 @@ Anda dapat menyatakan konten HTML menggunakan fungsi `html` atau cukup sebagai s
 
 ### Node `html()`
 
-Fungsi `html()` adalah fitur baru di Intlayer v8 yang memungkinkan Anda menentukan konten HTML secara eksplisit di kamus Anda. Meskipun Intlayer sering kali dapat mendeteksi konten HTML secara otomatis, penggunaan fungsi `html()` memberikan beberapa keuntungan:
+Ditambahkan di Intlayer v8, `html()` mendeklarasikan HTML secara eksplisit tanpa bergantung pada deteksi otomatis:
 
 - **Keamanan Tipe**: Fungsi `html()` memungkinkan Anda menentukan props yang diharapkan untuk komponen kustom, memberikan pelengkapan otomatis dan pemeriksaan tipe yang lebih baik di editor Anda.
 - **Deklarasi Eksplisit**: Ini memastikan bahwa string selalu diperlakukan sebagai HTML, bahkan jika string tersebut tidak berisi tag HTML standar yang akan memicu deteksi otomatis.
@@ -121,7 +121,7 @@ Saat menggunakan metode `.use()` pada node HTML, komponen yang Anda berikan akan
 
 ## Merender HTML
 
-Proses merender dapat ditangani secara otomatis oleh sistem konten Intlayer atau secara manual menggunakan alat khusus.
+`useIntlayer` menyiapkan node HTML untuk Anda; alat di bagian bawah merendernya secara manual.
 
 ### Perenderan Otomatis (menggunakan `useIntlayer`)
 
@@ -318,7 +318,7 @@ Saat Anda mengakses konten melalui `useIntlayer`, node HTML sudah disiapkan untu
 
 ## Konfigurasi Global dengan `HTMLProvider`
 
-Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi Anda. Ini ideal untuk mendefinisikan komponen kustom yang harus tersedia di semua konten HTML.
+Definisikan komponen kustom sekali untuk semua konten HTML.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -355,7 +355,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
     );
     ```
 
-    > Mengimpor renderer HTML Anda secara dinamis adalah cara yang baik untuk mengurangi ukuran bundle aplikasi Anda.
+    > Impor renderer HTML Anda secara dinamis untuk memperkecil ukuran bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -400,7 +400,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
     app.mount("#app");
     ```
 
-    > Mengimpor renderer HTML Anda secara dinamis adalah cara yang baik untuk mengurangi ukuran bundle aplikasi Anda.
+    > Impor renderer HTML Anda secara dinamis untuk memperkecil ukuran bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -437,7 +437,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
     </HTMLProvider>
     ```
 
-    > Mengimpor renderer HTML Anda secara dinamis adalah cara yang baik untuk mengurangi ukuran bundle aplikasi Anda.
+    > Impor renderer HTML Anda secara dinamis untuk memperkecil ukuran bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -473,7 +473,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
     );
     ```
 
-    > Mengimpor renderer HTML Anda secara dinamis adalah cara yang baik untuk mengurangi ukuran bundle aplikasi Anda.
+    > Impor renderer HTML Anda secara dinamis untuk memperkecil ukuran bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -509,7 +509,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
     );
     ```
 
-    > Mengimpor renderer HTML Anda secara dinamis adalah cara yang baik untuk mengurangi ukuran bundle aplikasi Anda.
+    > Impor renderer HTML Anda secara dinamis untuk memperkecil ukuran bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -546,7 +546,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
     };
     ```
 
-    > Mengimpor renderer HTML Anda secara dinamis adalah cara yang baik untuk mengurangi ukuran bundle aplikasi Anda.
+    > Impor renderer HTML Anda secara dinamis untuk memperkecil ukuran bundle.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -588,7 +588,7 @@ Anda dapat mengonfigurasi rendering HTML secara global untuk seluruh aplikasi An
 
 ### Merender Manual & Alat Lanjutan
 
-Jika Anda perlu merender string HTML mentah atau memiliki kontrol lebih atas pemetaan komponen, gunakan alat berikut.
+Untuk merender string HTML mentah atau mengontrol pemetaan komponen:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Özel alan adları: her locale için bir alan adı"
 description: Farklı yerel ayarları özel ana makine adlarından sunmak için Intlayer'da alan adı tabanlı yerel ayar yönlendirmesini nasıl yapılandıracağınızı öğrenin.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "getLocalizedUrl ve getLocalizedPath dönüş türü routing.domains'e göre daraltıldı ve sitemap alan adına duyarlı alternatifler üretiyor."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "routing.domains yapılandırması aracılığıyla alan adı tabanlı yerel ayar yönlendirmesi eklendi."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Intlayer, belirli yerel ayarları özel ana makine adlarından sunmanıza olanak
 2. **Sunucu proxy'si** (Next.js ve Vite): Gelen istekler, ulaştıkları alan adına göre yeniden yönlendirilir veya yeniden yazılır.
 
 ### Özel ve paylaşılan alan adları
-
-Temel ayrım **münhasırlıktır**:
 
 - **Özel alan adı** - Bu ana makine adına yalnızca bir yerel ayar eşlenir (örneğin `zh → intlayer.zh`). Alan adının kendisi yerel ayarı tanımlar, bu nedenle yola herhangi bir yerel ayar öneki eklenmez. `https://intlayer.zh/about` Çince içerik sunar.
 - **Paylaşılan alan adı** - Birden fazla yerel ayar aynı ana makine adına eşlenir (örneğin hem `en` hem de `fr` `intlayer.org` adresine eşlenir). Normal önek tabanlı yönlendirme uygulanır. `intlayer.org/fr/about` Fransızca içerik sunar.
@@ -72,8 +73,6 @@ export default config;
 
 ## URL Oluşturma
 
-`getLocalizedUrl`, çağırma bağlamına bağlı olarak otomatik olarak doğru URL türünü oluşturur.
-
 ### Aynı alan adı yerel ayarı (göreli URL)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. Mutlak bir giriş URL'sinin ana makine adı (örneğin `https://intlayer.org/about` → `intlayer.org`).
 2. Tarayıcı ortamlarında `window.location.hostname`.
-3. Hiçbiri mevcut değilse (açık seçenek olmadan SSR), aynı alan adı yerel ayarları için göreli bir URL döndürülür ve mutlak bir URL oluşturulmaz - bu güvenli geri dönüştür.
+3. Hiçbiri yoksa (SSR, statik üretim), yerel ayarın alan adındaki mutlak URL döndürülür: güvenli geri dönüş budur. Orada göreli bir URL'ye güvenilemez: özel alan adlı yerel ayarın öneki zaten kaldırılmıştır, bu yüzden sayfayı sunan alan adında yanlış yerel ayara çözümlenirdi.
 
 ```ts
 // Tarayıcı - window.location.hostname === 'intlayer.org'
@@ -183,7 +182,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Yeniden Yazma (Rewrite)** - İstek, önek olmadan yerel ayarın özel alan adına ulaşır:
@@ -197,7 +196,7 @@ GET intlayer.zh/about
 
 `intlayerProxy` Vite eklentisi, geliştirme sırasında aynı mantığı uygular:
 
-> Intlayer v9 itibariyle, `intlayerProxy()` doğrudan `intlayer()` eklentisine paketlenmiş ve `routing.enableProxy` seçeneği aracılığıyla varsayılan olarak etkinleştirilmiştir (`true` varsayılandır). Aşağıda gösterildiği gibi ayrı olarak kaydetmek artık isteğe bağlıdır, geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için tutulmuştur. Devre dışı bırakmak için `routing.enableProxy: false` olarak ayarlayın. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
+> Intlayer v9 itibariyle, `intlayerProxy()` doğrudan `intlayer()` eklentisine paketlenmiş ve `routing.enableProxy` seçeneği aracılığıyla varsayılan olarak etkinleştirilmiştir (`true` varsayılandır). Aşağıda gösterildiği gibi ayrı olarak kaydetmek artık isteğe bağlıdır, geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için tutulmuştur. Devre dışı bırakmak için `routing.enableProxy: false` olarak ayarlayın.
 
 - [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 
@@ -286,3 +285,5 @@ Bu şunları oluşturur:
 | `getLocalizedUrl(url, locale, { currentDomain })` | Hedef yerel ayarın mevcut alan adında olup olmadığına bağlı olarak göreli veya mutlak URL döndürür.          |
 | `getMultilingualUrls(url, { currentDomain })`     | Gerektiğinde göreli ve mutlak URL'leri karıştırarak yerel ayarlı bir yerelleştirilmiş URL haritası döndürür. |
 | `getPrefix(locale, { domains })`                  | Özel alan adı yerel ayarları için boş bir önek, aksi takdirde normal önek döndürür.                          |
+| `getLocalizedPath(path, locale, { domains })`     | Yerel ayarın alan adında sunulan yolu öneksiz döndürür; asla origin içermez.                                 |
+| `generateSitemap(entries, { domains })`           | Her yerel ayarın kendi alan adını gösteren `hreflang` alternatifleri üretir.                                 |

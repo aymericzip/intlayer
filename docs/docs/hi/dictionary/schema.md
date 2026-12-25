@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Schema से डिक्शनरी वैलिडेट करें (Zod)"
 description: "intlayer.config.ts में Zod schema घोषित करें और उन्हें अपनी डिक्शनरी से जोड़ें, ताकि build के समय हर locale वैलिडेट हो और एडिटर में कंटेंट को टाइप मिले।"
@@ -33,22 +33,22 @@ Schema किसी डिक्शनरी के कंटेंट की �
 - डिक्शनरी build करते समय हर locale के लिए डिक्शनरी को **वैलिडेट** करता है, और हर समस्या को उसके locale और फ़ील्ड path के साथ रिपोर्ट करता है।
 - आपके एडिटर में डिक्शनरी कंटेंट को **टाइप** करता है, ताकि कोई गायब या गलत टाइप वाला फ़ील्ड build से पहले ही पकड़ में आ जाए।
 
-Schema तब उपयोगी होते हैं जब कई डिक्शनरी को एक ही संरचना साझा करनी हो (SEO मेटाडेटा, प्रोडक्ट कार्ड, Studio जैसी एंट्री), या जब कंटेंट को ऐसी सीमाओं का पालन करना हो जिन्हें TypeScript व्यक्त नहीं कर सकता, जैसे हर अनुवाद की अधिकतम लंबाई।
+जब कई dictionaries की संरचना एक जैसी हो (SEO metadata, प्रोडक्ट कार्ड, Studio जैसी entries), या ऐसी सीमाएँ लगानी हों जो TypeScript व्यक्त नहीं कर सकता, जैसे हर अनुवाद की अधिकतम लंबाई, तब schema इस्तेमाल करें।
 
 <AccordionGroup>
 <Accordion header="Markdown फ्रंटमैटर">
 
-Markdown रेंडर करने से पहले `title`, `description`, `date` और `tags` जैसे frontmatter फ़ील्ड की जाँच करें। डिक्शनरी बनाते समय आवश्यक फ़ील्ड और अपेक्षित प्रकार जाँचे जाते हैं, और गलत मेटाडेटा locale तथा फ़ील्ड पथ के साथ रिपोर्ट होता है।
+Markdown रेंडर करने से पहले `title`, `description`, `date` और `tags` जैसे frontmatter फ़ील्ड जाँचें। गलत metadata build के समय उसके locale और field path के साथ रिपोर्ट होता है।
 
 </Accordion>
 <Accordion header="पेज SEO मेटाडेटा">
 
-पेज शीर्षक, विवरण, canonical URL, सोशल इमेज और इंडेक्सिंग निर्देशों के लिए इस्तेमाल होने वाले मेटाडेटा की जाँच करें। स्कीमा शीर्षक को 1 से 60 अक्षरों तक सीमित कर सकता है, विवरण को 160 अक्षरों तक रख सकता है और URL की वैधता जाँच सकता है। गलत locale सामग्री पेज रेंडरिंग त्रुटि होने से पहले अस्वीकार की जाती है।
+पेज title, description, canonical URL, social image और indexing directives वैलिडेट करें। जैसे, title 1 से 60 अक्षरों का रखें, description 160 तक सीमित करें और URL जाँचें। अमान्य locale कंटेंट पेज रेंडरिंग बिगाड़ने से पहले ही अस्वीकार हो जाता है।
 
 </Accordion>
 <Accordion header="साझा संरचित सामग्री">
 
-उत्पाद प्रविष्टियों, नेविगेशन आइटम या ईमेल टेम्पलेट जैसी समान संरचना वाली डिक्शनरी पर एक ही स्कीमा लागू करें। कोई फ़ील्ड गायब हो या उसका प्रकार गलत हो तो बिल्ड के दौरान डिक्शनरी अमान्य हो जाती है, जिससे असंगत सामग्री ऐप तक नहीं पहुँचती।
+प्रोडक्ट entries, navigation items या email templates पर एक ही schema लगाएँ। गायब फ़ील्ड या गलत type होने पर build के दौरान dictionary अमान्य हो जाती है, जिससे असंगत कंटेंट ऐप से बाहर रहता है।
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ export default aboutMetadataContent;
 </Step>
 <Step number={3} title="Build चलाएँ और रिपोर्ट पढ़ें">
 
-वैलिडेशन हर बार चलता है जब Intlayer डिक्शनरी build करता है: `npx intlayer build` के साथ, या dev और build मोड में आपके bundler plugin के ज़रिए। अगर कोई अनुवाद schema को तोड़ता है, तो Intlayer locale, फ़ील्ड path और Zod संदेश लॉग करता है:
+Intlayer जब भी dictionaries build करता है, validation चलती है: `npx intlayer build` से, या dev और build mode में आपके bundler plugin से। schema तोड़ने वाला अनुवाद locale, field path और Zod message के साथ लॉग होता है:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## क्या वैलिडेट होता है
 
-`internationalization.locales` में सूचीबद्ध हर locale के लिए, Intlayer उस locale का डिक्शनरी कंटेंट resolve करता है, फिर परिणाम को वैलिडेट करता है। इसलिए schema फ़ील्ड की अंतिम वैल्यू (`title: string`) बताता है, न कि उस `t()` नोड को जिसमें अनुवाद रखे होते हैं।
+Intlayer `internationalization.locales` के हर locale के लिए कंटेंट resolve करता है, फिर उसे वैलिडेट करता है। इसलिए schema फ़ील्ड की अंतिम वैल्यू (`title: string`) बताता है, `t()` नोड नहीं।
 
 - **गायब अनुवाद**: डिफ़ॉल्ट `strictMode` में, गायब अनुवाद वैलिडेशन से पहले डिफ़ॉल्ट locale पर fallback करता है। `strictMode: "strict"` में, गायब अनुवाद के कारण आवश्यक फ़ील्ड fail हो जाता है।
 - **अन्य कंटेंट नोड**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` और `insert()` फ़ंक्शन में resolve होते हैं, और `md()` या `html()` नोड में। ऐसे फ़ील्ड को `z.any()` से घोषित करें, और सीमाएँ उन फ़ील्ड पर रखें जो सामान्य वैल्यू में resolve होते हैं।
@@ -210,7 +210,7 @@ export default productCardContent;
 
 ## कोई दूसरी वैलिडेशन लाइब्रेरी इस्तेमाल करें
 
-`schemas` की एंट्री Zod से बंधी नहीं हैं। Zod के अनुकूल `safeParse(data)` मेथड वाला कोई भी ऑब्जेक्ट काम करता है, बशर्ते वह `{ success: true }` या `{ success: false, error: { issues } }` लौटाए, जहाँ हर issue में एक `path` array और एक `message` हो। कंटेंट टाइपिंग केवल Zod schema से जेनरेट होती है: किसी दूसरी लाइब्रेरी के साथ, जुड़ी हुई डिक्शनरी का कंटेंट `any` टाइप होता है।
+Zod-compatible `safeParse(data)` मेथड वाला कोई भी object चलता है, अगर वह `{ success: true }` या `{ success: false, error: { issues } }` लौटाए, जहाँ हर issue में `path` array और `message` हो। Types सिर्फ़ Zod से बनती हैं: दूसरी library के साथ कंटेंट का type `any` होता है।
 
 ## अक्सर पूछे जाने वाले प्रश्न
 
@@ -218,12 +218,12 @@ export default productCardContent;
 
 <Question title="क्या schema error मेरा build रोक देता है?">
 
-एक बार चलाया गया `intlayer build` तब विफल होता है जब डिक्शनरी अपने schema के अनुरूप नहीं होती। watch मोड में, Intlayer त्रुटियाँ दर्ज करता है और डिक्शनरी को तब तक बाहर रखता है जब तक आप उसे ठीक करके सहेज नहीं लेते।
+एक बार वाला `intlayer build` फ़ेल होता है। watch mode में Intlayer समस्याएँ लॉग करता है और ठीक करके सेव करने तक dictionary को बाहर रखता है।
 
 </Question>
 <Question title="क्या कई डिक्शनरी एक ही schema साझा कर सकती हैं?">
 
-हाँ। Schema को नाम से रेफ़र किया जाता है, इसलिए कितनी भी डिक्शनरी उसकी ओर इशारा कर सकती हैं। यही मुख्य उपयोग है: हर पेज मेटाडेटा, प्रोडक्ट एंट्री या ईमेल टेम्पलेट पर एक ही संरचना लागू करना।
+हाँ। schema को नाम से रेफ़र किया जाता है, इसलिए एक ही schema आपके सभी पेज metadata, प्रोडक्ट entries या email templates पर एक संरचना लागू कर सकता है।
 
 </Question>
 <Question title="अगर schema का नाम मौजूद न हो तो क्या होता है?">
@@ -233,7 +233,7 @@ export default productCardContent;
 </Question>
 <Question title="क्या हर locale वैलिडेट होता है, या सिर्फ़ डिफ़ॉल्ट वाला?">
 
-`internationalization.locales` में सूचीबद्ध हर locale। रिपोर्ट fail होने वाले locale का नाम बताती है, इसलिए केवल जर्मन में बहुत लंबा अनुवाद आसानी से पकड़ा जा सकता है।
+`internationalization.locales` का हर locale। रिपोर्ट में फ़ेल होने वाला locale लिखा होता है, इसलिए सिर्फ़ जर्मन में ज़्यादा लंबा अनुवाद आसानी से दिख जाता है।
 
 </Question>
 

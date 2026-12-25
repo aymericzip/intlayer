@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n और अन्य से Intlayer पर माइग्रेट करें"
 description: "ट्रांसलेशन कॉल्स को दोबारा लिखे बिना किसी मौजूदा ऐप को Intlayer पर ले जाएँ। compat adapters i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n और ngx-translate का API बनाए रखते हैं।"
@@ -30,7 +30,7 @@ author: aymericzip
 
 # अपनी मौजूदा i18n लाइब्रेरी से Intlayer पर माइग्रेट करें
 
-किसी बड़े ऐप की हर ट्रांसलेशन कॉल को दोबारा लिखना शायद ही कभी संभव होता है। Intlayer **compat adapters** देता है: ऐसे packages जो आपकी मौजूदा i18n लाइब्रेरी जैसा **ही API** एक्सपोज़ करते हैं, लेकिन मैसेज Intlayer डिक्शनरी से देते हैं।
+Intlayer **compat adapters** देता है: ऐसे packages जो आपकी मौजूदा i18n लाइब्रेरी जैसा **ही API** एक्सपोज़ करते हैं, लेकिन मैसेज Intlayer डिक्शनरी से देते हैं।
 
 ## यह कैसे काम करता है
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
 
-फिर नतीजा जाँचने के लिए ऊपर दी गई अपनी लाइब्रेरी की माइग्रेशन गाइड देखें। सभी विकल्पों के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+फिर नतीजा जाँचने के लिए ऊपर दी गई अपनी लाइब्रेरी की माइग्रेशन गाइड देखें।
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 

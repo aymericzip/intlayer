@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: ekstrak teks dari komponen"
 description: Pelajari cara mengekstrak string dari komponen Anda ke file .content yang berada dekat dengan komponen.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Perintah ini menganalisis berkas kode Anda untuk mengekstrak string dari komponen ke file .content yang berada dekat dengan komponen. Perintah ini mendukung pemilihan berkas secara interaktif atau penargetan berkas tertentu.
+Mengekstrak string komponen Anda ke file `.content` di sebelah masing-masing komponen. Pilih file secara interaktif atau tentukan file tertentu.
 
 ## Alias:
 
@@ -46,9 +46,9 @@ Perintah ini menganalisis berkas kode Anda untuk mengekstrak string dari kompone
 
 **Opsi pemilihan file:**
 
-/// - **`-f, --file [files...]`**: Daftar file spesifik untuk diekstrak. Jika tidak disediakan, CLI akan memindai file yang cocok (`**/*.{tsx,jsx,vue,svelte,ts,js}`) dan meminta Anda memilih file mana yang akan diekstrak.
+- **`-f, --file [files...]`**: Daftar file spesifik untuk diekstrak. Jika tidak disediakan, CLI akan memindai file yang cocok (`**/*.{tsx,jsx,vue,svelte,ts,js}`) dan meminta Anda memilih file mana yang akan diekstrak.
 
-> Contoh: `npx intlayer extract -f src/components/MyComponent.tsx`
+  > Contoh: `npx intlayer extract -f src/components/MyComponent.tsx`
 
 - **`--code-only`**: Hanya mengekstrak kode komponen (tidak menulis deklarasi konten).
 

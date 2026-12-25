@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة t | express-intlayer
 description: "استخدم الدالة t من express-intlayer لإرجاع استجابات مترجمة في Express حسب اللغة المكتشفة لكل طلب."
@@ -43,12 +43,16 @@ author: aymericzip
 ## توقيع الدالة
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### المعاملات
 
 - `translations`: كائن حيث تكون المفاتيح هي رموز اللغات (مثل `en`، `fr`، `es-MX`) والقيم هي النصوص المترجمة المقابلة.
+- `locale` (اختياري): يتجاوز اللغة المكتشفة للطلب.
 
 ### القيمة المرجعة
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **كشف اللغة**: يقوم وسيط `intlayer` بمعالجة الطلبات الواردة لاكتشاف اللغة المفضلة للمستخدم بناءً على الرؤوس، ملفات تعريف الارتباط، أو طرق التكوين الأخرى.
 - **سياق الترجمة**: يقوم بإعداد السياق اللازم لوظيفة `t` للعمل بشكل صحيح، مما يضمن أن الترجمات تُعاد باللغة الصحيحة.
-- **منع الأخطاء**: بدون هذا الوسيط، استخدام وظيفة `t` سيؤدي إلى أخطاء وقت التشغيل لأن معلومات اللغة اللازمة لن تكون متاحة.
+- **منع الأخطاء**: بدون البرمجية الوسيطة لا يرمي `t` خطأً: بل يعيد محتوى `defaultLocale` ويسجّل رسالة تصحيح عندما تكون `NODE_ENV=development`.
 
 ## أمثلة الاستخدام
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 قدم محتوى محليًا بلغات مختلفة:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 توفير رسائل الخطأ بعدة لغات:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 حدد الترجمات للمتغيرات الخاصة بالمحلية:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ export default config;
 
 قم بتكوين دالة `t` لفرض الالتزام الصارم باللغات المعلنة:
 
-| الوضع       | السلوك                                                                                    |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| `strict`    | يجب توفير ترجمات لجميع اللغات المعلنة. اللغات المفقودة ستؤدي إلى رمي أخطاء.               |
-| `inclusive` | يجب أن تحتوي اللغات المعلنة على ترجمات. اللغات المفقودة تؤدي إلى تحذيرات ولكن يتم قبولها. |
-| `loose`     | يتم قبول أي لغة موجودة، حتى لو لم يتم الإعلان عنها.                                         |
+| الوضع       | السلوك                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | فحص الأنواع: يجب ترجمة كل لغة مطلوبة (`requiredLocales`، وهي كل `locales` افتراضيًا). اللغات غير المعلنة تُعد أخطاء أنواع. |
+| `inclusive` | الافتراضي. فحص الأنواع: يجب ترجمة كل لغة مطلوبة. تُقبل اللغات الأخرى.                                                       |
+| `loose`     | فحص الأنواع: كل اللغات اختيارية.                                                                                         |
 
 مثال على التكوين:
 
@@ -228,9 +242,10 @@ export default config;
 دالة `t` آمنة من حيث النوع عند استخدامها مع TypeScript. عرّف كائن ترجمات آمن من حيث النوع:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### الأخطاء الشائعة واستكشاف الأخطاء وإصلاحها
 
-| المشكلة             | السبب                                  | الحل                                                    |
-| ------------------- | -------------------------------------- | ------------------------------------------------------- |
-| دالة `t` لا تعمل     | لم يتم تحميل الوسيط (middleware)       | تأكد من إضافة `app.use(intlayer())` قبل تعريف المسارات. |
-| خطأ في نقص الترجمات | تم تفعيل الوضع الصارم بدون جميع اللغات | قم بتوفير جميع الترجمات المطلوبة.                       |
+| المشكلة                        | السبب                                  | الحل                                                    |
+| ------------------------------ | -------------------------------------- | ------------------------------------------------------- |
+| `t` يعيد دائمًا اللغة الافتراضية | لم يتم تحميل الوسيط (middleware)       | تأكد من إضافة `app.use(intlayer())` قبل تعريف المسارات. |
+| خطأ في نقص الترجمات            | تم تفعيل الوضع الصارم بدون جميع اللغات | قم بتوفير جميع الترجمات المطلوبة.                       |
 
 ## نصائح للاستخدام الفعال
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Hook useI18n | react-intlayer
 description: "Dùng useI18n trong React để lấy hàm dịch gắn với một từ điển, tiện lợi khi chuyển từ các thư viện dựa trên key."
@@ -51,7 +51,7 @@ Hook `useI18n` có thể được nhập và tích hợp vào các ứng dụng 
 
 - **Server Components (Thành phần phía máy chủ):**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Sử dụng trong các thành phần React phía server
   ```
 
@@ -171,9 +171,9 @@ const ServerComponentExample = () => {
 
 Khi bản địa hóa các thuộc tính, truy cập giá trị dịch một cách thích hợp:
 
-```html
-<!-- Đối với các thuộc tính hỗ trợ truy cập (ví dụ: aria-label), sử dụng .value vì yêu cầu chuỗi thuần túy -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// Đối với các thuộc tính hỗ trợ truy cập (ví dụ: aria-label), sử dụng .value vì yêu cầu chuỗi thuần túy
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## Tài nguyên Bổ sung

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja Funkcji t | hono-intlayer
 description: "Użyj funkcji t z hono-intlayer, aby zwracać zlokalizowane odpowiedzi w Hono na podstawie locale wykrytego dla każdego żądania."
@@ -42,12 +42,16 @@ Funkcja `t` służy do definiowania i pobierania tłumaczeń dla danego zestawu 
 ## Sygnatura Funkcji
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parametry
 
 - `translations`: Obiekt, w którym kluczami są kody ustawień regionalnych (np. `en`, `fr`, `pl`), a wartościami są odpowiadające im przetłumaczone ciągi znaków.
+- `locale` (opcjonalny): zastępuje locale wykryty dla żądania.
 
 ### Zwraca
 
@@ -61,7 +65,7 @@ Umieść oprogramowanie pośredniczące `app.use("*", intlayer())` **przed jakim
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **Wykrywanie Języka**: Middleware `intlayer` przetwarza przychodzące żądania w celu wykrycia preferowanego języka użytkownika na podstawie nagłówków, plików cookie lub innych skonfigurowanych metod.
 - **Kontekst Tłumaczenia**: Ustawia niezbędny kontekst, aby funkcja `t` działała poprawnie, zapewniając zwracanie tłumaczeń w odpowiednim języku.
-- **Zapobieganie Błędom**: Bez tego oprogramowania pośredniczącego użycie funkcji `t` spowoduje błędy wykonania, ponieważ niezbędne informacje o języku nie będą dostępne.
+- **Zapobieganie Błędom**: Bez middleware `t` nie zgłasza błędu: zwraca treść dla `defaultLocale` i zapisuje komunikat debug, gdy `NODE_ENV=development`.
 
 ## Przykłady Użycia
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 Serwuj zlokalizowaną treść w różnych językach:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 Dostarczaj komunikaty o błędach w wielu językach:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 Określ tłumaczenia dla specyficznych wariantów językowych:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 Skonfiguruj funkcję `t`, aby wymusić ścisłe przestrzeganie zadeklarowanych języków:
 
-| Tryb        | Zachowanie                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `strict`    | Wszystkie zadeklarowane języki muszą mieć tłumaczenia. Brakujące języki spowodują błędy.                |
-| `inclusive` | Zadeklarowane języki muszą mieć tłumaczenia. Brakujące języki wywołują ostrzeżenia, ale są akceptowane. |
-| `loose`     | Dowolny istniejący język jest akceptowany, nawet jeśli nie został zadeklarowany.                        |
+| Tryb        | Zachowanie                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `strict`    | Sprawdzanie typów: każdy wymagany locale (`requiredLocales`, domyślnie wszystkie `locales`) musi być przetłumaczony. Niezadeklarowane locale to błędy typów. |
+| `inclusive` | Domyślny. Sprawdzanie typów: każdy wymagany locale musi być przetłumaczony. Inne locale są akceptowane.                                                      |
+| `loose`     | Sprawdzanie typów: każdy locale jest opcjonalny.                                                                                                             |
 
 ### Integracja z TypeScript
 
 Funkcja `t` jest bezpieczna pod względem typów (type-safe) w przypadku użycia z TypeScript. Zdefiniuj bezpieczny obiekt tłumaczeń:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   pl: "Dzień dobry!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Typowe Błędy i Rozwiązywanie Problemów
 
-| Problem                    | Przyczyna                                   | Rozwiązanie                                                      |
-| -------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
-| Funkcja `t` nie działa     | Middleware nie został załadowany            | Upewnij się, że `app.use("*", intlayer())` dodano przed trasami. |
-| Błąd brakujących tłumaczeń | Tryb ścisły włączony bez wszystkich języków | Dostarcz wszystkie wymagane tłumaczenia.                         |
+| Problem                           | Przyczyna                                   | Rozwiązanie                                                      |
+| --------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| `t` zawsze zwraca domyślny locale | Middleware nie został załadowany            | Upewnij się, że `app.use("*", intlayer())` dodano przed trasami. |
+| Błąd brakujących tłumaczeń        | Tryb ścisły włączony bez wszystkich języków | Dostarcz wszystkie wymagane tłumaczenia.                         |
 
 ## Podsumowanie
 

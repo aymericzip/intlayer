@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: Intlayer لأي صفحة"
 description: "أنشئ حزمة JavaScript واحدة تضم Intlayer والحزم التي تحتاجها، لاستخدامها في صفحات بلا مدير حزم أو أداة تجميع."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # الحزمة المستقلة (Standalone Bundle)
 
-يتيح لك الأمر `standalone` إنشاء حزمة JavaScript مستقلة تحتوي على Intlayer وأي حزم محددة أخرى. هذا مفيد بشكل خاص لاستخدام Intlayer في البيئات التي لا تحتوي على مدير حزم أو مجمع، مثل تطبيق HTML/JS بسيط.
+يجمع الأمر `standalone` كلاً من Intlayer والحزم التي تختارها في ملف JavaScript واحد، للصفحات التي لا تستخدم مدير حزم أو أداة تجميع (HTML/JS عادي).
 
-تستخدم الحزمة [esbuild](https://esbuild.github.io/) لدمج الحزم المطلوبة وتبعياتها في ملف واحد يمكن استيراده بسهولة في أي مشروع ويب.
+يستخدم [esbuild](https://esbuild.github.io/) لدمج هذه الحزم وتبعياتها.
 
 ## الاستخدام
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [الحزم...] [الخيارات]
 ## الخيارات
 
 - `-o, --outfile [outfile]` - اختياري. اسم ملف الإخراج. الافتراضي: `intlayer-bundle.js`.
-- `--packages [الحزم...]` - مطلوب. قائمة بالحزم المطلوب تضمينها في الحزمة (مثل `intlayer`, `vanilla-intlayer`).
+- `--packages [الحزم...]` - اختياري. الحزم المطلوب تضمينها (`intlayer`, `vanilla-intlayer`). الافتراضي: جميع حزم Intlayer.
 - `--version [version]` - اختياري. إصدار الحزم المراد حزمها. إذا لم يتم تحديده، فسيتم استخدام إصدار Intlayer CLI افتراضيًا.
 - `--minify` - اختياري. ما إذا كان سيتم تصغير المخرجات. الافتراضي: `true`.
 - `--platform [platform]` - اختياري. النظام الأساسي المستهدف للحزمة (مثل `browser`, `node`). الافتراضي: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-سيؤدي هذا إلى إنشاء ملف `intlayer.js` يحتوي على كل من حزم `intlayer` و `vanilla-intlayer` ، مصغرًا وبتنسيق ESM ، وجاهزًا للاستخدام في المتصفح عبر علامة `<script>`.
+ينشئ هذا الملف `intlayer.js` الذي يحتوي على `intlayer` و `vanilla-intlayer`، مصغّراً وبصيغة ESM وجاهزاً لوسم `<script>`.
 
 ### حزم إصدار معين:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## المتغيرات العالمية
 
-عند تحميل الحزمة في متصفح ، فإنها تعرض الحزم المطلوبة كمتغيرات عالمية على كائن `window`. يتم اشتقاق أسماء المتغيرات من أسماء الحزم (على سبيل المثال ، يصبح `intlayer` هو `Intlayer` ، ويصبح `vanilla-intlayer` هو `VanillaIntlayer`).
+في المتصفح، تُتاح كل حزمة على `window` باسم مشتق من اسم الحزمة (`intlayer` تصبح `Intlayer`، و `vanilla-intlayer` تصبح `VanillaIntlayer`).
 
 ```javascript
 // الوصول إلى Intlayer من الحزمة

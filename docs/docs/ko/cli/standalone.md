@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: 어떤 페이지에서도 Intlayer 사용"
 description: "Intlayer와 필요한 패키지를 하나의 JavaScript 번들로 만들어 패키지 매니저나 번들러가 없는 페이지에서 사용합니다."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # 독립 실행형 번들 (Standalone Bundle)
 
-`standalone` 명령어를 사용하면 Intlayer와 지정된 다른 패키지를 포함하는 독립 실행형 JavaScript 번들을 만들 수 있습니다. 이는 간단한 HTML/JS 애플리케이션과 같이 패키지 관리자나 번들러가 없는 환경에서 Intlayer를 사용하는 데 특히 유용합니다.
+`standalone` 명령어는 Intlayer와 선택한 패키지를 하나의 JavaScript 파일로 번들링합니다. 패키지 매니저나 번들러가 없는 페이지(일반 HTML/JS)용입니다.
 
-번들은 [esbuild](https://esbuild.github.io/)를 사용하여 요청된 패키지와 그 종속성을 단일 파일로 결합하며, 이 파일은 모든 웹 프로젝트에서 쉽게 가져올 수 있습니다.
+[esbuild](https://esbuild.github.io/)를 사용해 이 패키지들과 의존성을 합칩니다.
 
 ## 사용법
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [패키지...] [옵션]
 ## 옵션
 
 - `-o, --outfile [outfile]` - 선택 사항. 출력 파일 이름입니다. 기본값: `intlayer-bundle.js`.
-- `--packages [패키지...]` - 필수 사항. 번들에 포함할 패키지 목록입니다 (예: `intlayer`, `vanilla-intlayer`).
+- `--packages [패키지...]` - 선택 사항. 포함할 패키지 (`intlayer`, `vanilla-intlayer`). 기본값은 모든 Intlayer 패키지입니다.
 - `--version [version]` - 선택 사항. 번들링할 패키지의 버전입니다. 지정하지 않으면 기본적으로 Intlayer CLI의 버전이 사용됩니다.
 - `--minify` - 선택 사항. 출력을 압축(minify)할지 여부입니다. 기본값: `true`.
 - `--platform [platform]` - 선택 사항. 번들의 대상 플랫폼입니다 (예: `browser`, `node`). 기본값: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-이렇게 하면 `intlayer`와 `vanilla-intlayer` 패키지가 모두 포함된 `intlayer.js` 파일이 생성되며, 압축된 ESM 형식으로 브라우저에서 `<script>` 태그를 통해 사용할 준비가 됩니다.
+`intlayer`와 `vanilla-intlayer`를 담은 `intlayer.js`가 생성됩니다. 압축된 ESM 형식이며 `<script>` 태그에서 바로 사용할 수 있습니다.
 
 ### 특정 버전 번들링:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## 글로벌 변수
 
-번들이 브라우저에 로드되면 요청된 패키지를 `window` 객체의 글로벌 변수로 노출합니다. 변수 이름은 패키지 이름에서 파생됩니다 (예: `intlayer`는 `Intlayer`, `vanilla-intlayer`는 `VanillaIntlayer`가 됨).
+브라우저에서는 각 패키지가 패키지 이름에서 파생된 이름으로 `window`에 노출됩니다(`intlayer`는 `Intlayer`, `vanilla-intlayer`는 `VanillaIntlayer`).
 
 ```javascript
 // 번들에서 Intlayer에 액세스

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق المكوّن MarkdownRenderer | react-intlayer
 description: اطلع على كيفية استخدام المكوّن MarkdownRenderer لحزمة react-intlayer
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## الخصائص
 
-| الخاصية      | النوع             | الوصف                                                      |
-| ------------ | ----------------- | ---------------------------------------------------------- |
-| `children`   | `string`          | محتوى الـ Markdown الذي سيتم عرضه.                         |
-| `components` | `Overrides`       | خريطة من المكونات المخصصة لاستخدامها لعناصر Markdown محددة. |
-| `options`    | `MarkdownOptions` | خيارات إضافية لعارض Markdown.                              |
+| الخاصية                                                         | النوع            | الوصف                                                      |
+| --------------------------------------------------------------- | ---------------- | ---------------------------------------------------------- |
+| `children`                                                      | `string`         | محتوى الـ Markdown الذي سيتم عرضه.                         |
+| `components`                                                    | `HTMLComponents` | خريطة من المكونات المخصصة لاستخدامها لعناصر Markdown محددة. |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | خيارات إضافية لعارض Markdown.                              |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: Intlayer projelerini bulun"
 description: Bir dizinde veya git deposunda bulunan tüm Intlayer projelerinin nasıl listeleneceğini öğrenin.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Bu komut, Intlayer yapılandırma dosyalarını içeren dizinleri bularak tüm Intlayer projelerini arar ve listeler. Monorepo, workspace veya git deposundaki tüm Intlayer projelerini keşfetmek için faydalıdır.
+Bir monorepo, workspace veya git deposunda Intlayer yapılandırma dosyası içeren her dizini listeler.
 
 ## Kısaltmalar:
 
@@ -61,9 +61,9 @@ Bu komut, Intlayer yapılandırma dosyalarını içeren dizinleri bularak tüm I
 
   > Örnek: `npx intlayer projects list --json`
 
-- **`--absolute`**: Sonuçları göreli yollar yerine mutlak yollar olarak çıktılar.
+- **`--absolute`**: `--json` ile göreli yerine mutlak yollar verir. Yalnızca `projects-list` / `pl` üzerinde kullanılabilir.
 
-  > Örnek: `npx intlayer projects list --absolute`
+  > Örnek: `npx intlayer projects-list --json --absolute`
 
 ## Nasıl çalışır:
 
@@ -72,6 +72,8 @@ Komut, belirtilen dizinde (veya `--git-root` kullanıldıysa git kökünde) Intl
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ $ npx intlayer projects list --git-root
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Kullanım durumları:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Otomatik iş akışlarında Intlayer projelerini doğrulama
 - **Dokümantasyon**: Intlayer kullanan tüm projeleri listeleyen dokümantasyon oluşturma
 
-Çıktı, her proje dizinine mutlak yollar sağlar; bu da birden fazla Intlayer projesine kolayca erişmeyi veya bu projeler üzerinde betiklerle işlem yapmayı kolaylaştırır.
+Metin çıktısı mutlak yolları gösterir. `--json`, `--absolute` belirtilmedikçe arama dizinine göreli yollar döndürür.

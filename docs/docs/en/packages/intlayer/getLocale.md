@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocale Function Documentation | intlayer
-description: "Use getLocale to detect the locale from a string such as a URL or a pathname, falling back to your default locale."
+description: "Use getLocale to detect the locale of a request from its cookie or headers, with a fallback to your default locale."
 keywords:
   - getLocale
   - translation
@@ -25,24 +25,27 @@ author: aymericzip
 
 # getLocale Function Documentation
 
-The `getLocale` function allows you to detect the locale from a given string, such as a URL or a path.
+The `getLocale` function detects the locale of a request. It reads the stored locale (cookie or header), then `Accept-Language`, then falls back to the default locale. To read the locale from a URL or a path, use [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/exports.md).
 
 ## Usage
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
 // Output: 'fr'
 ```
 
 ## Parameters
 
-| Parameter | Type     | Description                                    |
-| --------- | -------- | ---------------------------------------------- |
-| `path`    | `string` | The path or string to extract the locale from. |
+| Parameter   | Type                                            | Description                               |
+| ----------- | ----------------------------------------------- | ----------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | Reads a request header by name. Optional. |
+| `getCookie` | `(name: string) => string \| null \| undefined` | Reads a request cookie by name. Optional. |
 
 ## Returns
 
-The detected locale, or the default locale if no locale is detected.
+A `Promise` resolving to the detected locale, or the default locale.

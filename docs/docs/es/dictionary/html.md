@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Contenido HTML con componentes personalizados"
 description: "Declara contenido HTML en Intlayer y sustituye etiquetas por tus componentes al renderizar, para texto enriquecido traducido sin dangerouslySetInnerHTML."
@@ -36,7 +36,7 @@ author: aymericzip
 
 # Contenido HTML / HTML en Intlayer
 
-Intlayer admite contenido HTML, lo que permite incrustar contenido enriquecido y estructurado dentro de los diccionarios. Este contenido se puede renderizar con etiquetas HTML estándar o reemplazarse por componentes personalizados en runtime.
+Declare HTML en sus diccionarios y renderícelo con etiquetas estándar o sus propios componentes.
 
 ## Declarar contenido HTML
 
@@ -97,7 +97,7 @@ Puedes declarar contenido HTML mediante la función `html` o simplemente como un
 
 ### El nodo `html()`
 
-La función `html()` es una nueva característica en Intlayer v8 que le permite definir explícitamente contenido HTML en sus diccionarios. Aunque Intlayer a menudo puede detectar automáticamente el contenido HTML, el uso de la función `html()` ofrece varias ventajas:
+`html()`, añadida en Intlayer v8, declara HTML explícitamente sin depender de la detección automática:
 
 - **Seguridad de Tipos**: La función `html()` le permite definir las props esperadas para los componentes personalizados, lo que proporciona un mejor autocompletado y comprobación de tipos en su editor.
 - **Declaración Explícita**: Garantiza que una cadena siempre se trate como HTML, incluso si no contiene etiquetas HTML estándar que activarían la detección automática.
@@ -121,7 +121,7 @@ Al utilizar el método `.use()` en un nodo HTML, los componentes que proporcione
 
 ## Renderizado de HTML
 
-El renderizado puede ser gestionado automáticamente por el sistema de contenido de Intlayer o manualmente mediante herramientas especializadas.
+`useIntlayer` prepara los nodos HTML por usted; las herramientas de más abajo los renderizan manualmente.
 
 ### Renderizado Automático (usando `useIntlayer`)
 
@@ -318,7 +318,7 @@ Cuando accedes al contenido a través de `useIntlayer`, los nodos HTML ya están
 
 ## Configuración Global con `HTMLProvider`
 
-Puedes configurar el renderizado de HTML de forma global para toda tu aplicación. Esto es ideal para definir componentes personalizados que deben estar disponibles en todo el contenido HTML.
+Defina los componentes personalizados una sola vez para todo el contenido HTML.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -355,7 +355,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
     );
     ```
 
-    > Importar dinámicamente su renderizador de HTML es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe su renderizador HTML dinámicamente para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -400,7 +400,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
     app.mount("#app");
     ```
 
-    > Importar dinámicamente su renderizador de HTML es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe su renderizador HTML dinámicamente para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -437,7 +437,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
     </HTMLProvider>
     ```
 
-    > Importar dinámicamente su renderizador de HTML es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe su renderizador HTML dinámicamente para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -473,7 +473,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
     );
     ```
 
-    > Importar dinámicamente su renderizador de HTML es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe su renderizador HTML dinámicamente para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -509,7 +509,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
     );
     ```
 
-    > Importar dinámicamente su renderizador de HTML es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe su renderizador HTML dinámicamente para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -546,7 +546,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
     };
     ```
 
-    > Importar dinámicamente su renderizador de HTML es una buena manera de reducir el tamaño del bundle de su aplicación.
+    > Importe su renderizador HTML dinámicamente para reducir el tamaño del bundle.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -588,7 +588,7 @@ Puedes configurar el renderizado de HTML de forma global para toda tu aplicació
 
 ### Renderizado Manual y Herramientas Avanzadas
 
-Si necesitas renderizar cadenas de HTML sin procesar o tener más control sobre el mapeo de componentes, utiliza las siguientes herramientas.
+Para renderizar cadenas HTML sin procesar o controlar el mapeo de componentes:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

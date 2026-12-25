@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer 中按性别区分的内容"
 description: "使用 Intlayer 的 gender() 节点根据读者性别调整消息：男性、女性和默认变体集中声明。"
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## 性别的工作原理
 
-在 Intlayer 中，基于性别的内容是通过 `gender` 函数实现的，该函数将特定的性别值（'male'，'female'）映射到相应的内容。此方法使您能够根据给定的性别动态选择内容。当与 React Intlayer 或 Next Intlayer 集成时，会根据运行时提供的性别自动选择适当的内容。
+`gender()` 函数将性别值（`male`、`female`）映射到内容。使用 React Intlayer 或 Next Intlayer 时，运行时传入的性别决定显示哪条内容。
 
 ## 设置基于性别的内容
 
-要在您的 Intlayer 项目中设置基于性别的内容，请创建一个包含性别特定定义的内容模块。以下是各种格式的示例。
+在内容文件中声明性别变体：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { gender, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myGenderContent;
 
 > 在 `.content.json` 和 `.content.yaml` 文件中，`$gender` 键声明性别节点，与 TypeScript 中的 `gender()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
-> 如果未声明回退内容，当性别未指定或不匹配任何定义的性别时，将使用最后声明的键作为回退内容。
+> 未声明 `fallback` 时，若性别缺失或未知，则使用最后声明的键。
 
 ## 在各框架中使用基于性别的内容
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-要在 React 组件中使用基于性别的内容，请从 `react-intlayer` 包中导入并使用 `useIntlayer` Hook。该 Hook 会获取指定键的内容，并允许您传入性别参数以选择对应的输出：
+用性别调用 `useIntlayer`（来自 `react-intlayer`）返回的节点：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -136,7 +136,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-要在 Next.js 客户端组件中使用基于性别的内容，可通过 `useIntlayer` Hook 获取。示例如下：
+在 Client Component 中，通过 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -161,7 +161,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-要在 Vue 组件中使用基于性别的内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { myGender } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-要在 Svelte 组件中使用基于性别的内容，可通过 `useIntlayer` Hook 获取。使用 `$` 访问 store。示例如下：
+通过 `useIntlayer` 读取，并用 `$` 访问 store：
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-要在 Preact 组件中使用基于性别的内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-要在 SolidJS 组件中使用基于性别的内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +245,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-要在 Angular 组件中使用基于性别的内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -268,7 +268,7 @@ export class GenderComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-要在 Vanilla JS 中使用基于性别的内容，可通过 `vanilla-intlayer` 的 `useIntlayer` 获取。示例如下：
+在 `vanilla-intlayer` 中，通过 `useIntlayer` 读取：
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -293,10 +293,6 @@ document.getElementById("gender-female")!.textContent =
 
 ## 其他资源
 
-有关配置和使用的更详细信息，请参阅以下资源：
-
 - [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [React Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_create_react_app.md)
 - [Next Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_15.md)
-
-这些资源提供了关于在各种环境和框架中设置和使用 Intlayer 的更多指导。

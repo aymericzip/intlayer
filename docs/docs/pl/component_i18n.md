@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Jak uczynić komponent React lub Next.js wielojęzycznym"
 description: Dowiedz się, jak zadeklarować i pobrać zlokalizowaną treść, aby zbudować wielojęzyczny komponent React lub Next.js z Intlayer.
@@ -26,8 +26,6 @@ Ten przewodnik pokazuje minimalne kroki, aby uczynić komponent UI wielojęzyczn
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Najpierw zadeklarujesz swoją treść, a następnie pobierzesz ją w swoim komponencie.
 
 ## 1) Zadeklaruj swoją treść (wspólne dla React i Next.js)
 
@@ -80,7 +78,7 @@ Obsługiwany jest również format JSON, jeśli wolisz pliki konfiguracyjne.
 
 ### Przypadek A, aplikacja React (Vite/SPA)
 
-Domyślne podejście: użyj `useIntlayer`, aby pobrać treść po kluczu. Pozwala to utrzymać komponenty lekkie i typowane.
+Domyślne podejście: użyj `useIntlayer`, aby pobrać treść po kluczu.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ Wskazówka: Dla metadanych strony i SEO możesz również pobierać zawartość 
 
 - **Kolokacja**: Deklaracje treści znajdują się blisko komponentów, co zmniejsza rozbieżności i poprawia ponowne wykorzystanie w systemach projektowych.
 - **Bezpieczeństwo typów**: Klucze i struktury są silnie typowane; brakujące tłumaczenia ujawniają się podczas kompilacji, a nie w czasie wykonywania.
-- **Server-first**: Działa natywnie w komponentach serwerowych dla lepszego bezpieczeństwa i wydajności; hooki klienta pozostają ergonomiczne.
+- **Server-first**: Działa natywnie w komponentach serwerowych dla lepszego bezpieczeństwa i wydajności.
 - **Tree-shaking**: Do bundla trafia tylko zawartość używana przez komponent, co utrzymuje rozmiar bundle'a mały w dużych aplikacjach.
 - **DX i narzędzia**: Wbudowane middleware, pomocniki SEO oraz opcjonalny Visual Editor/tłumaczenia AI usprawniają codzienną pracę.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login：Studio に認証する"
 description: Intlayer CLI の login コマンドを使用して Intlayer Studio に認証し、アクセス認証情報を取得する方法を学びます。
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## 説明
 
-Intlayer CLI の `login` コマンドは Intlayer Studio に対して認証を行うためのコマンドです。このコマンドは既定のブラウザを自動的に開き、認証プロセスを完了して Intlayer サービスを利用するために必要な認証情報（Client ID と Client Secret）を受け取ります。
+`login` コマンドは CLI を Intlayer Studio で認証します。既定のブラウザが開くので、2 時間有効なセッショントークンを生成するか、アクセスキー（Client ID と Client Secret）を選択します。
 
 ## 使用方法
 
@@ -89,13 +89,13 @@ bun x intlayer login --studio-url https://studio.intlayer.org
 
 1. **ローカルサーバーの起動**: このコマンドは Studio から認証情報を受け取るためにランダムなポートでローカル HTTP サーバーを起動します
 2. **ブラウザの起動**: コマンドは既定のブラウザで Studio のログイン URL を自動的に開きます
-3. **認証**: ブラウザで Intlayer アカウントを使用して認証を完了します
-4. **認証情報の受信**: ローカルサーバーが Studio から Client ID と Client Secret を受け取ります
-5. **手順**: コマンドはプロジェクトで認証情報を設定するための手順を表示します
+3. **認証**: Intlayer アカウントでサインインし、組織とプロジェクトを選んでから、2 時間のセッショントークンかアクセスキーを選択します
+4. **認証情報の受信**: ローカルサーバーが Studio から選択内容を受け取ります。セッショントークンは有効期限まで `.intlayer/tmp/cli-session.json` に保存されます
+5. **手順**: アクセスキーの場合、ターミナルとブラウザのページにプロジェクトへ追加する内容が表示されます
 
 ## 出力
 
-ログインに成功すると、コマンドは次の内容を表示します:
+セッショントークンの場合、コマンドは有効期限を表示します。アクセスキーの場合は次の内容を表示します:
 
 1. **受信した認証情報**（Client ID と Client Secret）
 2. **`.env` ファイル用の手順**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## アクセスキーの安全性を保つ
 
-`intlayer login` は **アクセスキー** を発行します: `clientId` / `clientSecret` のペアで、すべての認証済みコマンド (`push`, `pull`, `fill`, `configuration push`, `live`, …) が認証に使用します。
+**アクセスキー** は `clientId` / `clientSecret` のペアで、すべての認証済みコマンド (`push`, `pull`, `fill`, `configuration push`, `live`, …) が認証に使用します。`intlayer login` の実行中に作成または選択します。
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -220,8 +223,6 @@ bun x intlayer login --verbose
 1. Studio の URL が正しいこと
 2. インターネット接続が正常に動作していること
 3. 接続をブロックするファイアウォールがないこと
-4. インターネット接続が正常に機能していることを確認する
-5. ファイアウォールが接続をブロックしていないこと
 
 ### 認証情報が受け取れない場合
 

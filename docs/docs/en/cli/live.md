@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer live: Sync Studio Content at Runtime"
 description: "Use Intlayer Live Content to push content changes made in Studio to your running application without rebuilding or redeploying it."
@@ -20,13 +20,13 @@ author: aymericzip
 
 # Live Content commands
 
-Live Content lets your app reflect Studio content changes at runtime. No rebuild or redeploy required. When enabled, updates are streamed to a Live Content server that refreshes the dictionaries your application reads. See [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) for more details.
+Live Content applies Studio content changes to your app at runtime, with no rebuild or redeploy. Updates are streamed to a Live Content server, which refreshes the dictionaries your app reads. See [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {
-  "intlayer:live:start": "npx intlayer live start --with 'next dev --turbopack'"
+  "intlayer:live:start": "npx intlayer live --with 'next dev --turbopack'"
 }
 ```
 
@@ -50,7 +50,7 @@ Live Content lets your app reflect Studio content changes at runtime. No rebuild
 
 - **`--no-cache`**: Disable the cache.
 
-  > Example: `npx intlayer dictionary push --env-file .env.production.local`
+  > Example: `npx intlayer live --no-cache`
 
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 

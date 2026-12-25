@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת remix-intlayer
 description: אינטגרציית Remix 3 עבור Intlayer, המספקת תוכנת תיווך (middleware), קונטקסט, הוקים ומעצבי פורמט לניתוב מבוסס שפה וניהול תוכן.
@@ -16,6 +16,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "נוספו `setVariant`, `serializeLocaleCookies`, תתי-הנתיבים `remix-intlayer/flags` ו-`remix-intlayer/analytics`, ותועד ערך ההחזרה של `useIntl`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "נוספו ה-subpaths `remix-intlayer/navigation` ו-`remix-intlayer/jsx-runtime`"
@@ -81,13 +84,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 ייבוא:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| פונקציה               | תיאור                                                                                                                                      | תיעוד קשור |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| `createLocaleRouting` | פונקציה טהורה המחשבת החלטות ניתוב שפה (`redirect`, `rewrite` או `pass`) בהינתן בקשה, תצורה ואפשרויות.                                      | -          |
-| `getIntlayerState`    | קורא את ה-`IntlayerState` הנוכחי (`locale`, `defaultLocale`, `availableLocales`) מתוך היקף הבקשה של `AsyncLocalStorage` מחוץ לרכיבי React. | -          |
+| פונקציה                  | תיאור                                                                                                                                                                | תיעוד קשור |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `createLocaleRouting`    | פונקציה טהורה המחשבת החלטות ניתוב שפה (`redirect`, `rewrite` או `pass`) בהינתן בקשה, תצורה ואפשרויות.                                                                | -          |
+| `getIntlayerState`       | קורא את ה-`IntlayerState` הנוכחי (`locale`, `defaultLocale`, `availableLocales`) מתוך היקף הבקשה של `AsyncLocalStorage` מחוץ לרכיבי React.                           | -          |
+| `setVariant`             | מגדיר את ה-variant הסביבתי של הבקשה המטופלת: כל `useIntlayer` / `useDictionary` מאוחר יותר באותה בקשה קורא אותו, כמו ה-prop `variant` של `IntlayerProvider` ב-React. | -          |
+| `serializeLocaleCookies` | מחזיר את מחרוזות `document.cookie` ששומרות locale. העבירו אותן ל-client entry של בורר השפה, שכותב אותן לפני הניווט.                                                  | -          |
+| `getAnalyticsProps`      | ה-props של ה-client entry `IntlayerAnalytics` עבור הבקשה המטופלת: הגדרות הלקוח מ-`intlayer.config.ts`, ה-locale, המבקר והניסויים.                                    | -          |
 
 ### מעצבי פורמט (remix-intlayer/format)
 
@@ -107,17 +119,19 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| הוק               | תיאור                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| `useIntl`         | מחזיר מופע של Intl המקושר לשפת הבקשה עם יכולות זיכרון מטמון והרשמה כמנוי.          |
-| `useDate`         | מחזיר פונקציית עיצוב תאריכים המקושרת מראש לשפת הבקשה (`Intl.DateTimeFormat`).      |
-| `useNumber`       | מחזיר פונקציית עיצוב מספרים המקושרת מראש לשפת הבקשה (`Intl.NumberFormat`).         |
-| `useCurrency`     | מחזיר פונקציית עיצוב מטבע המקושרת מראש לשפת הבקשה.                                 |
-| `usePercentage`   | מחזיר פונקציית עיצוב אחוזים המקושרת מראש לשפת הבקשה.                               |
-| `useRelativeTime` | מחזיר פונקציית עיצוב זמן יחסי המקושרת מראש לשפת הבקשה (`Intl.RelativeTimeFormat`). |
-| `useList`         | מחזיר פונקציית עיצוב רשימות המקושרת מראש לשפת הבקשה (`Intl.ListFormat`).           |
-| `useUnit`         | מחזיר פונקציית עיצוב יחידות מידה המקושרת מראש לשפת הבקשה.                          |
-| `useCompact`      | מחזיר פונקציית עיצוב מספרים קומפקטיים המקושרת מראש לשפת הבקשה (למשל `1.5K`).       |
+| הוק               | תיאור                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `useIntl`         | מחזיר `{ intl, subscribe }`: `intl` הוא ה-Intl השמור במטמון וקשור ל-locale של הבקשה. ראו את ההערה למטה. |
+| `useDate`         | מחזיר פונקציית עיצוב תאריכים המקושרת מראש לשפת הבקשה (`Intl.DateTimeFormat`).                           |
+| `useNumber`       | מחזיר פונקציית עיצוב מספרים המקושרת מראש לשפת הבקשה (`Intl.NumberFormat`).                              |
+| `useCurrency`     | מחזיר פונקציית עיצוב מטבע המקושרת מראש לשפת הבקשה.                                                      |
+| `usePercentage`   | מחזיר פונקציית עיצוב אחוזים המקושרת מראש לשפת הבקשה.                                                    |
+| `useRelativeTime` | מחזיר פונקציית עיצוב זמן יחסי המקושרת מראש לשפת הבקשה (`Intl.RelativeTimeFormat`).                      |
+| `useList`         | מחזיר פונקציית עיצוב רשימות המקושרת מראש לשפת הבקשה (`Intl.ListFormat`).                                |
+| `useUnit`         | מחזיר פונקציית עיצוב יחידות מידה המקושרת מראש לשפת הבקשה.                                               |
+| `useCompact`      | מחזיר פונקציית עיצוב מספרים קומפקטיים המקושרת מראש לשפת הבקשה (למשל `1.5K`).                            |
+
+`useIntl()` מחזיר `{ intl, subscribe }`, בעוד ש-`react-intlayer` מחזיר את אובייקט ה-Intl עצמו. בצעו destructuring: `const { intl } = useIntl();`. `subscribe` קורא בחזרה עם `intl` חדש כאשר ה-locale משתנה בדפדפן. רכיב שרת מרונדר פעם אחת לכל בקשה: קראו את `intl` ישירות.
 
 ### כלי עזר ל-HTML‏ (remix-intlayer/html)
 
@@ -168,6 +182,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 הגדירו `"jsxImportSource": "remix-intlayer"` ב-`tsconfig.json` (`remix-intlayer/jsx-runtime`) כדי לבצע לוקליזציה ל-`href` של אלמנטי `<a>` בזמן הרינדור.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| ייצוא                   | תיאור                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | ערכו של flag מתוך `intlayer.config.ts` עבור המבקר של הבקשה: ה-cookie `INTLAYER_VISITOR` שלו, ה-locale, הנתיב, המדינה, המכשיר והערכים שנכפו באמצעות `?intlayer_force=`. |
+| `useFlags` / `getFlags` | ערכי כל ה-flags, לפי מפתח, עבור המבקר של הבקשה.                                                                                                                        |
+
+ה-middleware `intlayer()` מגדיר את המבקר של כל בקשה. ה-cookie `INTLAYER_VISITOR` נכתב רק כאשר flag או ניסוי קורא את מזהה המבקר.
+
+### Analytics (remix-intlayer/analytics)
+
+התקינו את `@intlayer/analytics`, ואז רנדרו את ה-client entry במסמך עם ה-props שנקראו בשרת:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| ייצוא               | תיאור                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | client entry שמפעיל את לקוח האנליטיקה בדפדפן: צפיות בדפים, שינויי locale וחשיפות תוכן.                                    |
+| `useTracker`        | מחזיר `{ track }` לתיעוד יעד מתוך client entry: `track('signup', { value: 49 })`. לא עושה דבר בשרת וכאשר האנליטיקה כבויה. |
+
+ההגדרות מגיעות מהשרת כ-props, כך שהדפדפן לעולם לא קורא את קובץ ההגדרות. הגישו את `remix-intlayer` דרך ה-asset server (`allowPackages`).
 
 ### טיפוסים (Types)
 

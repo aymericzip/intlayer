@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Transform locale data with localeMap, localeFlatMap and localeRecord to build routes, static params and per-locale records."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Locale Mapper
 
-The Locale Mapper is a powerful utility that helps you work with internationalisation data in your Intlayer application. It provides three main functions to transform and organise locale-specific data: `localeMap`, `localeFlatMap`, and `localeRecord`.
+The Locale Mapper builds data for each of your locales with three functions: `localeMap`, `localeFlatMap`, and `localeRecord`.
 
 ## How Locale Mapper Works
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // Result:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // Result:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // Custom locales
   "en", // Custom default locale
-  true // Prefix default locale in URLs
+  "prefix-all" // Routing mode: prefix every locale, default included
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## Configuration Integration
 
-The Locale Mapper seamlessly integrates with your Intlayer configuration:
+The Locale Mapper reads your Intlayer configuration:
 
 - **Locales**: Automatically uses `configuration.internationalization.locales`
 - **Default Locale**: Uses `configuration.internationalization.defaultLocale`
-- **URL Prefixing**: Respects `configuration.middleware.prefixDefault`
-
-This ensures consistency across your application and reduces configuration duplication.
+- **URL Prefixing**: Respects `configuration.routing.mode`

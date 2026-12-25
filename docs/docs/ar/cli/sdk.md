@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "SDK واجهة سطر أوامر Intlayer: تشغيل الأوامر من الشيفرة"
 description: "استدعِ أوامر Intlayer مثل build وpush وpull وfill من سكربتات Node.js الخاصة بك باستخدام SDK واجهة سطر الأوامر."
@@ -19,7 +19,7 @@ author: aymericzip
 
 # SDK سطر الأوامر
 
-SDK سطر الأوامر هو مكتبة تتيح لك استخدام سطر أوامر Intlayer في كودك الخاص.
+يتيح CLI SDK تشغيل أوامر Intlayer CLI من كودك الخاص.
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -47,8 +47,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -64,9 +64,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

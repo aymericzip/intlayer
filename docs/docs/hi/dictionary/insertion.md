@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "इंसर्शन: अनुवादित कंटेंट में वेरिएबल"
 description: "Intlayer के insert() नोड और {{placeholder}} से अनुवादित टेक्स्ट में डायनेमिक मान डालें, जिनके टाइप कंटेंट डिक्लेरेशन से आते हैं।"
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## सम्मिलन कैसे काम करता है
 
-Intlayer में, सम्मिलन कंटेंट `insertion` फ़ंक्शन के माध्यम से प्राप्त किया जाता है, जो एक स्ट्रिंग में प्लेसहोल्डर फ़ील्ड्स (जैसे `{{name}}` या `{{age}}`) की पहचान करता है जिन्हें रनटाइम पर गतिशील रूप से बदला जा सकता है। यह तरीका आपको लचीले, टेम्पलेट-जैसे स्ट्रिंग्स बनाने की अनुमति देता है जहाँ कंटेंट के विशिष्ट भाग आपके एप्लिकेशन से पास किए गए डेटा द्वारा निर्धारित होते हैं।
+`insert` फ़ंक्शन स्ट्रिंग में placeholders चिह्नित करता है, जैसे `{{name}}` या `{{age}}`, जिन्हें आपका एप्लिकेशन रनटाइम पर भरता है।
 
-जब इसे React Intlayer या Next Intlayer के साथ एकीकृत किया जाता है, तो आप बस प्रत्येक प्लेसहोल्डर के लिए मानों वाला डेटा ऑब्जेक्ट प्रदान कर सकते हैं, और Intlayer स्वचालित रूप से प्लेसहोल्डर को बदले हुए कंटेंट को रेंडर करेगा।
+React Intlayer या Next Intlayer के साथ, हर placeholder के मान वाला ऑब्जेक्ट पास करें। Intlayer उन्हें बदलकर स्ट्रिंग रेंडर करता है।
 
 ## सम्मिलन कंटेंट सेटअप करना
 
-अपने Intlayer प्रोजेक्ट में सम्मिलन कंटेंट सेटअप करने के लिए, एक कंटेंट मॉड्यूल बनाएं जिसमें आपके सम्मिलन परिभाषाएँ शामिल हों।
+insertions को एक content module में घोषित करें।
 
 <Tabs>
   <Tab label="मैनुअल रैपिंग" value="manual-wrapping">
-    सम्मिलन कंटेंट को स्पष्ट रूप से घोषित करने के लिए `insert` फ़ंक्शन का उपयोग करें।
+    `insert` फ़ंक्शन से insertion घोषित करें।
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
 
   </Tab>
   <Tab label="स्वचालित पहचान" value="automatic-detection">
-    यदि स्ट्रिंग में सामान्य सम्मिलन संकेतक (जैसे `{{name}}`) हैं, तो Intlayer इसे स्वचालित रूप से बदल देगा।
+    `{{name}}` जैसे insertion संकेतकों वाली स्ट्रिंग्स को Intlayer अपने आप बदल देता है।
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
 
 ## React Intlayer के साथ Insertion Content का उपयोग करना
 
-React कंपोनेंट के भीतर insertion content का उपयोग करने के लिए, `react-intlayer` पैकेज से `useIntlayer` हुक को इम्पोर्ट करें और उपयोग करें। यह हुक निर्दिष्ट key के लिए content प्राप्त करता है और आपको एक ऑब्जेक्ट पास करने की अनुमति देता है जो आपके content में प्रत्येक placeholder को उस मान से मैप करता है जिसे आप प्रदर्शित करना चाहते हैं।
+React कंपोनेंट में `react-intlayer` के `useIntlayer` से key पढ़ें, फिर हर placeholder को उसके मान से जोड़ने वाले ऑब्जेक्ट के साथ insertion को कॉल करें।
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## अतिरिक्त संसाधन
 
-कॉन्फ़िगरेशन और उपयोग के बारे में अधिक विस्तृत जानकारी के लिए, निम्नलिखित संसाधनों को देखें:
+संबंधित दस्तावेज़:
 
 - [Intlayer CLI दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 - [React Intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_create_react_app.md)
 - [Next Intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_15.md)
-
-ये संसाधन विभिन्न वातावरणों और फ्रेमवर्क में Intlayer की सेटअप और उपयोग के बारे में और अधिक जानकारी प्रदान करते हैं।

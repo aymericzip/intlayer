@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Plugin Vite intlayerProxy | vite-intlayer
 description: Middleware định tuyến ngôn ngữ cho các máy chủ dev/preview của Vite và SSR production. Xử lý phát hiện locale, chuyển hướng URL và viết lại (rewrite) nội bộ.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` là một plugin Vite đăng ký middleware định tuyến locale cho **mọi môi trường**: máy chủ phát triển (dev), máy chủ xem trước (preview) và SSR sản xuất (Nitro / TanStack Start).
 
-> **Từ phiên bản Intlayer v9**, `intlayerProxy` được tự động bao gồm bên trong plugin chính [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayer.md) và được bật mặc định thông qua cấu hình `routing.enableProxy: true`. Bạn chỉ cần đăng ký riêng nếu cần kiểm soát ở mức thấp hơn hoặc đang sử dụng bên ngoài thiết lập `intlayer()` tiêu chuẩn.
+> **Từ phiên bản Intlayer v9**, `intlayerProxy` được tự động bao gồm bên trong plugin chính [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayer.md) và được bật mặc định thông qua cấu hình `routing.enableProxy`. Bạn chỉ cần đăng ký riêng nếu cần kiểm soát ở mức thấp hơn hoặc đang sử dụng bên ngoài thiết lập `intlayer()` tiêu chuẩn.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ Middleware phản chiếu logic định tuyến từ middleware `next-intlayer` 
 
 ### Các chế độ định tuyến
 
-| Chế độ          | URL hiển thị trên trình duyệt | Hành vi                                                                                                               |
-| --------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/vi/about`                   | Mặc định. Tiền tố locale trong URL. Ngôn ngữ mặc định chuyển hướng đến URL không có tiền tố trừ khi bật `prefix-all`. |
-| `prefix-all`    | `/en/about`, `/vi/about`      | Tất cả các ngôn ngữ, bao gồm cả mặc định, đều luôn có tiền tố.                                                        |
-| `no-prefix`     | `/about`                      | Không có ngôn ngữ trong URL. Ngôn ngữ chỉ được lưu trữ trong cookie; việc viết lại URL diễn ra nội bộ.                |
-| `search-params` | `/about?locale=vi`            | Ngôn ngữ được truyền dưới dạng tham số truy vấn. Chuyển hướng để thêm/cập nhật tham số `locale` khi thiếu hoặc cũ.    |
+| Chế độ              | URL hiển thị trên trình duyệt | Hành vi                                                                                                            |
+| ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `prefix-no-default` | `/about`, `/fr/about`         | Mặc định. Locale mặc định không có tiền tố, các locale khác có tiền tố.                                            |
+| `prefix-all`        | `/en/about`, `/vi/about`      | Tất cả các ngôn ngữ, bao gồm cả mặc định, đều luôn có tiền tố.                                                     |
+| `no-prefix`         | `/about`                      | Không có ngôn ngữ trong URL. Ngôn ngữ chỉ được lưu trữ trong cookie; việc viết lại URL diễn ra nội bộ.             |
+| `search-params`     | `/about?locale=vi`            | Ngôn ngữ được truyền dưới dạng tham số truy vấn. Chuyển hướng để thêm/cập nhật tham số `locale` khi thiếu hoặc cũ. |
 
 ### Mức độ ưu tiên phát hiện
 
 1. Tiền tố đường dẫn URL (ví dụ: `/vi/about` → `vi`).
-2. Giá trị cookie / localStorage (`intlayer-locale`).
+2. Locale đã lưu: cookie `INTLAYER_LOCALE` hoặc header `x-intlayer-locale` (bị bỏ qua trên máy chủ dev ở chế độ auto).
 3. Tiêu đề `Accept-Language`.
 4. `defaultLocale` từ cấu hình.
 

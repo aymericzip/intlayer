@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Документація Vite-плагіна intlayer | vite-intlayer
 description: Дізнайтеся, як використовувати плагін intlayer для пакета vite-intlayer
@@ -111,10 +111,10 @@ export default defineConfig({
 З версії Intlayer v9 middleware `intlayerProxy` реєструється автоматично всередині `intlayer()`. Він обробляє:
 
 - Визначення локалі за префіксом URL, cookies та заголовком `Accept-Language`.
-- 301 переспрямування, коли визначена локаль не відповідає поточному URL.
+- 302 переспрямування, коли визначена локаль не відповідає поточному URL.
 - Внутрішні переписування URL, щоб framework бачив правильний параметр маршруту `[locale]`.
 
-Proxy керується параметром `routing.enableProxy` (за замовчуванням `true`) у конфігурації Intlayer. Щоб повністю відключити його:
+Proxy керується параметром `routing.enableProxy` (за замовчуванням не задано, що вмикає режим auto) у конфігурації Intlayer. Щоб повністю відключити його:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

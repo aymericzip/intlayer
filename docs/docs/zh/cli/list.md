@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: 列出内容声明文件
 description: "使用 Intlayer CLI 列出项目中所有内容声明文件，查看字典在哪里声明。"
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-此命令显示项目中所有内容声明文件，展示它们的字典键和文件路径。它有助于概览所有内容文件，并验证它们是否被 Intlayer 正确发现。
+列出每个内容声明文件的字典键和路径，便于确认 Intlayer 能发现它们。
 
 ## 参数：
 
@@ -136,5 +136,3 @@ $ npx intlayer content list --json
 
 - 所有内容声明文件的格式化列表，包含它们的键和相对文件路径
 - 发现的内容声明文件总数
-
-该输出帮助您验证所有内容文件是否已正确配置并能被 Intlayer 系统发现。

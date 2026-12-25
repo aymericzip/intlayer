@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "localeMap, localeFlatMap ve localeRecord ile locale verilerini dönüştürün; rotalar, statik parametreler ve locale başına nesneler oluşturun."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Yerel Ayar Eşleyici
 
-Yerel Ayar Eşleyici, Intlayer uygulamanızda uluslararasılaştırma verileriyle çalışmanıza yardımcı olan güçlü bir yardımcı programdır. Yerel ayara özgü verileri dönüştürmek ve düzenlemek için üç ana işlev sağlar: `localeMap`, `localeFlatMap` ve `localeRecord`.
+Yerel Ayar Eşleyici, üç işlevle her yerel ayarınız için veri üretir: `localeMap`, `localeFlatMap` ve `localeRecord`.
 
 ## Yerel Ayar Eşleyici Nasıl Çalışır
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // Sonuç:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // Sonuç:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // Özel yerel ayarlar
   "en", // Özel varsayılan yerel ayar
-  true // URL'lerde varsayılan yerel ayarı önekle
+  "prefix-all" // Yönlendirme modu: varsayılan dahil her yerel ayara önek ekle
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## Yapılandırma Entegrasyonu
 
-Yerel Ayar Eşleyici Intlayer yapılandırmanızla sorunsuz bir şekilde entegre olur:
+Yerel Ayar Eşleyici Intlayer yapılandırmanızı okur:
 
 - **Yerel Ayarlar**: Otomatik olarak `configuration.internationalization.locales` kullanır
 - **Varsayılan Yerel Ayar**: `configuration.internationalization.defaultLocale` kullanır
-- **URL Önekleme**: `configuration.middleware.prefixDefault` değerini dikkate alır
-
-Bu, uygulamanız genelinde tutarlılığı sağlar ve yapılandırma çoğaltmasını azaltır.
+- **URL Önekleme**: `configuration.routing.mode` değerini dikkate alır

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getTranslation | intlayer
 description: "Dùng getTranslation (bí danh t) để chọn nội dung của một locale từ bảng dịch, có dự phòng về locale mặc định."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // Kết quả: "Bonjour"

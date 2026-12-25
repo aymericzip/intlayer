@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Ekleme: çevrilmiş içerikte değişkenler"
 description: "Intlayer'ın insert() düğümü ve {{placeholder}}'larla çevrilmiş metinlere dinamik değerler ekleyin; tipler içerik bildiriminden gelir."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Ekleme Nasıl Çalışır
 
-Intlayer'da ekleme içeriği, `insertion` fonksiyonu aracılığıyla gerçekleştirilir ve bir dizedeki yer tutucu alanlarını (örneğin `{{name}}` veya `{{age}}`) çalışma zamanında dinamik olarak değiştirilebilir olarak tanımlar. Bu yaklaşım, uygulamanızdan geçirilen verilere göre içeriğin belirli bölümlerinin belirlendiği esnek, şablon benzeri dizeler oluşturmanıza olanak sağlar.
+`insert` fonksiyonu, `{{name}}` veya `{{age}}` gibi dize içindeki yer tutucuları işaretler; uygulamanız bunları çalışma zamanında doldurur.
 
-React Intlayer veya Next Intlayer ile entegre edildiğinde, her yer tutucu için değerleri içeren veri nesnesini sağlamanız yeterlidir ve Intlayer yer tutucuların değiştirildiği içerikle otomatik olarak işler.
+React Intlayer veya Next Intlayer ile her yer tutucunun değerini içeren bir nesne geçin. Intlayer dizeyi değerler yerine konmuş olarak gösterir.
 
 ## Ekleme İçeriğini Ayarlama
 
-Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı içeren bir içerik modülü oluşturun.
+Eklemeleri bir içerik modülünde bildirin.
 
 <Tabs>
   <Tab label="Elle Sarma" value="manual-wrapping">
-    Ekleme içeriğini açıkça bildirmek için `insert` fonksiyonunu kullanın.
+    Eklemeyi `insert` fonksiyonuyla bildirin.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
 
   </Tab>
   <Tab label="Otomatik Algılama" value="automatic-detection">
-    Dize yaygın ekleme göstergeleri (örneğin `{{name}}`) içeriyorsa, Intlayer bunu otomatik olarak dönüştürecektir.
+    Intlayer, `{{name}}` gibi ekleme işaretleri içeren dizeleri otomatik olarak dönüştürür.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
 
 ## React Intlayer ile Ekleme İçeriğini Kullanma
 
-Bir React bileşeninde ekleme içeriğini kullanmak için, `react-intlayer` paketinden `useIntlayer` hook'unu içe aktarın ve kullanın. Bu hook, belirtilen anahtar için içeriği alır ve içeriğinizdeki her yer tutucuyu görüntülemek istediğiniz değere eşleyen bir nesne geçmenizi sağlar.
+Bir React bileşeninde anahtarı `react-intlayer` içindeki `useIntlayer` ile okuyun, ardından her yer tutucuyu değerine eşleyen bir nesneyle eklemeyi çağırın.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## Ek Kaynaklar
 
-Yapılandırma ve kullanım hakkında daha detaylı bilgi için aşağıdaki kaynaklara başvurun:
+İlgili dokümantasyon:
 
 - [Intlayer CLI Dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
 - [React Intlayer Dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_create_react_app.md)
 - [Next Intlayer Dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_15.md)
-
-Bu kaynaklar, çeşitli ortamlar ve çerçevelerde Intlayer'ın kurulumu ve kullanımı hakkında daha fazla bilgi sunar.

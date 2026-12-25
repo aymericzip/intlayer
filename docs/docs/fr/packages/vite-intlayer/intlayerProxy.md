@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du plugin Vite intlayerProxy | vite-intlayer
 description: Middleware de routage par langue pour les serveurs dev/preview de Vite et le SSR en production. Gère la détection de la langue, les redirections d'URL et les réécritures internes.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` est un plugin Vite qui enregistre un middleware de routage par langue pour **chaque environnement** : serveur de développement, serveur de prévisualisation et SSR en production (Nitro / TanStack Start).
 
-> **Depuis Intlayer v9**, `intlayerProxy` est automatiquement inclus dans le plugin principal [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vite-intlayer/intlayer.md) et activé par défaut via `routing.enableProxy: true`. Vous n'avez besoin de l'enregistrer séparément que si vous avez besoin d'un contrôle de plus bas niveau ou si vous l'utilisez en dehors de la configuration standard d'`intlayer()`.
+> **Depuis Intlayer v9**, `intlayerProxy` est automatiquement inclus dans le plugin principal [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vite-intlayer/intlayer.md) et activé par défaut via `routing.enableProxy`. Vous n'avez besoin de l'enregistrer séparément que si vous avez besoin d'un contrôle de plus bas niveau ou si vous l'utilisez en dehors de la configuration standard d'`intlayer()`.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ Le middleware reproduit la logique de routage du middleware de `next-intlayer` e
 
 ### Modes de routage
 
-| Mode            | URL visible dans le navigateur | Comportement                                                                                                                          |
-| --------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/fr/about`                    | Par défaut. Préfixe de langue dans l'URL. La langue par défaut redirige vers l'URL sans préfixe, sauf si `prefix-all` est activé.     |
-| `prefix-all`    | `/en/about`, `/fr/about`       | Toutes les langues, y compris celle par défaut, sont toujours préfixées.                                                              |
-| `no-prefix`     | `/about`                       | Aucune langue dans l'URL. La langue est stockée uniquement dans les cookies ; les réécritures d'URL se font en interne.               |
-| `search-params` | `/about?locale=fr`             | Langue transmise comme paramètre de requête. Redirige pour ajouter/mettre à jour le paramètre `locale` s'il est manquant ou obsolète. |
+| Mode                | URL visible dans le navigateur | Comportement                                                                                                                          |
+| ------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`          | Par défaut. La locale par défaut n'a pas de préfixe, les autres locales sont préfixées.                                               |
+| `prefix-all`        | `/en/about`, `/fr/about`       | Toutes les langues, y compris celle par défaut, sont toujours préfixées.                                                              |
+| `no-prefix`         | `/about`                       | Aucune langue dans l'URL. La langue est stockée uniquement dans les cookies ; les réécritures d'URL se font en interne.               |
+| `search-params`     | `/about?locale=fr`             | Langue transmise comme paramètre de requête. Redirige pour ajouter/mettre à jour le paramètre `locale` s'il est manquant ou obsolète. |
 
 ### Priorité de détection
 
 1. Préfixe du chemin de l'URL (ex. `/fr/about` → `fr`).
-2. Valeur du cookie / localStorage (`intlayer-locale`).
+2. Locale stockée : cookie `INTLAYER_LOCALE` ou en-tête `x-intlayer-locale` (ignorée sur un serveur de développement en mode auto).
 3. En-tête `Accept-Language`.
 4. `defaultLocale` de la configuration.
 

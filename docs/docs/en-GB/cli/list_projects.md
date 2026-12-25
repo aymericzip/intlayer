@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: Find Intlayer Projects"
 description: Learn how to list all Intlayer projects in a directory or git repository.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-This command searches for and lists all Intlayer projects by finding directories that contain Intlayer configuration files. It is useful for discovering all Intlayer projects in a monorepo, workspace or git repository.
+Lists every directory containing an Intlayer configuration file, across a monorepo, workspace or git repository.
 
 ## Aliases:
 
@@ -61,9 +61,9 @@ This command searches for and lists all Intlayer projects by finding directories
 
   > Example: `npx intlayer projects list --json`
 
-- **`--absolute`**: Output the results as absolute paths instead of relative paths.
+- **`--absolute`**: With `--json`, output absolute paths instead of relative ones. Available on `projects-list` / `pl` only.
 
-  > Example: `npx intlayer projects list --absolute`
+  > Example: `npx intlayer projects-list --json --absolute`
 
 ## How it works:
 
@@ -72,6 +72,8 @@ The command searches for Intlayer configuration files in the specified directory
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Use cases:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Verify Intlayer projects in automated workflows
 - **Documentation**: Generate documentation that lists all projects using Intlayer
 
-The output provides absolute paths to each project directory, making it easy to navigate to them or to script operations across multiple Intlayer projects.
+The text output shows absolute paths. `--json` returns paths relative to the search directory, unless `--absolute` is set.

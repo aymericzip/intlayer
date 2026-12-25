@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Hàm getCanonicalPath. Tài liệu | intlayer
 description: "Dùng getCanonicalPath để ánh xạ đường dẫn bản địa hóa như /gioi-thieu về route nội bộ như /about để định tuyến."
@@ -43,7 +43,7 @@ Hàm `getCanonicalPath` giải quyết một đường dẫn URL đã bản đ�
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Bắt buộc
-  locale: Locales,               // Bắt buộc
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Tùy chọn
 ): string
 ```

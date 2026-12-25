@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getLocalizedUrl | intlayer
 description: "Dùng getLocalizedUrl để thêm tiền tố locale vào URL tương đối hoặc tuyệt đối, theo chế độ định tuyến và locale mặc định."
@@ -44,7 +44,7 @@ Hàm `getLocalizedUrl` tạo ra một URL có địa phương hóa bằng cách 
 ```typescript
 getLocalizedUrl(
   url: string,                   // Bắt buộc
-  currentLocale: Locales,        // Bắt buộc
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   locales?: Locales[],           // Tùy chọn
   defaultLocale?: Locales,       // Tùy chọn
   prefixDefault?: boolean        // Tùy chọn
@@ -225,7 +225,7 @@ Trong một ứng dụng đa ngôn ngữ, việc cấu hình các thiết lập 
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Cấu hình cho các locale được hỗ trợ và locale mặc định
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

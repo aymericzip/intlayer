@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push : envoyer les dictionnaires à Studio"
 description: "Envoyez vos dictionnaires Intlayer locaux vers l'éditeur visuel et Studio pour que traducteurs et gestionnaires de contenu puissent les modifier."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Si [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) est installé, vous pouvez également pousser les dictionnaires vers l'éditeur. Cette commande permettra de rendre les dictionnaires disponibles dans [l'éditeur](https://studio.intlayer.org/). De cette manière, vous pouvez partager vos dictionnaires avec votre équipe et éditer votre contenu sans modifier le code de votre application.
+Avec [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) installé, `push` rend vos dictionnaires disponibles dans [Studio](https://studio.intlayer.org/) : votre équipe édite le contenu sans toucher au code.
 
 - [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Si [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 - **`--base-dir`** : Spécifie le répertoire de base du projet. Pour récupérer la configuration intlayer, la commande recherchera le fichier `intlayer.config.{ts,js,json,cjs,mjs}` dans le répertoire de base.
 
-  > Exemple : `npx intlayer dictionary push --env-file .env.production.local`
+  > Exemple : `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`** : Désactive le cache.
 
-  > Exemple : `npx intlayer build --no-cache`
+  > Exemple : `npx intlayer dictionary push --no-cache`
 
 - **`--ci`** : Exécute la commande dans chaque projet Intlayer du monorepo (ou uniquement le projet courant si lancée depuis son répertoire). Des identifiants par projet peuvent être injectés via `INTLAYER_PROJECT_CREDENTIALS`, un objet JSON associant chaque chemin de projet à `{ "clientId", "clientSecret" }`.
 

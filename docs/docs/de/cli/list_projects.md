@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: Intlayer-Projekte finden"
 description: Erfahre, wie du alle Intlayer-Projekte in einem Verzeichnis oder Git-Repository auflistest.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Dieser Befehl sucht nach und listet alle Intlayer-Projekte, indem er Verzeichnisse findet, die Intlayer-Konfigurationsdateien enthalten. Er ist nützlich, um alle Intlayer-Projekte in einem Monorepo, Workspace oder Git-Repository zu entdecken.
+Listet jedes Verzeichnis mit einer Intlayer-Konfigurationsdatei auf, in einem Monorepo, Workspace oder Git-Repository.
 
 ## Aliase:
 
@@ -61,9 +61,9 @@ Dieser Befehl sucht nach und listet alle Intlayer-Projekte, indem er Verzeichnis
 
   > Beispiel: `npx intlayer projects list --json`
 
-- **`--absolute`**: Gibt die Ergebnisse als absolute Pfade statt als relative Pfade aus.
+- **`--absolute`**: Gibt mit `--json` absolute statt relative Pfade aus. Nur bei `projects-list` / `pl` verfügbar.
 
-  > Beispiel: `npx intlayer projects list --absolute`
+  > Beispiel: `npx intlayer projects-list --json --absolute`
 
 ## Funktionsweise:
 
@@ -72,6 +72,8 @@ Der Befehl durchsucht das angegebene Verzeichnis (oder das Git-Root, wenn `--git
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Anwendungsfälle:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Überprüfe Intlayer-Projekte in automatisierten Workflows
 - **Dokumentation**: Dokumentation erstellen, die alle mit Intlayer verwendeten Projekte auflistet
 
-Die Ausgabe liefert absolute Pfade zu jedem Projektverzeichnis, wodurch das Navigieren zu oder das Automatisieren von Vorgängen für mehrere Intlayer-Projekte erleichtert wird.
+Die Textausgabe zeigt absolute Pfade. `--json` liefert Pfade relativ zum Suchverzeichnis, außer wenn `--absolute` gesetzt ist.

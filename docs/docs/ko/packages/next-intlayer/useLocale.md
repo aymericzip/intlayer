@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Next.js의 useLocale로 현재 로케일을 읽고 언어를 전환하며, 현지화된 라우트를 자동으로 갱신합니다."
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale 훅 문서 | next-intlayer
 history:
@@ -75,7 +75,7 @@ const LocaleSwitcher: FC = () => {
 
 `useLocale` 훅은 다음 매개변수를 허용합니다:
 
-- **`onLocaleChange`**: 로케일이 변경될 때 URL을 업데이트하는 방법을 결정하는 문자열입니다. `"replace"`, `"push"` 또는 `"none"`이 될 수 있습니다.
+- **`onChange`**: 로케일이 변경될 때 URL을 업데이트하는 방법을 결정하는 문자열입니다. `"replace"`, `"push"` 또는 `"none"`이 될 수 있습니다.
 
   > 예시를 들어보겠습니다:
   >
@@ -84,7 +84,7 @@ const LocaleSwitcher: FC = () => {
   > 3. 로케일을 `/es/about`으로 변경합니다.
   > 4. 브라우저의 "뒤로 가기" 버튼을 클릭합니다.
   >
-  > `onLocaleChange` 값에 따라 동작이 달라집니다:
+  > `onChange` 값에 따라 동작이 달라집니다:
   >
   > - `"replace"` (기본값): 현재 URL을 새로운 로컬 URL로 교체하고 쿠키를 설정합니다.
   >   -> "뒤로 가기" 버튼을 누르면 `/es/home`으로 이동합니다.
@@ -92,7 +92,7 @@ const LocaleSwitcher: FC = () => {
   >   -> "뒤로 가기" 버튼을 누르면 `/fr/about`으로 이동합니다.
   > - `"none"`: URL을 변경하지 않고 클라이언트 컨텍스트의 로케일만 업데이트하고 쿠키를 설정합니다.
   >   -> "뒤로 가기" 버튼을 누르면 `/fr/home`으로 이동합니다.
-  > - `(locale) => void`: 쿠키를 설정하고 로케일이 변경될 때 호출될 커스텀 함수를 트리거합니다.
+  > - `({ locale, path }) => void`: 쿠키를 설정하고 로케일이 변경될 때 호출될 커스텀 함수를 트리거합니다.
   >
   >   `undefined` 옵션은 기본 동작이며, 새로운 로케일로 이동할 때는 `Link` 컴포넌트를 사용하는 것을 권장합니다.
   >   예시:

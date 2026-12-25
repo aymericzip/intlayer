@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "מעבר ל-Intlayer מ-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n ועוד"
 description: "העבירו אפליקציה קיימת ל-Intlayer בלי לשכתב את קריאות התרגום. ה-compat adapters שומרים על ה-API של i18next, ‏react-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n, ‏svelte-i18n ו-ngx-translate."
@@ -30,7 +30,7 @@ author: aymericzip
 
 # מעבר ל-Intlayer מספריית ה-i18n הנוכחית שלכם
 
-שכתוב כל קריאת תרגום באפליקציה גדולה הוא כמעט אף פעם לא אפשרות. Intlayer מספקת **compat adapters**: packages שחושפים את **אותו API** של ספריית ה-i18n הנוכחית שלכם, אבל מגישים את ההודעות מתוך המילונים של Intlayer.
+Intlayer מספקת **compat adapters**: packages שחושפים את **אותו API** של ספריית ה-i18n הנוכחית שלכם, אבל מגישים את ההודעות מתוך המילונים של Intlayer.
 
 ## איך זה עובד
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
 
-לאחר מכן עקבו אחרי מדריך המיגרציה של הספרייה שלכם למעלה כדי לבדוק את התוצאה. לכל האפשרויות, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+לאחר מכן עקבו אחרי מדריך המיגרציה של הספרייה שלכם למעלה כדי לבדוק את התוצאה.
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 

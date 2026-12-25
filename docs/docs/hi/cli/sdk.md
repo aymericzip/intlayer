@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "Intlayer CLI SDK: कोड से कमांड चलाएँ"
 description: "CLI SDK से build, push, pull और fill जैसे Intlayer CLI कमांड अपनी Node.js स्क्रिप्ट से चलाएँ।"
@@ -19,7 +19,7 @@ author: aymericzip
 
 # CLI SDK
 
-CLI SDK एक लाइब्रेरी है जो आपको अपने कोड में Intlayer CLI का उपयोग करने की अनुमति देती है।
+CLI SDK आपके अपने कोड से Intlayer CLI कमांड चलाता है।
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -47,8 +47,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -64,9 +64,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Diccionarios dinámicos: colecciones y variantes"
 description: Resumen de las funciones de diccionarios dinámicos de Intlayer, colecciones y variantes, para crear contenido i18n flexible y dirigido en tiempo de ejecución.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Diccionarios dinámicos
 
-Intlayer admite dos mecanismos para expresar contenido que va más allá de un único diccionario estático por clave. Cada uno se declara mediante un **campo de metadatos de nivel superior** en el archivo de contenido; no se necesita ninguna función envolvente.
+Dos campos de metadatos de nivel superior permiten que una clave tenga más de un diccionario estático. Se declaran en el archivo de contenido, sin función envolvente.
 
 | Función                                                                                                          | Campo de metadatos                     | Selector en `useIntlayer`                      |
 | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------- |
 | [Colecciones](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/collections.md) | `item: N`                              | `{ item: N }`                                  |
 | [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/variants.md)      | `variant: "name"` _o_ `variant: { … }` | `{ variant: "name" }` _o_ `{ variant: { … } }` |
 
-Ambos se combinan con el argumento de locale y admiten la carga selectiva / diferida mediante `importMode`.
+Ambos se combinan con el argumento de locale y admiten carga diferida mediante `importMode`.
 
 ## Cuándo usar cada uno
 
@@ -45,11 +45,11 @@ Ambos se combinan con el argumento de locale y admiten la carga selectiva / dife
   - una variante de **cadena** para pruebas A/B, banners de temporada o feature flags;
   - una variante de **objeto** para registros de Studio, contenido específico de usuario o cualquier contenido direccionado por un conjunto de campos (los antiguos «registros dinámicos»).
 
-> Las versiones anteriores exponían un campo `meta` separado para el contenido indexado por registro. Se ha fusionado en `variant`: pase un **objeto** a `variant` en lugar de usar `meta`.
+> El antiguo campo `meta` para contenido indexado por registros ahora forma parte de `variant`: pasa un **objeto** a `variant`.
 
 ## Desambiguación del selector
 
-Una clave puede declarar ambas dimensiones a la vez (p. ej. una colección cuyos elementos tienen cada uno una variante). Se resuelven en el orden:
+Una clave puede declarar ambos (p. ej., una colección cuyos elementos tienen una variante). Orden de resolución:
 
 ```
 variant → item

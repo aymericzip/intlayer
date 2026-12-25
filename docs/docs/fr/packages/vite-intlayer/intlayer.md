@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du plugin Vite intlayer | vite-intlayer
 description: Découvrez comment utiliser le plugin intlayer pour le package vite-intlayer
@@ -111,10 +111,10 @@ En mode développement, un watcher `chokidar` est démarré. Quand un fichier `.
 Depuis Intlayer v9, le middleware `intlayerProxy` est enregistré automatiquement à l'intérieur de `intlayer()`. Il gère :
 
 - La détection de la locale à partir du préfixe d'URL, des cookies et de l'en-tête `Accept-Language`.
-- Les redirections 301 lorsque la locale détectée ne correspond pas à l'URL actuelle.
+- Les redirections 302 lorsque la locale détectée ne correspond pas à l'URL actuelle.
 - Les réécritures d'URL internes afin que le framework voie le bon paramètre de route `[locale]`.
 
-Le proxy est contrôlé par `routing.enableProxy` (par défaut `true`) dans votre configuration Intlayer. Pour le désactiver complètement :
+Le proxy est contrôlé par `routing.enableProxy` (non défini par défaut, ce qui sélectionne le mode auto) dans votre configuration Intlayer. Pour le désactiver complètement :
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

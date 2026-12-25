@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "变体：A/B 测试与替代内容"
 description: "使用 Intlayer 变体声明具名的替代内容，用于 A/B 测试、季节性横幅、功能开关或按用户定制的文案。"
@@ -390,7 +390,7 @@ Lit 在每次宿主更新前调用该函数，vanilla JS 在每次读取时调�
 
 ## 对象（结构化）变体
 
-对象变体通过在 `variant` 字段中声明的任意键值对集合来寻址内容，从而可以建模 Studio 记录、用户特定文案，或键为不透明 ID 的任何内容。**整个对象**即为标识：选择器必须提供一个相等的对象，该条目才会被解析。
+对象变体是 `variant` 字段中的一组键值对，用于 Studio 记录、用户专属文案或任何以不透明 ID 标识的内容。**整个对象**就是其标识。
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## 环境变体
 
-有些变体维度在整个会话中都是固定的，租户、学校类型、套餐等级。它们只需解析一次，任何组件都不应手动传递它们。
+有些变体维度（如租户、学校类型、套餐等级）在整个会话中固定不变。设置一次即可，无需在每个组件中传入。
 
 > 不要为了注入它们而把 `useIntlayer` 包装进你自己的 Hook。构建期优化只会重写从框架包中导入的字面量 `useIntlayer("key")` 调用，因此包装器背后的内容不会被打包。
 

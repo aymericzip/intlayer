@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: تحميل المحتوى من الدوال"
 description: "عرّف محتوى Intlayer من دوال متزامنة أو غير متزامنة، مثلًا لجلب الترجمات من API أثناء البناء."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # جلب الدوال
 
-تسمح Intlayer لك بإعلان دوال المحتوى في وحدات المحتوى الخاصة بك، والتي يمكن أن تكون متزامنة أو غير متزامنة. عند بناء التطبيق، تقوم Intlayer بتنفيذ هذه الدوال للحصول على نتيجة الدالة. يجب أن تكون القيمة المرجعة كائن JSON أو قيمة بسيطة مثل نص أو رقم.
+يمكن أن يكون حقل المحتوى دالة متزامنة أو غير متزامنة. ينفذها Intlayer أثناء البناء ويخزن النتيجة، التي يجب أن تكون كائن JSON أو قيمة بسيطة كنص أو رقم.
 
 > تحذير: جلب الدوال غير متاح حالياً في إعلان محتوى JSON وملفات إعلانات المحتوى البعيدة.
 
 ## إعلانات الدوال
 
-إليك مثال على دالة متزامنة بسيطة تقوم بجلب المحتوى:
+دالة متزامنة:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-في هذا المثال، يحتوي المفتاح `text` على دالة تُرجع سلسلة نصية. يمكن عرض هذا المحتوى في مكونات React الخاصة بك باستخدام حزم المفسر الخاصة بـ Intlayer مثل `react-intlayer`.
+تُرجع دالة `text` نصًا. اعرضه في React باستخدام حزمة مفسِّرة مثل `react-intlayer`.
 
 ## جلب الدالة غير المتزامنة
 
-بالإضافة إلى الدوال المتزامنة، يدعم Intlayer الدوال غير المتزامنة، مما يتيح لك جلب البيانات من مصادر خارجية أو محاكاة استرجاع البيانات باستخدام بيانات وهمية.
+يمكن للدالة غير المتزامنة جلب البيانات من مصدر خارجي أو إرجاع بيانات وهمية.
 
-فيما يلي مثال على دالة غير متزامنة تحاكي جلب بيانات من الخادم:
+تحاكي هذه الدالة جلبًا من الخادم:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 لا توجد طريقة لجلب المحتوى من ملف JSON، استخدم ملف .ts أو .js بدلاً من ذلك
 ```
 
-في هذه الحالة، تقوم دالة `fakeFetch` بمحاكاة تأخير لتقليد وقت استجابة الخادم. يقوم Intlayer بتنفيذ الدالة غير المتزامنة ويستخدم النتيجة كمحتوى للمفتاح `text`.
+تنتظر `fakeFetch` لمحاكاة زمن استجابة الخادم. ينفذها Intlayer ويستخدم النتيجة محتوى لـ `text`.
 
 ## جلب المحتوى عن بُعد
 
-يمكنك أيضًا إسناد وعد (Promise) مباشرةً إلى حقل محتوى. ينتظر Intlayer نتيجته أثناء بناء القواميس ويُدرج القيمة الناتجة:
+يمكنك أيضًا إسناد promise إلى حقل محتوى. ينتظره Intlayer أثناء بناء القواميس ويدرج القيمة الناتجة:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ export default remoteContent;
 
 ## استخدام المحتوى المعتمد على الدوال في مكونات React
 
-لاستخدام المحتوى المعتمد على الدوال في مكون React، تحتاج إلى استيراد `useIntlayer` من `react-intlayer` واستدعاؤه مع معرف المحتوى لاسترجاع المحتوى. إليك مثالاً:
+في مكون React، استدعِ `useIntlayer` من `react-intlayer` مع معرّف المحتوى:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

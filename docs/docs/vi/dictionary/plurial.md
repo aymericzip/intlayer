@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Nội dung số nhiều: quy tắc số nhiều CLDR"
 description: "Khai báo dạng số nhiều theo locale trong Intlayer với các nhóm CLDR (zero, one, two, few, many, other), được giải quyết từ một con số."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Cách hoạt động của số nhiều
 
-Trong Intlayer, nội dung số nhiều được thực hiện thông qua hàm `plural`, hàm này ánh xạ các danh mục số nhiều CLDR, `zero`, `one`, `two`, `few`, `many`, `other`, tới nội dung tương ứng của chúng. Danh mục chính xác được chọn tự động dựa trên ngôn ngữ đang hoạt động và giá trị số lượng, sử dụng API [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) tích hợp sẵn của nền tảng.
+Hàm `plural` ánh xạ các loại CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) tới nội dung. Intlayer chọn loại dựa trên locale hiện tại và một số đếm, bằng [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 Không giống như [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md), chọn nội dung dựa trên các phạm vi số do bạn tự xác định, `plural` ủy quyền việc lựa chọn cho các quy tắc CLDR. Đây là điều làm cho nó có thể mở rộng cho các ngôn ngữ có quy tắc số nhiều phức tạp, như tiếng Nga, tiếng Ba Lan, tiếng Ả Rập hoặc tiếng Wales, mà không cần phải tự viết logic modulo.
 
@@ -53,7 +53,7 @@ Nếu bạn chỉ nhắm mục tiêu tiếng Anh (chỉ có `one` / `other`), c�
 
 ## Thiết lập nội dung số nhiều
 
-Để thiết lập nội dung số nhiều trong dự án Intlayer của bạn, hãy tạo một mô-đun nội dung sử dụng trợ giúp `plural`. Danh mục `other` là bắt buộc và được sử dụng làm phương án dự phòng khi một ngôn ngữ không xác định danh mục cụ thể hơn.
+Khai báo các loại bằng `plural`. `other` là bắt buộc: nó dự phòng cho mọi loại bạn bỏ qua.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -111,7 +111,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Để sử dụng nội dung số nhiều bên trong một thành phần React, hãy truy xuất nó thông qua hook `useIntlayer` và gọi nó với một số lượng. Ngôn ngữ đang hoạt động và số lượng được kết hợp để chọn danh mục CLDR phù hợp.
+Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +133,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Để sử dụng nội dung số nhiều trong Next.js Client Components, hãy truy xuất nó thông qua hook `useIntlayer` và gọi nó với một số lượng. Dưới đây là một ví dụ:
+Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +157,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Để sử dụng nội dung số nhiều trong các thành phần Vue, hãy truy xuất nó qua hook `useIntlayer` và gọi nó với một số lượng. Dưới đây là một ví dụ:
+Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -178,7 +178,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Để sử dụng nội dung số nhiều trong các thành phần Svelte, hãy lấy nó thông qua hook `useIntlayer` và gọi nó với một số lượng. Store được truy cập bằng `$`. Dưới đây là một ví dụ:
+Store được truy cập bằng `$`. Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -197,7 +197,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Để sử dụng nội dung số nhiều trong các thành phần Preact, hãy lấy nó thông qua hook `useIntlayer` và gọi nó với một số lượng. Dưới đây là một ví dụ:
+Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -224,7 +224,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Để sử dụng nội dung số nhiều trong các component SolidJS, hãy truy xuất nó thông qua hook `useIntlayer` và gọi nó với một count. Dưới đây là một ví dụ:
+Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -246,7 +246,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Để sử dụng nội dung số nhiều trong các thành phần Angular, hãy truy xuất nó thông qua hook `useIntlayer` và gọi nó với một count. Dưới đây là một ví dụ:
+Gọi node do `useIntlayer` trả về với một số đếm:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -267,9 +267,26 @@ export class OpeningsComponent {
 }
 ```
 
-Bạn có thể gọi hàm được trả về theo hai cách tương đương:
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
 
-Để sử dụng nội dung số nhiều với `vanilla-intlayer`, hãy lấy nó thông qua hook `useIntlayer` và gọi nó với một số lượng. Dưới đây là một ví dụ:
+Gọi node do `useIntlayer` trả về với một số đếm:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+Bạn có thể gọi hàm được trả về theo hai cách tương đương:
 
 ```tsx
 totalOpenings(21); // viết tắt: chỉ số lượng
@@ -325,9 +342,7 @@ Bạn không cần phải ghi nhớ điều này, hãy khai báo các danh mục
 
 ## Hạn chế
 
-So với các nút khác, `plural` chưa thể được lồng ghép với các nút con.
-
-Ví dụ:
+`plural` chưa thể bọc các node khác: đặt `t()` bên ngoài `plural()`, không đặt bên trong.
 
 Hợp lệ:
 
@@ -361,12 +376,8 @@ totalOpenings: plural({
 
 ## Tài nguyên bổ sung
 
-Để biết thêm thông tin chi tiết về cấu hình và cách sử dụng, hãy tham khảo các tài nguyên sau:
-
 - [Tài liệu về Liệt kê (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md)
 - [Tài liệu về Chèn (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md)
 - [Tài liệu về Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [Tài liệu về React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_create_react_app.md)
 - [Tài liệu về Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_15.md)
-
-Các tài nguyên này cung cấp thêm thông tin chi tiết về việc thiết lập và sử dụng Intlayer trên nhiều môi trường và khung làm việc khác nhau.

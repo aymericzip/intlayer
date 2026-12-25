@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: beim Studio anmelden"
 description: Erfahren Sie, wie Sie den Intlayer-CLI-Befehl login verwenden, um sich beim Intlayer Studio zu authentifizieren und Zugangsdaten zu erhalten.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Beschreibung
 
-Der `login`-Befehl der Intlayer-CLI ermöglicht es Ihnen, sich beim Intlayer Studio zu authentifizieren. Dieser Befehl öffnet automatisch Ihren Standardbrowser, um den Authentifizierungsprozess abzuschließen und die notwendigen Zugangsdaten (Client ID und Client Secret) zu erhalten, um die Intlayer-Dienste zu nutzen.
+Der Befehl `login` authentifiziert die CLI beim Intlayer Studio. Er öffnet Ihren Standardbrowser, in dem Sie entweder ein 2 Stunden gültiges Sitzungstoken erzeugen oder einen Zugriffsschlüssel (Client ID und Client Secret) auswählen.
 
 ## Verwendung
 
@@ -89,13 +89,13 @@ Sie können auch gängige Konfigurationsoptionen verwenden:
 
 1. **Lokaler Serverstart**: Der Befehl startet einen lokalen HTTP-Server auf einem zufälligen Port, um Zugangsdaten von Studio zu empfangen
 2. **Browser öffnen**: Der Befehl öffnet automatisch Ihren Standardbrowser zur Studio-Anmelde-URL
-3. **Authentifizierung**: Schließen Sie die Authentifizierung im Browser mit Ihrem Intlayer-Konto ab
-4. **Empfang der Anmeldedaten**: Der lokale Server empfängt die Client ID und das Client Secret von Studio
-5. **Anleitungen**: Der Befehl zeigt Anweisungen an, wie Sie die Anmeldedaten in Ihrem Projekt konfigurieren
+3. **Authentifizierung**: Melden Sie sich mit Ihrem Intlayer-Konto an, wählen Sie Organisation und Projekt und dann ein 2h-Sitzungstoken oder einen Zugriffsschlüssel
+4. **Empfang der Anmeldedaten**: Der lokale Server empfängt Ihre Auswahl von Studio. Ein Sitzungstoken wird bis zum Ablauf in `.intlayer/tmp/cli-session.json` gespeichert
+5. **Anleitungen**: Bei einem Zugriffsschlüssel zeigen das Terminal und die Browserseite, was Sie Ihrem Projekt hinzufügen müssen
 
 ## Ausgabe
 
-Nach erfolgreichem Login zeigt der Befehl Folgendes an:
+Bei einem Sitzungstoken gibt der Befehl dessen Ablaufdatum aus. Bei einem Zugriffsschlüssel zeigt er:
 
 1. **Die empfangenen Anmeldedaten** (Client ID und Client Secret)
 2. **Anleitungen für die `.env`-Datei**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Zugriffsschlüssel sicher aufbewahren
 
-`intlayer login` gibt einen **Zugriffsschlüssel** aus: ein `clientId` / `clientSecret` Paar, das von jedem authentifizierten Befehl (`push`, `pull`, `fill`, `configuration push`, `live`, …) zur Authentifizierung verwendet wird.
+Ein **Zugriffsschlüssel** ist ein `clientId` / `clientSecret` Paar, mit dem sich jeder authentifizierte Befehl (`push`, `pull`, `fill`, `configuration push`, `live`, …) anmeldet. Sie erstellen oder wählen ihn während `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -220,8 +223,6 @@ Wenn Sie Verbindungsprobleme feststellen, überprüfen Sie:
 1. Dass die Studio-URL korrekt ist
 2. Dass Ihre Internetverbindung ordnungsgemäß funktioniert
 3. Dass keine Firewalls die Verbindung blockieren
-4. Dass Ihre Internetverbindung ordnungsgemäß funktioniert
-5. Dass keine Firewalls die Verbindung blockieren
 
 ### Anmeldeinformationen nicht erhalten
 
@@ -240,7 +241,6 @@ Nach dem Abschluss der Anmeldung:
 3. Verwenden Sie CLI-Befehle, um Ihre Wörterbücher zu verwalten:
    - [`npx intlayer push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/push.md)
    - [`npx intlayer pull`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/pull.md)
-   - [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md)
    - [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md)
 
 ## Siehe auch

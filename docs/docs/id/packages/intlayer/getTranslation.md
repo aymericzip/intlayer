@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getTranslation | intlayer
 description: "Gunakan getTranslation (alias t) untuk memilih konten locale tertentu dari peta terjemahan, dengan fallback ke locale default."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // Output: "Bonjour"

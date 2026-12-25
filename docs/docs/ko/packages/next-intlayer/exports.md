@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: next-intlayer 패키지 문서
 description: Next.js 전용 Intlayer 통합을 위한 미들웨어 및 App Router와 Page Router용 제공자들을 제공하는 패키지입니다.
@@ -77,6 +77,9 @@ import "next-intlayer";
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | 컴포넌트                 | 설명                                                                                                                                                                                                     | 관련 문서 |
@@ -96,6 +99,9 @@ import "next-intlayer/server";
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 `react-intlayer`의 대부분의 훅을 재내보냅니다.

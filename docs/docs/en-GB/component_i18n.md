@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Make a React or Next.js Component Multilingual"
 description: Learn how to declare and retrieve localised content to build a multilingual React or Next.js component with Intlayer.
@@ -26,8 +26,6 @@ This guide shows the minimal steps to make a UI component multilingual in two co
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-You will first declare your content, then retrieve it in your component.
 
 ## 1) Declare your content (shared for React and Next.js)
 
@@ -80,7 +78,7 @@ JSON is also supported if you prefer configuration files.
 
 ### Case A. React app (Vite/SPA)
 
-Default approach: use `useIntlayer` to retrieve by key. This keeps components lean and typed.
+Default approach: use `useIntlayer` to retrieve by key.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ Tip: For page metadata and SEO, you can also fetch content using `getIntlayer` a
 
 - **Collocation**: Content declarations live near components, reducing drift and improving reuse across design systems.
 - **Type safety**: Keys and structures are strongly typed; missing translations surface at build-time rather than at runtime.
-- **Server-first**: Works natively in server components for better security and performance; client hooks remain ergonomic.
+- **Server-first**: Works natively in server components for better security and performance.
 - **Tree-shaking**: Only content used by the component is bundled, keeping payloads small in large applications.
 - **DX & tooling**: Built-in middleware, SEO helpers, and optional Visual Editor/AI translations streamline everyday work.
 

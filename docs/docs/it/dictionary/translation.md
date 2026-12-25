@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Contenuti tradotti: la funzione t()"
 description: "Dichiara le traduzioni per locale con la funzione t() di Intlayer, con una tipizzazione che segnala le locale mancanti in fase di build."
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## Definizione delle Traduzioni
 
-La funzione `t` in `intlayer` ti permette di dichiarare contenuti in più lingue. Questa funzione garantisce la sicurezza dei tipi, generando un errore se mancano delle traduzioni, il che è particolarmente utile negli ambienti TypeScript.
+`t` dichiara contenuti in più lingue. TypeScript genera un errore se manca una traduzione.
 
-Ecco un esempio di come dichiarare contenuti con traduzioni.
+Esempio:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default {
 
 ## Configurazione delle Locali
 
-Per garantire una corretta gestione delle traduzioni, puoi configurare le località accettate in `intlayer.config.ts`. Questa configurazione ti permette di definire le lingue supportate dalla tua applicazione:
+Definisci le lingue supportate in `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -93,7 +93,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-With `react-intlayer`, you can use translations in React components. Here's an example:
+Nei componenti React, con `react-intlayer`:
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -112,12 +112,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-This component fetches the corresponding translation based on the current locale set in your application.
+Il componente mostra la traduzione della località corrente.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-With `next-intlayer`, you can use translations in React Server Components or Client Components. Here's an example in a Client Component:
+Con `next-intlayer`, nei React Server Components o nei Client Components. Esempio di Client Component:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -141,7 +141,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-With `vue-intlayer`, you can use translations in Vue components. Here's an example:
+Nei componenti Vue, con `vue-intlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -160,7 +160,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-With `svelte-intlayer`, you can use translations in Svelte components. The hook returns a Svelte store. Here's an example:
+L'hook restituisce uno store Svelte. Nei componenti Svelte, con `svelte-intlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -177,7 +177,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-With `preact-intlayer`, you can use translations in Preact components. Here's an example:
+Nei componenti Preact, con `preact-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -199,7 +199,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-With `solid-intlayer`, you can use translations in SolidJS components. Here's an example:
+Nei componenti SolidJS, con `solid-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -221,7 +221,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-With `angular-intlayer`, you can use translations in Angular components. Here's an example:
+Nei componenti Angular, con `angular-intlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -243,7 +243,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-With `vanilla-intlayer`, you can use translations by subscribing to content changes. Here's an example:
+Con `vanilla-intlayer`, iscriviti alle modifiche del contenuto:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

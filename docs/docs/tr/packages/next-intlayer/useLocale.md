@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Next.js'te useLocale ile geçerli locale'i okuyun ve dili değiştirin; yerelleştirilmiş rota otomatik güncellenir."
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale Hook Dokümantasyonu | next-intlayer
 history:
@@ -75,7 +75,7 @@ const LocaleSwitcher: FC = () => {
 
 `useLocale` hook'u aşağıdaki parametreleri kabul eder:
 
-- **`onLocaleChange`**: Yerel ayar değiştiğinde URL'nin nasıl güncelleneceğini belirleyen bir dize. `"replace"`, `"push"` veya `"none"` olabilir.
+- **`onChange`**: Yerel ayar değiştiğinde URL'nin nasıl güncelleneceğini belirleyen bir dize. `"replace"`, `"push"` veya `"none"` olabilir.
 
   > Bir örnek verelim:
   >
@@ -84,7 +84,7 @@ const LocaleSwitcher: FC = () => {
   > 3. Yerel ayarı `/es/about` olarak değiştiriyorsunuz
   > 4. Tarayıcının "geri" düğmesine tıklıyorsunuz
   >
-  > Davranış, `onLocaleChange` değerine bağlı olarak farklılık gösterecektir:
+  > Davranış, `onChange` değerine bağlı olarak farklılık gösterecektir:
   >
   > - `"replace"` (varsayılan): Mevcut URL'yi yeni yerelleştirilmiş URL ile değiştirir ve çerezi ayarlar.
   >   -> "Geri" düğmesi `/es/home` sayfasına gidecektir
@@ -92,7 +92,7 @@ const LocaleSwitcher: FC = () => {
   >   -> "Geri" düğmesi `/fr/about` sayfasına gidecektir
   > - `"none"`: URL'yi değiştirmeden yalnızca istemci bağlamındaki yerel ayarı günceller ve çerezi ayarlar.
   >   -> "Geri" düğmesi `/fr/home` sayfasına gidecektir
-  > - `(locale) => void`: Çerezi ayarlar ve yerel ayar değiştiğinde çağrılacak özel bir işlevi tetikler.
+  > - `({ locale, path }) => void`: Çerezi ayarlar ve yerel ayar değiştiğinde çağrılacak özel bir işlevi tetikler.
   >
   >   `undefined` seçeneği varsayılan davranıştır; yeni yerel ayara gitmek için `Link` bileşenini kullanmanızı öneririz.
   >   Örnek:

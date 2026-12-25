@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: fonksiyonlardan içerik yükleyin"
 description: "Intlayer içeriğini senkron veya asenkron fonksiyonlardan tanımlayın; örneğin derleme sırasında bir API'den çeviri çekin."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Fonksiyon Getirme
 
-Intlayer, içerik modüllerinizde senkron veya asenkron içerik fonksiyonları bildirmenize izin verir. Uygulama oluşturulduğunda, Intlayer bu fonksiyonları çalıştırarak fonksiyonun sonucunu elde eder. Dönüş değeri bir JSON nesnesi veya dize veya sayı gibi basit bir değer olmalıdır.
+Bir içerik alanı senkron veya asenkron bir fonksiyon olabilir. Intlayer onu build sırasında çalıştırıp sonucu saklar; sonuç bir JSON nesnesi ya da string veya sayı gibi basit bir değer olmalıdır.
 
 > Uyarı: fonksiyon getirme şu anda JSON içerik bildiriminde ve uzak içerik bildirim dosyalarında mevcut değildir.
 
 ## Fonksiyon Bildirimleri
 
-Basit bir senkron fonksiyon getirme içeriği örneği:
+Senkron bir fonksiyon:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-Bu örnekte, `text` anahtarı bir dize döndüren bir fonksiyon içerir. Bu içerik, `react-intlayer` gibi Intlayer'ın yorumlayıcı paketlerini kullanarak React bileşenlerinizde oluşturulabilir.
+`text` fonksiyonu bir string döndürür. React'te `react-intlayer` gibi bir yorumlayıcı paketle gösterin.
 
 ## Asenkron Fonksiyon Getirme
 
-Senkron fonksiyonlara ek olarak, Intlayer harici kaynaklardan veri getirmenize veya sahte verilerle veri getirmeyi simüle etmenize izin veren asenkron fonksiyonları destekler.
+Asenkron bir fonksiyon harici bir kaynaktan veri çekebilir veya sahte veri döndürebilir.
 
-Aşağıda, bir sunucu getirmesini simüle eden asenkron bir fonksiyon örneği verilmiştir:
+Bu örnek bir sunucu isteğini taklit eder:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -86,11 +86,11 @@ export default asyncFunctionContent;
 JSON dosyasından içerik getirmenin bir yolu yok, bunun yerine .ts veya .js dosyası kullanın
 ```
 
-Bu durumda, `fakeFetch` fonksiyonu sunucu yanıt süresini simüle etmek için bir gecikme taklit eder. Intlayer asenkron fonksiyonu çalıştırır ve sonucu `text` anahtarı için içerik olarak kullanır.
+`fakeFetch`, sunucu yanıt süresini taklit etmek için bekler. Intlayer onu çalıştırıp sonucu `text` içeriği olarak kullanır.
 
 ## Uzak İçeriği Getirme
 
-Bir içerik alanına doğrudan bir promise de atayabilirsiniz. Intlayer, sözlükleri oluştururken bunu bekler ve çözümlenen değeri gömer:
+Bir içerik alanına promise de atayabilirsiniz. Intlayer sözlükleri oluştururken onu bekler ve çözülen değeri gömer:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ JSON dosyasından içerik getirmenin bir yolu yok, bunun yerine .ts veya .js dos
 
 ## React Bileşenlerinde Fonksiyon Tabanlı İçeriği Kullanma
 
-Bir React bileşeninde fonksiyon tabanlı içeriği kullanmak için, `react-intlayer`'dan `useIntlayer`'ı içe aktarmanız ve içeriği almak için içerik ID'si ile çağırmanız gerekir. İşte bir örnek:
+Bir React bileşeninde `react-intlayer` içindeki `useIntlayer`'ı içerik ID'siyle çağırın:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

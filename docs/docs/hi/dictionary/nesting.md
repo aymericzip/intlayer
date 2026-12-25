@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "नेस्टिंग: डिक्शनरी के बीच कंटेंट दोबारा उपयोग करें"
 description: "Intlayer के nest() नोड से एक डिक्शनरी से दूसरी को संदर्भित करें, ताकि अनुवाद दोहराए बिना साझा कंटेंट दोबारा इस्तेमाल हो।"
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## नेस्टिंग कैसे काम करता है
 
-Intlayer में, नेस्टिंग `nest` फ़ंक्शन के माध्यम से प्राप्त की जाती है, जो आपको किसी अन्य शब्दकोश से सामग्री को संदर्भित करने और पुन: उपयोग करने की अनुमति देता है। सामग्री को डुप्लिकेट करने के बजाय, आप मौजूदा सामग्री मॉड्यूल को उसकी कुंजी द्वारा इंगित कर सकते हैं।
+`nest()` फ़ंक्शन किसी दूसरी dictionary के कंटेंट को उसकी key से रेफ़र करता है, ताकि उसे दोहराना न पड़े।
 
 ## नेस्टिंग सेटअप करना
 
-अपने Intlayer प्रोजेक्ट में नेस्टिंग सेटअप करने के लिए, आप पहले वह आधार सामग्री परिभाषित करते हैं जिसे आप दोबारा उपयोग करना चाहते हैं। फिर, एक अलग सामग्री मॉड्यूल में, आप उस सामग्री को import करने के लिए `nest` फ़ंक्शन का उपयोग करते हैं।
+दोबारा इस्तेमाल होने वाला कंटेंट परिभाषित करें, फिर उसे `nest()` से दूसरी कंटेंट फ़ाइल में इम्पोर्ट करें।
 
 ### Base Dictionary
 
-नीचे एक base dictionary का उदाहरण दिया गया है जिसे किसी दूसरे dictionary में nest किया जा सकता है:
+दोबारा इस्तेमाल होने वाली dictionary:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default firstDictionary;
 
 ### Nest के साथ संदर्भित करना
 
-अब एक और content module बनाएं जो `nest` फ़ंक्शन का उपयोग करके उपरोक्त content को संदर्भित करे। आप संपूर्ण content या किसी विशिष्ट nested value को संदर्भित कर सकते हैं:
+इसे दूसरी कंटेंट फ़ाइल से रेफ़र करें, पूरा या कोई एक वैल्यू:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > `.content.json` और `.content.yaml` फ़ाइलों में, `$nest` संदर्भित dictionary की key रखता है, और वैकल्पिक `$path` attribute value का path रखता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
-दूसरे पैरामीटर के रूप में, आप उस content के भीतर किसी nested value का पथ निर्दिष्ट कर सकते हैं। जब कोई पथ प्रदान नहीं किया जाता है, तो संदर्भित dictionary की संपूर्ण content वापस की जाती है।
+दूसरा argument रेफ़र किए गए कंटेंट के अंदर किसी वैल्यू का वैकल्पिक path है। इसके बिना आपको dictionary का पूरा कंटेंट मिलता है।
 
 ## नेस्टिंग सेट करना
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use nested content in a React component, leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified key. Here's an example of how to use it:
+इसे `react-intlayer` के `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use nested content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Client Component में इसे `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use nested content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use nested content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+इसे `useIntlayer` से पढ़ें, और `$` से store एक्सेस करें:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use nested content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use nested content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use nested content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+इसे `useIntlayer` से पढ़ें:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use nested content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+`vanilla-intlayer` में इसे `useIntlayer` से पढ़ें:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## अतिरिक्त संसाधन
 
-कॉन्फ़िगरेशन और उपयोग पर अधिक विस्तृत जानकारी के लिए, निम्नलिखित संसाधनों का संदर्भ लें:
-
 - [Intlayer CLI प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 - [React Intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_create_react_app.md)
 - [Next Intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_15.md)
-
-ये संसाधन विभिन्न वातावरणों और विभिन्न फ्रेमवर्क्स के साथ Intlayer की सेटअप और उपयोग के बारे में और अधिक जानकारी प्रदान करते हैं।

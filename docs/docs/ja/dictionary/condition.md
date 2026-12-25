@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer の条件付きコンテンツ"
 description: "Intlayer の cond() ノードで真偽値に応じて異なるコンテンツを表示。一度宣言し、レンダリング時に解決されます。"
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## 条件の仕組み
 
-Intlayerでは、条件付きコンテンツは`cond`関数を使用して実現されます。この関数は特定の条件（通常はブール値）を対応するコンテンツにマッピングします。このアプローチにより、指定された条件に基づいて動的にコンテンツを選択することが可能になります。React IntlayerやNext Intlayerと統合することで、実行時に提供された条件に応じて適切なコンテンツが自動的に選択されます。
+`cond()` 関数は条件（通常は真偽値）をコンテンツに対応付けます。React Intlayer または Next Intlayer では、実行時に渡した値に応じてコンテンツが選ばれます。
 
 ## 条件付きコンテンツの設定
 
-Intlayerプロジェクトで条件付きコンテンツを設定するには、条件定義を含むコンテンツモジュールを作成します。以下に、さまざまな形式での例を示します。
+コンテンツファイルで条件を宣言します。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { cond, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myConditionalContent;
 
 > `.content.json` および `.content.yaml` ファイルでは、TypeScript の `cond()` と同じように、`$cond` キーで条件を宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
-> フォールバックが宣言されていない場合、条件が検証されない場合は最後に宣言されたキーがフォールバックとして使用されます。
+> `fallback` がない場合、条件に一致しないときは最後に宣言したキーが使われます。
 
 ## React Intlayerでの条件付きコンテンツの使用
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネント内で条件付きコンテンツを使用するには、`react-intlayer` パッケージから `useIntlayer` フックをインポートして使用します。このフックは指定されたキーのコンテンツを取得し、適切な出力を選択するための条件を渡すことができます。
+`useIntlayer`（`react-intlayer`）が返すノードを、条件を渡して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -124,7 +124,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js のクライアントコンポーネントで条件付きコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+Client Component では `useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -149,7 +149,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue コンポーネントで条件付きコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -169,7 +169,7 @@ const { myCondition } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントで条件付きコンテンツを使用するには、`useIntlayer` フック経由で取得します。ストアは `$` で参照します。以下は使用例です：
+`useIntlayer` で読み込み、`$` でストアにアクセスします。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -187,7 +187,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントで条件付きコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -210,7 +210,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントで条件付きコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -233,7 +233,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントで条件付きコンテンツを使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -256,7 +256,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` で条件付きコンテンツを使用するには、`useIntlayer` を経由して取得します。以下は使用例です：
+`vanilla-intlayer` では `useIntlayer` で読み込みます。
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -282,10 +282,6 @@ document.getElementById("false-content")!.textContent =
 
 ## 追加リソース
 
-設定と使用に関する詳細情報については、以下のリソースを参照してください：
-
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-
-これらのリソースは、さまざまな環境やフレームワークでのIntlayerの設定と使用に関するさらなる洞察を提供します。

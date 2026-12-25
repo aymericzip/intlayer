@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: Push Dictionaries to Studio"
 description: "Upload your local Intlayer dictionaries to the visual editor and Studio so translators and content managers can edit them."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) is installed, you can also push dictionaries to the editor. This command will allow to make the dictionaries available to [the editor](https://studio.intlayer.org/). By this way, you can share your dictionaries with your team and edit your content without editing the code of your application.
+With the [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) installed, `push` makes your dictionaries available in [Studio](https://studio.intlayer.org/), so your team can edit content without touching your code.
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 **Dictionary options:**
 
-- **`-d`, `--dictionaries`**: ids of the dictionaries to pull. If not specified, all dictionaries will be pushed.
+- **`-d`, `--dictionaries`**: ids of the dictionaries to push. If not specified, all dictionaries will be pushed.
 
   > Example: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: ids of the dictionaries to pull (alias for --dictionaries).
+- **`--dictionary`**: ids of the dictionaries to push (alias for --dictionaries).
 
   > Example: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 - **`--base-dir`**: Specify the base directory for the project. To retrieve the intlayer configuration, the command will look for the `intlayer.config.{ts,js,json,cjs,mjs}` file in the base directory.
 
-  > Example: `npx intlayer dictionary push --env-file .env.production.local`
+  > Example: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Disable the cache.
 
-  > Example: `npx intlayer build --no-cache`
+  > Example: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 
@@ -108,7 +108,7 @@ Dictionaries are hybrid by default. The command keeps the local file and syncs i
 
 **Git options:**
 
-- **`--git-diff`**: Only run on dictionaries that includes changes from base (default `origin/main`) to current branch (default: `HEAD`).
+- **`--git-diff`**: Only run on dictionaries that include changes from base (default `origin/main`) to current branch (default: `HEAD`).
 - **`--git-diff-base`**: Specify the base reference for git diff (default `origin/main`).
 - **`--git-diff-current`**: Specify the current reference for git diff (default: `HEAD`).
 - **`--uncommitted`**: Include uncommitted changes.

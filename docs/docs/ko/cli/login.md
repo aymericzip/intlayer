@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: Studio 인증"
 description: Intlayer CLI의 login 명령을 사용하여 Intlayer Studio에 인증하고 액세스 자격증명을 얻는 방법을 알아보세요.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## 설명
 
-`login` 명령은 Intlayer CLI에서 Intlayer Studio에 인증할 수 있게 해줍니다. 이 명령은 기본 브라우저를 자동으로 열어 인증 절차를 완료하고 Intlayer 서비스를 사용하기 위한 필요한 자격증명(Client ID 및 Client Secret)을 수신합니다.
+`login` 명령은 CLI를 Intlayer Studio에 인증합니다. 기본 브라우저가 열리면 2시간짜리 세션 토큰을 생성하거나 접근 키(Client ID 및 Client Secret)를 선택합니다.
 
 ## 사용법
 
@@ -89,13 +89,13 @@ bun x intlayer login --studio-url https://studio.intlayer.org
 
 1. **로컬 서버 시작**: 이 명령은 Studio로부터 자격증명을 수신하기 위해 임의의 포트에서 로컬 HTTP 서버를 시작합니다
 2. **브라우저 열기**: 명령어는 기본 브라우저를 자동으로 열어 Studio 로그인 URL로 이동합니다
-3. **인증**: 브라우저에서 Intlayer 계정으로 인증을 완료합니다
-4. **자격증명 수신**: 로컬 서버는 Studio로부터 Client ID 및 Client Secret을 수신합니다
-5. **지침**: 명령어가 프로젝트에서 자격증명을 구성하는 방법에 대한 지침을 표시합니다
+3. **인증**: Intlayer 계정으로 로그인하고 조직과 프로젝트를 선택한 다음, 2시간 세션 토큰 또는 접근 키를 선택합니다
+4. **자격증명 수신**: 로컬 서버가 Studio로부터 선택 결과를 수신합니다. 세션 토큰은 만료될 때까지 `.intlayer/tmp/cli-session.json`에 저장됩니다
+5. **지침**: 접근 키를 선택하면 터미널과 브라우저 페이지에 프로젝트에 추가할 내용이 표시됩니다
 
 ## 출력
 
-성공적으로 로그인한 후, 명령어는 다음을 표시합니다:
+세션 토큰의 경우 명령어가 만료 일시를 출력합니다. 접근 키의 경우 다음을 표시합니다:
 
 1. **수신된 자격증명** (Client ID 및 Client Secret)
 2. **`.env` 파일에 대한 지침**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -125,7 +128,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## 접근 키 안전하게 유지하기
 
-`intlayer login`은 **접근 키**를 발급합니다: 모든 인증된 명령어(`push`, `pull`, `fill`, `configuration push`, `live`, …)가 인증할 때 사용하는 `clientId` / `clientSecret` 쌍입니다.
+**접근 키**는 모든 인증된 명령어(`push`, `pull`, `fill`, `configuration push`, `live`, …)가 인증할 때 사용하는 `clientId` / `clientSecret` 쌍입니다. `intlayer login` 중에 생성하거나 선택합니다.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -224,8 +227,6 @@ bun x intlayer login --verbose
 1. Studio URL이 올바른지
 2. 인터넷 연결이 정상인지
 3. 연결을 차단하는 방화벽이 없는지
-4. 인터넷 연결이 정상적으로 작동하는지 확인하세요
-5. 방화벽이 연결을 차단하고 있지 않은지 확인하세요
 
 ### 자격 증명을 받지 못한 경우
 
@@ -244,7 +245,6 @@ bun x intlayer login --verbose
 3. 딕셔너리 관리를 위해 CLI 명령어를 사용하세요:
    - [`npx intlayer push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/push.md)
    - [`npx intlayer pull`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/pull.md)
-   - [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)
    - [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)
 
 ## 참고

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói react-intlayer
 description: Cài đặt dành riêng cho React của Intlayer, cung cấp hooks và providers cho các ứng dụng React.
@@ -42,6 +42,7 @@ Import:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | Component                 | Mô tả                                                                                                                                | Tài liệu liên quan                                                                                                            |
@@ -56,6 +57,9 @@ Nhập:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | Hook                   | Mô tả                                                                                                                                       | Tài liệu liên quan                                                                                                      |
@@ -83,6 +87,8 @@ Nhập:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | Hàm                  | Mô tả                                                                                                                                    | Tài liệu liên quan                                                                              |
@@ -100,7 +106,7 @@ import "react-intlayer";
 Nhập:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 hoặc

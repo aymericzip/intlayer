@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "Документація: функція `t` у `react-intlayer`"
 description: "Використовуйте функцію t з react-intlayer, щоб оголошувати переклади просто в компонентах React без окремого файлу контенту."
@@ -43,7 +43,10 @@ author: aymericzip
 ## Сигнатура функції
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Параметри
@@ -116,16 +119,14 @@ export const ComponentExample: FC = () => {
 Функція `t` є типобезпечною при використанні з TypeScript, що гарантує наявність усіх необхідних локалей.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   uk: "Ласкаво просимо",
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Визначення локалі та контекст
@@ -158,16 +159,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### Відсутні переклади в TypeScript
 
 - **Причина**: Об'єкт перекладів не відповідає вимогам необхідних локалей, що призводить до помилок TypeScript.
-- **Рішення**: Використовуйте тип `IConfigLocales` для забезпечення повноти ваших перекладів.
+- **Рішення**: Використовуйте `t<string>`, щоб TypeScript вимагав усі обов'язкові локалі.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // Відсутність 'es' спричинить помилку TypeScript
-};
-
-const text = t(translations);
+});
 ```
 
 ## Поради для ефективного використання
@@ -181,8 +180,8 @@ const text = t(translations);
 
 Функція `t` у `react-intlayer`, потужний і зручний інструмент для керування вбудованими перекладами у ваших React-застосунках. Ефективно інтегруючи її, ви розширюєте можливості інтернаціоналізації свого додатка та забезпечуєте кращий досвід для користувачів по всьому світу.
 
-Для докладнішого опису використання та просунутих можливостей зверніться до [документації react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md).
+Для докладнішого опису використання та просунутих можливостей зверніться до [документації react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/react-intlayer/exports.md).
 
-- [документації react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
+- [документації react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/react-intlayer/exports.md)
 
 **Примітка**: Не забудьте належним чином налаштувати `IntlayerProvider`, щоб поточна локаль правильно передавалася вашим компонентам. Це критично важливо для того, щоб функція `t` повертала коректні переклади.

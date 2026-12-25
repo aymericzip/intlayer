@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la función getLocale | intlayer
-description: "Usa getLocale para detectar la locale a partir de una cadena como una URL o una ruta, con respaldo a tu locale por defecto."
+description: "Usa getLocale para detectar la locale de una petición a partir de su cookie o sus cabeceras, con respaldo a tu locale por defecto."
 keywords:
   - getLocale
   - traducción
@@ -25,24 +25,27 @@ author: aymericzip
 
 # Documentación de la función getLocale
 
-La función `getLocale` te permite detectar la locale a partir de una cadena dada, como una URL o una ruta.
+La función `getLocale` detecta la locale de una petición. Lee la locale almacenada (cookie o cabecera), después `Accept-Language` y, si no, usa la locale por defecto. Para leer la locale desde una URL o una ruta, usa [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/exports.md).
 
 ## Uso
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
 // Salida: 'fr'
 ```
 
 ## Parámetros
 
-| Parámetro | Tipo     | Descripción                                                     |
-| --------- | -------- | --------------------------------------------------------------- |
-| `path`    | `string` | La ruta o cadena de caracteres desde la cual extraer la locale. |
+| Parámetro   | Tipo                                            | Descripción                                              |
+| ----------- | ----------------------------------------------- | -------------------------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | Lee una cabecera de la petición por su nombre. Opcional. |
+| `getCookie` | `(name: string) => string \| null \| undefined` | Lee una cookie de la petición por su nombre. Opcional.   |
 
 ## Devuelve
 
-La locale detectada, o la locale predeterminada si no se detecta ninguna.
+Una `Promise` que resuelve la locale detectada, o la locale por defecto.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Contenu HTML avec composants personnalisés"
 description: "Déclarez du contenu HTML dans Intlayer et remplacez les balises par vos composants au rendu, pour du texte riche traduit sans dangerouslySetInnerHTML."
@@ -36,7 +36,7 @@ author: aymericzip
 
 # Contenu HTML / HTML dans Intlayer
 
-Intlayer prend en charge le contenu HTML, vous permettant d'intégrer du contenu riche et structuré dans vos dictionnaires. Ce contenu peut être rendu avec des balises HTML standard ou remplacé par des composants personnalisés à l'exécution.
+Déclarez du HTML dans vos dictionnaires, puis affichez-le avec les balises standard ou vos propres composants.
 
 ## Déclarer du contenu HTML
 
@@ -97,7 +97,7 @@ Vous pouvez déclarer du contenu HTML à l'aide de la fonction `html` ou simplem
 
 ### Le nœud `html()`
 
-La fonction `html()` est une nouvelle fonctionnalité d'Intlayer v8 qui vous permet de définir explicitement du contenu HTML dans vos dictionnaires. Bien qu'Intlayer puisse souvent détecter automatiquement le contenu HTML, l'utilisation de la fonction `html()` offre plusieurs avantages :
+Ajoutée dans Intlayer v8, `html()` déclare le HTML explicitement, sans dépendre de la détection automatique :
 
 - **Sécurité de typage** : La fonction `html()` vous permet de définir les props attendues pour les composants personnalisés, offrant une meilleure autocomplétion et une vérification de type dans votre éditeur.
 - **Déclaration explicite** : Elle garantit qu'une chaîne est toujours traitée comme du HTML, même si elle ne contient pas de balises HTML standard qui déclencheraient l'auto-détection.
@@ -121,7 +121,7 @@ Lors de l'utilisation de la méthode `.use()` sur un nœud HTML, les composants 
 
 ## Rendu du HTML
 
-Le rendu peut être géré automatiquement par le système de contenu d'Intlayer ou manuellement à l'aide d'outils spécialisés.
+`useIntlayer` prépare les nœuds HTML pour vous ; les outils plus bas les rendent manuellement.
 
 ### Rendu Automatique (en utilisant `useIntlayer`)
 
@@ -318,7 +318,7 @@ Lorsque vous accédez au contenu via `useIntlayer`, les nœuds HTML sont déjà 
 
 ## Configuration Globale avec `HTMLProvider`
 
-Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre application. C'est idéal pour définir des composants personnalisés qui doivent être disponibles dans tout le contenu HTML.
+Définissez vos composants personnalisés une seule fois, pour tout le contenu HTML.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -355,7 +355,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
     );
     ```
 
-    > L'importation dynamique de votre moteur de rendu HTML est un bon moyen de réduire la taille du bundle de votre application.
+    > Importez votre moteur de rendu HTML dynamiquement pour réduire la taille du bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -400,7 +400,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
     app.mount("#app");
     ```
 
-    > L'importation dynamique de votre moteur de rendu HTML est un bon moyen de réduire la taille du bundle de votre application.
+    > Importez votre moteur de rendu HTML dynamiquement pour réduire la taille du bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -437,7 +437,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
     </HTMLProvider>
     ```
 
-    > L'importation dynamique de votre moteur de rendu HTML est un bon moyen de réduire la taille du bundle de votre application.
+    > Importez votre moteur de rendu HTML dynamiquement pour réduire la taille du bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -473,7 +473,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
     );
     ```
 
-    > L'importation dynamique de votre moteur de rendu HTML est un bon moyen de réduire la taille du bundle de votre application.
+    > Importez votre moteur de rendu HTML dynamiquement pour réduire la taille du bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -509,7 +509,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
     );
     ```
 
-    > L'importation dynamique de votre moteur de rendu HTML est un bon moyen de réduire la taille du bundle de votre application.
+    > Importez votre moteur de rendu HTML dynamiquement pour réduire la taille du bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -546,7 +546,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
     };
     ```
 
-    > L'importation dynamique de votre moteur de rendu HTML est un bon moyen de réduire la taille du bundle de votre application.
+    > Importez votre moteur de rendu HTML dynamiquement pour réduire la taille du bundle.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -588,7 +588,7 @@ Vous pouvez configurer le rendu HTML globalement pour l'ensemble de votre applic
 
 ### Rendu Manuel et Outils Avancés
 
-Si vous avez besoin de rendre des chaînes HTML brutes ou si vous voulez plus de contrôle sur le mappage des composants, utilisez les outils suivants.
+Pour rendre des chaînes HTML brutes ou contrôler le mappage des composants :
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

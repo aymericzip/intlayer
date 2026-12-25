@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "カスタムドメイン：ロケールごとにドメインを分ける"
 description: Intlayerでのドメインベースのロケールルーティングを設定し、専用のホスト名から異なるロケールを提供する方法を学びます。
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "routing.domains に基づいて getLocalizedUrl と getLocalizedPath の戻り値の型を絞り込み、ドメインを考慮した sitemap の alternates を出力します。"
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "routing.domains設定によるドメインベースのロケールルーティングを追加。"
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Intlayerはドメインベースのロケールルーティングをサポート
 2. **サーバープロキシ**（Next.js & Vite）: 着信リクエストは、到着したドメインに基づいてリダイレクトまたはリライトされます。
 
 ### 排他的ドメイン vs 共有ドメイン
-
-主な違いは **排他性** です。
 
 - **排他的ドメイン** - 1つのロケールのみがそのホスト名にマップされます（例： `zh → intlayer.zh`）。ドメイン自体がロケールを識別するため、パスにロケールプレフィックスは追加されません。 `https://intlayer.zh/about` は中国語のコンテンツを提供します。
 - **共有ドメイン** - 複数のロケールが同じホスト名にマップされます（例： `en` と `fr` の両方が `intlayer.org` にマップされます）。通常のプレフィックスベースのルーティングが適用されます。 `intlayer.org/fr/about` はフランス語のコンテンツを提供します。
@@ -72,8 +73,6 @@ export default config;
 
 ## URLの生成
 
-`getLocalizedUrl` は、呼び出しコンテキストに基づいて正しいURLタイプを自動的に生成します。
-
 ### 同一ドメインのロケール（相対URL）
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. 絶対入力URLのホスト名（例： `https://intlayer.org/about` → `intlayer.org`）。
 2. ブラウザ環境における `window.location.hostname`。
-3. いずれも利用できない場合（明示的なオプションなしのSSR）、同一ドメインのロケールに対して相対URLが返され、絶対URLは生成されません。これが安全なフォールバックです。
+3. どちらも利用できない場合（SSR、静的生成）は、そのロケールのドメインの絶対URLが返されます。これが安全なフォールバックです。相対URLは信頼できません。専用ドメインを持つロケールのプレフィックスはすでに除去されているため、ページを配信しているドメイン上で誤ったロケールに解決されてしまいます。
 
 ```ts
 // ブラウザ - window.location.hostname === 'intlayer.org'
@@ -187,7 +186,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **リライト** - プレフィックスなしでロケールの排他的ドメインにリクエストが到着した場合：
@@ -201,7 +200,7 @@ GET intlayer.zh/about
 
 `intlayerProxy` Viteプラグインは、開発中に同じロジックを適用します。
 
-> Intlayer v9 以降、`intlayerProxy()` は `intlayer()` プラグインに直接バンドルされており、`routing.enableProxy` オプション (デフォルトでは `true`) で有効になっています。以下のように別々に登録することは現在オプションです。これは後方互換性とプラグインの順序を制御する必要があるセットアップのために保持されています。`routing.enableProxy: false` に設定してオプトアウトしてください。[v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)を参照してください。
+> Intlayer v9 以降、`intlayerProxy()` は `intlayer()` プラグインに直接バンドルされており、`routing.enableProxy` オプション (デフォルトでは `true`) で有効になっています。以下のように別々に登録することは現在オプションです。これは後方互換性とプラグインの順序を制御する必要があるセットアップのために保持されています。`routing.enableProxy: false` に設定してオプトアウトしてください。
 
 - [v9 リリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v9.md)
 
@@ -290,3 +289,5 @@ export const generateMetadata = (): Metadata => {
 | `getLocalizedUrl(url, locale, { currentDomain })` | ターゲットロケールが現在のドメインにあるかどうかに応じて、相対URLまたは絶対URLを返します。             |
 | `getMultilingualUrls(url, { currentDomain })`     | 必要に応じて相対URLと絶対URLを混合し、ロケールをキーとしたローカライズ済みURLのマップを返します。      |
 | `getPrefix(locale, { domains })`                  | 排他的ドメインのロケールには空のプレフィックスを返し、それ以外の場合は通常のプレフィックスを返します。 |
+| `getLocalizedPath(path, locale, { domains })`     | ロケールのドメインで配信されるパスをプレフィックスなしで返します。origin は含みません。                |
+| `generateSitemap(entries, { domains })`           | 各ロケール自身のドメインを指す `hreflang` alternates を出力します。                                    |

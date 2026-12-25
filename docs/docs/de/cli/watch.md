@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: Wörterbücher bei Änderungen neu bauen"
 description: Erfahren Sie, wie Sie Änderungen in Ihren Inhaltsdeklarationsdateien überwachen und Wörterbücher automatisch erstellen.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-Dieser Befehl überwacht Änderungen in Ihren Inhaltsdeklarationsdateien und erstellt die Wörterbücher im Verzeichnis `.intlayer`.
-Dieser Befehl entspricht `npx intlayer build --watch --skip-prepare`.
+Baut die Wörterbücher in `.intlayer` neu, wenn sich eine Inhaltsdeklarationsdatei ändert. Entspricht `npx intlayer build --watch --skip-prepare`.
 
 ## Aliase:
 

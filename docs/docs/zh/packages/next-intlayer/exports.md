@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: next-intlayer 包文档
 description: Next.js 专用的 Intlayer 集成，提供用于 App Router 和 Page Router 的中间件与提供者。
@@ -77,6 +77,9 @@ import "next-intlayer";
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | 组件                     | 描述                                                                                                                                                               | 相关文档 |
@@ -96,6 +99,9 @@ import "next-intlayer/server";
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 重新导出大多数来自 `react-intlayer` 的Hook。

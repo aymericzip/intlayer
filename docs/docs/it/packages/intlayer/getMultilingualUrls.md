@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione getMultilingualUrls | intlayer
 description: "Usa getMultilingualUrls per generare la versione localizzata di un URL per ogni locale supportata, per tag hreflang e sitemap."
@@ -219,7 +219,7 @@ In un'applicazione multilingue, configurare le impostazioni di internazionalizza
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Configurazione per le localizzazioni supportate e la localizzazione predefinita
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

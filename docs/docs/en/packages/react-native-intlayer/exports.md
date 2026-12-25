@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: react-native-intlayer Package Documentation
 description: React Native support for Intlayer, providing providers, hooks, polyfills, and Metro configuration.
@@ -71,6 +71,7 @@ These are re-exported from `react-intlayer`, so you can import them straight fro
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
+import { useIntl } from "react-native-intlayer/format";
 ```
 
 ### Polyfill

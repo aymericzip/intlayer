@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Conteúdo plural: regras de plural CLDR"
 description: "Declare plurais adequados a cada locale no Intlayer com as categorias CLDR (zero, one, two, few, many, other), resolvidas a partir de um número."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Como o Plural Funciona
 
-No Intlayer, o conteúdo plural é obtido através da função `plural`, que mapeia as categorias de plural do CLDR, `zero`, `one`, `two`, `few`, `many`, `other`, para o conteúdo correspondente. A categoria correta é selecionada automaticamente com base na locale ativa e num valor de contagem, utilizando a API [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) integrada na plataforma.
+A função `plural` associa conteúdo às categorias CLDR (`zero`, `one`, `two`, `few`, `many`, `other`). O Intlayer escolhe a categoria com base no locale ativo e numa contagem, através de [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 Ao contrário de [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/enumeration.md), que seleciona o conteúdo com base em intervalos numéricos que você mesmo define, `plural` delega a seleção às regras do CLDR. É isso que o torna escalável para idiomas com regras de pluralização complexas, como russo, polonês, árabe ou galês, sem precisar escrever manualmente lógica de módulo.
 
@@ -53,7 +53,7 @@ Se você visa apenas o inglês (que tem apenas `one` / `other`), ambos funcionam
 
 ## Configurando Conteúdo Plural
 
-Para configurar o conteúdo plural no seu projeto Intlayer, crie um módulo de conteúdo que use o auxiliar `plural`. A categoria `other` é obrigatória e é usada como fallback quando uma localidade não define uma categoria mais específica.
+Declare as categorias com `plural`. `other` é obrigatória: é o fallback para qualquer categoria omitida.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Para usar conteúdo plural dentro de um componente React, recupere-o através do hook `useIntlayer` e chame-o com uma contagem. A localidade ativa e a contagem são combinadas para escolher a categoria CLDR correspondente.
+Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -140,7 +140,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Para usar conteúdo plural em Next.js Client Components, recupere-o através do hook `useIntlayer` e chame-o com uma contagem. Aqui está um exemplo:
+Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -164,7 +164,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Para usar conteúdo pluralizado em componentes Vue, recupere-o via o hook `useIntlayer` e chame-o com uma contagem. Aqui está um exemplo:
+Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -185,7 +185,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Para usar conteúdo plural em componentes Svelte, recupere-o por meio do hook `useIntlayer` e chame-o com uma contagem. A store é acessada com `$`. Aqui está um exemplo:
+O store é acedido com `$`. Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -204,7 +204,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Para usar conteúdo plural em componentes Preact, recupere-o por meio do hook `useIntlayer` e chame-o com uma contagem. Aqui está um exemplo:
+Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -226,7 +226,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Para usar conteúdo plural em componentes SolidJS, recupere-o através do hook `useIntlayer` e chame-o com uma contagem. Aqui está um exemplo:
+Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -248,7 +248,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Para usar conteúdo plural em componentes Angular, recupere-o através do hook `useIntlayer` e chame-o com uma contagem. Aqui está um exemplo:
+Chame o nó devolvido por `useIntlayer` com uma contagem:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -269,9 +269,26 @@ export class OpeningsComponent {
 }
 ```
 
-Você pode chamar a função retornada de duas maneiras equivalentes:
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
 
-Para usar conteúdo plural com `vanilla-intlayer`, recupere-o através do hook `useIntlayer` e chame-o com uma contagem. Aqui está um exemplo:
+Chame o nó devolvido por `useIntlayer` com uma contagem:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+Você pode chamar a função retornada de duas maneiras equivalentes:
 
 ```tsx
 totalOpenings(21); // atalho: apenas contagem
@@ -328,9 +345,7 @@ Você não precisa memorizar isso, declare as categorias para as quais você tem
 
 ## Limitação
 
-Em comparação com outros nós, o `plural` ainda não pode ser aninhado com nós filhos.
-
-Exemplo:
+`plural` ainda não pode envolver outros nós: coloque `t()` à volta de `plural()`, não dentro.
 
 Válido:
 
@@ -364,12 +379,8 @@ totalOpenings: plural({
 
 ## Recursos Adicionais
 
-Para informações mais detalhadas sobre configuração e uso, consulte os seguintes recursos:
-
 - [Documentação de Enumeração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/enumeration.md)
 - [Documentação de Inserção](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/insertion.md)
 - [Documentação da CLI do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
 - [Documentação do React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_create_react_app.md)
 - [Documentação do Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_15.md)
-
-Estes recursos oferecem mais insights sobre a configuração e o uso do Intlayer em vários ambientes e frameworks.

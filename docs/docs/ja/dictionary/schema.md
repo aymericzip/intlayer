@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "スキーマで辞書を検証する (Zod)"
 description: "intlayer.config.ts で Zod スキーマを宣言して辞書に紐づけ、ビルド時にすべてのロケールを検証し、エディタでコンテンツに型を付けます。"
@@ -33,22 +33,22 @@ author: aymericzip
 - 辞書のビルド時に、すべてのロケールについて辞書を**検証**し、各エラーをロケールとフィールドパス付きで報告します。
 - エディタで辞書のコンテンツに**型を付け**、フィールドの欠落や型の誤りをビルド前に検出します。
 
-スキーマは、複数の辞書が同じ構造を共有する必要がある場合（SEO メタデータ、商品カード、Studio 風のエントリなど）や、各翻訳の最大文字数のように TypeScript では表現できない制約をコンテンツに課したい場合に役立ちます。
+複数の辞書が同じ構造を持つ場合（SEO メタデータ、商品カード、Studio 風のエントリなど）や、各翻訳の最大長のように TypeScript では表現できない制約を課す場合にスキーマを使います。
 
 <AccordionGroup>
 <Accordion header="Markdown のフロントマター">
 
-Markdown を表示する前に、`title`、`description`、`date`、`tags` などの frontmatter フィールドを検証します。必須項目と想定される型は辞書のビルド時に確認され、不正なメタデータはロケールとフィールドのパスとともに報告されます。
+Markdown をレンダリングする前に、`title`、`description`、`date`、`tags` などの frontmatter フィールドを検査します。不正なメタデータはビルド時にロケールとフィールドパス付きで報告されます。
 
 </Accordion>
 <Accordion header="SEO メタデータ">
 
-ページタイトルや説明、canonical URL、ソーシャル画像、インデックス指定に使うメタデータを検証します。スキーマでタイトルを1〜60文字に制限し、説明を160文字以内にし、URLの形式も確認できます。ロケールのコンテンツに問題があれば、ページ表示時のエラーになる前に検出されます。
+ページタイトル、説明、canonical URL、ソーシャル画像、インデックス指示を検証します。たとえばタイトルを 1～60 文字、説明を 160 文字以内にし、URL を確認できます。不正なロケールの内容は、ページの描画を壊す前に拒否されます。
 
 </Accordion>
 <Accordion header="共通の構造化コンテンツ">
 
-商品、ナビゲーション項目、メールテンプレートなど、同じ構造を持つ辞書に同じスキーマを適用します。フィールドの欠落や型の誤りがある辞書はビルド時に無効となり、整合性のないコンテンツがアプリに入るのを防ぎます。
+商品エントリ、ナビゲーション項目、メールテンプレートに同じスキーマを適用します。フィールドの欠落や型の誤りはビルド時に辞書を無効にするため、不整合なコンテンツがアプリに入りません。
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ export default aboutMetadataContent;
 </Step>
 <Step number={3} title="ビルドしてレポートを確認する">
 
-検証は Intlayer が辞書をビルドするたびに実行されます。`npx intlayer build` でも、dev モードと build モードのバンドラープラグイン経由でも同様です。翻訳がスキーマに違反すると、Intlayer はロケール、フィールドパス、Zod のメッセージをログに出力します。
+検証は Intlayer が辞書をビルドするたびに実行されます（`npx intlayer build`、または開発・ビルド時のバンドラープラグイン）。違反した翻訳はロケール、フィールドパス、Zod のメッセージとともに出力されます。
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## 検証される内容
 
-`internationalization.locales` に列挙された各ロケールについて、Intlayer はそのロケールで辞書コンテンツを解決し、その結果を検証します。そのため、スキーマは翻訳を保持する `t()` ノードではなく、フィールドの最終的な値（`title: string`）を記述します。
+Intlayer は `internationalization.locales` の各ロケールのコンテンツを解決してから検証します。そのためスキーマは `t()` ノードではなく、フィールドの最終的な値（`title: string`）を記述します。
 
 - **欠落している翻訳**: デフォルトの `strictMode` では、欠落した翻訳は検証前にデフォルトロケールへフォールバックします。`strictMode: "strict"` では、欠落した翻訳により必須フィールドが失敗します。
 - **その他のコンテンツノード**: `enu()`、`plural()`、`cond()`、`gender()`、`select()`、`insert()` は関数に解決され、`md()` や `html()` はノードに解決されます。これらのフィールドは `z.any()` で宣言し、制約はプレーンな値に解決されるフィールドに設定してください。
@@ -210,7 +210,7 @@ export default productCardContent;
 
 ## 別のバリデーションライブラリを使う
 
-`schemas` のエントリは Zod に限定されません。Zod 互換の `safeParse(data)` メソッドを持つオブジェクトであれば、`{ success: true }` または `{ success: false, error: { issues } }` を返す限り動作します（各 issue は `path` 配列と `message` を持ちます）。コンテンツの型は Zod スキーマからのみ生成されるため、別のライブラリを使う場合、紐づけた辞書のコンテンツは `any` として型付けされます。
+Zod 互換の `safeParse(data)` メソッドを持ち、`{ success: true }` または `{ success: false, error: { issues } }`（各 issue は `path` 配列と `message` を持つ）を返すオブジェクトなら使えます。型は Zod からのみ生成され、他のライブラリではコンテンツは `any` になります。
 
 ## よくある質問
 
@@ -218,12 +218,12 @@ export default productCardContent;
 
 <Question title="スキーマエラーでビルドは止まりますか？">
 
-`intlayer build` を一度だけ実行すると、辞書がスキーマに一致しない場合にビルドが失敗します。監視モードでは、Intlayer はエラーを記録し、辞書を修正して保存するまでビルドから除外します。
+単発の `intlayer build` は失敗します。watch モードでは問題を出力し、修正して保存するまで辞書を除外します。
 
 </Question>
 <Question title="複数の辞書で同じスキーマを共有できますか？">
 
-はい。スキーマは名前で参照されるため、任意の数の辞書から参照できます。これが主なユースケースで、すべてのページメタデータ、商品エントリ、メールテンプレートに同じ構造を強制できます。
+はい。スキーマは名前で参照するため、1 つですべてのページメタデータ、商品エントリ、メールテンプレートに同じ構造を強制できます。
 
 </Question>
 <Question title="スキーマ名が存在しない場合はどうなりますか？">
@@ -233,7 +233,7 @@ export default productCardContent;
 </Question>
 <Question title="すべてのロケールが検証されますか？それともデフォルトのみですか？">
 
-`internationalization.locales` に列挙されたすべてのロケールです。レポートには失敗したロケールが示されるため、ドイツ語だけ長すぎる翻訳も簡単に見つけられます。
+`internationalization.locales` のすべてのロケールです。レポートに失敗したロケールが示されるので、ドイツ語だけ長すぎる翻訳もすぐ分かります。
 
 </Question>
 

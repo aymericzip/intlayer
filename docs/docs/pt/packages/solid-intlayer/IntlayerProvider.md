@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do Componente IntlayerProvider | solid-intlayer
 description: Veja como usar o componente IntlayerProvider do pacote solid-intlayer
@@ -32,7 +32,6 @@ O `IntlayerProvider` é o componente raiz que fornece o contexto de internaciona
 ## Uso
 
 ```tsx
-tsx;
 import { IntlayerProvider } from "solid-intlayer";
 
 const App = () => (

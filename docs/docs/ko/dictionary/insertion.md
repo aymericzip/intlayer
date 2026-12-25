@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "삽입: 번역 콘텐츠의 변수"
 description: "Intlayer의 insert() 노드와 {{플레이스홀더}}로 번역된 문자열에 동적 값을 삽입합니다. 콘텐츠 선언에서 타입이 지정됩니다."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## 삽입 작동 방식
 
-Intlayer에서는 `insertion` 함수를 통해 삽입 콘텐츠를 구현합니다. 이 함수는 문자열 내의 플레이스홀더 필드(예: `{{name}}` 또는 `{{age}}`)를 식별하여 런타임에 동적으로 교체할 수 있게 합니다. 이 방법을 사용하면 애플리케이션에서 전달된 데이터에 따라 콘텐츠의 특정 부분이 결정되는 유연한 템플릿 형태의 문자열을 만들 수 있습니다.
+`insert` 함수는 `{{name}}`, `{{age}}` 같은 문자열 내 플레이스홀더를 표시하며, 애플리케이션이 런타임에 값을 채웁니다.
 
-React Intlayer 또는 Next Intlayer와 통합할 경우, 각 플레이스홀더에 대한 값을 포함하는 데이터 객체를 제공하기만 하면 Intlayer가 자동으로 플레이스홀더가 교체된 콘텐츠를 렌더링합니다.
+React Intlayer나 Next Intlayer에서는 각 플레이스홀더의 값이 담긴 객체를 전달하면 값이 교체된 문자열이 렌더링됩니다.
 
 ## 삽입 콘텐츠 설정하기
 
-Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의를 포함하는 콘텐츠 모듈을 생성하세요.
+삽입은 콘텐츠 모듈에 선언합니다.
 
 <Tabs>
   <Tab label="수동 래핑" value="manual-wrapping">
-    삽입 콘텐츠를 명시적으로 선언하려면 `insert` 함수를 사용하세요.
+    `insert` 함수로 삽입을 선언합니다.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
 
   </Tab>
   <Tab label="자동 감지" value="automatic-detection">
-    문자열에 일반적인 삽입 표시자(`{{name}}` 등)가 포함되어 있으면 Intlayer가 자동으로 변환합니다.
+    `{{name}}` 같은 삽입 표시가 있는 문자열은 Intlayer가 자동으로 변환합니다.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
 
 ## React Intlayer에서 삽입 콘텐츠 사용하기
 
-React 컴포넌트 내에서 삽입 콘텐츠를 사용하려면, `react-intlayer` 패키지에서 `useIntlayer` 훅을 가져와 사용하세요. 이 훅은 지정한 키에 대한 콘텐츠를 가져오며, 콘텐츠 내 각 플레이스홀더를 표시할 값에 매핑하는 객체를 전달할 수 있습니다.
+React 컴포넌트에서 `react-intlayer`의 `useIntlayer`로 키를 읽고, 각 플레이스홀더를 값에 매핑한 객체로 삽입을 호출합니다.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## 추가 자료
 
-구성 및 사용법에 대한 자세한 정보는 다음 자료를 참조하세요:
+관련 문서:
 
 - [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 - [React Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_create_react_app.md)
 - [Next Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_15.md)
-
-이 자료들은 다양한 환경과 프레임워크에서 Intlayer의 설정 및 사용에 대한 추가적인 통찰을 제공합니다.

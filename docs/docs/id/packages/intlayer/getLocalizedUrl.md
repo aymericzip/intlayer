@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getLocalizedUrl | intlayer
 description: "Gunakan getLocalizedUrl untuk menambahkan prefiks locale ke URL relatif atau absolut, mengikuti mode routing dan locale default Anda."
@@ -44,7 +44,7 @@ Fungsi `getLocalizedUrl` menghasilkan URL yang dilokalisasi dengan menambahkan p
 ```typescript
 getLocalizedUrl(
   url: string,                   // Wajib
-  currentLocale: Locales,        // Wajib
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   locales?: Locales[],           // Opsional
   defaultLocale?: Locales,       // Opsional
   prefixDefault?: boolean        // Opsional
@@ -225,7 +225,7 @@ Dalam aplikasi multibahasa, mengonfigurasi pengaturan internasionalisasi dengan 
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Konfigurasi untuk locale yang didukung dan locale default
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

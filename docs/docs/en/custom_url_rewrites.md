@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Custom URL Rewrites: Localized Paths"
 description: Learn how to configure and use custom URL rewrites in Intlayer to define locale-specific paths.
@@ -26,7 +26,7 @@ Intlayer supports custom URL rewrites, allowing you to define locale-specific pa
 
 ## Configuration
 
-Custom rewrites are configured in the `routing` section of your `intlayer.config.ts` file using framework-specific formatters. These formatters provide the correct syntax for your preferred router.
+Custom rewrites are configured in the `routing` section of your `intlayer.config.ts` file using framework-specific formatters.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ To ensure that the browser's address bar always reflects the "pretty" localized 
 Intlayer's server-side proxies (Vite & Next.js) automatically handle custom rewrites to ensure SEO consistency.
 
 1. **Internal Rewrites**: When a user visits `/fr/a-propos`, the proxy internally maps it to `/fr/about` so your framework matches the correct route.
-2. **Authoritative Redirects**: If a user manually types `/fr/about`, the proxy issues a 301/302 redirect to `/fr/a-propos`, ensuring search engines only index one version of the page.
+2. **Authoritative Redirects**: If a user manually types `/fr/about`, the proxy issues a 307/302 redirect to `/fr/a-propos`, ensuring search engines only index one version of the page.
 
 ### Next.js Integration
 
 Next.js integration is fully handled via the `intlayerProxy` middleware.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 For SolidJS, Vue, and Svelte, the `intlayerProxy` Vite plugin manages the rewrites during development.
 
-> Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (`true` by default). Registering it separately as shown below is now optional. It is kept for backward compatibility and for setups that need to control plugin order. Set `routing.enableProxy: false` to opt out. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md).
+> Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (`true` by default). Registering it separately as shown below is now optional. It is kept for backward compatibility and for setups that need to control plugin order. Set `routing.enableProxy: false` to opt out.
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md)
 

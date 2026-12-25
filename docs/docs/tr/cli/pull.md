@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: sözlükleri Studio'ten çekin"
 description: "Intlayer görsel editöründe veya CMS'te düzenlenen sözlükleri projenize indirin; uzak değişiklikler kodunuza gelsin."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Eğer [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) yüklüyse, sözlükleri editörden de çekebilirsiniz. Bu şekilde, uygulamanızın ihtiyacı doğrultusunda sözlüklerinizin içeriğini üzerine yazabilirsiniz.
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) kuruluyken `pull`, sözlüklerinizin içeriğini editördeki içerikle üzerine yazar.
 
 - [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Eğer [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--base-dir`**: Proje için temel dizini belirtin. Intlayer yapılandırmasını almak için komut, temel dizinde `intlayer.config.{ts,js,json,cjs,mjs}` dosyasını arayacaktır.
 
-  > Örnek: `npx intlayer dictionary push --env-file .env.production.local`
+  > Örnek: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Önbelleği devre dışı bırakır.
 
-  > Örnek: `npx intlayer build --no-cache`
+  > Örnek: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 
@@ -77,11 +77,10 @@ Eğer [intlayer editörü](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--env`**: Ortamı belirtin (örneğin, `development`, `production`).
 - **`--env-file`**: Değişkenleri yüklemek için özel bir ortam dosyası sağlayın.
-- **`--base-dir`**: Proje için temel dizini belirtin. Intlayer yapılandırmasını almak için komut, temel dizinde `intlayer.config.{ts,js,json,cjs,mjs}` dosyasını arayacaktır.
 
-  > Örnek: `npx intlayer dictionary push --env-file .env.production.local`
+  > Örnek: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Örnek: `npx intlayer dictionary push --env production`
+  > Örnek: `npx intlayer dictionary pull --env production`
 
 **Çıktı seçenekleri:**
 

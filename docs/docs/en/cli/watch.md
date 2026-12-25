@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: Rebuild Dictionaries on Change"
 description: Learn how to watch for changes in your content declaration files and automatically build dictionaries.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-This command will watch for changes in your content declaration files and build the dictionaries in the `.intlayer` directory.
-This command is the equivalent of `npx intlayer build --watch --skip-prepare`.
+Rebuilds the dictionaries in `.intlayer` when a content declaration file changes. Equivalent to `npx intlayer build --watch --skip-prepare`.
 
 ## Aliases:
 

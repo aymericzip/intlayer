@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 5
 title: getHTMLTextDir 함수 문서 | intlayer
 description: "getHTMLTextDir로 로케일의 텍스트 방향(ltr, rtl, auto)을 구해 HTML의 dir 속성을 설정합니다."
@@ -71,14 +71,14 @@ getHTMLTextDir(Locales.ARABIC); // 출력: "rtl"
 `getHTMLTextDir` 함수는 로케일에 따라 올바른 텍스트 렌더링을 위해 HTML 문서의 `dir` 속성을 동적으로 설정하는 데 사용할 수 있습니다.
 
 ```tsx codeFormat={["typescript", "esm", "commonjs"]}
-import type { FC } from "react";
+import type { FC, PropsWithChildren } from "react";
 import { getHTMLTextDir, type Locales } from "intlayer";
 
 export const HTMLLayout: FC<PropsWithChildren<{ locale: Locales }>> = ({
   children,
   locale,
 }) => (
-  <html dir={getHTMLTextDir(locale)} locale={locale}>
+  <html dir={getHTMLTextDir(locale)} lang={locale}>
     <body>{children}</body>
   </html>
 );

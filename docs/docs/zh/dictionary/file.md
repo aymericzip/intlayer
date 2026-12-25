@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "文件内容：嵌入外部文件"
 description: "使用 file() 函数将 Markdown 或文本等外部文件嵌入 Intlayer 字典，并与源文件保持同步。"
@@ -29,15 +29,15 @@ author: aymericzip
 
 # 文件内容 / 在 Intlayer 中嵌入文件
 
-在 Intlayer 中，`file` 函数允许将外部文件内容嵌入到字典中。这种方法确保 Intlayer 识别源文件，从而与 Intlayer Visual Editor 和 Studio 实现无缝集成。
+`file()` 函数将外部文件嵌入字典。Intlayer 知道源文件，因此可配合 Intlayer Visual Editor 和 Studio 使用。
 
 ## 文件嵌入的工作原理
 
-在 Intlayer 中，`file` 函数允许将外部文件内容嵌入到字典中。这种方法确保 Intlayer 识别源文件，实现与 Intlayer 可视化编辑器和 Studio 的无缝集成。与直接使用 `import`、`require` 或 `fs` 文件读取方法不同，使用 `file` 会将文件与字典关联，使 Intlayer 能够在文件被编辑时动态跟踪和更新内容。
+与 `import`、`require` 或 `fs` 不同，`file` 会将文件与字典关联。Intlayer 会跟踪该文件，并在您编辑时更新内容，因此与 Visual Editor 和 Studio 的集成更好。
 
 ## 设置文件内容
 
-要在您的 Intlayer 项目中嵌入文件内容，请在内容模块中使用 `file` 函数。以下示例展示了不同的实现方式。
+在内容文件中调用 `file()`：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-要在 React 组件中使用嵌入的文件内容，请从 `react-intlayer` 包中导入并使用 `useIntlayer` Hook。该 Hook 会从指定的键获取内容并动态渲染：
+通过 `react-intlayer` 的 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-要在 Next.js 客户端组件中使用嵌入的文件内容，可通过 `useIntlayer` Hook 获取。示例如下：
+在 Client Component 中，通过 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-要在 Vue 组件中使用嵌入的文件内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-要在 Svelte 组件中使用嵌入的文件内容，可通过 `useIntlayer` Hook 获取。使用 `$` 访问 store。示例如下：
+通过 `useIntlayer` 读取，并用 `$` 访问 store：
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-要在 Preact 组件中使用嵌入的文件内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-要在 SolidJS 组件中使用嵌入的文件内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-要在 Angular 组件中使用嵌入的文件内容，可通过 `useIntlayer` Hook 获取。示例如下：
+通过 `useIntlayer` 读取：
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-要在 Vanilla JS 中使用嵌入的文件内容，可通过 `vanilla-intlayer` 的 `useIntlayer` 获取。示例如下：
+在 `vanilla-intlayer` 中，通过 `useIntlayer` 读取：
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## 多语言 Markdown 示例
 
-为了支持多语言可编辑的 Markdown 文件，您可以结合使用 `file`、`t()` 和 `md()` 来定义 Markdown 内容文件的不同语言版本。
+将 `file` 与 `t()`、`md()` 结合，为每种语言声明一个可编辑的 Markdown 文件：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -261,11 +261,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-此设置允许根据用户的语言偏好动态检索内容。当在 Intlayer 可视化编辑器或 Studio 中使用时，系统将识别内容来自指定的 Markdown 文件，并确保它们保持可编辑状态。
+内容随用户语言而变。Visual Editor 和 Studio 能识别内容来自这些 Markdown 文件，并保持其可编辑。
 
 ## 不同类型的路径
 
-使用 `file` 函数时，您可以使用不同类型的路径来指定要嵌入的文件。
+`file` 接受三种路径：
 
 - `file("./path/to/file.txt")` - 相对于当前文件的路径
 - `file("path/to/file.txt")` - 相对于项目根目录的路径
@@ -273,7 +273,7 @@ export default myMultilingualContent;
 
 ## Intlayer 如何处理文件内容
 
-`file` 函数基于 Node.js 的 `fs` 模块，用于读取指定文件的内容并将其插入到字典中。当与 Intlayer 可视化编辑器或 Studio 结合使用时，Intlayer 可以跟踪字典与文件之间的关系。这使得 Intlayer 能够：
+`file` 使用 Node.js 的 `fs` 模块读取文件并插入字典。配合 Visual Editor 或 Studio 时，Intlayer 会跟踪两者的关联，从而可以：
 
 - 识别内容来源于特定文件。
 - 当关联文件被编辑时，自动更新字典内容。
@@ -281,12 +281,8 @@ export default myMultilingualContent;
 
 ## 额外资源
 
-有关在 Intlayer 中配置和使用文件嵌入的更多详细信息，请参阅以下资源：
-
 - [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [React Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_create_react_app.md)
 - [Next Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_15.md)
 - [Markdown 内容文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)
 - [翻译内容文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)
-
-这些资源提供了关于文件嵌入、内容管理以及 Intlayer 与各种框架集成的更多见解。

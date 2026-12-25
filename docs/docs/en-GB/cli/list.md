@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: List Content Declaration Files
 description: "List every content declaration file in your project with the Intlayer CLI, to audit where your dictionaries are declared."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-This command displays all content declaration files in your project, showing their dictionary keys and file paths. It is useful for obtaining an overview of all your content files and verifying that they are properly discovered by Intlayer.
+Lists the dictionary key and file path of every content declaration file, so you can check that Intlayer discovers them.
 
 ## Arguments:
 
@@ -136,5 +136,3 @@ This command will output:
 
 - A formatted list of all content declaration files with their keys and relative file paths
 - The total count of content declaration files found
-
-The output helps you verify that all your content files are properly configured and discoverable by the Intlayer system.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: אימות מול ה-Studio"
 description: למד כיצד להשתמש בפקודת התחברות (login) של Intlayer CLI כדי לבצע אימות מול Intlayer Studio ולקבל אישורי גישה.
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## תיאור
 
-פקודת `login` של ה-Intlayer CLI מאפשרת לך לבצע אימות מול ה-Intlayer Studio. פקודה זו פותחת אוטומטית את דפדפן ברירת המחדל שלך כדי להשלים את תהליך האימות ולקבל את אישורי הגישה הנדרשים (Client ID ו-Client Secret) לשימוש בשירותי Intlayer.
+הפקודה `login` מאמתת את ה-CLI מול Intlayer Studio. היא פותחת את דפדפן ברירת המחדל, שבו יוצרים אסימון הפעלה לשעתיים או בוחרים מפתח גישה (Client ID ו-Client Secret).
 
 ## שימוש
 
@@ -92,13 +92,13 @@ bun x intlayer login --studio-url https://studio.intlayer.org
 
 1. **הפעלת שרת מקומי**: הפקודה מפעילה שרת HTTP מקומי בפורט אקראי לקבלת האישורים מה-Studio
 2. **פתיחת הדפדפן**: הפקודה פותחת אוטומטית את דפדפן ברירת המחדל שלך לכתובת ההתחברות של ה-Studio
-3. **אימות**: השלמת האימות בדפדפן באמצעות חשבון ה-Intlayer שלך
-4. **קבלת האישורים**: השרת המקומי מקבל את ה-Client ID וה-Client Secret מה-Studio
-5. **הנחיות**: הפקודה מציגה הנחיות להגדרת האישורים בפרויקט שלך
+3. **אימות**: התחברו עם חשבון ה-Intlayer, בחרו ארגון ופרויקט, ואז אסימון הפעלה לשעתיים או מפתח גישה
+4. **קבלת האישורים**: השרת המקומי מקבל את הבחירה מה-Studio. אסימון הפעלה נשמר ב-`.intlayer/tmp/cli-session.json` עד לפקיעתו
+5. **הנחיות**: עם מפתח גישה, הטרמינל ודף הדפדפן מציגים מה להוסיף לפרויקט
 
 ## פלט
 
-לאחר התחברות מוצלחת, הפקודה תציג:
+עם אסימון הפעלה, הפקודה מדפיסה את תאריך התפוגה שלו. עם מפתח גישה, היא מציגה:
 
 1. **האישורים שהתקבלו** (Client ID ו-Client Secret)
 2. **הנחיות עבור קובץ ה-`.env`**:
@@ -116,6 +116,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -124,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## שמירה על בטיחות מפתח הגישה
 
-`intlayer login` מנפיק **מפתח גישה**: צמד `clientId` / `clientSecret` שכל פקודה בעלת הרשאות (`push`, `pull`, `fill`, `configuration push`, `live`, …) משתמשת בו לצורך אימות.
+**מפתח גישה** הוא צמד `clientId` / `clientSecret` שכל פקודה בעלת הרשאות (`push`, `pull`, `fill`, `configuration push`, `live`, …) משתמשת בו לצורך אימות. יוצרים או בוחרים אותו במהלך `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

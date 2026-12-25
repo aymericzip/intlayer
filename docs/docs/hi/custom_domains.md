@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "कस्टम डोमेन: हर लोकेल के लिए एक डोमेन"
 description: समर्पित होस्टनेम से विभिन्न लोकेल (locales) की सेवा के लिए Intlayer में डोमेन-आधारित लोकेल रूटिंग कॉन्फ़िगर करना सीखें।
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "routing.domains से getLocalizedUrl और getLocalizedPath का return type सीमित किया गया, और sitemap में डोमेन के अनुसार alternates जोड़े गए।"
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "routing.domains कॉन्फ़िगरेशन के माध्यम से डोमेन-आधारित लोकेल रूटिंग जोड़ी गई।"
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Intlayer डोमेन-आधारित लोकेल रूटिंग �
 2. **सर्वर प्रॉक्सी** (Next.js और Vite): आने वाले अनुरोधों को उस डोमेन के आधार पर रीडायरेक्ट या रीराइट किया जाता है जिस पर वे आते हैं।
 
 ### विशेष बनाम साझा डोमेन (Exclusive vs. shared domains)
-
-मुख्य अंतर **विशेषता (exclusivity)** है:
 
 - **विशेष डोमेन (Exclusive domain)** - केवल एक लोकेल उस होस्टनेम पर मैप होता है (जैसे `zh → intlayer.zh`)। डोमेन स्वयं लोकेल की पहचान करता है, इसलिए पथ (path) में कोई लोकेल उपसर्ग (prefix) नहीं जोड़ा जाता है। `https://intlayer.zh/about` चीनी सामग्री परोसता है।
 - **साझा डोमेन (Shared domain)** - एक ही होस्टनेम पर कई लोकेल मैप होते हैं (जैसे `en` और `fr` दोनों `intlayer.org` पर मैप होते हैं)। सामान्य उपसर्ग-आधारित रूटिंग लागू होती है। `intlayer.org/fr/about` फ्रांसीसी सामग्री परोसता है।
@@ -72,8 +73,6 @@ export default config;
 
 ## URL जनरेशन
 
-`getLocalizedUrl` कॉल के संदर्भ के आधार पर स्वचालित रूप से सही URL प्रकार उत्पन्न करता है।
-
 ### समान-डोमेन लोकेल (relative URL)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. पूर्ण इनपुट URL का होस्टनेम (जैसे `https://intlayer.org/about` → `intlayer.org`)।
 2. ब्राउज़र वातावरण में `window.location.hostname` ।
-3. यदि कोई भी उपलब्ध नहीं है (बिना स्पष्ट विकल्प के SSR), तो समान-डोमेन लोकेल के लिए एक सापेक्ष URL लौटाया जाता है और कोई पूर्ण URL उत्पन्न नहीं होता है - यह सुरक्षित फॉलबैक है।
+3. यदि दोनों उपलब्ध न हों (SSR, static generation), तो लोकेल के डोमेन वाला पूर्ण URL लौटाया जाता है: यही सुरक्षित फॉलबैक है। वहाँ सापेक्ष URL पर भरोसा नहीं किया जा सकता: विशेष डोमेन वाले लोकेल का प्रीफिक्स पहले ही हट चुका होता है, इसलिए पेज परोसने वाले डोमेन पर वह गलत लोकेल पर पहुँचेगा।
 
 ```ts
 // ब्राउज़र - window.location.hostname === 'intlayer.org'
@@ -188,7 +187,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **रीराइट (Rewrite)** - अनुरोध बिना उपसर्ग के लोकेल के विशेष डोमेन पर आता है:
@@ -202,7 +201,7 @@ GET intlayer.zh/about
 
 `intlayerProxy` Vite प्लगइन विकास के दौरान समान तर्क लागू करता है:
 
-> Intlayer v9 के बाद से, `intlayerProxy()` सीधे `intlayer()` plugin में bundled है और `routing.enableProxy` विकल्प के माध्यम से डिफ़ॉल्ट रूप से सक्षम है (`true` डिफ़ॉल्ट रूप से)। इसे अलग से पंजीकृत करना जैसा कि नीचे दिखाया गया है अब वैकल्पिक है, यह backward compatibility के लिए और उन setups के लिए रखा गया है जिन्हें plugin order को नियंत्रित करने की आवश्यकता है। `routing.enableProxy: false` सेट करके opt out करें। [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md) देखें।
+> Intlayer v9 के बाद से, `intlayerProxy()` सीधे `intlayer()` plugin में bundled है और `routing.enableProxy` विकल्प के माध्यम से डिफ़ॉल्ट रूप से सक्षम है (`true` डिफ़ॉल्ट रूप से)। इसे अलग से पंजीकृत करना जैसा कि नीचे दिखाया गया है अब वैकल्पिक है, यह backward compatibility के लिए और उन setups के लिए रखा गया है जिन्हें plugin order को नियंत्रित करने की आवश्यकता है। `routing.enableProxy: false` सेट करके opt out करें।
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md)
 
@@ -291,3 +290,5 @@ export const generateMetadata = (): Metadata => {
 | `getLocalizedUrl(url, locale, { currentDomain })` | सापेक्ष या पूर्ण URL लौटाता है, यह इस पर निर्भर करता है कि लक्ष्य लोकेल वर्तमान डोमेन पर है या नहीं। |
 | `getMultilingualUrls(url, { currentDomain })`     | लोकेल-कीड (locale-keyed) मैप लौटाता है, जिसमें आवश्यकतानुसार सापेक्ष और पूर्ण URL मिश्रित होते हैं।   |
 | `getPrefix(locale, { domains })`                  | विशेष-डोमेन लोकेल के लिए एक खाली उपसर्ग लौटाता है, अन्यथा सामान्य उपसर्ग।                       |
+| `getLocalizedPath(path, locale, { domains })`     | लोकेल के डोमेन पर परोसा जाने वाला पथ बिना प्रीफिक्स के लौटाता है, origin कभी नहीं।              |
+| `generateSitemap(entries, { domains })`           | हर लोकेल के अपने डोमेन की ओर इशारा करने वाले `hreflang` alternates बनाता है।                  |

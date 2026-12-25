@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: getTranslation फ़ंक्शन दस्तावेज़ीकरण | intlayer
 description: "getTranslation (उपनाम t) से अनुवाद मैप में से किसी लोकेल का कंटेंट चुनें, न मिलने पर डिफ़ॉल्ट लोकेल पर लौटें।"
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // आउटपुट: "Bonjour"

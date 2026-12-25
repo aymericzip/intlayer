@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Function Documentation | adonis-intlayer
 description: "Use the t function from adonis-intlayer to return localised responses in AdonisJS, picking content from the locale detected for each request."
@@ -42,12 +42,16 @@ The `t` function is used to define and retrieve translations for a given set of 
 ## Function Signature
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parameters
 
 - `translations`: An object where the keys are locale codes (e.g., `en`, `fr`, `es`) and the values are the corresponding translated content.
+- `locale` (optional): overrides the locale detected for the request.
 
 ### Returns
 

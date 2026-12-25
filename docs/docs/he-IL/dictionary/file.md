@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן קובץ: הטמעת קבצים חיצוניים"
 description: "הטמע קבצים חיצוניים כגון markdown או טקסט לתוך מילוני Intlayer שלך באמצעות הפונקציה file(), תוך שמירה על סנכרון עם קובץ המקור."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # תוכן קובץ / הטמעת קבצים ב-Intlayer
 
-ב-Intlayer, הפונקציה `file` מאפשרת להטמיע תוכן של קובץ חיצוני לתוך מילון. גישה זו מבטיחה ש-Intlayer יזהה את קובץ המקור, מה שמאפשר אינטגרציה חלקה עם העורך החזותי (Visual Editor) וה-Studio של Intlayer.
+הפונקציה `file()` מטמיעה קובץ חיצוני במילון. Intlayer מכיר את קובץ המקור, ולכן היא עובדת עם העורך החזותי ו-Studio של Intlayer.
 
 ## מדוע להשתמש ב-`file` במקום ב-`import`, `require` או `fs`?
 
-בניגוד לשיטות קריאת קבצים באמצעות `import`, `require` או `fs`, שימוש ב-`file` מקשר את הקובץ ישירות למילון, ומאפשר ל-Intlayer לעקוב אחר התוכן ולעדכן אותו דינמית כאשר הקובץ נערך. כתוצאה מכך, שימוש ב-file מציע אינטגרציה טובה בהרבה עם העורך החזותי וה-Studio של Intlayer.
+בניגוד ל-`import`, `require` או `fs`, ‏`file` מקשרת את הקובץ למילון. Intlayer עוקב אחריו ומעדכן את התוכן כשאתם עורכים את הקובץ, מה שמשתלב טוב יותר עם העורך החזותי ו-Studio.
 
 ## הגדרת תוכן קובץ
 
-כדי להטמיע תוכן קובץ בפרויקט Intlayer שלך, השתמש בפונקציה `file` בתוך מודול תוכן. להלן דוגמאות המדגימות מימושים שונים:
+קראו ל-`file()` בקובץ תוכן:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בתוכן קובץ מוטמע ברכיב React, ייבא והשתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. פעולה זו שולפת את התוכן מהמפתח שצוין ומאפשרת להציג אותו באופן דינמי.
+קראו אותו עם `useIntlayer` מ-`react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בתוכן קובץ מוטמע ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+ב-Client Component, קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בתוכן קובץ מוטמע ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בתוכן קובץ מוטמע ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הגישה ל-store מתבצעת עם `$`. הנה דוגמה:
+קראו אותו עם `useIntlayer` וגשו ל-store עם `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בתוכן קובץ מוטמע ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בתוכן קובץ מוטמע ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בתוכן קובץ מוטמע ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בתוכן קובץ מוטמע עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+עם `vanilla-intlayer`, קראו אותו באמצעות `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## דוגמה ל-Markdown רב-לשוני
 
-כדי לתמוך בקובצי Markdown רב-לשוניים הניתנים לעריכה, תוכל להשתמש ב-`file` בשילוב עם `t()` ו-`md()` כדי להגדיר גרסאות שפה שונות של קובץ תוכן Markdown:
+שלבו את `file` עם `t()` ו-`md()` כדי להצהיר על קובץ Markdown הניתן לעריכה לכל שפה:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -261,11 +261,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-תצורה זו מאפשרת לאחזר את התוכן באופן דינמי בהתבסס על העדפת השפה של המשתמש. בעת שימוש בעורך החזותי או ב-Studio של Intlayer, המערכת תזהה שהתוכן מגיע מקובצי ה-Markdown שצוינו ותוודא שהם נשארים פתוחים לעריכה.
+התוכן עוקב אחר שפת המשתמש. העורך החזותי ו-Studio מזהים שהוא מגיע מקובצי Markdown אלה ומשאירים אותם ניתנים לעריכה.
 
 ## סוגי נתיבים שונים
 
-בעת שימוש בפונקציה `file`, תוכל להשתמש בסוגי נתיבים שונים כדי לציין את הקובץ להטמעה:
+`file` מקבלת שלושה סוגי נתיבים:
 
 - `file("./path/to/file.txt")` - נתיב יחסי לקובץ הנוכחי
 - `file("path/to/file.txt")` - נתיב יחסי לתיקיית השורש של הפרויקט
@@ -273,7 +273,7 @@ export default myMultilingualContent;
 
 ## כיצד Intlayer מטפל בתוכן קובץ
 
-הפונקציה `file` מבוססת על מודול ה-`fs` של Node.js כדי לקרוא את תוכן הקובץ שצוין ולהכניס אותו למילון. כאשר משתמשים בה בשילוב עם העורך החזותי או ה-Studio של Intlayer, ‏Intlayer יכול לעקוב אחר הקשר בין המילון לקובץ. הדבר מאפשר ל-Intlayer:
+`file` קוראת את הקובץ באמצעות המודול `fs` של Node.js ומכניסה אותו למילון. עם העורך החזותי או Studio, ‏Intlayer עוקב אחר הקשר בין השניים, וכך הוא יכול:
 
 - לזהות שהתוכן מגיע מקובץ ספציפי.
 - לעדכן אוטומטית את תוכן המילון כאשר הקובץ המקושר נערך.
@@ -281,12 +281,8 @@ export default myMultilingualContent;
 
 ## משאבים נוספים
 
-למידע נוסף על הגדרה ושימוש בהטמעת קבצים ב-Intlayer, עיין במשאבים הבאים:
-
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
 - [תיעוד תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)
 - [תיעוד תוכן תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md)
-
-משאבים אלה מספקים תובנות נוספות לגבי הטמעת קבצים, ניהול תוכן והאינטגרציה של Intlayer עם מגוון פריימוורקים.

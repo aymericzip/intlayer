@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-05-06
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer 훅 문서 | next-intlayer
 description: "Next.js의 useIntlayer로 Client 및 Server Components에서 사전의 현지화된 콘텐츠를 키로 읽습니다."
@@ -89,8 +89,7 @@ Next.js 애플리케이션에서 클라이언트 측 또는 서버 측 컴포넌
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
-import { useIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, useIntlayer } from "next-intlayer/server";
 
 const HomePage: NextPageIntlayer = async ({ params }) => {
   const { locale } = await params;
@@ -139,7 +138,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 </Tabs>
 
 ```tsx fileName="src/components/ClientComponentExample.tsx" codeFormat={["typescript", "esm"]}
-"use-client";
+"use client";
 
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";

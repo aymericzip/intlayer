@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: пошук проєктів Intlayer"
 description: Дізнайтеся, як перелічити всі проєкти Intlayer у директорії або git-репозиторії.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Ця команда шукає та перераховує всі проєкти Intlayer, знаходячи каталоги, які містять конфігураційні файли Intlayer. Це корисно для виявлення всіх проєктів Intlayer у monorepo, workspace або git-репозиторії.
+Виводить кожен каталог із файлом конфігурації Intlayer у монорепозиторії, workspace або git-репозиторії.
 
 ## Псевдоніми:
 
@@ -61,9 +61,9 @@ bun x intlayer projects list
 
   > Приклад: `npx intlayer projects list --json`
 
-- **`--absolute`**: Виводити результати як абсолютні шляхи замість відносних.
+- **`--absolute`**: З `--json` виводить абсолютні шляхи замість відносних. Доступно лише в `projects-list` / `pl`.
 
-  > Приклад: `npx intlayer projects list --absolute`
+  > Приклад: `npx intlayer projects-list --json --absolute`
 
 ## Як це працює:
 
@@ -72,6 +72,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Сценарії використання:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Перевірка проектів Intlayer у автоматизованих workflow
 - **Документація**: Генерувати документацію зі списком усіх проектів, які використовують Intlayer
 
-Вивід надає абсолютні шляхи до кожного каталогу проекту, що полегшує навігацію або автоматизацію операцій над кількома проектами Intlayer.
+Текстовий вивід показує абсолютні шляхи. `--json` повертає шляхи відносно каталогу пошуку, якщо не вказано `--absolute`.

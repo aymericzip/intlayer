@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: remix-intlayer 包文档
 description: remix-intlayer 包的导出项文档，为 Remix 3 应用程序提供国际化 (i18n) 支持。
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "新增 `setVariant`、`serializeLocaleCookies`、`remix-intlayer/flags` 与 `remix-intlayer/analytics` 子路径，并说明 `useIntl` 的返回值"
   - version: 9.12.0
     date: 2026-12-12
     changes: "新增 `remix-intlayer/navigation` 和 `remix-intlayer/jsx-runtime` 子路径"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 导入：
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| 函数                  | 描述                                                                                                                              | 相关文档 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `createLocaleRouting` | 根据请求、配置和选项计算区域设置路由决策（`redirect`、`rewrite` 或 `pass`）的纯函数。                                             | -        |
-| `getIntlayerState`    | 在 React 组件外部从 `AsyncLocalStorage` 请求作用域中读取当前的 `IntlayerState`（`locale`、`defaultLocale`、`availableLocales`）。 | -        |
+| 函数                     | 描述                                                                                                                                     | 相关文档 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `createLocaleRouting`    | 根据请求、配置和选项计算区域设置路由决策（`redirect`、`rewrite` 或 `pass`）的纯函数。                                                    | -        |
+| `getIntlayerState`       | 在 React 组件外部从 `AsyncLocalStorage` 请求作用域中读取当前的 `IntlayerState`（`locale`、`defaultLocale`、`availableLocales`）。        | -        |
+| `setVariant`             | 设置当前请求的环境变体：该请求之后的每个 `useIntlayer` / `useDictionary` 都会读取它，作用同 React `IntlayerProvider` 的 `variant` prop。 | -        |
+| `serializeLocaleCookies` | 返回用于保存 locale 的 `document.cookie` 字符串。将其传给语言切换器的 client entry，由它在导航前写入。                                   | -        |
+| `getAnalyticsProps`      | 当前请求中 `IntlayerAnalytics` client entry 的 props：`intlayer.config.ts` 的客户端设置、locale、访客和实验。                            | -        |
 
 ### 格式化工具 (remix-intlayer/format)
 
@@ -108,17 +120,19 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| Hook              | 描述                                                                       |
-| ----------------- | -------------------------------------------------------------------------- |
-| `useIntl`         | 返回绑定到请求或客户端语言环境的 Intl 实例，具备缓存和订阅功能。           |
-| `useDate`         | 返回预绑定到当前语言环境的日期格式化函数 (`Intl.DateTimeFormat`)。         |
-| `useNumber`       | 返回预绑定到当前语言环境的数字格式化函数 (`Intl.NumberFormat`)。           |
-| `useCurrency`     | 返回预绑定到当前语言环境的货币格式化函数。                                 |
-| `usePercentage`   | 返回预绑定到当前语言环境的百分比格式化函数。                               |
-| `useRelativeTime` | 返回预绑定到当前语言环境的相对时间格式化函数 (`Intl.RelativeTimeFormat`)。 |
-| `useList`         | 返回预绑定到当前语言环境的列表格式化函数 (`Intl.ListFormat`)。             |
-| `useUnit`         | 返回预绑定到当前语言环境的单位格式化函数。                                 |
-| `useCompact`      | 返回预绑定到当前语言环境的紧凑数字格式化函数（例如 `1.5K`）。              |
+| Hook              | 描述                                                                             |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `useIntl`         | 返回 `{ intl, subscribe }`：`intl` 是绑定到请求 locale 的缓存 Intl。见下方说明。 |
+| `useDate`         | 返回预绑定到当前语言环境的日期格式化函数 (`Intl.DateTimeFormat`)。               |
+| `useNumber`       | 返回预绑定到当前语言环境的数字格式化函数 (`Intl.NumberFormat`)。                 |
+| `useCurrency`     | 返回预绑定到当前语言环境的货币格式化函数。                                       |
+| `usePercentage`   | 返回预绑定到当前语言环境的百分比格式化函数。                                     |
+| `useRelativeTime` | 返回预绑定到当前语言环境的相对时间格式化函数 (`Intl.RelativeTimeFormat`)。       |
+| `useList`         | 返回预绑定到当前语言环境的列表格式化函数 (`Intl.ListFormat`)。                   |
+| `useUnit`         | 返回预绑定到当前语言环境的单位格式化函数。                                       |
+| `useCompact`      | 返回预绑定到当前语言环境的紧凑数字格式化函数（例如 `1.5K`）。                    |
+
+`useIntl()` 返回 `{ intl, subscribe }`，而 `react-intlayer` 直接返回 Intl 对象。请解构使用：`const { intl } = useIntl();`。当浏览器中的 locale 变化时，`subscribe` 会用新的 `intl` 回调。服务器组件每个请求只渲染一次：直接读取 `intl` 即可。
 
 ### HTML 实用工具 (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 在 `tsconfig.json` 中设置 `"jsxImportSource": "remix-intlayer"`（`remix-intlayer/jsx-runtime`），即可在渲染时本地化 `<a>` 元素的 `href`。
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| 导出                    | 说明                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | `intlayer.config.ts` 中某个 flag 针对请求访客的值：依据其 `INTLAYER_VISITOR` cookie、locale、路径、国家、设备，以及用 `?intlayer_force=` 强制指定的值。 |
+| `useFlags` / `getFlags` | 请求访客的所有 flag 值，按 key 排列。                                                                                                                   |
+
+`intlayer()` middleware 为每个请求设置访客。仅当某个 flag 或实验读取访客 id 时，才会写入 `INTLAYER_VISITOR` cookie。
+
+### Analytics (remix-intlayer/analytics)
+
+安装 `@intlayer/analytics`，然后在文档中渲染 client entry，并传入在服务器端读取的 props：
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| 导出                | 说明                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | 在浏览器中启动 analytics 客户端的 client entry：页面浏览、locale 切换和内容曝光。                                               |
+| `useTracker`        | 返回 `{ track }`，用于从 client entry 记录目标：`track('signup', { value: 49 })`。在服务器端或 analytics 关闭时不执行任何操作。 |
+
+设置以 props 形式来自服务器，因此浏览器不会读取配置。请通过 asset server（`allowPackages`）提供 `remix-intlayer`。
 
 ### 类型
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Konten jamak: aturan jamak CLDR"
 description: "Deklarasikan bentuk jamak sesuai locale di Intlayer dengan kategori CLDR (zero, one, two, few, many, other), di-resolve dari sebuah angka."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Cara Kerja Jamak
 
-Di Intlayer, konten jamak dicapai melalui fungsi `plural`, yang memetakan kategori jamak CLDR, `zero`, `one`, `two`, `few`, `many`, `other`, ke konten yang sesuai. Kategori yang benar dipilih secara otomatis berdasarkan lokal aktif dan nilai hitungan, menggunakan API [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) bawaan platform.
+Fungsi `plural` memetakan kategori CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) ke konten. Intlayer memilih kategori dari locale aktif dan sebuah jumlah, menggunakan [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 Berbeda dengan [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md), yang memilih konten berdasarkan rentang numerik yang Anda tentukan sendiri, `plural` mendelegasikan pemilihan ke aturan CLDR. Inilah yang membuatnya skalabel untuk bahasa dengan aturan pluralisasi yang kompleks, seperti Rusia, Polandia, Arab, atau Welsh, tanpa harus menulis logika modulo secara manual.
 
@@ -53,7 +53,7 @@ Jika Anda hanya menargetkan bahasa Inggris (yang hanya memiliki `one` / `other`)
 
 ## Menyiapkan Konten Jamak
 
-Untuk menyiapkan konten jamak dalam proyek Intlayer Anda, buat modul konten yang menggunakan helper `plural`. Kategori `other` wajib ada dan digunakan sebagai fallback ketika lokal tidak menentukan kategori yang lebih spesifik.
+Deklarasikan kategori dengan `plural`. `other` wajib ada: menjadi fallback untuk kategori yang tidak Anda tulis.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -111,7 +111,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Untuk menggunakan konten jamak di dalam komponen React, ambil melalui hook `useIntlayer` dan panggil dengan hitungan. Lokal aktif dan hitungan digabungkan untuk memilih kategori CLDR yang cocok.
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +133,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Untuk menggunakan konten plural di Next.js Client Components, ambil melalui hook `useIntlayer` dan panggil dengan count. Berikut adalah contohnya:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +157,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Untuk menggunakan konten plural di komponen Vue, ambil konten tersebut melalui hook `useIntlayer` dan panggilnya dengan count. Berikut ini adalah contohnya:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -178,7 +178,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Untuk menggunakan konten plural dalam komponen Svelte, ambil melalui hook `useIntlayer` dan panggilnya dengan jumlah. Store diakses dengan `$`. Berikut adalah contohnya:
+Store diakses dengan `$`. Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -197,7 +197,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Untuk menggunakan konten plural dalam komponen Preact, ambil melalui hook `useIntlayer` dan panggilnya dengan hitungan. Berikut contohnya:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -224,7 +224,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Untuk menggunakan konten plural dalam komponen SolidJS, ambil melalui hook `useIntlayer` dan panggilnya dengan jumlah. Berikut adalah contohnya:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -246,7 +246,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Untuk menggunakan konten plural dalam komponen Angular, ambil konten tersebut melalui hook `useIntlayer` dan panggilnya dengan hitungan. Berikut adalah contohnya:
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -269,6 +269,22 @@ export class OpeningsComponent {
 
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
+
+Panggil node yang dikembalikan `useIntlayer` dengan sebuah jumlah:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
 
 Anda dapat memanggil fungsi yang dikembalikan dengan dua cara yang setara:
 
@@ -326,9 +342,7 @@ Anda tidak perlu menghafal ini, deklarasikan kategori yang Anda miliki terjemaha
 
 ## Batasan
 
-Dibandingkan dengan node lain, `plural` belum dapat disarangkan (nested) dengan node anak.
-
-Contoh:
+`plural` belum bisa membungkus node lain: letakkan `t()` di luar `plural()`, bukan di dalamnya.
 
 Valid:
 
@@ -362,12 +376,8 @@ totalOpenings: plural({
 
 ## Sumber Daya Tambahan
 
-Untuk informasi lebih rinci tentang konfigurasi dan penggunaan, lihat sumber daya berikut:
-
 - [Dokumentasi Enumerasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md)
 - [Dokumentasi Inseri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md)
 - [Dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 - [Dokumentasi React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_create_react_app.md)
 - [Dokumentasi Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_15.md)
-
-Sumber daya ini menawarkan wawasan lebih lanjut tentang penyiapan dan penggunaan Intlayer di berbagai lingkungan dan kerangka kerja.

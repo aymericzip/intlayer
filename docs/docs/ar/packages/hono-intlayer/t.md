@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة t | hono-intlayer
 description: "استخدم الدالة t من hono-intlayer لإرجاع استجابات مترجمة في Hono حسب اللغة المكتشفة لكل طلب."
@@ -42,12 +42,16 @@ author: aymericzip
 ## توقيع الدالة
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### المعلمات
 
 - `translations`: كائن تكون المفاتيح فيه هي رموز اللغة (مثل `en` و `fr` و `ar`) والقيم هي السلاسل المترجمة المقابلة.
+- `locale` (اختياري): يتجاوز اللغة المكتشفة للطلب.
 
 ### المرتجعات
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **اكتشاف اللغة**: يقوم وسيط `intlayer` بمعالجة الطلبات الواردة لاكتشاف اللغة المفضلة للمستخدم بناءً على العناوين أو ملفات تعريف الارتباط أو الطرق الأخرى المكونة.
 - **سياق الترجمة**: يقوم بإعداد السياق اللازم لتعمل دالة `t` بشكل صحيح، مما يضمن إرجاع الترجمات باللغة الصحيحة.
-- **منع الأخطاء**: بدون هذا الوسيط، سيؤدي استخدام دالة `t` إلى أخطاء في وقت التشغيل لأن معلومات اللغة اللازمة لن تكون متوفرة.
+- **منع الأخطاء**: بدون البرمجية الوسيطة لا يرمي `t` خطأً: بل يعيد محتوى `defaultLocale` ويسجّل رسالة تصحيح عندما تكون `NODE_ENV=development`.
 
 ## أمثلة الاستخدام
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 تقديم محتوى محلي بلغات مختلفة:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 تقديم رسائل خطأ بلغات متعددة:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 تحديد ترجمات لمتغيرات خاصة باللغة:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 تكوين دالة `t` لفرض الالتزام الصارم باللغات المعلنة:
 
-| الوضع       | السلوك                                                                                |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `strict`    | يجب تقديم ترجمات لجميع اللغات المعلنة. اللغات المفقودة ستؤدي إلى حدوث أخطاء.          |
-| `inclusive` | يجب أن تحتوي اللغات المعلنة على ترجمات. اللغات المفقودة تثير تحذيرات ولكن يتم قبولها. |
-| `loose`     | يتم قبول أي لغة موجودة، حتى لو لم يتم الإعلان عنها.                                     |
+| الوضع       | السلوك                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | فحص الأنواع: يجب ترجمة كل لغة مطلوبة (`requiredLocales`، وهي كل `locales` افتراضيًا). اللغات غير المعلنة تُعد أخطاء أنواع. |
+| `inclusive` | الافتراضي. فحص الأنواع: يجب ترجمة كل لغة مطلوبة. تُقبل اللغات الأخرى.                                                       |
+| `loose`     | فحص الأنواع: كل اللغات اختيارية.                                                                                         |
 
 ### تكامل TypeScript
 
 دالة `t` آمنة من حيث النوع عند استخدامها مع TypeScript. قم بتعريف كائن ترجمات آمن النوع:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   ar: "صباح الخير!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### الأخطاء الشائعة واستكشاف الأخطاء وإصلاحها
 
-| المشكلة                 | السبب                                  | الحل                                                   |
-| ----------------------- | -------------------------------------- | ------------------------------------------------------ |
-| دالة `t` لا تعمل         | لم يتم تحميل الوسيط                    | تأكد من إضافة `app.use("*", intlayer())` قبل المسارات. |
-| خطأ في الترجمة المفقودة | تم تمكين الوضع الصارم بدون جميع اللغات | قم بتقديم جميع الترجمات المطلوبة.                      |
+| المشكلة                        | السبب                                  | الحل                                                   |
+| ------------------------------ | -------------------------------------- | ------------------------------------------------------ |
+| `t` يعيد دائمًا اللغة الافتراضية | لم يتم تحميل الوسيط                    | تأكد من إضافة `app.use("*", intlayer())` قبل المسارات. |
+| خطأ في الترجمة المفقودة        | تم تمكين الوضع الصارم بدون جميع اللغات | قم بتقديم جميع الترجمات المطلوبة.                      |
 
 ## الخاتمة
 

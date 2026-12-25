@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói lynx-intlayer
 description: "Gói lynx-intlayer tích hợp Intlayer vào ứng dụng Lynx, cung cấp polyfill và helper cần thiết để hỗ trợ locale trên di động."
@@ -52,7 +52,7 @@ Gói `lynx-intlayer` cung cấp một plugin Rsbuild để tích hợp Intlayer 
 Import:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | Function             | Description                                                    |

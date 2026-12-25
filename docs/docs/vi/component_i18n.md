@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Biến component React hoặc Next.js thành đa ngôn ngữ"
 description: Tìm hiểu cách khai báo và lấy nội dung bản địa hóa để xây dựng một component React hoặc Next.js đa ngôn ngữ với Intlayer.
@@ -26,8 +26,6 @@ Hướng dẫn này trình bày các bước tối thiểu để làm cho một 
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Bạn sẽ bắt đầu bằng cách khai báo nội dung, sau đó lấy nội dung đó trong component của bạn.
 
 ## 1) Khai báo nội dung của bạn (dùng chung cho React và Next.js)
 
@@ -80,7 +78,7 @@ JSON cũng được hỗ trợ nếu bạn thích dùng các file cấu hình.
 
 ### Trường hợp A, Ứng dụng React (Vite/SPA)
 
-Cách tiếp cận mặc định: sử dụng `useIntlayer` để lấy theo key. Điều này giữ cho các component gọn nhẹ và có kiểu dữ liệu.
+Cách tiếp cận mặc định: sử dụng `useIntlayer` để lấy theo key.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ Mẹo: Để lấy metadata trang và SEO, bạn cũng có thể lấy nội dun
 
 - **Collocation**: Các khai báo nội dung nằm gần các component, giảm sự lệch pha và cải thiện việc tái sử dụng trong các hệ thống thiết kế.
 - **Type safety**: Các khóa và cấu trúc được kiểu hóa chặt chẽ; các bản dịch thiếu sẽ được phát hiện trong thời gian build thay vì khi chạy ứng dụng.
-- **Server-first**: Hoạt động nguyên bản trong các component phía server để tăng cường bảo mật và hiệu suất; các hook phía client vẫn giữ được tính tiện dụng.
+- **Server-first**: Hoạt động nguyên bản trong các component phía server để tăng cường bảo mật và hiệu suất.
 - **Tree-shaking**: Chỉ nội dung được component sử dụng mới được đóng gói, giữ cho payload nhỏ trong các ứng dụng lớn.
 - **DX & tooling**: Middleware tích hợp sẵn, trợ giúp SEO và tùy chọn Visual Editor/AI dịch thuật giúp đơn giản hóa công việc hàng ngày.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói remix-intlayer
 description: Tài liệu về các exports của gói remix-intlayer, cung cấp quốc tế hóa (i18n) cho các ứng dụng Remix 3.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Thêm `setVariant`, `serializeLocaleCookies`, các subpath `remix-intlayer/flags` và `remix-intlayer/analytics`, đồng thời mô tả giá trị trả về của `useIntl`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Thêm các subpath `remix-intlayer/navigation` và `remix-intlayer/jsx-runtime`"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 Nhập (Import):
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| Hàm                   | Mô tả                                                                                                                                              | Tài liệu liên quan |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `createLocaleRouting` | Hàm thuần túy tính toán các quyết định định tuyến ngôn ngữ (`redirect`, `rewrite` hoặc `pass`) dựa trên yêu cầu, cấu hình và các tùy chọn.         | -                  |
-| `getIntlayerState`    | Đọc `IntlayerState` hiện tại (`locale`, `defaultLocale`, `availableLocales`) từ phạm vi yêu cầu `AsyncLocalStorage` bên ngoài các component React. | -                  |
+| Hàm                      | Mô tả                                                                                                                                                                    | Tài liệu liên quan |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| `createLocaleRouting`    | Hàm thuần túy tính toán các quyết định định tuyến ngôn ngữ (`redirect`, `rewrite` hoặc `pass`) dựa trên yêu cầu, cấu hình và các tùy chọn.                               | -                  |
+| `getIntlayerState`       | Đọc `IntlayerState` hiện tại (`locale`, `defaultLocale`, `availableLocales`) từ phạm vi yêu cầu `AsyncLocalStorage` bên ngoài các component React.                       | -                  |
+| `setVariant`             | Đặt biến thể ambient của request đang xử lý: mọi `useIntlayer` / `useDictionary` sau đó trong request này đều đọc nó, giống prop `variant` của React `IntlayerProvider`. | -                  |
+| `serializeLocaleCookies` | Trả về các chuỗi `document.cookie` dùng để lưu locale. Truyền chúng cho client entry của bộ chuyển ngôn ngữ, nơi ghi chúng trước khi điều hướng.                         | -                  |
+| `getAnalyticsProps`      | Props của client entry `IntlayerAnalytics` cho request đang xử lý: cấu hình phía client trong `intlayer.config.ts`, locale, khách truy cập và các thử nghiệm.            | -                  |
 
 ### Trình định dạng (remix-intlayer/format)
 
@@ -110,7 +122,7 @@ import {
 
 | Hook              | Mô tả                                                                                                         |
 | ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `useIntl`         | Trả về một phiên bản Intl gắn liền với ngôn ngữ yêu cầu hoặc client với khả năng lưu vào bộ nhớ cache.        |
+| `useIntl`         | Trả về `{ intl, subscribe }`: `intl` là Intl được cache, gắn với locale của request. Xem ghi chú bên dưới.    |
 | `useDate`         | Trả về hàm định dạng ngày tháng được liên kết sẵn với ngôn ngữ hiện tại (`Intl.DateTimeFormat`).              |
 | `useNumber`       | Trả về hàm định dạng số được liên kết sẵn với ngôn ngữ hiện tại (`Intl.NumberFormat`).                        |
 | `useCurrency`     | Trả về hàm định dạng tiền tệ được liên kết sẵn với ngôn ngữ hiện tại.                                         |
@@ -119,6 +131,8 @@ import {
 | `useList`         | Trả về hàm định dạng danh sách được liên kết sẵn với ngôn ngữ hiện tại (`Intl.ListFormat`).                   |
 | `useUnit`         | Trả về hàm định dạng đơn vị đo lường được liên kết sẵn với ngôn ngữ hiện tại.                                 |
 | `useCompact`      | Trả về hàm định dạng số thu gọn được liên kết sẵn với ngôn ngữ hiện tại (ví dụ: `1.5K`).                      |
+
+`useIntl()` trả về `{ intl, subscribe }`, trong khi `react-intlayer` trả về chính đối tượng Intl. Hãy destructure: `const { intl } = useIntl();`. `subscribe` gọi lại với `intl` mới khi locale thay đổi trên trình duyệt. Server component chỉ render một lần cho mỗi request: đọc `intl` trực tiếp.
 
 ### Tiện ích HTML (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 Đặt `"jsxImportSource": "remix-intlayer"` trong `tsconfig.json` (`remix-intlayer/jsx-runtime`) để bản địa hóa `href` của các phần tử `<a>` khi render.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Export                  | Mô tả                                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | Giá trị của một flag trong `intlayer.config.ts` cho khách truy cập của request: cookie `INTLAYER_VISITOR`, locale, đường dẫn, quốc gia, thiết bị và các giá trị ép bằng `?intlayer_force=`. |
+| `useFlags` / `getFlags` | Giá trị của mọi flag, theo key, cho khách truy cập của request.                                                                                                                             |
+
+Middleware `intlayer()` thiết lập khách truy cập cho mỗi request. Cookie `INTLAYER_VISITOR` chỉ được ghi khi một flag hoặc thử nghiệm đọc id khách truy cập.
+
+### Analytics (remix-intlayer/analytics)
+
+Cài đặt `@intlayer/analytics`, rồi render client entry trong document với các props đọc trên server:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Export              | Mô tả                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | Client entry khởi động analytics client trên trình duyệt: lượt xem trang, thay đổi locale và lượt hiển thị nội dung.                         |
+| `useTracker`        | Trả về `{ track }` để ghi nhận mục tiêu từ client entry: `track('signup', { value: 49 })`. Không làm gì trên server và khi analytics bị tắt. |
+
+Cấu hình được gửi từ server dưới dạng props nên trình duyệt không bao giờ đọc file cấu hình. Phục vụ `remix-intlayer` qua asset server (`allowPackages`).
 
 ### Kiểu dữ liệu (Types)
 

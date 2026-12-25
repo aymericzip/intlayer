@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה getLocalizedUrl | intlayer"
 description: "השתמש ב-getLocalizedUrl כדי להוסיף קידומת שפה לכתובת URL יחסית או מוחלטת, בהתאם למצב הניתוב ולהגדרות שפת ברירת המחדל שלך."
@@ -48,7 +48,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // חובה
-  currentLocale: Locales,        // חובה
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // אופציונלי
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -238,7 +238,7 @@ getLocalizedUrl("/about", Locales.ITALIAN, {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // תצורה עבור שפות נתמכות ושפת ברירת מחדל
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

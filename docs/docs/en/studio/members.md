@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: "Members and Roles: Invite Your Team to Intlayer Studio"
 description: "Invite members to your Intlayer Studio organization, add them to a project, choose their role and limit their access to some environments or locales."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # Members and Roles in Intlayer Studio
 
-Members are managed at two levels. You first invite a person to the **organization**, then add them to each **project** they work on.
+Invite a person to the **organization**, then add them to each **project** they work on.
 
 | Level        | Where                                                                     |
 | ------------ | ------------------------------------------------------------------------- |
@@ -84,7 +84,7 @@ An organization and a project always keep at least one admin. To step down as th
 
 ## Limit a member to some environments or locales
 
-This suits a person who only works on the French version of your records, or a contractor who must not touch production.
+For example, someone who only works on the French version of your records, or a contractor who must not touch production.
 
 1. Open [Projects > Members](https://studio.intlayer.org/projects#members).
 2. Click **Configure access** on the row of the member. Project admins always have full access, so the button is not shown for them.

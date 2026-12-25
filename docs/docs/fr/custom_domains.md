@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Domaines personnalisés : un domaine par locale"
 description: Apprenez à configurer le routage par domaine dans Intlayer pour servir différentes locales à partir de noms d'hôte dédiés.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Le type de retour de getLocalizedUrl et getLocalizedPath est restreint d'après routing.domains, et le sitemap émet des alternates tenant compte des domaines."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "Ajout du routage par domaine via la configuration routing.domains."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ La carte `domains` dans `routing` associe chaque locale à un nom d'hôte. Intla
 2. **Proxy serveur** (Next.js & Vite) : les requêtes entrantes sont redirigées ou réécrites en fonction du domaine sur lequel elles arrivent.
 
 ### Domaines exclusifs vs partagés
-
-La distinction clé est l'**exclusivité** :
 
 - **Domaine exclusif** - une seule locale correspond à ce nom d'hôte (ex: `zh → intlayer.zh`). Le domaine lui-même identifie la locale, donc aucun préfixe de locale n'est ajouté au chemin. `https://intlayer.zh/about` sert le contenu chinois.
 - **Domaine partagé** - plusieurs locales correspondent au même nom d'hôte (ex: `en` et `fr` correspondent tous deux à `intlayer.org`). Le routage standard basé sur les préfixes s'applique. `intlayer.org/fr/about` sert le contenu français.
@@ -72,8 +73,6 @@ Les locales qui ne sont pas listées dans `domains` continuent d'utiliser le rou
 
 ## Génération d'URL
 
-`getLocalizedUrl` produit automatiquement le bon type d'URL en fonction du contexte d'appel.
-
 ### Locale sur le même domaine (URL relative)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. Le nom d'hôte d'une URL d'entrée absolue (ex: `https://intlayer.org/about` → `intlayer.org`).
 2. `window.location.hostname` dans les environnements de navigation.
-3. Si aucun n'est disponible (SSR sans option explicite), une URL relative est retournée pour les locales du même domaine et aucune URL absolue n'est produite - c'est le repli sécurisé.
+3. Si aucun n'est disponible (SSR, génération statique), l'URL absolue sur le domaine de la locale est retournée : c'est le repli sûr. Une URL relative ne serait pas fiable : le préfixe d'une locale à domaine exclusif est déjà retiré, elle désignerait donc la mauvaise locale sur le domaine qui sert la page.
 
 ```ts
 // Navigateur - window.location.hostname === 'intlayer.org'
@@ -189,7 +188,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Réécriture** - la requête arrive sur le domaine exclusif de la locale sans préfixe :
@@ -203,7 +202,7 @@ GET intlayer.zh/about
 
 Le plugin Vite `intlayerProxy` applique la même logique pendant le développement :
 
-> Depuis Intlayer v9, `intlayerProxy()` est intégré directement dans le plugin `intlayer()` et activé par défaut via l'option `routing.enableProxy` (`true` par défaut). L'enregistrer séparément comme indiqué ci-dessous est maintenant optionnel, il est conservé pour la compatibilité rétroactive et pour les configurations qui ont besoin de contrôler l'ordre des plugins. Définissez `routing.enableProxy: false` pour refuser. Voir les [notes de version v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/releases/v9.md).
+> Depuis Intlayer v9, `intlayerProxy()` est intégré directement dans le plugin `intlayer()` et activé par défaut via l'option `routing.enableProxy` (`true` par défaut). L'enregistrer séparément comme indiqué ci-dessous est maintenant optionnel, il est conservé pour la compatibilité rétroactive et pour les configurations qui ont besoin de contrôler l'ordre des plugins. Définissez `routing.enableProxy: false` pour refuser.
 
 - [notes de version v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/releases/v9.md)
 
@@ -292,3 +291,5 @@ Cela produit :
 | `getLocalizedUrl(url, locale, { currentDomain })` | Retourne une URL relative ou absolue selon que la locale cible est sur le domaine actuel ou non.       |
 | `getMultilingualUrls(url, { currentDomain })`     | Retourne une carte des URLs localisées par locale, mélangeant relatives et absolues selon les besoins. |
 | `getPrefix(locale, { domains })`                  | Retourne un préfixe vide pour les locales à domaine exclusif, sinon le préfixe normal.                 |
+| `getLocalizedPath(path, locale, { domains })`     | Retourne le chemin servi sur le domaine de la locale, sans son préfixe, jamais une origine.            |
+| `generateSitemap(entries, { domains })`           | Émet des alternates `hreflang` pointant vers le domaine propre de chaque locale.                       |

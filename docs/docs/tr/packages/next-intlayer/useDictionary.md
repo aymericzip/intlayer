@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary Hook Dokümantasyonu | next-intlayer
 description: "Next.js'te useDictionary ile kendi tanımladığınız bir sözlük nesnesini yorumlayın, çeviriler geçerli locale için çözümlenir."
@@ -130,12 +130,12 @@ import { useDictionary } from "next-intlayer/server";
 import clientComponentExampleContent from "./component.content";
 
 const ServerComponentExample: FC = () => {
-  const { content } = useDictionary(clientComponentExampleContent);
+  const { title, content } = useDictionary(clientComponentExampleContent);
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <h1>{title}</h1>
+      <p>{content}</p>
     </div>
   );
 };

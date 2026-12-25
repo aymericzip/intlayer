@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق hook useIntlayer | solid-intlayer
 description: "استخدم useIntlayer في Solid لقراءة المحتوى المترجم لقاموس عبر مفتاحه، كقيم تفاعلية تتحدّث عند تغيّر اللغة."
@@ -40,7 +40,6 @@ author: aymericzip
 ```tsx
 import { useIntlayer } from "solid-intlayer";
 
-tsx;
 const MyComponent = () => {
   const content = useIntlayer("my-dictionary-key");
 

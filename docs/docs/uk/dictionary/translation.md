@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Переклади: функція t()"
 description: "Оголошуйте переклади за локалями функцією t() в Intlayer: перевірка типів повідомить про відсутні локалі під час збирання."
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## Визначення перекладів
 
-Функція `t` в `intlayer` дозволяє оголошувати контент кількома мовами. Ця функція забезпечує типобезпеку, викликаючи помилку, якщо будь-які переклади відсутні, що особливо корисно в середовищах TypeScript.
+`t` оголошує контент кількома мовами. Якщо перекладу бракує, TypeScript видає помилку.
 
-Ось приклад того, як оголосити контент із перекладами.
+Приклад:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -76,7 +76,7 @@ export default {
 
 ## Налаштування локалей
 
-Щоб забезпечити коректну обробку перекладів, ви можете налаштувати прийняті локалі в `intlayer.config.ts`. Ця конфігурація дозволяє визначити мови, які підтримує ваш додаток:
+Задайте підтримувані мови в `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -95,7 +95,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-З `react-intlayer` ви можете використовувати переклади в компонентах React. Ось приклад:
+У компонентах React, з `react-intlayer`:
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -114,12 +114,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-Цей компонент отримує відповідний переклад на основі поточної локалі, встановленої у вашому застосунку.
+Компонент відображає переклад для поточної локалі.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-With `next-intlayer`, you can use translations in React Server Components or Client Components. Here's an example in a Client Component:
+З `next-intlayer`, у React Server Components або Client Components. Приклад Client Component:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -143,7 +143,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-З `vue-intlayer` ви можете використовувати переклади у компонентах Vue. Ось приклад:
+У компонентах Vue, з `vue-intlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -162,7 +162,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-З `svelte-intlayer` ви можете використовувати переклади у компонентах Svelte. Хук повертає сховище Svelte. Ось приклад:
+Хук повертає Svelte store. У компонентах Svelte, з `svelte-intlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -179,7 +179,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-З `preact-intlayer` ви можете використовувати переклади у компонентах Preact. Ось приклад:
+У компонентах Preact, з `preact-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -201,7 +201,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-With `solid-intlayer`, you can use translations in SolidJS components. Here's an example:
+У компонентах SolidJS, з `solid-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -223,7 +223,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-З `angular-intlayer` ви можете використовувати переклади у компонентах Angular. Ось приклад:
+У компонентах Angular, з `angular-intlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -245,7 +245,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-With `vanilla-intlayer`, you can use translations by subscribing to content changes. Here's an example:
+З `vanilla-intlayer` підпишіться на зміни контенту:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

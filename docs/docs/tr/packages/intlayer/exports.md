@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Paket Dokümantasyonu
 description: Intlayer'ın çekirdek paketi; uluslararasılaştırma için temel fonksiyonları ve türleri sağlar.
@@ -155,7 +155,7 @@ import "intlayer";
 İçe aktar:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Fonksiyon      | Açıklama                                   |

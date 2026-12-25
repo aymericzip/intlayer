@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: 翻訳の欠落をテストする
 description: 辞書内の翻訳の欠落をテストし特定する方法を学びます。
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-このコマンドは、コンテンツ宣言ファイルを解析し、設定されたすべてのロケールで欠落している翻訳を特定します。どの翻訳キーがどのロケールで欠落しているかを示す包括的なレポートを提供し、多言語コンテンツの一貫性を維持するのに役立ちます。
+設定された各ロケールで不足している翻訳を辞書キーごとに一覧表示します。必須ロケールが不足している場合は終了コード 1 で終了します。
 
 ## 出力例:
 
@@ -69,7 +69,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**: キャッシュを無効にします。
 
-  > 例: `npx intlayer build --no-cache`
+  > 例: `npx intlayer test --no-cache`
 
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
 
@@ -77,7 +77,7 @@ Total missing required locales: 0
 
 **準備オプション:**
 
-- **`--build`**: プッシュ前に辞書をビルドして、コンテンツが最新であることを保証します。true はビルドを強制し、false はビルドをスキップし、undefined はビルドのキャッシュを使用します。
+- **`--build`**: テスト前に辞書をビルドして、コンテンツが最新であることを保証します。true はビルドを強制し、false はビルドをスキップし、undefined はビルドのキャッシュを使用します。
 
 **ログオプション:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-この出力により、すべての設定されたロケールでアプリケーションが正しく動作するために、どの翻訳を完了する必要があるかを迅速に特定できます。

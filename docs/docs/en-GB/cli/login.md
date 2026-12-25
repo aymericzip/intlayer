@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: Authenticate with Studio"
 description: Learn how to use the Intlayer CLI login command to authenticate with Intlayer Studio and obtain access credentials.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Description
 
-The `login` command of the Intlayer CLI allows you to authenticate with Intlayer Studio. This command automatically opens your default browser to complete the authentication process and receive the necessary credentials (Client ID and Client Secret) to use Intlayer services.
+The `login` command authenticates the CLI with Intlayer Studio. It opens your default browser, where you either generate a 2h session token or pick an access key (Client ID and Client Secret).
 
 ## Usage
 
@@ -88,14 +88,14 @@ You can also use common configuration options:
 ## How It Works
 
 1. **Local Server Start**: The command starts a local HTTP server on a random port to receive credentials from Studio.
-2. **Browser opening**: The command automatically opens your default browser to Studio login URL
-3. **Authentication**: Complete the authentication in the browser using your Intlayer account
-4. **Credentials reception**: The local server receives the Client ID and Client Secret from Studio
-5. **Instructions**: The command displays instructions for configuring credentials in your project
+2. **Browser opening**: The command automatically opens your default browser to the Studio login URL
+3. **Authentication**: Sign in with your Intlayer account, pick your organisation and project, then choose a 2h session token or an access key
+4. **Credentials reception**: The local server receives your choice from Studio. A session token is saved in `.intlayer/tmp/cli-session.json` until it expires
+5. **Instructions**: With an access key, the terminal and the browser page show what to add to your project
 
 ## Output
 
-After a successful login, the command will display:
+With a session token, the command prints its expiry date. With an access key, it displays:
 
 1. **The received credentials** (Client ID and Client Secret)
 2. **Instructions for the `.env` file**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Keeping the access key safe
 
-`intlayer login` issues an **access key**: a `clientId` / `clientSecret` pair that every credentialed command (`push`, `pull`, `fill`, `configuration push`, `live`, …) uses to authenticate.
+An **access key** is a `clientId` / `clientSecret` pair that every credentialed command (`push`, `pull`, `fill`, `configuration push`, `live`, …) uses to authenticate. You create or pick one during `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -217,7 +220,7 @@ If the browser does not open automatically, copy the URL displayed in the termin
 
 If you encounter connection issues, verify:
 
-1. That Studio URL is correct
+1. That the Studio URL is correct
 2. That your internet connection is working correctly
 3. That no firewalls are blocking the connection
 

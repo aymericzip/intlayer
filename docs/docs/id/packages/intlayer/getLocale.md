@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getLocale | intlayer
-description: "Gunakan getLocale untuk mendeteksi locale dari string seperti URL atau path, dengan fallback ke locale default Anda."
+description: "Gunakan getLocale untuk mendeteksi locale sebuah request dari cookie atau header-nya, dengan fallback ke locale default Anda."
 keywords:
   - getLocale
   - terjemahan
@@ -25,24 +25,27 @@ author: aymericzip
 
 # Dokumentasi Fungsi getLocale
 
-Fungsi `getLocale` memungkinkan Anda mendeteksi locale dari string yang diberikan, seperti URL atau path.
+Fungsi `getLocale` mendeteksi locale sebuah request. Fungsi ini membaca locale yang tersimpan (cookie atau header), lalu `Accept-Language`, lalu kembali ke locale default. Untuk membaca locale dari URL atau path, gunakan [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/exports.md).
 
 ## Penggunaan
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
 // Output: 'fr'
 ```
 
 ## Parameter
 
-| Parameter | Tipe     | Deskripsi                                           |
-| --------- | -------- | --------------------------------------------------- |
-| `path`    | `string` | Jalur atau string untuk mengekstrak locale darinya. |
+| Parameter   | Tipe                                            | Deskripsi                                          |
+| ----------- | ----------------------------------------------- | -------------------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | Membaca header request berdasarkan nama. Opsional. |
+| `getCookie` | `(name: string) => string \| null \| undefined` | Membaca cookie request berdasarkan nama. Opsional. |
 
 ## Pengembalian
 
-Locale yang terdeteksi, atau locale default jika tidak ada locale yang terdeteksi.
+`Promise` yang menghasilkan locale terdeteksi, atau locale default.

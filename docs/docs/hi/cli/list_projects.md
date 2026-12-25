@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: Intlayer प्रोजेक्ट खोजें"
 description: जानें कि किसी डायरेक्टरी या git रिपोजिटरी में सभी Intlayer प्रोजेक्ट्स की सूची कैसे बनाएं।
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-यह कमांड उन डायरेक्टरीज़ को खोजकर और सूचीबद्ध करके सभी Intlayer प्रोजेक्ट्स खोजता है जिनमें Intlayer कॉन्फ़िगरेशन फ़ाइलें मौजूद हों। यह monorepo, workspace, या git रिपोजिटरी में सभी Intlayer प्रोजेक्ट्स का पता लगाने के लिए उपयोगी है।
+monorepo, workspace या git रिपोजिटरी में Intlayer कॉन्फ़िगरेशन फ़ाइल वाली हर डायरेक्टरी की सूची देता है।
 
 ## उपनाम:
 
@@ -61,9 +61,9 @@ bun x intlayer projects list
 
   > उदाहरण: `npx intlayer projects list --json`
 
-- **`--absolute`**: परिणामों को सापेक्ष पथों के बजाय पूर्ण पथों के रूप में आउटपुट करें।
+- **`--absolute`**: `--json` के साथ, सापेक्ष के बजाय पूर्ण पथ आउटपुट करें। केवल `projects-list` / `pl` पर उपलब्ध।
 
-  > उदाहरण: `npx intlayer projects list --absolute`
+  > उदाहरण: `npx intlayer projects-list --json --absolute`
 
 ## यह कैसे काम करता है:
 
@@ -72,6 +72,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## उपयोग के मामले:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: स्वचालित वर्कफ़्लोज़ में Intlayer प्रोजेक्ट्स सत्यापित करें
 - **डॉक्यूमेंटेशन**: Intlayer का उपयोग करने वाले सभी प्रोजेक्ट्स की सूची बनाकर डॉक्यूमेंटेशन जनरेट करें
 
-आउटपुट प्रत्येक प्रोजेक्ट डायरेक्टरी के पूर्ण पथ (absolute paths) प्रदान करता है, जिससे कई Intlayer प्रोजेक्ट्स पर नेविगेट करना या उन पर स्क्रिप्ट संचालन करना आसान हो जाता है।
+टेक्स्ट आउटपुट पूर्ण पथ दिखाता है। `--json` सर्च डायरेक्टरी के सापेक्ष पथ लौटाता है, जब तक `--absolute` सेट न हो।

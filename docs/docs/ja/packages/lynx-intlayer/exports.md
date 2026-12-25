@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: lynx-intlayer パッケージのドキュメント
 description: "lynx-intlayer パッケージは Lynx アプリに Intlayer を統合し、モバイルでのロケール対応に必要なポリフィルとヘルパーを提供します。"
@@ -52,7 +52,7 @@ import "lynx-intlayer";
 Import:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | 関数                 | 説明                                                     |

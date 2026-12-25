@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: загрузка словарей из Studio"
 description: "Загрузите в проект словари, отредактированные в визуальном редакторе или Intlayer Studio, чтобы удалённые изменения попали в код."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Если установлен [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md), вы также можете загружать словари из редактора. Таким образом, вы можете перезаписать содержимое ваших словарей в соответствии с потребностями вашего приложения.
+Если установлен [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md), `pull` перезаписывает содержимое словарей содержимым из редактора.
 
 - [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer pull
 
 - **`--base-dir`**: Укажите базовый каталог проекта. Для получения конфигурации intlayer команда будет искать файл `intlayer.config.{ts,js,json,cjs,mjs}` в базовом каталоге.
 
-  > Пример: `npx intlayer dictionary push --env-file .env.production.local`
+  > Пример: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Отключить кэш.
 
-  > Пример: `npx intlayer build --no-cache`
+  > Пример: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Выполняет команду в каждом проекте Intlayer монорепозитория (или только в текущем при запуске из директории проекта). Учетные данные для каждого проекта можно подставить через `INTLAYER_PROJECT_CREDENTIALS`, JSON-объект, сопоставляющий путь проекта с `{ "clientId", "clientSecret" }`.
 
@@ -77,11 +77,10 @@ bun x intlayer pull
 
 - **`--env`**: Укажите окружение (например, `development`, `production`).
 - **`--env-file`**: Укажите пользовательский файл окружения для загрузки переменных.
-- **`--base-dir`**: Укажите базовый каталог проекта. Для получения конфигурации intlayer команда будет искать файл `intlayer.config.{ts,js,json,cjs,mjs}` в базовом каталоге.
 
-  > Пример: `npx intlayer dictionary push --env-file .env.production.local`
+  > Пример: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Пример: `npx intlayer dictionary push --env production`
+  > Пример: `npx intlayer dictionary pull --env production`
 
 **Опции вывода:**
 

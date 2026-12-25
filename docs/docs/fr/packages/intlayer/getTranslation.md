@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation de la fonction getTranslation | intlayer
 description: "Utilisez getTranslation (alias t) pour choisir le contenu d'une locale dans un objet de traductions, avec repli sur la locale par défaut."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // Sortie : "Bonjour"

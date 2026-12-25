@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Plugin intlayer cho Vite | vite-intlayer
 description: Xem cách sử dụng plugin intlayer cho package vite-intlayer
@@ -111,10 +111,10 @@ Plugin thêm các Vite resolve aliases để `import { myDict } from 'intlayer/d
 Kể từ Intlayer v9, middleware `intlayerProxy` được đăng ký tự động bên trong `intlayer()`. Nó xử lý:
 
 - Phát hiện locale từ tiền tố URL, cookies và header `Accept-Language`.
-- Chuyển hướng 301 khi locale được phát hiện không khớp với URL hiện tại.
+- Chuyển hướng 302 khi locale được phát hiện không khớp với URL hiện tại.
 - Viết lại URL nội bộ để framework nhìn thấy tham số route `[locale]` chính xác.
 
-Proxy được kiểm soát bởi `routing.enableProxy` (mặc định `true`) trong cấu hình Intlayer của bạn. Để tắt nó hoàn toàn:
+Proxy được kiểm soát bởi `routing.enableProxy` (mặc định không đặt, tức là chế độ auto) trong cấu hình Intlayer của bạn. Để tắt nó hoàn toàn:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación del hook useLocale | solid-intlayer
 description: "Usa useLocale en Solid para leer la locale actual, la predeterminada y las disponibles, y cambiar la locale desde cualquier componente."
@@ -34,7 +34,6 @@ El hook `useLocale` te permite gestionar la locale actual en tu aplicación Soli
 ```tsx
 import { useLocale } from "solid-intlayer";
 
-tsx;
 const LocaleSwitcher = () => {
   const { locale, setLocale, availableLocales } = useLocale();
 

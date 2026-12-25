@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת next-intlayer
 description: שילוב מותאם ל-Next.js עבור Intlayer, המספק תוכנת תיווך (middleware) וספקים עבור App Router ו-Page Router.
@@ -77,6 +77,9 @@ import "next-intlayer";
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | רכיב                     | תיאור                                                                                                                                                                        | תיעוד קשור |
@@ -96,6 +99,9 @@ import "next-intlayer/server";
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 מייצא מחדש (re-exports) את רוב ההוקים מ-`react-intlayer`.

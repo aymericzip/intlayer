@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: getTranslation Fonksiyonu Dokümantasyonu | intlayer
 description: "getTranslation (takma adı t) ile bir çeviri haritasından belirli bir locale'in içeriğini seçin, bulunamazsa varsayılan locale'e dönün."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // Çıktı: "Bonjour"

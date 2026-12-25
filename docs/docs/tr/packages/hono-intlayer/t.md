@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Fonksiyonu Dokümantasyonu | hono-intlayer
 description: "hono-intlayer'ın t fonksiyonuyla Hono'da, her istek için algılanan locale'e göre yerelleştirilmiş yanıtlar döndürün."
@@ -42,12 +42,16 @@ author: aymericzip
 ## Fonksiyon İmzası
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parametreler
 
 - `translations`: Anahtarların yerel ayar kodları (örneğin, `en`, `fr`, `tr`) ve değerlerin karşılık gelen çevrilmiş dizeler olduğu bir nesne.
+- `locale` (isteğe bağlı): istek için algılanan locale değerini geçersiz kılar.
 
 ### Geri Dönüş Değeri
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **Yerel Ayar Algılama**: `intlayer` ara yazılımı, başlıklar, çerezler veya diğer yapılandırılmış yöntemlere dayalı olarak kullanıcının tercih ettiği yerel ayarı algılamak için gelen istekleri işler.
 - **Çeviri Bağlamı**: `t` fonksiyonunun doğru çalışması için gerekli bağlamı kurarak çevirilerin doğru dilde döndürülmesini sağlar.
-- **Hata Önleme**: Bu ara yazılım olmadan, `t` fonksiyonunu kullanmak, gerekli yerel ayar bilgileri mevcut olmayacağı için çalışma zamanı hatalarına neden olur.
+- **Hata Önleme**: Middleware olmadan `t` hata fırlatmaz: `defaultLocale` içeriğini döndürür ve `NODE_ENV=development` olduğunda bir debug mesajı yazar.
 
 ## Kullanım Örnekleri
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 Farklı dillerde yerelleştirilmiş içerik sunun:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 Birden fazla dilde hata mesajları sağlayın:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 Yerel ayara özgü varyantlar için çeviriler belirtin:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 `t` fonksiyonunu beyan edilen yerel ayarlara sıkı sıkıya bağlılığı zorunlu kılacak şekilde yapılandırın:
 
-| Mod         | Davranış                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------- |
-| `strict`    | Beyan edilen tüm yerel ayarlar için çeviri sağlanmalıdır. Eksik yerel ayarlar hata fırlatır.      |
-| `inclusive` | Beyan edilen yerel ayarların çevirileri olmalıdır. Eksik olanlar uyarı tetikler ama kabul edilir. |
-| `loose`     | Beyan edilmemiş olsa bile mevcut herhangi bir yerel ayar kabul edilir.                            |
+| Mod         | Davranış                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Tip kontrolü: her zorunlu locale (`requiredLocales`, varsayılan olarak tüm `locales`) çevrilmelidir. Bildirilmemiş locale'ler tip hatasıdır. |
+| `inclusive` | Varsayılan. Tip kontrolü: her zorunlu locale çevrilmelidir. Diğer locale'ler kabul edilir.                                                   |
+| `loose`     | Tip kontrolü: tüm locale'ler isteğe bağlıdır.                                                                                                |
 
 ### TypeScript Entegrasyonu
 
 `t` fonksiyonu, TypeScript ile kullanıldığında tip güvenlidir. Tip güvenli bir çeviri nesnesi tanımlayın:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   tr: "Günaydın!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Yaygın Hatalar ve Sorun Giderme
 
-| Sorun                     | Neden                                    | Çözüm                                                               |
-| ------------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
-| `t` fonksiyonu çalışmıyor | Ara yazılım yüklenmemiş                  | Rotalardan önce `app.use("*", intlayer())` eklendiğinden emin olun. |
-| Eksik çeviri hatası       | Tüm yerel ayarlar olmadan katı mod etkin | Gerekli tüm çevirileri sağlayın.                                    |
+| Sorun                                        | Neden                                    | Çözüm                                                               |
+| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
+| `t` her zaman varsayılan locale'i döndürüyor | Ara yazılım yüklenmemiş                  | Rotalardan önce `app.use("*", intlayer())` eklendiğinden emin olun. |
+| Eksik çeviri hatası                          | Tüm yerel ayarlar olmadan katı mod etkin | Gerekli tüm çevirileri sağlayın.                                    |
 
 ## Sonuç
 

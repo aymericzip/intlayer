@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Test delle traduzioni mancanti
 description: Scopri come testare e identificare le traduzioni mancanti nei tuoi dizionari.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Questo comando analizza i tuoi file di dichiarazione dei contenuti per identificare le traduzioni mancanti in tutte le localizzazioni configurate. Fornisce un report completo che mostra quali chiavi di traduzione mancano per quali localizzazioni, aiutandoti a mantenere la coerenza nei tuoi contenuti multilingue.
+Elenca le traduzioni mancanti in ogni locale configurato, per chiave di dizionario. Termina con codice 1 quando manca un locale richiesto.
 
 ## Esempio di output:
 
@@ -69,7 +69,7 @@ Totale locali richieste mancanti: 0
 
 - **`--no-cache`**: Disabilita la cache.
 
-  > Esempio: `npx intlayer build --no-cache`
+  > Esempio: `npx intlayer test --no-cache`
 
 - **`--ci`**: Esegue il comando in ogni progetto Intlayer del monorepo (o solo in quello corrente se lanciato da una directory di progetto). Le credenziali per progetto possono essere iniettate tramite `INTLAYER_PROJECT_CREDENTIALS`, un oggetto JSON che associa ogni percorso di progetto a `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Totale locali richieste mancanti: 0
 
 **Opzioni di preparazione:**
 
-- **`--build`**: Costruisce i dizionari prima del push per assicurarsi che il contenuto sia aggiornato. True forza la build, false la salta, undefined permette di usare la cache della build.
+- **`--build`**: Costruisce i dizionari prima del test per assicurarsi che il contenuto sia aggiornato. True forza la build, false la salta, undefined permette di usare la cache della build.
 
 **Opzioni di log:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-L'output ti aiuta a identificare rapidamente quali traduzioni devono essere completate per garantire che la tua applicazione funzioni correttamente in tutte le localizzazioni configurate.

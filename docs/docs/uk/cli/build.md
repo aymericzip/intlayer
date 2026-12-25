@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: збирання словників"
 description: Дізнайтеся, як побудувати словники Intlayer зі файлів декларації контенту.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Побудова словників
-
-Щоб побудувати ваші словники, ви можете виконати команди:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Ця команда за замовчуванням знайде ваші файли декларації контенту за шляхом `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` і побудує словники в директорії `.intlayer`.
+Збирає файли оголошення контенту (за замовчуванням `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) у словники в каталозі `.intlayer`.
 
 ## Аліаси:
 

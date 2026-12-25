@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t 함수 문서 | hono-intlayer
 description: "hono-intlayer의 t 함수로 요청마다 감지된 로케일에 따라 Hono에서 현지화된 응답을 반환합니다."
@@ -42,12 +42,16 @@ author: aymericzip
 ## 함수 시그니처
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### 매개변수
 
 - `translations`: 키는 로케일 코드(예: `en`, `fr`, `ko`)이고 값은 해당 번역 문자열인 객체입니다.
+- `locale`(선택): 요청에서 감지된 로케일을 재정의합니다.
 
 ### 반환값
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **로케일 감지**: `intlayer` 미들웨어는 헤더, 쿠키 또는 기타 구성된 방법을 기반으로 사용자의 선호 로케일을 감지하기 위해 들어오는 요청을 처리합니다.
 - **번역 컨텍스트**: `t` 함수가 올바르게 작동하는 데 필요한 컨텍스트를 설정하여 번역이 올바른 언어로 반환되도록 합니다.
-- **오류 방지**: 이 미들웨어가 없으면 필요한 로케일 정보를 사용할 수 없으므로 `t` 함수를 사용하면 런타임 오류가 발생합니다.
+- **오류 방지**: 미들웨어가 없어도 `t`는 오류를 던지지 않습니다. `defaultLocale`의 콘텐츠를 반환하고 `NODE_ENV=development`일 때 디버그 메시지를 기록합니다.
 
 ## 사용 예시
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 다양한 언어로 현지화된 콘텐츠 제공:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 여러 언어로 오류 메시지 제공:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 로케일 특정 변형에 대한 번역 지정:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 선언된 로케일을 엄격히 준수하도록 `t` 함수를 구성합니다.
 
-| 모드        | 동작                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `strict`    | 선언된 모든 로케일에 번역이 제공되어야 합니다. 누락된 로케일은 오류를 발생시킵니다.   |
-| `inclusive` | 선언된 로케일에 번역이 있어야 합니다. 누락된 로케일은 경고를 발생시키지만 허용됩니다. |
-| `loose`     | 선언되지 않았더라도 기존의 모든 로케일이 허용됩니다.                                  |
+| 모드        | 동작                                                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | 타입 검사: 모든 필수 로케일(`requiredLocales`, 기본값은 전체 `locales`)을 번역해야 합니다. 선언되지 않은 로케일은 타입 오류입니다. |
+| `inclusive` | 기본값. 타입 검사: 모든 필수 로케일을 번역해야 합니다. 다른 로케일도 허용됩니다.                                                   |
+| `loose`     | 타입 검사: 모든 로케일이 선택 사항입니다.                                                                                          |
 
 ### TypeScript 통합
 
 TypeScript와 함께 사용하면 `t` 함수는 타입 안전합니다. 타입 안전한 번역 객체를 정의합니다.
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   ko: "좋은 아침입니다!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### 일반적인 오류 및 문제 해결
 
-| 문제                     | 원인                                  | 해결 방법                                                         |
-| ------------------------ | ------------------------------------- | ----------------------------------------------------------------- |
-| `t` 함수가 작동하지 않음 | 미들웨어가 로드되지 않음              | 라우트 전에 `app.use("*", intlayer())`가 추가되었는지 확인하세요. |
-| 번역 누락 오류           | 모든 로케일 없이 엄격 모드가 활성화됨 | 필요한 모든 번역을 제공하세요.                                    |
+| 문제                            | 원인                                  | 해결 방법                                                         |
+| ------------------------------- | ------------------------------------- | ----------------------------------------------------------------- |
+| `t`가 항상 기본 로케일을 반환함 | 미들웨어가 로드되지 않음              | 라우트 전에 `app.use("*", intlayer())`가 추가되었는지 확인하세요. |
+| 번역 누락 오류                  | 모든 로케일 없이 엄격 모드가 활성화됨 | 필요한 모든 번역을 제공하세요.                                    |
 
 ## 결론
 

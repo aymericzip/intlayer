@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: 누락된 번역 테스트
 description: 사전에서 누락된 번역을 테스트하고 식별하는 방법을 알아보세요.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-이 명령어는 모든 구성된 로케일에서 누락된 번역을 식별하기 위해 콘텐츠 선언 파일을 분석합니다. 어떤 번역 키가 어떤 로케일에서 누락되었는지에 대한 포괄적인 보고서를 제공하여 다국어 콘텐츠의 일관성을 유지하는 데 도움을 줍니다.
+설정된 각 로케일에서 누락된 번역을 딕셔너리 키별로 나열합니다. 필수 로케일이 누락되면 코드 1로 종료합니다.
 
 ## 예시 출력:
 
@@ -69,7 +69,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**: 캐시를 비활성화합니다.
 
-  > 예시: `npx intlayer build --no-cache`
+  > 예시: `npx intlayer test --no-cache`
 
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
 
@@ -77,7 +77,7 @@ Total missing required locales: 0
 
 **준비 옵션:**
 
-- **`--build`**: 푸시 전에 사전을 빌드하여 콘텐츠가 최신 상태인지 확인합니다. true는 빌드를 강제하고, false는 빌드를 건너뛰며, undefined는 빌드 캐시를 사용하도록 허용합니다.
+- **`--build`**: 테스트 전에 사전을 빌드하여 콘텐츠가 최신 상태인지 확인합니다. true는 빌드를 강제하고, false는 빌드를 건너뛰며, undefined는 빌드 캐시를 사용하도록 허용합니다.
 
 **로그 옵션:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-출력 결과는 모든 구성된 로케일에서 애플리케이션이 제대로 작동하도록 완료해야 할 번역을 빠르게 식별하는 데 도움이 됩니다.

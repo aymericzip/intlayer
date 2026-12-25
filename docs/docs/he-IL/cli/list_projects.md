@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: איתור פרויקטי Intlayer"
 description: למד כיצד להציג את כל פרויקטי ה-Intlayer בספרייה או במאגר git.
@@ -42,7 +42,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-פקודה זו מחפשת ומציגה את כל פרויקטי ה-Intlayer על ידי איתור ספריות המכילות קובצי תצורה של Intlayer. היא שימושית לגילוי כל פרויקטי ה-Intlayer במונוריפו, סביבת עבודה (workspace) או מאגר git.
+מציגה כל ספרייה שמכילה קובץ תצורה של Intlayer, במונוריפו, ב-workspace או במאגר git.
 
 ## כינויים (Aliases):
 
@@ -63,9 +63,9 @@ bun x intlayer projects list
 
   > דוגמה: `npx intlayer projects list --json`
 
-- **`--absolute`**: פלט התוצאות כנתיבים מוחלטים במקום נתיבים יחסיים.
+- **`--absolute`**: עם `--json`, פלט של נתיבים מוחלטים במקום יחסיים. זמין רק ב-`projects-list` / `pl`.
 
-  > דוגמה: `npx intlayer projects list --absolute`
+  > דוגמה: `npx intlayer projects-list --json --absolute`
 
 ## כיצד זה עובד:
 
@@ -74,6 +74,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -191,7 +193,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## מקרי שימוש:
@@ -201,4 +203,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: אימות פרויקטי Intlayer בתהליכי עבודה אוטומטיים
 - **תיעוד**: הפקת תיעוד המפרט את כל הפרויקטים המשתמשים ב-Intlayer
 
-הפלט מספק נתיבים מוחלטים לכל ספריית פרויקט, מה שמקל על ניווט או כתיבת סקריפטים לפעולות על גבי פרויקטי Intlayer מרובים.
+פלט הטקסט מציג נתיבים מוחלטים. `--json` מחזיר נתיבים יחסיים לספריית החיפוש, אלא אם הוגדר `--absolute`.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Varianten: A/B-Tests und alternative Inhalte"
 description: "Deklarieren Sie benannte Inhaltsalternativen mit Intlayer-Varianten für A/B-Tests, saisonale Banner, Feature Flags oder nutzerspezifische Texte."
@@ -390,7 +390,7 @@ Lit ruft die Funktion vor jedem Update des Hosts auf, Vanilla JS bei jedem Lesen
 
 ## Objekt-Varianten (strukturiert)
 
-Eine Objekt-Variante adressiert Inhalte über eine beliebige Menge von Schlüssel-Wert-Paaren, die im `variant`-Feld deklariert sind, wodurch sich Studio-Datensätze, benutzerspezifische Inhalte oder beliebige Inhalte mit einer opaken ID als Schlüssel modellieren lassen. Das **gesamte Objekt** ist die Identität: Der Selektor muss ein gleiches Objekt liefern, damit der Eintrag aufgelöst wird.
+Eine Objekt-Variante ist eine Menge von Schlüssel-Wert-Paaren im Feld `variant`, etwa für Studio-Datensätze, benutzerspezifische Texte oder Inhalte mit opaker ID. Das **gesamte Objekt** ist die Identität.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Ambiente Variante
 
-Manche Variantendimensionen stehen für eine ganze Sitzung fest, der Mandant, der Schultyp, die Tarifstufe. Sie werden einmal aufgelöst, und keine Komponente sollte sie von Hand durchreichen müssen.
+Manche Variantendimensionen wie Mandant, Schultyp oder Tarifstufe stehen für die ganze Sitzung fest. Setzen Sie sie einmal, nicht in jeder Komponente.
 
 > Kapseln Sie `useIntlayer` nicht in einen eigenen Hook, um sie einzuschleusen. Die Optimierung zur Bauzeit schreibt nur einen literalen `useIntlayer("key")`-Aufruf um, der aus dem Framework-Paket importiert wurde, hinter einem Wrapper wird nichts gebündelt.
 

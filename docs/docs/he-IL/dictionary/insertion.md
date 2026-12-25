@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "הטמעה (Insertion): משתנים בתוכן מתורגם"
 description: "הכנס ערכים דינמיים למחרוזות מתורגמות באמצעות צומת insert() של Intlayer ו-{{placeholders}}, עם בדיקת טיפוסים מהצהרת התוכן שלך."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## כיצד Insertion עובד
 
-ב-Intlayer, תוכן הטמעה (insertion) מושג באמצעות הפונקציה `insert`, אשר מזהה שדות מצייני מקום (placeholders) במחרוזת (כגון `{{name}}` או `{{age}}`) שניתן להחליף באופן דינמי בזמן ריצה. גישה זו מאפשרת ליצור מחרוזות גמישות דמויות תבנית שבהן חלקים ספציפיים מהתוכן נקבעים על פי נתונים המועברים מהאפליקציה שלך.
+הפונקציה `insert` מסמנת placeholders בתוך מחרוזת, כמו `{{name}}` או `{{age}}`, שהאפליקציה שלך ממלאת בזמן ריצה.
 
-בעת שילוב עם React Intlayer או Next Intlayer, תוכל פשוט לספק את אובייקט הנתונים המכיל את הערכים עבור כל מציין מקום, ו-Intlayer ירנדר אוטומטית את התוכן כאשר מצייני המקום מוחלפים בערכיהם.
+עם React Intlayer או Next Intlayer, העבר אובייקט עם ערך לכל placeholder. Intlayer מציג את המחרוזת לאחר ההחלפה.
 
 ## הגדרת תוכן הטמעה
 
-כדי להגדיר תוכן הטמעה בפרויקט Intlayer שלך, צור מודול תוכן הכולל את הגדרות ההטמעה שלך.
+הצהר על הכנסות במודול תוכן.
 
 <Tabs>
   <Tab label="עטיפה ידנית" value="manual-wrapping">
-    השתמש בפונקציה `insert` כדי להצהיר במפורש על תוכן הטמעה.
+    הצהר על ההכנסה באמצעות הפונקציה `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ author: aymericzip
 
   </Tab>
   <Tab label="זיהוי אוטומטי" value="automatic-detection">
-    אם המחרוזת מכילה מזהי הטמעה נפוצים (כמו `{{name}}`), Intlayer ימיר אותה אוטומטית.
+    Intlayer ממיר אוטומטית מחרוזות שמכילות סימוני הכנסה כמו `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ author: aymericzip
 
 ## שימוש בתוכן הטמעה עם React Intlayer
 
-כדי להשתמש בתוכן הטמעה בתוך רכיב React, ייבא והשתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. ה-hook שולף את התוכן עבור המפתח שצוין ומאפשר לך להעביר אובייקט הממפה כל מציין מקום בתוכן שלך לערך שברצונך להציג.
+ברכיב React, קרא את המפתח עם `useIntlayer` מתוך `react-intlayer`, וקרא להכנסה עם אובייקט שממפה כל placeholder לערך שלו.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
+תיעוד קשור:
 
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מציעים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

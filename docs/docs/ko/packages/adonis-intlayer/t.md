@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t 함수 문서 | adonis-intlayer
 description: "adonis-intlayer의 t 함수로 요청마다 감지된 로케일에 따라 AdonisJS에서 현지화된 응답을 반환합니다."
@@ -42,12 +42,16 @@ author: aymericzip
 ## 함수 시그니처
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### 매개변수
 
 - `translations`: 키가 로케일 코드(예: `en`, `fr`, `es`)이고 값이 해당 번역된 콘텐츠인 객체입니다.
+- `locale`(선택): 요청에서 감지된 로케일을 재정의합니다.
 
 ### 반환값
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "복수형 콘텐츠: CLDR 복수 규칙"
 description: "Intlayer에서 CLDR 범주(zero, one, two, few, many, other)로 로케일별 복수형을 선언하고 숫자로 해석합니다."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## 복수형 작동 방식
 
-Intlayer에서 복수형 콘텐츠는 `plural` 함수를 통해 구현됩니다. 이 함수는 CLDR 복수형 범주(`zero`, `one`, `two`, `few`, `many`, `other`)를 해당 콘텐츠에 매핑합니다. 플랫폼에 내장된 [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) API를 사용하여 활성 로케일과 카운트 값을 기반으로 올바른 범주가 자동으로 선택됩니다.
+`plural` 함수는 CLDR 범주 (`zero`, `one`, `two`, `few`, `many`, `other`)를 콘텐츠에 매핑합니다. Intlayer는 [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)를 사용해 현재 로케일과 개수로 범주를 선택합니다.
 
 직접 정의한 숫자 범위를 기반으로 콘텐츠를 선택하는 [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)와 달리, `plural`은 선택을 CLDR 규칙에 위임합니다. 이로 인해 러시아어, 폴란드어, 아랍어 또는 웨일스어와 같이 복잡한 복수화 규칙이 있는 언어도 나머지 연산(modulo) 로직을 직접 작성하지 않고도 확장할 수 있습니다.
 
@@ -53,7 +53,7 @@ Intlayer에서 복수형 콘텐츠는 `plural` 함수를 통해 구현됩니다.
 
 ## 복수형 콘텐츠 설정
 
-Intlayer 프로젝트에서 복수형 콘텐츠를 설정하려면 `plural` 헬퍼를 사용하는 콘텐츠 모듈을 생성하십시오. `other` 범주는 필수이며, 로케일에 더 구체적인 범주가 정의되지 않았을 때 폴백으로 사용됩니다.
+`plural`로 범주를 선언합니다. `other`는 필수이며, 생략한 범주의 폴백으로 사용됩니다.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -111,7 +111,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React 컴포넌트 내에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 가져와 카운트와 함께 호출하십시오. 활성 로케일과 카운트가 결합되어 일치하는 CLDR 범주를 선택합니다.
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -138,7 +138,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js Client Components에서 복수형 콘텐츠를 사용하려면 `useIntlayer` hook을 통해 이를 검색하고 count와 함께 호출하세요. 다음은 예시입니다:
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -162,7 +162,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue 컴포넌트에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 검색하고 count와 함께 호출하세요. 다음은 예시입니다:
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -183,7 +183,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte 컴포넌트에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 검색하고 count를 사용하여 호출하세요. 스토어는 `$`로 접근합니다. 다음은 예제입니다:
+스토어는 `$`로 접근합니다. `useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -202,7 +202,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact 컴포넌트에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 검색하고 count와 함께 호출합니다. 다음은 예제입니다:
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -221,9 +221,10 @@ const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
 export default OpeningsComponent;
 ```
 
-반환된 함수를 두 가지 동등한 방식으로 호출할 수 있습니다.
+  </Tab>
+  <Tab label="Solid" value="solid">
 
-SolidJS 컴포넌트에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 이를 검색하고 개수를 전달하여 호출합니다. 다음은 예시입니다:
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +246,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular 컴포넌트에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 검색하고 개수와 함께 호출하세요. 다음은 예시입니다:
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -269,7 +270,23 @@ export class OpeningsComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer`에서 복수형 콘텐츠를 사용하려면 `useIntlayer` 훅을 통해 검색하고 count와 함께 호출하세요. 다음은 예시입니다:
+`useIntlayer`가 반환한 노드를 개수와 함께 호출합니다.
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+반환된 함수를 두 가지 동등한 방식으로 호출할 수 있습니다.
 
 ```tsx
 totalOpenings(21); // 약식: 카운트만 전달
@@ -325,9 +342,7 @@ summary({ count: 7, name: "Alice" });
 
 ## 한계
 
-다른 노드와 비교할 때, `plural`은 아직 자식 노드와 중첩될 수 없습니다.
-
-예시:
+`plural`은 아직 다른 노드를 감쌀 수 없습니다. `t()`는 `plural()` 안이 아니라 바깥에 두세요.
 
 유효:
 
@@ -361,12 +376,8 @@ totalOpenings: plural({
 
 ## 추가 리소스
 
-설정 및 사용에 대한 자세한 내용은 다음 리소스를 참조하십시오.
-
 - [Enumeration 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)
 - [Insertion 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md)
 - [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 - [React Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_create_react_app.md)
 - [Next Intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_15.md)
-
-이 리소스들은 다양한 환경과 프레임워크에서 Intlayer의 설정 및 사용에 대한 더 깊은 통찰력을 제공합니다.

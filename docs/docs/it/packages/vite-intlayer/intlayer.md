@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del plugin Vite intlayer | vite-intlayer
 description: Scopri come utilizzare il plugin intlayer per il pacchetto vite-intlayer
@@ -112,10 +112,10 @@ In development mode a `chokidar` watcher is started. When a `.content.ts` file c
 Da Intlayer v9 il middleware `intlayerProxy` viene registrato automaticamente all'interno di `intlayer()`. Gestisce:
 
 - Rilevamento della locale dal prefisso URL, dai cookie e dall'header `Accept-Language`.
-- Reindirizzamenti 301 quando la locale rilevata non corrisponde all'URL corrente.
+- Reindirizzamenti 302 quando la locale rilevata non corrisponde all'URL corrente.
 - Riscritture URL interne in modo che il framework veda il corretto parametro di route `[locale]`.
 
-Il proxy è controllato da `routing.enableProxy` (valore predefinito `true`) nella tua configurazione Intlayer. Per disabilitarlo completamente:
+Il proxy è controllato da `routing.enableProxy` (non impostato per default, il che seleziona la modalità auto) nella tua configurazione Intlayer. Per disabilitarlo completamente:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

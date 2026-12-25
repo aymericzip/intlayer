@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Conteúdo de arquivo: incorporar arquivos externos"
 description: "Incorpore arquivos externos como markdown ou texto nos dicionários do Intlayer com a função file(), sincronizados com o arquivo de origem."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # Conteúdo de Arquivo / Incorporação de Arquivos no Intlayer
 
-No Intlayer, a função `file` permite incorporar conteúdo de arquivo externo em um dicionário. Esta abordagem garante que o Intlayer reconheça o arquivo de origem, permitindo integração perfeita com o Editor Visual do Intlayer e Studio.
+A função `file()` incorpora um arquivo externo num dicionário. O Intlayer conhece o arquivo de origem, por isso funciona com o Editor Visual e o Studio do Intlayer.
 
 ## Como Funciona a Incorporação de Arquivos
 
-No Intlayer, a função `file` permite incorporar o conteúdo de arquivos externos em um dicionário. Essa abordagem garante que o Intlayer reconheça o arquivo de origem, possibilitando uma integração perfeita com o Editor Visual do Intlayer e o Studio. Diferentemente dos métodos diretos de leitura de arquivos como `import`, `require` ou `fs`, o uso de `file` associa o arquivo ao dicionário, permitindo que o Intlayer acompanhe e atualize o conteúdo dinamicamente quando o arquivo for editado.
+Ao contrário de `import`, `require` ou `fs`, `file` liga o arquivo ao dicionário. O Intlayer rastreia-o e atualiza o conteúdo quando você edita o arquivo, o que se integra melhor com o Editor Visual e o Studio.
 
 ## Configurando o Conteúdo do Arquivo
 
-Para incorporar o conteúdo de um arquivo no seu projeto Intlayer, utilize a função `file` em um módulo de conteúdo. Abaixo estão exemplos demonstrando diferentes implementações.
+Chame `file()` num arquivo de conteúdo:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use embedded file content in a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This retrieves the content from the specified key and allows it to be displayed dynamically.
+Leia-o com `useIntlayer` de `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use embedded file content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Num Client Component, leia-o com `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use embedded file content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leia-o com `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use embedded file content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Leia-o com `useIntlayer` e acesse a store com `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use embedded file content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leia-o com `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use embedded file content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leia-o com `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use embedded file content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Leia-o com `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use embedded file content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Com `vanilla-intlayer`, leia-o com `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## Exemplo de Markdown Multilíngue
 
-Para suportar arquivos Markdown editáveis multilíngues, você pode usar `file` em combinação com `t()` e `md()` para definir diferentes versões de idioma de um arquivo de conteúdo Markdown.
+Combine `file` com `t()` e `md()` para declarar um arquivo Markdown editável por idioma:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -261,11 +261,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-Esta configuração permite que o conteúdo seja recuperado dinamicamente com base na preferência de idioma do usuário. Quando usado no Editor Visual Intlayer ou Studio, o sistema reconhecerá que o conteúdo vem dos arquivos Markdown especificados e garantirá que eles permaneçam editáveis.
+O conteúdo segue o idioma do usuário. O Editor Visual e o Studio reconhecem que ele vem desses arquivos Markdown e os mantêm editáveis.
 
 ## Diferentes tipos de caminhos
 
-Ao usar a função `file`, você pode usar diferentes tipos de caminhos para especificar o arquivo a ser incorporado.
+`file` aceita três tipos de caminho:
 
 - `file("./path/to/file.txt")` - Caminho relativo ao arquivo atual
 - `file("path/to/file.txt")` - Caminho relativo ao diretório raiz do projeto
@@ -273,7 +273,7 @@ Ao usar a função `file`, você pode usar diferentes tipos de caminhos para esp
 
 ## Como o Intlayer Trata o Conteúdo de Arquivos
 
-A função `file` é baseada no módulo `fs` do Node.js para ler o conteúdo do arquivo especificado e inseri-lo no dicionário. Quando usada em conjunto com o Editor Visual Intlayer ou Studio, o Intlayer pode rastrear a relação entre o dicionário e o arquivo. Isso permite que o Intlayer:
+`file` lê o arquivo com o módulo `fs` do Node.js e o insere no dicionário. Com o Editor Visual ou o Studio, o Intlayer rastreia a ligação entre os dois e assim pode:
 
 - Reconheça que o conteúdo se origina de um arquivo específico.
 - Atualize automaticamente o conteúdo do dicionário quando o arquivo vinculado for editado.
@@ -281,12 +281,8 @@ A função `file` é baseada no módulo `fs` do Node.js para ler o conteúdo do 
 
 ## Recursos Adicionais
 
-Para mais detalhes sobre a configuração e uso da incorporação de arquivos no Intlayer, consulte os seguintes recursos:
-
 - [Documentação do Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
 - [Documentação do React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_create_react_app.md)
 - [Documentação do Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_15.md)
 - [Documentação de Conteúdo Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/markdown.md)
 - [Documentação do Conteúdo de Tradução](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/translation.md)
-
-Estes recursos fornecem mais informações sobre incorporação de arquivos, gerenciamento de conteúdo e a integração do Intlayer com vários frameworks.

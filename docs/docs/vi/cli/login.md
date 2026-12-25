@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: đăng nhập vào Studio"
 description: Tìm hiểu cách sử dụng lệnh login của Intlayer CLI để xác thực với Intlayer Studio và lấy thông tin truy cập.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Mô tả
 
-Lệnh `login` của Intlayer CLI cho phép bạn xác thực với Intlayer Studio. Lệnh này tự động mở trình duyệt mặc định của bạn để hoàn tất quá trình xác thực và nhận các thông tin xác thực cần thiết (Client ID và Client Secret) để sử dụng dịch vụ Intlayer.
+Lệnh `login` xác thực CLI với Intlayer Studio. Lệnh mở trình duyệt mặc định, tại đó bạn tạo token phiên 2 giờ hoặc chọn một access key (Client ID và Client Secret).
 
 ## Cách sử dụng
 
@@ -88,14 +88,14 @@ Bạn cũng có thể sử dụng các tùy chọn cấu hình chung:
 ## Cách hoạt động
 
 1. **Khởi động máy chủ cục bộ**: Lệnh khởi động một HTTP server cục bộ trên một cổng ngẫu nhiên để nhận thông tin xác thực từ Studio
-2. **Mở trình duyệt**: Lệnh tự động mở trình duyệt mặc định của bạn tới URL đăng nhập của CMS
-3. **Xác thực**: Hoàn tất xác thực trong trình duyệt bằng tài khoản Intlayer của bạn
-4. **Nhận thông tin xác thực**: Máy chủ cục bộ nhận Client ID và Client Secret từ Studio
-5. **Hướng dẫn**: Lệnh hiển thị hướng dẫn để cấu hình thông tin xác thực trong dự án của bạn
+2. **Mở trình duyệt**: Lệnh tự động mở trình duyệt mặc định của bạn tới URL đăng nhập của Studio
+3. **Xác thực**: Đăng nhập bằng tài khoản Intlayer, chọn tổ chức và dự án, rồi chọn token phiên 2 giờ hoặc access key
+4. **Nhận thông tin xác thực**: Máy chủ cục bộ nhận lựa chọn của bạn từ Studio. Token phiên được lưu trong `.intlayer/tmp/cli-session.json` cho đến khi hết hạn
+5. **Hướng dẫn**: Với access key, terminal và trang trên trình duyệt cho biết cần thêm gì vào dự án
 
 ## Đầu ra
 
-Sau khi đăng nhập thành công, lệnh sẽ hiển thị:
+Với token phiên, lệnh in ra ngày hết hạn. Với access key, lệnh hiển thị:
 
 1. **Thông tin xác thực nhận được** (Client ID và Client Secret)
 2. **Hướng dẫn cho file `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -125,7 +128,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Giữ an toàn cho access key
 
-`intlayer login` cấp một **access key**: một cặp `clientId` / `clientSecret` mà mọi lệnh có xác thực (`push`, `pull`, `fill`, `configuration push`, `live`, …) sử dụng để xác thực.
+**Access key** là một cặp `clientId` / `clientSecret` mà mọi lệnh có xác thực (`push`, `pull`, `fill`, `configuration push`, `live`, …) sử dụng để xác thực. Bạn tạo hoặc chọn nó khi chạy `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -221,7 +224,7 @@ Nếu trình duyệt không tự mở, sao chép URL hiển thị trong terminal
 
 Nếu bạn gặp sự cố kết nối, kiểm tra:
 
-1. Đảm bảo URL của CMS là chính xác
+1. Đảm bảo URL của Studio là chính xác
 2. Kết nối Internet của bạn đang hoạt động bình thường
 3. Không có tường lửa nào chặn kết nối
 
@@ -242,6 +245,7 @@ Sau khi hoàn tất đăng nhập:
 3. Sử dụng các lệnh CLI để quản lý các từ điển của bạn:
    - [`npx intlayer push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/push.md)
    - [`npx intlayer pull`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/pull.md)
+   - [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md)
 
 ## Xem thêm
 

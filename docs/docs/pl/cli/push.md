@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: wysyłanie słowników do Studio"
 description: "Wyślij lokalne słowniki Intlayer do edytora wizualnego i Studio, aby tłumacze i menedżerowie treści mogli je edytować."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Jeśli [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) jest zainstalowany, możesz również wysyłać słowniki do edytora. To polecenie pozwoli udostępnić słowniki w [edytorze](https://studio.intlayer.org/). W ten sposób możesz dzielić się swoimi słownikami z zespołem i edytować treści bez konieczności modyfikowania kodu aplikacji.
+Przy zainstalowanym [edytorze intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) `push` udostępnia słowniki w [Studio](https://studio.intlayer.org/), dzięki czemu zespół może edytować treści bez ruszania kodu.
 
 - [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ Jeśli [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 **Opcje słownika:**
 
-- **`-d`, `--dictionaries`**: identyfikatory słowników do pobrania. Jeśli nie zostaną podane, zostaną wysłane wszystkie słowniki.
+- **`-d`, `--dictionaries`**: identyfikatory słowników do wysłania. Jeśli nie zostaną podane, zostaną wysłane wszystkie słowniki.
 
   > Przykład: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: identyfikatory słowników do pobrania (alias dla --dictionaries).
+- **`--dictionary`**: identyfikatory słowników do wysłania (alias dla --dictionaries).
 
   > Przykład: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ Jeśli [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 - **`--base-dir`**: Określ katalog bazowy projektu. Aby pobrać konfigurację intlayer, polecenie będzie szukać pliku `intlayer.config.{ts,js,json,cjs,mjs}` w katalogu bazowym.
 
-  > Przykład: `npx intlayer dictionary push --env-file .env.production.local`
+  > Przykład: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Wyłącz pamięć podręczną.
 
-  > Przykład: `npx intlayer build --no-cache`
+  > Przykład: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 

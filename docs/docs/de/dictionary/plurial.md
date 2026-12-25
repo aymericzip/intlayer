@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Pluralinhalte: CLDR-Pluralregeln"
 description: "Deklarieren Sie localeabhängige Pluralformen in Intlayer mit den CLDR-Kategorien (zero, one, two, few, many, other), aufgelöst aus einer Zahl."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Wie Plural funktioniert
 
-In Intlayer wird Pluralinhalt über die Funktion `plural` umgesetzt, die die CLDR-Pluralkategorien `zero`, `one`, `two`, `few`, `many`, `other` ihrem jeweiligen Inhalt zuordnet. Die passende Kategorie wird automatisch anhand der aktiven Locale und eines Zählwerts ausgewählt, wobei die in die Plattform integrierte [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)-API verwendet wird.
+Die Funktion `plural` ordnet den CLDR-Kategorien (`zero`, `one`, `two`, `few`, `many`, `other`) Inhalte zu. Intlayer wählt die Kategorie anhand der aktiven Locale und einer Anzahl mit [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 Im Gegensatz zu [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/enumeration.md), das Inhalte anhand selbst definierter Zahlenbereiche auswählt, überlässt `plural` die Auswahl den CLDR-Regeln. Dadurch skaliert es auch für Sprachen mit komplexen Pluralregeln wie Russisch, Polnisch, Arabisch oder Walisisch, ohne dass Sie Modulo-Logik von Hand schreiben müssen.
 
@@ -53,7 +53,7 @@ Wenn Sie nur Englisch unterstützen (das nur `one` / `other` hat), funktioniert 
 
 ## Pluralinhalt einrichten
 
-Um Pluralinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inhaltsmodul, das den `plural`-Helfer verwendet. Die Kategorie `other` ist erforderlich und wird als Fallback verwendet, wenn ein Gebietsschema keine spezifischere Kategorie definiert.
+Deklarieren Sie die Kategorien mit `plural`. `other` ist erforderlich: Es dient als Fallback für jede ausgelassene Kategorie.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Um Pluralinhalt in einer React-Komponente zu verwenden, rufen Sie ihn über den Hook `useIntlayer` ab und rufen Sie ihn mit einer Anzahl auf. Das aktive Gebietsschema und die Anzahl werden kombiniert, um die passende CLDR-Kategorie auszuwählen.
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -135,7 +135,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Um Pluralinhalt in Next.js Client Components zu verwenden, rufen Sie ihn über den `useIntlayer` Hook ab und rufen Sie ihn mit einer Anzahl auf. Hier ist ein Beispiel:
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -159,7 +159,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Um Pluralinhalte in Vue-Komponenten zu verwenden, rufen Sie diese über den `useIntlayer`-Hook ab und rufen Sie sie mit einer Anzahl auf. Hier ist ein Beispiel:
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -180,7 +180,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Um Pluralinhalt in Svelte-Komponenten zu verwenden, rufen Sie ihn über den `useIntlayer` Hook ab und rufen ihn mit einer Anzahl auf. Der Store wird mit `$` aufgerufen. Hier ist ein Beispiel:
+Auf den Store wird mit `$` zugegriffen. Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Um Pluralinhalte in Preact-Komponenten zu verwenden, rufen Sie diese über den `useIntlayer`-Hook ab und rufen Sie ihn mit einer Anzahl auf. Hier ist ein Beispiel:
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -226,7 +226,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Um Pluralinhalt in SolidJS-Komponenten zu verwenden, rufen Sie ihn über den `useIntlayer`-Hook ab und rufen ihn mit einer Anzahl auf. Hier ist ein Beispiel:
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -248,7 +248,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Um Pluralinhalt in Angular-Komponenten zu verwenden, rufen Sie ihn über den `useIntlayer` Hook ab und rufen Sie ihn mit einer Anzahl auf. Hier ist ein Beispiel:
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -271,6 +271,22 @@ export class OpeningsComponent {
 
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
+
+Rufen Sie den von `useIntlayer` zurückgegebenen Knoten mit einer Anzahl auf:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
 
 Sie können die zurückgegebene Funktion auf zwei äquivalente Arten aufrufen:
 
@@ -329,9 +345,7 @@ Sie müssen sich das nicht merken – deklarieren Sie die Kategorien, für die S
 
 ## Einschränkung
 
-Im Gegensatz zu anderen Knoten kann der `plural`-Knoten noch nicht mit untergeordneten Knoten verschachtelt werden.
-
-Beispiel:
+`plural` kann noch keine anderen Knoten umschließen: Setzen Sie `t()` um `plural()`, nicht hinein.
 
 Gültig:
 
@@ -365,12 +379,8 @@ totalOpenings: plural({
 
 ## Zusätzliche Ressourcen
 
-Weitere detaillierte Informationen zur Konfiguration und Verwendung finden Sie in den folgenden Ressourcen:
-
 - [Dokumentation zur Aufzählung (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/enumeration.md)
 - [Dokumentation zur Einfügung (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/insertion.md)
 - [Intlayer CLI Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
 - [React Intlayer Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_create_react_app.md)
 - [Next Intlayer Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_15.md)
-
-Diese Ressourcen bieten weitere Einblicke in die Einrichtung und Verwendung von Intlayer in verschiedenen Umgebungen und Frameworks.

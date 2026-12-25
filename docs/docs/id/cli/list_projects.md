@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: temukan proyek Intlayer"
 description: Pelajari cara mendaftarkan semua proyek Intlayer di sebuah direktori atau repositori git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Perintah ini mencari dan menampilkan semua proyek Intlayer dengan menemukan direktori yang berisi berkas konfigurasi Intlayer. Ini berguna untuk menemukan semua proyek Intlayer dalam monorepo, workspace, atau repositori git.
+Menampilkan setiap direktori yang berisi file konfigurasi Intlayer, di monorepo, workspace, atau repositori git.
 
 ## Alias:
 
@@ -61,9 +61,9 @@ Perintah ini mencari dan menampilkan semua proyek Intlayer dengan menemukan dire
 
   > Contoh: `npx intlayer projects list --json`
 
-- **`--absolute`**: Menampilkan hasil sebagai jalur absolut alih-alih jalur relatif.
+- **`--absolute`**: Dengan `--json`, keluarkan jalur absolut, bukan relatif. Hanya tersedia pada `projects-list` / `pl`.
 
-  > Contoh: `npx intlayer projects list --absolute`
+  > Contoh: `npx intlayer projects-list --json --absolute`
 
 ## Cara kerjanya:
 
@@ -72,6 +72,8 @@ Perintah ini mencari berkas konfigurasi Intlayer di direktori yang ditentukan (a
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Kasus penggunaan:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Verifikasi proyek Intlayer dalam alur kerja otomatis
 - **Dokumentasi**: Hasilkan dokumentasi yang mencantumkan semua proyek yang menggunakan Intlayer
 
-Keluaran menyediakan jalur absolut ke setiap direktori proyek, sehingga mudah untuk menavigasi atau membuat skrip operasi pada beberapa proyek Intlayer.
+Keluaran teks menampilkan jalur absolut. `--json` mengembalikan jalur relatif terhadap direktori pencarian, kecuali jika `--absolute` dipakai.

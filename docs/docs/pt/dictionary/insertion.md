@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Inserção: variáveis no conteúdo traduzido"
 description: "Insira valores dinâmicos em textos traduzidos com o nó insert() do Intlayer e {{placeholders}}, tipados a partir da sua declaração de conteúdo."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Como a Inserção Funciona
 
-No Intlayer, o conteúdo de inserção é realizado através da função `insertion`, que identifica campos de espaço reservado em uma string (como `{{name}}` ou `{{age}}`) que podem ser substituídos dinamicamente em tempo de execução. Essa abordagem permite criar strings flexíveis, semelhantes a templates, onde partes específicas do conteúdo são determinadas pelos dados fornecidos pela sua aplicação.
+A função `insert` marca placeholders numa string, como `{{name}}` ou `{{age}}`, que a sua aplicação preenche em runtime.
 
-Quando integrado com React Intlayer ou Next Intlayer, você pode simplesmente fornecer o objeto de dados contendo os valores para cada espaço reservado, e o Intlayer renderizará automaticamente o conteúdo com os espaços substituídos.
+Com React Intlayer ou Next Intlayer, passe um objeto com um valor para cada placeholder. O Intlayer renderiza a string com eles substituídos.
 
 ## Configurando Conteúdo de Inserção
 
-Para configurar conteúdo de inserção no seu projeto Intlayer, crie um módulo de conteúdo que inclua suas definições de inserção.
+Declare as inserções num módulo de conteúdo.
 
 <Tabs>
   <Tab label="Envolvimento Manual" value="manual-wrapping">
-    Use a função `insert` para declarar explicitamente o conteúdo de inserção.
+    Declare a inserção com a função `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ Para configurar conteúdo de inserção no seu projeto Intlayer, crie um módulo
 
   </Tab>
   <Tab label="Detecção Automática" value="automatic-detection">
-    Se a string contiver indicadores de inserção comuns (como `{{name}}`), o Intlayer irá transformá-la automaticamente.
+    O Intlayer transforma automaticamente strings com indicadores de inserção como `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ Para configurar conteúdo de inserção no seu projeto Intlayer, crie um módulo
 
 ## Usando Conteúdo de Inserção com React Intlayer
 
-Para utilizar conteúdo de inserção dentro de um componente React, importe e use o hook `useIntlayer` do pacote `react-intlayer`. Este hook recupera o conteúdo para a chave especificada e permite que você passe um objeto que mapeia cada placeholder no seu conteúdo para o valor que deseja exibir.
+Num componente React, leia a chave com `useIntlayer` de `react-intlayer` e chame a inserção com um objeto que associe cada placeholder ao seu valor.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## Recursos Adicionais
 
-Para informações mais detalhadas sobre configuração e uso, consulte os seguintes recursos:
+Documentação relacionada:
 
 - [Documentação do Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
 - [Documentação React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_create_react_app.md)
 - [Documentação Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_15.md)
-
-Estes recursos oferecem mais informações sobre a configuração e uso do Intlayer em diversos ambientes e frameworks.

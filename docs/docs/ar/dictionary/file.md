@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "محتوى الملفات: تضمين ملفات خارجية"
 description: "ضمّن ملفات خارجية مثل markdown أو النصوص في قواميس Intlayer باستخدام الدالة file()، متزامنة مع الملف المصدر."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # محتوى الملفات / دمج الملفات في Intlayer
 
-في Intlayer، تسمح دالة `file` بدمج محتوى الملفات الخارجية في قاموس. يضمن هذا النهج أن Intlayer يتعرف على ملف المصدر، مما يتيح التكامل السلس مع محرر Intlayer المرئي و Studio.
+تضمّن الدالة `file()` ملفًا خارجيًا في قاموس. يعرف Intlayer الملف المصدر، لذا تعمل مع المحرر المرئي و Studio الخاصين بـ Intlayer.
 
 ## كيف يعمل تضمين الملفات
 
-في Intlayer، تتيح دالة `file` تضمين محتوى ملف خارجي داخل قاموس. تضمن هذه الطريقة أن يتعرف Intlayer على الملف المصدر، مما يمكّن من التكامل السلس مع محرر Intlayer المرئي ونظام إدارة المحتوى (Studio). على عكس طرق قراءة الملفات المباشرة مثل `import` أو `require` أو `fs`، فإن استخدام `file` يربط الملف بالقاموس، مما يسمح لـ Intlayer بتتبع المحتوى وتحديثه ديناميكيًا عند تعديل الملف.
+على عكس `import` أو `require` أو `fs`، تربط `file` الملف بالقاموس. يتتبعه Intlayer ويحدّث المحتوى عند تعديل الملف، مما يحقق تكاملًا أفضل مع المحرر المرئي و Studio.
 
 ## إعداد محتوى الملف
 
-لتضمين محتوى ملف في مشروع Intlayer الخاص بك، استخدم دالة `file` في وحدة المحتوى. فيما يلي أمثلة توضح تطبيقات مختلفة.
+استدعِ `file()` في ملف محتوى:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-لاستخدام محتوى الملفات المضمنة في مكون React، استورد واستخدم خطاف `useIntlayer` من حزمة `react-intlayer`. يسترجع هذا الخطاف المحتوى من المفتاح المحدد ويسمح بعرضه ديناميكيًا.
+اقرأه باستخدام `useIntlayer` من `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-لاستخدام محتوى الملفات المضمنة في مكونات عميل Next.js، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+في Client Component، اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-لاستخدام محتوى الملفات المضمنة في مكونات Vue، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-لاستخدام محتوى الملفات المضمنة في مكونات Svelte، استرجعه عبر خطاف `useIntlayer`. يتم الوصول إلى المخزن باستخدام `$`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`، وادخل إلى الـ store باستخدام `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-لاستخدام محتوى الملفات المضمنة في مكونات Preact، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-لاستخدام محتوى الملفات المضمنة في مكونات SolidJS، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-لاستخدام محتوى الملفات المضمنة في مكونات Angular، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-لاستخدام محتوى الملفات المضمنة مع `vanilla-intlayer`، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+مع `vanilla-intlayer`، اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## مثال على ملفات Markdown متعددة اللغات
 
-لدعم ملفات Markdown القابلة للتحرير متعددة اللغات، يمكنك استخدام `file` مع `t()` و `md()` لتعريف نسخ مختلفة من ملف محتوى Markdown بلغات متعددة.
+ادمج `file` مع `t()` و `md()` للتصريح بملف Markdown قابل للتعديل لكل لغة:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -261,11 +261,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-يتيح هذا الإعداد استرجاع المحتوى بشكل ديناميكي بناءً على تفضيل لغة المستخدم. عند استخدامه في محرر Intlayer المرئي أو نظام إدارة المحتوى (Studio)، سيتعرف النظام على أن المحتوى يأتي من ملفات Markdown المحددة ويضمن بقاؤها قابلة للتحرير.
+يتبع المحتوى لغة المستخدم. يتعرف المحرر المرئي و Studio على أنه يأتي من ملفات Markdown هذه ويبقيانها قابلة للتعديل.
 
 ## أنواع المسارات المختلفة
 
-عند استخدام دالة `file`، يمكنك استخدام أنواع مختلفة من المسارات لتحديد الملف المراد دمجه.
+تقبل `file` ثلاثة أنواع من المسارات:
 
 - `file("./path/to/file.txt")` - مسار نسبي إلى الملف الحالي
 - `file("path/to/file.txt")` - مسار نسبي إلى دليل جذر المشروع
@@ -273,7 +273,7 @@ export default myMultilingualContent;
 
 ## كيف يتعامل Intlayer مع محتوى الملفات
 
-تعتمد دالة `file` على وحدة `fs` الخاصة بـ Node.js لقراءة محتوى الملف المحدد وإدراجه في القاموس. عند استخدامها بالتزامن مع محرر Intlayer المرئي أو نظام إدارة المحتوى، يمكن لـ Intlayer تتبع العلاقة بين القاموس والملف. هذا يسمح لـ Intlayer بـ:
+تقرأ `file` الملف باستخدام وحدة `fs` في Node.js وتدرجه في القاموس. مع المحرر المرئي أو Studio، يتتبع Intlayer الرابط بينهما، وبذلك يمكنه:
 
 - التعرف على أن المحتوى أصله من ملف محدد.
 - تحديث محتوى القاموس تلقائيًا عند تعديل الملف المرتبط.
@@ -281,12 +281,8 @@ export default myMultilingualContent;
 
 ## موارد إضافية
 
-لمزيد من التفاصيل حول تكوين واستخدام تضمين الملفات في Intlayer، يرجى الرجوع إلى الموارد التالية:
-
 - [توثيق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [توثيق React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_create_react_app.md)
 - [توثيق Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_15.md)
 - [توثيق محتوى Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)
 - [توثيق محتوى الترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md)
-
-توفر هذه الموارد رؤى إضافية حول تضمين الملفات، إدارة المحتوى، وتكامل Intlayer مع أُطُر العمل المختلفة.

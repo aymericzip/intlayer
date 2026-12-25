@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: wyszukiwanie projektów Intlayer"
 description: Dowiedz się, jak wypisać wszystkie projekty Intlayer w katalogu lub repozytorium git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-To polecenie przeszukuje i wypisuje wszystkie projekty Intlayer, znajdując katalogi zawierające pliki konfiguracyjne Intlayer. Przydaje się do odnalezienia wszystkich projektów Intlayer w monorepo, workspace lub repozytorium git.
+Wyświetla każdy katalog zawierający plik konfiguracyjny Intlayer, w monorepo, workspace lub repozytorium git.
 
 ## Aliasy:
 
@@ -61,9 +61,9 @@ To polecenie przeszukuje i wypisuje wszystkie projekty Intlayer, znajdując kata
 
   > Przykład: `npx intlayer projects list --json`
 
-- **`--absolute`**: Wyświetla wyniki jako ścieżki bezwzględne zamiast ścieżek względnych.
+- **`--absolute`**: Z `--json` zwraca ścieżki bezwzględne zamiast względnych. Dostępne tylko w `projects-list` / `pl`.
 
-  > Przykład: `npx intlayer projects list --absolute`
+  > Przykład: `npx intlayer projects-list --json --absolute`
 
 ## Jak to działa:
 
@@ -72,6 +72,8 @@ Polecenie przeszukuje pliki konfiguracyjne Intlayer w określonym katalogu (lub 
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Zastosowania:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Weryfikacja projektów Intlayer w zautomatyzowanych workflowach
 - **Dokumentacja**: Generuj dokumentację zawierającą listę wszystkich projektów używających Intlayer
 
-Wyjście zawiera absolutne ścieżki do każdego katalogu projektu, co ułatwia nawigację lub tworzenie skryptów operujących na wielu projektach Intlayer.
+Wyjście tekstowe pokazuje ścieżki bezwzględne. `--json` zwraca ścieżki względem katalogu wyszukiwania, chyba że użyto `--absolute`.

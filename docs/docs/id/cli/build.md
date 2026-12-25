@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: build kamus"
 description: Pelajari cara membangun kamus Intlayer Anda dari file deklarasi konten.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Bangun Kamus
-
-Untuk membangun kamus Anda, Anda dapat menjalankan perintah:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Perintah ini akan mencari file deklarasi konten Anda secara default di `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`. Dan membangun kamus di direktori `.intlayer`.
+Membangun file deklarasi konten (secara default `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) menjadi kamus di direktori `.intlayer`.
 
 ## Alias:
 

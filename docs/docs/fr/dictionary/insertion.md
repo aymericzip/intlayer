@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Insertion : variables dans le contenu traduit"
 description: "Insérez des valeurs dynamiques dans vos textes traduits avec le nœud insert() d'Intlayer et des {{placeholders}}, typés depuis votre déclaration."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Comment fonctionne l'insertion
 
-Dans Intlayer, le contenu d'insertion est réalisé grâce à la fonction `insertion`, qui identifie les champs d'espaces réservés dans une chaîne (comme `{{name}}` ou `{{age}}`) pouvant être remplacés dynamiquement à l'exécution. Cette approche vous permet de créer des chaînes flexibles, semblables à des modèles, où des parties spécifiques du contenu sont déterminées par des données fournies par votre application.
+La fonction `insert` marque des espaces réservés dans une chaîne, comme `{{name}}` ou `{{age}}`, que votre application remplit à l'exécution.
 
-Lorsqu'elle est intégrée avec React Intlayer ou Next Intlayer, il vous suffit de fournir l'objet de données contenant les valeurs pour chaque espace réservé, et Intlayer rendra automatiquement le contenu avec les espaces réservés remplacés.
+Avec React Intlayer ou Next Intlayer, passez un objet contenant une valeur par espace réservé. Intlayer affiche la chaîne avec les valeurs remplacées.
 
 ## Configuration du Contenu d'Insertion
 
-Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un module de contenu qui inclut vos définitions d'insertion.
+Déclarez les insertions dans un module de contenu.
 
 <Tabs>
   <Tab label="Enveloppement Manuel" value="manual-wrapping">
-    Utilisez la fonction `insert` pour déclarer explicitement du contenu d'insertion.
+    Déclarez l'insertion avec la fonction `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
 
   </Tab>
   <Tab label="Détection Automatique" value="automatic-detection">
-    Si la chaîne contient des indicateurs d'insertion courants (comme `{{name}}`), Intlayer la transformera automatiquement.
+    Intlayer transforme automatiquement les chaînes qui contiennent des indicateurs d'insertion comme `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
 
 ## Utilisation du contenu d'insertion avec React Intlayer
 
-Pour utiliser un contenu d'insertion dans un composant React, importez et utilisez le hook `useIntlayer` depuis le paquet `react-intlayer`. Ce hook récupère le contenu pour la clé spécifiée et vous permet de passer un objet qui associe chaque espace réservé dans votre contenu à la valeur que vous souhaitez afficher.
+Dans un composant React, lisez la clé avec `useIntlayer` de `react-intlayer`, puis appelez l'insertion avec un objet qui associe chaque espace réservé à sa valeur.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## Ressources supplémentaires
 
-Pour des informations plus détaillées sur la configuration et l'utilisation, consultez les ressources suivantes :
+Documentation associée :
 
 - [Documentation CLI Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md)
 - [Documentation React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_create_react_app.md)
 - [Documentation Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_nextjs_15.md)
-
-Ces ressources offrent des informations complémentaires sur la configuration et l'utilisation d'Intlayer dans divers environnements et frameworks.

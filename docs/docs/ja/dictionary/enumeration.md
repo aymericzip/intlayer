@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "列挙：数量に応じたメッセージ"
 description: "Intlayer の列挙で数値や範囲に応じて異なるコンテンツを表示。enu() ノードと '<-1' や '>5' のような条件を使います。"
@@ -34,11 +34,11 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## 列挙型の仕組み
 
-Intlayerでは、`enu`関数を使用して列挙型を実現します。この関数は特定のキーを対応するコンテンツにマッピングします。これらのキーは数値、範囲、またはカスタム識別子を表すことができます。React IntlayerやNext Intlayerと組み合わせて使用すると、アプリケーションのロケールと定義されたルールに基づいて適切なコンテンツが自動的に選択されます。
+`enu` 関数は、キー（数値、範囲、独自の識別子）をコンテンツに対応付けます。Intlayer は渡された値に応じて項目を選びます。
 
 ## 列挙型の設定
 
-Intlayerプロジェクトで列挙型を設定するには、列挙型の定義を含むコンテンツモジュールを作成する必要があります。以下は、車の数に関する簡単な列挙型の例です。
+コンテンツファイルでケースを宣言します。ここでは車の台数の例です。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, type Dictionary } from "intlayer";
@@ -51,8 +51,8 @@ const carEnumeration = {
       "-1": "マイナス1台の車",
       "0": "車なし",
       "1": "1台の車",
-      ">5": "数台の車",
       ">19": "多くの車",
+      ">5": "数台の車",
       "fallback": "フォールバック値", // オプション
     }),
   },
@@ -72,8 +72,8 @@ export default carEnumeration;
         "-1": "マイナス1台の車",
         "0": "車はありません",
         "1": "1台の車",
-        ">5": "いくつかの車",
         ">19": "多くの車",
+        ">5": "いくつかの車",
         "fallback": "フォールバック値" // 任意
       }
     }
@@ -82,8 +82,6 @@ export default carEnumeration;
 ```
 
 > `.content.json` および `.content.yaml` ファイルでは、TypeScript の `enu()` と同じように、`$enu` キーで列挙を宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
-
-この例では、`enu` はさまざまな条件を特定のコンテンツにマッピングしています。Reactコンポーネントで使用すると、Intlayerは与えられた変数に基づいて適切なコンテンツを自動的に選択できます。
 
 > Intlayerの列挙型では宣言の順序が重要です。最初に有効な宣言が選択されます。複数の条件が該当する場合は、予期しない動作を避けるために正しい順序で並べてください。
 
@@ -94,7 +92,7 @@ export default carEnumeration;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネントで列挙型を使用するには、`react-intlayer` パッケージの `useIntlayer` フックを利用します。このフックは指定されたキーに基づいて対応するコンテンツを取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +131,7 @@ const CarComponent: FC = () => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js のクライアントコンポーネントで列挙型を使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +155,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue コンポーネントで列挙型を使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -176,7 +174,7 @@ const { numberOfCar } = useIntlayer("car-count");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントで列挙型を使用するには、`useIntlayer` フック経由で取得します。ストアは `$` で参照します。以下は使用例です：
+ストアには `$` でアクセスします。 `useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -193,7 +191,7 @@ const content = useIntlayer("car-count");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントで列挙型を使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -215,7 +213,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントで列挙型を使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -237,7 +235,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントで列挙型を使用するには、`useIntlayer` フック経由で取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -259,7 +257,7 @@ export class CarComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` で列挙型を使用するには、`useIntlayer` を経由して取得します。以下は使用例です：
+`useIntlayer` が返すノードを数値を指定して呼び出します。
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -277,22 +275,51 @@ document.getElementById("cars")!.textContent = content.numberOfCar(6);
   </Tab>
 </Tabs>
 
-## 追加リソース
+## 序数のための列挙と Insert の組み合わせ
 
-設定および使用法の詳細については、以下のリソースを参照してください：
+よくある用途は序数（1st、2nd、3rd など）の表示です。`enu` と `insert` を組み合わせると、動的な序数コンテンツを作成できます。
 
-- [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
-- [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
-- [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
+```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { enu, insert, type Dictionary } from "intlayer";
 
-これらのリソースは、さまざまな環境やフレームワークでの Intlayer のセットアップおよび使用方法について、さらに詳しい情報を提供します。
+const rankingContent = {
+  key: "ranking-component",
+  content: {
+    ordinal: enu({
+      1: insert("{{count}}st place"),
+      2: insert("{{count}}nd place"),
+      3: insert("{{count}}rd place"),
+      fallback: insert("{{count}}th place"),
+    }),
+  },
+} satisfies Dictionary;
+
+export default rankingContent;
+```
+
+```json fileName="**/*.content.json" contentDeclarationFormat="json"
+{
+  "$schema": "https://intlayer.org/schema.json",
+  "key": "ranking-component",
+  "content": {
+    "ordinal": {
+      "$enu": {
+        "1": { "$insert": "{{count}}st place" },
+        "2": { "$insert": "{{count}}nd place" },
+        "3": { "$insert": "{{count}}rd place" },
+        "fallback": { "$insert": "{{count}}th place" }
+      }
+    }
+  }
+}
+```
 
 ### 序数（Ordinal）列挙型の使用
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -319,7 +346,7 @@ const RankingComponent: FC<{ count: number }> = ({ count }) => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js クライアントコンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -344,7 +371,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue コンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -365,7 +392,7 @@ const { ordinal } = useIntlayer("ranking-component");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -385,7 +412,7 @@ $: lastDigit = Math.abs(count) % 10;
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -408,7 +435,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -430,7 +457,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントで使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -458,7 +485,7 @@ export class RankingComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` で使用する場合、数値の末尾の桁を列挙型関数に渡して接尾辞を取得し、カウント全体を挿入値として渡します：
+下一桁を渡して列挙を呼び出し接尾辞を取得してから、数値全体を挿入値として渡します。
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -476,12 +503,8 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
   </Tab>
 </Tabs>
 
-## 関連リソース
-
-設定や使用方法に関する詳細情報については、以下のリソースを参照してください：
+## 追加リソース
 
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-
-これらのリソースは、さまざまな環境やフレームワークでの Intlayer の設定と使用に関する詳細なガイドを提供します。

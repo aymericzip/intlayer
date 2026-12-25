@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: kirim kamus ke Studio"
 description: "Unggah kamus Intlayer lokal ke editor visual dan Studio agar penerjemah dan pengelola konten bisa mengeditnya."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Jika [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) sudah terpasang, Anda juga dapat mendorong kamus ke editor. Perintah ini akan memungkinkan kamus tersedia di [editor](https://studio.intlayer.org/). Dengan cara ini, Anda dapat membagikan kamus Anda dengan tim dan mengedit konten tanpa harus mengubah kode aplikasi Anda.
+Jika [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) terpasang, `push` membuat kamus Anda tersedia di [Studio](https://studio.intlayer.org/), sehingga tim dapat mengedit konten tanpa menyentuh kode.
 
 - [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Jika [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 - **`--base-dir`**: Tentukan direktori dasar untuk proyek. Untuk mengambil konfigurasi intlayer, perintah akan mencari file `intlayer.config.{ts,js,json,cjs,mjs}` di direktori dasar.
 
-  > Contoh: `npx intlayer dictionary push --env-file .env.production.local`
+  > Contoh: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Nonaktifkan cache.
 
-  > Contoh: `npx intlayer build --no-cache`
+  > Contoh: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Menjalankan perintah di setiap proyek Intlayer dalam monorepo (atau hanya proyek saat ini jika dijalankan dari direktori proyek). Kredensial per proyek dapat disuntikkan melalui `INTLAYER_PROJECT_CREDENTIALS`, sebuah objek JSON yang memetakan path proyek ke `{ "clientId", "clientSecret" }`.
 

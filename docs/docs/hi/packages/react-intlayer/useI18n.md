@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useI18n हुक दस्तावेज़ | react-intlayer
 description: "React में useI18n से किसी डिक्शनरी से जुड़ा अनुवाद फ़ंक्शन पाएँ, key आधारित लाइब्रेरी से माइग्रेट करते समय उपयोगी।"
@@ -47,7 +47,7 @@ author: aymericzip
 
 - **सर्वर कंपोनेंट्स:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // सर्वर-साइड React कंपोनेंट्स में उपयोग करें
   ```
 

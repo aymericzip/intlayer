@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "कस्टम कंपोनेंट के साथ HTML कंटेंट"
 description: "Intlayer में HTML कंटेंट घोषित करें और रेंडर पर टैग को अपने कंपोनेंट से बदलें, dangerouslySetInnerHTML के बिना अनुवादित रिच टेक्स्ट के लिए।"
@@ -36,7 +36,7 @@ author: aymericzip
 
 # HTML सामग्री / Intlayer में HTML
 
-Intlayer HTML सामग्री का समर्थन करता है, जिससे आप अपने dictionaries के भीतर समृद्ध, संरचित सामग्री एम्बेड कर सकते हैं। इस सामग्री को standard HTML टैग्स के साथ रेंडर किया जा सकता है या रनटाइम पर कस्टम कंपोनेंट्स से बदल दिया जा सकता है।
+अपनी dictionaries में HTML घोषित करें, फिर उसे standard tags या अपने components से render करें।
 
 ## HTML कंटेंट घोषित करना
 
@@ -98,7 +98,7 @@ Intlayer HTML सामग्री का समर्थन करता ह�
 
 ### `html()` नोड
 
-`html()` फ़ंक्शन Intlayer v8 में एक नई विशेषता है जो आपको अपने शब्दकोशों में स्पष्ट रूप से HTML सामग्री को परिभाषित करने की अनुमति देती है। जबकि Intlayer अक्सर HTML सामग्री का स्वतः पता लगा सकता है, `html()` फ़ंक्शन का उपयोग करने से कई लाभ मिलते हैं:
+Intlayer v8 में जोड़ा गया `html()` auto-detection पर निर्भर रहने के बजाय HTML को स्पष्ट रूप से घोषित करता है:
 
 - **टाइप सुरक्षा (Type Safety)**: `html()` फ़ंक्शन आपको कस्टम घटकों के लिए अपेक्षित प्रॉप्स (props) को परिभाषित करने की अनुमति देता है, जो आपके संपादक में बेहतर ऑटोकंप्लीशन और टाइप चेकिंग प्रदान करता है।
 - **स्पष्ट घोषणा**: यह सुनिश्चित करता है कि स्ट्रिंग को हमेशा HTML के रूप में माना जाए, भले ही इसमें मानक HTML टैग न हों जो स्वतः पता लगाने को ट्रگر करते हैं।
@@ -122,7 +122,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
 
 ## HTML रेंडरिंग
 
-रेंडरिंग को Intlayer के कंटेंट सिस्टम द्वारा स्वचालित रूप से या विशेष टूल्स का उपयोग करके मैन्युअली संभाला जा सकता है।
+`useIntlayer` आपके लिए HTML nodes तैयार करता है; नीचे दिए tools उन्हें manually render करते हैं।
 
 ### स्वचालित रेंडरिंग (`useIntlayer` का उपयोग)
 
@@ -319,7 +319,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
 
 ## `HTMLProvider` के साथ वैश्विक कॉन्फ़िगरेशन
 
-आप अपने पूरे एप्लिकेशन के लिए HTML rendering को वैश्विक स्तर पर कॉन्फ़िगर कर सकते हैं। यह उन कस्टम कंपोनेंट्स को परिभाषित करने के लिए आदर्श है जिन्हें सभी HTML कंटेंट में उपलब्ध होना चाहिए।
+custom components को एक बार परिभाषित करें, वे सारे HTML content पर लागू होंगे।
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -356,7 +356,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
     );
     ```
 
-    > अपने HTML renderer को dynamically import करना आपके application के bundle size को कम करने का एक अच्छा तरीका है।
+    > bundle size घटाने के लिए अपना HTML renderer dynamically import करें।
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -401,7 +401,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
     app.mount("#app");
     ```
 
-    > अपने HTML renderer को dynamically import करना आपके application के bundle size को कम करने का एक अच्छा तरीका है।
+    > bundle size घटाने के लिए अपना HTML renderer dynamically import करें।
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -438,7 +438,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
     </HTMLProvider>
     ```
 
-    > अपने HTML renderer को dynamically import करना आपके application के bundle size को कम करने का एक अच्छा तरीका है।
+    > bundle size घटाने के लिए अपना HTML renderer dynamically import करें।
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -474,7 +474,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
     );
     ```
 
-    > अपने HTML renderer को dynamically import करना आपके application के bundle size को कम करने का एक अच्छा तरीका है।
+    > bundle size घटाने के लिए अपना HTML renderer dynamically import करें।
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -510,7 +510,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
     );
     ```
 
-    > अपने HTML renderer को dynamically import करना आपके application के bundle size को कम करने का एक अच्छा तरीका है।
+    > bundle size घटाने के लिए अपना HTML renderer dynamically import करें।
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -547,7 +547,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
     };
     ```
 
-    > अपने HTML renderer को dynamically import करना आपके application के bundle size को कम करने का एक अच्छा तरीका है।
+    > bundle size घटाने के लिए अपना HTML renderer dynamically import करें।
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -589,7 +589,7 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
 
 ### मैनुअल रेंडरिंग और उन्नत टूल्स
 
-यदि आपको raw HTML स्ट्रिंग्स रेंडर करने की आवश्यकता है या component मैपिंग पर अधिक नियंत्रण चाहिए, तो निम्नलिखित टूल्स का उपयोग करें।
+raw HTML strings render करने या component mapping नियंत्रित करने के लिए:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

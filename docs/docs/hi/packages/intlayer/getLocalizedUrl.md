@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedUrl फ़ंक्शन प्रलेखन | intlayer
 description: "getLocalizedUrl से सापेक्ष या पूर्ण URL में लोकेल प्रीफ़िक्स जोड़ें, अपने रूटिंग मोड और डिफ़ॉल्ट लोकेल के अनुसार।"
@@ -228,7 +228,7 @@ getLocalizedUrl(
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // समर्थित लोकल और डिफ़ॉल्ट लोकल के लिए कॉन्फ़िगरेशन
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

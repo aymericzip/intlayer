@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm t | hono-intlayer
 description: "Dùng hàm t của hono-intlayer để trả về phản hồi bản địa hóa trong Hono theo locale được nhận diện cho mỗi request."
@@ -42,12 +42,16 @@ Hàm `t` được sử dụng để định nghĩa và lấy bản dịch cho m�
 ## Chữ ký hàm
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Tham số
 
 - `translations`: Một đối tượng trong đó các khóa là mã ngôn ngữ (ví dụ: `en`, `fr`, `vi`) và các giá trị là các chuỗi dịch tương ứng.
+- `locale` (tùy chọn): ghi đè locale được phát hiện cho yêu cầu.
 
 ### Trả về
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **Phát hiện ngôn ngữ**: Middleware `intlayer` xử lý các yêu cầu đến để phát hiện ngôn ngữ ưu tiên của người dùng dựa trên tiêu đề, cookie hoặc các phương pháp cấu hình khác.
 - **Ngữ cảnh dịch thuật**: Thiết lập ngữ cảnh cần thiết để hàm `t` hoạt động chính xác, đảm bảo rằng các bản dịch được trả về đúng ngôn ngữ.
-- **Ngăn ngừa lỗi**: Nếu không có middleware này, việc sử dụng hàm `t` sẽ dẫn đến lỗi thời gian chạy vì thông tin ngôn ngữ cần thiết sẽ không có sẵn.
+- **Ngăn ngừa lỗi**: Không có middleware, `t` không ném lỗi: nó trả về nội dung của `defaultLocale` và ghi một thông báo debug khi `NODE_ENV=development`.
 
 ## Ví dụ sử dụng
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 Cung cấp nội dung được bản địa hóa bằng các ngôn ngữ khác nhau:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 Cung cấp thông báo lỗi bằng nhiều ngôn ngữ:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 Chỉ định bản dịch cho các biến thể ngôn ngữ cụ thể:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 Cấu hình hàm `t` để thực thi việc tuân thủ nghiêm ngặt các ngôn ngữ đã khai báo:
 
-| Chế độ      | Hành vi                                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------------------------- |
-| `strict`    | Tất cả các ngôn ngữ đã khai báo phải có bản dịch được cung cấp. Ngôn ngữ thiếu sẽ gây lỗi.                |
-| `inclusive` | Các ngôn ngữ đã khai báo phải có bản dịch. Ngôn ngữ thiếu sẽ kích hoạt cảnh báo nhưng vẫn được chấp nhận. |
-| `loose`     | Bất kỳ ngôn ngữ hiện có nào cũng được chấp nhận, ngay cả khi không được khai báo.                         |
+| Chế độ      | Hành vi                                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Kiểm tra kiểu: mọi locale bắt buộc (`requiredLocales`, mặc định là tất cả `locales`) phải được dịch. Locale chưa khai báo là lỗi kiểu. |
+| `inclusive` | Mặc định. Kiểm tra kiểu: mọi locale bắt buộc phải được dịch. Các locale khác được chấp nhận.                                           |
+| `loose`     | Kiểm tra kiểu: mọi locale đều là tùy chọn.                                                                                             |
 
 ### Tích hợp TypeScript
 
 Hàm `t` an toàn về kiểu khi được sử dụng với TypeScript. Định nghĩa một đối tượng bản dịch an toàn về kiểu:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   vi: "Chào buổi sáng!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Các lỗi thường gặp và cách khắc phục
 
-| Vấn đề                  | Nguyên nhân                                         | Giải pháp                                                           |
-| ----------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| Hàm `t` không hoạt động | Middleware chưa được tải                            | Đảm bảo `app.use("*", intlayer())` được thêm trước các tuyến đường. |
-| Lỗi thiếu bản dịch      | Chế độ nghiêm ngặt được bật mà không có đủ ngôn ngữ | Cung cấp tất cả các bản dịch được yêu cầu.                          |
+| Vấn đề                          | Nguyên nhân                                         | Giải pháp                                                           |
+| ------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
+| `t` luôn trả về locale mặc định | Middleware chưa được tải                            | Đảm bảo `app.use("*", intlayer())` được thêm trước các tuyến đường. |
+| Lỗi thiếu bản dịch              | Chế độ nghiêm ngặt được bật mà không có đủ ngôn ngữ | Cung cấp tất cả các bản dịch được yêu cầu.                          |
 
 ## Kết luận
 

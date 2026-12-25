@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Hook useI18n | react-intlayer
 description: "Gunakan useI18n di React untuk mendapatkan fungsi terjemahan yang terikat ke sebuah kamus, berguna saat migrasi dari library berbasis key."
@@ -51,7 +51,7 @@ Hook `useI18n` dapat diimpor dan diintegrasikan ke dalam aplikasi React sesuai d
 
 - **Komponen Server:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Digunakan dalam komponen React sisi server
   ```
 
@@ -171,9 +171,9 @@ const ServerComponentExample = () => {
 
 Saat melokalisasi atribut, akses nilai terjemahan dengan tepat:
 
-```html
-<!-- Untuk atribut aksesibilitas (misalnya, aria-label), gunakan .value karena diperlukan string murni -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// Untuk atribut aksesibilitas (misalnya, aria-label), gunakan .value karena diperlukan string murni
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## Sumber Daya Tambahan

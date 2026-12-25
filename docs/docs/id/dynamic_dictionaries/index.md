@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Kamus dinamis: koleksi dan varian"
 description: Ikhtisar fitur kamus dinamis Intlayer, koleksi dan varian, untuk membangun konten i18n yang fleksibel dan digerakkan saat runtime.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Kamus dinamis
 
-Intlayer mendukung dua mekanisme untuk mengekspresikan konten yang melampaui satu kamus statis per kunci. Masing-masing dideklarasikan melalui **field metadata tingkat atas** di file konten; tidak diperlukan fungsi pembungkus.
+Dua field metadata tingkat atas memungkinkan satu key menampung lebih dari satu kamus statis. Deklarasikan di file konten, tanpa fungsi pembungkus.
 
 | Fitur                                                                                                        | Field metadata                            | Selektor di `useIntlayer`                         |
 | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------- |
 | [Koleksi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md) | `item: N`                                 | `{ item: N }`                                     |
 | [Varian](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md)     | `variant: "name"` _atau_ `variant: { … }` | `{ variant: "name" }` _atau_ `{ variant: { … } }` |
 
-Keduanya dapat dikombinasikan dengan argumen locale dan mendukung pemuatan selektif / malas melalui `importMode`.
+Keduanya bisa digabung dengan argumen locale dan mendukung lazy loading lewat `importMode`.
 
 ## Kapan menggunakan yang mana
 
@@ -45,11 +45,11 @@ Keduanya dapat dikombinasikan dengan argumen locale dan mendukung pemuatan selek
   - varian **string** untuk pengujian A/B, banner musiman, atau feature flag;
   - varian **objek** untuk record Studio, konten khusus pengguna, atau konten apa pun yang dialamatkan oleh sekumpulan field ("record dinamis" sebelumnya).
 
-> Versi sebelumnya menyediakan field `meta` terpisah untuk konten berkunci record. Field ini telah digabungkan ke `variant`: berikan **objek** ke `variant` alih-alih menggunakan `meta`.
+> Field `meta` lama untuk konten berkunci record kini menjadi bagian dari `variant`: berikan **objek** ke `variant`.
 
 ## Disambiguasi selektor
 
-Sebuah kunci dapat mendeklarasikan kedua dimensi sekaligus (mis. koleksi yang setiap itemnya memiliki varian). Keduanya diselesaikan dengan urutan:
+Sebuah key bisa mendeklarasikan keduanya (mis. koleksi yang tiap itemnya punya varian). Urutan resolusinya:
 
 ```
 variant → item

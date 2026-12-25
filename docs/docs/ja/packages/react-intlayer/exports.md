@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: react-intlayer パッケージのドキュメント
 description: React アプリケーション向けのフックとプロバイダーを提供する、Intlayer の React 専用実装。
@@ -42,6 +42,7 @@ npm install react-intlayer
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | コンポーネント            | 説明                                                                                                                           | 関連ドキュメント                                                                                                              |
@@ -56,6 +57,9 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | フック                 | 説明                                                                                                                                     | 関連ドキュメント                                                                                                        |
@@ -83,6 +87,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | 関数                 | 説明                                                                                                                                           | 関連ドキュメント                                                                                |
@@ -100,7 +106,7 @@ import "react-intlayer";
 インポート:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 or

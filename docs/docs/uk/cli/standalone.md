@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: Intlayer для будь-якої сторінки"
 description: "Зберіть єдиний JavaScript-бандл Intlayer і потрібних пакетів для сторінок без пакетного менеджера та збирача."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Автономна збірка (Standalone Bundle)
 
-Команда `standalone` дозволяє створити автономну JavaScript-збірку, що містить Intlayer та будь-які інші вказані пакети. Це особливо корисно для використання Intlayer у середовищах без менеджера пакетів або збірника, наприклад, у простому застосунку HTML/JS.
+Команда `standalone` збирає Intlayer і вибрані пакети в один JavaScript-файл для сторінок без менеджера пакетів і збирача (звичайний HTML/JS).
 
-Збірка використовує [esbuild](https://esbuild.github.io/) для об'єднання запитаних пакетів та їхніх залежностей в один файл, який можна легко імпортувати в будь-який вебпроєкт.
+Для об’єднання цих пакетів та їхніх залежностей використовується [esbuild](https://esbuild.github.io/).
 
 ## Використання
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [пакети...] [опції]
 ## Опції
 
 - `-o, --outfile [outfile]` - Опціонально. Ім'я вихідного файлу. За замовчуванням: `intlayer-bundle.js`.
-- `--packages [пакети...]` - Обов'язково. Список пакетів для включення у збірку (наприклад, `intlayer`, `vanilla-intlayer`).
+- `--packages [пакети...]` - Необов’язково. Пакети для включення (`intlayer`, `vanilla-intlayer`). За замовчуванням усі пакети Intlayer.
 - `--version [version]` - Опціонально. Версія пакетів для збірки. Якщо не вказано, за замовчуванням використовується версія Intlayer CLI.
 - `--minify` - Опціонально. Чи потрібно мініфікувати вихідні дані. За замовчуванням: `true`.
 - `--platform [platform]` - Опціонально. Цільова платформа для збірки (наприклад, `browser`, `node`). За замовчуванням: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-Це створить файл `intlayer.js`, що містить пакети `intlayer` та `vanilla-intlayer`, мініфікований та у форматі ESM, готовий до використання в браузері через тег `<script>`.
+Буде створено `intlayer.js` з `intlayer` і `vanilla-intlayer`, мініфікований, у форматі ESM, готовий для тегу `<script>`.
 
 ### Збірка конкретної версії:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## Глобальні змінні
 
-Коли збірка завантажується в браузері, вона надає запитані пакети як глобальні змінні на об'єкті `window`. Імена змінних походять від імен пакетів (наприклад, `intlayer` стає `Intlayer`, `vanilla-intlayer` стає `VanillaIntlayer`).
+У браузері кожен пакет доступний у `window` під ім’ям, утвореним від назви пакета (`intlayer` стає `Intlayer`, `vanilla-intlayer` стає `VanillaIntlayer`).
 
 ```javascript
 // Доступ до Intlayer зі збірки

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build：辞書をビルドする"
 description: コンテンツ宣言ファイルからIntlayerの辞書をビルドする方法を学びます。
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # 辞書のビルド
-
-辞書をビルドするには、以下のコマンドを実行します。
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-このコマンドはデフォルトで `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` にある宣言コンテンツファイルを検出し、`.intlayer` ディレクトリに辞書をビルドします。
+コンテンツ宣言ファイル（デフォルトは `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`）を `.intlayer` ディレクトリの辞書にビルドします。
 
 ## エイリアス:
 

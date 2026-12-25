@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | Rebuild के बिना production में ऐप का content अपडेट करें
 description: चल रहे ऐप का content, production में भी, Intlayer Studio या visual editor से बिना दोबारा बिल्ड या redeploy किए अपडेट करें।
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "`liveSync` कॉन्फ़िगरेशन का नाम बदलकर `liveContent` किया गया। Proxy मोड (`intlayer live 3000:4143`), `/_intlayer` के अंतर्गत live routes, वैकल्पिक `liveSyncURL` (केवल origin), हर import मोड में पेज बिना reload के अपडेट होते हैं, `.intlayer` में कुछ नहीं लिखा जाता"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit और SolidStart नया कंटेंट server पर render करते हैं, `/_intlayer/health` route, `--snapshot` विकल्प, `intlayer live` आपके ऐप के साथ रुकता है। `liveSync` कॉन्फ़िगरेशन का नाम `liveContent` किया गया। Proxy mode (`intlayer live 3000:4143`), `/_intlayer` के अंतर्गत live routes, वैकल्पिक `liveSyncURL` (केवल origin), हर import mode में बिना reload के पेज अपडेट, `.intlayer` में कुछ नहीं लिखा जाता"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Intlayer CMS दस्तावेज़ से अलग करके अपने स्वयं के पेज पर ले जाया गया"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## intlayer live चलाने के दो तरीके
+
+|                           | `intlayer live` के पीछे (proxy)                 | अपने port पर                                                      |
+| ------------------------- | --------------------------------------------- | ---------------------------------------------------------------- |
+| कमांड                      | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                              |
+| `liveContent.url`         | सेट नहीं                                        | `intlayer live` का public origin                                 |
+| Public ports              | एक                                            | दो: आपका ऐप और `intlayer live`                                   |
+| आपके CSP का `connect-src`  | कोई बदलाव नहीं                                 | `liveContent.url` की अनुमति ज़रूरी                                  |
+| अगर `intlayer live` बंद हो | आपकी साइट भी बंद                               | साइट आखिरी मिला कंटेंट रखती है                                       |
+| कब चुनें                     | आप अपने ऐप का server खुद शुरू करते हैं               | ऐप CDN पर static है, किसी device पर है, या पहले से आपके proxy के पीछे है |
+
+### intlayer live के पीछे
+
+![Proxy mode: browser केवल intlayer live से बात करता है, जो requests को आपके web server तक भेजता है और Studio से बदलाव पाता है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` आपकी access key से Studio से जुड़ता है और हर बदलाव पाता है।
+2. `/_intlayer` के अंतर्गत requests को छोड़कर वह हर request आपके web server को भेजता है।
+3. Browser पेज और बदलाव एक ही origin से पाता है।
+
+### अपने port पर
+
+![अलग port: browser पेज आपके web server से और बदलाव दूसरे port पर सुन रहे intlayer live से पाता है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` आपकी access key से Studio से जुड़ता है और हर बदलाव पाता है।
+2. आपका web server पेज render करने के लिए बदला हुआ कंटेंट `intlayer live` से पढ़ता है।
+3. Browser पेज आपकी साइट से और बदलाव `liveContent.url` से पाता है।
+
 ## कंटेंट कैसे अपडेट होता है
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **ब्राउज़र** तब तक एक event stream खुला रखते हैं जब तक कोई कॉम्पोनेंट कंटेंट दिखा रहा हो। जब उनकी दिखाई जा रही dictionary बदलती है, तो वे उस dictionary को केवल दिखाए जा रहे locale में लोड करते हैं, फिर उसे पढ़ने वाले कॉम्पोनेंट दोबारा render करते हैं।
-- **आपका सर्वर** render करते समय state को प्रति सेकंड अधिकतम एक बार जाँचता है, और तब तक पिछला कंटेंट परोसता है। `intlayer live` से शुरू होने पर उसे बदलाव तुरंत मिलते हैं।
+- **आपका सर्वर** बदली हुई dictionaries को memory में रखता है: पेज render करने पर कभी request नहीं जाती। `intlayer live` (`--with`) से शुरू होने पर वह मौजूदा कंटेंट के साथ शुरू होता है और बदलाव तुरंत पाता है। अकेले शुरू होने पर वह render करते समय state को प्रति सेकंड अधिकतम एक बार जाँचता है, और तब तक पिछला कंटेंट परोसता है।
 - **React Native** ऐप के foreground में रहने पर हर 10 सेकंड में state जाँचता है।
 
 हर framework बदलाव को इस तरह render करता है:
@@ -184,10 +211,23 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | Framework                                                 | सर्वर रेंडरिंग                                                                    | ब्राउज़र                                                         |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Next.js                                                   | नया कंटेंट render करके HTML के साथ भेजता है। खुले पेज Server Components को रीफ़्रेश करते हैं। | सर्वर द्वारा भेजे कंटेंट से hydrate होता है, फिर बदलावों का पालन करता है। |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | कॉम्पोनेंट build का कंटेंट render करते हैं।                                            | build के कंटेंट से hydrate होते हैं, फिर नया कंटेंट दिखाते हैं।              |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | नया कंटेंट render करके HTML के साथ भेजता है।                                         | सर्वर द्वारा भेजे कंटेंट से hydrate होता है, फिर बदलावों का पालन करता है। |
+| अन्य सर्वर (Angular, Preact, Lit, Solid 2, Vue SSR)         | कॉम्पोनेंट build का कंटेंट render करते हैं।                                            | build के कंटेंट से hydrate होते हैं, फिर नया कंटेंट दिखाते हैं।              |
 | Vite single-page ऐप                                       | कोई नहीं।                                                                      | नया कंटेंट दिखाता है।                                              |
 | Astro पेज, loaders, API routes (`getIntlayer`)             | नया कंटेंट पढ़ता है।                                                               | Islands ऊपर दिए अपने framework का पालन करते हैं।                   |
 | React Native                                              | कोई नहीं।                                                                      | नया कंटेंट दिखाता है।                                              |
+
+SvelteKit को HTML के साथ कंटेंट भेजने के लिए hook चाहिए। इसके बिना components server पर build का कंटेंट render करते हैं:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` आपका मौजूदा hook है, अगर कोई है
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+बदलाव के बाद खुले Next.js पेज 3 सेकंड के भीतर किसी random पल पर अपने Server Components refresh करते हैं, ताकि सब एक साथ आपके server पर न पहुँचें।
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) भी इसी कनेक्शन का उपयोग करते हैं। Live Content के बिना, access key कॉन्फ़िगर होने पर `intlayer build` Studio की flag values और experiments शामिल करता है।
 
@@ -209,11 +249,71 @@ proxy मोड में आपका ऐप और live routes एक ही p
 `intlayer live` Studio के बदलाव पाने के लिए `studio.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
 
 </Step>
+<Step number={4} title="Studio के बिना restart" isOptional={true}>
+
+शुरू होते समय `intlayer live` build के बाद Studio में हुए बदलाव लोड करता है, फिर आपका ऐप शुरू करता है। वह अधिकतम 3 सेकंड रुकता है: अगर Studio समय पर जवाब न दे, तो ऐप build के कंटेंट से शुरू होता है और Studio के जवाब देने पर अपडेट होता है।
+
+इसके बजाय आखिरी मिले कंटेंट से शुरू करने के लिए, restarts के बाद भी बने रहने वाले volume पर एक file दें:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+build से पुरानी file को अनदेखा किया जाता है।
+
+</Step>
 </Steps>
+
+## जाँचें कि यह काम कर रहा है
+
+### Browser extension से
+
+[Intlayer extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/chrome_extension.md) आपकी deployed साइट पर ऊपर दिए schemas की हर कड़ी जाँचता है। पहले `npx intlayer config push` से अपना कॉन्फ़िगरेशन भेजें, ताकि Studio को पता हो कि प्रोजेक्ट Live Content उपयोग करता है।
+
+1. अपनी साइट खोलें, फिर extension, और **Test Intlayer features** पर क्लिक करें।
+2. Studio में sign in करें, फिर **Live content** वाली पंक्ति पर **Test live server** पर क्लिक करें।
+
+Studio `intlayer live` को एक test भेजता है, और extension जाँचता है कि आपका पेज उसे पढ़ सकता है:
+
+| कड़ी                                | विफल होने पर                                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Studio से `intlayer live`           | जाँचें कि `intlayer live` चल रहा है, उसकी access key इसी प्रोजेक्ट और environment की है, और वह `studio.backendURL` तक पहुँच सकता है।          |
+| `intlayer live` और आपका web server | Proxy: ऐप को दूसरे port पर सुनना चाहिए। अपना port: केवल चेतावनी, क्योंकि static साइट में बदलाव पढ़ने वाला server नहीं होता।                    |
+| `intlayer live` से browser          | `liveContent.url`, CSP का `connect-src`, `auth.applicationURL` जाँचें, और देखें कि कोई reverse proxy `/_intlayer/events` को buffer न करे। |
+
+### Request से
+
+`/_intlayer/health` `intlayer live` की state बताता है। Proxy mode में इसे अपनी साइट पर call करें। अपने port पर इसे `liveContent.url` पर call करें:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`, या अपने port पर `standalone`।
+- `isStudioConnected`: Studio से connection खुला है या नहीं।
+- `lastCheckId`: Studio का भेजा आखिरी test।
+- `isApplicationReachable`: ऐप अपने port पर जवाब देता है या नहीं। अपने port पर `null`।
+- `isReadByServer`: `intlayer live` शुरू होने के बाद किसी server ने live routes पढ़े या नहीं।
 
 ## नोट्स और सीमाएँ
 
-- build के समय render किया गया (static) Next.js पेज Server Components में अपने build का कंटेंट रखता है: बदलाव दिखाने के लिए उसे dynamic बनाएँ। Client कॉम्पोनेंट हर पेज पर अपडेट होते हैं।
+- Build के समय render हुआ (static) पेज अपने build के कंटेंट के साथ परोसा जाता है। उसके components browser में बदलाव दिखाते हैं, Next.js Server Components को छोड़कर: उन्हें अपडेट करने के लिए पेज को dynamic बनाएँ।
+- `--with` से शुरू हुआ ऐप रुकने पर `intlayer live` उसी exit code के साथ रुकता है: आपका container या process manager दोनों को restart करता है।
 - अगर `liveContent.url` आपकी साइट से अलग origin पर है, तो केवल `auth.applicationURL` के डोमेन के पेज और local पेज live routes पढ़ सकते हैं। बाकी origins को `403` मिलता है।
 - आपकी साइट से अलग origin पर मौजूद `liveContent.url` को आपकी सुरक्षा नीति (CSP) के `connect-src` में अनुमति देनी होगी।
 - अगर `intlayer live` तक पहुँचा न जा सके, तो खुले पेज अंतिम प्राप्त कंटेंट रखते हैं और अपने आप दोबारा जुड़ जाते हैं।
@@ -244,6 +344,7 @@ proxy मोड में आपका ऐप और live routes एक ही p
 
 ## उपयोगी लिंक्स
 
+- [Browser extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 - [Intlayer विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)

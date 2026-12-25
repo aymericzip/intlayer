@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: Build Dictionaries from Content"
 description: Learn how to build your Intlayer dictionaries from content declaration files.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Build Dictionaries
-
-To build your dictionaries, you can run the commands:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-This command will find your declaration content files as default as `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`. And build the dictionaries in the `.intlayer` directory.
+Builds the content declaration files (by default `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) into dictionaries in the `.intlayer` directory.
 
 ## Aliases:
 

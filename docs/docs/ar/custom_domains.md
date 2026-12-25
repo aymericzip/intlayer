@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "نطاقات مخصّصة: نطاق لكل لغة"
 description: تعرف على كيفية تكوين توجيه اللغات القائم على النطاق في Intlayer لخدمة لغات مختلفة من أسماء مضيفين مخصصة.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "تضييق نوع الإرجاع لـ getLocalizedUrl و getLocalizedPath اعتمادًا على routing.domains، وإصدار بدائل خريطة موقع تراعي النطاقات."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "إضافة توجيه اللغات القائم على النطاق عبر تكوين routing.domains."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ author: aymericzip
 2. **بروكسي الخادم** (Next.js و Vite): تتم إعادة توجيه الطلبات الواردة أو إعادة كتابتها بناءً على النطاق الذي تصل إليه.
 
 ### النطاقات الحصرية مقابل المشتركة
-
-الفرق الرئيسي هو **الحصرية**:
 
 - **نطاق حصري** - لغة واحدة فقط ترتبط باسم المضيف هذا (مثل `zh → intlayer.zh`). النطاق نفسه يحدد اللغة، لذا لا يتم إضافة بادئة لغة إلى المسار. يخدم `https://intlayer.zh/about` المحتوى الصيني.
 - **نطاق مشترك** - ترتبط لغات متعددة بنفس اسم المضيف (مثل `en` و `fr` كلاهما يرتبطان بـ `intlayer.org`). يتم تطبيق التوجيه التقليدي القائم على البادئة. يخدم `intlayer.org/fr/about` المحتوى الفرنسي.
@@ -72,8 +73,6 @@ export default config;
 
 ## توليد الرابط (URL Generation)
 
-يقوم `getLocalizedUrl` تلقائيًا بإنتاج نوع الرابط الصحيح بناءً على سياق الاستدعاء.
-
 ### لغة في نفس النطاق (رابط نسبي)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. اسم المضيف لرابط إدخال مطلق (مثلاً `https://intlayer.org/about` ← `intlayer.org`).
 2. `window.location.hostname` في بيئات المتصفح.
-3. إذا لم يتوفر أي منهما (SSR بدون خيار صريح)، يتم إرجاع رابط نسبي للغات الموجودة على نفس النطاق ولا يتم إنتاج رابط مطلق - وهذا هو التراجع الآمن.
+3. إذا لم يتوفر أي منهما (SSR أو التوليد الثابت)، يُرجَع الرابط المطلق على نطاق اللغة، وهو الخيار الاحتياطي الآمن. لا يمكن الوثوق برابط نسبي هنا: بادئة اللغة ذات النطاق الحصري محذوفة مسبقًا، فيؤدي إلى لغة خاطئة على النطاق الذي يقدّم الصفحة.
 
 ```ts
 // المتصفح - window.location.hostname === 'intlayer.org'
@@ -188,7 +187,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-← 301 https://intlayer.zh/about
+← 307 https://intlayer.zh/about
 ```
 
 **إعادة الكتابة (Rewrite)** - يصل الطلب إلى النطاق الحصري للغة بدون بادئة:
@@ -202,7 +201,7 @@ GET intlayer.zh/about
 
 يطبق ملحق `intlayerProxy` الخاص بـ Vite نفس المنطق أثناء التطوير:
 
-> منذ Intlayer v9، يتم تجميع `intlayerProxy()` مباشرة في plugin `intlayer()` وتفعيله افتراضياً من خلال خيار `routing.enableProxy` (`true` بشكل افتراضي). تسجيله بشكل منفصل كما هو موضح أدناه أصبح اختياري الآن، يتم الاحتفاظ به للتوافقية العكسية والإعدادات التي تحتاج إلى التحكم في ترتيب plugin. عيّن `routing.enableProxy: false` للانسحاب. انظر [ملاحظات إصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md).
+> منذ Intlayer v9، يتم تجميع `intlayerProxy()` مباشرة في plugin `intlayer()` وتفعيله افتراضياً من خلال خيار `routing.enableProxy` (`true` بشكل افتراضي). تسجيله بشكل منفصل كما هو موضح أدناه أصبح اختياري الآن، يتم الاحتفاظ به للتوافقية العكسية والإعدادات التي تحتاج إلى التحكم في ترتيب plugin. عيّن `routing.enableProxy: false` للانسحاب.
 
 - [ملاحظات إصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md)
 
@@ -291,3 +290,5 @@ export const generateMetadata = (): Metadata => {
 | `getLocalizedUrl(url, locale, { currentDomain })` | يرجع رابطًا نسبيًا أو مطلقًا اعتمادًا على ما إذا كانت اللغة المستهدفة في النطاق الحالي. |
 | `getMultilingualUrls(url, { currentDomain })`     | يرجع خريطة روابط محلية مفهرسة باللغة، تجمع بين الروابط النسبية والمطلقة حسب الحاجة. |
 | `getPrefix(locale, { domains })`                  | يرجع بادئة فارغة للغات ذات النطاق الحصري، وبادئة عادية في حالات أخرى.                |
+| `getLocalizedPath(path, locale, { domains })`     | يُرجع المسار المقدَّم على نطاق اللغة دون بادئتها، ولا يتضمن origin أبدًا.                |
+| `generateSitemap(entries, { domains })`           | يُصدر بدائل `hreflang` تشير إلى نطاق كل لغة.                                         |

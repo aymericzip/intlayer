@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: react-intlayer 패키지 문서
 description: React 애플리케이션을 위한 Intlayer의 React 전용 구현으로, 훅과 프로바이더를 제공합니다.
@@ -42,6 +42,7 @@ npm install react-intlayer
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | Component                 | 설명                                                                                                                    | 관련 문서                                                                                                                     |
@@ -56,6 +57,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLContext
+import "react-intlayer/format"; // useIntl
 ```
 
 | 훅 | 설명 | 관련 문서 |
@@ -80,6 +83,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | 함수                 | 설명                                                                                                                    | 관련 문서                                                                                       |
@@ -97,7 +102,7 @@ import "react-intlayer";
 가져오기:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 또는

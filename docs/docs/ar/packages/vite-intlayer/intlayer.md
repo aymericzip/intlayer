@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق مكوّن Vite الخاص بـ intlayer | vite-intlayer
 description: اطلع على كيفية استخدام مكوّن intlayer لحزمة vite-intlayer
@@ -112,10 +112,10 @@ export default defineConfig({
 منذ إصدار Intlayer v9، يتم تسجيل middleware `intlayerProxy` تلقائياً داخل `intlayer()`. يتعامل مع:
 
 - كشف المنطقة من بادئة URL والكوكيز ورأس `Accept-Language`.
-- إعادة توجيه 301 عندما لا تتطابق المنطقة المكتشفة مع عنوان URL الحالي.
+- إعادة توجيه 302 عندما لا تتطابق المنطقة المكتشفة مع عنوان URL الحالي.
 - إعادة كتابة URL داخلية بحيث يرى الإطار معامل المسار `[locale]` الصحيح.
 
-يتم التحكم في الوسيط بواسطة `routing.enableProxy` (الافتراضي `true`) في إعدادات Intlayer الخاصة بك. لتعطيله بالكامل:
+يتم التحكم في الوسيط بواسطة `routing.enableProxy` (غير مضبوط افتراضيًا، مما يختار وضع auto) في إعدادات Intlayer الخاصة بك. لتعطيله بالكامل:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

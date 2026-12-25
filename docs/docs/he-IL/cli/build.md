@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: בניית מילונים מתוך תוכן"
 description: למד כיצד לבנות את מילוני ה-Intlayer שלך מתוך קובצי הצהרת תוכן.
@@ -27,8 +27,6 @@ author: aymericzip
 ---
 
 # בניית מילונים (Build Dictionaries)
-
-כדי לבנות את המילונים שלך, תוכל להריץ את הפקודות:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -64,7 +62,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-פקודה זו תאתר את קובצי הצהרת התוכן שלך כברירת מחדל לפי התבנית `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`, ותבנה את המילונים בתוך תיקיית `.intlayer`.
+בונה את קבצי הצהרת התוכן (כברירת מחדל `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) למילונים בתיקייה `.intlayer`.
 
 ## כינויים (Aliases):
 

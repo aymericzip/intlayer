@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getPrefix | intlayer
 description: "Dùng getPrefix để lấy tiền tố URL của một locale theo chế độ định tuyến, ở ba định dạng sẵn sàng cho liên kết và route."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// Trả về: { prefix: '/en', localePrefix: 'en' }
+// Trả về: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: Không có tiền tố khi locale trùng với mặc định
 getPrefix(Locales.ENGLISH, {

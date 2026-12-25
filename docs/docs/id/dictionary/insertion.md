@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Penyisipan: variabel dalam konten terjemahan"
 description: "Sisipkan nilai dinamis ke teks terjemahan dengan node insert() Intlayer dan {{placeholder}}, bertipe dari deklarasi konten Anda."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Cara Kerja Penyisipan
 
-Di Intlayer, konten penyisipan dicapai melalui fungsi `insertion`, yang mengidentifikasi bidang placeholder dalam sebuah string (seperti `{{name}}` atau `{{age}}`) yang dapat diganti secara dinamis saat runtime. Pendekatan ini memungkinkan Anda membuat string yang fleksibel seperti template di mana bagian tertentu dari konten ditentukan oleh data yang dikirim dari aplikasi Anda.
+Fungsi `insert` menandai placeholder dalam string, seperti `{{name}}` atau `{{age}}`, yang diisi aplikasi Anda saat runtime.
 
-Saat diintegrasikan dengan React Intlayer atau Next Intlayer, Anda cukup menyediakan objek data yang berisi nilai untuk setiap placeholder, dan Intlayer akan secara otomatis merender konten dengan placeholder yang sudah diganti.
+Dengan React Intlayer atau Next Intlayer, berikan objek berisi nilai untuk tiap placeholder. Intlayer merender string dengan nilai tersebut.
 
 ## Menyiapkan Konten Penyisipan
 
-Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten yang mencakup definisi penyisipan Anda.
+Deklarasikan insertion dalam modul konten.
 
 <Tabs>
   <Tab label="Pembungkusan Manual" value="manual-wrapping">
-    Gunakan fungsi `insert` untuk mendeklarasikan konten penyisipan secara eksplisit.
+    Deklarasikan insertion dengan fungsi `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
 
   </Tab>
   <Tab label="Deteksi Otomatis" value="automatic-detection">
-    Jika string mengandung indikator penyisipan umum (seperti `{{name}}`), Intlayer akan secara otomatis mengubahnya.
+    Intlayer otomatis mengubah string yang berisi penanda insertion seperti `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
 
 ## Menggunakan Konten Insertion dengan React Intlayer
 
-Untuk memanfaatkan konten insertion dalam sebuah komponen React, impor dan gunakan hook `useIntlayer` dari paket `react-intlayer`. Hook ini mengambil konten untuk kunci yang ditentukan dan memungkinkan Anda untuk mengirimkan sebuah objek yang memetakan setiap placeholder dalam konten Anda ke nilai yang ingin Anda tampilkan.
+Di komponen React, baca key dengan `useIntlayer` dari `react-intlayer`, lalu panggil insertion dengan objek yang memetakan tiap placeholder ke nilainya.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## Sumber Daya Tambahan
 
-Untuk informasi lebih rinci tentang konfigurasi dan penggunaan, lihat sumber daya berikut:
+Dokumentasi terkait:
 
 - [Dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 - [Dokumentasi React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_create_react_app.md)
 - [Dokumentasi Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_15.md)
-
-Sumber daya ini menawarkan wawasan lebih lanjut tentang pengaturan dan penggunaan Intlayer di berbagai lingkungan dan framework.

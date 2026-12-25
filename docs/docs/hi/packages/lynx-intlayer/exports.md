@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: lynx-intlayer पैकेज दस्तावेज़ीकरण
 description: "lynx-intlayer पैकेज Intlayer को Lynx ऐप में जोड़ता है, मोबाइल पर लोकेल समर्थन के लिए ज़रूरी पॉलीफ़िल और हेल्पर के साथ।"
@@ -52,7 +52,7 @@ import "lynx-intlayer";
 इम्पोर्ट:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | फ़ंक्शन                 | विवरण                                                   |

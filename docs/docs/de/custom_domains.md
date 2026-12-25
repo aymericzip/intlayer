@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Eigene Domains: eine Domain pro Locale"
 description: Erfahren Sie, wie Sie das domänenbasierte Locale-Routing in Intlayer konfigurieren, um verschiedene Locales über dedizierte Hostnamen bereitzustellen.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Der Rückgabetyp von getLocalizedUrl und getLocalizedPath wird anhand von routing.domains eingegrenzt, und die Sitemap erhält domainabhängige Alternates."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "Domänenbasiertes Locale-Routing über die Konfiguration routing.domains hinzugefügt."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Die `domains`-Map in `routing` ordnet jeder Locale einen Hostnamen zu. Intlayer 
 2. **Server-Proxy** (Next.js & Vite): Eingehende Anfragen werden basierend auf der Domain, auf der sie ankommen, umgeleitet oder umgeschrieben.
 
 ### Exklusive vs. gemeinsame Domains
-
-Der entscheidende Unterschied ist die **Exklusivität**:
 
 - **Exklusive Domain** - Nur eine Locale wird diesem Hostnamen zugeordnet (z. B. `zh → intlayer.zh`). Die Domain selbst identifiziert die Locale, daher wird dem Pfad kein Locale-Präfix hinzugefügt. `https://intlayer.zh/about` stellt chinesische Inhalte bereit.
 - **Gemeinsame Domain** - Mehrere Locales werden demselben Hostnamen zugeordnet (z. B. werden sowohl `en` als auch `fr` auf `intlayer.org` abgebildet). Es gilt das normale präfixbasierte Routing. `intlayer.org/fr/about` stellt französische Inhalte bereit.
@@ -72,8 +73,6 @@ Locales, die nicht in `domains` aufgeführt sind, verwenden weiterhin das Standa
 
 ## URL-Generierung
 
-`getLocalizedUrl` erzeugt automatisch den richtigen URL-Typ basierend auf dem Aufrufkontext.
-
 ### Locale auf derselben Domain (relative URL)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. Der Hostname einer absoluten Eingabe-URL (z. B. `https://intlayer.org/about` → `intlayer.org`).
 2. `window.location.hostname` in Browserumgebungen.
-3. Wenn keines von beiden verfügbar ist (SSR ohne explizite Option), wird eine relative URL für Locales auf derselben Domain zurückgegeben und keine absolute URL erzeugt - dies ist der sichere Fallback.
+3. Ist keines verfügbar (SSR, statische Generierung), wird die absolute URL auf der Domain der Locale zurückgegeben. Das ist der sichere Fallback. Einer relativen URL wäre dort nicht zu trauen: Das Präfix einer Locale mit exklusiver Domain ist bereits entfernt, sie würde also auf der gerade ausliefernden Domain zur falschen Locale führen.
 
 ```ts
 // Browser - window.location.hostname === 'intlayer.org'
@@ -189,7 +188,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Rewrite** - Anfrage kommt auf der exklusiven Domain der Locale ohne Präfix an:
@@ -203,7 +202,7 @@ GET intlayer.zh/about
 
 Das `intlayerProxy` Vite-Plugin wendet die gleiche Logik während der Entwicklung an:
 
-> Seit Intlayer v9 ist `intlayerProxy()` direkt in das `intlayer()`-Plugin integriert und standardmäßig durch die Option `routing.enableProxy` aktiviert (`true` standardmäßig). Die separate Registrierung wie unten gezeigt ist nun optional, sie wird aus Gründen der Abwärtskompatibilität und für Setups beibehalten, die die Plugin-Reihenfolge kontrollieren müssen. Setzen Sie `routing.enableProxy: false`, um sich abzumelden. Siehe die [v9-Versionshinweise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v9.md).
+> Seit Intlayer v9 ist `intlayerProxy()` direkt in das `intlayer()`-Plugin integriert und standardmäßig durch die Option `routing.enableProxy` aktiviert (`true` standardmäßig). Die separate Registrierung wie unten gezeigt ist nun optional, sie wird aus Gründen der Abwärtskompatibilität und für Setups beibehalten, die die Plugin-Reihenfolge kontrollieren müssen. Setzen Sie `routing.enableProxy: false`, um sich abzumelden.
 
 - [v9-Versionshinweise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v9.md)
 
@@ -292,3 +291,5 @@ Dies erzeugt:
 | `getLocalizedUrl(url, locale, { currentDomain })` | Gibt eine relative oder absolute URL zurück, je nachdem, ob sich die Ziel-Locale auf der aktuellen Domain befindet. |
 | `getMultilingualUrls(url, { currentDomain })`     | Gibt eine Map lokalisierter URLs zurück, wobei relative und absolute URLs nach Bedarf gemischt werden.              |
 | `getPrefix(locale, { domains })`                  | Gibt ein leeres Präfix für Locales mit exklusiver Domain zurück, ansonsten das normale Präfix.                      |
+| `getLocalizedPath(path, locale, { domains })`     | Gibt den auf der Domain der Locale ausgelieferten Pfad ohne Präfix zurück, nie einen Origin.                        |
+| `generateSitemap(entries, { domains })`           | Erzeugt `hreflang`-Alternates, die auf die eigene Domain jeder Locale zeigen.                                       |

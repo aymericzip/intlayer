@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: Extract Strings from Components"
 description: Learn how to extract strings from your components into a .content file adjacent to the component.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-This command analyses your code files to extract strings from components into a .content file adjacent to the component. It supports interactive file selection or targeting specific files.
+Extracts the strings of your components into a `.content` file next to each one. Select files interactively or target specific ones.
 
 ## Aliases:
 
@@ -46,9 +46,9 @@ This command analyses your code files to extract strings from components into a 
 
 **File selection options:**
 
-/// **`-f, --file [files...]`**: List of specific files to extract. If not provided, the CLI will scan for matching files (`**/*.{tsx,jsx,vue,svelte,ts,js}`) and prompt you to select which to extract.
+- **`-f, --file [files...]`**: List of specific files to extract. If not provided, the CLI will scan for matching files (`**/*.{tsx,jsx,vue,svelte,ts,js}`) and prompt you to select which to extract.
 
-> Example: `npx intlayer extract -f src/components/MyComponent.tsx`
+  > Example: `npx intlayer extract -f src/components/MyComponent.tsx`
 
 - **`--code-only`**: Only extract the component code (do not write content declarations).
 

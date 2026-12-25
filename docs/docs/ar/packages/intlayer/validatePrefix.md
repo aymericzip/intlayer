@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: وثائق دالة validatePrefix | intlayer
-description: "استخدم validatePrefix للتحقق مما إذا كان جزء من URL بادئة لغة صالحة وفق إعدادات Intlayer."
+description: "استخدم validatePrefix للتحقق مما إذا كان جزء من عنوان URL بادئة لغة صالحة وفق إعدادات Intlayer."
 keywords:
   - validatePrefix
   - ترجمة
@@ -25,23 +25,26 @@ author: aymericzip
 
 # وثائق دالة validatePrefix
 
-تتحقق الدالة `validatePrefix` مما إذا كانت بادئة معينة تعتبر بادئة locale صالحة وفقًا للتكوين.
+تتحقق الدالة `validatePrefix` مما إذا كان جزء من عنوان URL بادئة locale صالحة وفق الإعدادات.
 
 ## الاستخدام
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Output: { isValid: true, localePrefix: "fr" }
 
-// Output: true
+validatePrefix("de");
+// Output: { isValid: false, localePrefix: undefined }
 ```
 
 ## المعلمات
 
-| المعلمة | النوع | الوصف |
-| `prefix` | `string` | البادئة التي سيتم التحقق منها. |
+| المعلمة  | النوع    | الوصف                                                                                                                |
+| -------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `locale` | `string` | الجزء المراد التحقق منه، بدون شرطات مائلة (`'fr'`). يمكن لوسيط ثانٍ اختياري تجاوز `locales` و`defaultLocale` و`mode`. |
 
 ## الإرجاع
 
-`true` إذا كانت البادئة صالحة، و`false` خلاف ذلك.
+كائن `{ isValid, localePrefix }`. تكون `isValid` دائمًا `true` في وضعي `no-prefix` و`search-params`، وللأجزاء التي لا تشبه رمز locale.

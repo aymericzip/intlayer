@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "Документація: функція `t` у `express-intlayer`"
 description: "Використовуйте функцію t з express-intlayer, щоб повертати локалізовані відповіді в Express залежно від локалі, визначеної для кожного запиту."
@@ -43,12 +43,16 @@ author: aymericzip
 ## Підпис функції
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Параметри
 
 - `translations`: Об'єкт, де ключі, це коди локалей (наприклад, `en`, `fr`, `es-MX`), а значення, відповідні перекладені рядки.
+- `locale` (необов'язковий): замінює локаль, визначену для запиту.
 
 ### Повертає
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **Виявлення локалі**: проміжне ПЗ `intlayer` обробляє вхідні запити, щоб визначити переважну локаль користувача на основі заголовків, cookies або інших налаштованих методів.
 - **Контекст перекладу**: встановлює необхідний контекст для функції `t`, щоб вона працювала правильно, гарантуючи повернення перекладів потрібною мовою.
-- **Запобігання помилкам**: без цього middleware використання функції `t` призведе до помилок виконання, оскільки необхідна інформація про локаль не буде доступна.
+- **Запобігання помилкам**: Без middleware `t` не викидає помилку: він повертає контент для `defaultLocale` і пише налагоджувальне повідомлення, коли `NODE_ENV=development`.
 
 ## Приклади використання
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 Подача локалізованого контенту різними мовами:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -117,6 +123,8 @@ app.get("/", (_req, res) => {
 Надайте повідомлення про помилки кількома мовами:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -134,6 +142,8 @@ app.get("/error", (_req, res) => {
 Вказуйте переклади для конкретних варіантів локалі:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -148,6 +158,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -162,6 +174,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -203,11 +217,11 @@ export default config;
 
 Налаштуйте функцію `t` для забезпечення суворої відповідності задекларованим локалям:
 
-| Режим       | Поведінка                                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `strict`    | Усі задекларовані локалі повинні мати переклади. Відсутні локалі призведуть до помилок.                 |
-| `inclusive` | Задекларовані локалі повинні мати переклади. Відсутні локалі спричиняють попередження, але приймаються. |
-| `loose`     | Будь-яка наявна локаль приймається, навіть якщо не задекларована.                                       |
+| Режим       | Поведінка                                                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Перевірка типів: кожна обов'язкова локаль (`requiredLocales`, за замовчуванням усі `locales`) має бути перекладена. Неоголошені локалі є помилкою типів. |
+| `inclusive` | За замовчуванням. Перевірка типів: кожна обов'язкова локаль має бути перекладена. Інші локалі допускаються.                                              |
+| `loose`     | Перевірка типів: усі локалі необов'язкові.                                                                                                               |
 
 Приклад конфігурації:
 
@@ -230,9 +244,10 @@ export default config;
 Функція `t` є типобезпечною при використанні з TypeScript. Визначте типобезпечний об'єкт перекладів:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -245,10 +260,10 @@ app.get("/morning", (_req, res) => {
 
 ### Загальні помилки та усунення неполадок
 
-| Проблема                     | Причина                                  | Рішення                                                          |
-| ---------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
-| `t` функція не працює        | Middleware не підключено                 | Переконайтеся, що `app.use(intlayer())` додано перед маршрутами. |
-| Помилка відсутніх перекладів | Увімкнено строгий режим без усіх локалей | Надайте всі необхідні переклади.                                 |
+| Проблема                                    | Причина                                  | Рішення                                                          |
+| ------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
+| `t` завжди повертає локаль за замовчуванням | Middleware не підключено                 | Переконайтеся, що `app.use(intlayer())` додано перед маршрутами. |
+| Помилка відсутніх перекладів                | Увімкнено строгий режим без усіх локалей | Надайте всі необхідні переклади.                                 |
 
 ## Поради для ефективного використання
 

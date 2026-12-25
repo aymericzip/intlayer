@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Plugin Vite intlayer | vite-intlayer
 description: Pelajari cara menggunakan plugin intlayer untuk paket vite-intlayer
@@ -111,10 +111,10 @@ Dalam mode pengembangan, sebuah `chokidar` watcher dimulai. Ketika file `.conten
 Sejak Intlayer v9 middleware `intlayerProxy` didaftarkan secara otomatis di dalam `intlayer()`. Ini menangani:
 
 - Deteksi locale dari prefiks URL, cookies, dan header `Accept-Language`.
-- 301 redirects ketika locale yang terdeteksi tidak cocok dengan URL saat ini.
+- 302 redirects ketika locale yang terdeteksi tidak cocok dengan URL saat ini.
 - Internal URL rewrites sehingga framework melihat parameter rute `[locale]` yang benar.
 
-Proxy dikendalikan oleh `routing.enableProxy` (default `true`) dalam konfigurasi Intlayer Anda. Untuk menonaktifkannya sepenuhnya:
+Proxy dikendalikan oleh `routing.enableProxy` (tidak diatur secara default, yang memilih mode auto) dalam konfigurasi Intlayer Anda. Untuk menonaktifkannya sepenuhnya:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

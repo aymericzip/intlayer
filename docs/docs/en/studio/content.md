@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 6
 title: "Manage Content in Intlayer Studio: Dictionaries and Translations"
 description: "Create, edit, translate, merge and delete dictionaries in Intlayer Studio, edit content on your site, and organize it with tags, collections and variants."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # Manage Content in Intlayer Studio
 
-Your content is stored in dictionaries. Studio lets you edit them from a list, side by side for translation, or directly on your site.
+Content lives in dictionaries. Edit them from a list, side by side, or directly on your site.
 
 | Page                                                  | Use it to                                    |
 | ----------------------------------------------------- | -------------------------------------------- |
@@ -32,7 +32,7 @@ Your content is stored in dictionaries. Studio lets you edit them from a list, s
 | [/translate](https://studio.intlayer.org/translate)   | Translate several dictionaries on one page   |
 | [/editor](https://studio.intlayer.org/editor)         | Edit content on your running site            |
 
-All of them show the environment selected in the top bar. Check it before you edit.
+All four use the environment selected in the top bar. Check it before editing.
 
 > Only project admins can create, edit or delete dictionaries. Other members can read them. See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#project-roles).
 
@@ -43,7 +43,7 @@ All of them show the environment selected in the top bar. Check it before you ed
 ## Add dictionaries
 
 - **From your code**: run [`npx intlayer dictionary push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/push.md).
-- **From Studio**: open [/dictionary](https://studio.intlayer.org/dictionary), click **Create** and enter a key. Your application reads the dictionary with this key.
+- **From Studio**: open [/dictionary](https://studio.intlayer.org/dictionary), click **Create** and enter a key. Your application reads the dictionary by this key.
 
 <StudioView page="dictionary" highlight="create" />
 
@@ -106,7 +106,7 @@ Use the search bar to find an image by name, and **Display mode** to switch betw
 
 ### Show a different image per language
 
-If the project has several languages, **Languages** opens after each upload. For an existing image, click the **Languages** icon on its card. Click **Add image** next to a language to set its image.
+In a multilingual project, **Languages** opens after each upload. For an existing image, click the **Languages** icon on its card. Click **Add image** next to a language to set its image.
 
 Click **See larger** on an image to browse its versions: the default image first, then each language, which you can replace or remove from there.
 
@@ -116,9 +116,9 @@ The URL you use in your content does not change. The image is picked in this ord
 2. The `INTLAYER_LOCALE` cookie of the visitor
 3. The default image
 
-`fr-CA` uses the image of `fr` if it has none. If you had already used the URL before adding a language, caches can show the previous image for up to an hour.
+`fr-CA` uses the image of `fr` if it has none. If the URL was already in use before you added a language, caches can serve the previous image for up to an hour.
 
-> A browser only sends the cookie to the domain it was set for. If your site is not on the same domain as the Intlayer API, which is the case with the hosted version, add `?locale=` to the URL.
+> A browser only sends the cookie to the domain it was set for. If your site and the Intlayer API are on different domains (always true with the hosted version), add `?locale=` to the URL.
 
 ## Frequently Asked Questions
 

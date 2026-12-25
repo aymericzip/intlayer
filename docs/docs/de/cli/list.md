@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Inhaltsdeklarationsdateien auflisten
 description: "Listen Sie alle Inhaltsdeklarationsdateien Ihres Projekts mit der Intlayer CLI auf, um zu sehen, wo Ihre Wörterbücher deklariert sind."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Dieser Befehl zeigt alle Inhaltsdeklarationsdateien in Ihrem Projekt an, einschließlich ihrer Wörterbuchschlüssel und Dateipfade. Er ist nützlich, um einen Überblick über alle Ihre Inhaltsdateien zu erhalten und zu überprüfen, ob sie von Intlayer korrekt erkannt werden.
+Listet Wörterbuchschlüssel und Dateipfad jeder Inhaltsdeklarationsdatei auf, damit Sie prüfen können, ob Intlayer sie findet.
 
 ## Argumente:
 
@@ -136,5 +136,3 @@ Dieser Befehl gibt aus:
 
 - Eine formatierte Liste aller Inhaltsdeklarationsdateien mit ihren Schlüsseln und relativen Dateipfaden
 - Die Gesamtanzahl der gefundenen Inhaltsdeklarationsdateien
-
-Die Ausgabe hilft Ihnen zu überprüfen, ob alle Ihre Inhaltsdateien korrekt konfiguriert und vom Intlayer-System erkannt werden.

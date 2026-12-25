@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "在 Next.js 中使用 useLocale 读取当前语言并切换语言，自动更新本地化路由。"
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale Hook文档 | next-intlayer
 history:
@@ -75,7 +75,7 @@ const LocaleSwitcher: FC = () => {
 
 `useLocale` Hook接受以下参数：
 
-- **`onLocaleChange`**：一个字符串，决定当语言环境改变时如何更新 URL。可以是 `"replace"`、`"push"` 或 `"none"`。
+- **`onChange`**：一个字符串，决定当语言环境改变时如何更新 URL。可以是 `"replace"`、`"push"` 或 `"none"`。
 
   > 让我们举个例子：
   >
@@ -84,7 +84,7 @@ const LocaleSwitcher: FC = () => {
   > 3. 你将语言环境更改为 `/es/about`
   > 4. 你点击浏览器的“返回”按钮
   >
-  > 行为将根据 `onLocaleChange` 的值而有所不同：
+  > 行为将根据 `onChange` 的值而有所不同：
   >
   > - `"replace"` (默认)：用新的本地化 URL 替换当前 URL，并设置 cookie。
   >   -> “返回”按钮将跳转到 `/es/home`
@@ -92,7 +92,7 @@ const LocaleSwitcher: FC = () => {
   >   -> “返回”按钮将跳转到 `/fr/about`
   > - `"none"`：仅在客户端上下文中更新语言环境，并设置 cookie，而不更改 URL。
   >   -> “返回”按钮将跳转到 `/fr/home`
-  > - `(locale) => void`：设置 cookie 并触发语言环境更改时调用的自定义函数。
+  > - `({ locale, path }) => void`：设置 cookie 并触发语言环境更改时调用的自定义函数。
   >
   >   `undefined` 选项是默认行为，因为我们建议使用 `Link` 组件导航到新的语言环境。
   >   示例：

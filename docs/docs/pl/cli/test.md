@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Testowanie brakujących tłumaczeń
 description: Dowiedz się, jak testować i identyfikować brakujące tłumaczenia w swoich słownikach.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-To polecenie analizuje pliki deklaracji zawartości, aby zidentyfikować brakujące tłumaczenia we wszystkich skonfigurowanych lokalizacjach. Dostarcza kompleksowy raport pokazujący, które klucze tłumaczeń są brakujące dla których lokalizacji, pomagając utrzymać spójność w wielojęzycznej zawartości.
+Wyświetla brakujące tłumaczenia w każdym skonfigurowanym locale, według klucza słownika. Kończy się kodem 1, gdy brakuje wymaganego locale.
 
 ## Przykładowy wynik:
 
@@ -69,7 +69,7 @@ Brakujące wymagane lokalizacje: -
 
 - **`--no-cache`**: Wyłącz pamięć podręczną.
 
-  > Przykład: `npx intlayer build --no-cache`
+  > Przykład: `npx intlayer test --no-cache`
 
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Brakujące wymagane lokalizacje: -
 
 **Opcje przygotowania:**
 
-- **`--build`**: Buduje słowniki przed wysłaniem, aby zapewnić aktualność treści. Wartość true wymusi budowanie, false pominie budowanie, undefined pozwoli na użycie pamięci podręcznej budowania.
+- **`--build`**: Buduje słowniki przed testowaniem, aby zapewnić aktualność treści. Wartość true wymusi budowanie, false pominie budowanie, undefined pozwoli na użycie pamięci podręcznej budowania.
 
 **Opcje logowania:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-Wynik pomaga szybko zidentyfikować, które tłumaczenia wymagają uzupełnienia, aby zapewnić prawidłowe działanie aplikacji we wszystkich skonfigurowanych lokalizacjach.

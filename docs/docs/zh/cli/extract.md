@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract：从组件中提取文本"
 description: 了解如何将组件中的字符串提取到靠近组件的 .content 文件中。
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-此命令会分析你的代码文件，将组件中的字符串提取到靠近组件的 .content 文件中。它支持交互式文件选择或指定文件目标。
+将组件中的字符串提取到各组件旁的 `.content` 文件中。可交互式选择文件，或指定特定文件。
 
 ## 别名：
 

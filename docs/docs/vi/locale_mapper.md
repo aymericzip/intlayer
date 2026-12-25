@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Biến đổi dữ liệu locale bằng localeMap, localeFlatMap và localeRecord để tạo route, tham số tĩnh và đối tượng theo locale."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Bộ ánh xạ Locale
 
-Bộ ánh xạ Locale là một tiện ích mạnh mẽ giúp bạn làm việc với dữ liệu quốc tế hóa trong ứng dụng Intlayer của bạn. Nó cung cấp ba hàm chính để chuyển đổi và tổ chức dữ liệu theo locale: `localeMap`, `localeFlatMap`, và `localeRecord`.
+Bộ ánh xạ Locale tạo dữ liệu cho từng locale của bạn bằng ba hàm: `localeMap`, `localeFlatMap`, và `localeRecord`.
 
 ## Cách Bộ ánh xạ Locale hoạt động
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // Kết quả:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // Kết quả:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // Các locales tùy chỉnh
   "en", // Locale mặc định tùy chỉnh
-  true // Thêm tiền tố locale mặc định vào URL
+  "prefix-all" // Chế độ định tuyến: thêm tiền tố cho mọi locale, kể cả mặc định
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## Tích Hợp Cấu Hình
 
-Locale Mapper tích hợp liền mạch với cấu hình Intlayer của bạn:
+Locale Mapper đọc cấu hình Intlayer của bạn:
 
 - **Locales**: Tự động sử dụng `configuration.internationalization.locales`
 - **Ngôn ngữ Mặc định**: Sử dụng `configuration.internationalization.defaultLocale`
-- **Tiền tố URL**: Tuân thủ `configuration.middleware.prefixDefault`
-
-Điều này đảm bảo tính nhất quán trên toàn bộ ứng dụng của bạn và giảm thiểu sự trùng lặp trong cấu hình.
+- **Tiền tố URL**: Tuân thủ `configuration.routing.mode`

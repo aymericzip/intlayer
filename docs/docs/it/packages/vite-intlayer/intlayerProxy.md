@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del plugin Vite intlayerProxy | vite-intlayer
 description: Middleware di routing locale per server dev/preview di Vite e SSR in produzione. Gestisce il rilevamento della lingua, i reindirizzamenti URL e le riscritture interne.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` è un plugin Vite che registra un middleware di routing locale per **ogni ambiente**: server di sviluppo, server di anteprima e SSR in produzione (Nitro / TanStack Start).
 
-> **A partire da Intlayer v9** `intlayerProxy` è incluso automaticamente all'interno del plugin principale [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md) ed abilitato per impostazione predefinita tramite `routing.enableProxy: true`. È necessario registrarlo separatamente solo se si ha bisogno di un controllo di livello inferiore o se lo si utilizza al di fuori della configurazione standard di `intlayer()`.
+> **A partire da Intlayer v9** `intlayerProxy` è incluso automaticamente all'interno del plugin principale [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md) ed abilitato per impostazione predefinita tramite `routing.enableProxy`. È necessario registrarlo separatamente solo se si ha bisogno di un controllo di livello inferiore o se lo si utilizza al di fuori della configurazione standard di `intlayer()`.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ Il middleware rispecchia la logica di routing del middleware `next-intlayer` e s
 
 ### Modalità di routing
 
-| Modalità        | URL visibile nel browser | Comportamento                                                                                                                                 |
-| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/it/about`              | Predefinito. Prefisso della lingua nell'URL. La lingua predefinita reindirizza all'URL senza prefisso a meno che non sia attivo `prefix-all`. |
-| `prefix-all`    | `/en/about`, `/it/about` | Tutte le lingue, compresa quella predefinita, hanno sempre il prefisso.                                                                       |
-| `no-prefix`     | `/about`                 | Nessuna lingua nell'URL. La lingua viene memorizzata solo nei cookie; le riscritture URL avvengono internamente.                              |
-| `search-params` | `/about?locale=it`       | Lingua passata come parametro di query. Reindirizza per aggiungere/aggiornare il parametro `locale` quando mancante o obsoleto.               |
+| Modalità            | URL visibile nel browser | Comportamento                                                                                                                   |
+| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | Predefinito. Il locale predefinito non ha prefisso, gli altri sì.                                                               |
+| `prefix-all`        | `/en/about`, `/it/about` | Tutte le lingue, compresa quella predefinita, hanno sempre il prefisso.                                                         |
+| `no-prefix`         | `/about`                 | Nessuna lingua nell'URL. La lingua viene memorizzata solo nei cookie; le riscritture URL avvengono internamente.                |
+| `search-params`     | `/about?locale=it`       | Lingua passata come parametro di query. Reindirizza per aggiungere/aggiornare il parametro `locale` quando mancante o obsoleto. |
 
 ### Priorità di rilevamento
 
 1. Prefisso del percorso URL (es. `/it/about` → `it`).
-2. Valore del cookie / localStorage (`intlayer-locale`).
+2. Locale memorizzato: cookie `INTLAYER_LOCALE` o header `x-intlayer-locale` (ignorato su un server di sviluppo in modalità auto).
 3. Intestazione `Accept-Language`.
 4. `defaultLocale` dalla configurazione.
 

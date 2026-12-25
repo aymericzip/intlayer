@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Fichiers de déclaration de contenu par locale"
 description: Découvrez comment déclarer du contenu par langue dans Intlayer. Suivez la documentation pour comprendre les différents formats et cas d'utilisation.
@@ -29,7 +29,7 @@ Intlayer prend en charge deux manières de déclarer du contenu multilingue :
 - Un seul fichier avec toutes les traductions
 - Un fichier par langue (format par-langue)
 
-Cette flexibilité permet :
+Cela permet :
 
 - Migration facile depuis d'autres outils i18n
 - Support des flux de travail de traduction automatisés
@@ -37,12 +37,12 @@ Cette flexibilité permet :
 
 ## Fichier unique avec plusieurs traductions
 
-Ce format est idéal pour :
+Utilisez ce format quand :
 
 - Itération rapide dans le code.
 - Intégration fluide avec Studio.
 
-C'est l'approche recommandée pour la plupart des cas d'utilisation. Elle centralise les traductions, ce qui facilite l'itération et l'intégration avec Studio.
+Définissez le champ `locale` pour écrire un fichier par langue :
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -60,7 +60,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -89,7 +89,7 @@ module.exports = helloWorldContent;
 }
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -104,13 +104,13 @@ module.exports = helloWorldContent;
 }
 ```
 
-> Recommandé : Ce format est idéal lorsque vous utilisez l'éditeur visuel d'Intlayer ou que vous gérez les traductions directement dans le code.
+> Important : le champ `locale` indique à Intlayer la langue représentée par le fichier.
 
-> Remarque : Dans les deux cas, le fichier de déclaration de contenu doit suivre le modèle de nommage `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` pour être reconnu par Intlayer. Le suffixe `.[locale]` est optionnel et utilisé uniquement comme convention de nommage.
+> Note : dans les deux formats, le nom du fichier doit correspondre à `*.content.{ts,tsx,js,jsx,mjs,cjs,json}`. Le suffixe `.[locale]` n'est qu'une convention facultative.
 
 ### Configuration globale pour les fichiers par locale
 
-Vous pouvez configurer la configuration globale pour les fichiers par locale en ajoutant ce qui suit à votre fichier intlayer.config.ts :
+Définissez la locale par défaut des fichiers par langue dans `intlayer.config.ts` :
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -124,20 +124,20 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-En utilisant cette configuration, tous les fichiers par locale seront générés avec la locale par défaut définie sur l'anglais. Cela inclut également la génération de fichiers .content à l'aide de la commande extract et du compilateur. (Voir [Compilateur](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md) ou [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/extract.md) pour plus d'informations.)
+Ces fichiers sont alors en anglais par défaut, y compris les `.content` générés par la commande `extract` et le compilateur. (Voir [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/extract.md).)
 
 - [Compilateur](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md)
 
 ## Format par locale
 
-Ce format est utile lorsque :
+Idéal pour :
 
 - Vous souhaitez versionner ou remplacer les traductions de manière indépendante.
 - Vous intégrez des flux de travail de traduction automatique ou humaine.
 
-Vous pouvez également répartir les traductions dans des fichiers individuels par locale en spécifiant le champ locale :
+Recommandé dans la plupart des cas : toutes les traductions restent au même endroit.
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -172,16 +172,16 @@ export default helloWorldContent;
 }
 ```
 
-> Important : Assurez-vous que le champ locale est défini. Il indique à Intlayer la langue que représente le fichier.
+> Idéal avec l'éditeur visuel d'Intlayer, ou si vous gérez les traductions dans le code.
 
 ## Mélange des formats
 
-Vous pouvez combiner les deux approches de déclaration pour la même clé de contenu. Par exemple :
+Vous pouvez combiner les deux formats pour une même clé de contenu. Par exemple :
 
 - Déclarez votre contenu de base de manière statique dans un fichier comme index.content.ts.
 - Ajoutez ou remplacez des traductions spécifiques dans des fichiers séparés tels que index.fr.content.ts ou index.content.json.
 
-Cette configuration est particulièrement utile lorsque :
+Utile quand :
 
 - Vous souhaitez définir la structure initiale du contenu dans le code.
 - Vous prévoyez d'enrichir ou de compléter les traductions plus tard en utilisant Studio ou des outils automatisés.
@@ -197,7 +197,7 @@ Cette configuration est particulièrement utile lorsque :
 
 ### Exemple
 
-Voici un fichier de déclaration de contenu multilingue :
+Un fichier par langue et un fichier multilingue partageant la même clé :
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -243,18 +243,18 @@ console.log(JSON.stringify(intlayer, null, 2));
 //  "projectName": "Mon projet"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.SPANISH);
+const spanishContent = getIntlayer("hello-world", Locales.SPANISH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(spanishContent, null, 2));
 // Résultat :
 // {
 //  "multilingualContent": "Título de mi componente",
 //  "projectName": "Mon projet"
 // }
 
-const intlayer = getIntlayer("hello-world", Locales.FRENCH);
+const frenchContent = getIntlayer("hello-world", Locales.FRENCH);
 
-console.log(JSON.stringify(intlayer, null, 2));
+console.log(JSON.stringify(frenchContent, null, 2));
 // Résultat :
 // {
 //  "multilingualContent": "Titre de mon composant",
@@ -264,6 +264,6 @@ console.log(JSON.stringify(intlayer, null, 2));
 
 ### Génération automatique de traduction
 
-Utilisez le [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md) pour remplir automatiquement les traductions manquantes en fonction de vos services préférés.
+Utilisez la [CLI intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md) pour compléter les traductions manquantes avec le service de votre choix.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md)

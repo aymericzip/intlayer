@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "翻译内容：t() 函数"
 description: "使用 Intlayer 的 t() 函数按语言环境声明翻译，类型检查会在构建时提示缺失的语言。"
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## 定义翻译
 
-`intlayer` 中的 `t` 函数允许您声明多语言内容。该函数确保类型安全，如果缺少任何翻译会抛出错误，这在 TypeScript 环境中特别有用。
+`t` 用于声明多语言内容。如果缺少翻译，TypeScript 会报错。
 
-以下是如何声明带有翻译内容的示例。
+示例：
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default {
 
 ## 本地化配置
 
-为了确保正确处理翻译，您可以在 `intlayer.config.ts` 中配置接受的本地化语言。此配置允许您定义应用程序支持的语言：
+在 `intlayer.config.ts` 中设置支持的语言：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -93,7 +93,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-使用 `react-intlayer`，您可以在 React 组件中使用翻译。示例如下：
+在 React 组件中使用 `react-intlayer`：
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -112,12 +112,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-该组件会根据应用程序中当前设置的语言环境自动获取并渲染对应的翻译。
+组件会渲染当前语言环境对应的翻译。
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-使用 `next-intlayer`，您可以在 React 服务端组件 (Server Components) 或客户端组件 (Client Components) 中使用翻译。以下是在客户端组件中的使用示例：
+使用 `next-intlayer`，可用于 React Server Components 或 Client Components。Client Component 示例：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -141,7 +141,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-使用 `vue-intlayer`，您可以在 Vue 组件中使用翻译。示例如下：
+在 Vue 组件中使用 `vue-intlayer`：
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -160,7 +160,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-使用 `svelte-intlayer`，您可以在 Svelte 组件中使用翻译。该 Hook 返回一个 Svelte store。示例如下：
+该 hook 返回一个 Svelte store。在 Svelte 组件中使用 `svelte-intlayer`：
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -177,7 +177,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-使用 `preact-intlayer`，您可以在 Preact 组件中使用翻译。示例如下：
+在 Preact 组件中使用 `preact-intlayer`：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -199,7 +199,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-使用 `solid-intlayer`，您可以在 SolidJS 组件中使用翻译。示例如下：
+在 SolidJS 组件中使用 `solid-intlayer`：
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -221,7 +221,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-使用 `angular-intlayer`，您可以在 Angular 组件中使用翻译。示例如下：
+在 Angular 组件中使用 `angular-intlayer`：
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -243,7 +243,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-使用 `vanilla-intlayer`，您可以通过监听内容变更来使用翻译。示例如下：
+使用 `vanilla-intlayer`，订阅内容变化：
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

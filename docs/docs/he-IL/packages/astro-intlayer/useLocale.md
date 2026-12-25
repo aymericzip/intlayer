@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד ההוק useLocale | astro-intlayer
 description: גלה כיצד להשתמש בהוק useLocale ביישומי Astro כדי לגשת לשפה הנוכחית ולנהל אותה.
@@ -58,7 +58,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
       <nav>
         <ul>
           {availableLocales.map((localeItem) => (
-            <li key={localeItem} className="p-1">
+            <li class="p-1">
               <a
                 href={getLocalizedUrl(pathWithoutLocale, localeItem)}
                 aria-current={localeItem === locale ? "page" : undefined}

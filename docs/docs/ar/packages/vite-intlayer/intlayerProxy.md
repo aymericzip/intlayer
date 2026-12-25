@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق إضافة intlayerProxy Vite | vite-intlayer
 description: برنامج وسيط لتوجيه اللغات لخوادم تطوير/معاينة Vite والـ SSR في الإنتاج. يتعامل مع اكتشاف اللغة، وإعادة توجيه عناوين URL، وإعادة الكتابة الداخلية.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` هو عبارة عن إضافة لـ Vite يقوم بتسجيل برنامج وسيط لتوجيه اللغات لـ **كل بيئة**: خادم التطوير، وخادم المعاينة، والـ SSR للإنتاج (Nitro / TanStack Start).
 
-> **بدءاً من إطلاق Intlayer v9** يتم تضمين `intlayerProxy` تلقائيًا داخل الإضافة الأساسية [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayer.md) وتمكينه افتراضيًا عبر الخيار `routing.enableProxy: true`. تحتاج فقط لتسجيله بشكل منفصل إذا كنت بحاجة لسرعة تحكم ذات مستوى أدنى أو كنت تستخدمه خارج إطار عمل `intlayer()` القياسي.
+> **بدءاً من إطلاق Intlayer v9** يتم تضمين `intlayerProxy` تلقائيًا داخل الإضافة الأساسية [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayer.md) وتمكينه افتراضيًا عبر الخيار `routing.enableProxy`. تحتاج فقط لتسجيله بشكل منفصل إذا كنت بحاجة لسرعة تحكم ذات مستوى أدنى أو كنت تستخدمه خارج إطار عمل `intlayer()` القياسي.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ export default fromNodeMiddleware(
 
 ### أوضاع التوجيه
 
-| الوضع           | عنوان URL المرئي في المتصفح | السلوك                                                                                                                        |
-| --------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/ar/about`                 | الافتراضي. بادئة اللغة في عنوان URL. اللغة الافتراضية تعيد التوجيه لعنوان بدون بادئة إلا إذا تم تفعيل `prefix-all`.              |
-| `prefix-all`    | `/en/about` و `/ar/about`   | جميع اللغات، بما في ذلك اللغة الافتراضية، تحتوي دائمًا على بادئة.                                                               |
-| `no-prefix`     | `/about`                    | لا توجد لغة في عنوان URL. يتم تخزين اللغة في ملفات تعريف الارتباط فقط؛ وتحدث عمليات إعادة كتابة العناوين داخليًا.                |
-| `search-params` | `/about?locale=ar`          | يتم تمرير اللغة كمعامل استعلام (query parameter). يقوم بإعادة التوجيه لإضافة/تحديث المعامل `locale` عندما يكون مفقودًا أو قديمًا. |
+| الوضع               | عنوان URL المرئي في المتصفح | السلوك                                                                                                                        |
+| ------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`       | الافتراضي. لا تحمل اللغة الافتراضية بادئة، بينما تحملها اللغات الأخرى.                                                            |
+| `prefix-all`        | `/en/about` و `/ar/about`   | جميع اللغات، بما في ذلك اللغة الافتراضية، تحتوي دائمًا على بادئة.                                                               |
+| `no-prefix`         | `/about`                    | لا توجد لغة في عنوان URL. يتم تخزين اللغة في ملفات تعريف الارتباط فقط؛ وتحدث عمليات إعادة كتابة العناوين داخليًا.                |
+| `search-params`     | `/about?locale=ar`          | يتم تمرير اللغة كمعامل استعلام (query parameter). يقوم بإعادة التوجيه لإضافة/تحديث المعامل `locale` عندما يكون مفقودًا أو قديمًا. |
 
 ### أولوية الاكتشاف
 
 1. بادئة مسار URL (على سبيل المثال `/ar/about` ← `ar`).
-2. قيمة الكوكيز / localStorage (باستخدام `intlayer-locale`).
+2. اللغة المخزنة: ملف تعريف الارتباط `INTLAYER_LOCALE` أو الترويسة `x-intlayer-locale` (يتم تجاهلها على خادم التطوير في وضع auto).
 3. ترويسة `Accept-Language`.
 4. اللغة الافتراضية `defaultLocale` من ملف الإعدادات.
 

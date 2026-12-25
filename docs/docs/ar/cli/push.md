@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: إرسال القواميس إلى Studio"
 description: "ارفع قواميس Intlayer المحلية إلى المحرّر المرئي وStudio ليتمكن المترجمون ومديرو المحتوى من تعديلها."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-إذا تم تثبيت [محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)، يمكنك أيضًا دفع القواميس إلى المحرر. سيسمح هذا الأمر بجعل القواميس متاحة لـ [المحرر](https://studio.intlayer.org/). بهذه الطريقة، يمكنك مشاركة قواميسك مع فريقك وتحرير المحتوى الخاص بك دون الحاجة إلى تعديل كود التطبيق الخاص بك.
+عند تثبيت [محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)، يتيح `push` قواميسك في [Studio](https://studio.intlayer.org/)، فيتمكن فريقك من تعديل المحتوى دون لمس الشيفرة.
 
 - [محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: تحديد الدليل الأساسي للمشروع. لاسترجاع تكوين intlayer، سيبحث الأمر عن ملف `intlayer.config.{ts,js,json,cjs,mjs}` في الدليل الأساسي.
 
-  > مثال: `npx intlayer dictionary push --env-file .env.production.local`
+  > مثال: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: تعطيل التخزين المؤقت.
 
-  > مثال: `npx intlayer build --no-cache`
+  > مثال: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: ينفّذ الأمر في كل مشروع Intlayer في الـ monorepo (أو في المشروع الحالي فقط عند التشغيل من مجلد مشروع). يمكن حقن بيانات اعتماد لكل مشروع عبر `INTLAYER_PROJECT_CREDENTIALS`، وهو كائن JSON يربط مسار كل مشروع بـ `{ "clientId", "clientSecret" }`.
 

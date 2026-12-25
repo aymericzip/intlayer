@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: przebudowa słowników przy zmianach"
 description: Dowiedz się, jak obserwować zmiany w plikach deklaracji treści i automatycznie budować słowniki.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-Ta komenda będzie obserwować zmiany w Twoich plikach deklaracji treści i budować słowniki w katalogu `.intlayer`.
-Ta komenda jest równoważna z `npx intlayer build --watch --skip-prepare`.
+Przebudowuje słowniki w `.intlayer`, gdy zmienia się plik deklaracji treści. Odpowiednik `npx intlayer build --watch --skip-prepare`.
 
 ## Alias:
 

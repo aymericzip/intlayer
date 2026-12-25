@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: bileşenlerden metin çıkarın"
 description: Bileşenlerinizden stringleri bileşene yakın bir .content dosyasına nasıl çıkaracağınızı öğrenin.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Bu komut, bileşenlerden stringleri bileşene yakın bir .content dosyasına çıkarmak için kod dosyalarınızı analiz eder. Etkileşimli dosya seçimini veya belirli dosyaların hedeflenmesini destekler.
+Bileşenlerinizdeki metinleri her bileşenin yanındaki bir `.content` dosyasına çıkarır. Dosyaları etkileşimli olarak seçin veya belirli dosyaları hedefleyin.
 
 ## Kısaltmalar:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Membuat komponen React atau Next.js multibahasa"
 description: Pelajari cara mendeklarasikan dan mengambil konten yang dilokalkan untuk membangun komponen React atau Next.js multibahasa dengan Intlayer.
@@ -26,8 +26,6 @@ Panduan ini menunjukkan langkah minimal untuk membuat komponen UI multibahasa da
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Anda akan terlebih dahulu mendeklarasikan konten Anda, kemudian mengambilnya di dalam komponen Anda.
 
 ## 1) Deklarasikan konten Anda (dibagikan untuk React dan Next.js)
 
@@ -80,7 +78,7 @@ JSON juga didukung jika Anda lebih suka menggunakan file konfigurasi.
 
 ### Kasus A. Aplikasi React (Vite/SPA)
 
-Pendekatan default: gunakan `useIntlayer` untuk mengambil berdasarkan key. Ini menjaga komponen tetap ramping dan bertipe.
+Pendekatan default: gunakan `useIntlayer` untuk mengambil berdasarkan key.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ Tip: Untuk metadata halaman dan SEO, Anda juga dapat mengambil konten menggunaka
 
 - **Kolokasi**: Deklarasi konten berada dekat dengan komponen, mengurangi pergeseran dan meningkatkan penggunaan ulang di seluruh sistem desain.
 - **Keamanan tipe**: Kunci dan struktur memiliki tipe yang kuat; terjemahan yang hilang muncul saat build-time, bukan saat runtime.
-- **Server-first**: Bekerja secara native di komponen server untuk keamanan dan performa yang lebih baik; hooks klien tetap ergonomis.
+- **Server-first**: Bekerja secara native di komponen server untuk keamanan dan performa yang lebih baik.
 - **Tree-shaking**: Hanya konten yang digunakan oleh komponen yang dibundel, menjaga ukuran payload tetap kecil pada aplikasi besar.
 - **DX & tooling**: Middleware bawaan, helper SEO, dan terjemahan Visual Editor/AI opsional mempermudah pekerjaan sehari-hari.
 

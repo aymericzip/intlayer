@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t 関数ドキュメント | adonis-intlayer
 description: "adonis-intlayer の t 関数で、リクエストごとに検出されたロケールに応じて AdonisJS でローカライズされたレスポンスを返します。"
@@ -42,12 +42,16 @@ author: aymericzip
 ## 関数シグネチャ
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### パラメータ
 
 - `translations`: キーがロケールコード（例: `en`、`fr`、`es`）で、値が対応する翻訳コンテンツであるオブジェクト。
+- `locale`（任意）: リクエストで検出されたロケールを上書きします。
 
 ### 戻り値
 

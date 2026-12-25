@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة getTranslation | intlayer
 description: "استخدم getTranslation (الاسم البديل t) لاختيار محتوى لغة معيّنة من خريطة ترجمات، مع الرجوع إلى اللغة الافتراضية."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // الناتج: "Bonjour"

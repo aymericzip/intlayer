@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Użyj useLocale w Next.js, aby odczytać bieżące locale i zmienić język, automatycznie aktualizując zlokalizowaną trasę."
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja hooka useLocale | next-intlayer
 history:
@@ -78,7 +78,7 @@ const LocaleSwitcher: FC = () => {
 
 Hook `useLocale` akceptuje następujące parametry:
 
-- **`onLocaleChange`**: Ciąg znaków określający, jak adres URL powinien być aktualizowany po zmianie lokalizacji. Może przyjmować wartości `"replace"`, `"push"` lub `"none"`.
+- **`onChange`**: Ciąg znaków określający, jak adres URL powinien być aktualizowany po zmianie lokalizacji. Może przyjmować wartości `"replace"`, `"push"` lub `"none"`.
 
   > Weźmy przykład:
   >
@@ -87,7 +87,7 @@ Hook `useLocale` akceptuje następujące parametry:
   > 3. Przełączasz się na `/es/about`
   > 4. Klikasz przycisk "wstecz" w przeglądarce
   >
-  > Zachowanie będzie różne w zależności od wartości `onLocaleChange`:
+  > Zachowanie będzie różne w zależności od wartości `onChange`:
   >
   > - `"replace"` (domyślnie): Zastępuje bieżący adres URL nowym, zlokalizowanym adresem URL, i ustawia cookie.
   >   -> Przycisk "wstecz" przeniesie do `/es/home`
@@ -95,7 +95,7 @@ Hook `useLocale` akceptuje następujące parametry:
   >   -> Przycisk "wstecz" przeniesie do `/fr/about`
   > - `"none"`: Aktualizuje tylko lokalizację w kontekście klienta i ustawia cookie, bez zmiany adresu URL.
   >   -> Przycisk "wstecz" przeniesie do `/fr/home`
-  > - `(locale) => void`: Ustawia cookie i wywołuje niestandardową funkcję, która zostanie wywołana po zmianie lokalizacji.
+  > - `({ locale, path }) => void`: Ustawia cookie i wywołuje niestandardową funkcję, która zostanie wywołana po zmianie lokalizacji.
   >
   >   Opcja `undefined` jest domyślnym zachowaniem, ponieważ zalecamy używanie komponentu `Link` do nawigacji do nowej lokalizacji.
   >   Przykład:

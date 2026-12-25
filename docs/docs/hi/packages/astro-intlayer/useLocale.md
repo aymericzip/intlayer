@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale हुक प्रलेखन | astro-intlayer
 description: वर्तमान लोकेल तक पहुँचने और उसे प्रबंधित करने के लिए Astro एप्लिकेशनों में useLocale हुक का उपयोग करने का तरीका देखें।
@@ -57,7 +57,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
       <nav>
         <ul>
           {availableLocales.map((localeItem) => (
-            <li key={localeItem} className="p-1">
+            <li class="p-1">
               <a
                 href={getLocalizedUrl(pathWithoutLocale, localeItem)}
                 aria-current={localeItem === locale ? "page" : undefined}

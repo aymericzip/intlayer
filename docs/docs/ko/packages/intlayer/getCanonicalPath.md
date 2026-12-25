@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getCanonicalPath 함수 문서 | intlayer
 description: "getCanonicalPath로 /a-propos 같은 현지화된 경로를 라우팅을 위해 /about 같은 내부 라우트로 되돌립니다."
@@ -43,7 +43,7 @@ author: aymericzip
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // 필수
-  locale: Locales,               // 필수
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // 선택적
 ): string
 ```

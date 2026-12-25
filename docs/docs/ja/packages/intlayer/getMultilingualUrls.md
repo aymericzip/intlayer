@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getMultilingualUrls 関数ドキュメント | intlayer
 description: "getMultilingualUrls で対応する全ロケール分のローカライズされた URL を生成し、hreflang タグやサイトマップに使います。"
@@ -219,7 +219,7 @@ getMultilingualUrls("/dashboard", {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // 対応ロケールとデフォルトロケールの設定
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

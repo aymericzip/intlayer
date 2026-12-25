@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getPrefix 関数ドキュメント | intlayer
 description: "getPrefix でルーティングモードに応じたロケールの URL プレフィックスを取得。リンクやルートにそのまま使える 3 つの形式を返します。"
@@ -122,7 +122,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// 戻り値: { prefix: '/en', localePrefix: 'en' }
+// 戻り値: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: ロケールがデフォルトと一致する場合はプレフィックスなし
 getPrefix(Locales.ENGLISH, {

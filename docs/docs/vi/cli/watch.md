@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: build lại từ điển khi thay đổi"
 description: Tìm hiểu cách theo dõi các thay đổi trong các tệp khai báo nội dung của bạn và tự động xây dựng từ điển.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-Lệnh này sẽ theo dõi các thay đổi trong các tệp khai báo nội dung của bạn và xây dựng các từ điển trong thư mục `.intlayer`.
-Lệnh này tương đương với `npx intlayer build --watch --skip-prepare`.
+Build lại các từ điển trong `.intlayer` khi tệp khai báo nội dung thay đổi. Tương đương `npx intlayer build --watch --skip-prepare`.
 
 ## Các bí danh:
 

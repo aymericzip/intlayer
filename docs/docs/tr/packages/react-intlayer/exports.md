@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: react-intlayer Paketi Dokümantasyonu
 description: React'a özgü Intlayer uygulaması; React uygulamaları için hook'lar ve sağlayıcılar sunar.
@@ -42,6 +42,7 @@ Import:
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // HTMLProvider
 ```
 
 | Bileşen                   | Açıklama                                                                                                                   | İlgili Doküman                                                                                                                |
@@ -56,6 +57,9 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer, useHTMLContext
+import "react-intlayer/markdown"; // useMarkdownRenderer
+import "react-intlayer/format"; // useIntl
 ```
 
 | Hook                   | Açıklama                                                                                                                                  | İlgili Doküman                                                                                                          |
@@ -83,6 +87,8 @@ import "react-intlayer";
 
 ```tsx
 import "react-intlayer";
+import "react-intlayer/html"; // renderHTML
+import "react-intlayer/markdown"; // renderMarkdown
 ```
 
 | Fonksiyon            | Açıklama                                                                                                                                                 | İlgili Doküman                                                                                         |
@@ -100,7 +106,7 @@ import "react-intlayer";
 İçe aktar:
 
 ```tsx
-import "react-intlayer";
+import "react-intlayer/html"; // HTMLRenderer
 ```
 
 veya

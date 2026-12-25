@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: באנדל עצמאי של Intlayer לכל דף"
 description: "בנה באנדל JavaScript יחיד של Intlayer והחבילות הדרושות לך, כדי להשתמש בו בדפים ללא מנהל חבילות או באנדלר."
@@ -30,9 +30,9 @@ author: aymericzip
 
 # באנדל עצמאי (Standalone Bundle)
 
-הפקודה `standalone` מאפשרת לך ליצור באנדל JavaScript עצמאי המכיל את Intlayer וכל חבילה אחרת שתציין. זה שימושי במיוחד לשימוש ב-Intlayer בסביבות ללא מנהל חבילות או באנדלר, כגון אפליקציית HTML/JS פשוטה.
+הפקודה `standalone` אורזת את Intlayer ואת החבילות שתבחר לקובץ JavaScript אחד, עבור דפים ללא מנהל חבילות או bundler (HTML/JS רגיל).
 
-הבאנדל משתמש ב-[esbuild](https://esbuild.github.io/) כדי לשלב את החבילות המבוקשות ואת התלויות שלהן לתוך קובץ יחיד שניתן לייבא בקלות לכל פרויקט רשת.
+היא משתמשת ב-[esbuild](https://esbuild.github.io/) כדי לשלב את החבילות והתלויות שלהן.
 
 ## שימוש
 
@@ -55,7 +55,7 @@ bun x intlayer standalone --packages [packages...] [options]
 ## אפשרויות
 
 - `-o, --outfile [outfile]` - אופציונלי. שם קובץ הפלט. ברירת המחדל היא `intlayer-bundle.js`.
-- `--packages [packages...]` - חובה. רשימת חבילות להכללה בבאנדל (למשל `intlayer`, `vanilla-intlayer`).
+- `--packages [packages...]` - אופציונלי. חבילות להכללה (`intlayer`, `vanilla-intlayer`). ברירת מחדל: כל חבילות Intlayer.
 - `--version [version]` - אופציונלי. גרסת החבילות לבאנדל. אם לא צוין, ברירת המחדל היא גרסת ה-Intlayer CLI.
 - `--minify` - אופציונלי. האם לבצע מזעור (minify) לפלט. ברירת המחדל היא `true`.
 - `--platform [platform]` - אופציונלי. פלטפורמת היעד עבור הבאנדל (למשל `browser`, `node`). ברירת המחדל היא `browser`.
@@ -90,7 +90,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-פעולה זו תיצור קובץ `intlayer.js` המכיל את שתי החבילות `intlayer` ו-`vanilla-intlayer`, ממוזער ובפורמט ESM, מוכן לשימוש בדפדפן באמצעות תגית `<script>`.
+כך נוצר `intlayer.js` עם `intlayer` ו-`vanilla-intlayer`, ממוזער, בפורמט ESM, מוכן לתגית `<script>`.
 
 ### יצירת באנדל לגרסה ספציפית:
 
@@ -138,7 +138,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## משתנים גלובליים (Global Variables)
 
-כאשר הבאנדל נטען בדפדפן, הוא חושף את החבילות המבוקשות כמשתנים גלובליים על גבי אובייקט `window`. שמות המשתנים נגזרים משמות החבילות (למשל `intlayer` הופך ל-`Intlayer`, `vanilla-intlayer` הופך ל-`VanillaIntlayer`).
+בדפדפן, כל חבילה נחשפת על `window` בשם הנגזר משם החבילה (`intlayer` הופך ל-`Intlayer`, ו-`vanilla-intlayer` ל-`VanillaIntlayer`).
 
 ```javascript
 // גישה ל-Intlayer מתוך הבאנדל

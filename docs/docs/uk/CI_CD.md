@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Інтеграція Intlayer з CI/CD для перекладів"
 description: "Дізнайтеся, як інтегрувати Intlayer у ваш CI/CD конвеєр для автоматизованого керування контентом та розгортання."
@@ -35,6 +35,8 @@ Intlayer дозволяє автоматично створювати перек
 
 З Intlayer ви можете використовувати робочий процес, у якому локально оголошується лише одна локаль, тоді як усі переклади керуються віддалено через Studio. Це дозволяє повністю відокремити вміст і переклади від codebase, надаючи редакторам вмісту більше гнучкості та забезпечуючи Live Content (немає потреби перебудовувати застосунок, щоб застосувати зміни).
 
+<StudioView page="translate" />
+
 ### Приклад конфігурації
 
 ```ts fileName="intlayer.config.ts"
@@ -43,7 +45,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // Optional locales will be managed remotely
+    requiredLocales: [Locales.ENGLISH], // Необов'язкові локалі керуватимуться віддалено
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -55,7 +57,7 @@ const config: IntlayerConfig = {
     enabled: true,
   },
   ai: {
-    applicationContext: "This is a test application", // Допомагає забезпечити узгоджене генерування перекладів
+    applicationContext: "This is a test application", // Допомагає отримувати узгоджені переклади
   },
 };
 
@@ -78,7 +80,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // Необов’язкові локалі обробляються віддалено
+    requiredLocales: [Locales.ENGLISH], // Необов'язкові локалі керуватимуться віддалено
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -87,9 +89,9 @@ const config: IntlayerConfig = {
   },
   ai: {
     provider: "openai",
-    apiKey: process.env.OPENAI_API_KEY, // Використайте власний API-ключ
+    apiKey: process.env.OPENAI_API_KEY, // Use your own API key
 
-    applicationContext: "This is a test application", // Допомагає забезпечити узгоджене генерування перекладів
+    applicationContext: "This is a test application", // Допомагає отримувати узгоджені переклади
   },
 };
 
@@ -97,8 +99,8 @@ export default config;
 ```
 
 ```bash fileName=".husky/pre-push"
-npx intlayer build                          # Щоб переконатися, що словники оновлені
-npx intlayer fill --unpushed --mode fill    # Заповнює лише відсутній вміст, не оновлює існуючий
+npx intlayer build                          # Щоб словники були актуальними
+npx intlayer fill --unpushed --mode complete    # Заповнює лише відсутній контент, не оновлюючи наявний
 ```
 
 > Для отримання додаткової інформації про команди Intlayer CLI та їх використання зверніться до [документації CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
@@ -108,101 +110,73 @@ npx intlayer fill --unpushed --mode fill    # Заповнює лише відс
 > Якщо у вашому репозиторії є кілька застосунків, які використовують окремі екземпляри intlayer, ви можете використати аргумент `--base-dir` таким чином:
 
 ```bash fileName=".husky/pre-push"
-# Додаток 1
+# App 1
 npx intlayer build --base-dir ./app1
-npx intlayer fill --base-dir ./app1 --unpushed --mode fill
+npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 
-# Додаток 2
+# App 2
 npx intlayer build --base-dir ./app2
-npx intlayer fill --base-dir ./app2 --unpushed --mode fill
+npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## Використання GitHub Actions
+## У вашому CI-пайплайні
 
-Intlayer надає CLI-команду для автоматичного заповнення та перегляду вмісту словників. Це можна інтегрувати у ваш робочий процес CI/CD за допомогою GitHub Actions.
+`intlayer init ci` створює дві задачі, які запускаються для кожного pull або merge request:
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: Intlayer Авто-заповнення
-# Умови запуску цього workflow
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill** перекладає відсутній контент pull request за допомогою ШІ та комітить його в гілку.
+- **test** завершується помилкою, якщо для обов'язкових локалей бракує перекладів.
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # Конфігурація OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # Крок 1: Отримати останній код з репозиторію
-      - name: ⬇️ Клонувати репозиторій
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # Зберегти облікові дані для створення PR
-          fetch-depth: 0 # Отримати повну історію git для аналізу diff
-
-      # Крок 2: Налаштування середовища Node.js
-      - name: 🟢 Налаштувати Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # Використовуйте Node.js 20 LTS для стабільності
-
-      # Крок 3: Встановити залежності проєкту
-      - name: 📦 Встановити залежності
-        run: npm install
-
-      # Крок 4: Встановити Intlayer CLI глобально для керування перекладами
-      - name: 📦 Встановити Intlayer
-        run: npm install -g @intlayer/cli
-
-      # Крок 5: Побудувати проєкт Intlayer для генерації файлів перекладу
-      - name: ⚙️ Побудувати проєкт Intlayer
-        run: npx intlayer build
-
-      # Крок 6: Використати AI для автоматичного заповнення відсутніх перекладів
-      - name: 🤖 Автоматично заповнити відсутні переклади
-        run: npx intlayer fill --git-diff --mode fill --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # Крок 7: Перевірити наявність змін і закомітити їх
-      - name: 🔍 Перевірити наявність змін
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # Крок 8: Закомітити та відправити зміни, якщо вони є
-      - name: 📤 Закомітити та відправити зміни
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: автоматичне заповнення відсутніх перекладів [skip ci]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-Щоб налаштувати змінні середовища, перейдіть у GitHub → Settings → Secrets and variables → Actions і додайте секрет .
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> Так само, як і для Husky, у випадку монорепозиторію ви можете використовувати аргумент `--base-dir`, щоб послідовно обробляти кожен додаток.
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> За замовчуванням аргумент `--git-diff` фільтрує словники, які містять зміни від бази (за замовчуванням `origin/main`) до поточної гілки (за замовчуванням: `HEAD`).
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> Для отримання додаткової інформації про команди Intlayer CLI та їх використання зверніться до [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
+Провайдер визначається за remote `origin`. Задати його можна через `--provider <github|gitlab|bitbucket|codeberg>`.
 
-- [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
+| Провайдер                      | Файли                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| GitHub Actions                 | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, зокрема self-hosted | `.gitlab/intlayer.gitlab-ci.yml`, підключається з `.gitlab-ci.yml`             |
+| Bitbucket Pipelines            | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)     | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+Наявний `.gitlab-ci.yml` або `bitbucket-pipelines.yml` ніколи не змінюється: команда виводить рядки, які треба додати.
+
+### Надайте пайплайну доступ до ШІ
+
+Додайте один із варіантів до секретів або змінних репозиторію:
+
+- `AI_API_KEY`: ваш власний ключ ШІ-провайдера. `AI_PROVIDER` і `AI_MODEL` вибирають модель.
+- `INTLAYER_CLIENT_ID` і `INTLAYER_CLIENT_SECRET`: ваш [ключ доступу Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/access_keys.md). На GitHub і Codeberg також розкоментуйте ці рядки у workflow.
+
+Де їх додати:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. Залиште «Protect variable» невідміченим.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### Дозвольте GitLab надсилати переклади
+
+Задачі GitLab потрібне право на push. Дозвольте Git push-запити в Settings → CI/CD → Job token permissions або додайте змінну `INTLAYER_GIT_TOKEN` з токеном доступу проєкту з областю `write_repository`.
+
+### Код компонентів як контекст
+
+Задача виконується в checkout вашого коду, тому `intlayer fill` надсилає ШІ вихідний код компонентів, видобутих [компілятором](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md), так само як локально. Досить змінити компонент, щоб було вибрано його словник. Додайте `--no-component-context` до команди, щоб вимкнути це.
+
+> У монорепозиторії `--ci` виконує кожну команду в усіх проєктах Intlayer репозиторію.
+
+> `--git-diff` вибирає лише контент, змінений відносно цільової гілки, заданої через `--git-diff-base` (за замовчуванням `origin/main`).
+
+- [документації CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)

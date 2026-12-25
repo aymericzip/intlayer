@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Treść warunkowa w Intlayer"
 description: "Wyświetlaj różne treści w zależności od warunku logicznego za pomocą węzła cond() w Intlayer, deklarowanego raz i rozwiązywanego przy renderowaniu."
@@ -32,11 +32,11 @@ author: aymericzip
 
 ## Jak działa warunek
 
-W Intlayer zawartość warunkowa jest realizowana za pomocą funkcji `cond`, która mapuje określone warunki (zazwyczaj wartości logiczne boolean) na odpowiadającą im treść. To podejście pozwala dynamicznie wybierać treść na podstawie podanego warunku. Po integracji z React Intlayer, Next Intlayer lub innymi adapterami, odpowiednia treść jest automatycznie wybierana zgodnie z warunkiem przekazanym w czasie wykonywania.
+Funkcja `cond()` przypisuje treść do warunku (zwykle boolean). W React Intlayer lub Next Intlayer wartość przekazana w czasie działania wybiera pasującą treść.
 
 ## Konfiguracja zawartości warunkowej
 
-Aby skonfigurować zawartość warunkową w swoim projekcie Intlayer, utwórz moduł deklaracji treści zawierający definicje warunkowe. Poniżej znajdują się przykłady w różnych formatach.
+Zadeklaruj warunki w pliku treści:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { cond, type Dictionary } from "intlayer";
@@ -73,14 +73,14 @@ export default myConditionalContent;
 
 > W plikach `.content.json` i `.content.yaml` klucz `$cond` deklaruje warunek, tak jak `cond()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
-> Jeśli nie zostanie zadeklarowana wartość domyślna (fallback), ostatni zadeklarowany klucz zostanie użyty jako fallback, gdy żaden warunek nie pasuje.
+> Bez `fallback` przy niedopasowanym warunku używany jest ostatni zadeklarowany klucz.
 
 ## Używanie zawartości warunkowej
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Aby użyć treści warunkowej w komponencie React, zaimportuj i użyj hooka `useIntlayer` z pakietu `react-intlayer`. Hook ten pobiera treść dla wskazanego klucza i pozwala przekazać warunek logiczny, aby wybrać odpowiedni wynik.
+Wywołaj węzeł zwrócony przez `useIntlayer` (z `react-intlayer`), podając warunek:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -125,7 +125,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Aby użyć treści warunkowej w komponentach klienckich Next.js (Client Components), pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+W Client Component odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -150,7 +150,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Aby użyć treści warunkowej w komponentach Vue, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -170,7 +170,7 @@ const { myCondition } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Aby użyć treści warunkowej w komponentach Svelte, pobierz ją za pomocą hooka `useIntlayer`. Dostęp do magazynu (store) uzyskujemy przez `$`. Oto przykład:
+Odczytaj go przez `useIntlayer`, a do store'a odwołaj się przez `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -188,7 +188,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Aby użyć treści warunkowej w komponentach Preact, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -211,7 +211,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Aby użyć treści warunkowej w komponentach SolidJS, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -234,7 +234,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Aby użyć treści warunkowej w komponentach Angular, pobierz ją za pomocą funkcji `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -257,7 +257,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Aby użyć treści warunkowej w czystym JavaScript (`vanilla-intlayer`), pobierz ją za pomocą funkcji `useIntlayer`. Oto przykład:
+W `vanilla-intlayer` odczytaj go przez `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -283,10 +283,6 @@ document.getElementById("false-content")!.textContent =
 
 ## Dodatkowe zasoby
 
-Aby uzyskać bardziej szczegółowe informacje na temat konfiguracji i użytkowania, zapoznaj się z następującymi zasobami:
-
 - [Dokumentacja Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Dokumentacja React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_create_react_app.md)
 - [Dokumentacja Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_15.md)
-
-Te zasoby oferują dodatkowe informacje na temat konfiguracji i użytkowania Intlayer w różnych środowiskach i frameworkach.

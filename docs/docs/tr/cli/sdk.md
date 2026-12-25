@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "Intlayer CLI SDK: komutları koddan çalıştırın"
 description: "CLI SDK ile build, push, pull ve fill gibi Intlayer CLI komutlarını kendi Node.js betiklerinizden çağırın."
@@ -19,7 +19,7 @@ author: aymericzip
 
 # CLI SDK
 
-CLI SDK, Intlayer CLI'yı kendi kodunuzda kullanmanızı sağlayan bir kütüphanedir.
+CLI SDK, Intlayer CLI komutlarını kendi kodunuzdan çalıştırır.
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -47,8 +47,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -64,9 +64,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

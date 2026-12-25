@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Validasi Kamus dengan Skema (Zod)"
 description: "Deklarasikan skema Zod di intlayer.config.ts dan pasangkan ke kamus Anda untuk memvalidasi setiap locale saat build dan memberi tipe pada konten di editor."
@@ -33,22 +33,22 @@ Intlayer kemudian:
 - **Memvalidasi** kamus untuk setiap locale saat membangun kamus, dan melaporkan setiap masalah beserta locale dan path field-nya.
 - **Memberi tipe** pada konten kamus di editor Anda, sehingga field yang hilang atau salah tipe terdeteksi sebelum build.
 
-Skema berguna ketika beberapa kamus harus berbagi struktur yang sama (metadata SEO, kartu produk, entri ala CMS), atau ketika konten harus mematuhi batasan yang tidak dapat diekspresikan TypeScript, seperti panjang maksimum pada setiap terjemahan.
+Gunakan schema saat beberapa dictionary berbagi struktur (metadata SEO, kartu produk, entri ala Studio), atau untuk menegakkan batas yang tidak bisa diungkapkan TypeScript, seperti panjang maksimum di setiap terjemahan.
 
 <AccordionGroup>
 <Accordion header="Metadata Markdown">
 
-Validasi kolom frontmatter seperti `title`, `description`, `date`, dan `tags` sebelum Markdown ditampilkan. Kolom wajib dan tipe yang diharapkan diperiksa saat kamus dibuat. Metadata yang tidak valid dilaporkan bersama locale dan jalur kolomnya.
+Periksa field frontmatter seperti `title`, `description`, `date`, dan `tags` sebelum merender Markdown. Metadata yang salah bentuk dilaporkan saat build beserta locale dan path field-nya.
 
 </Accordion>
 <Accordion header="Metadata SEO halaman">
 
-Validasi metadata untuk menampilkan judul dan deskripsi halaman, URL kanonis, gambar sosial, serta arahan pengindeksan. Skema dapat mewajibkan judul sepanjang 1 hingga 60 karakter, membatasi deskripsi hingga 160 karakter, dan memeriksa URL. Konten locale yang tidak valid ditolak sebelum menyebabkan kesalahan saat halaman ditampilkan.
+Validasi judul halaman, deskripsi, URL canonical, gambar sosial, dan arahan pengindeksan. Misalnya, wajibkan judul 1 sampai 60 karakter, batasi deskripsi 160, dan periksa URL. Konten locale yang tidak valid ditolak sebelum merusak rendering halaman.
 
 </Accordion>
 <Accordion header="Konten terstruktur bersama">
 
-Terapkan satu skema pada kamus yang memiliki struktur konten sama, seperti produk, item navigasi, atau templat email. Kolom yang hilang atau nilai dengan tipe yang salah membuat kamus tidak valid saat proses build, sehingga konten yang tidak konsisten tidak masuk ke aplikasi.
+Pasang satu schema pada entri produk, item navigasi, atau template email. Field yang hilang atau tipe yang salah membuat dictionary tidak valid saat build, sehingga konten yang tidak konsisten tidak masuk ke aplikasi.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ Skema yang sama dapat dipasangkan ke sebanyak mungkin kamus yang Anda perlukan.
 </Step>
 <Step number={3} title="Jalankan build dan baca laporannya">
 
-Validasi berjalan setiap kali Intlayer membangun kamus: dengan `npx intlayer build`, atau melalui plugin bundler Anda dalam mode dev dan build. Jika sebuah terjemahan melanggar skema, Intlayer mencatat locale, path field, dan pesan Zod:
+Validasi berjalan setiap kali Intlayer membangun dictionary: dengan `npx intlayer build`, atau lewat plugin bundler Anda di mode dev dan build. Terjemahan yang melanggar dicatat beserta locale, path field, dan pesan Zod:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## Apa yang divalidasi
 
-Untuk setiap locale yang tercantum di `internationalization.locales`, Intlayer me-resolve konten kamus untuk locale tersebut, lalu memvalidasi hasilnya. Karena itu skema menggambarkan nilai akhir sebuah field (`title: string`), bukan node `t()` yang menyimpan terjemahan.
+Intlayer me-resolve konten untuk setiap locale di `internationalization.locales`, lalu memvalidasinya. Jadi schema menjelaskan nilai akhir sebuah field (`title: string`), bukan node `t()`.
 
 - **Terjemahan yang hilang**: dengan `strictMode` default, terjemahan yang hilang akan fallback ke locale default sebelum validasi. Dengan `strictMode: "strict"`, terjemahan yang hilang membuat field wajib gagal.
 - **Node konten lainnya**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` dan `insert()` di-resolve menjadi fungsi, sedangkan `md()` atau `html()` menjadi node. Deklarasikan field ini dengan `z.any()`, dan simpan batasan pada field yang di-resolve menjadi nilai biasa.
@@ -210,7 +210,7 @@ Untuk setiap locale yang tercantum di `internationalization.locales`, Intlayer m
 
 ## Menggunakan library validasi lain
 
-Entri `schemas` tidak terikat pada Zod. Objek apa pun yang menyediakan method `safeParse(data)` yang kompatibel dengan Zod dapat digunakan, selama mengembalikan `{ success: true }` atau `{ success: false, error: { issues } }`, di mana setiap issue memiliki array `path` dan `message`. Tipe konten hanya dihasilkan dari skema Zod: dengan library lain, konten kamus yang dipasangkan bertipe `any`.
+Objek apa pun dengan method `safeParse(data)` yang kompatibel dengan Zod bisa dipakai, jika mengembalikan `{ success: true }` atau `{ success: false, error: { issues } }`, dengan tiap issue memiliki array `path` dan `message`. Tipe hanya dibuat dari Zod: dengan library lain, konten bertipe `any`.
 
 ## Pertanyaan yang Sering Diajukan
 
@@ -218,12 +218,12 @@ Entri `schemas` tidak terikat pada Zod. Objek apa pun yang menyediakan method `s
 
 <Question title="Apakah error skema menghentikan build saya?">
 
-Perintah `intlayer build` yang dijalankan sekali akan gagal jika kamus tidak sesuai dengan skemanya. Dalam mode watch, Intlayer mencatat kesalahan dan mengecualikan kamus tersebut hingga Anda memperbaiki dan menyimpannya.
+`intlayer build` sekali jalan akan gagal. Di mode watch, Intlayer mencatat masalahnya dan tidak menyertakan dictionary sampai Anda memperbaiki dan menyimpannya.
 
 </Question>
 <Question title="Bisakah beberapa kamus berbagi skema yang sama?">
 
-Bisa. Skema dirujuk berdasarkan nama, sehingga sejumlah kamus berapa pun dapat menunjuk ke skema tersebut. Ini adalah kasus penggunaan utama: menerapkan satu struktur untuk semua metadata halaman, entri produk, atau template email.
+Ya. Schema dirujuk dengan nama, sehingga satu schema bisa menegakkan struktur yang sama di semua metadata halaman, entri produk, atau template email.
 
 </Question>
 <Question title="Apa yang terjadi jika nama skema tidak ada?">
@@ -233,7 +233,7 @@ TypeScript langsung melaporkannya begitu setidaknya satu skema dideklarasikan, k
 </Question>
 <Question title="Apakah setiap locale divalidasi, atau hanya locale default?">
 
-Setiap locale yang tercantum di `internationalization.locales`. Laporan menyebutkan locale yang gagal, sehingga terjemahan yang terlalu panjang hanya dalam bahasa Jerman mudah ditemukan.
+Setiap locale di `internationalization.locales`. Laporan menyebut locale yang gagal, jadi terjemahan yang terlalu panjang hanya dalam bahasa Jerman mudah ditemukan.
 
 </Question>
 

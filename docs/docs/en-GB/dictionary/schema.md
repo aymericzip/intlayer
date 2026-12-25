@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Validate Dictionaries with Schemas (Zod)"
 description: "Declare Zod schemas in intlayer.config.ts and attach them to your dictionaries to validate every locale at build time and type the content in your editor."
@@ -33,22 +33,22 @@ Intlayer then:
 - **Validates** the dictionary for every locale when it builds the dictionaries, and reports each issue with its locale and field path.
 - **Types** the dictionary content in your editor, so a missing or mistyped field is caught before the build.
 
-Schemas are useful when several dictionaries must share the same structure (SEO metadata, product cards, Studio-like entries), or when content must respect constraints that TypeScript cannot express, such as a maximum length on every translation.
+Use a schema when several dictionaries share a structure (SEO metadata, product cards, Studio-like entries), or to enforce limits TypeScript cannot express, such as a maximum length on every translation.
 
 <AccordionGroup>
 <Accordion header="Markdown front matter">
 
-Validate frontmatter fields such as `title`, `description`, `date`, and `tags` before rendering Markdown. Required fields and expected types are checked during dictionary building, so malformed metadata is reported with its locale and field path.
+Check frontmatter fields such as `title`, `description`, `date` and `tags` before rendering Markdown. Malformed metadata is reported at build time with its locale and field path.
 
 </Accordion>
 <Accordion header="Page SEO metadata">
 
-Validate metadata used to render page titles, descriptions, canonical URLs, social images, and indexing directives. A schema can require a title between 1 and 60 characters, limit descriptions to 160 characters, and check that URLs are valid. Invalid locale content is rejected before it can cause a page rendering error.
+Validate page titles, descriptions, canonical URLs, social images and indexing directives. For example, require a title of 1 to 60 characters, cap descriptions at 160 and check URLs. Invalid locale content is rejected before it can break page rendering.
 
 </Accordion>
 <Accordion header="Shared structured content">
 
-Attach one schema to dictionaries that share a content contract, such as product entries, navigation items, or email templates. A missing field or a value with the wrong type invalidates that dictionary during the build, helping keep inconsistent content out of the application.
+Attach one schema to product entries, navigation items or email templates. A missing field or a wrong type invalidates the dictionary during the build, which keeps inconsistent content out of the application.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ The same schema can be attached to as many dictionaries as you need.
 </Step>
 <Step number={3} title="Build and read the report">
 
-Validation runs every time Intlayer builds the dictionaries: with `npx intlayer build`, or through your bundler plugin in dev and build mode. If a translation breaks the schema, Intlayer logs the locale, the field path and the Zod message:
+Validation runs each time Intlayer builds the dictionaries: with `npx intlayer build`, or through your bundler plugin in dev and build mode. A broken translation is logged with its locale, field path and Zod message:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## What is validated
 
-For each locale listed in `internationalization.locales`, Intlayer resolves the dictionary content for that locale, then validates the result. The schema therefore describes the final value of a field (`title: string`), not the `t()` node that holds the translations.
+Intlayer resolves the content for each locale in `internationalization.locales`, then validates it. So the schema describes the final value of a field (`title: string`), not the `t()` node.
 
 - **Missing translations**: with the default `strictMode`, a missing translation falls back to the default locale before validation. With `strictMode: "strict"`, a missing translation makes a required field fail.
 - **Other content nodes**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` and `insert()` resolve to functions, and `md()` or `html()` resolve to nodes. Declare these fields with `z.any()`, and keep the constraints on fields that resolve to plain values.
@@ -210,7 +210,7 @@ For each locale listed in `internationalization.locales`, Intlayer resolves the 
 
 ## Using another validation library
 
-The `schemas` entries are not tied to Zod. Any object exposing a Zod compatible `safeParse(data)` method works, as long as it returns `{ success: true }` or `{ success: false, error: { issues } }`, where each issue has a `path` array and a `message`. Content typing is only generated from Zod schemas: with another library, the content of the attached dictionaries is typed as `any`.
+Any object with a Zod compatible `safeParse(data)` method works, if it returns `{ success: true }` or `{ success: false, error: { issues } }`, each issue having a `path` array and a `message`. Types are only generated from Zod: with another library, the content is typed as `any`.
 
 ## Frequently Asked Questions
 
@@ -218,12 +218,12 @@ The `schemas` entries are not tied to Zod. Any object exposing a Zod compatible 
 
 <Question title="Does a schema error stop my build?">
 
-A one-off `intlayer build` fails when a dictionary does not match its schema. In watch mode, Intlayer logs the issues and excludes the invalid dictionary until you fix and save it.
+A one-off `intlayer build` fails. In watch mode, Intlayer logs the issues and leaves the dictionary out until you fix and save it.
 
 </Question>
 <Question title="Can several dictionaries share the same schema?">
 
-Yes. A schema is referenced by name, so any number of dictionaries can point to it. This is the main use case: enforcing one structure across every page metadata, product entry or email template.
+Yes. Schemas are referenced by name, so one can enforce the same structure across all your page metadata, product entries or email templates.
 
 </Question>
 <Question title="What happens if the schema name does not exist?">
@@ -233,7 +233,7 @@ TypeScript reports it as soon as at least one schema is declared, because the `s
 </Question>
 <Question title="Is every locale validated, or only the default one?">
 
-Every locale listed in `internationalization.locales`. The report names the failing locale, so a translation that is too long in German only is easy to spot.
+Every locale in `internationalization.locales`. The report names the failing one, so a translation that is too long only in German is easy to spot.
 
 </Question>
 

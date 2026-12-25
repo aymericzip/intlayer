@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useI18n Hook 文档 | react-intlayer
 description: "在 React 中使用 useI18n 获取绑定到某个字典的翻译函数，便于从基于键的库迁移。"
@@ -51,7 +51,7 @@ author: aymericzip
 
 - **服务器组件：**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // 在服务器端 React 组件中使用
   ```
 
@@ -170,9 +170,9 @@ const ServerComponentExample = () => {
 
 在本地化属性时，请适当地访问翻译值：
 
-```html
-<!-- 对于无障碍属性（例如 aria-label），请使用 .value，因为需要纯字符串 -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// 对于无障碍属性（例如 aria-label），请使用 .value，因为需要纯字符串
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## 额外资源

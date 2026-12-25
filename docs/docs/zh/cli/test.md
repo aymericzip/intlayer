@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: 测试缺失的翻译
 description: 学习如何测试并识别字典中缺失的翻译。
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-此命令分析您的内容声明文件，以识别所有配置的语言环境中缺失的翻译。它提供一份全面的报告，显示哪些翻译键在哪些语言环境中缺失，帮助您维护多语言内容的一致性。
+按字典键列出每个已配置语言环境中缺失的翻译。缺少必需语言环境时以代码 1 退出。
 
 ## 示例输出：
 
@@ -69,7 +69,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**：禁用缓存。
 
-  > 示例：`npx intlayer build --no-cache`
+  > 示例：`npx intlayer test --no-cache`
 
 - **`--ci`**：在 monorepo 的每个 Intlayer 项目中执行该命令（在项目目录内运行时仅处理当前项目）。可通过 `INTLAYER_PROJECT_CREDENTIALS`（将项目路径映射到 `{ "clientId", "clientSecret" }` 的 JSON 对象）为每个项目注入凭据。
 
@@ -77,7 +77,7 @@ Total missing required locales: 0
 
 **准备选项：**
 
-- **`--build`**：在推送之前构建字典以确保内容是最新的。设置为 true 将强制构建，false 将跳过构建，undefined 将允许使用构建缓存。
+- **`--build`**：在测试之前构建字典以确保内容是最新的。设置为 true 将强制构建，false 将跳过构建，undefined 将允许使用构建缓存。
 
 **日志选项：**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-输出帮助您快速识别需要完成的翻译，以确保您的应用程序在所有配置的语言环境中正常运行。

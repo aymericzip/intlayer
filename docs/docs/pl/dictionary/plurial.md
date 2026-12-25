@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Liczba mnoga: reguły CLDR"
 description: "Deklaruj formy liczby mnogiej zależne od locale w Intlayer z kategoriami CLDR (zero, one, two, few, many, other), rozwiązywane na podstawie liczby."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Jak działa liczba mnoga
 
-W Intlayer treści w liczbie mnogiej są realizowane za pomocą funkcji `plural`, która mapuje kategorie liczby mnogiej CLDR, `zero`, `one`, `two`, `few`, `many`, `other`, do odpowiadającej im treści. Prawidłowa kategoria jest wybierana automatycznie na podstawie aktywnego języka i wartości licznika, przy użyciu wbudowanego w platformę API [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
+Funkcja `plural` przypisuje treść kategoriom CLDR (`zero`, `one`, `two`, `few`, `many`, `other`). Intlayer wybiera kategorię na podstawie aktywnego locale i liczby, korzystając z [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 W przeciwieństwie do [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/enumeration.md), który wybiera treści na podstawie zdefiniowanych przez Ciebie zakresów liczbowych, `plural` deleguje wybór do reguł CLDR. To właśnie sprawia, że jest on skalowalny dla języków o złożonych regułach pluralizacji, takich jak polski, rosyjski, arabski czy walijski, bez konieczności ręcznego pisania logiki modulo.
 
@@ -53,7 +53,7 @@ Jeśli tworzysz aplikację tylko po angielsku (gdzie występuje tylko `one` / `o
 
 ## Konfigurowanie treści w liczbie mnogiej
 
-Aby skonfigurować treści w liczbie mnogiej w swoim projekcie Intlayer, utwórz moduł treści korzystający z pomocnika `plural`. Kategoria `other` jest wymagana i służy jako rezerwowa, gdy dany język nie definiuje bardziej szczegółowej kategorii.
+Zadeklaruj kategorie za pomocą `plural`. `other` jest wymagana: zastępuje każdą pominiętą kategorię.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -117,7 +117,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Aby użyć treści w liczbie mnogiej w komponencie React, pobierz ją za pomocą hooka `useIntlayer` i wywołaj z licznikiem. Aktywny język i licznik są łączone, aby wybrać pasującą kategorię CLDR.
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,7 +139,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Aby używać pluralnej zawartości w Next.js Client Components, pobierz ją za pomocą hook'a `useIntlayer` i wywołaj ją z parametrem count. Oto przykład:
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -163,7 +163,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Aby używać zawartości w liczbie mnogiej w komponentach Vue, pobierz ją za pośrednictwem hook'a `useIntlayer` i wywołaj ją z parametrem count. Oto przykład:
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -184,7 +184,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Aby używać treści w liczbie mnogiej w komponentach Svelte, pobierz je za pomocą hooka `useIntlayer` i wywołaj go z liczbą. Sklep jest dostępny za pomocą `$`. Oto przykład:
+Dostęp do store uzyskuje się przez `$`. Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -203,7 +203,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Aby używać zawartości w liczbie mnogiej w komponentach Preact, pobierz ją za pomocą hooka `useIntlayer` i wywołaj ją z licznikiem. Oto przykład:
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -230,7 +230,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Aby korzystać z pluralnej zawartości w komponentach SolidJS, pobierz ją za pośrednictwem hooku `useIntlayer` i wywołaj ją z liczbą. Oto przykład:
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -252,7 +252,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Aby użyć zawartości w liczbie mnogiej w komponentach Angular, pobierz ją za pomocą hooka `useIntlayer` i wywołaj ją z liczbą. Oto przykład:
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -273,9 +273,26 @@ export class OpeningsComponent {
 }
 ```
 
-Możesz wywołać zwróconą funkcję na dwa równoważne sposoby:
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
 
-Aby użyć zawartości w liczbie mnogiej z `vanilla-intlayer`, pobierz ją za pomocą hooka `useIntlayer` i wywołaj ją z liczbą. Oto przykład:
+Wywołaj węzeł zwrócony przez `useIntlayer` z liczbą:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+Możesz wywołać zwróconą funkcję na dwa równoważne sposoby:
 
 ```tsx
 totalOpenings(21); // skrót: tylko licznik
@@ -334,9 +351,7 @@ Nie musisz tego zapamiętywać, zadeklaruj kategorie, dla których masz tłumacz
 
 ## Ograniczenie
 
-W przeciwieństwie do innych węzłów, węzeł `plural` nie może być jeszcze zagnieżdżany z węzłami podrzędnymi.
-
-Przykład:
+`plural` nie może jeszcze opakowywać innych węzłów: umieść `t()` wokół `plural()`, nie wewnątrz.
 
 Prawidłowe:
 
@@ -370,12 +385,8 @@ totalOpenings: plural({
 
 ## Dodatkowe zasoby
 
-Aby uzyskać bardziej szczegółowe informacje na temat konfiguracji i użytkowania, zapoznaj się z następującymi zasobami:
-
 - [Dokumentacja wyliczeń (Enumeration)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/enumeration.md)
 - [Dokumentacja wstawiania (Insertion)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md)
 - [Dokumentacja Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Dokumentacja React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_create_react_app.md)
 - [Dokumentacja Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_15.md)
-
-Zasoby te oferują dalszy wgląd w konfigurację i użytkowanie Intlayer w różnych środowiskach i frameworkach.

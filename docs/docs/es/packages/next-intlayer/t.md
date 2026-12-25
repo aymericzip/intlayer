@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la función t | next-intlayer
 description: "Usa la función t de next-intlayer para declarar traducciones directamente en tus componentes Next.js, sin archivo de contenido aparte."
@@ -44,7 +44,10 @@ La función `t` se utiliza para proporcionar traducciones para diferentes config
 ## Firma de la función
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parámetros
@@ -131,16 +134,13 @@ Al localizar atributos como `alt`, `title`, `href` o `aria-label`, puedes usar `
 La función `t` es segura en cuanto a tipos cuando se usa con TypeScript, asegurando que se proporcionen todas las locales requeridas.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Detección de Localización y Contexto
@@ -196,16 +196,14 @@ const Page: FC<{ locale: Locales }> = ({ locale }) => (
 ### Traducciones Faltantes en TypeScript
 
 - **Causa**: El objeto de traducciones no satisface los locales requeridos, lo que provoca errores en TypeScript.
-- **Solución**: Usa el tipo `IConfigLocales` para garantizar la completitud de tus traducciones.
+- **Solución**: Usa `t<string>` para que TypeScript exija todos los idiomas obligatorios.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // La ausencia de 'es' causará un error de TypeScript [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## Consejos para un Uso Efectivo
@@ -219,8 +217,8 @@ const text = t(translations);
 
 La función `t` en `next-intlayer` es una herramienta poderosa y conveniente para gestionar traducciones en línea en sus aplicaciones Next.js. Al integrarla de manera efectiva, mejora las capacidades de internacionalización de su aplicación, proporcionando una mejor experiencia para los usuarios en todo el mundo.
 
-Para un uso más detallado y características avanzadas, consulte la [documentación de next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md).
+Para un uso más detallado y características avanzadas, consulte la [documentación de next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/next-intlayer/exports.md).
 
-- [documentación de next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
+- [documentación de next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/next-intlayer/exports.md)
 
 **Nota**: Recuerde configurar correctamente su `IntlayerClientProvider` y `IntlayerServerProvider` para asegurar que la configuración regional actual se transmita correctamente a sus componentes. Esto es crucial para que la función `t` devuelva las traducciones correctas.

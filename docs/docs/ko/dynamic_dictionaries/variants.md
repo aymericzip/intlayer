@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "변형: A/B 테스트와 대체 콘텐츠"
 description: "Intlayer 변형으로 이름 있는 대체 콘텐츠를 선언합니다. A/B 테스트, 시즌 배너, 기능 플래그, 사용자별 문구에 활용하세요."
@@ -390,7 +390,7 @@ Lit는 호스트가 업데이트되기 전마다, vanilla JS는 읽을 때마다
 
 ## 객체(구조화) 변형
 
-객체 변형은 `variant` 필드에 선언된 임의의 키-값 쌍 집합으로 콘텐츠의 주소를 지정합니다. 이를 통해 Studio 레코드, 사용자별 콘텐츠, 또는 키가 불투명한 ID인 모든 콘텐츠를 모델링할 수 있습니다. **객체 전체**가 정체성입니다. 항목이 해결되려면 셀렉터가 동일한 객체를 제공해야 합니다.
+객체 배리언트는 `variant` 필드의 키-값 쌍 집합으로, Studio 레코드, 사용자별 문구, 불투명 ID로 식별되는 콘텐츠에 사용합니다. **객체 전체**가 식별자입니다.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## 앰비언트 변형
 
-테넌트, 학교 유형, 요금제 등급처럼 세션 전체에서 고정되는 변형 차원이 있습니다. 이런 값은 한 번만 결정되며, 어떤 컴포넌트도 직접 전달할 필요가 없어야 합니다.
+테넌트, 학교 유형, 요금제처럼 일부 배리언트 차원은 세션 내내 고정됩니다. 컴포넌트마다 넘기지 말고 한 번만 설정하세요.
 
 > 이 값을 주입하려고 `useIntlayer`를 직접 만든 훅으로 감싸지 마세요. 빌드 타임 최적화는 프레임워크 패키지에서 임포트한 리터럴 `useIntlayer("key")` 호출만 다시 작성하므로, 래퍼 뒤에 있는 것은 번들에 포함되지 않습니다.
 

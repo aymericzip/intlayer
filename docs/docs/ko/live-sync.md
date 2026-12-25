@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | 재빌드 없이 프로덕션 앱의 콘텐츠 업데이트
 description: 실행 중인 애플리케이션의 콘텐츠를 프로덕션에서도 Intlayer Studio나 비주얼 에디터에서 재빌드나 재배포 없이 업데이트하세요.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "`liveSync` 설정을 `liveContent`로 이름 변경. 프록시 모드(`intlayer live 3000:4143`), `/_intlayer` 아래의 live 라우트, 선택 사항이 된 `liveSyncURL`(origin만), 모든 import 모드에서 새로고침 없이 페이지 업데이트, `.intlayer`에는 아무것도 쓰지 않음"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit, SolidStart가 새 콘텐츠를 서버에서 렌더링합니다. `/_intlayer/health` 라우트와 `--snapshot` 옵션이 추가되었고 `intlayer live`는 앱과 함께 중지됩니다. `liveSync` 구성이 `liveContent`로 이름 변경되었습니다. 프록시 모드(`intlayer live 3000:4143`), `/_intlayer` 아래의 live 라우트, 선택 사항인 `liveSyncURL`(origin만), 모든 import 모드에서 새로고침 없이 페이지 업데이트, `.intlayer`에 아무것도 쓰지 않음"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Intlayer CMS 문서에서 별도의 페이지로 이동"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## intlayer live를 실행하는 두 가지 방법
+
+|                            | `intlayer live` 뒤(프록시)                    | 자체 포트                                                                        |
+| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
+| 명령                       | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                              |
+| `liveContent.url`          | 설정하지 않음                                 | `intlayer live`의 공개 origin                                                    |
+| 공개 포트                  | 1개                                           | 2개: 앱과 `intlayer live`                                                        |
+| CSP의 `connect-src`        | 변경 없음                                     | `liveContent.url`을 허용해야 함                                                  |
+| `intlayer live`가 중단되면 | 사이트도 중단                                 | 사이트는 마지막으로 받은 콘텐츠를 유지                                           |
+| 선택 기준                  | 앱 서버를 직접 시작할 때                      | 앱이 CDN의 정적 사이트이거나, 기기에서 실행되거나, 이미 자체 프록시 뒤에 있을 때 |
+
+### intlayer live 뒤에서
+
+![프록시 모드: 브라우저는 intlayer live하고만 통신하며, intlayer live는 요청을 웹 서버로 전달하고 Studio의 변경 사항을 받습니다](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live`는 액세스 키로 Studio에 연결해 각 변경 사항을 받습니다.
+2. `/_intlayer` 아래를 제외한 모든 요청을 웹 서버로 전달합니다.
+3. 브라우저는 같은 origin에서 페이지와 변경 사항을 받습니다.
+
+### 자체 포트에서
+
+![별도 포트: 브라우저는 웹 서버에서 페이지를, 다른 포트에서 수신하는 intlayer live에서 변경 사항을 받습니다](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live`는 액세스 키로 Studio에 연결해 각 변경 사항을 받습니다.
+2. 웹 서버는 페이지를 렌더링하기 위해 `intlayer live`에서 변경된 콘텐츠를 읽습니다.
+3. 브라우저는 사이트에서 페이지를, `liveContent.url`에서 변경 사항을 받습니다.
+
 ## 콘텐츠가 업데이트되는 방식
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **브라우저**는 컴포넌트가 콘텐츠를 표시하는 동안 이벤트 스트림 하나를 열어 둡니다. 표시 중인 딕셔너리가 바뀌면 표시 중인 로케일에 대해서만 해당 딕셔너리를 불러온 다음, 이를 읽는 컴포넌트를 다시 렌더링합니다.
-- **서버**는 렌더링하는 동안 상태를 초당 최대 한 번 확인하며, 그동안은 이전 콘텐츠를 제공합니다. `intlayer live`로 시작하면 변경 사항을 즉시 받습니다.
+- **서버**는 변경된 사전을 메모리에 보관합니다. 페이지 렌더링은 요청을 보내지 않습니다. `intlayer live`(`--with`)로 시작하면 현재 콘텐츠로 시작하고 변경 사항을 즉시 받습니다. 단독으로 시작하면 렌더링하는 동안 상태를 초당 최대 한 번 확인하며, 그동안은 이전 콘텐츠를 제공합니다.
 - **React Native**는 앱이 포그라운드에 있는 동안 10초마다 상태를 확인합니다.
 
 각 프레임워크는 변경 사항을 다음과 같이 렌더링합니다.
@@ -184,10 +211,23 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | 프레임워크                                                | 서버 렌더링                                                                                        | 브라우저                                                     |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Next.js                                                   | 새 콘텐츠를 렌더링해 HTML과 함께 전송합니다. 열려 있는 페이지는 Server Components를 새로 고칩니다. | 서버가 보낸 콘텐츠로 hydrate한 다음 변경 사항을 따라갑니다.  |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | 컴포넌트가 build 시점의 콘텐츠를 렌더링합니다.                                                     | build 시점의 콘텐츠로 hydrate한 다음 새 콘텐츠를 표시합니다. |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | 새 콘텐츠를 렌더링해 HTML과 함께 전송합니다.                                                       | 서버가 보낸 콘텐츠로 hydrate한 다음 변경 사항을 따라갑니다.  |
+| 기타 서버(Angular, Preact, Lit, Solid 2, Vue SSR)         | 컴포넌트가 build 시점의 콘텐츠를 렌더링합니다.                                                     | build 시점의 콘텐츠로 hydrate한 다음 새 콘텐츠를 표시합니다. |
 | Vite 싱글 페이지 앱                                       | 없음.                                                                                              | 새 콘텐츠를 표시합니다.                                      |
 | Astro 페이지, loader, API 라우트(`getIntlayer`)           | 새 콘텐츠를 읽습니다.                                                                              | island는 위의 각 프레임워크를 따릅니다.                      |
 | React Native                                              | 없음.                                                                                              | 새 콘텐츠를 표시합니다.                                      |
+
+SvelteKit이 HTML과 함께 콘텐츠를 보내려면 hook이 필요합니다. 없으면 컴포넌트는 서버에서 빌드의 콘텐츠를 렌더링합니다:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale`은 기존 hook입니다(있는 경우)
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+변경 후 열려 있는 Next.js 페이지는 3초 이내의 무작위 시점에 Server Components를 새로 고쳐, 한꺼번에 서버에 몰리지 않습니다.
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)도 같은 연결을 사용합니다. Live Content가 없어도 액세스 키가 설정되어 있으면 `intlayer build`가 Studio의 flag 값과 실험을 포함합니다.
 
@@ -209,11 +249,71 @@ Intlayer Studio ──▶ intlayer live (in memory)
 `intlayer live`는 Studio 변경 사항을 받기 위해 `studio.backendURL`(기본값 `https://back.intlayer.org`)에 대한 HTTPS 연결을 열어 둡니다. 이 아웃바운드 연결을 허용하세요.
 
 </Step>
+<Step number={4} title="Studio 없이 재시작" isOptional={true}>
+
+시작할 때 `intlayer live`는 빌드 이후 Studio에서 변경한 내용을 불러온 다음 앱을 시작합니다. 최대 3초 동안 기다립니다. Studio가 제때 응답하지 않으면 앱은 빌드의 콘텐츠로 시작하고 Studio가 응답하면 업데이트됩니다.
+
+대신 마지막으로 받은 콘텐츠로 시작하려면, 재시작 후에도 유지되는 볼륨의 파일을 지정하세요:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+빌드보다 오래된 파일은 무시됩니다.
+
+</Step>
 </Steps>
+
+## 작동 확인
+
+### 브라우저 확장 프로그램 사용
+
+[Intlayer 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/chrome_extension.md)은 배포된 사이트에서 위 도식의 각 연결을 테스트합니다. Studio가 프로젝트의 Live Content 사용을 알 수 있도록 먼저 `npx intlayer config push`로 구성을 푸시하세요.
+
+1. 사이트를 열고 확장 프로그램을 연 다음 **Test Intlayer features**를 클릭합니다.
+2. Studio에 로그인한 후 **Live content** 줄에서 **Test live server**를 클릭합니다.
+
+Studio가 `intlayer live`에 테스트를 보내고, 확장 프로그램은 페이지가 이를 읽을 수 있는지 확인합니다:
+
+| 연결                       | 실패하면                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Studio → `intlayer live`   | `intlayer live`가 실행 중인지, 액세스 키가 이 프로젝트와 환경의 것인지, `studio.backendURL`에 접근할 수 있는지 확인합니다.                |
+| `intlayer live`와 웹 서버  | 프록시: 앱이 두 번째 포트에서 수신해야 합니다. 자체 포트: 정적 사이트에는 변경 사항을 읽는 서버가 없으므로 경고일 뿐입니다.               |
+| `intlayer live` → 브라우저 | `liveContent.url`, CSP의 `connect-src`, `auth.applicationURL`, 그리고 리버스 프록시가 `/_intlayer/events`를 버퍼링하지 않는지 확인합니다. |
+
+### 요청으로 확인
+
+`/_intlayer/health`는 `intlayer live`의 상태를 응답합니다. 프록시 모드에서는 사이트에서, 자체 포트에서는 `liveContent.url`에서 호출합니다:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`, 자체 포트에서는 `standalone`.
+- `isStudioConnected`: Studio 연결이 열려 있는지 여부.
+- `lastCheckId`: Studio가 마지막으로 보낸 테스트.
+- `isApplicationReachable`: 앱이 해당 포트에서 응답하는지 여부. 자체 포트에서는 `null`.
+- `isReadByServer`: `intlayer live` 시작 이후 서버가 live 라우트를 읽었는지 여부.
 
 ## 참고 사항 및 제약
 
-- build 시점에 렌더링되는(정적) Next.js 페이지는 Server Components에서 build 시점의 콘텐츠를 유지합니다. 변경 사항을 표시하려면 동적으로 만드세요. 클라이언트 컴포넌트는 모든 페이지에서 업데이트됩니다.
+- 빌드 시 렌더링된(정적) 페이지는 빌드의 콘텐츠로 제공됩니다. 컴포넌트는 브라우저에서 변경 사항을 표시하지만 Next.js Server Components는 예외입니다. 업데이트하려면 페이지를 동적으로 만드세요.
+- `intlayer live`는 `--with`로 시작한 앱이 중지되면 같은 종료 코드로 중지됩니다. 컨테이너나 프로세스 관리자가 둘 다 재시작합니다.
 - `liveContent.url`이 사이트와 다른 origin에 있으면 `auth.applicationURL` 도메인의 페이지와 로컬 페이지만 live 라우트를 읽을 수 있습니다. 다른 origin은 `403`을 받습니다.
 - 사이트와 다른 origin에 있는 `liveContent.url`은 보안 정책(CSP)의 `connect-src`에서 허용되어야 합니다.
 - `intlayer live`에 연결할 수 없으면 열려 있는 페이지는 마지막으로 받은 콘텐츠를 유지하고 스스로 다시 연결합니다.
@@ -244,6 +344,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 
 ## 유용한 링크
 
+- [브라우저 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [Intlayer 비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [구성 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)

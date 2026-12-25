@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói next-intlayer
 description: Tích hợp dành riêng cho Next.js cho Intlayer, cung cấp middleware và providers cho App Router và Page Router.
@@ -77,6 +77,9 @@ hoặc
 
 ```tsx
 import "next-intlayer/server";
+import "react-intlayer/html"; // HTMLProvider, HTMLRenderer
+import "next-intlayer/markdown"; // MarkdownProvider, MarkdownRenderer
+import "react-intlayer/server"; // IntlayerServer
 ```
 
 | Component                | Mô tả                                                                                                                                                                                                      | Tài liệu liên quan |
@@ -96,6 +99,9 @@ Import:
 
 ```tsx
 import "next-intlayer";
+import "react-intlayer/html"; // useHTMLRenderer
+import "next-intlayer/markdown"; // useMarkdownRenderer
+import "next-intlayer/format"; // useIntl
 ```
 
 Tái xuất hầu hết các hooks từ `react-intlayer`.

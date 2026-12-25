@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: Документация пакета remix-intlayer
 description: Документация по экспортам пакета remix-intlayer, обеспечивающего интернационализацию (i18n) для приложений Remix 3.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Добавлены `setVariant`, `serializeLocaleCookies`, подпути `remix-intlayer/flags` и `remix-intlayer/analytics`, описано возвращаемое значение `useIntl`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Добавлены subpaths `remix-intlayer/navigation` и `remix-intlayer/jsx-runtime`"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 Импорт:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| Функция               | Описание                                                                                                                                                  | Связанная документация |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `createLocaleRouting` | Чистая функция, которая вычисляет решение о маршрутизации локали (`redirect`, `rewrite` или `pass`) на основе запроса, конфигурации и параметров.         | -                      |
-| `getIntlayerState`    | Считывает текущее состояние `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) из области запроса `AsyncLocalStorage` вне компонентов React. | -                      |
+| Функция                  | Описание                                                                                                                                                           | Связанная документация |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| `createLocaleRouting`    | Чистая функция, которая вычисляет решение о маршрутизации локали (`redirect`, `rewrite` или `pass`) на основе запроса, конфигурации и параметров.                  | -                      |
+| `getIntlayerState`       | Считывает текущее состояние `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) из области запроса `AsyncLocalStorage` вне компонентов React.          | -                      |
+| `setVariant`             | Задаёт ambient-вариант текущего запроса: каждый следующий `useIntlayer` / `useDictionary` этого запроса читает его, как prop `variant` у React `IntlayerProvider`. | -                      |
+| `serializeLocaleCookies` | Возвращает строки `document.cookie`, сохраняющие локаль. Передайте их в client entry переключателя языка, который запишет их перед навигацией.                     | -                      |
+| `getAnalyticsProps`      | Props для client entry `IntlayerAnalytics` текущего запроса: клиентские настройки `intlayer.config.ts`, локаль, посетитель и эксперименты.                         | -                      |
 
 ### Форматтеры (remix-intlayer/format)
 
@@ -110,7 +122,7 @@ import {
 
 | Хук               | Описание                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `useIntl`         | Возвращает экземпляр Intl, привязанный к локали запроса или клиента с возможностями кэширования и подписки.         |
+| `useIntl`         | Возвращает `{ intl, subscribe }`: `intl` — кешированный Intl, привязанный к локали запроса. См. примечание ниже.    |
 | `useDate`         | Возвращает функцию форматирования даты, предварительно привязанную к текущей локали (`Intl.DateTimeFormat`).        |
 | `useNumber`       | Возвращает функцию форматирования чисел, предварительно привязанную к текущей локали (`Intl.NumberFormat`).         |
 | `useCurrency`     | Возвращает функцию форматирования валюты, предварительно привязанную к текущей локали.                              |
@@ -119,6 +131,8 @@ import {
 | `useList`         | Возвращает функцию форматирования списков, привязанную к текущей локали (`Intl.ListFormat`).                        |
 | `useUnit`         | Возвращает функцию форматирования единиц измерения, привязанную к текущей локали.                                   |
 | `useCompact`      | Возвращает функцию компактного форматирования чисел, привязанную к текущей локали (например, `1.5K`).               |
+
+`useIntl()` возвращает `{ intl, subscribe }`, тогда как `react-intlayer` возвращает сам объект Intl. Деструктурируйте результат: `const { intl } = useIntl();`. `subscribe` вызывает callback с новым `intl`, когда локаль меняется в браузере. Серверный компонент рендерится один раз за запрос: читайте `intl` напрямую.
 
 ### HTML-утилиты (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 Укажите `"jsxImportSource": "remix-intlayer"` в `tsconfig.json` (`remix-intlayer/jsx-runtime`), чтобы `href` ваших элементов `<a>` локализовался при рендеринге.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Экспорт                 | Описание                                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | Значение флага из `intlayer.config.ts` для посетителя запроса: его cookie `INTLAYER_VISITOR`, локаль, путь, страна, устройство и значения, заданные через `?intlayer_force=`. |
+| `useFlags` / `getFlags` | Значения всех флагов по ключам для посетителя запроса.                                                                                                                        |
+
+Middleware `intlayer()` задаёт посетителя каждого запроса. Cookie `INTLAYER_VISITOR` записывается только тогда, когда флаг или эксперимент читает идентификатор посетителя.
+
+### Analytics (remix-intlayer/analytics)
+
+Установите `@intlayer/analytics`, затем отрендерите client entry в документе с props, прочитанными на сервере:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Экспорт             | Описание                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | Client entry, запускающий клиент аналитики в браузере: просмотры страниц, смены локали и показы контента.                                          |
+| `useTracker`        | Возвращает `{ track }` для записи цели из client entry: `track('signup', { value: 49 })`. Ничего не делает на сервере и при отключённой аналитике. |
+
+Настройки приходят с сервера как props, поэтому браузер никогда не читает конфигурацию. Отдавайте `remix-intlayer` через asset server (`allowPackages`).
 
 ### Типы
 

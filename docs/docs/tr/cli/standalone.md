@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: her sayfa için Intlayer"
 description: "Intlayer ve ihtiyacınız olan paketlerden tek bir JavaScript bundle oluşturun; paket yöneticisi veya bundler olmayan sayfalarda kullanın."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Bağımsız Paket (Standalone Bundle)
 
-`standalone` komutu, Intlayer ve belirtilen diğer paketleri içeren bağımsız bir JavaScript paketi oluşturmanıza olanak tanır. Bu, basit bir HTML/JS uygulaması gibi paket yöneticisi veya paketleyici bulunmayan ortamlarda Intlayer'ı kullanmak için özellikle yararlıdır.
+`standalone` komutu, Intlayer ve seçtiğiniz paketleri tek bir JavaScript dosyasında paketler. Paket yöneticisi veya bundler kullanmayan sayfalar (düz HTML/JS) içindir.
 
-Paket, istenen paketleri ve bağımlılıklarını herhangi bir web projesine kolayca aktarılabilecek tek bir dosyada birleştirmek için [esbuild](https://esbuild.github.io/) kullanır.
+Bu paketleri ve bağımlılıklarını birleştirmek için [esbuild](https://esbuild.github.io/) kullanır.
 
 ## Kullanım
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [paketler...] [seçenekler]
 ## Seçenekler
 
 - `-o, --outfile [outfile]` - İsteğe bağlı. Çıktı dosyası adı. Varsayılan: `intlayer-bundle.js`.
-- `--packages [paketler...]` - Gerekli. Pakete dahil edilecek paketlerin listesi (örneğin: `intlayer`, `vanilla-intlayer`).
+- `--packages [paketler...]` - İsteğe bağlı. Dahil edilecek paketler (`intlayer`, `vanilla-intlayer`). Varsayılan: tüm Intlayer paketleri.
 - `--version [version]` - İsteğe bağlı. Paketlenmesi gereken paketlerin sürümü. Belirtilmezse, varsayılan olarak Intlayer CLI sürümü kullanılır.
 - `--minify` - İsteğe bağlı. Çıktının küçültülüp küçültülmeyeceği. Varsayılan: `true`.
 - `--platform [platform]` - İsteğe bağlı. Paket için hedef platform (örneğin: `browser`, `node`). Varsayılan: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-Bu, hem `intlayer` hem de `vanilla-intlayer` paketlerini içeren, küçültülmüş ve ESM formatında, bir `<script>` etiketi aracılığıyla bir tarayıcıda kullanıma hazır bir `intlayer.js` dosyası oluşturacaktır.
+Bu, `intlayer` ve `vanilla-intlayer` içeren, küçültülmüş, ESM biçiminde ve `<script>` etiketine hazır bir `intlayer.js` oluşturur.
 
 ### Belirli bir sürümü paketleme:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## Küresel Değişkenler
 
-Paket bir tarayıcıda yüklendiğinde, istenen paketleri `window` nesnesi üzerinde küresel değişkenler olarak sunar. Değişken adları paket adlarından türetilir (örneğin: `intlayer`, `Intlayer` olur; `vanilla-intlayer`, `VanillaIntlayer` olur).
+Tarayıcıda her paket, paket adından türetilen bir adla `window` üzerinde sunulur (`intlayer` `Intlayer` olur, `vanilla-intlayer` `VanillaIntlayer` olur).
 
 ```javascript
 // Paketten Intlayer'a erişim

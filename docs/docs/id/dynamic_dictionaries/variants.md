@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Varian: uji A/B dan konten alternatif"
 description: "Deklarasikan alternatif konten bernama dengan varian Intlayer untuk uji A/B, banner musiman, feature flag, atau teks khusus pengguna."
@@ -390,7 +390,7 @@ Lit memanggil fungsi sebelum setiap update host, vanilla JS di setiap pembacaan.
 
 ## Varian objek (terstruktur)
 
-Varian objek mengalamatkan konten dengan sekumpulan pasangan key-value sewenang-wenang yang dideklarasikan di field `variant`, memungkinkan pemodelan record Studio, konten khusus pengguna, atau konten apa pun yang kuncinya berupa ID buram. **Seluruh objek** adalah identitasnya: selektor harus memberikan objek yang sama agar entri diselesaikan.
+Varian objek adalah sekumpulan pasangan key-value di field `variant`, untuk record Studio, teks khusus pengguna, atau konten apa pun yang berkunci ID opak. **Seluruh objek** adalah identitasnya.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Varian ambien
 
-Beberapa dimensi varian tetap sepanjang satu sesi, tenant, jenis sekolah, tingkat paket. Semuanya diselesaikan sekali, dan tidak ada komponen yang perlu meneruskannya secara manual.
+Beberapa dimensi varian, seperti tenant, jenis sekolah, atau tingkat paket, tetap sepanjang sesi. Tetapkan sekali, bukan di tiap komponen.
 
 > Jangan membungkus `useIntlayer` dalam hook Anda sendiri untuk menyuntikkannya. Optimasi saat build hanya menulis ulang pemanggilan literal `useIntlayer("key")` yang diimpor dari paket framework, sehingga apa pun di balik pembungkus tidak akan ikut dibundel.
 

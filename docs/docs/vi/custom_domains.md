@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Tên miền tùy chỉnh: mỗi locale một tên miền"
 description: Tìm hiểu cách cấu hình điều hướng ngôn ngữ dựa trên tên miền trong Intlayer để phục vụ các ngôn ngữ khác nhau từ các tên miền riêng biệt.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Thu hẹp kiểu trả về của getLocalizedUrl và getLocalizedPath theo routing.domains, và tạo sitemap alternates theo tên miền."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "Thêm điều hướng ngôn ngữ dựa trên tên miền thông qua cấu hình routing.domains."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Bản đồ `domains` trong `routing` liên kết mỗi ngôn ngữ với một 
 2. **Proxy máy chủ** (Next.js & Vite): Các yêu cầu đến sẽ được chuyển hướng hoặc ghi lại dựa trên tên miền mà chúng đến.
 
 ### Tên miền độc quyền vs Tên miền chung
-
-Sự khác biệt chính là **tính độc quyền**:
 
 - **Tên miền độc quyền** - Chỉ một ngôn ngữ ánh xạ tới tên miền đó (ví dụ: `zh → intlayer.zh`). Bản thân tên miền đó xác định ngôn ngữ, vì vậy không có tiền tố ngôn ngữ nào được thêm vào đường dẫn. `https://intlayer.zh/about` phục vụ nội dung tiếng Trung.
 - **Tên miền chung** - Nhiều ngôn ngữ ánh xạ tới cùng một tên miền (ví dụ: cả `en` và `fr` đều ánh xạ tới `intlayer.org`). Điều hướng dựa trên tiền tố thông thường sẽ được áp dụng. `intlayer.org/fr/about` phục vụ nội dung tiếng Pháp.
@@ -72,8 +73,6 @@ Các ngôn ngữ không được liệt kê trong `domains` tiếp tục sử d�
 
 ## Tạo URL
 
-`getLocalizedUrl` tự động tạo loại URL chính xác dựa trên ngữ cảnh cuộc gọi.
-
 ### Ngôn ngữ cùng tên miền (URL tương đối)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. Tên miền của một URL đầu vào tuyệt đối (ví dụ: `https://intlayer.org/about` → `intlayer.org`).
 2. `window.location.hostname` trong môi trường trình duyệt.
-3. Nếu không có cái nào khả dụng (SSR không có tùy chọn rõ ràng), một URL tương đối sẽ được trả về cho các ngôn ngữ cùng tên miền và không có URL tuyệt đối nào được tạo - đây là phương án dự phòng an toàn.
+3. Nếu cả hai đều không khả dụng (SSR, tạo tĩnh), URL tuyệt đối trên tên miền của locale được trả về: đây là phương án dự phòng an toàn. Không thể tin cậy URL tương đối ở đó: tiền tố của locale có tên miền riêng đã bị bỏ, nên nó sẽ trỏ tới sai locale trên tên miền đang phục vụ trang.
 
 ```ts
 // Trình duyệt - window.location.hostname === 'intlayer.org'
@@ -188,7 +187,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Ghi lại (Rewrite)** - yêu cầu đến tên miền độc quyền của ngôn ngữ mà không có tiền tố:
@@ -202,7 +201,7 @@ GET intlayer.zh/about
 
 Plugin Vite `intlayerProxy` áp dụng logic tương tự trong quá trình phát triển:
 
-> Kể từ Intlayer v9, `intlayerProxy()` được đóng gói trực tiếp vào plugin `intlayer()` và được bật mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký nó riêng biệt như hiển thị bên dưới hiện là tùy chọn, nó được giữ lại để tương thích ngược và cho các thiết lập cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để từ chối. Xem [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md).
+> Kể từ Intlayer v9, `intlayerProxy()` được đóng gói trực tiếp vào plugin `intlayer()` và được bật mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký nó riêng biệt như hiển thị bên dưới hiện là tùy chọn, nó được giữ lại để tương thích ngược và cho các thiết lập cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để từ chối.
 
 - [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md)
 
@@ -291,3 +290,5 @@ export const generateMetadata = (): Metadata => {
 | `getLocalizedUrl(url, locale, { currentDomain })` | Trả về URL tương đối hoặc tuyệt đối tùy thuộc vào việc ngôn ngữ mục tiêu có nằm trên tên miền hiện tại hay không. |
 | `getMultilingualUrls(url, { currentDomain })`     | Trả về một bản đồ các URL được bản địa hóa theo khóa ngôn ngữ, kết hợp tương đối và tuyệt đối khi cần thiết.      |
 | `getPrefix(locale, { domains })`                  | Trả về một tiền tố trống cho các ngôn ngữ thuộc tên miền độc quyền, tiền tố bình thường nếu ngược lại.            |
+| `getLocalizedPath(path, locale, { domains })`     | Trả về đường dẫn được phục vụ trên tên miền của locale, không có tiền tố, không bao giờ kèm origin.               |
+| `generateSitemap(entries, { domains })`           | Tạo các alternates `hreflang` trỏ đến tên miền riêng của từng locale.                                             |

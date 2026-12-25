@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedUrl 関数ドキュメント | intlayer
 description: "getLocalizedUrl で相対または絶対 URL にロケールのプレフィックスを付与。ルーティングモードとデフォルトロケールの設定に従います。"
@@ -45,7 +45,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // 必須
-  currentLocale: Locales,        // 必須
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // オプション
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -226,7 +226,7 @@ getLocalizedUrl(
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // サポートされているロケールとデフォルトロケールの設定
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

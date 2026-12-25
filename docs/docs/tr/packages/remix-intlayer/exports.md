@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: remix-intlayer Paketi Dokümantasyonu
 description: Remix 3 uygulamaları için uluslararasılaştırma (i18n) sağlayan remix-intlayer paketi dışa aktarım dokümantasyonu.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "`setVariant`, `serializeLocaleCookies`, `remix-intlayer/flags` ve `remix-intlayer/analytics` alt yolları eklendi ve `useIntl` dönüş değeri belgelendi"
   - version: 9.12.0
     date: 2026-12-12
     changes: "`remix-intlayer/navigation` ve `remix-intlayer/jsx-runtime` subpath'leri eklendi"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 İçe Aktar:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| İşlev                 | Açıklama                                                                                                                                                    | İlgili Doküman |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `createLocaleRouting` | İstek, yapılandırma ve seçeneklere göre yerel ayar yönlendirme kararlarını (`redirect`, `rewrite` veya `pass`) hesaplayan saf işlev.                        | -              |
-| `getIntlayerState`    | React bileşenlerinin dışındaki `AsyncLocalStorage` istek kapsamından geçerli `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) değerini okur. | -              |
+| İşlev                    | Açıklama                                                                                                                                                             | İlgili Doküman |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `createLocaleRouting`    | İstek, yapılandırma ve seçeneklere göre yerel ayar yönlendirme kararlarını (`redirect`, `rewrite` veya `pass`) hesaplayan saf işlev.                                 | -              |
+| `getIntlayerState`       | React bileşenlerinin dışındaki `AsyncLocalStorage` istek kapsamından geçerli `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) değerini okur.          | -              |
+| `setVariant`             | İşlenen isteğin ortam varyantını ayarlar: o isteğin sonraki her `useIntlayer` / `useDictionary` çağrısı, React `IntlayerProvider`'ın `variant` prop'u gibi onu okur. | -              |
+| `serializeLocaleCookies` | Bir locale'i saklayan `document.cookie` dizelerini döndürür. Bunları, gezinmeden önce yazan bir dil değiştirici client entry'sine geçirin.                           | -              |
+| `getAnalyticsProps`      | İşlenen istek için `IntlayerAnalytics` client entry'sinin prop'ları: `intlayer.config.ts` istemci ayarları, locale, ziyaretçi ve deneyler.                           | -              |
 
 ### Formatlayıcılar (remix-intlayer/format)
 
@@ -110,7 +122,7 @@ import {
 
 | Hook              | Açıklama                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `useIntl`         | Önbelleğe alma ve abonelik özellikleriyle istek veya istemci yerel ayarına bağlı bir Intl örneği döndürür.        |
+| `useIntl`         | `{ intl, subscribe }` döndürür: `intl`, isteğin locale'ine bağlı önbelleklenmiş Intl'dir. Aşağıdaki nota bakın.   |
 | `useDate`         | Geçerli yerel ayara önceden bağlanmış bir tarih biçimlendirme işlevi döndürür (`Intl.DateTimeFormat`).            |
 | `useNumber`       | Geçerli yerel ayara önceden bağlanmış bir sayı biçimlendirme işlevi döndürür (`Intl.NumberFormat`).               |
 | `useCurrency`     | Geçerli yerel ayara önceden bağlanmış bir para birimi biçimlendirme işlevi döndürür.                              |
@@ -119,6 +131,8 @@ import {
 | `useList`         | Geçerli yerel ayara önceden bağlanmış bir liste biçimlendirme işlevi döndürür (`Intl.ListFormat`).                |
 | `useUnit`         | Geçerli yerel ayara önceden bağlanmış bir birim biçimlendirme işlevi döndürür.                                    |
 | `useCompact`      | Geçerli yerel ayara önceden bağlanmış bir kompakt sayı biçimlendirme işlevi döndürür (ör. `1.5K`).                |
+
+`useIntl()` `{ intl, subscribe }` döndürür; `react-intlayer` ise Intl nesnesinin kendisini döndürür. Destructure edin: `const { intl } = useIntl();`. `subscribe`, tarayıcıda locale değiştiğinde yeni bir `intl` ile geri çağırır. Sunucu bileşeni istek başına bir kez render edilir: `intl`'i doğrudan okuyun.
 
 ### HTML Yardımcı Programları (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 `<a>` öğelerinizin `href` değerini render sırasında yerelleştirmek için `tsconfig.json` içinde `"jsxImportSource": "remix-intlayer"` (`remix-intlayer/jsx-runtime`) ayarlayın.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Export                  | Açıklama                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useFlag` / `getFlag`   | İsteğin ziyaretçisi için `intlayer.config.ts` içindeki bir flag'in değeri: `INTLAYER_VISITOR` cookie'si, locale, yol, ülke, cihaz ve `?intlayer_force=` ile zorlanan değerler. |
+| `useFlags` / `getFlags` | İsteğin ziyaretçisi için anahtara göre tüm flag'lerin değerleri.                                                                                                               |
+
+`intlayer()` middleware'i her isteğin ziyaretçisini belirler. `INTLAYER_VISITOR` cookie'si yalnızca bir flag veya deney ziyaretçi kimliğini okuduğunda yazılır.
+
+### Analytics (remix-intlayer/analytics)
+
+`@intlayer/analytics` paketini kurun, ardından sunucuda okunan prop'larla client entry'yi dokümanda render edin:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Export              | Açıklama                                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | Tarayıcıda analytics istemcisini başlatan client entry: sayfa görüntülemeleri, locale değişiklikleri ve içerik gösterimleri.                          |
+| `useTracker`        | Bir client entry'den hedef kaydetmek için `{ track }` döndürür: `track('signup', { value: 49 })`. Sunucuda ve analytics kapalıyken hiçbir şey yapmaz. |
+
+Ayarlar sunucudan prop olarak gelir, bu yüzden tarayıcı yapılandırmayı hiç okumaz. `remix-intlayer`'ı asset server ile sunun (`allowPackages`).
 
 ### Tipler
 

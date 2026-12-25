@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-03
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Custom Domains: One Domain per Locale"
 description: Configure domain-based locale routing in Intlayer to serve different locales from dedicated hostnames.
@@ -37,8 +37,6 @@ The `domains` map in `routing` associates each locale with a hostname. Intlayer 
 
 ### Exclusive vs. shared domains
 
-The key distinction is **exclusivity**:
-
 - **Exclusive domain** - only one locale maps to that hostname (e.g. `zh → intlayer.zh`). The domain itself identifies the locale, so no locale prefix is added to the path. `https://intlayer.zh/about` serves Chinese content.
 - **Shared domain** - multiple locales map to the same hostname (e.g. `en` and `fr` both map to `intlayer.org`). Normal prefix-based routing applies. `intlayer.org/fr/about` serves French content.
 
@@ -69,8 +67,6 @@ export default config;
 Locales that are not listed in `domains` continue to use the standard prefix routing without any domain override.
 
 ## URL Generation
-
-`getLocalizedUrl` automatically produces the correct URL type based on the calling context.
 
 ### Same-domain locale (relative URL)
 
@@ -187,7 +183,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Rewrite** - request arrives on the locale's exclusive domain without a prefix:
@@ -201,7 +197,7 @@ GET intlayer.zh/about
 
 The `intlayerProxy` Vite plugin applies the same logic during development:
 
-> Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (`true` by default). Registering it separately as shown below is now optional. It is kept for backward compatibility and for setups that need to control plugin order. Set `routing.enableProxy: false` to opt out. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md).
+> Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (`true` by default). Registering it separately as shown below is now optional. It is kept for backward compatibility and for setups that need to control plugin order. Set `routing.enableProxy: false` to opt out.
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md)
 

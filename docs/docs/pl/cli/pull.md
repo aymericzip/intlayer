@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: pobieranie słowników z Studio"
 description: "Pobierz do projektu słowniki edytowane w edytorze wizualnym lub Intlayer Studio, aby zdalne zmiany trafiły do kodu."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Jeśli [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) jest zainstalowany, możesz również pobierać słowniki z edytora. W ten sposób możesz nadpisać zawartość swoich słowników zgodnie z potrzebami Twojej aplikacji.
+Przy zainstalowanym [edytorze intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) `pull` nadpisuje zawartość słowników treścią z edytora.
 
 - [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Jeśli [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 - **`--base-dir`**: Określ katalog bazowy projektu. Aby pobrać konfigurację intlayer, polecenie będzie szukać pliku `intlayer.config.{ts,js,json,cjs,mjs}` w katalogu bazowym.
 
-  > Przykład: `npx intlayer dictionary push --env-file .env.production.local`
+  > Przykład: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Wyłącz cache.
 
-  > Przykład: `npx intlayer build --no-cache`
+  > Przykład: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 
@@ -77,11 +77,10 @@ Jeśli [edytor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 - **`--env`**: Określ środowisko (np. `development`, `production`).
 - **`--env-file`**: Podaj niestandardowy plik środowiskowy do załadowania zmiennych.
-- **`--base-dir`**: Określ katalog bazowy projektu. Aby pobrać konfigurację intlayer, polecenie będzie szukać pliku `intlayer.config.{ts,js,json,cjs,mjs}` w katalogu bazowym.
 
-  > Przykład: `npx intlayer dictionary push --env-file .env.production.local`
+  > Przykład: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Przykład: `npx intlayer dictionary push --env production`
+  > Przykład: `npx intlayer dictionary pull --env production`
 
 **Opcje wyjścia:**
 

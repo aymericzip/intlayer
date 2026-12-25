@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build：构建字典"
 description: 了解如何从内容声明文件构建您的 Intlayer 字典。
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # 构建字典
-
-要构建您的字典，您可以运行以下命令：
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-该命令默认会查找您的声明内容文件，路径为 `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`。并在 `.intlayer` 目录中构建字典。
+将内容声明文件（默认 `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`）构建为 `.intlayer` 目录中的字典。
 
 ## 别名：
 

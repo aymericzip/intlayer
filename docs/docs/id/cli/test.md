@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Uji Terjemahan yang Hilang
 description: Pelajari cara menguji dan mengidentifikasi terjemahan yang hilang dalam kamus Anda.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Perintah ini menganalisis file deklarasi konten Anda untuk mengidentifikasi terjemahan yang hilang di semua locale yang dikonfigurasi. Ini memberikan laporan komprehensif yang menunjukkan kunci terjemahan mana yang hilang untuk locale mana, membantu Anda menjaga konsistensi di seluruh konten multibahasa Anda.
+Menampilkan terjemahan yang hilang di setiap locale yang dikonfigurasi, per kunci kamus. Keluar dengan kode 1 jika locale wajib tidak ada.
 
 ## Contoh output:
 
@@ -69,7 +69,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**: Nonaktifkan cache.
 
-  > Contoh: `npx intlayer build --no-cache`
+  > Contoh: `npx intlayer test --no-cache`
 
 - **`--ci`**: Menjalankan perintah di setiap proyek Intlayer dalam monorepo (atau hanya proyek saat ini jika dijalankan dari direktori proyek). Kredensial per proyek dapat disuntikkan melalui `INTLAYER_PROJECT_CREDENTIALS`, sebuah objek JSON yang memetakan path proyek ke `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Total missing required locales: 0
 
 **Opsi persiapan:**
 
-- **`--build`**: Bangun kamus sebelum melakukan push untuk memastikan konten terbaru. True akan memaksa build, false akan melewati build, undefined akan menggunakan cache dari build.
+- **`--build`**: Bangun kamus sebelum pengujian untuk memastikan konten terbaru. True akan memaksa build, false akan melewati build, undefined akan menggunakan cache dari build.
 
 **Opsi log:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-Output membantu Anda dengan cepat mengidentifikasi terjemahan mana yang perlu diselesaikan agar aplikasi Anda berfungsi dengan baik di semua locale yang dikonfigurasi.

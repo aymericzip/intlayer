@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Treść z pliku: osadzanie plików zewnętrznych"
 description: "Osadzaj zewnętrzne pliki, jak markdown czy tekst, w słownikach Intlayer za pomocą funkcji file(), zsynchronizowane z plikiem źródłowym."
@@ -29,15 +29,15 @@ author: aymericzip
 
 # Zawartość pliku / Osadzanie plików w Intlayer
 
-W Intlayer funkcja `file` pozwala na osadzenie zawartości zewnętrznego pliku w słowniku. Takie podejście zapewnia, że Intlayer rozpoznaje plik źródłowy, umożliwiając płynną integrację z Intlayer Visual Editor i Studio.
+Funkcja `file()` osadza zewnętrzny plik w słowniku. Intlayer zna plik źródłowy, więc działa z edytorem wizualnym i Studio Intlayer.
 
 ## Dlaczego używać `file` zamiast `import`, `require` lub `fs`?
 
-W przeciwieństwie do metod odczytu plików za pomocą `import`, `require` lub `fs`, użycie `file` wiąże plik ze słownikiem, co pozwala Intlayer śledzić i dynamicznie aktualizować treść podczas edycji pliku. W rezultacie użycie `file` zapewnia znacznie lepszą integrację z edytorem wizualnym Intlayer Visual Editor oraz systemem Studio.
+W przeciwieństwie do `import`, `require` czy `fs`, `file` wiąże plik ze słownikiem. Intlayer śledzi go i aktualizuje treść po edycji pliku, co daje lepszą integrację z edytorem wizualnym i Studio.
 
 ## Konfiguracja zawartości pliku
 
-Aby osadzić zawartość pliku w projekcie Intlayer, użyj funkcji `file` w module deklaracji treści. Poniżej znajdują się przykłady różnych implementacji.
+Wywołaj `file()` w pliku treści:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Aby użyć osadzonej zawartości pliku w komponencie React, zaimportuj i użyj hooka `useIntlayer` z pakietu `react-intlayer`. Pobiera on treść dla wskazanego klucza i pozwala wyświetlić ją dynamicznie.
+Odczytaj go przez `useIntlayer` z `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Aby użyć osadzonej zawartości pliku w komponentach klienckich Next.js (Client Components), pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+W Client Component odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Aby użyć osadzonej zawartości pliku w komponentach Vue, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Aby użyć osadzonej zawartości pliku w komponentach Svelte, pobierz ją za pomocą hooka `useIntlayer`. Dostęp do magazynu (store) uzyskujemy przez `$`. Oto przykład:
+Odczytaj go przez `useIntlayer`, a do store'a odwołaj się przez `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Aby użyć osadzonej zawartości pliku w komponentach Preact, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Aby użyć osadzonej zawartości pliku w komponentach SolidJS, pobierz ją za pomocą hooka `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Aby użyć osadzonej zawartości pliku w komponentach Angular, pobierz ją za pomocą funkcji `useIntlayer`. Oto przykład:
+Odczytaj go przez `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Aby użyć osadzonej zawartości pliku w czystym JavaScript (`vanilla-intlayer`), pobierz ją za pomocą funkcji `useIntlayer`. Oto przykład:
+W `vanilla-intlayer` odczytaj go przez `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## Przykład wielojęzycznego Markdown
 
-Aby obsługiwać wielojęzyczne, edytowalne pliki Markdown, możesz użyć `file` w połączeniu z `t()` i `md()`, aby zdefiniować różne wersje językowe pliku z treścią Markdown.
+Połącz `file` z `t()` i `md()`, aby zadeklarować osobny edytowalny plik Markdown dla każdego języka:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -260,11 +260,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-Taka konfiguracja pozwala dynamicznie pobierać treść zgodnie z preferencjami językowymi użytkownika. W Intlayer Visual Editor lub Studio system rozpozna, że treść pochodzi ze wskazanych plików Markdown, i zadba o to, aby pozostały one edytowalne.
+Treść zależy od języka użytkownika. Edytor wizualny i Studio rozpoznają, że pochodzi z tych plików Markdown, i pozwalają je nadal edytować.
 
 ## Różne typy ścieżek
 
-Używając funkcji `file`, możesz wskazać plik do osadzenia za pomocą różnych typów ścieżek.
+`file` przyjmuje trzy rodzaje ścieżek:
 
 - `file("./path/to/file.txt")` - ścieżka względna wobec bieżącego pliku
 - `file("path/to/file.txt")` - ścieżka względna wobec katalogu głównego projektu
@@ -272,7 +272,7 @@ Używając funkcji `file`, możesz wskazać plik do osadzenia za pomocą różny
 
 ## Jak Intlayer obsługuje zawartość plików
 
-Funkcja `file` opiera się na module `fs` z Node.js, aby odczytać zawartość wskazanego pliku i wstawić ją do słownika. W połączeniu z Intlayer Visual Editor lub Studio Intlayer może śledzić powiązanie między słownikiem a plikiem. Dzięki temu Intlayer może:
+`file` odczytuje plik modułem `fs` z Node.js i wstawia go do słownika. Z edytorem wizualnym lub Studio Intlayer śledzi powiązanie między nimi, dzięki czemu może:
 
 - Rozpoznać, że treść pochodzi z konkretnego pliku.
 - Automatycznie aktualizować zawartość słownika po edycji powiązanego pliku.
@@ -280,10 +280,8 @@ Funkcja `file` opiera się na module `fs` z Node.js, aby odczytać zawartość w
 
 ## Dodatkowe zasoby
 
-Aby uzyskać bardziej szczegółowe informacje na temat konfiguracji i użytkowania, zapoznaj się z następującymi zasobami:
-
 - [Dokumentacja Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Dokumentacja React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_create_react_app.md)
 - [Dokumentacja Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_15.md)
-
-Te zasoby oferują dodatkowe informacje na temat konfiguracji i użytkowania Intlayer w różnych środowiskach oraz frameworkach.
+- [Dokumentacja treści Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/markdown.md)
+- [Dokumentacja treści tłumaczeń](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/translation.md)

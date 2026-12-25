@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja funkcji t | react-intlayer
 description: "Użyj funkcji t z react-intlayer, aby deklarować tłumaczenia bezpośrednio w komponentach React, bez osobnego pliku treści."
@@ -43,7 +43,10 @@ Funkcja `t` służy do dostarczania tłumaczeń dla różnych lokalizacji bezpo�
 ## Sygnatura funkcji
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parametry
@@ -113,15 +116,13 @@ Funkcja `t` jest bezpieczna typowo podczas używania z TypeScript, zapewniając,
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 typescript codeFormat="typescript"
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Wykrywanie lokalizacji i kontekst
@@ -154,16 +155,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### Brakujące tłumaczenia w TypeScript
 
 - **Przyczyna**: Obiekt tłumaczeń nie spełnia wymagań dotyczących wszystkich locale, co powoduje błędy TypeScript.
-- **Rozwiązanie**: Użyj typu `IConfigLocales`, aby wymusić kompletność tłumaczeń.
+- **Rozwiązanie**: Użyj `t<string>`, aby TypeScript wymagał każdego wymaganego języka.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // Brak 'es' spowoduje błąd TypeScript
-};
-
-const text = t(translations);
+});
 ```
 
 ## Wskazówki dotyczące efektywnego użycia
@@ -177,8 +176,8 @@ const text = t(translations);
 
 Funkcja `t` w `react-intlayer` to potężne i wygodne narzędzie do zarządzania tłumaczeniami inline w Twoich aplikacjach React. Poprzez jej efektywną integrację zwiększasz możliwości internacjonalizacji swojej aplikacji, zapewniając lepsze doświadczenia użytkownikom na całym świecie.
 
-Aby uzyskać bardziej szczegółowe informacje dotyczące użytkowania i zaawansowanych funkcji, zapoznaj się z [dokumentacją react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md).
+Aby uzyskać bardziej szczegółowe informacje dotyczące użytkowania i zaawansowanych funkcji, zapoznaj się z [dokumentacją react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/react-intlayer/exports.md).
 
-- [dokumentacją react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
+- [dokumentacją react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/react-intlayer/exports.md)
 
 **Uwaga**: Pamiętaj, aby odpowiednio skonfigurować `IntlayerProvider`, aby bieżące locale było poprawnie przekazywane do Twoich komponentów. Jest to kluczowe, aby funkcja `t` zwracała właściwe tłumaczenia.

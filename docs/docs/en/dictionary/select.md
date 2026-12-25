@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Select-Based Content in Intlayer"
 description: "Pick content from an arbitrary string value with Intlayer's select node, a switch-like alternative for statuses, roles or variants."
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## How Select Works
 
-In Intlayer, select-based content is achieved through the `select` function, which maps arbitrary string values to their corresponding content. It is the equivalent of an ICU `{value, select, …}` message, or of a `switch` statement in your application code.
+The `select` function maps arbitrary string values to content, like an ICU `{value, select, …}` message or a `switch` statement.
 
 Use `select` when the discriminant is a free-form string, a status, a plan, a platform, a role. For the other discriminants, Intlayer provides dedicated nodes:
 
@@ -46,7 +46,7 @@ Use `select` when the discriminant is a free-form string, a status, a plan, a pl
 
 ## Setting Up Select-Based Content
 
-To set up select-based content in your Intlayer project, create a content module that includes your select definitions. Below are examples in various formats.
+Declare the cases in a content file:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -85,7 +85,7 @@ export default myPostContent;
 
 > In `.content.json` and `.content.yaml` files, the `$select` key declares a select node, as `select()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
-> If no `fallback` is declared, the last key declared will be taken as a fallback when the provided value matches no declared case, the same contract as `cond()` and `gender()`.
+> Without a `fallback`, an unmatched value returns the `other` case if declared, otherwise the last declared case. This matches `cond()` and `gender()`.
 
 ### Type safety
 
@@ -121,7 +121,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To utilize select-based content within a React component, import and use the `useIntlayer` hook from the `react-intlayer` package. This hook fetches the content for the specified key and allows you to pass in a value to select the appropriate output.
+Pass the value to the node returned by `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -160,7 +160,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To utilize select-based content in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Pass the value to the node returned by `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -185,7 +185,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To utilize select-based content in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Pass the value to the node returned by `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -205,7 +205,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To utilize select-based content in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+The store is accessed with `$`. Pass the value to the node returned by `useIntlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -223,7 +223,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To utilize select-based content in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Pass the value to the node returned by `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -246,7 +246,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To utilize select-based content in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Pass the value to the node returned by `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -269,7 +269,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To utilize select-based content in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Pass the value to the node returned by `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -292,7 +292,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To utilize select-based content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Pass the value to the node returned by `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -391,10 +391,6 @@ The ICU `other` case is renamed to `fallback`, which is Intlayer's canonical nam
 
 ## Additional Resources
 
-For more detailed information on configuration and usage, refer to the following resources:
-
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)
 - [React Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_create_react_app.md)
 - [Next Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_15.md)
-
-These resources offer further insights into the setup and usage of Intlayer across various environments and frameworks.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת lynx-intlayer
 description: "חבילת lynx-intlayer משלבת את Intlayer ביישומי Lynx, עם ה-polyfills וכלי העזר הנדרשים לתמיכה בשפות במובייל."
@@ -52,7 +52,7 @@ import "lynx-intlayer";
 ייבוא:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | פונקציה              | תיאור                                          |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: tải nội dung từ hàm"
 description: "Khai báo nội dung Intlayer từ hàm đồng bộ hoặc bất đồng bộ, ví dụ để lấy bản dịch từ API khi build."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Lấy Dữ Liệu Hàm
 
-Intlayer cho phép bạn khai báo các hàm nội dung trong các module nội dung của bạn, có thể là đồng bộ hoặc bất đồng bộ. Khi ứng dụng được xây dựng, Intlayer sẽ thực thi các hàm này để lấy kết quả của hàm. Giá trị trả về phải là một đối tượng JSON hoặc một giá trị đơn giản như chuỗi hoặc số.
+Một trường nội dung có thể là hàm đồng bộ hoặc bất đồng bộ. Intlayer chạy hàm khi build và lưu kết quả, vốn phải là đối tượng JSON hoặc giá trị đơn giản như chuỗi hay số.
 
 > Cảnh báo: lấy dữ liệu hàm hiện tại không khả dụng trong khai báo nội dung JSON và các tệp khai báo nội dung từ xa.
 
 ## Khai Báo Hàm
 
-Dưới đây là ví dụ về một hàm đồng bộ đơn giản lấy nội dung:
+Hàm đồng bộ:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-Trong ví dụ này, khóa `text` chứa một hàm trả về một chuỗi. Nội dung này có thể được hiển thị trong các component React của bạn bằng cách sử dụng các package trình thông dịch của Intlayer như `react-intlayer`.
+Hàm `text` trả về một chuỗi. Hiển thị nó trong React bằng gói thông dịch như `react-intlayer`.
 
 ## Lấy Dữ liệu Bất đồng bộ (Asynchronous Function Fetching)
 
-Ngoài các hàm đồng bộ, Intlayer còn hỗ trợ các hàm bất đồng bộ, cho phép bạn lấy dữ liệu từ các nguồn bên ngoài hoặc mô phỏng việc lấy dữ liệu với dữ liệu giả (mock data).
+Hàm bất đồng bộ có thể lấy dữ liệu từ nguồn bên ngoài hoặc trả về dữ liệu giả.
 
-Dưới đây là một ví dụ về hàm bất đồng bộ mô phỏng việc lấy dữ liệu từ server:
+Ví dụ này mô phỏng một lần gọi server:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -86,11 +86,11 @@ export default asyncFunctionContent;
 Không thể lấy nội dung từ file JSON, hãy sử dụng file .ts hoặc .js thay thế
 ```
 
-Trong trường hợp này, hàm `fakeFetch` mô phỏng một độ trễ để giả lập thời gian phản hồi của server. Intlayer thực thi hàm bất đồng bộ và sử dụng kết quả làm nội dung cho khóa `text`.
+`fakeFetch` chờ để mô phỏng thời gian phản hồi của server. Intlayer chạy hàm và dùng kết quả làm nội dung `text`.
 
 ## Lấy Nội dung Từ Xa
 
-Bạn cũng có thể gán trực tiếp một promise cho một trường nội dung. Intlayer sẽ chờ promise đó khi build các từ điển và nhúng giá trị đã được phân giải:
+Bạn cũng có thể gán một promise cho trường nội dung. Intlayer chờ nó khi build từ điển và chèn giá trị nhận được:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ Không thể lấy nội dung từ file JSON, hãy sử dụng file .ts hoặc .
 
 ## Sử dụng Nội dung Dựa trên Hàm trong Các Thành phần React
 
-Để sử dụng nội dung dựa trên hàm trong một thành phần React, bạn cần import `useIntlayer` từ `react-intlayer` và gọi nó với ID nội dung để lấy nội dung. Dưới đây là một ví dụ:
+Trong component React, gọi `useIntlayer` từ `react-intlayer` với ID nội dung:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

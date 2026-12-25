@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Inserimento: variabili nei contenuti tradotti"
 description: "Inserisci valori dinamici nei testi tradotti con il nodo insert() di Intlayer e i {{placeholder}}, tipizzati dalla dichiarazione dei contenuti."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Come Funziona l'Inserimento
 
-In Intlayer, il contenuto di inserimento viene realizzato tramite la funzione `insertion`, che identifica i campi segnaposto in una stringa (come `{{name}}` o `{{age}}`) che possono essere sostituiti dinamicamente a runtime. Questo approccio ti permette di creare stringhe flessibili, simili a template, dove parti specifiche del contenuto sono determinate dai dati forniti dalla tua applicazione.
+La funzione `insert` contrassegna i segnaposto in una stringa, come `{{name}}` o `{{age}}`, che la tua applicazione compila a runtime.
 
-Quando integrato con React Intlayer o Next Intlayer, puoi semplicemente fornire l'oggetto dati contenente i valori per ogni segnaposto, e Intlayer renderizzerà automaticamente il contenuto con i segnaposto sostituiti.
+Con React Intlayer o Next Intlayer, passa un oggetto con un valore per ogni segnaposto. Intlayer renderizza la stringa con i valori sostituiti.
 
 ## Configurare il Contenuto di Inserimento
 
-Per configurare il contenuto di inserimento nel tuo progetto Intlayer, crea un modulo di contenuto che includa le tue definizioni di inserimento.
+Dichiara le inserzioni in un modulo di contenuto.
 
 <Tabs>
   <Tab label="Avvolgimento manuale" value="manual-wrapping">
-    Usa la funzione `insert` per dichiarare esplicitamente il contenuto dell'inserimento.
+    Dichiara l'inserzione con la funzione `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ Per configurare il contenuto di inserimento nel tuo progetto Intlayer, crea un m
 
   </Tab>
   <Tab label="Rilevamento automatico" value="automatic-detection">
-    Se la stringa contiene indicatori di inserimento comuni (come `{{name}}`), Intlayer la trasformerà automaticamente.
+    Intlayer trasforma automaticamente le stringhe che contengono indicatori di inserimento come `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ Per configurare il contenuto di inserimento nel tuo progetto Intlayer, crea un m
 
 ## Utilizzo del contenuto di inserimento con React Intlayer
 
-Per utilizzare il contenuto di inserimento all'interno di un componente React, importa e usa l'hook `useIntlayer` dal pacchetto `react-intlayer`. Questo hook recupera il contenuto per la chiave specificata e ti permette di passare un oggetto che mappa ogni segnaposto nel tuo contenuto al valore che desideri visualizzare.
+In un componente React, leggi la chiave con `useIntlayer` di `react-intlayer`, poi chiama l'inserzione con un oggetto che associa ogni segnaposto al suo valore.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## Risorse Aggiuntive
 
-Per informazioni più dettagliate sulla configurazione e l'uso, consulta le seguenti risorse:
+Documentazione correlata:
 
 - [Documentazione CLI di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md)
 - [Documentazione React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_create_react_app.md)
 - [Documentazione Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_nextjs_15.md)
-
-Queste risorse offrono ulteriori approfondimenti sulla configurazione e l'uso di Intlayer in diversi ambienti e framework.

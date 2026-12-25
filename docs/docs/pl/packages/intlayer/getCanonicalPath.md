@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja funkcji getCanonicalPath | intlayer
 description: "Użyj getCanonicalPath, aby odwzorować zlokalizowaną ścieżkę jak /o-nas na wewnętrzną trasę jak /about dla routingu."
@@ -43,7 +43,7 @@ Funkcja `getCanonicalPath` zamienia zlokalizowaną ścieżkę URL (np. `/a-propo
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Wymagane
-  locale: Locales,               // Wymagane
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Opcjonalne
 ): string
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "번역을 위한 Intlayer CI/CD 통합"
 description: 자동화된 콘텐츠 관리 및 배포를 위해 Intlayer를 CI/CD 파이프라인에 통합하는 방법을 알아보세요.
@@ -35,6 +35,8 @@ Intlayer는 콘텐츠 선언 파일에 대한 번역을 자동으로 생성할 �
 
 Intlayer를 사용하면 로컬에서는 단일 로케일만 선언하고 모든 번역은 Studio를 통해 원격으로 관리하는 워크플로우를 채택할 수 있습니다. 이를 통해 콘텐츠와 번역이 코드베이스와 완전히 분리되어 콘텐츠 편집자에게 더 많은 유연성을 제공하며, 핫 콘텐츠 리로딩이 가능해져(변경 사항 적용을 위해 애플리케이션을 다시 빌드할 필요 없음) 편리합니다.
 
+<StudioView page="translate" />
+
 ### 예제 구성
 
 ```ts fileName="intlayer.config.ts"
@@ -43,17 +45,16 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // 선택적 로케일은 원격으로 관리됩니다
+    requiredLocales: [Locales.ENGLISH], // 선택 로케일은 원격에서 관리됩니다
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // Studio에서 사용하는 애플리케이션 URL
-
-    clientId: process.env.INTLAYER_CLIENT_ID, // Studio 자격 증명
+    // Studio를 사용하는 경우의 자격 증명
+    clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  studio: {
-    dictionaryPriorityStrategy: "distant_first", // 원격 콘텐츠가 우선순위를 가집니다
+  liveContent: {
+    enabled: true,
   },
   ai: {
     applicationContext: "This is a test application", // 일관된 번역 생성을 돕습니다
@@ -79,7 +80,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // 선택적 로케일은 원격에서 처리됩니다
+    requiredLocales: [Locales.ENGLISH], // 선택 로케일은 원격에서 관리됩니다
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -88,7 +89,7 @@ const config: IntlayerConfig = {
   },
   ai: {
     provider: "openai",
-    apiKey: process.env.OPENAI_API_KEY, // 자신의 API 키를 사용하세요
+    apiKey: process.env.OPENAI_API_KEY, // Use your own API key
 
     applicationContext: "This is a test application", // 일관된 번역 생성을 돕습니다
   },
@@ -98,8 +99,8 @@ export default config;
 ```
 
 ```bash fileName=".husky/pre-push"
-npx intlayer build                          # 사전이 최신 상태인지 확인합니다
-npx intlayer fill --unpushed --mode fill    # 누락된 내용만 채우며, 기존 내용을 업데이트하지 않습니다
+npx intlayer build                          # 딕셔너리를 최신 상태로 유지하기 위해
+npx intlayer fill --unpushed --mode complete    # 누락된 콘텐츠만 채우며 기존 콘텐츠는 업데이트하지 않습니다
 ```
 
 > Intlayer CLI 명령어 및 사용법에 대한 자세한 내용은 [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 참조하세요.
@@ -109,101 +110,73 @@ npx intlayer fill --unpushed --mode fill    # 누락된 내용만 채우며, 기
 > 저장소에 여러 앱이 있고 각각 별도의 intlayer 인스턴스를 사용하는 경우, `--base-dir` 인수를 다음과 같이 사용할 수 있습니다:
 
 ```bash fileName=".husky/pre-push"
-# 앱 1
+# App 1
 npx intlayer build --base-dir ./app1
-npx intlayer fill --base-dir ./app1 --unpushed --mode fill
+npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 
-# 앱 2
+# App 2
 npx intlayer build --base-dir ./app2
-npx intlayer fill --base-dir ./app2 --unpushed --mode fill
+npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## GitHub Actions 사용하기
+## CI 파이프라인에서
 
-Intlayer는 사전 내용을 자동으로 채우고 검토할 수 있는 CLI 명령어를 제공합니다. 이는 GitHub Actions를 사용하여 CI/CD 워크플로우에 통합할 수 있습니다.
+`intlayer init ci`는 모든 pull request 또는 merge request에서 실행되는 두 개의 job을 작성합니다.
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: Intlayer 자동 채우기
-# 이 워크플로우의 트리거 조건
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill**은 pull request에서 누락된 콘텐츠를 AI로 번역한 뒤 브랜치에 커밋합니다.
+- **test**는 필수 로케일에 번역이 누락되면 실패합니다.
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # 1단계: 저장소에서 최신 코드 가져오기
-      - name: ⬇️ 저장소 체크아웃
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # PR 생성을 위한 자격 증명 유지
-          fetch-depth: 0 # 차이 분석을 위한 전체 git 히스토리 가져오기
-
-      # 2단계: Node.js 환경 설정
-      - name: 🟢 Node.js 설정
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # 안정성을 위해 Node.js 20 LTS 사용
-
-      # 3단계: 프로젝트 의존성 설치
-      - name: 📦 의존성 설치
-        run: npm install
-
-      # 4단계: 번역 관리를 위해 Intlayer CLI 전역 설치
-      - name: 📦 Intlayer 설치
-        run: npm install -g @intlayer/cli
-
-      # 5단계: 번역 파일 생성을 위해 Intlayer 프로젝트 빌드
-      - name: ⚙️ Intlayer 프로젝트 빌드
-        run: npx intlayer build
-
-      # 6단계: AI를 사용하여 누락된 번역 자동 채우기
-      - name: 🤖 누락된 번역 자동 채우기
-        run: npx intlayer fill --git-diff --mode fill --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # 7단계: 변경 사항이 있는지 확인하고 커밋하기
-      - name: � 변경 사항 확인
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # 8단계: 변경 사항이 있으면 커밋하고 푸시하기
-      - name: 📤 변경 사항 커밋 및 푸시
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: 누락된 번역 자동 채우기 [skip ci]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-환경 변수를 설정하려면 GitHub → 설정 → Secrets and variables → Actions로 이동하여 비밀을 추가하세요.
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> Husky와 마찬가지로, 모노레포의 경우 `--base-dir` 인수를 사용하여 각 앱을 순차적으로 처리할 수 있습니다.
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> 기본적으로 `--git-diff` 인수는 기본 브랜치(기본값 `origin/main`)에서 현재 브랜치(기본값: `HEAD`)로 변경된 사전을 필터링합니다.
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> Intlayer CLI 명령어 및 사용법에 대한 자세한 내용은 [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 참조하세요.
+프로바이더는 `origin` 리모트에서 결정됩니다. `--provider <github|gitlab|bitbucket|codeberg>`로 지정할 수 있습니다.
+
+| 프로바이더                  | 파일                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI(self-hosted 포함) | `.gitlab/intlayer.gitlab-ci.yml`, 다음에서 include: `.gitlab-ci.yml`           |
+| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+기존 `.gitlab-ci.yml` 또는 `bitbucket-pipelines.yml`은 절대 수정되지 않으며, 명령어가 추가할 줄을 출력합니다.
+
+### 파이프라인에 AI 액세스 권한 부여
+
+저장소의 시크릿 또는 변수에 다음 중 하나를 추가하세요.
+
+- `AI_API_KEY`: 직접 발급한 AI 프로바이더 키입니다. `AI_PROVIDER`와 `AI_MODEL`로 모델을 선택합니다.
+- `INTLAYER_CLIENT_ID`와 `INTLAYER_CLIENT_SECRET`: [Studio 액세스 키](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/access_keys.md)입니다. GitHub와 Codeberg에서는 workflow의 해당 줄 주석도 해제하세요.
+
+추가 위치:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. "Protect variable"은 체크하지 마세요.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### GitLab이 번역을 push하도록 허용
+
+GitLab job에는 push 권한이 필요합니다. Settings → CI/CD → Job token permissions에서 Git push 요청을 허용하거나, `write_repository` scope를 가진 project access token을 담은 `INTLAYER_GIT_TOKEN` 변수를 추가하세요.
+
+### 컨텍스트로서의 컴포넌트 코드
+
+job은 코드의 checkout에서 실행되므로 `intlayer fill`은 로컬에서처럼 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)가 추출한 컴포넌트의 소스를 AI에 보냅니다. 컴포넌트를 수정하는 것만으로 해당 딕셔너리가 선택됩니다. 끄려면 명령어에 `--no-component-context`를 추가하세요.
+
+> 모노레포에서 `--ci`는 저장소의 모든 Intlayer 프로젝트에서 각 명령어를 실행합니다.
+
+> `--git-diff`는 대상 브랜치 이후 변경된 콘텐츠만 선택하며, 브랜치는 `--git-diff-base`로 지정합니다(기본값 `origin/main`).
 
 - [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getPrefix | intlayer
 description: "Gunakan getPrefix untuk mendapatkan prefiks URL suatu locale sesuai mode routing, dalam tiga format siap pakai untuk tautan dan rute."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// Mengembalikan: { prefix: '/en', localePrefix: 'en' }
+// Mengembalikan: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: Tidak ada prefix saat locale sama dengan default
 getPrefix(Locales.ENGLISH, {

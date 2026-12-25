@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: फ़ंक्शन से कंटेंट लोड करें"
 description: "सिंक या असिंक फ़ंक्शन से Intlayer कंटेंट घोषित करें, जैसे बिल्ड के समय API से अनुवाद लाना।"
@@ -26,13 +26,13 @@ author: aymericzip
 
 # फ़ंक्शन फ़ेचिंग
 
-Intlayer आपको अपनी सामग्री मॉड्यूल में सामग्री फ़ंक्शन घोषित करने की अनुमति देता है, जो या तो सिंक्रोनस या असिंक्रोनस हो सकते हैं। जब एप्लिकेशन बनता है, तो Intlayer इन फ़ंक्शनों को निष्पादित करता है ताकि फ़ंक्शन का परिणाम प्राप्त किया जा सके। रिटर्न मान एक JSON ऑब्जेक्ट या एक सरल मान होना चाहिए जैसे स्ट्रिंग या नंबर।
+कोई content फ़ील्ड synchronous या asynchronous फ़ंक्शन हो सकता है। Intlayer उसे build के समय चलाता है और परिणाम सहेजता है, जो JSON ऑब्जेक्ट या string, number जैसा सरल मान होना चाहिए।
 
 > चेतावनी: फ़ंक्शन फ़ेचिंग वर्तमान में JSON सामग्री घोषणा और दूरस्थ सामग्री घोषणा फ़ाइलों में उपलब्ध नहीं है।
 
 ## फ़ंक्शन घोषणाएँ
 
-यहाँ एक सरल सिंक्रोनस फ़ंक्शन फ़ेचिंग सामग्री का उदाहरण है:
+एक synchronous फ़ंक्शन:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-इस उदाहरण में, `text` कुंजी में एक फ़ंक्शन होता है जो एक स्ट्रिंग लौटाता है। इस सामग्री को आप Intlayer के इंटरप्रेटर पैकेज जैसे `react-intlayer` का उपयोग करके अपने React कॉम्पोनेंट्स में प्रस्तुत कर सकते हैं।
+`text` फ़ंक्शन एक string लौटाता है। इसे React में `react-intlayer` जैसे interpreter पैकेज से रेंडर करें।
 
 ## असिंक्रोनस फ़ंक्शन फ़ेचिंग
 
-सिंक्रोनस फ़ंक्शंस के अलावा, Intlayer असिंक्रोनस फ़ंक्शंस का भी समर्थन करता है, जिससे आप बाहरी स्रोतों से डेटा प्राप्त कर सकते हैं या मॉक डेटा के साथ डेटा पुनःप्राप्ति का अनुकरण कर सकते हैं।
+asynchronous फ़ंक्शन बाहरी स्रोत से डेटा ला सकता है या mock डेटा लौटा सकता है।
 
-नीचे एक असिंक्रोनस फ़ंक्शन का उदाहरण दिया गया है जो सर्वर से डेटा प्राप्त करने का अनुकरण करता है:
+यह server fetch का अनुकरण करता है:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -86,11 +86,11 @@ export default asyncFunctionContent;
 JSON फ़ाइल से सामग्री प्राप्त करने का कोई तरीका नहीं है, इसके बजाय .ts या .js फ़ाइल का उपयोग करें
 ```
 
-इस मामले में, `fakeFetch` फ़ंक्शन सर्वर प्रतिक्रिया समय का अनुकरण करने के लिए एक विलंब का अनुकरण करता है। Intlayer असिंक्रोनस फ़ंक्शन को निष्पादित करता है और परिणाम को `text` कुंजी के लिए सामग्री के रूप में उपयोग करता है।
+`fakeFetch` server के response समय की नकल करने के लिए रुकता है। Intlayer इसे चलाकर परिणाम को `text` की सामग्री बनाता है।
 
 ## रिमोट सामग्री प्राप्त करना
 
-आप किसी सामग्री फ़ील्ड को सीधे एक प्रॉमिस भी सौंप सकते हैं। Intlayer डिक्शनरी बनाते समय उसका इंतज़ार करता है और हल हुए मान को उसमें शामिल कर देता है:
+आप content फ़ील्ड को सीधे promise भी दे सकते हैं। Intlayer dictionaries बनाते समय उसकी प्रतीक्षा करता है और प्राप्त मान को inline करता है:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ JSON फ़ाइल से सामग्री प्राप्त कर�
 
 ## React घटकों में फ़ंक्शन-आधारित सामग्री का उपयोग करना
 
-React घटक में फ़ंक्शन-आधारित सामग्री का उपयोग करने के लिए, आपको `react-intlayer` से `useIntlayer` आयात करना होगा और सामग्री प्राप्त करने के लिए इसे सामग्री आईडी के साथ कॉल करना होगा। यहाँ एक उदाहरण है:
+React कंपोनेंट में `react-intlayer` से `useIntlayer` को content ID के साथ कॉल करें:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "الإدراج: متغيرات داخل المحتوى المترجم"
 description: "أدرج قيمًا ديناميكية في النصوص المترجمة باستخدام العقدة insert() في Intlayer و{{العناصر النائبة}}، مع أنواع مستمدة من تعريف المحتوى."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## كيف يعمل الإدراج
 
-في Intlayer، يتم تحقيق محتوى الإدراج من خلال دالة `insertion`، التي تحدد حقول العناصر النائبة في النص (مثل `{{name}}` أو `{{age}}`) والتي يمكن استبدالها ديناميكيًا أثناء وقت التشغيل. تتيح لك هذه الطريقة إنشاء سلاسل نصية مرنة تشبه القوالب حيث يتم تحديد أجزاء معينة من المحتوى بواسطة البيانات التي يتم تمريرها من تطبيقك.
+تحدد دالة `insert` العناصر النائبة في النص، مثل `{{name}}` أو `{{age}}`، التي يملؤها تطبيقك أثناء التشغيل.
 
-عند التكامل مع React Intlayer أو Next Intlayer، يمكنك ببساطة توفير كائن البيانات الذي يحتوي على القيم لكل عنصر نائب، وسيقوم Intlayer تلقائيًا بعرض المحتوى مع استبدال العناصر النائبة.
+مع React Intlayer أو Next Intlayer، مرّر كائنًا يحتوي على قيمة لكل عنصر نائب، وسيعرض Intlayer النص بعد استبدالها.
 
 ## إعداد محتوى الإدراج
 
-لإعداد محتوى الإدراج في مشروع Intlayer الخاص بك، أنشئ وحدة محتوى تتضمن تعريفات الإدراج الخاصة بك.
+أعلن الإدراجات في وحدة محتوى.
 
 <Tabs>
   <Tab label="التغليف اليدوي" value="manual-wrapping">
-    استخدم دالة `insert` لإعلان محتوى الإدراج بشكل صريح.
+    أعلن الإدراج باستخدام دالة `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ author: aymericzip
 
   </Tab>
   <Tab label="الكشف التلقائي" value="automatic-detection">
-    إذا كان النص يحتوي على مؤشرات إدراج شائعة (مثل `{{name}}`)، سيقوم Intlayer بتحويله تلقائيًا.
+    يحوّل Intlayer تلقائيًا النصوص التي تحتوي على مؤشرات إدراج مثل `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ author: aymericzip
 
 ## استخدام محتوى الإدراج مع React Intlayer
 
-لاستخدام محتوى الإدراج داخل مكون React، قم باستيراد واستخدام الخطاف `useIntlayer` من حزمة `react-intlayer`. يقوم هذا الخطاف باسترجاع المحتوى للمفتاح المحدد ويسمح لك بتمرير كائن يربط كل عنصر نائب في المحتوى بالقيمة التي ترغب في عرضها.
+في مكون React، اقرأ المفتاح باستخدام `useIntlayer` من `react-intlayer`، ثم استدعِ الإدراج مع كائن يربط كل عنصر نائب بقيمته.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## الموارد الإضافية
 
-لمزيد من المعلومات التفصيلية حول التكوين والاستخدام، يرجى الرجوع إلى الموارد التالية:
+وثائق ذات صلة:
 
 - [توثيق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [توثيق React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_create_react_app.md)
 - [توثيق Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_15.md)
-
-تقدم هذه الموارد رؤى إضافية حول إعداد واستخدام Intlayer عبر بيئات وأُطُر عمل مختلفة.

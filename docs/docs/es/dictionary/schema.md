@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Validar diccionarios con esquemas (Zod)"
 description: "Declara esquemas Zod en intlayer.config.ts y adjúntalos a tus diccionarios para validar cada locale en el build y tipar el contenido en tu editor."
@@ -33,22 +33,22 @@ Intlayer entonces:
 - **Valida** el diccionario para cada locale cuando construye los diccionarios, e informa de cada error con su locale y la ruta del campo.
 - **Tipa** el contenido del diccionario en tu editor, para que un campo ausente o mal tipado se detecte antes del build.
 
-Los esquemas son útiles cuando varios diccionarios deben compartir la misma estructura (metadatos SEO, fichas de producto, entradas tipo Studio), o cuando el contenido debe respetar restricciones que TypeScript no puede expresar, como una longitud máxima en cada traducción.
+Usa un esquema cuando varios diccionarios compartan una estructura (metadatos SEO, fichas de producto, entradas tipo Studio), o para imponer límites que TypeScript no puede expresar, como una longitud máxima en cada traducción.
 
 <AccordionGroup>
 <Accordion header="Frontmatter de Markdown">
 
-Valida los campos del frontmatter, como `title`, `description`, `date` y `tags`, antes de renderizar Markdown. Durante la compilación de los diccionarios se comprueban los campos obligatorios y sus tipos. Los metadatos incorrectos se notifican con su idioma y la ruta del campo.
+Comprueba campos del frontmatter como `title`, `description`, `date` y `tags` antes de renderizar Markdown. Los metadatos mal formados se notifican en el build con su locale y la ruta del campo.
 
 </Accordion>
 <Accordion header="Metadatos SEO de página">
 
-Valida los metadatos que generan los títulos y descripciones de página, las URL canónicas, las imágenes para redes sociales y las directivas de indexación. Un esquema puede exigir títulos de entre 1 y 60 caracteres, limitar las descripciones a 160 caracteres y comprobar que las URL sean válidas. El contenido no válido de un idioma se rechaza antes de provocar errores al mostrar la página.
+Valida títulos de página, descripciones, URL canónicas, imágenes sociales y directivas de indexación. Por ejemplo, exige un título de 1 a 60 caracteres, limita las descripciones a 160 y comprueba las URL. El contenido de locale inválido se rechaza antes de que rompa el renderizado.
 
 </Accordion>
 <Accordion header="Contenido estructurado compartido">
 
-Asocia un mismo esquema a diccionarios con una estructura compartida, como productos, elementos de navegación o plantillas de correo electrónico. Si falta un campo o tiene un tipo incorrecto, el diccionario no supera la validación durante la compilación, lo que ayuda a evitar que llegue contenido incoherente a la aplicación.
+Asocia un mismo esquema a fichas de producto, elementos de navegación o plantillas de correo. Un campo ausente o de tipo incorrecto invalida el diccionario en el build, lo que mantiene fuera de la aplicación el contenido incoherente.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ Un mismo esquema puede adjuntarse a tantos diccionarios como necesites.
 </Step>
 <Step number={3} title="Hacer el build y leer el informe">
 
-La validación se ejecuta cada vez que Intlayer construye los diccionarios: con `npx intlayer build`, o a través del plugin de tu bundler en modo dev y build. Si una traducción no respeta el esquema, Intlayer muestra el locale, la ruta del campo y el mensaje de Zod:
+La validación se ejecuta cada vez que Intlayer compila los diccionarios: con `npx intlayer build`, o mediante el plugin de tu bundler en modo dev y build. Una traducción que incumple se registra con su locale, la ruta del campo y el mensaje de Zod:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## Qué se valida
 
-Para cada locale listado en `internationalization.locales`, Intlayer resuelve el contenido del diccionario para ese locale y luego valida el resultado. Por tanto, el esquema describe el valor final de un campo (`title: string`), no el nodo `t()` que contiene las traducciones.
+Intlayer resuelve el contenido para cada locale de `internationalization.locales` y luego lo valida. El esquema describe por tanto el valor final de un campo (`title: string`), no el nodo `t()`.
 
 - **Traducciones ausentes**: con el `strictMode` por defecto, una traducción ausente recurre al locale por defecto antes de la validación. Con `strictMode: "strict"`, una traducción ausente hace fallar un campo obligatorio.
 - **Otros nodos de contenido**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` e `insert()` se resuelven en funciones, y `md()` o `html()` en nodos. Declara estos campos con `z.any()` y mantén las restricciones en los campos que se resuelven en valores simples.
@@ -210,7 +210,7 @@ Para cada locale listado en `internationalization.locales`, Intlayer resuelve el
 
 ## Usar otra librería de validación
 
-Las entradas de `schemas` no están ligadas a Zod. Funciona cualquier objeto que exponga un método `safeParse(data)` compatible con Zod, siempre que devuelva `{ success: true }` o `{ success: false, error: { issues } }`, donde cada issue tiene un array `path` y un `message`. El tipado del contenido solo se genera a partir de esquemas Zod: con otra librería, el contenido de los diccionarios adjuntos se tipa como `any`.
+Sirve cualquier objeto con un método `safeParse(data)` compatible con Zod, si devuelve `{ success: true }` o `{ success: false, error: { issues } }`, donde cada error tiene un array `path` y un `message`. Los tipos solo se generan a partir de Zod: con otra librería, el contenido se tipa como `any`.
 
 ## Preguntas frecuentes
 
@@ -218,12 +218,12 @@ Las entradas de `schemas` no están ligadas a Zod. Funciona cualquier objeto que
 
 <Question title="¿Un error de esquema detiene mi build?">
 
-Una ejecución puntual de `intlayer build` falla si el diccionario no cumple su esquema. En modo watch, Intlayer registra los errores y excluye el diccionario inválido hasta que lo corrijas y lo guardes.
+Un `intlayer build` puntual falla. En modo watch, Intlayer registra los errores y excluye el diccionario hasta que lo corrijas y guardes.
 
 </Question>
 <Question title="¿Pueden varios diccionarios compartir el mismo esquema?">
 
-Sí. Un esquema se referencia por su nombre, así que cualquier número de diccionarios puede apuntar a él. Es el caso de uso principal: imponer una misma estructura a todos los metadatos de página, fichas de producto o plantillas de email.
+Sí. Los esquemas se referencian por nombre, así que uno puede imponer la misma estructura a todos tus metadatos de página, fichas de producto o plantillas de correo.
 
 </Question>
 <Question title="¿Qué pasa si el nombre del esquema no existe?">
@@ -233,7 +233,7 @@ TypeScript lo señala en cuanto se declara al menos un esquema, porque el campo 
 </Question>
 <Question title="¿Se validan todos los locales o solo el predeterminado?">
 
-Todos los locales listados en `internationalization.locales`. El informe indica el locale que falla, así que es fácil detectar una traducción demasiado larga solo en alemán.
+Todas las locales de `internationalization.locales`. El informe indica la que falla, así que una traducción demasiado larga solo en alemán se detecta fácilmente.
 
 </Question>
 

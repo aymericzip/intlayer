@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד הרכיב MarkdownRenderer | react-intlayer
 description: גלה כיצד להשתמש ברכיב MarkdownRenderer עבור חבילת react-intlayer
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## מאפיינים (Props)
 
-| מאפיין (Prop) | טיפוס             | תיאור                                                                    |
-| ------------- | ----------------- | ------------------------------------------------------------------------ |
-| `children`    | `string`          | תוכן ה-Markdown לרינדור.                                                 |
-| `components`  | `Overrides`       | מפת רכיבים מותאמים אישית (overrides) לשימוש עבור רכיבי Markdown מסוימים. |
-| `options`     | `MarkdownOptions` | אפשרויות נוספות עבור מרנדר ה-Markdown.                                   |
+| מאפיין (Prop)                                                   | טיפוס            | תיאור                                                                    |
+| --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
+| `children`                                                      | `string`         | תוכן ה-Markdown לרינדור.                                                 |
+| `components`                                                    | `HTMLComponents` | מפת רכיבים מותאמים אישית (overrides) לשימוש עבור רכיבי Markdown מסוימים. |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | אפשרויות נוספות עבור מרנדר ה-Markdown.                                   |

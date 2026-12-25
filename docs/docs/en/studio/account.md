@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 6
 title: "Manage Your Intlayer Studio Account: Password, 2FA and Deletion"
 description: "Change your Intlayer Studio name, avatar or password, turn on two-factor authentication, add a passkey, connect GitHub, or delete your account."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Manage Your Intlayer Studio Account
 
-Your personal settings are all on one page.
+All personal settings are on one page.
 
 **Where:** [https://studio.intlayer.org/profile](https://studio.intlayer.org/profile), or click your email at the bottom of the sidebar, then **Go to profile**.
 
@@ -47,7 +47,7 @@ Your personal settings are all on one page.
 
 1. Under **Two-factor authentication**, click **Enable two-factor authentication** and enter your password.
 2. Scan the QR code with your authenticator app, or copy the key into it, and enter the 6-digit code.
-3. Save the backup codes in a safe place. If you lose your device, click **Use a backup code** when you sign in.
+3. Store the backup codes safely. If you lose your device, click **Use a backup code** when you sign in.
 
 <StudioView page="profile" highlight="two-factor" />
 
@@ -70,7 +70,7 @@ Click your email at the bottom of the sidebar, then **Add another account**. The
 > [!WARNING]
 > This cannot be undone. You are also removed from every organization and project.
 
-Your organizations and projects are not deleted with your account. If you are the only admin of an organization, first [promote another member](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#change-a-role) or [delete the organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md#delete-an-organization). Otherwise nobody can manage it.
+Deleting your account keeps your organizations and projects. If you are the only admin of an organization, first [promote another member](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#change-a-role) or [delete the organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md#delete-an-organization). Otherwise nobody can manage it.
 
 1. Open [your profile](https://studio.intlayer.org/profile) and scroll to the danger zone at the bottom.
 2. Click **Delete account**.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getPrefix फ़ंक्शन दस्तावेज़ीकरण | intlayer
 description: "getPrefix से रूटिंग मोड के अनुसार किसी लोकेल का URL प्रीफ़िक्स पाएँ, लिंक और रूट के लिए तैयार तीन फ़ॉर्मैट में।"
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// लौटाता है: { prefix: '/en', localePrefix: 'en' }
+// लौटाता है: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: जब locale डिफ़ॉल्ट से मेल खाता है तो कोई प्रीफिक्स नहीं
 getPrefix(Locales.ENGLISH, {

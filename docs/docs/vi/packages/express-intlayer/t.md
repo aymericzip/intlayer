@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm t | express-intlayer
 description: "Dùng hàm t của express-intlayer để trả về phản hồi bản địa hóa trong Express theo locale được nhận diện cho mỗi request."
@@ -43,12 +43,16 @@ Hàm `t` được sử dụng để định nghĩa và truy xuất các bản d�
 ## Chữ ký Hàm
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Tham số
 
 - `translations`: Một đối tượng trong đó các khóa là mã locale (ví dụ: `en`, `fr`, `es-MX`) và các giá trị là các chuỗi đã được dịch tương ứng.
+- `locale` (tùy chọn): ghi đè locale được phát hiện cho yêu cầu.
 
 ### Trả về
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **Phát hiện ngôn ngữ**: Middleware `intlayer` xử lý các yêu cầu đến để phát hiện ngôn ngữ ưu tiên của người dùng dựa trên headers, cookies hoặc các phương pháp cấu hình khác.
 - **Ngữ cảnh dịch thuật**: Thiết lập ngữ cảnh cần thiết để hàm `t` hoạt động chính xác, đảm bảo các bản dịch được trả về đúng ngôn ngữ.
-- **Ngăn ngừa lỗi**: Nếu không có middleware này, việc sử dụng hàm `t` sẽ gây ra lỗi thời gian chạy vì thông tin ngôn ngữ cần thiết sẽ không có sẵn.
+- **Ngăn ngừa lỗi**: Không có middleware, `t` không ném lỗi: nó trả về nội dung của `defaultLocale` và ghi một thông báo debug khi `NODE_ENV=development`.
 
 ## Ví dụ sử dụng
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 Phục vụ nội dung được địa phương hóa bằng các ngôn ngữ khác nhau:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 Cung cấp thông báo lỗi bằng nhiều ngôn ngữ:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 Chỉ định các bản dịch cho các biến thể ngôn ngữ cụ thể:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ Ví dụ:
 
 Cấu hình hàm `t` để bắt buộc tuân thủ nghiêm ngặt các locale đã khai báo:
 
-| Chế độ      | Hành vi                                                                                |
-| ----------- | -------------------------------------------------------------------------------------- |
-| `strict`    | Tất cả các locale đã khai báo phải có bản dịch. Thiếu locale sẽ gây lỗi.               |
-| `inclusive` | Các locale đã khai báo phải có bản dịch. Thiếu locale sẽ cảnh báo nhưng vẫn chấp nhận. |
-| `loose`     | Bất kỳ locale nào tồn tại đều được chấp nhận, kể cả khi không được khai báo.           |
+| Chế độ      | Hành vi                                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Kiểm tra kiểu: mọi locale bắt buộc (`requiredLocales`, mặc định là tất cả `locales`) phải được dịch. Locale chưa khai báo là lỗi kiểu. |
+| `inclusive` | Mặc định. Kiểm tra kiểu: mọi locale bắt buộc phải được dịch. Các locale khác được chấp nhận.                                           |
+| `loose`     | Kiểm tra kiểu: mọi locale đều là tùy chọn.                                                                                             |
 
 Ví dụ cấu hình:
 
@@ -228,9 +242,10 @@ export default config;
 Hàm `t` an toàn về kiểu khi sử dụng với TypeScript. Định nghĩa một đối tượng bản dịch an toàn về kiểu:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### Các lỗi phổ biến và cách khắc phục
 
-| Vấn đề                  | Nguyên nhân                                         | Giải pháp                                                |
-| ----------------------- | --------------------------------------------------- | -------------------------------------------------------- |
-| Hàm `t` không hoạt động | Middleware chưa được tải                            | Đảm bảo `app.use(intlayer())` được thêm trước các route. |
-| Lỗi thiếu bản dịch      | Chế độ Strict được bật nhưng không có đủ các locale | Cung cấp đầy đủ các bản dịch cần thiết.                  |
+| Vấn đề                          | Nguyên nhân                                         | Giải pháp                                                |
+| ------------------------------- | --------------------------------------------------- | -------------------------------------------------------- |
+| `t` luôn trả về locale mặc định | Middleware chưa được tải                            | Đảm bảo `app.use(intlayer())` được thêm trước các route. |
+| Lỗi thiếu bản dịch              | Chế độ Strict được bật nhưng không có đủ các locale | Cung cấp đầy đủ các bản dịch cần thiết.                  |
 
 ## Mẹo sử dụng hiệu quả
 

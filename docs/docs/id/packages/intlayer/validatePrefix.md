@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi validatePrefix | intlayer
-description: "Gunakan validatePrefix untuk memeriksa apakah segmen URL adalah prefiks locale yang valid menurut konfigurasi Intlayer Anda."
+description: "Gunakan validatePrefix untuk memeriksa apakah segmen URL merupakan prefix locale yang valid menurut konfigurasi Intlayer Anda."
 keywords:
   - validatePrefix
   - terjemahan
@@ -25,24 +25,26 @@ author: aymericzip
 
 # Dokumentasi Fungsi validatePrefix
 
-Fungsi `validatePrefix` memeriksa apakah prefix yang diberikan adalah prefix locale yang valid sesuai konfigurasi.
+Fungsi `validatePrefix` memeriksa apakah segmen URL merupakan prefix locale yang valid menurut konfigurasi.
 
 ## Penggunaan
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Output: { isValid: true, localePrefix: "fr" }
 
-// Output: true
+validatePrefix("de");
+// Output: { isValid: false, localePrefix: undefined }
 ```
 
 ## Parameter
 
-| Parameter | Tipe     | Deskripsi                    |
-| --------- | -------- | ---------------------------- |
-| `prefix`  | `string` | Prefix yang akan divalidasi. |
+| Parameter | Tipe     | Deskripsi                                                                                                                       |
+| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`  | `string` | Segmen yang diperiksa, tanpa garis miring (`'fr'`). Argumen kedua yang opsional menimpa `locales`, `defaultLocale`, dan `mode`. |
 
 ## Mengembalikan
 
-`true` jika prefix valid, `false` jika tidak.
+Objek `{ isValid, localePrefix }`. `isValid` selalu `true` pada mode `no-prefix` dan `search-params`, serta untuk segmen yang tidak menyerupai kode locale.

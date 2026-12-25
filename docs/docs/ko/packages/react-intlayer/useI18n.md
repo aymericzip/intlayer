@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useI18n 훅 문서 | react-intlayer
 description: "React의 useI18n으로 사전에 연결된 번역 함수를 가져옵니다. 키 기반 라이브러리에서 마이그레이션할 때 유용합니다."
@@ -51,7 +51,7 @@ author: aymericzip
 
 - **서버 컴포넌트:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // 서버 측 React 컴포넌트에서 사용
   ```
 
@@ -170,9 +170,9 @@ const ServerComponentExample = () => {
 
 속성을 현지화할 때는 번역 값을 적절히 접근해야 합니다:
 
-```html
-<!-- 접근성 속성(예: aria-label)의 경우, 순수 문자열이 필요하므로 .value를 사용하세요 -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// 접근성 속성(예: aria-label)의 경우, 순수 문자열이 필요하므로 .value를 사용하세요
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## 추가 자료

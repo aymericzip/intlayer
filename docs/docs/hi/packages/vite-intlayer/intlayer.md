@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Vite प्लगइन दस्तावेज़ीकरण | vite-intlayer
 description: vite-intlayer पैकेज के लिए intlayer प्लगइन का उपयोग कैसे करें देखें
@@ -111,10 +111,10 @@ export default defineConfig({
 Intlayer v9 के बाद से `intlayerProxy` middleware को `intlayer()` के अंदर स्वचालित रूप से पंजीकृत किया जाता है। यह निम्नलिखित को संभालता है:
 
 - URL prefix, cookies, और `Accept-Language` header से locale detection।
-- 301 redirects जब detected locale वर्तमान URL से मेल नहीं खाता।
+- 302 redirects जब detected locale वर्तमान URL से मेल नहीं खाता।
 - Internal URL rewrites ताकि framework को सही `[locale]` route parameter दिखे।
 
-Proxy को आपके Intlayer config में `routing.enableProxy` (डिफ़ॉल्ट `true`) द्वारा नियंत्रित किया जाता है। इसे पूरी तरह से अक्षम करने के लिए:
+Proxy को आपके Intlayer config में `routing.enableProxy` (डिफ़ॉल्ट रूप से सेट नहीं, जिससे auto मोड चुना जाता है) द्वारा नियंत्रित किया जाता है। इसे पूरी तरह से अक्षम करने के लिए:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

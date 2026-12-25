@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة remix-intlayer
 description: تكامل Remix 3 لـ Intlayer، يوفّر برمجية وسيطة، وسياق، وخطافات، ومنسقات للتوجيه المستند إلى اللغة وإدارة المحتوى.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "إضافة `setVariant` و `serializeLocaleCookies` والمسارين الفرعيين `remix-intlayer/flags` و `remix-intlayer/analytics`، وتوثيق القيمة المُرجعة من `useIntl`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "إضافة المسارين الفرعيين `remix-intlayer/navigation` و`remix-intlayer/jsx-runtime`"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 استيراد:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| الدالة                | الوصف                                                                                                                             | المستند المرتبط |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `createLocaleRouting` | دالة نقية تحسب قرارات توجيه اللغة (`redirect` أو `rewrite` أو `pass`) بالنظر إلى الطلب والتكوين والخيارات.                        | -               |
-| `getIntlayerState`    | تقرأ `IntlayerState` الحالية (`locale` و `defaultLocale` و `availableLocales`) من نطاق طلب `AsyncLocalStorage` خارج مكونات React. | -               |
+| الدالة                   | الوصف                                                                                                                                                        | المستند المرتبط |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| `createLocaleRouting`    | دالة نقية تحسب قرارات توجيه اللغة (`redirect` أو `rewrite` أو `pass`) بالنظر إلى الطلب والتكوين والخيارات.                                                   | -               |
+| `getIntlayerState`       | تقرأ `IntlayerState` الحالية (`locale` و `defaultLocale` و `availableLocales`) من نطاق طلب `AsyncLocalStorage` خارج مكونات React.                            | -               |
+| `setVariant`             | يضبط الـ variant المحيط للطلب الجاري: كل `useIntlayer` / `useDictionary` لاحق في ذلك الطلب يقرأه، مثل الخاصية `variant` في `IntlayerProvider` الخاص بـ React. | -               |
+| `serializeLocaleCookies` | يُرجع سلاسل `document.cookie` التي تحفظ الـ locale. مرّرها إلى client entry لمبدّل اللغة، فيكتبها قبل الانتقال.                                                   | -               |
+| `getAnalyticsProps`      | خصائص (props) الـ client entry المسمى `IntlayerAnalytics` للطلب الجاري: إعدادات العميل من `intlayer.config.ts` والـ locale والزائر والتجارب.                 | -               |
 
 ### أدوات التنسيق (remix-intlayer/format)
 
@@ -108,17 +120,19 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| الخطاف            | الوصف                                                                             |
-| ----------------- | --------------------------------------------------------------------------------- |
-| `useIntl`         | يُرجع مثيل Intl مرتبطًا بلغة الطلب مع إمكانيات التخزين المؤقت والاشتراك.             |
-| `useDate`         | يُرجع دالة تنسيق التاريخ مرتبطة مسبقًا بلغة الطلب (`Intl.DateTimeFormat`).          |
-| `useNumber`       | يُرجع دالة تنسيق الأرقام مرتبطة مسبقًا بلغة الطلب (`Intl.NumberFormat`).             |
-| `useCurrency`     | يُرجع دالة تنسيق العملة مرتبطة مسبقًا بلغة الطلب.                                   |
-| `usePercentage`   | يُرجع دالة تنسيق النسبة المئوية مرتبطة مسبقًا بلغة الطلب.                           |
-| `useRelativeTime` | يُرجع دالة تنسيق الوقت النسبي مرتبطة مسبقًا بلغة الطلب (`Intl.RelativeTimeFormat`). |
-| `useList`         | يُرجع دالة تنسيق القوائم مرتبطة مسبقًا بلغة الطلب (`Intl.ListFormat`).              |
-| `useUnit`         | يُرجع دالة تنسيق الوحدات مرتبطة مسبقًا بلغة الطلب.                                  |
-| `useCompact`      | يُرجع دالة تنسيق الأرقام المضغوطة مرتبطة مسبقًا بلغة الطلب (مثل `1.5K`).             |
+| الخطاف            | الوصف                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `useIntl`         | يُرجع `{ intl, subscribe }`: `intl` هو كائن Intl المخزّن مؤقتًا والمرتبط بـ locale الطلب. انظر الملاحظة أدناه. |
+| `useDate`         | يُرجع دالة تنسيق التاريخ مرتبطة مسبقًا بلغة الطلب (`Intl.DateTimeFormat`).                                   |
+| `useNumber`       | يُرجع دالة تنسيق الأرقام مرتبطة مسبقًا بلغة الطلب (`Intl.NumberFormat`).                                      |
+| `useCurrency`     | يُرجع دالة تنسيق العملة مرتبطة مسبقًا بلغة الطلب.                                                            |
+| `usePercentage`   | يُرجع دالة تنسيق النسبة المئوية مرتبطة مسبقًا بلغة الطلب.                                                    |
+| `useRelativeTime` | يُرجع دالة تنسيق الوقت النسبي مرتبطة مسبقًا بلغة الطلب (`Intl.RelativeTimeFormat`).                          |
+| `useList`         | يُرجع دالة تنسيق القوائم مرتبطة مسبقًا بلغة الطلب (`Intl.ListFormat`).                                       |
+| `useUnit`         | يُرجع دالة تنسيق الوحدات مرتبطة مسبقًا بلغة الطلب.                                                           |
+| `useCompact`      | يُرجع دالة تنسيق الأرقام المضغوطة مرتبطة مسبقًا بلغة الطلب (مثل `1.5K`).                                      |
+
+يُرجع `useIntl()` القيمة `{ intl, subscribe }`، بينما يُرجع `react-intlayer` كائن Intl نفسه. فكّك القيمة: `const { intl } = useIntl();`. يستدعي `subscribe` الدالة بـ `intl` جديد عند تغيّر الـ locale في المتصفح. يُصيَّر مكوّن الخادم مرة واحدة لكل طلب: اقرأ `intl` مباشرة.
 
 ### أدوات HTML (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 اضبط `"jsxImportSource": "remix-intlayer"` في `tsconfig.json` (`remix-intlayer/jsx-runtime`) لتوطين `href` عناصر `<a>` عند عرضها.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| التصدير                 | الوصف                                                                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | قيمة flag من `intlayer.config.ts` لزائر الطلب: ملف تعريف الارتباط `INTLAYER_VISITOR` والـ locale والمسار والبلد والجهاز والقيم المفروضة عبر `?intlayer_force=`. |
+| `useFlags` / `getFlags` | قيم جميع الـ flags، حسب المفتاح، لزائر الطلب.                                                                                                                  |
+
+يضبط الـ middleware المسمى `intlayer()` زائر كل طلب. لا يُكتب ملف تعريف الارتباط `INTLAYER_VISITOR` إلا عندما يقرأ flag أو تجربة معرّف الزائر.
+
+### Analytics (remix-intlayer/analytics)
+
+ثبّت `@intlayer/analytics`، ثم صيّر الـ client entry في المستند مع الخصائص المقروءة على الخادم:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| التصدير             | الوصف                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | client entry يشغّل عميل التحليلات في المتصفح: مشاهدات الصفحات وتغييرات الـ locale وظهور المحتوى.                               |
+| `useTracker`        | يُرجع `{ track }` لتسجيل هدف من client entry: `track('signup', { value: 49 })`. لا يفعل شيئًا على الخادم أو عند إيقاف التحليلات. |
+
+تصل الإعدادات من الخادم كخصائص، لذا لا يقرأ المتصفح ملف الإعدادات أبدًا. قدّم `remix-intlayer` عبر asset server (`allowPackages`).
 
 ### الأنواع (Types)
 

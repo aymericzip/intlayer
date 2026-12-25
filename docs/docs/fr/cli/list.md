@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Lister les fichiers de déclaration de contenu
 description: "Listez tous les fichiers de déclaration de contenu de votre projet avec la CLI Intlayer, pour savoir où vos dictionnaires sont déclarés."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Cette commande affiche tous les fichiers de déclaration de contenu dans votre projet, en montrant leurs clés de dictionnaire et leurs chemins de fichiers. Elle est utile pour obtenir une vue d'ensemble de tous vos fichiers de contenu et vérifier qu'ils sont correctement découverts par Intlayer.
+Liste la clé de dictionnaire et le chemin de chaque fichier de déclaration de contenu, pour vérifier qu’Intlayer les détecte.
 
 ## Arguments :
 
@@ -136,5 +136,3 @@ Cette commande affichera :
 
 - Une liste formatée de tous les fichiers de déclaration de contenu avec leurs clés et chemins de fichiers relatifs
 - Le nombre total de fichiers de déclaration de contenu trouvés
-
-La sortie vous aide à vérifier que tous vos fichiers de contenu sont correctement configurés et détectables par le système Intlayer.

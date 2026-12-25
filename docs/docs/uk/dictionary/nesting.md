@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Вкладеність: повторне використання контенту між словниками"
 description: "Посилайтеся з одного словника на інший за допомогою вузла nest() в Intlayer, щоб використовувати спільний контент без дублювання перекладів."
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## Як працює вкладення
 
-У Intlayer вкладення реалізується за допомогою функції `nest`, яка дозволяє посилатися на контент з іншого словника та повторно його використовувати. Замість дублювання контенту ви можете вказати на існуючий модуль контенту за його ключем.
+Функція `nest()` посилається на контент іншого словника за його ключем, без дублювання.
 
 ## Налаштування вкладення
 
-Щоб налаштувати вкладення у вашому проекті Intlayer, спочатку визначте базовий контент, який ви хочете повторно використовувати. Потім у окремому модулі контенту використовуйте функцію `nest` для імпорту цього контенту.
+Визначте контент для повторного використання, а потім імпортуйте його в інший файл контенту через `nest()`.
 
 ### Базовий словник
 
-Нижче наведено приклад базового словника для вкладення в інший словник:
+Словник для повторного використання:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default firstDictionary;
 
 ### Посилання з Nest
 
-Тепер створіть ще один модуль контенту, який використовує функцію `nest` для посилання на вищезазначений контент. Ви можете посилатися на весь контент або на конкретне вкладене значення:
+Посилайтеся на нього з іншого файлу контенту — повністю або на одне значення:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > У файлах `.content.json` і `.content.yaml` `$nest` містить ключ словника, на який ви посилаєтеся, а необов'язковий атрибут `$path` містить шлях до значення. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
-Як другий параметр, ви можете вказати шлях до вкладеного значення в цьому контенті. Якщо шлях не вказаний, повертається весь контент посилаючого словника.
+Другий аргумент — необов'язковий шлях до значення всередині контенту, на який ви посилаєтеся. Без нього ви отримаєте весь контент словника.
 
 ## Налаштування вкладення
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use nested content in a React component, leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified key. Here's an example of how to use it:
+Отримайте його через `useIntlayer` з `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Щоб використовувати вкладений контент у клієнтських компонентах Next.js, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+У Client Component отримайте його через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Щоб використовувати вкладений контент у компонентах Vue, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Щоб використовувати вкладений контент у компонентах Svelte, отримайте його за допомогою хука `useIntlayer`. Доступ до сховища здійснюється через `$`. Ось приклад:
+Отримайте його через `useIntlayer`, а до store звертайтеся через `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Щоб використовувати вкладений контент у компонентах Preact, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Щоб використовувати вкладений контент у компонентах SolidJS, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Щоб використовувати вкладений контент у компонентах Angular, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Щоб використовувати вкладений контент із `vanilla-intlayer`, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+У `vanilla-intlayer` отримайте його через `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## Додаткові ресурси
 
-Для детальнішої інформації щодо конфігурації та використання зверніться до наступних ресурсів:
-
 - [Документація Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
 - [Документація React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_create_react_app.md)
 - [Документація Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_15.md)
-
-Ці ресурси надають додаткові відомості щодо налаштування та використання Intlayer в різних середовищах та з різними фреймворками.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-05-06
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer हुक दस्तावेज़ | next-intlayer
 description: "Next.js में useIntlayer से Client और Server Components में डिक्शनरी का स्थानीयकृत कंटेंट key से पढ़ें।"
@@ -89,8 +89,7 @@ author: aymericzip
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
-import { useIntlayer } from "next-intlayer";
-import { IntlayerProvider } from "next-intlayer/server";
+import { IntlayerProvider, useIntlayer } from "next-intlayer/server";
 
 const HomePage: NextPageIntlayer = async ({ params }) => {
   // पैरामीटर से locale को निकालें
@@ -141,7 +140,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 </Tabs>
 
 ```tsx fileName="src/components/ClientComponentExample.tsx" codeFormat={["typescript", "esm"]}
-"use-client";
+"use client";
 
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";

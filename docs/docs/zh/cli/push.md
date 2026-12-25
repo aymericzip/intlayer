@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push：将字典推送到 Studio"
 description: "将本地 Intlayer 字典上传到可视化编辑器和 Studio，方便译者和内容管理者编辑。"
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-如果已安装 [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，您也可以将词典推送到编辑器。此命令将使词典可用于[编辑器](https://studio.intlayer.org/)。通过这种方式，您可以与团队共享词典，并在不修改应用代码的情况下编辑内容。
+安装 [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 后，`push` 会让您的字典在 [Studio](https://studio.intlayer.org/) 中可用，团队无需改动代码即可编辑内容。
 
 - [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**：指定项目的基础目录。命令会在该目录中查找 `intlayer.config.{ts,js,json,cjs,mjs}` 文件以获取 intlayer 配置。
 
-  > 示例：`npx intlayer dictionary push --env-file .env.production.local`
+  > 示例：`npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**：禁用缓存。
 
-  > 示例：`npx intlayer build --no-cache`
+  > 示例：`npx intlayer dictionary push --no-cache`
 
 - **`--ci`**：在 monorepo 的每个 Intlayer 项目中执行该命令（在项目目录内运行时仅处理当前项目）。可通过 `INTLAYER_PROJECT_CREDENTIALS`（将项目路径映射到 `{ "clientId", "clientSecret" }` 的 JSON 对象）为每个项目注入凭据。
 

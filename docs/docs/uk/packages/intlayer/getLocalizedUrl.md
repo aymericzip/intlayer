@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документація функції getLocalizedUrl | intlayer
 description: "Використовуйте getLocalizedUrl, щоб додати префікс локалі до відносного чи абсолютного URL згідно з режимом маршрутизації та локаллю за замовчуванням."
@@ -48,7 +48,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // Обов'язковий
-  currentLocale: Locales,        // Обов'язковий
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   options?: {                    // Необов'язковий
     locales?: Locales[];
     defaultLocale?: Locales;
@@ -239,7 +239,7 @@ getLocalizedUrl("/about", Locales.ITALIAN, {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Конфігурація для підтримуваних локалей та локалі за замовчуванням
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Chèn: biến trong nội dung đã dịch"
 description: "Chèn giá trị động vào chuỗi đã dịch với node insert() của Intlayer và {{placeholder}}, được định kiểu từ khai báo nội dung."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Cách Thức Hoạt Động của Chèn
 
-Trong Intlayer, nội dung chèn được thực hiện thông qua hàm `insertion`, hàm này xác định các trường chỗ giữ trong một chuỗi (chẳng hạn như `{{name}}` hoặc `{{age}}`) có thể được thay thế một cách động khi chạy. Cách tiếp cận này cho phép bạn tạo các chuỗi linh hoạt, giống như mẫu, trong đó các phần cụ thể của nội dung được xác định bởi dữ liệu được truyền từ ứng dụng của bạn.
+Hàm `insert` đánh dấu các placeholder trong chuỗi, như `{{name}}` hay `{{age}}`, để ứng dụng điền giá trị khi chạy.
 
-Khi tích hợp với React Intlayer hoặc Next Intlayer, bạn chỉ cần cung cấp đối tượng dữ liệu chứa các giá trị cho từng chỗ giữ, và Intlayer sẽ tự động hiển thị nội dung với các chỗ giữ được thay thế.
+Với React Intlayer hoặc Next Intlayer, truyền một đối tượng chứa giá trị cho từng placeholder. Intlayer hiển thị chuỗi sau khi thay thế.
 
 ## Thiết Lập Nội Dung Chèn
 
-Để thiết lập nội dung chèn trong dự án Intlayer của bạn, hãy tạo một module nội dung bao gồm các định nghĩa chèn của bạn.
+Khai báo insertion trong một module nội dung.
 
 <Tabs>
   <Tab label="Bọc thủ công" value="manual-wrapping">
-    Sử dụng hàm `insert` để khai báo nội dung chèn một cách rõ ràng.
+    Khai báo insertion bằng hàm `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -73,9 +73,9 @@ Khi tích hợp với React Intlayer hoặc Next Intlayer, bạn chỉ cần cun
 
   </Tab>
   <Tab label="Phát hiện tự động" value="automatic-detection">
-    Nếu chuỗi chứa các chỉ báo chèn phổ biến (như `{{name}}`), Intlayer sẽ tự động chuyển đổi nó.
+    Intlayer tự động chuyển đổi các chuỗi chứa dấu hiệu chèn như `{{name}}`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -105,7 +105,7 @@ Khi tích hợp với React Intlayer hoặc Next Intlayer, bạn chỉ cần cun
 
 ## Sử dụng Nội dung Chèn với React Intlayer
 
-Để sử dụng nội dung chèn trong một component React, hãy import và sử dụng hook `useIntlayer` từ package `react-intlayer`. Hook này lấy nội dung theo key được chỉ định và cho phép bạn truyền vào một đối tượng ánh xạ mỗi placeholder trong nội dung với giá trị bạn muốn hiển thị.
+Trong component React, đọc khóa bằng `useIntlayer` từ `react-intlayer`, rồi gọi insertion với đối tượng ánh xạ mỗi placeholder tới giá trị.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -137,10 +137,8 @@ export default InsertionComponent;
 
 ## Tài Nguyên Bổ Sung
 
-Để biết thêm thông tin chi tiết về cấu hình và cách sử dụng, vui lòng tham khảo các tài nguyên sau:
+Tài liệu liên quan:
 
 - [Tài liệu CLI của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [Tài liệu React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_create_react_app.md)
 - [Tài liệu Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_15.md)
-
-Những tài nguyên này cung cấp thêm những hiểu biết sâu sắc về cách thiết lập và sử dụng Intlayer trên nhiều môi trường và framework khác nhau.

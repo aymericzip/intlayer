@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getMultilingualUrls 함수 문서 | intlayer
 description: "getMultilingualUrls로 지원하는 모든 로케일의 현지화된 URL을 생성해 hreflang 태그와 사이트맵에 사용합니다."
@@ -219,7 +219,7 @@ getMultilingualUrls("/dashboard", {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // 지원되는 로케일과 기본 로케일에 대한 설정
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

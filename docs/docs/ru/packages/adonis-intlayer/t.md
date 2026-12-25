@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документация функции t | adonis-intlayer
 description: "Используйте функцию t из adonis-intlayer, чтобы возвращать локализованные ответы в AdonisJS в зависимости от локали, определённой для каждого запроса."
@@ -42,12 +42,16 @@ author: aymericzip
 ## Сигнатура функции
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Параметры
 
 - `translations`: Объект, где ключами являются коды локалей (например, `en`, `fr`, `es`), а значениями, соответствующий переведенный контент.
+- `locale` (необязательный): заменяет локаль, определённую для запроса.
 
 ### Возвращаемое значение
 

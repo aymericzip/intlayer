@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione t | react-intlayer
 description: "Usa la funzione t di react-intlayer per dichiarare le traduzioni direttamente nei componenti React, senza un file di contenuto separato."
@@ -43,7 +43,10 @@ La funzione `t` viene utilizzata per fornire traduzioni per diverse località di
 ## Firma della funzione
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### Parametri
@@ -112,15 +115,13 @@ La funzione `t` è particolarmente utile per le traduzioni inline negli attribut
 La funzione `t` è sicura dal punto di vista dei tipi quando usata con TypeScript, garantendo che tutte le localizzazioni richieste siano fornite.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### Rilevamento della Localizzazione e Contesto
@@ -153,16 +154,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### Traduzioni Mancanti in TypeScript
 
 - **Causa**: L'oggetto delle traduzioni non soddisfa le locale richieste, causando errori in TypeScript.
-- **Soluzione**: Usa il tipo `IConfigLocales` per garantire la completezza delle tue traduzioni.
+- **Soluzione**: Usa `t<string>` affinché TypeScript richieda tutte le lingue obbligatorie.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // La mancanza di 'es' causerà un errore in TypeScript
-};
-
-const text = t(translations);
+});
 ```
 
 ## Consigli per un Uso Efficace
@@ -176,8 +175,8 @@ const text = t(translations);
 
 La funzione `t` in `react-intlayer` è uno strumento potente e comodo per gestire traduzioni inline nelle tue applicazioni React. Integrandola efficacemente, migliori le capacità di internazionalizzazione della tua app, offrendo un'esperienza migliore agli utenti di tutto il mondo.
 
-Per un utilizzo più dettagliato e funzionalità avanzate, consulta la [documentazione di react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md).
+Per un utilizzo più dettagliato e funzionalità avanzate, consulta la [documentazione di react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/react-intlayer/exports.md).
 
-- [documentazione di react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
+- [documentazione di react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/react-intlayer/exports.md)
 
 **Nota**: Ricorda di configurare correttamente il tuo `IntlayerProvider` per garantire che la localizzazione corrente venga passata correttamente ai tuoi componenti. Questo è fondamentale affinché la funzione `t` restituisca le traduzioni corrette.

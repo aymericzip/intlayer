@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Vite プラグイン ドキュメント | vite-intlayer
 description: vite-intlayer パッケージの intlayer プラグインの使い方を確認します
@@ -111,10 +111,10 @@ export default defineConfig({
 Intlayer v9 以降、`intlayerProxy` ミドルウェアは `intlayer()` 内に自動的に登録されます。以下の処理を担当します:
 
 - URL プレフィックス、Cookie、および `Accept-Language` ヘッダーからのロケール検出。
-- 検出されたロケールが現在の URL と一致しない場合の 301 リダイレクト。
+- 検出されたロケールが現在の URL と一致しない場合の 302 リダイレクト。
 - フレームワークが正しい `[locale]` ルートパラメータを認識するための内部 URL 書き換え。
 
-プロキシは Intlayer 設定の `routing.enableProxy`（デフォルト `true`）で制御されます。完全に無効にするには:
+プロキシは Intlayer 設定の `routing.enableProxy`（デフォルトは未設定で、auto モードになります）で制御されます。完全に無効にするには:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

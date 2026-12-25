@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד ההוק usePathname | react-intlayer
 description: למד כיצד להשתמש בהוק usePathname מתוך חבילת react-intlayer כדי לקבל את נתיב ה-URL הנוכחי ללא מקטע השפה (locale).
@@ -80,8 +80,8 @@ export default Navigation;
 ## התנהגות
 
 - **הסרת שפה (Locale Stripping)**: משתמש בכלי העזר `getPathWithoutLocale` מאחורי הקלעים כדי לזהות ולהסיר אוטומטית את השפה מהנתיב בהתבסס על תצורת ה-Intlayer של היישום.
-- **תגובתיות (Reactivity)**: מאזין לאירוע `popstate`. כאשר המשתמש מנווט באמצעות כפתורי הקדימה/אחורה של הדפדפן או כאשר מופעלים `pushState`/`replaceState`, ההוק מעדכן את הנתיב המוחזר.
-- **נסיגה ברינדור צד-שרת (SSR Fallback)**: בשרת (שבו `window` אינו מוגדר), ברירת המחדל היא החזרת `/` מאחר שאין לו גישה לכתובת ה-URL של הבקשה בקונטקסט React טהור.
+- **תגובתיות (Reactivity)**: מאזין לאירוע `popstate` (אחורה/קדימה בדפדפן). קריאות ל-`pushState`/`replaceState` אינן מפעילות אותו.
+- **נסיגה ברינדור צד-שרת (SSR Fallback)**: בשרת (שבו `window` אינו מוגדר), ברירת המחדל היא החזרת `''` מאחר שאין לו גישה לכתובת ה-URL של הבקשה בקונטקסט React טהור.
 
 ## תיעוד קשור
 

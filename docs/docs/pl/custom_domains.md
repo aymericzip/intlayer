@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-04-02
+updatedAt: 2026-12-25
 priority: 8
 title: "Własne domeny: osobna domena dla każdego locale"
 description: Dowiedz się, jak skonfigurować routing lokalizacji oparty na domenach w Intlayer, aby obsługiwać różne lokalizacje z dedykowanych nazw hostów.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Typ zwracany przez getLocalizedUrl i getLocalizedPath jest zawężany na podstawie routing.domains, a sitemap zawiera alternatywy uwzględniające domeny."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "Dodano routing lokalizacji oparty na domenach poprzez konfigurację routing.domains."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Mapa `domains` w `routing` kojarzy każdą lokalizację z nazwą hosta. Intlayer
 2. **Proxy serwera** (Next.js & Vite): przychodzące żądania są przekierowywane lub przepisywane w zależności od domeny, na którą trafiają.
 
 ### Domeny wyłączne vs współdzielone
-
-Kluczowym rozróżnieniem jest **wyłączność**:
 
 - **Domena wyłączna** - tylko jedna lokalizacja jest mapowana na tę nazwę hosta (np. `zh → intlayer.zh`). Sama domena identyfikuje lokalizację, więc do ścieżki nie jest dodawany prefiks lokalizacji. `https://intlayer.zh/about` obsługuje chińską treść.
 - **Domena współdzielona** - wiele lokalizacji jest mapowanych na tę samą nazwę hosta (np. zarówno `en`, jak i `fr` są mapowane na `intlayer.org`). Stosowany jest normalny routing oparty na prefiksach. `intlayer.org/fr/about` obsługuje francuską treść.
@@ -72,8 +73,6 @@ Lokalizacje, które nie są wymienione w `domains`, nadal używają standardoweg
 
 ## Generowanie URL
 
-`getLocalizedUrl` automatycznie tworzy odpowiedni typ adresu URL w zależności od kontekstu wywołania.
-
 ### Lokalizacja w tej samej domenie (względny URL)
 
 ```ts
@@ -110,7 +109,7 @@ Parametr `currentDomain` jest opcjonalny. Gdy zostanie pominięty, `getLocalized
 
 1. Nazwa hosta z bezwzględnego wejściowego adresu URL (np. `https://intlayer.org/about` → `intlayer.org`).
 2. `window.location.hostname` w środowiskach przeglądarkowych.
-3. Jeśli żadna z powyższych opcji nie jest dostępna (SSR bez jawnej opcji), zwracany jest względny adres URL dla lokalizacji w tej samej domenie i nie jest generowany bezwzględny adres URL - jest to bezpieczny mechanizm rezerwowy.
+3. Jeśli żadne z nich nie jest dostępne (SSR, generowanie statyczne), zwracany jest bezwzględny adres URL w domenie danego locale: to bezpieczny fallback. Względnemu adresowi nie można tu ufać: prefiks locale z domeną na wyłączność jest już usunięty, więc w domenie serwującej stronę prowadziłby do złego locale.
 
 ```ts
 // Przeglądarka - window.location.hostname === 'intlayer.org'
@@ -186,7 +185,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Przepisanie (Rewrite)** - żądanie trafia do wyłącznej domeny lokalizacji bez prefiksu:
@@ -200,7 +199,7 @@ GET intlayer.zh/about
 
 Plugin Vite `intlayerProxy` stosuje tę samą logikę podczas programowania:
 
-> Od wersji Intlayer v9, `intlayerProxy()` jest zawarty bezpośrednio w pluginie `intlayer()` i jest domyślnie włączony za pomocą opcji `routing.enableProxy` (`true` domyślnie). Rejestrowanie go osobno, jak pokazano poniżej, jest teraz opcjonalne, jest zachowywane dla kompatybilności wstecznej i dla konfiguracji, które muszą kontrolować kolejność pluginów. Ustaw `routing.enableProxy: false`, aby zrezygnować. Zobacz [notatki wydania v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v9.md).
+> Od wersji Intlayer v9, `intlayerProxy()` jest zawarty bezpośrednio w pluginie `intlayer()` i jest domyślnie włączony za pomocą opcji `routing.enableProxy` (`true` domyślnie). Rejestrowanie go osobno, jak pokazano poniżej, jest teraz opcjonalne, jest zachowywane dla kompatybilności wstecznej i dla konfiguracji, które muszą kontrolować kolejność pluginów. Ustaw `routing.enableProxy: false`, aby zrezygnować.
 
 - [notatki wydania v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v9.md)
 
@@ -289,3 +288,5 @@ To generuje:
 | `getLocalizedUrl(url, locale, { currentDomain })` | Zwraca względny lub bezwzględny adres URL w zależności od tego, czy docelowa lokalizacja znajduje się w bieżącej domenie. |
 | `getMultilingualUrls(url, { currentDomain })`     | Zwraca mapę zlokalizowanych adresów URL z kluczem lokalizacji, mieszając odpowiednio względne i bezwzględne.              |
 | `getPrefix(locale, { domains })`                  | Zwraca pusty prefiks dla lokalizacji z domeną wyłączną, w przeciwnym razie normalny prefiks.                              |
+| `getLocalizedPath(path, locale, { domains })`     | Zwraca ścieżkę serwowaną w domenie locale, bez prefiksu i nigdy z origin.                                                 |
+| `generateSitemap(entries, { domains })`           | Generuje alternatywy `hreflang` wskazujące własną domenę każdego locale.                                                  |

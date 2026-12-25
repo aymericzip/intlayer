@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: wyodrębnianie tekstów z komponentów"
 description: Dowiedz się, jak wyodrębnić stringi z Twoich komponentów do pliku .content umieszczonego blisko komponentu.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Ten polecenie analizuje pliki z kodem, aby wyodrębnić stringi z komponentów do pliku .content umieszczonego blisko komponentu. Obsługuje interaktywny wybór plików lub wskazanie konkretnych plików do przetworzenia.
+Wyodrębnia teksty z komponentów do pliku `.content` obok każdego z nich. Wybierz pliki interaktywnie lub wskaż konkretne.
 
 ## Aliasy:
 

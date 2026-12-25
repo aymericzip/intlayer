@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: getTranslation 関数ドキュメント | intlayer
 description: "getTranslation（別名 t）で翻訳マップから特定ロケールのコンテンツを選択し、見つからなければデフォルトロケールにフォールバックします。"
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // 出力: "Bonjour"

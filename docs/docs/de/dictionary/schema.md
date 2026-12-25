@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Wörterbücher mit Schemas validieren (Zod)"
 description: "Deklariere Zod-Schemas in intlayer.config.ts und hänge sie an deine Wörterbücher, um jede Locale beim Build zu validieren und den Inhalt im Editor zu typisieren."
@@ -33,22 +33,22 @@ Intlayer wird dann:
 - **Validieren**: Beim Build der Wörterbücher wird jedes Wörterbuch für jede Locale geprüft, und jeder Fehler wird mit Locale und Feldpfad gemeldet.
 - **Typisieren**: Der Inhalt des Wörterbuchs wird in deinem Editor typisiert, sodass ein fehlendes oder falsch typisiertes Feld vor dem Build auffällt.
 
-Schemas sind nützlich, wenn mehrere Wörterbücher dieselbe Struktur teilen müssen (SEO-Metadaten, Produktkarten, Studio-ähnliche Einträge), oder wenn der Inhalt Einschränkungen erfüllen muss, die TypeScript nicht ausdrücken kann, etwa eine maximale Länge für jede Übersetzung.
+Verwenden Sie ein Schema, wenn mehrere Wörterbücher eine Struktur teilen (SEO-Metadaten, Produktkarten, Studio-ähnliche Einträge), oder um Grenzen durchzusetzen, die TypeScript nicht ausdrücken kann, etwa eine Maximallänge für jede Übersetzung.
 
 <AccordionGroup>
 <Accordion header="Markdown-Frontmatter">
 
-Prüfe Frontmatter-Felder wie `title`, `description`, `date` und `tags`, bevor Markdown gerendert wird. Pflichtfelder und erwartete Typen werden beim Erstellen der Dictionaries geprüft. Fehlerhafte Metadaten werden mit Locale und Feldpfad gemeldet.
+Prüfen Sie Frontmatter-Felder wie `title`, `description`, `date` und `tags` vor dem Markdown-Rendering. Fehlerhafte Metadaten werden beim Build mit Locale und Feldpfad gemeldet.
 
 </Accordion>
 <Accordion header="SEO-Metadaten der Seite">
 
-Prüfe Metadaten für Seitentitel und -beschreibungen, kanonische URLs, Social-Media-Bilder und Indexierungsanweisungen. Ein Schema kann einen Titel mit 1 bis 60 Zeichen verlangen, Beschreibungen auf 160 Zeichen begrenzen und URLs auf Gültigkeit prüfen. Ungültige Locale-Inhalte werden abgelehnt, bevor sie einen Fehler beim Rendern der Seite verursachen.
+Validieren Sie Seitentitel, Beschreibungen, Canonical-URLs, Social-Bilder und Indexierungsanweisungen. Verlangen Sie etwa einen Titel mit 1 bis 60 Zeichen, begrenzen Sie Beschreibungen auf 160 und prüfen Sie URLs. Ungültige Locale-Inhalte werden abgelehnt, bevor sie das Rendering stören.
 
 </Accordion>
 <Accordion header="Gemeinsam genutzte strukturierte Inhalte">
 
-Verwende dasselbe Schema für Dictionaries mit einer gemeinsamen Inhaltsstruktur, etwa Produkte, Navigationselemente oder E-Mail-Vorlagen. Ein fehlendes Feld oder ein Wert mit falschem Typ macht das Dictionary beim Build ungültig und hilft, inkonsistente Inhalte von der Anwendung fernzuhalten.
+Verknüpfen Sie ein Schema mit Produkteinträgen, Navigationselementen oder E-Mail-Vorlagen. Ein fehlendes Feld oder ein falscher Typ macht das Wörterbuch beim Build ungültig, sodass inkonsistente Inhalte nicht in die Anwendung gelangen.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ Dasselbe Schema kann an beliebig viele Wörterbücher gehängt werden.
 </Step>
 <Step number={3} title="Build ausführen und Bericht lesen">
 
-Die Validierung läuft bei jedem Build der Wörterbücher: mit `npx intlayer build` oder über das Plugin deines Bundlers im Dev- und Build-Modus. Verletzt eine Übersetzung das Schema, gibt Intlayer die Locale, den Feldpfad und die Zod-Meldung aus:
+Die Validierung läuft bei jedem Build der Wörterbücher: mit `npx intlayer build` oder über Ihr Bundler-Plugin im Dev- und Build-Modus. Eine fehlerhafte Übersetzung wird mit Locale, Feldpfad und Zod-Meldung protokolliert:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## Was validiert wird
 
-Für jede in `internationalization.locales` aufgeführte Locale löst Intlayer den Inhalt des Wörterbuchs für diese Locale auf und validiert dann das Ergebnis. Das Schema beschreibt also den finalen Wert eines Feldes (`title: string`), nicht den `t()`-Knoten, der die Übersetzungen enthält.
+Intlayer löst den Inhalt für jede Locale in `internationalization.locales` auf und validiert ihn dann. Das Schema beschreibt also den Endwert eines Felds (`title: string`), nicht den `t()`-Knoten.
 
 - **Fehlende Übersetzungen**: Mit dem Standard-`strictMode` fällt eine fehlende Übersetzung vor der Validierung auf die Standard-Locale zurück. Mit `strictMode: "strict"` lässt eine fehlende Übersetzung ein Pflichtfeld scheitern.
 - **Andere Content-Knoten**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` und `insert()` werden zu Funktionen aufgelöst, `md()` oder `html()` zu Knoten. Deklariere diese Felder mit `z.any()` und halte die Einschränkungen auf Feldern, die zu einfachen Werten aufgelöst werden.
@@ -210,7 +210,7 @@ Für jede in `internationalization.locales` aufgeführte Locale löst Intlayer d
 
 ## Eine andere Validierungsbibliothek verwenden
 
-Die Einträge von `schemas` sind nicht an Zod gebunden. Jedes Objekt mit einer Zod-kompatiblen Methode `safeParse(data)` funktioniert, solange sie `{ success: true }` oder `{ success: false, error: { issues } }` zurückgibt, wobei jedes Issue ein Array `path` und eine `message` hat. Die Typisierung des Inhalts wird nur aus Zod-Schemas generiert: Mit einer anderen Bibliothek wird der Inhalt der verknüpften Wörterbücher als `any` typisiert.
+Jedes Objekt mit einer Zod-kompatiblen Methode `safeParse(data)` funktioniert, wenn sie `{ success: true }` oder `{ success: false, error: { issues } }` zurückgibt, wobei jeder Fehler ein `path`-Array und eine `message` hat. Typen werden nur aus Zod erzeugt: bei anderen Bibliotheken ist der Inhalt als `any` typisiert.
 
 ## Häufig gestellte Fragen
 
@@ -218,12 +218,12 @@ Die Einträge von `schemas` sind nicht an Zod gebunden. Jedes Objekt mit einer Z
 
 <Question title="Stoppt ein Schema-Fehler meinen Build?">
 
-Ein einmaliger Aufruf von `intlayer build` schlägt fehl, wenn ein Wörterbuch seinem Schema nicht entspricht. Im Watch-Modus protokolliert Intlayer die Fehler und schließt das ungültige Wörterbuch aus, bis du es korrigierst und speicherst.
+Ein einmaliges `intlayer build` schlägt fehl. Im Watch-Modus protokolliert Intlayer die Fehler und lässt das Wörterbuch weg, bis Sie es korrigieren und speichern.
 
 </Question>
 <Question title="Können mehrere Wörterbücher dasselbe Schema teilen?">
 
-Ja. Ein Schema wird über seinen Namen referenziert, beliebig viele Wörterbücher können also darauf verweisen. Das ist der Hauptanwendungsfall: eine einheitliche Struktur für alle Seiten-Metadaten, Produkteinträge oder E-Mail-Vorlagen erzwingen.
+Ja. Schemas werden über ihren Namen referenziert, so kann eines dieselbe Struktur für alle Seitenmetadaten, Produkteinträge oder E-Mail-Vorlagen erzwingen.
 
 </Question>
 <Question title="Was passiert, wenn der Schema-Name nicht existiert?">
@@ -233,7 +233,7 @@ TypeScript meldet es, sobald mindestens ein Schema deklariert ist, da das Feld `
 </Question>
 <Question title="Wird jede Locale validiert oder nur die Standard-Locale?">
 
-Jede in `internationalization.locales` aufgeführte Locale. Der Bericht nennt die fehlerhafte Locale, sodass eine Übersetzung, die nur auf Deutsch zu lang ist, leicht zu finden ist.
+Jede Locale in `internationalization.locales`. Der Bericht nennt die fehlerhafte, sodass eine nur im Deutschen zu lange Übersetzung leicht auffällt.
 
 </Question>
 

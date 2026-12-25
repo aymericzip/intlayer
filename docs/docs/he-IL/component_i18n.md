@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "הפיכת רכיב React או Next.js לרב-לשוני"
 description: למדו כיצד להצהיר ולשלוף תוכן מתורגם כדי לבנות רכיב React או Next.js רב-לשוני באמצעות Intlayer.
@@ -26,8 +26,6 @@ author: aymericzip
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-תחילה תצהירו על התוכן שלכם, ולאחר מכן תשילפו אותו בתוך הרכיב שלכם.
 
 ## 1) הצהרת התוכן (משותף עבור React ו-Next.js)
 
@@ -88,7 +86,7 @@ export default componentContent;
 
 ### מקרה א': אפליקציית React (Vite/SPA)
 
-הגישה המוגדרת כברירת מחדל: שימוש ב-`useIntlayer` לשליפה לפי מפתח. זה שומר על רכיבים קומפקטיים ובעלי טיפוסיות.
+הגישה המוגדרת כברירת מחדל: שימוש ב-`useIntlayer` לשליפה לפי מפתח.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -177,11 +175,11 @@ export function ClientComponent() {
 
 - **מיקום משותף (Collocation)**: הצהרות תוכן שוכנות בסמוך לרכיבים, מה שמפחית חוסר עקביות ומשפר שימוש חוזר במערכות עיצוב.
 - **בטיחות טיפוסים (Type safety)**: מפתחות ומבנים הם בעלי טיפוסיות חזקה; תרגומים חסרים צפים בזמן הבנייה ולא בזמן ריצה.
-- **מוכוון שרת (Server-first)**: עובד באופן טבעי ברכיבי שרת לאבטחה וביצועים טובים יותר; ה-hooks בצד הלקוח נשארים ארגונומיים ופשוטים.
+- **מוכוון שרת (Server-first)**: עובד באופן טבעי ברכיבי שרת לאבטחה וביצועים טובים יותר.
 - **Tree-shaking**: רק תוכן שנמצא בשימוש על ידי הרכיב נארז ב-bundle, מה ששומר על גודל נתונים קטן באפליקציות גדולות.
 - **חוויית מפתח (DX) וכלים**: middleware מובנה, עזרי SEO, ועורך ויזואלי/תרגומי AI אופציונליים מייעלים את העבודה היומיומית.
 
-ראו את ההשוואות והדפוסים בסקירה הממוקדת ב-Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/next-i18next_vs_next-intl_vs_intlayer.md
+ראו את ההשוואות והדפוסים בסקירה הממוקדת ב-Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md
 
 ## מדריכים והפניות קשורים
 
@@ -189,6 +187,6 @@ export function ClientComponent() {
 - React Router v7: https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_react_router_v7.md
 - TanStack Start: https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md
 - הגדרת Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md
-- מדוע Intlayer מול next-intl מול next-i18next: https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/next-i18next_vs_next-intl_vs_intlayer.md
+- מדוע Intlayer מול next-intl מול next-i18next: https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md
 
 דפים אלו כוללים הגדרה מלאה מקצה לקצה, providers, ניתוב ועזרי SEO.

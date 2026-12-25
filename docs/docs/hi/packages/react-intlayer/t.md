@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: t फ़ंक्शन दस्तावेज़ीकरण | react-intlayer
 description: "react-intlayer के t फ़ंक्शन से अलग कंटेंट फ़ाइल के बिना सीधे React कंपोनेंट में अनुवाद घोषित करें।"
@@ -43,7 +43,10 @@ author: aymericzip
 ## फ़ंक्शन हस्ताक्षर
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### पैरामीटर
@@ -112,15 +115,13 @@ export const ComponentExample: FC = () => {
 जब टाइपस्क्रिप्ट के साथ `t` फ़ंक्शन का उपयोग किया जाता है, तो यह टाइप-सुरक्षित होता है, जिससे यह सुनिश्चित होता है कि सभी आवश्यक स्थानीय भाषाएँ प्रदान की गई हैं।
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### स्थानीय भाषा पहचान और संदर्भ
@@ -151,16 +152,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScript में अनुवाद गायब होना
 
 - **कारण**: अनुवाद ऑब्जेक्ट आवश्यक लोकल को पूरा नहीं करता है, जिससे TypeScript त्रुटियाँ होती हैं।
-- **समाधान**: अपने अनुवादों की पूर्णता सुनिश्चित करने के लिए `IConfigLocales` प्रकार का उपयोग करें।
+- **समाधान**: `t<string>` का उपयोग करें ताकि TypeScript हर आवश्यक locale को अनिवार्य करे।
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // 'es' का अभाव TypeScript त्रुटि उत्पन्न करेगा
-};
-
-const text = t(translations);
+});
 ```
 
 ## प्रभावी उपयोग के लिए सुझाव
@@ -174,8 +173,8 @@ const text = t(translations);
 
 `react-intlayer` में `t` फ़ंक्शन आपके React एप्लिकेशन में इनलाइन अनुवादों को प्रबंधित करने के लिए एक शक्तिशाली और सुविधाजनक उपकरण है। इसे प्रभावी ढंग से एकीकृत करके, आप अपने ऐप की अंतरराष्ट्रीयकरण क्षमताओं को बढ़ाते हैं, जिससे विश्व भर के उपयोगकर्ताओं के लिए बेहतर अनुभव प्रदान होता है।
 
-अधिक विस्तृत उपयोग और उन्नत सुविधाओं के लिए, कृपया [react-intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) देखें।
+अधिक विस्तृत उपयोग और उन्नत सुविधाओं के लिए, कृपया [react-intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/react-intlayer/exports.md) देखें।
 
-- [react-intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
+- [react-intlayer प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/react-intlayer/exports.md)
 
 **ध्यान दें**: याद रखें कि अपने `IntlayerProvider` को सही ढंग से सेट अप करें ताकि वर्तमान लोकल आपके घटकों तक सही ढंग से पहुंचाया जा सके। यह `t` फ़ंक्शन के लिए सही अनुवाद लौटाने के लिए अत्यंत महत्वपूर्ण है।

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Bir React veya Next.js bileşenini çok dilli yapmak"
 description: Intlayer ile çok dilli bir React veya Next.js bileşeni oluşturmak için yerelleştirilmiş içeriğin nasıl beyan edileceğini ve alınacağını öğrenin.
@@ -26,8 +26,6 @@ Bu rehber, iki yaygın kurulumda bir UI bileşenini çok dilli yapmak için gere
 
 - React (Vite/SPA)
 - Next.js (App Router)
-
-Öncelikle içeriğinizi beyan edecek, ardından bileşeninizde içeriği alacaksınız.
 
 ## 1) İçeriğinizi beyan edin (React ve Next.js için ortak)
 
@@ -80,7 +78,7 @@ Yapılandırma dosyalarını tercih ediyorsanız JSON da desteklenmektedir.
 
 ### Durum A. React uygulaması (Vite/SPA)
 
-Varsayılan yaklaşım: Anahtarla almak için `useIntlayer` kullanın. Bu, bileşenleri hafif ve tipli tutar.
+Varsayılan yaklaşım: Anahtarla almak için `useIntlayer` kullanın.
 
 ```tsx fileName="ComponentExample.tsx"
 import { useIntlayer } from "react-intlayer";
@@ -169,7 +167,7 @@ export function ClientComponent() {
 
 - **Birlikte konumlandırma**: İçerik beyanları bileşenlerin yakınında bulunur, sürüklenmeyi azaltır ve tasarım sistemleri arasında yeniden kullanımı artırır.
 - **Tip güvenliği**: Anahtarlar ve yapılar güçlü şekilde tiplenmiştir; eksik çeviriler çalışma zamanında değil, build zamanında ortaya çıkar.
-- **Sunucu-öncelikli**: Daha iyi güvenlik ve performans için sunucu bileşenlerinde doğal olarak çalışır; istemci kancaları ergonomik kalır.
+- **Sunucu-öncelikli**: Daha iyi güvenlik ve performans için sunucu bileşenlerinde doğal olarak çalışır.
 - **Ağaç sarsma (Tree-shaking)**: Sadece bileşen tarafından kullanılan içerik paketlenir, böylece büyük uygulamalarda yükler küçük tutulur.
 - **Geliştirici Deneyimi (DX) ve araçlar**: Dahili ara katman yazılımı, SEO yardımcıları ve isteğe bağlı Görsel Editör/Yapay Zeka çevirileri günlük işleri kolaylaştırır.
 

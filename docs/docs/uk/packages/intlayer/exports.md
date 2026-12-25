@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Документація пакета intlayer
 description: Ядровий пакет Intlayer, що надає базові функції та типи для інтернаціоналізації.
@@ -155,7 +155,7 @@ import "intlayer";
 Імпорт:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Функція        | Опис                                  |

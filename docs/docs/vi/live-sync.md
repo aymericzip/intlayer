@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | Cập nhật nội dung ứng dụng trên production mà không cần rebuild
 description: Cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, từ Intlayer Studio hoặc trình chỉnh sửa trực quan, không cần build lại hay deploy lại.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Đổi tên cấu hình `liveSync` thành `liveContent`. Chế độ proxy (`intlayer live 3000:4143`), route live nằm dưới `/_intlayer`, `liveSyncURL` không bắt buộc (chỉ origin), trang cập nhật không cần tải lại ở mọi chế độ import, không ghi gì vào `.intlayer`"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit và SolidStart render nội dung mới trên server, route `/_intlayer/health`, tùy chọn `--snapshot`, `intlayer live` dừng cùng ứng dụng của bạn. Đổi tên cấu hình `liveSync` thành `liveContent`. Chế độ proxy (`intlayer live 3000:4143`), các route live dưới `/_intlayer`, `liveSyncURL` tùy chọn (chỉ origin), trang cập nhật không cần tải lại ở mọi chế độ import, không ghi gì vào `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Được tách từ tài liệu Intlayer CMS sang trang riêng"
@@ -167,6 +167,33 @@ Mở ứng dụng và lưu một thay đổi trong Studio: các component hiển
 </Step>
 </Steps>
 
+## Hai cách chạy intlayer live
+
+|                           | Đứng sau `intlayer live` (proxy)              | Trên cổng riêng                                                           |
+| ------------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
+| Lệnh                      | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                       |
+| `liveContent.url`         | Không đặt                                     | Origin công khai của `intlayer live`                                      |
+| Cổng công khai            | Một                                           | Hai: ứng dụng và `intlayer live`                                          |
+| `connect-src` trong CSP   | Không đổi                                     | Phải cho phép `liveContent.url`                                           |
+| Nếu `intlayer live` ngừng | Trang web cũng ngừng                          | Trang web giữ nội dung nhận lần cuối                                      |
+| Chọn khi                  | Bạn tự khởi động server của ứng dụng          | Ứng dụng tĩnh trên CDN, chạy trên thiết bị hoặc đã đứng sau proxy của bạn |
+
+### Đứng sau intlayer live
+
+![Chế độ proxy: trình duyệt chỉ giao tiếp với intlayer live, thành phần này chuyển tiếp request tới web server và nhận thay đổi từ Studio](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` kết nối với Studio bằng access key và nhận từng thay đổi.
+2. Nó chuyển tiếp mọi request tới web server của bạn, trừ các request dưới `/_intlayer`.
+3. Trình duyệt nhận trang và thay đổi từ cùng một origin.
+
+### Trên cổng riêng
+
+![Cổng riêng: trình duyệt nhận trang từ web server và thay đổi từ intlayer live đang lắng nghe trên cổng khác](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` kết nối với Studio bằng access key và nhận từng thay đổi.
+2. Web server đọc nội dung đã thay đổi từ `intlayer live` để render trang.
+3. Trình duyệt nhận trang từ trang web của bạn và thay đổi từ `liveContent.url`.
+
 ## Nội dung được cập nhật như thế nào
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **Trình duyệt** giữ một luồng sự kiện mở khi component hiển thị nội dung. Khi một dictionary đang hiển thị thay đổi, chúng chỉ tải dictionary đó ở locale đang hiển thị, rồi render lại các component đọc nó.
-- **Server của bạn** kiểm tra trạng thái tối đa một lần mỗi giây khi render và trong lúc đó phục vụ nội dung cũ. Khi được khởi động bởi `intlayer live`, nó nhận thay đổi ngay khi chúng xảy ra.
+- **Server của bạn** giữ các dictionary đã thay đổi trong bộ nhớ: render một trang không bao giờ gửi request. Khi được `intlayer live` (`--with`) khởi động, nó bắt đầu với nội dung hiện tại và nhận thay đổi ngay khi xảy ra. Khi chạy riêng, nó kiểm tra trạng thái tối đa một lần mỗi giây khi render và trong lúc đó phục vụ nội dung cũ.
 - **React Native** kiểm tra trạng thái mỗi 10 giây khi ứng dụng ở foreground.
 
 Mỗi framework render thay đổi theo cách sau:
@@ -184,10 +211,23 @@ Mỗi framework render thay đổi theo cách sau:
 | Framework                                                 | Render phía server                                                                 | Trình duyệt                                                    |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Next.js                                                   | Render nội dung mới và gửi cùng HTML. Các trang đang mở làm mới Server Components. | Hydrate với nội dung server đã gửi, rồi theo dõi các thay đổi. |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Các component render nội dung của bản build.                                       | Hydrate với nội dung của bản build, rồi hiển thị nội dung mới. |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Render nội dung mới và gửi cùng HTML.                                              | Hydrate với nội dung server đã gửi, rồi theo dõi các thay đổi. |
+| Server khác (Angular, Preact, Lit, Solid 2, Vue SSR)      | Các component render nội dung của bản build.                                       | Hydrate với nội dung của bản build, rồi hiển thị nội dung mới. |
 | Ứng dụng single-page Vite                                 | Không.                                                                             | Hiển thị nội dung mới.                                         |
 | Trang Astro, loader, route API (`getIntlayer`)            | Đọc nội dung mới.                                                                  | Các island theo framework của chúng ở trên.                    |
 | React Native                                              | Không.                                                                             | Hiển thị nội dung mới.                                         |
+
+SvelteKit cần một hook để gửi nội dung cùng HTML. Nếu không có, component render nội dung của bản build trên server:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` là hook sẵn có của bạn, nếu có
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+Sau một thay đổi, các trang Next.js đang mở làm mới Server Components vào một thời điểm ngẫu nhiên trong 3 giây, để không cùng lúc gọi tới server.
 
 [Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md) dùng cùng kết nối này. Không có Live Content, `intlayer build` sẽ đưa giá trị flag và các thử nghiệm từ Studio vào khi đã cấu hình access key.
 
@@ -209,11 +249,71 @@ Mỗi framework render thay đổi theo cách sau:
 `intlayer live` giữ một kết nối HTTPS mở tới `studio.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ Studio. Hãy cho phép kết nối đi ra này.
 
 </Step>
+<Step number={4} title="Khởi động lại không cần Studio" isOptional={true}>
+
+Khi khởi động, `intlayer live` tải các thay đổi đã thực hiện trong Studio kể từ bản build, rồi khởi động ứng dụng. Nó chờ tối đa 3 giây: nếu Studio không trả lời kịp, ứng dụng khởi động với nội dung bản build và cập nhật khi Studio trả lời.
+
+Để khởi động với nội dung nhận lần cuối, hãy cung cấp một tệp trên volume còn tồn tại sau khi khởi động lại:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+Tệp cũ hơn bản build sẽ bị bỏ qua.
+
+</Step>
 </Steps>
+
+## Kiểm tra hoạt động
+
+### Bằng tiện ích trình duyệt
+
+[Tiện ích Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/chrome_extension.md) kiểm tra từng liên kết trong các sơ đồ trên ngay trên trang đã triển khai. Trước tiên hãy đẩy cấu hình bằng `npx intlayer config push` để Studio biết dự án dùng Live Content.
+
+1. Mở trang web, rồi mở tiện ích và nhấn **Kiểm tra máy chủ live**.
+2. Đăng nhập Studio, rồi nhấn **Kiểm tra máy chủ live** ở dòng **Nội dung live**.
+
+Studio gửi một bài kiểm tra tới `intlayer live`, và tiện ích xác nhận trang của bạn đọc được nó:
+
+| Liên kết                        | Khi thất bại                                                                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Studio tới `intlayer live`      | Kiểm tra `intlayer live` đang chạy, access key thuộc đúng dự án và môi trường này, và nó truy cập được `studio.backendURL`.      |
+| `intlayer live` và web server   | Proxy: ứng dụng phải lắng nghe ở cổng thứ hai. Cổng riêng: chỉ là cảnh báo, vì trang tĩnh không có server đọc thay đổi.          |
+| `intlayer live` tới trình duyệt | Kiểm tra `liveContent.url`, `connect-src` của CSP, `auth.applicationURL`, và không reverse proxy nào buffer `/_intlayer/events`. |
+
+### Bằng một request
+
+`/_intlayer/health` trả về trạng thái của `intlayer live`. Ở chế độ proxy, gọi trên trang web. Trên cổng riêng, gọi trên `liveContent.url`:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy`, hoặc `standalone` khi ở cổng riêng.
+- `isStudioConnected`: kết nối tới Studio có đang mở không.
+- `lastCheckId`: bài kiểm tra cuối Studio gửi.
+- `isApplicationReachable`: ứng dụng có trả lời trên cổng của nó không. `null` khi ở cổng riêng.
+- `isReadByServer`: đã có server đọc các route live kể từ khi `intlayer live` khởi động chưa.
 
 ## Ghi chú và ràng buộc
 
-- Một trang Next.js được render lúc build (tĩnh) giữ nội dung của bản build trong Server Components: hãy chuyển nó sang dynamic để hiển thị thay đổi. Các component client cập nhật trên mọi trang.
+- Trang được render lúc build (tĩnh) được phục vụ với nội dung của bản build. Component trên trang hiển thị thay đổi trong trình duyệt, trừ Server Components của Next.js: hãy để trang là động để cập nhật chúng.
+- `intlayer live` dừng khi ứng dụng khởi động bằng `--with` dừng, với cùng exit code: container hoặc trình quản lý tiến trình khởi động lại cả hai.
 - Khi `liveContent.url` nằm trên origin khác với trang của bạn, chỉ các trang thuộc tên miền của `auth.applicationURL` và các trang cục bộ mới đọc được các route live. Các origin khác nhận `403`.
 - Một `liveContent.url` ở origin khác với site của bạn phải được cho phép trong `connect-src` của chính sách bảo mật (CSP).
 - Nếu không thể truy cập `intlayer live`, các trang đang mở giữ nội dung nhận được gần nhất và tự kết nối lại.
@@ -244,6 +344,7 @@ Không. Mọi chế độ import đều theo các thay đổi từ Studio.
 
 ## Liên kết hữu ích
 
+- [Tiện ích trình duyệt](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [Trình chỉnh sửa trực quan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)

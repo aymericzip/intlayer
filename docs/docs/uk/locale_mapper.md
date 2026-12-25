@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Перетворюйте дані локалей за допомогою localeMap, localeFlatMap і localeRecord, щоб генерувати маршрути, статичні параметри й об'єкти за локалями."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Маппер локалей
 
-Маппер локалей, потужний інструмент, який допомагає працювати з даними інтернаціоналізації в вашому застосунку Intlayer. Він надає три основні функції для перетворення і організації даних, специфічних для локалі: `localeMap`, `localeFlatMap` та `localeRecord`.
+Маппер локалей будує дані для кожної вашої локалі за допомогою трьох функцій: `localeMap`, `localeFlatMap` та `localeRecord`.
 
 ## Як працює Маппер локалей
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // Result:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // Результат:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // Користувацькі локалі
   "en", // Користувацька локаль за замовчуванням
-  true // Додавати префікс локалі за замовчуванням у URL
+  "prefix-all" // Режим маршрутизації: префікс для всіх локалей, включно з локаллю за замовчуванням
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## Інтеграція конфігурації
 
-Locale Mapper безшовно інтегрується з вашою конфігурацією Intlayer:
+Locale Mapper читає вашу конфігурацію Intlayer:
 
 - **Locales**: Автоматично використовує `configuration.internationalization.locales`
 - **Локаль за замовчуванням**: Використовує `configuration.internationalization.defaultLocale`
-- **Додавання префіксу до URL**: Дотримується `configuration.middleware.prefixDefault`
-
-Це забезпечує узгодженість у всьому додатку та зменшує дублювання конфігурації.
+- **Додавання префіксу до URL**: Дотримується `configuration.routing.mode`

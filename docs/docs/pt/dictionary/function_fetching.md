@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: carregar conteúdo de funções"
 description: "Declare conteúdo do Intlayer a partir de funções síncronas ou assíncronas, por exemplo para buscar traduções de uma API no build."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Busca por Função
 
-Intlayer permite que você declare funções de conteúdo em seus módulos de conteúdo, que podem ser síncronas ou assíncronas. Quando a aplicação é construída, o Intlayer executa essas funções para obter o resultado da função. O valor retornado deve ser um objeto JSON ou um valor simples como uma string ou número.
+Um campo de conteúdo pode ser uma função síncrona ou assíncrona. O Intlayer executa-a no build e guarda o resultado, que tem de ser um objeto JSON ou um valor simples, como string ou número.
 
 > Aviso: a busca por função atualmente não está disponível em declarações de conteúdo JSON e em arquivos de declarações de conteúdo remotas.
 
 ## Declarações de Função
 
-Aqui está um exemplo de uma função síncrona simples buscando conteúdo:
+Uma função síncrona:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-Neste exemplo, a chave `text` contém uma função que retorna uma string. Este conteúdo pode ser renderizado em seus componentes React usando os pacotes interpretadores do Intlayer, como o `react-intlayer`.
+A função `text` retorna uma string. Renderize-a em React com um pacote interpretador como `react-intlayer`.
 
 ## Busca de Função Assíncrona
 
-Além das funções síncronas, o Intlayer suporta funções assíncronas, permitindo que você busque dados de fontes externas ou simule a recuperação de dados com dados fictícios.
+Uma função assíncrona pode buscar dados de uma fonte externa ou retornar dados simulados.
 
-Abaixo está um exemplo de uma função assíncrona que simula uma busca em um servidor:
+Esta simula uma requisição ao servidor:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 Não é possível buscar conteúdo de um arquivo JSON, use um arquivo .ts ou .js em vez disso
 ```
 
-Neste caso, a função `fakeFetch` simula um atraso para imitar o tempo de resposta do servidor. O Intlayer executa a função assíncrona e usa o resultado como o conteúdo para a chave `text`.
+`fakeFetch` espera para imitar o tempo de resposta do servidor. O Intlayer executa-a e usa o resultado como conteúdo de `text`.
 
 ## Buscando Conteúdo Remoto
 
-Você também pode atribuir uma promise diretamente a um campo de conteúdo. O Intlayer a aguarda durante a construção dos dicionários e insere o valor resolvido:
+Também pode atribuir uma promise a um campo de conteúdo. O Intlayer aguarda-a ao construir os dicionários e insere o valor resolvido:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ Não é possível buscar conteúdo de um arquivo JSON, use um arquivo .ts ou .js
 
 ## Usando Conteúdo Baseado em Função em Componentes React
 
-Para usar conteúdo baseado em função em um componente React, você precisa importar `useIntlayer` de `react-intlayer` e chamá-lo com o ID do conteúdo para recuperar o conteúdo. Aqui está um exemplo:
+Num componente React, chame `useIntlayer` de `react-intlayer` com o ID do conteúdo:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

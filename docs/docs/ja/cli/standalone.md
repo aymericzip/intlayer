@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone：どのページでも Intlayer を"
 description: "Intlayer と必要なパッケージを 1 つの JavaScript バンドルにまとめ、パッケージマネージャーやバンドラーのないページで利用します。"
@@ -28,9 +28,9 @@ author: aymericzip
 
 # スタンドアロンバンドル
 
-`standalone` コマンドを使用すると、Intlayerと指定した他のパッケージを含む、スタンドアロンのJavaScriptバンドルを作成できます。これは、パッケージマネージャーやバンドラーがない環境（シンプルなHTML/JSアプリケーションなど）でIntlayerを使用する場合に特に便利です。
+`standalone` コマンドは、Intlayer と指定したパッケージを 1 つの JavaScript ファイルにバンドルします。パッケージマネージャーやバンドラーを使わないページ（プレーンな HTML/JS）向けです。
 
-バンドルは [esbuild](https://esbuild.github.io/) を使用して、リクエストされたパッケージとその依存関係を1つのファイルにまとめ、Webプロジェクトで簡単にインポートできるようにします。
+[esbuild](https://esbuild.github.io/) を使って、これらのパッケージと依存関係をまとめます。
 
 ## 使用法
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [パッケージ名...] [オプション]
 ## オプション
 
 - `-o, --outfile [outfile]` - 任意。出力ファイル名。デフォルトは `intlayer-bundle.js`。
-- `--packages [パッケージ名...]` - 必須。バンドルに含めるパッケージのリスト（例：`intlayer`, `vanilla-intlayer`）。
+- `--packages [パッケージ名...]` - 任意。含めるパッケージ (`intlayer`, `vanilla-intlayer`)。デフォルトはすべての Intlayer パッケージです。
 - `--version [version]` - 任意。バンドルするパッケージのバージョン。指定しない場合、デフォルトでIntlayer CLIのバージョンが使用されます。
 - `--minify` - 任意。出力を最小化するかどうか。デフォルトは `true`。
 - `--platform [platform]` - 任意。バンドルのターゲットプラットフォーム（例：`browser`, `node`）。デフォルトは `browser`。
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-これにより、`intlayer` パッケージと `vanilla-intlayer` パッケージの両方を含む、最小化されたESM形式の `intlayer.js` ファイルが作成され、`<script>` タグを介してブラウザで使用できるようになります。
+`intlayer` と `vanilla-intlayer` を含む `intlayer.js` が作成されます。ミニファイ済みの ESM 形式で、`<script>` タグで使えます。
 
 ### 特定のバージョンをバンドルする：
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## グローバル変数
 
-バンドルがブラウザに読み込まれると、リクエストされたパッケージが `window` オブジェクト上のグローバル変数として公開されます。変数名はパッケージ名に基づいています（例：`intlayer` は `Intlayer`、`vanilla-intlayer` は `VanillaIntlayer`）。
+ブラウザでは、各パッケージがパッケージ名に基づく名前で `window` に公開されます（`intlayer` は `Intlayer`、`vanilla-intlayer` は `VanillaIntlayer`）。
 
 ```javascript
 // バンドルからIntlayerにアクセス

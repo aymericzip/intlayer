@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: İçerik Beyan Dosyalarını Listele
 description: "Intlayer CLI ile projenizdeki tüm içerik bildirim dosyalarını listeleyin ve sözlüklerinizin nerede tanımlandığını görün."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Bu komut, projenizdeki tüm içerik beyan dosyalarını, sözlük anahtarları ve dosya yolları ile birlikte gösterir. Tüm içerik dosyalarınızın genel bir görünümünü elde etmek ve Intlayer tarafından doğru şekilde keşfedildiklerini doğrulamak için faydalıdır.
+Intlayer’ın dosyaları bulduğunu kontrol edebilmeniz için her içerik bildirim dosyasının sözlük anahtarını ve yolunu listeler.
 
 ## Argümanlar:
 
@@ -136,5 +136,3 @@ Bu komut aşağıdakileri çıktı olarak verir:
 
 - Anahtarları ve göreli dosya yolları ile birlikte tüm içerik beyan dosyalarının biçimlendirilmiş listesi
 - Bulunan toplam içerik beyan dosyası sayısı
-
-Çıktı, tüm içerik dosyalarınızın doğru yapılandırıldığını ve Intlayer sistemi tarafından keşfedilebilir olduğunu doğrulamanıza yardımcı olur.

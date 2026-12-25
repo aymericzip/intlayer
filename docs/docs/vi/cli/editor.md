@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer editor: lệnh của trình chỉnh sửa trực quan"
 description: "Khởi động và cấu hình trình chỉnh sửa trực quan Intlayer từ CLI để sửa nội dung ngay trong ứng dụng đang chạy."
@@ -19,9 +19,9 @@ author: aymericzip
 
 # Lệnh Editor
 
-Lệnh `editor` bao bọc lại các lệnh `intlayer-editor`.
+Lệnh `editor` bao bọc các lệnh `intlayer-editor`.
 
-> Để có thể sử dụng lệnh `editor`, gói `intlayer-editor` phải được cài đặt. (Xem [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md))
+> Lệnh này chạy gói `intlayer-editor` đã cài đặt. Nếu chưa có, CLI sẽ chạy phiên bản tương ứng của nó bằng `bun x` hoặc `npx`. (Xem [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md))
 
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerProxy Vite प्लगइन दस्तावेज़ | vite-intlayer
 description: Vite dev/preview सर्वर और उत्पादन SSR के लिए लोकेल-रूटिंग मिडलवेयर। लोकेल डिटेक्शन, URL रीडायरेक्ट और आंतरिक पुनर्लेखन को संभालता है।
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` एक Vite प्लगइन है जो **हर वातावरण**: dev सर्वर, पूर्वावलोकन (preview) सर्वर और उत्पादन SSR (Nitro / TanStack Start) के लिए लोकेल-रूटिंग मिडलवेयर पंजीकृत करता है।
 
-> **Intlayer v9 से** `intlayerProxy` स्वचालित रूप से मुख्य [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/intlayer.md) प्लगइन के अंदर शामिल होता है और `routing.enableProxy: true` के माध्यम से डिफ़ॉल्ट रूप से सक्षम होता है। आपको इसे अलग से पंजीकृत करने की आवश्यकता केवल तब होती है जब आपको निम्न-स्तरीय नियंत्रण की आवश्यकता होती है या आप इसे मानक `intlayer()` सेटअप के बाहर उपयोग कर रहे हैं।
+> **Intlayer v9 से** `intlayerProxy` स्वचालित रूप से मुख्य [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/intlayer.md) प्लगइन के अंदर शामिल होता है और `routing.enableProxy` के माध्यम से डिफ़ॉल्ट रूप से सक्षम होता है। आपको इसे अलग से पंजीकृत करने की आवश्यकता केवल तब होती है जब आपको निम्न-स्तरीय नियंत्रण की आवश्यकता होती है या आप इसे मानक `intlayer()` सेटअप के बाहर उपयोग कर रहे हैं।
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ export default fromNodeMiddleware(
 
 ### रूटिंग मोड
 
-| मोड             | ब्राउज़र में दिखने वाला URL   | व्यवहार                                                                                                                 |
-| --------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/hi/about`              | डिफ़ॉल्ट। URL में लोकेल उपसर्ग। डिफ़ॉल्ट लोकेल बिना उपसर्ग वाले URL पर रीडायरेक्ट करता है जब तक कि `prefix-all` सक्रिय न हो।          |
-| `prefix-all`    | `/en/about`, `/hi/about` | सभी लोकेल, डिफ़ॉल्ट सहित, हमेशा उपसर्ग वाले होते हैं।                                                                           |
-| `no-prefix`     | `/about`                 | URL में कोई लोकेल नहीं। लोकेल केवल कुकीज़ में संग्रहीत होता है; URL पुनर्लेखन आंतरिक रूप से होता है।                                       |
-| `search-params` | `/about?locale=hi`       | लोकेल को क्वेरी पैरामीटर के रूप में पास किया गया। गायब या बासी होने पर `locale` पैरामीटर को जोड़ने/अपडेट करने के लिए रीडायरेक्ट करता है। |
+| मोड                 | ब्राउज़र में दिखने वाला URL   | व्यवहार                                                                                                                 |
+| ------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | डिफ़ॉल्ट। डिफ़ॉल्ट locale पर प्रीफ़िक्स नहीं होता, बाकी locales पर होता है।                                                     |
+| `prefix-all`        | `/en/about`, `/hi/about` | सभी लोकेल, डिफ़ॉल्ट सहित, हमेशा उपसर्ग वाले होते हैं।                                                                           |
+| `no-prefix`         | `/about`                 | URL में कोई लोकेल नहीं। लोकेल केवल कुकीज़ में संग्रहीत होता है; URL पुनर्लेखन आंतरिक रूप से होता है।                                       |
+| `search-params`     | `/about?locale=hi`       | लोकेल को क्वेरी पैरामीटर के रूप में पास किया गया। गायब या बासी होने पर `locale` पैरामीटर को जोड़ने/अपडेट करने के लिए रीडायरेक्ट करता है। |
 
 ### डिटेक्शन प्राथमिकता
 
 1. URL पथ उपसर्ग (जैसे `/hi/about` → `hi`)।
-2. कुकी / localStorage मान (`intlayer-locale`)।
+2. संग्रहीत locale: `INTLAYER_LOCALE` cookie या `x-intlayer-locale` header (auto मोड में dev server पर अनदेखा)।
 3. `Accept-Language` हेडर।
 4. कॉन्फ़िगरेशन से `defaultLocale`।
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Vite Plugin Dokumentation | vite-intlayer
 description: Anleitung zur Verwendung des intlayer-Plugins für das vite-intlayer-Paket
@@ -111,10 +111,10 @@ Im Entwicklungsmodus wird ein `chokidar` Watcher gestartet. Wenn sich eine `.con
 Seit Intlayer v9 wird die `intlayerProxy` Middleware automatisch innerhalb von `intlayer()` registriert. Sie verwaltet:
 
 - Locale-Erkennung anhand des URL-Präfix, Cookies und `Accept-Language`-Header.
-- 301-Weiterleitungen, wenn die erkannte Locale nicht mit der aktuellen URL übereinstimmt.
+- 302-Weiterleitungen, wenn die erkannte Locale nicht mit der aktuellen URL übereinstimmt.
 - Interne URL-Umschreibungen, damit das Framework den korrekten `[locale]`-Routenparameter sieht.
 
-Der Proxy wird durch `routing.enableProxy` (Standard `true`) in deiner Intlayer-Konfiguration gesteuert. Um ihn vollständig zu deaktivieren:
+Der Proxy wird durch `routing.enableProxy` (standardmäßig nicht gesetzt, was den Auto-Modus auswählt) in deiner Intlayer-Konfiguration gesteuert. Um ihn vollständig zu deaktivieren:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list : trouver les projets Intlayer"
 description: Apprenez comment lister tous les projets Intlayer dans un répertoire ou un dépôt git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Cette commande recherche et liste tous les projets Intlayer en trouvant les répertoires qui contiennent des fichiers de configuration Intlayer. Elle est utile pour découvrir tous les projets Intlayer dans un monorepo, un workspace ou un dépôt git.
+Liste chaque répertoire contenant un fichier de configuration Intlayer, dans un monorepo, un workspace ou un dépôt git.
 
 ## Alias :
 
@@ -61,9 +61,9 @@ Cette commande recherche et liste tous les projets Intlayer en trouvant les rép
 
   > Exemple : `npx intlayer projects list --json`
 
-- **`--absolute`** : Affiche les résultats en tant que chemins absolus au lieu de chemins relatifs.
+- **`--absolute`** : Avec `--json`, renvoie des chemins absolus au lieu de relatifs. Disponible uniquement sur `projects-list` / `pl`.
 
-  > Exemple : `npx intlayer projects list --absolute`
+  > Exemple : `npx intlayer projects-list --json --absolute`
 
 ## Comment ça fonctionne :
 
@@ -72,6 +72,8 @@ La commande recherche les fichiers de configuration Intlayer dans le répertoire
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Cas d'utilisation :
@@ -200,4 +202,4 @@ $ npx intlayer projects list --json
 - **Documentation** : Générer une documentation listant tous les projets utilisant Intlayer
 - **Documentation** : Générer une documentation listant tous les projets utilisant Intlayer
 
-La sortie fournit des chemins absolus vers chaque répertoire de projet, ce qui facilite la navigation ou l'automatisation d'opérations sur plusieurs projets Intlayer.
+La sortie texte affiche des chemins absolus. `--json` renvoie des chemins relatifs au répertoire de recherche, sauf avec `--absolute`.

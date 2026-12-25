@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "تكامل Intlayer مع CI/CD للترجمات"
 description: تعلّم كيفية دمج Intlayer في خط أنابيب CI/CD الخاص بك لإدارة المحتوى والنشر بشكل آلي.
@@ -35,6 +35,8 @@ author: aymericzip
 
 مع Intlayer، يمكنك اعتماد سير عمل حيث يتم إعلان لغة واحدة فقط محليًا، بينما تتم إدارة جميع الترجمات عن بُعد من خلال نظام إدارة المحتوى (Studio). يتيح هذا فصل المحتوى والترجمات تمامًا عن قاعدة الشيفرة، مما يوفر مزيدًا من المرونة لمحرري المحتوى ويمكّن من إعادة تحميل المحتوى الحي (دون الحاجة إلى إعادة بناء التطبيق لتطبيق التغييرات).
 
+<StudioView page="translate" />
+
 ### مثال على التكوين
 
 ```ts fileName="intlayer.config.ts"
@@ -43,20 +45,19 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // سيتم إدارة اللغات الاختيارية عن بُعد
+    requiredLocales: [Locales.ENGLISH], // ستُدار اللغات الاختيارية عن بُعد
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // عنوان URL الخاص بالتطبيق المستخدم من قبل نظام إدارة المحتوى
-
-    clientId: process.env.INTLAYER_CLIENT_ID, // بيانات اعتماد نظام إدارة المحتوى
+    // بيانات اعتماد Studio إن كنت تستخدمه
+    clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  studio: {
-    dictionaryPriorityStrategy: "distant_first", // المحتوى البعيد له الأولوية
+  liveContent: {
+    enabled: true,
   },
   ai: {
-    applicationContext: "This is a test application", // يساعد في ضمان توليد ترجمة متسقة
+    applicationContext: "This is a test application", // يساعد على توليد ترجمات متسقة
   },
 };
 
@@ -79,7 +80,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // يتم التعامل مع اللغات الاختيارية عن بُعد
+    requiredLocales: [Locales.ENGLISH], // ستُدار اللغات الاختيارية عن بُعد
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -88,9 +89,9 @@ const config: IntlayerConfig = {
   },
   ai: {
     provider: "openai",
-    apiKey: process.env.OPENAI_API_KEY, // استخدم مفتاح API الخاص بك
+    apiKey: process.env.OPENAI_API_KEY, // Use your own API key
 
-    applicationContext: "This is a test application", // يساعد في ضمان توليد ترجمة متسقة
+    applicationContext: "This is a test application", // يساعد على توليد ترجمات متسقة
   },
 };
 
@@ -98,8 +99,8 @@ export default config;
 ```
 
 ```bash fileName=".husky/pre-push"
-npx intlayer build                          # لضمان تحديث القواميس
-npx intlayer fill --unpushed --mode fill    # ملء المحتوى المفقود فقط، لا يقوم بتحديث المحتويات الموجودة
+npx intlayer build                          # للتأكد من أن القواميس محدثة
+npx intlayer fill --unpushed --mode complete    # يملأ المحتوى الناقص فقط، ولا يحدّث الموجود
 ```
 
 > لمزيد من المعلومات حول أوامر Intlayer CLI وكيفية استخدامها، راجع [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
@@ -109,101 +110,73 @@ npx intlayer fill --unpushed --mode fill    # ملء المحتوى المفقو
 > إذا كان لديك عدة تطبيقات في مستودعك تستخدم نسخ منفصلة من intlayer، يمكنك استخدام الوسيط `--base-dir` كما يلي:
 
 ```bash fileName=".husky/pre-push"
-# التطبيق 1
+# App 1
 npx intlayer build --base-dir ./app1
-npx intlayer fill --base-dir ./app1 --unpushed --mode fill
+npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 
-# التطبيق 2
+# App 2
 npx intlayer build --base-dir ./app2
-npx intlayer fill --base-dir ./app2 --unpushed --mode fill
+npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## استخدام GitHub Actions
+## في خط أنابيب CI لديك
 
-توفر Intlayer أمر CLI لملء ومراجعة محتوى القاموس تلقائيًا. يمكن دمج هذا في سير عمل CI/CD الخاص بك باستخدام GitHub Actions.
+يكتب `intlayer init ci` مهمتين (jobs) تعملان مع كل pull request أو merge request:
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: تعبئة Intlayer تلقائيًا
-# شروط تشغيل هذا سير العمل
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill** تترجم المحتوى الناقص في الـ pull request بالذكاء الاصطناعي، ثم تعمل له commit على الفرع.
+- **test** تفشل عند وجود ترجمات ناقصة في اللغات المطلوبة.
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # الخطوة 1: جلب أحدث كود من المستودع
-      - name: ⬇️ سحب المستودع
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # الاحتفاظ بالاعتمادات لإنشاء طلبات السحب
-          fetch-depth: 0 # الحصول على كامل تاريخ git لتحليل الفروقات
-
-      # الخطوة 2: إعداد بيئة Node.js
-      - name: 🟢 إعداد Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # استخدام Node.js 20 LTS للاستقرار
-
-      # الخطوة 3: تثبيت تبعيات المشروع
-      - name: 📦 تثبيت التبعيات
-        run: npm install
-
-      # الخطوة 4: تثبيت Intlayer CLI عالميًا لإدارة الترجمات
-      - name: 📦 تثبيت Intlayer
-        run: npm install -g @intlayer/cli
-
-      # الخطوة 5: بناء مشروع Intlayer لإنشاء ملفات الترجمة
-      - name: ⚙️ بناء مشروع Intlayer
-        run: npx intlayer build
-
-      # الخطوة 6: استخدام الذكاء الاصطناعي لملء الترجمات الناقصة تلقائيًا
-      - name: 🤖 ملء الترجمات الناقصة تلقائيًا
-        run: npx intlayer fill --git-diff --mode fill --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # الخطوة 7: التحقق من وجود تغييرات والقيام بعملية الالتزام بها
-      - name: � التحقق من وجود تغييرات
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # الخطوة 8: الالتزام ودفع التغييرات إذا وجدت
-      - name: 📤 الالتزام ودفع التغييرات
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: ملء تلقائي للترجمات المفقودة [تخطي CI]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-لإعداد متغيرات البيئة، انتقل إلى GitHub → الإعدادات → الأسرار والمتغيرات → الإجراءات وأضف السر .
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> كما هو الحال مع Husky، في حالة وجود مستودع أحادي (monorepo)، يمكنك استخدام الوسيطة `--base-dir` لمعالجة كل تطبيق بالتتابع.
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> بشكل افتراضي، تقوم الوسيطة `--git-diff` بتصفية القواميس التي تتضمن تغييرات من القاعدة (الافتراضية `origin/main`) إلى الفرع الحالي (الافتراضي: `HEAD`).
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> لمزيد من المعلومات حول أوامر Intlayer CLI وكيفية استخدامها، راجع [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
+يُحدَّد المزود من الـ remote المسمى `origin`. ويمكنك تعيينه بـ `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| المزود                               | الملفات                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| GitHub Actions                       | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI، بما في ذلك المستضاف ذاتياً | `.gitlab/intlayer.gitlab-ci.yml`, مُضمَّن من `.gitlab-ci.yml`                     |
+| Bitbucket Pipelines                  | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)           | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+لا يُعدَّل أبداً ملف `.gitlab-ci.yml` أو `bitbucket-pipelines.yml` الموجود: يطبع الأمر الأسطر التي يجب إضافتها.
+
+### امنح خط الأنابيب الوصول إلى الذكاء الاصطناعي
+
+أضف أحد الخيارين إلى أسرار (secrets) أو متغيرات المستودع:
+
+- `AI_API_KEY`: مفتاحك الخاص لمزود الذكاء الاصطناعي. ويحدد `AI_PROVIDER` و`AI_MODEL` النموذج.
+- `INTLAYER_CLIENT_ID` و`INTLAYER_CLIENT_SECRET`: [مفتاح الوصول إلى Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/access_keys.md). في GitHub وCodeberg، أزل أيضاً التعليق عن هذه الأسطر في الـ workflow.
+
+أين تضيفها:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. اترك "Protect variable" غير محدد.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### اسمح لـ GitLab بدفع الترجمات
+
+تحتاج مهمة GitLab إلى صلاحية push. إما أن تسمح بطلبات Git push في Settings → CI/CD → Job token permissions، أو تضيف متغير `INTLAYER_GIT_TOKEN` يحوي project access token بنطاق `write_repository`.
+
+### شيفرة المكونات كسياق
+
+تعمل المهمة على checkout من شيفرتك، لذا يرسل `intlayer fill` إلى الذكاء الاصطناعي الشيفرة المصدرية للمكونات التي استخرجها [المترجم (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)، كما يفعل محلياً. يكفي تعديل مكون لاختيار قاموسه. أضف `--no-component-context` إلى الأمر لإيقاف ذلك.
+
+> في monorepo، ينفذ `--ci` كل أمر في جميع مشاريع Intlayer داخل المستودع.
+
+> لا يحدد `--git-diff` إلا المحتوى المتغير منذ الفرع الهدف، المعيَّن بـ `--git-diff-base` (الافتراضي `origin/main`).
 
 - [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)

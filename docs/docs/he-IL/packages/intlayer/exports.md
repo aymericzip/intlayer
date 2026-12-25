@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת intlayer
 description: חבילת הליבה של Intlayer, המספקת את פונקציות הבסיס והטיפוסים לבינאום.
@@ -155,7 +155,7 @@ import "intlayer";
 ייבוא:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | פונקציה        | תיאור                              |

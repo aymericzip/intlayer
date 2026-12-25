@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Domini personalizzati: un dominio per locale"
 description: Impara come configurare il routing delle locale basato su dominio in Intlayer per servire diverse locale da hostname dedicati.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Il tipo restituito da getLocalizedUrl e getLocalizedPath viene ristretto in base a routing.domains, e la sitemap emette alternate che tengono conto dei domini."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "Aggiunta del routing delle locale basato su dominio tramite la configurazione routing.domains."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ La mappa `domains` in `routing` associa ogni locale a un hostname. Intlayer util
 2. **Proxy del server** (Next.js & Vite): le richieste in entrata vengono reindirizzate o riscritte in base al dominio su cui arrivano.
 
 ### Domini esclusivi vs condivisi
-
-La distinzione chiave è l'**esclusività**:
 
 - **Dominio esclusivo** - solo una locale è mappata su quell'hostname (es. `zh → intlayer.zh`). Il dominio stesso identifica la locale, quindi nessun prefisso di locale viene aggiunto al percorso. `https://intlayer.zh/about` serve contenuti in cinese.
 - **Dominio condiviso** - più locale sono mappate sullo stesso hostname (es. sia `en` che `fr` sono mappate su `intlayer.org`). Si applica il normale routing basato sui prefissi. `intlayer.org/fr/about` serve contenuti in francese.
@@ -72,8 +73,6 @@ Le locale non elencate in `domains` continuano a utilizzare il routing standard 
 
 ## Generazione di URL
 
-`getLocalizedUrl` produce automaticamente il tipo di URL corretto in base al contesto della chiamata.
-
 ### Locale sullo stesso dominio (URL relativo)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. L'hostname di un URL di input assoluto (es. `https://intlayer.org/about` → `intlayer.org`).
 2. `window.location.hostname` negli ambienti browser.
-3. Se nessuno dei due è disponibile (SSR senza opzione esplicita), viene restituito un URL relativo per le locale dello stesso dominio e non viene prodotto alcun URL assoluto - questo è il fallback sicuro.
+3. Se nessuno è disponibile (SSR, generazione statica), viene restituito l'URL assoluto sul dominio del locale: è il fallback sicuro. Un URL relativo non sarebbe affidabile: il prefisso di un locale con dominio esclusivo è già stato rimosso, quindi porterebbe al locale sbagliato sul dominio che serve la pagina.
 
 ```ts
 // Browser - window.location.hostname === 'intlayer.org'
@@ -189,7 +188,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Rewrite** - la richiesta arriva sul dominio esclusivo della locale senza un prefisso:
@@ -203,7 +202,7 @@ GET intlayer.zh/about
 
 Il plugin Vite `intlayerProxy` applica la stessa logica durante lo sviluppo:
 
-> A partire da Intlayer v9, `intlayerProxy()` è incluso direttamente nel plugin `intlayer()` e abilitato per impostazione predefinita attraverso l'opzione `routing.enableProxy` (`true` per impostazione predefinita). Registrarlo separatamente come mostrato di seguito è ora facoltativo, viene mantenuto per la compatibilità con le versioni precedenti e per le configurazioni che necessitano di controllare l'ordine dei plugin. Impostare `routing.enableProxy: false` per disabilitarlo. Vedi le [note di rilascio v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/releases/v9.md).
+> A partire da Intlayer v9, `intlayerProxy()` è incluso direttamente nel plugin `intlayer()` e abilitato per impostazione predefinita attraverso l'opzione `routing.enableProxy` (`true` per impostazione predefinita). Registrarlo separatamente come mostrato di seguito è ora facoltativo, viene mantenuto per la compatibilità con le versioni precedenti e per le configurazioni che necessitano di controllare l'ordine dei plugin. Impostare `routing.enableProxy: false` per disabilitarlo.
 
 - [note di rilascio v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/releases/v9.md)
 
@@ -292,3 +291,5 @@ Questo produce:
 | `getLocalizedUrl(url, locale, { currentDomain })` | Restituisce un URL relativo o assoluto a seconda che la locale di destinazione sia sul dominio corrente o meno. |
 | `getMultilingualUrls(url, { currentDomain })`     | Restituisce una mappa degli URL localizzati per locale, mescolando relativi e assoluti secondo necessità.       |
 | `getPrefix(locale, { domains })`                  | Restituisce un prefisso vuoto per le locale con dominio esclusivo, altrimenti il prefisso normale.              |
+| `getLocalizedPath(path, locale, { domains })`     | Restituisce il percorso servito sul dominio del locale, senza prefisso, mai un origin.                          |
+| `generateSitemap(entries, { domains })`           | Emette alternate `hreflang` che puntano al dominio di ciascun locale.                                           |

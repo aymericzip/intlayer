@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "使用自定义组件的 HTML 内容"
 description: "在 Intlayer 中声明 HTML 内容，并在渲染时将标签替换为你的组件，无需 dangerouslySetInnerHTML 即可显示翻译后的富文本。"
@@ -36,7 +36,7 @@ author: aymericzip
 
 # HTML 内容 / Intlayer 中的 HTML
 
-Intlayer 支持 HTML 内容，允许你在字典中嵌入丰富的结构化内容。此类内容可以使用标准 HTML 标签渲染，或在运行时替换为自定义组件。
+在词典中声明 HTML，再用标准标签或你自己的组件渲染。
 
 ## 声明 HTML 内容
 
@@ -97,7 +97,7 @@ Intlayer 支持 HTML 内容，允许你在字典中嵌入丰富的结构化内�
 
 ### `html()` 节点
 
-`html()` 函数是 Intlayer v8 中的一个新特性，它允许你在字典中显式定义 HTML 内容。虽然 Intlayer 通常可以自动检测 HTML 内容，但使用 `html()` 函数具有以下优势：
+`html()` 是 Intlayer v8 新增的函数，可显式声明 HTML，而不依赖自动检测：
 
 - **类型安全**：`html()` 函数允许你为自定义组件定义预期的 props，从而在编辑器中提供更好的自动补全和类型检查。
 - **显式声明**：它确保字符串始终被视为 HTML，即使它不包含会触发自动检测的标准 HTML 标签。
@@ -121,7 +121,7 @@ const myContent = html(
 
 ## 渲染 HTML
 
-渲染可以由 Intlayer 的内容系统自动处理，也可以使用专用工具手动完成。
+`useIntlayer` 会为你准备好 HTML 节点；后文的工具用于手动渲染。
 
 ### 自动渲染（使用 `useIntlayer`）
 
@@ -318,7 +318,7 @@ const myContent = html(
 
 ## 使用 `HTMLProvider` 的全局配置
 
-您可以为整个应用全局配置 HTML 渲染。这非常适合定义应在所有 HTML 内容中可用的自定义组件。
+自定义组件只需定义一次，即可用于所有 HTML 内容。
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -355,7 +355,7 @@ const myContent = html(
     );
     ```
 
-    > 动态导入 HTML 渲染器是减小应用程序Bundle 大小的好方法。
+    > 动态导入 HTML 渲染器可减小打包体积。
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -400,7 +400,7 @@ const myContent = html(
     app.mount("#app");
     ```
 
-    > 动态导入 HTML 渲染器是减小应用程序Bundle 大小的好方法。
+    > 动态导入 HTML 渲染器可减小打包体积。
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -437,7 +437,7 @@ const myContent = html(
     </HTMLProvider>
     ```
 
-    > 动态导入 HTML 渲染器是减小应用程序Bundle 大小的好方法。
+    > 动态导入 HTML 渲染器可减小打包体积。
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -473,7 +473,7 @@ const myContent = html(
     );
     ```
 
-    > 动态导入 HTML 渲染器是减小应用程序Bundle 大小的好方法。
+    > 动态导入 HTML 渲染器可减小打包体积。
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -509,7 +509,7 @@ const myContent = html(
     );
     ```
 
-    > 动态导入 HTML 渲染器是减小应用程序Bundle 大小的好方法。
+    > 动态导入 HTML 渲染器可减小打包体积。
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -546,7 +546,7 @@ const myContent = html(
     };
     ```
 
-    > 动态导入 HTML 渲染器是减小应用程序Bundle 大小的好方法。
+    > 动态导入 HTML 渲染器可减小打包体积。
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -587,7 +587,7 @@ const myContent = html(
 
 ### 手动渲染与高级工具
 
-如果你需要渲染原始 HTML 字符串或对组件映射有更多控制，请使用以下工具。
+需要渲染原始 HTML 字符串或控制组件映射时：
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

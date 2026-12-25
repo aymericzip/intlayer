@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Fonksiyonu Belgeleri | adonis-intlayer
 description: "adonis-intlayer'ın t fonksiyonuyla AdonisJS'te, her istek için algılanan locale'e göre yerelleştirilmiş yanıtlar döndürün."
@@ -42,12 +42,16 @@ author: aymericzip
 ## Fonksiyon İmzası
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parametreler
 
 - `translations`: Anahtarların yerel ayar kodları (örn. `en`, `fr`, `es`) ve değerlerin ilgili çevrilmiş içerik olduğu bir nesne.
+- `locale` (isteğe bağlı): istek için algılanan locale değerini geçersiz kılar.
 
 ### Döndürür
 

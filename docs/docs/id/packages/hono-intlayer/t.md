@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi t | hono-intlayer
 description: "Gunakan fungsi t dari hono-intlayer untuk mengembalikan respons terlokalisasi di Hono sesuai locale yang terdeteksi per request."
@@ -42,12 +42,16 @@ Fungsi `t` digunakan untuk mendefinisikan dan mengambil terjemahan untuk kumpula
 ## Tanda Tangan Fungsi
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parameter
 
 - `translations`: Sebuah objek di mana kuncinya adalah kode locale (misalnya, `en`, `fr`, `id`) dan nilainya adalah string terjemahan yang sesuai.
+- `locale` (opsional): menggantikan locale yang terdeteksi untuk permintaan.
 
 ### Pengembalian
 
@@ -61,7 +65,7 @@ Tempatkan middleware `app.use("*", intlayer())` **sebelum rute mana pun** di apl
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **Deteksi Locale**: Middleware `intlayer` memproses permintaan masuk untuk mendeteksi locale pilihan pengguna berdasarkan header, cookie, atau metode konfigurasi lainnya.
 - **Konteks Terjemahan**: Menyiapkan konteks yang diperlukan agar fungsi `t` dapat beroperasi dengan benar, memastikan bahwa terjemahan dikembalikan dalam bahasa yang benar.
-- **Pencegahan Kesalahan**: Tanpa middleware ini, menggunakan fungsi `t` akan menghasilkan kesalahan runtime karena informasi locale yang diperlukan tidak akan tersedia.
+- **Pencegahan Kesalahan**: Tanpa middleware, `t` tidak melempar error: ia mengembalikan konten `defaultLocale` dan mencatat pesan debug saat `NODE_ENV=development`.
 
 ## Contoh Penggunaan
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 Sajikan konten yang dilokalkan dalam berbagai bahasa:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 Berikan pesan kesalahan dalam beberapa bahasa:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 Tentukan terjemahan untuk varian khusus locale:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 Konfigurasikan fungsi `t` untuk menegakkan kepatuhan ketat terhadap locale yang dideklarasikan:
 
-| Mode        | Perilaku                                                                                                    |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| `strict`    | Semua locale yang dideklarasikan harus memiliki terjemahan. Locale yang hilang akan menyebabkan kesalahan.  |
-| `inclusive` | Locale yang dideklarasikan harus memiliki terjemahan. Locale yang hilang memicu peringatan tetapi diterima. |
-| `loose`     | Locale apa pun yang ada diterima, meskipun tidak dideklarasikan.                                            |
+| Mode        | Perilaku                                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `strict`    | Pemeriksaan tipe: setiap locale wajib (`requiredLocales`, secara default semua `locales`) harus diterjemahkan. Locale yang tidak dideklarasikan adalah error tipe. |
+| `inclusive` | Default. Pemeriksaan tipe: setiap locale wajib harus diterjemahkan. Locale lain diterima.                                                                          |
+| `loose`     | Pemeriksaan tipe: semua locale bersifat opsional.                                                                                                                  |
 
 ### Integrasi TypeScript
 
 Fungsi `t` aman secara tipe saat digunakan dengan TypeScript. Tentukan objek terjemahan yang aman secara tipe:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   id: "Selamat pagi!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Kesalahan Umum dan Pemecahan Masalah
 
-| Masalah                     | Penyebab                                 | Solusi                                                        |
-| --------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
-| Fungsi `t` tidak berfungsi  | Middleware tidak dimuat                  | Pastikan `app.use("*", intlayer())` ditambahkan sebelum rute. |
-| Kesalahan terjemahan hilang | Mode ketat diaktifkan tanpa semua locale | Sediakan semua terjemahan yang diperlukan.                    |
+| Masalah                                 | Penyebab                                 | Solusi                                                        |
+| --------------------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
+| `t` selalu mengembalikan locale default | Middleware tidak dimuat                  | Pastikan `app.use("*", intlayer())` ditambahkan sebelum rute. |
+| Kesalahan terjemahan hilang             | Mode ketat diaktifkan tanpa semua locale | Sediakan semua terjemahan yang diperlukan.                    |
 
 ## Kesimpulan
 

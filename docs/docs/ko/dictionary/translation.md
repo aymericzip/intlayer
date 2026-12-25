@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "번역 콘텐츠: t() 함수"
 description: "Intlayer의 t() 함수로 로케일별 번역을 선언합니다. 타입 검사가 빌드 시 누락된 로케일을 알려 줍니다."
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## 번역 정의하기
 
-`intlayer`의 `t` 함수는 여러 언어로 콘텐츠를 선언할 수 있게 해줍니다. 이 함수는 타입 안전성을 보장하며, 번역이 누락된 경우 오류를 발생시켜 특히 TypeScript 환경에서 유용합니다.
+`t`는 여러 언어의 콘텐츠를 선언합니다. 번역이 누락되면 TypeScript가 오류를 발생시킵니다.
 
-다음은 번역이 포함된 콘텐츠를 선언하는 예시입니다.
+예시:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default {
 
 ## 로케일 구성
 
-적절한 번역 처리를 보장하기 위해 `intlayer.config.ts`에서 허용되는 로케일을 구성할 수 있습니다. 이 구성은 애플리케이션이 지원하는 언어를 정의할 수 있게 합니다:
+지원 언어를 `intlayer.config.ts`에 설정합니다:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -93,7 +93,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-`react-intlayer`를 사용하면 React 컴포넌트에서 번역을 손쉽게 사용할 수 있습니다. 다음은 예시입니다:
+React 컴포넌트에서는 `react-intlayer`를 사용합니다:
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -112,12 +112,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-이 컴포넌트는 애플리케이션에 설정된 현재 로케일을 기반으로 해당하는 번역을 가져옵니다.
+컴포넌트는 현재 로케일의 번역을 렌더링합니다.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-`next-intlayer`를 사용하면 React Server Components 또는 Client Components에서 번역을 사용할 수 있습니다. 다음은 Client Component에서의 예시입니다:
+`next-intlayer`는 React Server Components와 Client Components에서 사용할 수 있습니다. Client Component 예시:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -141,7 +141,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-`vue-intlayer`를 사용하면 Vue 컴포넌트에서 번역을 손쉽게 사용할 수 있습니다. 다음은 예시입니다:
+Vue 컴포넌트에서는 `vue-intlayer`를 사용합니다:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -160,7 +160,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-`svelte-intlayer`를 사용하면 Svelte 컴포넌트에서 번역을 사용할 수 있습니다. 이 훅은 Svelte 스토어를 반환합니다. 다음은 예시입니다:
+이 훅은 Svelte 스토어를 반환합니다. Svelte 컴포넌트에서는 `svelte-intlayer`를 사용합니다:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -177,7 +177,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-`preact-intlayer`를 사용하면 Preact 컴포넌트에서 번역을 사용할 수 있습니다. 다음은 예시입니다:
+Preact 컴포넌트에서는 `preact-intlayer`를 사용합니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -199,7 +199,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-`solid-intlayer`를 사용하면 SolidJS 컴포넌트에서 번역을 사용할 수 있습니다. 다음은 예시입니다:
+SolidJS 컴포넌트에서는 `solid-intlayer`를 사용합니다:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -221,7 +221,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-`angular-intlayer`를 사용하면 Angular 컴포넌트에서 번역을 사용할 수 있습니다. 다음은 예시입니다:
+Angular 컴포넌트에서는 `angular-intlayer`를 사용합니다:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -243,7 +243,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer`를 사용하면 콘텐츠 변경을 구독하여 번역을 처리할 수 있습니다. 다음은 예시입니다:
+`vanilla-intlayer`에서는 콘텐츠 변경을 구독합니다:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

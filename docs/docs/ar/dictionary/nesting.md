@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "التداخل: إعادة استخدام المحتوى بين القواميس"
 description: "أشر من قاموس إلى آخر باستخدام العقدة nest() في Intlayer لإعادة استخدام المحتوى المشترك دون تكرار الترجمات."
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## كيف يعمل التعشيش
 
-في Intlayer، يتم تحقيق التعشيش من خلال وظيفة `nest`، التي تتيح لك الإشارة إلى وإعادة استخدام المحتوى من قاموس آخر. بدلاً من تكرار المحتوى، يمكنك الإشارة إلى وحدة محتوى موجودة باستخدام مفتاحها.
+تشير الدالة `nest()` إلى محتوى قاموس آخر عبر مفتاحه، دون تكراره.
 
 ## إعداد التداخل
 
-لإعداد التداخل في مشروع Intlayer الخاص بك، تقوم أولاً بتعريف المحتوى الأساسي الذي تريد إعادة استخدامه. ثم، في وحدة محتوى منفصلة، تستخدم دالة `nest` لاستيراد هذا المحتوى.
+عرّف المحتوى المراد إعادة استخدامه، ثم استورده في ملف محتوى آخر باستخدام `nest()`.
 
 ### القاموس الأساسي
 
-فيما يلي مثال على قاموس أساسي للتداخل في قاموس آخر:
+القاموس المراد إعادة استخدامه:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default firstDictionary;
 
 ### الإشارة باستخدام Nest
 
-الآن، قم بإنشاء وحدة محتوى أخرى تستخدم دالة `nest` للإشارة إلى المحتوى أعلاه. يمكنك الإشارة إلى المحتوى بالكامل أو قيمة محددة متداخلة:
+أشر إليه من ملف محتوى آخر، إما كاملًا أو قيمة واحدة منه:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > في ملفات `.content.json` و`.content.yaml`، يحمل `$nest` مفتاح القاموس المُشار إليه، وتحمل السمة الاختيارية `$path` مسار القيمة. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
-كمعامل ثانٍ، يمكنك تحديد المسار إلى قيمة متداخلة داخل هذا المحتوى. عندما لا يتم توفير مسار، يتم إرجاع محتوى القاموس المرجعي بالكامل.
+الوسيط الثاني مسار اختياري إلى قيمة داخل المحتوى المشار إليه. بدونه تحصل على محتوى القاموس بالكامل.
 
 ## إعداد التعشيش
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-لاستخدام المحتوى المتداخل في مكون React، استفد من خطاف `useIntlayer` من حزمة `react-intlayer`. يسترجع هذا الخطاف المحتوى المناسب بناءً على المفتاح المحدد. فيما يلي مثال على كيفية استخدامه:
+اقرأه باستخدام `useIntlayer` من `react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-لاستخدام المحتوى المتداخل في مكونات عميل Next.js، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+في Client Component، اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-لاستخدام المحتوى المتداخل في مكونات Vue، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-لاستخدام المحتوى المتداخل في مكونات Svelte، استرجعه عبر خطاف `useIntlayer`. يتم الوصول إلى المخزن باستخدام `$`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`، وادخل إلى الـ store باستخدام `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-لاستخدام المحتوى المتداخل في مكونات Preact، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-لاستخدام المحتوى المتداخل في مكونات SolidJS، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-لاستخدام المحتوى المتداخل في مكونات Angular، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-لاستخدام المحتوى المتداخل مع `vanilla-intlayer`، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+مع `vanilla-intlayer`، اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## موارد إضافية
 
-لمزيد من المعلومات التفصيلية حول التكوين والاستخدام، راجع الموارد التالية:
-
 - [وثائق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [وثائق React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_create_react_app.md)
 - [وثائق Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_15.md)
-
-توفر هذه الموارد مزيدًا من الأفكار حول إعداد واستخدام Intlayer في بيئات مختلفة ومع أطر عمل متنوعة.

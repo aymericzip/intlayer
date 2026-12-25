@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t फ़ंक्शन दस्तावेज़ीकरण | hono-intlayer
 description: "hono-intlayer के t फ़ंक्शन से Hono में हर रिक्वेस्ट के लिए पहचाने गए लोकेल के अनुसार स्थानीयकृत रिस्पॉन्स लौटाएँ।"
@@ -42,12 +42,16 @@ author: aymericzip
 ## फ़ंक्शन सिग्नेचर
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### पैरामीटर
 
 - `translations`: एक ऑब्जेक्ट जहाँ कुंजियाँ लोकेल कोड (जैसे, `en`, `fr`, `hi`) हैं और मान संबंधित अनुवादित स्ट्रिंग हैं।
+- `locale` (वैकल्पिक): रिक्वेस्ट के लिए पहचाने गए locale को ओवरराइड करता है।
 
 ### रिटर्न
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **लोकेल डिटेक्शन**: `intlayer` मिडलवेयर हेडर, कुकीज़ या अन्य कॉन्फ़िगर किए गए तरीकों के आधार पर उपयोगकर्ता के पसंदीदा लोकेल का पता लगाने के लिए आने वाले अनुरोधों को संसाधित करता है।
 - **अनुवाद संदर्भ**: `t` फ़ंक्शन को सही ढंग से संचालित करने के लिए आवश्यक संदर्भ सेट करता है, यह सुनिश्चित करता है कि अनुवाद सही भाषा में लौटाए जाएं।
-- **त्रुटि निवारण**: इस मिडलवेयर के बिना, `t` फ़ंक्शन का उपयोग करने से रनटाइम त्रुटियां होंगी क्योंकि आवश्यक लोकेल जानकारी उपलब्ध नहीं होगी।
+- **त्रुटि निवारण**: middleware के बिना `t` एरर नहीं फेंकता: यह `defaultLocale` की सामग्री लौटाता है और `NODE_ENV=development` होने पर एक debug संदेश लॉग करता है।
 
 ## उपयोग के उदाहरण
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 विभिन्न भाषाओं में स्थानीयकृत सामग्री परोसें:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 कई भाषाओं में त्रुटि संदेश प्रदान करें:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 लोकेल-विशिष्ट वेरिएंट के लिए अनुवाद निर्दिष्ट करें:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 घोषित लोकेल के सख्त पालन को लागू करने के लिए `t` फ़ंक्शन को कॉन्फ़िगर करें:
 
-| मोड         | व्यवहार                                                                                  |
-| ----------- | --------------------------------------------------------------------------------------- |
-| `strict`    | सभी घोषित लोकेल के लिए अनुवाद प्रदान किए जाने चाहिए। अनुपलब्ध लोकेल त्रुटि उत्पन्न करेंगे।             |
-| `inclusive` | घोषित लोकेल में अनुवाद होना चाहिए। अनुपलब्ध होने पर चेतावनी दी जाएगी लेकिन स्वीकार कर लिया जाएगा। |
-| `loose`     | कोई भी मौजूदा लोकेल स्वीकार किया जाता है, भले ही वह घोषित न हो।                              |
+| मोड         | व्यवहार                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `strict`    | टाइप जाँच: हर आवश्यक locale (`requiredLocales`, डिफ़ॉल्ट रूप से सभी `locales`) का अनुवाद होना चाहिए। अघोषित locales टाइप एरर हैं। |
+| `inclusive` | डिफ़ॉल्ट। टाइप जाँच: हर आवश्यक locale का अनुवाद होना चाहिए। अन्य locales स्वीकार किए जाते हैं।                                     |
+| `loose`     | टाइप जाँच: हर locale वैकल्पिक है।                                                                                            |
 
 ### TypeScript एकीकरण
 
 TypeScript के साथ उपयोग किए जाने पर `t` फ़ंक्शन टाइप-सेफ होता है। टाइप-सेफ अनुवाद ऑब्जेक्ट परिभाषित करें:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   hi: "शुभ प्रभात!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### सामान्य त्रुटियाँ और समस्या निवारण
 
-| समस्या                     | कारण                           | समाधान                                                        |
-| ------------------------- | ------------------------------ | ------------------------------------------------------------- |
-| `t` फ़ंक्शन काम नहीं कर रहा है | मिडलवेयर लोड नहीं हुआ है           | सुनिश्चित करें कि रूट से पहले `app.use("*", intlayer())` जोड़ा गया है। |
-| अनुवाद गायब होने की त्रुटि    | सभी लोकेल के बिना सख्त मोड सक्षम है | सभी आवश्यक अनुवाद प्रदान करें।                                     |
+| समस्या                           | कारण                           | समाधान                                                        |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------- |
+| `t` हमेशा डिफ़ॉल्ट locale लौटाता है | मिडलवेयर लोड नहीं हुआ है           | सुनिश्चित करें कि रूट से पहले `app.use("*", intlayer())` जोड़ा गया है। |
+| अनुवाद गायब होने की त्रुटि          | सभी लोकेल के बिना सख्त मोड सक्षम है | सभी आवश्यक अनुवाद प्रदान करें।                                     |
 
 ## निष्कर्ष
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | Aktualizuj treści aplikacji na produkcji bez rebuildu
 description: Aktualizuj treści działającej aplikacji, także na produkcji, z Intlayer Studio lub edytora wizualnego, bez przebudowy i ponownego wdrożenia.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Zmieniono nazwę konfiguracji `liveSync` na `liveContent`. Tryb proxy (`intlayer live 3000:4143`), trasy live pod `/_intlayer`, opcjonalny `liveSyncURL` (tylko origin), strony aktualizują się bez przeładowania w każdym trybie importu, nic nie jest zapisywane w `.intlayer`"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit i SolidStart renderują nową treść na serwerze, trasa `/_intlayer/health`, opcja `--snapshot`, `intlayer live` zatrzymuje się razem z aplikacją. Zmiana nazwy konfiguracji `liveSync` na `liveContent`. Tryb proxy (`intlayer live 3000:4143`), trasy live pod `/_intlayer`, `liveSyncURL` opcjonalny (tylko origin), strony aktualizują się bez przeładowania w każdym trybie importu, nic nie jest zapisywane w `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Przeniesiono z dokumentacji Intlayer CMS na osobną stronę"
@@ -167,6 +167,33 @@ Otwórz aplikację i zapisz zmianę w Studio: komponenty wyświetlające ten sł
 </Step>
 </Steps>
 
+## Dwa sposoby uruchamiania intlayer live
+
+|                                | Za `intlayer live` (proxy)                    | Na własnym porcie                                                                 |
+| ------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| Polecenie                      | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                               |
+| `liveContent.url`              | Nieustawione                                  | Publiczny origin `intlayer live`                                                  |
+| Porty publiczne                | Jeden                                         | Dwa: aplikacja i `intlayer live`                                                  |
+| `connect-src` w CSP            | Bez zmian                                     | Musi zezwalać na `liveContent.url`                                                |
+| Gdy `intlayer live` nie działa | Twoja strona też nie działa                   | Strona zachowuje ostatnio otrzymaną treść                                         |
+| Wybierz, gdy                   | Sam uruchamiasz serwer aplikacji              | Aplikacja jest statyczna na CDN, działa na urządzeniu lub stoi już za Twoim proxy |
+
+### Za intlayer live
+
+![Tryb proxy: przeglądarka rozmawia tylko z intlayer live, który przekazuje żądania do serwera WWW i odbiera zmiany ze Studio](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` łączy się ze Studio Twoim kluczem dostępu i odbiera każdą zmianę.
+2. Przekazuje każde żądanie do Twojego serwera WWW, z wyjątkiem tych pod `/_intlayer`.
+3. Przeglądarka otrzymuje strony i zmiany z tego samego origin.
+
+### Na własnym porcie
+
+![Własny port: przeglądarka pobiera strony z serwera WWW, a zmiany z intlayer live nasłuchującego na innym porcie](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` łączy się ze Studio Twoim kluczem dostępu i odbiera każdą zmianę.
+2. Twój serwer WWW odczytuje zmienioną treść z `intlayer live`, aby renderować strony.
+3. Przeglądarka otrzymuje strony z Twojej witryny, a zmiany z `liveContent.url`.
+
 ## Jak aktualizuje się treść
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **Przeglądarki** trzymają otwarty jeden strumień zdarzeń, gdy komponent wyświetla treść. Gdy wyświetlany słownik się zmienia, ładują go tylko w wyświetlanym locale, a potem renderują ponownie komponenty, które go czytają.
-- **Twój serwer** sprawdza stan co najwyżej raz na sekundę podczas renderowania i w międzyczasie serwuje poprzednią treść. Uruchomiony przez `intlayer live`, odbiera zmiany na bieżąco.
+- **Twój serwer** trzyma zmienione słowniki w pamięci: renderowanie strony nigdy nie wysyła żądania. Uruchomiony przez `intlayer live` (`--with`) startuje z aktualną treścią i odbiera zmiany na bieżąco. Uruchomiony samodzielnie sprawdza stan co najwyżej raz na sekundę podczas renderowania i w międzyczasie serwuje poprzednią treść.
 - **React Native** sprawdza stan co 10 sekund, gdy aplikacja jest na pierwszym planie.
 
 Każdy framework renderuje zmianę w następujący sposób:
@@ -184,10 +211,23 @@ Każdy framework renderuje zmianę w następujący sposób:
 | Framework                                                 | Renderowanie na serwerze                                                              | Przeglądarka                                                       |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Next.js                                                   | Renderuje nową treść i wysyła ją z HTML. Otwarte strony odświeżają Server Components. | Hydratuje się treścią wysłaną przez serwer, a potem śledzi zmiany. |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Komponenty renderują treść builda.                                                    | Hydratują się treścią builda, a potem pokazują nową treść.         |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Renderuje nową treść i wysyła ją z HTML.                                              | Hydratuje się treścią wysłaną przez serwer, a potem śledzi zmiany. |
+| Inne serwery (Angular, Preact, Lit, Solid 2, Vue SSR)     | Komponenty renderują treść builda.                                                    | Hydratują się treścią builda, a potem pokazują nową treść.         |
 | Aplikacje jednostronicowe Vite                            | Brak.                                                                                 | Pokazuje nową treść.                                               |
 | Strony Astro, loadery, trasy API (`getIntlayer`)          | Czyta nową treść.                                                                     | Islands podążają za swoim frameworkiem powyżej.                    |
 | React Native                                              | Brak.                                                                                 | Pokazuje nową treść.                                               |
+
+SvelteKit potrzebuje hooka, aby wysłać treść razem z HTML. Bez niego komponenty renderują na serwerze treść z builda:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` to Twój istniejący hook, jeśli go masz
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+Po zmianie otwarte strony Next.js odświeżają Server Components w losowym momencie w ciągu 3 sekund, aby nie trafiły na serwer jednocześnie.
 
 [Feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md) korzystają z tego samego połączenia. Bez Live Content `intlayer build` dołącza wartości flag i eksperymenty z Studio, gdy skonfigurowany jest klucz dostępu.
 
@@ -209,11 +249,71 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 `intlayer live` utrzymuje otwarte połączenie HTTPS z `studio.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z Studio. Zezwól na to połączenie wychodzące.
 
 </Step>
+<Step number={4} title="Restart bez Studio" isOptional={true}>
+
+Przy starcie `intlayer live` wczytuje zmiany wprowadzone w Studio od czasu builda, a następnie uruchamia aplikację. Czeka najwyżej 3 sekundy: jeśli Studio nie odpowie na czas, aplikacja startuje z treścią z builda i aktualizuje się, gdy Studio odpowie.
+
+Aby zamiast tego wystartować z ostatnio otrzymaną treścią, podaj plik na wolumenie, który przetrwa restarty:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+Plik starszy niż build jest ignorowany.
+
+</Step>
 </Steps>
+
+## Sprawdzanie, czy działa
+
+### Za pomocą rozszerzenia przeglądarki
+
+[Rozszerzenie Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/chrome_extension.md) testuje na wdrożonej stronie każde połączenie z powyższych schematów. Najpierw wyślij konfigurację poleceniem `npx intlayer config push`, aby Studio wiedziało, że projekt używa Live Content.
+
+1. Otwórz swoją stronę, potem rozszerzenie i kliknij **Test serwera live**.
+2. Zaloguj się do Studio i kliknij **Testuj serwer live** w wierszu **Treści live**.
+
+Studio wysyła test do `intlayer live`, a rozszerzenie sprawdza, czy strona może go odczytać:
+
+| Połączenie                      | Gdy zawodzi                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Studio do `intlayer live`       | Sprawdź, czy `intlayer live` działa, czy jego klucz dostępu należy do tego projektu i środowiska oraz czy osiąga `studio.backendURL`.      |
+| `intlayer live` i serwer WWW    | Proxy: aplikacja musi nasłuchiwać na drugim porcie. Własny port: tylko ostrzeżenie, bo strona statyczna nie ma serwera czytającego zmiany. |
+| `intlayer live` do przeglądarki | Sprawdź `liveContent.url`, `connect-src` w CSP, `auth.applicationURL` i czy żaden reverse proxy nie buforuje `/_intlayer/events`.          |
+
+### Za pomocą żądania
+
+`/_intlayer/health` zwraca stan `intlayer live`. W trybie proxy wywołaj go na swojej stronie, na własnym porcie pod `liveContent.url`:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy` lub `standalone` na własnym porcie.
+- `isStudioConnected`: czy połączenie ze Studio jest otwarte.
+- `lastCheckId`: ostatni test wysłany przez Studio.
+- `isApplicationReachable`: czy aplikacja odpowiada na swoim porcie. `null` na własnym porcie.
+- `isReadByServer`: czy jakiś serwer odczytał trasy live od startu `intlayer live`.
 
 ## Uwagi i ograniczenia
 
-- Strona Next.js renderowana w czasie builda (statyczna) zachowuje w Server Components treść swojego builda: uczyń ją dynamiczną, aby pokazywać zmiany. Komponenty klienckie aktualizują się na każdej stronie.
+- Strona wyrenderowana podczas builda (statyczna) jest serwowana z treścią z builda. Jej komponenty pokazują zmiany w przeglądarce, z wyjątkiem Server Components w Next.js: aby je aktualizować, uczyń stronę dynamiczną.
+- `intlayer live` zatrzymuje się, gdy zatrzyma się aplikacja uruchomiona przez `--with`, z tym samym kodem wyjścia: kontener lub menedżer procesów restartuje oba.
 - Gdy `liveContent.url` wskazuje inny origin niż Twoja strona, trasy live mogą czytać tylko strony z domen `auth.applicationURL` oraz strony lokalne. Inne originy otrzymują `403`.
 - `liveContent.url` na innym origin niż Twoja witryna musi być dozwolony w `connect-src` Twojej polityki bezpieczeństwa (CSP).
 - Jeśli `intlayer live` jest niedostępny, otwarte strony zachowują ostatnio otrzymaną treść i łączą się ponownie same.
@@ -244,6 +344,7 @@ Nie. Każdy tryb importu podąża za zmianami z Studio.
 
 ## Przydatne linki
 
+- [Rozszerzenie przeglądarki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 - [Edytor Wizualny Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Dokumentacja konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)

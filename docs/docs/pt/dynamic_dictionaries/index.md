@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Dicionários dinâmicos: coleções e variantes"
 description: Visão geral dos recursos de dicionários dinâmicos do Intlayer, coleções e variantes, para criar conteúdo i18n flexível e orientado em tempo de execução.
@@ -29,14 +29,14 @@ author: aymericzip
 
 # Dicionários dinâmicos
 
-O Intlayer suporta dois mecanismos para expressar conteúdo que vai além de um único dicionário estático por chave. Cada um é declarado por meio de um **campo de metadados de nível superior** no arquivo de conteúdo; nenhuma função de invólucro é necessária.
+Dois campos de metadados de nível superior permitem que uma chave tenha mais de um dicionário estático. Declare-os no ficheiro de conteúdo, sem função wrapper.
 
 | Recurso                                                                                                       | Campo de metadados                      | Seletor em `useIntlayer`                        |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
 | [Coleções](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/collections.md) | `item: N`                               | `{ item: N }`                                   |
 | [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md)   | `variant: "name"` _ou_ `variant: { … }` | `{ variant: "name" }` _ou_ `{ variant: { … } }` |
 
-Ambos se combinam com o argumento de locale e suportam carregamento seletivo / preguiçoso via `importMode`.
+Ambos combinam com o argumento de locale e suportam lazy loading através de `importMode`.
 
 ## Quando usar cada um
 
@@ -45,11 +45,11 @@ Ambos se combinam com o argumento de locale e suportam carregamento seletivo / p
   - uma variante de **string** para testes A/B, banners sazonais ou feature flags;
   - uma variante de **objeto** para registros de Studio, conteúdo específico do usuário ou qualquer conteúdo endereçado por um conjunto de campos (os antigos «registros dinâmicos»).
 
-> Versões anteriores expunham um campo `meta` separado para conteúdo indexado por registro. Ele foi fundido em `variant`: passe um **objeto** para `variant` em vez de usar `meta`.
+> O antigo campo `meta` para conteúdo indexado por registo faz agora parte de `variant`: passe um **objeto** a `variant`.
 
 ## Desambiguação do seletor
 
-Uma chave pode declarar ambas as dimensões ao mesmo tempo (por exemplo, uma coleção cujos itens têm cada um uma variante). Elas são resolvidas na ordem:
+Uma chave pode declarar ambos (ex.: uma coleção em que cada item tem uma variante). Ordem de resolução:
 
 ```
 variant → item

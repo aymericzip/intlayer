@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "複数形コンテンツ：CLDR の複数形ルール"
 description: "Intlayer でロケールに応じた複数形を CLDR カテゴリー（zero、one、two、few、many、other）で宣言し、数値から解決します。"
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## 複数形の仕組み
 
-Intlayerでは、複数形コンテンツは `plural` 関数を通じて実現されます。この関数は、CLDRの複数形カテゴリ（`zero`、`one`、`two`、`few`、`many`、`other`）を対応するコンテンツにマッピングします。適切なカテゴリは、プラットフォーム組み込みの [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) APIを使用して、アクティブなロケールとカウント値に基づいて自動的に選択されます。
+`plural` 関数は CLDR カテゴリ (`zero`, `one`, `two`, `few`, `many`, `other`) をコンテンツに対応付けます。Intlayer は [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) を使い、現在のロケールと件数からカテゴリを選びます。
 
 [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md) は自分で定義した数値範囲に基づいてコンテンツを選択しますが、`plural` は選択をCLDRルールに委ねます。これにより、ロシア語、ポーランド語、アラビア語、ウェールズ語などの複雑な複数化ルールを持つ言語でも、剰余ロジックなどを手書きすることなく拡張可能になります。
 
@@ -53,7 +53,7 @@ Intlayerでは、複数形コンテンツは `plural` 関数を通じて実現�
 
 ## 複数形コンテンツのセットアップ
 
-Intlayerプロジェクトで複数形コンテンツをセットアップするには、`plural` ヘルパーを使用するコンテンツモジュールを作成します。`other` カテゴリは必須であり、ロケールがより具体的なカテゴリを定義していない場合のフォールバックとして使用されます。
+`plural` でカテゴリを宣言します。`other` は必須で、省略したカテゴリのフォールバックになります。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -111,7 +111,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネント内で複数形のコンテンツを使用するには、`useIntlayer` フックを介して取得し、count を指定して呼び出します。アクティブなロケールと count を組み合わせて、一致する CLDR カテゴリを選択します。
+`useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +133,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Reactコンポーネント内で複数形コンテンツを使用するには、`useIntlayer` フック経由で取得し、カウント値を指定して呼び出します。アクティブなロケールとカウント値が組み合わされ、一致するCLDRカテゴリが選択されます。
+`useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -155,12 +155,12 @@ const OpeningsComponent: FC<{ count: number }> = ({ count }) => {
 };
 
 export default OpeningsComponent;
-推敲;
 ```
 
-返された関数は、次の2つの等価な方法で呼び出すことができます。
+  </Tab>
+  <Tab label="Vue" value="vue">
 
-Vue コンポーネントで複数形のコンテンツを使用するには、`useIntlayer` フックを使用して取得し、count を指定して呼び出します。以下は例です:
+`useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントで複数形のコンテンツを使用するには、`useIntlayer` フックを介して取得し、count で呼び出します。ストアは `$` でアクセスされます。以下が例です:
+ストアには `$` でアクセスします。 `useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -200,7 +200,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントで複数形のコンテンツを使用するには、`useIntlayer` フックで取得し、count を指定して呼び出します。以下に例を示します:
+`useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントで複数形のコンテンツを使用するには、`useIntlayer` フックを通じて取得し、カウント付きで呼び出します。以下は例です:
+`useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -244,7 +244,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントで複数形のコンテンツを使用するには、`useIntlayer` フックを使用して取得し、カウント付きで呼び出します。次に例を示します：
+`useIntlayer` が返すノードを件数を指定して呼び出します。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -268,7 +268,23 @@ export class OpeningsComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer`で複数形コンテンツを使用するには、`useIntlayer`フックを使用して取得し、countを指定して呼び出します。以下は例です:
+`useIntlayer` が返すノードを件数を指定して呼び出します。
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+返された関数は、次の2つの等価な方法で呼び出すことができます。
 
 ```tsx
 totalOpenings(21); // 短縮形: カウントのみ
@@ -324,9 +340,7 @@ summary({ count: 7, name: "Alice" });
 
 ## 制限事項
 
-他のノードと比較して、`plural` はまだ子ノードとネスト（入れ子）にすることはできません。
-
-例:
+`plural` はまだ他のノードを内包できません。`t()` は `plural()` の内側ではなく外側に置いてください。
 
 有効:
 
@@ -360,12 +374,8 @@ totalOpenings: plural({
 
 ## その他のリソース
 
-設定や使用方法の詳細については、以下のリソースを参照してください。
-
 - [Enumeration ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md)
 - [Insertion ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-
-これらのリソースは、さまざまな環境やフレームワークにおけるIntlayerのセットアップと使用に関する詳細な洞察を提供します。

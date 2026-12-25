@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Контент залежно від статі в Intlayer"
 description: "Адаптуйте повідомлення до статі читача за допомогою вузла gender() в Intlayer: чоловічий, жіночий і типовий варіанти в одному місці."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## Як працює гендерна логіка
 
-Щоб використовувати контент з урахуванням статі у клієнтських компонентах Next.js, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Функція `gender()` зіставляє значення статі (`male`, `female`) з контентом. У React Intlayer та Next Intlayer стать, передана під час виконання, обирає відповідний контент.
 
 ## Налаштування контенту, залежного від гендера
 
-Щоб налаштувати контент залежно від гендера у вашому проекті Intlayer, створіть модуль контенту, який містить ваші визначення для конкретних гендерів. Нижче наведені приклади в різних форматах.
+Оголосіть варіанти за статтю у файлі контенту:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { gender, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myGenderContent;
 
 > У файлах `.content.json` і `.content.yaml` ключ `$gender` оголошує гендерний вузол, як це робить `gender()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
-> Якщо не вказано fallback, останній оголошений ключ буде використано як fallback, якщо стать не вказана або не відповідає жодній визначеній статі.
+> Без `fallback`, якщо стать відсутня або невідома, використовується останній оголошений ключ.
 
 ## Використання контенту за гендером у React Intlayer
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-Щоб використовувати контент з урахуванням статі у компоненті React, імпортуйте та застосовуйте хук `useIntlayer` із пакета `react-intlayer`. Цей хук отримує контент за вказаним ключем і дозволяє передати стать для вибору відповідного виводу.
+Викличте вузол, повернений `useIntlayer` (з `react-intlayer`), передавши стать:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -136,7 +136,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Щоб використовувати контент з урахуванням статі у клієнтських компонентах Next.js, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+У Client Component отримайте його через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -161,7 +161,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Щоб використовувати контент з урахуванням статі у компонентах Vue, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { myGender } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Щоб використовувати контент з урахуванням статі у компонентах Svelte, отримайте його за допомогою хука `useIntlayer`. Доступ до сховища здійснюється через `$`. Ось приклад:
+Отримайте його через `useIntlayer`, а до store звертайтеся через `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Щоб використовувати контент з урахуванням статі у компонентах Preact, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-Щоб використовувати контент з урахуванням статі у компонентах SolidJS, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +245,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Щоб використовувати контент з урахуванням статі у компонентах Angular, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+Отримайте його через `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -268,7 +268,7 @@ export class GenderComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-Щоб використовувати контент з урахуванням статі із `vanilla-intlayer`, отримайте його за допомогою хука `useIntlayer`. Ось приклад:
+У `vanilla-intlayer` отримайте його через `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -293,10 +293,6 @@ document.getElementById("gender-female")!.textContent =
 
 ## Додаткові ресурси
 
-Для детальнішої інформації щодо налаштування та використання зверніться до таких ресурсів:
-
 - [Документація Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
 - [Документація React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_create_react_app.md)
 - [Документація Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_15.md)
-
-Ці ресурси надають додаткові відомості щодо налаштування та використання Intlayer у різних середовищах та фреймворках.

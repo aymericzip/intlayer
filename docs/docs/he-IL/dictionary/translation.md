@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן תרגום: הפונקציה t()"
 description: "הצהר על תרגומים לכל שפה באמצעות הפונקציה t() של Intlayer, עם בדיקת טיפוסים המתריעה על שפות חסרות בזמן בנייה."
@@ -31,9 +31,9 @@ author: aymericzip
 
 ## הגדרת תרגומים
 
-הפונקציה `t` ב-`intlayer` מאפשרת לך להצהיר על תוכן במספר שפות. פונקציה זו מבטיחה בטיחות טיפוסים (type safety), ומציגה שגיאה אם חסרים תרגומים כלשהם, מה ששימושי במיוחד בסביבות TypeScript.
+`t` מצהירה על תוכן במספר שפות. TypeScript מציג שגיאה אם חסר תרגום.
 
-להלן דוגמה כיצד להצהיר על תוכן עם תרגומים:
+דוגמה:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -76,7 +76,7 @@ export default {
 
 ## קונפיגורציה עבור שפות (Locales)
 
-כדי להבטיח טיפול תקין בתרגומים, תוכל להגדיר את השפות המקובלות ב-`intlayer.config.ts`. קונפיגורציה זו מאפשרת לך להגדיר את השפות שבהן האפליקציה שלך תומכת:
+הגדר את השפות הנתמכות ב-`intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -95,7 +95,7 @@ export default config;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-באמצעות `react-intlayer`, תוכל להשתמש בתרגומים ברכיבי React. הנה דוגמה:
+ברכיבי React, באמצעות `react-intlayer`:
 
 ```jsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -114,12 +114,12 @@ const MyComponent: FC = () => {
 export default MyComponent;
 ```
 
-רכיב זה שולף את התרגום המתאים בהתבסס על השפה הנוכחית המוגדרת באפליקציה שלך.
+הרכיב מציג את התרגום של השפה הנוכחית.
 
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-באמצעות `next-intlayer`, תוכל להשתמש בתרגומים ב-React Server Components או ב-Client Components. הנה דוגמה ב-Client Component:
+באמצעות `next-intlayer`, ב-React Server Components או ב-Client Components. דוגמה ל-Client Component:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -143,7 +143,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-באמצעות `vue-intlayer`, תוכל להשתמש בתרגומים ברכיבי Vue. הנה דוגמה:
+ברכיבי Vue, באמצעות `vue-intlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -162,7 +162,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-באמצעות `svelte-intlayer`, תוכל להשתמש בתרגומים ברכיבי Svelte. ה-hook מחזיר store של Svelte. הנה דוגמה:
+ה-hook מחזיר Svelte store. ברכיבי Svelte, באמצעות `svelte-intlayer`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -179,7 +179,7 @@ const content = useIntlayer("multi-lang");
   </Tab>
   <Tab label="Preact" value="preact">
 
-באמצעות `preact-intlayer`, תוכל להשתמש בתרגומים ברכיבי Preact. הנה דוגמה:
+ברכיבי Preact, באמצעות `preact-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -201,7 +201,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-באמצעות `solid-intlayer`, תוכל להשתמש בתרגומים ברכיבי SolidJS. הנה דוגמה:
+ברכיבי SolidJS, באמצעות `solid-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -223,7 +223,7 @@ export default MyComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-באמצעות `angular-intlayer`, תוכל להשתמש בתרגומים ברכיבי Angular. הנה דוגמה:
+ברכיבי Angular, באמצעות `angular-intlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -245,7 +245,7 @@ export class MyComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-באמצעות `vanilla-intlayer`, תוכל להשתמש בתרגומים על ידי הרשמה לשינויי תוכן. הנה דוגמה:
+באמצעות `vanilla-intlayer`, הירשם לשינויי תוכן:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

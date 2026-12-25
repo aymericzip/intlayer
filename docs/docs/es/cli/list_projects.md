@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: encontrar proyectos Intlayer"
 description: Aprende cómo listar todos los proyectos de Intlayer en un directorio o repositorio git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Este comando busca y lista todos los proyectos de Intlayer encontrando directorios que contienen archivos de configuración de Intlayer. Es útil para descubrir todos los proyectos de Intlayer en un monorepo, workspace o repositorio git.
+Lista cada directorio que contiene un archivo de configuración de Intlayer, en un monorepo, workspace o repositorio git.
 
 ## Alias:
 
@@ -61,9 +61,9 @@ Este comando busca y lista todos los proyectos de Intlayer encontrando directori
 
   > Ejemplo: `npx intlayer projects list --json`
 
-- **`--absolute`**: Muestra los resultados como rutas absolutas en lugar de rutas relativas.
+- **`--absolute`**: Con `--json`, devuelve rutas absolutas en lugar de relativas. Disponible solo en `projects-list` / `pl`.
 
-  > Ejemplo: `npx intlayer projects list --absolute`
+  > Ejemplo: `npx intlayer projects-list --json --absolute`
 
 ## Cómo funciona:
 
@@ -72,6 +72,8 @@ El comando busca archivos de configuración de Intlayer en el directorio especif
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Casos de uso:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Verificar proyectos Intlayer en flujos de trabajo automatizados
 - **Documentación**: Generar documentación que liste todos los proyectos que usan Intlayer
 
-La salida proporciona rutas absolutas a cada directorio de proyecto, lo que facilita la navegación hacia ellos o la automatización de operaciones sobre múltiples proyectos Intlayer.
+La salida de texto muestra rutas absolutas. `--json` devuelve rutas relativas al directorio de búsqueda, salvo que se use `--absolute`.

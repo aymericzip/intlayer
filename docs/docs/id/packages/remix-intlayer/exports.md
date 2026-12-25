@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket remix-intlayer
 description: Dokumentasi ekspor paket remix-intlayer, yang menyediakan internasionalisasi (i18n) untuk aplikasi Remix 3.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Menambahkan `setVariant`, `serializeLocaleCookies`, subpath `remix-intlayer/flags` dan `remix-intlayer/analytics`, serta mendokumentasikan nilai balik `useIntl`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Menambahkan subpath `remix-intlayer/navigation` dan `remix-intlayer/jsx-runtime`"
@@ -82,13 +85,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 Impor:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| Fungsi                | Deskripsi                                                                                                                                            | Dok Terkait |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `createLocaleRouting` | Fungsi murni yang menghitung keputusan perutean lokal (`redirect`, `rewrite`, atau `pass`) berdasarkan permintaan, konfigurasi, dan opsi.            | -           |
-| `getIntlayerState`    | Membaca `IntlayerState` saat ini (`locale`, `defaultLocale`, `availableLocales`) dari cakupan permintaan `AsyncLocalStorage` di luar komponen React. | -           |
+| Fungsi                   | Deskripsi                                                                                                                                                                                         | Dok Terkait |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `createLocaleRouting`    | Fungsi murni yang menghitung keputusan perutean lokal (`redirect`, `rewrite`, atau `pass`) berdasarkan permintaan, konfigurasi, dan opsi.                                                         | -           |
+| `getIntlayerState`       | Membaca `IntlayerState` saat ini (`locale`, `defaultLocale`, `availableLocales`) dari cakupan permintaan `AsyncLocalStorage` di luar komponen React.                                              | -           |
+| `setVariant`             | Menetapkan varian ambient dari request yang sedang diproses: setiap `useIntlayer` / `useDictionary` berikutnya pada request itu membacanya, seperti prop `variant` pada React `IntlayerProvider`. | -           |
+| `serializeLocaleCookies` | Mengembalikan string `document.cookie` yang menyimpan sebuah locale. Teruskan ke client entry pengalih bahasa, yang menulisnya sebelum berpindah halaman.                                         | -           |
+| `getAnalyticsProps`      | Props untuk client entry `IntlayerAnalytics` pada request yang sedang diproses: pengaturan klien dari `intlayer.config.ts`, locale, pengunjung, dan eksperimen.                                   | -           |
 
 ### Formatter (remix-intlayer/format)
 
@@ -108,17 +120,19 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| Hook              | Deskripsi                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| `useIntl`         | Mengembalikan instans Intl yang terikat pada lokal permintaan atau klien dengan kemampuan caching.           |
-| `useDate`         | Mengembalikan fungsi pemformatan tanggal yang terikat pada lokal saat ini (`Intl.DateTimeFormat`).           |
-| `useNumber`       | Mengembalikan fungsi pemformatan angka yang terikat pada lokal saat ini (`Intl.NumberFormat`).               |
-| `useCurrency`     | Mengembalikan fungsi pemformatan mata uang yang terikat pada lokal saat ini.                                 |
-| `usePercentage`   | Mengembalikan fungsi pemformatan persentase yang terikat pada lokal saat ini.                                |
-| `useRelativeTime` | Mengembalikan fungsi pemformatan waktu relatif yang terikat pada lokal saat ini (`Intl.RelativeTimeFormat`). |
-| `useList`         | Mengembalikan fungsi pemformatan daftar yang terikat pada lokal saat ini (`Intl.ListFormat`).                |
-| `useUnit`         | Mengembalikan fungsi pemformatan unit yang terikat pada lokal saat ini.                                      |
-| `useCompact`      | Mengembalikan fungsi pemformatan angka ringkas yang terikat pada lokal saat ini (misalnya `1.5K`).           |
+| Hook              | Deskripsi                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `useIntl`         | Mengembalikan `{ intl, subscribe }`: `intl` adalah Intl ter-cache yang terikat pada locale request. Lihat catatan di bawah. |
+| `useDate`         | Mengembalikan fungsi pemformatan tanggal yang terikat pada lokal saat ini (`Intl.DateTimeFormat`).                          |
+| `useNumber`       | Mengembalikan fungsi pemformatan angka yang terikat pada lokal saat ini (`Intl.NumberFormat`).                              |
+| `useCurrency`     | Mengembalikan fungsi pemformatan mata uang yang terikat pada lokal saat ini.                                                |
+| `usePercentage`   | Mengembalikan fungsi pemformatan persentase yang terikat pada lokal saat ini.                                               |
+| `useRelativeTime` | Mengembalikan fungsi pemformatan waktu relatif yang terikat pada lokal saat ini (`Intl.RelativeTimeFormat`).                |
+| `useList`         | Mengembalikan fungsi pemformatan daftar yang terikat pada lokal saat ini (`Intl.ListFormat`).                               |
+| `useUnit`         | Mengembalikan fungsi pemformatan unit yang terikat pada lokal saat ini.                                                     |
+| `useCompact`      | Mengembalikan fungsi pemformatan angka ringkas yang terikat pada lokal saat ini (misalnya `1.5K`).                          |
+
+`useIntl()` mengembalikan `{ intl, subscribe }`, sedangkan `react-intlayer` mengembalikan objek Intl itu sendiri. Lakukan destructuring: `const { intl } = useIntl();`. `subscribe` memanggil balik dengan `intl` baru saat locale berubah di browser. Komponen server dirender sekali per request: baca `intl` langsung.
 
 ### Utilitas HTML (remix-intlayer/html)
 
@@ -169,6 +183,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 Atur `"jsxImportSource": "remix-intlayer"` di `tsconfig.json` (`remix-intlayer/jsx-runtime`) untuk melokalkan `href` elemen `<a>` saat dirender.
+
+### Feature flags (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Export                  | Deskripsi                                                                                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | Nilai sebuah flag di `intlayer.config.ts` untuk pengunjung request: cookie `INTLAYER_VISITOR`, locale, path, negara, perangkat, dan nilai yang dipaksa dengan `?intlayer_force=`. |
+| `useFlags` / `getFlags` | Nilai semua flag, per key, untuk pengunjung request.                                                                                                                              |
+
+Middleware `intlayer()` menetapkan pengunjung setiap request. Cookie `INTLAYER_VISITOR` hanya ditulis saat flag atau eksperimen membaca id pengunjung.
+
+### Analytics (remix-intlayer/analytics)
+
+Instal `@intlayer/analytics`, lalu render client entry di dokumen dengan props yang dibaca di server:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Export              | Deskripsi                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | Client entry yang menjalankan klien analytics di browser: tampilan halaman, perubahan locale, dan paparan konten.                                             |
+| `useTracker`        | Mengembalikan `{ track }` untuk mencatat goal dari client entry: `track('signup', { value: 49 })`. Tidak melakukan apa pun di server dan saat analytics mati. |
+
+Pengaturan datang dari server sebagai props, sehingga browser tidak pernah membaca konfigurasi. Sajikan `remix-intlayer` dengan asset server (`allowPackages`).
 
 ### Tipe
 

@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Dùng useLocale trong Next.js để đọc locale hiện tại và đổi ngôn ngữ, tự động cập nhật route bản địa hóa."
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Hook useLocale | next-intlayer
 history:
@@ -78,7 +78,7 @@ const LocaleSwitcher: FC = () => {
 
 Hook `useLocale` chấp nhận các tham số sau:
 
-- **`onLocaleChange`**: Một chuỗi xác định cách URL sẽ được cập nhật khi ngôn ngữ thay đổi. Nó có thể là `"replace"`, `"push"` hoặc `"none"`.
+- **`onChange`**: Một chuỗi xác định cách URL sẽ được cập nhật khi ngôn ngữ thay đổi. Nó có thể là `"replace"`, `"push"` hoặc `"none"`.
 
   > Hãy lấy ví dụ:
   >
@@ -87,7 +87,7 @@ Hook `useLocale` chấp nhận các tham số sau:
   > 3. Bạn chuyển sang `/es/about`
   > 4. Bạn nhấn nút "quay lại" của trình duyệt
   >
-  > Hành vi sẽ khác nhau dựa trên giá trị của `onLocaleChange`:
+  > Hành vi sẽ khác nhau dựa trên giá trị của `onChange`:
   >
   > - `"replace"` (mặc định): Thay thế URL hiện tại bằng URL đã được địa phương hóa mới, và đặt cookie.
   >   -> Nút "quay lại" sẽ dẫn đến `/es/home`
@@ -95,7 +95,7 @@ Hook `useLocale` chấp nhận các tham số sau:
   >   -> Nút "quay lại" sẽ dẫn đến `/fr/about`
   > - `"none"`: Chỉ cập nhật ngôn ngữ trong ngữ cảnh client, và đặt cookie, mà không thay đổi URL.
   >   -> Nút "quay lại" sẽ dẫn đến `/fr/home`
-  > - `(locale) => void`: Đặt cookie và kích hoạt một hàm tùy chỉnh sẽ được gọi khi ngôn ngữ thay đổi.
+  > - `({ locale, path }) => void`: Đặt cookie và kích hoạt một hàm tùy chỉnh sẽ được gọi khi ngôn ngữ thay đổi.
   >
   >   Tùy chọn `undefined` là hành vi mặc định vì chúng tôi khuyến nghị sử dụng component `Link` để điều hướng đến ngôn ngữ mới.
   >   Ví dụ:

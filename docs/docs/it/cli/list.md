@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Elencare i file di dichiarazione del contenuto
 description: "Elenca tutti i file di dichiarazione dei contenuti del tuo progetto con la CLI di Intlayer, per sapere dove sono dichiarati i dizionari."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Questo comando mostra tutti i file di dichiarazione del contenuto nel tuo progetto, visualizzando le loro chiavi nel dizionario e i percorsi dei file. È utile per avere una panoramica di tutti i tuoi file di contenuto e verificare che siano correttamente rilevati da Intlayer.
+Elenca chiave di dizionario e percorso di ogni file di dichiarazione dei contenuti, per verificare che Intlayer li rilevi.
 
 ## Argomenti:
 
@@ -136,5 +136,3 @@ Questo comando mostrerà:
 
 - Un elenco formattato di tutti i file di dichiarazione del contenuto con le loro chiavi e i percorsi relativi dei file
 - Il conteggio totale dei file di dichiarazione del contenuto trovati
-
-L'output ti aiuta a verificare che tutti i tuoi file di contenuto siano configurati correttamente e rilevabili dal sistema Intlayer.

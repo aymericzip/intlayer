@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: MarkdownRenderer Bileşen Dokümantasyonu | react-intlayer
 description: react-intlayer paketi için MarkdownRenderer bileşeninin nasıl kullanılacağını görün
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Özellikler
 
-| Prop         | Type              | Description                                                                |
-| ------------ | ----------------- | -------------------------------------------------------------------------- |
-| `children`   | `string`          | Render edilecek markdown içeriği.                                          |
-| `components` | `Overrides`       | Belirli markdown öğeleri için kullanılacak özel bileşenlerin bir haritası. |
-| `options`    | `MarkdownOptions` | Markdown renderer için ek seçenekler.                                      |
+| Prop                                                            | Type             | Description                                                                |
+| --------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `children`                                                      | `string`         | Render edilecek markdown içeriği.                                          |
+| `components`                                                    | `HTMLComponents` | Belirli markdown öğeleri için kullanılacak özel bileşenlerin bir haritası. |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Markdown renderer için ek seçenekler.                                      |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: Intlayer 프로젝트 찾기"
 description: 디렉터리 또는 Git 저장소에서 모든 Intlayer 프로젝트를 나열하는 방법을 알아봅니다.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-이 명령은 Intlayer 구성 파일을 포함하는 디렉터리를 찾아 모든 Intlayer 프로젝트를 검색하고 나열합니다. 모노레포, 워크스페이스 또는 Git 저장소에서 모든 Intlayer 프로젝트를 발견하는 데 유용합니다.
+모노레포, 워크스페이스 또는 git 저장소에서 Intlayer 설정 파일이 있는 모든 디렉터리를 나열합니다.
 
 ## 별칭:
 
@@ -61,9 +61,9 @@ bun x intlayer projects list
 
   > 예: `npx intlayer projects list --json`
 
-- **`--absolute`**: 결과를 상대 경로 대신 절대 경로로 출력합니다.
+- **`--absolute`**: `--json`과 함께 사용하면 상대 경로 대신 절대 경로를 출력합니다. `projects-list` / `pl`에서만 사용할 수 있습니다.
 
-  > 예: `npx intlayer projects list --absolute`
+  > 예: `npx intlayer projects-list --json --absolute`
 
 ## 작동 방식:
 
@@ -72,6 +72,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Found 3 Intlayer project(s):
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## 사용 사례:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: 자동화된 워크플로우에서 Intlayer 프로젝트를 검증
 - **Documentation**: Intlayer를 사용하는 모든 프로젝트를 나열하는 문서를 생성
 
-출력은 각 프로젝트 디렉터리에 대한 절대 경로를 제공하므로 여러 Intlayer 프로젝트로 이동하거나 여러 프로젝트에 대해 스크립트를 실행하기 쉽습니다.
+텍스트 출력은 절대 경로를 보여줍니다. `--json`은 `--absolute`를 지정하지 않으면 검색 디렉터리 기준 상대 경로를 반환합니다.

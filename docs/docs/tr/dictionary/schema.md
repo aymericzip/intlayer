@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Sözlükleri Şemalarla Doğrulama (Zod)"
 description: "intlayer.config.ts içinde Zod şemaları tanımlayın ve bunları sözlüklerinize bağlayarak her locale'i build sırasında doğrulayın ve içeriği editörünüzde tipleyin."
@@ -33,22 +33,22 @@ Ardından Intlayer:
 - Sözlükleri build ederken her sözlüğü her locale için **doğrular** ve her hatayı locale ve alan yolu ile birlikte raporlar.
 - Sözlük içeriğini editörünüzde **tipler**, böylece eksik veya yanlış tipte bir alan build öncesinde yakalanır.
 
-Şemalar, birden fazla sözlüğün aynı yapıyı paylaşması gerektiğinde (SEO metadata, ürün kartları, Studio benzeri kayıtlar) veya içeriğin TypeScript'in ifade edemediği kısıtlamalara uyması gerektiğinde, örneğin her çeviri için maksimum uzunluk, işe yarar.
+Birden fazla sözlük aynı yapıyı paylaşıyorsa (SEO metadata, ürün kartları, Studio benzeri girdiler) veya her çeviride azami uzunluk gibi TypeScript'in ifade edemediği sınırlar gerekiyorsa şema kullanın.
 
 <AccordionGroup>
 <Accordion header="Markdown üst bilgileri">
 
-Markdown işlenmeden önce `title`, `description`, `date` ve `tags` gibi frontmatter alanlarını doğrulayın. Zorunlu alanlar ve beklenen türler sözlük derlenirken denetlenir; hatalı meta veriler locale ve alan yolu belirtilerek raporlanır.
+Markdown'ı render etmeden önce `title`, `description`, `date` ve `tags` gibi frontmatter alanlarını kontrol edin. Hatalı metadata, build sırasında locale ve alan yoluyla bildirilir.
 
 </Accordion>
 <Accordion header="Sayfa SEO meta verileri">
 
-Sayfa başlıklarını ve açıklamalarını, standart URL’leri, sosyal medya görsellerini ve dizine ekleme yönergelerini oluşturan meta verileri doğrulayın. Şema başlığı 1–60 karakterle sınırlayabilir, açıklamaları 160 karakterde tutabilir ve URL’leri denetleyebilir. Geçersiz locale içeriği sayfa görüntüleme hatasına yol açmadan reddedilir.
+Sayfa başlıklarını, açıklamaları, canonical URL'leri, sosyal görselleri ve indeksleme yönergelerini doğrulayın. Örneğin 1 ile 60 karakter arası başlık isteyin, açıklamaları 160 ile sınırlayın ve URL'leri kontrol edin. Geçersiz locale içeriği sayfa render'ını bozmadan reddedilir.
 
 </Accordion>
 <Accordion header="Paylaşılan yapılandırılmış içerik">
 
-Ürün kayıtları, gezinme öğeleri veya e-posta şablonları gibi aynı içerik yapısını paylaşan sözlüklere tek bir şema ekleyin. Eksik bir alan veya yanlış türde değer, derleme sırasında sözlüğü geçersiz kılar ve tutarsız içeriğin uygulamaya ulaşmasını önlemeye yardımcı olur.
+Ürün girdilerine, navigasyon öğelerine veya e-posta şablonlarına tek bir şema bağlayın. Eksik alan veya yanlış tip build sırasında sözlüğü geçersiz kılar, böylece tutarsız içerik uygulamaya girmez.
 
 </Accordion>
 </AccordionGroup>
@@ -158,7 +158,7 @@ Aynı şema istediğiniz kadar sözlüğe bağlanabilir.
 </Step>
 <Step number={3} title="Build alın ve raporu okuyun">
 
-Doğrulama, Intlayer sözlükleri her build ettiğinde çalışır: `npx intlayer build` ile veya dev ve build modunda bundler plugin'iniz üzerinden. Bir çeviri şemaya uymazsa Intlayer locale'i, alan yolunu ve Zod mesajını loglar:
+Doğrulama, Intlayer sözlükleri her derlediğinde çalışır: `npx intlayer build` ile veya dev ve build modunda bundler eklentinizle. Şemaya uymayan çeviri locale, alan yolu ve Zod mesajıyla loglanır:
 
 ```bash
 [intlayer] Local dictionary about-metadata has invalid content according to schema seo-metadata for locale French (fr) - src/about/aboutMetadata.content.ts
@@ -202,7 +202,7 @@ export default productCardContent;
 
 ## Neler doğrulanır
 
-`internationalization.locales` içinde listelenen her locale için Intlayer, sözlük içeriğini o locale için çözümler ve ardından sonucu doğrular. Bu nedenle şema, çevirileri tutan `t()` düğümünü değil, bir alanın nihai değerini (`title: string`) tanımlar.
+Intlayer, `internationalization.locales` içindeki her locale için içeriği çözer ve sonra doğrular. Yani şema `t()` düğümünü değil, alanın son değerini (`title: string`) tanımlar.
 
 - **Eksik çeviriler**: varsayılan `strictMode` ile eksik bir çeviri, doğrulamadan önce varsayılan locale'e düşer. `strictMode: "strict"` ile eksik bir çeviri zorunlu bir alanın hata vermesine neden olur.
 - **Diğer içerik düğümleri**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` ve `insert()` fonksiyonlara, `md()` veya `html()` ise düğümlere çözümlenir. Bu alanları `z.any()` ile tanımlayın ve kısıtlamaları düz değerlere çözümlenen alanlarda tutun.
@@ -210,7 +210,7 @@ export default productCardContent;
 
 ## Başka bir doğrulama kütüphanesi kullanma
 
-`schemas` girdileri Zod'a bağlı değildir. Zod uyumlu bir `safeParse(data)` metodu sunan her nesne çalışır, yeter ki `{ success: true }` veya `{ success: false, error: { issues } }` döndürsün; burada her issue bir `path` dizisine ve bir `message` alanına sahiptir. İçerik tiplemesi yalnızca Zod şemalarından üretilir: başka bir kütüphaneyle bağlı sözlüklerin içeriği `any` olarak tiplenir.
+Zod uyumlu `safeParse(data)` metoduna sahip her nesne çalışır; `{ success: true }` veya `{ success: false, error: { issues } }` döndürmeli ve her hata `path` dizisi ile `message` içermelidir. Tipler yalnızca Zod'dan üretilir: başka bir kütüphanede içerik `any` tipindedir.
 
 ## Sıkça Sorulan Sorular
 
@@ -218,12 +218,12 @@ export default productCardContent;
 
 <Question title="Bir şema hatası build'imi durdurur mu?">
 
-`intlayer build` bir kez çalıştırıldığında, sözlük şemasına uymuyorsa derleme başarısız olur. İzleme modunda Intlayer hataları kaydeder ve siz sözlüğü düzeltip kaydedene kadar onu derlemeye dahil etmez.
+Tek seferlik `intlayer build` başarısız olur. Watch modunda Intlayer sorunları loglar ve düzeltip kaydedene kadar sözlüğü dışarıda bırakır.
 
 </Question>
 <Question title="Birden fazla sözlük aynı şemayı paylaşabilir mi?">
 
-Evet. Şemaya ismiyle referans verilir, bu yüzden istediğiniz sayıda sözlük ona işaret edebilir. Ana kullanım senaryosu budur: tüm sayfa metadata'larına, ürün kayıtlarına veya e-posta şablonlarına tek bir yapı dayatmak.
+Evet. Şemalara adıyla başvurulur, dolayısıyla tek bir şema tüm sayfa metadata'larında, ürün girdilerinde veya e-posta şablonlarında aynı yapıyı zorunlu kılabilir.
 
 </Question>
 <Question title="Şema ismi mevcut değilse ne olur?">
@@ -233,7 +233,7 @@ En az bir şema tanımlandığı anda TypeScript bunu hata olarak bildirir, çü
 </Question>
 <Question title="Her locale mi doğrulanır, yoksa sadece varsayılan olan mı?">
 
-`internationalization.locales` içinde listelenen her locale. Rapor, hata veren locale'i belirtir; böylece yalnızca Almancada çok uzun olan bir çeviriyi bulmak kolaydır.
+`internationalization.locales` içindeki her locale. Rapor hatalı olanı belirtir, böylece yalnızca Almancada fazla uzun olan bir çeviri kolayca görülür.
 
 </Question>
 

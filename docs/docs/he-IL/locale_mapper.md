@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 8
 title: "מיפוי שפות (Locale Mapper): localeMap, localeFlatMap, localeRecord"
 description: "בצעו טרנספורמציה לנתוני שפה באמצעות localeMap, localeFlatMap ו-localeRecord כדי לבנות נתיבים, פרמטרים סטטיים ורשומות לפי שפה."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # מיפוי שפות (Locale Mapper)
 
-ה-Locale Mapper הוא כלי שירות עוצמתי המסייע לכם לעבוד עם נתוני בינאום באפליקציית ה-Intlayer שלכם. הוא מספק שלוש פונקציות עיקריות לטרנספורמציה וארגון נתונים ספציפיים לשפה: `localeMap`,‏ `localeFlatMap`, ו-`localeRecord`.
+ה-Locale Mapper בונה נתונים לכל אחת מהשפות שלכם באמצעות שלוש פונקציות: `localeMap`,‏ `localeFlatMap` ו-`localeRecord`.
 
 ## כיצד ה-Locale Mapper עובד
 
@@ -56,7 +56,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -75,7 +75,7 @@ const routes = localeMap((localizedData) => ({
 
 // תוצאה:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -90,7 +90,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -114,7 +114,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // תוצאה:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -132,7 +132,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -179,7 +179,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // שפות מותאמות אישית
   "en", // שפת ברירת מחדל מותאמת אישית
-  true // הוספת קידומת לשפת ברירת המחדל בכתובות URL
+  "prefix-all" // מצב ניתוב: קידומת לכל השפות, כולל ברירת המחדל
 );
 ```
 
@@ -236,10 +236,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## שילוב בתצורה (Configuration Integration)
 
-ה-Locale Mapper משתלב בצורה חלקה עם תצורת Intlayer שלכם:
+ה-Locale Mapper קורא את תצורת Intlayer שלכם:
 
 - **Locales**: משתמש אוטומטית ב-`configuration.internationalization.locales`
 - **Default Locale**: משתמש ב-`configuration.internationalization.defaultLocale`
-- **URL Prefixing**: מכבד את `configuration.routing.mode` / `configuration.middleware.prefixDefault`
-
-הדבר מבטיח עקביות בכל רחבי האפליקציה שלכם ומונע כפילות הגדרות.
+- **URL Prefixing**: מכבד את `configuration.routing.mode`

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: validatePrefix फ़ंक्शन दस्तावेज़ | intlayer
-description: "validatePrefix से जाँचें कि कोई URL सेगमेंट Intlayer कॉन्फ़िगरेशन के अनुसार मान्य लोकेल प्रीफ़िक्स है या नहीं।"
+description: "validatePrefix से जाँचें कि कोई URL segment आपकी Intlayer configuration के अनुसार valid locale prefix है या नहीं।"
 keywords:
   - validatePrefix
   - अनुवाद
@@ -25,24 +25,26 @@ author: aymericzip
 
 # validatePrefix फ़ंक्शन दस्तावेज़
 
-`validatePrefix` फ़ंक्शन यह जांचता है कि दिए गए prefix को कन्फ़िगरेशन के अनुसार मान्य locale prefix माना जा सकता है या नहीं।
+`validatePrefix` फ़ंक्शन जाँचता है कि कोई URL segment configuration के अनुसार valid locale prefix है या नहीं।
 
 ## उपयोग
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// आउटपुट: { isValid: true, localePrefix: "fr" }
 
-// आउटपुट: true
+validatePrefix("de");
+// आउटपुट: { isValid: false, localePrefix: undefined }
 ```
 
 ## पैरामीटर
 
-| Parameter | Type     | Description          |
-| --------- | -------- | -------------------- |
-| `prefix`  | `string` | जांचने के लिए `prefix`। |
+| Parameter | Type     | Description                                                                                                                 |
+| --------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `locale`  | `string` | जाँचा जाने वाला segment, बिना slash के (`'fr'`)। वैकल्पिक दूसरा argument `locales`, `defaultLocale` और `mode` को override करता है। |
 
 ## रिटर्न
 
-`true` यदि `prefix` वैध है, अन्यथा `false`।
+एक object `{ isValid, localePrefix }`। `no-prefix` और `search-params` mode में, और locale code जैसे न दिखने वाले segments के लिए `isValid` हमेशा `true` होता है।

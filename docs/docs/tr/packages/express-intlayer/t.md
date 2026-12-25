@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Fonksiyonu Dokümantasyonu | express-intlayer
 description: "express-intlayer'ın t fonksiyonuyla Express'te, her istek için algılanan locale'e göre yerelleştirilmiş yanıtlar döndürün."
@@ -43,12 +43,16 @@ author: aymericzip
 ## Fonksiyon İmzası
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parametreler
 
 - `translations`: Anahtarların yerel kodlar (örneğin `en`, `fr`, `es-MX`) ve değerlerin karşılık gelen çevrilmiş dizeler olduğu bir nesne.
+- `locale` (isteğe bağlı): istek için algılanan locale değerini geçersiz kılar.
 
 ### Döndürür
 
@@ -62,7 +66,7 @@ Tüm yolların uluslararasılaştırmadan faydalanmasını sağlamak için `app.
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **Yerel Algılama**: `intlayer` ara yazılımı, başlıklara, çerezlere veya diğer yapılandırılmış yöntemlere göre kullanıcının tercih ettiği yerel ayarı algılamak için gelen istekleri işler.
 - **Çeviri Bağlamı**: `t` fonksiyonunun doğru çalışması için gerekli bağlamı kurar, çevirilerin doğru dilde döndürülmesini sağlar.
-- **Hata Önleme**: Bu ara yazılım olmadan, `t` fonksiyonunu kullanmak, gerekli yerel bilgileri mevcut olmadığı için çalışma zamanı hatalarına neden olur.
+- **Hata Önleme**: Middleware olmadan `t` hata fırlatmaz: `defaultLocale` içeriğini döndürür ve `NODE_ENV=development` olduğunda bir debug mesajı yazar.
 
 ## Kullanım Örnekleri
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 Farklı dillerde yerelleştirilmiş içerik sunun:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 Hata mesajlarını birden fazla dilde sağlayın:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 Yerel ayara özel varyantlar için çeviriler belirtin:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ export default config;
 
 `t` fonksiyonunu bildirilen yerel ayarlara katı uyumu zorunlu kılmak için yapılandırın:
 
-| Mod         | Davranış                                                                                                   |
-| ----------- | ---------------------------------------------------------------------------------------------------------- |
-| `strict`    | Tüm bildirilen yerel ayarlar için çeviriler sağlanmalıdır. Eksik yerel ayarlar hata atar.                  |
-| `inclusive` | Bildirilen yerel ayarlar için çeviriler gereklidir. Eksik yerel ayarlar uyarı tetikler ancak kabul edilir. |
-| `loose`     | Bildirilen olmayan herhangi bir mevcut yerel ayar kabul edilir.                                            |
+| Mod         | Davranış                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Tip kontrolü: her zorunlu locale (`requiredLocales`, varsayılan olarak tüm `locales`) çevrilmelidir. Bildirilmemiş locale'ler tip hatasıdır. |
+| `inclusive` | Varsayılan. Tip kontrolü: her zorunlu locale çevrilmelidir. Diğer locale'ler kabul edilir.                                                   |
+| `loose`     | Tip kontrolü: tüm locale'ler isteğe bağlıdır.                                                                                                |
 
 Yapılandırma Örneği:
 
@@ -228,9 +242,10 @@ export default config;
 `t` fonksiyonu TypeScript ile kullanıldığında tür güvenlidir. Tür güvenli çeviriler nesnesi tanımlayın:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### Yaygın Hatalar ve Sorun Giderme
 
-| Sorun                     | Neden                                    | Çözüm                                                                 |
-| ------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
-| `t` fonksiyonu çalışmıyor | Ara yazılım yüklenmemiş                  | `app.use(intlayer())` öğesinin yollar öncesi eklendiğinden emin olun. |
-| Eksik çeviriler hatası    | Tüm yerel ayarlar olmadan katı mod etkin | Tüm gerekli çevirileri sağlayın.                                      |
+| Sorun                                        | Neden                                    | Çözüm                                                                 |
+| -------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
+| `t` her zaman varsayılan locale'i döndürüyor | Ara yazılım yüklenmemiş                  | `app.use(intlayer())` öğesinin yollar öncesi eklendiğinden emin olun. |
+| Eksik çeviriler hatası                       | Tüm yerel ayarlar olmadan katı mod etkin | Tüm gerekli çevirileri sağlayın.                                      |
 
 ## Etkili Kullanım İçin İpuçları
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "插值：翻译内容中的变量"
 description: "使用 Intlayer 的 insert() 节点和 {{占位符}} 向翻译文本中插入动态值，类型来自内容声明。"
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## 插入的工作原理
 
-在 Intlayer 中，插入内容是通过 `insertion` 函数实现的，该函数识别字符串中的占位符字段（例如 `{{name}}` 或 `{{age}}`），这些字段可以在运行时动态替换。这种方法允许您创建灵活的模板式字符串，其中内容的特定部分由应用程序传入的数据决定。
+`insert` 函数用于标记字符串中的占位符（例如 `{{name}}` 或 `{{age}}`），由应用在运行时填充。
 
-当与 React Intlayer 或 Next Intlayer 集成时，您只需提供包含每个占位符值的数据对象，Intlayer 会自动渲染内容并替换占位符。
+在 React Intlayer 或 Next Intlayer 中，传入包含各占位符值的对象，Intlayer 即渲染替换后的字符串。
 
 ## 设置插入内容
 
-要在您的 Intlayer 项目中设置插入内容，请创建一个包含插入定义的内容模块。
+在内容模块中声明插入。
 
 <Tabs>
   <Tab label="手动包裹" value="manual-wrapping">
-    使用 `insert` 函数显式声明插入内容。
+    使用 `insert` 函数声明插入。
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ author: aymericzip
 
   </Tab>
   <Tab label="自动检测" value="automatic-detection">
-    如果字符串包含常见的插入指示符（如 `{{name}}`），Intlayer 将自动对其进行转换。
+    包含 `{{name}}` 这类插入标记的字符串会被 Intlayer 自动转换。
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ author: aymericzip
 
 ## 在 React Intlayer 中使用插入内容
 
-要在 React 组件中使用插入内容，请从 `react-intlayer` 包中导入并使用 `useIntlayer` Hook。该Hook会检索指定键的内容，并允许您传入一个对象，将内容中的每个占位符映射到您希望显示的值。
+在 React 组件中，用 `react-intlayer` 的 `useIntlayer` 读取键，再传入将占位符映射到值的对象来调用插入。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -157,10 +157,8 @@ export default InsertionComponent;
 
 ## 附加资源
 
-有关配置和使用的更详细信息，请参考以下资源：
+相关文档：
 
 - [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [React Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_create_react_app.md)
 - [Next Intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_15.md)
-
-这些资源提供了关于在各种环境和框架中设置和使用 Intlayer 的更多见解。

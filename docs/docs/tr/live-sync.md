@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | Uygulamanızın içeriğini yeniden derleme olmadan canlıda güncelleyin
 description: Çalışan bir uygulamanın içeriğini, canlı ortamda da, Intlayer Studio veya görsel editörden yeniden derleme ve yeniden dağıtım olmadan güncelleyin.
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "`liveSync` yapılandırması `liveContent` olarak yeniden adlandırıldı. Proxy modu (`intlayer live 3000:4143`), `/_intlayer` altında live rotaları, isteğe bağlı `liveSyncURL` (yalnızca origin), sayfalar her import modunda yeniden yüklenmeden güncellenir, `.intlayer` içine hiçbir şey yazılmaz"
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit ve SolidStart yeni içeriği sunucuda render eder, `/_intlayer/health` rotası, `--snapshot` seçeneği, `intlayer live` uygulamanızla birlikte durur. `liveSync` yapılandırması `liveContent` olarak yeniden adlandırıldı. Proxy modu (`intlayer live 3000:4143`), `/_intlayer` altında live rotaları, isteğe bağlı `liveSyncURL` (yalnızca origin), sayfalar her import modunda yeniden yüklenmeden güncellenir, `.intlayer` içine hiçbir şey yazılmaz"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Intlayer CMS belgelerinden ayrılarak kendi sayfasına taşındı"
@@ -167,6 +167,33 @@ Uygulamanızı açın ve Studio'te bir değişiklik kaydedin: bu sözlüğü gö
 </Step>
 </Steps>
 
+## intlayer live'ı çalıştırmanın iki yolu
+
+|                                | `intlayer live` arkasında (proxy)             | Kendi portunda                                                                              |
+| ------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Komut                          | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                                                         |
+| `liveContent.url`              | Ayarlanmaz                                    | `intlayer live` için genel origin                                                           |
+| Genel portlar                  | Bir                                           | İki: uygulamanız ve `intlayer live`                                                         |
+| CSP'nizin `connect-src` değeri | Değişiklik yok                                | `liveContent.url` adresine izin vermeli                                                     |
+| `intlayer live` çalışmıyorsa   | Siteniz de çalışmaz                           | Siteniz son aldığı içeriği korur                                                            |
+| Şu durumda seçin               | Uygulama sunucunuzu siz başlatıyorsanız       | Uygulamanız CDN üzerinde statikse, bir cihazdaysa veya zaten kendi proxy'nizin arkasındaysa |
+
+### intlayer live arkasında
+
+![Proxy modu: tarayıcı yalnızca intlayer live ile konuşur; o da istekleri web sunucunuza iletir ve Studio'dan değişiklikleri alır](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` erişim anahtarınızla Studio'ya bağlanır ve her değişikliği alır.
+2. `/_intlayer` altındakiler dışındaki her isteği web sunucunuza iletir.
+3. Tarayıcı sayfaları ve değişiklikleri aynı origin'den alır.
+
+### Kendi portunda
+
+![Ayrı port: tarayıcı sayfaları web sunucunuzdan, değişiklikleri başka bir portu dinleyen intlayer live'dan alır](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` erişim anahtarınızla Studio'ya bağlanır ve her değişikliği alır.
+2. Web sunucunuz sayfaları render etmek için değişen içeriği `intlayer live`'dan okur.
+3. Tarayıcı sayfaları sitenizden, değişiklikleri `liveContent.url` adresinden alır.
+
 ## İçerik nasıl güncellenir
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **Tarayıcılar**, bir bileşen içerik gösterdiği sürece tek bir olay akışını açık tutar. Gösterdikleri bir sözlük değiştiğinde, bu sözlüğü yalnızca gösterilen locale'de yükler, ardından onu okuyan bileşenleri yeniden render eder.
-- **Sunucunuz** render ederken durumu saniyede en fazla bir kez kontrol eder ve bu sırada önceki içeriği sunar. `intlayer live` tarafından başlatıldığında değişiklikleri anında alır.
+- **Sunucunuz** değişen sözlükleri bellekte tutar: bir sayfayı render etmek asla istek göndermez. `intlayer live` (`--with`) ile başlatıldığında güncel içerikle açılır ve değişiklikleri anında alır. Tek başına başlatıldığında render ederken durumu saniyede en fazla bir kez kontrol eder ve bu sırada önceki içeriği sunar.
 - **React Native**, uygulama ön plandayken durumu her 10 saniyede bir kontrol eder.
 
 Her framework değişikliği şu şekilde render eder:
@@ -184,10 +211,23 @@ Her framework değişikliği şu şekilde render eder:
 | Framework                                                 | Sunucu render'ı                                                                                    | Tarayıcı                                                                |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Next.js                                                   | Yeni içeriği render eder ve HTML ile birlikte gönderir. Açık sayfalar Server Components'i yeniler. | Sunucunun gönderdiği içerikle hydrate olur, sonra değişiklikleri izler. |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Bileşenler build'in içeriğini render eder.                                                         | Build'in içeriğiyle hydrate olur, sonra yeni içeriği gösterir.          |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Yeni içeriği render eder ve HTML ile birlikte gönderir.                                            | Sunucunun gönderdiği içerikle hydrate olur, sonra değişiklikleri izler. |
+| Diğer sunucular (Angular, Preact, Lit, Solid 2, Vue SSR)  | Bileşenler build'in içeriğini render eder.                                                         | Build'in içeriğiyle hydrate olur, sonra yeni içeriği gösterir.          |
 | Vite tek sayfalı uygulamalar                              | Yok.                                                                                               | Yeni içeriği gösterir.                                                  |
 | Astro sayfaları, loader'lar, API rotaları (`getIntlayer`) | Yeni içeriği okur.                                                                                 | Island'lar yukarıdaki kendi framework'lerini izler.                     |
 | React Native                                              | Yok.                                                                                               | Yeni içeriği gösterir.                                                  |
+
+SvelteKit'in içeriği HTML ile birlikte göndermesi için bir hook gerekir. O olmadan bileşenler sunucuda build içeriğini render eder:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale`, varsa mevcut hook'unuzdur
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+Bir değişiklikten sonra açık Next.js sayfaları, sunucunuza aynı anda ulaşmamak için Server Components'i 3 saniye içinde rastgele bir anda yeniler.
 
 [Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Content olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` Studio'deki flag değerlerini ve deneyleri dahil eder.
 
@@ -209,11 +249,71 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 `intlayer live`, Studio değişikliklerini almak için `studio.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
 
 </Step>
+<Step number={4} title="Studio olmadan yeniden başlatma" isOptional={true}>
+
+`intlayer live` açılışta build'den sonra Studio'da yapılan değişiklikleri yükler, ardından uygulamanızı başlatır. En fazla 3 saniye bekler: Studio zamanında yanıt vermezse uygulamanız build içeriğiyle açılır ve Studio yanıt verince güncellenir.
+
+Bunun yerine son alınan içerikle başlamak için, yeniden başlatmalarda korunan bir volume üzerinde bir dosya verin:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+Build'den eski bir dosya yok sayılır.
+
+</Step>
 </Steps>
+
+## Çalıştığını kontrol etme
+
+### Tarayıcı eklentisiyle
+
+[Intlayer eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/chrome_extension.md), yayındaki sitenizde yukarıdaki şemaların her bağlantısını test eder. Studio'nun projenin Live Content kullandığını bilmesi için önce `npx intlayer config push` ile yapılandırmanızı gönderin.
+
+1. Sitenizi, ardından eklentiyi açın ve **Canlı sunucu testi**'ne tıklayın.
+2. Studio'da oturum açın ve **Canlı içerik** satırındaki **Canlı sunucuyu test et**'e tıklayın.
+
+Studio `intlayer live`'a bir test gönderir ve eklenti sayfanızın onu okuyabildiğini kontrol eder:
+
+| Bağlantı                         | Başarısız olduğunda                                                                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Studio → `intlayer live`         | `intlayer live`'ın çalıştığını, erişim anahtarının bu projeye ve ortama ait olduğunu ve `studio.backendURL` adresine ulaşabildiğini kontrol edin.        |
+| `intlayer live` ve web sunucunuz | Proxy: uygulamanız ikinci portu dinlemeli. Ayrı port: yalnızca uyarı, çünkü statik sitede değişiklikleri okuyan sunucu yoktur.                           |
+| `intlayer live` → tarayıcı       | `liveContent.url`, CSP `connect-src`, `auth.applicationURL` değerlerini ve hiçbir reverse proxy'nin `/_intlayer/events`'i tamponlamadığını kontrol edin. |
+
+### Bir istekle
+
+`/_intlayer/health`, `intlayer live` durumunu döndürür. Proxy modunda sitenizde, kendi portunda `liveContent.url` üzerinde çağırın:
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`: `proxy` veya kendi portunda `standalone`.
+- `isStudioConnected`: Studio bağlantısının açık olup olmadığı.
+- `lastCheckId`: Studio'nun gönderdiği son test.
+- `isApplicationReachable`: uygulamanızın portunda yanıt verip vermediği. Kendi portunda `null`.
+- `isReadByServer`: `intlayer live` başladığından beri bir sunucunun live rotalarını okuyup okumadığı.
 
 ## Notlar ve kısıtlamalar
 
-- Build sırasında render edilen (statik) bir Next.js sayfası, Server Components'te build'inin içeriğini korur: değişiklikleri göstermek için onu dinamik yapın. Client bileşenleri her sayfada güncellenir.
+- Build sırasında render edilen (statik) bir sayfa build içeriğiyle sunulur. Bileşenleri değişiklikleri tarayıcıda gösterir; Next.js Server Components hariç: onları güncellemek için sayfayı dinamik yapın.
+- `intlayer live`, `--with` ile başlatılan uygulama durduğunda aynı çıkış koduyla durur: konteyneriniz veya süreç yöneticiniz ikisini de yeniden başlatır.
 - `liveContent.url` sitenizden farklı bir origin'deyse live route'larını yalnızca `auth.applicationURL` alan adlarının sayfaları ve yerel sayfalar okuyabilir. Diğer origin'ler `403` alır.
 - Sitenizden farklı bir origin'deki `liveContent.url`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
 - `intlayer live`'a ulaşılamazsa açık sayfalar en son aldıkları içeriği korur ve kendiliğinden yeniden bağlanır.
@@ -244,6 +344,7 @@ Hayır. Her import modu Studio değişikliklerini izler.
 
 ## Faydalı bağlantılar
 
+- [Tarayıcı eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [Intlayer Görsel Düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Yapılandırma Referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)

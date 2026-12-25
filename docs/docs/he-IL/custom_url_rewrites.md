@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 8
 title: "שכתוב כתובות מותאם אישית: נתיבים מקומיים (Custom URL Rewrites)"
 description: "למדו כיצד להגדיר ולהשתמש בשכתוב כתובות URL מותאם אישית ב-Intlayer כדי להגדיר נתיבים ספציפיים לשפה."
@@ -27,7 +27,7 @@ Intlayer תומך בשכתוב כתובות URL מותאם אישית (custom UR
 
 ## הגדרות (Configuration)
 
-שכתובים מותאמים אישית מוגדרים בסעיף `routing` בקובץ `intlayer.config.ts` שלכם באמצעות מעצבים (formatters) ספציפיים לכל framework. מעצבים אלו מספקים את התחביר המדויק עבור הנתב המועדף עליכם.
+שכתובים מותאמים אישית מוגדרים בסעיף `routing` בקובץ `intlayer.config.ts` שלכם באמצעות מעצבים (formatters) ספציפיים לכל framework.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -321,14 +321,14 @@ Intlayer מנרמל תבניות אלו פנימית לתחביר אחיד, מה
 שרתי ה-Proxy של Intlayer בצד השרת (ב-Vite וב-Next.js) מטפלים אוטומטית בשכתובים מותאמים אישית כדי להבטיח עקביות ב-SEO.
 
 1. **שכתובים פנימיים (Internal Rewrites)**: כאשר משתמש מבקר ב-`/fr/a-propos`, הפרוקסי ממפה זאת פנימית ל-`/fr/about` כדי שה-framework שלכם יתאים לנתיב הנכון.
-2. **הפניות סמכותיות (Authoritative Redirects)**: אם משתמש מקליד ידנית `/fr/about`, הפרוקסי מנפיק הפניית 301/302 אל `/fr/a-propos`, מה שמבטיח שמנועי חיפוש יאנדקסו רק גרסה אחת של הדף.
+2. **הפניות סמכותיות (Authoritative Redirects)**: אם משתמש מקליד ידנית `/fr/about`, הפרוקסי מנפיק הפניית 307/302 אל `/fr/a-propos`, מה שמבטיח שמנועי חיפוש יאנדקסו רק גרסה אחת של הדף.
 
 ### אינטגרציה עם Next.js
 
 אינטגרציית Next.js מנוהלת במלואה דרך ה-middleware של `intlayerProxy`.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -340,7 +340,7 @@ export function middleware(request: NextRequest) {
 
 עבור SolidJS, Vue ו-Svelte, תוסף ה-Vite של `intlayerProxy` מנהל את השכתובים בזמן פיתוח.
 
-> החל מ-Intlayer v9, ה-`intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר לצורך תאימות לאחור ועבור מערכות שצריכות לשלוט בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לבטל. עיינו ב[הערות שחרור גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> החל מ-Intlayer v9, ה-`intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר לצורך תאימות לאחור ועבור מערכות שצריכות לשלוט בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לבטל.
 
 - [הערות שחרור גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 

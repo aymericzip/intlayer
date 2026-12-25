@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-06-22
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Hook Dokümantasyonu | react-intlayer
 description: react-intlayer paketinden usePathname hook'unu kullanarak yerel ayar (locale) segmenti olmadan mevcut URL yolunu nasıl alacağınızı öğrenin.
@@ -79,8 +79,8 @@ export default Navigation;
 ## Davranış
 
 - **Locale Kaldırma**: Uygulamanın Intlayer yapılandırmasına dayanarak pathname'den yerel ayarı otomatik olarak algılamak ve kaldırmak için arka planda `getPathWithoutLocale` yardımcı programını kullanır.
-- **Tepkisellik**: `popstate` olayını dinler. Kullanıcı tarayıcının geri/ileri düğmelerini kullanarak gezindiğinde veya `pushState`/`replaceState` çağrıldığında, hook döndürülen yolunu günceller.
-- **SSR Yedeği**: Sunucuda (`window` tanımsız olduğunda), saf bir React bağlamında varsayılan olarak istek URL'sine erişimi olmadığı için varsayılan olarak `/` döndürür.
+- **Tepkisellik**: `popstate` olayını (tarayıcıda geri/ileri) dinler. `pushState`/`replaceState` çağrıları bu olayı tetiklemez.
+- **SSR Yedeği**: Sunucuda (`window` tanımsız olduğunda), saf bir React bağlamında varsayılan olarak istek URL'sine erişimi olmadığı için varsayılan olarak `''` döndürür.
 
 ## İlgili Dokümantasyon
 

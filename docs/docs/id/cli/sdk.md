@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "SDK CLI Intlayer: jalankan perintah dari kode"
 description: "Panggil perintah CLI Intlayer seperti build, push, pull, dan fill dari skrip Node.js Anda sendiri dengan SDK CLI."
@@ -19,7 +19,7 @@ author: aymericzip
 
 # CLI SDK
 
-CLI SDK adalah sebuah library yang memungkinkan Anda menggunakan Intlayer CLI dalam kode Anda sendiri.
+CLI SDK menjalankan perintah Intlayer CLI dari kode Anda sendiri.
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -47,8 +47,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -64,9 +64,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

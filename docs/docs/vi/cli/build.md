@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: build các từ điển"
 description: Tìm hiểu cách xây dựng từ điển Intlayer của bạn từ các tệp khai báo nội dung.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Xây dựng Từ điển
-
-Để xây dựng từ điển của bạn, bạn có thể chạy các lệnh:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Lệnh này sẽ tìm các tệp khai báo nội dung của bạn theo mặc định tại `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`. Và xây dựng các từ điển trong thư mục `.intlayer`.
+Build các tệp khai báo nội dung (mặc định `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) thành từ điển trong thư mục `.intlayer`.
 
 ## Bí danh:
 

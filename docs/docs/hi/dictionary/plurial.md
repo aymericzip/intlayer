@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "बहुवचन कंटेंट: CLDR बहुवचन नियम"
 description: "Intlayer में CLDR श्रेणियों (zero, one, two, few, many, other) से लोकेल के अनुसार बहुवचन घोषित करें, जो किसी संख्या से तय होते हैं।"
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## बहुवचन कैसे काम करता है
 
-Intlayer में, बहुवचन सामग्री `plural` फ़ंक्शन के माध्यम से प्राप्त की जाती है, जो CLDR बहुवचन श्रेणियों, `zero`, `one`, `two`, `few`, `many`, `other`, को उनकी संबंधित सामग्री से मैप करती है। प्लेटफ़ॉर्म के अंतर्निहित [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) API का उपयोग करके सक्रिय लोकेल और एक गिनती (count) मान के आधार पर सही श्रेणी स्वचालित रूप से चुनी जाती है।
+`plural` फ़ंक्शन CLDR श्रेणियों (`zero`, `one`, `two`, `few`, `many`, `other`) को content से जोड़ता है। Intlayer सक्रिय locale और संख्या के आधार पर [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) से श्रेणी चुनता है।
 
 [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md) के विपरीत, जो आपके द्वारा स्वयं परिभाषित संख्यात्मक श्रेणियों के आधार पर सामग्री चुनता है, `plural` चयन को CLDR नियमों को सौंपता है। यही कारण है कि यह जटिल बहुवचन नियमों वाली भाषाओं, जैसे रूसी, पोलिश, अरबी, या वेल्श, के लिए स्केलेबल बनाता है, बिना हस्तलिखित मोडुलो (modulo) तर्क के।
 
@@ -53,7 +53,7 @@ Intlayer में, बहुवचन सामग्री `plural` फ़ं�
 
 ## बहुवचन सामग्री सेट करना
 
-अपने Intlayer प्रोजेक्ट में बहुवचन सामग्री सेट करने के लिए, एक सामग्री मॉड्यूल बनाएं जो `plural` हेल्पर का उपयोग करता है। `other` श्रेणी आवश्यक है और इसका उपयोग फ़ालबैक (fallback) के रूप में किया जाता है जब कोई लोकेल अधिक विशिष्ट श्रेणी परिभाषित नहीं करता है।
+`plural` से श्रेणियां घोषित करें। `other` आवश्यक है: छोड़ी गई हर श्रेणी के लिए यही fallback है।
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React घटक के अंदर बहुवचन सामग्री का उपयोग करने के लिए, इसे `useIntlayer` हुक के माध्यम से प्राप्त करें और इसे गिनती (count) के साथ कॉल करें। सक्रिय लोकेल और गिनती को मिलान वाली CLDR श्रेणी चुनने के लिए संयोजित किया जाता है।
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -140,7 +140,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js Client Components में plural content का उपयोग करने के लिए, इसे `useIntlayer` hook के माध्यम से प्राप्त करें और इसे एक count के साथ कॉल करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -164,7 +164,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue components में plural content का उपयोग करने के लिए, `useIntlayer` hook के माध्यम से इसे प्राप्त करें और इसे count के साथ कॉल करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -185,7 +185,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte components में plural content का उपयोग करने के लिए, `useIntlayer` hook के माध्यम से इसे प्राप्त करें और इसे एक count के साथ कॉल करें। store को `$` के साथ एक्सेस किया जाता है। यहाँ एक उदाहरण दिया गया है:
+store को `$` से एक्सेस किया जाता है। `useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -204,7 +204,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact components में plural content का उपयोग करने के लिए, इसे `useIntlayer` hook के माध्यम से प्राप्त करें और इसे एक count के साथ कॉल करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -226,7 +226,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS घटकों में बहुवचन सामग्री का उपयोग करने के लिए, `useIntlayer` हुक के माध्यम से इसे पुनः प्राप्त करें और इसे एक count के साथ कॉल करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -248,7 +248,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular घटकों में बहुवचन सामग्री का उपयोग करने के लिए, `useIntlayer` हुक के माध्यम से इसे पुनः प्राप्त करें और इसे एक गिनती के साथ कॉल करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -269,9 +269,26 @@ export class OpeningsComponent {
 }
 ```
 
-आप लौटाए गए फ़ंक्शन को दो समान तरीकों से कॉल कर सकते हैं:
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` के साथ plural content का उपयोग करने के लिए, इसे `useIntlayer` hook के माध्यम से प्राप्त करें और इसे एक count के साथ कॉल करें। यहाँ एक उदाहरण है:
+`useIntlayer` से मिले node को संख्या के साथ कॉल करें:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+आप लौटाए गए फ़ंक्शन को दो समान तरीकों से कॉल कर सकते हैं:
 
 ```tsx
 totalOpenings(21); // संक्षिप्त: केवल गिनती
@@ -328,9 +345,7 @@ summary({ count: 7, name: "Alice" });
 
 ## सीमा
 
-अन्य नोड्स की तुलना में, `plural` को अभी तक बाल नोड्स के साथ नेस्ट (imbricate) नहीं किया जा सकता है।
-
-उदाहरण:
+`plural` अभी दूसरे nodes को wrap नहीं कर सकता: `t()` को `plural()` के बाहर रखें, अंदर नहीं।
 
 वैध:
 
@@ -364,12 +379,8 @@ totalOpenings: plural({
 
 ## अतिरिक्त संसाधन
 
-कॉन्फ़िगरेशन और उपयोग के बारे में अधिक विस्तृत जानकारी के लिए, निम्नलिखित संसाधनों का संदर्भ लें:
-
 - [Enumeration दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md)
 - [Insertion दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md)
 - [Intlayer CLI दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 - [React Intlayer दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_create_react_app.md)
 - [Next Intlayer दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_15.md)
-
-ये संसाधन विभिन्न वातावरणों और रूपरेखाओं में Intlayer के सेटअप और उपयोग में और अंतर्दृष्टि प्रदान करते।

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Документація плагина Vite intlayerProxy | vite-intlayer
 description: Middleware локалізації роутингу для серверів dev/preview у Vite та серверного рендерингу (SSR) у продакшені. Обробляє визначення мови, перенаправлення URL та внутрішні перезаписи шляхів.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy`: це плагін Vite, який реєструє проміжне програмне забезпечення (middleware) локалізації роутингу для **будь-якого середовища**: dev-сервера, preview-сервера та продакшен SSR (Nitro / TanStack Start).
 
-> **Починаючи з Intlayer v9**, `intlayerProxy` автоматично включається в основний плагін [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/intlayer.md) і активований за замовчуванням за допомогою налаштування `routing.enableProxy: true`. Вам потрібно реєструвати його окремо лише в тому випадку, якщо вам потрібен низькорівневий контроль або якщо ви використовуєте його за межами стандартної конфігурації `intlayer()`.
+> **Починаючи з Intlayer v9**, `intlayerProxy` автоматично включається в основний плагін [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/intlayer.md) і активований за замовчуванням за допомогою налаштування `routing.enableProxy`. Вам потрібно реєструвати його окремо лише в тому випадку, якщо вам потрібен низькорівневий контроль або якщо ви використовуєте його за межами стандартної конфігурації `intlayer()`.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ export default fromNodeMiddleware(
 
 ### Режими роутингу
 
-| Режим           | URL видно в браузері     | Поведінка                                                                                                                      |
-| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `prefix`        | `/uk/about`              | За замовчуванням. Префікс мови в URL. Мова за замовчуванням перенаправляє на URL без префікса, якщо не активний `prefix-all`.  |
-| `prefix-all`    | `/en/about`, `/uk/about` | Усі мови (включаючи мову за замовчуванням) завжди мають префікс в URL.                                                         |
-| `no-prefix`     | `/about`                 | Немає мови в URL. Мова зберігається тільки в cookies; перезапис URL відбувається на внутрішньому рівні.                        |
-| `search-params` | `/about?locale=uk`       | Мова передається як query-параметр. Перенаправляє для додавання/оновлення параметра `locale`, якщо він відсутній або застарів. |
+| Режим               | URL видно в браузері     | Поведінка                                                                                                                      |
+| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `prefix-no-default` | `/about`, `/fr/about`    | За замовчуванням. Локаль за замовчуванням без префікса, решта з префіксом.                                                     |
+| `prefix-all`        | `/en/about`, `/uk/about` | Усі мови (включаючи мову за замовчуванням) завжди мають префікс в URL.                                                         |
+| `no-prefix`         | `/about`                 | Немає мови в URL. Мова зберігається тільки в cookies; перезапис URL відбувається на внутрішньому рівні.                        |
+| `search-params`     | `/about?locale=uk`       | Мова передається як query-параметр. Перенаправляє для додавання/оновлення параметра `locale`, якщо він відсутній або застарів. |
 
 ### Пріоритет визначення
 
 1. Префікс шляху URL (наприклад, `/uk/about` → `uk`).
-2. Значення в cookie / localStorage (`intlayer-locale`).
+2. Збережена локаль: cookie `INTLAYER_LOCALE` або заголовок `x-intlayer-locale` (на dev-сервері в режимі auto ігнорується).
 3. Заголовок `Accept-Language`.
 4. `defaultLocale` з конфігурації.
 

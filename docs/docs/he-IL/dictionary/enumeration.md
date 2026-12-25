@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן Enumeration: הודעות מבוססות כמות"
 description: "השתמש ב-enumerations של Intlayer כדי להציג תוכן שונה בהתאם למספר או טווח, באמצעות הצומת enu() ותנאים כגון '<-1' או '>5'."
@@ -34,11 +34,11 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## כיצד Enumeration עובד
 
-ב-Intlayer, enumeration מושג באמצעות הפונקציה `enu`, אשר ממפה מפתחות ספציפיים לתוכן המתאים להם. מפתחות אלה יכולים לייצג ערכים מספריים, טווחים או מזהים מותאמים אישית. בעת שימוש עם React Intlayer או Next Intlayer, התוכן המתאים נבחר אוטומטית על פי שפת האפליקציה והכללים שהוגדרו.
+הפונקציה `enu` ממפה מפתחות (מספרים, טווחים או מזהים מותאמים אישית) לתוכן. Intlayer בוחר את הרשומה לפי הערך שתעבירו.
 
 ## הגדרת Enumeration
 
-כדי להגדיר enumeration בפרויקט Intlayer שלך, עליך ליצור מודול תוכן הכולל הגדרות enumeration. להלן דוגמה ל-enumeration פשוט עבור מספר מכוניות:
+הצהירו על המקרים בקובץ תוכן, כאן עבור מספר מכוניות:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, type Dictionary } from "intlayer";
@@ -51,8 +51,8 @@ const carEnumeration = {
       "-1": "Minus one car",
       "0": "No cars",
       "1": "One car",
-      ">5": "Some cars",
       ">19": "Many cars",
+      ">5": "Some cars",
       fallback: "Fallback value", // אופציונלי
     }),
   },
@@ -72,8 +72,8 @@ export default carEnumeration;
         "-1": "Minus one car",
         "0": "No cars",
         "1": "One car",
-        ">5": "Some cars",
         ">19": "Many cars",
+        ">5": "Some cars",
         "fallback": "Fallback value" // אופציונלי
       }
     }
@@ -82,8 +82,6 @@ export default carEnumeration;
 ```
 
 > בקבצי `.content.json` ו-`.content.yaml`, המפתח `$enu` מצהיר על enumeration, כפי ש-`enu()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
-
-בדוגמה זו, `enu` ממפה תנאים שונים לתוכן ספציפי. כאשר משתמשים בו ברכיב React, ‏Intlayer יכול לבחור אוטומטית את התוכן המתאים בהתבסס על המשתנה הנתון.
 
 > סדר ההצהרה חשוב ב-enumerations של Intlayer. ההצהרה התקפה הראשונה היא זו שתיבחר. אם חלים מספר תנאים, ודא שהם מסודרים כראוי כדי למנוע התנהגות בלתי צפויה.
 
@@ -94,7 +92,7 @@ export default carEnumeration;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש ב-enumeration ברכיב React, תוכל להשתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. ה-hook שולף את התוכן הנכון על פי המזהה שצוין. להלן דוגמה לשימוש בו:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +131,7 @@ const CarComponent: FC = () => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש ב-enumeration ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +155,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש ב-enumeration ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer`. הנה דוגמה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -176,7 +174,7 @@ const { numberOfCar } = useIntlayer("car-count");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש ב-enumeration ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הגישה ל-store מתבצעת עם `$`. הנה דוגמה:
+הגישה ל-store נעשית באמצעות `$`. קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -193,7 +191,7 @@ const content = useIntlayer("car-count");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש ב-enumeration ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -215,7 +213,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש ב-enumeration ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -237,7 +235,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש ב-enumeration ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -259,7 +257,7 @@ export class CarComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש ב-enumeration עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -329,7 +327,7 @@ export default rankingContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בכך ברכיב React, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -356,7 +354,7 @@ const RankingComponent: FC<{ count: number }> = ({ count }) => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בכך ב-Client Components של Next.js, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -381,7 +379,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בכך ברכיבי Vue, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -402,7 +400,7 @@ const { ordinal } = useIntlayer("ranking-component");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בכך ברכיבי Svelte, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -422,7 +420,7 @@ $: lastDigit = Math.abs(count) % 10;
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בכך ברכיבי Preact, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -445,7 +443,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בכך ברכיבי SolidJS, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -467,7 +465,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בכך ברכיבי Angular, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -495,7 +493,7 @@ export class RankingComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בכך עם `vanilla-intlayer`, קרא ל-enumeration עם הספרה האחרונה של המספר כדי לקבל את הסיומת הנכונה, ולאחר מכן העבר את הספירה המלאה כערך ה-insertion:
+קראו ל-enumeration עם הספרה האחרונה כדי לקבל את הסיומת, ואז העבירו את המספר המלא כערך ההזרקה:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -515,10 +513,6 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
-
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מספקים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

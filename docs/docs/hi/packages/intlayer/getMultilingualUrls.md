@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getMultilingualUrls फ़ंक्शन दस्तावेज़ीकरण | intlayer
 description: "getMultilingualUrls से हर समर्थित लोकेल के लिए URL का स्थानीयकृत रूप बनाएँ, hreflang टैग और साइटमैप के लिए।"
@@ -210,7 +210,7 @@ getMultilingualUrls("/dashboard", {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // समर्थित लोकेल और डिफ़ॉल्ट लोकेल के लिए कॉन्फ़िगरेशन
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

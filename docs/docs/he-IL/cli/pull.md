@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: משיכת מילונים מה-Studio"
 description: "הורד את המילונים שנערכו בעורך הוויזואלי או ב-Studio של Intlayer לתוך הפרויקט שלך, כך ששינויי תוכן מרוחקים יגיעו לבסיס הקוד שלך."
@@ -40,7 +40,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-אם [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מותקן, תוכל גם למשוך מילונים מהעורך. בדרך זו תוכל לדרוס את תוכן המילונים שלך לצרכי האפליקציה שלך.
+כאשר [עורך intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מותקן, `pull` דורס את תוכן המילונים שלך בתוכן מהעורך.
 
 - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
@@ -66,11 +66,11 @@ bun x intlayer pull
 
 - **`--base-dir`**: ציון ספריית הבסיס של הפרויקט. כדי לאחזר את תצורת Intlayer, הפקודה תחפש את הקובץ `intlayer.config.{ts,js,json,cjs,mjs}` בספריית הבסיס.
 
-  > דוגמה: `npx intlayer dictionary push --env-file .env.production.local`
+  > דוגמה: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: השבתת המטמון.
 
-  > דוגמה: `npx intlayer build --no-cache`
+  > דוגמה: `npx intlayer pull --no-cache`
 
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בנוכחי בהרצה מתוך תיקיית פרויקט). ניתן להזריק אישורים דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 
@@ -80,11 +80,10 @@ bun x intlayer pull
 
 - **`--env`**: ציון הסביבה (למשל, `development`, `production`).
 - **`--env-file`**: קובץ סביבה מותאם אישית לטעינת משתנים ממנו.
-- **`--base-dir`**: ציון ספריית הבסיס של הפרויקט. כדי לאחזר את תצורת Intlayer, הפקודה תחפש את הקובץ `intlayer.config.{ts,js,json,cjs,mjs}` בספריית הבסיס.
 
-  > דוגמה: `npx intlayer dictionary push --env-file .env.production.local`
+  > דוגמה: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > דוגמה: `npx intlayer dictionary push --env production`
+  > דוגמה: `npx intlayer dictionary pull --env production`
 
 **אפשרויות פלט:**
 

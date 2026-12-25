@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-06-22
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Hook Dokumentation | react-intlayer
 description: Erfahren Sie, wie Sie den usePathname Hook aus dem react-intlayer Paket verwenden, um den aktuellen URL-Pfad ohne das Locale-Segment zu erhalten.
@@ -79,8 +79,8 @@ export default Navigation;
 ## Verhalten
 
 - **Locale-Entfernung**: Verwendet das `getPathWithoutLocale` Dienstprogramm im Hintergrund, um das Gebietsschema automatisch aus dem Pfadnamen zu erkennen und zu entfernen, basierend auf der Intlayer-Konfiguration der Anwendung.
-- **Reaktivität**: Hört auf das `popstate` Ereignis. Wenn der Benutzer mit den Zurück-/Vorwärts-Schaltflächen des Browsers navigiert oder wenn `pushState`/`replaceState` aufgerufen wird, aktualisiert der Hook den zurückgegebenen Pfadnamen.
-- **SSR Fallback**: Auf dem Server (wo `window` undefiniert ist), wird standardmäßig `/` zurückgegeben, da es in einem reinen React-Kontext standardmäßig keinen Zugriff auf die anfordernde URL hat.
+- **Reaktivität**: Hört auf das Ereignis `popstate` (Zurück/Vorwärts im Browser). Aufrufe von `pushState`/`replaceState` lösen es nicht aus.
+- **SSR Fallback**: Auf dem Server (wo `window` undefiniert ist), wird standardmäßig `''` zurückgegeben, da es in einem reinen React-Kontext standardmäßig keinen Zugriff auf die anfordernde URL hat.
 
 ## Verwandte Dokumentation
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה t | express-intlayer"
 description: "השתמש בפונקציה t מתוך express-intlayer כדי להחזיר תגובות מותאמות שפה ב-Express, תוך בחירת תוכן על פי השפה שזוהתה עבור כל בקשה."
@@ -43,12 +43,16 @@ author: aymericzip
 ## חתימת הפונקציה
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### פרמטרים
 
 - `translations`: אובייקט שבו המפתחות הם קודי שפה (למשל, `en`, `he`, `fr`, `es-MX`) והערכים הם מחרוזות התרגום התואמות.
+- `locale` (אופציונלי): עוקף את השפה שזוהתה עבור הבקשה.
 
 ### ערך מוחזר
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -86,7 +90,7 @@ app.get("/", (_req, res) => {
 
 - **זיהוי שפה**: תוכנת הביניים `intlayer` מעבדת בקשות נכנסות כדי לזהות את השפה המועדפת על המשתמש בהתבסס על כותרות, עוגיות או שיטות מוגדרות אחרות.
 - **הקשר תרגום**: מגדירה את ההקשר הדרוש לפעולתה התקינה של הפונקציה `t`, ומבטיחה שהתרגומים יוחזרו בשפה הנכונה.
-- **מניעת שגיאות**: ללא תוכנת ביניים זו, שימוש בפונקציה `t` יגרום לשגיאות בזמן ריצה מכיוון שמידע השפה הנדרש לא יהיה זמין.
+- **מניעת שגיאות**: בלי ה-middleware, `t` לא זורק שגיאה: הוא מחזיר את התוכן של `defaultLocale` ורושם הודעת debug כאשר `NODE_ENV=development`.
 
 ## דוגמאות שימוש
 
@@ -95,6 +99,8 @@ app.get("/", (_req, res) => {
 הגשת תוכן מתורגם בשפות שונות:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -118,6 +124,8 @@ app.get("/", (_req, res) => {
 מתן הודעות שגיאה במספר שפות:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -135,6 +143,8 @@ app.get("/error", (_req, res) => {
 ציון תרגומים עבור גרסאות אזוריות ספציפיות של שפה:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -150,6 +160,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -165,6 +177,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -207,11 +221,11 @@ export default config;
 
 הגדרת הפונקציה `t` לאכיפת התאמה קפדנית לשפות שהוצהרו:
 
-| מצב         | התנהגות                                                                  |
-| ----------- | ------------------------------------------------------------------------ |
-| `strict`    | יש לספק תרגומים עבור כל השפות שהוצהרו. שפות חסרות יעלו שגיאות.           |
-| `inclusive` | שפות שהוצהרו חייבות לכלול תרגומים. שפות חסרות מעוררות אזהרות אך מתקבלות. |
-| `loose`     | כל שפה קיימת מתקבלת, גם אם לא הוצהרה.                                    |
+| מצב         | התנהגות                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | בדיקת טיפוסים: יש לתרגם כל שפה נדרשת (`requiredLocales`, כברירת מחדל כל ה-`locales`). שפות שלא הוצהרו הן שגיאות טיפוס. |
+| `inclusive` | ברירת מחדל. בדיקת טיפוסים: יש לתרגם כל שפה נדרשת. שפות אחרות מתקבלות.                                                  |
+| `loose`     | בדיקת טיפוסים: כל השפות אופציונליות.                                                                                   |
 
 דוגמת תצורה:
 
@@ -232,9 +246,10 @@ export default config;
 הפונקציה `t` בטוחה מבחינת טיפוסים כאשר נעשה בה שימוש עם TypeScript. הגדרת אובייקט תרגומים בטוח טיפוסית:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   he: "בוקר טוב!",
   en: "Good morning!",
   fr: "Bonjour!",
@@ -248,10 +263,10 @@ app.get("/morning", (_req, res) => {
 
 ### שגיאות נפוצות ופתרון בעיות
 
-| בעיה                    | סיבה                         | פתרון                                                |
-| ----------------------- | ---------------------------- | ---------------------------------------------------- |
-| הפונקציה `t` אינה פועלת | תוכנת הביניים לא נטענה       | ודא ש-`app.use(intlayer())` נוסף לפני הגדרת הנתיבים. |
-| שגיאת תרגומים חסרים     | מצב קפדני מופעל ללא כל השפות | ספק את כל התרגומים הנדרשים.                          |
+| בעיה                              | סיבה                         | פתרון                                                |
+| --------------------------------- | ---------------------------- | ---------------------------------------------------- |
+| `t` תמיד מחזיר את שפת ברירת המחדל | תוכנת הביניים לא נטענה       | ודא ש-`app.use(intlayer())` נוסף לפני הגדרת הנתיבים. |
+| שגיאת תרגומים חסרים               | מצב קפדני מופעל ללא כל השפות | ספק את כל התרגומים הנדרשים.                          |
 
 ## טיפים לשימוש יעיל
 

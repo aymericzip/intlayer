@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: useI18n Hook Dokümantasyonu | react-intlayer
 description: "React'te useI18n ile bir sözlüğe bağlı bir çeviri fonksiyonu alın; anahtar tabanlı kütüphanelerden geçişte kullanışlıdır."
@@ -51,7 +51,7 @@ The `useI18n` hook can be imported and integrated into React applications accord
 
 - **Server Components:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Use in server-side React components
   ```
 
@@ -170,9 +170,9 @@ const ServerComponentExample = () => {
 
 When localizing attributes, access the translation values appropriately:
 
-```html
-<!-- For accessibility attributes (e.g., aria-label), use .value since pure strings are required -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// For accessibility attributes (e.g., aria-label), use .value since pure strings are required
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## Additional Resources

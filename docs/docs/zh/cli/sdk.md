@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "Intlayer CLI SDK：在代码中运行命令"
 description: "使用 CLI SDK 在自己的 Node.js 脚本中调用 build、push、pull 和 fill 等 Intlayer CLI 命令。"
@@ -19,7 +19,7 @@ author: aymericzip
 
 # CLI SDK
 
-CLI SDK 是一个库，允许您在自己的代码中使用 Intlayer CLI。
+CLI SDK 让你在自己的代码中运行 Intlayer CLI 命令。
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -47,8 +47,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -64,9 +64,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t फ़ंक्शन दस्तावेज़ीकरण | express-intlayer
 description: "express-intlayer के t फ़ंक्शन से Express में हर रिक्वेस्ट के लिए पहचाने गए लोकेल के अनुसार स्थानीयकृत रिस्पॉन्स लौटाएँ।"
@@ -43,12 +43,16 @@ author: aymericzip
 ## फ़ंक्शन हस्ताक्षर
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### पैरामीटर
 
 - `translations`: एक ऑब्जेक्ट जिसमें कुंजी लोकल कोड होते हैं (जैसे, `en`, `fr`, `es-MX`) और मान संबंधित अनुवादित स्ट्रिंग्स होते हैं।
+- `locale` (वैकल्पिक): रिक्वेस्ट के लिए पहचाने गए locale को ओवरराइड करता है।
 
 ### रिटर्न करता है
 
@@ -62,7 +66,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **लोकल डिटेक्शन**: `intlayer` मिडलवेयर आने वाले अनुरोधों को संसाधित करता है ताकि हेडर, कुकीज़, या अन्य कॉन्फ़िगर किए गए तरीकों के आधार पर उपयोगकर्ता की पसंदीदा लोकल का पता लगाया जा सके।
 - **अनुवाद संदर्भ**: `t` फ़ंक्शन को सही तरीके से काम करने के लिए आवश्यक संदर्भ सेट करता है, जिससे अनुवाद सही भाषा में लौटाए जाते हैं।
-- **त्रुटि रोकथाम**: इस मिडलवेयर के बिना, `t` फ़ंक्शन का उपयोग रनटाइम त्रुटियों का कारण बनेगा क्योंकि आवश्यक लोकल जानकारी उपलब्ध नहीं होगी।
+- **त्रुटि रोकथाम**: middleware के बिना `t` एरर नहीं फेंकता: यह `defaultLocale` की सामग्री लौटाता है और `NODE_ENV=development` होने पर एक debug संदेश लॉग करता है।
 
 ## उपयोग उदाहरण
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 विभिन्न भाषाओं में स्थानीयकृत सामग्री परोसें:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 कई भाषाओं में त्रुटि संदेश प्रदान करें:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 लोकल-विशिष्ट वेरिएंट्स के लिए अनुवाद निर्दिष्ट करें:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ export default config;
 
 घोषित स्थानीयताओं के कड़ाई से पालन के लिए `t` फ़ंक्शन को कॉन्फ़िगर करें:
 
-| मोड         | व्यवहार                                                                                       |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `strict`    | सभी घोषित स्थानीयताओं के लिए अनुवाद प्रदान करना आवश्यक है। गायब स्थानीयताएँ त्रुटियाँ उत्पन्न करेंगी।        |
-| `inclusive` | घोषित स्थानीयताओं के लिए अनुवाद होना आवश्यक है। गायब स्थानीयताएँ चेतावनियाँ उत्पन्न करेंगी लेकिन स्वीकार्य हैं। |
-| `loose`     | कोई भी मौजूदा स्थानीयता स्वीकार्य है, भले ही वह घोषित न हो।                                        |
+| मोड         | व्यवहार                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `strict`    | टाइप जाँच: हर आवश्यक locale (`requiredLocales`, डिफ़ॉल्ट रूप से सभी `locales`) का अनुवाद होना चाहिए। अघोषित locales टाइप एरर हैं। |
+| `inclusive` | डिफ़ॉल्ट। टाइप जाँच: हर आवश्यक locale का अनुवाद होना चाहिए। अन्य locales स्वीकार किए जाते हैं।                                     |
+| `loose`     | टाइप जाँच: हर locale वैकल्पिक है।                                                                                            |
 
 कॉन्फ़िगरेशन उदाहरण:
 
@@ -228,9 +242,10 @@ export default config;
 जब टाइपस्क्रिप्ट के साथ `t` फ़ंक्शन का उपयोग किया जाता है, तो यह टाइप-सुरक्षित होता है। एक टाइप-सुरक्षित अनुवाद ऑब्जेक्ट परिभाषित करें:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### सामान्य त्रुटियाँ और समस्या निवारण
 
-| समस्या                   | कारण                            | समाधान                                                    |
-| ----------------------- | ------------------------------- | --------------------------------------------------------- |
-| `t` फ़ंक्शन काम नहीं कर रहा | मिडलवेयर लोड नहीं हुआ              | सुनिश्चित करें कि `app.use(intlayer())` रूट्स से पहले जोड़ा गया है। |
-| अनुवाद गायब त्रुटि         | सभी भाषाओं के बिना सख्त मोड सक्षम है | सभी आवश्यक अनुवाद प्रदान करें।                                 |
+| समस्या                           | कारण                            | समाधान                                                    |
+| ------------------------------- | ------------------------------- | --------------------------------------------------------- |
+| `t` हमेशा डिफ़ॉल्ट locale लौटाता है | मिडलवेयर लोड नहीं हुआ              | सुनिश्चित करें कि `app.use(intlayer())` रूट्स से पहले जोड़ा गया है। |
+| अनुवाद गायब त्रुटि                 | सभी भाषाओं के बिना सख्त मोड सक्षम है | सभी आवश्यक अनुवाद प्रदान करें।                                 |
 
 ## प्रभावी उपयोग के लिए सुझाव
 

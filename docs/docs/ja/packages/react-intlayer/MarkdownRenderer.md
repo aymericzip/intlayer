@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: MarkdownRenderer コンポーネントのドキュメント | react-intlayer
 description: react-intlayer パッケージの MarkdownRenderer コンポーネントの使用方法を参照してください
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Props（プロパティ）
 
-| プロパティ   | 型                | 説明                                                                   |
-| ------------ | ----------------- | ---------------------------------------------------------------------- |
-| `children`   | `string`          | レンダリングするマークダウンコンテンツ。                               |
-| `components` | `Overrides`       | 特定のマークダウン要素に対して使用するカスタムコンポーネントのマップ。 |
-| `options`    | `MarkdownOptions` | マークダウンレンダラーの追加オプション。                               |
+| プロパティ                                                      | 型               | 説明                                                                   |
+| --------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------- |
+| `children`                                                      | `string`         | レンダリングするマークダウンコンテンツ。                               |
+| `components`                                                    | `HTMLComponents` | 特定のマークダウン要素に対して使用するカスタムコンポーネントのマップ。 |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | マークダウンレンダラーの追加オプション。                               |

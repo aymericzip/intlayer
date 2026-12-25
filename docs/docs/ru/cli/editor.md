@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer editor: команды визуального редактора"
 description: "Запускайте и настраивайте визуальный редактор Intlayer из CLI, чтобы редактировать контент в контексте прямо в работающем приложении."
@@ -21,7 +21,7 @@ author: aymericzip
 
 Команда `editor` оборачивает команды `intlayer-editor`.
 
-> Чтобы иметь возможность использовать команду `editor`, должен быть установлен пакет `intlayer-editor`. (См. [Визуальный редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md))
+> Она запускает установленный пакет `intlayer-editor`. Если его нет, CLI запускает соответствующую своей версию через `bun x` или `npx`. (См. [Визуальный редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md))
 
 - [Визуальный редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Viết lại URL tùy chỉnh: đường dẫn bản địa hóa"
 description: Tìm hiểu cách cấu hình và sử dụng viết lại URL tùy chỉnh trong Intlayer để định nghĩa các đường dẫn theo locale.
@@ -26,7 +26,7 @@ Intlayer hỗ trợ viết lại URL tùy chỉnh, cho phép bạn định nghĩ
 
 ## Cấu hình
 
-Các rewrite tùy chỉnh được cấu hình trong phần `routing` của tệp `intlayer.config.ts` bằng cách sử dụng các bộ định dạng theo framework. Các bộ định dạng này cung cấp cú pháp chính xác cho router mà bạn lựa chọn.
+Các rewrite tùy chỉnh được cấu hình trong phần `routing` của tệp `intlayer.config.ts` bằng cách sử dụng các bộ định dạng theo framework.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Intlayer nội bộ chuẩn hóa những mẫu này thành một cú pháp thố
 Proxy phía máy chủ của Intlayer (Vite & Next.js) tự động xử lý các rewrites tùy chỉnh để đảm bảo tính nhất quán về SEO.
 
 1. **Rewrites nội bộ**: Khi một người dùng truy cập `/fr/a-propos`, proxy nội bộ sẽ ánh xạ nó tới `/fr/about` để framework của bạn khớp với route chính xác.
-2. **Chuyển hướng có thẩm quyền**: Nếu một người dùng gõ thủ công `/fr/about`, proxy sẽ phát hành chuyển hướng 301/302 tới `/fr/a-propos`, đảm bảo các công cụ tìm kiếm chỉ lập chỉ mục một phiên bản của trang.
+2. **Chuyển hướng có thẩm quyền**: Nếu một người dùng gõ thủ công `/fr/about`, proxy sẽ phát hành chuyển hướng 307/302 tới `/fr/a-propos`, đảm bảo các công cụ tìm kiếm chỉ lập chỉ mục một phiên bản của trang.
 
 ### Tích hợp Next.js
 
 Việc tích hợp Next.js được xử lý hoàn toàn thông qua middleware `intlayerProxy`.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 Đối với SolidJS, Vue và Svelte, plugin Vite `intlayerProxy` quản lý các rewrite trong quá trình phát triển.
 
-> Kể từ Intlayer v9, `intlayerProxy()` được đóng gói trực tiếp vào plugin `intlayer()` và được bật theo mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký nó riêng biệt như được hiển thị bên dưới hiện nay là tùy chọn, nó được giữ lại để tương thích ngược và cho các cài đặt cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để không tham gia. Xem [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md).
+> Kể từ Intlayer v9, `intlayerProxy()` được đóng gói trực tiếp vào plugin `intlayer()` và được bật theo mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký nó riêng biệt như được hiển thị bên dưới hiện nay là tùy chọn, nó được giữ lại để tương thích ngược và cho các cài đặt cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để không tham gia.
 
 - [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md)
 

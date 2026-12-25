@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: trovare i progetti Intlayer"
 description: Scopri come elencare tutti i progetti Intlayer in una directory o in un repository git.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Questo comando cerca ed elenca tutti i progetti Intlayer trovando le directory che contengono file di configurazione di Intlayer. È utile per scoprire tutti i progetti Intlayer in un monorepo, workspace o repository git.
+Elenca ogni directory che contiene un file di configurazione Intlayer, in un monorepo, workspace o repository git.
 
 ## Alias:
 
@@ -61,9 +61,9 @@ Questo comando cerca ed elenca tutti i progetti Intlayer trovando le directory c
 
   > Esempio: `npx intlayer projects list --json`
 
-- **`--absolute`**: Mostra i risultati come percorsi assoluti invece di percorsi relativi.
+- **`--absolute`**: Con `--json`, restituisce percorsi assoluti invece che relativi. Disponibile solo su `projects-list` / `pl`.
 
-  > Esempio: `npx intlayer projects list --absolute`
+  > Esempio: `npx intlayer projects-list --json --absolute`
 
 ## Come funziona:
 
@@ -72,6 +72,8 @@ Il comando cerca i file di configurazione di Intlayer nella directory specificat
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ Trovati 3 progetti Intlayer:
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Casi d'uso:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Verificare i progetti Intlayer nei workflow automatizzati
 - **Documentazione**: Generare documentazione che elenchi tutti i progetti che utilizzano Intlayer
 
-L'output fornisce i percorsi assoluti di ogni directory di progetto, rendendo semplice navigare verso di essi o scrivere script per operazioni su più progetti Intlayer.
+L'output testuale mostra percorsi assoluti. `--json` restituisce percorsi relativi alla directory di ricerca, a meno che non si usi `--absolute`.

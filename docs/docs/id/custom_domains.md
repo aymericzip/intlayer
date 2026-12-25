@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-06-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Domain kustom: satu domain per locale"
 description: Pelajari cara mengonfigurasi perutean lokal berbasis domain di Intlayer untuk menyajikan berbagai lokal dari nama host khusus.
@@ -15,8 +15,11 @@ slugs:
   - concept
   - custom_domains
 history:
-  - version: 8.5.0
-    date: 2026-04-02
+  - version: 9.4.0
+    date: 2026-08-22
+    changes: "Mempersempit tipe kembalian getLocalizedUrl dan getLocalizedPath dari routing.domains, serta menghasilkan alternates sitemap sesuai domain."
+  - version: 8.7.0
+    date: 2026-04-03
     changes: "Tambahkan perutean lokal berbasis domain melalui konfigurasi routing.domains."
 author: aymericzip
 ---
@@ -33,8 +36,6 @@ Peta `domains` di dalam `routing` mengaitkan setiap lokal dengan nama host. Intl
 2. **Proksi server** (Next.js & Vite): permintaan masuk akan dialihkan atau ditulis ulang berdasarkan domain tempat mereka tiba.
 
 ### Domain eksklusif vs. bersama
-
-Perbedaan utamanya adalah **eksklusivitas**:
 
 - **Domain eksklusif** - hanya satu lokal yang memetakan ke nama host tersebut (misalnya `zh → intlayer.zh`). Domain itu sendiri bertindak sebagai pengidentifikasi lokal, sehingga tidak ada awalan lokal yang ditambahkan ke jalur. `https://intlayer.zh/about` menyajikan konten bahasa Mandarin.
 - **Domain bersama** - beberapa lokal memetakan ke nama host yang sama (misalnya `en` dan `fr` keduanya memetakan ke `intlayer.org`). Perutean berbasis awalan normal berlaku. `intlayer.org/fr/about` menyajikan konten bahasa Prancis.
@@ -72,8 +73,6 @@ Lokal yang tidak tercantum dalam `domains` terus menggunakan perutean awalan sta
 
 ## Pembuatan URL
 
-`getLocalizedUrl` secara otomatis menghasilkan jenis URL yang benar berdasarkan konteks pemanggilan.
-
 ### Lokal domain yang sama (URL relatif)
 
 ```ts
@@ -110,7 +109,7 @@ getLocalizedUrl("/about", "fr", { currentDomain: "intlayer.zh" });
 
 1. Nama host dari URL input absolut (misalnya `https://intlayer.org/about` → `intlayer.org`).
 2. `window.location.hostname` di lingkungan peramban.
-3. Jika keduanya tidak tersedia (SSR tanpa opsi eksplisit), URL relatif akan dikembalikan untuk lokal domain yang sama dan tidak ada URL absolut yang dihasilkan - ini adalah fallback yang aman.
+3. Jika keduanya tidak tersedia (SSR, static generation), URL absolut pada domain locale dikembalikan: inilah fallback yang aman. URL relatif tidak bisa dipercaya di sini: prefix locale berdomain eksklusif sudah dihapus, sehingga akan mengarah ke locale yang salah di domain yang menyajikan halaman.
 
 ```ts
 // Peramban - window.location.hostname === 'intlayer.org'
@@ -189,7 +188,7 @@ export const config = {
 
 ```
 GET intlayer.org/zh/about
-→ 301 https://intlayer.zh/about
+→ 307 https://intlayer.zh/about
 ```
 
 **Rewrite** - permintaan tiba di domain eksklusif lokal tanpa awalan:
@@ -203,7 +202,7 @@ GET intlayer.zh/about
 
 Plugin Vite `intlayerProxy` menerapkan logika yang sama selama pengembangan:
 
-> Sejak Intlayer v9, `intlayerProxy()` digabungkan langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini sekarang bersifat opsional, ini dipertahankan untuk kompatibilitas mundur dan untuk setup yang perlu mengontrol urutan plugin. Atur `routing.enableProxy: false` untuk memilih untuk tidak menggunakan. Lihat [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md).
+> Sejak Intlayer v9, `intlayerProxy()` digabungkan langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini sekarang bersifat opsional, ini dipertahankan untuk kompatibilitas mundur dan untuk setup yang perlu mengontrol urutan plugin. Atur `routing.enableProxy: false` untuk memilih untuk tidak menggunakan.
 
 - [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md)
 
@@ -292,3 +291,5 @@ Ini menghasilkan:
 | `getLocalizedUrl(url, locale, { currentDomain })` | Mengembalikan URL relatif atau absolut tergantung pada apakah lokal target berada di domain saat ini. |
 | `getMultilingualUrls(url, { currentDomain })`     | Mengembalikan peta URL lokal yang diberi kunci lokal, mencampur relatif dan absolut sesuai kebutuhan. |
 | `getPrefix(locale, { domains })`                  | Mengembalikan awalan kosong untuk lokal domain eksklusif, awalan normal jika sebaliknya.              |
+| `getLocalizedPath(path, locale, { domains })`     | Mengembalikan path yang disajikan di domain locale, tanpa prefix, tidak pernah berisi origin.         |
+| `generateSitemap(entries, { domains })`           | Menghasilkan alternates `hreflang` yang menunjuk ke domain milik tiap locale.                         |

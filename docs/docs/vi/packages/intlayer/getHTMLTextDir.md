@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getHTMLTextDir | intlayer
 description: "Dùng getHTMLTextDir để lấy hướng văn bản của locale (ltr, rtl hoặc auto) và đặt thuộc tính dir cho HTML."
@@ -71,14 +71,14 @@ getHTMLTextDir(Locales.ARABIC); // Kết quả: "rtl"
 Hàm `getHTMLTextDir` có thể được sử dụng để thiết lập thuộc tính `dir` trong tài liệu HTML một cách động nhằm hiển thị văn bản đúng hướng dựa trên locale.
 
 ```tsx codeFormat={["typescript", "esm", "commonjs"]}
-import type { FC } from "react";
+import type { FC, PropsWithChildren } from "react";
 import { getHTMLTextDir, type Locales } from "intlayer";
 
 export const HTMLLayout: FC<PropsWithChildren<{ locale: Locales }>> = ({
   children,
   locale,
 }) => (
-  <html dir={getHTMLTextDir(locale)} locale={locale}>
+  <html dir={getHTMLTextDir(locale)} lang={locale}>
     <body>{children}</body>
   </html>
 );

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "קינון (Nesting): שימוש חוזר בתוכן בין מילונים"
 description: "הפנה ממילון אחד לאחר באמצעות צומת nest() של Intlayer כדי לעשות שימוש חוזר בתוכן משותף ללא שכפול תרגומים."
@@ -31,15 +31,15 @@ author: aymericzip
 
 ## כיצד קינון עובד
 
-ב-Intlayer, קינון מושג באמצעות הפונקציה `nest`, המאפשרת לך להפנות לתוכן ממילון אחר ולעשות בו שימוש חוזר. במקום לשכפל תוכן, תוכל להצביע על מודול תוכן קיים לפי המפתח שלו.
+הפונקציה `nest()` מפנה לתוכן של מילון אחר לפי המפתח שלו, בלי לשכפל אותו.
 
 ## הגדרת קינון
 
-כדי להגדיר קינון בפרויקט Intlayer שלך, תחילה תגדיר את תוכן הבסיס שבו תרצה לעשות שימוש חוזר. לאחר מכן, במודול תוכן נפרד, תשתמש בפונקציה `nest` כדי לייבא תוכן זה.
+הגדירו את התוכן לשימוש חוזר, ואז ייבאו אותו לקובץ תוכן אחר עם `nest()`.
 
 ### מילון בסיס
 
-להלן דוגמה למילון בסיס להטמעה במילון אחר:
+המילון לשימוש חוזר:
 
 ```typescript fileName="firstDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary } from "intlayer";
@@ -74,7 +74,7 @@ export default firstDictionary;
 
 ### הפניה באמצעות Nest
 
-כעת, צור מודול תוכן נוסף המשתמש בפונקציה `nest` כדי להפנות לתוכן לעיל. תוכל להפנות לתוכן המלא או לערך מקונן ספציפי:
+הפנו אליו מקובץ תוכן אחר, כולו או ערך בודד:
 
 ```typescript fileName="secondDictionary.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { nest, type Dictionary } from "intlayer";
@@ -113,14 +113,14 @@ export default myNestingContent;
 
 > בקבצי `.content.json` ו-`.content.yaml`, `$nest` מכיל את המפתח של המילון המופנה, והמאפיין האופציונלי `$path` מכיל את הנתיב של הערך. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
-כפרמטר שני, תוכל לציין נתיב לערך מקונן בתוך אותו תוכן. כאשר לא מסופק נתיב, מוחזר התוכן המלא של המילון המופנה.
+הארגומנט השני הוא נתיב אופציונלי לערך בתוך התוכן שאליו מפנים. בלעדיו תקבלו את כל תוכן המילון.
 
 ## שימוש בקינון
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בתוכן מקונן ברכיב React, השתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. ה-hook שולף את התוכן הנכון על פי המפתח שצוין. להלן דוגמה לשימוש בו:
+קראו אותו עם `useIntlayer` מ-`react-intlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -145,7 +145,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בתוכן מקונן ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+ב-Client Component, קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -172,7 +172,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בתוכן מקונן ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -194,7 +194,7 @@ const { fullNestedContent, partialNestedContent } = useIntlayer(
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בתוכן מקונן ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הגישה ל-store מתבצעת עם `$`. הנה דוגמה:
+קראו אותו עם `useIntlayer` וגשו ל-store עם `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -212,7 +212,7 @@ const content = useIntlayer("key-of-my-second-dictionary");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בתוכן מקונן ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בתוכן מקונן ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -262,7 +262,7 @@ export default NestComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בתוכן מקונן ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -288,7 +288,7 @@ export class NestComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בתוכן מקונן עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+עם `vanilla-intlayer`, קראו אותו באמצעות `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -311,10 +311,6 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
-
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מספקים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

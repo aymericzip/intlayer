@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation de la fonction getLocale | intlayer
-description: "Utilisez getLocale pour détecter la locale à partir d'une chaîne comme une URL ou un chemin, avec repli sur votre locale par défaut."
+description: "Utilisez getLocale pour détecter la locale d'une requête à partir de son cookie ou de ses en-têtes, avec repli sur votre locale par défaut."
 keywords:
   - getLocale
   - traduction
@@ -25,24 +25,27 @@ author: aymericzip
 
 # Documentation de la fonction getLocale
 
-La fonction `getLocale` vous permet de détecter la locale à partir d'une chaîne donnée, comme une URL ou un chemin.
+La fonction `getLocale` détecte la locale d'une requête. Elle lit la locale stockée (cookie ou en-tête), puis `Accept-Language`, puis se replie sur la locale par défaut. Pour lire la locale depuis une URL ou un chemin, utilisez [`getLocaleFromPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/intlayer/exports.md).
 
 ## Utilisation
 
 ```ts
 import { getLocale } from "intlayer";
 
-const locale = getLocale("/fr/about");
+const locale = await getLocale({
+  getHeader: (name) => request.headers.get(name),
+});
 
-// Sortie : 'fr'
+// Sortie: 'fr'
 ```
 
 ## Paramètres
 
-| Paramètre | Type     | Description                                                     |
-| --------- | -------- | --------------------------------------------------------------- |
-| `path`    | `string` | Le chemin ou la chaîne à partir de laquelle extraire la locale. |
+| Paramètre   | Type                                            | Description                                          |
+| ----------- | ----------------------------------------------- | ---------------------------------------------------- |
+| `getHeader` | `(name: string) => string \| null \| undefined` | Lit un en-tête de la requête par son nom. Optionnel. |
+| `getCookie` | `(name: string) => string \| null \| undefined` | Lit un cookie de la requête par son nom. Optionnel.  |
 
 ## Valeur de retour
 
-La locale détectée, ou la locale par défaut si aucune locale n'est détectée.
+Une `Promise` qui résout la locale détectée, ou la locale par défaut.

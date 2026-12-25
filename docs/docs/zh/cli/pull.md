@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull：从 Studio 拉取字典"
 description: "将在 Intlayer 可视化编辑器或 Studio 中编辑的字典下载到项目中，把远程修改同步到代码里。"
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-如果已安装 [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，你也可以从编辑器拉取词典。通过这种方式，你可以根据应用需求覆盖词典内容。
+安装 [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 后，`pull` 会用编辑器中的内容覆盖您的字典内容。
 
 - [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer pull
 
 - **`--base-dir`**：指定项目的基础目录。命令会在该目录中查找 `intlayer.config.{ts,js,json,cjs,mjs}` 文件以获取 intlayer 配置。
 
-  > 示例：`npx intlayer dictionary push --env-file .env.production.local`
+  > 示例：`npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**：禁用缓存。
 
-  > 示例：`npx intlayer build --no-cache`
+  > 示例：`npx intlayer pull --no-cache`
 
 - **`--ci`**：在 monorepo 的每个 Intlayer 项目中执行该命令（在项目目录内运行时仅处理当前项目）。可通过 `INTLAYER_PROJECT_CREDENTIALS`（将项目路径映射到 `{ "clientId", "clientSecret" }` 的 JSON 对象）为每个项目注入凭据。
 
@@ -77,11 +77,10 @@ bun x intlayer pull
 
 - **`--env`**：指定环境（例如，`development`，`production`）。
 - **`--env-file`**：提供自定义环境文件以加载变量。
-- **`--base-dir`**：指定项目的基础目录。命令会在该目录中查找 `intlayer.config.{ts,js,json,cjs,mjs}` 文件以获取 intlayer 配置。
 
-  > 示例：`npx intlayer dictionary push --env-file .env.production.local`
+  > 示例：`npx intlayer dictionary pull --env-file .env.production.local`
 
-  > 示例：`npx intlayer dictionary push --env production`
+  > 示例：`npx intlayer dictionary pull --env production`
 
 **输出选项：**
 

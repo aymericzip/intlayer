@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן מבוסס Select ב-Intlayer"
 description: "בחר תוכן מתוך ערך מחרוזת שרירותי באמצעות צומת select של Intlayer, חלופה דמוית switch עבור סטטוסים, תפקידים או וריאציות."
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## כיצד Select עובד
 
-ב-Intlayer, תוכן מבוסס select מושג באמצעות הפונקציה `select`, הממפה ערכי מחרוזת שרירותיים לתוכן המתאים להם. זהו המקביל להודעת ICU מסוג `{value, select, …}`, או למשפט `switch` בקוד האפליקציה שלך.
+הפונקציה `select` ממפה ערכי מחרוזת חופשיים לתוכן, כמו הודעת ICU `{value, select, …}` או משפט `switch`.
 
 השתמש ב-`select` כאשר המבחין (discriminant) הוא מחרוזת חופשית, סטטוס, תוכנית (plan), פלטפורמה, או תפקיד (role). עבור מבחינים אחרים, Intlayer מספק צמתים ייעודיים:
 
@@ -46,7 +46,7 @@ author: aymericzip
 
 ## הגדרת תוכן מבוסס Select
 
-כדי להגדיר תוכן מבוסס select בפרויקט Intlayer שלך, צור מודול תוכן הכולל את הגדרות ה-select שלך. להלן דוגמאות בפורמטים שונים:
+הצהירו על המקרים בקובץ תוכן:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { select, type Dictionary } from "intlayer";
@@ -85,7 +85,7 @@ export default myPostContent;
 
 > בקבצי `.content.json` ו-`.content.yaml`, המפתח `$select` מצהיר על צומת select, כפי ש-`select()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
-> אם לא הוצהר על `fallback`, המפתח האחרון שהוצהר ייבחר כ-fallback כאשר הערך שסופק אינו תואם לאף מקרה שהוגדר, בדיוק כמו החוזה של `cond()` ו-`gender()`.
+> ללא `fallback`, ערך שלא נמצא לו התאמה מחזיר את המקרה `other` אם הוצהר, ואחרת את המקרה האחרון שהוצהר. כמו ב-`cond()` וב-`gender()`.
 
 ### בטיחות טיפוסים (Type safety)
 
@@ -121,7 +121,7 @@ return <p>{publishStatus(publishType)}</p>;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בתוכן מבוסס select בתוך רכיב React, ייבא והשתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. ה-hook שולף את התוכן עבור המפתח שצוין ומאפשר לך להעביר ערך כדי לבחור את הפלט המתאים:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -160,7 +160,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בתוכן מבוסס select ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -185,7 +185,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בתוכן מבוסס select ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer`. הנה דוגמה:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -205,7 +205,7 @@ const { publishStatus } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בתוכן מבוסס select ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הגישה ל-store מתבצעת עם `$`. הנה דוגמה:
+הגישה ל-store נעשית באמצעות `$`. העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -223,7 +223,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בתוכן מבוסס select ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -246,7 +246,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בתוכן מבוסס select ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -269,7 +269,7 @@ export default PostStatus;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בתוכן מבוסס select ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -292,7 +292,7 @@ export class PostStatusComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בתוכן מבוסס select עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+העבירו את הערך לצומת ש-`useIntlayer` מחזיר:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -394,10 +394,6 @@ select(
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
-
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מציעים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

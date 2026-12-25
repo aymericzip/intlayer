@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper：localeMap、localeFlatMap、localeRecord"
 description: "使用 localeMap、localeFlatMap 和 localeRecord 转换语言数据，生成路由、静态参数和按语言组织的对象。"
@@ -22,7 +22,7 @@ author: aymericzip
 
 # 本地化映射器
 
-本地化映射器是一个强大的工具，帮助您在 Intlayer 应用程序中处理国际化数据。它提供了三个主要功能，用于转换和组织特定于语言环境的数据：`localeMap`、`localeFlatMap` 和 `localeRecord`。
+本地化映射器通过三个函数为每个语言环境生成数据：`localeMap`、`localeFlatMap` 和 `localeRecord`。
 
 ## 本地化映射器的工作原理
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // 结果：
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // 结果：
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // 自定义语言环境
   "en", // 自定义默认语言环境
-  true // 在 URL 中为默认语言环境添加前缀
+  "prefix-all" // 路由模式：为所有语言环境添加前缀，包括默认语言环境
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## 配置集成
 
-Locale Mapper 无缝集成到您的 Intlayer 配置中：
+Locale Mapper 读取您的 Intlayer 配置：
 
 - **Locales（语言环境）**：自动使用 `configuration.internationalization.locales`
 - **默认语言环境**：使用 `configuration.internationalization.defaultLocale`
-- **URL 前缀**：遵循 `configuration.middleware.prefixDefault`
-
-这确保了您的应用程序的一致性，并减少了配置重复。
+- **URL 前缀**：遵循 `configuration.routing.mode`

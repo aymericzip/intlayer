@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket intlayer
 description: Paket inti Intlayer, menyediakan fungsi dasar dan tipe untuk internasionalisasi.
@@ -155,7 +155,7 @@ import "intlayer";
 Impor:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Function       | Deskripsi                             |

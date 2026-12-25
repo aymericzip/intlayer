@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "SDK CLI Intlayer: chạy lệnh từ mã nguồn"
 description: "Gọi các lệnh CLI Intlayer như build, push, pull và fill từ script Node.js của riêng bạn bằng SDK CLI."
@@ -19,7 +19,7 @@ author: aymericzip
 
 # CLI SDK
 
-CLI SDK là một thư viện cho phép bạn sử dụng Intlayer CLI trong mã của riêng bạn.
+CLI SDK chạy các lệnh Intlayer CLI từ mã của riêng bạn.
 
 ```bash packageManager="npm"
 npm install @intlayer/cli --save-dev
@@ -47,8 +47,8 @@ import {
   build,
   listContentDeclaration,
   testMissingTranslations,
-  docTranslate,
-  docReview,
+  translateDoc,
+  reviewDoc,
   extract,
 } from "@intlayer/cli";
 
@@ -64,9 +64,9 @@ listContentDeclaration();
 // ...
 testMissingTranslations();
 // ...
-docTranslate();
+translateDoc();
 // ...
-docReview();
+reviewDoc();
 // ...
 extract();
 // ...

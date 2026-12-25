@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: getMultilingualUrls Fonksiyonu Dokümantasyonu | intlayer
 description: "getMultilingualUrls ile desteklenen her locale için bir URL'nin yerelleştirilmiş sürümünü oluşturun; hreflang etiketleri ve sitemap'ler için."
@@ -210,7 +210,7 @@ getMultilingualUrls("/dashboard", {
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Desteklenen yerel ayarlar ve varsayılan yerel ayar için yapılandırma
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

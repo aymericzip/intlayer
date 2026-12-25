@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: ładowanie treści z funkcji"
 description: "Deklaruj treści Intlayer z funkcji synchronicznych lub asynchronicznych, na przykład aby pobierać tłumaczenia z API podczas budowania."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Pobieranie funkcji
 
-Intlayer pozwala na deklarowanie funkcji zawartości w Twoich modułach zawartości, które mogą być zarówno synchroniczne, jak i asynchroniczne. Podczas budowania (build time) aplikacji Intlayer wykonuje te funkcje, aby uzyskać wynik funkcji. Wartość zwracana musi być obiektem JSON lub prostą wartością, taką jak string lub liczba.
+Pole treści może być funkcją synchroniczną lub asynchroniczną. Intlayer wykonuje ją podczas budowania i zapisuje wynik, który musi być obiektem JSON lub prostą wartością, np. ciągiem lub liczbą.
 
 > Uwaga: pobieranie funkcji jest obecnie niedostępne w deklaracjach zawartości JSON oraz w plikach zdalnych deklaracji zawartości.
 
 ## Deklaracje funkcji
 
-Oto przykład prostej synchronicznej funkcji pobierającej zawartość:
+Funkcja synchroniczna:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-W tym przykładzie klucz `text` zawiera funkcję, która zwraca łańcuch znaków. Ta zawartość może być renderowana w Twoich komponentach React za pomocą pakietów interpretera Intlayer, takich jak `react-intlayer`.
+Funkcja `text` zwraca ciąg. Wyrenderuj go w React pakietem interpretera, np. `react-intlayer`.
 
 ## Asynchroniczne pobieranie funkcji
 
-Oprócz funkcji synchronicznych, Intlayer obsługuje funkcje asynchroniczne, co pozwala na pobieranie danych z zewnętrznych źródeł lub symulowanie pobierania danych za pomocą danych testowych (mock).
+Funkcja asynchroniczna może pobierać dane z zewnętrznego źródła lub zwracać dane testowe.
 
-Poniżej znajduje się przykład funkcji asynchronicznej, która symuluje pobieranie z serwera:
+Ta symuluje pobranie z serwera:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 Brak możliwości pobrania zawartości z pliku JSON, użyj zamiast tego pliku .ts lub .js
 ```
 
-W tym przypadku funkcja `fakeFetch` naśladuje opóźnienie, aby zasymulować czas odpowiedzi serwera. Intlayer wykonuje funkcję asynchroniczną i używa wyniku jako zawartości dla klucza `text`.
+`fakeFetch` czeka, aby naśladować czas odpowiedzi serwera. Intlayer wykonuje ją i używa wyniku jako treści `text`.
 
 ## Pobieranie zdalnej zawartości
 
-Możesz również przypisać obietnicę (Promise) bezpośrednio do pola zawartości. Intlayer czeka na nią podczas budowania słowników i wstawia rozwiązaną wartość:
+Do pola treści możesz też przypisać promise. Intlayer czeka na niego podczas budowania słowników i wstawia otrzymaną wartość:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ Brak możliwości pobrania zawartości z pliku JSON, użyj zamiast tego pliku .t
 
 ## Używanie zawartości opartej na funkcjach w komponentach React
 
-Aby użyć zawartości opartej na funkcjach w komponencie React, musisz zaimportować `useIntlayer` z `react-intlayer` i wywołać ją z identyfikatorem zawartości, aby pobrać zawartość. Oto przykład:
+W komponencie React wywołaj `useIntlayer` z `react-intlayer` z identyfikatorem treści:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

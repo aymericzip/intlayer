@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function Fetching: Load Content from Functions"
 description: "Declare Intlayer content from synchronous or asynchronous functions, for example to fetch translations from an API at build time."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Function Fetching
 
-Intlayer allows you to declare content functions in your content modules, which can be either synchronous or asynchronous. When the application builds, Intlayer executes these functions to obtain the function's result. The return value must be a JSON object or a simple value like a string or number.
+A content field can be a synchronous or asynchronous function. Intlayer runs it at build time and stores the result, which must be a JSON object or a simple value such as a string or number.
 
 > Warning: function fetching is currently not available in JSON content declaration and distant content declarations files.
 
 ## Function Declarations
 
-Here's an example of a simple synchronous function fetching content:
+A synchronous function:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-In this example, the `text` key contains a function that returns a string. This content can be rendered in your React components using Intlayer's interpreter packages like `react-intlayer`.
+The `text` function returns a string. Render it in React with an interpreter package such as `react-intlayer`.
 
 ## Asynchronous Function Fetching
 
-In addition to synchronous functions, Intlayer supports asynchronous functions, allowing you to fetch data from external sources or simulate data retrieval with mock data.
+An asynchronous function can fetch data from an external source, or return mock data.
 
-Below is an example of an asynchronous function that simulates a server fetch:
+This one simulates a server fetch:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 No way to fetch content from a JSON file, use a .ts or .js file instead
 ```
 
-In this case, the `fakeFetch` function mimics a delay to simulate server response time. Intlayer executes the asynchronous function and uses the result as the content for the `text` key.
+`fakeFetch` waits to mimic server response time. Intlayer runs it and uses the result as the `text` content.
 
 ## Fetching Remote Content
 
-You can also assign a promise directly to a content field. Intlayer awaits it while building the dictionaries and inlines the resolved value:
+You can also assign a promise to a content field. Intlayer awaits it while building the dictionaries and inlines the resolved value:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ No way to fetch content from a JSON file, use a .ts or .js file instead
 
 ## Using Function-Based Content in React Components
 
-To use function-based content in a React component, you need to import `useIntlayer` from `react-intlayer` and call it with the content ID to retrieve the content. Here's an example:
+In a React component, call `useIntlayer` from `react-intlayer` with the content ID:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

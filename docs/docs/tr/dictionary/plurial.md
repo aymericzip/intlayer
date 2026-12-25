@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Çoğul içerik: CLDR çoğul kuralları"
 description: "Intlayer'da CLDR kategorileriyle (zero, one, two, few, many, other) locale'e uygun çoğul biçimleri tanımlayın, bir sayıdan çözümlensin."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Çoğul Nasıl Çalışır?
 
-Intlayer'da çoğul içerik, CLDR çoğul kategorilerini (`zero`, `one`, `two`, `few`, `many`, `other`) ilgili içerikleriyle eşleştiren `plural` işlevi aracılığıyla elde edilir. Doğru kategori, platformun yerleşik [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) API'si kullanılarak aktif yerele ve bir sayı değerine göre otomatik olarak seçilir.
+`plural` fonksiyonu CLDR kategorilerini (`zero`, `one`, `two`, `few`, `many`, `other`) içeriğe eşler. Intlayer kategoriyi etkin yerel ayara ve sayıya göre [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) ile seçer.
 
 Kendi tanımladığınız sayısal aralıklara göre içerik seçen [`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md) işlevinden farklı olarak, `plural` seçimi CLDR kurallarına devreder. Rusça, Lehçe, Arapça veya Galce gibi karmaşık çoğullaştırma kurallarına sahip diller için, elle modülo mantığı yazmak zorunda kalmadan ölçeklenebilir olmasını sağlayan şey budur.
 
@@ -53,7 +53,7 @@ Yalnızca İngilizceyi hedefliyorsanız (yalnızca `one` / `other` bulunur), her
 
 ## Çoğul İçeriği Ayarlama
 
-Intlayer projenizde çoğul içeriği ayarlamak için `plural` yardımcısını kullanan bir içerik modülü oluşturun. `other` kategorisi zorunludur ve bir yerel daha spesifik bir kategori tanımlamadığında yedek olarak kullanılır.
+Kategorileri `plural` ile tanımlayın. `other` zorunludur: atladığınız her kategori için yedek olarak kullanılır.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -113,7 +113,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React bileşeni içinde çoğul içeriği kullanmak için, `useIntlayer` kancası aracılığıyla içeriği alın ve bir sayıyla çağırın. Aktif yerel ve sayı, eşleşen CLDR kategorisini seçmek için birleştirilir.
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -135,7 +135,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js Client Components'te çoğul içeriği kullanmak için, `useIntlayer` hook'u aracılığıyla alın ve bir sayı ile çağırın. İşte bir örnek:
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -159,7 +159,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue bileşenlerinde çoğul içeriği kullanmak için, `useIntlayer` hook'u aracılığıyla alın ve bir sayma değeri ile çağırın. İşte bir örnek:
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -180,7 +180,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte bileşenlerinde çoğul içeriği kullanmak için, `useIntlayer` hook'u aracılığıyla bunu alın ve bir sayaç ile çağırın. Store'a `$` ile erişilir. İşte bir örnek:
+Store'a `$` ile erişilir. `useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact bileşenlerinde çoğul içeriği kullanmak için, `useIntlayer` hook'u aracılığıyla alın ve bir count ile çağırın. İşte bir örnek:
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -226,7 +226,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS bileşenlerinde çoğul içerik kullanmak için, `useIntlayer` hook'u aracılığıyla bunu alın ve bir sayı ile çağırın. İşte bir örnek:
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -248,7 +248,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular bileşenlerinde çoğul içerik kullanmak için, bunu `useIntlayer` hook'u aracılığıyla alın ve bir sayı ile çağırın. İşte bir örnek:
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -269,9 +269,26 @@ export class OpeningsComponent {
 }
 ```
 
-Döndürülen işlevi iki eşdeğer şekilde çağırabilirsiniz:
+  </Tab>
+  <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` ile çoğul içeriği kullanmak için, `useIntlayer` hook'u aracılığıyla içeriği alın ve bir sayı ile çağırın. İşte bir örnek:
+`useIntlayer` tarafından döndürülen düğümü bir sayıyla çağırın:
+
+```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
+import { installIntlayer, useIntlayer } from "vanilla-intlayer";
+
+installIntlayer();
+
+const content = useIntlayer("total-openings").onChange((newContent) => {
+  document.getElementById("openings")!.textContent =
+    newContent.totalOpenings(5);
+});
+
+// Initial render
+document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+Döndürülen işlevi iki eşdeğer şekilde çağırabilirsiniz:
 
 ```tsx
 totalOpenings(21); // kısa yol: sadece sayı
@@ -328,9 +345,7 @@ Bunu ezberlemenize gerek yok, çevirilerinizin olduğu kategorileri beyan edin, 
 
 ## Sınırlama
 
-Diğer düğümlere kıyasla, `plural` henüz alt düğümlerle iç içe geçemez.
-
-Örnek:
+`plural` henüz başka düğümleri saramaz: `t()` ifadesini `plural()` içine değil, dışına koyun.
 
 Geçerli:
 
@@ -364,12 +379,8 @@ totalOpenings: plural({
 
 ## Ek Kaynaklar
 
-Yapılandırma ve kullanım hakkında daha ayrıntılı bilgi için aşağıdaki kaynaklara bakın:
-
 - [Enumeration Belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md)
 - [Insertion Belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md)
 - [Intlayer CLI Belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
 - [React Intlayer Belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_create_react_app.md)
 - [Next Intlayer Belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_15.md)
-
-Bu kaynaklar, Intlayer'ın çeşitli ortamlarda ve çerçevelerde kurulumu ve kullanımı hakkında daha fazla bilgi sunar.

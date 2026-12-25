@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "Documentation du package intlayer"
 description: The core package of Intlayer, providing the base functions and types for internationalization.
@@ -155,7 +155,7 @@ import "intlayer";
 Import :
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | Fonction       | Description                          |

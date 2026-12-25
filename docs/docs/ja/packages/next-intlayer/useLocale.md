@@ -16,7 +16,7 @@ slugs:
   - useLocale
 description: "Next.js の useLocale で現在のロケールを取得して言語を切り替え、ローカライズされたルートを自動で更新します。"
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: useLocale フックドキュメント | next-intlayer
 history:
@@ -75,7 +75,7 @@ const LocaleSwitcher: FC = () => {
 
 `useLocale` フックは以下のパラメーターを受け入れます。
 
-- **`onLocaleChange`**: ロケールが変更されたときに URL をどのように更新するかを決定する文字列です。`"replace"`、`"push"`、または `"none"` を指定できます。
+- **`onChange`**: ロケールが変更されたときに URL をどのように更新するかを決定する文字列です。`"replace"`、`"push"`、または `"none"` を指定できます。
 
   > 例を挙げてみましょう：
   >
@@ -84,7 +84,7 @@ const LocaleSwitcher: FC = () => {
   > 3. ロケールを `/es/about` に変更します
   > 4. ブラウザの「戻る」ボタンをクリックします
   >
-  > `onLocaleChange` の値によって動作が異なります：
+  > `onChange` の値によって動作が異なります：
   >
   > - `"replace"` (デフォルト): 現在の URL を新しいローカライズされた URL に置き換え、Cookie を設定します。
   >   -> 「戻る」ボタンは `/es/home` へ戻ります
@@ -92,7 +92,7 @@ const LocaleSwitcher: FC = () => {
   >   -> 「戻る」ボタンは `/fr/about` へ戻ります
   > - `"none"`: URL を変更せずに、クライアントコンテキストのロケールのみを更新し、Cookie を設定します。
   >   -> 「戻る」ボタンは `/fr/home` へ戻ります
-  > - `(locale) => void`: Cookie を設定し、ロケールが変更されたときに呼び出されるカスタム関数を実行します。
+  > - `({ locale, path }) => void`: Cookie を設定し、ロケールが変更されたときに呼び出されるカスタム関数を実行します。
   >
   >   `undefined` オプションはデフォルトの動作です。新しいロケールへの移動には `Link` コンポーネントの使用を推奨しています。
   >   例：

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה validatePrefix | intlayer"
-description: "השתמש ב-validatePrefix כדי לבדוק אם מקטע URL הוא קידומת שפה תקינה בהתאם לתצורת Intlayer שלך."
+description: "השתמשו ב-validatePrefix כדי לבדוק אם מקטע URL הוא קידומת locale תקינה לפי תצורת Intlayer."
 keywords:
   - validatePrefix
   - תרגום
@@ -25,24 +25,26 @@ author: aymericzip
 
 # תיעוד הפונקציה validatePrefix
 
-הפונקציה `validatePrefix` בודקת אם קידומת נתונה היא קידומת שפה תקינה בהתאם לתצורה.
+הפונקציה `validatePrefix` בודקת אם מקטע URL הוא קידומת locale תקינה לפי התצורה.
 
 ## שימוש
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// פלט: { isValid: true, localePrefix: "fr" }
 
-// פלט: true
+validatePrefix("de");
+// פלט: { isValid: false, localePrefix: undefined }
 ```
 
 ## פרמטרים
 
-| פרמטר    | טיפוס    | תיאור           |
-| -------- | -------- | --------------- |
-| `prefix` | `string` | הקידומת לאימות. |
+| פרמטר    | טיפוס    | תיאור                                                                                                  |
+| -------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `locale` | `string` | המקטע לבדיקה, ללא לוכסנים (`'fr'`). ארגומנט שני אופציונלי דורס את `locales`, `defaultLocale` ו-`mode`. |
 
 ## ערך מוחזר
 
-`true` אם הקידומת תקינה, אחרת `false`.
+אובייקט `{ isValid, localePrefix }`. `isValid` תמיד `true` במצבים `no-prefix` ו-`search-params`, ועבור מקטעים שאינם נראים כמו קוד locale.

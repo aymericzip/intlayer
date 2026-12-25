@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: завантаження словників із Studio"
 description: "Завантажте в проєкт словники, відредаговані у візуальному редакторі або Intlayer Studio, щоб віддалені зміни потрапили в код."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Якщо встановлено [редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md), ви також можете витягувати словники з редактора. Таким чином ви можете перезаписати вміст ваших словників відповідно до потреб вашого застосунку.
+Якщо встановлено [редактор intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md), `pull` перезаписує вміст словників вмістом із редактора.
 
 - [редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer pull
 
 - **`--base-dir`**: Вказати базову директорію проекту. Щоб отримати конфігурацію intlayer, команда шукатиме файл `intlayer.config.{ts,js,json,cjs,mjs}` у базовій директорії.
 
-  > Приклад: `npx intlayer dictionary push --env-file .env.production.local`
+  > Приклад: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Вимкнути кеш.
 
-  > Приклад: `npx intlayer build --no-cache`
+  > Приклад: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Виконує команду в кожному проєкті Intlayer монорепозиторію (або лише в поточному при запуску з директорії проєкту). Облікові дані для кожного проєкту можна підставити через `INTLAYER_PROJECT_CREDENTIALS`, JSON-об'єкт, що зіставляє шлях проєкту з `{ "clientId", "clientSecret" }`.
 
@@ -77,11 +77,10 @@ bun x intlayer pull
 
 - **`--env`**: Вказати середовище (наприклад, `development`, `production`).
 - **`--env-file`**: Надати власний файл середовища для завантаження змінних.
-- **`--base-dir`**: Вказати базову директорію для проекту. Щоб отримати конфігурацію intlayer, команда шукатиме файл `intlayer.config.{ts,js,json,cjs,mjs}` у базовій директорії.
 
-  > Приклад: `npx intlayer dictionary push --env-file .env.production.local`
+  > Приклад: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Приклад: `npx intlayer dictionary push --env production`
+  > Приклад: `npx intlayer dictionary pull --env production`
 
 **Параметри виводу:**
 

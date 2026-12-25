@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch：変更時に辞書を再ビルド"
 description: コンテンツ宣言ファイルの変更を監視し、自動的に辞書をビルドする方法を学びます。
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-このコマンドは、コンテンツ宣言ファイルの変更を監視し、`.intlayer` ディレクトリ内に辞書をビルドします。
-このコマンドは `npx intlayer build --watch --skip-prepare` と同等です。
+コンテンツ宣言ファイルが変更されると `.intlayer` の辞書を再ビルドします。`npx intlayer build --watch --skip-prepare` と同等です。
 
 ## エイリアス:
 

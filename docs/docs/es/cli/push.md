@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: subir diccionarios a Studio"
 description: "Sube tus diccionarios locales de Intlayer al editor visual y a Studio para que traductores y gestores de contenido puedan editarlos."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Si el [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) está instalado, también puedes empujar diccionarios al editor. Este comando permitirá que los diccionarios estén disponibles para [el editor](https://studio.intlayer.org/). De esta manera, puedes compartir tus diccionarios con tu equipo y editar tu contenido sin modificar el código de tu aplicación.
+Con el [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) instalado, `push` pone sus diccionarios a disposición en [Studio](https://studio.intlayer.org/), para que su equipo edite el contenido sin tocar el código.
 
 - [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Si el [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--base-dir`**: Especifica el directorio base del proyecto. Para obtener la configuración de intlayer, el comando buscará el archivo `intlayer.config.{ts,js,json,cjs,mjs}` en el directorio base.
 
-  > Ejemplo: `npx intlayer dictionary push --env-file .env.production.local`
+  > Ejemplo: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Deshabilita la caché.
 
-  > Ejemplo: `npx intlayer build --no-cache`
+  > Ejemplo: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Ejecuta el comando en cada proyecto Intlayer del monorepo (o solo en el actual si se ejecuta desde un directorio de proyecto). Se pueden inyectar credenciales por proyecto mediante `INTLAYER_PROJECT_CREDENTIALS`, un objeto JSON que asocia cada ruta de proyecto a `{ "clientId", "clientSecret" }`.
 

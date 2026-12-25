@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: validatePrefix Fonksiyon Dokümantasyonu | intlayer
-description: "validatePrefix ile bir URL segmentinin Intlayer yapılandırmanıza göre geçerli bir locale öneki olup olmadığını kontrol edin."
+description: "Bir URL segmentinin Intlayer yapılandırmanıza göre geçerli bir locale öneki olup olmadığını kontrol etmek için validatePrefix kullanın."
 keywords:
   - validatePrefix
   - translation
@@ -25,24 +25,26 @@ author: aymericzip
 
 # validatePrefix Fonksiyon Dokümantasyonu
 
-`validatePrefix` fonksiyonu, verilen bir öneğin yapılandırmaya göre geçerli bir locale öneki olup olmadığını kontrol eder.
+`validatePrefix` fonksiyonu, bir URL segmentinin yapılandırmaya göre geçerli bir locale öneki olup olmadığını kontrol eder.
 
 ## Kullanım
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Output: { isValid: true, localePrefix: "fr" }
 
-// Output: true
+validatePrefix("de");
+// Output: { isValid: false, localePrefix: undefined }
 ```
 
 ## Parametreler
 
-| Parametre | Tür      | Açıklama           |
-| --------- | -------- | ------------------ |
-| `prefix`  | `string` | Doğrulanacak önek. |
+| Parametre | Tür      | Açıklama                                                                                                                                              |
+| --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`  | `string` | Eğik çizgiler olmadan kontrol edilecek segment (`'fr'`). İsteğe bağlı ikinci argüman `locales`, `defaultLocale` ve `mode` değerlerini geçersiz kılar. |
 
 ## Döndürülen Değer
 
-`true` eğer önek geçerliyse, `false` aksi takdirde.
+`{ isValid, localePrefix }` nesnesi. `isValid`, `no-prefix` ve `search-params` modlarında ve locale koduna benzemeyen segmentlerde her zaman `true` olur.

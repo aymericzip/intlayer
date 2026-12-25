@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Warianty: testy A/B i alternatywne treści"
 description: "Deklaruj nazwane alternatywy treści za pomocą wariantów Intlayer do testów A/B, sezonowych banerów, feature flag czy tekstów per użytkownik."
@@ -390,7 +390,7 @@ Lit wywołuje funkcję przed każdą aktualizacją hosta, vanilla JS przy każdy
 
 ## Warianty obiektowe (strukturalne)
 
-Wariant obiektowy adresuje treść dowolnym zestawem par klucz-wartość zadeklarowanych w polu `variant`, co umożliwia modelowanie rekordów Studio, treści zależnej od użytkownika lub dowolnej treści z nieprzezroczystym ID jako kluczem. Tożsamością jest **cały obiekt**: selektor musi dostarczyć równy obiekt, aby wpis został rozwiązany.
+Wariant obiektowy to zbiór par klucz-wartość w polu `variant`, dla rekordów Studio, treści dla konkretnych użytkowników lub dowolnych treści z nieprzezroczystym ID. **Cały obiekt** stanowi tożsamość.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Wariant otaczający
 
-Niektóre wymiary wariantu są stałe przez całą sesję, najemca, typ szkoły, poziom planu. Są rozstrzygane raz i żaden komponent nie powinien przekazywać ich ręcznie.
+Niektóre wymiary wariantów, jak najemca, typ szkoły czy plan, są stałe przez całą sesję. Ustaw je raz, nie w każdym komponencie.
 
 > Nie opakowuj `useIntlayer` we własny hook, aby je wstrzyknąć. Optymalizacja na etapie budowania przepisuje wyłącznie dosłowne wywołanie `useIntlayer("key")` zaimportowane z pakietu frameworka, więc nic za opakowaniem nie trafi do bundla.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Документация функции getTranslation | intlayer
 description: "Используйте getTranslation (алиас t), чтобы выбрать контент нужной локали из карты переводов с откатом на локаль по умолчанию."
@@ -67,7 +67,7 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.ENGLISH
+  Locales.FRENCH
 );
 
 console.log(content); // Вывод: "Bonjour"

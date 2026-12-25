@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: Wörterbücher ins Studio pushen"
 description: "Laden Sie Ihre lokalen Intlayer-Wörterbücher in den visuellen Editor und Studio hoch, damit Übersetzer und Content-Manager sie bearbeiten können."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Wenn der [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) installiert ist, können Sie Wörterbücher auch in den Editor pushen. Dieser Befehl ermöglicht es, die Wörterbücher im [Editor](https://studio.intlayer.org/) verfügbar zu machen. So können Sie Ihre Wörterbücher mit Ihrem Team teilen und Ihre Inhalte bearbeiten, ohne den Code Ihrer Anwendung zu ändern.
+Mit installiertem [intlayer-Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) stellt `push` Ihre Wörterbücher in [Studio](https://studio.intlayer.org/) bereit, sodass Ihr Team Inhalte bearbeiten kann, ohne den Code anzufassen.
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Wenn der [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs
 
 - **`--base-dir`**: Gibt das Basisverzeichnis für das Projekt an. Um die Intlayer-Konfiguration zu laden, sucht der Befehl im Basisverzeichnis nach der Datei `intlayer.config.{ts,js,json,cjs,mjs}`.
 
-  > Beispiel: `npx intlayer dictionary push --env-file .env.production.local`
+  > Beispiel: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Deaktiviert den Cache.
 
-  > Beispiel: `npx intlayer build --no-cache`
+  > Beispiel: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Führt den Befehl in jedem Intlayer-Projekt des Monorepos aus (oder nur im aktuellen, wenn er aus einem Projektverzeichnis gestartet wird). Projektspezifische Zugangsdaten können über `INTLAYER_PROJECT_CREDENTIALS` eingefügt werden, ein JSON-Objekt, das jedem Projektpfad `{ "clientId", "clientSecret" }` zuordnet.
 

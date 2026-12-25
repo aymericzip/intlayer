@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getPrefix 함수 문서 | intlayer
 description: "getPrefix로 라우팅 모드에 따른 로케일의 URL 접두사를 링크와 라우트에 바로 쓸 수 있는 세 가지 형식으로 가져옵니다."
@@ -122,7 +122,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// 반환: { prefix: '/en', localePrefix: 'en' }
+// 반환: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: 로케일이 기본값과 일치할 때는 prefix 없음
 getPrefix(Locales.ENGLISH, {

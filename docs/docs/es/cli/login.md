@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: autenticarse en Studio"
 description: Aprende a usar el comando login del CLI de Intlayer para autenticarte con Intlayer Studio y obtener credenciales de acceso.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Descripción
 
-El comando `login` del CLI de Intlayer te permite autenticarte con Intlayer Studio. Este comando abre automáticamente tu navegador por defecto para completar el proceso de autenticación y recibir las credenciales necesarias (Client ID y Client Secret) para usar los servicios de Intlayer.
+El comando `login` autentica la CLI con Intlayer Studio. Abre tu navegador por defecto, donde generas un token de sesión de 2 h o eliges una clave de acceso (Client ID y Client Secret).
 
 ## Uso
 
@@ -89,13 +89,13 @@ También puedes usar las opciones de configuración comunes:
 
 1. **Inicio del servidor local**: El comando inicia un servidor HTTP local en un puerto aleatorio para recibir credenciales de Studio
 2. **Apertura del navegador**: El comando abre automáticamente tu navegador predeterminado en la URL de inicio de sesión de Studio
-3. **Autenticación**: Completa la autenticación en el navegador usando tu cuenta de Intlayer
-4. **Recepción de credenciales**: El servidor local recibe el Client ID y el Client Secret desde Studio
-5. **Instrucciones**: El comando muestra instrucciones para configurar las credenciales en tu proyecto
+3. **Autenticación**: Inicia sesión con tu cuenta de Intlayer, elige tu organización y tu proyecto, y después un token de sesión de 2 h o una clave de acceso
+4. **Recepción de credenciales**: El servidor local recibe tu elección desde Studio. El token de sesión se guarda en `.intlayer/tmp/cli-session.json` hasta que caduca
+5. **Instrucciones**: Con una clave de acceso, el terminal y la página del navegador muestran qué añadir a tu proyecto
 
 ## Salida
 
-Después de un inicio de sesión exitoso, el comando mostrará:
+Con un token de sesión, el comando muestra su fecha de caducidad. Con una clave de acceso, muestra:
 
 1. **Las credenciales recibidas** (Client ID y Client Secret)
 2. **Instrucciones para el archivo `.env`**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## Mantener la clave de acceso segura
 
-`intlayer login` emite una **clave de acceso**: un par `clientId` / `clientSecret` que cada comando autenticado (`push`, `pull`, `fill`, `configuration push`, `live`, …) utiliza para autenticarse.
+Una **clave de acceso** es un par `clientId` / `clientSecret` que cada comando autenticado (`push`, `pull`, `fill`, `configuration push`, `live`, …) utiliza para autenticarse. La creas o la eliges durante `intlayer login`.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
@@ -143,7 +146,7 @@ Intlayer lo impone en lugar de solo documentarlo:
 - `clientSecret` es **eliminado de la configuración que tu bundler incluye**, por lo que no puede llegar a un bundle del navegador sin importar qué integración de framework utilices. Solo se lee del lado del servidor, en tiempo de ejecución, desde el entorno.
 - `clientId` es diferente: es la **clave pública** del proyecto, segura para distribuir, y utilizada por [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/analytics.md#configuration) para obtener un token de corta duración, solo para ingesta.
 
-Comentar `clientId` es suficiente para desactivar cada comportamiento autenticado (obtención remota de diccionarios, acceso a CMS, análisis) incluso cuando las variables de entorno aún están definidas.
+Comentar `clientId` es suficiente para desactivar cada comportamiento autenticado (obtención remota de diccionarios, acceso a Studio, análisis) incluso cuando las variables de entorno aún están definidas.
 
 Para pipelines de CI, prefiere el flag `--ci`, que inyecta las credenciales durante la duración de una única ejecución en lugar de persistirlas.
 
@@ -238,6 +241,7 @@ Después de completar el inicio de sesión:
 3. Usa los comandos de la CLI para gestionar tus diccionarios:
    - [`npx intlayer push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/push.md)
    - [`npx intlayer pull`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/pull.md)
+   - [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md)
 
 ## Véase también
 

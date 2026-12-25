@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: "Manage Intlayer Studio Projects: Environments, Git and Settings"
 description: "Create an Intlayer Studio project, change its locales and application URL, add environments, connect a Git repository, set up AI and delete the project."
@@ -24,9 +24,9 @@ author: aymericzip
 
 A project holds the content, access keys and configuration of one application.
 
-Create one project per application, so that its analytics, feature flags and access keys stay separate. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string).
+One project per application keeps analytics, feature flags and access keys separate. Projects can [share dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#projectids-string).
 
-**Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). The page shows the settings of the selected project, or the list of projects if none is selected. The sections of the settings appear in the sidebar when you open the page. Click **Go back to all projects** in the sidebar to return to the list.
+**Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). It shows the settings of the selected project, with their sections in the sidebar, or the project list if none is selected. Click **Go back to all projects** in the sidebar to return to the list.
 
 ## Table of Contents
 
@@ -53,7 +53,7 @@ The number of projects depends on your [plan](https://studio.intlayer.org/pricin
 
 **Where:** [/projects#configuration](https://studio.intlayer.org/projects#configuration)
 
-This section shows the locales, the application URLs and the AI settings of the project. Update them in one of these ways:
+Holds the locales, application URLs and AI settings of the project. To update them:
 
 - Push them from your code with [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md).
 - As a project admin, use the buttons of the section: **Edit configuration**, **Upload configuration file** or **Import from repository**. They appear once the project has a configuration.
@@ -101,13 +101,13 @@ See [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/au
 
 Studio supports GitHub, GitLab (self-hosted included), Bitbucket, Codeberg and Gitee. Click a provider: if your account is not connected yet, its authorization page opens right away. Then select the repository. If it contains a single Intlayer configuration file, Studio uses it without asking.
 
-Once the repository is connected, a dialog suggests creating an [access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) if the project has none.
+After connecting, a dialog suggests creating an [access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) if the project has none.
 
 You can also:
 
 - **Change the branch**: edit **Branch** in the connected repository, then click **Save**. The branch must contain the configuration file.
 - **Commit Studio edits to the repository**: when a dictionary with the `hybrid` location is edited in Studio, its `.content` file is updated and committed.
-- **Use component code as translation context**: when Studio translates a dictionary extracted by the [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md), the source of its component is read from the repository and sent to the AI, so it knows where each text is displayed. CSS classes are removed and detected secrets are redacted. On by default.
+- **Use component code as translation context**: when Studio translates a dictionary extracted by the [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md), the AI receives the component source from the repository, so it knows where each text is displayed. CSS classes are removed and detected secrets are redacted. On by default.
 - **Configure CI**: check whether the repository has a CI workflow, and add one that builds your application when content changes.
 - **Add Webhook**: call Vercel, Netlify or your own pipeline when content changes.
 

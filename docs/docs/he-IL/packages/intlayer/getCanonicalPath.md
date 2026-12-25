@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד הפונקציה getCanonicalPath | intlayer
 description: "השתמש ב-getCanonicalPath כדי למפות נתיב URL מתורגם כמו /a-propos בחזרה לנתיב הפנימי שלו כמו /about לצורך ניתוב."
@@ -43,7 +43,7 @@ author: aymericzip
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // חובה
-  locale: Locales,               // חובה
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // אופציונלי
 ): string
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: t 函数文档 | react-intlayer
 description: "使用 react-intlayer 的 t 函数，直接在 React 组件中声明翻译，无需单独的内容文件。"
@@ -43,7 +43,10 @@ author: aymericzip
 ## 函数签名
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### 参数
@@ -112,15 +115,13 @@ export const ComponentExample: FC = () => {
 当与 TypeScript 一起使用时，`t` 函数是类型安全的，确保提供所有必需的语言环境。
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { t, type IConfigLocales } from "react-intlayer";
+import { t } from "react-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "欢迎",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### 语言环境检测与上下文
@@ -151,16 +152,14 @@ const App: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScript 中缺失翻译
 
 - **原因**：翻译对象未满足所需的语言环境，导致 TypeScript 报错。
-- **解决方案**：使用 `IConfigLocales` 类型来强制确保翻译的完整性。
+- **解决方案**：使用 `t<string>`，让 TypeScript 要求提供所有必需的语言环境。
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // 缺少 'es' 会导致 TypeScript 报错
-};
-
-const text = t(translations);
+});
 ```
 
 ## 有效使用技巧
@@ -174,8 +173,8 @@ const text = t(translations);
 
 `react-intlayer` 中的 `t` 函数是一个强大且方便的工具，用于管理 React 应用中的内联翻译。通过有效集成它，您可以增强应用的国际化能力，为全球用户提供更好的体验。
 
-有关更详细的用法和高级功能，请参阅 [react-intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)。
+有关更详细的用法和高级功能，请参阅 [react-intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/exports.md)。
 
-- [react-intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
+- [react-intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/exports.md)
 
 **注意**：请记得正确设置您的 `IntlayerProvider`，以确保当前语言环境能够正确传递给您的组件。这对于 `t` 函数返回正确的翻译至关重要。

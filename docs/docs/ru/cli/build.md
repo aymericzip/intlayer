@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: сборка словарей"
 description: Узнайте, как создавать словари Intlayer из файлов декларации контента.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Построение словарей
-
-Для построения ваших словарей вы можете выполнить команды:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Эта команда по умолчанию найдет ваши файлы декларации контента по пути `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` и построит словари в директории `.intlayer`.
+Собирает файлы объявления контента (по умолчанию `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) в словари в каталоге `.intlayer`.
 
 ## Псевдонимы:
 

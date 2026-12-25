@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione validatePrefix | intlayer
-description: "Usa validatePrefix per verificare se un segmento di URL è un prefisso di locale valido secondo la configurazione di Intlayer."
+description: "Usa validatePrefix per verificare se un segmento di URL è un prefisso locale valido secondo la configurazione Intlayer."
 keywords:
   - validatePrefix
   - traduzione
@@ -25,24 +25,26 @@ author: aymericzip
 
 # Documentazione della funzione validatePrefix
 
-La funzione `validatePrefix` verifica se un prefisso fornito è un prefisso di localizzazione valido secondo la configurazione.
+La funzione `validatePrefix` verifica se un segmento di URL è un prefisso locale valido secondo la configurazione.
 
 ## Utilizzo
 
 ```ts
 import { validatePrefix } from "intlayer";
 
-const isValid = validatePrefix("/fr");
+validatePrefix("fr");
+// Output: { isValid: true, localePrefix: "fr" }
 
-// Output: true
+validatePrefix("de");
+// Output: { isValid: false, localePrefix: undefined }
 ```
 
 ## Parametri
 
-| Parametro | Tipo     | Descrizione              |
-| --------- | -------- | ------------------------ |
-| `prefix`  | `string` | Il prefisso da validare. |
+| Parametro | Tipo     | Descrizione                                                                                                                      |
+| --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`  | `string` | Il segmento da verificare, senza barre (`'fr'`). Un secondo argomento opzionale sovrascrive `locales`, `defaultLocale` e `mode`. |
 
 ## Restituisce
 
-`true` se il prefisso è valido, `false` altrimenti.
+Un oggetto `{ isValid, localePrefix }`. `isValid` è sempre `true` nelle modalità `no-prefix` e `search-params`, e per i segmenti che non somigliano a un codice locale.

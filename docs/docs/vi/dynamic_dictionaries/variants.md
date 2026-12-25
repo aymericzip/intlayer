@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Biến thể: A/B test và nội dung thay thế"
 description: "Khai báo các lựa chọn nội dung có tên bằng biến thể Intlayer cho A/B test, banner theo mùa, feature flag hoặc văn bản theo người dùng."
@@ -390,7 +390,7 @@ Lit gọi hàm trước mỗi lần cập nhật host, vanilla JS ở mỗi lầ
 
 ## Biến thể đối tượng (có cấu trúc)
 
-Một biến thể đối tượng định địa chỉ nội dung bằng một tập hợp cặp khóa-giá trị tùy ý được khai báo trong trường `variant`, giúp mô hình hóa bản ghi Studio, nội dung riêng theo người dùng, hoặc bất kỳ nội dung nào có khóa là một ID mờ. **Toàn bộ đối tượng** chính là danh tính: bộ chọn phải cung cấp một đối tượng bằng nhau để mục được phân giải.
+Biến thể đối tượng là tập cặp khóa-giá trị trong trường `variant`, dùng cho bản ghi Studio, nội dung riêng theo người dùng hoặc nội dung gắn với ID không rõ nghĩa. **Toàn bộ đối tượng** là định danh.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -616,7 +616,7 @@ const content = useIntlayer("product", { variant: { id: "prod_abc" } });
 
 ## Biến thể bao trùm
 
-Một số chiều biến thể cố định trong suốt phiên làm việc, tenant, loại trường học, hạng gói. Chúng được xác định một lần, và không component nào phải truyền chúng thủ công.
+Một số chiều biến thể, như tenant, loại trường hay gói dịch vụ, cố định trong cả phiên. Hãy đặt một lần, không đặt ở từng component.
 
 > Đừng bọc `useIntlayer` trong hook riêng của bạn để chèn chúng. Tối ưu hóa lúc build chỉ viết lại lời gọi `useIntlayer("key")` dạng literal được import từ gói framework, nên mọi thứ nằm sau một lớp bọc sẽ không được đóng gói.
 

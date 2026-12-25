@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: Live Content | 无需 rebuild，即可更新生产环境中应用的内容
 description: 从 Intlayer Studio 或可视化编辑器更新正在运行的应用的内容（包括生产环境），无需重新构建或重新部署。
@@ -22,8 +22,8 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "将 `liveSync` 配置重命名为 `liveContent`。代理模式（`intlayer live 3000:4143`）、`/_intlayer` 下的 live 路由、`liveSyncURL` 变为可选（仅 origin）、所有 import 模式下页面无需刷新即可更新、不再向 `.intlayer` 写入任何内容"
+    date: 2026-12-22
+    changes: "TanStack Start、React Router、Nuxt、SvelteKit 和 SolidStart 在服务器上渲染新内容，新增 `/_intlayer/health` 路由和 `--snapshot` 选项，`intlayer live` 随应用一起停止。`liveSync` 配置重命名为 `liveContent`。代理模式（`intlayer live 3000:4143`），live 路由位于 `/_intlayer` 下，`liveSyncURL` 为可选（仅 origin），所有 import 模式下页面无需重新加载即可更新，不向 `.intlayer` 写入任何内容"
   - version: 9.0.0
     date: 2026-07-08
     changes: "从 Intlayer CMS 文档中拆分为独立页面"
@@ -167,6 +167,33 @@ liveContent: {
 </Step>
 </Steps>
 
+## 运行 intlayer live 的两种方式
+
+|                           | 位于 `intlayer live` 之后（代理）             | 使用独立端口                                                    |
+| ------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
+| 命令                      | `intlayer live 3000:4143 --with 'next start'` | `intlayer live --with 'next start'`                             |
+| `liveContent.url`         | 不设置                                        | `intlayer live` 的公开 origin                                   |
+| 公开端口                  | 一个                                          | 两个：应用和 `intlayer live`                                    |
+| CSP 的 `connect-src`      | 无需修改                                      | 必须允许 `liveContent.url`                                      |
+| 如果 `intlayer live` 宕机 | 站点也会宕机                                  | 站点保留最后收到的内容                                          |
+| 适用场景                  | 由你启动应用服务器                            | 应用是 CDN 上的静态站点、运行在设备上，或已位于你自己的代理之后 |
+
+### 位于 intlayer live 之后
+
+![代理模式：浏览器只与 intlayer live 通信，它将请求转发给 Web 服务器，并接收来自 Studio 的变更](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/proxy_mode.svg?raw=true)
+
+1. `intlayer live` 使用你的访问密钥连接 Studio，并接收每一项变更。
+2. 它将每个请求转发给你的 Web 服务器，`/_intlayer` 下的请求除外。
+3. 浏览器从同一 origin 获取页面和变更。
+
+### 使用独立端口
+
+![独立端口：浏览器从 Web 服务器获取页面，从监听另一端口的 intlayer live 获取变更](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_content/own_port_mode.svg?raw=true)
+
+1. `intlayer live` 使用你的访问密钥连接 Studio，并接收每一项变更。
+2. 你的 Web 服务器从 `intlayer live` 读取变更内容来渲染页面。
+3. 浏览器从你的站点获取页面，从 `liveContent.url` 获取变更。
+
 ## 内容如何更新
 
 ```
@@ -176,7 +203,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **浏览器**在组件显示内容期间保持一个事件流处于打开状态。当它们显示的字典发生变化时，只会加载当前显示语言下的该字典，然后重新渲染读取它的组件。
-- **你的服务器**在渲染时每秒最多检查一次状态，期间继续提供之前的内容。由 `intlayer live` 启动时，它会即时收到变更。
+- **你的服务器**将变更过的字典保存在内存中：渲染页面从不发送请求。由 `intlayer live`（`--with`）启动时，它以当前内容启动，并即时接收变更。单独启动时，它在渲染时每秒最多检查一次状态，期间继续提供之前的内容。
 - **React Native** 在应用处于前台时每 10 秒检查一次状态。
 
 各个框架按以下方式渲染变更：
@@ -184,10 +211,23 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | 框架                                                      | 服务端渲染                                                           | 浏览器                                            |
 | --------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------- |
 | Next.js                                                   | 渲染新内容并随 HTML 一起发送。已打开的页面会刷新 Server Components。 | 使用服务器发送的内容进行 hydrate，然后跟随变更。  |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | 组件渲染 build 时的内容。                                            | 使用 build 时的内容进行 hydrate，然后显示新内容。 |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | 渲染新内容并随 HTML 一起发送。                                       | 使用服务器发送的内容进行 hydrate，然后跟随变更。  |
+| 其他服务器（Angular、Preact、Lit、Solid 2、Vue SSR）      | 组件渲染 build 时的内容。                                            | 使用 build 时的内容进行 hydrate，然后显示新内容。 |
 | Vite 单页应用                                             | 无。                                                                 | 显示新内容。                                      |
 | Astro 页面、loader、API 路由（`getIntlayer`）             | 读取新内容。                                                         | Islands 遵循上面各自的框架。                      |
 | React Native                                              | 无。                                                                 | 显示新内容。                                      |
+
+SvelteKit 需要一个 hook 才能随 HTML 发送内容。没有它，组件在服务器上渲染构建时的内容：
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` 是你现有的 hook（如果有）
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+发生变更后，打开的 Next.js 页面会在 3 秒内的随机时刻刷新 Server Components，避免同时请求你的服务器。
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 使用同一个连接。 不使用 Live Content 时，只要配置了访问密钥，`intlayer build` 也会包含 Studio 中的 flag 值和实验。
 
@@ -209,11 +249,71 @@ Intlayer Studio ──▶ intlayer live (in memory)
 `intlayer live` 会保持一个到 `studio.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 Studio 的变更。请允许这一出站连接。
 
 </Step>
+<Step number={4} title="在没有 Studio 的情况下重启" isOptional={true}>
+
+启动时，`intlayer live` 加载构建之后在 Studio 中所做的变更，然后启动你的应用。最多等待 3 秒：如果 Studio 未及时响应，应用以构建时的内容启动，并在 Studio 响应后更新。
+
+若要改用最后收到的内容启动，请在重启后仍保留的卷上提供一个文件：
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+早于构建的文件会被忽略。
+
+</Step>
 </Steps>
+
+## 检查是否正常工作
+
+### 使用浏览器扩展
+
+[Intlayer 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/chrome_extension.md)会在已部署的站点上测试上述示意图中的每一段链路。请先用 `npx intlayer config push` 推送配置，让 Studio 知道该项目使用 Live Content。
+
+1. 打开你的站点，再打开扩展，点击**实时服务器测试**。
+2. 登录 Studio，然后在 **Live content** 一行点击**测试实时服务器**。
+
+Studio 向 `intlayer live` 发送测试，扩展检查你的页面能否读取到：
+
+| 链路                          | 失败时                                                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Studio 到 `intlayer live`     | 检查 `intlayer live` 是否在运行、访问密钥是否属于此项目和环境，以及能否访问 `studio.backendURL`。                 |
+| `intlayer live` 与 Web 服务器 | 代理：应用必须监听第二个端口。独立端口：仅为警告，因为静态站点没有读取变更的服务器。                              |
+| `intlayer live` 到浏览器      | 检查 `liveContent.url`、CSP 的 `connect-src`、`auth.applicationURL`，并确保没有反向代理缓冲 `/_intlayer/events`。 |
+
+### 使用请求
+
+`/_intlayer/health` 返回 `intlayer live` 的状态。代理模式下在你的站点上调用；独立端口时在 `liveContent.url` 上调用：
+
+```bash
+curl https://example.com/_intlayer/health
+```
+
+```json
+{
+  "status": "ok",
+  "mode": "proxy",
+  "isStudioConnected": true,
+  "lastCheckId": null,
+  "isApplicationReachable": true,
+  "isReadByServer": true
+}
+```
+
+- `mode`：`proxy`，独立端口时为 `standalone`。
+- `isStudioConnected`：与 Studio 的连接是否打开。
+- `lastCheckId`：Studio 发送的最后一次测试。
+- `isApplicationReachable`：应用是否在其端口上响应。独立端口时为 `null`。
+- `isReadByServer`：自 `intlayer live` 启动以来是否有服务器读取过 live 路由。
 
 ## 注意事项与限制
 
-- 在 build 时渲染的（静态）Next.js 页面会在 Server Components 中保留其 build 时的内容：请将其改为动态，才能显示变更。客户端组件会在每个页面上更新。
+- 构建时渲染的（静态）页面以构建时的内容提供。其组件会在浏览器中显示变更，Next.js Server Components 除外：请将页面设为动态以更新它们。
+- 当 `--with` 启动的应用停止时，`intlayer live` 以相同的退出码停止：由容器或进程管理器重启两者。
 - 当 `liveContent.url` 与您的网站不同源时，只有 `auth.applicationURL` 域名下的页面和本地页面可以读取 live 路由。其他源会收到 `403`。
 - 位于与你的站点不同 origin 上的 `liveContent.url`，必须在安全策略（CSP）的 `connect-src` 中被允许。
 - 如果无法访问 `intlayer live`，已打开的页面会保留它们最后收到的内容，并自行重新连接。
@@ -244,6 +344,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 
 ## Useful links
 
+- [浏览器扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/chrome_extension.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 - [Intlayer 可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Документация по хуку useI18n | react-intlayer
 description: "Используйте useI18n в React, чтобы получить функцию перевода, привязанную к словарю, это удобно при миграции с библиотек на ключах."
@@ -51,7 +51,7 @@ author: aymericzip
 
 - **Серверные компоненты:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Используйте в серверных React-компонентах
   ```
 
@@ -170,9 +170,9 @@ const ServerComponentExample = () => {
 
 При локализации атрибутов обращайтесь к значениям перевода соответствующим образом:
 
-```html
-<!-- Для атрибутов доступности (например, aria-label) используйте .value, так как требуются чистые строки -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// Для атрибутов доступности (например, aria-label) используйте .value, так как требуются чистые строки
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## Дополнительные ресурсы

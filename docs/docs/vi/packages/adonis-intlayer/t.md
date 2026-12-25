@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm t | adonis-intlayer
 description: "Dùng hàm t của adonis-intlayer để trả về phản hồi bản địa hóa trong AdonisJS theo locale được nhận diện cho mỗi request."
@@ -42,12 +42,16 @@ Hàm `t` được sử dụng để định nghĩa và truy xuất bản dịch 
 ## Chữ ký hàm
 
 ```typescript
-t(translations: Record<string, any>): any;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Tham số
 
 - `translations`: Một đối tượng trong đó các khóa là mã ngôn ngữ (ví dụ: `en`, `fr`, `es`) và các giá trị là nội dung dịch tương ứng.
+- `locale` (tùy chọn): ghi đè locale được phát hiện cho yêu cầu.
 
 ### Trả về
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד הפונקציה t | next-intlayer
 description: "השתמש בפונקציה t מתוך next-intlayer כדי להגדיר תרגומים מוטבעים (inline) ברכיבי ה-Next.js שלך, ללא צורך בקובץ תוכן נפרד."
@@ -47,7 +47,10 @@ author: aymericzip
 ## חתימת הפונקציה
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### פרמטרים
@@ -138,17 +141,14 @@ export const ServerComponentExample: FC = () => (
 הפונקציה `t` בטוחה מבחינת טיפוסים בשימוש עם TypeScript, ומבטיחה שכל השפות הנדרשות מסופקות.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   he: "ברוכים הבאים",
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### זיהוי שפה וקונטקסט
@@ -205,17 +205,15 @@ const Page: FC<{ locale: Locales; children: ReactNode }> = ({
 ### תרגומים חסרים ב-TypeScript
 
 - **סיבה**: אובייקט התרגומים אינו מכיל את כל השפות הנדרשות, מה שמוביל לשגיאות TypeScript.
-- **פתרון**: השתמש בטיפוס `IConfigLocales` כדי לאכוף את שלמות התרגומים שלך.
+- **פתרון**: השתמש ב-`t<string>` כדי ש-TypeScript ידרוש את כל השפות הנדרשות.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   he: "טקסט",
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // השמטת 'es' תגרום לשגיאת TypeScript [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## טיפים לשימוש יעיל
@@ -229,8 +227,8 @@ const text = t(translations);
 
 הפונקציה `t` ב-`next-intlayer` היא כלי רב-עוצמה ונוח לניהול תרגומים מוטבעים ביישומי ה-Next.js שלך. על ידי שילובה ביעילות, תוכל לשפר את יכולות הבינאום של היישום שלך ולהעניק חוויה טובה יותר למשתמשים בכל רחבי העולם.
 
-למידע נוסף על שימוש מתקדם ותכונות נוספות, עיין ב-[תיעוד next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
+למידע נוסף על שימוש מתקדם ותכונות נוספות, עיין ב-[תיעוד next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md).
 
-- [תיעוד next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
+- [תיעוד next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md)
 
 **הערה**: זכור להגדיר את ה-`IntlayerProvider` (או `IntlayerClientProvider` ו-`IntlayerServerProvider`) שלך כראוי כדי להבטיח שהשפה הנוכחית מועברת בצורה תקינה לרכיבים שלך. הדבר חיוני כדי שהפונקציה `t` תחזיר את התרגומים הנכונים.

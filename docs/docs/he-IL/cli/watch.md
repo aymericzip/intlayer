@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: בנייה מחדש של מילונים בעת שינוי"
 description: למד כיצד להאזין לשינויים בקובצי הצהרת התוכן שלך ולבנות מילונים באופן אוטומטי.
@@ -37,8 +37,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-פקודה זו תאזין לשינויים בקובצי הצהרת התוכן שלך ותבנה את המילונים בתוך תיקיית `.intlayer`.
-פקודה זו שוות ערך ל-`npx intlayer build --watch --skip-prepare`.
+בונה מחדש את המילונים ב-`.intlayer` כאשר קובץ הצהרת תוכן משתנה. שקול ל-`npx intlayer build --watch --skip-prepare`.
 
 ## כינויים (Aliases):
 

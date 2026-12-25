@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-06-22
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Hook Documentation | react-intlayer
 description: Learn how to use the usePathname hook from the react-intlayer package to get the current URL pathname without the locale segment.
@@ -79,8 +79,8 @@ export default Navigation;
 ## Behaviour
 
 - **Locale Stripping**: Under the hood, it uses the `getPathWithoutLocale` utility to automatically detect and remove the locale from the pathname based on the application's Intlayer configuration.
-- **Reactivity**: Listens to the `popstate` event. When the user navigates using the browser's back/forward buttons, or when `pushState`/`replaceState` are called, the hook updates the returned pathname.
-- **SSR Fallback**: On the server (where `window` is undefined), it defaults to returning `/` since it does not have access to the request URL by default in a pure React context.
+- **Reactivity**: Listens to the `popstate` event (browser back/forward). `pushState`/`replaceState` calls do not fire it.
+- **SSR Fallback**: On the server (where `window` is undefined), it defaults to returning `''` since it does not have access to the request URL by default in a pure React context.
 
 ## Related Documentation
 

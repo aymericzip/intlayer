@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Nội dung HTML với component tùy chỉnh"
 description: "Khai báo nội dung HTML trong Intlayer và thay thẻ bằng component của bạn khi render, để hiển thị văn bản giàu định dạng đã dịch mà không cần dangerouslySetInnerHTML."
@@ -36,7 +36,7 @@ author: aymericzip
 
 # Nội dung HTML / HTML trong Intlayer
 
-Intlayer hỗ trợ nội dung HTML, cho phép bạn nhúng nội dung phong phú, có cấu trúc vào trong các dictionary của mình. Nội dung này có thể được hiển thị bằng các thẻ HTML tiêu chuẩn hoặc được thay thế bằng các component tùy chỉnh vào thời điểm chạy.
+Khai báo HTML trong từ điển, rồi render bằng các thẻ chuẩn hoặc component của bạn.
 
 ## Khai báo nội dung HTML
 
@@ -97,7 +97,7 @@ Bạn có thể khai báo nội dung HTML bằng hàm `html` hoặc đơn giản
 
 ### Node `html()`
 
-Hàm `html()` là một tính năng mới trong Intlayer v8 cho phép bạn xác định rõ ràng nội dung HTML trong từ điển của mình. Mặc dù Intlayer thường có thể tự động phát hiện nội dung HTML, nhưng việc sử dụng hàm `html()` mang lại một số lợi thế:
+Được thêm trong Intlayer v8, `html()` khai báo HTML một cách tường minh thay vì dựa vào tự động phát hiện:
 
 - **An toàn kiểu (Type Safety)**: Hàm `html()` cho phép bạn xác định các props mong đợi cho các thành phần tùy chỉnh, cung cấp khả năng tự động hoàn thành và kiểm tra kiểu tốt hơn trong trình soạn thảo của bạn.
 - **Khai báo rõ ràng**: Nó đảm bảo rằng một chuỗi luôn được coi là HTML, ngay cả khi nó không chứa các thẻ HTML tiêu chuẩn để kích hoạt tính năng tự động phát hiện.
@@ -121,7 +121,7 @@ Khi sử dụng phương thức `.use()` trên một node HTML, các thành ph�
 
 ## Kết xuất HTML
 
-Việc kết xuất có thể được xử lý tự động bởi hệ thống nội dung của Intlayer hoặc thực hiện thủ công bằng các công cụ chuyên dụng.
+`useIntlayer` chuẩn bị sẵn các node HTML; các công cụ ở phía dưới render chúng thủ công.
 
 ### Kết xuất tự động (sử dụng `useIntlayer`)
 
@@ -318,7 +318,7 @@ Khi bạn truy cập nội dung qua `useIntlayer`, các nút HTML đã được 
 
 ## Cấu hình toàn cục với `HTMLProvider`
 
-Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn bộ ứng dụng của mình. Điều này lý tưởng để định nghĩa các component tùy chỉnh mà nên có sẵn trong tất cả nội dung HTML.
+Định nghĩa component tùy chỉnh một lần cho mọi nội dung HTML.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -355,7 +355,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
     );
     ```
 
-    > Import trình render HTML của bạn theo cách động là một cách tốt để giảm kích thước bundle của ứng dụng.
+    > Import trình render HTML một cách động để giảm kích thước bundle.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -400,7 +400,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
     app.mount("#app");
     ```
 
-    > Import trình render HTML của bạn theo cách động là một cách tốt để giảm kích thước bundle của ứng dụng.
+    > Import trình render HTML một cách động để giảm kích thước bundle.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -437,7 +437,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
     </HTMLProvider>
     ```
 
-    > Import trình render HTML của bạn theo cách động là một cách tốt để giảm kích thước bundle của ứng dụng.
+    > Import trình render HTML một cách động để giảm kích thước bundle.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -473,7 +473,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
     );
     ```
 
-    > Import trình render HTML của bạn theo cách động là một cách tốt để giảm kích thước bundle của ứng dụng.
+    > Import trình render HTML một cách động để giảm kích thước bundle.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -509,7 +509,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
     );
     ```
 
-    > Import trình render HTML của bạn theo cách động là một cách tốt để giảm kích thước bundle của ứng dụng.
+    > Import trình render HTML một cách động để giảm kích thước bundle.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -546,7 +546,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
     };
     ```
 
-    > Import trình render HTML của bạn theo cách động là một cách tốt để giảm kích thước bundle của ứng dụng.
+    > Import trình render HTML một cách động để giảm kích thước bundle.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -588,7 +588,7 @@ Bạn có thể cấu hình cách render HTML ở mức toàn cục cho toàn b�
 
 ### Kết xuất Thủ công & Công cụ Nâng cao
 
-Nếu bạn cần kết xuất chuỗi HTML thô hoặc muốn kiểm soát nhiều hơn việc ánh xạ component, hãy sử dụng các công cụ sau.
+Để render chuỗi HTML thô hoặc kiểm soát việc ánh xạ component:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

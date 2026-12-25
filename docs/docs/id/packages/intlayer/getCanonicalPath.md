@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getCanonicalPath | intlayer
 description: "Gunakan getCanonicalPath untuk memetakan path terlokalisasi seperti /tentang kembali ke rute internal seperti /about untuk routing."
@@ -43,7 +43,7 @@ Fungsi `getCanonicalPath` mengonversi path URL yang dilokalkan (mis. `/a-propos`
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Diperlukan
-  locale: Locales,               // Diperlukan
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Opsional
 ): string
 ```

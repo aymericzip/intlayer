@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן מותנה ב-Intlayer"
 description: "הצג תוכן שונה על בסיס תנאי בוליאני באמצעות צומת cond() של Intlayer, המוגדר פעם אחת ומפוענח בזמן רינדור."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## כיצד Condition עובד
 
-ב-Intlayer, תוכן מותנה מושג באמצעות הפונקציה `cond`, אשר ממפה תנאים ספציפיים (בדרך כלל ערכים בוליאניים) לתוכן המתאים להם. גישה זו מאפשרת לבחור תוכן בצורה דינמית על בסיס תנאי נתון. בעת שילוב עם React Intlayer או Next Intlayer, התוכן המתאים נבחר אוטומטית בהתאם לתנאי המסופק בזמן ריצה (runtime).
+הפונקציה `cond()` ממפה תנאי (בדרך כלל בוליאני) לתוכן. עם React Intlayer או Next Intlayer, הערך שמועבר בזמן ריצה בוחר את התוכן המתאים.
 
 ## הגדרת תוכן מותנה
 
-כדי להגדיר תוכן מותנה בפרויקט Intlayer שלך, צור מודול תוכן הכולל את הגדרות התנאי שלך. להלן דוגמאות בפורמטים שונים.
+הצהירו על התנאים בקובץ תוכן:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { cond, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myConditionalContent;
 
 > בקבצי `.content.json` ו-`.content.yaml`, המפתח `$cond` מצהיר על תנאי, כפי ש-`cond()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
-> אם לא מוגדר fallback, המפתח האחרון שהוצהר ייבחר כ-fallback אם התנאי אינו מתקיים.
+> ללא `fallback`, המפתח האחרון שהוצהר משמש כשהתנאי לא מתקיים.
 
 ## שימוש בתוכן מותנה
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בתוכן מותנה בתוך רכיב React, ייבא והשתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. ה-hook שולף את התוכן עבור המפתח שצוין ומאפשר להעביר תנאי כדי לבחור את הפלט המתאים.
+קראו לצומת ש-`useIntlayer` (מ-`react-intlayer`) מחזיר, עם תנאי:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -124,7 +124,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בתוכן מותנה ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+ב-Client Component, קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -149,7 +149,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בתוכן מותנה ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -169,7 +169,7 @@ const { myCondition } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בתוכן מותנה ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הגישה ל-store מתבצעת עם `$`. הנה דוגמה:
+קראו אותו עם `useIntlayer` וגשו ל-store עם `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -187,7 +187,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בתוכן מותנה ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -210,7 +210,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בתוכן מותנה ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -233,7 +233,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בתוכן מותנה ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -256,7 +256,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בתוכן מותנה עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+עם `vanilla-intlayer`, קראו אותו באמצעות `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -282,10 +282,6 @@ document.getElementById("false-content")!.textContent =
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
-
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מציעים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

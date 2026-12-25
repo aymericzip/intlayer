@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד תוסף Vite intlayer | vite-intlayer
 description: מדריך מקיף לתוסף Vite intlayer() – הכנת מילונים, כינויים, מעקב פיתוח, פרוקסי לניתוב שפות ומהדר.
@@ -116,10 +116,10 @@ export default defineConfig({
 החל מגרסה 9 של Intlayer, תוכנת התיווך `intlayerProxy` נרשמת אוטומטית בתוך `intlayer()`. היא מטפלת ב:
 
 - זיהוי שפה מתוך קידומת ה-URL, עוגיות וכותרת `Accept-Language`.
-- הפניות 301 כאשר השפה שזוהתה אינה תואמת ל-URL הנוכחי.
+- הפניות 302 כאשר השפה שזוהתה אינה תואמת ל-URL הנוכחי.
 - שכתוב כתובות URL פנימי כך שהפריימוורק מזהה את פרמטר הנתיב `[locale]` הנכון.
 
-הפרוקסי נשלט באמצעות `routing.enableProxy` (ברירת מחדל `true`) בתצורת ה-Intlayer שלך. כדי להשבית אותו לחלוטין:
+הפרוקסי נשלט באמצעות `routing.enableProxy` (לא מוגדר כברירת מחדל, ולכן נבחר מצב auto) בתצורת ה-Intlayer שלך. כדי להשבית אותו לחלוטין:
 
 ```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";

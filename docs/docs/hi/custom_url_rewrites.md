@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "कस्टम URL रीराइट: स्थानीयकृत पाथ"
 description: यह जानें कि Intlayer में लोकल-विशिष्ट पथ निर्धारित करने के लिए कस्टम URL रीराइट्स को कैसे कॉन्फ़िगर और उपयोग करें।
@@ -26,7 +26,7 @@ Intlayer कस्टम URL रीराइट्स को सपोर्ट 
 
 ## कॉन्फ़िगरेशन
 
-कस्टम रीव्राइट्स को आपके `intlayer.config.ts` फ़ाइल के `routing` सेक्शन में फ्रेमवर्क-विशिष्ट फ़ॉर्मैटर्स का उपयोग करके कॉन्फ़िगर किया जाता है। ये फ़ॉर्मैटर्स आपके पसंदीदा router के लिए सही सिंटैक्स प्रदान करते हैं।
+कस्टम रीव्राइट्स को आपके `intlayer.config.ts` फ़ाइल के `routing` सेक्शन में फ्रेमवर्क-विशिष्ट फ़ॉर्मैटर्स का उपयोग करके कॉन्फ़िगर किया जाता है।
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -323,14 +323,14 @@ Intlayer इन पैटर्नों को आंतरिक रूप स
 Intlayer के सर्वर-साइड प्रॉक्सी (Vite और Next.js) SEO संगतता सुनिश्चित करने के लिए कस्टम रीराइट्स को स्वचालित रूप से संभालते हैं।
 
 1. **Internal Rewrites**: जब कोई उपयोगकर्ता `/fr/a-propos` पर जाता है, प्रॉक्सी इसे आंतरिक रूप से `/fr/about` पर मैप कर देता है ताकि आपका फ्रेमवर्क सही रूट से मेल खा सके।
-2. **Authoritative Redirects**: यदि कोई उपयोगकर्ता मैन्युअल रूप से `/fr/about` टाइप करता है, तो प्रॉक्सी `/fr/a-propos` पर 301/302 रीडायरेक्ट जारी करता है, जिससे सर्च इंजन केवल एक ही संस्करण को इंडेक्स करें।
+2. **Authoritative Redirects**: यदि कोई उपयोगकर्ता मैन्युअल रूप से `/fr/about` टाइप करता है, तो प्रॉक्सी `/fr/a-propos` पर 307/302 रीडायरेक्ट जारी करता है, जिससे सर्च इंजन केवल एक ही संस्करण को इंडेक्स करें।
 
 ### Next.js इंटीग्रेशन
 
 Next.js इंटीग्रेशन पूरी तरह से `intlayerProxy` मिडलवेयर के माध्यम से संभाला जाता है।
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -342,7 +342,7 @@ export function middleware(request: NextRequest) {
 
 SolidJS, Vue, और Svelte के लिए, `intlayerProxy` Vite प्लगइन विकास के दौरान री-राइट्स को प्रबंधित करता है।
 
-> Intlayer v9 के बाद से, `intlayerProxy()` सीधे `intlayer()` plugin में बंडल किया गया है और `routing.enableProxy` विकल्प (`true` डिफ़ॉल्ट रूप से) के माध्यम से डिफ़ॉल्ट रूप से सक्षम है। इसे अलग से नीचे दिखाए गए अनुसार पंजीकृत करना अब वैकल्पिक है, इसे पिछड़े संगतता के लिए और उन सेटअप के लिए रखा गया है जिन्हें plugin क्रम को नियंत्रित करने की आवश्यकता है। `routing.enableProxy: false` सेट करके बाहर निकलें। [v9 रिलीज़ नोट्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md) देखें।
+> Intlayer v9 के बाद से, `intlayerProxy()` सीधे `intlayer()` plugin में बंडल किया गया है और `routing.enableProxy` विकल्प (`true` डिफ़ॉल्ट रूप से) के माध्यम से डिफ़ॉल्ट रूप से सक्षम है। इसे अलग से नीचे दिखाए गए अनुसार पंजीकृत करना अब वैकल्पिक है, इसे पिछड़े संगतता के लिए और उन सेटअप के लिए रखा गया है जिन्हें plugin क्रम को नियंत्रित करने की आवश्यकता है। `routing.enableProxy: false` सेट करके बाहर निकलें।
 
 - [v9 रिलीज़ नोट्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן מבוסס מגדר ב-Intlayer"
 description: "התאם הודעות למגדר הקורא באמצעות צומת gender() של Intlayer: וריאציות עבור זכר, נקבה וברירת מחדל המוגדרות במקום אחד."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## כיצד Gender עובד
 
-ב-Intlayer, תוכן מבוסס מגדר מושג באמצעות הפונקציה `gender`, הממפה ערכי מגדר ספציפיים ('male', 'female') לתוכן המתאים להם. גישה זו מאפשרת לך לבחור תוכן בצורה דינמית בהתבסס על מגדר נתון. בעת שילוב עם React Intlayer או Next Intlayer, התוכן המתאים נבחר אוטומטית בהתאם למגדר המסופק בזמן ריצה (runtime).
+הפונקציה `gender()` ממפה ערכי מגדר (`male`, `female`) לתוכן. עם React Intlayer או Next Intlayer, המגדר שמועבר בזמן ריצה בוחר את התוכן המתאים.
 
 ## הגדרת תוכן מבוסס מגדר
 
-כדי להגדיר תוכן מבוסס מגדר בפרויקט Intlayer שלך, צור מודול תוכן הכולל את הגדרות המגדר שלך. להלן דוגמאות בפורמטים שונים:
+הצהירו על וריאנטי המגדר בקובץ תוכן:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { gender, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myGenderContent;
 
 > בקבצי `.content.json` ו-`.content.yaml`, המפתח `$gender` מצהיר על צומת מגדר, כפי ש-`gender()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
-> אם לא מוגדר fallback, המפתח האחרון שהוצהר ייבחר כ-fallback אם המגדר אינו מצוין או אינו תואם לאף מגדר שהוגדר.
+> ללא `fallback`, המפתח האחרון שהוצהר משמש כשהמגדר חסר או לא מוכר.
 
 ## שימוש בתוכן מבוסס מגדר
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בתוכן מבוסס מגדר בתוך רכיב React, ייבא והשתמש ב-hook‏ `useIntlayer` מתוך החבילה `react-intlayer`. ה-hook שולף את התוכן עבור המפתח שצוין ומאפשר לך להעביר מגדר כדי לבחור את הפלט המתאים:
+קראו לצומת ש-`useIntlayer` (מ-`react-intlayer`) מחזיר, עם מגדר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -136,7 +136,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בתוכן מבוסס מגדר ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+ב-Client Component, קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -161,7 +161,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בתוכן מבוסס מגדר ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -181,7 +181,7 @@ const { myGender } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בתוכן מבוסס מגדר ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הגישה ל-store מתבצעת עם `$`. הנה דוגמה:
+קראו אותו עם `useIntlayer` וגשו ל-store עם `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -199,7 +199,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בתוכן מבוסס מגדר ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -222,7 +222,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בתוכן מבוסס מגדר ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -245,7 +245,7 @@ export default GenderComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בתוכן מבוסס מגדר ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+קראו אותו עם `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -268,7 +268,7 @@ export class GenderComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בתוכן מבוסס מגדר עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer`. הנה דוגמה:
+עם `vanilla-intlayer`, קראו אותו באמצעות `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -293,10 +293,6 @@ document.getElementById("gender-female")!.textContent =
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
-
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מציעים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "ファイルコンテンツ：外部ファイルを埋め込む"
 description: "file() 関数で Markdown やテキストなどの外部ファイルを Intlayer の辞書に埋め込み、元ファイルと同期させます。"
@@ -29,15 +29,15 @@ author: aymericzip
 
 # Intlayerでのファイルコンテンツ / ファイルの埋め込み
 
-Intlayerでは、`file`関数により外部ファイルのコンテンツを辞書に埋め込むことができます。このアプローチにより、Intlayerがソースファイルを認識し、Intlayer Visual EditorおよびStudioとのシームレスな統合が可能になります。
+`file()` 関数は外部ファイルを辞書に埋め込みます。Intlayer はソースファイルを把握しているため、Intlayer Visual Editor と Studio で利用できます。
 
-## ファイル埋め込みの仕組み
+## `import`、`require`、`fs` ではなく `file` を使う理由
 
-Intlayerでは、`file` 関数を使用して外部ファイルの内容を辞書に埋め込むことができます。この方法により、Intlayerはソースファイルを認識し、IntlayerビジュアルエディターやStudioとのシームレスな統合を可能にします。直接的な `import`、`require`、または `fs` によるファイル読み込み方法とは異なり、`file` を使用するとファイルが辞書に関連付けられ、ファイルが編集されるとIntlayerがコンテンツを動的に追跡および更新できるようになります。
+`import`、`require`、`fs` と違い、`file` はファイルを辞書に関連付けます。Intlayer がファイルを追跡し、編集するとコンテンツを更新するため、Visual Editor や Studio との連携に優れます。
 
 ## ファイルコンテンツの設定
 
-Intlayerプロジェクトにファイルコンテンツを埋め込むには、コンテンツモジュール内で `file` 関数を使用します。以下に異なる実装例を示します。
+コンテンツファイルで `file()` を呼び出します。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, type Dictionary } from "intlayer";
@@ -71,7 +71,7 @@ export default myFileContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-React コンポーネントで埋め込みファイルコンテンツを使用するには、`react-intlayer` パッケージの `useIntlayer` フックをインポートして使用します。これにより指定されたキーのコンテンツを取得し、動的に表示できます。
+`react-intlayer` の `useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -93,7 +93,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-Next.js のクライアントコンポーネントで埋め込みファイルコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+Client Component では `useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -117,7 +117,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-Vue コンポーネントで埋め込みファイルコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -136,7 +136,7 @@ const { myFile } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-Svelte コンポーネントで埋め込みファイルコンテンツを使用するには、`useIntlayer` フック経由で取得します。ストアは `$` で参照します。 以下は使用例です：
+`useIntlayer` で読み込み、`$` でストアにアクセスします。
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -153,7 +153,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-Preact コンポーネントで埋め込みファイルコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -175,7 +175,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-SolidJS コンポーネントで埋め込みファイルコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -197,7 +197,7 @@ export default FileComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-Angular コンポーネントで埋め込みファイルコンテンツを使用するには、`useIntlayer` フック経由で取得します。 以下は使用例です：
+`useIntlayer` で読み込みます。
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -219,7 +219,7 @@ export class FileComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-`vanilla-intlayer` で埋め込みファイルコンテンツを使用するには、`useIntlayer` を経由して取得します。以下は使用例です：
+`vanilla-intlayer` では `useIntlayer` で読み込みます。
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -239,7 +239,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
 ## 多言語対応Markdownの例
 
-多言語対応の編集可能なMarkdownファイルをサポートするために、`file`を`t()`および`md()`と組み合わせて使用し、Markdownコンテンツファイルの異なる言語バージョンを定義できます。
+`file` を `t()` および `md()` と組み合わせ、言語ごとに編集可能な Markdown ファイルを宣言します。
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { file, t, md, type Dictionary } from "intlayer";
@@ -260,34 +260,28 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-この設定により、ユーザーの言語設定に基づいてコンテンツを動的に取得することが可能になります。IntlayerのビジュアルエディターやStudioで使用される場合、システムはコンテンツが指定されたMarkdownファイルから来ていることを認識し、それらが編集可能なままであることを保証します。
+コンテンツはユーザーの言語に従います。Visual Editor と Studio は、内容がこれらの Markdown ファイルに由来することを認識し、編集可能な状態を保ちます。
+
+## パスの種類
+
+`file` は 3 種類のパスを受け付けます。
+
+- `file("./path/to/file.txt")` - 現在のファイルからの相対パス
+- `file("path/to/file.txt")` - プロジェクトのルートディレクトリからの相対パス
+- `file("/users/username/path/to/file.txt")` - 絶対パス
 
 ## Intlayerがファイルコンテンツを処理する方法
 
-`file`関数はNode.jsの`fs`モジュールに基づいており、指定されたファイルの内容を読み取り、辞書に挿入します。IntlayerのビジュアルエディターやStudioと組み合わせて使用される場合、Intlayerは辞書とファイルの関係を追跡できます。これによりIntlayerは以下を可能にします：
+`file` は Node.js の `fs` モジュールでファイルを読み込み、辞書に挿入します。Visual Editor や Studio では、Intlayer が両者の関係を追跡するため、次のことができます。
 
 - コンテンツが特定のファイルから来ていることを認識する。
 - リンクされたファイルが編集されたときに辞書のコンテンツを自動的に更新する。
-- ファイルと辞書の同期を確保し、コンテンツの整合性を維持します。
+- ファイルと辞書の同期を確保し、コンテンツの整合性を維持する。
 
 ## 追加リソース
-
-Intlayerでのファイル埋め込みの設定および使用方法の詳細については、以下のリソースを参照してください：
-
-- [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
-- [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
-- [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
-- [Markdown コンテンツ ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)
-- ファイルと辞書の同期を確保し、コンテンツの整合性を保持します。
-
-## 追加リソース
-
-Intlayerでのファイル埋め込みの設定および使用方法の詳細については、以下のリソースを参照してください：
 
 - [Intlayer CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [React Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_create_react_app.md)
 - [Next Intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_15.md)
 - [Markdown コンテンツ ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md)
 - [翻訳コンテンツ ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)
-
-これらのリソースは、ファイル埋め込み、コンテンツ管理、およびIntlayerのさまざまなフレームワークとの統合に関するさらなる洞察を提供します。

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документация функции getPrefix | intlayer
 description: "Используйте getPrefix, чтобы получить URL-префикс локали согласно режиму маршрутизации в трёх форматах, готовых для ссылок и маршрутов."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// Возвращает: { prefix: '/en', localePrefix: 'en' }
+// Возвращает: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: Нет префикса, если локаль совпадает с локалью по умолчанию
 getPrefix(Locales.ENGLISH, {

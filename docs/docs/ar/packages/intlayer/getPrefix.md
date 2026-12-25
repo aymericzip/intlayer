@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة getPrefix | intlayer
 description: "استخدم getPrefix للحصول على بادئة URL للغة وفق وضع التوجيه، بثلاث صيغ جاهزة للروابط والمسارات."
@@ -123,7 +123,7 @@ getPrefix(Locales.ENGLISH, {
   mode: "prefix-all",
   defaultLocale: Locales.ENGLISH,
 });
-// يعيد: { prefix: '/en', localePrefix: 'en' }
+// يعيد: { prefix: 'en/', localePrefix: 'en' }
 
 // prefix-no-default: لا يعيد بادئة عندما تتطابق اللغة مع الافتراضية
 getPrefix(Locales.ENGLISH, {

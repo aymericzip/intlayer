@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getCanonicalPath Funktionsdokumentation | intlayer
 description: "Nutzen Sie getCanonicalPath, um einen lokalisierten Pfad wie /ueber-uns auf seine interne Route wie /about für das Routing zurückzuführen."
@@ -43,7 +43,7 @@ Die Funktion `getCanonicalPath` löst einen lokalisierten URL-Pfad (z. B. `/a-pr
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // Erforderlich
-  locale: Locales,               // Erforderlich
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // Optionaler Parameter
 ): string
 ```

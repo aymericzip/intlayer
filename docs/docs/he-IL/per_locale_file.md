@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "קובצי הצהרת תוכן לפי שפה (Per-Locale Content Declaration Files)"
 description: "גלו כיצד להצהיר על תוכן לפי שפה ב-Intlayer. עקבו אחר התיעוד כדי להבין את הפורמטים השונים ותרחישי השימוש."
@@ -33,7 +33,7 @@ Intlayer תומך בשתי דרכים להצהרת תוכן רב-לשוני:
 - קובץ יחיד עם כל התרגומים
 - קובץ אחד לכל שפה (פורמט לפי שפה, per-locale)
 
-גמישות זו מאפשרת:
+זה מאפשר:
 
 - הגירה קלה מכלי i18n אחרים
 - תמיכה בתהליכי עבודה אוטומטיים של תרגום
@@ -41,14 +41,14 @@ Intlayer תומך בשתי דרכים להצהרת תוכן רב-לשוני:
 
 ## פורמט לפי שפה (Per-Locale Format)
 
-פורמט זה שימושי כאשר:
+השתמשו בפורמט זה כאשר:
 
 - אתם מעוניינים לנהל גרסאות או לדרוס תרגומים באופן עצמאי.
 - אתם משלבים תהליכי עבודה של תרגום מכונה או תרגום אנושי.
 
-ניתן לפצל תרגומים לקובצי שפה נפרדים על ידי ציון השדה `locale`:
+הגדירו את השדה `locale` כדי לכתוב קובץ לכל שפה:
 
-```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -94,13 +94,13 @@ export default helloWorldContent;
 }
 ```
 
-> חשוב: ודאו שהשדה `locale` מוגדר. הוא מיידע את Intlayer איזו שפה מייצג הקובץ.
+> חשוב: השדה `locale` אומר ל-Intlayer איזו שפה הקובץ מייצג.
 
-> הערה: בשני המקרים, על קובץ הצהרת התוכן לעקוב אחר תבנית השמות `*.content.{ts,tsx,js,jsx,mjs,cjs,json}` כדי ש-Intlayer יזהה אותו. הסיומת `.[locale]` היא אופציונלית ומשמשת כמוסכמת שמות בלבד.
+> הערה: בשני הפורמטים שם הקובץ חייב להתאים ל-`*.content.{ts,tsx,js,jsx,mjs,cjs,json}`. הסיומת `.[locale]` היא רק מוסכמת שמות אופציונלית.
 
 ### הגדרה גלובלית עבור קבצים לפי שפה
 
-תוכלו לקבוע את התצורה הגלובלית עבור קבצים לפי שפה על ידי הוספת ההגדרות הבאות לקובץ `intlayer.config.ts`:
+הגדירו את שפת ברירת המחדל של קובצי השפה ב-`intlayer.config.ts`:
 
 ```ts
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -114,18 +114,18 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-באמצעות הגדרה זו, כל הקבצים לפי שפה ייווצרו כאשר שפת ברירת המחדל מוגדרת לאנגלית. הדבר כולל גם יצירה של קובצי `.content` באמצעות פקודת `extract` והמהדר. (עיינו ב[מהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) או ב[פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) למידע נוסף.)
+כך קבצים אלה יהיו באנגלית כברירת מחדל, כולל קובצי `.content` שנוצרים על ידי הפקודה `extract` והמהדר. (ראו [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md), [Extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md).)
 
 - [מהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 
 ## קובץ יחיד עם מספר תרגומים
 
-פורמט זה אידיאלי עבור:
+אידיאלי עבור:
 
 - איטרציה מהירה בקוד.
 - שילוב חלק עם ה-Studio.
 
-זוהי הגישה המומלצת עבור רוב מקרי השימוש. היא מרכזת את התרגומים, ומאפשרת לבצע איטרציות במהירות ולהשתלב עם ה-Studio.
+מומלץ לרוב המקרים: כל התרגומים נמצאים במקום אחד.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -144,7 +144,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```js fileName="hello-world.content.cjs" contentDeclarationFormat="json"
+```js fileName="hello-world.content.cjs" contentDeclarationFormat="commonjs"
 const { t } = require("intlayer");
 
 /** @type {import('intlayer').Dictionary} */
@@ -162,7 +162,7 @@ const helloWorldContent = {
 module.exports = helloWorldContent;
 ```
 
-```json fileName="hello-world.content.ts" contentDeclarationFormat="json"
+```json fileName="hello-world.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "hello-world",
@@ -178,16 +178,16 @@ module.exports = helloWorldContent;
 }
 ```
 
-> מומלץ: פורמט זה הוא הטוב ביותר בעת שימוש בעורך הוויזואלי של Intlayer או בעת ניהול תרגומים ישירות בקוד.
+> מתאים במיוחד לעורך החזותי של Intlayer, או לניהול תרגומים בקוד.
 
 ## שילוב פורמטים (Mixing Formats)
 
-תוכלו לשלב את שתי גישות ההצהרה עבור אותו מפתח תוכן. לדוגמה:
+אפשר לשלב את שני הפורמטים עבור אותו מפתח תוכן. לדוגמה:
 
 - להצהיר על תוכן הבסיס שלכם סטטית בקובץ כמו `index.content.ts`.
 - להוסיף או לדרוס תרגומים ספציפיים בקבצים נפרדים כגון `index.fr.content.ts` או `index.content.json`.
 
-הגדרה זו שימושית במיוחד כאשר:
+שימושי כאשר:
 
 - אתם מעוניינים להגדיר את מבנה התוכן הראשוני בקוד.
 - אתם מתכננים להעשיר או להשלים תרגומים בהמשך באמצעות ה-Studio או כלים אוטומטיים.
@@ -203,7 +203,7 @@ module.exports = helloWorldContent;
 
 ### דוגמה
 
-להלן קובץ הצהרת תוכן רב-לשוני:
+קובץ לשפה אחת וקובץ רב-לשוני עם אותו מפתח:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
 import { Locales, type Dictionary } from "intlayer";
@@ -270,6 +270,6 @@ console.log(JSON.stringify(intlayerFr, null, 2));
 
 ### יצירת תרגום אוטומטית
 
-השתמשו ב-[Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) כדי למלא אוטומטית תרגומים חסרים בהתבסס על השירותים המועדפים עליכם.
+השתמשו ב-[intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) כדי להשלים תרגומים חסרים בשירות שתבחרו.
 
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t-Funktionsdokumentation | hono-intlayer
 description: "Nutzen Sie die t-Funktion von hono-intlayer, um in Hono lokalisierte Antworten zurückzugeben, basierend auf der pro Request erkannten Locale."
@@ -42,12 +42,16 @@ Die `t`-Funktion wird verwendet, um Übersetzungen für einen bestimmten Satz vo
 ## Funktionssignatur
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parameter
 
 - `translations`: Ein Objekt, bei dem die Schlüssel Locale-Codes (z. B. `en`, `fr`, `es-MX`) und die Werte die entsprechenden übersetzten Zeichenfolgen sind.
+- `locale` (optional): überschreibt die für die Anfrage erkannte Locale.
 
 ### Rückgabewert
 
@@ -61,7 +65,7 @@ Platzieren Sie die `app.use("*", intlayer())`-Middleware **vor allen Routen** in
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -84,7 +88,7 @@ app.get("/", (c) => {
 
 - **Locale-Erkennung**: Die `intlayer`-Middleware verarbeitet eingehende Anfragen, um das bevorzugte Locale des Benutzers basierend auf Headern, Cookies oder anderen konfigurierten Methoden zu erkennen.
 - **Übersetzungskontext**: Richtet den erforderlichen Kontext ein, damit die `t`-Funktion ordnungsgemäß funktioniert und sichergestellt wird, dass Übersetzungen in der richtigen Sprache zurückgegeben werden.
-- **Fehlervermeidung**: Ohne diese Middleware führt die Verwendung der `t`-Funktion zu Laufzeitfehlern, da die erforderlichen Locale-Informationen nicht verfügbar sind.
+- **Fehlervermeidung**: Ohne die Middleware wirft `t` keinen Fehler: Es gibt den Inhalt der `defaultLocale` zurück und protokolliert bei `NODE_ENV=development` eine Debug-Meldung.
 
 ## Nutzungsbeispiele
 
@@ -93,6 +97,8 @@ app.get("/", (c) => {
 Lokalisierte Inhalte in verschiedenen Sprachen bereitstellen:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -115,6 +121,8 @@ app.get("/", (c) => {
 Fehlermeldungen in mehreren Sprachen bereitstellen:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (c) => {
 Spezifizieren Sie Übersetzungen für länderspezifische Varianten:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -168,20 +178,21 @@ export default config;
 
 Konfigurieren Sie die `t`-Funktion so, dass die strikte Einhaltung deklarierter Locales erzwungen wird:
 
-| Modus       | Verhalten                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------- |
-| `strict`    | Alle deklarierten Locales müssen Übersetzungen bereitstellen. Fehlende Locales führen zu Fehlern.             |
-| `inclusive` | Deklarierte Locales müssen Übersetzungen haben. Fehlende Locales lösen Warnungen aus, werden aber akzeptiert. |
-| `loose`     | Jedes vorhandene Locale wird akzeptiert, auch wenn es nicht deklariert ist.                                   |
+| Modus       | Verhalten                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `strict`    | Typprüfung: Jede erforderliche Locale (`requiredLocales`, standardmäßig alle `locales`) muss übersetzt sein. Nicht deklarierte Locales sind Typfehler. |
+| `inclusive` | Standard. Typprüfung: Jede erforderliche Locale muss übersetzt sein. Weitere Locales werden akzeptiert.                                                |
+| `loose`     | Typprüfung: Jede Locale ist optional.                                                                                                                  |
 
 ### TypeScript-Integration
 
 Die `t`-Funktion ist typsicher, wenn sie mit TypeScript verwendet wird. Definieren Sie ein typsicheres Übersetzungsobjekt:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -194,10 +205,10 @@ app.get("/morning", (c) => {
 
 ### Häufige Fehler und Fehlerbehebung
 
-| Problem                            | Ursache                                    | Lösung                                                                               |
-| ---------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `t`-Funktion funktioniert nicht    | Middleware nicht geladen                   | Stellen Sie sicher, dass `app.use("*", intlayer())` vor den Routen hinzugefügt wird. |
-| Fehler bei fehlenden Übersetzungen | Strikter Modus ohne alle Locales aktiviert | Stellen Sie alle erforderlichen Übersetzungen bereit.                                |
+| Problem                                   | Ursache                                    | Lösung                                                                               |
+| ----------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `t` gibt immer die Standard-Locale zurück | Middleware nicht geladen                   | Stellen Sie sicher, dass `app.use("*", intlayer())` vor den Routen hinzugefügt wird. |
+| Fehler bei fehlenden Übersetzungen        | Strikter Modus ohne alle Locales aktiviert | Stellen Sie alle erforderlichen Übersetzungen bereit.                                |
 
 ## Fazit
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: t 함수 문서 | next-intlayer
 description: "next-intlayer의 t 함수로 별도의 콘텐츠 파일 없이 Next.js 컴포넌트 안에서 직접 번역을 선언합니다."
@@ -44,7 +44,10 @@ author: aymericzip
 ## 함수 시그니처
 
 ```typescript
-t<T extends string>(content: Record<LocalesValues, T>, locale?: Locales): string
+t<Content = string>(
+  translations: StrictModeLocaleMap<Content>,
+  locale?: LocalesValues
+): Content
 ```
 
 ### 매개변수
@@ -134,16 +137,13 @@ export const ServerComponentExample: FC = () => (
 `t` 함수는 TypeScript와 함께 사용할 때 타입 안전성을 제공하며, 필요한 모든 로케일이 제공되었는지 보장합니다.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import type { IConfigLocales } from "intlayer";
 import { t } from "next-intlayer";
 
-const translations: IConfigLocales<string> = {
+const greeting = t<string>({
   en: "Welcome",
   fr: "Bienvenue",
   es: "Bienvenido",
-};
-
-const greeting = t(translations);
+});
 ```
 
 ### 로케일 감지 및 컨텍스트
@@ -199,16 +199,14 @@ const Page: FC<{ locale: Locales }> = ({ locale }) => (
 ### TypeScript에서 번역 누락 문제
 
 - **원인**: 번역 객체가 요구되는 모든 로케일을 충족하지 않아 TypeScript 오류가 발생하는 경우입니다.
-- **해결 방법**: `IConfigLocales` 타입을 사용하여 번역의 완전성을 강제하세요.
+- **해결 방법**: `t<string>`을 사용하면 TypeScript가 모든 필수 로케일을 요구합니다.
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-const translations: IConfigLocales<string> = {
+const text = t<string>({
   en: "Text",
   fr: "Texte",
   // es: 'Texto', // 'es'가 없으면 TypeScript 오류가 발생합니다 [!code error]
-};
-
-const text = t(translations);
+});
 ```
 
 ## 효과적인 사용을 위한 팁
@@ -222,8 +220,8 @@ const text = t(translations);
 
 `next-intlayer`의 `t` 함수는 Next.js 애플리케이션에서 인라인 번역을 관리하기 위한 강력하고 편리한 도구입니다. 이를 효과적으로 통합함으로써 앱의 국제화 기능을 향상시키고 전 세계 사용자에게 더 나은 경험을 제공합니다.
 
-더 자세한 사용법과 고급 기능에 대해서는 [next-intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 참조하세요.
+더 자세한 사용법과 고급 기능에 대해서는 [next-intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/exports.md)를 참조하세요.
 
-- [next-intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
+- [next-intlayer 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/exports.md)
 
 **참고**: 현재 로케일이 컴포넌트에 올바르게 전달되도록 `IntlayerClientProvider`와 `IntlayerServerProvider`를 적절히 설정하는 것을 잊지 마세요. 이는 `t` 함수가 올바른 번역을 반환하는 데 매우 중요합니다.

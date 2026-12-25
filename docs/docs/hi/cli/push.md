@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: डिक्शनरी Studio पर भेजें"
 description: "अपनी लोकल Intlayer डिक्शनरी विज़ुअल एडिटर और Studio पर अपलोड करें, ताकि अनुवादक और कंटेंट मैनेजर उन्हें बदल सकें।"
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-यदि [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) स्थापित है, तो आप शब्दकोशों को संपादक में भी पुश कर सकते हैं। यह कमांड शब्दकोशों को [संपादक](https://studio.intlayer.org/) के लिए उपलब्ध कराएगा। इस तरह, आप अपने शब्दकोशों को अपनी टीम के साथ साझा कर सकते हैं और अपने एप्लिकेशन के कोड को संपादित किए बिना अपनी सामग्री को संपादित कर सकते हैं।
+[intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) इंस्टॉल होने पर, `push` आपके dictionaries को [Studio](https://studio.intlayer.org/) में उपलब्ध कराता है, ताकि आपकी टीम कोड छुए बिना content edit कर सके।
 
 - [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 
@@ -51,11 +51,11 @@ bun x intlayer dictionary push
 
 **शब्दकोश विकल्प:**
 
-- **`-d`, `--dictionaries`**: पुल करने के लिए शब्दकोशों के आईडी। यदि निर्दिष्ट नहीं किया गया है, तो सभी शब्दकोश पुश किए जाएंगे।
+- **`-d`, `--dictionaries`**: पुश करने के लिए शब्दकोशों के आईडी। यदि निर्दिष्ट नहीं किया गया है, तो सभी शब्दकोश पुश किए जाएंगे।
 
   > उदाहरण: `npx intlayer dictionary push -d my-dictionary-id my-other-dictionary-id`
 
-- **`--dictionary`**: पुल करने के लिए शब्दकोशों के आईडी (alias --dictionaries के लिए)।
+- **`--dictionary`**: पुश करने के लिए शब्दकोशों के आईडी (alias --dictionaries के लिए)।
 
   > उदाहरण: `npx intlayer dictionary push --dictionary my-dictionary-id my-other-dictionary-id`
 
@@ -63,11 +63,11 @@ bun x intlayer dictionary push
 
 - **`--base-dir`**: प्रोजेक्ट के लिए बेस डायरेक्टरी निर्दिष्ट करें। intlayer कॉन्फ़िगरेशन प्राप्त करने के लिए, कमांड बेस डायरेक्टरी में `intlayer.config.{ts,js,json,cjs,mjs}` फ़ाइल खोजेगा।
 
-  > उदाहरण: `npx intlayer dictionary push --env-file .env.production.local`
+  > उदाहरण: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: कैश को अक्षम करें।
 
-  > उदाहरण: `npx intlayer build --no-cache`
+  > उदाहरण: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
 

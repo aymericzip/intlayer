@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: sözlükleri derleyin"
 description: İçerik beyan dosyalarından Intlayer sözlüklerinizi nasıl oluşturacağınızı öğrenin.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # Sözlükleri Oluşturma
-
-Sözlüklerinizi oluşturmak için aşağıdaki komutları çalıştırabilirsiniz:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-Bu komut, varsayılan olarak `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}` dosyalarınızı bulur ve `.intlayer` dizininde sözlükleri oluşturur.
+İçerik bildirim dosyalarını (varsayılan olarak `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) `.intlayer` dizininde sözlüklere derler.
 
 ## Kısaltmalar:
 

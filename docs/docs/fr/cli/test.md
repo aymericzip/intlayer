@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Tester les traductions manquantes
 description: Apprenez à tester et identifier les traductions manquantes dans vos dictionnaires.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Cette commande analyse vos fichiers de déclaration de contenu pour identifier les traductions manquantes dans toutes les locales configurées. Elle fournit un rapport complet indiquant quelles clés de traduction manquent pour quelles locales, vous aidant ainsi à maintenir la cohérence de votre contenu multilingue.
+Liste les traductions manquantes dans chaque locale configurée, par clé de dictionnaire. Se termine avec le code 1 lorsqu’une locale requise est manquante.
 
 ## Exemple de sortie :
 
@@ -69,7 +69,7 @@ Total des locales requises manquantes : 0
 
 - **`--no-cache`** : Désactive le cache.
 
-  > Exemple : `npx intlayer build --no-cache`
+  > Exemple : `npx intlayer test --no-cache`
 
 - **`--ci`** : Exécute la commande dans chaque projet Intlayer du monorepo (ou uniquement le projet courant si lancée depuis son répertoire). Des identifiants par projet peuvent être injectés via `INTLAYER_PROJECT_CREDENTIALS`, un objet JSON associant chaque chemin de projet à `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Total des locales requises manquantes : 0
 
 **Options de préparation :**
 
-- **`--build`** : Construire les dictionnaires avant de pousser pour s'assurer que le contenu est à jour. True forcera la construction, false la sautera, undefined permettra d'utiliser le cache de la construction.
+- **`--build`** : Construire les dictionnaires avant de tester pour s'assurer que le contenu est à jour. True forcera la construction, false la sautera, undefined permettra d'utiliser le cache de la construction.
 
 **Options de journalisation :**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-La sortie vous aide à identifier rapidement quelles traductions doivent être complétées pour garantir que votre application fonctionne correctement sur toutes les locales configurées.

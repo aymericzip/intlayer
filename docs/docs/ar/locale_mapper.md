@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap وlocaleFlatMap وlocaleRecord"
 description: "حوّل بيانات اللغات باستخدام localeMap وlocaleFlatMap وlocaleRecord لتوليد المسارات والمعاملات الثابتة والكائنات لكل لغة."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # موجه اللغة
 
-موجه اللغة هو أداة قوية تساعدك على العمل مع بيانات التدويل في تطبيق Intlayer الخاص بك. يوفر ثلاث وظائف رئيسية لتحويل وتنظيم البيانات الخاصة بكل لغة: `localeMap`، و `localeFlatMap`، و `localeRecord`.
+ينشئ موجه اللغة بيانات لكل لغة من لغاتك عبر ثلاث دوال: `localeMap` و`localeFlatMap` و`localeRecord`.
 
 ## كيف يعمل موجه اللغة
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // النتيجة:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // النتيجة:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // اللغات المخصصة
   "en", // اللغة الافتراضية المخصصة
-  true // إضافة بادئة اللغة الافتراضية في عناوين URL
+  "prefix-all" // وضع التوجيه: إضافة بادئة لكل اللغات، بما فيها الافتراضية
 );
 ```
 
@@ -237,10 +237,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## تكامل التهيئة
 
-يتكامل موجه اللغات بسلاسة مع تهيئة Intlayer الخاصة بك:
+يقرأ موجه اللغة تهيئة Intlayer الخاصة بك:
 
 - **اللغات**: يستخدم تلقائيًا `configuration.internationalization.locales`
 - **اللغة الافتراضية**: يستخدم `configuration.internationalization.defaultLocale`
-- **بادئة عنوان URL**: يحترم `configuration.middleware.prefixDefault`
-
-هذا يضمن الاتساق عبر تطبيقك ويقلل من تكرار التهيئة.
+- **بادئة عنوان URL**: يحترم `configuration.routing.mode`

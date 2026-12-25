@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja komponentu MarkdownRenderer | react-intlayer
 description: Zobacz, jak używać komponentu MarkdownRenderer w pakiecie react-intlayer
@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Właściwości
 
-| Właściwość   | Typ               | Opis                                                                            |
-| ------------ | ----------------- | ------------------------------------------------------------------------------- |
-| `children`   | `string`          | Zawartość markdown do renderowania.                                             |
-| `components` | `Overrides`       | Mapa niestandardowych komponentów do użycia dla konkretnych elementów markdown. |
-| `options`    | `MarkdownOptions` | Dodatkowe opcje dla renderera markdown.                                         |
+| Właściwość                                                      | Typ              | Opis                                                                            |
+| --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `children`                                                      | `string`         | Zawartość markdown do renderowania.                                             |
+| `components`                                                    | `HTMLComponents` | Mapa niestandardowych komponentów do użycia dla konkretnych elementów markdown. |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Dodatkowe opcje dla renderera markdown.                                         |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: سحب القواميس من Studio"
 description: "نزّل إلى مشروعك القواميس المعدّلة في المحرّر المرئي أو Intlayer Studio لتصل التغييرات البعيدة إلى شيفرتك."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-إذا كان [محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) مثبتًا، يمكنك أيضًا سحب القواميس من المحرر. بهذه الطريقة، يمكنك استبدال محتوى قواميسك حسب حاجة تطبيقك.
+عند تثبيت [محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)، يستبدل `pull` محتوى قواميسك بمحتوى المحرر.
 
 - [محرر intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ bun x intlayer pull
 
 - **`--base-dir`**: تحديد الدليل الأساسي للمشروع. لاسترجاع تكوين intlayer، سيبحث الأمر عن ملف `intlayer.config.{ts,js,json,cjs,mjs}` في الدليل الأساسي.
 
-  > مثال: `npx intlayer dictionary push --env-file .env.production.local`
+  > مثال: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: تعطيل التخزين المؤقت.
 
-  > مثال: `npx intlayer build --no-cache`
+  > مثال: `npx intlayer pull --no-cache`
 
 - **`--ci`**: ينفّذ الأمر في كل مشروع Intlayer في الـ monorepo (أو في المشروع الحالي فقط عند التشغيل من مجلد مشروع). يمكن حقن بيانات اعتماد لكل مشروع عبر `INTLAYER_PROJECT_CREDENTIALS`، وهو كائن JSON يربط مسار كل مشروع بـ `{ "clientId", "clientSecret" }`.
 
@@ -77,11 +77,10 @@ bun x intlayer pull
 
 - **`--env`**: تحديد البيئة (مثل `development`، `production`).
 - **`--env-file`**: توفير ملف بيئة مخصص لتحميل المتغيرات منه.
-- **`--base-dir`**: تحديد الدليل الأساسي للمشروع. لاسترجاع تكوين intlayer، سيبحث الأمر عن ملف `intlayer.config.{ts,js,json,cjs,mjs}` في الدليل الأساسي.
 
-  > مثال: `npx intlayer dictionary push --env-file .env.production.local`
+  > مثال: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > مثال: `npx intlayer dictionary push --env production`
+  > مثال: `npx intlayer dictionary pull --env production`
 
 **خيارات الإخراج:**
 

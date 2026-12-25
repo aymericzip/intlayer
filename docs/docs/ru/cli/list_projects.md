@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer projects list: поиск проектов Intlayer"
 description: Узнайте, как перечислить все проекты Intlayer в директории или git-репозитории.
@@ -40,7 +40,7 @@ pnpm intlayer projects list
 bun x intlayer projects list
 ```
 
-Эта команда ищет и выводит список всех проектов Intlayer, находя директории, которые содержат файлы конфигурации Intlayer. Это полезно для обнаружения всех проектов Intlayer в монорепозитории, workspace или git-репозитории.
+Выводит каждый каталог с файлом конфигурации Intlayer в монорепозитории, workspace или git-репозитории.
 
 ## Алиасы:
 
@@ -61,9 +61,9 @@ bun x intlayer projects list
 
   > Пример: `npx intlayer projects list --json`
 
-- **`--absolute`**: Выводит результаты в виде абсолютных путей вместо относительных путей.
+- **`--absolute`**: С `--json` выводит абсолютные пути вместо относительных. Доступно только в `projects-list` / `pl`.
 
-  > Пример: `npx intlayer projects list --absolute`
+  > Пример: `npx intlayer projects-list --json --absolute`
 
 ## Как это работает:
 
@@ -72,6 +72,8 @@ bun x intlayer projects list
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`
@@ -189,7 +191,7 @@ $ npx intlayer projects list --git-root
 ```bash
 $ npx intlayer projects list --json
 
-["/Users/user/workspace/packages/app","/Users/user/workspace/packages/admin","/Users/user/workspace/packages/shared"]
+["packages/admin","packages/app","packages/shared"]
 ```
 
 ## Примеры использования:
@@ -199,4 +201,4 @@ $ npx intlayer projects list --json
 - **CI/CD**: Проверять проекты Intlayer в автоматизированных конвейерах
 - **Документация**: Генерировать документацию, перечисляющую все проекты, использующие Intlayer
 
-Вывод предоставляет абсолютные пути к каждой директории проекта, что упрощает навигацию к ним или автоматизацию операций над несколькими проектами Intlayer.
+Текстовый вывод показывает абсолютные пути. `--json` возвращает пути относительно каталога поиска, если не указан `--absolute`.

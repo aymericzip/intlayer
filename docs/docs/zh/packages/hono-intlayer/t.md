@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: t 函数文档 | hono-intlayer
 description: "使用 hono-intlayer 的 t 函数，根据每个请求检测到的语言在 Hono 中返回本地化响应。"
@@ -42,12 +42,16 @@ author: aymericzip
 ## 函数签名
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### 参数
 
 - `translations`：一个对象，其中的键是语言代码（例如 `en`、`fr`、`zh`），值是相应的翻译字符串。
+- `locale`（可选）：覆盖为该请求检测到的语言环境。
 
 ### 返回值
 
@@ -61,7 +65,7 @@ t(translations: Record<string, string>): string;
 
 ```typescript {6} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
-import { intlayer } from "hono-intlayer";
+import { intlayer, t } from "hono-intlayer";
 
 const app = new Hono();
 
@@ -85,7 +89,7 @@ app.get("/", (c) => {
 
 - **语言检测**：`intlayer` 中间件处理传入请求，根据标头、cookie 或其他配置方法检测用户的首选语言。
 - **翻译上下文**：设置 `t` 函数正常运行所需的上下文，确保以正确的语言返回翻译。
-- **防止错误**：如果没有此中间件，使用 `t` 函数将导致运行时错误，因为必要的语言信息将不可用。
+- **防止错误**：没有该中间件时，`t` 不会抛出错误：它返回 `defaultLocale` 的内容，并在 `NODE_ENV=development` 时记录一条调试消息。
 
 ## 使用示例
 
@@ -94,6 +98,8 @@ app.get("/", (c) => {
 提供不同语言的本地化内容：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "hono-intlayer";
+
 app.get("/", (c) => {
   return c.text(
     t({
@@ -116,6 +122,8 @@ app.get("/", (c) => {
 提供多种语言的错误消息：
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/error", (c) => {
   return c.text(
     t({
@@ -133,6 +141,8 @@ app.get("/error", (c) => {
 为特定语言变体指定翻译：
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "hono-intlayer";
+
 app.get("/greet", (c) => {
   return c.text(
     t({
@@ -170,20 +180,21 @@ export default config;
 
 配置 `t` 函数以强制严格遵守声明的语言：
 
-| 模式        | 行为                                                 |
-| ----------- | ---------------------------------------------------- |
-| `strict`    | 所有声明的语言必须提供翻译。缺失语言将抛出错误。     |
-| `inclusive` | 声明的语言必须有翻译。缺失语言会触发警告但会被接受。 |
-| `loose`     | 接受任何现有的语言，即使未声明。                     |
+| 模式        | 行为                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `strict`    | 类型检查：每个必需语言环境（`requiredLocales`，默认为全部 `locales`）都必须翻译。未声明的语言环境会导致类型错误。 |
+| `inclusive` | 默认值。类型检查：每个必需语言环境都必须翻译。接受其他语言环境。                                                  |
+| `loose`     | 类型检查：所有语言环境均为可选。                                                                                  |
 
 ### TypeScript 集成
 
 使用 TypeScript 时，`t` 函数是类型安全的。定义一个类型安全的翻译对象：
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
-import { type LanguageContent } from "hono-intlayer";
+import { t } from "hono-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   zh: "早上好！",
@@ -196,10 +207,10 @@ app.get("/morning", (c) => {
 
 ### 常见错误与排查
 
-| 问题             | 原因                                       | 解决方案                                          |
-| ---------------- | ------------------------------------------ | ------------------------------------------------- |
-| `t` 函数不起作用 | 未加载中间件                               | 确保在路由之前添加了 `app.use("*", intlayer())`。 |
-| 缺失翻译错误     | 在未提供所有语言翻译的情况下启用了严格模式 | 提供所有必需的翻译。                              |
+| 问题                     | 原因                                       | 解决方案                                          |
+| ------------------------ | ------------------------------------------ | ------------------------------------------------- |
+| `t` 总是返回默认语言环境 | 未加载中间件                               | 确保在路由之前添加了 `app.use("*", intlayer())`。 |
+| 缺失翻译错误             | 在未提供所有语言翻译的情况下启用了严格模式 | 提供所有必需的翻译。                              |
 
 ## 结论
 

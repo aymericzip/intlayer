@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "תוכן רבים: כללי ריבוי של CLDR"
 description: "הצהר על צורות רבים מותאמות שפה ב-Intlayer עם קטגוריות CLDR (zero, one, two, few, many, other) המפוענחות מספירה בזמן ריצה."
@@ -36,7 +36,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## כיצד Plural עובד
 
-ב-Intlayer, תוכן רבים מושג באמצעות הפונקציה `plural`, הממפה קטגוריות ריבוי של CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) לתוכן המתאים להן. הקטגוריה הנכונה נבחרת אוטומטית על פי השפה הפעילה וערך הספירה (count), באמצעות ממשק ה-API המובנה של הפלטפורמה [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
+הפונקציה `plural` ממפה קטגוריות CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) לתוכן. Intlayer בוחר את הקטגוריה לפי ה-locale הפעיל והמספר, באמצעות [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 
 בניגוד ל-[`enu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md), אשר בוחר תוכן על בסיס טווחים מספריים שאתה מגדיר בעצמך, `plural` מאציל את הבחירה לכללי ה-CLDR. זה מה שמאפשר לו להתרחב לשפות בעלות כללי ריבוי מורכבים (כגון רוסית, פולנית, ערבית או עברית), מבלי שתצטרך לכתוב ידנית לוגיקת מודולו.
 
@@ -53,7 +53,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## הגדרת תוכן רבים
 
-כדי להגדיר תוכן רבים בפרויקט Intlayer שלך, צור מודול תוכן המשתמש בפונקציית העזר `plural`. קטגוריית `other` היא שדה חובה ומשמשת כ-fallback כאשר שפה אינה מגדירה קטגוריה ספציפית יותר.
+הצהירו על הקטגוריות עם `plural`. `other` היא חובה: היא משמשת כגיבוי לכל קטגוריה שהשמטתם.
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { plural, t, type Dictionary } from "intlayer";
@@ -129,7 +129,7 @@ export default openingsContent;
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-כדי להשתמש בתוכן רבים בתוך רכיב React, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה (count). השפה הפעילה והספירה משולבות כדי לבחור את קטגוריית ה-CLDR התואמת.
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -151,7 +151,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-כדי להשתמש בתוכן רבים ב-Client Components של Next.js, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -175,7 +175,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-כדי להשתמש בתוכן רבים ברכיבי Vue, אחזר אותו באמצעות ה-composable‏ `useIntlayer` וקרא לו עם ספירה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -196,7 +196,7 @@ const { totalOpenings } = useIntlayer("total-openings");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-כדי להשתמש בתוכן רבים ברכיבי Svelte, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה. הגישה ל-store מתבצעת עם `$`:
+הגישה ל-store נעשית באמצעות `$`. קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -215,7 +215,7 @@ const content = useIntlayer("total-openings");
   </Tab>
   <Tab label="Preact" value="preact">
 
-כדי להשתמש בתוכן רבים ברכיבי Preact, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -237,7 +237,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-כדי להשתמש בתוכן רבים ברכיבי SolidJS, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -259,7 +259,7 @@ export default OpeningsComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-כדי להשתמש בתוכן רבים ברכיבי Angular, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -283,7 +283,7 @@ export class OpeningsComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-כדי להשתמש בתוכן רבים עם `vanilla-intlayer`, אחזר אותו באמצעות ה-hook‏ `useIntlayer` וקרא לו עם ספירה:
+קראו לצומת ש-`useIntlayer` מחזיר עם מספר:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -297,6 +297,13 @@ const content = useIntlayer("total-openings").onChange((newContent) => {
 
 // רינדור ראשוני
 document.getElementById("openings")!.textContent = content.totalOpenings(5);
+```
+
+אפשר לקרוא לפונקציה המוחזרת בשתי דרכים שקולות:
+
+```tsx
+totalOpenings(21); // shorthand: count only
+totalOpenings({ count: 21 }); // explicit form
 ```
 
   </Tab>
@@ -350,9 +357,7 @@ summary({ count: 7, name: "Alice" });
 
 ## מגבלה
 
-בהשוואה לצמתים אחרים, לא ניתן לקנן צומת `plural` בתוך צמתים ילדים כרגע.
-
-דוגמה:
+`plural` עדיין לא יכול לעטוף צמתים אחרים: שימו את `t()` סביב `plural()`, לא בתוכו.
 
 תקין (Valid):
 
@@ -386,12 +391,8 @@ totalOpenings: plural({
 
 ## משאבים נוספים
 
-למידע מפורט יותר על הגדרות ושימוש, עיין במשאבים הבאים:
-
 - [תיעוד Enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md)
 - [תיעוד Insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md)
 - [תיעוד Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תיעוד React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_create_react_app.md)
 - [תיעוד Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_15.md)
-
-משאבים אלה מספקים תובנות נוספות לגבי ההגדרה והשימוש ב-Intlayer בסביבות ובפריימוורקים שונים.

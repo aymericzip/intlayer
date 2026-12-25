@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer login: Studio में लॉग इन करें"
 description: "Intlayer CLI के `login` कमांड का उपयोग करके Intlayer Studio के साथ प्रमाणीकृत होने और एक्सेस क्रेडेंशियल प्राप्त करने का तरीका जानें।"
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## विवरण
 
-Intlayer CLI का `login` कमांड आपको Intlayer Studio के साथ प्रमाणीकृत होने की अनुमति देता है। यह कमांड आपके डिफ़ॉल्ट ब्राउज़र को स्वचालित रूप से खोलता है ताकि प्रमाणीकरण प्रक्रिया पूरी की जा सके और Intlayer सेवाओं का उपयोग करने के लिए आवश्यक क्रेडेंशियल (Client ID और Client Secret) प्राप्त किए जा सकें।
+`login` कमांड CLI को Intlayer Studio के साथ प्रमाणीकृत करता है। यह आपका डिफ़ॉल्ट ब्राउज़र खोलता है, जहाँ आप 2 घंटे का session token बनाते हैं या कोई access key (Client ID और Client Secret) चुनते हैं।
 
 ## उपयोग
 
@@ -89,13 +89,13 @@ bun x intlayer login --studio-url https://studio.intlayer.org
 
 1. **स्थानीय सर्वर शुरू**: कमांड Studio से क्रेडेंशियल प्राप्त करने के लिए एक रैंडम पोर्ट पर स्थानीय HTTP सर्वर शुरू करता है
 2. **ब्राउज़र खोलना**: यह कमांड स्वचालित रूप से आपका डिफ़ॉल्ट ब्राउज़र Studio लॉगिन URL में खोलता है
-3. **प्रमाणीकरण**: ब्राउज़र में अपने Intlayer खाते का उपयोग करके प्रमाणीकरण पूरा करें
-4. **क्रेडेंशियल प्राप्ति**: लोकल सर्वर Studio से Client ID और Client Secret प्राप्त करता है
-5. **निर्देश**: यह कमांड आपके प्रोजेक्ट में क्रेडेंशियल कॉन्फ़िगर करने के निर्देश प्रदर्शित करता है
+3. **प्रमाणीकरण**: अपने Intlayer खाते से साइन इन करें, organization और project चुनें, फिर 2 घंटे का session token या access key चुनें
+4. **क्रेडेंशियल प्राप्ति**: लोकल सर्वर को Studio से आपका चयन मिलता है। session token समाप्त होने तक `.intlayer/tmp/cli-session.json` में सहेजा जाता है
+5. **निर्देश**: access key के साथ, टर्मिनल और ब्राउज़र पेज दिखाते हैं कि आपके प्रोजेक्ट में क्या जोड़ना है
 
 ## आउटपुट
 
-सफल लॉगिन के बाद, यह कमांड निम्न प्रदर्शित करेगा:
+session token के साथ, कमांड उसकी समाप्ति तिथि प्रिंट करता है। access key के साथ, यह प्रदर्शित करता है:
 
 1. **प्राप्त क्रेडेंशियल** (Client ID और Client Secret)
 2. **`.env` फ़ाइल के लिए निर्देश**:
@@ -113,6 +113,9 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+  editor: {
+    enabled: true,
+  },
   studio: {
     url: 'https://studio.intlayer.org',
   },
@@ -121,7 +124,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ## एक्सेस की को सुरक्षित रखना
 
-`intlayer login` एक **एक्सेस की** जारी करता है: एक `clientId` / `clientSecret` pair जिसे हर प्रमाणित कमांड (`push`, `pull`, `fill`, `configuration push`, `live`, …) प्रमाणीकरण के लिए उपयोग करता है।
+**access key** एक `clientId` / `clientSecret` pair है, जिसे हर प्रमाणित कमांड (`push`, `pull`, `fill`, `configuration push`, `live`, …) प्रमाणीकरण के लिए उपयोग करता है। आप इसे `intlayer login` के दौरान बनाते या चुनते हैं।
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";

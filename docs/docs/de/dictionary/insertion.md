@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Insertion: Variablen in übersetzten Inhalten"
 description: "Fügen Sie mit dem insert()-Knoten von Intlayer und {{Platzhaltern}} dynamische Werte in übersetzte Texte ein, typisiert aus Ihrer Deklaration."
@@ -34,19 +34,19 @@ author: aymericzip
 
 ## Wie Einfügung funktioniert
 
-In Intlayer wird Einfügeinhalt durch die Funktion `insertion` realisiert, die Platzhalterfelder in einem String erkennt (wie `{{name}}` oder `{{age}}`), welche zur Laufzeit dynamisch ersetzt werden können. Dieser Ansatz ermöglicht es Ihnen, flexible, vorlagenähnliche Strings zu erstellen, bei denen bestimmte Teile des Inhalts durch Daten bestimmt werden, die aus Ihrer Anwendung übergeben werden.
+Die Funktion `insert` markiert Platzhalter in einem String, etwa `{{name}}` oder `{{age}}`, die Ihre Anwendung zur Laufzeit füllt.
 
-Wenn Intlayer mit React Intlayer oder Next Intlayer integriert ist, können Sie einfach das Datenobjekt bereitstellen, das die Werte für jeden Platzhalter enthält, und Intlayer rendert den Inhalt automatisch mit den ersetzten Platzhaltern.
+Mit React Intlayer oder Next Intlayer übergeben Sie ein Objekt mit einem Wert je Platzhalter. Intlayer rendert den String mit den ersetzten Werten.
 
 ## Einfügeinhalt einrichten
 
-Um Einfügeinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inhaltsmodul, das Ihre Einfügedefinitionen enthält.
+Deklarieren Sie Insertions in einem Inhaltsmodul.
 
 <Tabs>
   <Tab label="Manuelles Wrapping" value="manual-wrapping">
-    Verwenden Sie die Funktion `insert`, um Einfügeinhalt explizit zu deklarieren.
+    Deklarieren Sie die Insertion mit der Funktion `insert`.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -75,9 +75,9 @@ Um Einfügeinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inha
 
   </Tab>
   <Tab label="Automatische Erkennung" value="automatic-detection">
-    Wenn der String gängige Einfügeindikatoren (wie `{{name}}`) enthält, wird Intlayer ihn automatisch transformieren.
+    Strings mit Einfügemarkierungen wie `{{name}}` transformiert Intlayer automatisch.
 
-    ```typescript fileName="**/*.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+    ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
@@ -107,7 +107,7 @@ Um Einfügeinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inha
 
 ## Verwendung von Einfügeinhalten mit React Intlayer
 
-Um Einfügeinhalte innerhalb einer React-Komponente zu verwenden, importieren Sie den `useIntlayer`-Hook aus dem `react-intlayer`-Paket und verwenden ihn. Dieser Hook ruft den Inhalt für den angegebenen Schlüssel ab und ermöglicht es Ihnen, ein Objekt zu übergeben, das jeden Platzhalter in Ihrem Inhalt auf den Wert abbildet, den Sie anzeigen möchten.
+Lesen Sie in einer React-Komponente den Schlüssel mit `useIntlayer` aus `react-intlayer` und rufen Sie die Insertion mit einem Objekt auf, das jedem Platzhalter seinen Wert zuordnet.
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -139,10 +139,8 @@ export default InsertionComponent;
 
 ## Zusätzliche Ressourcen
 
-Für detailliertere Informationen zur Konfiguration und Nutzung verweisen wir auf die folgenden Ressourcen:
+Verwandte Dokumentation:
 
 - [Intlayer CLI Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
 - [React Intlayer Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_create_react_app.md)
 - [Next Intlayer Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_15.md)
-
-Diese Ressourcen bieten weitere Einblicke in die Einrichtung und Nutzung von Intlayer in verschiedenen Umgebungen und Frameworks.

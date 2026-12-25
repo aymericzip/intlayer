@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "URL-Rewrites: lokalisierte Pfade"
 description: Erfahren Sie, wie Sie in Intlayer benutzerdefinierte URL Rewrites konfigurieren und verwenden, um locale-spezifische Pfade zu definieren.
@@ -26,7 +26,7 @@ Intlayer unterstützt benutzerdefinierte URL Rewrites, mit denen Sie locale-spez
 
 ## Konfiguration
 
-Benutzerdefinierte Rewrites werden im Abschnitt `routing` Ihrer Datei `intlayer.config.ts` konfiguriert und verwenden frameworkspezifische Formatter. Diese Formatter liefern die korrekte Syntax für den von Ihnen bevorzugten Router.
+Benutzerdefinierte Rewrites werden im Abschnitt `routing` Ihrer Datei `intlayer.config.ts` konfiguriert und verwenden frameworkspezifische Formatter.
 
 <Tabs group='routers'>
   <Tab label="Next.js" value="nextjs">
@@ -322,14 +322,14 @@ Um sicherzustellen, dass die Adressleiste des Browsers stets die "schöne" lokal
 Die serverseitigen Proxies von Intlayer (Vite & Next.js) behandeln benutzerdefinierte Umschreibungen automatisch, um die SEO-Konsistenz sicherzustellen.
 
 1. **Interne Umschreibungen**: Wenn ein Benutzer `/fr/a-propos` besucht, leitet der Proxy ihn intern auf `/fr/about` um, sodass Ihr Framework die korrekte Route findet.
-2. **Verbindliche Weiterleitungen**: Wenn ein Benutzer manuell `/fr/about` eingibt, sendet der Proxy eine 301/302-Weiterleitung zu `/fr/a-propos`, sodass Suchmaschinen nur eine Version der Seite indexieren.
+2. **Verbindliche Weiterleitungen**: Wenn ein Benutzer manuell `/fr/about` eingibt, sendet der Proxy eine 307/302-Weiterleitung zu `/fr/a-propos`, sodass Suchmaschinen nur eine Version der Seite indexieren.
 
 ### Next.js-Integration
 
 Die Next.js-Integration wird vollständig über die `intlayerProxy`-Middleware gehandhabt.
 
 ```typescript fileName="middleware.ts"
-import { intlayerProxy } from "next-intlayer/middleware";
+import { intlayerProxy } from "next-intlayer/proxy";
 import { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -341,7 +341,7 @@ export function middleware(request: NextRequest) {
 
 Für SolidJS, Vue und Svelte verwaltet das `intlayerProxy`-Vite-Plugin die Rewrites während der Entwicklung.
 
-> Seit Intlayer v9 ist `intlayerProxy()` direkt in das `intlayer()` Plugin integriert und standardmäßig durch die Option `routing.enableProxy` (`true` standardmäßig) aktiviert. Eine separate Registrierung wie unten gezeigt ist nun optional, sie wird für Rückwärtskompatibilität und für Setups beibehalten, die die Plugin-Reihenfolge kontrollieren müssen. Setzen Sie `routing.enableProxy: false`, um sich abzumelden. Siehe die [v9 Release Notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v9.md).
+> Seit Intlayer v9 ist `intlayerProxy()` direkt in das `intlayer()` Plugin integriert und standardmäßig durch die Option `routing.enableProxy` (`true` standardmäßig) aktiviert. Eine separate Registrierung wie unten gezeigt ist nun optional, sie wird für Rückwärtskompatibilität und für Setups beibehalten, die die Plugin-Reihenfolge kontrollieren müssen. Setzen Sie `routing.enableProxy: false`, um sich abzumelden.
 
 - [v9 Release Notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v9.md)
 

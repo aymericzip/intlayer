@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 7
 title: "从 i18next、next-intl、react-intl、Lingui、vue-i18n 等迁移到 Intlayer"
 description: "无需重写翻译调用即可将现有应用迁移到 Intlayer。compat adapter 保留 i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n 和 ngx-translate 的 API。"
@@ -30,7 +30,7 @@ author: aymericzip
 
 # 从当前的 i18n 库迁移到 Intlayer
 
-重写大型应用中的每一个翻译调用通常不现实。Intlayer 提供 **compat adapter**：这些 package 暴露与你当前 i18n 库 **相同的 API**，但从 Intlayer 字典中提供消息。
+Intlayer 提供 **compat adapter**：这些 package 暴露与你当前 i18n 库 **相同的 API**，但从 Intlayer 字典中提供消息。
 
 ## 工作原理
 
@@ -79,7 +79,7 @@ bunx intlayer init --interactive
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
-然后按照上面对应库的迁移指南检查结果。所有选项请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+然后按照上面对应库的迁移指南检查结果。
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 

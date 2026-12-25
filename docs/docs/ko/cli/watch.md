@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer watch: 변경 시 사전 재빌드"
 description: 콘텐츠 선언 파일의 변경 사항을 감시하고 자동으로 사전을 빌드하는 방법을 알아보세요.
@@ -35,8 +35,7 @@ pnpm intlayer watch
 bun x intlayer watch
 ```
 
-이 명령어는 콘텐츠 선언 파일의 변경 사항을 감시하고 `.intlayer` 디렉토리에 사전을 빌드합니다.
-이 명령어는 `npx intlayer build --watch --skip-prepare`와 동일합니다.
+콘텐츠 선언 파일이 변경되면 `.intlayer`의 딕셔너리를 다시 빌드합니다. `npx intlayer build --watch --skip-prepare`와 같습니다.
 
 ## 별칭:
 

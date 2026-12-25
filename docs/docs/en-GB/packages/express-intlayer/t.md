@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: t Function Documentation | express-intlayer
 description: "Use the t function from express-intlayer to return localised responses in Express, picking content from the locale detected for each request."
@@ -43,12 +43,16 @@ The `t` function is used to define and retrieve translations for a given set of 
 ## Function Signature
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parameters
 
 - `translations`: An object where the keys are locale codes (e.g., `en`, `fr`, `es-MX`) and the values are the corresponding translated strings.
+- `locale` (optional): overrides the locale detected for the request.
 
 ### Returns
 
@@ -62,7 +66,7 @@ Place the `app.use(intlayer())` middleware **before any routes** in your applica
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **Locale Detection**: The `intlayer` middleware processes incoming requests to detect the user's preferred locale based on headers, cookies, or other configured methods.
 - **Translation Context**: Sets up the necessary context for the `t` function to operate correctly, ensuring that translations are returned in the correct language.
-- **Error Prevention**: Without this middleware, using the `t` function will result in runtime errors because the necessary locale information won't be available.
+- **Error Prevention**: Without the middleware, `t` does not throw: it returns the `defaultLocale` content and logs a debug message when `NODE_ENV=development`.
 
 ## Usage Examples
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 Serve localised content in different languages:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 Provide error messages in multiple languages:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({
@@ -132,6 +140,8 @@ app.get("/error", (_req, res) => {
 Specify translations for locale-specific variants:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -146,6 +156,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -160,6 +172,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -201,11 +215,11 @@ For example:
 
 Configure the `t` function to enforce strict adherence to declared locales:
 
-| Mode        | Behaviour                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| `strict`    | All declared locales must have translations provided. Missing locales will throw errors.    |
-| `inclusive` | Declared locales must have translations. Missing locales trigger warnings but are accepted. |
-| `loose`     | Any existing locale is accepted, even if not declared.                                      |
+| Mode        | Behaviour                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict`    | Type check: every required locale (`requiredLocales`, all `locales` by default) must be translated. Undeclared locales are type errors. |
+| `inclusive` | Default. Type check: every required locale must be translated. Other locales are accepted.                                              |
+| `loose`     | Type check: every locale is optional.                                                                                                   |
 
 Configuration Example:
 
@@ -228,9 +242,10 @@ export default config;
 The `t` function is type-safe when used with TypeScript. Define a type-safe translations object:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Good morning!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -243,10 +258,10 @@ app.get("/morning", (_req, res) => {
 
 ### Common Errors and Troubleshooting
 
-| Issue                      | Cause                                   | Solution                                             |
-| -------------------------- | --------------------------------------- | ---------------------------------------------------- |
-| `t` function not working   | Middleware not loaded                   | Ensure `app.use(intlayer())` is added before routes. |
-| Missing translations error | Strict mode enabled without all locales | Provide all required translations.                   |
+| Issue                                 | Cause                                   | Solution                                             |
+| ------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
+| `t` always returns the default locale | Middleware not loaded                   | Ensure `app.use(intlayer())` is added before routes. |
+| Missing translations error            | Strict mode enabled without all locales | Provide all required translations.                   |
 
 ## Tips for Effective Usage
 

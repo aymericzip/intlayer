@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer push: đẩy từ điển lên Studio"
 description: "Tải từ điển Intlayer cục bộ lên trình chỉnh sửa trực quan và Studio để người dịch và quản lý nội dung có thể chỉnh sửa."
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Nếu [trình chỉnh sửa intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) đã được cài đặt, bạn cũng có thể đẩy từ điển lên trình chỉnh sửa. Lệnh này sẽ cho phép làm cho các từ điển có sẵn trên [trình chỉnh sửa](https://studio.intlayer.org/). Bằng cách này, bạn có thể chia sẻ từ điển với nhóm của mình và chỉnh sửa nội dung mà không cần chỉnh sửa mã nguồn của ứng dụng.
+Khi đã cài [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), `push` đưa các từ điển của bạn lên [Studio](https://studio.intlayer.org/), để nhóm chỉnh sửa nội dung mà không cần đụng đến mã nguồn.
 
 - [trình chỉnh sửa intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Nếu [trình chỉnh sửa intlayer](https://github.com/aymericzip/intlayer/blo
 
 - **`--base-dir`**: Chỉ định thư mục gốc của dự án. Để lấy cấu hình intlayer, lệnh sẽ tìm file `intlayer.config.{ts,js,json,cjs,mjs}` trong thư mục gốc.
 
-  > Ví dụ: `npx intlayer dictionary push --env-file .env.production.local`
+  > Ví dụ: `npx intlayer dictionary push --base-dir ./my-project`
 
 - **`--no-cache`**: Vô hiệu hóa bộ nhớ đệm.
 
-  > Ví dụ: `npx intlayer build --no-cache`
+  > Ví dụ: `npx intlayer dictionary push --no-cache`
 
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
 

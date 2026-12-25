@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Liệt kê các tệp khai báo nội dung
 description: "Liệt kê mọi file khai báo nội dung trong dự án bằng CLI Intlayer để biết từ điển của bạn được khai báo ở đâu."
@@ -46,7 +46,7 @@ bun x intlayer content list
 
 - `npx intlayer list`
 
-Lệnh này hiển thị tất cả các tệp khai báo nội dung trong dự án của bạn, cho thấy các khóa từ điển và đường dẫn tệp của chúng. Nó hữu ích để có cái nhìn tổng quan về tất cả các tệp nội dung của bạn và xác minh rằng chúng được Intlayer phát hiện đúng cách.
+Liệt kê khóa từ điển và đường dẫn của mọi tệp khai báo nội dung, để bạn kiểm tra Intlayer có phát hiện được chúng.
 
 ## Đối số:
 
@@ -136,5 +136,3 @@ Lệnh này sẽ xuất ra:
 
 - Một danh sách được định dạng của tất cả các tệp khai báo nội dung với các khóa và đường dẫn tệp tương đối của chúng
 - Tổng số tệp khai báo nội dung được tìm thấy
-
-Kết quả đầu ra giúp bạn xác minh rằng tất cả các tệp nội dung của bạn được cấu hình đúng và có thể được hệ thống Intlayer phát hiện.

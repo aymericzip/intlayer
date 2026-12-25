@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Fehlende Übersetzungen testen
 description: Erfahren Sie, wie Sie fehlende Übersetzungen in Ihren Wörterbüchern testen und identifizieren.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-Dieser Befehl analysiert Ihre Content-Deklarationsdateien, um fehlende Übersetzungen in allen konfigurierten Sprachen zu identifizieren. Er liefert einen umfassenden Bericht, der zeigt, welche Übersetzungsschlüssel für welche Sprachen fehlen, und hilft Ihnen so, die Konsistenz Ihres mehrsprachigen Contents zu gewährleisten.
+Listet je Wörterbuchschlüssel die fehlenden Übersetzungen aller konfigurierten Locales auf. Beendet sich mit Code 1, wenn eine erforderliche Locale fehlt.
 
 ## Beispielausgabe:
 
@@ -69,7 +69,7 @@ Insgesamt fehlende erforderliche Sprachen: 0
 
 - **`--no-cache`**: Deaktiviert den Cache.
 
-  > Beispiel: `npx intlayer build --no-cache`
+  > Beispiel: `npx intlayer test --no-cache`
 
 - **`--ci`**: Führt den Befehl in jedem Intlayer-Projekt des Monorepos aus (oder nur im aktuellen, wenn er aus einem Projektverzeichnis gestartet wird). Projektspezifische Zugangsdaten können über `INTLAYER_PROJECT_CREDENTIALS` eingefügt werden, ein JSON-Objekt, das jedem Projektpfad `{ "clientId", "clientSecret" }` zuordnet.
 
@@ -77,7 +77,7 @@ Insgesamt fehlende erforderliche Sprachen: 0
 
 **Vorbereitungsoptionen:**
 
-- **`--build`**: Baut die Wörterbücher vor dem Pushen, um sicherzustellen, dass der Inhalt aktuell ist. True erzwingt den Build, false überspringt den Build, undefined erlaubt die Verwendung des Build-Caches.
+- **`--build`**: Baut die Wörterbücher vor dem Testen, um sicherzustellen, dass der Inhalt aktuell ist. True erzwingt den Build, false überspringt den Build, undefined erlaubt die Verwendung des Build-Caches.
 
 **Protokolloptionen:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-Die Ausgabe hilft Ihnen schnell zu erkennen, welche Übersetzungen noch abgeschlossen werden müssen, damit Ihre Anwendung in allen konfigurierten Sprachen korrekt funktioniert.

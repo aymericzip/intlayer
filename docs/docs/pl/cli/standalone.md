@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: Intlayer dla dowolnej strony"
 description: "Zbuduj jeden bundle JavaScript z Intlayer i potrzebnymi pakietami, do użycia na stronach bez menedżera pakietów i bundlera."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Samodzielny Pakiet (Standalone Bundle)
 
-Polecenie `standalone` pozwala na utworzenie samodzielnego pakietu JavaScript zawierającego Intlayer oraz inne określone pakiety. Jest to szczególnie przydatne przy używaniu Intlayer w środowiskach bez menedżera pakietów lub bundlera, takich jak prosta aplikacja HTML/JS.
+Polecenie `standalone` łączy Intlayer i wybrane pakiety w jeden plik JavaScript, dla stron bez menedżera pakietów i bundlera (zwykły HTML/JS).
 
-Pakiet wykorzystuje [esbuild](https://esbuild.github.io/) do połączenia żądanych pakietów i ich zależności w jeden plik, który można łatwo zaimportować do dowolnego projektu internetowego.
+Używa [esbuild](https://esbuild.github.io/), aby połączyć te pakiety i ich zależności.
 
 ## Użycie
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [pakiety...] [opcje]
 ## Opcje
 
 - `-o, --outfile [outfile]` - Opcjonalnie. Nazwa pliku wyjściowego. Domyślnie: `intlayer-bundle.js`.
-- `--packages [pakiety...]` - Wymagane. Lista pakietów do dołączenia do pakietu (np. `intlayer`, `vanilla-intlayer`).
+- `--packages [pakiety...]` - Opcjonalne. Pakiety do dołączenia (`intlayer`, `vanilla-intlayer`). Domyślnie wszystkie pakiety Intlayer.
 - `--version [version]` - Opcjonalnie. Wersja pakietów do spakowania. Jeśli nie określono, domyślnie używana jest wersja Intlayer CLI.
 - `--minify` - Opcjonalnie. Czy zminimalizować wynik. Domyślnie: `true`.
 - `--platform [platform]` - Opcjonalnie. Platforma docelowa dla pakietu (np. `browser`, `node`). Domyślnie: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-Utworzy to plik `intlayer.js` zawierający pakiety `intlayer` i `vanilla-intlayer`, zminimalizowany i w formacie ESM, gotowy do użycia w przeglądarce za pomocą tagu `<script>`.
+Powstaje plik `intlayer.js` z `intlayer` i `vanilla-intlayer`, zminifikowany, w formacie ESM, gotowy do użycia w tagu `<script>`.
 
 ### Pakowanie konkretnej wersji:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## Zmienne Globalne
 
-Gdy pakiet zostanie załadowany w przeglądarce, udostępnia żądane pakiety jako zmienne globalne w obiekcie `window`. Nazwy zmiennych pochodzą od nazw pakietów (np. `intlayer` staje się `Intlayer`, `vanilla-intlayer` staje się `VanillaIntlayer`).
+W przeglądarce każdy pakiet jest dostępny w `window` pod nazwą utworzoną z nazwy pakietu (`intlayer` to `Intlayer`, `vanilla-intlayer` to `VanillaIntlayer`).
 
 ```javascript
 // Dostęp do Intlayer z pakietu

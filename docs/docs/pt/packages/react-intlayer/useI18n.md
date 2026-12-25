@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do Hook useI18n | react-intlayer
 description: "Use useI18n no React para obter uma função de tradução ligada a um dicionário, útil ao migrar de bibliotecas baseadas em chaves."
@@ -51,7 +51,7 @@ O hook `useI18n` pode ser importado e integrado em aplicações React conforme o
 
 - **Componentes Servidor:**
 
-  ```typescript codeFormat="commonjs"
+  ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Use em componentes React do lado do servidor
   ```
 
@@ -170,9 +170,9 @@ const ServerComponentExample = () => {
 
 Ao localizar atributos, acesse os valores de tradução de forma apropriada:
 
-```html
-<!-- Para atributos de acessibilidade (ex.: aria-label), use .value pois são necessárias strings puras -->
-<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
+```tsx
+// Para atributos de acessibilidade (ex.: aria-label), use .value pois são necessárias strings puras
+<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
 ```
 
 ## Recursos Adicionais

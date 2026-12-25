@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: "توثيق الدالة getCanonicalPath | intlayer"
 description: "استخدم getCanonicalPath لإرجاع مسار مترجم مثل /a-propos إلى مساره الداخلي مثل /about لأغراض التوجيه."
@@ -43,7 +43,7 @@ author: aymericzip
 ```typescript
 getCanonicalPath(
   localizedPath: string,         // مطلوب
-  locale: Locales,               // مطلوب
+  locale?: Locales,               // Optional
   rewriteRules?: RoutingConfig['rewrite'] // اختياري
 ): string
 ```

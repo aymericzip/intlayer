@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "HTML Content with Custom Components"
 description: "Declare HTML content in Intlayer and replace tags with your own components at render time, for rich translated text without dangerouslySetInnerHTML."
@@ -36,7 +36,7 @@ author: aymericzip
 
 # HTML Content / HTML in Intlayer
 
-Intlayer supports HTML content, allowing you to embed rich, structured content within your dictionaries. This content can be rendered with standard HTML tags or replaced with custom components at runtime.
+Declare HTML in your dictionaries, then render it with standard tags or your own components.
 
 ## Declaring HTML Content
 
@@ -98,7 +98,7 @@ You can declare HTML content using the `html` function or simply as a string.
 
 ### The `html()` Node
 
-The `html()` function is a new feature in Intlayer v8 that allows you to explicitly define HTML content in your dictionaries. While Intlayer can often auto-detect HTML content, using the `html()` function provides several advantages:
+Added in Intlayer v8, `html()` declares HTML explicitly instead of relying on auto-detection:
 
 - **Type Safety**: The `html()` function allows you to define the expected props for custom components, providing better autocompletion and type checking in your editor.
 - **Explicit Declaration**: It ensures that a string is always treated as HTML, even if it doesn't contain standard HTML tags that would trigger auto-detection.
@@ -122,7 +122,7 @@ When using the `.use()` method on an HTML node, the components you provide will 
 
 ## Rendering HTML
 
-Rendering can be handled automatically by Intlayer's content system or manually using specialised tools.
+`useIntlayer` prepares HTML nodes for you; the tools further down render them manually.
 
 ### Automatic Rendering (using `useIntlayer`)
 
@@ -319,7 +319,7 @@ When you access content via `useIntlayer`, HTML nodes are already prepared for r
 
 ## Global Configuration with `HTMLProvider`
 
-You can configure HTML rendering globally for your entire application. This is ideal for defining custom components that should be available in all HTML content.
+Define custom components once, for all HTML content.
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">
@@ -356,7 +356,7 @@ You can configure HTML rendering globally for your entire application. This is i
     );
     ```
 
-    > Importing your HTML renderer dynamically is a good way to reduce the bundle size of your application.
+    > Import your HTML renderer dynamically to reduce bundle size.
 
   </Tab>
   <Tab label="Vue" value="vue">
@@ -401,7 +401,7 @@ You can configure HTML rendering globally for your entire application. This is i
     app.mount("#app");
     ```
 
-    > Importing your HTML renderer dynamically is a good way to reduce the bundle size of your application.
+    > Import your HTML renderer dynamically to reduce bundle size.
 
   </Tab>
   <Tab label="Svelte" value="svelte">
@@ -438,7 +438,7 @@ You can configure HTML rendering globally for your entire application. This is i
     </HTMLProvider>
     ```
 
-    > Importing your HTML renderer dynamically is a good way to reduce the bundle size of your application.
+    > Import your HTML renderer dynamically to reduce bundle size.
 
   </Tab>
   <Tab label="Preact" value="preact">
@@ -474,7 +474,7 @@ You can configure HTML rendering globally for your entire application. This is i
     );
     ```
 
-    > Importing your HTML renderer dynamically is a good way to reduce the bundle size of your application.
+    > Import your HTML renderer dynamically to reduce bundle size.
 
   </Tab>
   <Tab label="Solid" value="solid">
@@ -510,7 +510,7 @@ You can configure HTML rendering globally for your entire application. This is i
     );
     ```
 
-    > Importing your HTML renderer dynamically is a good way to reduce the bundle size of your application.
+    > Import your HTML renderer dynamically to reduce bundle size.
 
   </Tab>
   <Tab label="Angular" value="angular">
@@ -547,7 +547,7 @@ You can configure HTML rendering globally for your entire application. This is i
     };
     ```
 
-    > Importing your HTML renderer dynamically is a good way to reduce the bundle size of your application.
+    > Import your HTML renderer dynamically to reduce bundle size.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -589,7 +589,7 @@ You can configure HTML rendering globally for your entire application. This is i
 
 ### Manual Rendering & Advanced Tools
 
-If you need to render raw HTML strings or have more control over the component mapping, use the following tools.
+To render raw HTML strings or control the component mapping:
 
 <Tabs group="framework">
   <Tab label="React / Next.js" value="react">

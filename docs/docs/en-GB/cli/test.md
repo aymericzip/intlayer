@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-25
 priority: 5
 title: Test Missing Translations
 description: Learn how to test and identify missing translations in your dictionaries.
@@ -39,7 +39,7 @@ bun x intlayer content test
 
 - `npx intlayer test`
 
-This command analyses your content declaration files to identify missing translations across all configured locales. It provides a comprehensive report showing which translation keys are missing for which locales, helping you maintain consistency across your multilingual content.
+Lists the translations missing in each configured locale, by dictionary key. Exits with code 1 when a required locale is missing.
 
 ## Example output:
 
@@ -69,7 +69,7 @@ Total missing required locales: 0
 
 - **`--no-cache`**: Disable the cache.
 
-  > Example: `npx intlayer build --no-cache`
+  > Example: `npx intlayer test --no-cache`
 
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 
@@ -77,7 +77,7 @@ Total missing required locales: 0
 
 **Preparation options:**
 
-- **`--build`**: Build the dictionaries before pushing to ensure the content is up to date. True will force the build, false will skip the build, undefined will allow using the cache of the build.
+- **`--build`**: Build the dictionaries before testing to ensure the content is up to date. True will force the build, false will skip the build, undefined will allow using the cache of the build.
 
 **Log options:**
 
@@ -102,5 +102,3 @@ pnpm intlayer content test --verbose
 ```bash packageManager="bun"
 bun x intlayer content test --verbose
 ```
-
-The output helps you quickly identify which translations need to be completed to ensure your application works properly across all configured locales.

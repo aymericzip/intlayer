@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer CLI: כל הפקודות עבור אפליקציות רב-לשוניות"
 description: גלה כיצד להשתמש ב-Intlayer CLI כדי לנהל את אתר האינטרנט הרב-לשוני שלך. עקוב אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלך תוך מספר דקות.
@@ -83,7 +83,7 @@ author: aymericzip
 
 ## התקנת החבילה
 
-התקן את החבילות הנדרשות באמצעות npm:
+התקן את ה-CLI באופן גלובלי:
 
 ```bash packageManager="npm"
 npm install @intlayer/cli -g
@@ -109,7 +109,7 @@ bun add @intlayer/cli -g
 
 - [הצהרות Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
-חבילה זו תבצע טרנספילציה לכל קובצי Intlayer, כגון `src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`. [ראה כיצד להצהיר על קובצי הצהרת Intlayer](https://github.com/aymericzip/intlayer/blob/main/packages/intlayer/README.md).
+חבילה זו תבצע טרנספילציה לכל קובצי Intlayer, כגון `src/**/*.content.{ts|js|mjs|cjs|json|json5|jsonc|tsx|jsx|md|mdx|yaml|yml}`. [ראה כיצד להצהיר על קובצי הצהרת Intlayer](https://github.com/aymericzip/intlayer/blob/main/packages/intlayer/README.md).
 
 כדי לפרש מילוני Intlayer תוכל להשתמש במפענחים, כגון [react-intlayer](https://www.npmjs.com/package/react-intlayer), או [next-intlayer](https://www.npmjs.com/package/next-intlayer).
 
@@ -120,6 +120,8 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 - `intlayer.config.ts`
 - `intlayer.config.js`
 - `intlayer.config.json`
+- `intlayer.config.json5`
+- `intlayer.config.jsonc`
 - `intlayer.config.cjs`
 - `intlayer.config.mjs`
 - `.intlayerrc`

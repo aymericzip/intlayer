@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "المحتوى الشرطي في Intlayer"
 description: "اعرض محتوى مختلفًا حسب شرط منطقي باستخدام العقدة cond() في Intlayer، يُعرَّف مرة واحدة ويُحسم عند العرض."
@@ -31,11 +31,11 @@ author: aymericzip
 
 ## كيف يعمل الشرط
 
-في Intlayer، يتم تحقيق المحتوى الشرطي من خلال وظيفة `cond`، التي تربط شروطًا محددة (عادةً قيم منطقية) بالمحتوى المقابل لها. يتيح لك هذا النهج اختيار المحتوى ديناميكيًا بناءً على شرط معين. عند دمجه مع React Intlayer أو Next Intlayer، يتم اختيار المحتوى المناسب تلقائيًا وفقًا للشرط المقدم أثناء وقت التشغيل.
+تربط الدالة `cond()` شرطًا (قيمة منطقية عادةً) بالمحتوى. مع React Intlayer أو Next Intlayer، تحدد القيمة التي تمررها وقت التشغيل المحتوى المطابق.
 
 ## إعداد المحتوى الشرطي
 
-لإعداد المحتوى الشرطي في مشروع Intlayer الخاص بك، قم بإنشاء وحدة محتوى تتضمن تعريفاتك الشرطية. فيما يلي أمثلة بتنسيقات مختلفة.
+صرّح بالشروط في ملف محتوى:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { cond, type Dictionary } from "intlayer";
@@ -72,14 +72,14 @@ export default myConditionalContent;
 
 > في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$cond` شرطًا، كما تفعل `cond()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
-> إذا لم يتم إعلان fallback، سيتم أخذ المفتاح الأخير المعلن كـ fallback إذا لم يتم التحقق من الشرط.
+> بدون `fallback`، يُستخدم آخر مفتاح مصرّح به عندما لا يتطابق الشرط.
 
 ## استخدام المحتوى الشرطي مع React Intlayer
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-لاستخدام المحتوى الشرطي داخل مكون React، استورد واستخدم خطاف `useIntlayer` من حزمة `react-intlayer`. يجلب هذا الخطاف المحتوى للمفتاح المحدد ويسمح لك بتمرير شرط لتحديد المخرجات المناسبة.
+استدعِ العقدة التي يعيدها `useIntlayer` (من `react-intlayer`) مع تمرير شرط:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -124,7 +124,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-لاستخدام المحتوى الشرطي في مكونات عميل Next.js، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+في Client Component، اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -149,7 +149,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-لاستخدام المحتوى الشرطي في مكونات Vue، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -169,7 +169,7 @@ const { myCondition } = useIntlayer("my-key");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-لاستخدام المحتوى الشرطي في مكونات Svelte، استرجعه عبر خطاف `useIntlayer`. يتم الوصول إلى المخزن باستخدام `$`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`، وادخل إلى الـ store باستخدام `$`:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -187,7 +187,7 @@ const content = useIntlayer("my-key");
   </Tab>
   <Tab label="Preact" value="preact">
 
-لاستخدام المحتوى الشرطي في مكونات Preact، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -210,7 +210,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-لاستخدام المحتوى الشرطي في مكونات SolidJS، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -233,7 +233,7 @@ export default ConditionalComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-لاستخدام المحتوى الشرطي في مكونات Angular، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -256,7 +256,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-لاستخدام المحتوى الشرطي مع `vanilla-intlayer`، استرجعه عبر خطاف `useIntlayer`. فيما يلي مثال:
+مع `vanilla-intlayer`، اقرأه باستخدام `useIntlayer`:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -282,10 +282,6 @@ document.getElementById("false-content")!.textContent =
 
 ## موارد إضافية
 
-لمزيد من المعلومات التفصيلية حول الإعداد والاستخدام، راجع الموارد التالية:
-
 - [وثائق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [وثائق React Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_create_react_app.md)
 - [وثائق Next Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_15.md)
-
-تقدم هذه الموارد مزيدًا من الأفكار حول إعداد واستخدام Intlayer عبر بيئات وأطر عمل مختلفة.

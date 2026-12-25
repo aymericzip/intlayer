@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer 包 文档
 description: Intlayer 的核心包，为国际化提供基础函数和类型，用于多语言内容管理。
@@ -155,7 +155,7 @@ import "intlayer";
 导入：
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | 函数           | 描述                   |

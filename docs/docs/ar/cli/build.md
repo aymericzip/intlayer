@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer build: بناء القواميس"
 description: تعلّم كيفية بناء قواميس Intlayer الخاصة بك من ملفات إعلان المحتوى.
@@ -25,8 +25,6 @@ author: aymericzip
 ---
 
 # بناء القواميس
-
-لبناء قواميسك، يمكنك تشغيل الأوامر التالية:
 
 ```bash packageManager="npm"
 npx intlayer build
@@ -62,7 +60,7 @@ pnpm intlayer build --watch
 bun x intlayer build --watch
 ```
 
-سيقوم هذا الأمر بالعثور على ملفات إعلان المحتوى الخاصة بك بشكل افتراضي في المسار `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`. وسيبني القواميس في مجلد `.intlayer`.
+يبني ملفات تعريف المحتوى (افتراضيًا `./src/**/*.content.{ts|js|mjs|cjs|json|tsx|jsx|md|mdx|yaml|yml}`) إلى قواميس في المجلد `.intlayer`.
 
 ## الأسماء المستعارة:
 

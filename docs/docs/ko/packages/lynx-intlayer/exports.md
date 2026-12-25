@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: lynx-intlayer 패키지 문서
 description: "lynx-intlayer 패키지는 Lynx 앱에 Intlayer를 통합하고, 모바일에서 로케일을 지원하는 데 필요한 폴리필과 헬퍼를 제공합니다."
@@ -52,7 +52,7 @@ import "lynx-intlayer";
 가져오기:
 
 ```tsx
-import "lynx-intlayer";
+import "lynx-intlayer/plugin";
 ```
 
 | 함수                 | 설명                                                       |

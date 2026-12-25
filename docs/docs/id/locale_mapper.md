@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Ubah data locale dengan localeMap, localeFlatMap, dan localeRecord untuk membuat rute, parameter statis, dan objek per locale."
@@ -22,7 +22,7 @@ author: aymericzip
 
 # Pemeta Locale
 
-Pemeta Locale adalah utilitas yang kuat yang membantu Anda bekerja dengan data internasionalisasi dalam aplikasi Intlayer Anda. Ini menyediakan tiga fungsi utama untuk mengubah dan mengatur data spesifik locale: `localeMap`, `localeFlatMap`, dan `localeRecord`.
+Pemeta Locale membuat data untuk setiap locale Anda dengan tiga fungsi: `localeMap`, `localeFlatMap`, dan `localeRecord`.
 
 ## Cara Kerja Pemeta Locale
 
@@ -55,7 +55,7 @@ localeMap<T>(
   mapper: (locale: LocaleData) => T,
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -74,7 +74,7 @@ const routes = localeMap((localizedData) => ({
 
 // Hasil:
 // [
-//   { path: '/', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
+//   { path: '', name: 'en', isDefault: true, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/fr', name: 'fr', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' },
 //   { path: '/es', name: 'es', isDefault: false, locales: ['en', 'fr', 'es'], defaultLocale: 'en' }
 // ]
@@ -89,7 +89,7 @@ localeFlatMap<T>(
   mapper: (locale: LocaleData) => T[],
   locales?: LocalesValues[],
   defaultLocale?: LocalesValues,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): T[]
 ```
 
@@ -113,7 +113,7 @@ const routes = localeFlatMap((localizedData) => [
 
 // Hasil:
 // [
-//   { path: '/', name: 'en', isDefault: true },
+//   { path: '', name: 'en', isDefault: true },
 //   { path: '/about', name: 'en-about', isDefault: true },
 //   { path: '/fr', name: 'fr', isDefault: false },
 //   { path: '/fr/about', name: 'fr-about', isDefault: false },
@@ -131,7 +131,7 @@ localeRecord<T>(
   mapper: (locale: LocaleData) => T,
   locales?: Locales[],
   defaultLocale?: Locales,
-  prefixDefault?: boolean
+  mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'
 ): Record<Locales, T>
 ```
 
@@ -178,7 +178,7 @@ const customRoutes = localeMap(
   (data) => ({ path: data.urlPrefix, locale: data.locale }),
   ["en", "fr", "de"], // Locales kustom
   "en", // Default locale kustom
-  true // Prefix default locale di URL
+  "prefix-all" // Mode routing: prefix untuk semua locale, termasuk default
 );
 ```
 
@@ -235,10 +235,8 @@ const translationModules = localeRecord(({ locale }) => ({
 
 ## Integrasi Konfigurasi
 
-Locale Mapper terintegrasi dengan mulus ke dalam konfigurasi Intlayer Anda:
+Locale Mapper membaca konfigurasi Intlayer Anda:
 
 - **Locales**: Secara otomatis menggunakan `configuration.internationalization.locales`
 - **Default Locale**: Menggunakan `configuration.internationalization.defaultLocale`
-- **URL Prefixing**: Menghormati `configuration.middleware.prefixDefault`
-
-Ini memastikan konsistensi di seluruh aplikasi Anda dan mengurangi duplikasi konfigurasi.
+- **URL Prefixing**: Menghormati `configuration.routing.mode`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer pull: tarik kamus dari Studio"
 description: "Unduh kamus yang diedit di editor visual atau Intlayer Studio ke proyek Anda agar perubahan jarak jauh masuk ke kode."
@@ -37,7 +37,7 @@ pnpm intlayer pull
 bun x intlayer pull
 ```
 
-Jika [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) sudah terpasang, Anda juga dapat menarik kamus dari editor. Dengan cara ini, Anda dapat menimpa isi kamus Anda sesuai kebutuhan aplikasi Anda.
+Jika [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) terpasang, `pull` menimpa konten kamus Anda dengan konten dari editor.
 
 - [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
@@ -63,11 +63,11 @@ Jika [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 - **`--base-dir`**: Tentukan direktori dasar untuk proyek. Untuk mengambil konfigurasi intlayer, perintah akan mencari file `intlayer.config.{ts,js,json,cjs,mjs}` di direktori dasar.
 
-  > Contoh: `npx intlayer dictionary push --env-file .env.production.local`
+  > Contoh: `npx intlayer dictionary pull --base-dir ./my-project`
 
 - **`--no-cache`**: Nonaktifkan cache.
 
-  > Contoh: `npx intlayer build --no-cache`
+  > Contoh: `npx intlayer pull --no-cache`
 
 - **`--ci`**: Menjalankan perintah di setiap proyek Intlayer dalam monorepo (atau hanya proyek saat ini jika dijalankan dari direktori proyek). Kredensial per proyek dapat disuntikkan melalui `INTLAYER_PROJECT_CREDENTIALS`, sebuah objek JSON yang memetakan path proyek ke `{ "clientId", "clientSecret" }`.
 
@@ -77,11 +77,10 @@ Jika [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 - **`--env`**: Tentukan lingkungan (misalnya, `development`, `production`).
 - **`--env-file`**: Berikan file lingkungan kustom untuk memuat variabel dari file tersebut.
-- **`--base-dir`**: Tentukan direktori dasar untuk proyek. Untuk mengambil konfigurasi intlayer, perintah akan mencari file `intlayer.config.{ts,js,json,cjs,mjs}` di direktori dasar.
 
-  > Contoh: `npx intlayer dictionary push --env-file .env.production.local`
+  > Contoh: `npx intlayer dictionary pull --env-file .env.production.local`
 
-  > Contoh: `npx intlayer dictionary push --env production`
+  > Contoh: `npx intlayer dictionary pull --env production`
 
 **Opsi output:**
 

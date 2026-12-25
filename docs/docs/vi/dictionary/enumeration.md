@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 8
 title: "Enumeration: thông điệp theo số lượng"
 description: "Dùng enumeration của Intlayer để hiển thị nội dung khác nhau theo một số hoặc khoảng, với node enu() và điều kiện như '<-1' hoặc '>5'."
@@ -34,11 +34,11 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2357s
 
 ## Cách hoạt động của Liệt kê
 
-Trong Intlayer, phép liệt kê được thực hiện thông qua hàm `enu`, hàm này ánh xạ các khóa cụ thể tới nội dung tương ứng của chúng. Các khóa này có thể đại diện cho các giá trị số, phạm vi, hoặc các định danh tùy chỉnh. Khi sử dụng với React Intlayer hoặc Next Intlayer, nội dung phù hợp sẽ được tự động chọn dựa trên locale của ứng dụng và các quy tắc đã định nghĩa.
+Hàm `enu` ánh xạ các khóa (số, khoảng hoặc định danh tùy chỉnh) tới nội dung. Intlayer chọn mục dựa trên giá trị bạn truyền vào.
 
 ## Thiết lập Liệt kê
 
-Để thiết lập phép liệt kê trong dự án Intlayer của bạn, bạn cần tạo một module nội dung bao gồm các định nghĩa liệt kê. Dưới đây là ví dụ về một phép liệt kê đơn giản cho số lượng xe hơi:
+Khai báo các trường hợp trong tệp nội dung, ở đây cho số lượng ô tô:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, type Dictionary } from "intlayer";
@@ -51,8 +51,8 @@ const carEnumeration = {
       "-1": "Âm một chiếc xe",
       "0": "Không có xe",
       "1": "Một chiếc xe",
-      ">5": "Một vài chiếc xe",
       ">19": "Nhiều chiếc xe",
+      ">5": "Một vài chiếc xe",
       "fallback": "Giá trị dự phòng", // Tùy chọn
     }),
   },
@@ -72,8 +72,8 @@ export default carEnumeration;
         "-1": "Âm một chiếc xe",
         "0": "Không có xe",
         "1": "Một chiếc xe",
-        ">5": "Một vài chiếc xe",
         ">19": "Nhiều chiếc xe",
+        ">5": "Một vài chiếc xe",
         "fallback": "Giá trị dự phòng" // Tùy chọn
       }
     }
@@ -82,8 +82,6 @@ export default carEnumeration;
 ```
 
 > Trong các file `.content.json` và `.content.yaml`, key `$enu` khai báo một phép liệt kê, giống như `enu()` trong TypeScript. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
-
-Trong ví dụ này, `enu` ánh xạ các điều kiện khác nhau tới nội dung cụ thể. Khi được sử dụng trong một component React, Intlayer có thể tự động chọn nội dung phù hợp dựa trên biến được cung cấp.
 
 > Thứ tự khai báo rất quan trọng trong các phép liệt kê của Intlayer. Khai báo hợp lệ đầu tiên sẽ được chọn. Nếu có nhiều điều kiện áp dụng, hãy đảm bảo chúng được sắp xếp đúng để tránh hành vi không mong muốn.
 
@@ -94,7 +92,7 @@ Trong ví dụ này, `enu` ánh xạ các điều kiện khác nhau tới nội 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use enumeration in a React component, you can leverage the `useIntlayer` hook from the `react-intlayer` package. This hook retrieves the correct content based on the specified ID. Here's an example of how to use it:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -133,7 +131,7 @@ const CarComponent: FC = () => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use enumeration in Next.js Client Components, retrieve it via the `useIntlayer` hook. Here's an example:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -157,7 +155,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use enumeration in Vue components, retrieve it via the `useIntlayer` hook. Here's an example:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -176,7 +174,7 @@ const { numberOfCar } = useIntlayer("car-count");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use enumeration in Svelte components, retrieve it via the `useIntlayer` hook. The store is accessed with `$`. Here's an example:
+Store được truy cập bằng `$`. Gọi node do `useIntlayer` trả về với một số:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -193,7 +191,7 @@ const content = useIntlayer("car-count");
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use enumeration in Preact components, retrieve it via the `useIntlayer` hook. Here's an example:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -215,7 +213,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use enumeration in SolidJS components, retrieve it via the `useIntlayer` hook. Here's an example:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -237,7 +235,7 @@ export default CarComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use enumeration in Angular components, retrieve it via the `useIntlayer` hook. Here's an example:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component } from "@angular/core";
@@ -259,7 +257,7 @@ export class CarComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use enumeration with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Gọi node do `useIntlayer` trả về với một số:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -277,9 +275,9 @@ document.getElementById("cars")!.textContent = content.numberOfCar(6);
   </Tab>
 </Tabs>
 
-## Combining Enumeration with Insert for Ordinal Numbers
+## Kết hợp phép liệt kê với Insert cho số thứ tự
 
-A common use case is displaying ordinal numbers (1st, 2nd, 3rd, etc.). You can combine `enu` with `insert` to create dynamic ordinal content:
+Một trường hợp phổ biến là hiển thị số thứ tự (1st, 2nd, 3rd, v.v.). Bạn có thể kết hợp `enu` với `insert` để tạo nội dung thứ tự động:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { enu, insert, type Dictionary } from "intlayer";
@@ -324,12 +322,12 @@ export default rankingContent;
 }
 ```
 
-### Using Ordinal Enumeration
+### Sử dụng phép liệt kê thứ tự
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
-To use this in a React component, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -356,7 +354,7 @@ const RankingComponent: FC<{ count: number }> = ({ count }) => {
   </Tab>
   <Tab label="Next.js" value="nextjs">
 
-To use this in Next.js Client Components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 "use client";
@@ -381,7 +379,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Vue" value="vue">
 
-To use this in Vue components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```vue fileName="**/*.vue"
 <script setup lang="ts">
@@ -402,7 +400,7 @@ const { ordinal } = useIntlayer("ranking-component");
   </Tab>
   <Tab label="Svelte" value="svelte">
 
-To use this in Svelte components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```svelte fileName="**/*.svelte"
 <script lang="ts">
@@ -422,7 +420,7 @@ $: lastDigit = Math.abs(count) % 10;
   </Tab>
   <Tab label="Preact" value="preact">
 
-To use this in Preact components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "preact";
@@ -445,7 +443,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Solid" value="solid">
 
-To use this in SolidJS components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
 import type { Component } from "solid-js";
@@ -467,7 +465,7 @@ export default RankingComponent;
   </Tab>
   <Tab label="Angular" value="angular">
 
-To use this in Angular components, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```typescript fileName="app.component.ts" codeFormat="typescript"
 import { Component, Input } from "@angular/core";
@@ -495,7 +493,7 @@ export class RankingComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To use this with `vanilla-intlayer`, call the enumeration with the last digit of the number to get the correct suffix, then pass the full count as the insertion value:
+Gọi phép liệt kê với chữ số cuối để lấy hậu tố, rồi truyền số đầy đủ làm giá trị chèn:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";
@@ -512,12 +510,8 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
-## Additional Resources
-
-For more detailed information on configuration and usage, refer to the following resources:
+## Tài nguyên bổ sung
 
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [React Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_create_react_app.md)
 - [Next Intlayer Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_15.md)
-
-These resources provide further insights into the setup and usage of Intlayer in different environments and with various frameworks.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer standalone: Intlayer untuk halaman apa pun"
 description: "Buat satu bundle JavaScript berisi Intlayer dan paket yang dibutuhkan untuk halaman tanpa package manager atau bundler."
@@ -28,9 +28,9 @@ author: aymericzip
 
 # Bundel Mandiri (Standalone Bundle)
 
-Perintah `standalone` memungkinkan Anda membuat bundel JavaScript mandiri yang berisi Intlayer dan paket lain yang ditentukan. Ini sangat berguna untuk menggunakan Intlayer di lingkungan tanpa manajer paket atau bundler, seperti aplikasi HTML/JS sederhana.
+Perintah `standalone` membundel Intlayer dan paket pilihan Anda menjadi satu file JavaScript, untuk halaman tanpa package manager atau bundler (HTML/JS biasa).
 
-Bundel ini menggunakan [esbuild](https://esbuild.github.io/) untuk menggabungkan paket yang diminta dan dependensinya ke dalam satu file, yang dapat dengan mudah diimpor ke proyek web mana pun.
+Perintah ini memakai [esbuild](https://esbuild.github.io/) untuk menggabungkan paket tersebut beserta dependensinya.
 
 ## Penggunaan
 
@@ -53,7 +53,7 @@ bun x intlayer standalone --packages [paket...] [opsi]
 ## Opsi
 
 - `-o, --outfile [outfile]` - Opsional. Nama file keluaran. Default: `intlayer-bundle.js`.
-- `--packages [paket...]` - Wajib. Daftar paket yang akan disertakan dalam bundel (misal: `intlayer`, `vanilla-intlayer`).
+- `--packages [paket...]` - Opsional. Paket yang disertakan (`intlayer`, `vanilla-intlayer`). Default: semua paket Intlayer.
 - `--version [version]` - Opsional. Versi paket yang akan dibundel. Jika tidak ditentukan, versi Intlayer CLI akan digunakan secara default.
 - `--minify` - Opsional. Apakah akan mengecilkan (minify) keluaran. Default: `true`.
 - `--platform [platform]` - Opsional. Platform target untuk bundel (misal: `browser`, `node`). Default: `browser`.
@@ -88,7 +88,7 @@ pnpm intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer
 bun x intlayer standalone --packages intlayer vanilla-intlayer --outfile intlayer.js
 ```
 
-Ini akan membuat file `intlayer.js` yang berisi paket `intlayer` dan `vanilla-intlayer`, dikecilkan dan dalam format ESM, siap digunakan di browser melalui tag `<script>`.
+Ini membuat `intlayer.js` berisi `intlayer` dan `vanilla-intlayer`, diminifikasi, berformat ESM, siap untuk tag `<script>`.
 
 ### Membundel versi tertentu:
 
@@ -136,7 +136,7 @@ bun x intlayer standalone --packages intlayer --format iife
 
 ## Variabel Global
 
-Saat bundel dimuat di browser, ia mengekspos paket yang diminta sebagai variabel global pada objek `window`. Nama variabel diturunkan dari nama paket (misal: `intlayer` menjadi `Intlayer`, `vanilla-intlayer` menjadi `VanillaIntlayer`).
+Di browser, setiap paket tersedia di `window` dengan nama yang diturunkan dari nama paket (`intlayer` menjadi `Intlayer`, `vanilla-intlayer` menjadi `VanillaIntlayer`).
 
 ```javascript
 // Mengakses Intlayer dari bundel

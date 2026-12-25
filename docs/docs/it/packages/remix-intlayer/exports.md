@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-12
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del pacchetto remix-intlayer
 description: Integrazione di Remix 3 per Intlayer, fornendo middleware, contesto, hook e formattatori per il routing basato sulla locale e la gestione dei contenuti.
@@ -16,6 +16,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Aggiunti `setVariant`, `serializeLocaleCookies`, i sottopercorsi `remix-intlayer/flags` e `remix-intlayer/analytics`, e documentato il valore restituito da `useIntl`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Aggiunti i subpath `remix-intlayer/navigation` e `remix-intlayer/jsx-runtime`"
@@ -81,13 +84,22 @@ import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 Importazione:
 
 ```tsx
-import { createLocaleRouting, getIntlayerState } from "remix-intlayer";
+import {
+  createLocaleRouting,
+  getAnalyticsProps,
+  getIntlayerState,
+  serializeLocaleCookies,
+  setVariant,
+} from "remix-intlayer";
 ```
 
-| Funzione              | Descrizione                                                                                                                      | Doc correlata |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `createLocaleRouting` | Funzione pura che determina le azioni di routing (`redirect`, `rewrite` o `pass`) in base a richiesta, configurazione e opzioni. | -             |
-| `getIntlayerState`    | Legge l'`IntlayerState` corrente (`locale`, `defaultLocale`, `availableLocales`) dallo scope `AsyncLocalStorage`.                | -             |
+| Funzione                 | Descrizione                                                                                                                                                                                     | Doc correlata |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `createLocaleRouting`    | Funzione pura che determina le azioni di routing (`redirect`, `rewrite` o `pass`) in base a richiesta, configurazione e opzioni.                                                                | -             |
+| `getIntlayerState`       | Legge l'`IntlayerState` corrente (`locale`, `defaultLocale`, `availableLocales`) dallo scope `AsyncLocalStorage`.                                                                               | -             |
+| `setVariant`             | Imposta la variante ambientale della richiesta in corso: ogni `useIntlayer` / `useDictionary` successivo di quella richiesta la legge, come la prop `variant` dell'`IntlayerProvider` di React. | -             |
+| `serializeLocaleCookies` | Restituisce le stringhe `document.cookie` che memorizzano una locale. Passale a una client entry di un selettore di lingua, che le scrive prima di navigare.                                    | -             |
+| `getAnalyticsProps`      | Props della client entry `IntlayerAnalytics` per la richiesta in corso: impostazioni client di `intlayer.config.ts`, locale, visitatore ed esperimenti.                                         | -             |
 
 ### Formattatori (remix-intlayer/format)
 
@@ -109,7 +121,7 @@ import {
 
 | Hook              | Descrizione                                                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `useIntl`         | Restituisce un'istanza Intl associata alla locale della richiesta con funzionalità di caching e sottoscrizione.                 |
+| `useIntl`         | Restituisce `{ intl, subscribe }`: `intl` è l'Intl in cache legato alla locale della richiesta. Vedi la nota sotto.             |
 | `useDate`         | Restituisce una funzione di formattazione della data associata alla locale della richiesta (`Intl.DateTimeFormat`).             |
 | `useNumber`       | Restituisce una funzione di formattazione dei numeri associata alla locale della richiesta (`Intl.NumberFormat`).               |
 | `useCurrency`     | Restituisce una funzione di formattazione della valuta associata alla locale della richiesta.                                   |
@@ -118,6 +130,8 @@ import {
 | `useList`         | Restituisce una funzione di formattazione delle liste associata alla locale della richiesta (`Intl.ListFormat`).                |
 | `useUnit`         | Restituisce una funzione di formattazione delle unità associata alla locale della richiesta.                                    |
 | `useCompact`      | Restituisce una funzione di formattazione numerica compatta associata alla locale della richiesta (es. `1.5K`).                 |
+
+`useIntl()` restituisce `{ intl, subscribe }`, mentre `react-intlayer` restituisce direttamente l'oggetto Intl. Destrutturalo: `const { intl } = useIntl();`. `subscribe` richiama con un nuovo `intl` quando la locale cambia nel browser. Un componente server viene renderizzato una volta per richiesta: leggi `intl` direttamente.
 
 ### Utilità HTML (remix-intlayer/html)
 
@@ -168,6 +182,40 @@ import { localize } from "remix-intlayer/navigation";
 ```
 
 Imposta `"jsxImportSource": "remix-intlayer"` in `tsconfig.json` (`remix-intlayer/jsx-runtime`) per localizzare l'`href` dei tuoi elementi `<a>` al rendering.
+
+### Feature flag (remix-intlayer/flags)
+
+```tsx
+import { getFlag, getFlags, useFlag, useFlags } from "remix-intlayer/flags";
+```
+
+| Export                  | Descrizione                                                                                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFlag` / `getFlag`   | Valore di un flag di `intlayer.config.ts` per il visitatore della richiesta: il suo cookie `INTLAYER_VISITOR`, locale, percorso, paese, dispositivo e i valori forzati con `?intlayer_force=`. |
+| `useFlags` / `getFlags` | Valori di tutti i flag, per chiave, per il visitatore della richiesta.                                                                                                                         |
+
+Il middleware `intlayer()` imposta il visitatore di ogni richiesta. Il cookie `INTLAYER_VISITOR` viene scritto solo quando un flag o un esperimento legge l'id del visitatore.
+
+### Analytics (remix-intlayer/analytics)
+
+Installa `@intlayer/analytics`, poi renderizza la client entry nel documento con le props lette sul server:
+
+```tsx fileName="src/views/Document.tsx"
+import { getAnalyticsProps } from "remix-intlayer";
+import { IntlayerAnalytics } from "remix-intlayer/analytics";
+
+<body>
+  {children}
+  <IntlayerAnalytics {...getAnalyticsProps()} />
+</body>;
+```
+
+| Export              | Descrizione                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerAnalytics` | Client entry che avvia il client di analytics nel browser: visualizzazioni di pagina, cambi di locale ed esposizioni dei contenuti.                                   |
+| `useTracker`        | Restituisce `{ track }`, per registrare un obiettivo da una client entry: `track('signup', { value: 49 })`. Non fa nulla sul server e quando analytics è disattivato. |
+
+Le impostazioni arrivano dal server come props, quindi il browser non legge mai la configurazione. Servi `remix-intlayer` con l'asset server (`allowPackages`).
 
 ### Tipi
 

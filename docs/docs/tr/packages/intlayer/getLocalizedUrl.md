@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedUrl Fonksiyonu Dokümantasyonu | intlayer
 description: "getLocalizedUrl ile göreli veya mutlak bir URL'ye, yönlendirme modunuza ve varsayılan locale ayarlarınıza göre locale öneki ekleyin."
@@ -44,7 +44,7 @@ author: aymericzip
 ```typescript
 getLocalizedUrl(
   url: string,                   // Gerekli
-  currentLocale: Locales,        // Gerekli
+  currentLocale?: Locales,        // Optional, defaults to defaultLocale
   locales?: Locales[],           // İsteğe bağlı
   defaultLocale?: Locales,       // İsteğe bağlı
   prefixDefault?: boolean        // İsteğe bağlı
@@ -222,7 +222,7 @@ getLocalizedUrl(
 import { Locales, type IntlayerConfig } from "intlayer";
 
 // Desteklenen yerel ayarlar ve varsayılan yerel ayar için yapılandırma
-export default {
+const config = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,

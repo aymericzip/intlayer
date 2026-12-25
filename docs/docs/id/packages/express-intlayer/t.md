@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi t | express-intlayer
 description: "Gunakan fungsi t dari express-intlayer untuk mengembalikan respons terlokalisasi di Express sesuai locale yang terdeteksi per request."
@@ -43,12 +43,16 @@ Fungsi `t` digunakan untuk mendefinisikan dan mengambil terjemahan untuk satu se
 ## Tanda Tangan Fungsi
 
 ```typescript
-t(translations: Record<string, string>): string;
+t<Content = string>(
+  content: StrictModeLocaleMap<Content>,
+  locale?: Locale
+): Content;
 ```
 
 ### Parameter
 
 - `translations`: Sebuah objek di mana kunci adalah kode locale (misalnya, `en`, `fr`, `es-MX`) dan nilainya adalah string terjemahan yang sesuai.
+- `locale` (opsional): menggantikan locale yang terdeteksi untuk permintaan.
 
 ### Mengembalikan
 
@@ -62,7 +66,7 @@ Tempatkan middleware `app.use(intlayer())` **sebelum rute apa pun** dalam aplika
 
 ```typescript {7} fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
-import { intlayer } from "express-intlayer";
+import { intlayer, t } from "express-intlayer";
 
 const app: Express = express();
 
@@ -85,7 +89,7 @@ app.get("/", (_req, res) => {
 
 - **Deteksi Locale**: Middleware `intlayer` memproses permintaan yang masuk untuk mendeteksi locale yang dipilih pengguna berdasarkan header, cookie, atau metode lain yang dikonfigurasi.
 - **Konteks Terjemahan**: Menyiapkan konteks yang diperlukan agar fungsi `t` dapat beroperasi dengan benar, memastikan terjemahan dikembalikan dalam bahasa yang tepat.
-- **Pencegahan Error**: Tanpa middleware ini, penggunaan fungsi `t` akan menyebabkan error saat runtime karena informasi locale yang diperlukan tidak tersedia.
+- **Pencegahan Error**: Tanpa middleware, `t` tidak melempar error: ia mengembalikan konten `defaultLocale` dan mencatat pesan debug saat `NODE_ENV=development`.
 
 ## Contoh Penggunaan
 
@@ -94,6 +98,8 @@ app.get("/", (_req, res) => {
 Melayani konten yang dilokalkan dalam berbagai bahasa:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 app.get("/", (_req, res) => {
   res.send(
     t({
@@ -116,6 +122,8 @@ app.get("/", (_req, res) => {
 Berikan pesan error dalam berbagai bahasa:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { t } from "express-intlayer";
+
 javascript fileName="src/index.ts" codeFormat="typescript"
 app.get("/error", (_req, res) => {
   res.status(500).send(
@@ -133,6 +141,8 @@ app.get("/error", (_req, res) => {
 Tentukan terjemahan untuk varian spesifik locale:
 
 ```typescript fileName="src/index.ts" codeFormat="typescript"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -147,6 +157,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.cjs" codeFormat="commonjs"
+const { t } = require("express-intlayer");
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -161,6 +173,8 @@ app.get("/greet", (_req, res) => {
 ```
 
 ```javascript fileName="src/index.mjs" codeFormat="esm"
+import { t } from "express-intlayer";
+
 app.get("/greet", (_req, res) => {
   res.send(
     t({
@@ -202,11 +216,11 @@ Sebagai contoh:
 
 Konfigurasikan fungsi `t` untuk menegakkan kepatuhan ketat terhadap locale yang dideklarasikan:
 
-| Mode        | Perilaku                                                                                                         |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| `strict`    | Semua locale yang dideklarasikan harus memiliki terjemahan. Locale yang hilang akan menyebabkan error.           |
-| `inclusive` | Locale yang dideklarasikan harus memiliki terjemahan. Locale yang hilang akan memicu peringatan tetapi diterima. |
-| `loose`     | Locale yang ada diterima, bahkan jika tidak dideklarasikan.                                                      |
+| Mode        | Perilaku                                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `strict`    | Pemeriksaan tipe: setiap locale wajib (`requiredLocales`, secara default semua `locales`) harus diterjemahkan. Locale yang tidak dideklarasikan adalah error tipe. |
+| `inclusive` | Default. Pemeriksaan tipe: setiap locale wajib harus diterjemahkan. Locale lain diterima.                                                                          |
+| `loose`     | Pemeriksaan tipe: semua locale bersifat opsional.                                                                                                                  |
 
 Contoh Konfigurasi:
 
@@ -229,9 +243,10 @@ export default config;
 Fungsi `t` aman tipe saat digunakan dengan TypeScript. Definisikan objek terjemahan yang aman tipe:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { type LanguageContent } from "express-intlayer";
+import { t } from "express-intlayer";
+import { type StrictModeLocaleMap } from "intlayer";
 
-const translations: LanguageContent<string> = {
+const translations: StrictModeLocaleMap<string> = {
   en: "Selamat pagi!",
   fr: "Bonjour!",
   es: "¡Buenos días!",
@@ -244,10 +259,10 @@ app.get("/morning", (_req, res) => {
 
 ### Kesalahan Umum dan Pemecahan Masalah
 
-| Masalah                     | Penyebab                                 | Solusi                                                     |
-| --------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| Fungsi `t` tidak berfungsi  | Middleware tidak dimuat                  | Pastikan `app.use(intlayer())` ditambahkan sebelum routes. |
-| Kesalahan terjemahan hilang | Mode ketat diaktifkan tanpa semua locale | Sediakan semua terjemahan yang diperlukan.                 |
+| Masalah                                 | Penyebab                                 | Solusi                                                     |
+| --------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| `t` selalu mengembalikan locale default | Middleware tidak dimuat                  | Pastikan `app.use(intlayer())` ditambahkan sebelum routes. |
+| Kesalahan terjemahan hilang             | Mode ketat diaktifkan tanpa semua locale | Sediakan semua terjemahan yang diperlukan.                 |
 
 ## Tips untuk Penggunaan Efektif
 

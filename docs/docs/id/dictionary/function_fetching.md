@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 8
 title: "Function fetching: muat konten dari fungsi"
 description: "Deklarasikan konten Intlayer dari fungsi sinkron atau asinkron, misalnya untuk mengambil terjemahan dari API saat build."
@@ -26,13 +26,13 @@ author: aymericzip
 
 # Pengambilan Fungsi
 
-Intlayer memungkinkan Anda untuk mendeklarasikan fungsi konten dalam modul konten Anda, yang dapat bersifat sinkron atau asinkron. Ketika aplikasi dibangun, Intlayer menjalankan fungsi-fungsi ini untuk mendapatkan hasil dari fungsi tersebut. Nilai yang dikembalikan harus berupa objek JSON atau nilai sederhana seperti string atau angka.
+Field konten dapat berupa fungsi sinkron atau asinkron. Intlayer menjalankannya saat build dan menyimpan hasilnya, yang harus berupa objek JSON atau nilai sederhana seperti string atau angka.
 
 > Peringatan: pengambilan fungsi saat ini tidak tersedia dalam deklarasi konten JSON dan file deklarasi konten jarak jauh.
 
 ## Deklarasi Fungsi
 
-Berikut adalah contoh pengambilan konten fungsi sinkron sederhana:
+Fungsi sinkron:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -57,13 +57,13 @@ export default functionContent;
 }
 ```
 
-Dalam contoh ini, kunci `text` berisi sebuah fungsi yang mengembalikan sebuah string. Konten ini dapat dirender dalam komponen React Anda menggunakan paket interpreter Intlayer seperti `react-intlayer`.
+Fungsi `text` mengembalikan string. Render di React dengan paket interpreter seperti `react-intlayer`.
 
 ## Pengambilan Fungsi Asinkron
 
-Selain fungsi sinkron, Intlayer mendukung fungsi asinkron, memungkinkan Anda untuk mengambil data dari sumber eksternal atau mensimulasikan pengambilan data dengan data tiruan (mock data).
+Fungsi asinkron dapat mengambil data dari sumber eksternal atau mengembalikan data tiruan.
 
-Berikut adalah contoh fungsi asinkron yang mensimulasikan pengambilan dari server:
+Yang ini mensimulasikan fetch ke server:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { setTimeout } from "node:timers/promises";
@@ -88,11 +88,11 @@ export default asyncFunctionContent;
 Tidak ada cara untuk mengambil konten dari file JSON, gunakan file .ts atau .js sebagai gantinya
 ```
 
-Dalam kasus ini, fungsi `fakeFetch` meniru penundaan untuk mensimulasikan waktu respons server. Intlayer menjalankan fungsi asinkron dan menggunakan hasilnya sebagai konten untuk kunci `text`.
+`fakeFetch` menunggu untuk meniru waktu respons server. Intlayer menjalankannya dan memakai hasilnya sebagai konten `text`.
 
 ## Mengambil Konten Jarak Jauh
 
-Anda juga dapat menetapkan sebuah promise langsung ke sebuah field konten. Intlayer menunggunya saat membangun kamus dan menyisipkan nilai yang telah diselesaikan:
+Anda juga bisa memberikan promise ke field konten. Intlayer menunggunya saat membangun kamus dan menyisipkan nilai hasilnya:
 
 ```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import type { Dictionary } from "intlayer";
@@ -115,7 +115,7 @@ Tidak ada cara untuk mengambil konten dari file JSON, gunakan file .ts atau .js 
 
 ## Menggunakan Konten Berbasis Fungsi dalam Komponen React
 
-Untuk menggunakan konten berbasis fungsi dalam komponen React, Anda perlu mengimpor `useIntlayer` dari `react-intlayer` dan memanggilnya dengan ID konten untuk mengambil konten tersebut. Berikut adalah contohnya:
+Di komponen React, panggil `useIntlayer` dari `react-intlayer` dengan ID konten:
 
 ```typescript fileName="**/*.jsx" codeFormat={["typescript", "esm", "commonjs"]}
 import type { FC } from "react";

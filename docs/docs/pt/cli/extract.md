@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 5
 title: "intlayer extract: extrair textos dos componentes"
 description: Aprenda como extrair strings dos seus componentes para um ficheiro .content próximo do componente.
@@ -36,7 +36,7 @@ pnpm intlayer extract
 bun x intlayer extract
 ```
 
-Este comando analisa os seus ficheiros de código para extrair strings dos componentes para um ficheiro .content próximo do componente. Suporta seleção interativa de ficheiros ou direcionamento de ficheiros específicos.
+Extrai as strings dos seus componentes para um arquivo `.content` ao lado de cada um. Selecione os arquivos interativamente ou indique arquivos específicos.
 
 ## Apelidos:
 

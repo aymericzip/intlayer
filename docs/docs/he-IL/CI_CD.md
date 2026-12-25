@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-25
 priority: 8
 title: "שילוב Intlayer ב-CI/CD עבור תרגומים"
 description: למד כיצד לשלב את Intlayer בצינור ה-CI/CD שלך לניהול תוכן ופריסה אוטומטיים.
@@ -35,6 +35,8 @@ Intlayer מאפשר יצירה אוטומטית של תרגומים עבור ק�
 
 באמצעות Intlayer, תוכל לאמץ תהליך עבודה שבו שפה אחת בלבד מוצהרת מקומית, בעוד שכל שאר התרגומים מנוהלים מרחוק דרך ה-Studio. הדבר מאפשר לנתק את התוכן והתרגומים לחלוטין מבסיס הקוד, ומעניק גמישות רבה יותר לעורכי תוכן תוך הפעלת Live Content (ללא צורך בבנייה מחדש של האפליקציה כדי להחיל שינויים).
 
+<StudioView page="translate" />
+
 ### דוגמה לתצורה
 
 ```ts fileName="intlayer.config.ts"
@@ -43,11 +45,11 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // שפות אופציונליות ינוהלו מרחוק
+    requiredLocales: [Locales.ENGLISH], // ה-locales האופציונליים ינוהלו מרחוק
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    // אישורי Studio אם אתה משתמש ב-Studio
+    // פרטי הזדהות ל-Studio, אם אתם משתמשים בו
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -55,7 +57,7 @@ const config: IntlayerConfig = {
     enabled: true,
   },
   ai: {
-    applicationContext: "This is a test application", // מסייע להבטיח עקביות ביצירת התרגום
+    applicationContext: "This is a test application", // עוזר להבטיח יצירת תרגומים עקבית
   },
 };
 
@@ -78,7 +80,7 @@ import { Locales, type IntlayerConfig } from "intlayer";
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.SPANISH, Locales.FRENCH],
-    requiredLocales: [Locales.ENGLISH], // שפות אופציונליות מטופלות מרחוק
+    requiredLocales: [Locales.ENGLISH], // ה-locales האופציונליים ינוהלו מרחוק
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
@@ -87,9 +89,9 @@ const config: IntlayerConfig = {
   },
   ai: {
     provider: "openai",
-    apiKey: process.env.OPENAI_API_KEY, // השתמש במפתח API משלך
+    apiKey: process.env.OPENAI_API_KEY, // Use your own API key
 
-    applicationContext: "This is a test application", // מסייע להבטיח עקביות ביצירת התרגום
+    applicationContext: "This is a test application", // עוזר להבטיח יצירת תרגומים עקבית
   },
 };
 
@@ -97,8 +99,8 @@ export default config;
 ```
 
 ```bash fileName=".husky/pre-push"
-npx intlayer build                          # כדי להבטיח שהמילונים מעודכנים
-npx intlayer fill --unpushed --mode complete    # ממלא רק תוכן חסר, אינו מעדכן תוכן קיים
+npx intlayer build                          # כדי לוודא שהמילונים מעודכנים
+npx intlayer fill --unpushed --mode complete    # ממלא רק תוכן חסר, ולא מעדכן קיים
 ```
 
 > למידע נוסף על פקודות Intlayer CLI והשימוש בהן, עיין ב[תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
@@ -117,92 +119,64 @@ npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-## שימוש ב-GitHub Actions
+## בצינור ה-CI שלכם
 
-Intlayer מספק פקודת CLI להשלמה אוטומטית וסקירה של תוכן מילונים. ניתן לשלב זאת בתהליך ה-CI/CD שלך באמצעות GitHub Actions.
+`intlayer init ci` כותב שתי משימות (jobs) שרצות בכל pull request או merge request:
 
-```yaml fileName=".github/workflows/intlayer-translate.yml"
-name: Intlayer Auto-Fill
-# תנאי הפעלה עבור תהליך עבודה זה
-on:
-  pull_request:
-    branches:
-      - "main"
+- **fill** מתרגמת עם AI את התוכן החסר ב-pull request, ואז מבצעת לו commit ל-branch.
+- **test** נכשלת כשחסרים תרגומים ל-locales הנדרשים.
 
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: "autofill-${{ github.ref }}"
-  cancel-in-progress: true
-
-jobs:
-  autofill:
-    runs-on: ubuntu-latest
-    env:
-      # OpenAI
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-
-    steps:
-      # שלב 1: משיכת הקוד העדכני ביותר מהמאגר
-      - name: ⬇️ Checkout repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # שמירת אישורים ליצירת PRs
-          fetch-depth: 0 # קבלת היסטוריית git מלאה לניתוח diff
-
-      # שלב 2: הגדרת סביבת Node.js
-      - name: 🟢 Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20 # שימוש ב-Node.js 20 LTS ליציבות
-
-      # שלב 3: התקנת תלויות הפרויקט
-      - name: 📦 Install dependencies
-        run: npm install
-
-      # שלב 4: התקנת Intlayer CLI גלובלית לניהול תרגומים
-      - name: 📦 Install Intlayer
-        run: npm install -g @intlayer/cli
-
-      # שלב 5: בניית פרויקט Intlayer להפקת קובצי תרגום
-      - name: ⚙️ Build Intlayer project
-        run: npx intlayer build
-
-      # שלב 6: שימוש ב-AI להשלמה אוטומטית של תרגומים חסרים
-      - name: 🤖 Auto-fill missing translations
-        run: npx intlayer fill --git-diff --mode complete --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
-
-      # שלב 7: בדיקה אם יש שינויים וביצוע commit
-      - name: 🔍 Check for changes
-        id: check-changes
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has-changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has-changes=false" >> $GITHUB_OUTPUT
-          fi
-
-      # שלב 8: ביצוע Commit ודחיפת שינויים אם קיימים
-      - name: 📤 Commit and push changes
-        if: steps.check-changes.outputs.has-changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add .
-          git commit -m "chore: auto-fill missing translations [skip ci]"
-          git push origin HEAD:${{ github.head_ref }}
+```bash packageManager="npm"
+npx intlayer init ci
 ```
 
-כדי להגדיר את משתני הסביבה, עבור אל GitHub → Settings → Secrets and variables → Actions והוסף את הסוד.
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
 
-> בדומה ל-Husky, במקרה של מונוריפו תוכל להשתמש בארגומנט `--base-dir` כדי לטפל בכל אפליקציה ברצף.
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
 
-> כברירת מחדל, הארגומנט `--git-diff` מסנן מילונים הכוללים שינויים מענף הבסיס (ברירת מחדל `origin/main`) לענף הנוכחי (ברירת מחדל: `HEAD`).
+```bash packageManager="bun"
+bunx intlayer init ci
+```
 
-> למידע נוסף על פקודות Intlayer CLI והשימוש בהן, עיין ב[תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
+הספק נקבע לפי ה-remote `origin`. אפשר להגדיר אותו עם `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| ספק                         | קבצים                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, כולל self-hosted | `.gitlab/intlayer.gitlab-ci.yml`, נכלל מתוך `.gitlab-ci.yml`                   |
+| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+קובץ `.gitlab-ci.yml` או `bitbucket-pipelines.yml` קיים לעולם לא משתנה: הפקודה מדפיסה את השורות שיש להוסיף.
+
+### תנו לצינור גישה ל-AI
+
+הוסיפו אחת מהאפשרויות ל-secrets או למשתנים של המאגר:
+
+- `AI_API_KEY`: מפתח משלכם לספק AI. `AI_PROVIDER` ו-`AI_MODEL` בוחרים את המודל.
+- `INTLAYER_CLIENT_ID` ו-`INTLAYER_CLIENT_SECRET`: [מפתח הגישה ל-Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/access_keys.md) שלכם. ב-GitHub וב-Codeberg, בטלו גם את ההערה בשורות אלה ב-workflow.
+
+היכן להוסיף אותם:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. השאירו את "Protect variable" לא מסומן.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### אפשרו ל-GitLab לדחוף את התרגומים
+
+משימת GitLab זקוקה להרשאת push. אפשרו בקשות Git push ב-Settings → CI/CD → Job token permissions, או הוסיפו משתנה `INTLAYER_GIT_TOKEN` עם project access token בהיקף `write_repository`.
+
+### קוד הרכיבים כהקשר
+
+המשימה רצה ב-checkout של הקוד שלכם, ולכן `intlayer fill` שולח ל-AI את קוד המקור של הרכיבים שחולצו על ידי [המהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md), כמו בהרצה מקומית. עריכת רכיב מספיקה כדי לבחור את המילון שלו. הוסיפו `--no-component-context` לפקודה כדי לכבות זאת.
+
+> ב-monorepo, `--ci` מריץ כל פקודה בכל פרויקטי Intlayer שבמאגר.
+
+> `--git-diff` בוחר רק תוכן שהשתנה מאז ענף היעד, המוגדר עם `--git-diff-base` (ברירת מחדל `origin/main`).
 
 - [תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)

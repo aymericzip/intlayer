@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة intlayer
 description: الحزمة الأساسية لـ Intlayer، التي توفر الدوال والأنواع الأساسية للتدويل.
@@ -155,7 +155,7 @@ import "intlayer";
 استيراد:
 
 ```tsx
-import "intlayer";
+import "intlayer/format";
 ```
 
 | الدالة         | الوصف                   |

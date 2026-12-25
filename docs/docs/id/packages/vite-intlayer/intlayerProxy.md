@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Plugin Vite intlayerProxy | vite-intlayer
 description: Middleware perutean bahasa untuk server dev/preview Vite dan SSR produksi. Menangani deteksi bahasa, pengalihan URL, dan penulisan ulang internal.
@@ -33,7 +33,7 @@ author: aymericzip
 
 `intlayerProxy` adalah plugin Vite yang mendaftarkan middleware perutean bahasa untuk **setiap lingkungan**: server dev, server preview, dan SSR produksi (Nitro / TanStack Start).
 
-> **Sejak Intlayer v9** `intlayerProxy` secara otomatis disertakan di dalam plugin utama [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayer.md) dan diaktifkan secara default melalui `routing.enableProxy: true`. Anda hanya perlu mendaftarkannya secara terpisah jika Anda memerlukan kontrol tingkat yang lebih rendah atau menggunakannya di luar setup `intlayer()` standar.
+> **Sejak Intlayer v9** `intlayerProxy` secara otomatis disertakan di dalam plugin utama [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayer.md) dan diaktifkan secara default melalui `routing.enableProxy`. Anda hanya perlu mendaftarkannya secara terpisah jika Anda memerlukan kontrol tingkat yang lebih rendah atau menggunakannya di luar setup `intlayer()` standar.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayer.md)
 
@@ -62,10 +62,10 @@ export default defineConfig({
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { intlayer } from "vite-intlayer";
+import { intlayer, intlayerProxy } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer()],
+  plugins: [intlayer(), intlayerProxy()],
 });
 ```
 
@@ -126,17 +126,17 @@ Middleware ini mencerminkan logika perutean dari middleware `next-intlayer` dan 
 
 ### Mode perutean
 
-| Mode            | URL terlihat di browser  | Perilaku                                                                                                                                |
-| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/id/about`              | Default. Prefiks bahasa di URL. Bahasa default dialihkan ke URL tanpa prefiks kecuali `prefix-all` aktif.                               |
-| `prefix-all`    | `/en/about`, `/id/about` | Semua bahasa, termasuk default, selalu diberi prefiks.                                                                                  |
-| `no-prefix`     | `/about`                 | Tidak ada bahasa di URL. Bahasa hanya disimpan di cookie; penulisan ulang URL terjadi secara internal.                                  |
-| `search-params` | `/about?locale=id`       | Bahasa diteruskan sebagai parameter kueri. Mengalihkan untuk menambahkan/memperbarui parameter `locale` ketika hilang atau kedaluwarsa. |
+| Mode                | URL terlihat di browser  | Perilaku                                                                                                                                |
+| ------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix-no-default` | `/about`, `/fr/about`    | Default. Locale default tanpa prefiks, locale lain diberi prefiks.                                                                      |
+| `prefix-all`        | `/en/about`, `/id/about` | Semua bahasa, termasuk default, selalu diberi prefiks.                                                                                  |
+| `no-prefix`         | `/about`                 | Tidak ada bahasa di URL. Bahasa hanya disimpan di cookie; penulisan ulang URL terjadi secara internal.                                  |
+| `search-params`     | `/about?locale=id`       | Bahasa diteruskan sebagai parameter kueri. Mengalihkan untuk menambahkan/memperbarui parameter `locale` ketika hilang atau kedaluwarsa. |
 
 ### Prioritas deteksi
 
 1. Prefiks jalur URL (misalnya `/id/about` → `id`).
-2. Nilai cookie / localStorage (`intlayer-locale`).
+2. Locale tersimpan: cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale` (diabaikan di server dev pada mode auto).
 3. Header `Accept-Language`.
 4. `defaultLocale` dari konfigurasi.
 
