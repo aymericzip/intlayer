@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Kullanımdan kaldırılan Intlayer paketlerini kaldırma. İçerik bildirim dosyalarını `$` sözdizimine dönüştürme. Yapılandırma dosyalarını v10'a taşıma. Yüklü Intlayer skill'lerini yenileme"
+    changes: "Kullanımdan kaldırılan Intlayer paketlerini kaldırma. İçerik bildirim dosyalarını `$` sözdizimine dönüştürme. Yapılandırma dosyalarını v10'a taşıma. İçerik kurallarına dönüştürülen sync plugin'lerini kaldırma. Yüklü Intlayer skill'lerini yenileme"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Lint / Prettier eklentilerini kurar ve kaydeder, MCP sunucu girdilerini günceller"
@@ -77,7 +77,7 @@ Kilit dosyası yoksa, npm'e geri dönmeden önce `package.json` dosyasının `pa
 
 `workspace:*`, `file:`, `link:`, `catalog:` veya git URL'leri gibi kayıt defterini işaret etmeyen aralıklar asla değiştirilmez.
 
-5. **Yapılandırma dosyaları** - Projenin ve her workspace'in `intlayer.config.*` veya `.intlayerrc` dosyasını, [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/configuration.md#yapılandırmayı-tası) gibi güncel anahtarlara taşır.
+5. **Yapılandırma dosyaları** - Projenin ve her workspace'in `intlayer.config.*` veya `.intlayerrc` dosyasını, [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/configuration.md#yapılandırmayı-tası) gibi güncel anahtarlara taşır. Tüm `syncJSON`, `loadJSON`, `syncPO` veya `loadPO` plugin'leri içerik kurallarına dönüştürüldüğünde `@intlayer/sync-json-plugin` veya `@intlayer/sync-po-plugin`, `package.json` dosyasından kaldırılır ve kurulum yeniden çalışır. Projedeki başka bir dosya paketten hâlâ bahsediyorsa paket kalır.
 6. **İçerik bildirimleri** - Projedeki her `.json`, `.jsonc`, `.json5`, `.yaml` ve `.yml` dosyasının (hem `.content.*` bildirimleri hem de içerik kuralı kaynakları) içerik düğümlerini v9 `nodeType` biçiminden [`$` sözdizimine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md#dolar-sozdizimli-icerik-dugumleri) dönüştürür: `{ "nodeType": "translation", "translation": { … } }`, `{ "$t": { … } }` olur. Yorumlar ve anahtar sırası korunur. Bunların korunamadığı bir dosya verilerinden yeniden yazdırılır ve bir uyarı gösterilir. Bir `.content.ts` veya `.content.js` dosyasında elle `nodeType` ile yazılmış nesneler yeniden yazılmaz, dosyası ve satırıyla birlikte listelenir: bunları karşılık gelen fonksiyonla (`t()`, `enu()`…) değiştirin. Zaten `$` sözdizimini kullanan dosyalar değiştirilmez.
 7. **Lint ve Prettier eklentileri** - Proje lint için ESLint / oxlint veya biçimlendirme için Prettier kullanıyorsa, eksikse `eslint-plugin-intlayer` / `prettier-plugin-intlayer`'ı kurar ve kaydeder: ESLint flat config'e `...intlayer.configs.recommended`, `.oxlintrc.json`'a kurallar ve Prettier yapılandırmasına (JSON, YAML, JavaScript veya TypeScript) eklenti. Biçimi güvenle düzenlenemeyen bir yapılandırma için yapıştırılacak bir snippet gösterir.
 8. **MCP sunucusu** - Projedeki stdio Intlayer MCP girdilerini (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) `@intlayer/mcp@<tag>`'e yönlendirir, böylece `npx` önbellekteki kopya yerine yükseltilmiş sunucuyu başlatır.

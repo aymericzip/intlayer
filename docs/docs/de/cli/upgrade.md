@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Die veralteten Intlayer-Pakete entfernen. Die Content-Deklarationsdateien in die `$`-Syntax umwandeln. Konfigurationsdateien auf v10 migrieren. Die installierten Intlayer-Skills aktualisieren"
+    changes: "Die veralteten Intlayer-Pakete entfernen. Die Content-Deklarationsdateien in die `$`-Syntax umwandeln. Konfigurationsdateien auf v10 migrieren. Die in Inhaltsregeln umgewandelten Sync-Plugins entfernen. Die installierten Intlayer-Skills aktualisieren"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Lint- / Prettier-Plugins installieren und registrieren, MCP-Server-Einträge aktualisieren"
@@ -77,7 +77,7 @@ Wenn keine Lock-Datei vorhanden ist, wird das Feld `packageManager` der `package
 
 Bereiche, die nicht auf die Registry verweisen, wie `workspace:*`, `file:`, `link:`, `catalog:` oder Git-URLs, werden niemals geändert.
 
-5. **Konfigurationsdateien** - Migriert die Datei `intlayer.config.*` oder `.intlayerrc` des Projekts und jedes Workspaces auf die aktuellen Schlüssel, so wie [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/configuration.md#konfiguration-migrieren).
+5. **Konfigurationsdateien** - Migriert die Datei `intlayer.config.*` oder `.intlayerrc` des Projekts und jedes Workspaces auf die aktuellen Schlüssel, so wie [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/configuration.md#konfiguration-migrieren). Wenn dabei alle Plugins `syncJSON`, `loadJSON`, `syncPO` oder `loadPO` in Inhaltsregeln umgewandelt werden, wird `@intlayer/sync-json-plugin` oder `@intlayer/sync-po-plugin` aus der `package.json` entfernt und die Installation erneut ausgeführt. Das Paket bleibt, wenn eine andere Datei des Projekts es noch erwähnt.
 6. **Content-Deklarationen** - Wandelt die Inhaltsknoten jeder `.json`-, `.jsonc`-, `.json5`-, `.yaml`- und `.yml`-Datei des Projekts (`.content.*`-Deklarationen ebenso wie Quellen der Inhaltsregeln) von der v9-Form mit `nodeType` in die [`$`-Syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md#inhaltsknoten-verwenden-die-dollar-syntax) um: Aus `{ "nodeType": "translation", "translation": { … } }` wird `{ "$t": { … } }`. Kommentare und Schlüsselreihenfolge bleiben erhalten. Eine Datei, bei der das nicht möglich ist, wird aus ihren Daten neu ausgegeben, mit einer Warnung. Von Hand mit `nodeType` geschriebene Objekte in einer `.content.ts`- oder `.content.js`-Datei werden mit Datei und Zeile aufgelistet, aber nicht umgeschrieben: Ersetzen Sie sie durch die passende Funktion (`t()`, `enu()`…). Dateien, die bereits die `$`-Syntax verwenden, bleiben unverändert.
 7. **Lint- und Prettier-Plugins** - Wenn das Projekt ESLint / oxlint zum Linten oder Prettier zum Formatieren nutzt, installiert der Befehl `eslint-plugin-intlayer` / `prettier-plugin-intlayer`, falls sie fehlen, und registriert sie: `...intlayer.configs.recommended` in der ESLint Flat Config, die Regeln in `.oxlintrc.json` und das Plugin in der Prettier-Konfiguration (JSON, YAML, JavaScript oder TypeScript). Lässt sich die Form einer Konfiguration nicht sicher bearbeiten, zeigt der Befehl stattdessen das Snippet zum Einfügen.
 8. **MCP-Server** - Verweist die stdio-Einträge von Intlayer MCP im Projekt (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) auf `@intlayer/mcp@<tag>`, damit `npx` den aktualisierten Server statt einer gecachten Kopie startet.

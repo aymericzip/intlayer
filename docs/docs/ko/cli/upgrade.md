@@ -20,7 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "더 이상 사용되지 않는 Intlayer 패키지 제거. 콘텐츠 선언 파일을 `$` 구문으로 변환. 설정 파일을 v10으로 마이그레이션. 설치된 Intlayer 스킬 갱신"
+    changes: "더 이상 사용되지 않는 Intlayer 패키지 제거. 콘텐츠 선언 파일을 `$` 구문으로 변환. 설정 파일을 v10으로 마이그레이션. 콘텐츠 규칙으로 변환된 sync 플러그인 제거. 설치된 Intlayer 스킬 갱신"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier 플러그인 설치 및 등록, MCP 서버 항목 갱신"
@@ -78,7 +78,7 @@ bun x intlayer upgrade
 
 `workspace:*`, `file:`, `link:`, `catalog:` 또는 git URL과 같이 레지스트리를 가리키지 않는 범위는 수정되지 않습니다.
 
-5. **설정 파일** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/configuration.md#구성-마이그레이션)와 마찬가지로, 프로젝트와 각 workspace의 `intlayer.config.*` 또는 `.intlayerrc` 파일을 현재 키로 마이그레이션합니다.
+5. **설정 파일** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/configuration.md#구성-마이그레이션)와 마찬가지로, 프로젝트와 각 workspace의 `intlayer.config.*` 또는 `.intlayerrc` 파일을 현재 키로 마이그레이션합니다. `syncJSON`, `loadJSON`, `syncPO`, `loadPO` 플러그인이 모두 콘텐츠 규칙으로 변환되면 `@intlayer/sync-json-plugin` 또는 `@intlayer/sync-po-plugin`이 `package.json`에서 제거되고 설치가 다시 실행됩니다. 프로젝트의 다른 파일이 아직 언급하는 패키지는 그대로 유지됩니다.
 6. **콘텐츠 선언** - 프로젝트의 모든 `.json`, `.jsonc`, `.json5`, `.yaml`, `.yml` 파일(`.content.*` 선언과 콘텐츠 규칙 소스 모두)의 콘텐츠 노드를 v9의 `nodeType` 형식에서 [`$` 구문](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md#콘텐츠-노드는-달러-문법-사용)으로 변환합니다: `{ "nodeType": "translation", "translation": { … } }`는 `{ "$t": { … } }`가 됩니다. 주석과 키 순서는 유지됩니다. 유지할 수 없는 파일은 데이터로부터 다시 출력되며 경고가 표시됩니다. `.content.ts` 또는 `.content.js` 파일에 `nodeType`으로 직접 작성한 객체는 다시 쓰지 않고 파일과 줄 번호와 함께 나열됩니다: 해당하는 함수(`t()`, `enu()`…)로 바꾸세요. 이미 `$` 구문을 사용하는 파일은 변경되지 않습니다.
 7. **Lint 및 Prettier 플러그인** - 프로젝트가 ESLint / oxlint로 lint하거나 Prettier로 포맷하는 경우, `eslint-plugin-intlayer` / `prettier-plugin-intlayer`가 없으면 설치하고 등록합니다: ESLint flat config에 `...intlayer.configs.recommended`, `.oxlintrc.json`에 규칙, Prettier 설정(JSON, YAML, JavaScript, TypeScript)에 플러그인. 안전하게 수정할 수 없는 형태의 설정에는 붙여 넣을 snippet을 대신 보여줍니다.
 8. **MCP 서버** - 프로젝트의 stdio Intlayer MCP 항목(`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…)이 `@intlayer/mcp@<tag>`를 가리키게 해서, `npx`가 캐시된 사본 대신 업그레이드된 서버를 시작하도록 합니다.

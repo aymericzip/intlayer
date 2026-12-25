@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "非推奨の Intlayer パッケージを削除。コンテンツ宣言ファイルを `$` 構文に変換。設定ファイルを v10 に移行。インストール済みの Intlayer スキルを更新"
+    changes: "非推奨の Intlayer パッケージを削除。コンテンツ宣言ファイルを `$` 構文に変換。設定ファイルを v10 に移行。コンテンツルールに変換したsyncプラグインを削除。インストール済みの Intlayer スキルを更新"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier プラグインのインストールと登録、MCP サーバーのエントリを更新"
@@ -77,7 +77,7 @@ bun x intlayer upgrade
 
 `workspace:*`、`file:`、`link:`、`catalog:`、またはgit URLなど、レジストリを指していない範囲は変更されません。
 
-5. **設定ファイル** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/configuration.md#設定の移行) と同じように、プロジェクトと各 workspace の `intlayer.config.*` または `.intlayerrc` ファイルを現在のキーに移行します。
+5. **設定ファイル** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/configuration.md#設定の移行) と同じように、プロジェクトと各 workspace の `intlayer.config.*` または `.intlayerrc` ファイルを現在のキーに移行します。`syncJSON`、`loadJSON`、`syncPO`、`loadPO` のプラグインがすべてコンテンツルールに変換されると、`@intlayer/sync-json-plugin` または `@intlayer/sync-po-plugin` が `package.json` から削除され、インストールが再度実行されます。プロジェクト内の別のファイルがまだ言及している場合、パッケージは残ります。
 6. **コンテンツ宣言** - プロジェクト内のすべての `.json`、`.jsonc`、`.json5`、`.yaml`、`.yml` ファイル（`.content.*` 宣言もコンテンツルールのソースも含む）のコンテンツノードを、v9 の `nodeType` 形式から [`$` 構文](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md#コンテンツノードはドル構文を使う)に変換します：`{ "nodeType": "translation", "translation": { … } }` は `{ "$t": { … } }` になります。コメントとキーの順序は保持されます。保持できないファイルはデータから出力し直され、警告が表示されます。`.content.ts` や `.content.js` ファイルに `nodeType` を使って手書きされたオブジェクトは、書き換えずにファイルと行とともに一覧表示されます：対応する関数（`t()`、`enu()`…）に置き換えてください。すでに `$` 構文のファイルは変更されません。
 7. **Lint と Prettier のプラグイン** - プロジェクトが ESLint / oxlint で lint、または Prettier でフォーマットしている場合、`eslint-plugin-intlayer` / `prettier-plugin-intlayer` がなければインストールして登録します：ESLint の flat config に `...intlayer.configs.recommended`、`.oxlintrc.json` にルール、Prettier の設定（JSON、YAML、JavaScript、TypeScript）にプラグイン。安全に編集できない形の設定には、貼り付ける snippet を表示します。
 8. **MCP サーバー** - プロジェクトの stdio の Intlayer MCP エントリ（`.mcp.json`、`.cursor/mcp.json`、`.vscode/mcp.json`…）を `@intlayer/mcp@<tag>` に向け、`npx` がキャッシュされたコピーではなく更新後のサーバーを起動するようにします。

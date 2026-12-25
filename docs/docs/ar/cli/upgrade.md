@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "إزالة حزم Intlayer المهملة. تحويل ملفات تعريف المحتوى إلى صيغة `$`. ترحيل ملفات الإعداد إلى v10. تحديث مهارات Intlayer المثبَّتة"
+    changes: "إزالة حزم Intlayer المهملة. تحويل ملفات تعريف المحتوى إلى صيغة `$`. ترحيل ملفات الإعداد إلى v10. إزالة plugins المزامنة المحوَّلة إلى قواعد محتوى. تحديث مهارات Intlayer المثبَّتة"
   - version: 9.8.1
     date: 2026-11-13
     changes: "تثبيت إضافات lint / Prettier وتسجيلها، وتحديث إدخالات خادم MCP"
@@ -77,7 +77,7 @@ bun x intlayer upgrade
 
 النطاقات التي لا تشير إلى السجل، مثل `workspace:*` أو `file:` أو `link:` أو `catalog:` أو عناوين git URL، لا يتم تعديلها أبدًا.
 
-5. **ملفات الإعداد** - يرحّل ملف `intlayer.config.*` أو `.intlayerrc` الخاص بالمشروع وبكل workspace إلى المفاتيح الحالية، كما يفعل [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/configuration.md#ترحيل-التكوين).
+5. **ملفات الإعداد** - يرحّل ملف `intlayer.config.*` أو `.intlayerrc` الخاص بالمشروع وبكل workspace إلى المفاتيح الحالية، كما يفعل [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/configuration.md#ترحيل-التكوين). عندما يحوّل كل plugins `syncJSON`, `loadJSON`, `syncPO` أو `loadPO` إلى قواعد محتوى، تُحذف `@intlayer/sync-json-plugin` أو `@intlayer/sync-po-plugin` من `package.json` ويُشغَّل التثبيت مرة أخرى. وتبقى الحزمة إذا كان ملف آخر في المشروع ما زال يذكرها.
 6. **تعريفات المحتوى** - يحوّل عقد المحتوى في كل ملف `.json` و`.jsonc` و`.json5` و`.yaml` و`.yml` في المشروع (تعريفات `.content.*` ومصادر قواعد المحتوى على السواء)، من صيغة `nodeType` في v9 إلى [صيغة `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v10.md#عقد-المحتوى-تستخدم-صيغة-الدولار): يصبح `{ "nodeType": "translation", "translation": { … } }` هو `{ "$t": { … } }`. تُحفظ التعليقات وترتيب المفاتيح. وإذا تعذّر ذلك في ملف ما، يُعاد طبعه من بياناته مع تحذير. أما الكائنات المكتوبة يدويًا باستخدام `nodeType` في ملف `.content.ts` أو `.content.js` فتُسرد مع ملفها وسطرها دون إعادة كتابتها: استبدلها بالدالة المقابلة (`t()`، `enu()`…). الملفات المكتوبة بالفعل بصيغة `$` تبقى دون تغيير.
 7. **إضافات lint وPrettier** - عندما يستخدم المشروع ESLint / oxlint للـ lint أو Prettier للتنسيق، يثبّت `eslint-plugin-intlayer` / `prettier-plugin-intlayer` إن كانا غير موجودين ويسجّلهما: `...intlayer.configs.recommended` في flat config الخاص بـ ESLint، والقواعد في `.oxlintrc.json`، والإضافة في إعداد Prettier (JSON أو YAML أو JavaScript أو TypeScript). أما الإعداد الذي لا يمكن تعديل شكله بأمان، فيعرض snippet للصقه.
 8. **خادم MCP** - يوجّه مدخلات Intlayer MCP من نوع stdio في المشروع (`.mcp.json`، `.cursor/mcp.json`، `.vscode/mcp.json`…) إلى `@intlayer/mcp@<tag>`، ليشغّل `npx` الخادم المحدَّث بدلًا من نسخة مخزّنة مؤقتًا.

@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Usunięcie przestarzałych pakietów Intlayer. Konwersja plików deklaracji treści do składni `$`. Migracja plików konfiguracyjnych do v10. Odświeżenie zainstalowanych skilli Intlayer"
+    changes: "Usunięcie przestarzałych pakietów Intlayer. Konwersja plików deklaracji treści do składni `$`. Migracja plików konfiguracyjnych do v10. Usunięcie pluginów sync przekonwertowanych na reguły treści. Odświeżenie zainstalowanych skilli Intlayer"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Instalacja i rejestracja wtyczek lint / Prettier, odświeżenie wpisów serwera MCP"
@@ -77,7 +77,7 @@ Jeśli nie ma pliku blokady, przed powrotem do npm używane jest pole `packageMa
 
 Zakresy, które nie wskazują na rejestr, takie jak `workspace:*`, `file:`, `link:`, `catalog:` lub adresy URL git, nigdy nie są modyfikowane.
 
-5. **Pliki konfiguracyjne** - Migruje plik `intlayer.config.*` lub `.intlayerrc` projektu i każdego workspace'u do aktualnych kluczy, tak jak [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/configuration.md#migracja-konfiguracji).
+5. **Pliki konfiguracyjne** - Migruje plik `intlayer.config.*` lub `.intlayerrc` projektu i każdego workspace'u do aktualnych kluczy, tak jak [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/configuration.md#migracja-konfiguracji). Gdy wszystkie pluginy `syncJSON`, `loadJSON`, `syncPO` lub `loadPO` zostaną przekonwertowane na reguły treści, `@intlayer/sync-json-plugin` lub `@intlayer/sync-po-plugin` jest usuwany z `package.json`, a instalacja uruchamia się ponownie. Pakiet zostaje, jeśli inny plik projektu nadal o nim wspomina.
 6. **Deklaracje treści** - Konwertuje węzły treści każdego pliku `.json`, `.jsonc`, `.json5`, `.yaml` i `.yml` w projekcie (zarówno deklaracji `.content.*`, jak i źródeł reguł treści) z formy v9 z `nodeType` do [składni `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md#wezły-tresci-uzywaja-składni-z-dolarem): `{ "nodeType": "translation", "translation": { … } }` staje się `{ "$t": { … } }`. Komentarze i kolejność kluczy są zachowywane. Plik, w którym nie da się tego zrobić, jest generowany od nowa z jego danych, z ostrzeżeniem. Obiekty z `nodeType` napisane ręcznie w pliku `.content.ts` lub `.content.js` są wypisywane z plikiem i linią, ale nie są przepisywane: zastąp je odpowiednią funkcją (`t()`, `enu()`…). Pliki, które już używają składni `$`, pozostają bez zmian.
 7. **Pluginy lint i Prettier** - Gdy projekt używa ESLint / oxlint do lintowania lub Prettier do formatowania, instaluje brakujące `eslint-plugin-intlayer` / `prettier-plugin-intlayer` i je rejestruje: `...intlayer.configs.recommended` w flat config ESLint, reguły w `.oxlintrc.json` i plugin w konfiguracji Prettier (JSON, YAML, JavaScript lub TypeScript). Dla konfiguracji, której kształtu nie da się bezpiecznie edytować, wyświetla snippet do wklejenia.
 8. **Serwer MCP** - Kieruje wpisy stdio Intlayer MCP w projekcie (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) na `@intlayer/mcp@<tag>`, aby `npx` uruchamiał zaktualizowany serwer zamiast kopii z cache.

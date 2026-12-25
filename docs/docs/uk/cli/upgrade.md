@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Видалення застарілих пакетів Intlayer. Перетворення файлів декларації контенту на синтаксис `$`. Міграція файлів конфігурації на v10. Оновлення встановлених скілів Intlayer"
+    changes: "Видалення застарілих пакетів Intlayer. Перетворення файлів декларації контенту на синтаксис `$`. Міграція файлів конфігурації на v10. Видалення sync-плагінів, перетворених на правила контенту. Оновлення встановлених скілів Intlayer"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Встановлення та реєстрація плагінів lint / Prettier, оновлення записів MCP-сервера"
@@ -77,7 +77,7 @@ bun x intlayer upgrade
 
 Діапазони, які не вказують на реєстр, такі як `workspace:*`, `file:`, `link:`, `catalog:` або URL-адреси git, ніколи не змінюються.
 
-5. **Файли конфігурації** - Мігрує файл `intlayer.config.*` або `.intlayerrc` проєкту та кожного workspace на актуальні ключі, як це робить [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/configuration.md#міграція-конфігураціі).
+5. **Файли конфігурації** - Мігрує файл `intlayer.config.*` або `.intlayerrc` проєкту та кожного workspace на актуальні ключі, як це робить [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/configuration.md#міграція-конфігураціі). Коли всі плагіни `syncJSON`, `loadJSON`, `syncPO` або `loadPO` перетворено на правила контенту, `@intlayer/sync-json-plugin` або `@intlayer/sync-po-plugin` видаляється з `package.json`, і встановлення запускається знову. Пакет залишається, якщо його ще згадує інший файл проєкту.
 6. **Декларації контенту** - Перетворює вузли контенту в кожному файлі `.json`, `.jsonc`, `.json5`, `.yaml` і `.yml` проєкту (як у деклараціях `.content.*`, так і в джерелах правил контенту) з форми v9 `nodeType` на [синтаксис `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v10.md#вузли-контенту-використовують-доларовии-синтаксис): `{ "nodeType": "translation", "translation": { … } }` стає `{ "$t": { … } }`. Коментарі та порядок ключів зберігаються. Файл, де це неможливо, формується заново з його даних із попередженням. Об'єкти з `nodeType`, написані вручну у файлі `.content.ts` або `.content.js`, виводяться у списку з файлом і рядком, але не переписуються: замініть їх відповідною функцією (`t()`, `enu()`…). Файли, які вже використовують синтаксис `$`, залишаються без змін.
 7. **Плагіни lint і Prettier** - Якщо проєкт використовує ESLint / oxlint для lint або Prettier для форматування, встановлює `eslint-plugin-intlayer` / `prettier-plugin-intlayer`, якщо їх немає, і реєструє їх: `...intlayer.configs.recommended` у flat config ESLint, правила в `.oxlintrc.json` і плагін у конфігурації Prettier (JSON, YAML, JavaScript або TypeScript). Для конфігурації, форму якої не можна безпечно змінити, виводиться snippet для вставлення.
 8. **MCP-сервер** - Спрямовує stdio-записи Intlayer MCP у проєкті (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) на `@intlayer/mcp@<tag>`, щоб `npx` запускав оновлений сервер, а не кешовану копію.

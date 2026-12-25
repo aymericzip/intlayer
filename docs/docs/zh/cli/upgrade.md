@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "移除已弃用的 Intlayer 软件包。将内容声明文件转换为 `$` 语法。将配置文件迁移到 v10。刷新已安装的 Intlayer skills"
+    changes: "移除已弃用的 Intlayer 软件包。将内容声明文件转换为 `$` 语法。将配置文件迁移到 v10。移除已转换为内容规则的 sync 插件。刷新已安装的 Intlayer skills"
   - version: 9.8.1
     date: 2026-11-13
     changes: "安装并注册 lint / Prettier 插件，更新 MCP 服务器条目"
@@ -77,7 +77,7 @@ bun x intlayer upgrade
 
 未指向 registry 的范围（例如 `workspace:*`、`file:`、`link:`、`catalog:` 或 git URL）绝不会被修改。
 
-5. **配置文件** - 像 [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/configuration.md#迁移配置) 一样，将项目及每个 workspace 的 `intlayer.config.*` 或 `.intlayerrc` 文件迁移到当前的键。
+5. **配置文件** - 像 [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/configuration.md#迁移配置) 一样，将项目及每个 workspace 的 `intlayer.config.*` 或 `.intlayerrc` 文件迁移到当前的键。当所有 `syncJSON`、`loadJSON`、`syncPO` 或 `loadPO` 插件都转换为内容规则后，`@intlayer/sync-json-plugin` 或 `@intlayer/sync-po-plugin` 会从 `package.json` 中移除，并重新运行安装。如果项目中的其他文件仍提到该软件包，则会保留它。
 6. **内容声明** - 将项目中每个 `.json`、`.jsonc`、`.json5`、`.yaml` 和 `.yml` 文件（包括 `.content.*` 声明和内容规则的来源文件）中的内容节点，从 v9 的 `nodeType` 形式转换为 [`$` 语法](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md#内容节点改用美元符号语法)：`{ "nodeType": "translation", "translation": { … } }` 变为 `{ "$t": { … } }`。注释和键的顺序会被保留。无法保留时，该文件会根据其数据重新生成，并给出警告。在 `.content.ts` 或 `.content.js` 文件中用 `nodeType` 手写的对象不会被重写，而是连同文件和行号一起列出：请用对应的函数（`t()`、`enu()`…）替换它们。已经使用 `$` 语法的文件保持不变。
 7. **Lint 和 Prettier 插件** - 当项目使用 ESLint / oxlint 做 lint 或使用 Prettier 格式化时，若缺少 `eslint-plugin-intlayer` / `prettier-plugin-intlayer` 则安装并注册：在 ESLint flat config 中添加 `...intlayer.configs.recommended`，在 `.oxlintrc.json` 中添加规则，在 Prettier 配置（JSON、YAML、JavaScript 或 TypeScript）中添加插件。对于结构无法安全编辑的配置，会改为给出需要粘贴的 snippet。
 8. **MCP 服务器** - 把项目中 stdio 方式的 Intlayer MCP 条目（`.mcp.json`、`.cursor/mcp.json`、`.vscode/mcp.json`…）指向 `@intlayer/mcp@<tag>`，让 `npx` 启动升级后的服务器，而不是缓存的副本。

@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Deprecated Intlayer पैकेज हटाएँ। Content declaration फ़ाइलों को `$` syntax में convert करें। Configuration फ़ाइलों को v10 पर migrate करें. Installed Intlayer skills को refresh करें"
+    changes: "Deprecated Intlayer पैकेज हटाएँ। Content declaration फ़ाइलों को `$` syntax में convert करें। Configuration फ़ाइलों को v10 पर migrate करें. Content rules में बदले गए sync plugins हटाएँ. Installed Intlayer skills को refresh करें"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier प्लगइन इंस्टॉल और रजिस्टर करता है, MCP सर्वर एंट्री अपडेट करता है"
@@ -77,7 +77,7 @@ bun x intlayer upgrade
 
 वे रेंज जो रजिस्ट्री की ओर इंगित नहीं करते हैं, जैसे `workspace:*`, `file:`, `link:`, `catalog:` या git URL, कभी भी संशोधित नहीं होते हैं।
 
-5. **Configuration फ़ाइलें** - प्रोजेक्ट और हर workspace की `intlayer.config.*` या `.intlayerrc` फ़ाइल को मौजूदा keys पर migrate करता है, जैसा [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/configuration.md#कॉन्फ़िगरेशन-माइग्रेट-करें) करता है।
+5. **Configuration फ़ाइलें** - प्रोजेक्ट और हर workspace की `intlayer.config.*` या `.intlayerrc` फ़ाइल को मौजूदा keys पर migrate करता है, जैसा [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/configuration.md#कॉन्फ़िगरेशन-माइग्रेट-करें) करता है। जब सभी `syncJSON`, `loadJSON`, `syncPO` या `loadPO` plugins content rules में convert हो जाते हैं, तो `@intlayer/sync-json-plugin` या `@intlayer/sync-po-plugin` को `package.json` से हटा दिया जाता है और install दोबारा चलता है। अगर प्रोजेक्ट की कोई दूसरी फ़ाइल अब भी package का ज़िक्र करती है, तो वह बना रहता है।
 6. **Content declarations** - प्रोजेक्ट की हर `.json`, `.jsonc`, `.json5`, `.yaml` और `.yml` फ़ाइल (`.content.*` declarations और content rules के sources, दोनों) के content nodes को v9 के `nodeType` रूप से [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md#content-nodes-dollar-syntax-का-उपयोग-करते-हैं) में convert करता है: `{ "nodeType": "translation", "translation": { … } }` बन जाता है `{ "$t": { … } }`। Comments और keys का क्रम बना रहता है। जिस फ़ाइल में यह संभव न हो, उसे उसके data से दोबारा लिखा जाता है और warning दी जाती है। `.content.ts` या `.content.js` फ़ाइल में `nodeType` के साथ हाथ से लिखे गए objects को उनकी फ़ाइल और line के साथ सूचीबद्ध किया जाता है, फिर से लिखा नहीं जाता: उन्हें matching function (`t()`, `enu()`…) से बदलें। जो फ़ाइलें पहले से `$` syntax में हैं, वे अपरिवर्तित रहती हैं।
 7. **Lint और Prettier plugins** - जब प्रोजेक्ट ESLint / oxlint से lint या Prettier से format करता है, तो `eslint-plugin-intlayer` / `prettier-plugin-intlayer` न होने पर उन्हें इंस्टॉल करके register करता है: ESLint flat config में `...intlayer.configs.recommended`, `.oxlintrc.json` में rules, और Prettier config (JSON, YAML, JavaScript या TypeScript) में plugin। जिस config का आकार सुरक्षित रूप से संपादित नहीं हो सकता, उसके लिए paste करने लायक snippet दिखाता है।
 8. **MCP server** - प्रोजेक्ट की stdio Intlayer MCP entries (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) को `@intlayer/mcp@<tag>` की ओर इंगित करता है, ताकि `npx` cached copy की जगह अपग्रेड किया गया server शुरू करे।

@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "הסרת חבילות Intlayer שהוצאו משימוש. המרת קבצי הצהרת התוכן לתחביר `$`. העברת קבצי תצורה ל-v10. רענון ה-skills המותקנים של Intlayer"
+    changes: "הסרת חבילות Intlayer שהוצאו משימוש. המרת קבצי הצהרת התוכן לתחביר `$`. העברת קבצי תצורה ל-v10. הסרת תוספי ה-sync שהומרו לכללי תוכן. רענון ה-skills המותקנים של Intlayer"
   - version: 9.8.1
     date: 2026-11-13
     changes: "התקנה ורישום של תוספי lint / Prettier, רענון רשומות שרת ה-MCP"
@@ -81,7 +81,7 @@ bun x intlayer upgrade
 
 טווחים שאינם מצביעים על ה-registry, כגון `workspace:*`, `file:`, `link:`, `catalog:` או כתובות URL של git, לעולם אינם משתנים.
 
-5. **קבצי תצורה** - מעבירה את קובץ ה-`intlayer.config.*` או ה-`.intlayerrc` של הפרויקט ושל כל workspace למפתחות הנוכחיים, כמו [`intlayer config migrate`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/configuration.md#העברת-תצורה-(migrate-configuration)>).
+5. **קבצי תצורה** - מעבירה את קובץ ה-`intlayer.config.*` או ה-`.intlayerrc` של הפרויקט ושל כל workspace למפתחות הנוכחיים, כמו [`intlayer config migrate`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/configuration.md#העברת-תצורה-(migrate-configuration)>). כשכל התוספים `syncJSON`, `loadJSON`, `syncPO` או `loadPO` מומרים לכללי תוכן, `@intlayer/sync-json-plugin` או `@intlayer/sync-po-plugin` מוסרת מ-`package.json` וההתקנה רצה שוב. החבילה נשארת אם קובץ אחר בפרויקט עדיין מזכיר אותה.
 6. **הצהרות תוכן** - ממירה את צומתי התוכן של כל קובץ `.json`, `.jsonc`, `.json5`, `.yaml` ו-`.yml` בפרויקט (הן הצהרות `.content.*` והן מקורות של כללי תוכן), מצורת ה-`nodeType` של v9 ל[תחביר `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#צמתי-התוכן-משתמשים-בתחביר-הדולר): `{ "nodeType": "translation", "translation": { … } }` הופך ל-`{ "$t": { … } }`. ההערות וסדר המפתחות נשמרים. קובץ שבו הדבר אינו אפשרי מודפס מחדש מהנתונים שלו, עם אזהרה. אובייקטים שנכתבו ידנית עם `nodeType` בקובץ `.content.ts` או `.content.js` מוצגים ברשימה עם הקובץ והשורה שלהם, ולא נכתבים מחדש: החליפו אותם בפונקציה המתאימה (`t()`, `enu()`…). קבצים שכבר כתובים בתחביר `$` נשארים ללא שינוי.
 7. **תוספי lint ו-Prettier** - כשהפרויקט משתמש ב-ESLint / oxlint ל-lint או ב-Prettier לעיצוב, מתקינה את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` אם חסרים ורושמת אותם: `...intlayer.configs.recommended` ב-flat config של ESLint, הכללים ב-`.oxlintrc.json` והתוסף בתצורת Prettier (JSON, YAML, JavaScript או TypeScript). עבור תצורה שאת מבנה שלה אי אפשר לערוך בבטחה, מוצג snippet להדבקה.
 8. **שרת MCP** - מפנה את רשומות Intlayer MCP מסוג stdio בפרויקט (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) אל `@intlayer/mcp@<tag>`, כדי ש-`npx` יפעיל את השרת המשודרג ולא עותק שמור במטמון.

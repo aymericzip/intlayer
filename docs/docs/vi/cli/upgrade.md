@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Gỡ bỏ các package Intlayer đã ngừng hỗ trợ. Chuyển các file khai báo nội dung sang cú pháp `$`. Migrate các file cấu hình sang v10. Làm mới các skill Intlayer đã cài"
+    changes: "Gỡ bỏ các package Intlayer đã ngừng hỗ trợ. Chuyển các file khai báo nội dung sang cú pháp `$`. Migrate các file cấu hình sang v10. Gỡ các plugin sync đã chuyển thành content rules. Làm mới các skill Intlayer đã cài"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Cài và đăng ký plugin lint / Prettier, cập nhật các mục máy chủ MCP"
@@ -77,7 +77,7 @@ Nếu không có tệp khóa, trường `packageManager` của `package.json` (v
 
 Các dải phiên bản không trỏ đến registry, chẳng hạn như `workspace:*`, `file:`, `link:`, `catalog:` hoặc URL git, sẽ không bao giờ bị sửa đổi.
 
-5. **File cấu hình** - Migrate file `intlayer.config.*` hoặc `.intlayerrc` của dự án và của mỗi workspace sang các key hiện tại, giống như [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/configuration.md#migrate-cau-hinh).
+5. **File cấu hình** - Migrate file `intlayer.config.*` hoặc `.intlayerrc` của dự án và của mỗi workspace sang các key hiện tại, giống như [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/configuration.md#migrate-cau-hinh). Khi mọi plugin `syncJSON`, `loadJSON`, `syncPO` hoặc `loadPO` được chuyển thành content rules, `@intlayer/sync-json-plugin` hoặc `@intlayer/sync-po-plugin` bị gỡ khỏi `package.json` và quá trình cài đặt chạy lại. Package được giữ lại nếu một file khác của dự án vẫn nhắc đến nó.
 6. **Khai báo nội dung** - Chuyển các nút nội dung của mọi file `.json`, `.jsonc`, `.json5`, `.yaml` và `.yml` trong dự án (cả khai báo `.content.*` lẫn nguồn của content rule), từ dạng `nodeType` của v9 sang [cú pháp `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md#content-node-dung-cu-phap-dollar): `{ "nodeType": "translation", "translation": { … } }` trở thành `{ "$t": { … } }`. Comment và thứ tự các key được giữ nguyên. File không thể giữ được sẽ được in lại từ dữ liệu của nó, kèm cảnh báo. Các object viết tay với `nodeType` trong file `.content.ts` hoặc `.content.js` được liệt kê kèm file và dòng, không bị viết lại: hãy thay chúng bằng hàm tương ứng (`t()`, `enu()`…). Các file đã ở cú pháp `$` được giữ nguyên.
 7. **Plugin lint và Prettier** - Khi dự án dùng ESLint / oxlint để lint hoặc Prettier để format, cài `eslint-plugin-intlayer` / `prettier-plugin-intlayer` nếu chưa có và đăng ký chúng: `...intlayer.configs.recommended` trong flat config của ESLint, các rule trong `.oxlintrc.json`, và plugin trong cấu hình Prettier (JSON, YAML, JavaScript hoặc TypeScript). Với cấu hình có dạng không thể chỉnh sửa an toàn, lệnh hiển thị một snippet để dán.
 8. **MCP server** - Trỏ các mục Intlayer MCP dạng stdio của dự án (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) đến `@intlayer/mcp@<tag>`, để `npx` khởi động server đã nâng cấp thay vì bản sao trong cache.

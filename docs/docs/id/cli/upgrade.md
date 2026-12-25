@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Menghapus paket Intlayer yang deprecated. Mengonversi file deklarasi konten ke sintaks `$`. Migrasikan file konfigurasi ke v10. Memperbarui skill Intlayer yang terpasang"
+    changes: "Menghapus paket Intlayer yang deprecated. Mengonversi file deklarasi konten ke sintaks `$`. Migrasikan file konfigurasi ke v10. Menghapus plugin sync yang dikonversi menjadi aturan konten. Memperbarui skill Intlayer yang terpasang"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Memasang dan mendaftarkan plugin lint / Prettier, memperbarui entri server MCP"
@@ -77,7 +77,7 @@ Jika tidak ada file lock, bidang `packageManager` dari `package.json` (misalnya 
 
 Rentang yang tidak mengarah ke registry, seperti `workspace:*`, `file:`, `link:`, `catalog:` atau URL git, tidak pernah diubah.
 
-5. **File konfigurasi** - Memigrasikan file `intlayer.config.*` atau `.intlayerrc` proyek dan setiap workspace ke kunci saat ini, seperti yang dilakukan [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/configuration.md#migrasi-konfigurasi).
+5. **File konfigurasi** - Memigrasikan file `intlayer.config.*` atau `.intlayerrc` proyek dan setiap workspace ke kunci saat ini, seperti yang dilakukan [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/configuration.md#migrasi-konfigurasi). Jika semua plugin `syncJSON`, `loadJSON`, `syncPO` atau `loadPO` dikonversi menjadi aturan konten, `@intlayer/sync-json-plugin` atau `@intlayer/sync-po-plugin` dihapus dari `package.json` dan instalasi dijalankan lagi. Paket tetap ada jika file lain di proyek masih menyebutnya.
 6. **Deklarasi konten** - Mengonversi node konten dari setiap file `.json`, `.jsonc`, `.json5`, `.yaml`, dan `.yml` di proyek (baik deklarasi `.content.*` maupun sumber aturan konten), dari bentuk `nodeType` v9 ke [sintaks `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md#content-node-memakai-sintaks-dolar): `{ "nodeType": "translation", "translation": { … } }` menjadi `{ "$t": { … } }`. Komentar dan urutan kunci dipertahankan. File yang tidak memungkinkan hal itu dicetak ulang dari datanya, disertai peringatan. Objek yang ditulis manual dengan `nodeType` di file `.content.ts` atau `.content.js` dicantumkan beserta file dan barisnya, tanpa ditulis ulang: ganti dengan fungsi yang sesuai (`t()`, `enu()`…). File yang sudah menggunakan sintaks `$` dibiarkan tidak berubah.
 7. **Plugin lint dan Prettier** - Saat proyek menggunakan ESLint / oxlint untuk lint atau Prettier untuk format, menginstal `eslint-plugin-intlayer` / `prettier-plugin-intlayer` jika belum ada dan mendaftarkannya: `...intlayer.configs.recommended` di flat config ESLint, aturan di `.oxlintrc.json`, dan plugin di konfigurasi Prettier (JSON, YAML, JavaScript, atau TypeScript). Untuk konfigurasi yang bentuknya tidak dapat diedit dengan aman, snippet untuk ditempel ditampilkan sebagai gantinya.
 8. **Server MCP** - Mengarahkan entri Intlayer MCP stdio di proyek (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) ke `@intlayer/mcp@<tag>`, sehingga `npx` menjalankan server yang sudah di-upgrade, bukan salinan dari cache.
