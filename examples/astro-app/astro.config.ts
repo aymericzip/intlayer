@@ -19,6 +19,8 @@ export default defineConfig({
   site: process.env.PUBLIC_SITE_URL ?? 'http://localhost:4321',
   // Every page is pre-rendered at build time: one HTML file per locale
   output: 'static',
+  // `astro preview` refuses the hosts it does not know
+  server: { allowedHosts: ['.intlayer.org', '.vercel.app'] },
   integrations: [
     // Interactive demos are React islands, hydrated with `react-intlayer`
     react({ exclude: [PREACT_FILES, ...SOLID_FILES] }),

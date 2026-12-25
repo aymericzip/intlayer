@@ -10,4 +10,8 @@ export default defineConfig({
   // one copy and one Intlayer client
   ssr: { noExternal: ['vue-intlayer', '@intlayer/vue-i18n'] },
   plugins: [vue(), intlayer(), tailwindcss()],
+  preview: {
+    // `vite preview` refuses the hosts it does not know
+    allowedHosts: ['.intlayer.org', '.vercel.app'],
+  },
 });

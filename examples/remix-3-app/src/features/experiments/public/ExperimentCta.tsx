@@ -1,3 +1,4 @@
+import { useTracker } from 'remix-intlayer/analytics';
 import { clientEntry, Frame, type Handle, on } from 'remix/component';
 
 type ExperimentCtaProps = {
@@ -7,12 +8,14 @@ type ExperimentCtaProps = {
 };
 
 /**
- * The call to action of the experiment. Clicks are counted here; the count
- * label (a `plural()`) is rendered by the server in a `<Frame>`.
+ * The call to action of the experiment. Each click is a goal of the arm shown,
+ * and is counted here; the count label (a `plural()`) is rendered by the server
+ * in a `<Frame>`.
  */
 export const ExperimentCta = clientEntry(
   import.meta.url,
   function ExperimentCta(handle: Handle<ExperimentCtaProps>) {
+    const { track } = useTracker();
     let clickCount = 0;
 
     return () => (
@@ -20,6 +23,7 @@ export const ExperimentCta = clientEntry(
         <button
           type="button"
           mix={on('click', () => {
+            track('cta_click');
             clickCount += 1;
             void handle.update();
           })}

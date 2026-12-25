@@ -1,0 +1,4 @@
+.git
+.env*
+.intlayer
+node_modules

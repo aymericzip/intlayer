@@ -9,4 +9,8 @@ export default defineConfig({
   resolve: { dedupe: ['solid-js', '@solidjs/web'] },
   build: { manifest: true },
   plugins: [localServices, solid({ ssr: true }), intlayer(), tailwindcss()],
+  preview: {
+    // `vite preview` refuses the hosts it does not know
+    allowedHosts: ['.intlayer.org', '.vercel.app'],
+  },
 });

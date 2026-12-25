@@ -6,6 +6,7 @@ import { useDate } from 'react-intlayer/format';
 import { CodeBlock } from '../../components/ui/CodeBlock';
 import { Notice } from '../../components/ui/Notice';
 import { Panel } from '../../components/ui/Panel';
+import { useBrowserValue } from '../../components/ui/useBrowserValue';
 
 type VisitEvent = {
   id: number;
@@ -69,6 +70,8 @@ export const AnalyticsDemo: FC = () => {
   const formatDate = useDate();
   const { events, addEvent } = useVisitEvents();
   const sessionId = useAnalyticsSessionId();
+  // Analytics never records in the pre-rendered HTML: hydration shows the same
+  const isRecording = useBrowserValue(() => isAnalyticsEnabled, false);
 
   const goalLabels = {
     signup: content.goals.signup,
@@ -78,8 +81,8 @@ export const AnalyticsDemo: FC = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <Notice tone={isAnalyticsEnabled ? 'success' : 'warning'}>
-        {isAnalyticsEnabled ? content.enabled : content.disabled}
+      <Notice tone={isRecording ? 'success' : 'warning'}>
+        {isRecording ? content.enabled : content.disabled}
         {sessionId && (
           <span className="mt-1 block font-mono text-xs">
             {content.sessionId}: {sessionId}

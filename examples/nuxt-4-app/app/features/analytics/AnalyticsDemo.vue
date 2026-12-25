@@ -8,6 +8,7 @@ import { useDate } from 'vue-intlayer/format';
 import CodeBlock from '../../components/ui/CodeBlock.vue';
 import Notice from '../../components/ui/Notice.vue';
 import Panel from '../../components/ui/Panel.vue';
+import { useBrowserValue } from '../../components/ui/useBrowserValue';
 import { useVisitEvents } from './useVisitEvents';
 
 type Goal = { name: 'signup' | 'download' | 'purchase'; value?: number };
@@ -24,6 +25,8 @@ const formatDate = useDate();
 const { events, addEvent } = useVisitEvents();
 /** Session id of the analytics client, loaded with the client chunk. */
 const sessionId = ref<string>();
+/** Analytics never records in the pre-rendered HTML: hydration shows the same. */
+const isRecording = useBrowserValue(() => isAnalyticsEnabled, false);
 
 onMounted(async () => {
   if (!isAnalyticsEnabled) return;
@@ -40,8 +43,8 @@ const trackGoal = ({ name, value }: Goal) => {
 
 <template>
   <div class="flex flex-col gap-4">
-    <Notice :tone="isAnalyticsEnabled ? 'success' : 'warning'">
-      <content.enabled v-if="isAnalyticsEnabled" />
+    <Notice :tone="isRecording ? 'success' : 'warning'">
+      <content.enabled v-if="isRecording" />
       <content.disabled v-else />
       <span v-if="sessionId" class="mt-1 block font-mono text-xs">
         <content.sessionId />: {{ sessionId }}

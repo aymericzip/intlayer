@@ -6,6 +6,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { localeMap } from 'intlayer';
 import { defineConfig, loadEnv } from 'vite';
 
+// Joined, not written whole: the page shows this file in a code block, whose
+// text the replacement would break
+const SITE_URL_EXPRESSION = ['import.meta.env', 'VITE_SITE_URL'].join('.');
+
 /** One URL per locale: `/` for English (no prefix), `/fr`, `/he-IL`… */
 const localizedPageRoutes = localeMap(({ urlPrefix }) => urlPrefix || '/');
 
@@ -30,9 +34,7 @@ export default defineConfig(({ mode }) => {
       angular(),
       nitro({
         replace: {
-          'import.meta.env.VITE_SITE_URL': JSON.stringify(
-            VITE_SITE_URL ?? null
-          ),
+          [SITE_URL_EXPRESSION]: JSON.stringify(VITE_SITE_URL ?? null),
         },
       }),
       tailwindcss(),

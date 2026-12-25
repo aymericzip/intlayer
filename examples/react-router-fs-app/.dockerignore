@@ -1,0 +1,7 @@
+.git
+.env*
+.intlayer
+node_modules
+build
+.svelte-kit
+.react-router

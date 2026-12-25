@@ -37,8 +37,8 @@ const GOALS: readonly Goal[] = [
   selector: 'app-analytics-demo',
   imports: [CodeBlock, Notice, Panel],
   template: `
-    <app-notice [tone]="isAnalyticsEnabled ? 'success' : 'warning'">
-      {{ isAnalyticsEnabled ? content().enabled : content().disabled }}
+    <app-notice [tone]="isRecording() ? 'success' : 'warning'">
+      {{ isRecording() ? content().enabled : content().disabled }}
       @if (sessionId(); as sessionId) {
         <span class="mt-1 block font-mono text-xs">
           {{ content().sessionId }}: {{ sessionId }}
@@ -101,7 +101,8 @@ export class AnalyticsDemo {
   private readonly tracker = useTracker();
   private readonly locale = useLocale().locale;
 
-  protected readonly isAnalyticsEnabled = isAnalyticsEnabled;
+  /** Analytics never records in the pre-rendered HTML: hydration shows the same. */
+  protected readonly isRecording = signal(false);
   protected readonly goals = GOALS;
   protected readonly events = signal<VisitEvent[]>([]);
   /** Session id of the analytics client, loaded with the client chunk. */
@@ -129,6 +130,8 @@ export class AnalyticsDemo {
       });
 
       if (!isAnalyticsEnabled) return;
+
+      this.isRecording.set(true);
 
       import('@intlayer/analytics')
         .then(({ getSessionId }) => this.sessionId.set(getSessionId()))

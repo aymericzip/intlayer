@@ -38,7 +38,7 @@ bun run db:seed        # create the demo blog posts
 
 | Concern            | Where                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Locale routes      | `app/[locale]/`: `generateStaticParams` of `next-intlayer`, `dynamicParams = false`; `middleware.ts` (`intlayerMiddleware`)                                                               |
+| Locale routes      | `app/[locale]/`: `generateStaticParams` of `next-intlayer`, `dynamicParams = false`; `middleware.tsx` (`intlayerMiddleware`)                                                              |
 | Page               | `app/[locale]/page.tsx` and one folder per card in `features/` (list in `featureCards.ts`)                                                                                                |
 | Localized `<head>` | `generateMetadata` in `app/[locale]/page.tsx`, with `getIntlayer` of `intlayer` (plain strings)                                                                                           |
 | `lang` and `dir`   | `components/layout/Document.tsx`, the `<html>` of the locale layout and of the 404 page                                                                                                   |
@@ -50,7 +50,7 @@ bun run db:seed        # create the demo blog posts
 
 Next.js 15 differs from the Next.js 16 example in a few places:
 
-- Locale detection is `middleware.ts` (`intlayerMiddleware` from
+- Locale detection is `middleware.tsx` (`intlayerMiddleware` from
   `next-intlayer/middleware`), not `proxy.ts`. `params` is already a
   `Promise`, as in Next.js 16.
 - webpack is the default bundler: `dev` and `build` use it, the `:turbo`
@@ -72,7 +72,7 @@ Pitfalls:
   fallback.
 - The middleware rewrites `/` to `/en`: build links with
   `getLocalizedUrl('/', locale)`, not with the `usePathname` of Next.js.
-- `middleware.ts` must exclude `_intlayer`, the routes of `intlayer live`.
+- `middleware.tsx` must exclude `_intlayer`, the routes of `intlayer live`.
 - `HTMLProvider` and `HTMLRenderer` come from `react-intlayer/html`:
   `next-intlayer` has no `/html` entry.
 - The 404 is `global-not-found.tsx`, rendered as a page: a `notFound()` thrown

@@ -44,6 +44,9 @@ export class AnalyticsDemo extends ShowcaseElement {
   /** Session id of the analytics client, loaded with the client chunk. */
   @state() private sessionId?: string;
 
+  /** Analytics never records in the pre-rendered HTML: hydration shows the same. */
+  @state() private isRecording = false;
+
   private lastViewedLocale?: string;
 
   override connectedCallback(): void {
@@ -55,6 +58,10 @@ export class AnalyticsDemo extends ShowcaseElement {
         this.sessionId = getSessionId();
       })
       .catch(() => {});
+  }
+
+  protected override firstUpdated(): void {
+    this.isRecording = isAnalyticsEnabled;
   }
 
   private addEvent(event: Omit<VisitEvent, 'id' | 'date'>): void {
@@ -85,8 +92,8 @@ export class AnalyticsDemo extends ShowcaseElement {
 
     return html`<div class="flex flex-col gap-4">
       ${notice(
-        isAnalyticsEnabled ? 'success' : 'warning',
-        html`${isAnalyticsEnabled ? content.enabled : content.disabled}
+        this.isRecording ? 'success' : 'warning',
+        html`${this.isRecording ? content.enabled : content.disabled}
         ${
           this.sessionId
             ? html`<span class="mt-1 block font-mono text-xs"

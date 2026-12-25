@@ -1,0 +1,22 @@
+# Vercel runs this image instead of its own hosting: `intlayer live` serves the
+# app and pushes the content published in Intlayer Studio, without a rebuild.
+# Set INTLAYER_CLIENT_ID and INTLAYER_CLIENT_SECRET in the Vercel project.
+FROM node:24-slim
+
+WORKDIR /app
+
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+
+COPY . .
+# Public origin of the site: canonical URLs, hreflang links and the sitemap.
+ARG SITE_URL=https://tanstack-start.intlayer.org
+# Vercel does not give its variables to the image build: this placeholder is
+# replaced by the public id of the access key when the container starts.
+RUN INTLAYER_CLIENT_ID=__INTLAYER_CLIENT_ID_32_CHARS___ VITE_SITE_URL=$SITE_URL npm run build
+
+ENV NODE_ENV=production
+
+# Vercel sends the requests to port 80
+EXPOSE 80
+CMD ["node", "scripts/startContainer.ts"]

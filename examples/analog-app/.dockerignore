@@ -1,0 +1,8 @@
+.git
+.env*
+.intlayer
+node_modules
+dist
+dist-ssr
+.angular
+.astro
