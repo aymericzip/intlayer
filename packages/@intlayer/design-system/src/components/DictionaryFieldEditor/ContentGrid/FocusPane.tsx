@@ -83,12 +83,7 @@ export const FocusPane: FC<FocusPaneProps> = ({
         {isNarrow && row.isLocalized && (
           // The grid toolbar is hidden while the pane is open on narrow layouts
           <div className="ms-auto shrink-0">
-            <LocaleSwitcherContent
-              size="sm"
-              variant="outline"
-              color="neutral"
-              roundedSize="2xl"
-            />
+            <LocaleSwitcherContent variant="outline-subtle" />
           </div>
         )}
         {!isNarrow && (

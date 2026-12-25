@@ -744,12 +744,13 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
         >
           <FormButton
             type="button"
-            size="sm"
-            roundedSize="md"
+            variant="outline-subtle"
+            size="custom"
+            roundedSize="sm"
+            className="h-9 px-3 text-sm"
             label={auditButton.label.value}
             Icon={WandSparkles}
-            variant="outline"
-            color="neutral"
+            iconClassName="me-2 size-4"
             onClick={handleOnAuditFile}
             disabled={isSubmitting || isAuditing}
             isLoading={isAuditing}

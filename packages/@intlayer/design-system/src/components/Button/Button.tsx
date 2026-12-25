@@ -45,6 +45,7 @@ export type ButtonVariant =
   | 'default'
   | 'none'
   | 'outline'
+  | 'outline-subtle'
   | 'link'
   | 'invisible-link'
   | 'hoverable'
@@ -129,6 +130,12 @@ export const buttonVariants = cva(
           'hover:border-transparent hover:bg-current/30! focus-visible:bg-current/20',
           'hover:ring-5 focus-visible:ring-5',
           'aria-selected:ring-5',
+        ],
+
+        // Quiet frame of the toolbar actions (search trigger, visit, fill…)
+        'outline-subtle': [
+          'border border-text/10 bg-background font-normal! *:text-current!',
+          'hover:border-text/30 focus-visible:border-text/30',
         ],
 
         none: 'border-none bg-current/0 text-inherit hover:bg-current/0',

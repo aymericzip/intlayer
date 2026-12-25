@@ -264,14 +264,7 @@ export const GridToolbar: FC<GridToolbarProps> = ({
         </div>
       )}
       <div className="ms-auto flex flex-wrap items-center gap-2">
-        {!isNarrow && (
-          <LocaleSwitcherContent
-            size="sm"
-            variant="outline"
-            color="neutral"
-            roundedSize="2xl"
-          />
-        )}
+        {!isNarrow && <LocaleSwitcherContent variant="outline-subtle" />}
         {(targets.length > 0 || isTranslating) && (
           <TranslateMissingButton
             targets={targets}

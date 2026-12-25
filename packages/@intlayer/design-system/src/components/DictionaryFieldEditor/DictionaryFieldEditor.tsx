@@ -12,14 +12,21 @@ import {
 import { usePersistedStore } from '@hooks/usePersistedStore';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
-import { ArrowLeft } from 'lucide-react';
+import {
+  ArrowLeft,
+  Braces,
+  FileText,
+  LayoutGrid,
+  ListTree,
+  Shapes,
+} from 'lucide-react';
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';
 import { preloadMonaco } from '../IDE/MonacoCode';
 import { LocaleSwitcherContentProvider } from '../LocaleSwitcherContentDropDown';
 import { ScrollFade } from '../ScrollFade';
-import { SwitchSelector, type SwitchSelectorChoices } from '../SwitchSelector';
+import { ViewSwitch, type ViewSwitchOption } from '../SwitchSelector';
 import { TabSelector } from '../TabSelector';
 import { ContentGrid } from './ContentGrid/ContentGrid';
 import { ContentGridProvider } from './ContentGrid/ContentGridContext';
@@ -253,23 +260,30 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
     }
   };
 
-  const viewChoices: SwitchSelectorChoices<DictionaryEditorView> = [
+  const viewOptions: ViewSwitchOption<DictionaryEditorView>[] = [
     ...(isMarkdownDocument
-      ? [{ content: documentView.value, value: 'document' as const }]
+      ? [
+          {
+            label: documentView.value,
+            value: 'document' as const,
+            Icon: FileText,
+          },
+        ]
       : []),
-    { content: gridView.value, value: 'grid' },
-    { content: treeView.value, value: 'tree' },
-    { content: structureView.value, value: 'structure' },
+    { label: gridView.value, value: 'grid', Icon: LayoutGrid },
+    { label: treeView.value, value: 'tree', Icon: ListTree },
+    { label: structureView.value, value: 'structure', Icon: Shapes },
     {
-      content: jsonView.value,
+      label: jsonView.value,
       value: 'json',
+      Icon: Braces,
       onPointerEnter: preloadMonaco,
       onFocus: preloadMonaco,
     },
   ];
 
   const tabClassName =
-    'cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-text/40';
+    'cursor-pointer whitespace-nowrap rounded-md px-3 py-3 font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-text/40';
 
   return (
     <LocaleSwitcherContentProvider
@@ -302,7 +316,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {/* Sections on the start side, ways to show the content on the end */}
-            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-neutral/20 px-4 pb-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-neutral/20 px-4">
               {showReturnButton && (
                 <Button
                   onClick={onClickDictionaryList}
@@ -342,21 +356,26 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                 className="h-auto w-auto"
               />
 
-              <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
+              <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2 py-1">
                 {activeTab === 'content' && (
-                  <ScrollFade
-                    orientation="horizontal"
-                    title={viewSwitcherLabel.value}
-                  >
-                    <SwitchSelector
-                      choices={viewChoices}
+                  <ScrollFade orientation="horizontal">
+                    <ViewSwitch
+                      label={viewSwitcherLabel.value}
+                      options={viewOptions}
                       value={activeView}
                       onChange={selectView}
-                      color="text"
-                      size="sm"
-                      aria-label={viewSwitcherLabel.value}
                     />
                   </ScrollFade>
+                )}
+
+                {activeTab === 'details' && activeDictionary.id && (
+                  <CopyToClipboard
+                    text={activeDictionary.id}
+                    className="text-xs text-neutral"
+                    size={9}
+                  >
+                    <span dir="ltr">{activeDictionary.id}</span>
+                  </CopyToClipboard>
                 )}
 
                 {rightContent}
@@ -387,25 +406,14 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                   />
                 )}
                 {activeTab === 'details' && (
-                  <>
-                    {activeDictionary.id && (
-                      <CopyToClipboard
-                        text={activeDictionary.id}
-                        className="self-start font-mono text-xs text-nowrap text-neutral"
-                        size={9}
-                      >
-                        {activeDictionary.id}
-                      </CopyToClipboard>
-                    )}
-                    <DictionaryDetailsForm
-                      dictionary={activeDictionary}
-                      mode={mode}
-                      onSelectSibling={activateSibling}
-                      siblings={siblings}
-                      onOpenDictionary={onOpenDictionary}
-                      onOpenTag={onOpenTag}
-                    />
-                  </>
+                  <DictionaryDetailsForm
+                    dictionary={activeDictionary}
+                    mode={mode}
+                    onSelectSibling={activateSibling}
+                    siblings={siblings}
+                    onOpenDictionary={onOpenDictionary}
+                    onOpenTag={onOpenTag}
+                  />
                 )}
                 {activeTab === 'content' && (
                   <>

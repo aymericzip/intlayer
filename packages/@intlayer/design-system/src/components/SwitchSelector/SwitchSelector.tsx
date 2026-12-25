@@ -2,11 +2,14 @@
 
 import { cn, cva, type VariantProps } from '@utils/cn';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { PopoverHint } from '../Popover/hint';
 import { useSwitchSelector } from './useSwitchSelector';
 
 export type SwitchSelectorChoice<T = boolean> = {
   content: ReactNode;
   value: T;
+  /** Popover shown on hover and focus, for the icon choices. */
+  hint?: ReactNode;
   // `content` is also a (string) HTML attribute; the choice label wins.
 } & Omit<HTMLAttributes<HTMLButtonElement>, 'content'>;
 export type SwitchSelectorChoices<T> = SwitchSelectorChoice<T>[];
@@ -143,7 +146,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
     >
       <div className="relative flex size-full flex-row items-center justify-center">
         {choices.map((choice, index) => {
-          const { content, value, ...buttonProps } = choice;
+          const { content, value, hint, ...buttonProps } = choice;
 
           const isKeyOfKey =
             typeof value === 'string' || typeof value === 'number';
@@ -151,7 +154,9 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
           const isSelected = index === selectedIndex;
           const isIndicatorOwner = index === indicatorIndex;
 
-          return (
+          const key = isKeyOfKey ? value : index;
+
+          const choiceButton = (
             <button
               {...buttonProps}
               type="button"
@@ -162,7 +167,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
                 disabled && 'cursor-not-allowed',
                 itemClassName
               )}
-              key={isKeyOfKey ? value : index}
+              key={key}
               role="tab"
               onClick={() => handleChange(value)}
               onKeyDown={(event) => handleKeyDown(event, index)}
@@ -178,6 +183,19 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
             >
               {content}
             </button>
+          );
+
+          return hint ? (
+            <PopoverHint
+              key={key}
+              hint={hint}
+              className="h-full flex-1"
+              panelClassName="px-3 py-2 text-nowrap text-text"
+            >
+              {choiceButton}
+            </PopoverHint>
+          ) : (
+            choiceButton
           );
         })}
 

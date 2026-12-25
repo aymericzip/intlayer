@@ -98,6 +98,7 @@ A versatile button component that handles user interactions with full accessibil
         'default',
         'none',
         'outline',
+        'outline-subtle',
         'link',
         'invisible-link',
         'hoverable',
@@ -247,6 +248,9 @@ export const AllVariants: Story = {
       <Button variant="outline" label="Outline button" color="text">
         Outline
       </Button>
+      <Button variant="outline-subtle" label="Subtle button">
+        Subtle
+      </Button>
       <Button variant="link" label="Link button" color="text">
         Link
       </Button>
@@ -270,9 +274,9 @@ export const AllVariants: Story = {
     // Find links (role="link") - for LINK and INVISIBLE_LINK variants
     const links = canvas.getAllByRole('link');
 
-    // Total should be 5 elements (3 buttons + 2 links)
+    // Total should be 6 elements (4 buttons + 2 links)
     const totalElements = buttons.length + links.length;
-    await expect(totalElements).toBe(5);
+    await expect(totalElements).toBe(6);
 
     // Test each element is accessible
     [...buttons, ...links].forEach(async (element) => {

@@ -78,6 +78,8 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
     languageListLabel,
     seeAllLocalesSwitch,
   } = useIntlayer('locale-switcher-content');
+  // Same frame as the toolbar buttons of this variant
+  const isSubtle = variant === 'outline-subtle';
   const inputRef = useRef<HTMLInputElement>(null);
   const { locale } = useLocale();
   const { availableLocales, selectedLocales, setSelectedLocales } =
@@ -180,8 +182,10 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
           label={localeSwitcherLabel.value}
           variant={variant}
           color={color}
-          size={size}
+          size={isSubtle ? 'custom' : size}
+          roundedSize={isSubtle ? 'sm' : undefined}
           className={cn(
+            isSubtle && 'text-sm',
             variant === 'hoverable' &&
               'rounded-xl border border-solid border-neutral/30 bg-card/50 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
             size === 'sm' ? 'px-2.5' : 'h-9 px-3',
