@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Content rules: nơi Intlayer đọc và ghi bản dịch của bạn"
 description: "Cấu hình nơi chứa nội dung bằng content rules: file .content, file thông điệp next-intl, i18next, vue-i18n, react-intl hoặc Lingui, đích trích xuất và đích AI fill."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Thêm `exclude` vào các rule, thay thế `system.excludedPath`; rule chính xác nhất quyết định những gì bị loại trừ. `code` chỉ định code nằm ngoài dự án hoặc trong một package, thay thế `system.codeDir`. Thêm content rules thay thế `content.contentDir`, `compiler.output`, `dictionary.fill` và các plugin sync"
+    date: 2026-12-22
+    changes: "`content` của một rule có thể đổi phần mở rộng `.content`, chẳng hạn thành `.i18n.ts`. Thêm `exclude` vào các rule, thay thế `system.excludedPath`; rule chính xác nhất quyết định những gì bị loại trừ. `code` chỉ định code nằm ngoài dự án hoặc trong một package, thay thế `system.codeDir`. Thêm content rules thay thế `content.contentDir`, `compiler.output`, `dictionary.fill` và các plugin sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 Không có `content`, Intlayer đọc tất cả file `.content.*` của dự án (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) và compiler ghi `./{{fileName}}.content.ts` cạnh mỗi component (`.content.js` trong dự án không dùng TypeScript).
 
-File `.content.*` luôn được đọc, dù bạn thêm rule nào. `node_modules`, output build (`dist`, `build`, `.next`…) và các file test mặc định bị loại trừ.
+File `.content.*` được đọc dù bạn thêm rule nào, trừ khi một rule [đổi phần mở rộng của chúng](#đoi-phan-mo-rong) hoặc [giới hạn nơi tìm chúng](#cong-thuc). `node_modules`, output build (`dist`, `build`, `.next`…) và các file test mặc định bị loại trừ.
 
 ## Thêm một design system
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 Các file `.content` cạnh component của design system cũng được đọc, và compiler trích xuất nội dung của chúng ngay cạnh. Một package đã cài đặt hoạt động tương tự: `{ code: "@my-org/design-system/dist/**" }`. Các file `.content` đã biên dịch vào `dist` hoặc `node_modules` không được đọc, nên không có dictionary nào bị khai báo hai lần.
+
+## Đổi phần mở rộng
+
+Đặt tên các file nội dung là `.i18n.ts` thay vì `.content.ts` bằng một rule bao phủ toàn bộ dự án:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+Rule này thay thế hành vi mặc định: mọi file `.i18n.*` đều được đọc (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), compiler ghi các file `.i18n.ts`, và các file `.content.*` không còn được đọc. Hãy đổi tên các file hiện có khi bạn thêm rule.
+
+Với một `code` hẹp hơn, chẳng hạn `src/shop/**`, các file `.i18n.*` của thư mục đó được đọc bổ sung cho các file `.content.*` của dự án.
+
+Một rule có đường dẫn kết thúc bằng `.json` hoặc `.po` mô tả các file message, bất kể phần đứng trước phần mở rộng là gì, ngoại trừ `.content.json`, vẫn là file nội dung: `./{{key}}.i18n.json` chỉ chứa message. Viết `./{{fileName}}.i18n.{{format}}` để để ngỏ định dạng.
 
 ## Loại trừ file
 
@@ -108,19 +127,19 @@ content: [
 
 ## Các trường của rule
 
-| Trường      | Mô tả                                                                                                                                  | Mặc định                    |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `code`      | Glob (hoặc danh sách glob) của các component mà nội dung trích xuất tuân theo rule này. Có thể nằm ngoài dự án hoặc trong một package. | không có: rule chỉ được đọc |
-| `content`   | Đường dẫn hoặc glob của nội dung.                                                                                                      | quy ước `format`            |
-| `fill`      | Nơi bản dịch AI được ghi. `false` tắt fill cho rule hoặc cho một locale.                                                               | `content`, hoặc cùng file   |
-| `key`       | Dictionary key, ví dụ `` ({ key }) => `shop-${key}` `` hoặc `'common'`.                                                                | theo tên component          |
-| `format`    | Thư viện mà file được ghi cho: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.                    | `intlayer`                  |
-| `locale`    | Locale của một file có đường dẫn không chứa `{{locale}}`.                                                                              | `defaultLocale`             |
-| `readOnly`  | Không bao giờ ghi lại các file này. Khi đó bản dịch cần một đường dẫn `fill`.                                                          | `false`                     |
-| `priority`  | Thứ tự hợp nhất khi nhiều nguồn khai báo cùng một key.                                                                                 | `0`                         |
-| `name`      | Tên nguồn trong log và trong Studio.                                                                                                   | suy ra từ đường dẫn         |
-| `splitKeys` | Mỗi key cấp cao nhất của file có phải là một dictionary riêng hay không. `'key-prefix'` tách id Lingui theo phân đoạn đầu tiên.        | quy ước `format`            |
-| `exclude`   | Các đường dẫn bị loại khỏi code và nội dung của rule. Đặt giá trị sẽ thay thế danh sách mặc định.                                      | `node_modules`, build, test |
+| Trường      | Mô tả                                                                                                                                  | Mặc định                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `code`      | Glob (hoặc danh sách glob) của các component mà nội dung trích xuất tuân theo rule này. Có thể nằm ngoài dự án hoặc trong một package. | không có: rule chỉ được đọc       |
+| `content`   | Đường dẫn hoặc glob của nội dung.                                                                                                      | quy ước `format`                  |
+| `fill`      | Nơi bản dịch AI được ghi. `false` tắt fill cho rule hoặc cho một locale.                                                               | `content`, hoặc cùng file         |
+| `key`       | Dictionary key, ví dụ `` ({ key }) => `shop-${key}` `` hoặc `'common'`.                                                                | theo tên component                |
+| `format`    | Thư viện mà file được ghi cho: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.                    | `intlayer`                        |
+| `locale`    | Locale của một file có đường dẫn không chứa `{{locale}}`.                                                                              | `defaultLocale`                   |
+| `readOnly`  | Không bao giờ ghi lại các file này. Khi đó bản dịch cần một đường dẫn `fill`.                                                          | `false`                           |
+| `priority`  | Thứ tự hợp nhất khi nhiều nguồn khai báo cùng một key.                                                                                 | `0`                               |
+| `name`      | Tên nguồn trong log và trong Studio.                                                                                                   | `content source 1`: vị trí của nó |
+| `splitKeys` | Mỗi key cấp cao nhất của file có phải là một dictionary riêng hay không. `'key-prefix'` tách id Lingui theo phân đoạn đầu tiên.        | quy ước `format`                  |
+| `exclude`   | Các đường dẫn bị loại khỏi code và nội dung của rule. Đặt giá trị sẽ thay thế danh sách mặc định.                                      | `node_modules`, build, test       |
 
 ## Đường dẫn và biến
 
@@ -153,6 +172,7 @@ Giá trị cho `src/pages/home/HeroBanner.tsx`:
 | `componentDirPath`   | `src/pages/home` | có          |
 | `componentFileName`  | `HeroBanner`     | có          |
 | `componentExtension` | `.tsx`           | có          |
+| `componentFormat`    | `ts`             | có          |
 | `locale`             | `fr`             | không       |
 | `extension`          | `.content.ts`    | không       |
 | `format`             | `ts`             | không       |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext     | một file với `{{key}}`, nếu không thì một key cấp cao nhất (`icu`) hoặc file (`po`) | không có: đặt `content`                |
 
 Định dạng mang tên một thư viện là một hợp đồng: thư viện đọc các file do Intlayer ghi mà không cần Intlayer, bản dịch bị thiếu vẫn thiếu để fallback của thư viện được áp dụng, và không có metadata nào của Intlayer được thêm vào.
+
+Rule không thể đọc các file message JS hoặc TS: chỉ [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) đọc được chúng, và không bao giờ ghi vào chúng.
 
 Nội dung mà thư viện không đọc được sẽ gây lỗi và không bao giờ được ghi gần đúng. Intlayer chỉ ra dictionary, trường và một phương án thay thế. Đã kiểm chứng với chính từng thư viện:
 

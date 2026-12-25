@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar de NGX-Translate a Intlayer"
 description: "Aprende cómo migrar tu aplicación Angular desde ngx-translate a Intlayer usando el adaptador de compatibilidad."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Migrar de NGX-Translate a Intlayer
 
-Migrar tu aplicación Angular desde `ngx-translate` a Intlayer es fácil con el adaptador de compatibilidad, permitiéndote evitar la necesidad de reescribir todas tus plantillas.
+El adaptador de compatibilidad pasa tu aplicación Angular de `ngx-translate` a Intlayer sin reescribir tus templates.
 
 ## Qué hacer
 
@@ -36,7 +36,7 @@ Comienza ejecutando:
 npx intlayer init --interactive
 ```
 
-Esto configura `intlayer.config.ts`. Reemplaza tus configuraciones `TranslateModule.forRoot()` e importa alias apropiadamente para apuntar a `@intlayer/ngx-translate`.
+Esto crea `intlayer.config.ts`. Luego crea el alias de `@ngx-translate/core` a `@intlayer/ngx-translate` con `ngxTranslateVitePlugin` de `@intlayer/ngx-translate/plugin` (Vite, Analog) o con `@intlayer/ngx-translate/esbuild` (Angular CLI). Reemplaza `TranslateModule.forRoot()` por `provideTranslateService()`: el adaptador no tiene `TranslateModule`.
 
 ## Qué hace bajo el capó
 
@@ -44,9 +44,9 @@ Esto configura `intlayer.config.ts`. Reemplaza tus configuraciones `TranslateMod
 
 Bajo el capó:
 
-- **Servicios:** `TranslateService` envuelve `getIntlayer` y un observable de locale, proporcionando exactamente los mismos métodos.
-- **Pipes y directivas:** Reimplementados para resolver directamente contra diccionarios de Intlayer.
-- **Cargadores:** Las configuraciones de `TranslateHttpLoader` se convierten en stubs de advertencia porque Intlayer inherentemente resuelve y agrupa tus diccionarios en tiempo de compilación (o a través de importaciones dinámicas estándar), eliminando completamente la necesidad de cargadores HTTP.
+- **Servicios:** `TranslateService` envuelve `getIntlayer` y un observable de locale, con los mismos métodos.
+- **Pipes y directivas:** Reescritos para leer los diccionarios de Intlayer.
+- **Cargadores:** Intlayer compila tus diccionarios en tiempo de compilación (o los carga con importaciones dinámicas), así que no necesitas ningún cargador HTTP: elimina la opción `loader` y `TranslateHttpLoader`. Un cargador que conserves se sigue ejecutando, y sus traducciones tienen prioridad sobre los diccionarios.
 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "i18n kütüphaneleri için Intlayer uyumluluk adaptörleri"
 description: "Mevcut i18n çözümünüzü sıfır zorlukla Intlayer'a geçirin uyumluluk adaptörleri kullanarak."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Intlayer Uyumluluk Adaptörleri
 
-Büyük bir uygulamayı yeni bir uluslararasılaştırma kütüphanesine geçirmek sinir bozucu olabilir. Bu geçişi kolaylaştırmak için Intlayer, ekosistemde en popüler i18n kütüphaneleri için **uyumluluk adaptörleri** sağlar.
+Intlayer en popüler i18n kütüphaneleri için **uyumluluk adaptörleri** sunar; böylece büyük bir uygulamayı yeniden yazmadan taşıyabilirsiniz.
 
 Bu adapter paketleri, mevcut i18n kütüphanelerinizle **tamamen aynı genel API'yi** ortaya koymakla birlikte, çalışma zamanında tüm çeviri işini Intlayer'a devredederler.
 
@@ -33,7 +33,7 @@ Bu adapter paketleri, mevcut i18n kütüphanelerinizle **tamamen aynı genel API
 
 Bir uyumluluk adaptörü kullandığınızda, uygulamanızın importlarını yeniden yazmanız veya çeviri hook'larınızı ve bileşenlerinizi nasıl kullandığınızı değiştirmenize gerek yoktur. Bunun yerine, Intlayer'ın bundler plugin'leri mevcut importlarınızı otomatik olarak Intlayer uyumluluk paketlerine takma ad olarak atarlar.
 
-Örneğin, bir geliştirici `import { useTranslation } from 'react-i18next'` yerine `import { useTranslation } from '@intlayer/react-i18next'` kullanır (bundler plugin'i tarafından otomatik olarak yapılır) ve uygulama Intlayer sözlüklerinden sunulan çevirilerle çalışmaya devam eder. Anahtarlar ayrıca Intlayer sözlüklerinizle yazılı kontrol edilir\!
+Örneğin, bir geliştirici `import { useTranslation } from 'react-i18next'` yerine `import { useTranslation } from '@intlayer/react-i18next'` kullanır (bundler plugin'i tarafından otomatik olarak yapılır) ve uygulama Intlayer sözlüklerinden sunulan çevirilerle çalışmaya devam eder. `@intlayer/*` paketinden import ettiğinizde anahtarlar Intlayer sözlüklerinize göre de tiplenir: TypeScript bundler alias'ını izlemez.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

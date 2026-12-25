@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrer de React Intl vers Intlayer"
 description: "Apprenez comment migrer votre application React de react-intl vers Intlayer en utilisant l'adaptateur de compatibilité."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Migrer de React Intl à Intlayer
 
-Si votre application React utilise `react-intl` (FormatJS), la transition vers Intlayer est très facile. Notre couche de compatibilité gère sans effort ICU MessageFormat et tous les composants `Formatted*` existants.
+L'adaptateur de compatibilité gère ICU MessageFormat et tous les composants `Formatted*` de `react-intl` (FormatJS) : vous pouvez passer votre application React à Intlayer.
 
 ## À faire
 
@@ -36,7 +36,7 @@ Commencez par exécuter la commande d'initialisation dans votre projet :
 npx intlayer init --interactive
 ```
 
-Ensuite, configurez le plugin Intlayer Vite ou Next.js dans votre configuration. Ce plugin injecte des alias au moment de la construction pour rediriger les imports `react-intl` vers `@intlayer/react-intl`.
+Avec Vite, ajoutez `reactIntlVitePlugin()` : il redirige `react-intl` vers `@intlayer/react-intl` au build. Avec un autre bundler, par exemple avec Next.js, renommez vous-même les imports et ajoutez le plugin Intlayer de votre bundler (`withIntlayer` de `next-intlayer/server`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## Ce qu'il fait sous le capot
 
-Le plugin bundler alias `react-intl` à `@intlayer/react-intl`. Au lieu d'analyser manuellement de grands fichiers JSON et d'envelopper votre app dans un `IntlProvider`, le plugin Intlayer extrait statiquement les clés et utilise les dictionnaires Intlayer au runtime.
-
-Sous le capot :
+Vous gardez votre `IntlProvider`, sans sa prop `messages` : le build extrait les clés et les messages viennent des dictionnaires Intlayer au runtime. Les imports laissés en `react-intl` gardent ses types : importez depuis `@intlayer/react-intl` pour typer les identifiants de messages.
 
 - **ICU MessageFormat:** Intlayer utilise le resolver `resolveMessage(..., 'icu')` qui supporte complètement les pluralisations ICU, la sélection, le formatage des dates/nombres, et les rich text tags nativement.
 - **Method & JSX callers:** `intl.formatMessage({ id: 'a.b' })` et `<FormattedMessage id="a.b">` sont identifiés par les plugins compilateurs Intlayer (`@intlayer/babel` / `@intlayer/swc`), convertissant les clés en pointillés plats de sorte que le premier segment se résout correctement à la clé du dictionnaire Intlayer.

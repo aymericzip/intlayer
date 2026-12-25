@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "React Intl'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak React uygulamanızı react-intl'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # React Intl'den Intlayer'a Geçiş Yapın
 
-React uygulamanız `react-intl` (FormatJS) kullanıyorsa, Intlayer'a geçiş kolaydır. Uyumluluk katmanımız sorunsuzca ICU MessageFormat ve mevcut tüm `Formatted*` bileşenlerini işler.
+Uyumluluk adaptörü ICU MessageFormat'ı ve `react-intl`'in (FormatJS) tüm `Formatted*` bileşenlerini destekler; React uygulamanızı Intlayer'a taşıyabilirsiniz.
 
 ## Ne yapmalı
 
@@ -36,7 +36,7 @@ Projede başlatma komutunu çalıştırarak başlayın:
 npx intlayer init --interactive
 ```
 
-Ardından konfigürasyonunuzda Intlayer Vite veya Next.js plugin'ini ayarlayın. Bu plugin, `react-intl` importlarını `@intlayer/react-intl`'ye yönlendirmek için build zamanı takma adlarını enjekte eder.
+Vite ile `reactIntlVitePlugin()` ekleyin: build sırasında `react-intl`'i `@intlayer/react-intl`'e yönlendirir. Başka bir bundler'da, örneğin Next.js ile, import'ları kendiniz değiştirin ve bundler'ınızın Intlayer eklentisini ekleyin (`next-intlayer/server`'dan `withIntlayer`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## Arka Planda Neler Olur
 
-Bundler plugin'i `react-intl`'yi `@intlayer/react-intl`'ye takma ad olarak atamaktadır. Büyük JSON dosyalarını manuel olarak ayrıştırmak ve uygulamanızı bir `IntlProvider`'da sarmalamak yerine, Intlayer plugin'i statik olarak anahtarları ayıklar ve çalışma zamanında Intlayer sözlükleri kullanır.
-
-Arka Planda:
+`IntlProvider`'ınızı `messages` prop'u olmadan korursunuz: build anahtarları çıkarır, mesajlar çalışma zamanında Intlayer sözlüklerinden gelir. `react-intl` olarak bırakılan import'lar onun tiplerini korur: mesaj id'lerini tiplemek için `@intlayer/react-intl`'den import edin.
 
 - **ICU MessageFormat:** Intlayer, ICU çoğullaştırmasını, seçimini, tarih/sayı biçimlendirmesini ve zengin metin etiketlerini doğal olarak destekleyen `resolveMessage(..., 'icu')` çözümleyicisini kullanır.
 - **Method & JSX Çağırıcılar:** `intl.formatMessage({ id: 'a.b' })` ve `<FormattedMessage id="a.b">` Intlayer compiler plugin'leri (`@intlayer/babel` / `@intlayer/swc`) tarafından tanımlanır, düz noktalı anahtarlar dönüştürülür, böylece ilk segment Intlayer sözlük anahtarına doğru çözülür.

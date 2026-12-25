@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n：@nuxtjs/i18n 互換アダプター
 
-Nuxt アプリケーションを `@nuxtjs/i18n` から Intlayer に移行することは、Nuxt アダプターモジュールを使用したシームレスなプロセスです。
+`@intlayer/nuxtjs-i18n`は、アプリをIntlayerへ移行するために`@nuxtjs/i18n`を置き換えるNuxtモジュールです。
 
 ## やるべきこと
 
@@ -34,17 +34,15 @@ Nuxt アプリケーションを `@nuxtjs/i18n` から Intlayer に移行する�
 npx intlayer init --interactive
 ```
 
-これにより `intlayer.config.ts` がセットアップされます。その後、Intlayer Nuxt モジュール (例: `@intlayer/nuxtjs-i18n`) を `nuxt.config.ts` の modules 配列に追加します。これはアプリケーションの compat 設定を自動的に適用します。
+これで`intlayer.config.ts`が作成されます。次に`nuxt.config.ts`の`modules`配列で`@nuxtjs/i18n`を`@intlayer/nuxtjs-i18n`に置き換えます。
 
 ## 内部的な動作
 
 `@nuxtjs/i18n` は `vue-i18n` をラップしながら、Nuxt固有のルーティングコンポーザブル (`useLocalePath`、`useSwitchLocalePath`、`<NuxtLinkLocale>`) を提供します。
 
-内部的には:
-
-- **翻訳:** すべての文字列翻訳タスクのために `@intlayer/vue-i18n` compat レイヤーにネイティブに依存しています (`vue-i18n` フォーマット、pipe複数形、およびリアクティビティを完全にサポート)。
+- **翻訳:** `@intlayer/vue-i18n`のcomposerが処理します（`vue-i18n`のフォーマット、パイプ複数形、リアクティビティ）。モジュールは`useI18n()`を自動インポートし`#i18n`をエイリアスしますが、`vue-i18n`はエイリアスしません。該当するインポートは`@intlayer/vue-i18n`に書き換えてください。
 - **ルーティング:** IntlayerのローカライズされたURL ヘルパーを使用してルーティングコンポーザブルをミラーリングします。
-- **設定:** `intlayer.config.ts` から直接 `availableLocales` とデフォルト設定を読み込み、Nuxtページを自動的に調整します。
+- **設定:** ロケール、デフォルトロケール、ルーティングは`intlayer.config.ts`から取得します。`nuxt.config.ts`に残った`i18n`キーは無視されます。
 
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 

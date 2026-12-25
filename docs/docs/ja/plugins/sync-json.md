@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync JSON プラグイン：i18n の JSON ファイルを維持"
 description: "Intlayer の辞書を i18next、next-intl、react-intl、vue-i18n の JSON ファイルと同期し、Intlayer で管理・翻訳・テストします。"
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` は `readOnly: true` のルールになり、`location` オプションは `name` になります。
 >
-> プラグインは v10 でも以下のとおり動作しますが、警告が出ます。アプリが JSON ファイルを自分で読み込み、`.content` ファイルでのみ宣言されたキーを必要とする場合は、当面プラグインを残してください：コンテンツルールはそれらをコピーしません。
+> プラグインは v10 でも以下のとおり動作しますが、警告が出ます。アプリが JSON ファイルを自分で読み込み、`.content` ファイルでのみ宣言されたキーを必要とする場合は、当面プラグインを残してください：コンテンツルールはそれらをコピーしません。ルールでは読み込めない JS や TS のメッセージファイルも同様です。
 
 <iframe title="IntlayerでJSON翻訳を同期状態に保つ方法" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## このプラグインを使うべきタイミング
 
-アプリが JSON ファイルを自分で読み込み、`.content` ファイルで宣言したキーをそこにコピーする必要がある場合のみです。それ以外は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がプラグインなしで同じファイルを読み書きします。
+アプリが JSON ファイルを自分で読み込み、`.content` ファイルで宣言したキーをそこにコピーする必要がある場合のみです。それ以外は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がプラグインなしで同じファイルを読み書きします。ルールでは読み込めない JS や TS のメッセージファイルも同様です。
 
 ## インストール
 
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // 現在のJSONファイルをIntlayerの辞書と同期させる
   plugins: [
     /**
-     * src内のパターン {key}.i18n json に一致するすべてのJSONファイルをロードします
+     * src内のパターン {key}.i18n.json に一致するすべてのJSONファイルをロードします
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -128,7 +128,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## `syncJSON` プラグイン
 
 ### クイックスタート
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - 読み込み：プラグインは`source`ビルダーからJSONファイルを検出し、それらをIntlayerの辞書として読み込みます。
 - 書き込み：ビルドと補完の後、ローカライズされたJSONを同じパスに書き戻します（フォーマットの問題を避けるために末尾に改行を追加）。
-- 自動補完: プラグインは各辞書に対して `autoFill` パスを宣言します。`intlayer fill` を実行すると、デフォルトで JSON ファイル内の欠落している翻訳のみが更新されます。
+- 自動補完: `intlayer fill` を実行すると、デフォルトで JSON ファイル内の欠落している翻訳のみが更新されます。
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // 必須
-  location?: string, // オプションのラベル、デフォルト: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote'（デフォルト: 設定の `dictionary.location`）、またはソースの任意の名前
   priority?: number, // コンフリクト解決のためのオプションの優先度、デフォルト: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // オプションのフォーマッター、Intlayerランタイム互換性のために使用
-  splitKeys?: boolean, // オプション、単一ファイルをトップレベルキーごとに1つの辞書に分割（自動検出）
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // オプションのフォーマッター、Intlayerランタイム互換性のために使用
+  splitKeys?: boolean | 'key-prefix', // オプション、単一ファイルをトップレベルキーごとに1つの辞書に分割（自動検出）
 });
 ```
 
@@ -204,8 +203,9 @@ JSONファイルを同期する際に辞書コンテンツに使用するフォ�
 
 - `undefined`: フォーマッターは使用されず、JSONコンテンツはそのまま使用されます。
 - `'intlayer'`: デフォルトのIntlayerフォーマッター（デフォルト）。
-- `'icu'`: ICUメッセージフォーマットを使用します（react-intl、vue-i18nなどのライブラリと互換性があります）。
+- `'icu'`: ICUメッセージフォーマットを使用します（react-intl、next-intlなどのライブラリと互換性があります）。
 - `'i18next'`: i18nextメッセージフォーマットを使用します（i18next、next-i18next、Solid-i18nextと互換性があります）。
+- `'vue-i18n'`：vue-i18n のメッセージ構文。
 
 > フォーマッターを使用すると、JSONコンテンツの入力と出力が変換されることに注意してください。ICU複数形などの複雑なJSONルールの場合、パースは入力と出力の1対1のマッピングを保証できない場合があります。
 > Intlayerランタイムを使用しない場合は、フォーマッターを設定しない方が良いかもしれません。
@@ -228,6 +228,7 @@ syncJSON({
 - `undefined` (デフォルト): **自動検出**、`source`パターンに`{key}`セグメントがない場合（1つのファイルがすべての名前空間を保持する場合）にファイルが分割され、それ以外の場合（キーごとに1つのファイル）は単一の辞書として保持されます。
 - `true`: 常に各トップレベルキーを独自の辞書に分割します。
 - `false`: 分割しません。ファイル全体が単一の辞書になります。
+- `'key-prefix'`：各 id の最初のドット区切り部分が辞書名になります（`footer.github` は `footer` のキー `github`）。
 
 単一の`messages/{locale}.json`ファイルが与えられた場合：
 
@@ -304,7 +305,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## Load JSON プラグイン
 
 ### クイックスタート
 
@@ -362,7 +363,7 @@ export default config;
 - 検出：`source`ビルダーからグロブを構築し、一致するJSONファイルを収集します。
 - 取り込み：各JSONファイルを提供された`locale`を持つIntlayer辞書としてロードします。
 - 読み取り専用：出力ファイルの書き込みやフォーマットは行いません。ラウンドトリップ同期が必要な場合は`syncJSON`を使用してください。
-- 自動補完対応：`fill`パターンを定義し、`intlayer content fill`がCLI経由で不足しているキーを埋めることができます。
+- 自動補完: なし。ファイルは読み取り専用のため、`intlayer fill` はエラーを報告します。補完するには `syncJSON` を使用してください。
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // ソースを識別するためのオプションのラベル
-  location?: string, // デフォルト: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote'（デフォルト: 設定の `dictionary.location`）、またはソースの任意の名前
 
   // 他のソースとのコンフリクト解決に使用される優先度
   priority?: number, // デフォルト: 0
 
   // JSONコンテンツのオプションのフォーマッター
-  format?: 'intlayer' | 'icu' | 'i18next', // デフォルト: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // デフォルト: 'intlayer'
 
   // 単一ファイルをトップレベルキーごとに1つの辞書に分割（自動検出）
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 JSONファイルをロードする際に辞書コンテンツに使用するフォーマッターを指定します。これにより、さまざまなi18nライブラリと互換性のある異なるメッセージフォーマット構文を使用できます。
 
 - `'intlayer'`: デフォルトのIntlayerフォーマッター（デフォルト）。
-- `'icu'`: ICUメッセージフォーマットを使用します（react-intl、vue-i18nなどのライブラリと互換性があります）。
+- `'icu'`: ICUメッセージフォーマットを使用します（react-intl、next-intlなどのライブラリと互換性があります）。
 - `'i18next'`: i18nextメッセージフォーマットを使用します（i18next、next-i18next、Solid-i18nextと互換性があります）。
+- `'vue-i18n'`：vue-i18n のメッセージ構文。
 
 **例：**
 
@@ -422,15 +424,15 @@ loadJSON({
 }),
 ```
 
-### Behavior and conventions
+### 動作と規約
 
 - `source`マスクにロケールプレースホルダーが含まれている場合、選択された`locale`のファイルのみが取り込まれます。
 - マスクに`{key}`セグメントがない場合、ファイルの各トップレベルキーがデフォルトで独自の辞書になります（[`splitKeys`](#splitkeys-boolean)を参照）。代わりにファイル全体を単一の`index`辞書として読み込むには、`splitKeys: false`を設定します。
 - キーは、`source`ビルダーの`{key}`プレースホルダーを置換することでファイルパスから派生します。
 - プラグインは検出されたファイルのみを使用し、不足しているロケールやキーを捏造することはありません。
-- `fill`パスは`source`から推測され、CLI経由で不足している値を更新するために使用されます（オプトインした場合）。
+- このプラグインは `fill` パスを設定しません。`intlayer fill` はこれらのファイルに書き込みません。
 
-## Conflict resolution
+## 競合解決
 
 同じ翻訳キーが複数のJSONソースに存在する場合：
 
@@ -444,19 +446,19 @@ loadJSON({
 
 - `intlayer content test` で翻訳漏れがないかテストする
 - `intlayer content list` で同期されたJSONファイルの一覧を表示する
-- `intlayer content fill` で翻訳漏れを補完する
-- `intlayer content push` で同期されたJSONファイルをプッシュする
-- `intlayer content pull` で同期されたJSONファイルをプルする
+- `intlayer fill` で翻訳漏れを補完する
+- `intlayer push` で同期されたJSONファイルをプッシュする
+- `intlayer pull` で同期されたJSONファイルをプルする
 
 See [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) for more details.
 
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 
-## Limitations (current)
+## 制限事項（現在）
 
-- サードパーティライブラリを対象とする場合、挿入や複数形/ICUのサポートはありません。
+- 挿入と複数形は `format` を指定した場合にのみサードパーティライブラリに渡ります。その構文で表現できないコンテンツは拒否されます。
 - 非Intlayerランタイム向けのビジュアルエディタはまだ利用できません。
-- JSON同期のみ対応で、非JSONカタログ形式はサポートされていません。
+- 書き込むのは JSON のみです。JS と TS のメッセージファイルは読み込まれるだけで、書き込まれません。
 
 ## なぜこれが重要か
 

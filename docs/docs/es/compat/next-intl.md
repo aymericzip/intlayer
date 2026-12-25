@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-intl: adaptador de compatibilidad para next-intl"
 description: "Conserva tu código de next-intl y sírvelo con Intlayer: instala @intlayer/next-intl, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -27,7 +27,7 @@ Para un tutorial completo y detallado paso a paso, por favor consulta nuestra [G
 
 - [Guía Completa de Migración de next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_next-intl_to_intlayer.md)
 
-Migrar de `next-intl` a Intlayer te permite mantener tu enrutamiento y sintaxis de aplicación completamente sin perturbaciones.
+Pasar de `next-intl` a Intlayer conserva el enrutamiento y la sintaxis de tu aplicación.
 
 ## Qué hacer
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Qué hace bajo el capó
 
-El wrapper del plugin `@intlayer/next-intl` proporciona alias automáticos que redireccionan todas las importaciones de `next-intl` a `@intlayer/next-intl` durante la compilación.
+El wrapper del plugin `@intlayer/next-intl` proporciona alias automáticos que redireccionan todas las importaciones de `next-intl` a `@intlayer/next-intl` durante la compilación. Las importaciones que sigan como `next-intl` conservan sus tipos: cámbialas a `@intlayer/next-intl` para tipar las claves a partir de tus diccionarios.
 
-Bajo el capó:
-
-- **Routing:** El enrutamiento dinámico basado en locale basado en segmentos de `[locale]` continúa funcionando exactamente como lo hacía con `next-intl`, pero ahora las traducciones se sirven desde diccionarios de Intlayer.
-- **`useTranslations`:** Se reimplementa para devolver una función tipada que se vincula automáticamente a tus diccionarios de Intlayer.
-- **`getTranslations`:** En funciones del servidor, obtiene acceso tipado a contenido de Intlayer sin hacer solicitudes de red.
-- **Middleware:** Intlayer proporciona un middleware de routing automático que reconoce locales y gestiona redirecciones.
+- **Routing:** Los plurales (`=0`, `one`, `other`), select/selectordinal, `#` y los argumentos con formato (`{ts, date, long}`) funcionan: la regla de contenido los convierte en el build y el adaptador los evalúa.
+- **`useTranslations`:** Sin namespace, el primer segmento de la clave indica el diccionario. Un namespace anidado (`about.counter`) se divide en un diccionario y un prefijo de clave.
+- **`getTranslations`:** `t.rich()` devuelve nodos de React y `t.markup()` una cadena, ambos a partir del marcado `<tag>chunks</tag>`.
+- **Middleware:** `relativeTime`, `list`, `dateTimeRange` y los demás formatters usan `Intl` nativo. Los formatos con nombre se leen de los `formats` pasados a `createFormatter`, no de tu configuración de next-intl.
 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n के लिए संगतता एडैप्टर"
 description: "अपना vue-i18n कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/vue-i18n इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: vue-i18n के लिए संगतता एडैप्टर
 
-यदि आपका Vue एप्लिकेशन वर्तमान में `vue-i18n` का उपयोग करता है, तो आप अपने components को फिर से लिखे बिना या translating hooks के बिना Intlayer में माइग्रेट कर सकते हैं। Intlayer एक compat adapter प्रदान करता है जो `vue-i18n` के API को perfectly mirror करता है जबकि hood के तहत Intlayer की शक्तिशाली features का लाभ उठाता है।
+अगर आपकी app `vue-i18n` का उपयोग करती है, तो compat adapter उसके API को हूबहू देता है, इसलिए आप components या translation hooks दोबारा लिखे बिना Intlayer पर जा सकते हैं।
 
 ## क्या करें
 
@@ -33,7 +33,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-Initialization के दौरान, Intlayer आपकी configuration file (`intlayer.config.ts`) को सेट अप करेगा और आपके प्रोजेक्ट को migration के लिए तैयार करेगा। आपको बस Intlayer plugin को अपनी Vite configuration में जोड़ना होगा ताकि `vue-i18n` imports को स्वचालित रूप से alias किया जा सके।
+इससे `intlayer.config.ts` बनता है। फिर `vue-i18n` imports को alias करने के लिए अपनी Vite config में Intlayer plugin जोड़ें, और `createI18n()` तथा `app.use(i18n)` को बनाए रखें: यही `$t`, `<i18n-t>` और `v-t` register करते हैं।
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ export default defineConfig({
 - **Global & Local State:** `global.locale` को एक `WritableComputedRef` पर मैप किया जाता है जो Intlayer client द्वारा समर्थित है, इसलिए reactivity बिल्कुल अपेक्षित रूप से व्यवहार करता है (उदाहरण के लिए `locale.value = 'fr'`)।
 - **Directives:** `v-t` directive को register किया जाता है और सामान्य रूप से कार्य करता है।
 
-आपका application पहले की तरह ही बिल्कुल rendering करता रहता है, लेकिन content आपके Intlayer dictionaries द्वारा powered होता है, जो आपको type safety, बेहतर bundle optimization, और seamless Studio integration देता है।
+आपकी app पहले की तरह render होती है, content आपकी Intlayer dictionaries से आता है, साथ में बेहतर bundle optimization और Studio integration मिलता है। `@intlayer/vue-i18n` से `useI18n` import करके `namespace` देने पर keys type-check होती हैं।
 
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 

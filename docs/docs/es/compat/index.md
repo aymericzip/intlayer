@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Adaptadores de compatibilidad de Intlayer para bibliotecas i18n"
 description: "Migra tu solución i18n existente a Intlayer sin fricciones usando adaptadores de compatibilidad."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Adaptadores de Compatibilidad de Intlayer
 
-Migrar una aplicación grande a una nueva biblioteca de internacionalización puede ser desalentador. Para facilitar esta transición, Intlayer proporciona **adaptadores de compatibilidad** para las bibliotecas i18n más populares del ecosistema.
+Intlayer ofrece **adaptadores de compatibilidad** para las bibliotecas i18n más populares, para que puedas migrar una aplicación grande sin reescribirla.
 
 Estos paquetes adaptadores exponen la **misma API pública exacta** que tus bibliotecas i18n existentes, pero delegan todo el trabajo de traducción a Intlayer en tiempo de ejecución.
 
@@ -33,7 +33,7 @@ Estos paquetes adaptadores exponen la **misma API pública exacta** que tus bibl
 
 Cuando usas un adaptador de compatibilidad, no necesitas reescribir las importaciones de tu aplicación ni cambiar cómo usas tus hooks de traducción y componentes. En su lugar, los plugins del empaquetador de Intlayer identifican automáticamente tus importaciones existentes con los paquetes de compatibilidad de Intlayer.
 
-Por ejemplo, un desarrollador reemplaza `import { useTranslation } from 'react-i18next'` con `import { useTranslation } from '@intlayer/react-i18next'` (hecho automáticamente mediante el plugin del empaquetador), y la aplicación continúa funcionando con traducciones servidas ahora desde diccionarios de Intlayer. ¡Las claves también se escriben contra tus diccionarios de Intlayer!
+Por ejemplo, un desarrollador reemplaza `import { useTranslation } from 'react-i18next'` con `import { useTranslation } from '@intlayer/react-i18next'` (hecho automáticamente mediante el plugin del empaquetador), y la aplicación continúa funcionando con traducciones servidas ahora desde diccionarios de Intlayer. Las claves también se tipan a partir de tus diccionarios de Intlayer cuando importas desde el paquete `@intlayer/*`: TypeScript no sigue el alias del bundler.
 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 

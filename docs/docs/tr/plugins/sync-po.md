@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync PO eklentisi: Intlayer ile Gettext dosyaları"
 description: Intlayer sözlüklerini Gettext PO dosyalarıyla senkronize edin. Mesajlarınızı yönetmek, çevirmek ve test etmek için Intlayer'ı kullanırken mevcut i18n yapınızı koruyun.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (i18n köprüleri) - ICU / i18next desteğiyle Sync PO
+# Sync PO (i18n köprüleri) - Gettext PO dosyalarını Intlayer ile senkronize edin
 
 > **v10'da kullanımdan kaldırıldı, gelecekteki bir sürümde silinecek.** Eklentiler Intlayer'ı harici bir sisteme bağlamanın yolu olmaya devam ediyor, ancak mesaj dosyaları artık buna ihtiyaç duymuyor. Bunun yerine PO dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - Okuma: Eklenti, `source` oluşturucunuzdan PO dosyalarını bulur ve bunları Intlayer sözlükleri olarak yükler.
 - Yazma: Derlemelerden ve doldurmalardan sonra, yerelleştirilmiş PO'ları aynı yollara geri yazar (uygun Gettext başlıklarıyla).
-- Otomatik Doldurma: Eklenti, her sözlük için bir `autoFill` yolu bildirir. `intlayer fill` komutunu çalıştırmak varsayılan olarak yalnızca PO dosyalarınızdaki eksik çevirileri günceller.
+- Otomatik Doldurma: `intlayer fill` komutunu çalıştırmak varsayılan olarak yalnızca PO dosyalarınızdaki eksik çevirileri günceller.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // gerekli
-  location?: string, // isteğe bağlı etiket, varsayılan: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (varsayılan: yapılandırmadaki `dictionary.location`) ya da kaynak için serbest bir ad
   priority?: number, // çakışma çözümü için isteğe bağlı öncelik, varsayılan: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - Keşfetme: `source` oluşturucunuzdan bir glob oluşturur ve eşleşen PO dosyalarını toplar.
 - Alım: Her PO dosyasını sağlanan `locale` ile bir Intlayer sözlüğü olarak yükler.
 - Salt Okunur: Çıktı dosyalarını yazmaz veya biçimlendirmez; gidiş-dönüş senkronizasyonuna ihtiyacınız varsa `syncPO` kullanın.
-- Otomatik Doldurmaya Hazır: Eksik anahtarları doldurmak için `intlayer content fill` komutunun kullanabileceği bir `fill` yolu tanımlar.
+- Otomatik Doldurma: yok. Dosyalar salt okunurdur, bu yüzden `intlayer fill` bunlar için hata bildirir. Doldurmak için `syncPO` kullanın.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // Kaynağı tanımlamak için isteğe bağlı etiket
-  location?: string, // varsayılan: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (varsayılan: yapılandırmadaki `dictionary.location`) ya da kaynak için serbest bir ad
 
   // Diğer kaynaklara karşı çakışma çözümü için kullanılan öncelik
   priority?: number, // varsayılan: 0
@@ -309,7 +309,7 @@ loadPO({
 - Maskenizde `{key}` segmenti yoksa sözlük anahtarı "index" olur.
 - Anahtarlar, `source` oluşturucunuzdaki `{key}` yer tutucusunun değiştirilmesiyle dosya yollarından türetilir.
 - Eklenti yalnızca bulunan dosyaları kullanır ve eksik dilleri veya anahtarları uydurmaz.
-- `fill` yolu `source` değerinizden çıkarılır ve katılım sağladığınızda CLI aracılığıyla eksik değerleri güncellemek için kullanılır.
+- Eklenti bir `fill` yolu tanımlamaz: `intlayer fill` bu dosyalara yazmaz.
 
 ## Çakışma çözümü
 
@@ -325,9 +325,9 @@ Senkronize edilmiş PO dosyaları diğer `.content` dosyaları gibi değerlendir
 
 - Eksik çeviri olup olmadığını test etmek için `intlayer content test`
 - Senkronize edilmiş PO dosyalarını listelemek için `intlayer content list`
-- Eksik çevirileri doldurmak için `intlayer content fill`
-- Senkronize edilmiş PO dosyalarını göndermek (push) için `intlayer content push`
-- Senkronize edilmiş PO dosyalarını çekmek (pull) için `intlayer content pull`
+- Eksik çevirileri doldurmak için `intlayer fill`
+- Senkronize edilmiş PO dosyalarını göndermek (push) için `intlayer push`
+- Senkronize edilmiş PO dosyalarını çekmek (pull) için `intlayer pull`
 
 Daha fazla ayrıntı için [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) sayfasına bakın.
 

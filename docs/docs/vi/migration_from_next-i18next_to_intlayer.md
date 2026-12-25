@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 Vậy là xong cho quá trình migration nhanh. Ứng dụng Next.js của bạn bây giờ chạy trên Intlayer trong khi giữ nguyên mọi cuộc gọi `useTranslation`, `serverSideTranslations` và `appWithTranslation`.
 
-> **Khóa dịch có kiểu, tự động.** Khi từ điển đã biên dịch, `useTranslation` và `getFixedT` được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Không cần thiết lập.
+> **Khóa dịch có kiểu.** Khi từ điển đã biên dịch, hãy import `useTranslation` từ `@intlayer/next-i18next` và instance i18next của bạn (cho `getFixedT`) từ `@intlayer/i18next` (xem Bước 5) để được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Các import `next-i18next` / `react-i18next` / `i18next` giữ nguyên vẫn dùng kiểu của thư viện gốc. Không cần thiết lập gì thêm.
 >
 > ```tsx
 > // Pages Router, 'about' là một khóa từ điển được đăng ký

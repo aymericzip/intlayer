@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "适用于现有 i18n 库的 Intlayer 兼容适配器"
 description: "使用兼容适配器将您现有的 i18n 解决方案零摩擦迁移到 Intlayer。"
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Intlayer 兼容适配器
 
-将大型应用程序迁移到新的国际化库可能令人望而生畏。为了简化这一过渡，Intlayer 为生态系统中最流行的 i18n 库提供了**兼容适配器**。
+Intlayer 为最常用的 i18n 库提供**兼容适配器**，因此无需重写即可迁移大型应用。
 
 这些适配器 package 暴露与您现有 i18n 库**完全相同的公共 API**，但在运行时将所有翻译工作委托给 Intlayer。
 
@@ -33,7 +33,7 @@ author: aymericzip
 
 使用兼容适配器时，您无需重写应用程序的导入或更改翻译 hook 和组件的使用方式。相反，Intlayer 的 bundler 插件会自动将您现有的导入别名指向 Intlayer 兼容 package。
 
-例如，开发者将 `import { useTranslation } from 'react-i18next'` 替换为 `import { useTranslation } from '@intlayer/react-i18next'`（通过 bundler 插件自动完成），应用程序继续工作，翻译现在由 Intlayer 字典提供。键值也会与您的 Intlayer 字典进行类型检查！
+例如，开发者将 `import { useTranslation } from 'react-i18next'` 替换为 `import { useTranslation } from '@intlayer/react-i18next'`（通过 bundler 插件自动完成），应用程序继续工作，翻译现在由 Intlayer 字典提供。从 `@intlayer/*` 包导入时，键也会根据您的 Intlayer 字典获得类型：TypeScript 不会跟随打包器别名。
 
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 

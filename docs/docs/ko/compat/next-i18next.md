@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-i18next: next-i18next 호환 어댑터"
 description: "next-i18next 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/next-i18next를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -30,7 +30,7 @@ author: aymericzip
 
 - [next-i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_next-i18next_to_intlayer.md)
 
-Intlayer는 모든 Next.js Pages Router 및 App Router 구현을 투명하게 처리합니다. adapter를 사용하면 코드를 전혀 다시 작성하지 않고 `next-i18next` 구현을 마이그레이션할 수 있습니다.
+adapter는 Pages Router와 App Router를 모두 지원하며, `next-i18next` 코드는 그대로 둡니다.
 
 ## 해야 할 일
 
@@ -48,7 +48,7 @@ import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 export default withIntlayer(nextConfig);
 ```
@@ -57,11 +57,9 @@ export default withIntlayer(nextConfig);
 
 `createNextI18nPlugin`은 Next.js의 네이티브 동작과 core `next-intlayer` plugin을 구성하여 `next-i18next`, `react-i18next`, `i18next`에 대한 모든 필요한 Webpack/Turbopack aliases를 주입합니다.
 
-내부적으로:
-
-- **`serverSideTranslations` & `appWithTranslation`:** 이제 Intlayer의 내부 loaders를 위한 wrapper 함수로 작동하여 대규모 정적 JSON injection을 우회합니다.
+- **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation`은 `App`을 `IntlayerProvider`로 감쌉니다. dictionary는 빌드 시점에 컴파일되므로 `serverSideTranslations`는 페이지 props에 JSON을 불러오지 않습니다. 페이지가 기대하는 `_nextI18Next` 형태만 반환합니다.
 - **Client hooks:** 즉시 `@intlayer/react-i18next`로 위임하여 모든 formatting, plurals, nested namespace 기능을 유지합니다.
-- **`getT` (App Router):** 언어는 `lng` 옵션, 그다음 `localeParamName` root param, `headerName` 헤더, `cookieName` 쿠키, `next-intlayer`가 결정한 로케일(`x-intlayer-locale` 헤더, 로케일 쿠키, `Accept-Language`), 마지막으로 `fallbackLng` 순서로 정해집니다. 플러그인은 Next.js가 `next/root-params`를 제공하는 경우에만 root params를 켭니다: Next.js 16, 또는 `experimental.rootParams`를 켠 Next.js 15. Next.js 14와 이 플래그가 없는 15에서는 `getT`가 이 모듈을 import하지 않으므로 빌드에 우회 방법이 필요 없습니다: `lng`를 전달하거나 proxy가 로케일 헤더를 설정하게 하세요.
+- **`getT` (App Router):** 언어는 `lng` 옵션, 그다음 `localeParamName` root param, `headerName` 헤더, `cookieName` 쿠키, `next-intlayer`가 결정한 로케일(`x-intlayer-locale` 헤더, 로케일 쿠키, `Accept-Language`), 마지막으로 `fallbackLng` 순서로 정해집니다. 플러그인은 Next.js가 `next/root-params`를 제공하는 경우에만 root params를 켭니다: Next.js 16, 또는 `experimental.rootParams` / `cacheComponents`를 켠 Next.js 15. Next.js 14와 이 플래그가 없는 15에서는 `getT`가 이 모듈을 import하지 않으므로 빌드에 우회 방법이 필요 없습니다: `lng`를 전달하거나 proxy가 로케일 헤더를 설정하게 하세요.
 - **빌드 최적화:** 빌드는 `next-i18next/server`와 `next-i18next/client`의 `getT`, `useT`, `<Trans>`를 인식하고, `useIntlayer`처럼 해당 딕셔너리를 유지하고 정리합니다.
 
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.

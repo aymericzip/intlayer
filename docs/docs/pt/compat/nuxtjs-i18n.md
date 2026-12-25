@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n: adaptador de compatibilidade para @nuxtjs/i18n
 
-Migrar sua aplicação Nuxt de `@nuxtjs/i18n` para Intlayer é um processo perfeito usando o módulo adaptador Nuxt.
+`@intlayer/nuxtjs-i18n` é um módulo Nuxt que substitui o `@nuxtjs/i18n` para passar a sua aplicação para a Intlayer.
 
 ## O que fazer
 
@@ -34,17 +34,15 @@ Para inicializar o projeto, execute:
 npx intlayer init --interactive
 ```
 
-Isso irá configurar `intlayer.config.ts`. Depois, adicione o módulo Intlayer Nuxt (por exemplo, `@intlayer/nuxtjs-i18n`) no array de módulos do seu `nuxt.config.ts`. Isso aplica automaticamente a configuração de compatibilidade para sua aplicação.
+Isto cria o `intlayer.config.ts`. Depois, substitua `@nuxtjs/i18n` por `@intlayer/nuxtjs-i18n` no array `modules` do `nuxt.config.ts`.
 
 ## O que faz internamente
 
 `@nuxtjs/i18n` envolve `vue-i18n` enquanto fornece composables de roteamento específicos do Nuxt (`useLocalePath`, `useSwitchLocalePath`, `<NuxtLinkLocale>`).
 
-Internamente:
-
-- **Translations:** Depende nativamente da camada de compatibilidade `@intlayer/vue-i18n` para todas as tarefas de tradução de strings (suportando completamente formatos `vue-i18n`, plurais por pipe e reatividade).
+- **Translations:** O composer do `@intlayer/vue-i18n` trata delas (formatos `vue-i18n`, plurais com pipe, reatividade). O módulo auto-importa `useI18n()` e cria um alias para `#i18n`, mas não para `vue-i18n`: renomeie essas importações para `@intlayer/vue-i18n`.
 - **Routing:** Espelha os composables de roteamento usando os helpers de URL localizadas do Intlayer.
-- **Configuration:** Lê `availableLocales` e configurações padrão diretamente do seu `intlayer.config.ts` para coordenar páginas Nuxt automaticamente.
+- **Configuration:** Os locales, o locale padrão e o roteamento vêm do `intlayer.config.ts`; uma chave `i18n` que reste no `nuxt.config.ts` é ignorada.
 
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 

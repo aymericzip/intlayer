@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "콘텐츠 규칙: Intlayer가 번역을 읽고 쓰는 위치"
 description: "콘텐츠 규칙으로 콘텐츠 위치를 설정하세요: .content 파일, next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일, 추출 대상, AI fill 대상."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.excludedPath`를 대체하는 `exclude`를 규칙에 추가하며, 가장 구체적인 규칙이 제외 대상을 결정. `code`로 프로젝트 밖이나 패키지 안의 코드를 지정할 수 있으며 `system.codeDir`를 대체. `content.contentDir`, `compiler.output`, `dictionary.fill`, sync 플러그인을 대체하는 콘텐츠 규칙 추가"
+    date: 2026-12-22
+    changes: "규칙의 `content`로 `.content` 확장자를 `.i18n.ts`처럼 변경할 수 있습니다. `system.excludedPath`를 대체하는 `exclude`를 규칙에 추가하며, 가장 구체적인 규칙이 제외 대상을 결정. `code`로 프로젝트 밖이나 패키지 안의 코드를 지정할 수 있으며 `system.codeDir`를 대체. `content.contentDir`, `compiler.output`, `dictionary.fill`, sync 플러그인을 대체하는 콘텐츠 규칙 추가"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 `content`가 없으면 Intlayer는 프로젝트의 모든 `.content.*` 파일(`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…)을 읽고, 컴파일러는 각 컴포넌트 옆에 `./{{fileName}}.content.ts`를 작성합니다(TypeScript가 없는 프로젝트에서는 `.content.js`).
 
-`.content.*` 파일은 어떤 규칙을 추가하든 항상 읽힙니다. `node_modules`, 빌드 출력(`dist`, `build`, `.next`…), 테스트 파일은 기본적으로 제외됩니다.
+`.content.*` 파일은 어떤 규칙을 추가하든 읽힙니다. 단, 규칙이 [확장자를 변경](#확장자-변경)하거나 [검색 위치를 제한](#레시피)하는 경우는 예외입니다. `node_modules`, 빌드 출력(`dist`, `build`, `.next`…), 테스트 파일은 기본적으로 제외됩니다.
 
 ## 디자인 시스템 추가
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 디자인 시스템 컴포넌트 옆의 `.content` 파일도 읽히며, 컴파일러는 그 옆에 콘텐츠를 추출합니다. 설치된 패키지도 같은 방식으로 동작합니다: `{ code: "@my-org/design-system/dist/**" }`. `dist`나 `node_modules`로 컴파일된 `.content` 파일은 읽지 않으므로 딕셔너리가 두 번 선언되지 않습니다.
+
+## 확장자 변경
+
+프로젝트 전체를 다루는 규칙을 사용하면 콘텐츠 파일 이름을 `.content.ts` 대신 `.i18n.ts`로 지정할 수 있습니다:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+이 규칙은 기본 동작을 대체합니다. 모든 `.i18n.*` 파일(`.i18n.ts`, `.i18n.json`, `.i18n.md`…)이 읽히고, 컴파일러는 `.i18n.ts` 파일을 작성하며, `.content.*` 파일은 더 이상 읽히지 않습니다. 규칙을 추가할 때 기존 파일의 이름을 변경하세요.
+
+`src/shop/**`처럼 더 좁은 `code`를 사용하면, 프로젝트의 `.content.*` 파일에 더해 해당 폴더의 `.i18n.*` 파일도 읽힙니다.
+
+경로가 `.json` 또는 `.po`로 끝나는 규칙은 확장자 앞에 무엇이 오든 메시지 파일을 나타냅니다. 단, `.content.json`은 콘텐츠 파일로 유지됩니다. `./{{key}}.i18n.json`에는 메시지만 담깁니다. 형식을 열어 두려면 `./{{fileName}}.i18n.{{format}}`으로 작성하세요.
 
 ## 파일 제외
 
@@ -92,7 +111,7 @@ content: [
 - `.gitignore`처럼 이름(`generated`)은 모든 깊이에 적용되고, 경로(`src/legacy/**`)는 프로젝트 루트 기준으로 적용됩니다.
 - `code` 또는 `content` glob이 시작되는 폴더는 제외된 폴더 안에 있어도 읽습니다(`node_modules/@my-org/ui`). 제외는 그 아래에 적용됩니다.
 - 여러 규칙이 파일과 일치하면 가장 구체적인 규칙이 적용되고 그 `exclude`가 결정합니다. 더 넓은 규칙이나 프로젝트의 나머지 부분은 제외된 파일을 다시 가져오지 않습니다.
-- 폴더를 따로 다루려면 전용 규칙을 지정하세요. { code: "src/**", exclude: ["src/admin"] }에 { code: "src/admin/public/**" }를 추가하면 그 폴더가 다시 포함됩니다.
+- 폴더를 따로 다루려면 전용 규칙을 지정하세요. `{ code: "src/**", exclude: ["src/admin"] }`에 `{ code: "src/admin/public/**" }`를 추가하면 그 폴더가 다시 포함됩니다.
 - `code`는 `!` 패턴을 허용하지 않습니다: 해당 경로는 `exclude`에 나열하세요.
 
 ## 허용되는 형태
@@ -108,19 +127,19 @@ content: [
 
 ## 규칙 필드
 
-| 필드        | 설명                                                                                                                | 기본값                       |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `code`      | 추출된 콘텐츠가 이 규칙을 따르는 컴포넌트의 glob(또는 glob 목록). 프로젝트 밖이나 패키지 안에 있어도 됩니다.        | 없음: 규칙은 읽기만 함       |
-| `content`   | 콘텐츠의 경로 또는 glob.                                                                                            | `format`의 관례              |
-| `fill`      | AI 번역이 갈 위치. `false`는 규칙 전체 또는 특정 로케일의 fill을 끕니다.                                            | `content` 또는 같은 파일     |
-| `key`       | 딕셔너리 키. 예: `` ({ key }) => `shop-${key}` `` 또는 `'common'`.                                                  | 컴포넌트 이름을 따름         |
-| `format`    | 파일을 작성할 대상 라이브러리: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`                   |
-| `locale`    | 경로에 `{{locale}}`이 없는 파일의 로케일.                                                                           | `defaultLocale`              |
-| `readOnly`  | 이 파일을 절대 다시 쓰지 않음. 이 경우 번역에는 `fill` 경로가 필요합니다.                                           | `false`                      |
-| `priority`  | 여러 소스가 같은 키를 선언할 때의 병합 순서.                                                                        | `0`                          |
-| `name`      | 로그와 Studio에 표시되는 소스 이름.                                                                                 | 경로에서 파생                |
-| `splitKeys` | 파일의 각 최상위 키를 별도 딕셔너리로 할지 여부. `'key-prefix'`는 Lingui id를 첫 번째 세그먼트로 나눕니다.          | `format`의 관례              |
-| `exclude`   | 규칙의 코드와 콘텐츠에서 제외할 경로. 설정하면 기본 목록을 대체합니다.                                              | `node_modules`, 빌드, 테스트 |
+| 필드        | 설명                                                                                                                | 기본값                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `code`      | 추출된 콘텐츠가 이 규칙을 따르는 컴포넌트의 glob(또는 glob 목록). 프로젝트 밖이나 패키지 안에 있어도 됩니다.        | 없음: 규칙은 읽기만 함        |
+| `content`   | 콘텐츠의 경로 또는 glob.                                                                                            | `format`의 관례               |
+| `fill`      | AI 번역이 갈 위치. `false`는 규칙 전체 또는 특정 로케일의 fill을 끕니다.                                            | `content` 또는 같은 파일      |
+| `key`       | 딕셔너리 키. 예: `` ({ key }) => `shop-${key}` `` 또는 `'common'`.                                                  | 컴포넌트 이름을 따름          |
+| `format`    | 파일을 작성할 대상 라이브러리: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`                    |
+| `locale`    | 경로에 `{{locale}}`이 없는 파일의 로케일.                                                                           | `defaultLocale`               |
+| `readOnly`  | 이 파일을 절대 다시 쓰지 않음. 이 경우 번역에는 `fill` 경로가 필요합니다.                                           | `false`                       |
+| `priority`  | 여러 소스가 같은 키를 선언할 때의 병합 순서.                                                                        | `0`                           |
+| `name`      | 로그와 Studio에 표시되는 소스 이름.                                                                                 | `content source 1`: 해당 위치 |
+| `splitKeys` | 파일의 각 최상위 키를 별도 딕셔너리로 할지 여부. `'key-prefix'`는 Lingui id를 첫 번째 세그먼트로 나눕니다.          | `format`의 관례               |
+| `exclude`   | 규칙의 코드와 콘텐츠에서 제외할 경로. 설정하면 기본 목록을 대체합니다.                                              | `node_modules`, 빌드, 테스트  |
 
 ## 경로와 변수
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | 예        |
 | `componentFileName`  | `HeroBanner`     | 예        |
 | `componentExtension` | `.tsx`           | 예        |
+| `componentFormat`    | `ts`             | 예        |
 | `locale`             | `fr`             | 아니요    |
 | `extension`          | `.content.ts`    | 아니요    |
 | `format`             | `ts`             | 아니요    |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`              | ICU, gettext     | `{{key}}`가 있으면 파일 하나, 없으면 최상위 키(`icu`) 또는 파일(`po`) | 없음: `content`를 설정하세요           |
 
 라이브러리 이름을 딴 형식은 약속입니다: Intlayer가 쓴 파일을 라이브러리가 Intlayer 없이 읽고, 빠진 번역은 빠진 채로 두어 라이브러리의 fallback이 적용되며, Intlayer 메타데이터는 추가되지 않습니다.
+
+규칙은 JS 또는 TS 메시지 파일을 읽을 수 없습니다. [JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)만 읽을 수 있으며, 이 파일에 쓰지는 않습니다.
 
 라이브러리가 읽을 수 없는 콘텐츠는 대략적으로 쓰지 않고 오류가 됩니다. Intlayer는 딕셔너리, 필드, 대안을 알려줍니다. 각 라이브러리로 직접 검증했습니다:
 

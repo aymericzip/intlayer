@@ -27,7 +27,7 @@ author: aymericzip
 
 - [посібник з міграції next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_next-intl_to_intlayer.md)
 
-Переміщення з `next-intl` на Intlayer дозволяє вам повністю зберегти маршрутизацію та синтаксис вашої програми без змін.
+Перехід з `next-intl` на Intlayer зберігає маршрутизацію та синтаксис вашої програми.
 
 ## Що робити
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Що це робить під капотом
 
-Обгортка bundler перенаправляє `next-intl`, `/server`, `/routing`, `/navigation` та `/middleware` на `@intlayer/next-intl`, тому `Link`, `redirect` і `usePathname` теж беруться з адаптера.
+Обгортка bundler перенаправляє `next-intl`, `/server`, `/routing`, `/navigation` та `/middleware` на `@intlayer/next-intl`, тому `Link`, `redirect` і `usePathname` теж беруться з адаптера. Імпорти, залишені як `next-intl`, зберігають його типи: перейменуйте їх на `@intlayer/next-intl`, щоб типізувати ключі за вашими словниками.
 
-Під капотом:
-
-- **ICU runtime:** Множини (`=0`, `one`, `other`), select/selectordinal, аргументи `#` та форматовані аргументи (`{ts, date, long}`) працюють правильно за допомогою спільного резолвера `resolveMessage(..., 'icu')`.
-- **`useTranslations()` & `getTranslations()`:** Виклики без області видимості витягують перший сегмент ключа як правильний ідентифікатор словника. Вкладені простори імен грацильно розділяються на шляхи словника та префікси.
-- **Rich formatting:** Обидва `t.rich()` і `t.markup()` повністю рідко реалізовані, перетворюючи HTML-подібні вузли на відтворені React-куски.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` та названі формати з конфігурації переходять до основних нативних форматерів `Intl`.
+- **ICU runtime:** Форми множини (`=0`, `one`, `other`), select/selectordinal, `#` та форматовані аргументи (`{ts, date, long}`) працюють: правило контенту перетворює їх під час збірки, а адаптер обчислює.
+- **`useTranslations()` & `getTranslations()`:** Без namespace перший сегмент ключа визначає словник. Вкладений namespace (`about.counter`) розділяється на словник і префікс ключа.
+- **Rich formatting:** `t.rich()` повертає вузли React, а `t.markup()` рядок, в обох випадках із розмітки `<tag>chunks</tag>`.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` та інші форматери використовують нативний `Intl`. Іменовані формати читаються з `formats`, переданих у `createFormatter`, а не з конфігурації next-intl.
 
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 

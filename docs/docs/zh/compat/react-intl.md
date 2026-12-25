@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "从 React Intl 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的 React 应用程序从 react-intl 迁移到 Intlayer。"
@@ -26,7 +26,7 @@ author: aymericzip
 
 # 从 React Intl 迁移到 Intlayer
 
-如果您的 React 应用程序使用 `react-intl`（FormatJS），迁移到 Intlayer 轻而易举。我们的兼容层无缝处理 ICU MessageFormat 和所有现有的 `Formatted*` 组件。
+兼容适配器支持 ICU MessageFormat 以及 `react-intl`（FormatJS）的所有 `Formatted*` 组件，让您可以将 React 应用迁移到 Intlayer。
 
 ## 操作步骤
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-然后，在您的配置中设置 Intlayer Vite 或 Next.js 插件。该插件注入构建时别名，将 `react-intl` 导入重定向到 `@intlayer/react-intl`。
+使用 Vite 时添加 `reactIntlVitePlugin()`：它在构建时将 `react-intl` 别名到 `@intlayer/react-intl`。使用其他打包器（例如 Next.js）时，请自行修改导入，并添加对应打包器的 Intlayer 插件（`next-intlayer/server` 的 `withIntlayer`）。
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## 底层原理
 
-bundler 插件将 `react-intl` 别名为 `@intlayer/react-intl`。Intlayer 插件在运行时静态提取键值并使用 Intlayer 字典，而不是手动解析大型 JSON 文件并将应用程序包装在 `IntlProvider` 中。
-
-底层实现：
+保留您的 `IntlProvider`，但去掉 `messages` 属性：构建时提取键，运行时消息来自 Intlayer 字典。保留为 `react-intl` 的导入沿用其类型：从 `@intlayer/react-intl` 导入即可为消息 id 提供类型。
 
 - **ICU MessageFormat：** Intlayer 使用 `resolveMessage(..., 'icu')` 解析器，原生完全支持 ICU 复数化、selection、日期/数字格式化和富文本标签。
 - **方法和 JSX 调用者：** `intl.formatMessage({ id: 'a.b' })` 和 `<FormattedMessage id="a.b">` 由 Intlayer 编译器插件（`@intlayer/babel` / `@intlayer/swc`）识别，转换扁平点分键，使第一个段正确解析为 Intlayer 字典键。

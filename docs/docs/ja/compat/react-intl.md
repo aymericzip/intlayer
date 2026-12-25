@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "React Intl から Intlayer への移行"
 description: "compat アダプターを使用して、React アプリケーションを react-intl から Intlayer に移行する方法を学びます。"
@@ -26,7 +26,7 @@ author: aymericzip
 
 # React IntlからIntlayerへの移行
 
-React アプリケーションが `react-intl` (FormatJS) を使用している場合、Intlayer への移行は簡単です。互換性レイヤーは ICU MessageFormat と既存のすべての `Formatted*` コンポーネントをシームレスに処理します。
+互換アダプターはICU MessageFormatと`react-intl`（FormatJS）の既存の`Formatted*`コンポーネントすべてに対応するため、ReactアプリをIntlayerへ移行できます。
 
 ## やること
 
@@ -36,7 +36,7 @@ React アプリケーションが `react-intl` (FormatJS) を使用している�
 npx intlayer init --interactive
 ```
 
-次に、設定で Intlayer Vite または Next.js プラグインをセットアップします。このプラグインは、`react-intl` のインポートを `@intlayer/react-intl` にリダイレクトするためのビルド時エイリアスを注入します。
+Viteでは`reactIntlVitePlugin()`を追加します。ビルド時に`react-intl`を`@intlayer/react-intl`へエイリアスします。Next.jsなど別のバンドラーでは、インポートを自分で書き換え、そのバンドラー向けのIntlayerプラグイン（`next-intlayer/server`の`withIntlayer`）を追加してください。
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## 内部的な動作
 
-bundler プラグインは `react-intl` を `@intlayer/react-intl` にエイリアスします。大きな JSON ファイルを手動でパースして `IntlProvider` でアプリをラップする代わりに、Intlayer プラグインは静的にキーを抽出し、実行時に Intlayer ディクショナリを使用します。
-
-内部的には以下のように動作します:
+`IntlProvider`は`messages`プロパティを外してそのまま使います。ビルドがキーを抽出し、メッセージは実行時にIntlayer辞書から取得されます。`react-intl`のままのインポートは元の型を保ちます。メッセージIDを型付けするには`@intlayer/react-intl`からインポートしてください。
 
 - **ICU MessageFormat:** Intlayer は `resolveMessage(..., 'icu')` リゾルバを使用しており、ICU の複数形化、選択、日付/数値フォーマット、リッチテキストタグをネイティブに完全にサポートしています。
 - **Method & JSX callers:** `intl.formatMessage({ id: 'a.b' })` と `<FormattedMessage id="a.b">` は Intlayer コンパイラプラグイン (`@intlayer/babel` / `@intlayer/swc`) によって識別され、フラットなドット記号キーを変換して最初のセグメントが Intlayer ディクショナリキーに正しく解決されるようにします。

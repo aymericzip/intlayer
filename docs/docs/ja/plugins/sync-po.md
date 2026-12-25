@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync PO プラグイン：Intlayer で Gettext ファイルを扱う"
 description: Intlayer 辞書を Gettext PO ファイルと同期します。Intlayer を使用してメッセージの管理、翻訳、テストを行いながら、既存の i18n を維持します。
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (i18n ブリッジ) - ICU / i18next サポート付きの Sync PO
+# Sync PO (i18n ブリッジ) - Gettext PO ファイルを Intlayer と同期
 
 > **v10 で非推奨、今後のバージョンで削除。** プラグインは Intlayer を外部システムに接続する手段として残りますが、メッセージファイルにはもう必要ありません。代わりに PO ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください：追加パッケージは不要で、ファイルも同じです。`npx intlayer config migrate` がプラグインを変換します。
 >
@@ -162,14 +162,14 @@ export default config;
 
 - 読み取り: プラグインは `source` ビルダーから PO ファイルを検出し、Intlayer 辞書として読み込みます。
 - 書き込み: ビルドと補完の後、ローカライズされた PO を同じパスに書き戻します（適切な Gettext ヘッダー付き）。
-- 自動補完: プラグインは各辞書の `autoFill` パスを宣言します。`intlayer fill` を実行すると、デフォルトで PO ファイルの不足している翻訳のみが更新されます。
+- 自動補完: `intlayer fill` を実行すると、デフォルトで PO ファイルの不足している翻訳のみが更新されます。
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // 必須
-  location?: string, // オプションのラベル、デフォルト: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote'（デフォルト: 設定の `dictionary.location`）、またはソースの任意の名前
   priority?: number, // 競合解決のためのオプションの優先度、デフォルト: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - 発見: `source` ビルダーから glob を構築し、一致する PO ファイルを収集します。
 - 取り込み: 各 PO ファイルを指定された `locale` で Intlayer 辞書として読み込みます。
 - 読み取り専用: 出力ファイルを書き込んだりフォーマットしたりしません。ラウンドトリップ同期が必要な場合は `syncPO` を使用してください。
-- 自動補完対応: `intlayer content fill` が不足しているキーを入力できるように `fill` パスを定義します。
+- 自動補完: なし。ファイルは読み取り専用のため、`intlayer fill` はエラーを報告します。補完するには `syncPO` を使用してください。
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // ソースを識別するためのオプションのラベル
-  location?: string, // デフォルト: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote'（デフォルト: 設定の `dictionary.location`）、またはソースの任意の名前
 
   // 他のソースとの競合解決に使用される優先度
   priority?: number, // デフォルト: 0
@@ -309,7 +309,7 @@ loadPO({
 - マスクに `{key}` セグメントがない場合、辞書キーは "index" になります。
 - キーは、`source` ビルダー内の `{key}` プレースホルダーを置き換えることにより、ファイルパスから派生します。
 - プラグインは発見されたファイルのみを使用し、不足しているロケールやキーを捏造しません。
-- `fill` パスは `source` から推測され、オプトインしたときに CLI を介して不足している値を更新するために使用されます。
+- このプラグインは `fill` パスを設定しません。`intlayer fill` はこれらのファイルに書き込みません。
 
 ## 競合解決
 
@@ -325,9 +325,9 @@ loadPO({
 
 - `intlayer content test`: 不足している翻訳があるかどうかをテストします
 - `intlayer content list`: 同期された PO ファイルをリストします
-- `intlayer content fill`: 不足している翻訳を埋めます
-- `intlayer content push`: 同期された PO ファイルをプッシュします
-- `intlayer content pull`: 同期された PO ファイルをプルします
+- `intlayer fill`: 不足している翻訳を埋めます
+- `intlayer push`: 同期された PO ファイルをプッシュします
+- `intlayer pull`: 同期された PO ファイルをプルします
 
 詳細は [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) を参照してください。
 

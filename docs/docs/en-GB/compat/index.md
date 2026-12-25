@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Intlayer Compat Adapters for Existing i18n Libraries"
 description: "Migrate your existing i18n solution to Intlayer with zero friction using compat adapters."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Intlayer Compat Adapters
 
-Migrating a large application to a new internationalisation library can be daunting. To ease this transition, Intlayer provides **compat adapters** for the most popular i18n libraries in the ecosystem.
+Intlayer provides **compat adapters** for the most popular i18n libraries, so you can migrate a large application without rewriting it.
 
 These adapter packages expose the **exact same public API** as your existing i18n libraries, but delegate all translation work to Intlayer at runtime.
 
@@ -33,7 +33,7 @@ These adapter packages expose the **exact same public API** as your existing i18
 
 When you use a compat adapter, you do not need to rewrite your application's imports or change how you use your translation hooks and components. Instead, Intlayer's bundler plugins automatically alias your existing imports to the Intlayer compat packages.
 
-For example, a developer replaces `import { useTranslation } from 'react-i18next'` with `import { useTranslation } from '@intlayer/react-i18next'` (done automatically via the bundler plugin), and the app keeps working with translations now served from Intlayer dictionaries. Keys are also typed against your Intlayer dictionaries!
+For example, a developer replaces `import { useTranslation } from 'react-i18next'` with `import { useTranslation } from '@intlayer/react-i18next'` (done automatically via the bundler plugin), and the app keeps working with translations now served from Intlayer dictionaries. Keys are also typed against your Intlayer dictionaries when you import from the `@intlayer/*` package: TypeScript does not follow the bundler alias.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

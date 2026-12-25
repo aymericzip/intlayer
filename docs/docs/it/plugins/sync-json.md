@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync JSON: mantieni i tuoi file JSON i18n"
 description: "Sincronizza i dizionari di Intlayer con i JSON di i18next, next-intl, react-intl o vue-i18n, e gestiscili, traducili e testali con Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` diventa una regola con `readOnly: true`, e l'opzione `location` diventa `name`.
 >
-> Il plugin continua a funzionare nella v10 come descritto sotto, con un avviso. Per ora mantienilo se la tua app legge da sola i file JSON e ha bisogno delle chiavi dichiarate solo in file `.content`: una regola di contenuto non le copia.
+> Il plugin continua a funzionare nella v10 come descritto sotto, con un avviso. Per ora mantienilo se la tua app legge da sola i file JSON e ha bisogno delle chiavi dichiarate solo in file `.content`: una regola di contenuto non le copia. Lo stesso vale per i file di messaggi JS o TS, che una regola non può leggere.
 
 <iframe title="Come mantenere sincronizzate le tue traduzioni JSON con Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Usa Intlayer come componente aggiuntivo al tuo stack i18n esistente. Questo plug
 
 ## Quando usare questo plugin
 
-Solo quando la tua app legge da sé i file JSON e ha bisogno che le chiavi dichiarate nei file `.content` vi siano copiate. Altrimenti, una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) legge e scrive gli stessi file senza plugin.
+Solo quando la tua app legge da sé i file JSON e ha bisogno che le chiavi dichiarate nei file `.content` vi siano copiate. Altrimenti, una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) legge e scrive gli stessi file senza plugin. Lo stesso vale per i file di messaggi JS o TS, che una regola non può leggere.
 
 ## Installazione
 
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // Mantieni i tuoi file JSON attuali sincronizzati con i dizionari Intlayer
   plugins: [
     /**
-     * Caricherà tutti i file JSON in src che corrispondono al pattern {key}.i18n json
+     * Caricherà tutti i file JSON in src che corrispondono al pattern {key}.i18n.json
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -128,7 +128,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## Plugin `syncJSON`
 
 ### Avvio rapido
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Lettura: il plugin individua i file JSON dal tuo builder `source` e li carica come dizionari Intlayer.
 - Scrittura: dopo le build e i riempimenti, scrive i JSON localizzati negli stessi percorsi (con una newline finale per evitare problemi di formattazione).
-- Auto‑fill: il plugin dichiara un percorso `autoFill` per ogni dizionario. Eseguendo `intlayer fill` aggiorna solo le traduzioni mancanti nei tuoi file JSON per impostazione predefinita.
+- Auto‑fill: Eseguendo `intlayer fill` aggiorna solo le traduzioni mancanti nei tuoi file JSON per impostazione predefinita.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // richiesto
-  location?: string, // etichetta opzionale, predefinito: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (predefinito: `dictionary.location` della configurazione), oppure un nome libero per la sorgente
   priority?: number, // priorità opzionale per la risoluzione dei conflitti, predefinito: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // formattatore opzionale, usato per la compatibilità con il runtime Intlayer
-  splitKeys?: boolean, // opzionale, divide un singolo file in un dizionario per chiave di primo livello (rilevamento automatico)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // formattatore opzionale, usato per la compatibilità con il runtime Intlayer
+  splitKeys?: boolean | 'key-prefix', // opzionale, divide un singolo file in un dizionario per chiave di primo livello (rilevamento automatico)
 });
 ```
 
@@ -204,8 +203,9 @@ Specifica il formattatore da utilizzare per il contenuto del dizionario durante 
 
 - `undefined`: Nessun formattatore verrà utilizzato, il contenuto JSON sarà usato così com'è.
 - `'intlayer'`: Il formattatore Intlayer predefinito (predefinito).
-- `'icu'`: Utilizza la formattazione dei messaggi ICU (compatibile con librerie come react-intl, vue-i18n).
+- `'icu'`: Utilizza la formattazione dei messaggi ICU (compatibile con librerie come react-intl, next-intl).
 - `'i18next'`: Utilizza la formattazione dei messaggi i18next (compatibile con i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Sintassi dei messaggi di vue-i18n.
 
 > Nota che l'uso di un formattatore trasformerà il tuo contenuto JSON in input e output. Per regole JSON complesse come i plurali ICU, il parsing potrebbe non garantire una mappatura 1 a 1 tra input e output.
 > Se non usi il runtime Intlayer, potresti preferire non impostare un formattatore.
@@ -228,6 +228,7 @@ Questo corrisponde al modello di namespace di librerie come `next-intl` e `react
 - `undefined` (predefinito): **rilevamento automatico**, il file viene diviso quando il pattern `source` non ha un segmento `{key}` (un file contiene ogni namespace), e mantenuto come un singolo dizionario altrimenti (un file per chiave).
 - `true`: divide sempre ogni chiave di primo livello nel proprio dizionario.
 - `false`: non divide mai; l'intero file diventa un singolo dizionario.
+- `'key-prefix'`: il primo segmento (prima del punto) di ogni id dà il nome al dizionario (`footer.github` è la chiave `github` di `footer`).
 
 Dato un singolo file `messages/{locale}.json`:
 
@@ -251,7 +252,7 @@ Questo produce tre dizionari (`Hero`, `Nav` e `About`) quindi `useTranslations('
 
 > Quando mantieni il segmento `{key}` esplicito nel tuo `source` (ad esempio `./locales/${locale}/${key}.json`), ogni file è già un namespace, quindi la divisione è disabilitata per impostazione predefinita.
 
-### Multiple JSON sources and priority
+### Sorgenti JSON multiple e priorità
 
 Puoi aggiungere più plugin `syncJSON` per sincronizzare diverse sorgenti JSON. Questo è utile quando hai più librerie i18n o diverse strutture JSON nel tuo progetto.
 
@@ -304,9 +305,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## Plugin Load JSON
 
-### Quick start
+### Avvio rapido
 
 Aggiungi il plugin al tuo `intlayer.config.ts` per importare i file JSON esistenti come dizionari Intlayer. Questo plugin è di sola lettura (nessuna scrittura su disco):
 
@@ -357,12 +358,12 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-### How it works
+### Come funziona
 
 - Scopri: costruisce un glob dal tuo builder `source` e raccoglie i file JSON corrispondenti.
 - Ingerisci: carica ogni file JSON come dizionario Intlayer con la `locale` fornita.
 - Sola lettura: non scrive né formatta i file di output; usa `syncJSON` se hai bisogno di una sincronizzazione bidirezionale.
-- Pronto per l'auto-fill: definisce un pattern `fill` in modo che `intlayer content fill` possa popolare le chiavi mancanti.
+- Auto‑fill: nessuno. I file sono in sola lettura, quindi `intlayer fill` segnala un errore per essi. Usa `syncJSON` per compilarli.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Etichetta opzionale per identificare la sorgente
-  location?: string, // predefinito: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (predefinito: `dictionary.location` della configurazione), oppure un nome libero per la sorgente
 
   // Priorità utilizzata per la risoluzione dei conflitti contro altre sorgenti
   priority?: number, // predefinito: 0
 
   // Formattatore opzionale per il contenuto JSON
-  format?: 'intlayer' | 'icu' | 'i18next', // predefinito: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // predefinito: 'intlayer'
 
   // Divide un singolo file in un dizionario per chiave di primo livello (rilevamento automatico)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 Specifica il formattatore da utilizzare per il contenuto del dizionario durante il caricamento dei file JSON. Ciò consente di utilizzare diverse sintassi di formattazione dei messaggi compatibili con varie librerie i18n.
 
 - `'intlayer'`: Il formattatore Intlayer predefinito (predefinito).
-- `'icu'`: Utilizza la formattazione dei messaggi ICU (compatibile con librerie come react-intl, vue-i18n).
+- `'icu'`: Utilizza la formattazione dei messaggi ICU (compatibile con librerie come react-intl, next-intl).
 - `'i18next'`: Utilizza la formattazione dei messaggi i18next (compatibile con i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Sintassi dei messaggi di vue-i18n.
 
 **Esempio:**
 
@@ -422,15 +424,15 @@ loadJSON({
 }),
 ```
 
-### Behavior and conventions
+### Comportamento e convenzioni
 
 - Se la tua maschera `source` include un segnaposto per la locale, vengono ingeriti solo i file per la `locale` selezionata.
 - Se non c'è un segmento `{key}` nella tua maschera, ogni chiave di primo livello del file diventa il proprio dizionario per impostazione predefinita (vedi [`splitKeys`](#splitkeys-boolean)). Imposta `splitKeys: false` per caricare invece l'intero file come un singolo dizionario `index`.
 - Le chiavi sono derivate dai percorsi dei file sostituendo il segnaposto `{key}` nel tuo builder `source`.
 - Il plugin utilizza solo i file scoperti e non fabbrica locali o chiavi mancanti.
-- Il percorso `fill` è inferito dal tuo `source` e utilizzato per aggiornare i valori mancanti tramite CLI quando scegli di farlo.
+- Il plugin non imposta alcun percorso `fill`: `intlayer fill` non scrive in questi file.
 
-## Conflict resolution
+## Risoluzione dei conflitti
 
 Quando la stessa chiave di traduzione esiste in più sorgenti JSON:
 
@@ -444,21 +446,21 @@ I file JSON sincronizzati saranno considerati come altri file `.content`. Ciò s
 
 - `intlayer content test` per verificare se ci sono traduzioni mancanti
 - `intlayer content list` per elencare i file JSON sincronizzati
-- `intlayer content fill` per completare le traduzioni mancanti
-- `intlayer content push` per inviare i file JSON sincronizzati
-- `intlayer content pull` per scaricare i file JSON sincronizzati
+- `intlayer fill` per completare le traduzioni mancanti
+- `intlayer push` per inviare i file JSON sincronizzati
+- `intlayer pull` per scaricare i file JSON sincronizzati
 
 Vedi [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md) per maggiori dettagli.
 
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md)
 
-## Limitations (current)
+## Limitazioni (attuali)
 
-- Nessun supporto per inserimenti o plurali/ICU quando si utilizzano librerie di terze parti.
+- Inserimenti e plurali raggiungono una libreria di terze parti solo tramite `format`. Il contenuto che la sua sintassi non può esprimere viene rifiutato.
 - L'editor visuale non è ancora disponibile per runtime non Intlayer.
-- Sincronizzazione solo di file JSON; i formati di catalogo non JSON non sono supportati.
+- Scrive solo JSON: i file di messaggi JS e TS vengono letti, mai scritti.
 
-## Why this matters
+## Perché è importante
 
 - Possiamo raccomandare soluzioni i18n consolidate e posizionare Intlayer come un componente aggiuntivo.
 - Sfruttiamo la loro SEO/parole chiave con tutorial che terminano suggerendo Intlayer per gestire JSON.

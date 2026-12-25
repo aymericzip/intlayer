@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "قواعد المحتوى: أين يقرأ Intlayer ترجماتك ويكتبها"
 description: "اضبط مكان المحتوى عبر قواعد المحتوى: ملفات .content، وملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui، وأهداف الاستخراج، وأهداف AI fill."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "إضافة `exclude` إلى القواعد بدل `system.excludedPath`؛ القاعدة الأكثر دقة هي التي تحدد ما يُستبعد. يسمّي `code` كودًا خارج المشروع أو داخل حزمة، بدل `system.codeDir`. إضافة قواعد المحتوى التي تستبدل `content.contentDir` و`compiler.output` و`dictionary.fill` وإضافات sync"
+    date: 2026-12-22
+    changes: "يمكن لحقل `content` في القاعدة تغيير الامتداد `.content`، مثل `.i18n.ts`. إضافة `exclude` إلى القواعد بدل `system.excludedPath`؛ القاعدة الأكثر دقة هي التي تحدد ما يُستبعد. يسمّي `code` كودًا خارج المشروع أو داخل حزمة، بدل `system.codeDir`. إضافة قواعد المحتوى التي تستبدل `content.contentDir` و`compiler.output` و`dictionary.fill` وإضافات sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 بدون `content`، يقرأ Intlayer كل ملفات `.content.*` في المشروع (`.ts`، `.tsx`، `.js`، `.json`، `.jsonc`، `.json5`، `.md`، `.mdx`، `.yaml`…) ويكتب المترجم `./{{fileName}}.content.ts` بجانب كل مكوّن (`.content.js` في مشروع بدون TypeScript).
 
-تُقرأ ملفات `.content.*` دائمًا، مهما كانت القواعد التي تضيفها. تُستبعد `node_modules` ومخرجات الـ build (`dist` و`build` و`.next`…) وملفات الاختبار افتراضيًا.
+تُقرأ ملفات `.content.*` مهما كانت القواعد التي تضيفها، ما لم تقم إحداها [بتغيير امتدادها](#تغيير-الامتداد) أو [بتقييد أماكن البحث عنها](#وصفات). `node_modules` ومخرجات الـ build (`dist` و`build` و`.next`…) وملفات الاختبار افتراضيًا.
 
 ## إضافة نظام تصميم (design system)
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 تُقرأ أيضًا ملفات `.content` الموجودة بجانب مكوّنات نظام التصميم، ويستخرج المترجم محتواها بجانبها. تعمل الحزمة المثبّتة بالطريقة نفسها: `{ code: "@my-org/design-system/dist/**" }`. أما ملفات `.content` المترجمة داخل `dist` أو `node_modules` فلا تُقرأ، فلا يُعلن أي قاموس مرتين.
+
+## تغيير الامتداد
+
+سمِّ ملفات المحتوى `.i18n.ts` بدلًا من `.content.ts` بقاعدة تغطي المشروع بأكمله:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+تحل هذه القاعدة محل السلوك الافتراضي: تُقرأ جميع ملفات `.i18n.*` (`.i18n.ts` و`.i18n.json` و`.i18n.md`…)، ويكتب المُصرّف (compiler) ملفات `.i18n.ts`، ولا تعود ملفات `.content.*` تُقرأ. أعد تسمية الملفات الموجودة عند إضافتها.
+
+مع `code` أضيق، مثل `src/shop/**`، تُقرأ ملفات `.i18n.*` في ذلك المجلد إضافةً إلى ملفات `.content.*` في المشروع.
+
+القاعدة التي ينتهي مسارها بـ `.json` أو `.po` تصف ملفات رسائل، مهما كان ما يسبق الامتداد، باستثناء `.content.json` الذي يبقى ملف محتوى: `./{{key}}.i18n.json` يحتوي على رسائل فقط. اكتب `./{{fileName}}.i18n.{{format}}` لترك الصيغة مفتوحة.
 
 ## استبعاد الملفات
 
@@ -118,7 +137,7 @@ content: [
 | `locale`    | لغة الملف الذي لا يحتوي مساره على `{{locale}}`.                                                                      | `defaultLocale`                         |
 | `readOnly`  | لا تُعاد كتابة هذه الملفات أبدًا. تحتاج الترجمات حينها إلى مسار `fill`.                                                | `false`                                 |
 | `priority`  | ترتيب الدمج عندما تعلن عدة مصادر المفتاح نفسه.                                                                      | `0`                                     |
-| `name`      | اسم المصدر في السجلات وفي Studio.                                                                                    | مستنتج من المسار                        |
+| `name`      | اسم المصدر في السجلات وفي Studio.                                                                                    | `content source 1`: حسب موضعه           |
 | `splitKeys` | ما إذا كان كل مفتاح علوي في الملف قاموسًا مستقلًا. تقسّم `'key-prefix'` معرّفات Lingui حسب المقطع الأول.                  | اصطلاح `format`                          |
 | `exclude`   | مسارات مستبعدة من كود القاعدة ومحتواها. تعيينه يستبدل القائمة الافتراضية.                                            | `node_modules` وملفات البناء والاختبارات |
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | نعم      |
 | `componentFileName`  | `HeroBanner`     | نعم      |
 | `componentExtension` | `.tsx`           | نعم      |
+| `componentFormat`    | `ts`             | نعم      |
 | `locale`             | `fr`             | لا        |
 | `extension`          | `.content.ts`    | لا        |
 | `format`             | `ts`             | لا        |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext   | ملف واحد مع `{{key}}`، وإلا مفتاح علوي (`icu`) أو الملف (`po`) | لا شيء: عيّن `content`                   |
 
 الصيغة التي تحمل اسم مكتبة هي عقد: تقرأ المكتبة الملفات التي كتبها Intlayer دون Intlayer، وتبقى الترجمة المفقودة مفقودة ليُطبَّق الـ fallback الخاص بالمكتبة، ولا تُضاف أي بيانات وصفية لـ Intlayer.
+
+لا يمكن للقاعدة قراءة ملفات رسائل JS أو TS: لا يقرؤها سوى [إضافة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)، وهي لا تكتب فيها أبدًا.
 
 المحتوى الذي لا تستطيع المكتبة قراءته يسبب خطأً ولا يُكتب أبدًا بشكل تقريبي. يحدد Intlayer القاموس والحقل والبديل. تم التحقق مع كل مكتبة بنفسها:
 

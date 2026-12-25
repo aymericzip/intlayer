@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "React Intl에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 React 애플리케이션을 react-intl에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # React Intl에서 Intlayer로 마이그레이션
 
-React 애플리케이션이 `react-intl` (FormatJS)를 사용하는 경우 Intlayer로의 전환은 매우 쉽습니다. 우리의 compat layer는 ICU MessageFormat과 기존의 모든 `Formatted*` 컴포넌트를 완벽하게 처리합니다.
+호환 어댑터는 ICU MessageFormat과 `react-intl`(FormatJS)의 모든 `Formatted*` 컴포넌트를 처리하므로 React 앱을 Intlayer로 옮길 수 있습니다.
 
 ## 해야 할 일
 
@@ -36,7 +36,7 @@ React 애플리케이션이 `react-intl` (FormatJS)를 사용하는 경우 Intla
 npx intlayer init --interactive
 ```
 
-그런 다음 설정에서 Intlayer Vite 또는 Next.js plugin을 설정하세요. 이 plugin은 `react-intl` imports를 `@intlayer/react-intl`로 리다이렉트할 수 있도록 빌드 타임 aliases를 주입합니다.
+Vite에서는 `reactIntlVitePlugin()`을 추가하세요. 빌드 시점에 `react-intl`을 `@intlayer/react-intl`로 alias합니다. Next.js 같은 다른 번들러에서는 import를 직접 바꾸고 해당 번들러용 Intlayer 플러그인(`next-intlayer/server`의 `withIntlayer`)을 추가하세요.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## 내부적으로 어떻게 작동하는지
 
-bundler plugin은 `react-intl`을 `@intlayer/react-intl`로 alias합니다. 큰 JSON 파일을 수동으로 파싱하고 앱을 `IntlProvider`로 감싸는 대신 Intlayer plugin은 빌드 타임에 keys를 정적으로 추출하고 런타임에 Intlayer dictionaries를 사용합니다.
-
-내부적으로:
+`IntlProvider`는 `messages` prop 없이 그대로 사용합니다. 빌드가 키를 추출하고 메시지는 런타임에 Intlayer 사전에서 가져옵니다. `react-intl`로 남겨 둔 import는 원래 타입을 유지합니다. 메시지 id 타입을 지정하려면 `@intlayer/react-intl`에서 import하세요.
 
 - **ICU MessageFormat:** Intlayer는 ICU pluralization, selection, date/number formatting, rich text tags를 네이티브로 완벽하게 지원하는 `resolveMessage(..., 'icu')` resolver를 사용합니다.
 - **Method & JSX callers:** `intl.formatMessage({ id: 'a.b' })`와 `<FormattedMessage id="a.b">`는 Intlayer compiler plugins (`@intlayer/babel` / `@intlayer/swc`)로 식별되어 flat dotted keys를 변환하므로 첫 번째 segment가 올바른 Intlayer dictionary key로 resolve됩니다.

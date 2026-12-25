@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 これでクイック移行は完了です。Next.jsアプリは、`useTranslation`、`serverSideTranslations`、および`appWithTranslation`へのすべての呼び出しを保持したまま、Intlayer上で動作するようになります。
 
-> **翻訳キーは自動で型付けされます。** 辞書がコンパイルされると、`useTranslation`と`getFixedT`はコンテンツに基づいて型付けされます。IDEがキーを補完し、無効なパスはビルド時のTypeScriptエラーになります。設定は不要です。
+> **翻訳キーの型付け。** 辞書がコンパイルされたら、`@intlayer/next-i18next`から`useTranslation`、`@intlayer/i18next`からi18nextインスタンス（`getFixedT`用）をインポートしてください（ステップ5を参照）。コンテンツに基づいて型付けされ、IDEがキーを補完し、無効なパスはビルド時のTypeScriptエラーになります。変更していない`next-i18next` / `react-i18next` / `i18next`のインポートは、元のライブラリの型のままです。ほかの設定は不要です。
 >
 > ```tsx
 > // Pages Router、'about' は登録済みの辞書のキーです

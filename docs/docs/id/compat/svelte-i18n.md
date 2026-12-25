@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari Svelte I18n ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Svelte Anda dari svelte-i18n ke Intlayer menggunakan adapter kompatibilitas."
@@ -30,25 +30,25 @@ Memindahkan aplikasi Svelte Anda dari `svelte-i18n` ke Intlayer hanya membutuhka
 
 ## Yang perlu dilakukan
 
-Cukup jalankan perintah inisialisasi di proyek Anda:
+Jalankan perintah init di proyek Anda:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-Ini menghasilkan `intlayer.config.ts`. Pastikan plugin SvelteKit / Vite Anda dibungkus dengan plugin alias Intlayer untuk memetakan `svelte-i18n` ke `@intlayer/svelte-i18n` secara mulus.
+Ini menghasilkan `intlayer.config.ts`. Lalu tambahkan `svelteI18nVitePlugin()` dari `@intlayer/svelte-i18n/plugin` ke plugin SvelteKit / Vite: ia membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`. Pada aturan konten, atur `format: "icu"`: `init` saat ini menulis `i18next`, yang mencetak `{name}` sebagai teks biasa.
 
 ## Yang terjadi di balik layar
 
-Svelte-i18n mengandalkan store yang banyak digunakan (`$_`, `$t`, `$format`, dll.) dan ICU MessageFormat.
+svelte-i18n dibangun di atas store (`$_`, `$t`, `$format`, dll.) dan ICU MessageFormat.
 
 Di balik layar:
 
-- **Store:** Intlayer mem-proxy store `svelte-i18n`. `$_` menjadi derived store dari lokal saat ini yang mengembalikan resolver Intlayer.
-- **Kunci:** Kunci datar Anda (misalnya `$_('home.title')`) dievaluasi sehingga segmen jalur pertama mewakili kamus Intlayer.
-- **Sintaks ICU:** Ditangani sepenuhnya oleh resolver ICU bersama (parsing setara `intl-messageformat`).
-- **Formatter:** Panggilan `$date`, `$time`, `$number` dialihkan dengan aman ke formatter inti native Intlayer.
-- **Analisis Babel/SWC:** Analyzer Intlayer membaca pemanggil store Svelte (`$_`) di dalam file sumber `.svelte` Anda sebelum kompilasi untuk secara otomatis membangun chunk kamus yang relevan.
+- **Store:** `@intlayer/svelte-i18n` mengimplementasikan ulang store tersebut. `$_` adalah store turunan dari locale saat ini yang mengembalikan resolver Intlayer.
+- **Kunci:** Pada key datar seperti `$_('home.title')`, segmen pertama menunjuk kamus Intlayer.
+- **Sintaks ICU:** Di-parse oleh resolver ICU bersama, seperti `intl-messageformat`.
+- **Formatter:** `$date`, `$time`, dan `$number` memakai instance `Intl.DateTimeFormat` / `Intl.NumberFormat` yang di-cache dan mengikuti format bernama Anda.
+- **Analisis Babel/SWC:** Analyzer Intlayer membaca pemanggilan store (`$_`) di file `.svelte` Anda saat build untuk mengetahui kamus dan field yang Anda gunakan.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 

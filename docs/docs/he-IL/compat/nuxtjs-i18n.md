@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n: מתאם תאימות עבור @nuxtjs/i18n
 
-הגירת אפליקציית ה-Nuxt שלכם מ-`@nuxtjs/i18n` ל-Intlayer היא תהליך חלק באמצעות מודול המתאם של Nuxt.
+`@intlayer/nuxtjs-i18n` הוא מודול Nuxt שמחליף את `@nuxtjs/i18n` כדי להעביר את האפליקציה ל-Intlayer.
 
 ## מה לעשות
 
@@ -34,17 +34,15 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-פעולה זו תגדיר את קובץ `intlayer.config.ts`. לאחר מכן, הוסיפו את מודול ה-Nuxt של Intlayer (לדוגמה `@intlayer/nuxtjs-i18n`) במערך ה-modules של `nuxt.config.ts` שלכם. פעולה זו מחילה אוטומטית את תצורת התאימות עבור האפליקציה שלכם.
+הפקודה יוצרת את `intlayer.config.ts`. לאחר מכן החליפו את `@nuxtjs/i18n` ב-`@intlayer/nuxtjs-i18n` במערך `modules` בקובץ `nuxt.config.ts`.
 
 ## מה קורה מתחת למכסה המנוע
 
 `@nuxtjs/i18n` עוטפת את `vue-i18n` תוך אספקת composables לניתוב ספציפיים ל-Nuxt (`useLocalePath`, `useSwitchLocalePath`, `<NuxtLinkLocale>`).
 
-מתחת למכסה המנוע:
-
-- **תרגומים:** מסתמך באופן טבעי על שכבת התאימות של `@intlayer/vue-i18n` עבור כל משימות תרגום המחרוזות (תומך באופן מלא בפורמטים של `vue-i18n`, צורות רבים עם pipe, ותגובתיות).
+- **תרגומים:** ה-composer של `@intlayer/vue-i18n` מטפל בהם (פורמטים של `vue-i18n`, צורות רבים עם pipe, ריאקטיביות). המודול מבצע auto-import ל-`useI18n()` ויוצר alias ל-`#i18n`, אך לא ל-`vue-i18n`: שנו את הייבואים האלה ל-`@intlayer/vue-i18n`.
 - **ניתוב (Routing):** משקף את ה-composables של הניתוב באמצעות פונקציות העזר לכתובות URL מתורגמות של Intlayer.
-- **תצורה:** קורא את ה-`availableLocales` והגדרות ברירת המחדל ישירות מ-`intlayer.config.ts` שלכם כדי לתאם את דפי Nuxt באופן אוטומטי.
+- **תצורה:** ה-locales, ה-locale ברירת המחדל והניתוב מגיעים מ-`intlayer.config.ts`; מפתח `i18n` שנותר ב-`nuxt.config.ts` מתעלמים ממנו.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 

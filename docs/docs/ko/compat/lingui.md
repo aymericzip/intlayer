@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 애플리케이션을 Lingui에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Lingui에서 Intlayer로 마이그레이션
 
-프로젝트가 현재 Lingui의 macro 기반 컴파일에 의존하고 있다면 Intlayer로 전환하면 강력한 macro workflows를 유지하면서 네이티브로 Intlayer의 JSON compilation strategy를 지원할 수 있습니다.
+Lingui에서 Intlayer로 전환해도 macro workflow는 그대로입니다. macros는 유지되고 메시지는 Intlayer의 JSON 컴파일이 제공합니다.
 
 ## 해야 할 일
 
@@ -35,7 +35,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-`intlayer.config.ts`가 생성됩니다. build step에서 `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`을 유지하여 Intlayer compiler _이전에_ 실행되도록 하세요. 그런 다음 bundler plugin alias를 사용하여 `@lingui/core`과 `@lingui/react`을 `@intlayer/lingui`로 라우팅하세요.
+`intlayer.config.ts`가 생성됩니다. `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`은 build에 유지하여 Intlayer compiler _이전에_ 실행되도록 하세요. 그런 다음 `@intlayer/lingui/plugin`의 `lingui()`를 Vite 설정에 추가하세요. `@lingui/core`와 `@lingui/react`를 `@intlayer/lingui`로 alias합니다.
 
 ## 내부적으로 어떻게 작동하는지
 
@@ -43,9 +43,9 @@ Lingui는 macros (`` t`Hello ${name}` ``과 `<Trans>` 같은)를 사용하며, �
 
 내부적으로:
 
-- **Macros:** 이전과 정확히 동일하게 컴파일되어 소스 구문에 중단이 없음을 보장합니다.
-- **Runtime translation:** aliased `i18n._()`은 Intlayer dictionaries를 사용합니다. 명시적으로 이름이 지정된 IDs와 hashed IDs 모두 Intlayer의 `.po` sync plugins을 사용하여 완전히 매핑되며 keys를 안전하게 aggregate하고 prune합니다.
-- **ICU capabilities:** pluralization, selection, ICU variants에 대한 지원은 Intlayer의 unified ICU parser 덕분에 강력하게 유지되어 동일한 렌더링 출력을 보장합니다.
+- **Macros:** 이전과 동일하게 컴파일되므로 소스 코드는 바뀌지 않습니다.
+- **Runtime translation:** alias된 `i18n._()`는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 카탈로그로부터 만든 Intlayer dictionaries를 읽습니다. 명시적인 메시지 id를 사용하세요. 소스 텍스트에서 생성된 id는 카탈로그에서 해석되지 않습니다.
+- **ICU capabilities:** Intlayer의 ICU parser가 plural, select 및 기타 ICU 변형을 처리하며 렌더링 결과는 동일합니다.
 
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 

@@ -224,7 +224,7 @@ export default withIntlayer(nextConfig);
 
 Hızlı geçiş bu kadar. Next.js uygulamanız artık, `useTranslation`, `serverSideTranslations` ve `appWithTranslation` çağrılarınızı olduğu gibi koruyarak Intlayer üzerinde çalışmaktadır.
 
-> **Otomatik tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde `useTranslation` ve `getFixedT` içeriğinize göre tiplenir: IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Kurulum gerekmez.
+> **Tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde, içeriğinize göre tiplenmeleri için `useTranslation` öğesini `@intlayer/next-i18next` paketinden ve i18next örneğinizi (`getFixedT` için) `@intlayer/i18next` paketinden içe aktarın (bkz. 5. adım): IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Değiştirilmeyen `next-i18next` / `react-i18next` / `i18next` import'ları orijinal kütüphanenin tiplerini korur. Başka bir kurulum gerekmez.
 >
 > ```tsx
 > // Pages Router, 'about' kayıtlı bir sözlük isim alanıdır (namespace)

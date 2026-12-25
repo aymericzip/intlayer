@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n: محوّل توافق لـ @nuxtjs/i18n
 
-ترحيل تطبيق Nuxt الخاص بك من `@nuxtjs/i18n` إلى Intlayer هو عملية سلسة باستخدام وحدة محول Nuxt.
+`@intlayer/nuxtjs-i18n` وحدة Nuxt تحل محل `@nuxtjs/i18n` لنقل تطبيقك إلى Intlayer.
 
 ## ما يجب فعله
 
@@ -34,17 +34,15 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-سيؤدي هذا إلى إعداد `intlayer.config.ts`. بعد ذلك، أضف وحدة Intlayer Nuxt (مثل `@intlayer/nuxtjs-i18n`) في مصفوفة modules في `nuxt.config.ts`. هذا يطبق تلقائياً تكوين التوافق لتطبيقك.
+ينشئ هذا `intlayer.config.ts`. ثم استبدل `@nuxtjs/i18n` بـ `@intlayer/nuxtjs-i18n` في مصفوفة `modules` داخل `nuxt.config.ts`.
 
 ## كيف يعمل تحت الغطاء
 
 يغلّف `@nuxtjs/i18n` `vue-i18n` مع توفير composables محددة لـ Nuxt (`useLocalePath` و `useSwitchLocalePath` و `<NuxtLinkLocale>`).
 
-تحت الغطاء:
-
-- **الترجمات:** تعتمد بشكل أصلي على طبقة التوافق `@intlayer/vue-i18n` لجميع مهام ترجمة السلسلة (دعم كامل لصيغ `vue-i18n` و pipe جمع و reactivity).
+- **الترجمات:** يتولاها composer الخاص بـ `@intlayer/vue-i18n` (تنسيقات `vue-i18n`، صيغ الجمع بالرمز pipe، التفاعلية). تستورد الوحدة `useI18n()` تلقائياً وتنشئ اسماً مستعاراً لـ `#i18n` وليس لـ `vue-i18n`: غيّر تلك العمليات إلى `@intlayer/vue-i18n`.
 - **التوجيه:** يعكس composables التوجيه باستخدام مساعدات URL المحلاة في Intlayer.
-- **التكوين:** يقرأ `availableLocales` والإعدادات الافتراضية مباشرة من `intlayer.config.ts` الخاص بك لتنسيق صفحات Nuxt تلقائياً.
+- **التكوين:** تأتي اللغات واللغة الافتراضية والتوجيه من `intlayer.config.ts`؛ ويتم تجاهل أي مفتاح `i18n` متبقٍّ في `nuxt.config.ts`.
 
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 

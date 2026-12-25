@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: Compat Adapter for i18next"
 description: "Keep your i18next code and serve it from Intlayer: install @intlayer/i18next, alias the imports, and see what the adapter changes under the hood."
@@ -32,7 +32,7 @@ For a detailed step-by-step tutorial, please see our full [i18next Migration Gui
 
 - [i18next Migration Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_i18next_to_intlayer.md)
 
-Intlayer perfectly replicates the core runtime characteristics of `i18next`. By utilizing the compat package, your Vanilla applications or internal modules can continue to leverage familiar syntax.
+`@intlayer/i18next` reproduces the core runtime behaviour of `i18next`: your vanilla apps and internal modules keep the same syntax.
 
 ## What to do
 
@@ -72,8 +72,6 @@ export default defineConfig({
 ## What it does under the hood
 
 The `i18nextVitePlugin` aliases `i18next` imports to `@intlayer/i18next`, avoiding bundle bloat from JSON file inclusions.
-
-Under the hood:
 
 - **Instance configuration:** `createInstance` correctly parses and applies namespace fallbacks while leveraging Intlayer's compilation pipeline for dictionary retrieval.
 - **Interpolation:** Native support for `{{name}}` replacements and `$t(key)` nesting recursively.

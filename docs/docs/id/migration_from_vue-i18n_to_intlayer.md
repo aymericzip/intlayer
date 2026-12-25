@@ -235,7 +235,7 @@ export default defineNuxtConfig({
 
 Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil mempertahankan setiap impor dan API `vue-i18n`.
 
-> **Kunci terjemahan bertipe, otomatis.** Setelah dictionary dikompilasi, `useI18n` diberi tipe dari konten Anda ketika Anda memberikan opsi `namespace`: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Tanpa pengaturan.
+> **Kunci terjemahan bertipe.** Setelah dictionary dikompilasi, impor `useI18n` dari `@intlayer/vue-i18n` (lihat Langkah 5) dan berikan opsi `namespace` agar diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Impor `vue-i18n` yang tidak diubah tetap memakai tipe pustaka aslinya. Tidak diperlukan pengaturan lain.
 >
 > ```ts
 > // 'about' adalah kunci kamus yang terdaftar

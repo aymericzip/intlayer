@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Aturan konten: di mana Intlayer membaca dan menulis terjemahan Anda"
 description: "Atur lokasi konten dengan aturan konten: file .content, file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui, target ekstraksi, dan target AI fill."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Menambahkan `exclude` pada aturan, menggantikan `system.excludedPath`; aturan yang paling spesifik menentukan apa yang dikecualikan. `code` menyebut kode di luar proyek atau di dalam package, menggantikan `system.codeDir`. Menambahkan aturan konten yang menggantikan `content.contentDir`, `compiler.output`, `dictionary.fill`, dan plugin sync"
+    date: 2026-12-22
+    changes: "`content` sebuah aturan dapat mengubah ekstensi `.content`, misalnya menjadi `.i18n.ts`. Menambahkan `exclude` pada aturan, menggantikan `system.excludedPath`; aturan yang paling spesifik menentukan apa yang dikecualikan. `code` menyebut kode di luar proyek atau di dalam package, menggantikan `system.codeDir`. Menambahkan aturan konten yang menggantikan `content.contentDir`, `compiler.output`, `dictionary.fill`, dan plugin sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 Tanpa `content`, Intlayer membaca semua file `.content.*` proyek (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) dan compiler menulis `./{{fileName}}.content.ts` di sebelah setiap komponen (`.content.js` di proyek tanpa TypeScript).
 
-File `.content.*` selalu dibaca, apa pun aturan yang Anda tambahkan. `node_modules`, output build (`dist`, `build`, `.next`…), dan file test dikecualikan secara default.
+File `.content.*` dibaca apa pun aturan yang Anda tambahkan, kecuali salah satunya [mengubah ekstensinya](#mengubah-ekstensi) atau [membatasi tempat pencariannya](#resep). `node_modules`, output build (`dist`, `build`, `.next`…), dan file test dikecualikan secara default.
 
 ## Menambahkan design system
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 File `.content` di sebelah komponen design system juga dibaca, dan compiler mengekstrak kontennya di sebelahnya. Package yang terpasang bekerja dengan cara yang sama: `{ code: "@my-org/design-system/dist/**" }`. File `.content` yang dikompilasi ke dalam `dist` atau `node_modules` tidak dibaca, sehingga tidak ada kamus yang dideklarasikan dua kali.
+
+## Mengubah ekstensi
+
+Beri nama file konten Anda `.i18n.ts` alih-alih `.content.ts` dengan aturan yang mencakup seluruh proyek:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+Aturan ini menggantikan perilaku default: setiap file `.i18n.*` dibaca (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), compiler menulis file `.i18n.ts`, dan file `.content.*` tidak lagi dibaca. Ubah nama file yang sudah ada saat Anda menambahkannya.
+
+Dengan `code` yang lebih sempit, seperti `src/shop/**`, file `.i18n.*` di folder tersebut dibaca sebagai tambahan atas file `.content.*` proyek.
+
+Aturan yang path-nya berakhiran `.json` atau `.po` mendeskripsikan file pesan, apa pun yang mendahului ekstensi, kecuali `.content.json`, yang tetap merupakan file konten: `./{{key}}.i18n.json` hanya berisi pesan. Tulis `./{{fileName}}.i18n.{{format}}` agar formatnya tetap terbuka.
 
 ## Mengecualikan file
 
@@ -92,7 +111,7 @@ content: [
 - Seperti `.gitignore`, sebuah nama (`generated`) berlaku di kedalaman mana pun, dan sebuah path (`src/legacy/**`) dimulai dari root proyek.
 - Folder tempat glob `code` atau `content` dimulai tetap dibaca meskipun berada di dalam folder yang dikecualikan (`node_modules/@my-org/ui`). Pengecualian berlaku di bawahnya.
 - Jika beberapa aturan cocok dengan sebuah file, aturan yang paling spesifik berlaku dan `exclude`-nya yang menentukan. Aturan yang lebih luas, atau bagian proyek lainnya, tidak pernah mengembalikan file yang dikecualikannya.
-- Untuk memperlakukan sebuah folder secara terpisah, berikan aturannya sendiri: dengan { code: "src/**", exclude: ["src/admin"] }, menambahkan { code: "src/admin/public/**" } mengembalikan folder tersebut.
+- Untuk memperlakukan sebuah folder secara terpisah, berikan aturannya sendiri: dengan `{ code: "src/**", exclude: ["src/admin"] }`, menambahkan `{ code: "src/admin/public/**" }` mengembalikan folder tersebut.
 - `code` tidak menerima pola `!`: tuliskan path tersebut di `exclude`.
 
 ## Bentuk yang diterima
@@ -118,7 +137,7 @@ content: [
 | `locale`    | Locale dari file yang path-nya tidak memiliki `{{locale}}`.                                                                             | `defaultLocale`                |
 | `readOnly`  | Jangan pernah menulis ulang file ini. Terjemahan kemudian memerlukan path `fill`.                                                       | `false`                        |
 | `priority`  | Urutan penggabungan saat beberapa sumber mendeklarasikan kunci yang sama.                                                               | `0`                            |
-| `name`      | Nama sumber di log dan di Studio.                                                                                                       | diturunkan dari path           |
+| `name`      | Nama sumber di log dan di Studio.                                                                                                       | `content source 1`: posisinya  |
 | `splitKeys` | Apakah setiap kunci tingkat atas file adalah kamus tersendiri. `'key-prefix'` memecah id Lingui berdasarkan segmen pertama.             | konvensi `format`              |
 | `exclude`   | Path yang dikecualikan dari kode dan konten aturan. Mengaturnya menggantikan daftar default.                                            | `node_modules`, build, test    |
 
@@ -153,6 +172,7 @@ Nilai untuk `src/pages/home/HeroBanner.tsx`:
 | `componentDirPath`   | `src/pages/home` | ya       |
 | `componentFileName`  | `HeroBanner`     | ya       |
 | `componentExtension` | `.tsx`           | ya       |
+| `componentFormat`    | `ts`             | ya       |
 | `locale`             | `fr`             | tidak    |
 | `extension`          | `.content.ts`    | tidak    |
 | `format`             | `ts`             | tidak    |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`                | ICU, gettext     | satu file dengan `{{key}}`, jika tidak satu kunci tingkat atas (`icu`) atau file-nya (`po`) | tidak ada: atur `content`              |
 
 Format yang dinamai sesuai library adalah kontrak: library membaca file yang ditulis Intlayer tanpa Intlayer, terjemahan yang hilang tetap hilang agar fallback library berlaku, dan tidak ada metadata Intlayer yang ditambahkan.
+
+Aturan tidak dapat membaca file pesan JS atau TS: hanya [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) yang membacanya, dan tidak pernah menulisnya.
 
 Konten yang tidak dapat dibaca library menghasilkan error dan tidak pernah ditulis secara kira-kira. Intlayer menyebutkan kamus, field, dan alternatifnya. Diverifikasi dengan masing-masing library:
 

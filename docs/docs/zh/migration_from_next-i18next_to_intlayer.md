@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 快速迁移就到这里。您的 Next.js 应用现在在 Intlayer 上运行,同时保持每个 `useTranslation`、`serverSideTranslations` 和 `appWithTranslation` 调用完整。
 
-> **翻译键自动类型化。** 字典编译后，`useTranslation` 和 `getFixedT` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
+> **类型化的翻译键。** 字典编译后，请从 `@intlayer/next-i18next` 导入 `useTranslation`，并从 `@intlayer/i18next` 导入 i18next 实例（用于 `getFixedT`）（见第 5 步），即可根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。未改动的 `next-i18next` / `react-i18next` / `i18next` 导入仍使用原库的类型。无需其他设置。
 >
 > ```tsx
 > // Pages Router，'about' 是一个已注册的字典键

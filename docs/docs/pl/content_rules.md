@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Reguły treści: gdzie Intlayer odczytuje i zapisuje Twoje tłumaczenia"
 description: "Skonfiguruj, gdzie jest treść, za pomocą reguł treści: pliki .content, pliki komunikatów next-intl, i18next, vue-i18n, react-intl lub Lingui, cele ekstrakcji i cele AI fill."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Dodanie `exclude` do reguł, zastępującego `system.excludedPath`; o pominięciu decyduje najdokładniejsza reguła. `code` wskazuje kod spoza projektu lub z pakietu i zastępuje `system.codeDir`. Dodanie reguł treści zastępujących `content.contentDir`, `compiler.output`, `dictionary.fill` i pluginy sync"
+    date: 2026-12-22
+    changes: "`content` reguły może zmienić rozszerzenie `.content`, na przykład na `.i18n.ts`. Dodanie `exclude` do reguł, zastępującego `system.excludedPath`; o pominięciu decyduje najdokładniejsza reguła. `code` wskazuje kod spoza projektu lub z pakietu i zastępuje `system.codeDir`. Dodanie reguł treści zastępujących `content.contentDir`, `compiler.output`, `dictionary.fill` i pluginy sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 Bez `content` Intlayer odczytuje wszystkie pliki `.content.*` projektu (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…), a kompilator zapisuje `./{{fileName}}.content.ts` obok każdego komponentu (`.content.js` w projekcie bez TypeScript).
 
-Pliki `.content.*` są zawsze odczytywane, niezależnie od dodanych reguł. `node_modules`, wyniki buildu (`dist`, `build`, `.next`…) i pliki testowe są domyślnie pomijane.
+Pliki `.content.*` są odczytywane niezależnie od dodanych reguł, chyba że któraś z nich [zmienia ich rozszerzenie](#zmiana-rozszerzenia) lub [ogranicza miejsca, w których są szukane](#przepisy). `node_modules`, wyniki buildu (`dist`, `build`, `.next`…) i pliki testowe są domyślnie pomijane.
 
 ## Dodanie design systemu
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 Pliki `.content` obok komponentów design systemu są również odczytywane, a kompilator wyodrębnia ich treść obok nich. Zainstalowany pakiet działa tak samo: `{ code: "@my-org/design-system/dist/**" }`. Pliki `.content` skompilowane do `dist` lub `node_modules` nie są odczytywane, więc żaden słownik nie jest deklarowany dwa razy.
+
+## Zmiana rozszerzenia
+
+Nazwij pliki treści `.i18n.ts` zamiast `.content.ts` za pomocą reguły obejmującej cały projekt:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+Reguła zastępuje domyślne zachowanie: odczytywany jest każdy plik `.i18n.*` (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), kompilator zapisuje pliki `.i18n.ts`, a pliki `.content.*` nie są już odczytywane. Po jej dodaniu zmień nazwy istniejących plików.
+
+Przy węższym `code`, takim jak `src/shop/**`, pliki `.i18n.*` z tego folderu są odczytywane obok plików `.content.*` projektu.
+
+Reguła, której ścieżka kończy się na `.json` lub `.po`, opisuje pliki wiadomości, niezależnie od tego, co stoi przed rozszerzeniem, z wyjątkiem `.content.json`, który pozostaje plikiem treści: `./{{key}}.i18n.json` zawiera tylko wiadomości. Napisz `./{{fileName}}.i18n.{{format}}`, aby pozostawić format otwarty.
 
 ## Pomijanie plików
 
@@ -92,7 +111,7 @@ content: [
 - Tak jak w `.gitignore`, nazwa (`generated`) obowiązuje na każdej głębokości, a ścieżka (`src/legacy/**`) liczy się od korzenia projektu.
 - Folder, od którego zaczyna się glob `code` lub `content`, jest odczytywany nawet wewnątrz pomijanego folderu (`node_modules/@my-org/ui`). Wykluczenia obowiązują poniżej niego.
 - Gdy do pliku pasuje kilka reguł, obowiązuje najdokładniejsza i to jej `exclude` decyduje. Szersza reguła ani reszta projektu nigdy nie przywracają pliku, który ona pomija.
-- Aby potraktować folder osobno, nadaj mu własną regułę: przy { code: "src/**", exclude: ["src/admin"] } dodanie { code: "src/admin/public/**" } przywraca ten folder.
+- Aby potraktować folder osobno, nadaj mu własną regułę: przy `{ code: "src/**", exclude: ["src/admin"] }` dodanie `{ code: "src/admin/public/**" }` przywraca ten folder.
 - `code` nie przyjmuje wzorców `!`: wypisz te ścieżki w `exclude`.
 
 ## Akceptowane formy
@@ -118,7 +137,7 @@ content: [
 | `locale`    | Locale pliku, którego ścieżka nie zawiera `{{locale}}`.                                                                                    | `defaultLocale`                     |
 | `readOnly`  | Nigdy nie przepisuj tych plików. Tłumaczenia potrzebują wtedy ścieżki `fill`.                                                              | `false`                             |
 | `priority`  | Kolejność scalania, gdy kilka źródeł deklaruje ten sam klucz.                                                                              | `0`                                 |
-| `name`      | Nazwa źródła w logach i w Studio.                                                                                                          | wyprowadzona ze ścieżki             |
+| `name`      | Nazwa źródła w logach i w Studio.                                                                                                          | `content source 1`: jego pozycja    |
 | `splitKeys` | Czy każdy klucz najwyższego poziomu pliku jest osobnym słownikiem. `'key-prefix'` dzieli identyfikatory Lingui według pierwszego segmentu. | konwencja `format`                  |
 | `exclude`   | Ścieżki pomijane w kodzie i w treści reguły. Ustawienie zastępuje listę domyślną.                                                          | `node_modules`, buildy, testy       |
 
@@ -153,6 +172,7 @@ Wartości dla `src/pages/home/HeroBanner.tsx`:
 | `componentDirPath`   | `src/pages/home` | tak     |
 | `componentFileName`  | `HeroBanner`     | tak     |
 | `componentExtension` | `.tsx`           | tak     |
+| `componentFormat`    | `ts`             | tak     |
 | `locale`             | `fr`             | nie     |
 | `extension`          | `.content.ts`    | nie     |
 | `format`             | `ts`             | nie     |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext    | jeden plik z `{{key}}`, w przeciwnym razie klucz najwyższego poziomu (`icu`) lub plik (`po`) | brak: ustaw `content`                  |
 
 Format nazwany od biblioteki to kontrakt: biblioteka odczytuje pliki zapisane przez Intlayer bez Intlayer, brakujące tłumaczenie pozostaje brakujące, aby zadziałał fallback biblioteki, i nie są dodawane żadne metadane Intlayer.
+
+Reguła nie może odczytywać plików wiadomości JS ani TS: odczytuje je tylko [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) i nigdy ich nie zapisuje.
 
 Treść, której biblioteka nie potrafi odczytać, powoduje błąd i nigdy nie jest zapisywana w przybliżeniu. Intlayer wskazuje słownik, pole i alternatywę. Sprawdzone z każdą biblioteką:
 

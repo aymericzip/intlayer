@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Міграція з NGX-Translate на Intlayer"
 description: "Дізнайтеся, як перенести вашу Angular-застосунок з ngx-translate на Intlayer за допомогою адаптера сумісності."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Міграція з NGX-Translate на Intlayer
 
-Міграція вашої Angular-програми з `ngx-translate` на Intlayer легка за допомогою адаптера сумісності, що дозволяє вам уникнути необхідності переписувати всі ваші шаблони.
+Адаптер сумісності переводить ваш Angular-застосунок із `ngx-translate` на Intlayer без переписування шаблонів.
 
 ## Що робити
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-Це налаштовує `intlayer.config.ts`. Замініть ваші налаштування `TranslateModule.forRoot()` та імпорт альіасів відповідно, щоб вони вказували на `@intlayer/ngx-translate`.
+Це створює `intlayer.config.ts`. Потім задайте alias `@ngx-translate/core` на `@intlayer/ngx-translate` за допомогою `ngxTranslateVitePlugin` з `@intlayer/ngx-translate/plugin` (Vite, Analog) або `@intlayer/ngx-translate/esbuild` (Angular CLI). Замініть `TranslateModule.forRoot()` на `provideTranslateService()`: в адаптері немає `TranslateModule`.
 
 ## Що це робить під капотом
 
@@ -44,9 +44,9 @@ npx intlayer init --interactive
 
 Під капотом:
 
-- **Services:** `TranslateService` обгортає `getIntlayer` та locale observable, забезпечуючи точно такі ж методи.
-- **Pipes & Directives:** Переімплементовані для прямого розв'язання проти словників Intlayer.
-- **Loaders:** Конфігурації `TranslateHttpLoader` перетворюються на заглушки попередження, тому що Intlayer за своєю суттю розв'язує та пакує ваші словники під час збірки (або через стандартні динамічні імпорти), повністю усуваючи необхідність у HTTP loaders.
+- **Services:** `TranslateService` обгортає `getIntlayer` та observable локалі, з тими самими методами.
+- **Pipes & Directives:** Переписані так, щоб читати словники Intlayer.
+- **Loaders:** Intlayer компілює словники під час збірки (або завантажує їх динамічними імпортами), тому HTTP loader не потрібен: приберіть опцію `loader` і `TranslateHttpLoader`. Loader, який ви залишите, продовжує працювати, і його переклади мають пріоритет над словниками.
 
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 

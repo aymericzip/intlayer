@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Linguiからintlayerへの移行"
 description: "compat adapterを使用してLinguiアプリケーションからIntlayerへ移行する方法を学びます。"
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Linguiからの移行 Intlayer
 
-現在、プロジェクトがLinguiのマクロベースのコンパイルに依存している場合、Intlayerへの移行により、強力なマクロワークフローを維持しながら、Intlayerの JSON コンパイル戦略でネイティブにサポートすることができます。
+LinguiからIntlayerに移行しても、マクロのワークフローは維持されます。マクロはそのまま残り、メッセージはIntlayerのJSONコンパイルが提供します。
 
 ## 実施方法
 
@@ -35,7 +35,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-これにより `intlayer.config.ts` が作成されます。ビルドステップで `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` を保持し、Intlayer compiler の _前に_ 実行されることを確認してください。その後、bundler plugin alias を使用して `@lingui/core` と `@lingui/react` を `@intlayer/lingui` にルーティングします。
+これにより `intlayer.config.ts` が作成されます。`@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` はビルドに残し、Intlayer compiler の _前に_ 実行してください。次に、`@intlayer/lingui/plugin` の `lingui()` をViteの設定に追加します。これは `@lingui/core` と `@lingui/react` を `@intlayer/lingui` にエイリアスします。
 
 ## 内部動作
 
@@ -43,9 +43,9 @@ Linguiは、マクロ（`` t`Hello ${name}` ``および`<Trans>`など）を使�
 
 内部動作:
 
-- **マクロ:** これらは以前と同じようにコンパイルされ、ソース構文の中断がないことを保証します。
-- **ランタイム翻訳:** エイリアス化された`i18n._()`はIntlayerの辞書を使用します。明示的に名付けられたIDとハッシュ化されたIDの両方が、Intlayerの`.po`同期プラグインを使用して完全にマップされ、キーを安全に集約およびプルーニングします。
-- **ICU機能:** 複数形化、選択、およびICUバリアントのサポートは、Intlayerの統一されたICUパーサーにより堅牢であり、同じレンダリング出力を保証します。
+- **マクロ:** これまで通りコンパイルされるため、ソースコードは変わりません。
+- **ランタイム翻訳:** エイリアスされた `i18n._()` は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がカタログから構築したIntlayerディクショナリを読み込みます。明示的なメッセージidを使ってください。ソーステキストから生成されたidはカタログで解決されません。
+- **ICU機能:** IntlayerのICUパーサーが plural、select、その他のICUバリアントを処理し、レンダリング結果は同じです。
 
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 

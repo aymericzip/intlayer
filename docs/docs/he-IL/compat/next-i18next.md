@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-i18next: מתאם תאימות עבור next-i18next"
 description: "שמרו על קוד ה-next-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/next-i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -30,7 +30,7 @@ author: aymericzip
 
 - [מדריך הגירה מ-next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_next-i18next_to_intlayer.md)
 
-Intlayer מטפלת בכל מימושי Pages Router ו-App Router ב-Next.js בצורה שקופה. שימוש במתאם מאפשר לכם להגר את מימוש ה-`next-i18next` שלכם ללא שכתוב קוד כלל.
+המתאם מכסה גם את Pages Router וגם את App Router, וקוד ה-`next-i18next` שלכם נשאר כפי שהוא.
 
 ## מה לעשות
 
@@ -48,7 +48,7 @@ import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 export default withIntlayer(nextConfig);
 ```
@@ -57,13 +57,11 @@ export default withIntlayer(nextConfig);
 
 התוסף `createNextI18nPlugin` משלב את ההתנהגות הטבעית של Next.js יחד עם תוסף הליבה `next-intlayer`, ומזריק את כל כינויי ה-Webpack/Turbopack הנדרשים עבור `next-i18next`, `react-i18next` ו-`i18next`.
 
-מתחת למכסה המנוע:
-
-- **`serverSideTranslations` ו-`appWithTranslation`:** הם מתפקדים כעת כעוטפים (wrappers) עבור ה-loaders הפנימיים של Intlayer, ועוקפים הזרקת קובצי JSON סטטיים גדולים.
+- **`serverSideTranslations` ו-`appWithTranslation`:** `appWithTranslation` עוטף את ה-`App` שלכם ב-`IntlayerProvider`. `serverSideTranslations` לא טוען JSON ל-props של העמוד, מכיוון שהמילונים מהודרים בזמן ה-build: הוא רק מחזיר את מבנה `_nextI18Next` שהעמודים שלכם מצפים לו.
 - **Client hooks:** מאציל באופן מיידי ל-`@intlayer/react-i18next` תוך שמירה על כל תכונות העיצוב, צורות הרבים ומרחבי השמות המקוננים.
-- **`getT` (App Router):** השפה מגיעה מהאפשרות `lng`, אחר כך מה-root param `localeParamName`, מה-header `headerName`, מה-cookie `cookieName`, מה-locale ש-`next-intlayer` מזהה (header `x-intlayer-locale`, cookie של ה-locale, `Accept-Language`), ולבסוף מ-`fallbackLng`. ה-plugin מפעיל root params רק היכן ש-Next.js מספק את `next/root-params`: ב-Next.js 16, או ב-Next.js 15 עם `experimental.rootParams`. ב-Next.js 14, וב-15 ללא ה-flag הזה, `getT` אף פעם לא מייבא את המודול הזה, ולכן ה-build לא צריך שום מעקף: העבירו `lng`, או תנו ל-proxy להגדיר את ה-header של ה-locale.
+- **`getT` (App Router):** השפה מגיעה מהאפשרות `lng`, אחר כך מה-root param `localeParamName`, מה-header `headerName`, מה-cookie `cookieName`, מה-locale ש-`next-intlayer` מזהה (header `x-intlayer-locale`, cookie של ה-locale, `Accept-Language`), ולבסוף מ-`fallbackLng`. ה-plugin מפעיל root params רק היכן ש-Next.js מספק את `next/root-params`: ב-Next.js 16, או ב-Next.js 15 עם `experimental.rootParams` / `cacheComponents`. ב-Next.js 14, וב-15 ללא ה-flag הזה, `getT` אף פעם לא מייבא את המודול הזה, ולכן ה-build לא צריך שום מעקף: העבירו `lng`, או תנו ל-proxy להגדיר את ה-header של ה-locale.
 - **אופטימיזציה של ה-build:** ה-build מכיר את `getT`, `useT` ו-`<Trans>` מתוך `next-i18next/server` ו-`next-i18next/client`, ושומר וגוזם את המילונים שלהם כמו עבור `useIntlayer`.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)

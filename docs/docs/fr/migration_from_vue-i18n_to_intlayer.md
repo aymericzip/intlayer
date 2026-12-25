@@ -235,7 +235,7 @@ export default defineNuxtConfig({
 
 C'est tout pour la migration rapide. Votre application fonctionne désormais sur Intlayer tout en conservant chaque import et API `vue-i18n` intacts.
 
-> **Clés de traduction typées, automatiquement.** Une fois vos dictionnaires compilés, `useI18n` est typé d'après votre contenu lorsque vous passez une option `namespace` : votre IDE autocomplète les clés et les chemins invalides sont des erreurs TypeScript au build. Aucune configuration.
+> **Clés de traduction typées.** Une fois vos dictionnaires compilés, importez `useI18n` depuis `@intlayer/vue-i18n` (voir l’étape 5) et passez une option `namespace` pour le typer d'après votre contenu : votre IDE autocomplète les clés et les chemins invalides sont des erreurs TypeScript au build. Les imports `vue-i18n` inchangés conservent les types de la bibliothèque d'origine. Aucune autre configuration n'est nécessaire.
 >
 > ```ts
 > // 'about' est une clé de dictionnaire enregistrée

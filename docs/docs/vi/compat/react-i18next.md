@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next: bộ chuyển đổi tương thích cho react-i18next"
 description: "Giữ nguyên mã react-i18next và phục vụ bằng Intlayer: cài @intlayer/react-i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 `reactI18nextVitePlugin` bao bọc plugin `vite-intlayer` cốt lõi và chèn các bí danh resolve cho `react-i18next` và `i18next`, chuyển hướng chúng sang `@intlayer/react-i18next` và `@intlayer/i18next`.
 
-Bên dưới:
-
-- **`useTranslation` & `withTranslation`:** Được viết lại để sử dụng các hook gốc của Intlayer, cung cấp cho bạn tính năng tự động hoàn thành TypeScript cho các key từ điển. Nó hỗ trợ liền mạch các namespace (ví dụ: `t('namespace:key')`).
+- **`useTranslation` & `withTranslation`:** Được viết lại trên các hook gốc của Intlayer, có tự động hoàn thành TypeScript cho các key từ điển. Hỗ trợ namespace (ví dụ: `t('namespace:key')`) và `fallbackNS` đặt trên instance i18next đã đăng ký với `initReactI18next`. Các key thuộc namespace khai báo trong `CustomTypeOptions['fallbackNS']` của i18next cũng vượt qua kiểm tra kiểu. Giá trị nội suy không bị escape HTML, vì React đã escape văn bản được render.
 - **Số nhiều & Ngữ cảnh:** Xử lý số nhiều dựa trên hậu tố của i18next (`key_one`, `key_other`) bằng cách sử dụng `Intl.PluralRules` gốc và các hậu tố ngữ cảnh (`key_male`).
-- **Component `<Trans>`:** Được triển khai lại để hỗ trợ prop `components`, dạng đối tượng và mảng, và các thẻ được đánh số `<1>...</1>` ánh xạ trực tiếp đến các React node của bạn.
-- **Instance `i18n`:** Giải quyết các key trực tiếp từ Intlayer mà không cần tải các file JSON lớn, dẫn đến kích thước bundle nhỏ hơn đáng kể.
+- **Component `<Trans>`:** Được triển khai lại để hỗ trợ prop `components`, dạng đối tượng và mảng, và các thẻ đánh số `<1>...</1>` ánh xạ trực tiếp đến các React node của bạn, kể cả thẻ lồng nhau (`<1>a <1>b</1></1>`). Khi không có `defaults`, children đóng vai trò thông điệp mặc định, và là key khi không có `i18nKey`. Giá trị truyền trong `values` được render dưới dạng văn bản: markup trong giá trị không bao giờ trở thành element, giống react-i18next.
+- **Instance `i18n`:** Giải quyết các key trực tiếp từ Intlayer mà không cần tải các file JSON lớn, nên bundle nhỏ hơn đáng kể. Ngôn ngữ của instance đăng ký với `initReactI18next` hoặc truyền vào `I18nextProvider` điều khiển các component: `init({ lng })` và `i18n.changeLanguage()` chuyển locale, và locale của provider Intlayer (routing, storage) được giữ đồng bộ với nó.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

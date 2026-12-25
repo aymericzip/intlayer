@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-i18next: адаптер совместимости для next-i18next"
 description: "Сохраните код на next-i18next и обслуживайте его через Intlayer: установите @intlayer/next-i18next, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
@@ -30,7 +30,7 @@ author: aymericzip
 
 - [руководство по миграции next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_next-i18next_to_intlayer.md)
 
-Intlayer прозрачно обрабатывает все реализации Next.js Pages Router и App Router. Использование адаптера позволяет вам перенести вашу реализацию `next-i18next` без переписывания кода.
+Адаптер охватывает и Pages Router, и App Router, а ваш код `next-i18next` остаётся без изменений.
 
 ## Что делать
 
@@ -48,7 +48,7 @@ import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 export default withIntlayer(nextConfig);
 ```
@@ -57,11 +57,9 @@ export default withIntlayer(nextConfig);
 
 `createNextI18nPlugin` компонует встроенное поведение Next.js вместе с основным плагином `next-intlayer`, вводя все необходимые псевдонимы Webpack/Turbopack для `next-i18next`, `react-i18next` и `i18next`.
 
-Под капотом:
-
-- **`serverSideTranslations` & `appWithTranslation`:** Теперь они функционируют как обертки для внутренних загрузчиков Intlayer, обходя большие статические впрыскивания JSON.
+- **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation` оборачивает ваш `App` в `IntlayerProvider`. `serverSideTranslations` не загружает JSON в props страницы, так как словари компилируются при сборке: он только возвращает структуру `_nextI18Next`, которую ожидают ваши страницы.
 - **Клиентские хуки:** Немедленно делегирует на `@intlayer/react-i18next`, сохраняя все возможности форматирования, множественного числа и вложенных пространств имён.
-- **`getT` (App Router):** язык берётся из опции `lng`, затем из root param `localeParamName`, заголовка `headerName`, cookie `cookieName`, локали, которую определяет `next-intlayer` (заголовок `x-intlayer-locale`, cookie локали, `Accept-Language`), и в конце из `fallbackLng`. Плагин включает root params только там, где Next.js предоставляет `next/root-params`: в Next.js 16 или в Next.js 15 с `experimental.rootParams`. В Next.js 14, а также в 15 без этого флага, `getT` никогда не импортирует этот модуль, поэтому сборке не нужны обходные пути: передайте `lng` или позвольте proxy установить заголовок локали.
+- **`getT` (App Router):** язык берётся из опции `lng`, затем из root param `localeParamName`, заголовка `headerName`, cookie `cookieName`, локали, которую определяет `next-intlayer` (заголовок `x-intlayer-locale`, cookie локали, `Accept-Language`), и в конце из `fallbackLng`. Плагин включает root params только там, где Next.js предоставляет `next/root-params`: в Next.js 16 или в Next.js 15 с `experimental.rootParams` / `cacheComponents`. В Next.js 14, а также в 15 без этого флага, `getT` никогда не импортирует этот модуль, поэтому сборке не нужны обходные пути: передайте `lng` или позвольте proxy установить заголовок локали.
 - **Оптимизация сборки:** сборка знает `getT`, `useT` и `<Trans>` из `next-i18next/server` и `next-i18next/client` и сохраняет и сокращает их словари так же, как для `useIntlayer`.
 
 > Чтобы понять, откуда взялись эти библиотеки, прочитайте историю i18n в JavaScript.

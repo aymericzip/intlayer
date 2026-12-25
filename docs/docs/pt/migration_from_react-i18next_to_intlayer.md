@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 Isso é tudo para a migração rápida. Seu aplicativo agora está rodando no Intlayer, mantendo todas as suas importações e a API do `react-i18next` intactas.
 
-> **Chaves de tradução tipadas, automaticamente.** Depois que os dicionários são compilados, `useTranslation` e `getFixedT` são tipados a partir do seu conteúdo: sua IDE autocompleta as chaves e caminhos inválidos são erros de TypeScript no build. Sem configuração.
+> **Chaves de tradução tipadas.** Depois que os dicionários são compilados, importe `useTranslation` de `@intlayer/react-i18next` e sua instância i18next (para `getFixedT`) de `@intlayer/i18next` (veja o passo 5) para tipá-los a partir do seu conteúdo: sua IDE autocompleta as chaves e caminhos inválidos são erros de TypeScript no build. Os imports de `react-i18next` / `i18next` inalterados mantêm os tipos da biblioteca original. Nenhuma outra configuração é necessária.
 >
 > ```tsx
 > // 'about' é uma chave configurada no dicionário → t() apenas processará o uso aceitando as conexões baseadas na viabilidade e certeza do caminho referir algo totalmente válido

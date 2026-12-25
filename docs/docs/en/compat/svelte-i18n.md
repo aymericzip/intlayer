@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrate from Svelte I18n to Intlayer"
 description: "Learn how to migrate your Svelte application from svelte-i18n to Intlayer using the compat adapter."
@@ -30,25 +30,25 @@ Moving your Svelte application from `svelte-i18n` to Intlayer takes just a momen
 
 ## What to do
 
-Simply run the initialization command in your project:
+Run the init command in your project:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-This generates `intlayer.config.ts`. Ensure your SvelteKit / Vite plugins are wrapped with Intlayer's alias plugin to seamlessly map `svelte-i18n` to `@intlayer/svelte-i18n`.
+This generates `intlayer.config.ts`. Then add `svelteI18nVitePlugin()` from `@intlayer/svelte-i18n/plugin` to your SvelteKit / Vite plugins: it aliases `svelte-i18n` to `@intlayer/svelte-i18n`. In the content rule, set `format: "icu"`: `init` currently writes `i18next`, which prints `{name}` as plain text.
 
 ## What it does under the hood
 
-Svelte-i18n relies on heavily used stores (`$_`, `$t`, `$format`, etc.) and ICU MessageFormat.
+svelte-i18n is built on stores (`$_`, `$t`, `$format`, etc.) and ICU MessageFormat.
 
 Under the hood:
 
-- **Stores:** Intlayer proxies the `svelte-i18n` stores. `$_` becomes a derived store of the current locale returning an Intlayer resolver.
-- **Keys:** Your flat keys (e.g. `$_('home.title')`) are evaluated such that the first path segment represents the Intlayer dictionary.
-- **ICU Syntax:** Fully handled by the shared ICU resolver (`intl-messageformat` equivalent parsing).
-- **Formatters:** `$date`, `$time`, `$number` calls redirect safely to Intlayer's native core formatters.
-- **Babel/SWC Analysis:** The Intlayer analyzer reads the Svelte store callers (`$_`) inside your `.svelte` source files before compilation to automatically build the relevant dictionary chunks.
+- **Stores:** `@intlayer/svelte-i18n` re-implements them. `$_` is a store derived from the current locale that returns an Intlayer resolver.
+- **Keys:** In a flat key such as `$_('home.title')`, the first segment names the Intlayer dictionary.
+- **ICU Syntax:** The shared ICU resolver parses it, like `intl-messageformat`.
+- **Formatters:** `$date`, `$time` and `$number` use cached `Intl.DateTimeFormat` / `Intl.NumberFormat` instances and honor your named formats.
+- **Babel/SWC Analysis:** The Intlayer analyzer reads the store calls (`$_`) in your `.svelte` files at build time to know which dictionaries and fields you use.
 
 For a step-by-step setup, read the [svelte-i18n migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_svelte-i18n_to_intlayer.md).
 

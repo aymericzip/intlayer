@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next: react-i18next 호환 어댑터"
 description: "react-i18next 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/react-i18next를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 `reactI18nextVitePlugin`은 핵심 `vite-intlayer` plugin을 래핑하고 `react-i18next` 및 `i18next`에 대한 resolve alias를 주입하여 `@intlayer/react-i18next` 및 `@intlayer/i18next`로 리디렉션합니다.
 
-내부적으로:
-
-- **`useTranslation` & `withTranslation`:** Intlayer의 기본 hook을 사용하도록 다시 작성되어 dictionary key에 대한 자동 TypeScript 자동 완성을 제공합니다. namespace(예: `t('namespace:key')`)를 원활하게 지원합니다.
+- **`useTranslation` & `withTranslation`:** Intlayer의 기본 hook을 기반으로 다시 작성되었으며, dictionary key에 TypeScript 자동 완성을 제공합니다. namespace(예: `t('namespace:key')`)와 `initReactI18next`로 등록한 i18next instance의 `fallbackNS`를 지원합니다. i18next의 `CustomTypeOptions['fallbackNS']`에 선언한 namespace의 key도 타입 검사를 통과합니다. React가 렌더링된 텍스트를 이스케이프하므로 보간 값은 HTML 이스케이프하지 않습니다.
 - **복수형 & Context:** 네이티브 `Intl.PluralRules` 및 context 접미사(`key_male`)를 사용하여 i18next의 접미사 기반 복수화(`key_one`, `key_other`)를 처리합니다.
-- **`<Trans>` Component:** `components` prop, 객체 및 배열 형식, 그리고 번호가 매겨진 태그 `<1>...</1>`를 React 노드에 직접 매핑하도록 지원하도록 다시 구현되었습니다.
-- **`i18n` instance:** 대규모 JSON 파일을 가져오지 않고 Intlayer에서 직접 키를 해결하여 번들 크기를 훨씬 줄입니다.
+- **`<Trans>` Component:** `components` prop, 객체 및 배열 형식, React 노드에 직접 매핑되는 번호 태그 `<1>...</1>`(중첩 태그 `<1>a <1>b</1></1>` 포함)를 지원하도록 다시 구현되었습니다. `defaults`가 없으면 children이 기본 메시지가 되고, `i18nKey`가 없으면 key로도 사용됩니다. `values`로 전달한 값은 텍스트로 렌더링됩니다. react-i18next와 마찬가지로 값 안의 마크업은 element가 되지 않습니다.
+- **`i18n` instance:** 대규모 JSON 파일을 가져오지 않고 Intlayer에서 직접 key를 해석하므로 번들 크기가 훨씬 작아집니다. `initReactI18next`로 등록했거나 `I18nextProvider`에 전달한 instance의 언어가 컴포넌트를 결정합니다. `init({ lng })`와 `i18n.changeLanguage()`가 locale을 전환하며, Intlayer provider의 locale(라우팅, 저장소)도 함께 동기화됩니다.
 
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 

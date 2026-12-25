@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Міграція з Svelte I18n на Intlayer"
 description: "Дізнайтеся, як мігрувати вашу Svelte-програму з svelte-i18n на Intlayer за допомогою адаптера сумісності."
@@ -30,25 +30,25 @@ author: aymericzip
 
 ## Що робити
 
-Просто запустіть команду ініціалізації в вашому проекті:
+Виконайте команду init у своєму проєкті:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-Це генерує `intlayer.config.ts`. Переконайтеся, що ваші плагіни SvelteKit / Vite обгорнуті плагіном alias від Intlayer, щоб безперебійно відобразити `svelte-i18n` на `@intlayer/svelte-i18n`.
+Це генерує `intlayer.config.ts`. Потім додайте `svelteI18nVitePlugin()` з `@intlayer/svelte-i18n/plugin` до плагінів SvelteKit / Vite: він задає alias `svelte-i18n` на `@intlayer/svelte-i18n`. У правилі контенту вкажіть `format: "icu"`: `init` наразі записує `i18next`, через що `{name}` виводиться як звичайний текст.
 
 ## Як це працює під капотом
 
-Svelte-i18n покладається на широко використовувані store (`$_`, `$t`, `$format` тощо) та ICU MessageFormat.
+svelte-i18n побудований на stores (`$_`, `$t`, `$format` тощо) та ICU MessageFormat.
 
 Під капотом:
 
-- **Store:** Intlayer проксує store `svelte-i18n`. `$_` стає derived store поточної локалі, яка повертає Intlayer resolver.
-- **Ключі:** Ваші плоскі ключі (наприклад, `$_('home.title')`) обчислюються так, що перший сегмент шляху представляє словник Intlayer.
-- **ICU Syntax:** Повністю обробляється спільним ICU resolver (аналіз еквівалента `intl-messageformat`).
-- **Форматери:** Виклики `$date`, `$time`, `$number` безпечно перенаправляються на вбудовані форматери Intlayer.
-- **Babel/SWC Analysis:** Аналізатор Intlayer читає виклики Svelte store (`$_`) всередині ваших файлів `.svelte` перед компіляцією, щоб автоматично побудувати відповідні фрагменти словника.
+- **Store:** `@intlayer/svelte-i18n` реалізує їх заново. `$_` — це store, похідний від поточної локалі, який повертає resolver Intlayer.
+- **Ключі:** У плоскому ключі на кшталт `$_('home.title')` перший сегмент називає словник Intlayer.
+- **ICU Syntax:** Його розбирає спільний ICU-resolver, як `intl-messageformat`.
+- **Форматери:** `$date`, `$time` і `$number` використовують кешовані екземпляри `Intl.DateTimeFormat` / `Intl.NumberFormat` та враховують ваші іменовані формати.
+- **Babel/SWC Analysis:** Аналізатор Intlayer під час збірки читає виклики stores (`$_`) у ваших файлах `.svelte`, щоб знати, які словники та поля ви використовуєте.
 
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 

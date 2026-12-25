@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/next-i18next: next-i18next için uyumluluk adaptörü"
 description: "next-i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/next-i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -30,7 +30,7 @@ Kapsamlı ve ayrıntılı adım adım eğitim için lütfen tam [next-i18next G�
 
 - [next-i18next Göç Kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_next-i18next_to_intlayer.md)
 
-Intlayer, Next.js Pages Router ve App Router uygulamalarını saydam şekilde işler. Adaptörü kullanmak, `next-i18next` uygulamanızı sıfır kod yeniden yazımı olmadan göç etmenize izin verir.
+Adaptör hem Pages Router'ı hem App Router'ı kapsar ve `next-i18next` kodunuz olduğu gibi kalır.
 
 ## Ne yapmalı
 
@@ -48,7 +48,7 @@ import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
 
 const withIntlayer = createNextI18nPlugin();
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 export default withIntlayer(nextConfig);
 ```
@@ -57,11 +57,9 @@ export default withIntlayer(nextConfig);
 
 `createNextI18nPlugin`, Next.js'nin yerel davranışını core `next-intlayer` plugin'iyle birlikte oluşturmakta, `next-i18next`, `react-i18next` ve `i18next` için tüm gerekli Webpack/Turbopack takma adlarını enjekte etmektedir.
 
-Arka Planda:
-
-- **`serverSideTranslations` & `appWithTranslation`:** Artık Intlayer'ın iç yükleyicileri için wrapper'lar olarak işlev gördüğünden, büyük statik JSON enjeksiyonunu ortadan kaldırır.
+- **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation`, `App` bileşeninizi `IntlayerProvider` ile sarar. Sözlükler build sırasında derlendiği için `serverSideTranslations` sayfa props'una hiçbir JSON yüklemez: yalnızca sayfalarınızın beklediği `_nextI18Next` yapısını döndürür.
 - **Client Hook'ları:** Tüm biçimlendirme, çoğullaştırma ve iç içe ad alanı özelliklerini koruyarak `@intlayer/react-i18next`'e hemen delege eder.
-- **`getT` (App Router):** dil önce `lng` seçeneğinden, sonra `localeParamName` root param'ından, `headerName` header'ından, `cookieName` cookie'sinden, `next-intlayer`'ın çözdüğü locale'den (`x-intlayer-locale` header'ı, locale cookie'si, `Accept-Language`) ve son olarak `fallbackLng`'den gelir. Plugin, root param'ları yalnızca Next.js'in `next/root-params` sağladığı yerde açar: Next.js 16 veya `experimental.rootParams` ile Next.js 15. Next.js 14'te ve bu flag olmadan 15'te `getT` bu modülü hiç import etmez, bu yüzden build herhangi bir geçici çözüm gerektirmez: `lng` verin ya da locale header'ını proxy'nin ayarlamasına izin verin.
+- **`getT` (App Router):** dil önce `lng` seçeneğinden, sonra `localeParamName` root param'ından, `headerName` header'ından, `cookieName` cookie'sinden, `next-intlayer`'ın çözdüğü locale'den (`x-intlayer-locale` header'ı, locale cookie'si, `Accept-Language`) ve son olarak `fallbackLng`'den gelir. Plugin, root param'ları yalnızca Next.js'in `next/root-params` sağladığı yerde açar: Next.js 16 veya `experimental.rootParams` / `cacheComponents` ile Next.js 15. Next.js 14'te ve bu flag olmadan 15'te `getT` bu modülü hiç import etmez, bu yüzden build herhangi bir geçici çözüm gerektirmez: `lng` verin ya da locale header'ını proxy'nin ayarlamasına izin verin.
 - **Build optimizasyonu:** build, `next-i18next/server` ve `next-i18next/client` içindeki `getT`, `useT` ve `<Trans>`'ı tanır ve sözlüklerini `useIntlayer`'da olduğu gibi korur ve budar.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.

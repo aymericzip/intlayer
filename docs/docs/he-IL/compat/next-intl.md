@@ -27,7 +27,7 @@ author: aymericzip
 
 - [מדריך הגירה מ-next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_next-intl_to_intlayer.md)
 
-הגירה מ-`next-intl` ל-Intlayer מאפשרת לכם לשמור על הניתוב (routing) והתחביר באפליקציה שלכם ללא כל הפרעה.
+במעבר מ-`next-intl` ל-Intlayer הניתוב והתחביר של האפליקציה נשמרים.
 
 ## מה לעשות
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## מה קורה מתחת למכסה המנוע
 
-עוטף ה-bundler מפנה את `next-intl`, `/server`, `/routing`, `/navigation` ו-`/middleware` אל `@intlayer/next-intl`, ולכן גם `Link`, `redirect` ו-`usePathname` מגיעים מהמתאם.
+עוטף ה-bundler מפנה את `next-intl`, `/server`, `/routing`, `/navigation` ו-`/middleware` אל `@intlayer/next-intl`, ולכן גם `Link`, `redirect` ו-`usePathname` מגיעים מהמתאם. ייבואים שנשארים `next-intl` שומרים על הטיפוסים שלו: שנו אותם ל-`@intlayer/next-intl` כדי לקבל טיפוסים למפתחות לפי המילונים שלכם.
 
-מתחת למכסה המנוע:
-
-- **זמן ריצה של ICU:** צורות רבים (`=0`, `one`, `other`), בחירה/selectordinal, ארגומנטים של `#`, וארגומנטים מפורמטים (`{ts, date, long}`) רצים כראוי באמצעות המפענח המשותף `resolveMessage(..., 'icu')`.
-- **`useTranslations()` ו-`getTranslations()`:** קריאות התחום הישירות מחלצות את מקטע המפתח הראשון כמזהה המילון הנכון. מרחבי שמות מקוננים מתפצלים בצורה חלקה לנתיבי מילון ולקידומות.
-- **עיצוב עשיר (Rich formatting):** הן `t.rich()` והן `t.markup()` ממומשים באופן טבעי ומלא, וממירים צמתים דמויי HTML למקטעי React מרונדרים.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange`, ופורמטים בעלי שמות מקובץ התצורה מגושרים ישירות אל מפרמטי ה-`Intl` המקוריים של השפה.
+- **זמן ריצה של ICU:** צורות רבים (`=0`, `one`, `other`), ‏select/selectordinal, ‏`#` וארגומנטים מעוצבים (`{ts, date, long}`) עובדים: כלל התוכן ממיר אותם בזמן ה-build והמתאם מחשב אותם.
+- **`useTranslations()` ו-`getTranslations()`:** ללא namespace, המקטע הראשון של המפתח מציין את המילון. ‏namespace מקונן (`about.counter`) מתפצל למילון ולקידומת מפתח.
+- **עיצוב עשיר (Rich formatting):** `t.rich()` מחזירה צמתי React ו-`t.markup()` מחזירה מחרוזת, שתיהן מתוך תגיות `<tag>chunks</tag>`.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` ושאר ה-formatters משתמשים ב-`Intl` המובנה. פורמטים בעלי שם נקראים מה-`formats` שמועברים ל-`createFormatter`, ולא מהגדרות next-intl.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync JSON eklentisi: i18n JSON dosyalarınızı koruyun"
 description: "Intlayer sözlüklerini i18next, next-intl, react-intl veya vue-i18n JSON dosyalarıyla senkronize edin; Intlayer ile yönetin, çevirin ve test edin."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON`, `readOnly: true` içeren bir kurala dönüşür ve `location` seçeneği `name` olur.
 >
-> Eklenti v10'da aşağıda açıklandığı gibi, bir uyarıyla çalışmaya devam eder. Uygulamanız JSON dosyalarını kendisi okuyor ve yalnızca `.content` dosyalarında tanımlanan anahtarlara ihtiyaç duyuyorsa şimdilik tutun: içerik kuralı bunları kopyalamaz.
+> Eklenti v10'da aşağıda açıklandığı gibi, bir uyarıyla çalışmaya devam eder. Uygulamanız JSON dosyalarını kendisi okuyor ve yalnızca `.content` dosyalarında tanımlanan anahtarlara ihtiyaç duyuyorsa şimdilik tutun: içerik kuralı bunları kopyalamaz. Aynısı, bir kuralın okuyamadığı JS veya TS mesaj dosyaları için de geçerlidir.
 
 <iframe title="JSON çevirilerinizi Intlayer ile nasıl senkronize tutarsınız" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Intlayer'ı mevcut i18n yapınıza bir eklenti olarak kullanın. Bu eklenti, JSO
 
 ## Bu eklenti ne zaman kullanılmalı
 
-Yalnızca uygulamanız JSON dosyalarını kendisi okuyorsa ve `.content` dosyalarında tanımlanan anahtarların bunlara kopyalanması gerekiyorsa. Aksi halde bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) aynı dosyaları eklenti olmadan okur ve yazar.
+Yalnızca uygulamanız JSON dosyalarını kendisi okuyorsa ve `.content` dosyalarında tanımlanan anahtarların bunlara kopyalanması gerekiyorsa. Aksi halde bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) aynı dosyaları eklenti olmadan okur ve yazar. Aynısı, bir kuralın okuyamadığı JS veya TS mesaj dosyaları için de geçerlidir.
 
 ## Kurulum
 
@@ -128,7 +128,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## `syncJSON` eklentisi
 
 ### Hızlı başlangıç
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Okuma: eklenti, `source` yapıcınızdan JSON dosyalarını keşfeder ve bunları Intlayer sözlükleri olarak yükler.
 - Yazma: derlemeler ve doldurmalar sonrası, yerelleştirilmiş JSON'u aynı yollara yazar (biçimlendirme sorunlarını önlemek için sonuna yeni satır ekleyerek).
-- Otomatik doldurma: eklenti, her sözlük için bir `autoFill` yolu belirtir. `intlayer fill` komutunu çalıştırmak, JSON dosyalarınızdaki yalnızca eksik çevirileri varsayılan olarak günceller.
+- Otomatik doldurma: `intlayer fill` komutunu çalıştırmak, JSON dosyalarınızdaki yalnızca eksik çevirileri varsayılan olarak günceller.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // zorunlu
-  location?: string, // isteğe bağlı etiket, varsayılan: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (varsayılan: yapılandırmadaki `dictionary.location`) ya da kaynak için serbest bir ad
   priority?: number, // isteğe bağlı öncelik, çakışma çözümü için, varsayılan: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // isteğe bağlı formatlayıcı, Intlayer runtime uyumluluğu için kullanılır
-  splitKeys?: boolean, // isteğe bağlı, tek bir dosyayı üst düzey anahtar başına bir sözlüğe böler (otomatik algılanır)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // isteğe bağlı formatlayıcı, Intlayer runtime uyumluluğu için kullanılır
+  splitKeys?: boolean | 'key-prefix', // isteğe bağlı, tek bir dosyayı üst düzey anahtar başına bir sözlüğe böler (otomatik algılanır)
 });
 ```
 
@@ -204,8 +203,9 @@ JSON dosyalarını senkronize ederken sözlük içeriği için kullanılacak for
 
 - `undefined`: Hiçbir formatlayıcı kullanılmayacak, JSON içeriği olduğu gibi kullanılacak.
 - `'intlayer'`: Varsayılan Intlayer formatlayıcısı (varsayılan).
-- `'icu'`: ICU mesaj formatlamasını kullanır (react-intl, vue-i18n gibi kütüphanelerle uyumlu).
+- `'icu'`: ICU mesaj formatlamasını kullanır (react-intl, next-intl gibi kütüphanelerle uyumlu).
 - `'i18next'`: i18next mesaj formatlamasını kullanır (i18next, next-i18next, Solid-i18next ile uyumlu).
+- `'vue-i18n'`: vue-i18n mesaj sözdizimi.
 
 > Bir formatlayıcı kullanmanın JSON içeriğinizi girdi ve çıktıda dönüştüreceğini unutmayın. ICU çoğulları gibi karmaşık JSON kuralları için, ayrıştırma girdi ve çıktı arasında 1'e 1 eşleme garanti edemeyebilir.
 > Intlayer runtime kullanmıyorsanız, bir formatlayıcı ayarlamamayı tercih edebilirsiniz.
@@ -228,6 +228,7 @@ Bu, `next-intl` ve `react-intl` gibi kütüphanelerin ad alanı modeline uyar; b
 - `undefined` (varsayılan): **otomatik algılanır**, `source` deseninde `{key}` segmenti yoksa dosya bölünür (bir dosya her ad alanını tutar), aksi takdirde tek bir sözlük olarak kalır (anahtar başına bir dosya).
 - `true`: her üst düzey anahtarı her zaman kendi sözlüğüne böler.
 - `false`: asla bölmez; tüm dosya tek bir sözlük haline gelir.
+- `'key-prefix'`: her id'nin noktadan önceki ilk bölümü sözlüğü adlandırır (`footer.github`, `footer` sözlüğünün `github` anahtarıdır).
 
 Tek bir `messages/{locale}.json` dosyası verildiğinde:
 
@@ -251,7 +252,7 @@ Bu, üç sözlük (`Hero`, `Nav` ve `About`) üretir, böylece `useTranslations(
 
 > `source` içinde açık `{key}` segmentini koruduğunuzda (örneğin, `./locales/${locale}/${key}.json`), her dosya zaten bir ad alanıdır, bu nedenle bölme varsayılan olarak devre dışıdır.
 
-### Multiple JSON sources and priority
+### Birden fazla JSON kaynağı ve öncelik
 
 Farklı JSON kaynaklarını senkronize etmek için birden fazla `syncJSON` eklentisi ekleyebilirsiniz. Bu, projenizde birden fazla i18n kütüphanesi veya farklı JSON yapıları olduğunda faydalıdır.
 
@@ -304,7 +305,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## Load JSON eklentisi
 
 ### Hızlı başlangıç
 
@@ -362,7 +363,7 @@ export default config;
 - Keşfet: `source` yapıcınızdan bir glob oluşturur ve eşleşen JSON dosyalarını toplar.
 - Al: her JSON dosyasını sağlanan `locale` ile bir Intlayer sözlüğü olarak yükler.
 - Salt okunur: çıktı dosyalarını yazmaz veya biçimlendirmez; gidiş-dönüş senkronizasyonuna ihtiyacınız varsa `syncJSON` kullanın.
-- Otomatik doldurmaya hazır: `fill` deseni tanımlar, böylece `intlayer content fill` eksik anahtarları CLI aracılığıyla doldurabilir.
+- Otomatik doldurma: yok. Dosyalar salt okunurdur, bu yüzden `intlayer fill` bunlar için hata bildirir. Doldurmak için `syncJSON` kullanın.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Kaynağı tanımlamak için isteğe bağlı etiket
-  location?: string, // varsayılan: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (varsayılan: yapılandırmadaki `dictionary.location`) ya da kaynak için serbest bir ad
 
   // Diğer kaynaklara karşı çakışma çözümü için kullanılan öncelik
   priority?: number, // varsayılan: 0
 
   // JSON içeriği için isteğe bağlı formatlayıcı
-  format?: 'intlayer' | 'icu' | 'i18next', // varsayılan: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // varsayılan: 'intlayer'
 
   // Tek bir dosyayı üst düzey anahtar başına bir sözlüğe böler (otomatik algılanır)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 JSON dosyalarını yüklerken sözlük içeriği için kullanılacak formatlayıcıyı belirtir. Bu, çeşitli i18n kütüphaneleriyle uyumlu farklı mesaj formatlama sözdizimlerini kullanmanıza olanak tanır.
 
 - `'intlayer'`: Varsayılan Intlayer formatlayıcısı (varsayılan).
-- `'icu'`: ICU mesaj formatlamasını kullanır (react-intl, vue-i18n gibi kütüphanelerle uyumlu).
+- `'icu'`: ICU mesaj formatlamasını kullanır (react-intl, next-intl gibi kütüphanelerle uyumlu).
 - `'i18next'`: i18next mesaj formatlamasını kullanır (i18next, next-i18next, Solid-i18next ile uyumlu).
+- `'vue-i18n'`: vue-i18n mesaj sözdizimi.
 
 **Örnek:**
 
@@ -422,15 +424,15 @@ loadJSON({
 }),
 ```
 
-### Behavior and conventions
+### Davranış ve kurallar
 
 - `source` maskeniz bir yerel yer tutucusu içeriyorsa, yalnızca seçilen `locale` için dosyalar alınır.
 - Maskenizde `{key}` segmenti yoksa, dosyanın her üst düzey anahtarı varsayılan olarak kendi sözlüğü haline gelir (bkz. [`splitKeys`](#splitkeys-boolean)). Bunun yerine tüm dosyayı tek bir `index` sözlüğü olarak yüklemek için `splitKeys: false` olarak ayarlayın.
 - Anahtarlar, `source` yapıcınızdaki `{key}` yer tutucusunun yerine geçirilerek dosya yollarından türetilir.
 - Eklenti yalnızca keşfedilen dosyaları kullanır ve eksik yerelleri veya anahtarları uydurmaz.
-- `fill` yolu, `source`'unuzdan çıkarılır ve CLI aracılığıyla eksik değerleri güncellemek için kullanılır.
+- Eklenti bir `fill` yolu tanımlamaz: `intlayer fill` bu dosyalara yazmaz.
 
-## Conflict resolution
+## Çakışma çözümü
 
 Aynı çeviri anahtarı birden fazla JSON kaynağında mevcutsa:
 
@@ -444,9 +446,9 @@ Eşzamanlanmış JSON dosyaları diğer `.content` dosyaları gibi kabul edilece
 
 - Eksik çevirilerin olup olmadığını test etmek için `intlayer content test`
 - Eşzamanlanmış JSON dosyalarını listelemek için `intlayer content list`
-- Eksik çevirileri doldurmak için `intlayer content fill`
-- Eşzamanlanmış JSON dosyalarını göndermek için `intlayer content push`
-- Eşzamanlanmış JSON dosyalarını çekmek için `intlayer content pull`
+- Eksik çevirileri doldurmak için `intlayer fill`
+- Eşzamanlanmış JSON dosyalarını göndermek için `intlayer push`
+- Eşzamanlanmış JSON dosyalarını çekmek için `intlayer pull`
 
 Daha fazla detay için [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) sayfasına bakınız.
 
@@ -454,9 +456,9 @@ Daha fazla detay için [Intlayer CLI](https://github.com/aymericzip/intlayer/blo
 
 ## Sınırlamalar (mevcut)
 
-- Üçüncü taraf kütüphaneler hedeflendiğinde ekleme veya çoğul/ICU desteği yoktur.
+- Eklemeler ve çoğullar üçüncü taraf bir kütüphaneye yalnızca `format` ile ulaşır. Sözdiziminin ifade edemediği içerik reddedilir.
 - Görsel editör henüz Intlayer dışı çalışma zamanları için mevcut değildir.
-- Sadece JSON senkronizasyonu; JSON olmayan katalog formatları desteklenmemektedir.
+- Yalnızca JSON yazılır: JS ve TS mesaj dosyaları okunur, asla yazılmaz.
 
 ## Neden bu önemli
 

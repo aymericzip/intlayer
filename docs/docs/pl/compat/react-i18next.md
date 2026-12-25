@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next: adapter zgodności dla react-i18next"
 description: "Zachowaj kod react-i18next i serwuj go przez Intlayer: zainstaluj @intlayer/react-i18next, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 Plugin `reactI18nextVitePlugin` opakuje podstawową wtyczkę `vite-intlayer` i wstrzykuje aliasy rozwiązania dla `react-i18next` i `i18next`, przekierowując je do `@intlayer/react-i18next` i `@intlayer/i18next`.
 
-Za kulisami:
-
-- **`useTranslation` & `withTranslation`:** Przepisane aby korzystać z natywnych hoków Intlayer, dając ci automatyczne uzupełnianie TypeScript dla kluczy słownika. Bezproblemowo obsługuje przestrzenie nazw (np. `t('namespace:key')`).
+- **`useTranslation` & `withTranslation`:** Przepisane na natywnych hookach Intlayer, z uzupełnianiem TypeScript dla kluczy słownika. Obsługują przestrzenie nazw (np. `t('namespace:key')`) oraz `fallbackNS` ustawione na instancji i18next zarejestrowanej przez `initReactI18next`. Klucze z przestrzeni nazw zadeklarowanych w `CustomTypeOptions['fallbackNS']` i18next również przechodzą sprawdzanie typów. Interpolowane wartości nie są escapowane do HTML, ponieważ React sam escapuje renderowany tekst.
 - **Liczba mnoga i kontekst:** Obsługuje sufiks-bazowaną pluralizację i18next (`key_one`, `key_other`) używając natywnego `Intl.PluralRules` i sufiksów kontekstu (`key_male`).
-- **Komponent `<Trans>`:** Ponownie wdrożony aby obsługiwać prop `components`, formy obiektu i tablic, i numerowane tagi `<1>...</1>` bezpośrednio mapujące do węzłów React.
-- **Instancja `i18n`:** Rozwiązuje klucze bezpośrednio ze słowników Intlayer bez pobierania dużych plików JSON, powodując znacznie mniejsze rozmiary bundle.
+- **Komponent `<Trans>`:** wdrożony ponownie, obsługuje prop `components`, formy obiektu i tablicy oraz numerowane tagi `<1>...</1>` mapowane bezpośrednio na węzły React, w tym tagi zagnieżdżone (`<1>a <1>b</1></1>`). Bez `defaults` children służą jako domyślna wiadomość, a gdy brakuje `i18nKey`, także jako klucz. Wartości przekazane w `values` renderują się jako tekst: znaczniki w wartości nigdy nie stają się elementem, tak jak w react-i18next.
+- **Instancja `i18n`:** rozwiązuje klucze bezpośrednio ze słowników Intlayer bez pobierania dużych plików JSON, co znacznie zmniejsza bundle. Język instancji zarejestrowanej przez `initReactI18next` lub przekazanej do `I18nextProvider` steruje komponentami: `init({ lng })` i `i18n.changeLanguage()` przełączają locale, a locale providera Intlayer (routing, pamięć) pozostaje z nim zsynchronizowane.
 
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 

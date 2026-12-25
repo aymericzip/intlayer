@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync PO 插件：在 Intlayer 中使用 Gettext 文件"
 description: 将 Intlayer 字典与 Gettext PO 文件同步。在使用 Intlayer 管理、翻译和测试消息的同时，保留现有的 i18n。
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (i18n 桥接) - 支持 ICU / i18next 的 Sync PO
+# Sync PO (i18n 桥接) - 使用 Intlayer 同步 Gettext PO 文件
 
 > **v10 中弃用，未来版本中移除。** 插件仍然是将 Intlayer 连接到外部系统的方式，但消息文件不再需要插件。请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 PO 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
 >
@@ -162,14 +162,14 @@ export default config;
 
 - 读取：插件从您的 `source` 构建器发现 PO 文件并将其作为 Intlayer 字典加载。
 - 写入：构建和填充后，它将本地化的 PO 写回相同的路径（带有正确的 Gettext 头）。
-- 自动填充：插件为每个字典声明一个 `autoFill` 路径。默认情况下，运行 `intlayer fill` 仅更新 PO 文件中缺失的翻译。
+- 自动填充：默认情况下，运行 `intlayer fill` 仅更新 PO 文件中缺失的翻译。
 
 API：
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // 必填
-  location?: string, // 可选标签，默认："sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote'（默认：配置中的 `dictionary.location`），或来源的任意名称
   priority?: number, // 用于冲突解决的可选优先级，默认：0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - 发现：从您的 `source` 构建器构建一个 glob 并收集匹配的 PO 文件。
 - 摄取：使用提供的 `locale` 将每个 PO 文件加载为 Intlayer 字典。
 - 只读：不写入或格式化输出文件；如果您需要双向同步，请使用 `syncPO`。
-- 自动填充准备：定义一个 `fill` 路径，以便 `intlayer content fill` 可以填充缺失的键。
+- 自动填充：无。这些文件是只读的，因此 `intlayer fill` 会对它们报错。如需填充，请使用 `syncPO`。
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // 用于识别源的可选标签
-  location?: string, // 默认："plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote'（默认：配置中的 `dictionary.location`），或来源的任意名称
 
   // 用于与其他源进行冲突解决的优先级
   priority?: number, // 默认：0
@@ -309,7 +309,7 @@ loadPO({
 - 如果掩码中没有 `{key}` 段，则字典键为 "index"。
 - 键通过替换 `source` 构建器中的 `{key}` 占位符从文件路径派生。
 - 插件仅使用发现的文件，不会伪造缺失的语言或键。
-- `fill` 路径从您的 `source` 推导出来，并在您选择启用时用于通过 CLI 更新缺失的值。
+- 该插件不设置 `fill` 路径：`intlayer fill` 不会写入这些文件。
 
 ## 冲突解决
 
@@ -325,9 +325,9 @@ loadPO({
 
 - `intlayer content test` 测试是否有缺失的翻译
 - `intlayer content list` 列出同步的 PO 文件
-- `intlayer content fill` 填充缺失的翻译
-- `intlayer content push` 推送同步的 PO 文件
-- `intlayer content pull` 拉取同步的 PO 文件
+- `intlayer fill` 填充缺失的翻译
+- `intlayer push` 推送同步的 PO 文件
+- `intlayer pull` 拉取同步的 PO 文件
 
 有关更多详细信息，请参阅 [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
 

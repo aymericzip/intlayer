@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "İçerik kuralları: Intlayer çevirilerinizi nerede okur ve yazar"
 description: "İçeriğin nerede olduğunu içerik kurallarıyla yapılandırın: .content dosyaları, next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyaları, çıkarma hedefleri ve AI fill hedefleri."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Kurallara `system.excludedPath` yerine geçen `exclude` eklendi; nelerin dışarıda kalacağına en kesin kural karar verir. `code`, proje dışındaki veya bir paketteki kodu belirtir ve `system.codeDir` yerine geçer. `content.contentDir`, `compiler.output`, `dictionary.fill` ve sync eklentilerinin yerini alan içerik kuralları eklendi"
+    date: 2026-12-22
+    changes: "Bir kuralın `content` alanı `.content` uzantısını, örneğin `.i18n.ts` olarak değiştirebilir. Kurallara `system.excludedPath` yerine geçen `exclude` eklendi; nelerin dışarıda kalacağına en kesin kural karar verir. `code`, proje dışındaki veya bir paketteki kodu belirtir ve `system.codeDir` yerine geçer. `content.contentDir`, `compiler.output`, `dictionary.fill` ve sync eklentilerinin yerini alan içerik kuralları eklendi"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 `content` olmadan Intlayer projedeki tüm `.content.*` dosyalarını (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) okur ve compiler her bileşenin yanına `./{{fileName}}.content.ts` yazar (TypeScript olmayan bir projede `.content.js`).
 
-`.content.*` dosyaları, hangi kuralları eklerseniz ekleyin her zaman okunur. `node_modules`, build çıktıları (`dist`, `build`, `.next`…) ve test dosyaları varsayılan olarak hariç tutulur.
+`.content.*` dosyaları, kurallardan biri [uzantılarını değiştirmediği](#uzantıyı-degistirme) veya [arandıkları yeri sınırlamadığı](#tarifler) sürece hangi kuralları eklerseniz ekleyin okunur. `node_modules`, build çıktıları (`dist`, `build`, `.next`…) ve test dosyaları varsayılan olarak hariç tutulur.
 
 ## Bir design system ekleme
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 Design system bileşenlerinin yanındaki `.content` dosyaları da okunur ve compiler bunların içeriğini yanlarına çıkarır. Kurulu bir paket de aynı şekilde çalışır: `{ code: "@my-org/design-system/dist/**" }`. `dist` veya `node_modules` içine derlenmiş `.content` dosyaları okunmaz, böylece hiçbir sözlük iki kez tanımlanmaz.
+
+## Uzantıyı değiştirme
+
+Tüm projeyi kapsayan bir kuralla content dosyalarınızı `.content.ts` yerine `.i18n.ts` olarak adlandırın:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+Kural varsayılan davranışın yerini alır: tüm `.i18n.*` dosyaları okunur (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), compiler `.i18n.ts` dosyaları yazar ve `.content.*` dosyaları artık okunmaz. Kuralı eklediğinizde mevcut dosyaları yeniden adlandırın.
+
+`src/shop/**` gibi daha dar bir `code` ile, o klasördeki `.i18n.*` dosyaları projenin `.content.*` dosyalarına ek olarak okunur.
+
+Yolu `.json` veya `.po` ile biten bir kural, uzantıdan önce ne gelirse gelsin mesaj dosyalarını tanımlar; content dosyası olarak kalan `.content.json` bunun dışındadır: `./{{key}}.i18n.json` yalnızca mesaj içerir. Formatı açık bırakmak için `./{{fileName}}.i18n.{{format}}` yazın.
 
 ## Dosyaları hariç tutma
 
@@ -118,7 +137,7 @@ Bir projenin `content` alanı, [preset](https://github.com/aymericzip/intlayer/b
 | `locale`    | Yolu `{{locale}}` içermeyen bir dosyanın locale'i.                                                                         | `defaultLocale`                    |
 | `readOnly`  | Bu dosyaları asla yeniden yazma. Bu durumda çevirilerin bir `fill` yoluna ihtiyacı vardır.                                 | `false`                            |
 | `priority`  | Birden fazla kaynak aynı anahtarı tanımladığında birleştirme sırası.                                                       | `0`                                |
-| `name`      | Loglarda ve Studio'te kaynağın adı.                                                                                        | yoldan türetilir                   |
+| `name`      | Loglarda ve Studio'te kaynağın adı.                                                                                        | `content source 1`: konumu         |
 | `splitKeys` | Dosyanın her üst düzey anahtarının ayrı bir sözlük olup olmadığı. `'key-prefix'` Lingui id'lerini ilk segmente göre böler. | `format` kuralı                    |
 | `exclude`   | Kuralın kodundan ve içeriğinden hariç tutulan yollar. Ayarlanırsa varsayılan listenin yerini alır.                         | `node_modules`, build'ler, testler |
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | evet         |
 | `componentFileName`  | `HeroBanner`     | evet         |
 | `componentExtension` | `.tsx`           | evet         |
+| `componentFormat`    | `ts`             | evet         |
 | `locale`             | `fr`             | hayır        |
 | `extension`          | `.content.ts`    | hayır        |
 | `format`             | `ts`             | hayır        |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext     | `{{key}}` ile bir dosya, aksi halde bir üst düzey anahtar (`icu`) veya dosya (`po`) | yok: `content` ayarlayın               |
 
 Bir kütüphanenin adını taşıyan format bir sözleşmedir: kütüphane, Intlayer'ın yazdığı dosyaları Intlayer olmadan okur, eksik bir çeviri kütüphanenin fallback'i uygulansın diye eksik kalır ve hiçbir Intlayer metadata'sı eklenmez.
+
+Bir kural JS veya TS mesaj dosyalarını okuyamaz: bunları yalnızca [JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) okur ve asla yazmaz.
 
 Kütüphanenin okuyamadığı içerik hata verir ve asla yaklaşık olarak yazılmaz. Intlayer sözlüğü, alanı ve bir alternatifi belirtir. Her kütüphanenin kendisiyle doğrulanmıştır:
 

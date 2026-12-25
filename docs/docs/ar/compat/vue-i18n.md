@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: محوّل توافق لـ vue-i18n"
 description: "احتفظ بشيفرة vue-i18n وقدّمها عبر Intlayer: ثبّت @intlayer/vue-i18n، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: محوّل توافق لـ vue-i18n
 
-إذا كان تطبيق Vue الخاص بك يستخدم حالياً `vue-i18n`، فيمكنك الترحيل إلى Intlayer دون إعادة كتابة المكونات أو خطافات الترجمة. توفر Intlayer محول توافق يعكس بشكل مثالي واجهة برمجية `vue-i18n` بينما يستفيد من الميزات القوية في Intlayer تحت الغطاء.
+إذا كان تطبيقك يستخدم `vue-i18n`، فإن محوّل التوافق يحاكي واجهته البرمجية، فيمكنك الانتقال إلى Intlayer دون إعادة كتابة المكونات أو hooks الترجمة.
 
 ## ما يجب فعله
 
@@ -33,7 +33,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-أثناء التهيئة، سيقوم Intlayer بإعداد ملف التكوين الخاص بك (`intlayer.config.ts`) وتحضير مشروعك للترحيل. ستحتاج فقط إلى إضافة مكوّن Intlayer إلى تكوين Vite لإنشاء اسم مستعار تلقائياً لواردات `vue-i18n`.
+ينشئ هذا `intlayer.config.ts`. ثم أضف إضافة Intlayer إلى إعدادات Vite لتوجيه عمليات استيراد `vue-i18n`، وأبقِ على `createI18n()` و`app.use(i18n)`: فهما يسجّلان `$t` و`<i18n-t>` و`v-t`.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ export default defineConfig({
 - **الحالة العامة والمحلية:** `global.locale` معيّن إلى `WritableComputedRef` مدعوم بـ client Intlayer، لذا تتصرف reactivity بالضبط كما هو متوقع (مثل `locale.value = 'fr'`).
 - **التوجيهات:** يتم تسجيل directive `v-t` وتعمل بشكل طبيعي.
 
-يستمر تطبيقك في الإخراج بالضبط كما هو سابقاً، لكن المحتوى مدعوم من قواامس Intlayer الخاصة بك، مما يمنحك سلامة الكود والتحسين الأفضل للـ bundle والتكامل السلس مع Studio.
+يُعرض تطبيقك كما كان، بمحتوى من قواميس Intlayer، مع تحسين أفضل للحزمة وتكامل مع Studio. تُفحص أنواع المفاتيح عند استيراد `useI18n` من `@intlayer/vue-i18n` وتمرير `namespace`.
 
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 

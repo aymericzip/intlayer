@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: adaptor kompatibilitas untuk i18next"
 description: "Pertahankan kode i18next Anda dan sajikan lewat Intlayer: pasang @intlayer/i18next, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -32,7 +32,7 @@ Untuk tutorial langkah demi langkah yang terperinci, silakan lihat [Panduan Migr
 
 - [Panduan Migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md)
 
-Intlayer mereplikasi dengan sempurna karakteristik runtime inti dari `i18next`. Dengan memanfaatkan paket kompatibilitas, aplikasi Vanilla Anda atau modul internal dapat terus menggunakan sintaks yang familiar.
+`@intlayer/i18next` mereproduksi perilaku runtime inti `i18next`: aplikasi vanilla dan modul internal Anda tetap memakai sintaks yang sama.
 
 ## Yang perlu dilakukan
 
@@ -73,12 +73,11 @@ export default defineConfig({
 
 `i18nextVitePlugin` mengaliaskan impor `i18next` ke `@intlayer/i18next`, menghindari pembengkakan bundle dari penyertaan file JSON.
 
-Di balik layar:
-
 - **Konfigurasi instance:** `createInstance` dengan benar mengurai dan menerapkan fallback namespace sambil memanfaatkan pipeline kompilasi Intlayer untuk pengambilan kamus.
 - **Interpolasi:** Dukungan native untuk penggantian `{{name}}` dan nesting `$t(key)` secara rekursif.
 - **Konteks & Plural:** Mengidentifikasi dan menyelesaikan format sufiks seperti `key_male` dan `key_one`/`key_other` yang dievaluasi terhadap `Intl.PluralRules` standar.
 - **Mengembalikan objek:** Mode `returnObjects: true` dengan aman mengekstrak tree dari kamus Intlayer.
+- **Pengetikan:** key dan tipe kembalian `getFixedT` berasal dari kamus Intlayer Anda. Key dari namespace yang dideklarasikan di `CustomTypeOptions['fallbackNS']` milik i18next juga lolos pemeriksaan tipe.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 

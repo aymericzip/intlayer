@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Di Chuyển Từ React Intl Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng React của bạn từ react-intl sang Intlayer bằng bộ điều hợp tương thích."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Di Chuyển Từ React Intl Sang Intlayer
 
-Nếu ứng dụng React của bạn sử dụng `react-intl` (FormatJS), việc chuyển đổi sang Intlayer rất dễ dàng. Lớp tương thích của chúng tôi xử lý liền mạch ICU MessageFormat và tất cả các component `Formatted*` hiện có.
+Adapter tương thích xử lý ICU MessageFormat và mọi component `Formatted*` của `react-intl` (FormatJS), nên bạn có thể chuyển ứng dụng React sang Intlayer.
 
 ## Phải làm gì
 
@@ -36,7 +36,7 @@ Bắt đầu bằng cách chạy lệnh khởi tạo trong dự án của bạn:
 npx intlayer init --interactive
 ```
 
-Sau đó, thiết lập plugin Vite hoặc Next.js của Intlayer trong cấu hình của bạn. Plugin này chèn các bí danh tại thời điểm build để chuyển hướng các import `react-intl` sang `@intlayer/react-intl`.
+Với Vite, thêm `reactIntlVitePlugin()`: nó chuyển hướng `react-intl` sang `@intlayer/react-intl` khi build. Với bundler khác, ví dụ với Next.js, hãy tự đổi các import và thêm plugin Intlayer cho bundler của bạn (`withIntlayer` từ `next-intlayer/server`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## Những gì diễn ra bên dưới
 
-Plugin bundler tạo bí danh `react-intl` thành `@intlayer/react-intl`. Thay vì phân tích thủ công các file JSON lớn và bao bọc ứng dụng của bạn trong một `IntlProvider`, plugin Intlayer trích xuất tĩnh các key và sử dụng các từ điển Intlayer tại thời điểm chạy.
-
-Bên dưới:
+Bạn giữ lại `IntlProvider`, bỏ prop `messages`: bản build trích xuất các key, còn message đến từ từ điển Intlayer lúc runtime. Các import vẫn để là `react-intl` giữ nguyên kiểu của nó: import từ `@intlayer/react-intl` để đánh kiểu cho id message.
 
 - **ICU MessageFormat:** Intlayer sử dụng resolver `resolveMessage(..., 'icu')` hỗ trợ đầy đủ số nhiều ICU, lựa chọn, định dạng ngày/số và các thẻ rich text một cách gốc.
 - **Người gọi Method & JSX:** `intl.formatMessage({ id: 'a.b' })` và `<FormattedMessage id="a.b">` được xác định bởi các plugin biên dịch Intlayer (`@intlayer/babel` / `@intlayer/swc`), chuyển đổi các key dấu chấm phẳng để đoạn đầu tiên giải quyết chính xác đến key từ điển Intlayer.

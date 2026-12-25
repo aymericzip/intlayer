@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 त्वरित माइग्रेशन के लिए बस इतना ही। आपका Next.js ऐप अब Intlayer पर चलता है जबकि हर `useTranslation`, `serverSideTranslations`, और `appWithTranslation` कॉल को बरकरार रखता है।
 
-> **Typed translation keys, अपने आप।** dictionaries compile होने पर `useTranslation` और `getFixedT` आपके कंटेंट के अनुसार typed होते हैं: IDE keys autocomplete करता है, और गलत paths build time पर TypeScript errors बनते हैं। कोई setup नहीं।
+> **Typed translation keys।** dictionaries compile होने पर `@intlayer/next-i18next` से `useTranslation` और `@intlayer/i18next` से अपना i18next instance (`getFixedT` के लिए) import करें (Step 5 देखें), ताकि वे आपके कंटेंट के अनुसार typed हों: IDE keys autocomplete करता है, और गलत paths build time पर TypeScript errors बनते हैं। बिना बदले `next-i18next` / `react-i18next` / `i18next` imports मूल library के types ही रखते हैं। किसी और setup की ज़रूरत नहीं है।
 >
 > ```tsx
 > // Pages Router, 'about' एक registered dictionary key है

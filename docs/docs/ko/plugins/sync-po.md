@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync PO 플러그인: Intlayer로 Gettext 파일 사용"
 description: Intlayer 딕셔너리를 Gettext PO 파일과 동기화합니다. Intlayer를 사용하여 메시지를 관리, 번역 및 테스트하면서 기존 i18n을 유지하세요.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (i18n 브릿지) - ICU / i18next 지원 Sync PO
+# Sync PO (i18n 브릿지) - Intlayer로 Gettext PO 파일 동기화
 
 > **v10에서 지원 중단, 향후 버전에서 제거.** 플러그인은 Intlayer를 외부 시스템에 연결하는 방법으로 남지만, 메시지 파일에는 더 이상 필요하지 않습니다. 대신 PO 파일을 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요: 추가 패키지 없이 같은 파일을 씁니다. `npx intlayer config migrate`가 플러그인을 변환합니다.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - 읽기: 플러그인은 `source` 빌더에서 PO 파일을 검색하고 이를 Intlayer 딕셔너리로 로드합니다.
 - 쓰기: 빌드 및 채우기 후에 로컬라이즈된 PO를 동일한 경로에 다시 씁니다(적절한 Gettext 헤더 포함).
-- 자동 채우기: 플러그인은 각 딕셔너리에 대해 `autoFill` 경로를 선언합니다. `intlayer fill`을 실행하면 기본적으로 PO 파일의 누락된 번역만 업데이트됩니다.
+- 자동 채우기: `intlayer fill`을 실행하면 기본적으로 PO 파일의 누락된 번역만 업데이트됩니다.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // 필수
-  location?: string, // 선택적 레이블, 기본값: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (기본값: 설정의 `dictionary.location`) 또는 소스의 임의 이름
   priority?: number, // 충돌 해결을 위한 선택적 우선순위, 기본값: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - 검색: `source` 빌더에서 glob을 작성하고 일치하는 PO 파일을 수집합니다.
 - 수집: 제공된 `locale`을 사용하여 각 PO 파일을 Intlayer 딕셔너리로 로드합니다.
 - 읽기 전용: 출력 파일을 쓰거나 포맷하지 않습니다. 라운드 트립 동기화가 필요한 경우 `syncPO`를 사용하세요.
-- 자동 채우기 준비: `intlayer content fill`이 누락된 키를 채울 수 있도록 `fill` 경로를 정의합니다.
+- 자동 채우기: 없음. 파일이 읽기 전용이므로 `intlayer fill`은 오류를 보고합니다. 채우려면 `syncPO`를 사용하세요.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // 소스를 식별하기 위한 선택적 레이블
-  location?: string, // 기본값: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (기본값: 설정의 `dictionary.location`) 또는 소스의 임의 이름
 
   // 다른 소스와의 충돌 해결에 사용되는 우선순위
   priority?: number, // 기본값: 0
@@ -309,7 +309,7 @@ loadPO({
 - 마스크에 `{key}` 세그먼트가 없는 경우 딕셔너리 키는 "index"가 됩니다.
 - 키는 `source` 빌더의 `{key}` 자리 표시자를 대체하여 파일 경로에서 파생됩니다.
 - 플러그인은 검색된 파일만 사용하며 누락된 로케일이나 키를 위조하지 않습니다.
-- `fill` 경로는 `source`에서 유추되며, 옵트인할 때 CLI를 통해 누락된 값을 업데이트하는 데 사용됩니다.
+- 이 플러그인은 `fill` 경로를 설정하지 않습니다. `intlayer fill`은 이 파일들에 쓰지 않습니다.
 
 ## 충돌 해결
 
@@ -325,9 +325,9 @@ loadPO({
 
 - `intlayer content test`: 누락된 번역이 있는지 테스트합니다.
 - `intlayer content list`: 동기화된 PO 파일을 나열합니다.
-- `intlayer content fill`: 누락된 번역을 채웁니다.
-- `intlayer content push`: 동기화된 PO 파일을 푸시합니다.
-- `intlayer content pull`: 동기화된 PO 파일을 풀합니다.
+- `intlayer fill`: 누락된 번역을 채웁니다.
+- `intlayer push`: 동기화된 PO 파일을 푸시합니다.
+- `intlayer pull`: 동기화된 PO 파일을 풀합니다.
 
 자세한 내용은 [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 참조하세요.
 

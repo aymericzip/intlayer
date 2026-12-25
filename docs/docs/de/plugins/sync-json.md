@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync-JSON-Plugin: Ihre i18n-JSON-Dateien behalten"
 description: "Synchronisieren Sie Intlayer-Wörterbücher mit JSON-Dateien von i18next, next-intl, react-intl oder vue-i18n und verwalten, übersetzen und testen Sie sie mit Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` wird zu einer Regel mit `readOnly: true`, und die Option `location` wird zu `name`.
 >
-> Das Plugin funktioniert in v10 weiterhin wie unten beschrieben, mit einer Warnung. Behalten Sie es vorerst, wenn Ihre App die JSON-Dateien selbst liest und Schlüssel braucht, die nur in `.content`-Dateien deklariert sind: Eine Inhaltsregel kopiert sie nicht.
+> Das Plugin funktioniert in v10 weiterhin wie unten beschrieben, mit einer Warnung. Behalten Sie es vorerst, wenn Ihre App die JSON-Dateien selbst liest und Schlüssel braucht, die nur in `.content`-Dateien deklariert sind: Eine Inhaltsregel kopiert sie nicht. Dasselbe gilt für JS- oder TS-Nachrichtendateien, die eine Regel nicht lesen kann.
 
 <iframe title="Wie Sie Ihre JSON-Übersetzungen mit Intlayer synchronisiert halten" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Verwenden Sie Intlayer als Ergänzung zu Ihrem bestehenden i18n-Stack. Dieses Pl
 
 ## Wann Sie dieses Plugin verwenden sollten
 
-Nur wenn Ihre App die JSON-Dateien selbst liest und die in `.content`-Dateien deklarierten Schlüssel dort hinein kopiert werden müssen. Andernfalls liest und schreibt eine [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) dieselben Dateien ohne Plugin.
+Nur wenn Ihre App die JSON-Dateien selbst liest und die in `.content`-Dateien deklarierten Schlüssel dort hinein kopiert werden müssen. Andernfalls liest und schreibt eine [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) dieselben Dateien ohne Plugin. Dasselbe gilt für JS- oder TS-Nachrichtendateien, die eine Regel nicht lesen kann.
 
 ## Installation
 
@@ -128,7 +128,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## `syncJSON` Plugin
 
 ### Schnellstart
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Lesen: Das Plugin entdeckt JSON-Dateien über Ihren `source`-Builder und lädt sie als Intlayer-Wörterbücher.
 - Schreiben: Nach dem Build und Ausfüllen schreibt es die lokalisierten JSON-Dateien zurück an dieselben Pfade (mit einer abschließenden neuen Zeile, um Formatierungsprobleme zu vermeiden).
-- Auto-Fill: Das Plugin deklariert einen `autoFill`-Pfad für jedes Wörterbuch. Das Ausführen von `intlayer fill` aktualisiert standardmäßig nur fehlende Übersetzungen in Ihren JSON-Dateien.
+- Auto-Fill: Das Ausführen von `intlayer fill` aktualisiert standardmäßig nur fehlende Übersetzungen in Ihren JSON-Dateien.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // erforderlich
-  location?: string, // optionales Label, Standard: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (Standard: `dictionary.location` der Konfiguration) oder ein freier Name für die Quelle
   priority?: number, // optionale Priorität zur Konfliktlösung, Standard: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // optionaler Formatierer, verwendet für Intlayer-Runtime-Kompatibilität
-  splitKeys?: boolean, // optional, teilt eine einzelne Datei in ein Wörterbuch pro Top-Level-Schlüssel (automatisch erkannt)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // optionaler Formatierer, verwendet für Intlayer-Runtime-Kompatibilität
+  splitKeys?: boolean | 'key-prefix', // optional, teilt eine einzelne Datei in ein Wörterbuch pro Top-Level-Schlüssel (automatisch erkannt)
 });
 ```
 
@@ -204,8 +203,9 @@ Gibt den Formatierer an, der für den Wörterbuchinhalt bei der Synchronisierung
 
 - `undefined`: Es wird kein Formatierer verwendet, der JSON-Inhalt wird unverändert verwendet.
 - `'intlayer'`: Der Standard-Intlayer-Formatierer (Standard).
-- `'icu'`: Verwendet ICU-Nachrichtenformatierung (kompatibel mit Bibliotheken wie react-intl, vue-i18n).
+- `'icu'`: Verwendet ICU-Nachrichtenformatierung (kompatibel mit Bibliotheken wie react-intl, next-intl).
 - `'i18next'`: Verwendet i18next-Nachrichtenformatierung (kompatibel mit i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Nachrichtensyntax von vue-i18n.
 
 > Beachten Sie, dass die Verwendung eines Formatierers Ihren JSON-Inhalt bei Ein- und Ausgabe transformiert. Bei komplexen JSON-Regeln wie ICU-Pluralen kann das Parsing keine 1-zu-1-Zuordnung zwischen Ein- und Ausgabe garantieren.
 > Wenn Sie die Intlayer-Runtime nicht verwenden, sollten Sie möglicherweise keinen Formatierer festlegen.
@@ -228,6 +228,7 @@ Dies entspricht dem Namespace-Modell von Bibliotheken wie `next-intl` und `react
 - `undefined` (Standard): **automatisch erkannt**, die Datei wird aufgeteilt, wenn das `source`-Muster kein `{key}`-Segment enthält (eine Datei enthält jeden Namespace), und andernfalls als einzelnes Wörterbuch beibehalten (eine Datei pro Schlüssel).
 - `true`: teilt jeden Top-Level-Schlüssel immer in ein eigenes Wörterbuch auf.
 - `false`: niemals aufteilen; die gesamte Datei wird zu einem einzigen Wörterbuch.
+- `'key-prefix'`: das erste Punkt-Segment jeder ID benennt das Wörterbuch (`footer.github` ist der Schlüssel `github` von `footer`).
 
 Angenommen, eine einzelne `messages/{locale}.json`-Datei:
 
@@ -362,7 +363,7 @@ export default config;
 - Entdecken: Erstellt einen Glob aus Ihrem `source`-Builder und sammelt passende JSON-Dateien.
 - Importieren: Lädt jede JSON-Datei als Intlayer-Wörterbuch mit der angegebenen `locale`.
 - Schreibgeschützt: Schreibt oder formatiert keine Ausgabedateien; verwenden Sie `syncJSON`, wenn Sie eine Roundtrip-Synchronisierung benötigen.
-- Auto-Fill bereit: Definiert ein `fill`-Muster, sodass `intlayer content fill` fehlende Schlüssel füllen kann.
+- Auto-Fill: keines. Die Dateien sind schreibgeschützt, daher meldet `intlayer fill` für sie einen Fehler. Verwenden Sie `syncJSON`, um sie zu befüllen.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Optionales Label zur Identifizierung der Quelle
-  location?: string, // Standard: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (Standard: `dictionary.location` der Konfiguration) oder ein freier Name für die Quelle
 
   // Priorität zur Konfliktlösung gegenüber anderen Quellen
   priority?: number, // Standard: 0
 
   // Optionaler Formatierer für den JSON-Inhalt
-  format?: 'intlayer' | 'icu' | 'i18next', // Standard: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // Standard: 'intlayer'
 
   // Teilt eine einzelne Datei in ein Wörterbuch pro Top-Level-Schlüssel (automatisch erkannt)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 Gibt den Formatierer an, der für den Wörterbuchinhalt beim Laden von JSON-Dateien verwendet werden soll. Dies ermöglicht die Verwendung verschiedener Nachrichtenformatierungssyntaxen, die mit verschiedenen i18n-Bibliotheken kompatibel sind.
 
 - `'intlayer'`: Der Standard-Intlayer-Formatierer (Standard).
-- `'icu'`: Verwendet ICU-Nachrichtenformatierung (kompatibel mit Bibliotheken wie react-intl, vue-i18n).
+- `'icu'`: Verwendet ICU-Nachrichtenformatierung (kompatibel mit Bibliotheken wie react-intl, next-intl).
 - `'i18next'`: Verwendet i18next-Nachrichtenformatierung (kompatibel mit i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Nachrichtensyntax von vue-i18n.
 
 **Beispiel:**
 
@@ -428,7 +430,7 @@ loadJSON({
 - Wenn in Ihrer Maske kein `{key}`-Segment vorhanden ist, wird jeder Top-Level-Schlüssel der Datei standardmäßig zu einem eigenen Wörterbuch (siehe [`splitKeys`](#splitkeys-boolean)). Setzen Sie `splitKeys: false`, um stattdessen die gesamte Datei als ein einziges `index`-Wörterbuch zu laden.
 - Schlüssel werden aus Dateipfaden abgeleitet, indem der `{key}`-Platzhalter in Ihrem `source`-Builder ersetzt wird.
 - Das Plugin verwendet nur entdeckte Dateien und erstellt keine fehlenden Locales oder Schlüssel.
-- Der `fill`-Pfad wird aus Ihrer `source` abgeleitet und verwendet, um fehlende Werte über die CLI zu aktualisieren, wenn Sie sich dafür entscheiden.
+- Das Plugin setzt keinen `fill`-Pfad: `intlayer fill` schreibt diese Dateien nicht.
 
 ## Konfliktlösung
 
@@ -444,9 +446,9 @@ Die synchronisierten JSON-Dateien werden wie andere `.content`-Dateien behandelt
 
 - `intlayer content test`, um zu testen, ob Übersetzungen fehlen
 - `intlayer content list`, um die synchronisierten JSON-Dateien aufzulisten
-- `intlayer content fill`, um fehlende Übersetzungen zu ergänzen
-- `intlayer content push`, um die synchronisierten JSON-Dateien zu pushen
-- `intlayer content pull`, um die synchronisierten JSON-Dateien zu pullen
+- `intlayer fill`, um fehlende Übersetzungen zu ergänzen
+- `intlayer push`, um die synchronisierten JSON-Dateien zu pushen
+- `intlayer pull`, um die synchronisierten JSON-Dateien zu pullen
 
 Siehe [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md) für weitere Details.
 
@@ -454,9 +456,9 @@ Siehe [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 ## Einschränkungen (aktuell)
 
-- Keine Unterstützung für Einfügungen oder Pluralformen/ICU bei der Verwendung von Drittanbieter-Bibliotheken.
+- Einfügungen und Plurale erreichen eine Drittanbieter-Bibliothek nur über `format`. Inhalte, die deren Syntax nicht ausdrücken kann, werden abgelehnt.
 - Visueller Editor ist für Nicht-Intlayer-Laufzeiten noch nicht verfügbar.
-- Nur JSON-Synchronisierung; Nicht-JSON-Katalogformate werden nicht unterstützt.
+- Geschrieben wird nur JSON: JS- und TS-Nachrichtendateien werden gelesen, nie geschrieben.
 
 ## Warum das wichtig ist
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: מתאם תאימות עבור i18next"
 description: "שמרו על קוד ה-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -32,7 +32,7 @@ author: aymericzip
 
 - [מדריך הגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md)
 
-Intlayer משכפלת בצורה מושלמת את מאפייני זמן הריצה המרכזיים של `i18next`. באמצעות חבילת התאימות, אפליקציות ה-Vanilla או המודולים הפנימיים שלכם יכולים להמשיך להשתמש בתחביר המוכר.
+`@intlayer/i18next` משחזר את התנהגות זמן הריצה המרכזית של `i18next`: אפליקציות ה-Vanilla והמודולים הפנימיים שלכם שומרים על אותו תחביר.
 
 ## מה לעשות
 
@@ -73,13 +73,12 @@ export default defineConfig({
 
 התוסף `i18nextVitePlugin` מבצע כינוי (alias) לייבואי `i18next` ומפנה אותם אל `@intlayer/i18next`, ובכך נמנע ניפוח של ה-bundle מהכללת קובצי JSON.
 
-מתחת למכסה המנוע:
-
 - **תצורת מופע (Instance configuration):** `createInstance` מנתח ומחיל נסיגות (fallbacks) של מרחבי שמות בצורה נכונה, תוך ניצול צינור ההידור של Intlayer לשליפת מילונים.
 - **אינטרפולציה (Interpolation):** תמיכה טבעית בהחלפות `{{name}}` ובקינון רקורסיבי של `$t(key)`.
 - **הקשר וצורות רבים (Context & Plurals):** מזהה ופותר פורמטי סיומות כגון `key_male` ו-`key_one`/`key_other` תוך הערכה מול `Intl.PluralRules` התקני.
 - **החזרת אובייקטים (Return objects):** המצב `returnObjects: true` מחלץ בבטחה עצים מתוך מילוני Intlayer.
+- **טיפוסים (Typing):** המפתחות וטיפוסי ההחזרה של `getFixedT` מגיעים ממילוני Intlayer שלכם. גם מפתחות ממרחבי השמות שהוגדרו ב-`CustomTypeOptions['fallbackNS']` של i18next עוברים בדיקת טיפוסים.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)

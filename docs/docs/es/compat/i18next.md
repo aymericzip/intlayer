@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: adaptador de compatibilidad para i18next"
 description: "Conserva tu código de i18next y sírvelo con Intlayer: instala @intlayer/i18next, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -32,7 +32,7 @@ Para un tutorial detallado paso a paso, por favor consulta nuestro [Guía Comple
 
 - [Guía Completa de Migración de i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_i18next_to_intlayer.md)
 
-Intlayer replica perfectamente las características de runtime principales de `i18next`. Al utilizar el paquete de compatibilidad, tus aplicaciones Vanilla o módulos internos pueden continuar aprovechando la sintaxis familiar.
+`@intlayer/i18next` reproduce el comportamiento principal en tiempo de ejecución de `i18next`: tus aplicaciones vanilla y módulos internos conservan la misma sintaxis.
 
 ## Qué hacer
 
@@ -73,12 +73,11 @@ export default defineConfig({
 
 El `i18nextVitePlugin` asigna importaciones de `i18next` a `@intlayer/i18next`, evitando la inflación del bundle de las inclusiones de archivos JSON.
 
-Bajo el capó:
-
 - **Configuración de instancia:** `createInstance` analiza correctamente y aplica fallbacks de namespace mientras aprovecha el pipeline de compilación de Intlayer para la recuperación de diccionarios.
 - **Interpolación:** Soporte nativo para reemplazos de `{{name}}` y anidamiento `$t(key)` recursivamente.
 - **Contexto y plurales:** Identifica y resuelve formatos de sufijo como `key_male` y `key_one`/`key_other` evaluando contra `Intl.PluralRules` estándar.
 - **Objetos de retorno:** El modo `returnObjects: true` extrae de forma segura árboles de diccionarios de Intlayer.
+- **Tipado:** las claves y los tipos de retorno de `getFixedT` provienen de tus diccionarios de Intlayer. Las claves de los namespaces declarados en `CustomTypeOptions['fallbackNS']` de i18next también superan la comprobación de tipos.
 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 

@@ -27,7 +27,7 @@ author: aymericzip
 
 - [next-intl माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_next-intl_to_intlayer.md)
 
-`next-intl` से Intlayer में माइग्रेशन करने से आप अपने एप्लिकेशन रूटिंग और सिंटैक्स को पूरी तरह से बिना किसी परेशानी के बनाए रख सकते हैं।
+`next-intl` से Intlayer पर जाने पर आपकी application की routing और syntax वैसी ही रहती है।
 
 ## क्या करना है
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## यह हुड के नीचे क्या करता है
 
-बंडलर रैपर `next-intl`, `/server`, `/routing`, `/navigation` और `/middleware` को `@intlayer/next-intl` पर alias करता है, इसलिए `Link`, `redirect` और `usePathname` भी एडैप्टर से ही आते हैं।
+बंडलर रैपर `next-intl`, `/server`, `/routing`, `/navigation` और `/middleware` को `@intlayer/next-intl` पर alias करता है, इसलिए `Link`, `redirect` और `usePathname` भी एडैप्टर से ही आते हैं। `next-intl` के रूप में छोड़े गए imports उसी के types रखते हैं: keys को अपनी dictionaries के आधार पर typed करने के लिए उन्हें `@intlayer/next-intl` में बदलें।
 
-हुड के नीचे:
-
-- **ICU runtime:** Plurals (`=0`, `one`, `other`), select/selectordinal, `#` arguments, और formatted args (`{ts, date, long}`) साझा `resolveMessage(..., 'icu')` resolver का उपयोग करके सही तरीके से चलते हैं।
-- **`useTranslations()` & `getTranslations()`:** bare scope कॉल्स पहले key सेगमेंट को सही dictionary identifier के रूप में निकालते हैं। Nested namespaces gracefully dictionary paths और prefixes में विभाजित होते हैं।
-- **Rich formatting:** `t.rich()` और `t.markup()` दोनों पूरी तरह से natively लागू किए गए हैं, HTML-जैसे नोड्स को rendered React chunks में परिवर्तित करते हैं।
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange`, और कॉन्फ़िगरेशन से named formats core native `Intl` formatters को bridge करते हैं।
+- **ICU runtime:** Plurals (`=0`, `one`, `other`), select/selectordinal, `#` और formatted arguments (`{ts, date, long}`) काम करते हैं: content rule उन्हें build time पर convert करता है और adapter उन्हें evaluate करता है।
+- **`useTranslations()` & `getTranslations()`:** Namespace के बिना key का पहला segment dictionary का नाम होता है। Nested namespace (`about.counter`) एक dictionary और एक key prefix में बँट जाता है।
+- **Rich formatting:** `t.rich()` React nodes और `t.markup()` एक string लौटाता है, दोनों `<tag>chunks</tag>` markup से।
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` और बाकी formatters native `Intl` का उपयोग करते हैं। Named formats आपकी next-intl configuration से नहीं, बल्कि `createFormatter` को दिए गए `formats` से पढ़े जाते हैं।
 
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 

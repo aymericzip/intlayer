@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Svelte I18n'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak Svelte uygulamanızı svelte-i18n'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -30,25 +30,25 @@ Svelte uygulamanızı `svelte-i18n`'den Intlayer'a taşımak uyumluluk adaptör�
 
 ## Ne yapmalı
 
-Projede başlatma komutunu çalıştırın:
+Projenizde init komutunu çalıştırın:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-Bu, `intlayer.config.ts` oluşturur. SvelteKit / Vite plugin'lerinizin `svelte-i18n`'i `@intlayer/svelte-i18n`'ye sorunsuzca eşleyen takma ad plugin'iyle sarmalandığından emin olun.
+Bu `intlayer.config.ts` üretir. Ardından SvelteKit / Vite plugin'lerinize `@intlayer/svelte-i18n/plugin`'den `svelteI18nVitePlugin()` ekleyin: `svelte-i18n`'i `@intlayer/svelte-i18n`'e alias'lar. İçerik kuralında `format: "icu"` ayarlayın: `init` şu anda `i18next` yazıyor, bu da `{name}` ifadesini düz metin olarak basar.
 
 ## Arka Planda Neler Olur
 
-Svelte-i18n, yoğun şekilde kullanılan store'lara (`$_`, `$t`, `$format`, vb.) ve ICU MessageFormat'a dayanır.
+svelte-i18n, store'lar (`$_`, `$t`, `$format` vb.) ve ICU MessageFormat üzerine kuruludur.
 
 Arka Planda:
 
-- **Store'lar:** Intlayer `svelte-i18n` store'larını proxy yapılandırır. `$_`, mevcut locale'in döndüğü Intlayer çözümleyicisinin türetilen bir deposu olur.
-- **Anahtarlar:** Düz anahtarlarınız (örneğin `$_('home.title')`) değerlendirilir, böylece ilk yol segmenti Intlayer sözlüğü temsil eder.
-- **ICU Sözdizimi:** Paylaşılan ICU çözümleyicisi tarafından tamamen işlenir (`intl-messageformat` eşdeğer ayrıştırma).
-- **Formatter'lar:** `$date`, `$time`, `$number` çağrıları Intlayer'ın yerel core formatter'larına güvenli şekilde yönlendirilir.
-- **Babel/SWC Analizi:** Intlayer analizörü, ilgili sözlük chunk'larını otomatik olarak oluşturmak için compilation öncesi `.svelte` kaynak dosyalarındaki Svelte store çağırıcılarını (`$_`) okur.
+- **Store'lar:** `@intlayer/svelte-i18n` bunları yeniden uygular. `$_`, geçerli locale'den türetilen ve bir Intlayer resolver döndüren bir store'dur.
+- **Anahtarlar:** `$_('home.title')` gibi düz bir anahtarda ilk segment Intlayer sözlüğünü belirtir.
+- **ICU Sözdizimi:** Paylaşılan ICU resolver, `intl-messageformat` gibi ayrıştırır.
+- **Formatter'lar:** `$date`, `$time` ve `$number`, önbelleğe alınmış `Intl.DateTimeFormat` / `Intl.NumberFormat` örneklerini kullanır ve adlandırılmış formatlarınıza uyar.
+- **Babel/SWC Analizi:** Intlayer analyzer'ı, hangi sözlükleri ve alanları kullandığınızı bilmek için build zamanında `.svelte` dosyalarınızdaki store çağrılarını (`$_`) okur.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

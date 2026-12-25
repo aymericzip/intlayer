@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: الترحيل من Svelte I18n إلى Intlayer
 description: تعرّف على كيفية ترحيل تطبيق Svelte الخاص بك من svelte-i18n إلى Intlayer باستخدام محول التوافق.
@@ -30,25 +30,25 @@ author: aymericzip
 
 ## ما يجب فعله
 
-ما عليك سوى تشغيل أمر التهيئة في مشروعك:
+شغّل أمر init في مشروعك:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-هذا ينشئ `intlayer.config.ts`. تأكد من أن مكوّنات SvelteKit / Vite الخاصة بك ملفوفة بمكوّن اسم Intlayer للعثور على الاسم المستعار لخريطة `svelte-i18n` إلى `@intlayer/svelte-i18n` بسلاسة.
+يولّد هذا `intlayer.config.ts`. بعد ذلك أضف `svelteI18nVitePlugin()` من `@intlayer/svelte-i18n/plugin` إلى إضافات SvelteKit / Vite: فهي توجه `svelte-i18n` إلى `@intlayer/svelte-i18n` عبر alias. في قاعدة المحتوى، اضبط `format: "icu"`: يكتب `init` حاليًا `i18next`، ما يطبع `{name}` كنص عادي.
 
 ## كيف يعمل تحت الغطاء
 
-يعتمد Svelte-i18n على المتاجر المستخدمة بكثافة (`$_` و `$t` و `$format` وما إلى ذلك) و ICU MessageFormat.
+يعتمد svelte-i18n على stores (`$_` و `$t` و `$format` وغيرها) وعلى ICU MessageFormat.
 
 تحت الغطاء:
 
-- **المتاجر:** يقوم Intlayer بعمل وكيل المتاجر `svelte-i18n`. يصبح `$_` متجراً مشتقاً من محلية الحالية يعود حلاً من Intlayer.
-- **المفاتيح:** يتم تقييم مفاتيحك المسطحة (مثل `$_('home.title')`) بحيث يمثل جزء المسار الأول قاموس Intlayer.
-- **صيغة ICU:** يتم التعامل بالكامل من خلال محلل ICU المشترك (تحليل مكافئ `intl-messageformat`).
-- **المحولات:** تنتقل استدعاءات `$date` و `$time` و `$number` بأمان إلى محولات Intlayer الأساسية الأصلية.
-- **تحليل Babel/SWC:** يقرأ محلل Intlayer مستدعيات متجر Svelte (`$_`) داخل ملفات `.svelte` المصدرية قبل الترجمة لبناء أجزاء القاموس ذات الصلة تلقائياً.
+- **المتاجر:** يعيد `@intlayer/svelte-i18n` تنفيذها. `$_` هو store مشتق من اللغة الحالية يُرجع resolver من Intlayer.
+- **المفاتيح:** في مفتاح مسطح مثل `$_('home.title')`، يحدد الجزء الأول اسم قاموس Intlayer.
+- **صيغة ICU:** يحللها resolver الخاص بـ ICU المشترك، مثل `intl-messageformat`.
+- **المحولات:** تستخدم `$date` و `$time` و `$number` نسخًا مخزنة مؤقتًا من `Intl.DateTimeFormat` / `Intl.NumberFormat` وتراعي التنسيقات المسماة.
+- **تحليل Babel/SWC:** يقرأ محلل Intlayer استدعاءات store (`$_`) في ملفات `.svelte` وقت البناء ليعرف القواميس والحقول التي تستخدمها.
 
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 

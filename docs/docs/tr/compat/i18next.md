@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: i18next için uyumluluk adaptörü"
 description: "i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -32,7 +32,7 @@ Ayrıntılı adım adım eğitim için lütfen tam [i18next Göç Kılavuzuna](h
 
 - [i18next Göç Kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md)
 
-Intlayer mükemmel şekilde `i18next`'in core runtime özelliklerini çoğaltır. Uyumluluk paketini kullanarak, Vanilla uygulamalarınız veya iç modülleriniz tanıdık sözdizimini kullanmaya devam edebilir.
+`@intlayer/i18next`, `i18next`'in temel çalışma zamanı davranışını yeniden üretir: vanilla uygulamalarınız ve dahili modülleriniz aynı söz dizimini korur.
 
 ## Ne yapmalı
 
@@ -73,12 +73,11 @@ export default defineConfig({
 
 `i18nextVitePlugin`, `i18next` importlarını `@intlayer/i18next`'e takma ad olarak atamakta, JSON dosya içeriklerinden bundle şişmesini ortadan kaldırmaktadır.
 
-Arka Planda:
-
 - **Instance konfigürasyonu:** `createInstance` ad alanı fallback'lerini doğru ayrıştırmakta ve uygularken Intlayer'ın compilation pipeline'ını sözlük alınması için kullanmaktadır.
 - **Interpolasyon:** `{{name}}` değişim ve `$t(key)` nesting'i özyinelemeli olarak destekler.
 - **Bağlam & Çoğullar:** `key_male` ve `key_one`/`key_other` gibi sonek biçimlerini tanımlar ve standart `Intl.PluralRules` aracılığıyla değerlendirir.
 - **Return Nesneleri:** `returnObjects: true` modu güvenli şekilde Intlayer sözlüklerinden ağaçları ayıklar.
+- **Tipleme:** `getFixedT` anahtarları ve dönüş tipleri Intlayer sözlüklerinizden gelir. i18next'in `CustomTypeOptions['fallbackNS']` ayarında tanımlanan ad alanlarının anahtarları da tip kontrolünden geçer.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

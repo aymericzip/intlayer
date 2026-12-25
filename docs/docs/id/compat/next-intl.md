@@ -27,7 +27,7 @@ Untuk tutorial langkah demi langkah yang lengkap dan terperinci, silakan lihat [
 
 - [Panduan Migrasi next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_next-intl_to_intlayer.md)
 
-Migrasi dari `next-intl` ke Intlayer memungkinkan Anda mempertahankan routing aplikasi dan sintaks Anda sepenuhnya tanpa gangguan.
+Berpindah dari `next-intl` ke Intlayer mempertahankan routing dan sintaks aplikasi Anda.
 
 ## Yang perlu dilakukan
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Yang terjadi di balik layar
 
-Wrapper bundler mengalihkan `next-intl`, `/server`, `/routing`, `/navigation`, dan `/middleware` ke `@intlayer/next-intl`, sehingga `Link`, `redirect`, dan `usePathname` juga berasal dari adapter.
+Wrapper bundler mengalihkan `next-intl`, `/server`, `/routing`, `/navigation`, dan `/middleware` ke `@intlayer/next-intl`, sehingga `Link`, `redirect`, dan `usePathname` juga berasal dari adapter. Impor yang tetap `next-intl` mempertahankan tipenya: ubah menjadi `@intlayer/next-intl` agar kunci diberi tipe berdasarkan kamus Anda.
 
-Di balik layar:
-
-- **Runtime ICU:** Plural (`=0`, `one`, `other`), select/selectordinal, argumen `#`, dan argumen terformat (`{ts, date, long}`) berjalan dengan benar menggunakan resolver `resolveMessage(..., 'icu')` bersama.
-- **`useTranslations()` & `getTranslations()`:** Panggilan scope bare mengekstrak segmen kunci pertama sebagai pengenal kamus yang benar. Namespace bersarang secara elegan dibagi menjadi jalur kamus dan prefiks.
-- **Pemformatan kaya:** Baik `t.rich()` maupun `t.markup()` diimplementasikan secara native sepenuhnya, mengonversi node mirip HTML menjadi chunk React yang dirender.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange`, dan format bernama dari konfigurasi dijembatani ke formatter `Intl` native inti.
+- **Runtime ICU:** Bentuk jamak (`=0`, `one`, `other`), select/selectordinal, `#`, dan argumen berformat (`{ts, date, long}`) berfungsi: aturan konten mengonversinya saat build dan adapter mengevaluasinya.
+- **`useTranslations()` & `getTranslations()`:** Tanpa namespace, segmen pertama kunci menunjukkan kamus. Namespace bertingkat (`about.counter`) dipecah menjadi kamus dan prefiks kunci.
+- **Pemformatan kaya:** `t.rich()` mengembalikan node React dan `t.markup()` sebuah string, keduanya dari markup `<tag>chunks</tag>`.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange`, dan formatter lainnya memakai `Intl` native. Format bernama dibaca dari `formats` yang diberikan ke `createFormatter`, bukan dari konfigurasi next-intl Anda.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 

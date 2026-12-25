@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync JSON Plugin: Keep Your i18n JSON Files"
 description: "Sync Intlayer dictionaries with i18next, next-intl, react-intl or vue-i18n JSON files, and manage, translate and test them with Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` becomes a rule with `readOnly: true`, and the `location` option becomes `name`.
 >
-> The plugin keeps working in v10 as described below, with a warning. Keep it for now if your app reads the JSON files itself and needs the keys declared only in `.content` files: a content rule does not copy them.
+> The plugin keeps working in v10 as described below, with a warning. Keep it for now if your app reads the JSON files itself and needs the keys declared only in `.content` files: a content rule does not copy them. The same goes for JS or TS message files, which a rule cannot read.
 
 <iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Use Intlayer as an add‑on to your existing i18n stack. This plugin keeps your 
 
 ## When to use this plugin
 
-Only when your app reads the JSON files itself and needs the keys declared in `.content` files copied into them. Otherwise, a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) reads and writes the same files without a plugin.
+Only when your app reads the JSON files itself and needs the keys declared in `.content` files copied into them. Otherwise, a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) reads and writes the same files without a plugin. The same goes for JS or TS message files, which a rule cannot read.
 
 ## Installation
 
@@ -82,7 +82,7 @@ This package provides two plugins:
 - `loadJSON`: Load JSON files into Intlayer dictionaries.
   - This plugin is used to load JSON files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific JSON files.
     This plugin can be used
-    - if you use an i18n library that impose a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
+    - if you use an i18n library that imposes a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
     - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in JSON files.
 
   > Under the hood, this plugin will scan all the codebase and search for specific JSON files and load them into Intlayer dictionaries.
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // Keep your current JSON files in sync with Intlayer dictionaries
   plugins: [
     /**
-     * Will load all the JSON files in the src that match the pattern {key}.i18n json
+     * Will load all the JSON files in the src that match the pattern {key}.i18n.json
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Read: the plugin discovers JSON files from your `source` builder and loads them as Intlayer dictionaries.
 - Write: after builds and fills, it writes localized JSON back to the same paths (with a final newline to avoid formatting issues).
-- Auto‑fill: the plugin declares an `autoFill` path for each dictionary. Running `intlayer fill` updates only missing translations in your JSON files by default.
+- Auto‑fill: Running `intlayer fill` updates only missing translations in your JSON files by default.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // required
-  location?: string, // optional label, default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` of the config), or a free name for the source
   priority?: number, // optional priority for conflict resolution, default: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // optional formatter, used for intlayer runtime compatibility
-  splitKeys?: boolean, // optional, split a single file into one dictionary per top-level key (auto-detected)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // optional formatter, used for intlayer runtime compatibility
+  splitKeys?: boolean | 'key-prefix', // optional, split a single file into one dictionary per top-level key (auto-detected)
 });
 ```
 
@@ -204,11 +203,12 @@ Specifies the formatter to use for the dictionary content when synchronizing JSO
 
 - `undefined`: No formatter will be used, the JSON content will be used as is.
 - `'intlayer'`: The default Intlayer formatter (default).
-- `'icu'`: Uses ICU message formatting (compatible with libraries like react-intl, vue-i18n).
+- `'icu'`: Uses ICU message formatting (compatible with libraries like react-intl, next-intl).
 - `'i18next'`: Uses i18next message formatting (compatible with i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: vue-i18n message syntax.
 
-> Note that using a formatter will transform your JSON content in input, and output. For complexe json rules as ICU plurals, the parsing may not ensure a 1 to 1 mapping between the input and output.
-> If you do not use Intlayer runtime, you my prefer to do not set a formatter.
+> Note that using a formatter will transform your JSON content on input and output. For complex JSON rules such as ICU plurals, the parsing may not ensure a 1 to 1 mapping between the input and output.
+> If you do not use Intlayer runtime, you may prefer not to set a formatter.
 
 **Example:**
 
@@ -228,6 +228,7 @@ This matches the namespace model of libraries like `next-intl` and `react-intl`,
 - `undefined` (default): **auto-detected**, the file is split when the `source` pattern has no `{key}` segment (one file holds every namespace), and kept as a single dictionary otherwise (one file per key).
 - `true`: always split each top-level key into its own dictionary.
 - `false`: never split; the whole file becomes a single dictionary.
+- `'key-prefix'`: the first dot segment of each id names the dictionary (`footer.github` is the key `github` of `footer`).
 
 Given a single `messages/{locale}.json` file:
 
@@ -362,7 +363,7 @@ export default config;
 - Discover: builds a glob from your `source` builder and collects matching JSON files.
 - Ingest: loads each JSON file as an Intlayer dictionary with the provided `locale`.
 - Read‑only: does not write or format output files; use `syncJSON` if you need round‑trip sync.
-- Auto‑fill ready: defines a `fill` pattern so `intlayer content fill` can populate missing keys.
+- Auto‑fill: none. The files are read-only, so `intlayer fill` reports an error for them. Use `syncJSON` to fill them.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Optional label to identify the source
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` of the config), or a free name for the source
 
   // Priority used for conflict resolution against other sources
   priority?: number, // default: 0
 
   // Optional formatter for the JSON content
-  format?: 'intlayer' | 'icu' | 'i18next', // default: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // default: 'intlayer'
 
   // Split a single file into one dictionary per top-level key (auto-detected)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 Specifies the formatter to use for the dictionary content when loading JSON files. This allows using different message formatting syntaxes compatible with various i18n libraries.
 
 - `'intlayer'`: The default Intlayer formatter (default).
-- `'icu'`: Uses ICU message formatting (compatible with libraries like react-intl, vue-i18n).
+- `'icu'`: Uses ICU message formatting (compatible with libraries like react-intl, next-intl).
 - `'i18next'`: Uses i18next message formatting (compatible with i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: vue-i18n message syntax.
 
 **Example:**
 
@@ -428,7 +430,7 @@ loadJSON({
 - If there is no `{key}` segment in your mask, each top-level key of the file becomes its own dictionary by default (see [`splitKeys`](#splitkeys-boolean)). Set `splitKeys: false` to instead load the whole file as a single `index` dictionary.
 - Keys are derived from file paths by substituting the `{key}` placeholder in your `source` builder.
 - The plugin only uses discovered files and does not fabricate missing locales or keys.
-- The `fill` path is inferred from your `source` and used to update missing values via CLI when you opt‑in.
+- The plugin sets no `fill` path: `intlayer fill` does not write these files.
 
 ## Conflict resolution
 
@@ -444,9 +446,9 @@ The synchronized JSON files will be considered as other `.content` files. That m
 
 - `intlayer content test` to test if there are missing translations
 - `intlayer content list` to list the synchronized JSON files
-- `intlayer content fill` to fill the missing translations
-- `intlayer content push` to push the synchronized JSON files
-- `intlayer content pull` to pull the synchronized JSON files
+- `intlayer fill` to fill the missing translations
+- `intlayer push` to push the synchronized JSON files
+- `intlayer pull` to pull the synchronized JSON files
 
 See [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) for more details.
 
@@ -454,9 +456,9 @@ See [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en
 
 ## Limitations (current)
 
-- No insertions or plurals/ICU support when targeting third‑party libraries.
+- Insertions and plurals reach a third-party library only through `format`. Content its syntax cannot express is rejected.
 - Visual editor is not available for non‑Intlayer runtimes yet.
-- JSON synchronization only; non‑JSON catalog formats are not supported.
+- Writes JSON only: JS and TS message files are read, never written.
 
 ## Why this matters
 

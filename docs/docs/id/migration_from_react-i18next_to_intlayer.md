@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil mempertahankan setiap impor dan API `react-i18next`.
 
-> **Kunci terjemahan bertipe, otomatis.** Setelah dictionary dikompilasi, `useTranslation` dan `getFixedT` diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Tanpa pengaturan.
+> **Kunci terjemahan bertipe.** Setelah dictionary dikompilasi, impor `useTranslation` dari `@intlayer/react-i18next` dan instance i18next Anda (untuk `getFixedT`) dari `@intlayer/i18next` (lihat Langkah 5) agar diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Impor `react-i18next` / `i18next` yang tidak diubah tetap memakai tipe pustaka aslinya. Tidak diperlukan pengaturan lain.
 >
 > ```tsx
 > // 'about' adalah kunci kamus terdaftar → t() hanya menerima jalur titik yang valid

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Content rules: where Intlayer reads and writes your translations"
 description: "Configure where your content lives with content rules: .content files, next-intl, i18next, vue-i18n, react-intl or Lingui message files, extraction targets and AI fill destinations."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Add `exclude` to the rules, replacing `system.excludedPath`; the most precise rule decides what is left out. `code` names code outside the project or in a package, replacing `system.codeDir`. Add content rules, replacing `content.contentDir`, `compiler.output`, `dictionary.fill` and the sync plugins"
+    date: 2026-12-22
+    changes: "The `content` of a rule can change the `.content` extension, such as `.i18n.ts`. Add `exclude` to the rules, replacing `system.excludedPath`; the most precise rule decides what is left out. `code` names code outside the project or in a package, replacing `system.codeDir`. Add content rules, replacing `content.contentDir`, `compiler.output`, `dictionary.fill` and the sync plugins"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 Without `content`, Intlayer reads every `.content.*` file of the project (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) and the compiler writes `./{{fileName}}.content.ts` next to each component (`.content.js` in a project without TypeScript).
 
-`.content.*` files are always read, whatever rules you add. `node_modules`, build outputs (`dist`, `build`, `.next`…) and test files are left out by default.
+`.content.*` files are read whatever rules you add, unless one of them [changes their extension](#change-the-extension) or [restricts where they are searched](#recipes). `node_modules`, build outputs (`dist`, `build`, `.next`…) and test files are left out by default.
 
 ## Add a design system
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 The `.content` files next to the design system components are read too, and the compiler extracts their content next to them. An installed package works the same way: `{ code: "@my-org/design-system/dist/**" }`. The `.content` files compiled into `dist` or `node_modules` are not read, so no dictionary is declared twice.
+
+## Change the extension
+
+Name your content files `.i18n.ts` instead of `.content.ts` with a rule covering the whole project:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+The rule replaces the default behaviour: every `.i18n.*` file is read (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), the compiler writes `.i18n.ts` files, and `.content.*` files are no longer read. Rename the existing ones when you add it.
+
+With a narrower `code`, such as `src/shop/**`, the `.i18n.*` files of that folder are read in addition to the `.content.*` files of the project.
+
+A rule whose path ends with `.json` or `.po` describes message files, whatever comes before the extension, except `.content.json`, which stays a content file: `./{{key}}.i18n.json` holds messages only. Write `./{{fileName}}.i18n.{{format}}` to leave the format open.
 
 ## Leave files out
 
@@ -108,19 +127,19 @@ A project's `content` replaces the one of its [preset](https://github.com/aymeri
 
 ## Rule fields
 
-| Field       | Description                                                                                                                         | Default                       |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `code`      | Glob (or list of globs) of the components whose extracted content follows this rule. It can be outside the project or in a package. | none: the rule is only read   |
-| `content`   | Path or glob of the content.                                                                                                        | convention of `format`        |
-| `fill`      | Where AI translations go. `false` disables fill, for the rule or for one locale.                                                    | `content`, or the same file   |
-| `key`       | Dictionary key, such as `` ({ key }) => `shop-${key}` `` or `'common'`.                                                             | named after the component     |
-| `format`    | Library the files are written for: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.             | `intlayer`                    |
-| `locale`    | Locale of a file whose path has no `{{locale}}`.                                                                                    | `defaultLocale`               |
-| `readOnly`  | Never rewrite these files. Translations then need a `fill` path.                                                                    | `false`                       |
-| `priority`  | Merge order when several sources declare the same key.                                                                              | `0`                           |
-| `name`      | Name of the source in logs and in Studio.                                                                                           | derived from the path         |
-| `splitKeys` | Whether each first-level key of a file is its own dictionary. `'key-prefix'` splits Lingui ids on their first segment.              | convention of `format`        |
-| `exclude`   | Paths left out of the code and the content of the rule. Setting it replaces the default list.                                       | `node_modules`, builds, tests |
+| Field       | Description                                                                                                                         | Default                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `code`      | Glob (or list of globs) of the components whose extracted content follows this rule. It can be outside the project or in a package. | none: the rule is only read      |
+| `content`   | Path or glob of the content.                                                                                                        | convention of `format`           |
+| `fill`      | Where AI translations go. `false` disables fill, for the rule or for one locale.                                                    | `content`, or the same file      |
+| `key`       | Dictionary key, such as `` ({ key }) => `shop-${key}` `` or `'common'`.                                                             | named after the component        |
+| `format`    | Library the files are written for: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.             | `intlayer`                       |
+| `locale`    | Locale of a file whose path has no `{{locale}}`.                                                                                    | `defaultLocale`                  |
+| `readOnly`  | Never rewrite these files. Translations then need a `fill` path.                                                                    | `false`                          |
+| `priority`  | Merge order when several sources declare the same key.                                                                              | `0`                              |
+| `name`      | Name of the source in logs and in Studio.                                                                                           | `content source 1`: its position |
+| `splitKeys` | Whether each first-level key of a file is its own dictionary. `'key-prefix'` splits Lingui ids on their first segment.              | convention of `format`           |
+| `exclude`   | Paths left out of the code and the content of the rule. Setting it replaces the default list.                                       | `node_modules`, builds, tests    |
 
 ## Paths and variables
 
@@ -153,6 +172,7 @@ Values for `src/pages/home/HeroBanner.tsx`:
 | `componentDirPath`   | `src/pages/home` | yes      |
 | `componentFileName`  | `HeroBanner`     | yes      |
 | `componentExtension` | `.tsx`           | yes      |
+| `componentFormat`    | `ts`             | yes      |
 | `locale`             | `fr`             | no       |
 | `extension`          | `.content.ts`    | no       |
 | `format`             | `ts`             | no       |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`                | ICU, gettext   | one file with `{{key}}`, else a first-level key (`icu`) or the file (`po`) | none: set `content`                    |
 
 A format named after a library is a contract: the library reads the files Intlayer writes without Intlayer, a missing translation stays missing so the library fallback applies, and no Intlayer metadata is added.
+
+A rule cannot read JS or TS message files: only the [JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md) reads them, and it never writes them.
 
 Content the library cannot read is an error, never an approximate write. Intlayer names the dictionary, the field and an alternative. Verified against the libraries themselves:
 

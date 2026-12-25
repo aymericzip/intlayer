@@ -27,7 +27,7 @@ Aby zapoznać się z kompletnym i szczegółowym samouczkiem krok po kroku, zapr
 
 - [Przewodnika migracji z next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_next-intl_to_intlayer.md)
 
-Migracja z `next-intl` do Intlayer pozwala ci utrzymać routing aplikacji i składnię całkowicie niezakłócone.
+Przejście z `next-intl` na Intlayer zachowuje routing i składnię aplikacji.
 
 ## Co zrobić
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Co się dzieje za kulisami
 
-Wrapper bundlera przekierowuje `next-intl`, `/server`, `/routing`, `/navigation` i `/middleware` na `@intlayer/next-intl`, więc `Link`, `redirect` i `usePathname` również pochodzą z adaptera.
+Wrapper bundlera przekierowuje `next-intl`, `/server`, `/routing`, `/navigation` i `/middleware` na `@intlayer/next-intl`, więc `Link`, `redirect` i `usePathname` również pochodzą z adaptera. Importy pozostawione jako `next-intl` zachowują jego typy: zmień je na `@intlayer/next-intl`, aby typować klucze na podstawie słowników.
 
-Za kulisami:
-
-- **Runtime ICU:** Liczby mnoga (`=0`, `one`, `other`), select/selectordinal, argumenty `#` i sformatowane argumenty (`{ts, date, long}`) działają poprawnie używając wspólnego `resolveMessage(..., 'icu')` resolver.
-- **`useTranslations()` & `getTranslations()`:** Wywołania zakresu bare wyodrębniają pierwszy segment klucza jako prawidłowy identyfikator słownika. Zagnieżdżone przestrzenie nazw łagodnie dzielą się na ścieżki słownika i prefiksy.
-- **Formatowanie bogate:** Zarówno `t.rich()` jak i `t.markup()` są w pełni natywnie implementowane, konwertując węzły podobne do HTML na wyrenderowane fragmenty React.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` i nazwane formaty z konfiguracji mostu do podstawowych natywnych `Intl` formatów.
+- **Runtime ICU:** Liczby mnogie (`=0`, `one`, `other`), select/selectordinal, `#` i formatowane argumenty (`{ts, date, long}`) działają: reguła treści konwertuje je podczas builda, a adapter je oblicza.
+- **`useTranslations()` & `getTranslations()`:** Bez namespace pierwszy segment klucza wskazuje słownik. Zagnieżdżony namespace (`about.counter`) dzieli się na słownik i prefiks klucza.
+- **Formatowanie bogate:** `t.rich()` zwraca węzły React, a `t.markup()` string, w obu przypadkach ze znaczników `<tag>chunks</tag>`.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` i pozostałe formattery korzystają z natywnego `Intl`. Nazwane formaty są odczytywane z `formats` przekazanych do `createFormatter`, a nie z konfiguracji next-intl.
 
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 

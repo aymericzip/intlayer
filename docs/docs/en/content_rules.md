@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 8
 title: "Content rules: where Intlayer reads and writes your translations"
 description: "Configure where your content lives with content rules: .content files, next-intl, i18next, vue-i18n, react-intl or Lingui message files, extraction targets and AI fill destinations."
@@ -62,7 +62,7 @@ export default config;
 
 Without `content`, Intlayer reads every `.content.*` file of the project (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) and the compiler writes `./{{fileName}}.content.ts` next to each component (`.content.js` in a project without TypeScript).
 
-`.content.*` files are read whatever rules you add, unless one of them [changes their extension](#change-the-extension). `node_modules`, build outputs (`dist`, `build`, `.next`…) and test files are left out by default.
+`.content.*` files are read whatever rules you add, unless one of them [changes their extension](#change-the-extension) or [restricts where they are searched](#recipes). `node_modules`, build outputs (`dist`, `build`, `.next`…) and test files are left out by default.
 
 ## Add a design system
 
@@ -91,7 +91,7 @@ The rule replaces the default behavior: every `.i18n.*` file is read (`.i18n.ts`
 
 With a narrower `code`, such as `src/shop/**`, the `.i18n.*` files of that folder are read in addition to the `.content.*` files of the project.
 
-A rule whose path ends with `.json` or `.po` describes message files, whatever comes before the extension: `./{{key}}.i18n.json` holds messages only. Write `./{{fileName}}.i18n.{{format}}` to leave the format open.
+A rule whose path ends with `.json` or `.po` describes message files, whatever comes before the extension, except `.content.json`, which stays a content file: `./{{key}}.i18n.json` holds messages only. Write `./{{fileName}}.i18n.{{format}}` to leave the format open.
 
 ## Leave files out
 
@@ -172,6 +172,7 @@ Values for `src/pages/home/HeroBanner.tsx`:
 | `componentDirPath`   | `src/pages/home` | yes      |
 | `componentFileName`  | `HeroBanner`     | yes      |
 | `componentExtension` | `.tsx`           | yes      |
+| `componentFormat`    | `ts`             | yes      |
 | `locale`             | `fr`             | no       |
 | `extension`          | `.content.ts`    | no       |
 | `format`             | `ts`             | no       |
@@ -218,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`                | ICU, gettext   | one file with `{{key}}`, else a first-level key (`icu`) or the file (`po`) | none: set `content`                    |
 
 A format named after a library is a contract: the library reads the files Intlayer writes without Intlayer, a missing translation stays missing so the library fallback applies, and no Intlayer metadata is added.
+
+A rule cannot read JS or TS message files: only the [JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md) reads them, and it never writes them.
 
 Content the library cannot read is an error, never an approximate write. Intlayer names the dictionary, the field and an alternative. Verified against the libraries themselves:
 

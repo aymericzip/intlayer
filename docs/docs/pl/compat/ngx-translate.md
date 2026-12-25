@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migracja z NGX-Translate do Intlayer"
 description: "Dowiedz się, jak przeprowadzić migrację aplikacji Angular z ngx-translate do Intlayer za pomocą adaptera kompatybilności."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Migracja z NGX-Translate do Intlayer
 
-Migracja aplikacji Angular z `ngx-translate` do Intlayer jest łatwa za pomocą adaptera compat, pozwalając pominąć potrzebę przepisywania wszystkich szablonów.
+Adapter kompatybilności przenosi twoją aplikację Angular z `ngx-translate` na Intlayer bez przepisywania szablonów.
 
 ## Co zrobić
 
@@ -36,7 +36,7 @@ Rozpocznij uruchamiając:
 npx intlayer init --interactive
 ```
 
-To ustawia `intlayer.config.ts`. Zastąp konfiguracje `TranslateModule.forRoot()` i aliasy importu odpowiednio aby wskazywały na `@intlayer/ngx-translate`.
+To tworzy `intlayer.config.ts`. Następnie ustaw alias `@ngx-translate/core` na `@intlayer/ngx-translate` za pomocą `ngxTranslateVitePlugin` z `@intlayer/ngx-translate/plugin` (Vite, Analog) lub `@intlayer/ngx-translate/esbuild` (Angular CLI). Zastąp `TranslateModule.forRoot()` przez `provideTranslateService()`: adapter nie ma `TranslateModule`.
 
 ## Co się dzieje za kulisami
 
@@ -44,9 +44,9 @@ To ustawia `intlayer.config.ts`. Zastąp konfiguracje `TranslateModule.forRoot()
 
 Za kulisami:
 
-- **Serwisy:** `TranslateService` opakuje `getIntlayer` i obserwowalne lokali, zapewniając dokładnie te same metody.
-- **Pipy i dyrektywy:** Ponownie wdrożone aby rozwiązywać względem słowników Intlayer bezpośrednio.
-- **Zaladowniki:** Konfiguracje `TranslateHttpLoader` są konwertowane na zadania ostrzeżeń, ponieważ Intlayer natywnie rozwiązuje i powiązuje twoje słowniki w czasie budowania (lub poprzez standardowe importy dynamiczne), całkowicie eliminując potrzebę zaladowników HTTP.
+- **Serwisy:** `TranslateService` opakowuje `getIntlayer` i observable locale, z tymi samymi metodami.
+- **Pipy i dyrektywy:** Napisane od nowa tak, by czytały słowniki Intlayer.
+- **Zaladowniki:** Intlayer kompiluje słowniki w czasie budowania (lub ładuje je importami dynamicznymi), więc nie potrzebujesz żadnego loadera HTTP: usuń opcję `loader` i `TranslateHttpLoader`. Loader, który zostawisz, nadal działa, a jego tłumaczenia mają pierwszeństwo przed słownikami.
 
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 

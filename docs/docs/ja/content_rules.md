@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "コンテンツルール：Intlayer が翻訳を読み書きする場所"
 description: "コンテンツルールでコンテンツの場所を設定します：.content ファイル、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイル、抽出先、AI fill の書き込み先。"
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.excludedPath` を置き換える `exclude` をルールに追加し、最も限定的なルールが除外対象を決める。`code` でプロジェクト外やパッケージ内のコードを指定でき、`system.codeDir` を置き換え。`content.contentDir`、`compiler.output`、`dictionary.fill`、sync プラグインを置き換えるコンテンツルールを追加"
+    date: 2026-12-22
+    changes: "ルールの `content` で、`.content` 拡張子を `.i18n.ts` などに変更できます。`system.excludedPath` を置き換える `exclude` をルールに追加し、最も限定的なルールが除外対象を決める。`code` でプロジェクト外やパッケージ内のコードを指定でき、`system.codeDir` を置き換え。`content.contentDir`、`compiler.output`、`dictionary.fill`、sync プラグインを置き換えるコンテンツルールを追加"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 `content` がない場合、Intlayer はプロジェクト内のすべての `.content.*` ファイル（`.ts`、`.tsx`、`.js`、`.json`、`.jsonc`、`.json5`、`.md`、`.mdx`、`.yaml`…）を読み込み、コンパイラーは各コンポーネントの隣に `./{{fileName}}.content.ts` を書き込みます（TypeScript を使わないプロジェクトでは `.content.js`）。
 
-`.content.*` ファイルは、どのルールを追加しても常に読み込まれます。`node_modules`、ビルド出力（`dist`、`build`、`.next`…）、テストファイルは、デフォルトで除外されます。
+`.content.*` ファイルは、どのルールを追加しても読み込まれます。ただし、ルールが[拡張子を変更する](#拡張子を変更する)場合や、[検索場所を制限する](#レシピ)場合は除きます。`node_modules`、ビルド出力（`dist`、`build`、`.next`…）、テストファイルは、デフォルトで除外されます。
 
 ## デザインシステムを追加する
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 デザインシステムのコンポーネントの隣にある `.content` ファイルも読み込まれ、コンパイラーはそのコンテンツをその隣に抽出します。インストール済みのパッケージも同じように動作します：`{ code: "@my-org/design-system/dist/**" }`。`dist` や `node_modules` にコンパイルされた `.content` ファイルは読み込まれないため、辞書が二重に宣言されることはありません。
+
+## 拡張子を変更する
+
+プロジェクト全体を対象とするルールを使うと、コンテンツファイルを `.content.ts` ではなく `.i18n.ts` という名前にできます。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+このルールはデフォルトの動作を置き換えます。すべての `.i18n.*` ファイル（`.i18n.ts`、`.i18n.json`、`.i18n.md`…）が読み込まれ、コンパイラーは `.i18n.ts` ファイルを書き出し、`.content.*` ファイルは読み込まれなくなります。ルールを追加するときは、既存のファイルの名前を変更してください。
+
+`src/shop/**` のようにより狭い `code` を指定した場合、そのフォルダーの `.i18n.*` ファイルは、プロジェクトの `.content.*` ファイルに加えて読み込まれます。
+
+パスが `.json` または `.po` で終わるルールは、拡張子の前に何があってもメッセージファイルを表します。ただし `.content.json` はコンテンツファイルのままです。`./{{key}}.i18n.json` はメッセージのみを保持します。形式を限定しない場合は `./{{fileName}}.i18n.{{format}}` と記述します。
 
 ## ファイルを除外する
 
@@ -92,7 +111,7 @@ content: [
 - `.gitignore` と同様に、名前（`generated`）はどの階層にも適用され、パス（`src/legacy/**`）はプロジェクトのルートから適用されます。
 - `code` や `content` の glob の起点となるフォルダーは、除外されたフォルダー内にあっても読み込まれます（`node_modules/@my-org/ui`）。除外はその下に適用されます。
 - 複数のルールがファイルに一致する場合は、最も限定的なルールが適用され、その `exclude` が決定します。より広いルールやプロジェクトの残りの部分が、除外されたファイルを元に戻すことはありません。
-- フォルダーを別扱いにするには、専用のルールを与えます。{ code: "src/**", exclude: ["src/admin"] } に { code: "src/admin/public/**" } を追加すると、そのフォルダーが戻ります。
+- フォルダーを別扱いにするには、専用のルールを与えます。`{ code: "src/**", exclude: ["src/admin"] }` に `{ code: "src/admin/public/**" }` を追加すると、そのフォルダーが戻ります。
 - `code` は `!` パターンを受け付けません：それらのパスは `exclude` に指定してください。
 
 ## 受け付ける形
@@ -118,7 +137,7 @@ content: [
 | `locale`    | パスに `{{locale}}` がないファイルのロケール。                                                                                    | `defaultLocale`                |
 | `readOnly`  | これらのファイルを決して書き換えない。その場合、翻訳には `fill` のパスが必要です。                                                | `false`                        |
 | `priority`  | 複数のソースが同じキーを宣言したときのマージ順序。                                                                                | `0`                            |
-| `name`      | ログと Studio でのソース名。                                                                                                      | パスから導出                   |
+| `name`      | ログと Studio でのソース名。                                                                                                      | `content source 1`：その位置   |
 | `splitKeys` | ファイルの各トップレベルキーを個別の辞書にするかどうか。`'key-prefix'` は Lingui の id を最初のセグメントで分割します。           | `format` の規約                |
 | `exclude`   | ルールのコードとコンテンツから除外するパス。設定するとデフォルトのリストを置き換えます。                                          | `node_modules`、ビルド、テスト |
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | はい     |
 | `componentFileName`  | `HeroBanner`     | はい     |
 | `componentExtension` | `.tsx`           | はい     |
+| `componentFormat`    | `ts`             | はい     |
 | `locale`             | `fr`             | いいえ   |
 | `extension`          | `.content.ts`    | いいえ   |
 | `format`             | `ts`             | いいえ   |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`                    | ICU, gettext       | `{{key}}` があれば 1 ファイル、なければトップレベルのキー（`icu`）またはファイル（`po`） | なし：`content` を設定                 |
 
 ライブラリ名の形式は契約です：Intlayer が書き込んだファイルを、ライブラリは Intlayer なしで読み込めます。欠けている翻訳は欠けたままにし、ライブラリのフォールバックが適用されるようにします。Intlayer のメタデータは追加されません。
+
+ルールは JS や TS のメッセージファイルを読み込めません。読み込めるのは [JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)だけで、書き込みは行いません。
 
 ライブラリが読めないコンテンツは、近似的に書き込まれることはなく、エラーになります。Intlayer は辞書、フィールド、代替案を示します。各ライブラリ自体で検証済み：
 

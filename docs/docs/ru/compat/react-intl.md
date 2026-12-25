@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Миграция с React Intl на Intlayer"
 description: "Узнайте, как перенести ваше приложение React с react-intl на Intlayer, используя адаптер совместимости."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Миграция с React Intl на Intlayer
 
-Если ваше приложение React использует `react-intl` (FormatJS), переход на Intlayer - это удача. Наш слой совместимости безпроблемно обрабатывает ICU MessageFormat и все существующие компоненты `Formatted*`.
+Compat-адаптер поддерживает ICU MessageFormat и все компоненты `Formatted*` из `react-intl` (FormatJS), поэтому React-приложение можно перевести на Intlayer.
 
 ## Что делать
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-Затем установите плагин Intlayer Vite или Next.js в вашу конфигурацию. Этот плагин впрыскивает псевдонимы времени сборки для перенаправления импортов `react-intl` на `@intlayer/react-intl`.
+С Vite добавьте `reactIntlVitePlugin()`: при сборке он перенаправляет `react-intl` на `@intlayer/react-intl`. С другим сборщиком, например с Next.js, переименуйте импорты самостоятельно и добавьте плагин Intlayer для вашего сборщика (`withIntlayer` из `next-intlayer/server`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## Что происходит под капотом
 
-Плагин bundler создает псевдоним `react-intl` на `@intlayer/react-intl`. Вместо того, чтобы вручную парсить большие JSON файлы и оборачивать ваше приложение в `IntlProvider`, плагин Intlayer статически извлекает ключи и использует словари Intlayer во время выполнения.
-
-Под капотом:
+Вы сохраняете свой `IntlProvider`, но без пропа `messages`: сборка извлекает ключи, а сообщения берутся из словарей Intlayer во время выполнения. Импорты, оставленные как `react-intl`, сохраняют его типы: импортируйте из `@intlayer/react-intl`, чтобы типизировать id сообщений.
 
 - **ICU MessageFormat:** Intlayer использует resolver `resolveMessage(..., 'icu')`, который полностью поддерживает множественное число ICU, выбор, форматирование дат/чисел и теги rich text изначально.
 - **Вызовы методов и JSX:** `intl.formatMessage({ id: 'a.b' })` и `<FormattedMessage id="a.b">` идентифицируются плагинами компилятора Intlayer (`@intlayer/babel` / `@intlayer/swc`), преобразуя плоские точечные ключи, чтобы первый сегмент правильно разрешал на ключ словаря Intlayer.

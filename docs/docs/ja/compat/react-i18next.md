@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next：react-i18next 互換アダプター"
 description: "react-i18next のコードはそのままで Intlayer から配信：@intlayer/react-i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -53,12 +53,10 @@ export default defineConfig({
 
 `reactI18nextVitePlugin` は、コアの `vite-intlayer` プラグインをラップし、`react-i18next` と `i18next` のリゾルブエイリアスを注入して、`@intlayer/react-i18next` と `@intlayer/i18next` にリダイレクトします。
 
-内部的には:
-
-- **`useTranslation` & `withTranslation`:** Intlayer のネイティブフックを使用するように書き直されており、辞書キーの自動 TypeScript 補完を提供します。namespaces をシームレスにサポートしています (例: `t('namespace:key')`)。
+- **`useTranslation` と `withTranslation`:** Intlayer のネイティブ hook をベースに書き直されており、辞書キーを TypeScript が補完します。namespace（例: `t('namespace:key')`）と、`initReactI18next` で登録した i18next インスタンスの `fallbackNS` に対応します。i18next の `CustomTypeOptions['fallbackNS']` で宣言した namespace のキーも型チェックを通ります。React が描画テキストをエスケープするため、補間される値は HTML エスケープされません。
 - **Plurals & Context:** i18next のサフィックスベースの複数形処理 (`key_one`、`key_other`) をネイティブ `Intl.PluralRules` とコンテキストサフィックス (`key_male`) を使用して処理します。
-- **`<Trans>` Component:** `components` プロップ、object と array の形式、および番号付きタグ `<1>...</1>` をサポートするように再実装され、React ノードに直接マップされます。
-- **`i18n` instance:** 大規模な JSON ファイルを取得せずに Intlayer からキーを直接リゾルブするため、バンドルサイズが大幅に削減されます。
+- **`<Trans>` コンポーネント:** `components` prop、オブジェクト形式と配列形式、React ノードに直接対応する番号付きタグ `<1>...</1>`（入れ子のタグ `<1>a <1>b</1></1>` を含む）に対応するよう再実装されています。`defaults` がない場合は children がデフォルトメッセージになり、`i18nKey` もない場合はキーになります。`values` で渡した値はテキストとして描画されます。react-i18next と同じく、値の中のマークアップが要素になることはありません。
+- **`i18n` インスタンス:** 大きな JSON ファイルを取得せず Intlayer からキーを直接解決するため、bundle サイズが大幅に小さくなります。`initReactI18next` で登録した、または `I18nextProvider` に渡したインスタンスの言語がコンポーネントを制御します。`init({ lng })` と `i18n.changeLanguage()` でロケールが切り替わり、Intlayer provider のロケール（ルーティング、ストレージ）も同期されます。
 
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 

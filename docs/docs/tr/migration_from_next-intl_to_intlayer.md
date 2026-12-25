@@ -224,7 +224,7 @@ export default withIntlayer(nextConfig);
 
 Hızlı geçiş bu kadar. Uygulamanız artık `next-intl` içe aktarmalarınız ve API'niz olduğu gibi kalarak Intlayer üzerinde çalışmaktadır.
 
-> **Otomatik tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde `useTranslations` ve `getTranslations` içeriğinize göre tiplenir: IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Kurulum gerekmez.
+> **Tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde, içeriğinize göre tiplenmeleri için `useTranslations` öğesini `@intlayer/next-intl` paketinden ve `getTranslations` öğesini `@intlayer/next-intl/server` paketinden içe aktarın (bkz. 5. adım): IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Değiştirilmeyen `next-intl` import'ları orijinal kütüphanenin tiplerini korur. Başka bir kurulum gerekmez.
 >
 > ```tsx
 > // İstemci bileşeni (Client component), 'about' kayıtlı bir sözlük anahtarıdır

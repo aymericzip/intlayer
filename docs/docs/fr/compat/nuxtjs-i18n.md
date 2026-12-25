@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n : adaptateur de compatibilité pour @nuxtjs/i18n
 
-Migrer votre application Nuxt de `@nuxtjs/i18n` vers Intlayer est un processus transparent en utilisant le module adaptateur Nuxt.
+`@intlayer/nuxtjs-i18n` est un module Nuxt qui remplace `@nuxtjs/i18n` pour passer votre application à Intlayer.
 
 ## À faire
 
@@ -34,17 +34,15 @@ Pour initialiser le projet, exécutez :
 npx intlayer init --interactive
 ```
 
-Cela configurera `intlayer.config.ts`. Ensuite, ajoutez le module Intlayer Nuxt (par exemple `@intlayer/nuxtjs-i18n`) dans le tableau modules de votre `nuxt.config.ts`. Cela applique automatiquement la configuration de compatibilité pour votre application.
+Cela crée `intlayer.config.ts`. Remplacez ensuite `@nuxtjs/i18n` par `@intlayer/nuxtjs-i18n` dans le tableau `modules` de `nuxt.config.ts`.
 
 ## Ce qu'il fait sous le capot
 
 `@nuxtjs/i18n` wraps `vue-i18n` tout en fournissant des composables de routage spécifiques à Nuxt (`useLocalePath`, `useSwitchLocalePath`, `<NuxtLinkLocale>`).
 
-Sous le capot :
-
-- **Translations :** S'appuie nativement sur la couche de compatibilité `@intlayer/vue-i18n` pour toutes les tâches de traduction de chaînes (supportant pleinement les formats `vue-i18n`, les pluriels avec pipe, et la réactivité).
+- **Translations :** Le composer de `@intlayer/vue-i18n` les gère (formats `vue-i18n`, pluriels avec pipe, réactivité). Le module auto-importe `useI18n()` et crée un alias pour `#i18n`, mais pas pour `vue-i18n` : renommez ces imports en `@intlayer/vue-i18n`.
 - **Routing :** Reproduit les composables de routage en utilisant les helpers d'URL localisées d'Intlayer.
-- **Configuration :** Lit les paramètres `availableLocales` et par défaut directement de votre `intlayer.config.ts` pour coordonner automatiquement les pages Nuxt.
+- **Configuration :** Les locales, la locale par défaut et le routage viennent de `intlayer.config.ts` ; une clé `i18n` restante dans `nuxt.config.ts` est ignorée.
 
 > Pour comprendre d'où viennent ces bibliothèques, lisez l'histoire de l'i18n en JavaScript.
 

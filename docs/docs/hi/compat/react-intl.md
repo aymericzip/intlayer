@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "React Intl से Intlayer में माइग्रेट करें"
 description: "सीखें कि कैसे compat adapter का उपयोग करके अपने React एप्लिकेशन को react-intl से Intlayer में माइग्रेट करें।"
@@ -26,7 +26,7 @@ author: aymericzip
 
 # React Intl से Intlayer में माइग्रेट करें
 
-यदि आपकी React एप्लिकेशन `react-intl` (FormatJS) का उपयोग करती है, तो Intlayer में संक्रमण करना आसान है। हमारी compat layer निर्बाध रूप से ICU MessageFormat और सभी मौजूदा `Formatted*` घटकों को संभालता है।
+Compat adapter ICU MessageFormat और `react-intl` (FormatJS) के सभी `Formatted*` components को संभालता है, ताकि आप अपनी React app को Intlayer पर ले जा सकें।
 
 ## क्या करें
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-फिर, अपने कॉन्फ़िगरेशन में Intlayer Vite या Next.js प्लगइन सेट अप करें। यह प्लगइन `react-intl` imports को `@intlayer/react-intl` में रीडायरेक्ट करने के लिए बिल्ड-टाइम aliases इंजेक्ट करता है।
+Vite के साथ `reactIntlVitePlugin()` जोड़ें: यह build time पर `react-intl` को `@intlayer/react-intl` पर alias करता है। किसी दूसरे bundler के साथ, जैसे Next.js के साथ, imports खुद बदलें और अपने bundler का Intlayer plugin जोड़ें (`next-intlayer/server` से `withIntlayer`)।
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## यह हुड के नीचे क्या करता है
 
-bundler plugin `react-intl` को `@intlayer/react-intl` में alias करता है। बड़ी JSON फाइलों को मैन्युअल रूप से पार्स करने और अपने ऐप को `IntlProvider` में लपेटने के बजाय, Intlayer plugin स्टैटिकली keys को निकालता है और runtime पर Intlayer dictionaries का उपयोग करता है।
-
-हुड के नीचे:
+आप अपना `IntlProvider` रखते हैं, बस `messages` prop के बिना: build keys निकालता है और messages runtime पर Intlayer dictionaries से आते हैं। `react-intl` के रूप में छोड़े गए imports उसी के types रखते हैं: message ids को typed करने के लिए `@intlayer/react-intl` से import करें।
 
 - **ICU MessageFormat:** Intlayer `resolveMessage(..., 'icu')` resolver का उपयोग करता है जो ICU pluralization, selection, date/number formatting, और rich text tags को नेटिवली पूरी तरह support करता है।
 - **Method & JSX callers:** `intl.formatMessage({ id: 'a.b' })` और `<FormattedMessage id="a.b">` को Intlayer compiler plugins (`@intlayer/babel` / `@intlayer/swc`) द्वारा identify किया जाता है, flat dotted keys को convert करके ताकि पहला segment सही तरीके से Intlayer dictionary key को resolve करे।

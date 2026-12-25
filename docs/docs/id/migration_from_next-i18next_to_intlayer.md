@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 Itulah migrasi cepat. Aplikasi Next.js Anda sekarang berjalan di Intlayer sambil menjaga setiap panggilan `useTranslation`, `serverSideTranslations`, dan `appWithTranslation` tetap utuh.
 
-> **Kunci terjemahan bertipe, otomatis.** Setelah dictionary dikompilasi, `useTranslation` dan `getFixedT` diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Tanpa pengaturan.
+> **Kunci terjemahan bertipe.** Setelah dictionary dikompilasi, impor `useTranslation` dari `@intlayer/next-i18next` dan instance i18next Anda (untuk `getFixedT`) dari `@intlayer/i18next` (lihat Langkah 5) agar diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Impor `next-i18next` / `react-i18next` / `i18next` yang tidak diubah tetap memakai tipe pustaka aslinya. Tidak diperlukan pengaturan lain.
 >
 > ```tsx
 > // Pages Router, 'about' adalah kunci kamus yang terdaftar

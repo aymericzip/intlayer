@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 That's it for the quick migration. Your app now runs on Intlayer while keeping every `react-i18next` import and API intact.
 
-> **Typed translation keys, automatic.** Once your dictionaries are compiled, `useTranslation` and `getFixedT` are typed from your content: your IDE autocompletes keys, and invalid paths are TypeScript errors at build time. No setup needed.
+> **Typed translation keys.** Once your dictionaries are compiled, import `useTranslation` from `@intlayer/react-i18next` and your i18next instance (for `getFixedT`) from `@intlayer/i18next` (see Step 5) to type them from your content: your IDE autocompletes keys, and invalid paths are TypeScript errors at build time. Unchanged `react-i18next` / `i18next` imports keep the types of the original library. No other setup is needed.
 >
 > ```tsx
 > // 'about' is a registered dictionary key → t() only accepts valid dot-paths

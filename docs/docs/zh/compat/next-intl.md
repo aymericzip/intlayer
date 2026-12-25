@@ -27,7 +27,7 @@ author: aymericzip
 
 - [next-intl 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_next-intl_to_intlayer.md)
 
-从 `next-intl` 迁移到 Intlayer，让您的应用程序路由和语法完全不受干扰。
+从 `next-intl` 迁移到 Intlayer 时，应用的路由和语法保持不变。
 
 ## 操作步骤
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## 底层原理
 
-bundler 包装器将 `next-intl`、`/server`, `/routing`, `/navigation` 和 `/middleware` 别名指向 `@intlayer/next-intl`，因此 `Link`, `redirect` 和 `usePathname` 同样来自适配器。
+bundler 包装器将 `next-intl`、`/server`, `/routing`, `/navigation` 和 `/middleware` 别名指向 `@intlayer/next-intl`，因此 `Link`, `redirect` 和 `usePathname` 同样来自适配器。保留为 `next-intl` 的导入沿用其类型：改为 `@intlayer/next-intl` 即可根据字典为键提供类型。
 
-底层实现：
-
-- **ICU 运行时：** 复数（`=0`、`one`、`other`）、select/selectordinal、`#` 参数和格式化参数（`{ts, date, long}`）通过共享的 `resolveMessage(..., 'icu')` 解析器正确运行。
-- **`useTranslations()` 和 `getTranslations()`：** 裸作用域调用将第一个键段提取为正确的字典标识符。嵌套命名空间优雅地拆分为字典路径和前缀。
-- **富文本格式化：** `t.rich()` 和 `t.markup()` 都经过完整的原生实现，将类 HTML 节点转换为渲染的 React chunk。
-- **`useFormatter`：** `relativeTime`、`list`、`dateTimeRange` 和配置中的命名格式桥接到核心原生 `Intl` 格式化器。
+- **ICU 运行时：** 复数（`=0`、`one`、`other`）、select/selectordinal、`#` 和格式化参数（`{ts, date, long}`）均可使用：内容规则在构建时转换它们，适配器负责求值。
+- **`useTranslations()` 和 `getTranslations()`：** 没有 namespace 时，键的第一段即字典名。嵌套 namespace（`about.counter`）会拆分为字典和键前缀。
+- **富文本格式化：** `t.rich()` 返回 React 节点，`t.markup()` 返回字符串，两者都基于 `<tag>chunks</tag>` 标记。
+- **`useFormatter`：** `relativeTime`、`list`、`dateTimeRange` 及其他格式化器使用原生 `Intl`。命名格式读取自传给 `createFormatter` 的 `formats`，而非您的 next-intl 配置。
 
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 

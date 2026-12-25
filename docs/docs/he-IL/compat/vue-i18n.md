@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: מתאם תאימות עבור vue-i18n"
 description: "שמרו על קוד ה-vue-i18n שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/vue-i18n, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: מתאם תאימות עבור vue-i18n
 
-אם אפליקציית ה-Vue שלכם משתמשת כיום ב-`vue-i18n`, תוכלו להגר ל-Intlayer מבלי לשכתב את הרכיבים או את ה-hooks של התרגום שלכם. Intlayer מספקת מתאם תאימות שמשקף בצורה מושלמת את ה-API של `vue-i18n` תוך ניצול התכונות העוצמתיות של Intlayer מתחת למכסה המנוע.
+אם האפליקציה שלכם משתמשת ב-`vue-i18n`, מתאם התאימות משקף את ה-API שלו, כך שתוכלו לעבור ל-Intlayer בלי לשכתב רכיבים או hooks של תרגום.
 
 ## מה לעשות
 
@@ -33,7 +33,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-במהלך האתחול, Intlayer תגדיר את קובץ התצורה שלכם (`intlayer.config.ts`) ותכין את הפרויקט להגירה. תצטרכו רק להוסיף את תוסף Intlayer לתצורת ה-Vite שלכם כדי לבצע כינוי (alias) אוטומטי לייבואי `vue-i18n`.
+הפקודה יוצרת את `intlayer.config.ts`. לאחר מכן הוסיפו את תוסף Intlayer להגדרות Vite כדי להפנות את ייבואי `vue-i18n`, ושמרו על `createI18n()` ו-`app.use(i18n)`: הם רושמים את `$t`, `<i18n-t>` ו-`v-t`.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,8 +56,8 @@ export default defineConfig({
 - **מצב גלובלי ומקומי:** ה-`global.locale` ממופה ל-`WritableComputedRef` המגובה על ידי לקוח Intlayer, כך שהתגובתיות מתנהגת בדיוק כמצופה (למשל `locale.value = 'fr'`).
 - **Directives:** ה-directive של `v-t` רשום ומתפקד כרגיל.
 
-האפליקציה שלכם ממשיכה להתרנדר בדיוק כפי שהיה קודם לכן, אך התוכן מופעל על ידי מילוני ה-Intlayer שלכם, מה שמעניק לכם type safety, אופטימיזציית חבילה טובה יותר ואינטגרציית Studio חלקה.
+האפליקציה מרונדרת כמו קודם, עם תוכן ממילוני Intlayer, אופטימיזציית bundle טובה יותר ושילוב עם Studio. המפתחות נבדקים על ידי טיפוסים כאשר מייבאים את `useI18n` מ-`@intlayer/vue-i18n` ומעבירים `namespace`.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)

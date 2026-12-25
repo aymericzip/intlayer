@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 快速迁移就到这里。你的应用现在在 Intlayer 上运行，同时保持每个 `next-intl` 导入和 API 完整。
 
-> **翻译键自动类型化。** 字典编译后，`useTranslations` 和 `getTranslations` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
+> **类型化的翻译键。** 字典编译后，请从 `@intlayer/next-intl` 导入 `useTranslations`，并从 `@intlayer/next-intl/server` 导入 `getTranslations`（见第 5 步），即可根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。未改动的 `next-intl` 导入仍使用原库的类型。无需其他设置。
 >
 > ```tsx
 > // 客户端组件，'about' 是一个已注册的字典键

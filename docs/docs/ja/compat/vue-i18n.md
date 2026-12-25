@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n：vue-i18n 互換アダプター"
 description: "vue-i18n のコードはそのままで Intlayer から配信：@intlayer/vue-i18n をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n：vue-i18n 互換アダプター
 
-Vue アプリケーションが現在 `vue-i18n` を使用している場合、コンポーネントを書き直したり、フックを翻訳したりすることなく、Intlayer に移行できます。Intlayer は `vue-i18n` の API を完全に反映する互換性アダプターを提供しながら、Intlayer の強力な機能を内部で活用しています。
+アプリが`vue-i18n`を使っている場合、互換アダプターが同じAPIを再現するため、コンポーネントや翻訳フックを書き直さずにIntlayerへ移行できます。
 
 ## 実施すべきこと
 
@@ -33,7 +33,7 @@ Vue アプリケーションが現在 `vue-i18n` を使用している場合、�
 npx intlayer init --interactive
 ```
 
-初期化中、Intlayer は設定ファイル（`intlayer.config.ts`）をセットアップし、プロジェクトをマイグレーション用に準備します。Vite 設定に Intlayer プラグインを追加するだけで、`vue-i18n` インポートを自動的にエイリアスできます。
+これで`intlayer.config.ts`が作成されます。次にVite設定へIntlayerプラグインを追加して`vue-i18n`のインポートをエイリアスし、`createI18n()`と`app.use(i18n)`は残してください。これらが`$t`、`<i18n-t>`、`v-t`を登録します。
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ export default defineConfig({
 - **グローバルおよびローカルの状態：** `global.locale` は Intlayer クライアントによって支援される `WritableComputedRef` にマップされるため、リアクティビティはまさに期待通りに機能します（例：`locale.value = 'fr'`）。
 - **ディレクティブ：** `v-t` ディレクティブが登録され、正常に機能します。
 
-アプリケーションは以前と全く同じようにレンダリングされ続けますが、コンテンツは Intlayer ディクショナリによって駆動されるため、型安全性、より優れたバンドル最適化、シームレスな Studio 統合を得られます。
+アプリはこれまでどおりレンダリングされ、コンテンツはIntlayer辞書から提供され、バンドル最適化とStudio連携が加わります。`@intlayer/vue-i18n`から`useI18n`をインポートして`namespace`を渡すと、キーが型チェックされます。
 
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 

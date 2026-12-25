@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next : adaptateur de compatibilité pour react-i18next"
 description: "Conservez votre code react-i18next et servez-le avec Intlayer : installez @intlayer/react-i18next, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 Le `reactI18nextVitePlugin` encapsule le plugin `vite-intlayer` principal et injecte des alias de résolution pour `react-i18next` et `i18next`, les redirigeant vers `@intlayer/react-i18next` et `@intlayer/i18next`.
 
-Fonctionnement interne :
-
-- **`useTranslation` & `withTranslation`:** Réécrit pour utiliser les hooks natifs d'Intlayer, vous donnant l'autocomplétion TypeScript automatique pour vos clés de dictionnaire. Il prend en charge les namespaces de manière transparente (ex. `t('namespace:key')`).
+- **`useTranslation` et `withTranslation` :** réécrits sur les hooks natifs d'Intlayer, avec l'autocomplétion TypeScript de vos clés de dictionnaire. Ils prennent en charge les namespaces (ex. `t('namespace:key')`) et le `fallbackNS` défini sur l'instance i18next enregistrée avec `initReactI18next`. Les clés des namespaces déclarés dans `CustomTypeOptions['fallbackNS']` d'i18next passent aussi la vérification de types. Les valeurs interpolées ne sont pas échappées en HTML, puisque React échappe le texte rendu.
 - **Plurals & Context:** Gère la pluralisation basée sur des suffixes d'i18next (`key_one`, `key_other`) en utilisant `Intl.PluralRules` natif et les suffixes de contexte (`key_male`).
-- **`<Trans>` Component:** Ré-implémenté pour supporter la prop `components`, les formes objet et tableau, et les tags numérotés `<1>...</1>` mappant directement à vos nœuds React.
-- **`i18n` instance:** Résout les clés directement depuis Intlayer sans récupérer de gros fichiers JSON, ce qui réduit considérablement la taille du bundle.
+- **Composant `<Trans>` :** réimplémenté pour prendre en charge la prop `components`, les formes objet et tableau, et les balises numérotées `<1>...</1>` mappées directement sur vos nœuds React, balises imbriquées comprises (`<1>a <1>b</1></1>`). Sans `defaults`, les enfants servent de message par défaut, et de clé en l'absence de `i18nKey`. Les valeurs passées dans `values` sont rendues comme du texte : le balisage d'une valeur ne devient jamais un élément, comme avec react-i18next.
+- **Instance `i18n` :** résout les clés directement depuis Intlayer sans télécharger de gros fichiers JSON, d'où des bundles nettement plus petits. La langue de l'instance enregistrée avec `initReactI18next` ou passée à `I18nextProvider` pilote les composants : `init({ lng })` et `i18n.changeLanguage()` changent la locale, et la locale du provider Intlayer (routage, stockage) reste synchronisée avec elle.
 
 > Pour comprendre d'où viennent ces bibliothèques, lisez l'histoire de l'i18n en JavaScript.
 

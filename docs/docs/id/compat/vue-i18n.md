@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: adaptor kompatibilitas untuk vue-i18n"
 description: "Pertahankan kode vue-i18n Anda dan sajikan lewat Intlayer: pasang @intlayer/vue-i18n, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: adaptor kompatibilitas untuk vue-i18n
 
-Jika aplikasi Vue Anda saat ini menggunakan `vue-i18n`, Anda dapat migrasi ke Intlayer tanpa menulis ulang komponen atau hook terjemahan Anda. Intlayer menyediakan adapter kompatibilitas yang sempurna mencerminkan API `vue-i18n` sambil memanfaatkan fitur powerful Intlayer di balik layar.
+Jika aplikasi Anda memakai `vue-i18n`, adapter kompatibilitas meniru API-nya, sehingga Anda dapat pindah ke Intlayer tanpa menulis ulang komponen atau hook terjemahan.
 
 ## Yang perlu dilakukan
 
@@ -33,7 +33,7 @@ Untuk memulai, cukup jalankan perintah inisialisasi di proyek Anda:
 npx intlayer init --interactive
 ```
 
-Selama inisialisasi, Intlayer akan menyiapkan file konfigurasi Anda (`intlayer.config.ts`) dan mempersiapkan proyek Anda untuk migrasi. Anda hanya perlu menambahkan plugin Intlayer ke konfigurasi Vite Anda untuk secara otomatis mengaliaskan impor `vue-i18n`.
+Ini membuat `intlayer.config.ts`. Lalu tambahkan plugin Intlayer ke konfigurasi Vite untuk mengalihkan impor `vue-i18n`, dan pertahankan `createI18n()` serta `app.use(i18n)`: keduanya mendaftarkan `$t`, `<i18n-t>`, dan `v-t`.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ export default defineConfig({
 - **State Global & Lokal:** `global.locale` dipetakan ke `WritableComputedRef` yang didukung oleh klien Intlayer, sehingga reaktivitas berperilaku persis seperti yang diharapkan (misalnya `locale.value = 'fr'`).
 - **Direktif:** Direktif `v-t` terdaftar dan berfungsi secara normal.
 
-Aplikasi Anda terus merender persis seperti sebelumnya, tetapi kontennya didukung oleh kamus Intlayer Anda, memberikan keamanan tipe, optimasi bundle yang lebih baik, dan integrasi Studio yang mulus.
+Aplikasi Anda dirender seperti sebelumnya, dengan konten dari kamus Intlayer, optimasi bundle yang lebih baik, dan integrasi Studio. Kunci diperiksa tipenya setelah Anda mengimpor `useI18n` dari `@intlayer/vue-i18n` dan memberikan `namespace`.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 

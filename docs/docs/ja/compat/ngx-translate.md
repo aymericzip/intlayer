@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "NGX-Translateからのへの移行"
 description: "compat adapterを使用してあなたのAngularアプリケーションをngx-translateからIntlayerに移行する方法を学びます。"
@@ -26,7 +26,7 @@ author: aymericzip
 
 # NGX-Translate から Intlayer への移行
 
-`ngx-translate` から Intlayer への Angular アプリケーションの移行は、compat adapter を使用することで簡単です。すべてのテンプレートを書き直す必要がありません。
+互換アダプターを使うと、テンプレートを書き直さずにAngularアプリを `ngx-translate` からIntlayerへ移行できます。
 
 ## やることリスト
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-これにより `intlayer.config.ts` がセットアップされます。`TranslateModule.forRoot()` のセットアップとインポートエイリアスを置き換えて、`@intlayer/ngx-translate` を適切にポイントするようにしてください。
+これにより `intlayer.config.ts` が作成されます。次に、`@intlayer/ngx-translate/plugin` の `ngxTranslateVitePlugin`（Vite、Analog）または `@intlayer/ngx-translate/esbuild`（Angular CLI）で、`@ngx-translate/core` を `@intlayer/ngx-translate` にエイリアスします。`TranslateModule.forRoot()` は `provideTranslateService()` に置き換えてください。アダプターに `TranslateModule` はありません。
 
 ## 内部的な動作
 
@@ -44,9 +44,9 @@ npx intlayer init --interactive
 
 内部的には:
 
-- **Services:** `TranslateService` は `getIntlayer` とロケール observable をラップし、完全に同じメソッドを提供します。
-- **Pipes & Directives:** Intlayer ディクショナリに対して直接解決するように再実装されています。
-- **Loaders:** `TranslateHttpLoader` のセットアップは warning stubs に変換されます。Intlayer は本質的にビルド時（またはスタンダード dynamic imports を通じて）ディクショナリを解決およびバンドルするため、HTTP loaders の必要性を完全に排除します。
+- **Services:** `TranslateService` は `getIntlayer` とロケールの observable をラップし、同じメソッドを提供します。
+- **Pipes & Directives:** Intlayerディクショナリを読み込むように書き直されています。
+- **Loaders:** Intlayerはビルド時にディクショナリをコンパイルする（または dynamic imports で読み込む）ため、HTTP loader は不要です。`loader` オプションと `TranslateHttpLoader` を削除してください。残した loader は引き続き実行され、その翻訳はディクショナリより優先されます。
 
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: adaptador de compatibilidade para i18next"
 description: "Mantenha seu código i18next e sirva-o com o Intlayer: instale @intlayer/i18next, crie aliases para os imports e veja o que o adaptador muda internamente."
@@ -32,7 +32,7 @@ Para um tutorial passo a passo detalhado, consulte nosso [i18next Migration Guid
 
 - [i18next Migration Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/migration_from_i18next_to_intlayer.md)
 
-Intlayer replica perfeitamente as características de runtime do núcleo do `i18next`. Utilizando o pacote de compatibilidade, suas aplicações Vanilla ou módulos internos podem continuar aproveitando a sintaxe familiar.
+O `@intlayer/i18next` reproduz o comportamento principal de runtime do `i18next`: as suas aplicações vanilla e módulos internos mantêm a mesma sintaxe.
 
 ## O que fazer
 
@@ -73,12 +73,11 @@ export default defineConfig({
 
 O `i18nextVitePlugin` cria aliases para importações de `i18next` para `@intlayer/i18next`, evitando inchamento de bundle por inclusões de arquivos JSON.
 
-Nos bastidores:
-
 - **Configuração de instância:** `createInstance` analisa e aplica corretamente fallbacks de namespace enquanto aproveita o pipeline de compilação do Intlayer para recuperação de dicionários.
 - **Interpolação:** Suporte nativo para substituições `{{name}}` e aninhamento `$t(key)` recursivamente.
 - **Contexto e plurais:** Identifica e resolve formatos de sufixo como `key_male` e `key_one`/`key_other` avaliando contra `Intl.PluralRules` padrão.
 - **Retorno de objetos:** O modo `returnObjects: true` extrai com segurança árvores de dicionários do Intlayer.
+- **Tipagem:** as chaves e os tipos de retorno do `getFixedT` vêm dos seus dicionários Intlayer. As chaves dos namespaces declarados em `CustomTypeOptions['fallbackNS']` do i18next também passam na verificação de tipos.
 
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 

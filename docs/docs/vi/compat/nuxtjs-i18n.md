@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n
 
-Việc di chuyển ứng dụng Nuxt của bạn từ `@nuxtjs/i18n` sang Intlayer là một quá trình liền mạch bằng cách sử dụng module Nuxt adapter.
+`@intlayer/nuxtjs-i18n` là một module Nuxt thay thế `@nuxtjs/i18n` để chuyển ứng dụng của bạn sang Intlayer.
 
 ## Phải làm gì
 
@@ -34,17 +34,15 @@ Việc di chuyển ứng dụng Nuxt của bạn từ `@nuxtjs/i18n` sang Intlay
 npx intlayer init --interactive
 ```
 
-Lệnh này sẽ thiết lập `intlayer.config.ts`. Sau đó, thêm module Nuxt của Intlayer (ví dụ: `@intlayer/nuxtjs-i18n`) vào mảng modules trong `nuxt.config.ts` của bạn. Điều này tự động áp dụng cấu hình tương thích cho ứng dụng của bạn.
+Lệnh này tạo `intlayer.config.ts`. Sau đó thay `@nuxtjs/i18n` bằng `@intlayer/nuxtjs-i18n` trong mảng `modules` của `nuxt.config.ts`.
 
 ## Những gì diễn ra bên dưới
 
 `@nuxtjs/i18n` bao bọc `vue-i18n` trong khi cung cấp các composable routing dành riêng cho Nuxt (`useLocalePath`, `useSwitchLocalePath`, `<NuxtLinkLocale>`).
 
-Bên dưới:
-
-- **Bản dịch:** Phụ thuộc gốc vào lớp tương thích `@intlayer/vue-i18n` cho tất cả các tác vụ dịch thuật chuỗi (hỗ trợ đầy đủ các định dạng `vue-i18n`, số nhiều kiểu pipe và reactivity).
+- **Bản dịch:** Composer của `@intlayer/vue-i18n` xử lý chúng (định dạng `vue-i18n`, số nhiều dùng pipe, reactivity). Module auto-import `useI18n()` và tạo alias `#i18n`, nhưng không cho `vue-i18n`: đổi các import đó thành `@intlayer/vue-i18n`.
 - **Routing:** Phản chiếu các composable routing bằng cách sử dụng các helper URL được bản địa hóa của Intlayer.
-- **Cấu hình:** Đọc `availableLocales` và các cài đặt mặc định trực tiếp từ `intlayer.config.ts` của bạn để tự động phối hợp các trang Nuxt.
+- **Cấu hình:** Locale, locale mặc định và routing lấy từ `intlayer.config.ts`; key `i18n` còn lại trong `nuxt.config.ts` bị bỏ qua.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

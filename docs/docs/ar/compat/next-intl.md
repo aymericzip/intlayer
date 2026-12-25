@@ -27,7 +27,7 @@ author: aymericzip
 
 - [دليل الترحيل الكامل من next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_next-intl_to_intlayer.md)
 
-يسمح الترحيل من `next-intl` إلى Intlayer بالحفاظ على التوجيه والصيغة الخاصة بتطبيقك دون تضرر.
+الانتقال من `next-intl` إلى Intlayer يحافظ على التوجيه وصياغة تطبيقك.
 
 ## ما يجب فعله
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## كيف يعمل تحت الغطاء
 
-يوجّه wrapper الخاص بالـ bundler كلاً من `next-intl` و `/server`, `/routing`, `/navigation` و `/middleware` إلى `@intlayer/next-intl`، لذا تأتي `Link`, `redirect` و `usePathname` من المحول أيضاً.
+يوجّه wrapper الخاص بالـ bundler كلاً من `next-intl` و `/server`, `/routing`, `/navigation` و `/middleware` إلى `@intlayer/next-intl`، لذا تأتي `Link`, `redirect` و `usePathname` من المحول أيضاً. تحتفظ عمليات الاستيراد التي تبقى `next-intl` بأنواعها: غيّرها إلى `@intlayer/next-intl` لضبط أنواع المفاتيح وفق قواميسك.
 
-تحت الغطاء:
-
-- **ICU runtime:** تعمل علامات الجمع (`=0` و `one` و `other`) و select/selectordinal و `#` والوسائط المنسقة (`{ts, date, long}`) بشكل صحيح باستخدام محلل `resolveMessage(..., 'icu')` المشترك.
-- **`useTranslations()` و `getTranslations()`:** تستخرج استدعاءات النطاق الحافي أول جزء من المفتاح كمعرّف قاموس صحيح. يتم تقسيم الـ namespaces المتداخلة برشاقة إلى مسارات ومحدثات قاموس.
-- **Rich formatting:** يتم تنفيذ `t.rich()` و `t.markup()` بالكامل بشكل أصلي، مما يحول الكود الشبيه بـ HTML إلى أجزاء React المعروضة.
-- **`useFormatter`:** `relativeTime` و `list` و `dateTimeRange` والصيغ المسماة من إعدادات التكوين تنتقل إلى محولات `Intl` الأصلية الأساسية.
+- **ICU runtime:** صيغ الجمع (`=0` و`one` و`other`) وselect/selectordinal و`#` والوسائط المنسّقة (`{ts, date, long}`) تعمل: قاعدة المحتوى تحوّلها أثناء البناء والمحوّل يقيّمها.
+- **`useTranslations()` و `getTranslations()`:** بدون namespace، يحدد المقطع الأول من المفتاح القاموس. أما الـ namespace المتداخل (`about.counter`) فيُقسَّم إلى قاموس وبادئة مفتاح.
+- **Rich formatting:** تُرجع `t.rich()` عقد React وتُرجع `t.markup()` سلسلة نصية، وكلاهما من ترميز `<tag>chunks</tag>`.
+- **`useFormatter`:** تستخدم `relativeTime` و`list` و`dateTimeRange` وبقية المنسّقات `Intl` الأصلي. تُقرأ التنسيقات المسمّاة من `formats` الممرَّرة إلى `createFormatter`، لا من إعدادات next-intl.
 
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 

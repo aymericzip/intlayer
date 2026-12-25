@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 Đó là tất cả cho quá trình migration nhanh. Ứng dụng của bạn bây giờ chạy trên Intlayer trong khi giữ nguyên mọi import và API `next-intl`.
 
-> **Khóa dịch có kiểu, tự động.** Khi từ điển đã biên dịch, `useTranslations` và `getTranslations` được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Không cần thiết lập.
+> **Khóa dịch có kiểu.** Khi từ điển đã biên dịch, hãy import `useTranslations` từ `@intlayer/next-intl` và `getTranslations` từ `@intlayer/next-intl/server` (xem Bước 5) để được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Các import `next-intl` giữ nguyên vẫn dùng kiểu của thư viện gốc. Không cần thiết lập gì thêm.
 >
 > ```tsx
 > // Client component, 'about' là một khóa từ điển đã đăng ký

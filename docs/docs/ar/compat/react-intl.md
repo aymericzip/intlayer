@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: الترحيل من React Intl إلى Intlayer
 description: تعرّف على كيفية ترحيل تطبيق React الخاص بك من react-intl إلى Intlayer باستخدام محول التوافق.
@@ -26,7 +26,7 @@ author: aymericzip
 
 # الترحيل من React Intl إلى Intlayer
 
-إذا كان تطبيق React الخاص بك يستخدم `react-intl` (FormatJS)، فإن الانتقال إلى Intlayer سهل جداً. تتعامل طبقة التوافق الخاصة بنا بسلاسة مع ICU MessageFormat وجميع مكونات `Formatted*` الموجودة.
+يتعامل محوّل التوافق مع ICU MessageFormat وجميع مكونات `Formatted*` في `react-intl` (FormatJS)، فيمكنك نقل تطبيق React إلى Intlayer.
 
 ## ما يجب فعله
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-بعد ذلك، قم بإعداد مكوّن Intlayer Vite أو Next.js في التكوين الخاص بك. يقوم هذا المكوّن بحقن أسماء مستعارة في وقت البناء لإعادة توجيه واردات `react-intl` إلى `@intlayer/react-intl`.
+مع Vite، أضف `reactIntlVitePlugin()`: يوجّه `react-intl` إلى `@intlayer/react-intl` أثناء البناء. مع bundler آخر، مثلاً مع Next.js، غيّر عمليات الاستيراد بنفسك وأضف إضافة Intlayer الخاصة بالـ bundler (`withIntlayer` من `next-intlayer/server`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## كيف يعمل تحت الغطاء
 
-يقوم مكوّن bundler بإنشاء اسم مستعار لـ `react-intl` إلى `@intlayer/react-intl`. بدلاً من تحليل ملفات JSON كبيرة يدويًا وتغليف تطبيقك في `IntlProvider`، يستخرج مكوّن Intlayer بشكل ثابت المفاتيح ويستخدم قواامس Intlayer في وقت التشغيل.
-
-تحت الغطاء:
+تحتفظ بـ `IntlProvider` دون خاصية `messages`: يستخرج البناء المفاتيح، وتأتي الرسائل من قواميس Intlayer وقت التشغيل. تحتفظ عمليات الاستيراد التي تبقى `react-intl` بأنواعها: استورد من `@intlayer/react-intl` لضبط أنواع معرّفات الرسائل.
 
 - **ICU MessageFormat:** يستخدم Intlayer محلل `resolveMessage(..., 'icu')` الذي يدعم بشكل كامل جمع ICU والتحديد وتنسيق التاريخ/الرقم والعلامات النصية الغنية بشكل أصلي.
 - **استدعاءات الطرق و JSX:** يتم تحديد `intl.formatMessage({ id: 'a.b' })` و `<FormattedMessage id="a.b">` بواسطة مكوّنات مترجم Intlayer (`@intlayer/babel` / `@intlayer/swc`)، وتحويل المفاتيح المنقوطة المسطحة بحيث يحل القسم الأول بشكل صحيح إلى مفتاح قاموس Intlayer.

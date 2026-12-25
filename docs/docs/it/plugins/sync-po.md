@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync PO: file Gettext con Intlayer"
 description: Sincronizza i dizionari Intlayer con i file Gettext PO. Mantieni la tua i18n esistente utilizzando Intlayer per gestire, tradurre e testare i tuoi messaggi.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (ponti i18n) - Sync PO con supporto ICU / i18next
+# Sync PO (ponti i18n) - Sincronizzare i file Gettext PO con Intlayer
 
 > **Deprecato nella v10, rimosso in una versione futura.** I plugin restano il modo per collegare Intlayer a un sistema esterno, ma i file di messaggi non ne hanno più bisogno. Dichiara invece i tuoi file PO con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md): nessun pacchetto in più, stessi file. `npx intlayer config migrate` converte i tuoi plugin.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - Lettura: il plugin scopre i file PO dal tuo costruttore `source` e li carica come dizionari Intlayer.
 - Scrittura: dopo le build e i riempimenti, scrive i PO localizzati negli stessi percorsi (con gli header Gettext appropriati).
-- Riempimento automatico: il plugin dichiara un percorso `autoFill` per ogni dizionario. L'esecuzione di `intlayer fill` aggiorna per impostazione predefinita solo le traduzioni mancanti nei tuoi file PO.
+- Riempimento automatico: L'esecuzione di `intlayer fill` aggiorna per impostazione predefinita solo le traduzioni mancanti nei tuoi file PO.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // richiesto
-  location?: string, // etichetta opzionale, default: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (predefinito: `dictionary.location` della configurazione), oppure un nome libero per la sorgente
   priority?: number, // priorità opzionale per la risoluzione dei conflitti, default: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - Scoperta: costruisce un glob dal tuo costruttore `source` e raccoglie i file PO corrispondenti.
 - Ingestione: carica ogni file PO come dizionario Intlayer con la `locale` fornita.
 - Sola lettura: non scrive né formatta i file di output; usa `syncPO` se hai bisogno della sincronizzazione round-trip.
-- Pronto per il riempimento automatico: definisce un percorso `fill` in modo che `intlayer content fill` possa popolare le chiavi mancanti.
+- Riempimento automatico: nessuno. I file sono in sola lettura, quindi `intlayer fill` segnala un errore per essi. Usa `syncPO` per compilarli.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // Etichetta opzionale per identificare la sorgente
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (predefinito: `dictionary.location` della configurazione), oppure un nome libero per la sorgente
 
   // Priorità utilizzata per la risoluzione dei conflitti con altre sorgenti
   priority?: number, // default: 0
@@ -309,7 +309,7 @@ loadPO({
 - Se non c'è un segmento `{key}` nella tua maschera, la chiave del dizionario è "index".
 - Le chiavi sono derivate dai percorsi dei file sostituendo il segnaposto `{key}` nel tuo costruttore `source`.
 - Il plugin utilizza solo i file scoperti e non fabbrica lingue o chiavi mancanti.
-- Il percorso `fill` è dedotto dalla tua `source` e utilizzato per aggiornare i valori mancanti tramite CLI quando acconsenti.
+- Il plugin non imposta alcun percorso `fill`: `intlayer fill` non scrive in questi file.
 
 ## Risoluzione dei conflitti
 
@@ -325,9 +325,9 @@ I file PO sincronizzati saranno considerati come gli altri file `.content`. Ciò
 
 - `intlayer content test` per testare se mancano traduzioni
 - `intlayer content list` per elencare i file PO sincronizzati
-- `intlayer content fill` per riempire le traduzioni mancanti
-- `intlayer content push` per inviare i file PO sincronizzati
-- `intlayer content pull` per recuperare i file PO sincronizzati
+- `intlayer fill` per riempire le traduzioni mancanti
+- `intlayer push` per inviare i file PO sincronizzati
+- `intlayer pull` per recuperare i file PO sincronizzati
 
 Vedi [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md) per maggiori dettagli.
 

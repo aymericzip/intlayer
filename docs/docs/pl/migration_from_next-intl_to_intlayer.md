@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 To wszystko dla szybkiej migracji. Twoja aplikacja teraz działa na Intlayer, zachowując każdy import i API `next-intl`.
 
-> **Typowane klucze tłumaczeń, automatycznie.** Po skompilowaniu słowników `useTranslations` i `getTranslations` są typowane na podstawie Twojej treści: IDE podpowiada klucze, a błędne ścieżki to błędy TypeScript podczas builda. Bez konfiguracji.
+> **Typowane klucze tłumaczeń.** Po skompilowaniu słowników zaimportuj `useTranslations` z `@intlayer/next-intl` oraz `getTranslations` z `@intlayer/next-intl/server` (patrz krok 5), aby były typowane na podstawie Twojej treści: IDE podpowiada klucze, a błędne ścieżki to błędy TypeScript podczas builda. Niezmienione importy z `next-intl` zachowują typy oryginalnej biblioteki. Żadna inna konfiguracja nie jest potrzebna.
 >
 > ```tsx
 > // Komponent klienta, 'about' to zarejestrowany klucz słownika

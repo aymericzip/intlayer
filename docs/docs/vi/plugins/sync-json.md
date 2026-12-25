@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync JSON: giữ nguyên file JSON i18n của bạn"
 description: "Đồng bộ từ điển Intlayer với file JSON của i18next, next-intl, react-intl hoặc vue-i18n, rồi quản lý, dịch và kiểm thử chúng bằng Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` trở thành một rule với `readOnly: true`, và tùy chọn `location` trở thành `name`.
 >
-> Plugin vẫn hoạt động trong v10 như mô tả bên dưới, kèm cảnh báo. Hãy giữ nó lúc này nếu ứng dụng tự đọc các file JSON và cần các key chỉ được khai báo trong file `.content`: content rule không sao chép chúng.
+> Plugin vẫn hoạt động trong v10 như mô tả bên dưới, kèm cảnh báo. Hãy giữ nó lúc này nếu ứng dụng tự đọc các file JSON và cần các key chỉ được khai báo trong file `.content`: content rule không sao chép chúng. Điều tương tự cũng áp dụng cho các tệp thông điệp JS hoặc TS, vốn quy tắc không đọc được.
 
 <iframe title="Cách giữ bản dịch JSON của bạn đồng bộ với Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Sử dụng Intlayer như một tiện ích bổ sung cho bộ công cụ i18n h
 
 ## Khi nào nên sử dụng plugin này
 
-Chỉ khi ứng dụng của bạn tự đọc các file JSON và cần các key được khai báo trong file `.content` được sao chép vào đó. Ngược lại, một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các file mà không cần plugin.
+Chỉ khi ứng dụng của bạn tự đọc các file JSON và cần các key được khai báo trong file `.content` được sao chép vào đó. Ngược lại, một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các file mà không cần plugin. Điều tương tự cũng áp dụng cho các tệp thông điệp JS hoặc TS, vốn quy tắc không đọc được.
 
 ## Cài đặt
 
@@ -77,21 +77,21 @@ npm i -D @intlayer/sync-json-plugin
 
 ## Plugins
 
-This package provides two plugins:
+Gói này cung cấp hai plugin:
 
-- `loadJSON`: Load JSON files into Intlayer dictionaries.
-  - This plugin is used to load JSON files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific JSON files.
-    This plugin can be used
-    - if you use an i18n library that impose a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
-    - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in JSON files.
+- `loadJSON`: Nạp các tệp JSON vào từ điển Intlayer.
+  - Plugin này dùng để nạp các tệp JSON từ một nguồn vào từ điển Intlayer. Nó có thể quét toàn bộ codebase và tìm các tệp JSON cụ thể.
+    Plugin này có thể được dùng
+    - nếu bạn dùng một thư viện i18n buộc JSON phải nằm ở vị trí cố định (ví dụ: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, v.v.), nhưng bạn muốn đặt khai báo nội dung ở bất cứ đâu trong codebase.
+    - Cũng có thể dùng khi bạn muốn lấy thông điệp từ một nguồn từ xa (ví dụ: Intlayer Studio, một API, v.v.) và lưu chúng trong các tệp JSON.
 
-  > Under the hood, this plugin will scan all the codebase and search for specific JSON files and load them into Intlayer dictionaries.
-  > Note that this plugin will not write the output and translations back to the JSON files.
+  > Về bên trong, plugin này quét toàn bộ codebase, tìm các tệp JSON cụ thể và nạp chúng vào từ điển Intlayer.
+  > Lưu ý rằng plugin này không ghi kết quả và bản dịch trở lại các tệp JSON.
 
-- `syncJSON`: Synchronize JSON files with Intlayer dictionaries.
-  - This plugin is used to synchronize JSON files with Intlayer dictionaries. It can scan the given location and load the JSON that match the pattern for specific JSON files. This plugin is useful if you want to get the benefits of Intlayer while using another i18n library.
+- `syncJSON`: Đồng bộ các tệp JSON với từ điển Intlayer.
+  - Plugin này dùng để đồng bộ các tệp JSON với từ điển Intlayer. Nó có thể quét vị trí được chỉ định và nạp các tệp JSON khớp với mẫu. Plugin hữu ích khi bạn muốn có lợi ích của Intlayer trong khi vẫn dùng một thư viện i18n khác.
 
-## Using both plugins
+## Sử dụng cả hai plugin
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // Keep your current JSON files in sync with Intlayer dictionaries
   plugins: [
     /**
-     * Will load all the JSON files in the src that match the pattern {key}.i18n json
+     * Will load all the JSON files in the src that match the pattern {key}.i18n.json
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -128,11 +128,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## Plugin `syncJSON`
 
-### Quick start
+### Bắt đầu nhanh
 
-Add the plugin to your `intlayer.config.ts` and point it at your existing JSON structure.
+Thêm plugin vào `intlayer.config.ts` và trỏ nó tới cấu trúc JSON hiện có của bạn.
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Read: plugin khám phá các tệp JSON từ builder `source` của bạn và tải chúng dưới dạng từ điển Intlayer.
 - Write: sau khi builds và fills, nó ghi JSON được localize trở lại cùng các đường dẫn (với một dòng mới cuối cùng để tránh vấn đề định dạng).
-- Auto‑fill: plugin khai báo đường dẫn `autoFill` cho mỗi từ điển. Chạy `intlayer fill` cập nhật chỉ các bản dịch bị thiếu trong các tệp JSON của bạn theo mặc định.
+- Auto‑fill: Chạy `intlayer fill` cập nhật chỉ các bản dịch bị thiếu trong các tệp JSON của bạn theo mặc định.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // bắt buộc
-  location?: string, // nhãn tùy chọn, mặc định: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (mặc định: `dictionary.location` trong cấu hình), hoặc một tên tự đặt cho nguồn
   priority?: number, // ưu tiên tùy chọn để giải quyết xung đột, mặc định: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // formatter tùy chọn, được sử dụng cho tính tương thích runtime của intlayer
-  splitKeys?: boolean, // tùy chọn, chia một tệp duy nhất thành một từ điển cho mỗi khóa cấp cao nhất (tự động phát hiện)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // formatter tùy chọn, được sử dụng cho tính tương thích runtime của intlayer
+  splitKeys?: boolean | 'key-prefix', // tùy chọn, chia một tệp duy nhất thành một từ điển cho mỗi khóa cấp cao nhất (tự động phát hiện)
 });
 ```
 
@@ -204,8 +203,9 @@ Chỉ định bộ định dạng sẽ được sử dụng cho nội dung từ 
 
 - `undefined`: Không sử dụng bộ định dạng nào, nội dung JSON sẽ được sử dụng nguyên trạng.
 - `'intlayer'`: Bộ định dạng Intlayer mặc định (mặc định).
-- `'icu'`: Sử dụng định dạng thông báo ICU (tương thích với các thư viện như react-intl, vue-i18n).
+- `'icu'`: Sử dụng định dạng thông báo ICU (tương thích với các thư viện như react-intl, next-intl).
 - `'i18next'`: Sử dụng định dạng thông báo i18next (tương thích với i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Cú pháp thông điệp của vue-i18n.
 
 > Lưu ý rằng việc sử dụng bộ định dạng sẽ chuyển đổi nội dung JSON của bạn ở đầu vào và đầu ra. Đối với các quy tắc JSON phức tạp như số nhiều ICU, việc phân tích có thể không đảm bảo ánh xạ 1 đối 1 giữa đầu vào và đầu ra.
 > Nếu bạn không sử dụng runtime Intlayer, bạn có thể muốn không thiết lập bộ định dạng.
@@ -228,8 +228,9 @@ Kiểm soát liệu một tệp JSON duy nhất mà **các khóa cấp đầu ti
 - `undefined` (mặc định): **tự động phát hiện**, tệp được chia khi mẫu `source` không có phân đoạn `{key}` (một tệp chứa mọi namespace), và được giữ dưới dạng một từ điển duy nhất nếu không (một tệp cho mỗi khóa).
 - `true`: luôn chia mỗi khóa cấp cao nhất thành từ điển riêng của nó.
 - `false`: không bao giờ chia; toàn bộ tệp trở thành một từ điển duy nhất.
+- `'key-prefix'`: đoạn đầu tiên (trước dấu chấm) của mỗi id đặt tên cho từ điển (`footer.github` là khóa `github` của `footer`).
 
-Given a single `messages/{locale}.json` file:
+Với một tệp `messages/{locale}.json` duy nhất:
 
 ```json fileName="messages/en.json"
 {
@@ -251,18 +252,18 @@ syncJSON({
 
 > Khi bạn giữ phân đoạn `{key}` rõ ràng trong `source` của mình (ví dụ: `./locales/${locale}/${key}.json`), mỗi tệp đã là một namespace, vì vậy việc chia tách bị tắt theo mặc định.
 
-### Multiple JSON sources and priority
+### Nhiều nguồn JSON và mức độ ưu tiên
 
-You can add multiple `syncJSON` plugins to synchronize different JSON sources. This is useful when you have multiple i18n libraries or different JSON structures in your project.
+Bạn có thể thêm nhiều plugin `syncJSON` để đồng bộ các nguồn JSON khác nhau. Điều này hữu ích khi dự án có nhiều thư viện i18n hoặc nhiều cấu trúc JSON khác nhau.
 
-#### Priority system
+#### Hệ thống ưu tiên
 
-When multiple plugins target the same dictionary key, the `priority` parameter determines which plugin takes precedence:
+Khi nhiều plugin cùng nhắm tới một khóa từ điển, tham số `priority` quyết định plugin nào được ưu tiên:
 
-- Higher priority numbers win over lower ones
-- Default priority of `.content` files is `0`
-- Default priority of plugins is `0`
-- Plugins with the same priority are processed in the order they appear in the configuration
+- Số ưu tiên cao hơn thắng số thấp hơn
+- Mức ưu tiên mặc định của tệp `.content` là `0`
+- Mức ưu tiên mặc định của plugin là `0`
+- Các plugin cùng mức ưu tiên được xử lý theo thứ tự xuất hiện trong cấu hình
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -304,11 +305,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## Plugin Load JSON
 
-### Quick start
+### Bắt đầu nhanh
 
-Add the plugin to your `intlayer.config.ts` to ingest existing JSON files as Intlayer dictionaries. This plugin is read‑only (no writes to disk):
+Thêm plugin vào `intlayer.config.ts` để nạp các tệp JSON hiện có thành từ điển Intlayer. Plugin này chỉ đọc (không ghi ra đĩa):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -334,7 +335,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Alternative: per‑locale layout, still read‑only (only the selected locale is loaded):
+Cách khác: bố cục theo từng locale, vẫn chỉ đọc (chỉ locale được chọn được nạp):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -357,12 +358,12 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-### How it works
+### Cách hoạt động
 
-- Discover: builds a glob from your `source` builder and collects matching JSON files.
-- Ingest: loads each JSON file as an Intlayer dictionary with the provided `locale`.
-- Read‑only: does not write or format output files; use `syncJSON` if you need round‑trip sync.
-- Auto‑fill ready: defines a `fill` pattern so `intlayer content fill` can populate missing keys.
+- Phát hiện: dựng glob từ builder `source` và thu thập các tệp JSON khớp.
+- Nạp: nạp mỗi tệp JSON thành một từ điển Intlayer với `locale` đã cung cấp.
+- Chỉ đọc: không ghi hay định dạng tệp đầu ra; dùng `syncJSON` nếu cần đồng bộ hai chiều.
+- Auto‑fill: không có. Các tệp chỉ đọc, nên `intlayer fill` báo lỗi cho chúng. Hãy dùng `syncJSON` để điền.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Optional label to identify the source
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (mặc định: `dictionary.location` trong cấu hình), hoặc một tên tự đặt cho nguồn
 
   // Priority used for conflict resolution against other sources
   priority?: number, // default: 0
 
   // Optional formatter for the JSON content
-  format?: 'intlayer' | 'icu' | 'i18next', // default: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // default: 'intlayer'
 
   // Split a single file into one dictionary per top-level key (auto-detected)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 Chỉ định bộ định dạng sẽ được sử dụng cho nội dung từ điển khi tải các tệp JSON. Điều này cho phép sử dụng các cú pháp định dạng thông báo khác nhau tương thích với các thư viện i18n khác nhau.
 
 - `'intlayer'`: Bộ định dạng Intlayer mặc định (mặc định).
-- `'icu'`: Sử dụng định dạng thông báo ICU (tương thích với các thư viện như react-intl, vue-i18n).
+- `'icu'`: Sử dụng định dạng thông báo ICU (tương thích với các thư viện như react-intl, next-intl).
 - `'i18next'`: Sử dụng định dạng thông báo i18next (tương thích với i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Cú pháp thông điệp của vue-i18n.
 
 **Ví dụ:**
 
@@ -422,21 +424,21 @@ loadJSON({
 }),
 ```
 
-### Behavior and conventions
+### Hành vi và quy ước
 
-- If your `source` mask includes a locale placeholder, only files for the selected `locale` are ingested.
+- Nếu mask `source` có placeholder locale, chỉ các tệp của `locale` được chọn mới được nạp.
 - Nếu không có phân đoạn `{key}` trong mặt nạ của bạn, mỗi khóa cấp cao nhất của tệp sẽ trở thành từ điển riêng của nó theo mặc định (xem [`splitKeys`](#splitkeys-boolean)). Đặt `splitKeys: false` để thay vào đó tải toàn bộ tệp dưới dạng một từ điển `index` duy nhất.
-- Keys are derived from file paths by substituting the `{key}` placeholder in your `source` builder.
-- The plugin only uses discovered files and does not fabricate missing locales or keys.
-- The `fill` path is inferred from your `source` and used to update missing values via CLI when you opt‑in.
+- Khóa được suy ra từ đường dẫn tệp bằng cách thay placeholder `{key}` trong builder `source`.
+- Plugin chỉ dùng các tệp tìm thấy và không tự tạo locale hay khóa còn thiếu.
+- Plugin không đặt đường dẫn `fill`: `intlayer fill` không ghi vào các tệp này.
 
-## Conflict resolution
+## Giải quyết xung đột
 
-When the same translation key exists in multiple JSON sources:
+Khi cùng một khóa dịch tồn tại trong nhiều nguồn JSON:
 
-1. The plugin with the highest priority determines the final value
-2. Lower priority sources are used as fallbacks for missing keys
-3. This allows you to maintain legacy translations while gradually migrating to new structures
+1. Plugin có mức ưu tiên cao nhất quyết định giá trị cuối cùng
+2. Các nguồn ưu tiên thấp hơn được dùng làm dự phòng cho khóa còn thiếu
+3. Nhờ vậy bạn có thể giữ các bản dịch cũ trong khi chuyển dần sang cấu trúc mới
 
 ## CLI
 
@@ -444,21 +446,21 @@ Các tệp JSON được đồng bộ sẽ được coi như các tệp `.conten
 
 - `intlayer content test` để kiểm tra xem có bản dịch nào bị thiếu không
 - `intlayer content list` để liệt kê các tệp JSON được đồng bộ
-- `intlayer content fill` để điền các bản dịch bị thiếu
-- `intlayer content push` để đẩy các tệp JSON được đồng bộ lên
-- `intlayer content pull` để kéo các tệp JSON được đồng bộ về
+- `intlayer fill` để điền các bản dịch bị thiếu
+- `intlayer push` để đẩy các tệp JSON được đồng bộ lên
+- `intlayer pull` để kéo các tệp JSON được đồng bộ về
 
 Xem [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để biết thêm chi tiết.
 
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 
-## Limitations (current)
+## Hạn chế (hiện tại)
 
-- Không hỗ trợ chèn hoặc số nhiều/ICU khi nhắm mục tiêu các thư viện bên thứ ba.
+- Phép chèn và số nhiều chỉ đến được thư viện bên thứ ba thông qua `format`. Nội dung mà cú pháp của thư viện không biểu diễn được sẽ bị từ chối.
 - Trình chỉnh sửa trực quan chưa có sẵn cho các runtime không phải Intlayer.
-- Chỉ đồng bộ JSON; không hỗ trợ các định dạng danh mục không phải JSON.
+- Chỉ ghi JSON: các tệp thông điệp JS và TS được đọc, không bao giờ bị ghi.
 
-## Why this matters
+## Tại sao điều này lại quan trọng
 
 - Chúng ta có thể đề xuất các giải pháp i18n đã được thiết lập và định vị Intlayer như một tiện ích bổ sung.
 - Chúng ta tận dụng SEO/từ khóa của họ với các hướng dẫn kết thúc bằng việc gợi ý sử dụng Intlayer để quản lý JSON.

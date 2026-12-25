@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 त्वरित माइग्रेशन के लिए बस इतना ही। आपका ऐप अब Intlayer पर चलता है जबकि हर `next-intl` import और API को बरकरार रखता है।
 
-> **Typed translation keys, अपने आप।** dictionaries compile होने पर `useTranslations` और `getTranslations` आपके कंटेंट के अनुसार typed होते हैं: IDE keys autocomplete करता है, और गलत paths build time पर TypeScript errors बनते हैं। कोई setup नहीं।
+> **Typed translation keys।** dictionaries compile होने पर `@intlayer/next-intl` से `useTranslations` और `@intlayer/next-intl/server` से `getTranslations` import करें (Step 5 देखें), ताकि वे आपके कंटेंट के अनुसार typed हों: IDE keys autocomplete करता है, और गलत paths build time पर TypeScript errors बनते हैं। बिना बदले `next-intl` imports मूल library के types ही रखते हैं। किसी और setup की ज़रूरत नहीं है।
 >
 > ```tsx
 > // Client component, 'about' एक registered dictionary key है

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari NGX-Translate ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Angular Anda dari ngx-translate ke Intlayer menggunakan adapter kompatibilitas."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Migrasi dari NGX-Translate ke Intlayer
 
-Migrasi aplikasi Angular Anda dari `ngx-translate` ke Intlayer mudah dilakukan dengan adapter kompatibilitas, memungkinkan Anda melewati kebutuhan untuk menulis ulang semua template Anda.
+Adaptor compat memindahkan aplikasi Angular Anda dari `ngx-translate` ke Intlayer tanpa menulis ulang template.
 
 ## Yang perlu dilakukan
 
@@ -36,7 +36,7 @@ Mulai dengan menjalankan:
 npx intlayer init --interactive
 ```
 
-Ini menyiapkan `intlayer.config.ts`. Ganti pengaturan `TranslateModule.forRoot()` Anda dan impor alias yang sesuai untuk menunjuk ke `@intlayer/ngx-translate`.
+Ini membuat `intlayer.config.ts`. Lalu buat alias `@ngx-translate/core` ke `@intlayer/ngx-translate` dengan `ngxTranslateVitePlugin` dari `@intlayer/ngx-translate/plugin` (Vite, Analog) atau dengan `@intlayer/ngx-translate/esbuild` (Angular CLI). Ganti `TranslateModule.forRoot()` dengan `provideTranslateService()`: adaptor tidak memiliki `TranslateModule`.
 
 ## Yang terjadi di balik layar
 
@@ -44,9 +44,9 @@ Ini menyiapkan `intlayer.config.ts`. Ganti pengaturan `TranslateModule.forRoot()
 
 Di balik layar:
 
-- **Layanan:** `TranslateService` membungkus `getIntlayer` dan observable lokal, menyediakan metode yang sama persis.
-- **Pipe & Direktif:** Diimplementasikan ulang untuk menyelesaikan langsung terhadap kamus Intlayer.
-- **Loader:** Pengaturan `TranslateHttpLoader` dikonversi menjadi stub peringatan karena Intlayer secara inheren menyelesaikan dan membundel kamus Anda saat waktu build (atau melalui dynamic import standar), sepenuhnya menghilangkan kebutuhan akan HTTP loader.
+- **Layanan:** `TranslateService` membungkus `getIntlayer` dan sebuah observable locale, dengan method yang sama.
+- **Pipe & Direktif:** Ditulis ulang untuk membaca kamus Intlayer.
+- **Loader:** Intlayer mengompilasi kamus Anda saat build (atau memuatnya dengan dynamic import), jadi Anda tidak memerlukan HTTP loader: hapus opsi `loader` dan `TranslateHttpLoader`. Loader yang Anda pertahankan tetap berjalan, dan terjemahannya lebih diutamakan daripada kamus.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 

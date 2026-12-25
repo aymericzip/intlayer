@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "הגירה מ-Svelte I18n ל-Intlayer"
 description: "למדו כיצד להגר את אפליקציית ה-Svelte שלכם מ-svelte-i18n ל-Intlayer באמצעות מתאם התאימות (compat adapter)."
@@ -30,28 +30,28 @@ author: aymericzip
 
 ## מה לעשות
 
-פשוט הריצו את פקודת האתחול בפרויקט שלכם:
+הריצו את פקודת init בפרויקט שלכם:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-פעולה זו מייצרת את קובץ `intlayer.config.ts`. ודאו שתוספי ה-SvelteKit / Vite שלכם עטופים בתוסף הכינויים של Intlayer כדי למפות בצורה חלקה את `svelte-i18n` אל `@intlayer/svelte-i18n`.
+פעולה זו מייצרת את `intlayer.config.ts`. לאחר מכן הוסיפו את `svelteI18nVitePlugin()` מ-`@intlayer/svelte-i18n/plugin` לתוספי SvelteKit / Vite: הוא יוצר alias מ-`svelte-i18n` אל `@intlayer/svelte-i18n`. בכלל התוכן הגדירו `format: "icu"`: `init` כותבת כרגע `i18next`, שמדפיס את `{name}` כטקסט רגיל.
 
 ## מה קורה מתחת למכסה המנוע
 
-`svelte-i18n` מסתמכת על stores בשימוש תדיר (`$_`, `$t`, `$format` וכו') ועל ICU MessageFormat.
+svelte-i18n בנוי על stores (`$_`, `$t`, `$format` ועוד) ועל ICU MessageFormat.
 
 מתחת למכסה המנוע:
 
-- **Stores:** Intlayer מבצעת proxy ל-stores של `svelte-i18n`. ה-`$_` הופך ל-derived store של השפה הנוכחית המחזיר resolver של Intlayer.
-- **מפתחות:** המפתחות השטוחים שלכם (למשל `$_('home.title')`) מוערכים כך שמקטע הנתיב הראשון מייצג את מילון Intlayer.
-- **תחביר ICU:** מטופל במלואו על ידי מנתח ה-ICU המשותף (המקביל לניתוח של `intl-messageformat`).
-- **מפרמטים (Formatters):** קריאות `$date`, `$time`, `$number` מנותבות מחדש בבטחה למפרמטי הליבה המקוריים של Intlayer.
-- **ניתוח Babel/SWC:** המנתח של Intlayer קורא את קוראי ה-Svelte store (`$_`) בתוך קובצי המקור `.svelte` שלכם לפני ההידור כדי לבנות אוטומטית את מקטעי המילון הרלוונטיים.
+- **Stores:** `@intlayer/svelte-i18n` מממש אותם מחדש. `$_` הוא store שנגזר מה-locale הנוכחי ומחזיר resolver של Intlayer.
+- **מפתחות:** במפתח שטוח כמו `$_('home.title')`, המקטע הראשון הוא שם מילון Intlayer.
+- **תחביר ICU:** ה-resolver המשותף של ICU מנתח אותו, בדומה ל-`intl-messageformat`.
+- **מפרמטים (Formatters):** `$date`, `$time` ו-`$number` משתמשים במופעי `Intl.DateTimeFormat` / `Intl.NumberFormat` שמורים במטמון ומכבדים את הפורמטים בעלי השם שלכם.
+- **ניתוח Babel/SWC:** מנתח Intlayer קורא בזמן ה-build את קריאות ה-store (`$_`) בקובצי `.svelte` כדי לדעת באילו מילונים ושדות אתם משתמשים.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
-- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/history_of_i18n.md)
+- [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
 
 להגדרה שלב אחר שלב, קראו את [מדריך המעבר מ-svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_svelte-i18n_to_intlayer.md).

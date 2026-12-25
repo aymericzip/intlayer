@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "כללי תוכן: איפה Intlayer קורא וכותב את התרגומים שלכם"
 description: "הגדירו איפה נמצא התוכן באמצעות כללי תוכן: קבצי .content, קבצי ההודעות של next-intl, i18next, vue-i18n, react-intl או Lingui, יעדי חילוץ ויעדי AI fill."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "הוספת `exclude` לכללים, במקום `system.excludedPath`; הכלל המדויק ביותר קובע מה מוחרג. ‏`code` מציין קוד מחוץ לפרויקט או בתוך חבילה, במקום `system.codeDir`. הוספת כללי תוכן שמחליפים את `content.contentDir`, `compiler.output`, `dictionary.fill` ותוספי sync"
+    date: 2026-12-22
+    changes: "ה-`content` של כלל יכול לשנות את הסיומת `.content`, למשל ל-`.i18n.ts`. הוספת `exclude` לכללים, במקום `system.excludedPath`; הכלל המדויק ביותר קובע מה מוחרג. ‏`code` מציין קוד מחוץ לפרויקט או בתוך חבילה, במקום `system.codeDir`. הוספת כללי תוכן שמחליפים את `content.contentDir`, `compiler.output`, `dictionary.fill` ותוספי sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 ללא `content`, Intlayer קורא את כל קבצי `.content.*` בפרויקט (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) וה-compiler כותב `./{{fileName}}.content.ts` ליד כל רכיב (`.content.js` בפרויקט ללא TypeScript).
 
-קבצי `.content.*` תמיד נקראים, לא משנה אילו כללים תוסיפו. `node_modules`, פלטי build (‏`dist`, ‏`build`, ‏`.next`…) וקבצי בדיקות מוחרגים כברירת מחדל.
+קבצי `.content.*` נקראים לא משנה אילו כללים תוסיפו, אלא אם אחד מהם [משנה את הסיומת שלהם](#שינוי-הסיומת) או [מגביל היכן מחפשים אותם](#מתכונים). `node_modules`, פלטי build (‏`dist`, ‏`build`, ‏`.next`…) וקבצי בדיקות מוחרגים כברירת מחדל.
 
 ## הוספת design system
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 גם קבצי ה-`.content` שלצד הרכיבים של ה-design system נקראים, וה-compiler מחלץ את התוכן שלהם לצידם. חבילה מותקנת עובדת באותו אופן: `{ code: "@my-org/design-system/dist/**" }`. קבצי `.content` שעברו קומפילציה אל `dist` או אל `node_modules` לא נקראים, כך שאף מילון לא מוצהר פעמיים.
+
+## שינוי הסיומת
+
+תנו לקבצי התוכן את הסיומת `.i18n.ts` במקום `.content.ts` באמצעות כלל שמכסה את כל הפרויקט:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+הכלל מחליף את התנהגות ברירת המחדל: כל קבצי `.i18n.*` נקראים (`.i18n.ts`, ‏`.i18n.json`, ‏`.i18n.md`…), המהדר (compiler) כותב קבצי `.i18n.ts`, וקבצי `.content.*` כבר לא נקראים. שנו את שמות הקבצים הקיימים כשאתם מוסיפים אותו.
+
+עם `code` צר יותר, כמו `src/shop/**`, קבצי `.i18n.*` של התיקייה הזו נקראים בנוסף לקבצי `.content.*` של הפרויקט.
+
+כלל שהנתיב שלו מסתיים ב-`.json` או ב-`.po` מתאר קבצי הודעות, לא משנה מה מופיע לפני הסיומת, למעט `.content.json` שנשאר קובץ תוכן: `./{{key}}.i18n.json` מכיל הודעות בלבד. כתבו `./{{fileName}}.i18n.{{format}}` כדי להשאיר את הפורמט פתוח.
 
 ## הוצאת קבצים
 
@@ -118,7 +137,7 @@ content: [
 | `locale`    | השפה של קובץ שהנתיב שלו לא כולל `{{locale}}`.                                                                      | `defaultLocale`                |
 | `readOnly`  | לעולם לא לכתוב מחדש את הקבצים האלה. התרגומים צריכים אז נתיב `fill`.                                                | `false`                        |
 | `priority`  | סדר המיזוג כשכמה מקורות מצהירים על אותו מפתח.                                                                      | `0`                            |
-| `name`      | שם המקור ביומנים וב-Studio.                                                                                        | נגזר מהנתיב                    |
+| `name`      | שם המקור ביומנים וב-Studio.                                                                                        | `content source 1`: לפי מיקומו |
 | `splitKeys` | האם כל מפתח על בקובץ הוא מילון נפרד. `'key-prefix'` מפצל מזהי Lingui לפי המקטע הראשון.                             | המוסכמה של `format`            |
 | `exclude`   | נתיבים שמוחרגים מהקוד ומהתוכן של הכלל. הגדרתו מחליפה את רשימת ברירת המחדל.                                         | `node_modules`, builds, בדיקות |
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | כן      |
 | `componentFileName`  | `HeroBanner`     | כן      |
 | `componentExtension` | `.tsx`           | כן      |
+| `componentFormat`    | `ts`             | כן      |
 | `locale`             | `fr`             | לא      |
 | `extension`          | `.content.ts`    | לא      |
 | `format`             | `ts`             | לא      |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext   | קובץ אחד עם `{{key}}`, אחרת מפתח על (`icu`) או הקובץ (`po`) | אין: הגדירו `content`                  |
 
 פורמט שנקרא על שם ספרייה הוא חוזה: הספרייה קוראת את הקבצים ש-Intlayer כתב בלי Intlayer, תרגום חסר נשאר חסר כדי שה-fallback של הספרייה יחול, ולא נוסף שום metadata של Intlayer.
+
+כלל לא יכול לקרוא קבצי הודעות של JS או TS: רק [תוסף JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) קורא אותם, והוא אף פעם לא כותב אליהם.
 
 תוכן שהספרייה לא יכולה לקרוא גורם לשגיאה ולעולם לא נכתב בקירוב. Intlayer מציין את המילון, את השדה ואת החלופה. נבדק מול כל ספרייה בעצמה:
 

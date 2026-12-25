@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Sync PO Plugin: Gettext Files with Intlayer"
 description: Synchronise Intlayer dictionaries with Gettext PO files. Keep your existing i18n while using Intlayer to manage, translate, and test your messages.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (i18n bridges) - Sync PO with ICU / i18next support
+# Sync PO (i18n bridges) - Sync Gettext PO files with Intlayer
 
 > **Deprecated in v10, removed in a future release.** Plugins remain the way to connect Intlayer to an outside system, but message files no longer need one. Declare your PO files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - Read: the plugin discovers PO files from your `source` builder and loads them as Intlayer dictionaries.
 - Write: after builds and fills, it writes localised PO back to the same paths (with proper Gettext headers).
-- Auto‑fill: the plugin declares an `autoFill` path for each dictionary. Running `intlayer fill` updates only missing translations in your PO files by default.
+- Auto‑fill: Running `intlayer fill` updates only missing translations in your PO files by default.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // required
-  location?: string, // optional label, default: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` of the config), or a free name for the source
   priority?: number, // optional priority for conflict resolution, default: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - Discover: builds a glob from your `source` builder and collects matching PO files.
 - Ingest: loads each PO file as an Intlayer dictionary with the provided `locale`.
 - Read‑only: does not write or format output files; use `syncPO` if you need round‑trip sync.
-- Auto‑fill ready: defines a `fill` path so `intlayer content fill` can populate missing keys.
+- Auto‑fill: none. The files are read-only, so `intlayer fill` reports an error for them. Use `syncPO` to fill them.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // Optional label to identify the source
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` of the config), or a free name for the source
 
   // Priority used for conflict resolution against other sources
   priority?: number, // default: 0
@@ -309,7 +309,7 @@ loadPO({
 - If there is no `{key}` segment in your mask, the dictionary key is "index".
 - Keys are derived from file paths by substituting the `{key}` placeholder in your `source` builder.
 - The plugin only uses discovered files and does not fabricate missing locales or keys.
-- The `fill` path is inferred from your `source` and used to update missing values via CLI when you opt‑in.
+- The plugin sets no `fill` path: `intlayer fill` does not write these files.
 
 ## Conflict resolution
 
@@ -325,9 +325,9 @@ The synchronised PO files will be considered as other `.content` files. That mea
 
 - `intlayer content test` to test if there are missing translations
 - `intlayer content list` to list the synchronised PO files
-- `intlayer content fill` to fill the missing translations
-- `intlayer content push` to push the synchronised PO files
-- `intlayer content pull` to pull the synchronised PO files
+- `intlayer fill` to fill the missing translations
+- `intlayer push` to push the synchronised PO files
+- `intlayer pull` to pull the synchronised PO files
 
 See [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md) for more details.
 

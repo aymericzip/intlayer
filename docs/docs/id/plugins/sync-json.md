@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync JSON: pertahankan file JSON i18n Anda"
 description: "Sinkronkan kamus Intlayer dengan file JSON i18next, next-intl, react-intl, atau vue-i18n, lalu kelola, terjemahkan, dan uji dengan Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` menjadi aturan dengan `readOnly: true`, dan opsi `location` menjadi `name`.
 >
-> Plugin tetap berfungsi di v10 seperti dijelaskan di bawah, dengan peringatan. Pertahankan untuk saat ini jika aplikasi Anda membaca file JSON sendiri dan memerlukan kunci yang hanya dideklarasikan di file `.content`: aturan konten tidak menyalinnya.
+> Plugin tetap berfungsi di v10 seperti dijelaskan di bawah, dengan peringatan. Pertahankan untuk saat ini jika aplikasi Anda membaca file JSON sendiri dan memerlukan kunci yang hanya dideklarasikan di file `.content`: aturan konten tidak menyalinnya. Hal yang sama berlaku untuk file pesan JS atau TS, yang tidak dapat dibaca oleh aturan.
 
 <iframe title="Cara menjaga terjemahan JSON Anda tetap sinkron dengan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Gunakan Intlayer sebagai tambahan pada tumpukan i18n Anda yang sudah ada. Plugin
 
 ## Kapan menggunakan plugin ini
 
-Hanya jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang dideklarasikan di file `.content` disalin ke dalamnya. Jika tidak, sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file yang sama tanpa plugin.
+Hanya jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang dideklarasikan di file `.content` disalin ke dalamnya. Jika tidak, sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file yang sama tanpa plugin. Hal yang sama berlaku untuk file pesan JS atau TS, yang tidak dapat dibaca oleh aturan.
 
 ## Instalasi
 
@@ -77,21 +77,21 @@ npm i -D @intlayer/sync-json-plugin
 
 ## Plugins
 
-This package provides two plugins:
+Paket ini menyediakan dua plugin:
 
-- `loadJSON`: Load JSON files into Intlayer dictionaries.
-  - This plugin is used to load JSON files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific JSON files.
-    This plugin can be used
-    - if you use an i18n library that impose a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
-    - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in JSON files.
+- `loadJSON`: Memuat file JSON ke dalam kamus Intlayer.
+  - Plugin ini digunakan untuk memuat file JSON dari sebuah sumber ke dalam kamus Intlayer. Ia dapat memindai seluruh codebase dan mencari file JSON tertentu.
+    Plugin ini dapat digunakan
+    - jika Anda memakai library i18n yang mengharuskan lokasi tertentu untuk JSON Anda (mis.: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, dll.), tetapi Anda ingin menempatkan content declaration di mana saja dalam codebase.
+    - Plugin ini juga dapat digunakan jika Anda ingin mengambil pesan dari sumber remote (mis.: Intlayer Studio, sebuah API, dll.) dan menyimpannya dalam file JSON.
 
-  > Under the hood, this plugin will scan all the codebase and search for specific JSON files and load them into Intlayer dictionaries.
-  > Note that this plugin will not write the output and translations back to the JSON files.
+  > Di balik layar, plugin ini memindai seluruh codebase, mencari file JSON tertentu, lalu memuatnya ke dalam kamus Intlayer.
+  > Perhatikan bahwa plugin ini tidak menulis output dan terjemahan kembali ke file JSON.
 
-- `syncJSON`: Synchronize JSON files with Intlayer dictionaries.
-  - This plugin is used to synchronize JSON files with Intlayer dictionaries. It can scan the given location and load the JSON that match the pattern for specific JSON files. This plugin is useful if you want to get the benefits of Intlayer while using another i18n library.
+- `syncJSON`: Menyinkronkan file JSON dengan kamus Intlayer.
+  - Plugin ini digunakan untuk menyinkronkan file JSON dengan kamus Intlayer. Ia dapat memindai lokasi yang diberikan dan memuat file JSON yang cocok dengan pola. Plugin ini berguna jika Anda ingin mendapatkan manfaat Intlayer sambil memakai library i18n lain.
 
-## Using both plugins
+## Menggunakan kedua plugin
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // Keep your current JSON files in sync with Intlayer dictionaries
   plugins: [
     /**
-     * Will load all the JSON files in the src that match the pattern {key}.i18n json
+     * Will load all the JSON files in the src that match the pattern {key}.i18n.json
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -128,9 +128,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## Plugin `syncJSON`
 
-### Quick start
+### Mulai cepat
 
 Tambahkan plugin ke `intlayer.config.ts` Anda dan arahkan ke struktur JSON yang sudah ada.
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Baca: plugin menemukan file JSON dari pembangun `source` Anda dan memuatnya sebagai kamus Intlayer.
 - Tulis: setelah proses build dan pengisian, plugin menulis kembali JSON yang sudah dilokalkan ke jalur yang sama (dengan newline akhir untuk menghindari masalah format).
-- Auto‑fill: plugin mendeklarasikan jalur `autoFill` untuk setiap kamus. Menjalankan `intlayer fill` secara default hanya memperbarui terjemahan yang hilang dalam file JSON Anda.
+- Auto‑fill: Menjalankan `intlayer fill` secara default hanya memperbarui terjemahan yang hilang dalam file JSON Anda.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // wajib
-  location?: string, // label opsional, default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` dari konfigurasi), atau nama bebas untuk sumber
   priority?: number, // prioritas opsional untuk resolusi konflik, default: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // formatter opsional, digunakan untuk kompatibilitas runtime Intlayer
-  splitKeys?: boolean, // opsional, membagi satu file menjadi satu kamus per kunci tingkat atas (terdeteksi otomatis)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // formatter opsional, digunakan untuk kompatibilitas runtime Intlayer
+  splitKeys?: boolean | 'key-prefix', // opsional, membagi satu file menjadi satu kamus per kunci tingkat atas (terdeteksi otomatis)
 });
 ```
 
@@ -204,8 +203,9 @@ Menentukan formatter yang akan digunakan untuk konten kamus saat menyinkronkan f
 
 - `undefined`: Tidak ada formatter yang akan digunakan, konten JSON akan digunakan apa adanya.
 - `'intlayer'`: Formatter Intlayer default (default).
-- `'icu'`: Menggunakan pemformatan pesan ICU (kompatibel dengan pustaka seperti react-intl, vue-i18n).
+- `'icu'`: Menggunakan pemformatan pesan ICU (kompatibel dengan pustaka seperti react-intl, next-intl).
 - `'i18next'`: Menggunakan pemformatan pesan i18next (kompatibel dengan i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Sintaks pesan vue-i18n.
 
 > Perhatikan bahwa menggunakan formatter akan mengubah konten JSON Anda pada input dan output. Untuk aturan JSON yang kompleks seperti pluralisasi ICU, parsing mungkin tidak menjamin pemetaan 1 ke 1 antara input dan output.
 > Jika Anda tidak menggunakan runtime Intlayer, Anda mungkin lebih memilih untuk tidak mengatur formatter.
@@ -228,6 +228,7 @@ Ini cocok dengan model namespace dari pustaka seperti `next-intl` dan `react-int
 - `undefined` (default): **terdeteksi otomatis**, file dibagi ketika pola `source` tidak memiliki segmen `{key}` (satu file menampung setiap namespace), dan disimpan sebagai satu kamus jika tidak (satu file per kunci).
 - `true`: selalu membagi setiap kunci tingkat atas menjadi kamusnya sendiri.
 - `false`: jangan pernah membagi; seluruh file menjadi satu kamus.
+- `'key-prefix'`: segmen pertama (sebelum titik) dari setiap id menamai kamus (`footer.github` adalah kunci `github` dari `footer`).
 
 Mengingat satu file `messages/{locale}.json`:
 
@@ -251,7 +252,7 @@ Ini menghasilkan tiga kamus (`Hero`, `Nav`, dan `About`) sehingga `useTranslatio
 
 > Ketika Anda mempertahankan segmen `{key}` eksplisit di `source` Anda (misalnya `./locales/${locale}/${key}.json`), setiap file sudah menjadi satu namespace, sehingga pemisahan dinonaktifkan secara default.
 
-### Multiple JSON sources and priority
+### Beberapa sumber JSON dan prioritas
 
 Anda dapat menambahkan beberapa plugin `syncJSON` untuk menyinkronkan berbagai sumber JSON. Ini berguna ketika Anda memiliki beberapa pustaka i18n atau struktur JSON yang berbeda dalam proyek Anda.
 
@@ -304,11 +305,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## Plugin Load JSON
 
-### Quick start
+### Mulai cepat
 
-Add the plugin to your `intlayer.config.ts` to ingest existing JSON files as Intlayer dictionaries. This plugin is read‑only (no writes to disk):
+Tambahkan plugin ke `intlayer.config.ts` Anda untuk memasukkan file JSON yang sudah ada sebagai kamus Intlayer. Plugin ini read-only (tidak menulis ke disk):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -334,7 +335,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Alternative: per‑locale layout, still read‑only (only the selected locale is loaded):
+Alternatif: layout per locale, tetap read-only (hanya locale yang dipilih yang dimuat):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -357,12 +358,12 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-### How it works
+### Cara kerjanya
 
-- Discover: builds a glob from your `source` builder and collects matching JSON files.
-- Ingest: loads each JSON file as an Intlayer dictionary with the provided `locale`.
-- Read‑only: does not write or format output files; use `syncJSON` if you need round‑trip sync.
-- Auto‑fill ready: defines a `fill` pattern so `intlayer content fill` can populate missing keys.
+- Penemuan: membuat glob dari builder `source` Anda dan mengumpulkan file JSON yang cocok.
+- Pemuatan: memuat setiap file JSON sebagai kamus Intlayer dengan `locale` yang diberikan.
+- Read-only: tidak menulis atau memformat file output; gunakan `syncJSON` jika Anda memerlukan sinkronisasi dua arah.
+- Auto‑fill: tidak ada. File bersifat read-only, sehingga `intlayer fill` melaporkan error untuk file tersebut. Gunakan `syncJSON` untuk mengisinya.
 
 ### API
 
@@ -376,26 +377,27 @@ loadJSON({
   locale?: Locale,
 
   // Label opsional untuk mengidentifikasi sumber
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` dari konfigurasi), atau nama bebas untuk sumber
 
   // Prioritas yang digunakan untuk resolusi konflik terhadap sumber lain
   priority?: number, // default: 0
 
   // Formatter opsional untuk konten JSON
-  format?: 'intlayer' | 'icu' | 'i18next', // default: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // default: 'intlayer'
 
   // Membagi satu file menjadi satu kamus per kunci tingkat atas (terdeteksi otomatis)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
 #### `format` ('intlayer' | 'icu' | 'i18next')
 
-Specifies the formatter to use for the dictionary content when loading JSON files. This allows using different message formatting syntaxes compatible with various i18n libraries.
+Menentukan formatter untuk konten kamus saat memuat file JSON. Dengan ini Anda dapat memakai berbagai sintaks format pesan yang kompatibel dengan beragam library i18n.
 
-- `'intlayer'`: The default Intlayer formatter (default).
-- `'icu'`: Uses ICU message formatting (compatible with libraries like react-intl, vue-i18n).
-- `'i18next'`: Uses i18next message formatting (compatible with i18next, next-i18next, Solid-i18next).
+- `'intlayer'`: Formatter Intlayer bawaan (default).
+- `'icu'`: Menggunakan format pesan ICU (kompatibel dengan library seperti react-intl, next-intl).
+- `'i18next'`: Menggunakan format pesan i18next (kompatibel dengan i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Sintaks pesan vue-i18n.
 
 **Example:**
 
@@ -422,15 +424,15 @@ loadJSON({
 }),
 ```
 
-### Behavior and conventions
+### Perilaku dan konvensi
 
-- If your `source` mask includes a locale placeholder, only files for the selected `locale` are ingested.
+- Jika mask `source` Anda berisi placeholder locale, hanya file untuk `locale` yang dipilih yang diambil.
 - Jika tidak ada segmen `{key}` dalam mask Anda, setiap kunci tingkat atas dari file menjadi kamusnya sendiri secara default (lihat [`splitKeys`](#splitkeys-boolean)). Atur `splitKeys: false` untuk memuat seluruh file sebagai satu kamus `index`.
-- Keys are derived from file paths by substituting the `{key}` placeholder in your `source` builder.
-- The plugin only uses discovered files and does not fabricate missing locales or keys.
-- The `fill` path is inferred from your `source` and used to update missing values via CLI when you opt‑in.
+- Kunci diturunkan dari path file dengan mengganti placeholder `{key}` pada builder `source` Anda.
+- Plugin hanya memakai file yang ditemukan dan tidak membuat locale atau kunci yang hilang.
+- Plugin tidak menetapkan path `fill`: `intlayer fill` tidak menulis file-file ini.
 
-## Conflict resolution
+## Resolusi konflik
 
 Ketika kunci terjemahan yang sama ada di beberapa sumber JSON:
 
@@ -444,9 +446,9 @@ File JSON yang disinkronkan akan dianggap sebagai file `.content` lainnya. Artin
 
 - `intlayer content test` untuk menguji apakah ada terjemahan yang hilang
 - `intlayer content list` untuk mendaftar file JSON yang disinkronkan
-- `intlayer content fill` untuk mengisi terjemahan yang hilang
-- `intlayer content push` untuk mengirim file JSON yang disinkronkan
-- `intlayer content pull` untuk menarik file JSON yang disinkronkan
+- `intlayer fill` untuk mengisi terjemahan yang hilang
+- `intlayer push` untuk mengirim file JSON yang disinkronkan
+- `intlayer pull` untuk menarik file JSON yang disinkronkan
 
 Lihat [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk detail lebih lanjut.
 
@@ -454,9 +456,9 @@ Lihat [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 ## Keterbatasan (saat ini)
 
-- Tidak ada dukungan penyisipan atau bentuk jamak/ICU saat menargetkan pustaka pihak ketiga.
+- Insertion dan plural hanya sampai ke library pihak ketiga melalui `format`. Konten yang tidak dapat diungkapkan oleh sintaksnya akan ditolak.
 - Editor visual belum tersedia untuk runtime non-Intlayer.
-- Sinkronisasi hanya untuk JSON; format katalog non-JSON tidak didukung.
+- Hanya menulis JSON: file pesan JS dan TS dibaca, tidak pernah ditulis.
 
 ## Mengapa ini penting
 

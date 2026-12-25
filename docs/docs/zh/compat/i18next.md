@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next：i18next 兼容适配器"
 description: "保留 i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -32,7 +32,7 @@ author: aymericzip
 
 - [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)
 
-Intlayer 完美复制了 `i18next` 的核心运行时特性。通过使用兼容 package，您的 Vanilla 应用程序或内部模块可以继续利用熟悉的语法。
+`@intlayer/i18next` 复现了 `i18next` 的核心运行时行为：您的 vanilla 应用和内部模块可沿用相同的语法。
 
 ## 操作步骤
 
@@ -73,12 +73,11 @@ export default defineConfig({
 
 `i18nextVitePlugin` 将 `i18next` 导入别名指向 `@intlayer/i18next`，避免因 JSON 文件包含而导致 bundle 体积膨胀。
 
-底层实现：
-
 - **实例配置：** `createInstance` 正确解析和应用命名空间回退，同时利用 Intlayer 的编译管道进行字典检索。
 - **插值：** 原生支持 `{{name}}` 替换和 `$t(key)` 递归嵌套。
 - **上下文与复数：** 识别并解析后缀格式，如 `key_male` 和 `key_one`/`key_other`，依据标准 `Intl.PluralRules` 进行求值。
 - **返回对象：** `returnObjects: true` 模式可安全地从 Intlayer 字典中提取树形结构。
+- **类型：** `getFixedT` 的键和返回类型来自您的 Intlayer 字典。在 i18next 的 `CustomTypeOptions['fallbackNS']` 中声明的命名空间里的键也能通过类型检查。
 
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 

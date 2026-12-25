@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Content rules: Intlayer आपके अनुवाद कहाँ पढ़ता और लिखता है"
 description: "Content rules से तय करें कि content कहाँ है: .content फ़ाइलें, next-intl, i18next, vue-i18n, react-intl या Lingui message फ़ाइलें, extraction targets और AI fill targets।"
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "rules में `exclude` जोड़ा गया, जो `system.excludedPath` की जगह लेता है; बहिष्करण का फ़ैसला सबसे सटीक rule करता है। `code` प्रोजेक्ट के बाहर या किसी package में मौजूद कोड बताता है, और `system.codeDir` की जगह लेता है। `content.contentDir`, `compiler.output`, `dictionary.fill` और sync plugins की जगह लेने वाले content rules जोड़े गए"
+    date: 2026-12-22
+    changes: "किसी rule का `content`, `.content` extension को बदल सकता है, जैसे `.i18n.ts`। rules में `exclude` जोड़ा गया, जो `system.excludedPath` की जगह लेता है; बहिष्करण का फ़ैसला सबसे सटीक rule करता है। `code` प्रोजेक्ट के बाहर या किसी package में मौजूद कोड बताता है, और `system.codeDir` की जगह लेता है। `content.contentDir`, `compiler.output`, `dictionary.fill` और sync plugins की जगह लेने वाले content rules जोड़े गए"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 `content` के बिना, Intlayer प्रोजेक्ट की सभी `.content.*` फ़ाइलें (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) पढ़ता है और compiler हर component के बगल में `./{{fileName}}.content.ts` लिखता है (TypeScript के बिना प्रोजेक्ट में `.content.js`)।
 
-`.content.*` फ़ाइलें हमेशा पढ़ी जाती हैं, चाहे आप कोई भी rules जोड़ें। `node_modules`, build outputs (`dist`, `build`, `.next`…) और test फ़ाइलें डिफ़ॉल्ट रूप से बाहर रखी जाती हैं।
+`.content.*` फ़ाइलें पढ़ी जाती हैं चाहे आप कोई भी rules जोड़ें, जब तक कि उनमें से कोई [उनका extension न बदले](#extension-बदलें) या [उन्हें खोजने की जगह सीमित न करे](#recipes)। `node_modules`, build outputs (`dist`, `build`, `.next`…) और test फ़ाइलें डिफ़ॉल्ट रूप से बाहर रखी जाती हैं।
 
 ## Design system जोड़ें
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 design system के components के बगल की `.content` फ़ाइलें भी पढ़ी जाती हैं, और compiler उनका content उन्हीं के बगल में extract करता है। इंस्टॉल किया गया package भी इसी तरह काम करता है: `{ code: "@my-org/design-system/dist/**" }`। `dist` या `node_modules` में compile की गई `.content` फ़ाइलें नहीं पढ़ी जातीं, इसलिए कोई dictionary दो बार declare नहीं होती।
+
+## Extension बदलें
+
+पूरे प्रोजेक्ट को कवर करने वाले rule के साथ अपनी content फ़ाइलों का नाम `.content.ts` के बजाय `.i18n.ts` रखें:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+यह rule डिफ़ॉल्ट व्यवहार की जगह लेता है: हर `.i18n.*` फ़ाइल पढ़ी जाती है (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), compiler `.i18n.ts` फ़ाइलें लिखता है, और `.content.*` फ़ाइलें अब नहीं पढ़ी जातीं। इसे जोड़ते समय मौजूदा फ़ाइलों का नाम बदलें।
+
+`src/shop/**` जैसे सीमित `code` के साथ, उस फ़ोल्डर की `.i18n.*` फ़ाइलें प्रोजेक्ट की `.content.*` फ़ाइलों के अलावा पढ़ी जाती हैं।
+
+जिस rule का path `.json` या `.po` पर ख़त्म होता है, वह message फ़ाइलें बताता है, extension से पहले चाहे कुछ भी हो, सिवाय `.content.json` के, जो content फ़ाइल ही रहती है: `./{{key}}.i18n.json` में सिर्फ़ messages होते हैं। Format खुला छोड़ने के लिए `./{{fileName}}.i18n.{{format}}` लिखें।
 
 ## फ़ाइलें बाहर रखें
 
@@ -92,7 +111,7 @@ content: [
 - `.gitignore` की तरह, नाम (`generated`) किसी भी गहराई पर लागू होता है, और path (`src/legacy/**`) प्रोजेक्ट के root से।
 - जिस फ़ोल्डर से `code` या `content` का glob शुरू होता है, वह बाहर रखे गए फ़ोल्डर के अंदर होने पर भी पढ़ा जाता है (`node_modules/@my-org/ui`)। बहिष्करण उसके नीचे लागू होते हैं।
 - जब कई rules किसी फ़ाइल से मेल खाते हैं, तो सबसे सटीक rule लागू होता है और उसका `exclude` तय करता है। कोई अधिक व्यापक rule, या बाकी प्रोजेक्ट, उस फ़ाइल को वापस नहीं लाता जिसे वह बाहर रखता है।
-- किसी फ़ोल्डर को अलग से संभालने के लिए उसे उसका अपना rule दें: { code: "src/**", exclude: ["src/admin"] } के साथ { code: "src/admin/public/**" } जोड़ने पर वह फ़ोल्डर वापस आ जाता है।
+- किसी फ़ोल्डर को अलग से संभालने के लिए उसे उसका अपना rule दें: `{ code: "src/**", exclude: ["src/admin"] }` के साथ `{ code: "src/admin/public/**" }` जोड़ने पर वह फ़ोल्डर वापस आ जाता है।
 - `code` में `!` patterns स्वीकार नहीं हैं: उन paths को `exclude` में लिखें।
 
 ## स्वीकृत रूप
@@ -108,19 +127,19 @@ content: [
 
 ## Rule fields
 
-| Field       | विवरण                                                                                                                                 | डिफ़ॉल्ट                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `code`      | उन components का glob (या globs की सूची) जिनका extracted content इस rule का पालन करता है। यह प्रोजेक्ट के बाहर या किसी package में हो सकता है। | कोई नहीं: rule केवल पढ़ा जाता है  |
-| `content`   | Content का path या glob।                                                                                                              | `format` की परंपरा             |
-| `fill`      | AI अनुवाद कहाँ जाते हैं। `false` rule के लिए या किसी एक locale के लिए fill बंद करता है।                                                        | `content`, या वही फ़ाइल        |
-| `key`       | Dictionary key, जैसे `` ({ key }) => `shop-${key}` `` या `'common'`।                                                                    | Component के नाम के अनुसार       |
-| `format`    | वह लाइब्रेरी जिसके लिए फ़ाइलें लिखी जाती हैं: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`।            | `intlayer`                    |
-| `locale`    | उस फ़ाइल का locale जिसके path में `{{locale}}` नहीं है।                                                                                     | `defaultLocale`               |
-| `readOnly`  | इन फ़ाइलों को कभी फिर से न लिखें। तब अनुवादों को एक `fill` path चाहिए।                                                                       | `false`                       |
-| `priority`  | जब कई स्रोत एक ही key declare करते हैं तो merge का क्रम।                                                                                   | `0`                           |
-| `name`      | Logs और Studio में स्रोत का नाम।                                                                                                         | Path से निकाला गया             |
-| `splitKeys` | फ़ाइल की हर top-level key अलग dictionary है या नहीं। `'key-prefix'` Lingui ids को पहले segment से बाँटता है।                                 | `format` की परंपरा             |
-| `exclude`   | rule के कोड और content से बाहर रखे गए paths। इसे सेट करने पर डिफ़ॉल्ट सूची बदल जाती है।                                                         | `node_modules`, builds, tests |
+| Field       | विवरण                                                                                                                                 | डिफ़ॉल्ट                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `code`      | उन components का glob (या globs की सूची) जिनका extracted content इस rule का पालन करता है। यह प्रोजेक्ट के बाहर या किसी package में हो सकता है। | कोई नहीं: rule केवल पढ़ा जाता है      |
+| `content`   | Content का path या glob।                                                                                                              | `format` की परंपरा                 |
+| `fill`      | AI अनुवाद कहाँ जाते हैं। `false` rule के लिए या किसी एक locale के लिए fill बंद करता है।                                                        | `content`, या वही फ़ाइल            |
+| `key`       | Dictionary key, जैसे `` ({ key }) => `shop-${key}` `` या `'common'`।                                                                    | Component के नाम के अनुसार           |
+| `format`    | वह लाइब्रेरी जिसके लिए फ़ाइलें लिखी जाती हैं: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`।            | `intlayer`                        |
+| `locale`    | उस फ़ाइल का locale जिसके path में `{{locale}}` नहीं है।                                                                                     | `defaultLocale`                   |
+| `readOnly`  | इन फ़ाइलों को कभी फिर से न लिखें। तब अनुवादों को एक `fill` path चाहिए।                                                                       | `false`                           |
+| `priority`  | जब कई स्रोत एक ही key declare करते हैं तो merge का क्रम।                                                                                   | `0`                               |
+| `name`      | Logs और Studio में स्रोत का नाम।                                                                                                         | `content source 1`: उसकी position |
+| `splitKeys` | फ़ाइल की हर top-level key अलग dictionary है या नहीं। `'key-prefix'` Lingui ids को पहले segment से बाँटता है।                                 | `format` की परंपरा                 |
+| `exclude`   | rule के कोड और content से बाहर रखे गए paths। इसे सेट करने पर डिफ़ॉल्ट सूची बदल जाती है।                                                         | `node_modules`, builds, tests     |
 
 ## Paths और variables
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | हाँ      |
 | `componentFileName`  | `HeroBanner`     | हाँ      |
 | `componentExtension` | `.tsx`           | हाँ      |
+| `componentFormat`    | `ts`             | हाँ      |
 | `locale`             | `fr`             | नहीं     |
 | `extension`          | `.content.ts`    | नहीं     |
 | `format`             | `ts`             | नहीं     |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext   | `{{key}}` होने पर एक फ़ाइल, वरना एक top-level key (`icu`) या फ़ाइल (`po`) | कोई नहीं: `content` सेट करें               |
 
 किसी लाइब्रेरी के नाम वाला format एक अनुबंध है: लाइब्रेरी Intlayer द्वारा लिखी फ़ाइलें Intlayer के बिना पढ़ती है, गायब अनुवाद गायब ही रहता है ताकि लाइब्रेरी का fallback लागू हो, और कोई Intlayer metadata नहीं जोड़ा जाता।
+
+कोई rule JS या TS message फ़ाइलें नहीं पढ़ सकता: उन्हें सिर्फ़ [JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) पढ़ता है, और वह उनमें कभी नहीं लिखता।
 
 जो content लाइब्रेरी नहीं पढ़ सकती, वह error देता है और कभी अनुमान से नहीं लिखा जाता। Intlayer dictionary, field और एक विकल्प बताता है। हर लाइब्रेरी के साथ खुद जाँचा गया:
 

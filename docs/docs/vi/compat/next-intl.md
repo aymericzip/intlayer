@@ -27,7 +27,7 @@ author: aymericzip
 
 - [Hướng Dẫn Di Chuyển next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_next-intl_to_intlayer.md)
 
-Việc di chuyển từ `next-intl` sang Intlayer cho phép bạn duy trì routing và cú pháp của ứng dụng hoàn toàn không bị gián đoạn.
+Chuyển từ `next-intl` sang Intlayer giữ nguyên routing và cú pháp của ứng dụng.
 
 ## Phải làm gì
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Những gì diễn ra bên dưới
 
-Wrapper bundler chuyển hướng `next-intl`, `/server`, `/routing`, `/navigation` và `/middleware` sang `@intlayer/next-intl`, nên `Link`, `redirect` và `usePathname` cũng đến từ adapter.
+Wrapper bundler chuyển hướng `next-intl`, `/server`, `/routing`, `/navigation` và `/middleware` sang `@intlayer/next-intl`, nên `Link`, `redirect` và `usePathname` cũng đến từ adapter. Các import vẫn để là `next-intl` giữ nguyên kiểu của nó: đổi chúng thành `@intlayer/next-intl` để key được đánh kiểu theo từ điển của bạn.
 
-Bên dưới:
-
-- **Runtime ICU:** Số nhiều (`=0`, `one`, `other`), select/selectordinal, đối số `#` và các đối số được định dạng (`{ts, date, long}`) chạy chính xác bằng cách sử dụng resolver `resolveMessage(..., 'icu')` được chia sẻ.
-- **`useTranslations()` & `getTranslations()`:** Các lời gọi phạm vi đơn giản trích xuất đoạn key đầu tiên làm định danh từ điển chính xác. Các namespace lồng nhau được tách một cách uyển chuyển thành các đường dẫn từ điển và tiền tố.
-- **Định dạng phong phú:** Cả `t.rich()` và `t.markup()` đều được triển khai gốc đầy đủ, chuyển đổi các nút dạng HTML thành các chunk React được hiển thị.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` và các định dạng được đặt tên từ cấu hình kết nối với các formatter `Intl` gốc của core.
+- **Runtime ICU:** Số nhiều (`=0`, `one`, `other`), select/selectordinal, `#` và các đối số được định dạng (`{ts, date, long}`) đều hoạt động: quy tắc nội dung chuyển đổi chúng khi build và adapter tính toán chúng.
+- **`useTranslations()` & `getTranslations()`:** Khi không có namespace, đoạn đầu tiên của key chỉ tên từ điển. Namespace lồng nhau (`about.counter`) được tách thành từ điển và tiền tố key.
+- **Định dạng phong phú:** `t.rich()` trả về node React còn `t.markup()` trả về chuỗi, đều từ markup `<tag>chunks</tag>`.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` và các formatter khác dùng `Intl` gốc. Định dạng có tên được đọc từ `formats` truyền vào `createFormatter`, không phải từ cấu hình next-intl của bạn.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

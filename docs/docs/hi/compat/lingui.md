@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui से Intlayer में माइग्रेट करें"
 description: "Lingui से Intlayer में अपने एप्लिकेशन को माइग्रेट करना सीखें compat adapter का उपयोग करके।"
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Lingui से Intlayer में माइग्रेट करें
 
-यदि आपका प्रोजेक्ट वर्तमान में Lingui के macro-based compilation पर निर्भर करता है, तो Intlayer में ट्रांजिशन करने से आप अपने शक्तिशाली macro workflows को बनाए रखते हुए उन्हें Intlayer की JSON compilation strategy के साथ नेटिवली बैक कर सकते हैं।
+Lingui से Intlayer पर जाने पर आपका macro workflow बना रहता है: macros वैसे ही रहते हैं, और messages Intlayer का JSON compilation देता है।
 
 ## क्या करना है
 
@@ -35,7 +35,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-यह आपका `intlayer.config.ts` बनाता है। सुनिश्चित करें कि आप अपने बिल्ड स्टेप में `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` को Intlayer compiler से _पहले_ चलाने के लिए रखते हैं। फिर, bundler plugin alias का उपयोग करके `@lingui/core` और `@lingui/react` को `@intlayer/lingui` में रूट करें।
+यह आपका `intlayer.config.ts` बनाता है। `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` को अपने build में रखें, ताकि वह Intlayer compiler से _पहले_ चले। फिर अपनी Vite config में `@intlayer/lingui/plugin` से `lingui()` जोड़ें: यह `@lingui/core` और `@lingui/react` को `@intlayer/lingui` पर alias करता है।
 
 ## यह हुड के नीचे क्या करता है
 
@@ -43,9 +43,9 @@ Lingui macros (जैसे `` t`Hello ${name}` `` और `<Trans>`) का उ�
 
 हुड के नीचे:
 
-- **Macros:** वे पहले की तरह ही compile होते हैं, जिससे आपके source syntax में कोई व्यवधान नहीं होता है।
-- **Runtime translation:** aliased `i18n._()` Intlayer dictionaries का उपयोग करता है। explicitly named IDs और hashed IDs दोनों को पूरी तरह से Intlayer के `.po` sync plugins का उपयोग करके mapped किया जाता है ताकि keys को securely aggregate और prune किया जा सके।
-- **ICU capabilities:** pluralization, selection, और ICU variants के लिए support Intlayer के unified ICU parser की वजह से robust रहता है, जिससे identical rendering outputs सुनिश्चित होते हैं।
+- **Macros:** वे पहले की तरह compile होते हैं, इसलिए आपका source code नहीं बदलता।
+- **Runtime translation:** alias किया गया `i18n._()` Intlayer dictionaries पढ़ता है, जिन्हें एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) आपके catalogs से बनाता है। स्पष्ट message ids इस्तेमाल करें: source text से बने ids catalogs में resolve नहीं होते।
+- **ICU capabilities:** Intlayer का ICU parser plural, select और बाकी ICU variants को संभालता है, और rendered output वही रहता है।
 
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 

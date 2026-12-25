@@ -27,7 +27,7 @@ Für ein vollständiges und detailliertes Schritt-für-Schritt-Tutorial lesen Si
 
 - [next-intl Migrationsanleitung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_next-intl_to_intlayer.md)
 
-Die Migration von `next-intl` zu Intlayer ermöglicht es Ihnen, Ihr Anwendungsrouting und Ihre Syntax vollständig ungestört beizubehalten.
+Beim Umstieg von `next-intl` auf Intlayer bleiben Routing und Syntax Ihrer Anwendung erhalten.
 
 ## Was zu tun ist
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Was im Hintergrund geschieht
 
-Der Bundler-Wrapper leitet `next-intl`, `/server`, `/routing`, `/navigation` und `/middleware` auf `@intlayer/next-intl` um: `Link`, `redirect` und `usePathname` kommen also ebenfalls aus dem Adapter.
+Der Bundler-Wrapper leitet `next-intl`, `/server`, `/routing`, `/navigation` und `/middleware` auf `@intlayer/next-intl` um: `Link`, `redirect` und `usePathname` kommen also ebenfalls aus dem Adapter. Als `next-intl` belassene Importe behalten dessen Typen: Benennen Sie sie in `@intlayer/next-intl` um, damit die Schlüssel anhand Ihrer Wörterbücher typisiert werden.
 
-Im Hintergrund:
-
-- **ICU-Laufzeit:** Plurale (`=0`, `one`, `other`), select/selectordinal, `#`-Argumente und formatierte Argumente (`{ts, date, long}`) werden korrekt mit dem gemeinsamen `resolveMessage(..., 'icu')`-Resolver ausgeführt.
-- **`useTranslations()` & `getTranslations()`:** Die einfachen Scope-Aufrufe extrahieren das erste Schlüsselsegment als korrekten Wörterbuch-Bezeichner. Verschachtelte Namespaces werden elegant in Wörterbuchpfade und Präfixe aufgeteilt.
-- **Rich Formatting:** Sowohl `t.rich()` als auch `t.markup()` sind vollständig nativ implementiert und konvertieren HTML-ähnliche Knoten in gerenderte React-Abschnitte.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` und benannte Formate aus der Konfiguration überbrücken zu den nativen `Intl`-Formatierern des Kerns.
+- **ICU-Laufzeit:** Plurale (`=0`, `one`, `other`), select/selectordinal, `#` und formatierte Argumente (`{ts, date, long}`) funktionieren: Die Content-Regel wandelt sie beim Build um, und der Adapter wertet sie aus.
+- **`useTranslations()` & `getTranslations()`:** Ohne Namespace benennt das erste Schlüsselsegment das Wörterbuch. Ein verschachtelter Namespace (`about.counter`) wird in ein Wörterbuch und ein Schlüsselpräfix aufgeteilt.
+- **Rich Formatting:** `t.rich()` gibt React-Knoten zurück und `t.markup()` einen String, jeweils aus `<tag>chunks</tag>`-Markup.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` und die übrigen Formatter nutzen natives `Intl`. Benannte Formate werden aus den an `createFormatter` übergebenen `formats` gelesen, nicht aus Ihrer next-intl-Konfiguration.
 
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 

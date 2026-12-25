@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 זה הכל עבור ההגירה המהירה. אפליקציית ה-Next.js שלכם רצה כעת על Intlayer תוך שמירה על כל קריאות ה-`useTranslation`, `serverSideTranslations` ו-`appWithTranslation` שלמות.
 
-> **מפתחות תרגום מוקלדים, אוטומטית.** אחרי שהמילונים מקומפלים, `useTranslation` ו-`getFixedT` מוקלדים לפי התוכן שלכם: ה-IDE משלים מפתחות, ונתיבים לא תקינים הם שגיאות TypeScript בזמן ה-build. בלי שום הגדרה.
+> **מפתחות תרגום מוקלדים.** אחרי שהמילונים מקומפלים, ייבאו את `useTranslation` מ-`@intlayer/next-i18next` ואת מופע ה-i18next שלכם (עבור `getFixedT`) מ-`@intlayer/i18next` (ראו שלב 5) כדי שיוקלדו לפי התוכן שלכם: ה-IDE משלים מפתחות, ונתיבים לא תקינים הם שגיאות TypeScript בזמן ה-build. ייבואים מ-`next-i18next` / `react-i18next` / `i18next` שלא שונו שומרים על הטיפוסים של הספרייה המקורית. אין צורך בהגדרה נוספת.
 >
 > ```tsx
 > // Pages Router, 'about' הוא מפתח מילון רשום

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrate from NGX-Translate to Intlayer"
 description: "Learn how to migrate your Angular application from ngx-translate to Intlayer using the compat adapter."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Migrate from NGX-Translate to Intlayer
 
-Migrating your Angular application from `ngx-translate` to Intlayer is easy with the compat adapter, allowing you to bypass the need to rewrite all your templates.
+The compat adapter moves your Angular app from `ngx-translate` to Intlayer without rewriting your templates.
 
 ## What to do
 
@@ -36,7 +36,7 @@ Begin by running:
 npx intlayer init --interactive
 ```
 
-This sets up the `intlayer.config.ts`. Replace your `TranslateModule.forRoot()` setups and import aliases appropriately to point to `@intlayer/ngx-translate`.
+This creates `intlayer.config.ts`. Then alias `@ngx-translate/core` to `@intlayer/ngx-translate` with `ngxTranslateVitePlugin` from `@intlayer/ngx-translate/plugin` (Vite, Analog) or with `@intlayer/ngx-translate/esbuild` (Angular CLI). Replace `TranslateModule.forRoot()` with `provideTranslateService()`: the adapter has no `TranslateModule`.
 
 ## What it does under the hood
 
@@ -44,9 +44,9 @@ This sets up the `intlayer.config.ts`. Replace your `TranslateModule.forRoot()` 
 
 Under the hood:
 
-- **Services:** `TranslateService` wraps `getIntlayer` and a locale observable, providing exactly the same methods.
-- **Pipes & Directives:** Re-implemented to resolve against Intlayer dictionaries directly.
-- **Loaders:** `TranslateHttpLoader` setups are converted to warning stubs because Intlayer inherently resolves and bundles your dictionaries at build time (or through standard dynamic imports), completely eliminating the need for HTTP loaders.
+- **Services:** `TranslateService` wraps `getIntlayer` and a locale observable, with the same methods.
+- **Pipes & Directives:** Rewritten to read Intlayer dictionaries.
+- **Loaders:** Intlayer compiles your dictionaries at build time (or loads them with dynamic imports), so you need no HTTP loader: remove the `loader` option and `TranslateHttpLoader`. A loader you keep still runs, and its translations take precedence over the dictionaries.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil mempertahankan setiap impor dan API `next-intl`.
 
-> **Kunci terjemahan bertipe, otomatis.** Setelah dictionary dikompilasi, `useTranslations` dan `getTranslations` diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Tanpa pengaturan.
+> **Kunci terjemahan bertipe.** Setelah dictionary dikompilasi, impor `useTranslations` dari `@intlayer/next-intl` dan `getTranslations` dari `@intlayer/next-intl/server` (lihat Langkah 5) agar diberi tipe dari konten Anda: IDE melengkapi kunci otomatis, dan path yang salah menjadi error TypeScript saat build. Impor `next-intl` yang tidak diubah tetap memakai tipe pustaka aslinya. Tidak diperlukan pengaturan lain.
 >
 > ```tsx
 > // Komponen klien, 'about' adalah kunci kamus yang terdaftar

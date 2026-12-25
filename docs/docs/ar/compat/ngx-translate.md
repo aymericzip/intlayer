@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: الترحيل من NGX-Translate إلى Intlayer
 description: تعرّف على كيفية ترحيل تطبيق Angular الخاص بك من ngx-translate إلى Intlayer باستخدام محول التوافق.
@@ -26,7 +26,7 @@ author: aymericzip
 
 # الترحيل من NGX-Translate إلى Intlayer
 
-ترحيل تطبيق Angular الخاص بك من `ngx-translate` إلى Intlayer سهل مع محول التوافق، مما يسمح لك بتجاوز الحاجة إلى إعادة كتابة جميع قوالبك.
+ينقل محول التوافق تطبيق Angular من `ngx-translate` إلى Intlayer دون إعادة كتابة القوالب.
 
 ## ما يجب فعله
 
@@ -36,7 +36,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-هذا ينشئ `intlayer.config.ts`. استبدل إعدادات `TranslateModule.forRoot()` وأسماء الاستيراد بشكل مناسب للإشارة إلى `@intlayer/ngx-translate`.
+هذا ينشئ `intlayer.config.ts`. بعد ذلك وجّه `@ngx-translate/core` إلى `@intlayer/ngx-translate` باستخدام `ngxTranslateVitePlugin` من `@intlayer/ngx-translate/plugin` (Vite و Analog) أو `@intlayer/ngx-translate/esbuild` (Angular CLI). استبدل `TranslateModule.forRoot()` بـ `provideTranslateService()`: لا يحتوي المحول على `TranslateModule`.
 
 ## كيف يعمل تحت الغطاء
 
@@ -44,9 +44,9 @@ npx intlayer init --interactive
 
 تحت الغطاء:
 
-- **الخدمات:** `TranslateService` يغلّف `getIntlayer` و observable محلية، مما يوفر بالضبط نفس الأساليب.
-- **Pipes والتوجيهات:** معاد تنفيذها لحل مقابل قواميس Intlayer مباشرة.
-- **Loaders:** إعدادات `TranslateHttpLoader` يتم تحويلها إلى stubs تحذيرات لأن Intlayer بشكل متأصل يحل ويجمّع قواميسك في وقت البناء (أو من خلال الواردات الديناميكية القياسية)، مما يلغي تماماً الحاجة إلى محملات HTTP.
+- **الخدمات:** يغلف `TranslateService` الدالة `getIntlayer` و observable للغة، بالدوال نفسها.
+- **Pipes والتوجيهات:** أعيدت كتابتها لتقرأ قواميس Intlayer.
+- **Loaders:** يترجم Intlayer قواميسك في وقت البناء (أو يحملها بواردات ديناميكية)، لذا لا تحتاج إلى أي محمل HTTP: أزل الخيار `loader` و `TranslateHttpLoader`. المحمل الذي تبقيه يستمر في العمل، وتكون لترجماته الأولوية على القواميس.
 
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 

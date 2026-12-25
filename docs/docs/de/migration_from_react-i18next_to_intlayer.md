@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 Das war's für die schnelle Migration. Ihre App läuft nun auf Intlayer, während alle Importe und `react-i18next`-APIs intakt bleiben.
 
-> **Typisierte Übersetzungsschlüssel, automatisch.** Sobald Ihre Dictionaries kompiliert sind, werden `useTranslation` und `getFixedT` anhand Ihrer Inhalte typisiert: Ihre IDE vervollständigt Schlüssel, und ungültige Pfade sind TypeScript-Fehler zur Build-Zeit. Keine Einrichtung nötig.
+> **Typisierte Übersetzungsschlüssel.** Sobald Ihre Dictionaries kompiliert sind, importieren Sie `useTranslation` aus `@intlayer/react-i18next` und Ihre i18next-Instanz (für `getFixedT`) aus `@intlayer/i18next` (siehe Schritt 5), um sie anhand Ihrer Inhalte zu typisieren: Ihre IDE vervollständigt Schlüssel, und ungültige Pfade sind TypeScript-Fehler zur Build-Zeit. Unveränderte `react-i18next` / `i18next`-Importe behalten die Typen der ursprünglichen Bibliothek. Eine weitere Einrichtung ist nicht nötig.
 >
 > ```tsx
 > // 'about' ist ein registrierter Dictionary-Schlüssel → t() akzeptiert nur gültige Pfade

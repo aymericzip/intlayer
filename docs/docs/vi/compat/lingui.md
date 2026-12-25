@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Di Chuyển Từ Lingui Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng của bạn từ Lingui sang Intlayer bằng bộ điều hợp tương thích."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Di Chuyển Từ Lingui Sang Intlayer
 
-Nếu dự án của bạn hiện đang sử dụng quá trình biên dịch dựa trên macro của Lingui, việc chuyển đổi sang Intlayer cho phép bạn duy trì các quy trình macro mạnh mẽ trong khi hỗ trợ chúng một cách gốc với chiến lược biên dịch JSON của Intlayer.
+Chuyển từ Lingui sang Intlayer vẫn giữ quy trình làm việc với macro của bạn: macro được giữ nguyên, còn quá trình biên dịch JSON của Intlayer cung cấp các thông điệp.
 
 ## Phải làm gì
 
@@ -35,7 +35,7 @@ Nếu dự án của bạn hiện đang sử dụng quá trình biên dịch d�
 npx intlayer init --interactive
 ```
 
-Lệnh này tạo `intlayer.config.ts` của bạn. Đảm bảo giữ lại `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` trong bước build để chạy _trước_ trình biên dịch Intlayer. Sau đó, sử dụng bí danh plugin bundler để định tuyến `@lingui/core` và `@lingui/react` sang `@intlayer/lingui`.
+Lệnh này tạo `intlayer.config.ts` của bạn. Giữ `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` trong bước build, chạy _trước_ trình biên dịch Intlayer. Sau đó thêm `lingui()` từ `@intlayer/lingui/plugin` vào cấu hình Vite: nó đặt bí danh `@lingui/core` và `@lingui/react` sang `@intlayer/lingui`.
 
 ## Những gì diễn ra bên dưới
 
@@ -43,9 +43,9 @@ Lingui sử dụng các macro (như `` t`Hello ${name}` `` và `<Trans>`) đư�
 
 Bên dưới:
 
-- **Macro:** Chúng biên dịch chính xác như trước đây, đảm bảo không có sự gián đoạn trong cú pháp nguồn của bạn.
-- **Dịch thuật tại runtime:** `i18n._()` được đặt bí danh sử dụng các từ điển Intlayer. Cả ID được đặt tên rõ ràng và ID được băm đều được ánh xạ đầy đủ bằng cách sử dụng các plugin đồng bộ `.po` của Intlayer để tổng hợp và loại bỏ các key một cách an toàn.
-- **Khả năng ICU:** Hỗ trợ số nhiều, lựa chọn và các biến thể ICU vẫn mạnh mẽ nhờ trình phân tích ICU thống nhất của Intlayer, đảm bảo đầu ra hiển thị giống nhau.
+- **Macro:** Chúng được biên dịch như trước, nên mã nguồn của bạn không đổi.
+- **Dịch thuật tại runtime:** `i18n._()` đã đặt bí danh đọc các từ điển Intlayer, được một [quy tắc nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) tạo từ catalog của bạn. Hãy dùng id thông điệp tường minh: id sinh từ văn bản nguồn không được phân giải trong catalog.
+- **Khả năng ICU:** Bộ phân tích ICU của Intlayer xử lý plural, select và các biến thể ICU khác, với cùng kết quả hiển thị.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

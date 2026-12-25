@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n: @nuxtjs/i18n için uyumluluk adaptörü
 
-Nuxt uygulamanızı `@nuxtjs/i18n`'den Intlayer'a geçirmek Nuxt adapter modülü kullanılarak sorunsuz bir işlemdir.
+`@intlayer/nuxtjs-i18n`, uygulamanızı Intlayer'a taşımak için `@nuxtjs/i18n`'in yerini alan bir Nuxt modülüdür.
 
 ## Ne yapmalı
 
@@ -34,17 +34,15 @@ Projeyi başlatmak için şunu çalıştırın:
 npx intlayer init --interactive
 ```
 
-Bu `intlayer.config.ts` ayarını yapılandıracaktır. Ardından Intlayer Nuxt modülünü (örneğin `@intlayer/nuxtjs-i18n`) `nuxt.config.ts` modules dizisine ekleyin. Bu uygulamanız için uyumluluk konfigürasyonunu otomatik olarak uygular.
+Bu, `intlayer.config.ts` dosyasını oluşturur. Ardından `nuxt.config.ts` içindeki `modules` dizisinde `@nuxtjs/i18n` yerine `@intlayer/nuxtjs-i18n` yazın.
 
 ## Arka Planda Neler Olur
 
 `@nuxtjs/i18n`, `vue-i18n`'i sarmalamakta, Nuxt'a özgü routing composable'ları (`useLocalePath`, `useSwitchLocalePath`, `<NuxtLinkLocale>`) sağlamaktadır.
 
-Arka Planda:
-
-- **Çeviriler:** Tüm string çeviri görevleri için doğal olarak `@intlayer/vue-i18n` uyumluluk katmanına bağlıdır (`vue-i18n` biçimlerini, pipe çoğullarını ve reaktiviteyi tam olarak desteklemektedir).
+- **Çeviriler:** Bunları `@intlayer/vue-i18n` composer'ı yönetir (`vue-i18n` biçimleri, pipe çoğulları, reaktivite). Modül `useI18n()`'i otomatik import eder ve `#i18n` için alias tanımlar, ancak `vue-i18n` için tanımlamaz: bu import'ları `@intlayer/vue-i18n` olarak değiştirin.
 - **Routing:** Intlayer'ın yerelleştirilmiş URL yardımcılarını kullanarak routing composable'larını yansıtır.
-- **Konfigürasyon:** `availableLocales` ve varsayılan ayarları doğrudan `intlayer.config.ts` dosyasından okuyarak Nuxt sayfalarını otomatik olarak koordine eder.
+- **Konfigürasyon:** Locale'ler, varsayılan locale ve yönlendirme `intlayer.config.ts`'den gelir; `nuxt.config.ts`'de kalan bir `i18n` anahtarı yok sayılır.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

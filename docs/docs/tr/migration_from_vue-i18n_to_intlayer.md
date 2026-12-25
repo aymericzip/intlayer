@@ -236,7 +236,7 @@ export default defineNuxtConfig({
 
 Hızlı geçiş bu kadar. Uygulamanız artık `vue-i18n` içe aktarmalarınız ve API'niz olduğu gibi kalarak Intlayer üzerinde çalışmaktadır.
 
-> **Otomatik tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde, bir `namespace` seçeneği verirseniz `useI18n` içeriğinize göre tiplenir: IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Kurulum gerekmez.
+> **Tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde, içeriğinize göre tiplenmesi için `useI18n` öğesini `@intlayer/vue-i18n` paketinden içe aktarın (bkz. 5. adım) ve bir `namespace` seçeneği verin: IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Değiştirilmeyen `vue-i18n` import'ları orijinal kütüphanenin tiplerini korur. Başka bir kurulum gerekmez.
 >
 > ```ts
 > // 'about' kayıtlı bir sözlüktür

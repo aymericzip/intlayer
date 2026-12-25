@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n : adaptateur de compatibilité pour vue-i18n"
 description: "Conservez votre code vue-i18n et servez-le avec Intlayer : installez @intlayer/vue-i18n, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n : adaptateur de compatibilité pour vue-i18n
 
-Si votre application Vue utilise actuellement `vue-i18n`, vous pouvez migrer vers Intlayer sans réécrire vos composants ou vos hooks de traduction. Intlayer fournit un adaptateur de compatibilité qui reproduit parfaitement l'API de `vue-i18n` tout en exploitant les puissantes fonctionnalités d'Intlayer sous le capot.
+Si votre application utilise `vue-i18n`, l'adaptateur de compatibilité reproduit son API : vous passez à Intlayer sans réécrire vos composants ni vos hooks de traduction.
 
 ## Que faire
 
@@ -33,7 +33,7 @@ Pour commencer, exécutez simplement la commande d'initialisation dans votre pro
 npx intlayer init --interactive
 ```
 
-Lors de l'initialisation, Intlayer configurera votre fichier de configuration (`intlayer.config.ts`) et préparera votre projet pour la migration. Vous devrez simplement ajouter le plugin Intlayer à votre configuration Vite pour créer automatiquement un alias pour les imports `vue-i18n`.
+Cela crée `intlayer.config.ts`. Ajoutez ensuite le plugin Intlayer à votre configuration Vite pour rediriger les imports `vue-i18n`, et conservez `createI18n()` et `app.use(i18n)` : ils enregistrent `$t`, `<i18n-t>` et `v-t`.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ Le `vueI18nVitePlugin` injecte un alias de module dans votre bundler. Tout impor
 - **État Global & Local :** `global.locale` est mappé à un `WritableComputedRef` supporté par le client Intlayer, donc la réactivité se comporte exactement comme prévu (par exemple `locale.value = 'fr'`).
 - **Directives :** La directive `v-t` est enregistrée et fonctionne normalement.
 
-Votre application continue de se renderer exactement comme avant, mais le contenu est alimenté par vos dictionnaires Intlayer, vous donnant la type safety, une meilleure optimisation du bundle, et une intégration Studio transparente.
+Votre application s'affiche comme avant, avec le contenu de vos dictionnaires Intlayer, un bundle mieux optimisé et l'intégration Studio. Les clés sont vérifiées par TypeScript dès que vous importez `useI18n` depuis `@intlayer/vue-i18n` et passez un `namespace`.
 
 > Pour comprendre d'où viennent ces bibliothèques, lisez l'histoire de l'i18n en JavaScript.
 

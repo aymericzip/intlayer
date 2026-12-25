@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari Lingui ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Anda dari Lingui ke Intlayer menggunakan adapter kompatibilitas."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Migrasi dari Lingui ke Intlayer
 
-Jika proyek Anda saat ini mengandalkan kompilasi berbasis macro dari Lingui, transisi ke Intlayer memungkinkan Anda mempertahankan alur kerja macro yang powerful sambil mendukungnya secara native dengan strategi kompilasi JSON Intlayer.
+Beralih dari Lingui ke Intlayer mempertahankan alur kerja macro Anda: macro tetap ada, dan kompilasi JSON Intlayer menyajikan pesannya.
 
 ## Yang perlu dilakukan
 
@@ -35,7 +35,7 @@ Untuk memulai, inisialisasi Intlayer di proyek Anda:
 npx intlayer init --interactive
 ```
 
-Ini akan membuat `intlayer.config.ts` Anda. Pastikan Anda tetap mempertahankan `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` di langkah build Anda untuk dijalankan _sebelum_ compiler Intlayer. Kemudian, gunakan alias plugin bundler untuk merutekan `@lingui/core` dan `@lingui/react` ke `@intlayer/lingui`.
+Ini akan membuat `intlayer.config.ts` Anda. Pertahankan `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` di build Anda, berjalan _sebelum_ compiler Intlayer. Lalu tambahkan `lingui()` dari `@intlayer/lingui/plugin` ke konfigurasi Vite: ia membuat alias `@lingui/core` dan `@lingui/react` ke `@intlayer/lingui`.
 
 ## Yang terjadi di balik layar
 
@@ -43,9 +43,9 @@ Lingui menggunakan macro (seperti `` t`Hello ${name}` `` dan `<Trans>`) yang dik
 
 Di balik layar:
 
-- **Macro:** Mereka dikompilasi persis seperti sebelumnya, memastikan tidak ada gangguan dalam sintaks sumber Anda.
-- **Terjemahan runtime:** `i18n._()` yang dialiaskan menggunakan kamus Intlayer. ID yang diberi nama secara eksplisit maupun ID yang di-hash sepenuhnya dipetakan menggunakan plugin sinkronisasi `.po` Intlayer untuk mengagregasi dan memangkas kunci secara aman.
-- **Kemampuan ICU:** Dukungan untuk pluralisasi, seleksi, dan varian ICU tetap kuat berkat parser ICU terpadu Intlayer, memastikan output rendering yang identik.
+- **Macro:** Macro dikompilasi seperti sebelumnya, jadi kode sumber Anda tidak berubah.
+- **Terjemahan runtime:** `i18n._()` yang sudah di-alias membaca kamus Intlayer, yang dibangun dari katalog Anda oleh [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). Gunakan id pesan eksplisit: id yang dihasilkan dari teks sumber tidak dicocokkan dengan katalog.
+- **Kemampuan ICU:** Parser ICU Intlayer menangani plural, select, dan varian ICU lainnya, dengan hasil render yang sama.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 

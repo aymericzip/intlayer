@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: bộ chuyển đổi tương thích cho vue-i18n"
 description: "Giữ nguyên mã vue-i18n và phục vụ bằng Intlayer: cài @intlayer/vue-i18n, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: bộ chuyển đổi tương thích cho vue-i18n
 
-Nếu ứng dụng Vue của bạn hiện đang sử dụng `vue-i18n`, bạn có thể di chuyển sang Intlayer mà không cần viết lại các component hoặc dịch các hook. Intlayer cung cấp một bộ điều hợp tương thích phản chiếu hoàn hảo API của `vue-i18n` trong khi tận dụng các tính năng mạnh mẽ của Intlayer bên dưới.
+Nếu ứng dụng của bạn dùng `vue-i18n`, adapter tương thích mô phỏng API của nó, nên bạn có thể chuyển sang Intlayer mà không viết lại component hay hook dịch.
 
 ## Phải làm gì
 
@@ -33,7 +33,7 @@ Nếu ứng dụng Vue của bạn hiện đang sử dụng `vue-i18n`, bạn c�
 npx intlayer init --interactive
 ```
 
-Trong quá trình khởi tạo, Intlayer sẽ thiết lập file cấu hình (`intlayer.config.ts`) và chuẩn bị dự án của bạn để di chuyển. Bạn chỉ cần thêm plugin Intlayer vào cấu hình Vite của mình để tự động tạo bí danh cho các import `vue-i18n`.
+Lệnh này tạo `intlayer.config.ts`. Sau đó thêm plugin Intlayer vào cấu hình Vite để chuyển hướng các import `vue-i18n`, và giữ `createI18n()` cùng `app.use(i18n)`: chúng đăng ký `$t`, `<i18n-t>` và `v-t`.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ export default defineConfig({
 - **Trạng thái toàn cục & cục bộ:** `global.locale` được ánh xạ tới một `WritableComputedRef` được hỗ trợ bởi client Intlayer, vì vậy reactivity hoạt động chính xác như mong đợi (ví dụ: `locale.value = 'fr'`).
 - **Directive:** Directive `v-t` được đăng ký và hoạt động bình thường.
 
-Ứng dụng của bạn tiếp tục hiển thị chính xác như trước, nhưng nội dung được cung cấp bởi các từ điển Intlayer của bạn, mang lại cho bạn type safety, tối ưu hóa bundle tốt hơn và tích hợp Studio liền mạch.
+Ứng dụng render như trước, với nội dung từ từ điển Intlayer, bundle được tối ưu tốt hơn và tích hợp Studio. Key được kiểm tra kiểu khi bạn import `useI18n` từ `@intlayer/vue-i18n` và truyền `namespace`.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

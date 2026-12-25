@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: adapter zgodności dla vue-i18n"
 description: "Zachowaj kod vue-i18n i serwuj go przez Intlayer: zainstaluj @intlayer/vue-i18n, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: adapter zgodności dla vue-i18n
 
-Jeśli aplikacja Vue aktualnie używa `vue-i18n`, możesz przeprowadzić migrację do Intlayer bez przepisywania komponentów ani tłumaczenia hoków. Intlayer zapewnia adapter compat, który doskonale odzwierciedla API `vue-i18n` przy jednoczesnym wykorzystaniu potężnych funkcji Intlayer za kulisami.
+Jeśli aplikacja używa `vue-i18n`, adapter kompatybilności odwzorowuje jego API, więc możesz przejść na Intlayer bez przepisywania komponentów i hooków tłumaczeń.
 
 ## Co zrobić
 
@@ -33,7 +33,7 @@ Aby rozpocząć, po prostu uruchom polecenie inicjalizacji w swoim projekcie:
 npx intlayer init --interactive
 ```
 
-Podczas inicjalizacji, Intlayer będzie ustawiać plik konfiguracji (`intlayer.config.ts`) i przygotowywać twój projekt do migracji. Będziesz musiał dodać wtyczkę Intlayer do konfiguracji Vite, aby automatycznie aliasować importy `vue-i18n`.
+To tworzy `intlayer.config.ts`. Następnie dodaj plugin Intlayer do konfiguracji Vite, aby przekierować importy `vue-i18n`, i zachowaj `createI18n()` oraz `app.use(i18n)`: rejestrują `$t`, `<i18n-t>` i `v-t`.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ Plugin `vueI18nVitePlugin` wstrzykuje alias modułu do bundlera. Każdy import `
 - **Stan globalny i lokalny:** `global.locale` jest mapowany na `WritableComputedRef` wspieraną przez klienta Intlayer, tak aby reaktywność zachowywała się dokładnie jak oczekiwana (np. `locale.value = 'fr'`).
 - **Dyrektywy:** Dyrektywa `v-t` jest rejestrowana i funkcjonuje normalnie.
 
-Twoja aplikacja kontynuuje renderowanie dokładnie jak wcześniej, ale zawartość jest zasilana twoimi słownikami Intlayer, dając ci bezpieczeństwo typów, lepszą optymalizację bundle i bezproblemową integrację Studio.
+Aplikacja renderuje się jak wcześniej, z treścią ze słowników Intlayer, lepszą optymalizacją bundla i integracją ze Studio. Klucze są sprawdzane przez typy, gdy zaimportujesz `useI18n` z `@intlayer/vue-i18n` i przekażesz `namespace`.
 
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 

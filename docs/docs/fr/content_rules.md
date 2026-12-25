@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Règles de contenu : où Intlayer lit et écrit vos traductions"
 description: "Configurez où se trouve votre contenu avec les règles de contenu : fichiers .content, fichiers de messages next-intl, i18next, vue-i18n, react-intl ou Lingui, cibles d'extraction et destinations du fill IA."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Ajout de `exclude` aux règles, qui remplace `system.excludedPath` ; la règle la plus précise décide de ce qui est exclu. `code` nomme du code hors du projet ou dans un package, et remplace `system.codeDir`. Ajout des règles de contenu, qui remplacent `content.contentDir`, `compiler.output`, `dictionary.fill` et les plugins sync"
+    date: 2026-12-22
+    changes: "Le `content` d'une règle peut changer l'extension `.content`, par exemple en `.i18n.ts`. Ajout de `exclude` aux règles, qui remplace `system.excludedPath` ; la règle la plus précise décide de ce qui est exclu. `code` nomme du code hors du projet ou dans un package, et remplace `system.codeDir`. Ajout des règles de contenu, qui remplacent `content.contentDir`, `compiler.output`, `dictionary.fill` et les plugins sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 Sans `content`, Intlayer lit tous les fichiers `.content.*` du projet (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) et le compilateur écrit `./{{fileName}}.content.ts` à côté de chaque composant (`.content.js` dans un projet sans TypeScript).
 
-Les fichiers `.content.*` sont toujours lus, quelles que soient les règles ajoutées. `node_modules`, les sorties de build (`dist`, `build`, `.next`…) et les fichiers de test sont exclus par défaut.
+Les fichiers `.content.*` sont lus quelles que soient les règles ajoutées, sauf si l'une d'elles [change leur extension](#changer-l'extension) ou [restreint où ils sont cherchés](#recettes). `node_modules`, les sorties de build (`dist`, `build`, `.next`…) et les fichiers de test sont exclus par défaut.
 
 ## Ajouter un design system
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 Les fichiers `.content` à côté des composants du design system sont lus aussi, et le compilateur extrait leur contenu à côté d'eux. Un package installé fonctionne de la même façon : `{ code: "@my-org/design-system/dist/**" }`. Les fichiers `.content` compilés dans `dist` ou `node_modules` ne sont pas lus, donc aucun dictionnaire n'est déclaré deux fois.
+
+## Changer l'extension
+
+Nommez vos fichiers de contenu `.i18n.ts` au lieu de `.content.ts` avec une règle qui couvre tout le projet :
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+La règle remplace le comportement par défaut : tous les fichiers `.i18n.*` sont lus (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), le compilateur écrit des fichiers `.i18n.ts`, et les fichiers `.content.*` ne sont plus lus. Renommez les fichiers existants quand vous l'ajoutez.
+
+Avec un `code` plus restreint, comme `src/shop/**`, les fichiers `.i18n.*` de ce dossier sont lus en plus des fichiers `.content.*` du projet.
+
+Une règle dont le chemin se termine par `.json` ou `.po` décrit des fichiers de messages, quel que soit ce qui précède l'extension, sauf `.content.json`, qui reste un fichier de contenu : `./{{key}}.i18n.json` ne contient que des messages. Écrivez `./{{fileName}}.i18n.{{format}}` pour laisser le format ouvert.
 
 ## Exclure des fichiers
 
@@ -118,7 +137,7 @@ Le `content` d'un projet remplace celui de son [preset](https://github.com/aymer
 | `locale`    | Locale d'un fichier dont le chemin n'a pas de `{{locale}}`.                                                                                       | `defaultLocale`                    |
 | `readOnly`  | Ne jamais réécrire ces fichiers. Les traductions ont alors besoin d'un chemin `fill`.                                                             | `false`                            |
 | `priority`  | Ordre de fusion quand plusieurs sources déclarent la même clé.                                                                                    | `0`                                |
-| `name`      | Nom de la source dans les logs et dans Studio.                                                                                                    | dérivé du chemin                   |
+| `name`      | Nom de la source dans les logs et dans Studio.                                                                                                    | `content source 1` : sa position   |
 | `splitKeys` | Indique si chaque clé de premier niveau d'un fichier est son propre dictionnaire. `'key-prefix'` découpe les ids Lingui sur leur premier segment. | convention du `format`             |
 | `exclude`   | Chemins exclus du code et du contenu de la règle. Le définir remplace la liste par défaut.                                                        | `node_modules`, builds, tests      |
 
@@ -153,6 +172,7 @@ Valeurs pour `src/pages/home/HeroBanner.tsx` :
 | `componentDirPath`   | `src/pages/home` | oui        |
 | `componentFileName`  | `HeroBanner`     | oui        |
 | `componentExtension` | `.tsx`           | oui        |
+| `componentFormat`    | `ts`             | oui        |
 | `locale`             | `fr`             | non        |
 | `extension`          | `.content.ts`    | non        |
 | `format`             | `ts`             | non        |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext   | un fichier avec `{{key}}`, sinon une clé de premier niveau (`icu`) ou le fichier (`po`) | aucun : définissez `content`           |
 
 Un format qui porte le nom d'une bibliothèque est un contrat : la bibliothèque lit sans Intlayer les fichiers qu'Intlayer écrit, une traduction manquante reste manquante pour que le fallback de la bibliothèque s'applique, et aucune métadonnée Intlayer n'est ajoutée.
+
+Une règle ne peut pas lire les fichiers de messages JS ou TS : seul le [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) les lit, et il ne les écrit jamais.
 
 Le contenu que la bibliothèque ne peut pas lire est une erreur, jamais une écriture approximative. Intlayer nomme le dictionnaire, le champ et une alternative. Vérifié avec les bibliothèques elles-mêmes :
 

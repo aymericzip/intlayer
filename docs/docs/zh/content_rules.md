@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "内容规则：Intlayer 在哪里读写你的翻译"
 description: "用内容规则配置内容所在位置：.content 文件，next-intl、i18next、vue-i18n、react-intl 或 Lingui 消息文件，提取目标以及 AI fill 的写入位置。"
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "为规则新增 `exclude`，取代 `system.excludedPath`；由最精确的规则决定排除什么。`code` 可指定项目之外或包中的代码，取代 `system.codeDir`。新增内容规则，取代 `content.contentDir`、`compiler.output`、`dictionary.fill` 和 sync 插件"
+    date: 2026-12-22
+    changes: "规则的 `content` 可以更改 `.content` 扩展名，例如改为 `.i18n.ts`。为规则新增 `exclude`，取代 `system.excludedPath`；由最精确的规则决定排除什么。`code` 可指定项目之外或包中的代码，取代 `system.codeDir`。新增内容规则，取代 `content.contentDir`、`compiler.output`、`dictionary.fill` 和 sync 插件"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 没有 `content` 时，Intlayer 会读取项目中所有 `.content.*` 文件（`.ts`、`.tsx`、`.js`、`.json`、`.jsonc`、`.json5`、`.md`、`.mdx`、`.yaml`…），编译器会在每个组件旁写入 `./{{fileName}}.content.ts`（没有 TypeScript 的项目中为 `.content.js`）。
 
-无论添加什么规则，`.content.*` 文件始终会被读取。`node_modules`、构建输出（`dist`、`build`、`.next`…）和测试文件默认被排除。
+无论添加什么规则，`.content.*` 文件都会被读取，除非某条规则[更改了它们的扩展名](#更改扩展名)或[限定了它们的搜索位置](#示例)。`node_modules`、构建输出（`dist`、`build`、`.next`…）和测试文件默认被排除。
 
 ## 添加设计系统
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 设计系统组件旁的 `.content` 文件也会被读取，编译器会把提取的内容写在它们旁边。已安装的包同理：`{ code: "@my-org/design-system/dist/**" }`。编译到 `dist` 或 `node_modules` 中的 `.content` 文件不会被读取，因此不会重复声明字典。
+
+## 更改扩展名
+
+通过一条覆盖整个项目的规则，将内容文件命名为 `.i18n.ts` 而不是 `.content.ts`：
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+该规则会取代默认行为：读取所有 `.i18n.*` 文件（`.i18n.ts`、`.i18n.json`、`.i18n.md`…），编译器写入 `.i18n.ts` 文件，`.content.*` 文件不再被读取。添加该规则时，请重命名已有文件。
+
+如果 `code` 范围更窄，例如 `src/shop/**`，则在读取项目的 `.content.*` 文件之外，还会读取该文件夹中的 `.i18n.*` 文件。
+
+路径以 `.json` 或 `.po` 结尾的规则描述的是消息文件，无论扩展名前面是什么；`.content.json` 除外，它仍是内容文件：`./{{key}}.i18n.json` 只包含消息。写成 `./{{fileName}}.i18n.{{format}}` 可以不限定格式。
 
 ## 排除文件
 
@@ -118,7 +137,7 @@ content: [
 | `locale`    | 路径中没有 `{{locale}}` 的文件的 locale。                                                             | `defaultLocale`                |
 | `readOnly`  | 从不改写这些文件。此时翻译需要一个 `fill` 路径。                                                      | `false`                        |
 | `priority`  | 多个来源声明同一个键时的合并顺序。                                                                    | `0`                            |
-| `name`      | 日志和 Studio 中的来源名称。                                                                          | 由路径推导                     |
+| `name`      | 日志和 Studio 中的来源名称。                                                                          | `content source 1`：按其位置   |
 | `splitKeys` | 文件的每个顶层键是否各自成为一个字典。`'key-prefix'` 会按第一段拆分 Lingui 的 id。                    | `format` 的约定                |
 | `exclude`   | 从规则的代码和内容中排除的路径。设置后会替换默认列表。                                                | `node_modules`、构建输出、测试 |
 
@@ -153,6 +172,7 @@ content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
 | `componentDirPath`   | `src/pages/home` | 是           |
 | `componentFileName`  | `HeroBanner`     | 是           |
 | `componentExtension` | `.tsx`           | 是           |
+| `componentFormat`    | `ts`             | 是           |
 | `locale`             | `fr`             | 否           |
 | `extension`          | `.content.ts`    | 否           |
 | `format`             | `ts`             | 否           |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`                  | ICU, gettext   | 有 `{{key}}` 时为一个文件，否则为一个顶层键（`icu`）或该文件（`po`） | 无：需设置 `content`                   |
 
 以库命名的格式是一种约定：库无需 Intlayer 即可读取 Intlayer 写入的文件，缺失的翻译保持缺失以便库的回退机制生效，并且不会添加任何 Intlayer 元数据。
+
+规则无法读取 JS 或 TS 消息文件：只有 [JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)可以读取它们，且从不写入。
 
 库无法读取的内容会报错，绝不会近似写入。Intlayer 会指出字典、字段和替代方案。已用各个库本身验证：
 

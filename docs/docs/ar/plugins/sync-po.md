@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "إضافة Sync PO: ملفات Gettext مع Intlayer"
 description: قم بمزامنة قواميس Intlayer مع ملفات Gettext PO. حافظ على نظام i18n الحالي الخاص بك مع استخدام Intlayer لإدارة رسائلك وترجمتها واختبارها.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (جسور i18n) - مزامنة PO مع دعم ICU / i18next
+# Sync PO (جسور i18n) - مزامنة ملفات Gettext PO مع Intlayer
 
 > **مهملة في v10، وستُزال في إصدار لاحق.** تظل المكونات الإضافية هي الطريقة لربط Intlayer بنظام خارجي، لكن ملفات الرسائل لم تعد تحتاج إلى مكون إضافي. صرّح بملفات PO عبر [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) بدلًا من ذلك: بدون حزمة إضافية، وبالملفات نفسها. يحوّل `npx intlayer config migrate` إضافاتك.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - القراءة: تكتشف الإضافة ملفات PO من منشئ `source` الخاص بك وتحملها كقواميس Intlayer.
 - الكتابة: بعد عمليات البناء والتعبئة، تقوم بكتابة ملفات PO المترجمة مرة أخرى إلى نفس المسارات (مع رؤوس Gettext المناسبة).
-- التعبئة التلقائية: تعلن الإضافة عن مسار `autoFill` لكل قاموس. تشغيل `intlayer fill` يقوم بتحديث الترجمات المفقودة فقط في ملفات PO الخاصة بك بشكل افتراضي.
+- التعبئة التلقائية: تشغيل `intlayer fill` يقوم بتحديث الترجمات المفقودة فقط في ملفات PO الخاصة بك بشكل افتراضي.
 
 واجهة برمجة التطبيقات (API):
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // مطلوب
-  location?: string, // تسمية اختيارية، الافتراضي: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (الافتراضي: `dictionary.location` في الإعدادات)، أو اسم حر للمصدر
   priority?: number, // أولوية اختيارية لحل النزاعات، الافتراضي: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - الاكتشاف: يبني glob من منشئ `source` الخاص بك ويجمع ملفات PO المطابقة.
 - الاستيعاب: يحمل كل ملف PO كقاموس Intlayer مع `locale` المقدم.
 - للقراءة فقط: لا يكتب أو ينسق ملفات المخرجات؛ استخدم `syncPO` إذا كنت بحاجة إلى مزامنة ذهاب وإياب.
-- جاهز للتعبئة التلقائية: يحدد مسار `fill` حتى يتمكن `intlayer content fill` من تعبئة المفاتيح المفقودة.
+- التعبئة التلقائية: غير متاح. الملفات للقراءة فقط، لذا يُبلغ `intlayer fill` عن خطأ بشأنها. استخدم `syncPO` لملئها.
 
 ### واجهة برمجة التطبيقات (API)
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // تسمية اختيارية لتحديد المصدر
-  location?: string, // الافتراضي: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (الافتراضي: `dictionary.location` في الإعدادات)، أو اسم حر للمصدر
 
   // الأولوية المستخدمة لحل النزاعات ضد المصادر الأخرى
   priority?: number, // الافتراضي: 0
@@ -309,7 +309,7 @@ loadPO({
 - إذا لم يكن هناك جزء `{key}` في قناعك، فسيكون مفتاح القاموس "index".
 - يتم اشتقاق المفاتيح من مسارات الملفات عن طريق استبدال النائب `{key}` في منشئ `source` الخاص بك.
 - تستخدم الإضافة الملفات المكتشفة فقط ولا تصطنع لغات أو مفاتيح مفقودة.
-- يتم استنتاج مسار `fill` من `source` الخاص بك ويستخدم لتحديث القيم المفقودة عبر CLI عند اختيارك.
+- لا يحدد المكون أي مسار `fill`: لا يكتب `intlayer fill` في هذه الملفات.
 
 ## حل النزاعات
 
@@ -325,9 +325,9 @@ loadPO({
 
 - `intlayer content test` لاختبار ما إذا كانت هناك ترجمات مفقودة
 - `intlayer content list` لسرد ملفات PO المتزامنة
-- `intlayer content fill` لتعبئة الترجمات المفقودة
-- `intlayer content push` لدفع ملفات PO المتزامنة
-- `intlayer content pull` لسحب ملفات PO المتزامنة
+- `intlayer fill` لتعبئة الترجمات المفقودة
+- `intlayer push` لدفع ملفات PO المتزامنة
+- `intlayer pull` لسحب ملفات PO المتزامنة
 
 راجع [واجهة سطر الأوامر Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لمزيد من التفاصيل.
 

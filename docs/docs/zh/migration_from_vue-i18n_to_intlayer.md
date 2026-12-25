@@ -235,7 +235,7 @@ export default defineNuxtConfig({
 
 快速迁移就这样。您的应用现在在 Intlayer 上运行，同时保持每个 `vue-i18n` import 和 API 完整。
 
-> **翻译键自动类型化。** 字典编译后，传入 `namespace` 选项时，`useI18n` 会根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。无需任何设置。
+> **类型化的翻译键。** 字典编译后，请从 `@intlayer/vue-i18n` 导入 `useI18n`（见第 5 步）并传入 `namespace` 选项，即可根据你的内容生成类型：IDE 自动补全键名，无效路径在构建时报 TypeScript 错误。未改动的 `vue-i18n` 导入仍使用原库的类型。无需其他设置。
 >
 > ```ts
 > // 'about' 是一个已注册的 dictionary key

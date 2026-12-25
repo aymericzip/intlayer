@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync JSON: mantenha seus arquivos JSON de i18n"
 description: "Sincronize os dicionários do Intlayer com seus JSON do i18next, next-intl, react-intl ou vue-i18n, e gerencie, traduza e teste-os com o Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` vira uma regra com `readOnly: true`, e a opção `location` vira `name`.
 >
-> O plugin continua funcionando na v10 como descrito abaixo, com um aviso. Mantenha-o por enquanto se sua aplicação lê os arquivos JSON por conta própria e precisa das chaves declaradas apenas em arquivos `.content`: uma regra de conteúdo não as copia.
+> O plugin continua funcionando na v10 como descrito abaixo, com um aviso. Mantenha-o por enquanto se sua aplicação lê os arquivos JSON por conta própria e precisa das chaves declaradas apenas em arquivos `.content`: uma regra de conteúdo não as copia. O mesmo vale para arquivos de mensagens JS ou TS, que uma regra não consegue ler.
 
 <iframe title="Como manter suas traduções JSON sincronizadas com Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Use o Intlayer como um complemento para sua pilha i18n existente. Este plugin ma
 
 ## Quando usar este plugin
 
-Somente quando seu aplicativo lê os arquivos JSON por conta própria e precisa que as chaves declaradas nos arquivos `.content` sejam copiadas para eles. Caso contrário, uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) lê e grava os mesmos arquivos sem plugin.
+Somente quando seu aplicativo lê os arquivos JSON por conta própria e precisa que as chaves declaradas nos arquivos `.content` sejam copiadas para eles. Caso contrário, uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) lê e grava os mesmos arquivos sem plugin. O mesmo vale para arquivos de mensagens JS ou TS, que uma regra não consegue ler.
 
 ## Instalação
 
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // Mantenha seus arquivos JSON atuais sincronizados com os dicionários Intlayer
   plugins: [
     /**
-     * Irá carregar todos os arquivos JSON na src que correspondem ao padrão {key}.i18n json
+     * Irá carregar todos os arquivos JSON na src que correspondem ao padrão {key}.i18n.json
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -128,7 +128,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## Plugin `syncJSON`
 
 ### Início rápido
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - Leitura: o plugin descobre arquivos JSON a partir do seu construtor `source` e os carrega como dicionários Intlayer.
 - Escrita: após builds e preenchimentos, ele grava o JSON localizado de volta nos mesmos caminhos (com uma nova linha final para evitar problemas de formatação).
-- Auto-preenchimento: o plugin declara um caminho `autoFill` para cada dicionário. Executar `intlayer fill` atualiza apenas as traduções ausentes nos seus arquivos JSON por padrão.
+- Auto-preenchimento: Executar `intlayer fill` atualiza apenas as traduções ausentes nos seus arquivos JSON por padrão.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // obrigatório
-  location?: string, // rótulo opcional, padrão: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (padrão: `dictionary.location` da configuração), ou um nome livre para a fonte
   priority?: number, // prioridade opcional para resolução de conflitos, padrão: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // formatador opcional, usado para compatibilidade com o runtime Intlayer
-  splitKeys?: boolean, // opcional, divide um único arquivo em um dicionário por chave de nível superior (detecção automática)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // formatador opcional, usado para compatibilidade com o runtime Intlayer
+  splitKeys?: boolean | 'key-prefix', // opcional, divide um único arquivo em um dicionário por chave de nível superior (detecção automática)
 });
 ```
 
@@ -204,8 +203,9 @@ Especifica o formatador a ser usado para o conteúdo do dicionário ao sincroniz
 
 - `undefined`: Nenhum formatador será usado, o conteúdo JSON será usado como está.
 - `'intlayer'`: O formatador Intlayer padrão (padrão).
-- `'icu'`: Usa formatação de mensagens ICU (compatível com bibliotecas como react-intl, vue-i18n).
+- `'icu'`: Usa formatação de mensagens ICU (compatível com bibliotecas como react-intl, next-intl).
 - `'i18next'`: Usa formatação de mensagens i18next (compatível com i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Sintaxe de mensagens do vue-i18n.
 
 > Note que usar um formatador transformará seu conteúdo JSON na entrada e saída. Para regras JSON complexas como plurais ICU, o parsing pode não garantir um mapeamento 1 para 1 entre entrada e saída.
 > Se você não usar o runtime Intlayer, pode preferir não definir um formatador.
@@ -228,6 +228,7 @@ Isso corresponde ao modelo de namespace de bibliotecas como `next-intl` e `react
 - `undefined` (padrão): **detecção automática**, o arquivo é dividido quando o padrão `source` não possui um segmento `{key}` (um arquivo contém todos os namespaces), e mantido como um único dicionário caso contrário (um arquivo por chave).
 - `true`: sempre divide cada chave de nível superior em seu próprio dicionário.
 - `false`: nunca divide; o arquivo inteiro se torna um único dicionário.
+- `'key-prefix'`: o primeiro segmento (antes do ponto) de cada id dá nome ao dicionário (`footer.github` é a chave `github` de `footer`).
 
 Dado um único arquivo `messages/{locale}.json`:
 
@@ -304,7 +305,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## Plugin Load JSON
 
 ### Início rápido
 
@@ -362,7 +363,7 @@ export default config;
 - Descobrir: constrói um glob a partir do seu construtor `source` e coleta arquivos JSON correspondentes.
 - Ingerir: carrega cada arquivo JSON como um dicionário Intlayer com a `locale` fornecida.
 - Somente leitura: não escreve ou formata arquivos de saída; use `syncJSON` se precisar de sincronização de ida e volta.
-- Pronto para auto-preenchimento: define um padrão `fill` para que `intlayer content fill` possa preencher chaves ausentes.
+- Auto-preenchimento: nenhum. Os arquivos são somente leitura, então `intlayer fill` reporta um erro para eles. Use `syncJSON` para preenchê-los.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Rótulo opcional para identificar a fonte
-  location?: string, // padrão: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (padrão: `dictionary.location` da configuração), ou um nome livre para a fonte
 
   // Prioridade usada para resolução de conflitos contra outras fontes
   priority?: number, // padrão: 0
 
   // Formatador opcional para o conteúdo JSON
-  format?: 'intlayer' | 'icu' | 'i18next', // padrão: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // padrão: 'intlayer'
 
   // Divide um único arquivo em um dicionário por chave de nível superior (detecção automática)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 Especifica o formatador a ser usado para o conteúdo do dicionário ao carregar arquivos JSON. Isso permite usar diferentes sintaxes de formatação de mensagens compatíveis com várias bibliotecas i18n.
 
 - `'intlayer'`: O formatador Intlayer padrão (padrão).
-- `'icu'`: Usa formatação de mensagens ICU (compatível com bibliotecas como react-intl, vue-i18n).
+- `'icu'`: Usa formatação de mensagens ICU (compatível com bibliotecas como react-intl, next-intl).
 - `'i18next'`: Usa formatação de mensagens i18next (compatível com i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: Sintaxe de mensagens do vue-i18n.
 
 **Exemplo:**
 
@@ -428,7 +430,7 @@ loadJSON({
 - Se não houver um segmento `{key}` em sua máscara, cada chave de nível superior do arquivo se torna seu próprio dicionário por padrão (veja [`splitKeys`](#splitkeys-boolean)). Defina `splitKeys: false` para carregar o arquivo inteiro como um único dicionário `index`.
 - As chaves são derivadas dos caminhos dos arquivos substituindo o placeholder `{key}` em seu construtor `source`.
 - O plugin usa apenas arquivos descobertos e não fabrica localidades ou chaves ausentes.
-- O caminho `fill` é inferido de sua `source` e usado para atualizar valores ausentes via CLI quando você opta por isso.
+- O plugin não define nenhum caminho `fill`: `intlayer fill` não escreve nesses arquivos.
 
 ## Resolução de conflitos
 
@@ -444,9 +446,9 @@ Os arquivos JSON sincronizados serão considerados como outros arquivos `.conten
 
 - `intlayer content test` para testar se há traduções faltando
 - `intlayer content list` para listar os arquivos JSON sincronizados
-- `intlayer content fill` para preencher as traduções faltantes
-- `intlayer content push` para enviar os arquivos JSON sincronizados
-- `intlayer content pull` para puxar os arquivos JSON sincronizados
+- `intlayer fill` para preencher as traduções faltantes
+- `intlayer push` para enviar os arquivos JSON sincronizados
+- `intlayer pull` para puxar os arquivos JSON sincronizados
 
 Veja [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md) para mais detalhes.
 
@@ -454,9 +456,9 @@ Veja [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/p
 
 ## Limitações (atuais)
 
-- Sem suporte para inserções ou plurais/ICU ao direcionar bibliotecas de terceiros.
+- Inserções e plurais só chegam a uma biblioteca de terceiros por meio de `format`. Conteúdo que a sintaxe dela não consegue expressar é rejeitado.
 - Editor visual ainda não disponível para runtimes que não sejam Intlayer.
-- Sincronização apenas de JSON; formatos de catálogo não JSON não são suportados.
+- Grava apenas JSON: arquivos de mensagens JS e TS são lidos, nunca gravados.
 
 ## Por que isso importa
 

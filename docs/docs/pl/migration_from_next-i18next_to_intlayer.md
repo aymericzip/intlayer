@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 To wszystko dla szybkiej migracji. Twoja aplikacja Next.js teraz działa na Intlayer, zachowując każde wywołanie `useTranslation`, `serverSideTranslations` i `appWithTranslation`.
 
-> **Typowane klucze tłumaczeń, automatycznie.** Po skompilowaniu słowników `useTranslation` i `getFixedT` są typowane na podstawie Twojej treści: IDE podpowiada klucze, a błędne ścieżki to błędy TypeScript podczas builda. Bez konfiguracji.
+> **Typowane klucze tłumaczeń.** Po skompilowaniu słowników zaimportuj `useTranslation` z `@intlayer/next-i18next` oraz swoją instancję i18next (dla `getFixedT`) z `@intlayer/i18next` (patrz krok 5), aby były typowane na podstawie Twojej treści: IDE podpowiada klucze, a błędne ścieżki to błędy TypeScript podczas builda. Niezmienione importy z `next-i18next` / `react-i18next` / `i18next` zachowują typy oryginalnej biblioteki. Żadna inna konfiguracja nie jest potrzebna.
 >
 > ```tsx
 > // Pages Router, 'about' to zarejestrowany klucz słownika

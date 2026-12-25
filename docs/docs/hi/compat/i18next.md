@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/i18next: i18next के लिए संगतता एडैप्टर"
 description: "अपना i18next कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/i18next इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -32,7 +32,7 @@ author: aymericzip
 
 - [i18next Migration Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md)
 
-Intlayer perfectly replicates the core runtime characteristics of `i18next`. compat package का उपयोग करके, आपके Vanilla applications या internal modules परिचित syntax का लाभ उठाना जारी रख सकते हैं।
+`@intlayer/i18next`, `i18next` के मुख्य runtime व्यवहार को दोहराता है: आपके vanilla applications और internal modules वही syntax रखते हैं।
 
 ## क्या करें
 
@@ -73,12 +73,11 @@ export default defineConfig({
 
 `i18nextVitePlugin` `i18next` imports को `@intlayer/i18next` के लिए alias करता है, JSON फ़ाइल inclusions से bundle bloat को रोकता है।
 
-हुड के नीचे:
-
 - **Instance configuration:** `createInstance` namespace fallbacks को सही तरीके से parse और apply करता है जबकि dictionary retrieval के लिए Intlayer के compilation pipeline का लाभ उठाता है।
 - **Interpolation:** `{{name}}` replacements और `$t(key)` nesting के लिए native support recursively।
 - **Context & Plurals:** `key_male` और `key_one`/`key_other` जैसे suffix formats को identify और resolve करता है, standard `Intl.PluralRules` के विरुद्ध evaluate करते हुए।
 - **Return objects:** `returnObjects: true` mode safely Intlayer dictionaries से trees को extract करता है।
+- **Typing:** `getFixedT` की keys और return types आपकी Intlayer डिक्शनरी से आते हैं। i18next के `CustomTypeOptions['fallbackNS']` में घोषित namespaces की keys भी type-check पास करती हैं।
 
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 

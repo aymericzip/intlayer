@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next：react-i18next 兼容适配器"
 description: "保留 react-i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/react-i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -53,12 +53,10 @@ export default defineConfig({
 
 `reactI18nextVitePlugin` 包装了核心 `vite-intlayer` 插件，并为 `react-i18next` 和 `i18next` 注入解析别名，将它们重定向到 `@intlayer/react-i18next` 和 `@intlayer/i18next`。
 
-底层实现：
-
-- **`useTranslation` 和 `withTranslation`：** 重写为使用 Intlayer 的原生 hook，为您的字典键提供自动 TypeScript 补全。无缝支持命名空间（例如 `t('namespace:key')`）。
+- **`useTranslation` 和 `withTranslation`：** 基于 Intlayer 的原生 hook 重写，为您的字典键提供 TypeScript 补全。支持命名空间（例如 `t('namespace:key')`），以及在通过 `initReactI18next` 注册的 i18next 实例上设置的 `fallbackNS`。在 i18next 的 `CustomTypeOptions['fallbackNS']` 中声明的命名空间里的键也能通过类型检查。插值不会做 HTML 转义，因为 React 会转义渲染的文本。
 - **复数与上下文：** 使用原生 `Intl.PluralRules` 和上下文后缀（`key_male`）处理 i18next 基于后缀的复数化（`key_one`、`key_other`）。
-- **`<Trans>` 组件：** 重新实现以支持 `components` prop、对象和数组形式，以及编号标签 `<1>...</1>` 直接映射到您的 React 节点。
-- **`i18n` 实例：** 直接从 Intlayer 解析键值，无需获取大型 JSON 文件，从而显著降低 bundle 体积。
+- **`<Trans>` 组件：** 重新实现，支持 `components` prop、对象和数组形式，以及直接映射到 React 节点的编号标签 `<1>...</1>`，包括嵌套标签（`<1>a <1>b</1></1>`）。没有 `defaults` 时，children 作为默认消息；没有 `i18nKey` 时还作为键。`values` 中传入的值按文本渲染：与 react-i18next 一样，值中的标记永远不会变成元素。
+- **`i18n` 实例：** 直接从 Intlayer 解析键值，无需获取大型 JSON 文件，从而显著降低 bundle 体积。通过 `initReactI18next` 注册或传给 `I18nextProvider` 的实例，其语言决定组件的语言：`init({ lng })` 和 `i18n.changeLanguage()` 会切换 locale，Intlayer provider 的 locale（路由、存储）与之保持同步。
 
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 

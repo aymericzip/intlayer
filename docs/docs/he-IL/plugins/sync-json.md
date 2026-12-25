@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "תוסף Sync JSON: שמירה על קובצי ה-JSON של ה-i18n שלכם"
 description: "סנכרנו מילוני Intlayer עם קובצי JSON של i18next, next-intl, react-intl או vue-i18n, ונהלו, תרגמו ובדקו אותם באמצעות Intlayer."
@@ -55,7 +55,7 @@ author: aymericzip
 >
 > `loadJSON` הופך לכלל עם `readOnly: true`, והאפשרות `location` הופכת ל-`name`.
 >
-> התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-JSON בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם.
+> התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-JSON בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם. הדבר נכון גם לקובצי הודעות JS או TS, שכלל אינו יכול לקרוא.
 
 <iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -66,7 +66,7 @@ author: aymericzip
 
 ## מתי להשתמש בתוסף זה
 
-רק כשהאפליקציה שלכם קוראת בעצמה את קובצי ה-JSON וצריכה שהמפתחות שהוצהרו בקובצי `.content` יועתקו אליהם. אחרת, [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם הקבצים בלי תוסף.
+רק כשהאפליקציה שלכם קוראת בעצמה את קובצי ה-JSON וצריכה שהמפתחות שהוצהרו בקובצי `.content` יועתקו אליהם. אחרת, [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם הקבצים בלי תוסף. הדבר נכון גם לקובצי הודעות JS או TS, שכלל אינו יכול לקרוא.
 
 ## התקנה
 
@@ -184,17 +184,17 @@ export default config;
 
 - קריאה: התוסף מגלה קובצי JSON מתוך בונה ה-`source` וטוען אותם כמילוני Intlayer.
 - כתיבה: לאחר בנייה ומילוי תרגומים, הוא כותב JSON מתורגם בחזרה לאותם הנתיבים (עם שורה חדשה בסוף הקובץ למניעת בעיות עיצוב).
-- מילוי אוטומטי (Auto-fill): התוסף מצהיר על נתיב `autoFill` לכל מילון. הרצת `intlayer fill` מעדכנת כברירת מחדל רק תרגומים חסרים בקובצי ה-JSON שלכם.
+- מילוי אוטומטי (Auto-fill): הרצת `intlayer fill` מעדכנת כברירת מחדל רק תרגומים חסרים בקובצי ה-JSON שלכם.
 
 API:
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // חובה
-  location?: string, // תווית אופציונלית, ברירת מחדל: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (ברירת מחדל: `dictionary.location` מהתצורה), או שם חופשי למקור
   priority?: number, // עדיפות אופציונלית לפתרון התנגשויות, ברירת מחדל: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // מעצב אופציונלי, משמש לתאימות runtime עם intlayer
-  splitKeys?: boolean, // אופציונלי, פיצול קובץ יחיד למילון אחד לכל מפתח ברמה העליונה (מזוהה אוטומטית)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // מעצב אופציונלי, משמש לתאימות runtime עם intlayer
+  splitKeys?: boolean | 'key-prefix', // אופציונלי, פיצול קובץ יחיד למילון אחד לכל מפתח ברמה העליונה (מזוהה אוטומטית)
 });
 ```
 
@@ -204,8 +204,9 @@ syncJSON({
 
 - `undefined`: לא ייעשה שימוש במעצב, ותוכן ה-JSON ישמש כפי שהוא.
 - `'intlayer'`: מעצב ברירת המחדל של Intlayer (ברירת מחדל).
-- `'icu'`: עושה שימוש בעיצוב הודעות ICU (תואם לספריות כגון react-intl, vue-i18n).
+- `'icu'`: עושה שימוש בעיצוב הודעות ICU (תואם לספריות כגון react-intl, next-intl).
 - `'i18next'`: עושה שימוש בעיצוב הודעות i18next (תואם ל-i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: תחביר ההודעות של vue-i18n.
 
 > שימו לב כי שימוש במעצב עשוי לשנות את תוכן ה-JSON בקלט ובפלט. עבור כללי JSON מורכבים כמו צורות רבים ב-ICU, תהליך הפענוח עשוי לא להבטיח מיפוי של 1 ל-1 בין הקלט לפלט.
 > אם אינכם משתמשים בזמן הריצה של Intlayer, ייתכן שתעדיפו לא להגדיר מעצב.
@@ -228,6 +229,7 @@ syncJSON({
 - `undefined` (ברירת מחדל): **מזוהה אוטומטית**. הקובץ מפוצל כאשר תבנית ה-`source` אינה מכילה מקטע `{key}` (קובץ אחד המכיל את כל ה-namespaces), ונשמר כמילון יחיד במקרים אחרים (קובץ אחד לכל מפתח).
 - `true`: תמיד מפצל כל מפתח ברמה העליונה למילון עצמאי משלו.
 - `false`: לעולם אינו מפצל, הקובץ כולו הופך למילון יחיד.
+- `'key-prefix'`: המקטע הראשון (לפני הנקודה) של כל id נותן את שם המילון (`footer.github` הוא המפתח `github` של `footer`).
 
 בהינתן קובץ `messages/{locale}.json` יחיד:
 
@@ -362,7 +364,7 @@ export default config;
 - גילוי: בונה glob מתוך הגדרת ה-`source` ואוסף קובצי JSON תואמים.
 - קליטה: טוען כל קובץ JSON כמילון Intlayer עם ה-`locale` שסופק.
 - קריאה בלבד: אינו כותב או מעצב קובצי פלט. השתמשו ב-`syncJSON` אם אתם זקוקים לסנכרון דו-כיווני.
-- מוכן למילוי אוטומטי: מגדיר תבנית `fill` כך ש-`intlayer content fill` יוכל לאכלס מפתחות חסרים.
+- מילוי אוטומטי (Auto-fill): אין. הקבצים לקריאה בלבד, ולכן `intlayer fill` מדווח עליהם על שגיאה. השתמשו ב-`syncJSON` כדי למלא אותם.
 
 ### API
 
@@ -376,16 +378,16 @@ loadJSON({
   locale?: Locale,
 
   // תווית אופציונלית לזיהוי המקור
-  location?: string, // ברירת מחדל: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (ברירת מחדל: `dictionary.location` מהתצורה), או שם חופשי למקור
 
   // עדיפות המשמשת לפתרון התנגשויות מול מקורות אחרים
   priority?: number, // ברירת מחדל: 0
 
   // מעצב אופציונלי עבור תוכן ה-JSON
-  format?: 'intlayer' | 'icu' | 'i18next', // ברירת מחדל: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // ברירת מחדל: 'intlayer'
 
   // פיצול קובץ יחיד למילון אחד לכל מפתח ברמה העליונה (מזוהה אוטומטית)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +396,9 @@ loadJSON({
 מגדיר באיזה מעצב להשתמש עבור תוכן המילון בעת טעינת קובצי JSON. מאפשר שימוש בתחבירי עיצוב הודעות שונים התואמים למגוון ספריות i18n.
 
 - `'intlayer'`: מעצב ברירת המחדל של Intlayer (ברירת מחדל).
-- `'icu'`: עושה שימוש בעיצוב הודעות ICU (תואם לספריות כמו react-intl, vue-i18n).
+- `'icu'`: עושה שימוש בעיצוב הודעות ICU (תואם לספריות כמו react-intl, next-intl).
 - `'i18next'`: עושה שימוש בעיצוב הודעות i18next (תואם ל-i18next, next-i18next, Solid-i18next).
+- `'vue-i18n'`: תחביר ההודעות של vue-i18n.
 
 **דוגמה:**
 
@@ -428,7 +431,7 @@ loadJSON({
 - אם אין מקטע `{key}` במסכה שלכם, כל מפתח ברמה העליונה של הקובץ הופך למילון עצמאי כברירת מחדל (ראו [`splitKeys`](#splitkeys-boolean)). הגדירו `splitKeys: false` כדי לטעון במקום זאת את הקובץ כולו כמילון `index` יחיד.
 - מפתחות נגזרים מנתיבי קבצים על ידי החלפת מציין המיקום `{key}` בבונה ה-`source` שלכם.
 - התוסף משתמש רק בקבצים שנתגלו ואינו ממציא שפות או מפתחות חסרים.
-- נתיב ה-`fill` מוסק מתוך ה-`source` שלכם ומשמש לעדכון ערכים חסרים באמצעות ה-CLI כאשר אתם בוחרים בכך.
+- התוסף אינו מגדיר נתיב `fill`: `intlayer fill` אינו כותב לקבצים אלה.
 
 ## פתרון התנגשויות (Conflict resolution)
 
@@ -444,9 +447,9 @@ loadJSON({
 
 - `intlayer content test` כדי לבדוק אם קיימים תרגומים חסרים
 - `intlayer content list` כדי להציג את רשימת קובצי ה-JSON המסונכרנים
-- `intlayer content fill` כדי למלא תרגומים חסרים
-- `intlayer content push` כדי לדחוף את קובצי ה-JSON המסונכרנים
-- `intlayer content pull` כדי למשוך את קובצי ה-JSON המסונכרנים
+- `intlayer fill` כדי למלא תרגומים חסרים
+- `intlayer push` כדי לדחוף את קובצי ה-JSON המסונכרנים
+- `intlayer pull` כדי למשוך את קובצי ה-JSON המסונכרנים
 
 ראו [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) לפרטים נוספים.
 
@@ -454,9 +457,9 @@ loadJSON({
 
 ## מגבלות נוכחיות
 
-- אין תמיכה בהזרקות (insertions) או צורות רבים ב-ICU בעת עבודה מול ספריות צד שלישי.
+- הוספות (insertions) וצורות רבים מגיעות לספריית צד שלישי רק דרך `format`. תוכן שהתחביר שלה אינו יכול לבטא נדחה.
 - העורך הוויזואלי אינו זמין עדיין עבור סביבות ריצה שאינן של Intlayer.
-- סנכרון JSON בלבד; פורמטים של קטלוגים שאינם JSON אינם נתמכים.
+- נכתב JSON בלבד: קובצי הודעות JS ו-TS נקראים, ולעולם אינם נכתבים.
 
 ## מדוע זה חשוב
 

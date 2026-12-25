@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "إضافة Sync JSON: احتفظ بملفات JSON للترجمة"
 description: "زامن قواميس Intlayer مع ملفات JSON الخاصة بـ i18next أو next-intl أو react-intl أو vue-i18n، وأدِرها وترجمها واختبرها عبر Intlayer."
@@ -54,7 +54,7 @@ author: aymericzip
 >
 > يصبح `loadJSON` قاعدة مع `readOnly: true`، ويصبح الخيار `location` هو `name`.
 >
-> تستمر الإضافة في العمل في v10 كما هو موضح أدناه، مع تحذير. احتفظ بها في الوقت الحالي إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى مفاتيح معلنة فقط في ملفات `.content`: قاعدة المحتوى لا تنسخها.
+> تستمر الإضافة في العمل في v10 كما هو موضح أدناه، مع تحذير. احتفظ بها في الوقت الحالي إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى مفاتيح معلنة فقط في ملفات `.content`: قاعدة المحتوى لا تنسخها. وينطبق الأمر نفسه على ملفات الرسائل JS أو TS، إذ لا تستطيع القاعدة قراءتها.
 
 <iframe title="كيفية الحفاظ على مزامنة ترجمات JSON الخاصة بك مع Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## متى تستخدم هذا المكون
 
-فقط عندما يقرأ تطبيقك ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المعلنة في ملفات `.content` إليها. وإلا فإن [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) يقرأ الملفات نفسها ويكتبها دون مكون إضافي.
+فقط عندما يقرأ تطبيقك ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المعلنة في ملفات `.content` إليها. وإلا فإن [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) يقرأ الملفات نفسها ويكتبها دون مكون إضافي. وينطبق الأمر نفسه على ملفات الرسائل JS أو TS، إذ لا تستطيع القاعدة قراءتها.
 
 ## التثبيت
 
@@ -91,7 +91,7 @@ npm i -D @intlayer/sync-json-plugin
 - `syncJSON`: مزامنة ملفات JSON مع قواميس Intlayer.
   - يستخدم هذا المكون الإضافي لمزامنة ملفات JSON مع قواميس Intlayer. يمكنه مسح الموقع المحدد وتحميل ملفات JSON التي تتطابق مع النمط لملفات JSON محددة. هذا المكون الإضافي مفيد إذا كنت ترغب في الحصول على فوائد Intlayer أثناء استخدام مكتبة i18n أخرى.
 
-## Using both plugins
+## استخدام كلتا الإضافتين
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -106,7 +106,7 @@ const config: IntlayerConfig = {
   // Keep your current JSON files in sync with Intlayer dictionaries
   plugins: [
     /**
-     * Will load all the JSON files in the src that match the pattern {key}.i18n json
+     * Will load all the JSON files in the src that match the pattern {key}.i18n.json
      */
     loadJSON({
       source: ({ key }) => `./src/**/${key}.i18n.json`,
@@ -128,9 +128,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## `syncJSON` plugin
+## إضافة `syncJSON`
 
-### Quick start
+### بداية سريعة
 
 أضف المكون الإضافي إلى ملف `intlayer.config.ts` وأشر إلى هيكل JSON الحالي الخاص بك.
 
@@ -172,7 +172,6 @@ const config: IntlayerConfig = {
     syncJSON({
       format: "i18next",
       source: ({ locale }) => `./locales/${locale}.json`,
-      format: "i18next",
     }),
   ],
 };
@@ -184,17 +183,17 @@ export default config;
 
 - القراءة: يكتشف المكون الإضافي ملفات JSON من منشئ `source` الخاص بك ويحمّلها كقواميس Intlayer.
 - الكتابة: بعد عمليات البناء والملء، يكتب ملفات JSON المحلية مرة أخرى إلى نفس المسارات (مع سطر جديد نهائي لتجنب مشاكل التنسيق).
-- الملء التلقائي: يعلن المكون الإضافي عن مسار `autoFill` لكل قاموس. تشغيل الأمر `intlayer fill` يقوم بتحديث الترجمات المفقودة فقط في ملفات JSON الخاصة بك بشكل افتراضي.
+- الملء التلقائي: تشغيل الأمر `intlayer fill` يقوم بتحديث الترجمات المفقودة فقط في ملفات JSON الخاصة بك بشكل افتراضي.
 
 واجهة برمجة التطبيقات (API):
 
 ```ts
 syncJSON({
   source: ({ key, locale }) => string, // مطلوب
-  location?: string, // تسمية اختيارية، الافتراضي: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (الافتراضي: `dictionary.location` في الإعدادات)، أو اسم حر للمصدر
   priority?: number, // أولوية اختيارية لحل التعارضات، الافتراضي: 0
-  format?: 'intlayer' | 'icu' | 'i18next', // مُنسق اختياري، يُستخدم للتوافق مع وقت تشغيل Intlayer
-  splitKeys?: boolean, // اختياري، يقسم ملفًا واحدًا إلى قاموس واحد لكل مفتاح مساحة اسم من المستوى الأعلى (يتم الكشف عنه تلقائيًا)
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // مُنسق اختياري، يُستخدم للتوافق مع وقت تشغيل Intlayer
+  splitKeys?: boolean | 'key-prefix', // اختياري، يقسم ملفًا واحدًا إلى قاموس واحد لكل مفتاح مساحة اسم من المستوى الأعلى (يتم الكشف عنه تلقائيًا)
 });
 ```
 
@@ -204,8 +203,9 @@ syncJSON({
 
 - `undefined`: لن يتم استخدام أي مُنسق، سيتم استخدام محتوى JSON كما هو.
 - `'intlayer'`: مُنسق Intlayer الافتراضي (الافتراضي).
-- `'icu'`: يستخدم تنسيق رسائل ICU (متوافق مع مكتبات مثل react-intl، vue-i18n).
+- `'icu'`: يستخدم تنسيق رسائل ICU (متوافق مع مكتبات مثل react-intl، next-intl).
 - `'i18next'`: يستخدم تنسيق رسائل i18next (متوافق مع i18next، next-i18next، Solid-i18next).
+- `'vue-i18n'`: صيغة رسائل vue-i18n.
 
 > لاحظ أن استخدام مُنسق سيحول محتوى JSON الخاص بك في المدخلات والمخرجات. بالنسبة لقواعد JSON المعقدة مثل صيغ الجمع ICU، قد لا يضمن التحليل تطابقاً 1 إلى 1 بين المدخلات والمخرجات.
 > إذا كنت لا تستخدم وقت تشغيل Intlayer، قد تفضل عدم تعيين مُنسق.
@@ -228,6 +228,7 @@ syncJSON({
 - `undefined` (افتراضي): **يتم الكشف عنه تلقائيًا**، يتم تقسيم الملف عندما لا يحتوي نمط `source` على جزء `{key}` (ملف واحد يحمل كل مساحة اسم)، ويتم الاحتفاظ به كقاموس واحد بخلاف ذلك (ملف واحد لكل مفتاح).
 - `true`: دائمًا يقسم كل مفتاح من المستوى الأعلى إلى قاموس خاص به.
 - `false`: لا يقسم أبدًا؛ يصبح الملف بأكمله قاموسًا واحدًا.
+- `'key-prefix'`: يُسمّى القاموس بالمقطع الأول قبل النقطة من كل معرّف (`footer.github` هو المفتاح `github` في `footer`).
 
 بالنظر إلى ملف `messages/{locale}.json` واحد:
 
@@ -255,7 +256,7 @@ syncJSON({
 
 يمكنك إضافة عدة مكونات إضافية `syncJSON` لمزامنة مصادر JSON مختلفة. هذا مفيد عندما يكون لديك مكتبات i18n متعددة أو هياكل JSON مختلفة في مشروعك.
 
-#### Priority system
+#### نظام الأولوية
 
 عندما تستهدف عدة مكونات إضافية نفس مفتاح القاموس، يحدد معامل `priority` أي مكون إضافي له الأسبقية:
 
@@ -304,9 +305,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-## Load JSON plugin
+## إضافة Load JSON
 
-### Quick start
+### بداية سريعة
 
 أضف المكون الإضافي إلى ملف `intlayer.config.ts` لاستيعاب ملفات JSON الموجودة كقواميس Intlayer. هذا المكون الإضافي للقراءة فقط (لا يكتب على القرص):
 
@@ -362,7 +363,7 @@ export default config;
 - اكتشاف: يبني glob من منشئ `source` الخاص بك ويجمع ملفات JSON المطابقة.
 - استيعاب: يحمل كل ملف JSON كقاموس Intlayer باللغة المقدمة `locale`.
 - للقراءة فقط: لا يكتب أو ينسق ملفات الإخراج؛ استخدم `syncJSON` إذا كنت بحاجة إلى مزامنة ذهابًا وإيابًا.
-- جاهز للملء التلقائي: يحدد نمط `fill` بحيث يمكن لـ `intlayer content fill` ملء المفاتيح المفقودة عبر CLI عندما تختار ذلك.
+- الملء التلقائي: غير متاح. الملفات للقراءة فقط، لذا يُبلغ `intlayer fill` عن خطأ بشأنها. استخدم `syncJSON` لملئها.
 
 ### API
 
@@ -376,16 +377,16 @@ loadJSON({
   locale?: Locale,
 
   // Optional label to identify the source
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (الافتراضي: `dictionary.location` في الإعدادات)، أو اسم حر للمصدر
 
   // Priority used for conflict resolution against other sources
   priority?: number, // default: 0
 
   // Optional formatter for the JSON content
-  format?: 'intlayer' | 'icu' | 'i18next', // default: 'intlayer'
+  format?: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n', // default: 'intlayer'
 
   // Split a single file into one dictionary per top-level key (auto-detected)
-  splitKeys?: boolean,
+  splitKeys?: boolean | 'key-prefix',
 });
 ```
 
@@ -394,8 +395,9 @@ loadJSON({
 يحدد المُنسق الذي سيتم استخدامه لمحتوى القاموس عند تحميل ملفات JSON. يسمح هذا باستخدام صيغ تنسيق رسائل مختلفة متوافقة مع مكتبات i18n المتنوعة.
 
 - `'intlayer'`: مُنسق Intlayer الافتراضي (الافتراضي).
-- `'icu'`: يستخدم تنسيق رسائل ICU (متوافق مع مكتبات مثل react-intl، vue-i18n).
+- `'icu'`: يستخدم تنسيق رسائل ICU (متوافق مع مكتبات مثل react-intl، next-intl).
 - `'i18next'`: يستخدم تنسيق رسائل i18next (متوافق مع i18next، next-i18next، Solid-i18next).
+- `'vue-i18n'`: صيغة رسائل vue-i18n.
 
 **مثال:**
 
@@ -409,7 +411,7 @@ loadJSON({
 
 #### `splitKeys` (منطقية)
 
-نفس السلوك كما في [`syncJSON`](#splitkeys-boolean): عندما يجمع ملف JSON واحد عدة مساحات أسماء بواسطة مفاتيحه من المستوى الأول، يصبح كل مفتاح من المستوى الأعلى قاموسًا خاصًا به.
+نفس السلوك كما في [`syncJSON`](#splitkeys-منطقية): عندما يجمع ملف JSON واحد عدة مساحات أسماء بواسطة مفاتيحه من المستوى الأول، يصبح كل مفتاح من المستوى الأعلى قاموسًا خاصًا به.
 
 - `undefined` (افتراضي): **يتم الكشف عنه تلقائيًا**، يتم التقسيم عندما لا يحتوي نمط `source` على جزء `{key}`، أو قاموس واحد بخلاف ذلك.
 - `true` / `false`: فرض أو تعطيل التقسيم.
@@ -425,12 +427,12 @@ loadJSON({
 ### السلوك والاصطلاحات
 
 - إذا كان قناع `source` الخاص بك يتضمن عنصر نائب للغة، فسيتم استيعاب الملفات الخاصة باللغة `locale` المحددة فقط.
-- إذا لم يكن هناك جزء `{key}` في القناع الخاص بك، يصبح كل مفتاح من المستوى الأعلى للملف قاموسًا خاصًا به افتراضيًا (انظر [`splitKeys`](#splitkeys-boolean)). قم بتعيين `splitKeys: false` لتحميل الملف بأكمله كقاموس `index` واحد بدلاً من ذلك.
+- إذا لم يكن هناك جزء `{key}` في القناع الخاص بك، يصبح كل مفتاح من المستوى الأعلى للملف قاموسًا خاصًا به افتراضيًا (انظر [`splitKeys`](#splitkeys-منطقية)). قم بتعيين `splitKeys: false` لتحميل الملف بأكمله كقاموس `index` واحد بدلاً من ذلك.
 - يتم اشتقاق المفاتيح من مسارات الملفات عن طريق استبدال العنصر النائب `{key}` في منشئ `source` الخاص بك.
 - يستخدم المكون الإضافي الملفات المكتشفة فقط ولا يقوم بإنشاء لغات أو مفاتيح مفقودة.
-- يتم استنتاج مسار `fill` من `source` الخاص بك ويستخدم لتحديث القيم المفقودة عبر CLI عندما تختار ذلك.
+- لا يحدد المكون أي مسار `fill`: لا يكتب `intlayer fill` في هذه الملفات.
 
-## Conflict resolution
+## حل النزاعات
 
 عندما يوجد نفس مفتاح الترجمة في مصادر JSON متعددة:
 
@@ -444,9 +446,9 @@ loadJSON({
 
 - `intlayer content test` لاختبار ما إذا كانت هناك ترجمات مفقودة
 - `intlayer content list` لعرض قائمة ملفات JSON المتزامنة
-- `intlayer content fill` لملء الترجمات المفقودة
-- `intlayer content push` لدفع ملفات JSON المتزامنة
-- `intlayer content pull` لسحب ملفات JSON المتزامنة
+- `intlayer fill` لملء الترجمات المفقودة
+- `intlayer push` لدفع ملفات JSON المتزامنة
+- `intlayer pull` لسحب ملفات JSON المتزامنة
 
 راجع [واجهة سطر الأوامر Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لمزيد من التفاصيل.
 
@@ -454,9 +456,9 @@ loadJSON({
 
 ## القيود (الحالية)
 
-- لا توجد إدخالات أو دعم للجمع/ICU عند استهداف مكتبات الطرف الثالث.
+- لا تصل عمليات الإدراج وصيغ الجمع إلى مكتبة خارجية إلا عبر `format`. ويُرفض المحتوى الذي لا تستطيع صيغتها التعبير عنه.
 - محرر بصري غير متوفر بعد لبيئات التشغيل غير الخاصة بـ Intlayer.
-- مزامنة JSON فقط؛ تنسيقات الكتالوج غير JSON غير مدعومة.
+- يُكتب JSON فقط: ملفات الرسائل JS وTS تُقرأ ولا تُكتب أبدًا.
 
 ## لماذا هذا مهم
 

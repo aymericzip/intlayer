@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync PO: file Gettext dengan Intlayer"
 description: Sinkronkan kamus Intlayer dengan file Gettext PO. Pertahankan i18n Anda yang sudah ada sambil menggunakan Intlayer untuk mengelola, menerjemahkan, dan menguji pesan Anda.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (jembatan i18n) - Sync PO dengan dukungan ICU / i18next
+# Sync PO (jembatan i18n) - Sinkronisasi file Gettext PO dengan Intlayer
 
 > **Deprecated di v10, akan dihapus di versi mendatang.** Plugin tetap menjadi cara menghubungkan Intlayer ke sistem eksternal, tetapi file pesan tidak lagi membutuhkannya. Deklarasikan file PO Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - Baca: plugin menemukan file PO dari pembangun `source` Anda dan memuatnya sebagai kamus Intlayer.
 - Tulis: setelah pembangunan dan pengisian, ia menulis PO yang dilokalkan kembali ke jalur yang sama (dengan header Gettext yang tepat).
-- Pengisian otomatis: plugin mendeklarasikan jalur `autoFill` untuk setiap kamus. Menjalankan `intlayer fill` memperbarui hanya terjemahan yang hilang di file PO Anda secara default.
+- Pengisian otomatis: Menjalankan `intlayer fill` memperbarui hanya terjemahan yang hilang di file PO Anda secara default.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // wajib
-  location?: string, // label opsional, default: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` dari konfigurasi), atau nama bebas untuk sumber
   priority?: number, // prioritas opsional untuk resolusi konflik, default: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - Temukan: membangun glob dari pembangun `source` Anda dan mengumpulkan file PO yang cocok.
 - Masukkan: memuat setiap file PO sebagai kamus Intlayer dengan `locale` yang disediakan.
 - Baca-saja: tidak menulis atau memformat file output; gunakan `syncPO` jika Anda memerlukan sinkronisasi bolak-balik.
-- Siap pengisian otomatis: menentukan jalur `fill` sehingga `intlayer content fill` dapat mengisi kunci yang hilang.
+- Pengisian otomatis: tidak ada. File bersifat read-only, sehingga `intlayer fill` melaporkan error untuk file tersebut. Gunakan `syncPO` untuk mengisinya.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // Label opsional untuk mengidentifikasi sumber
-  location?: string, // default: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (default: `dictionary.location` dari konfigurasi), atau nama bebas untuk sumber
 
   // Prioritas yang digunakan untuk resolusi konflik terhadap sumber lain
   priority?: number, // default: 0
@@ -309,7 +309,7 @@ loadPO({
 - Jika tidak ada segmen `{key}` di mask Anda, kunci kamus adalah "index".
 - Kunci diturunkan dari jalur file dengan mengganti placeholder `{key}` di pembangun `source` Anda.
 - Plugin hanya menggunakan file yang ditemukan dan tidak membuat lokal atau kunci yang hilang.
-- Jalur `fill` disimpulkan dari `source` Anda dan digunakan untuk memperbarui nilai yang hilang melalui CLI saat Anda memilih untuk ikut serta.
+- Plugin tidak menetapkan path `fill`: `intlayer fill` tidak menulis file-file ini.
 
 ## Resolusi konflik
 
@@ -325,9 +325,9 @@ File PO yang disinkronkan akan dianggap sebagai file `.content` lainnya. Itu ber
 
 - `intlayer content test` untuk menguji apakah ada terjemahan yang hilang
 - `intlayer content list` untuk mencantumkan file PO yang disinkronkan
-- `intlayer content fill` untuk mengisi terjemahan yang hilang
-- `intlayer content push` untuk mendorong file PO yang disinkronkan
-- `intlayer content pull` untuk menarik file PO yang disinkronkan
+- `intlayer fill` untuk mengisi terjemahan yang hilang
+- `intlayer push` untuk mendorong file PO yang disinkronkan
+- `intlayer pull` untuk menarik file PO yang disinkronkan
 
 Lihat [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk detail lebih lanjut.
 

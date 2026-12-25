@@ -27,7 +27,7 @@ Kapsamlı ve ayrıntılı adım adım eğitim için lütfen tam [next-intl Göç
 
 - [next-intl Göç Kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_next-intl_to_intlayer.md)
 
-`next-intl`'den Intlayer'a geçiş, uygulama routing'inizi ve sözdizimini tamamen etkilemeden tutmanıza izin verir.
+`next-intl`'den Intlayer'a geçişte uygulamanızın yönlendirmesi ve sözdizimi korunur.
 
 ## Ne yapmalı
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Arka Planda Neler Olur
 
-Bundler wrapper `next-intl`, `/server`, `/routing`, `/navigation` ve `/middleware` importlarını `@intlayer/next-intl` paketine yönlendirir; böylece `Link`, `redirect` ve `usePathname` de adaptörden gelir.
+Bundler wrapper `next-intl`, `/server`, `/routing`, `/navigation` ve `/middleware` importlarını `@intlayer/next-intl` paketine yönlendirir; böylece `Link`, `redirect` ve `usePathname` de adaptörden gelir. `next-intl` olarak bırakılan import'lar onun tiplerini korur: anahtarların sözlüklerinize göre tiplenmesi için bunları `@intlayer/next-intl` olarak değiştirin.
 
-Arka Planda:
-
-- **ICU runtime:** Çoğullar (`=0`, `one`, `other`), select/selectordinal, `#` argümanları ve biçimlendirilmiş argümanlar (`{ts, date, long}`) paylaşılan `resolveMessage(..., 'icu')` çözümleyicisini kullanarak doğru şekilde çalışır.
-- **`useTranslations()` & `getTranslations()`:** Bare scope çağrıları ilk anahtar segmentini doğru sözlük tanımlayıcısı olarak ayıklar. İç içe ad alanları zarif bir şekilde sözlük yolları ve ön eklerine bölünür.
-- **Zengin Biçimlendirme:** Hem `t.rich()` hem de `t.markup()` tamamen doğal olarak uygulanmakta, HTML benzeri düğümleri render edilen React chunks'lerine dönüştürmektedir.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` ve yapılandırmadan adlı biçimler, core yerel `Intl` formatter'larına köprü atılmaktadır.
+- **ICU runtime:** Çoğullar (`=0`, `one`, `other`), select/selectordinal, `#` ve biçimlendirilmiş argümanlar (`{ts, date, long}`) çalışır: içerik kuralı bunları build sırasında dönüştürür, adaptör de değerlendirir.
+- **`useTranslations()` & `getTranslations()`:** Namespace yoksa anahtarın ilk parçası sözlüğü belirtir. İç içe bir namespace (`about.counter`) bir sözlüğe ve bir anahtar önekine ayrılır.
+- **Zengin Biçimlendirme:** `t.rich()` React düğümleri, `t.markup()` ise string döndürür; ikisi de `<tag>chunks</tag>` işaretlemesinden üretilir.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` ve diğer formatter'lar yerel `Intl` kullanır. Adlandırılmış biçimler next-intl yapılandırmanızdan değil, `createFormatter`'a verilen `formats` değerinden okunur.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

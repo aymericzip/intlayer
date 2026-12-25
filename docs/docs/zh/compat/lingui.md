@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "从 Lingui 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的应用程序从 Lingui 迁移到 Intlayer。"
@@ -25,7 +25,7 @@ author: aymericzip
 
 # 从 Lingui 迁移到 Intlayer
 
-如果您的项目目前依赖 Lingui 基于宏的编译，迁移到 Intlayer 可以让您在保持强大宏工作流的同时，以 Intlayer 的 JSON 编译策略作为原生支撑。
+从 Lingui 迁移到 Intlayer 可以保留您的宏工作流：宏保持不变，消息由 Intlayer 的 JSON 编译提供。
 
 ## 操作步骤
 
@@ -35,7 +35,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-这将创建您的 `intlayer.config.ts`。确保在构建步骤中保留 `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`，使其在 Intlayer 编译器*之前*运行。然后，使用 bundler 插件别名将 `@lingui/core` 和 `@lingui/react` 路由到 `@intlayer/lingui`。
+这将创建您的 `intlayer.config.ts`。在构建中保留 `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`，使其在 Intlayer 编译器*之前*运行。然后将 `@intlayer/lingui/plugin` 的 `lingui()` 添加到 Vite 配置中：它把 `@lingui/core` 和 `@lingui/react` 别名到 `@intlayer/lingui`。
 
 ## 底层原理
 
@@ -43,9 +43,9 @@ Lingui 利用宏（如 `` t`Hello ${name}` `` 和 `<Trans>`），这些宏被编
 
 底层实现：
 
-- **宏：** 与之前完全一致地编译，确保源代码语法不受任何干扰。
-- **运行时翻译：** 别名化的 `i18n._()` 使用 Intlayer 字典。显式命名的 ID 和哈希 ID 都通过 Intlayer 的 `.po` 同步插件完全映射，以安全地聚合和修剪键值。
-- **ICU 能力：** 由于 Intlayer 的统一 ICU 解析器，对复数化、选择和 ICU 变体的支持保持稳健，确保输出结果完全一致。
+- **宏：** 它们照旧编译，因此您的源代码无需改动。
+- **运行时翻译：** 别名后的 `i18n._()` 读取 Intlayer 字典，这些字典由[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)根据您的目录构建。请使用显式的消息 id：由源文本生成的 id 无法在目录中解析。
+- **ICU 能力：** Intlayer 的 ICU 解析器处理 plural、select 及其他 ICU 变体，渲染结果相同。
 
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 

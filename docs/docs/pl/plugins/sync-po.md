@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync PO: pliki Gettext w Intlayer"
 description: Synchronizuj słowniki Intlayer z plikami Gettext PO. Zachowaj istniejące i18n, używając Intlayer do zarządzania, tłumaczenia i testowania swoich komunikatów.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (mosty i18n) - Sync PO ze wsparciem ICU / i18next
+# Sync PO (mosty i18n) - Synchronizacja plików Gettext PO z Intlayer
 
 > **Przestarzały w v10, zostanie usunięty w przyszłej wersji.** Wtyczki nadal służą do łączenia Intlayer z zewnętrznym systemem, ale pliki komunikatów nie potrzebują już wtyczki. Zamiast tego zadeklaruj pliki PO za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - Odczyt: plugin wykrywa pliki PO za pomocą konstruktora `source` i ładuje je jako słowniki Intlayer.
 - Zapis: po zbudowaniu i wypełnieniu, zapisuje zlokalizowane pliki PO z powrotem pod tymi samymi ścieżkami (z odpowiednimi nagłówkami Gettext).
-- Automatyczne wypełnianie: plugin deklaruje ścieżkę `autoFill` dla każdego słownika. Uruchomienie `intlayer fill` domyślnie aktualizuje tylko brakujące tłumaczenia w plikach PO.
+- Automatyczne wypełnianie: Uruchomienie `intlayer fill` domyślnie aktualizuje tylko brakujące tłumaczenia w plikach PO.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // wymagane
-  location?: string, // opcjonalna etykieta, domyślnie: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (domyślnie: `dictionary.location` z konfiguracji) lub dowolna nazwa źródła
   priority?: number, // opcjonalny priorytet dla rozwiązywania konfliktów, domyślnie: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - Wykrywanie: buduje glob z konstruktora `source` i zbiera pasujące pliki PO.
 - Wczytywanie: ładuje każdy plik PO jako słownik Intlayer z podanym `locale`.
 - Tylko do odczytu: nie zapisuje ani nie formatuje plików wynikowych; użyj `syncPO`, jeśli potrzebujesz synchronizacji w obie strony.
-- Gotowy do automatycznego wypełniania: definiuje ścieżkę `fill`, aby `intlayer content fill` mógł uzupełnić brakujące klucze.
+- Automatyczne wypełnianie: brak. Pliki są tylko do odczytu, więc `intlayer fill` zgłasza dla nich błąd. Aby je uzupełniać, użyj `syncPO`.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // Opcjonalna etykieta do identyfikacji źródła
-  location?: string, // domyślnie: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (domyślnie: `dictionary.location` z konfiguracji) lub dowolna nazwa źródła
 
   // Priorytet używany do rozwiązywania konfliktów z innymi źródłami
   priority?: number, // domyślnie: 0
@@ -309,7 +309,7 @@ loadPO({
 - Jeśli w masce nie ma segmentu `{key}`, kluczem słownika jest "index".
 - Klucze są wyprowadzane ze ścieżek plików poprzez zastąpienie symbolu zastępczego `{key}` w konstruktorze `source`.
 - Plugin używa tylko wykrytych plików i nie tworzy brakujących języków ani kluczy.
-- Ścieżka `fill` jest wywnioskowana z `source` i używana do aktualizacji brakujących wartości przez CLI, gdy się na to zdecydujesz.
+- Wtyczka nie ustawia ścieżki `fill`: `intlayer fill` nie zapisuje tych plików.
 
 ## Rozwiązywanie konfliktów
 
@@ -325,9 +325,9 @@ Zsynchronizowane pliki PO będą traktowane jak inne pliki `.content`. Oznacza t
 
 - `intlayer content test` aby przetestować, czy brakuje tłumaczeń
 - `intlayer content list` aby wyświetlić listę zsynchronizowanych plików PO
-- `intlayer content fill` aby wypełnić brakujące tłumaczenia
-- `intlayer content push` aby wysłać zsynchronizowane pliki PO
-- `intlayer content pull` aby pobrać zsynchronizowane pliki PO
+- `intlayer fill` aby wypełnić brakujące tłumaczenia
+- `intlayer push` aby wysłać zsynchronizowane pliki PO
+- `intlayer pull` aby pobrać zsynchronizowane pliki PO
 
 Zobacz [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md) po więcej szczegółów.
 

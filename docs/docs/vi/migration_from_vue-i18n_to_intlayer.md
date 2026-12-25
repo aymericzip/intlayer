@@ -235,7 +235,7 @@ export default defineNuxtConfig({
 
 Đó là tất cả những gì cần thiết cho hướng dẫn di chuyển nhanh chóng. Ứng dụng của bạn giờ đây chạy trên Intlayer trong khi giữ nguyên mọi lệnh gọi và API `vue-i18n`.
 
-> **Khóa dịch có kiểu, tự động.** Khi từ điển đã biên dịch, `useI18n` được định kiểu theo nội dung của bạn khi bạn truyền tùy chọn `namespace`: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Không cần thiết lập.
+> **Khóa dịch có kiểu.** Khi từ điển đã biên dịch, hãy import `useI18n` từ `@intlayer/vue-i18n` (xem Bước 5) và truyền tùy chọn `namespace` để được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Các import `vue-i18n` giữ nguyên vẫn dùng kiểu của thư viện gốc. Không cần thiết lập gì thêm.
 >
 > ```ts
 > // 'about' là một khóa dictionary được đăng ký

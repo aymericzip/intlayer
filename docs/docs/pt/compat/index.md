@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Adaptadores de compatibilidade do Intlayer para bibliotecas i18n"
 description: "Migre sua solução i18n existente para Intlayer sem atrito usando adaptadores de compatibilidade."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Adaptadores de Compatibilidade Intlayer
 
-Migrar uma aplicação grande para uma nova biblioteca de internacionalização pode ser intimidante. Para facilitar essa transição, Intlayer fornece **adaptadores de compatibilidade** para as bibliotecas i18n mais populares do ecossistema.
+A Intlayer oferece **adaptadores de compatibilidade** para as bibliotecas i18n mais populares, para que possa migrar uma aplicação grande sem a reescrever.
 
 Esses pacotes de adaptadores expõem a **mesma API pública exata** das suas bibliotecas i18n existentes, mas delegam todo o trabalho de tradução para Intlayer em tempo de execução.
 
@@ -33,7 +33,7 @@ Esses pacotes de adaptadores expõem a **mesma API pública exata** das suas bib
 
 Quando você usa um compat adapter, não precisa reescrever as importações da sua aplicação ou mudar como você usa seus hooks e componentes de tradução. Em vez disso, os plugins bundler do Intlayer fazem automaticamente um alias das suas importações existentes para os pacotes compat do Intlayer.
 
-Por exemplo, um desenvolvedor substitui `import { useTranslation } from 'react-i18next'` por `import { useTranslation } from '@intlayer/react-i18next'` (feito automaticamente via plugin bundler), e a aplicação continua funcionando com traduções agora servidas a partir dos dicionários do Intlayer. As chaves também são tipadas contra seus dicionários do Intlayer!
+Por exemplo, um desenvolvedor substitui `import { useTranslation } from 'react-i18next'` por `import { useTranslation } from '@intlayer/react-i18next'` (feito automaticamente via plugin bundler), e a aplicação continua funcionando com traduções agora servidas a partir dos dicionários do Intlayer. As chaves também são tipadas a partir dos seus dicionários Intlayer quando importa do pacote `@intlayer/*`: o TypeScript não segue o alias do bundler.
 
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 

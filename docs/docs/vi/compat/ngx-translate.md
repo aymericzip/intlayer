@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Di Chuyển Từ NGX-Translate Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng Angular của bạn từ ngx-translate sang Intlayer bằng bộ điều hợp tương thích."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Di Chuyển Từ NGX-Translate Sang Intlayer
 
-Việc di chuyển ứng dụng Angular của bạn từ `ngx-translate` sang Intlayer rất dễ dàng với bộ điều hợp tương thích, cho phép bạn bỏ qua việc phải viết lại tất cả các template.
+Adapter tương thích chuyển ứng dụng Angular của bạn từ `ngx-translate` sang Intlayer mà không cần viết lại template.
 
 ## Phải làm gì
 
@@ -36,7 +36,7 @@ Bắt đầu bằng cách chạy:
 npx intlayer init --interactive
 ```
 
-Lệnh này thiết lập `intlayer.config.ts`. Thay thế các thiết lập `TranslateModule.forRoot()` và bí danh import một cách phù hợp để trỏ đến `@intlayer/ngx-translate`.
+Lệnh này tạo `intlayer.config.ts`. Sau đó đặt bí danh `@ngx-translate/core` sang `@intlayer/ngx-translate` bằng `ngxTranslateVitePlugin` từ `@intlayer/ngx-translate/plugin` (Vite, Analog) hoặc bằng `@intlayer/ngx-translate/esbuild` (Angular CLI). Thay `TranslateModule.forRoot()` bằng `provideTranslateService()`: adapter không có `TranslateModule`.
 
 ## Những gì diễn ra bên dưới
 
@@ -44,9 +44,9 @@ Lệnh này thiết lập `intlayer.config.ts`. Thay thế các thiết lập `T
 
 Bên dưới:
 
-- **Service:** `TranslateService` bao bọc `getIntlayer` và một observable locale, cung cấp chính xác các phương thức giống nhau.
-- **Pipe & Directive:** Được triển khai lại để giải quyết trực tiếp dựa trên các từ điển Intlayer.
-- **Loader:** Các thiết lập `TranslateHttpLoader` được chuyển đổi thành các stub cảnh báo vì Intlayer vốn đã giải quyết và đóng gói các từ điển của bạn tại thời điểm build (hoặc thông qua các dynamic import tiêu chuẩn), hoàn toàn loại bỏ nhu cầu về HTTP loader.
+- **Service:** `TranslateService` bọc `getIntlayer` và một observable locale, với cùng các phương thức.
+- **Pipe & Directive:** Được viết lại để đọc các từ điển Intlayer.
+- **Loader:** Intlayer biên dịch từ điển của bạn tại thời điểm build (hoặc tải chúng bằng dynamic import), nên bạn không cần HTTP loader: hãy xóa tùy chọn `loader` và `TranslateHttpLoader`. Loader bạn giữ lại vẫn chạy, và bản dịch của nó được ưu tiên hơn từ điển.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

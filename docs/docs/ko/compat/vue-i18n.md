@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n 호환 어댑터"
 description: "vue-i18n 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/vue-i18n를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -23,7 +23,7 @@ author: aymericzip
 
 # @intlayer/vue-i18n: vue-i18n 호환 어댑터
 
-Vue 애플리케이션이 현재 `vue-i18n`을 사용하고 있다면 컴포넌트나 translation hooks를 다시 작성하지 않고 Intlayer로 마이그레이션할 수 있습니다. Intlayer는 내부적으로 Intlayer의 강력한 기능을 활용하면서 `vue-i18n`의 API를 완벽하게 반영하는 compat adapter를 제공합니다.
+앱이 `vue-i18n`을 사용한다면 호환 어댑터가 같은 API를 제공하므로, 컴포넌트나 번역 훅을 다시 작성하지 않고 Intlayer로 옮길 수 있습니다.
 
 ## 해야 할 일
 
@@ -33,7 +33,7 @@ Vue 애플리케이션이 현재 `vue-i18n`을 사용하고 있다면 컴포넌�
 npx intlayer init --interactive
 ```
 
-Initialization 중에 Intlayer는 설정 파일 (`intlayer.config.ts`)을 설정하고 마이그레이션을 위해 프로젝트를 준비합니다. `vue-i18n` imports를 자동으로 alias하기 위해 Vite 설정에 Intlayer plugin을 추가하기만 하면 됩니다.
+그러면 `intlayer.config.ts`가 생성됩니다. 그다음 Vite 설정에 Intlayer 플러그인을 추가해 `vue-i18n` import를 alias하고, `createI18n()`과 `app.use(i18n)`은 유지하세요. 이 둘이 `$t`, `<i18n-t>`, `v-t`를 등록합니다.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -56,7 +56,7 @@ export default defineConfig({
 - **Global & Local State:** `global.locale`은 Intlayer client에서 지원되는 `WritableComputedRef`로 매핑되므로 reactivity는 정확히 예상대로 작동합니다 (예: `locale.value = 'fr'`).
 - **Directives:** `v-t` directive는 등록되고 정상적으로 작동합니다.
 
-애플리케이션은 이전과 정확히 동일하게 계속 렌더링되지만 콘텐츠는 Intlayer dictionaries로 제공되어 type safety, 더 나은 bundle optimization, seamless Studio integration을 제공합니다.
+앱은 이전과 같이 렌더링되며, 콘텐츠는 Intlayer 사전에서 오고 번들 최적화와 Studio 통합이 더해집니다. `@intlayer/vue-i18n`에서 `useI18n`을 import하고 `namespace`를 전달하면 키가 타입 검사됩니다.
 
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 

@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 이것으로 빠른 마이그레이션이 완료되었습니다. 이제 앱은 모든 가져오기와 `next-intl` API를 그대로 유지한 채 Intlayer에서 작동합니다.
 
-> **번역 키 타입이 자동으로 지정됩니다.** 딕셔너리가 컴파일되면 `useTranslations`와 `getTranslations`는 콘텐츠를 기준으로 타입이 지정됩니다. IDE가 키를 자동 완성하고, 잘못된 경로는 빌드 시 TypeScript 오류가 됩니다. 설정은 필요 없습니다.
+> **번역 키 타입 지정.** 딕셔너리가 컴파일되면 `@intlayer/next-intl`에서 `useTranslations`, `@intlayer/next-intl/server`에서 `getTranslations`를 가져오세요(5단계 참조). 콘텐츠를 기준으로 타입이 지정되어 IDE가 키를 자동 완성하고, 잘못된 경로는 빌드 시 TypeScript 오류가 됩니다. 변경하지 않은 `next-intl` import는 원래 라이브러리의 타입을 그대로 유지합니다. 그 밖의 설정은 필요 없습니다.
 >
 > ```tsx
 > // 클라이언트 컴포넌트, 'about'은 등록된 사전 키입니다.

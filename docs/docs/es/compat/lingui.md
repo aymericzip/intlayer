@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar de Lingui a Intlayer"
 description: "Aprende cómo migrar tu aplicación desde Lingui a Intlayer usando el adaptador de compatibilidad."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Migrar de Lingui a Intlayer
 
-Si tu proyecto actualmente se basa en la compilación basada en macros de Lingui, hacer la transición a Intlayer te permite mantener tus potentes flujos de trabajo de macros mientras los respalda nativamente con la estrategia de compilación JSON de Intlayer.
+Al pasar de Lingui a Intlayer conservas tu flujo de trabajo con macros: las macros se mantienen y la compilación JSON de Intlayer sirve los mensajes.
 
 ## Qué hacer
 
@@ -35,7 +35,7 @@ Para comenzar, inicializa Intlayer en tu proyecto:
 npx intlayer init --interactive
 ```
 
-Esto crea tu `intlayer.config.ts`. Asegúrate de retener `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` en tu paso de compilación para ejecutarse _antes_ del compilador de Intlayer. Luego, utiliza el alias del plugin del empaquetador para enrutar `@lingui/core` y `@lingui/react` a `@intlayer/lingui`.
+Esto crea tu `intlayer.config.ts`. Mantén `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` en tu build, ejecutándose _antes_ del compilador de Intlayer. Luego añade `lingui()` de `@intlayer/lingui/plugin` a tu configuración de Vite: crea los alias de `@lingui/core` y `@lingui/react` hacia `@intlayer/lingui`.
 
 ## Qué hace bajo el capó
 
@@ -43,9 +43,9 @@ Lingui utiliza macros (como `` t`Hello ${name}` `` y `<Trans>`) que se compilan 
 
 Bajo el capó:
 
-- **Macros:** Se compilan exactamente como lo hacían antes, asegurando sin perturbación en tu sintaxis fuente.
-- **Traducción de runtime:** El `i18n._()` asignado utiliza diccionarios de Intlayer. Tanto los IDs nombrados explícitamente como los IDs con hash se asignan completamente utilizando los plugins de sincronización `.po` de Intlayer para agregar y podar claves de forma segura.
-- **Capacidades ICU:** El soporte para pluralización, selección y variantes ICU sigue siendo robusto debido al analizador ICU unificado de Intlayer, asegurando salidas de renderizado idénticas.
+- **Macros:** Se compilan como antes, así que tu código fuente no cambia.
+- **Traducción de runtime:** El `i18n._()` con alias lee los diccionarios de Intlayer, generados a partir de tus catálogos por una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). Usa ids de mensaje explícitos: los ids generados a partir del texto fuente no se resuelven en los catálogos.
+- **Capacidades ICU:** El parser ICU de Intlayer gestiona plural, select y las demás variantes ICU, con el mismo resultado renderizado.
 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 

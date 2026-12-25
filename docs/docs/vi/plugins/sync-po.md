@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "Plugin Sync PO: file Gettext với Intlayer"
 description: Đồng bộ hóa từ điển Intlayer với các tệp Gettext PO. Giữ nguyên i18n hiện tại của bạn trong khi sử dụng Intlayer để quản lý, dịch và kiểm tra các tin nhắn của bạn.
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (cầu nối i18n) - Đồng bộ hóa PO với hỗ trợ ICU / i18next
+# Sync PO (cầu nối i18n) - Đồng bộ tệp Gettext PO với Intlayer
 
 > **Deprecated trong v10, sẽ bị xóa trong một phiên bản sau.** Plugin vẫn là cách kết nối Intlayer với một hệ thống bên ngoài, nhưng các file thông điệp không còn cần đến plugin nữa. Thay vào đó hãy khai báo các file PO bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
 >
@@ -162,14 +162,14 @@ export default config;
 
 - Đọc: plugin khám phá các tệp PO từ trình xây dựng `source` của bạn và tải chúng dưới dạng từ điển Intlayer.
 - Ghi: sau khi xây dựng và điền dữ liệu, nó ghi PO đã bản địa hóa ngược lại các đường dẫn tương ứng (với các tiêu đề Gettext thích hợp).
-- Tự động điền: plugin khai báo một đường dẫn `autoFill` cho mỗi từ điển. Chạy `intlayer fill` sẽ chỉ cập nhật các bản dịch bị thiếu trong các tệp PO của bạn theo mặc định.
+- Tự động điền: Chạy `intlayer fill` sẽ chỉ cập nhật các bản dịch bị thiếu trong các tệp PO của bạn theo mặc định.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // bắt buộc
-  location?: string, // nhãn tùy chọn, mặc định: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (mặc định: `dictionary.location` trong cấu hình), hoặc một tên tự đặt cho nguồn
   priority?: number, // ưu tiên tùy chọn để giải quyết xung đột, mặc định: 0
 });
 ```
@@ -282,7 +282,7 @@ export default config;
 - Khám phá: xây dựng một glob từ trình xây dựng `source` của bạn và thu thập các tệp PO phù hợp.
 - Nạp: tải từng tệp PO dưới dạng từ điển Intlayer với `locale` được cung cấp.
 - Chỉ đọc: không ghi hoặc định dạng các tệp đầu ra; sử dụng `syncPO` nếu bạn cần đồng bộ hóa hai chiều.
-- Sẵn sàng tự động điền: xác định một đường dẫn `fill` để `intlayer content fill` có thể điền các khóa bị thiếu.
+- Tự động điền: không có. Các tệp chỉ đọc, nên `intlayer fill` báo lỗi cho chúng. Hãy dùng `syncPO` để điền.
 
 ### API
 
@@ -296,7 +296,7 @@ loadPO({
   locale?: Locale,
 
   // Nhãn tùy chọn để xác định nguồn
-  location?: string, // mặc định: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (mặc định: `dictionary.location` trong cấu hình), hoặc một tên tự đặt cho nguồn
 
   // Mức độ ưu tiên được sử dụng để giải quyết xung đột với các nguồn khác
   priority?: number, // mặc định: 0
@@ -309,7 +309,7 @@ loadPO({
 - Nếu không có phân đoạn `{key}` trong mặt nạ của bạn, khóa từ điển là "index".
 - Các khóa được lấy từ đường dẫn tệp bằng cách thay thế trình giữ chỗ `{key}` trong trình xây dựng `source` của bạn.
 - Plugin chỉ sử dụng các tệp được khám phá và không tạo ra các locale hoặc khóa bị thiếu.
-- Đường dẫn `fill` được suy ra từ `source` của bạn và được sử dụng để cập nhật các giá trị bị thiếu thông qua CLI khi bạn chọn tham gia.
+- Plugin không đặt đường dẫn `fill`: `intlayer fill` không ghi vào các tệp này.
 
 ## Giải quyết xung đột
 
@@ -325,9 +325,9 @@ Các tệp PO đã đồng bộ hóa sẽ được coi như các tệp `.content
 
 - `intlayer content test` để kiểm tra xem có bản dịch nào bị thiếu không
 - `intlayer content list` để liệt kê các tệp PO đã đồng bộ hóa
-- `intlayer content fill` để điền các bản dịch bị thiếu
-- `intlayer content push` để đẩy các tệp PO đã đồng bộ hóa
-- `intlayer content pull` để kéo các tệp PO đã đồng bộ hóa
+- `intlayer fill` để điền các bản dịch bị thiếu
+- `intlayer push` để đẩy các tệp PO đã đồng bộ hóa
+- `intlayer pull` để kéo các tệp PO đã đồng bộ hóa
 
 Xem [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để biết thêm chi tiết.
 

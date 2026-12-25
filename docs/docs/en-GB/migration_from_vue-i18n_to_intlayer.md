@@ -235,7 +235,7 @@ export default defineNuxtConfig({
 
 That's it for the quick migration. Your app now runs on Intlayer while keeping every `vue-i18n` import and API intact.
 
-> **Typed translation keys, automatic.** Once your dictionaries are compiled, `useI18n` is typed from your content when you pass a `namespace` option: your IDE autocompletes keys, and invalid paths are TypeScript errors at build time. No setup needed.
+> **Typed translation keys.** Once your dictionaries are compiled, import `useI18n` from `@intlayer/vue-i18n` (see Step 5) and pass a `namespace` option to type it from your content: your IDE autocompletes keys, and invalid paths are TypeScript errors at build time. Unchanged `vue-i18n` imports keep the types of the original library. No other setup is needed.
 >
 > ```ts
 > // 'about' is a registered dictionary key

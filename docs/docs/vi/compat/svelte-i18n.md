@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Di Chuyển Từ Svelte I18n Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng Svelte của bạn từ svelte-i18n sang Intlayer bằng bộ điều hợp tương thích."
@@ -30,25 +30,25 @@ Việc di chuyển ứng dụng Svelte của bạn từ `svelte-i18n` sang Intla
 
 ## Phải làm gì
 
-Chỉ cần chạy lệnh khởi tạo trong dự án của bạn:
+Chạy lệnh init trong dự án của bạn:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-Lệnh này tạo `intlayer.config.ts`. Đảm bảo các plugin SvelteKit / Vite của bạn được bao bọc với plugin bí danh của Intlayer để liền mạch ánh xạ `svelte-i18n` sang `@intlayer/svelte-i18n`.
+Lệnh này sinh ra `intlayer.config.ts`. Sau đó thêm `svelteI18nVitePlugin()` từ `@intlayer/svelte-i18n/plugin` vào các plugin SvelteKit / Vite: nó đặt bí danh `svelte-i18n` sang `@intlayer/svelte-i18n`. Trong quy tắc nội dung, đặt `format: "icu"`: hiện `init` ghi `i18next`, khiến `{name}` được in ra dưới dạng văn bản thuần.
 
 ## Những gì diễn ra bên dưới
 
-Svelte-i18n phụ thuộc vào các store được sử dụng nhiều (`$_`, `$t`, `$format`, v.v.) và ICU MessageFormat.
+svelte-i18n được xây dựng trên các store (`$_`, `$t`, `$format`, v.v.) và ICU MessageFormat.
 
 Bên dưới:
 
-- **Store:** Intlayer proxy các store của `svelte-i18n`. `$_` trở thành một derived store của locale hiện tại trả về một resolver Intlayer.
-- **Key:** Các key phẳng của bạn (ví dụ: `$_('home.title')`) được đánh giá sao cho đoạn đường dẫn đầu tiên đại diện cho từ điển Intlayer.
-- **Cú pháp ICU:** Được xử lý đầy đủ bởi resolver ICU được chia sẻ (phân tích tương đương `intl-messageformat`).
-- **Formatter:** Các lời gọi `$date`, `$time`, `$number` chuyển hướng an toàn đến các formatter gốc core của Intlayer.
-- **Phân tích Babel/SWC:** Bộ phân tích Intlayer đọc các người gọi store Svelte (`$_`) bên trong các file `.svelte` nguồn của bạn trước khi biên dịch để tự động xây dựng các chunk từ điển liên quan.
+- **Store:** `@intlayer/svelte-i18n` cài đặt lại chúng. `$_` là store dẫn xuất từ locale hiện tại, trả về một resolver của Intlayer.
+- **Key:** Trong một key phẳng như `$_('home.title')`, đoạn đầu tiên là tên từ điển Intlayer.
+- **Cú pháp ICU:** Resolver ICU dùng chung phân tích cú pháp này, giống `intl-messageformat`.
+- **Formatter:** `$date`, `$time` và `$number` dùng các instance `Intl.DateTimeFormat` / `Intl.NumberFormat` được cache và tuân theo các định dạng có tên của bạn.
+- **Phân tích Babel/SWC:** Trình phân tích của Intlayer đọc các lời gọi store (`$_`) trong tệp `.svelte` tại thời điểm build để biết bạn dùng từ điển và trường nào.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 

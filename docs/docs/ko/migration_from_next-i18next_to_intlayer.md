@@ -223,7 +223,7 @@ export default withIntlayer(nextConfig);
 
 이것으로 빠른 마이그레이션이 완료되었습니다. 이제 Next.js 앱은 `useTranslation`, `serverSideTranslations`, `appWithTranslation`에 대한 모든 호출을 그대로 유지한 채 Intlayer에서 작동합니다.
 
-> **번역 키 타입이 자동으로 지정됩니다.** 딕셔너리가 컴파일되면 `useTranslation`와 `getFixedT`는 콘텐츠를 기준으로 타입이 지정됩니다. IDE가 키를 자동 완성하고, 잘못된 경로는 빌드 시 TypeScript 오류가 됩니다. 설정은 필요 없습니다.
+> **번역 키 타입 지정.** 딕셔너리가 컴파일되면 `@intlayer/next-i18next`에서 `useTranslation`, `@intlayer/i18next`에서 i18next 인스턴스(`getFixedT`용)를 가져오세요(5단계 참조). 콘텐츠를 기준으로 타입이 지정되어 IDE가 키를 자동 완성하고, 잘못된 경로는 빌드 시 TypeScript 오류가 됩니다. 변경하지 않은 `next-i18next` / `react-i18next` / `i18next` import는 원래 라이브러리의 타입을 그대로 유지합니다. 그 밖의 설정은 필요 없습니다.
 >
 > ```tsx
 > // Pages Router, 'about'은 등록된 사전 네임스페이스입니다.

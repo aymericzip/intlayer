@@ -27,7 +27,7 @@ For a complete and detailed step-by-step tutorial, please see our full [next-int
 
 - [next-intl Migration Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md)
 
-Migrating from `next-intl` to Intlayer allows you to maintain your application routing and syntax completely undisturbed.
+Moving from `next-intl` to Intlayer keeps your application's routing and syntax.
 
 ## What to do
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## What it does under the hood
 
-The bundler wrapper aliases `next-intl`, `/server`, `/routing`, `/navigation` and `/middleware` to `@intlayer/next-intl`, so `Link`, `redirect` and `usePathname` come from the adapter too.
+The bundler wrapper aliases `next-intl`, `/server`, `/routing`, `/navigation` and `/middleware` to `@intlayer/next-intl`, so `Link`, `redirect` and `usePathname` come from the adapter too. Imports left as `next-intl` keep its types: rename them to `@intlayer/next-intl` to type keys against your dictionaries.
 
-Under the hood:
-
-- **ICU runtime:** Plurals (`=0`, `one`, `other`), select/selectordinal, `#` arguments, and formatted args (`{ts, date, long}`) run correctly using the shared `resolveMessage(..., 'icu')` resolver.
-- **`useTranslations()` & `getTranslations()`:** The bare scope calls extract the first key segment as the correct dictionary identifier. Nested namespaces gracefully split into dictionary paths and prefixes.
-- **Rich formatting:** Both `t.rich()` and `t.markup()` are fully natively implemented, converting HTML-like nodes into rendered React chunks.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange`, and named formats from the configuration bridge to the core native `Intl` formatters.
+- **ICU runtime:** Plurals (`=0`, `one`, `other`), select/selectordinal, `#` and formatted arguments (`{ts, date, long}`) work: the content rule converts them at build time and the adapter evaluates them.
+- **`useTranslations()` & `getTranslations()`:** Without a namespace, the first key segment names the dictionary. A nested namespace (`about.counter`) splits into a dictionary and a key prefix.
+- **Rich formatting:** `t.rich()` returns React nodes and `t.markup()` a string, both from `<tag>chunks</tag>` markup.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` and the other formatters use native `Intl`. Named formats are read from the `formats` passed to `createFormatter`, not from your next-intl configuration.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

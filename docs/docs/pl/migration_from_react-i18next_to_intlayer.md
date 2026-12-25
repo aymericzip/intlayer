@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 To wszystko w kwestii szybkiej migracji. Twoja aplikacja teraz działa na Intlayer, zachowując każdy import i API `react-i18next`.
 
-> **Typowane klucze tłumaczeń, automatycznie.** Po skompilowaniu słowników `useTranslation` i `getFixedT` są typowane na podstawie Twojej treści: IDE podpowiada klucze, a błędne ścieżki to błędy TypeScript podczas builda. Bez konfiguracji.
+> **Typowane klucze tłumaczeń.** Po skompilowaniu słowników zaimportuj `useTranslation` z `@intlayer/react-i18next` oraz swoją instancję i18next (dla `getFixedT`) z `@intlayer/i18next` (patrz krok 5), aby były typowane na podstawie Twojej treści: IDE podpowiada klucze, a błędne ścieżki to błędy TypeScript podczas builda. Niezmienione importy z `react-i18next` / `i18next` zachowują typy oryginalnej biblioteki. Żadna inna konfiguracja nie jest potrzebna.
 >
 > ```tsx
 > // 'about' to zarejestrowany klucz słownika → t() akceptuje tylko prawidłowe ścieżki z kropkami

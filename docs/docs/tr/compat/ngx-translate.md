@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "NGX-Translate'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak Angular uygulamanızı ngx-translate'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # NGX-Translate'den Intlayer'a Geçiş Yapın
 
-Angular uygulamanızı `ngx-translate`'den Intlayer'a geçirmek uyumluluk adaptörü sayesinde kolaydır, tüm template'lerinizi yeniden yazma ihtiyacını ortadan kaldırır.
+Uyumluluk adaptörü, şablonlarınızı yeniden yazmadan Angular uygulamanızı `ngx-translate`'ten Intlayer'a taşır.
 
 ## Ne yapmalı
 
@@ -36,7 +36,7 @@ Aşağıdaki komutu çalıştırarak başlayın:
 npx intlayer init --interactive
 ```
 
-Bu, `intlayer.config.ts` ayarını yapılandırır. `TranslateModule.forRoot()` kurulumlarını ve import takma adlarını `@intlayer/ngx-translate` işaret etmek için uygun şekilde değiştirin.
+Bu `intlayer.config.ts` oluşturur. Ardından `@intlayer/ngx-translate/plugin`'den `ngxTranslateVitePlugin` (Vite, Analog) veya `@intlayer/ngx-translate/esbuild` (Angular CLI) ile `@ngx-translate/core`'u `@intlayer/ngx-translate`'e alias'layın. `TranslateModule.forRoot()` yerine `provideTranslateService()` kullanın: adaptörde `TranslateModule` yoktur.
 
 ## Arka Planda Neler Olur
 
@@ -44,9 +44,9 @@ Bu, `intlayer.config.ts` ayarını yapılandırır. `TranslateModule.forRoot()` 
 
 Arka Planda:
 
-- **Hizmetler:** `TranslateService`, `getIntlayer` ve locale observable'ı sarmalamakta, tamamen aynı yöntemleri sağlamaktadır.
-- **Pipe'lar & Direktifler:** Intlayer sözlüklerine karşı doğrudan çözüm için yeniden uygulanmıştır.
-- **Yükleyiciler:** `TranslateHttpLoader` kurulumları uyarı saplamalarına dönüştürülür, çünkü Intlayer doğası gereği çevirilerinizi build zamanında (veya standart dinamik importlar aracılığıyla) çözer ve bundle'lar, HTTP yükleyicilerine olan ihtiyacı tamamen ortadan kaldırır.
+- **Hizmetler:** `TranslateService`, `getIntlayer`'ı ve bir locale observable'ını aynı metotlarla sarmalar.
+- **Pipe'lar & Direktifler:** Intlayer sözlüklerini okuyacak şekilde yeniden yazıldı.
+- **Yükleyiciler:** Intlayer sözlüklerinizi build zamanında derler (veya dinamik importlarla yükler), bu yüzden HTTP yükleyicisine ihtiyacınız yoktur: `loader` seçeneğini ve `TranslateHttpLoader`'ı kaldırın. Tuttuğunuz bir yükleyici çalışmaya devam eder ve çevirileri sözlüklere göre önceliklidir.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

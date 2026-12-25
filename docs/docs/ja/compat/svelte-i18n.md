@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Svelte I18nからIntlayerへの移行"
 description: "compat アダプターを使用して、Svelte アプリケーションを svelte-i18n から Intlayer に移行する方法を学びます。"
@@ -30,25 +30,25 @@ author: aymericzip
 
 ## やることリスト
 
-プロジェクトで初期化コマンドを実行するだけです:
+プロジェクトで init コマンドを実行します。
 
 ```bash
 npx intlayer init --interactive
 ```
 
-これにより `intlayer.config.ts` が生成されます。SvelteKit / Vite プラグインが Intlayer のエイリアスプラグインでラップされていることを確認して、`svelte-i18n` を `@intlayer/svelte-i18n` にシームレスにマップします。
+これにより `intlayer.config.ts` が生成されます。次に、`@intlayer/svelte-i18n/plugin` の `svelteI18nVitePlugin()` をSvelteKit / Viteのプラグインに追加します。これは `svelte-i18n` を `@intlayer/svelte-i18n` にエイリアスします。コンテンツルールでは `format: "icu"` を設定してください。`init` は現在 `i18next` を書き込むため、`{name}` がプレーンテキストとして出力されます。
 
 ## 内部動作
 
-Svelte-i18n は頻繁に使用される store（`$_`、`$t`、`$format` など）と ICU MessageFormat に依存しています。
+svelte-i18n は stores（`$_`、`$t`、`$format` など）と ICU MessageFormat を基盤としています。
 
 内部動作：
 
-- **Stores:** Intlayer は `svelte-i18n` store をプロキシします。`$_` は現在のロケールの派生 store になり、Intlayer resolver を返します。
-- **Keys:** フラットキー（例：`$_('home.title')`）が評価され、最初のパスセグメントが Intlayer dictionary を表します。
-- **ICU Syntax:** 共有 ICU resolver（`intl-messageformat` と同等のパース）によって完全に処理されます。
-- **Formatters:** `$date`、`$time`、`$number` の呼び出しは Intlayer のネイティブコアフォーマッターに安全にリダイレクトされます。
-- **Babel/SWC Analysis:** Intlayer analyzer は コンパイル前に `.svelte` ソースファイル内の Svelte store 呼び出し（`$_`）を読み取り、関連する dictionary chunks を自動的にビルドします。
+- **Stores:** `@intlayer/svelte-i18n` はこれらを再実装しています。`$_` は現在のロケールから派生したストアで、Intlayerのリゾルバーを返します。
+- **Keys:** `$_('home.title')` のようなフラットキーでは、最初のセグメントがIntlayerディクショナリ名です。
+- **ICU Syntax:** 共有のICUリゾルバーが `intl-messageformat` と同様に解析します。
+- **Formatters:** `$date`、`$time`、`$number` はキャッシュされた `Intl.DateTimeFormat` / `Intl.NumberFormat` インスタンスを使い、名前付きフォーマットに対応します。
+- **Babel/SWC Analysis:** Intlayerアナライザーはビルド時に `.svelte` ファイル内のストア呼び出し（`$_`）を読み取り、使用しているディクショナリとフィールドを把握します。
 
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 

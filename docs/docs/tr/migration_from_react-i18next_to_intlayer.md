@@ -244,7 +244,7 @@ export default withIntlayer(nextConfig);
 
 Hızlı geçiş bu kadar. Uygulamanız artık `react-i18next` içe aktarmalarınız ve API'niz olduğu gibi kalarak Intlayer üzerinde çalışmaktadır.
 
-> **Otomatik tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde `useTranslation` ve `getFixedT` içeriğinize göre tiplenir: IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Kurulum gerekmez.
+> **Tipli çeviri anahtarları.** Sözlükleriniz derlendiğinde, içeriğinize göre tiplenmeleri için `useTranslation` öğesini `@intlayer/react-i18next` paketinden ve i18next örneğinizi (`getFixedT` için) `@intlayer/i18next` paketinden içe aktarın (bkz. 5. adım): IDE'niz anahtarları tamamlar, geçersiz yollar build sırasında TypeScript hatası verir. Değiştirilmeyen `react-i18next` / `i18next` import'ları orijinal kütüphanenin tiplerini korur. Başka bir kurulum gerekmez.
 >
 > ```tsx
 > // 'about' kayıtlı bir sözlüktür → t() sadece geçerli yolları kabul eder

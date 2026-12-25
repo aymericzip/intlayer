@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next: adattatore di compatibilità per react-i18next"
 description: "Mantieni il tuo codice react-i18next e servilo con Intlayer: installa @intlayer/react-i18next, reindirizza gli import e scopri cosa cambia l'adattatore dietro le quinte."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 Il `reactI18nextVitePlugin` avvolge il plugin core `vite-intlayer` e inietta alias di resolve per `react-i18next` e `i18next`, reindirizzandoli a `@intlayer/react-i18next` e `@intlayer/i18next`.
 
-Sotto il cofano:
-
-- **`useTranslation` & `withTranslation`:** Riscritti per utilizzare gli hook nativi di Intlayer, fornendoti il completamento automatico di TypeScript per le tue chiavi di dizionario. Supporta senza problemi i namespace (ad es. `t('namespace:key')`).
+- **`useTranslation` & `withTranslation`:** Riscritti sugli hook nativi di Intlayer, con il completamento automatico di TypeScript per le tue chiavi di dizionario. Supportano i namespace (ad es. `t('namespace:key')`) e il `fallbackNS` impostato sull'istanza i18next registrata con `initReactI18next`. Anche le chiavi dei namespace dichiarati in `CustomTypeOptions['fallbackNS']` di i18next superano il controllo dei tipi. I valori interpolati non vengono sottoposti a escape HTML, dato che React esegue già l'escape del testo renderizzato.
 - **Plurali & Contesto:** Gestisce la pluralizzazione basata su suffissi di i18next (`key_one`, `key_other`) utilizzando `Intl.PluralRules` nativo e suffissi di contesto (`key_male`).
-- **Componente `<Trans>`:** Re-implementato per supportare il prop `components`, forme oggetto e array, e tag numerati `<1>...</1>` che mappano direttamente ai tuoi nodi React.
-- **Istanza `i18n`:** Risolve le chiavi direttamente da Intlayer senza recuperare grandi file JSON, risultando in dimensioni di bundle significativamente inferiori.
+- **Componente `<Trans>`:** re-implementato per supportare il prop `components`, le forme oggetto e array, e i tag numerati `<1>...</1>` che mappano direttamente ai tuoi nodi React, tag annidati inclusi (`<1>a <1>b</1></1>`). Senza `defaults`, i children fungono da messaggio predefinito, e da chiave quando non c'è `i18nKey`. I valori passati in `values` vengono renderizzati come testo: il markup in un valore non diventa mai un elemento, come con react-i18next.
+- **Istanza `i18n`:** risolve le chiavi direttamente da Intlayer senza recuperare grandi file JSON, con dimensioni di bundle significativamente inferiori. La lingua dell'istanza registrata con `initReactI18next` o passata a `I18nextProvider` guida i componenti: `init({ lng })` e `i18n.changeLanguage()` cambiano la locale, e la locale del provider Intlayer (routing, storage) resta sincronizzata con essa.
 
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
 

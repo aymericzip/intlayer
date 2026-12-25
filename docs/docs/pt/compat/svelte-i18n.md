@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrar de Svelte I18n para Intlayer"
 description: "Aprenda como migrar sua aplicação Svelte de svelte-i18n para Intlayer usando o adaptador de compatibilidade."
@@ -30,25 +30,25 @@ Mover sua aplicação Svelte de `svelte-i18n` para Intlayer leva apenas um momen
 
 ## O que fazer
 
-Simplesmente execute o comando de inicialização no seu projeto:
+Execute o comando init no seu projeto:
 
 ```bash
 npx intlayer init --interactive
 ```
 
-Isso gera `intlayer.config.ts`. Certifique-se de que seus plugins SvelteKit / Vite estão envolvidos com o plugin de alias do Intlayer para mapear perfeitamente `svelte-i18n` para `@intlayer/svelte-i18n`.
+Isso gera o `intlayer.config.ts`. Em seguida, adicione `svelteI18nVitePlugin()` de `@intlayer/svelte-i18n/plugin` aos seus plugins do SvelteKit / Vite: ele cria o alias de `svelte-i18n` para `@intlayer/svelte-i18n`. Na regra de conteúdo, defina `format: "icu"`: o `init` atualmente escreve `i18next`, que imprime `{name}` como texto simples.
 
 ## O que acontece nos bastidores
 
-Svelte-i18n depende de stores intensamente usadas (`$_`, `$t`, `$format`, etc.) e ICU MessageFormat.
+O svelte-i18n é baseado em stores (`$_`, `$t`, `$format`, etc.) e em ICU MessageFormat.
 
 Nos bastidores:
 
-- **Stores:** Intlayer faz proxy dos stores do `svelte-i18n`. `$_` torna-se uma derived store da locale atual retornando um resolver do Intlayer.
-- **Keys:** Suas chaves planas (ex. `$_('home.title')`) são avaliadas de forma que o primeiro segmento de caminho represente o dicionário do Intlayer.
-- **ICU Syntax:** Totalmente gerenciada pelo resolver ICU compartilhado (análise equivalente ao `intl-messageformat`).
-- **Formatters:** As chamadas `$date`, `$time`, `$number` redirecionam com segurança para os formatadores core nativos do Intlayer.
-- **Babel/SWC Analysis:** O analisador do Intlayer lê os callers de store do Svelte (`$_`) dentro de seus arquivos fonte `.svelte` antes da compilação para construir automaticamente os chunks de dicionário relevantes.
+- **Stores:** O `@intlayer/svelte-i18n` os reimplementa. `$_` é um store derivado da locale atual que retorna um resolver do Intlayer.
+- **Keys:** Em uma chave plana como `$_('home.title')`, o primeiro segmento nomeia o dicionário do Intlayer.
+- **ICU Syntax:** O resolver ICU compartilhado a analisa, como o `intl-messageformat`.
+- **Formatters:** `$date`, `$time` e `$number` usam instâncias em cache de `Intl.DateTimeFormat` / `Intl.NumberFormat` e respeitam seus formatos nomeados.
+- **Babel/SWC Analysis:** O analisador do Intlayer lê as chamadas aos stores (`$_`) nos seus arquivos `.svelte` no momento do build para saber quais dicionários e campos você usa.
 
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 

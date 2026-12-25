@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Migrasi dari React Intl ke Intlayer"
 description: "Pelajari cara migrasi aplikasi React Anda dari react-intl ke Intlayer menggunakan adapter kompatibilitas."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Migrasi dari React Intl ke Intlayer
 
-Jika aplikasi React Anda menggunakan `react-intl` (FormatJS), transisi ke Intlayer sangat mudah. Lapisan kompatibilitas kami menangani ICU MessageFormat dan semua komponen `Formatted*` yang ada secara mulus.
+Adapter kompatibilitas menangani ICU MessageFormat dan semua komponen `Formatted*` milik `react-intl` (FormatJS), sehingga Anda dapat memindahkan aplikasi React ke Intlayer.
 
 ## Yang perlu dilakukan
 
@@ -36,7 +36,7 @@ Mulai dengan menjalankan perintah inisialisasi di proyek Anda:
 npx intlayer init --interactive
 ```
 
-Kemudian, siapkan plugin Vite atau Next.js Intlayer di konfigurasi Anda. Plugin ini menyuntikkan alias waktu build untuk mengalihkan impor `react-intl` ke `@intlayer/react-intl`.
+Dengan Vite, tambahkan `reactIntlVitePlugin()`: plugin ini mengalihkan `react-intl` ke `@intlayer/react-intl` saat build. Dengan bundler lain, misalnya dengan Next.js, ubah sendiri impornya dan tambahkan plugin Intlayer untuk bundler Anda (`withIntlayer` dari `next-intlayer/server`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -50,9 +50,7 @@ export default defineConfig({
 
 ## Yang terjadi di balik layar
 
-Plugin bundler mengaliaskan `react-intl` ke `@intlayer/react-intl`. Alih-alih mengurai file JSON yang besar secara manual dan membungkus aplikasi Anda dalam `IntlProvider`, plugin Intlayer mengekstrak kunci secara statis dan menggunakan kamus Intlayer saat runtime.
-
-Di balik layar:
+Anda tetap memakai `IntlProvider`, tanpa prop `messages`: build mengekstrak kunci, dan pesan berasal dari kamus Intlayer saat runtime. Impor yang tetap `react-intl` mempertahankan tipenya: impor dari `@intlayer/react-intl` untuk memberi tipe pada id pesan.
 
 - **ICU MessageFormat:** Intlayer menggunakan resolver `resolveMessage(..., 'icu')` yang mendukung sepenuhnya pluralisasi ICU, seleksi, pemformatan tanggal/angka, dan tag teks kaya secara native.
 - **Pemanggil method & JSX:** `intl.formatMessage({ id: 'a.b' })` dan `<FormattedMessage id="a.b">` diidentifikasi oleh plugin compiler Intlayer (`@intlayer/babel` / `@intlayer/swc`), mengonversi kunci bertitik datar sehingga segmen pertama dengan benar menyelesaikan kunci kamus Intlayer.

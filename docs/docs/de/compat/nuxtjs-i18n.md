@@ -24,7 +24,7 @@ author: aymericzip
 
 # @intlayer/nuxtjs-i18n: Kompatibilitätsadapter für @nuxtjs/i18n
 
-Die Migration Ihrer Nuxt-Anwendung von `@nuxtjs/i18n` zu Intlayer ist ein nahtloser Prozess mithilfe des Nuxt-Adapter-Moduls.
+`@intlayer/nuxtjs-i18n` ist ein Nuxt-Modul, das `@nuxtjs/i18n` ersetzt, um Ihre App auf Intlayer umzustellen.
 
 ## Was zu tun ist
 
@@ -34,17 +34,15 @@ Um das Projekt zu initialisieren, führen Sie aus:
 npx intlayer init --interactive
 ```
 
-Dadurch wird `intlayer.config.ts` eingerichtet. Fügen Sie dann das Intlayer Nuxt-Modul (z.B. `@intlayer/nuxtjs-i18n`) in Ihrem `nuxt.config.ts`-Module-Array hinzu. Dies wendet automatisch die Compat-Konfiguration für Ihre Anwendung an.
+Dadurch wird `intlayer.config.ts` erstellt. Ersetzen Sie dann `@nuxtjs/i18n` im `modules`-Array von `nuxt.config.ts` durch `@intlayer/nuxtjs-i18n`.
 
 ## Was im Hintergrund geschieht
 
 `@nuxtjs/i18n` umhüllt `vue-i18n` und stellt Nuxt-spezifische Routing-Composables bereit (`useLocalePath`, `useSwitchLocalePath`, `<NuxtLinkLocale>`).
 
-Im Hintergrund:
-
-- **Übersetzungen:** Basiert nativ auf dem `@intlayer/vue-i18n`-Compat-Layer für alle Zeichenketten-Übersetzungsaufgaben (vollständige Unterstützung von `vue-i18n`-Formaten, Pipe-Pluralen und Reaktivität).
+- **Übersetzungen:** Der Composer von `@intlayer/vue-i18n` übernimmt sie (`vue-i18n`-Formate, Pipe-Plurale, Reaktivität). Das Modul auto-importiert `useI18n()` und setzt einen Alias für `#i18n`, aber nicht für `vue-i18n`: Benennen Sie diese Importe in `@intlayer/vue-i18n` um.
 - **Routing:** Spiegelt die Routing-Composables mithilfe der lokalisierten URL-Helfer von Intlayer.
-- **Konfiguration:** Liest die `availableLocales` und Standardeinstellungen direkt aus Ihrer `intlayer.config.ts`, um Nuxt-Seiten automatisch zu koordinieren.
+- **Konfiguration:** Locales, Standard-Locale und Routing kommen aus `intlayer.config.ts`; ein verbliebener `i18n`-Schlüssel in `nuxt.config.ts` wird ignoriert.
 
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 

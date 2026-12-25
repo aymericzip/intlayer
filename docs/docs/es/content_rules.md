@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Reglas de contenido: dónde lee y escribe Intlayer tus traducciones"
 description: "Configura dónde está tu contenido con reglas de contenido: archivos .content, archivos de mensajes de next-intl, i18next, vue-i18n, react-intl o Lingui, destinos de extracción y destinos del fill con IA."
@@ -19,8 +19,8 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
-    date: 2026-12-20
-    changes: "Añadir `exclude` a las reglas, que sustituye a `system.excludedPath`; la regla más precisa decide lo que se excluye. `code` nombra código fuera del proyecto o en un paquete, y sustituye a `system.codeDir`. Añadir las reglas de contenido, que sustituyen a `content.contentDir`, `compiler.output`, `dictionary.fill` y los plugins sync"
+    date: 2026-12-22
+    changes: "El `content` de una regla puede cambiar la extensión `.content`, por ejemplo a `.i18n.ts`. Añadir `exclude` a las reglas, que sustituye a `system.excludedPath`; la regla más precisa decide lo que se excluye. `code` nombra código fuera del proyecto o en un paquete, y sustituye a `system.codeDir`. Añadir las reglas de contenido, que sustituyen a `content.contentDir`, `compiler.output`, `dictionary.fill` y los plugins sync"
 author: aymericzip
 ---
 
@@ -62,7 +62,7 @@ export default config;
 
 Sin `content`, Intlayer lee todos los archivos `.content.*` del proyecto (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) y el compilador escribe `./{{fileName}}.content.ts` junto a cada componente (`.content.js` en un proyecto sin TypeScript).
 
-Los archivos `.content.*` siempre se leen, sean cuales sean las reglas que añadas. `node_modules`, las salidas de build (`dist`, `build`, `.next`…) y los archivos de test se excluyen por defecto.
+Los archivos `.content.*` se leen sean cuales sean las reglas que añadas, salvo que una de ellas [cambie su extensión](#cambiar-la-extension) o [restrinja dónde se buscan](#recetas). `node_modules`, las salidas de build (`dist`, `build`, `.next`…) y los archivos de test se excluyen por defecto.
 
 ## Añadir un design system
 
@@ -73,6 +73,25 @@ content: [{ code: "../../packages/design-system/src/**" }],
 ```
 
 Los archivos `.content` junto a los componentes del design system también se leen, y el compilador extrae su contenido junto a ellos. Un paquete instalado funciona igual: `{ code: "@my-org/design-system/dist/**" }`. Los archivos `.content` compilados en `dist` o `node_modules` no se leen, así que ningún diccionario se declara dos veces.
+
+## Cambiar la extensión
+
+Nombra tus archivos de contenido `.i18n.ts` en lugar de `.content.ts` con una regla que cubra todo el proyecto:
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    code: "**/*",
+    content: ({ componentName }) => `./${componentName}.i18n.ts`,
+  },
+],
+```
+
+La regla sustituye el comportamiento por defecto: se leen todos los archivos `.i18n.*` (`.i18n.ts`, `.i18n.json`, `.i18n.md`…), el compilador escribe archivos `.i18n.ts` y los archivos `.content.*` dejan de leerse. Renombra los existentes cuando la añadas.
+
+Con un `code` más restringido, como `src/shop/**`, los archivos `.i18n.*` de esa carpeta se leen además de los archivos `.content.*` del proyecto.
+
+Una regla cuya ruta termina en `.json` o `.po` describe archivos de mensajes, sea lo que sea lo que preceda a la extensión, salvo `.content.json`, que sigue siendo un archivo de contenido: `./{{key}}.i18n.json` solo contiene mensajes. Escribe `./{{fileName}}.i18n.{{format}}` para dejar el formato abierto.
 
 ## Excluir archivos
 
@@ -108,19 +127,19 @@ El `content` de un proyecto sustituye al de su [preset](https://github.com/aymer
 
 ## Campos de una regla
 
-| Campo       | Descripción                                                                                                                           | Por defecto                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `code`      | Glob (o lista de globs) de los componentes cuyo contenido extraído sigue esta regla. Puede estar fuera del proyecto o en un paquete.  | ninguno: la regla solo se lee  |
-| `content`   | Ruta o glob del contenido.                                                                                                            | convención del `format`        |
-| `fill`      | Adónde van las traducciones con IA. `false` desactiva el fill, para la regla o para un locale.                                        | `content`, o el mismo archivo  |
-| `key`       | Clave del diccionario, como `` ({ key }) => `shop-${key}` `` o `'common'`.                                                            | según el nombre del componente |
-| `format`    | Librería para la que se escriben los archivos: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.   | `intlayer`                     |
-| `locale`    | Locale de un archivo cuya ruta no tiene `{{locale}}`.                                                                                 | `defaultLocale`                |
-| `readOnly`  | No reescribir nunca estos archivos. Las traducciones necesitan entonces una ruta `fill`.                                              | `false`                        |
-| `priority`  | Orden de fusión cuando varias fuentes declaran la misma clave.                                                                        | `0`                            |
-| `name`      | Nombre de la fuente en los logs y en Studio.                                                                                          | derivado de la ruta            |
-| `splitKeys` | Si cada clave de primer nivel de un archivo es su propio diccionario. `'key-prefix'` divide los ids de Lingui por su primer segmento. | convención del `format`        |
-| `exclude`   | Rutas excluidas del código y del contenido de la regla. Definirlo reemplaza la lista por defecto.                                     | `node_modules`, builds, tests  |
+| Campo       | Descripción                                                                                                                           | Por defecto                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `code`      | Glob (o lista de globs) de los componentes cuyo contenido extraído sigue esta regla. Puede estar fuera del proyecto o en un paquete.  | ninguno: la regla solo se lee   |
+| `content`   | Ruta o glob del contenido.                                                                                                            | convención del `format`         |
+| `fill`      | Adónde van las traducciones con IA. `false` desactiva el fill, para la regla o para un locale.                                        | `content`, o el mismo archivo   |
+| `key`       | Clave del diccionario, como `` ({ key }) => `shop-${key}` `` o `'common'`.                                                            | según el nombre del componente  |
+| `format`    | Librería para la que se escriben los archivos: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.   | `intlayer`                      |
+| `locale`    | Locale de un archivo cuya ruta no tiene `{{locale}}`.                                                                                 | `defaultLocale`                 |
+| `readOnly`  | No reescribir nunca estos archivos. Las traducciones necesitan entonces una ruta `fill`.                                              | `false`                         |
+| `priority`  | Orden de fusión cuando varias fuentes declaran la misma clave.                                                                        | `0`                             |
+| `name`      | Nombre de la fuente en los logs y en Studio.                                                                                          | `content source 1`: su posición |
+| `splitKeys` | Si cada clave de primer nivel de un archivo es su propio diccionario. `'key-prefix'` divide los ids de Lingui por su primer segmento. | convención del `format`         |
+| `exclude`   | Rutas excluidas del código y del contenido de la regla. Definirlo reemplaza la lista por defecto.                                     | `node_modules`, builds, tests   |
 
 ## Rutas y variables
 
@@ -153,6 +172,7 @@ Valores para `src/pages/home/HeroBanner.tsx`:
 | `componentDirPath`   | `src/pages/home` | sí       |
 | `componentFileName`  | `HeroBanner`     | sí       |
 | `componentExtension` | `.tsx`           | sí       |
+| `componentFormat`    | `ts`             | sí       |
 | `locale`             | `fr`             | no       |
 | `extension`          | `.content.ts`    | no       |
 | `format`             | `ts`             | no       |
@@ -199,6 +219,8 @@ npx intlayer config explain src/pages/home/Hero.tsx
 | `icu`, `po`               | ICU, gettext  | un archivo con `{{key}}`, si no una clave de primer nivel (`icu`) o el archivo (`po`) | ninguno: define `content`              |
 
 Un formato con el nombre de una librería es un contrato: la librería lee sin Intlayer los archivos que escribe Intlayer, una traducción que falta sigue faltando para que se aplique el fallback de la librería, y no se añade ningún metadato de Intlayer.
+
+Una regla no puede leer archivos de mensajes JS o TS: solo el [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) los lee, y nunca los escribe.
 
 El contenido que la librería no puede leer es un error, nunca una escritura aproximada. Intlayer indica el diccionario, el campo y una alternativa. Verificado con las propias librerías:
 

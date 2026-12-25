@@ -27,7 +27,7 @@ Per un tutorial completo e dettagliato passo dopo passo, consulta la nostra [Gui
 
 - [Guida alla Migrazione da next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_next-intl_to_intlayer.md)
 
-La migrazione da `next-intl` a Intlayer ti consente di mantenere il routing dell'applicazione e la sintassi completamente intatti.
+Passando da `next-intl` a Intlayer, routing e sintassi della tua applicazione restano invariati.
 
 ## Cosa fare
 
@@ -52,14 +52,12 @@ export default withIntlayer(nextConfig);
 
 ## Cosa fa sotto il cofano
 
-Il wrapper del bundler reindirizza `next-intl`, `/server`, `/routing`, `/navigation` e `/middleware` a `@intlayer/next-intl`, quindi anche `Link`, `redirect` e `usePathname` arrivano dall'adapter.
+Il wrapper del bundler reindirizza `next-intl`, `/server`, `/routing`, `/navigation` e `/middleware` a `@intlayer/next-intl`, quindi anche `Link`, `redirect` e `usePathname` arrivano dall'adapter. Gli import lasciati come `next-intl` mantengono i suoi tipi: rinominali in `@intlayer/next-intl` per tipizzare le chiavi sui tuoi dizionari.
 
-Sotto il cofano:
-
-- **ICU runtime:** I plurali (`=0`, `one`, `other`), select/selectordinal, gli argomenti `#` e gli argomenti formattati (`{ts, date, long}`) funzionano correttamente utilizzando il resolver condiviso `resolveMessage(..., 'icu')`.
-- **`useTranslations()` & `getTranslations()`:** Le chiamate di scope bare estraggono il primo segmento di chiave come identificatore corretto del dizionario. Gli spazi dei nomi annidati si dividono elegantemente in percorsi di dizionario e prefissi.
-- **Rich formatting:** Sia `t.rich()` che `t.markup()` sono completamente implementati in modo nativo, convertendo i nodi simili a HTML in chunk React renderizzati.
-- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` e i formati denominati dalla configurazione si collegano ai formatter `Intl` nativi principali.
+- **ICU runtime:** Plurali (`=0`, `one`, `other`), select/selectordinal, `#` e argomenti formattati (`{ts, date, long}`) funzionano: la regola di contenuto li converte in fase di build e l'adattatore li valuta.
+- **`useTranslations()` & `getTranslations()`:** Senza namespace, il primo segmento della chiave indica il dizionario. Un namespace annidato (`about.counter`) si divide in un dizionario e un prefisso di chiave.
+- **Rich formatting:** `t.rich()` restituisce nodi React e `t.markup()` una stringa, entrambi a partire dal markup `<tag>chunks</tag>`.
+- **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` e gli altri formatter usano `Intl` nativo. I formati con nome vengono letti dai `formats` passati a `createFormatter`, non dalla tua configurazione next-intl.
 
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next: react-i18next için uyumluluk adaptörü"
 description: "react-i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/react-i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 `reactI18nextVitePlugin`, core `vite-intlayer` plugin'ini sarmalamakta ve `react-i18next` ve `i18next` için çözüm takma adları enjekte etmektedir, onları `@intlayer/react-i18next` ve `@intlayer/i18next`'e yönlendirmektedir.
 
-Arka Planda:
-
-- **`useTranslation` & `withTranslation`:** Intlayer'ın yerel hook'larını kullanmak için yeniden yazılmıştır, sözlük anahtarlarınız için otomatik TypeScript tamamlama verir. Ad alanlarını sorunsuzca destekler (örneğin `t('namespace:key')`).
+- **`useTranslation` & `withTranslation`:** Intlayer'ın yerel hook'ları üzerine yeniden yazılmıştır ve sözlük anahtarlarınız için TypeScript tamamlama sunar. Ad alanlarını (örneğin `t('namespace:key')`) ve `initReactI18next` ile kaydedilen i18next instance'ında ayarlanan `fallbackNS` değerini destekler. i18next'in `CustomTypeOptions['fallbackNS']` ayarında tanımlanan ad alanlarının anahtarları da tip kontrolünden geçer. React render edilen metni zaten escape ettiği için interpolasyon değerleri HTML olarak escape edilmez.
 - **Çoğullar & Bağlam:** i18next'in sonek tabanlı çoğullaştırmasını (`key_one`, `key_other`) yerel `Intl.PluralRules` ve bağlam sonekleri (`key_male`) kullanarak işler.
-- **`<Trans>` Bileşeni:** `components` prop'u, object ve array biçimlerini ve sayılı etiketleri `<1>...</1>` doğrudan React düğümlerinize eşlemesini desteklemek için yeniden uygulanmıştır.
-- **`i18n` Instance:** Anahtarları büyük JSON dosyalarını getirmek olmadan doğrudan Intlayer'dan çözer, önemli ölçüde daha düşük bundle boyutlarına neden olur.
+- **`<Trans>` Bileşeni:** `components` prop'unu, object ve array biçimlerini ve doğrudan React düğümlerinize eşlenen `<1>...</1>` sayılı etiketlerini, iç içe etiketler dahil (`<1>a <1>b</1></1>`), destekleyecek şekilde yeniden uygulanmıştır. `defaults` yoksa children varsayılan mesaj olarak, `i18nKey` de yoksa anahtar olarak kullanılır. `values` içinde geçirilen değerler metin olarak render edilir: react-i18next'te olduğu gibi, bir değerdeki markup asla bir elemana dönüşmez.
+- **`i18n` Instance:** Büyük JSON dosyalarını getirmeden anahtarları doğrudan Intlayer'dan çözer, böylece bundle boyutu önemli ölçüde küçülür. `initReactI18next` ile kaydedilen veya `I18nextProvider`'a geçirilen instance'ın dili bileşenleri yönetir: `init({ lng })` ve `i18n.changeLanguage()` locale'i değiştirir ve Intlayer provider'ının locale'i (yönlendirme, depolama) onunla senkron tutulur.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

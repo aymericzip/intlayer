@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-23
+updatedAt: 2026-12-23
 priority: 7
 title: "Lingui'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak uygulamanızı Lingui'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Lingui'den Intlayer'a Geçiş Yapın
 
-Projeniz şu anda Lingui'nin macro tabanlı derlemesine dayanıyorsa, Intlayer'a geçiş güçlü macro workflow'larınızı korurken onları doğal olarak Intlayer'ın JSON compilation stratejisiyle desteklemenize izin verir.
+Lingui'den Intlayer'a geçtiğinizde macro workflow'unuz korunur: macro'lar kalır, mesajları Intlayer'ın JSON derlemesi sunar.
 
 ## Ne yapmalı
 
@@ -35,7 +35,7 @@ Başlamak için projede Intlayer'ı başlatın:
 npx intlayer init --interactive
 ```
 
-Bu `intlayer.config.ts` oluşturur. `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`'yi build adımınızda Intlayer compiler'ından _önce_ çalıştırmak için tutun. Ardından bundler plugin takma adını `@lingui/core` ve `@lingui/react`'i `@intlayer/lingui`'ye yönlendirmek için kullanın.
+Bu `intlayer.config.ts` oluşturur. `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`'i build'inizde, Intlayer compiler'ından _önce_ çalışacak şekilde tutun. Ardından Vite yapılandırmanıza `@intlayer/lingui/plugin`'den `lingui()` ekleyin: `@lingui/core` ve `@lingui/react`'i `@intlayer/lingui`'ye alias'lar.
 
 ## Arka Planda Neler Olur
 
@@ -43,9 +43,9 @@ Lingui macro'ları kullanır (`` t`Hello ${name}` `` ve `<Trans>` gibi) `i18n._(
 
 Arka Planda:
 
-- **Macro'lar:** Kaynak sözdiziminde hiçbir kesinti olmadan tamamen daha önce yaptığı gibi derlenir.
-- **Runtime Çeviri:** Takma ad atanan `i18n._()` Intlayer sözlüklerini kullanır. Hem açıkça adlandırılan ID'ler hem de karma hash ID'ler Intlayer'ın `.po` sync plugin'lerini kullanarak anahtarları güvenli şekilde toplamak ve budamak için tamamen eşlenir.
-- **ICU Yetenekleri:** Çoğullaştırma, seçim ve ICU varyantları desteği, Intlayer'ın birleştirilmiş ICU ayrıştırıcısı sayesinde güçlü kalır, aynı render çıktılarını sağlar.
+- **Macro'lar:** Eskisi gibi derlenirler, yani kaynak kodunuz değişmez.
+- **Runtime Çeviri:** Alias'lanan `i18n._()`, bir [içerik kuralının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) kataloglarınızdan oluşturduğu Intlayer sözlüklerini okur. Açık mesaj id'leri kullanın: kaynak metinden üretilen id'ler kataloglarda çözümlenmez.
+- **ICU Yetenekleri:** Intlayer'ın ICU parser'ı plural, select ve diğer ICU varyantlarını aynı render çıktısıyla işler.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

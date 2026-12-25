@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 6
 title: "תוסף Sync PO: קובצי Gettext עם Intlayer"
 description: "סנכרנו מילוני Intlayer עם קובצי PO של Gettext. שמרו על מערך ה-i18n הקיים שלכם בעודכם משתמשים ב-Intlayer לניהול, תרגום ובדיקת ההודעות שלכם."
@@ -26,7 +26,7 @@ history:
 author: aymericzip
 ---
 
-# Sync PO (גשרי i18n) - סנכרון PO עם תמיכה ב-ICU / i18next
+# Sync PO (גשרי i18n) - סנכרון קובצי Gettext PO עם Intlayer
 
 > **הוצא משימוש ב-v10, יוסר בגרסה עתידית.** תוספים נשארים הדרך לחבר את Intlayer למערכת חיצונית, אבל קובצי הודעות כבר אינם זקוקים לתוסף. הצהירו על קבצי ה-PO שלכם באמצעות [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) במקום: בלי חבילה נוספת, אותם קבצים. `npx intlayer config migrate` ממיר את התוספים שלכם.
 >
@@ -163,14 +163,14 @@ export default config;
 
 - קריאה: התוסף מגלה קובצי PO מתוך בונה ה-`source` וטוען אותם כמילוני Intlayer.
 - כתיבה: לאחר בנייה ומילוי תרגומים, הוא כותב PO מתורגם בחזרה לאותם הנתיבים (עם כותרות Gettext מתאימות).
-- מילוי אוטומטי (Auto-fill): התוסף מצהיר על נתיב `autoFill` לכל מילון. הרצת `intlayer fill` מעדכנת כברירת מחדל רק תרגומים חסרים בקובצי ה-PO שלכם.
+- מילוי אוטומטי (Auto-fill): הרצת `intlayer fill` מעדכנת כברירת מחדל רק תרגומים חסרים בקובצי ה-PO שלכם.
 
 API:
 
 ```ts
 syncPO({
   source: ({ key, locale }) => string, // חובה
-  location?: string, // תווית אופציונלית, ברירת מחדל: "sync-po::path/to/source"
+  location?: string, // 'local' | 'hybrid' | 'remote' (ברירת מחדל: `dictionary.location` מהתצורה), או שם חופשי למקור
   priority?: number, // עדיפות אופציונלית לפתרון התנגשויות, ברירת מחדל: 0
 });
 ```
@@ -283,7 +283,7 @@ export default config;
 - גילוי: בונה glob מתוך הגדרת ה-`source` ואוסף קובצי PO תואמים.
 - קליטה: טוען כל קובץ PO כמילון Intlayer עם ה-`locale` שסופק.
 - קריאה בלבד: אינו כותב או מעצב קובצי פלט. השתמשו ב-`syncPO` אם אתם זקוקים לסנכרון דו-כיווני.
-- מוכן למילוי אוטומטי: מגדיר תבנית `fill` כך ש-`intlayer content fill` יוכל לאכלס מפתחות חסרים.
+- מילוי אוטומטי (Auto-fill): אין. הקבצים לקריאה בלבד, ולכן `intlayer fill` מדווח עליהם על שגיאה. השתמשו ב-`syncPO` כדי למלא אותם.
 
 ### API
 
@@ -297,7 +297,7 @@ loadPO({
   locale?: Locale,
 
   // תווית אופציונלית לזיהוי המקור
-  location?: string, // ברירת מחדל: "plugin"
+  location?: string, // 'local' | 'hybrid' | 'remote' (ברירת מחדל: `dictionary.location` מהתצורה), או שם חופשי למקור
 
   // עדיפות המשמשת לפתרון התנגשויות מול מקורות אחרים
   priority?: number, // ברירת מחדל: 0
@@ -310,7 +310,7 @@ loadPO({
 - אם אין מקטע `{key}` במסכה שלכם, מפתח המילון יהיה "index".
 - מפתחות נגזרים מנתיבי קבצים על ידי החלפת מציין המיקום `{key}` בבונה ה-`source` שלכם.
 - התוסף משתמש רק בקבצים שנתגלו ואינו ממציא שפות או מפתחות חסרים.
-- נתיב ה-`fill` מוסק מתוך ה-`source` שלכם ומשמש לעדכון ערכים חסרים באמצעות ה-CLI כאשר אתם בוחרים בכך.
+- התוסף אינו מגדיר נתיב `fill`: `intlayer fill` אינו כותב לקבצים אלה.
 
 ## פתרון התנגשויות (Conflict resolution)
 
@@ -326,9 +326,9 @@ loadPO({
 
 - `intlayer content test` כדי לבדוק אם קיימים תרגומים חסרים
 - `intlayer content list` כדי להציג את רשימת קובצי ה-PO המסונכרנים
-- `intlayer content fill` כדי למלא תרגומים חסרים
-- `intlayer content push` כדי לדחוף את קובצי ה-PO המסונכרנים
-- `intlayer content pull` כדי למשוך את קובצי ה-PO המסונכרנים
+- `intlayer fill` כדי למלא תרגומים חסרים
+- `intlayer push` כדי לדחוף את קובצי ה-PO המסונכרנים
+- `intlayer pull` כדי למשוך את קובצי ה-PO המסונכרנים
 
 ראו [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) לפרטים נוספים.
 

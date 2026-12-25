@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 
 Đó là tất cả cho sự di chuyển nhanh chóng. Ứng dụng của bạn hiện chạy trên Intlayer trong khi giữ nguyên mọi import và API `react-i18next`.
 
-> **Khóa dịch có kiểu, tự động.** Khi từ điển đã biên dịch, `useTranslation` và `getFixedT` được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Không cần thiết lập.
+> **Khóa dịch có kiểu.** Khi từ điển đã biên dịch, hãy import `useTranslation` từ `@intlayer/react-i18next` và instance i18next của bạn (cho `getFixedT`) từ `@intlayer/i18next` (xem Bước 5) để được định kiểu theo nội dung của bạn: IDE tự hoàn thành khóa và đường dẫn sai là lỗi TypeScript khi build. Các import `react-i18next` / `i18next` giữ nguyên vẫn dùng kiểu của thư viện gốc. Không cần thiết lập gì thêm.
 >
 > ```tsx
 > // 'about' là một khóa từ điển được đăng ký → t() chỉ chấp nhận các đường dẫn dot hợp lệ

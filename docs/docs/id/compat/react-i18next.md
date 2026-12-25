@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 7
 title: "@intlayer/react-i18next: adaptor kompatibilitas untuk react-i18next"
 description: "Pertahankan kode react-i18next Anda dan sajikan lewat Intlayer: pasang @intlayer/react-i18next, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -53,12 +53,10 @@ export default defineConfig({
 
 `reactI18nextVitePlugin` membungkus plugin inti `vite-intlayer` dan menyuntikkan alias resolve untuk `react-i18next` dan `i18next`, mengalihkannya ke `@intlayer/react-i18next` dan `@intlayer/i18next`.
 
-Di balik layar:
-
-- **`useTranslation` & `withTranslation`:** Ditulis ulang untuk menggunakan hook native Intlayer, memberikan Anda penyelesaian TypeScript otomatis untuk kunci kamus Anda. Ini mendukung namespace dengan mulus (misalnya `t('namespace:key')`).
+- **`useTranslation` & `withTranslation`:** Ditulis ulang di atas hook native Intlayer, dengan penyelesaian TypeScript untuk key kamus Anda. Mendukung namespace (misalnya `t('namespace:key')`) dan `fallbackNS` yang diatur pada instance i18next yang didaftarkan dengan `initReactI18next`. Key dari namespace yang dideklarasikan di `CustomTypeOptions['fallbackNS']` milik i18next juga lolos pemeriksaan tipe. Nilai interpolasi tidak di-escape HTML, karena React sudah meng-escape teks yang dirender.
 - **Plural & Konteks:** Menangani pluralisasi berbasis sufiks i18next (`key_one`, `key_other`) menggunakan `Intl.PluralRules` native dan sufiks konteks (`key_male`).
-- **Komponen `<Trans>`:** Diimplementasikan ulang untuk mendukung prop `components`, bentuk objek dan array, serta tag bernomor `<1>...</1>` yang langsung dipetakan ke node React Anda.
-- **Instance `i18n`:** Menyelesaikan kunci langsung dari Intlayer tanpa mengambil file JSON yang besar, menghasilkan ukuran bundle yang jauh lebih kecil.
+- **Komponen `<Trans>`:** Diimplementasikan ulang untuk mendukung prop `components`, bentuk objek dan array, serta tag bernomor `<1>...</1>` yang langsung dipetakan ke node React Anda, termasuk tag bersarang (`<1>a <1>b</1></1>`). Tanpa `defaults`, children menjadi pesan default, dan menjadi key saat tidak ada `i18nKey`. Nilai yang dikirim lewat `values` dirender sebagai teks: markup di dalam nilai tidak pernah menjadi elemen, sama seperti react-i18next.
+- **Instance `i18n`:** Menyelesaikan key langsung dari Intlayer tanpa mengambil file JSON yang besar, sehingga ukuran bundle jauh lebih kecil. Bahasa instance yang didaftarkan dengan `initReactI18next` atau diteruskan ke `I18nextProvider` mengendalikan komponen: `init({ lng })` dan `i18n.changeLanguage()` mengganti locale, dan locale provider Intlayer (routing, storage) tetap sinkron dengannya.
 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
