@@ -9,6 +9,8 @@ type AnalyticsEmptyStateProps = {
   description: ReactNode;
   code: string;
   lang: 'bash' | 'typescript';
+  /** Extra action under the code. */
+  children?: ReactNode;
 };
 
 /** Shared installation and tracking examples for empty analytics reports. */
@@ -18,6 +20,7 @@ export const AnalyticsEmptyState: FC<AnalyticsEmptyStateProps> = ({
   description,
   code,
   lang,
+  children,
 }) => (
   <EmptyState glyph={glyph} title={title} description={description}>
     <CopyableCode
@@ -25,5 +28,6 @@ export const AnalyticsEmptyState: FC<AnalyticsEmptyStateProps> = ({
       lang={lang}
       className="max-w-full overflow-x-auto text-sm"
     />
+    {children}
   </EmptyState>
 );

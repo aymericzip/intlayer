@@ -287,6 +287,24 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
             notSet
           )}
         </SettingsDetail>
+        {Boolean(editor?.additionalApplicationURLs?.length) && (
+          <SettingsDetail label={authSection.additionalApplicationURLs}>
+            <ul className="flex list-none flex-col gap-1">
+              {editor?.additionalApplicationURLs?.map((url) => (
+                <li key={url}>
+                  <Link
+                    to={url}
+                    label={authSection.applicationURL.label.value}
+                    isExternalLink
+                    color="text"
+                  >
+                    <bdi dir="ltr">{url}</bdi>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </SettingsDetail>
+        )}
       </ConfigSection>
 
       {ai && (

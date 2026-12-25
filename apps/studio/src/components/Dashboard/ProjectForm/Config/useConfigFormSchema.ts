@@ -6,6 +6,16 @@ import { z } from 'zod/mini';
 const localeValues = Object.values(Locales) as [string, ...string[]];
 const aiProviderValues = Object.values(AiProviders) as [string, ...string[]];
 
+/** Non-empty lines of a text field. */
+export const parseURLLines = (value: string | undefined): string[] =>
+  (value ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+const isWebURL = (value: string): boolean =>
+  URL.canParse(value) && /^https?:$/.test(new URL(value).protocol);
+
 export const useConfigFormSchema = () => {
   const {
     localesRequired,
@@ -29,6 +39,14 @@ export const useConfigFormSchema = () => {
         z.optional(z.url({ error: invalidUrl.value })),
         z.literal(''),
       ]),
+      /** One URL per line. */
+      additionalApplicationURLs: z.optional(
+        z.string().check(
+          z.refine((value) => parseURLLines(value).every(isWebURL), {
+            error: invalidUrl.value,
+          })
+        )
+      ),
       // AI Configuration
       aiProvider: z.optional(z.enum(aiProviderValues)),
       aiModel: z.union([z.optional(z.string()), z.literal('')]),

@@ -13,6 +13,27 @@ vi.mock('react-intlayer', () => ({
   }),
 }));
 
+it('accepts one additional URL per line', () => {
+  const settings = {
+    locales: ['ar'],
+    defaultLocale: 'ar',
+    applicationURL: 'https://example.com',
+  };
+
+  const FormProbe = () => {
+    const schema = useConfigFormSchema();
+    const isValid = (additionalApplicationURLs: string) =>
+      schema.safeParse({ ...settings, additionalApplicationURLs }).success;
+
+    expect(isValid('')).toBe(true);
+    expect(isValid('https://example.fr\n\n https://example.de ')).toBe(true);
+    expect(isValid('https://example.fr\nexample.de')).toBe(false);
+    return null;
+  };
+
+  renderToStaticMarkup(<FormProbe />);
+});
+
 it('accepts the application URL and discards a submitted CMS URL', () => {
   const editableSettings = {
     locales: ['ar'],

@@ -4,7 +4,7 @@ import type {
   AudienceRange,
   RunAnalyticsReportBody,
 } from '@intlayer/backend-contract/analytics';
-import { keepPreviousData } from '@tanstack/react-query';
+import { keepPreviousData, useMutation } from '@tanstack/react-query';
 import { useAnalyticsAPI } from '../useIntlayerAPI';
 import { type AppQueryOptions, useAppQuery } from './utils';
 
@@ -149,5 +149,18 @@ export const useGetAnalyticsReport = (
     requireOrganization: true,
     requireProject: true,
     ...options,
+  });
+};
+
+/**
+ * Visits the application of the active project to check it sends analytics
+ * events. Can take up to a minute.
+ */
+export const useCheckAnalyticsSetup = () => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useMutation({
+    mutationKey: ['analytics', 'setup-check'],
+    mutationFn: () => analyticsAPI.checkSetup(),
   });
 };

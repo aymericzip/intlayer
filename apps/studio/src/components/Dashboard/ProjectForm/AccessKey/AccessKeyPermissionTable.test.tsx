@@ -17,6 +17,8 @@ vi.mock('./usePermissionLabels', () => ({
     categoryLabels: { content: 'Content', development: 'Development' },
     actionLabels: { read: 'Read', write: 'Write', admin: 'Admin' },
     getResourceLabel: (resource: string) => resource,
+    getResourceInformation: (resource: string) =>
+      resource === 'dictionary' ? 'About dictionaries' : undefined,
   }),
 }));
 
@@ -84,4 +86,12 @@ it('shows every category enabled in the sidebar', () => {
 
   screen.getByText('Development');
   expect(container.querySelector('button[aria-expanded]')).toBeNull();
+});
+
+it('explains only the resources that have an information text', () => {
+  isFlagsVisible = true;
+  const container = renderForm();
+
+  screen.getByRole('button', { name: 'About dictionaries' });
+  expect(container.querySelectorAll('th button')).toHaveLength(1);
 });

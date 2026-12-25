@@ -7,7 +7,9 @@ import type {
 
 /** Translated names of the permissions, the same as in the sidebar. */
 export const usePermissionLabels = () => {
-  const { actions, resources } = useIntlayer('access-key-permissions');
+  const { actions, resources, resourceInformation } = useIntlayer(
+    'access-key-permissions'
+  );
   const { navigation, sections } = useIntlayer('dashboard-sidebar');
 
   const categoryLabels: Record<PermissionCategoryId, ReactNode> = {
@@ -41,5 +43,18 @@ export const usePermissionLabels = () => {
   const getResourceLabel = (resource: string): string =>
     resourceLabels[resource] ?? resource;
 
-  return { categoryLabels, actionLabels, getResourceLabel };
+  const resourceInformationTexts: Partial<Record<string, string>> = {
+    analytics: resourceInformation.analytics.value,
+  };
+
+  /** Explanation of a resource whose rights are not obvious, if any. */
+  const getResourceInformation = (resource: string): string | undefined =>
+    resourceInformationTexts[resource];
+
+  return {
+    categoryLabels,
+    actionLabels,
+    getResourceLabel,
+    getResourceInformation,
+  };
 };

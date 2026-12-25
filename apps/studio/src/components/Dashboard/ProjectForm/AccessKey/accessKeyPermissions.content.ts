@@ -133,6 +133,31 @@ const accessKeyPermissionsContent = {
         zh: '用户',
       }),
     },
+    resourceInformation: {
+      analytics: t({
+        en: 'This right only covers reading the reports. Your app sends its events with the public clientId and needs no right for that.',
+        ar: 'يشمل هذا الإذن قراءة التقارير فقط. يرسل تطبيقك أحداثه باستخدام clientId العام ولا يحتاج إلى أي إذن لذلك.',
+        de: 'Dieses Recht gilt nur für das Lesen der Berichte. Deine App sendet ihre Ereignisse mit der öffentlichen clientId und braucht dafür kein Recht.',
+        'en-GB':
+          'This right only covers reading the reports. Your app sends its events with the public clientId and needs no right for that.',
+        es: 'Este permiso solo cubre la lectura de los informes. Tu aplicación envía sus eventos con el clientId público y no necesita ningún permiso para ello.',
+        fr: "Ce droit concerne uniquement la lecture des rapports. Votre application envoie ses événements avec le clientId public et n'a besoin d'aucun droit pour cela.",
+        'he-IL':
+          'הרשאה זו חלה רק על קריאת הדוחות. האפליקציה שלך שולחת את האירועים עם ה-clientId הציבורי ואינה זקוקה לשום הרשאה לכך.',
+        hi: 'यह अधिकार केवल रिपोर्ट पढ़ने के लिए है। आपका ऐप अपने इवेंट सार्वजनिक clientId से भेजता है और इसके लिए किसी अधिकार की ज़रूरत नहीं है।',
+        id: 'Hak ini hanya mencakup membaca laporan. Aplikasi Anda mengirim event dengan clientId publik dan tidak memerlukan hak apa pun untuk itu.',
+        it: 'Questo permesso riguarda solo la lettura dei report. La tua app invia i suoi eventi con il clientId pubblico e non ha bisogno di alcun permesso per farlo.',
+        ja: 'この権限はレポートの読み取りのみを対象とします。アプリは公開の clientId でイベントを送信するため、送信に権限は必要ありません。',
+        ko: '이 권한은 보고서 읽기에만 적용됩니다. 앱은 공개 clientId로 이벤트를 전송하며, 전송에는 권한이 필요하지 않습니다.',
+        pl: 'To uprawnienie dotyczy tylko odczytu raportów. Twoja aplikacja wysyła zdarzenia za pomocą publicznego clientId i nie potrzebuje do tego żadnych uprawnień.',
+        pt: 'Esta permissão abrange apenas a leitura dos relatórios. Seu aplicativo envia os eventos com o clientId público e não precisa de nenhuma permissão para isso.',
+        ru: 'Это право касается только чтения отчётов. Ваше приложение отправляет события с публичным clientId, и никаких прав для этого не нужно.',
+        tr: 'Bu yetki yalnızca raporları okumayı kapsar. Uygulamanız olaylarını herkese açık clientId ile gönderir ve bunun için yetkiye ihtiyaç duymaz.',
+        uk: 'Це право стосується лише читання звітів. Ваш застосунок надсилає події з публічним clientId, і жодних прав для цього не потрібно.',
+        vi: 'Quyền này chỉ áp dụng cho việc đọc báo cáo. Ứng dụng của bạn gửi sự kiện bằng clientId công khai và không cần quyền nào để làm việc đó.',
+        zh: '此权限仅涵盖读取报告。您的应用使用公开的 clientId 发送事件，无需任何权限。',
+      }),
+    },
     seeMoreOptions: cond({
       true: t({
         en: 'See less options',

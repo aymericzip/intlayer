@@ -45,6 +45,7 @@ import {
   StatStrip,
 } from '../Insights/Insights';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
+import { AnalyticsSetupTest } from './AnalyticsSetupTest';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
 import { useAnimatedRatios } from './useAnimatedRatios';
@@ -755,7 +756,9 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
         description={content.noData.description}
         code={INSTALL_ANALYTICS_COMMAND}
         lang="bash"
-      />
+      >
+        <AnalyticsSetupTest />
+      </AnalyticsEmptyState>
     );
   }
 

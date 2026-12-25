@@ -1,12 +1,31 @@
 import { Button } from '@intlayer/design-system/button';
 import { FormCheckbox, useWatch } from '@intlayer/design-system/form';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { PopoverHint } from '@intlayer/design-system/popover';
+import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useSidebarSections } from '#hooks/useSidebarSections';
 import { AccessKeyGrants } from './AccessKeyGrants';
 import { groupPermissions, PERMISSION_ACTIONS } from './accessKeyPermissions';
 import { usePermissionLabels } from './usePermissionLabels';
+
+type ResourceInformationProps = {
+  /** Explanation shown on hover and focus. */
+  information: string;
+};
+
+/** Info icon explaining the rights of a resource. */
+const ResourceInformation: FC<ResourceInformationProps> = ({ information }) => (
+  <PopoverHint hint={information} panelClassName="w-72 font-normal">
+    <button
+      type="button"
+      aria-label={information}
+      className="cursor-help rounded-full text-neutral"
+    >
+      <Info className="size-3.5" aria-hidden />
+    </button>
+  </PopoverHint>
+);
 
 type AccessKeyPermissionTableProps = {
   /** Permissions the user can give to the key. */
@@ -22,8 +41,12 @@ export const AccessKeyPermissionTable: FC<AccessKeyPermissionTableProps> = ({
   permissions,
 }) => {
   const { seeMoreOptions } = useIntlayer('access-key-permissions');
-  const { categoryLabels, actionLabels, getResourceLabel } =
-    usePermissionLabels();
+  const {
+    categoryLabels,
+    actionLabels,
+    getResourceLabel,
+    getResourceInformation,
+  } = usePermissionLabels();
   const { sections } = useSidebarSections();
   const [isShowingAll, setIsShowingAll] = useState(false);
   const grants = (useWatch({ name: 'grants' }) ?? {}) as Partial<
@@ -66,30 +89,39 @@ export const AccessKeyPermissionTable: FC<AccessKeyPermissionTableProps> = ({
                 {categoryLabels[id]}
               </th>
             </tr>
-            {resources.map(({ resource, permissions: resourcePermissions }) => (
-              <tr key={resource} className="last:[&>*]:pb-3">
-                <th scope="row" className="py-1.5 text-start font-medium">
-                  {getResourceLabel(resource)}
-                </th>
-                {PERMISSION_ACTIONS.map((action) => {
-                  const permission = resourcePermissions[action];
+            {resources.map(({ resource, permissions: resourcePermissions }) => {
+              const information = getResourceInformation(resource);
 
-                  return (
-                    <td key={action} className="py-1.5">
-                      {permission && (
-                        <FormCheckbox
-                          name={`grants.${permission}`}
-                          aria-label={`${getResourceLabel(resource)}: ${actionLabels[action]}`}
-                          layoutClassName="items-center p-0"
-                          showErrorMessage={false}
-                          color="text"
-                        />
+              return (
+                <tr key={resource} className="last:[&>*]:pb-3">
+                  <th scope="row" className="py-1.5 text-start font-medium">
+                    <span className="inline-flex items-center gap-1.5">
+                      {getResourceLabel(resource)}
+                      {information && (
+                        <ResourceInformation information={information} />
                       )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+                    </span>
+                  </th>
+                  {PERMISSION_ACTIONS.map((action) => {
+                    const permission = resourcePermissions[action];
+
+                    return (
+                      <td key={action} className="py-1.5">
+                        {permission && (
+                          <FormCheckbox
+                            name={`grants.${permission}`}
+                            aria-label={`${getResourceLabel(resource)}: ${actionLabels[action]}`}
+                            layoutClassName="items-center p-0"
+                            showErrorMessage={false}
+                            color="text"
+                          />
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         ))}
       </table>

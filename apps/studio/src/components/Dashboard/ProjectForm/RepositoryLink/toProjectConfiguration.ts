@@ -17,6 +17,8 @@ export const toProjectConfiguration = ({
     editor: {
       ...editor,
       applicationURL: auth?.applicationURL,
+      // Always sent: an empty list clears the URLs removed from the file
+      additionalApplicationURLs: auth?.additionalApplicationURLs ?? [],
       cmsURL: studio?.url,
     },
   }) as ProjectConfiguration;
