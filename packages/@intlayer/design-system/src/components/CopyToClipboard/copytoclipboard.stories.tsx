@@ -519,12 +519,12 @@ export const DocumentationInterface: Story = {
           <div>
             <h4 className="text-md mb-2 font-medium">Base URL</h4>
             <CopyToClipboard
-              text="https://api.intlayer.org/v1"
+              text="https://back.intlayer.org/v1"
               className="block inline-flex items-center rounded border border-blue-200 bg-blue-50 p-3"
               aria-label="Copy API base URL to clipboard"
             >
               <code className="font-mono text-blue-800">
-                https://api.intlayer.org/v1
+                https://back.intlayer.org/v1
               </code>
             </CopyToClipboard>
           </div>
@@ -533,7 +533,7 @@ export const DocumentationInterface: Story = {
           <div>
             <h4 className="text-md mb-2 font-medium">Example Request</h4>
             <CopyToClipboard
-              text={`fetch('https://api.intlayer.org/v1/translations', {
+              text={`fetch('https://back.intlayer.org/v1/translations', {
   method: 'GET',
   headers: {
     'Authorization': 'Bearer YOUR_TOKEN',
@@ -544,7 +544,7 @@ export const DocumentationInterface: Story = {
               aria-label="Copy example fetch request to clipboard"
             >
               <pre className="text-sm">
-                {`fetch('https://api.intlayer.org/v1/translations', {
+                {`fetch('https://back.intlayer.org/v1/translations', {
   method: 'GET',
   headers: {
     'Authorization': 'Bearer YOUR_TOKEN',

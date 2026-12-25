@@ -59,6 +59,10 @@ export type GlobalSearchProps = {
   isCollapsed?: boolean;
 };
 
+/** Frame of the search trigger, shared with the buttons placed next to it. */
+export const SEARCH_TRIGGER_CLASS_NAME =
+  'flex cursor-pointer items-center rounded-lg border border-text/10 bg-background text-sm text-text/60 transition-colors hover:border-text/30';
+
 /** Whether the event is Ctrl+K (or Cmd+K), the palette shortcut. */
 const isSearchShortcut = (event: KeyboardEvent): boolean =>
   (event.ctrlKey || event.metaKey) &&
@@ -277,12 +281,12 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
         aria-label={content.triggerLabel.value}
         onClick={() => setIsOpen(true)}
         className={cn(
-          'flex cursor-pointer items-center rounded-lg border border-text/10 bg-background text-sm text-text/60 transition-colors hover:border-text/30',
+          SEARCH_TRIGGER_CLASS_NAME,
           variant === 'sidebar'
             ? isCollapsed
               ? 'size-8 justify-center'
               : 'h-9 w-full justify-start gap-2 ps-3 pe-1.5'
-            : 'h-9 gap-2 ps-3 pe-1.5 md:w-80'
+            : 'h-9 gap-2 max-md:w-9 max-md:justify-center md:w-80 md:ps-3 md:pe-1.5'
         )}
       >
         <Search className="size-4 shrink-0" />

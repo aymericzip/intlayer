@@ -3,6 +3,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
+import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
@@ -13,11 +14,14 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
-import { ChevronRight, MoreHorizontal } from 'lucide-react';
+import { ChevronRight, ExternalLink, MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AppBrand } from '#components/AppBrand/AppBrand';
-import { GlobalSearch } from '#components/GlobalSearch';
+import {
+  GlobalSearch,
+  SEARCH_TRIGGER_CLASS_NAME,
+} from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import {
@@ -55,6 +59,8 @@ const VisualEditorDrawer = lazy(() =>
   }))
 );
 
+const VISIT_WEBSITE_POPOVER_ID = 'visit-website';
+
 export type DashboardNavbarProps = {
   items?: SidebarNavigationItem[];
 };
@@ -65,6 +71,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
   const { session } = useSession();
   const { organization, project, roles } = session ?? {};
   const hasSeveralEnvironments = (project?.environments?.length ?? 0) > 1;
+  const applicationURL = project?.configuration?.editor?.applicationURL;
   const { isCollapsed } = useDashboardSidebar();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -188,6 +195,33 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-2 px-4 md:shrink-0 md:gap-3">
+          {applicationURL && (
+            <PopoverStatic identifier={VISIT_WEBSITE_POPOVER_ID}>
+              <a
+                href={applicationURL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={content.visitWebsite.value}
+                className={cn(
+                  SEARCH_TRIGGER_CLASS_NAME,
+                  'h-9 rtl-mirror-icons gap-2 max-md:w-9 max-md:justify-center md:px-3'
+                )}
+              >
+                <ExternalLink className="size-4 shrink-0" />
+                <span className="hidden text-nowrap md:inline">
+                  {content.visit}
+                </span>
+              </a>
+              <PopoverStatic.Detail
+                identifier={VISIT_WEBSITE_POPOVER_ID}
+                xAlign="end"
+              >
+                <span className="block px-4 py-2 text-sm text-nowrap text-neutral">
+                  {content.visitWebsite}
+                </span>
+              </PopoverStatic.Detail>
+            </PopoverStatic>
+          )}
           <GlobalSearch pages={searchPages} />
           <div className="flex items-center gap-1">
             {organization && (
