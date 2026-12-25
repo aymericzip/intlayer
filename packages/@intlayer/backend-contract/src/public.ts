@@ -1,5 +1,9 @@
 import { z } from 'zod/mini';
 import {
+  ingestAnalyticsBodySchema,
+  ingestAnalyticsResponseSchema,
+} from './analytics';
+import {
   defineRoute,
   defineRouteGroup,
   type RouteBodyInput,
@@ -46,6 +50,19 @@ export const publicContract = defineRouteGroup({
           })
         ),
         response: { 200: responseDataSchema(publicBrowserTokenSchema) },
+      },
+    }),
+    /**
+     * Same as `POST /api/analytics/events`, whose path is refused by the
+     * generic rules of content blockers (`/analytics/event`).
+     */
+    ingestPublicEvents: defineRoute({
+      method: 'POST',
+      path: '/events',
+      summary: 'Ingest SDK events (public browser token, rate limited)',
+      schemas: {
+        body: ingestAnalyticsBodySchema,
+        response: { 200: ingestAnalyticsResponseSchema },
       },
     }),
     getPublicDictionaryKeys: defineRoute({

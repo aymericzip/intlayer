@@ -101,14 +101,14 @@ export type TrackableEvent<E extends AnalyticsEvent = AnalyticsEvent> = Omit<
 };
 
 /**
- * The batched request body sent to `POST /api/analytics/events`.
+ * The batched request body sent to `POST /api/public/events`.
  */
 export type AnalyticsIngestBody = {
   /**
    * Short-lived, ingest-scoped token obtained by exchanging the public
    * `clientId`. Sent in the body rather than an `Authorization` header because
-   * the flush-on-hide path uses `navigator.sendBeacon`, which cannot set
-   * headers; the `fetch` path sends it both ways.
+   * the flush-on-hide path sends no header, to avoid a CORS preflight; the
+   * interval path sends it both ways.
    */
   token?: string;
   /**

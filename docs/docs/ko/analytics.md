@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: **퍼블릭** 프로젝트 키. SDK가 ingest token을 요청할 때 프로젝트를 식별하며 **활성화 스위치** 역할도 합니다: `clientId`가 구성될 때까지 애널리틱스는 완전히 비활성화됩니다(아래 설명처럼 tree-shake 됨).
 - `auth.clientSecret`: **애널리틱스에서는 절대 사용하지 않으며 브라우저로 전송되지도 않습니다.** 서버 전용 자격 증명입니다.
 
@@ -191,7 +191,7 @@ export default config;
 - 마운트 시 Analytics 클라이언트를 초기화,
 - 초기 로드 시 `page_view`를 기록,
 - 라우트나 로케일이 바뀔 때마다 `page_view`를 기록,
-- 약 20초의 플러시 루프(flush loop)를 시작하고, 언마운트 / 탭 닫기 시 남은 이벤트를 플러시합니다 (`navigator.sendBeacon`을 사용하며, `fetch(..., { keepalive: true })`로 폴백).
+- 약 20초의 플러시 루프(flush loop)를 시작하고, 언마운트 / 탭 닫기 시 남은 이벤트를 플러시합니다 (`fetch(..., { keepalive: true })`을 사용하며, `navigator.sendBeacon`로 폴백).
 
 진입점은 프레임워크마다 다르지만, 어떤 경우든 이미 Intlayer를 설정할 때 사용한 것과 동일한 지점이므로 추가로 할 일은 없습니다:
 

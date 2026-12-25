@@ -73,8 +73,8 @@ export type IngestAnalyticsBody = {
   /**
    * Short-lived ingest token obtained from
    * the public token exchange. Carried in the body rather than an
-   * `Authorization` header because the flush-on-hide path uses
-   * `navigator.sendBeacon`, which cannot set headers.
+   * `Authorization` header because a page being
+   * closed sends no header.
    */
   token?: string;
   /**
@@ -100,7 +100,7 @@ export type GetPageMetadataResult = ResponseData<PageMetadata>;
  *
  * Attribution comes from the ingest token minted by
  * the public token exchange, which the SDK sends either as a bearer
- * token or — on the `sendBeacon` path, which cannot set headers — in the body.
+ * token or — from a page being closed, which sends no header — in the body.
  * A bare `clientId` is still accepted so already-deployed SDK versions keep
  * reporting; that fallback can be dropped once they have cycled out.
  *

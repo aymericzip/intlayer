@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: l'URL de base vers laquelle les événements analytiques sont envoyés (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: l'URL de base vers laquelle les événements analytiques sont envoyés (`POST {backendURL}/api/public/events`).
 - `auth.clientId` : la clé de projet **publique**. Elle identifie le projet quand le SDK demande un token d'ingestion, et sert d'**interrupteur d'activation** : l'analytique reste complètement désactivée (et éliminée par tree-shaking, voir ci-dessous) tant que `clientId` n'est pas configuré.
 - `auth.clientSecret` : **jamais utilisé par l'analytique, et jamais envoyé au navigateur.** C'est un identifiant réservé au serveur.
 
@@ -191,7 +191,7 @@ Aucune modification de code n'est requise. Une fois que `@intlayer/analytics` es
 - initialise le client d'analytique au montage (mount),
 - enregistre un `page_view` au chargement initial,
 - enregistre un `page_view` à chaque changement de route ou de locale,
-- démarre la boucle de flush d'environ 20s et vide tous les événements restants au démontage / fermeture d'onglet (via `navigator.sendBeacon`, avec un repli vers `fetch(..., { keepalive: true })`).
+- démarre la boucle de flush d'environ 20s et vide tous les événements restants au démontage / fermeture d'onglet (via `fetch(..., { keepalive: true })`, avec un repli vers `navigator.sendBeacon`).
 
 Le point d'entrée diffère selon le framework, mais dans tous les cas c'est celui que vous utilisez déjà pour configurer Intlayer, il n'y a donc rien de plus à ajouter :
 

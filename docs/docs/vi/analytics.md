@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: khóa dự án **công khai**. Nó định danh dự án khi SDK yêu cầu ingest token, và đóng vai trò **công tắc bật**: analytics bị tắt hoàn toàn (và được loại bỏ bằng tree-shaking, xem bên dưới) cho đến khi `clientId` được cấu hình.
 - `auth.clientSecret`: **analytics không bao giờ dùng và không bao giờ gửi tới trình duyệt.** Đây là thông tin xác thực chỉ dành cho server.
 
@@ -191,7 +191,7 @@ Không cần thay đổi mã nguồn. Khi `@intlayer/analytics` đã được c�
 - khởi tạo analytics client khi mount,
 - ghi lại một `page_view` ở lần tải ban đầu,
 - ghi lại một `page_view` mỗi khi đổi route hoặc locale,
-- bắt đầu vòng lặp flush ~20 giây và flush mọi sự kiện còn lại khi unmount / đóng tab (thông qua `navigator.sendBeacon`, với fallback là `fetch(..., { keepalive: true })`).
+- bắt đầu vòng lặp flush ~20 giây và flush mọi sự kiện còn lại khi unmount / đóng tab (thông qua `fetch(..., { keepalive: true })`, với fallback là `navigator.sendBeacon`).
 
 Điểm khởi đầu khác nhau tùy theo framework, nhưng trong mọi trường hợp đều là nơi bạn đã dùng để thiết lập Intlayer, nên không cần thêm gì cả:
 

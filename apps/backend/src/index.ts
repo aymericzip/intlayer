@@ -156,7 +156,7 @@ const startServer = async () => {
   await app.register(fastifyFormbody);
 
   // Parse text/plain as JSON when possible (falling back to the raw string).
-  // `navigator.sendBeacon` payloads (analytics flush-on-hide) are sent as
+  // Analytics payloads of a page being closed are sent as
   // text/plain because a JSON content type would require a CORS preflight
   // that browsers handle inconsistently during page unload.
   app.addContentTypeParser(

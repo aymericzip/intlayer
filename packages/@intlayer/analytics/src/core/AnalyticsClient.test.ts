@@ -123,6 +123,15 @@ describe('createAnalyticsClient', () => {
     });
   });
 
+  it('sends to a path content blockers do not refuse', () => {
+    const client = createAnalyticsClient(config);
+
+    client.track('signup');
+    expect(sendEventsMock.mock.calls[0]?.[0]).toBe(
+      'https://back.example.org/api/public/events'
+    );
+  });
+
   it('records the same node again after a new page view', () => {
     const client = createAnalyticsClient(config);
 

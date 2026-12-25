@@ -1,3 +1,4 @@
+import { ingestAnalyticsEvents } from '@controllers/analytics.controller';
 import {
   getPublicDictionaries,
   getPublicDictionaryKeys,
@@ -24,6 +25,10 @@ export const publicRouter = async (fastify: FastifyInstance) => {
   registerContractRoutes(fastify, publicContract, {
     createPublicBrowserToken: {
       handler: createPublicBrowserToken,
+      options: rateLimitedOptions,
+    },
+    ingestPublicEvents: {
+      handler: ingestAnalyticsEvents,
       options: rateLimitedOptions,
     },
     getPublicDictionaryKeys: {

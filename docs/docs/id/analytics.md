@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: kunci proyek **publik**. Kunci ini mengidentifikasi proyek saat SDK meminta token ingest, dan berfungsi sebagai **sakelar aktivasi**: analitik tetap nonaktif sepenuhnya (dan dibuang lewat tree-shaking, lihat di bawah) sampai `clientId` dikonfigurasi.
 - `auth.clientSecret`: **tidak pernah dipakai analitik dan tidak pernah dikirim ke browser.** Ini kredensial khusus server.
 
@@ -191,7 +191,7 @@ Tidak perlu ada perubahan kode atau modifikasi koding apa pun. Setelah instalan 
 - menginisialisasi klien analitik saat mount,
 - mencatat `page_view` saat pemuatan pertama,
 - mencatat `page_view` pada setiap perubahan route atau locale,
-- memulai siklus flush ~20 detik dan mengirim sisa event saat unmount / tab ditutup (lewat `navigator.sendBeacon`, dengan fallback `fetch(..., { keepalive: true })`).
+- memulai siklus flush ~20 detik dan mengirim sisa event saat unmount / tab ditutup (lewat `fetch(..., { keepalive: true })`, dengan fallback `navigator.sendBeacon`).
 
 Titik masuknya berbeda untuk setiap framework, tetapi dalam semua kasus tetap tempat yang sama yang sudah Anda pakai untuk menyiapkan Intlayer, jadi tidak ada tambahan lain yang perlu dilakukan:
 

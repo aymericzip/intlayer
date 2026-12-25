@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/analytics/events`)。
+- `studio.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/public/events`)。
 - `auth.clientId`：**公开的**项目密钥。当 SDK 请求 ingest token 时用它识别项目，它同时也是**启用开关**：在配置 `clientId` 之前，分析功能保持完全禁用（并通过 tree-shaking 移除，见下文）。
 - `auth.clientSecret`：**分析功能从不使用它，也绝不会发送到浏览器。** 它是仅限服务器端的凭据。
 
@@ -191,7 +191,7 @@ export default config;
 - 在挂载时初始化分析客户端，
 - 在初始加载时记录一个 `page_view`，
 - 在每次路由或区域设置变化时记录一个 `page_view`，
-- 启动约 20 秒的刷新循环，并在卸载/关闭选项卡时刷新任何剩余事件（通过 `navigator.sendBeacon`，回退至 `fetch(..., { keepalive: true })`）。
+- 启动约 20 秒的刷新循环，并在卸载/关闭选项卡时刷新任何剩余事件（通过 `fetch(..., { keepalive: true })`，回退至 `navigator.sendBeacon`）。
 
 每个框架的接入点不同，但都是你搭建 Intlayer 时已经使用过的那个位置，因此无需额外添加任何代码：
 

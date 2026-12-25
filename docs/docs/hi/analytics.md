@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/analytics/events`)।
+- `studio.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/public/events`)।
 - `auth.clientId`: **सार्वजनिक** project key। जब SDK ingest token माँगता है तो यह project की पहचान करती है, और **enable switch** का काम करती है: `clientId` कॉन्फ़िगर होने तक एनालिटिक्स पूरी तरह बंद रहता है (और tree-shake हो जाता है, नीचे देखें)।
 - `auth.clientSecret`: **एनालिटिक्स इसे कभी उपयोग नहीं करता और यह कभी browser को नहीं भेजा जाता।** यह केवल server का credential है।
 
@@ -191,7 +191,7 @@ export default config;
 - माउंट होने पर एनालिटिक्स क्लाइंट को इनिशियलाइज़ करता है,
 - प्रारंभिक लोड पर एक `page_view` रिकॉर्ड करता है,
 - हर route या locale परिवर्तन पर एक `page_view` रिकॉर्ड करता है,
-- ~20 सेकंड का फ्लश लूप शुरू करता है और अनमाउंट/टैब बंद होने पर किसी भी शेष घटनाओं को फ्लश करता है (`navigator.sendBeacon` के माध्यम से, `fetch(..., { keepalive: true })` पर फ़ॉलबैक करते हुए)।
+- ~20 सेकंड का फ्लश लूप शुरू करता है और अनमाउंट/टैब बंद होने पर किसी भी शेष घटनाओं को फ्लश करता है (`fetch(..., { keepalive: true })` के माध्यम से, `navigator.sendBeacon` पर फ़ॉलबैक करते हुए)।
 
 एंट्री पॉइंट हर फ्रेमवर्क में अलग होता है, लेकिन हर मामले में यह वही जगह है जिसे आप पहले से ही Intlayer सेट करने के लिए उपयोग कर रहे हैं, इसलिए जोड़ने के लिए कुछ भी अतिरिक्त नहीं है:
 

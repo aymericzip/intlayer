@@ -216,31 +216,37 @@ const analyticsSetupProjectSchema = z.object({
   applicationURL: z.string(),
 });
 
+/** Batch of SDK events, sent as `text/plain` JSON when the page is hiding. */
+export const ingestAnalyticsBodySchema = z.looseObject({
+  /** Token from `POST /api/public/token` (`analytics:ingest`). */
+  token: z.optional(z.string()),
+  /** @deprecated Superseded by `token`; still accepted. */
+  clientId: z.optional(z.string()),
+  sessionId: z.string(),
+  /** Flag visitor id, sent with experiment activity. */
+  visitorId: z.optional(z.string().check(z.maxLength(128))),
+  sdkVersion: z.string(),
+  events: z.array(incomingAnalyticsEventSchema),
+});
+
+/** Number of events the backend accepted. */
+export const ingestAnalyticsResponseSchema = responseDataSchema(
+  z.object({ accepted: z.number() })
+);
+
 /** REST contract of the `/api/analytics` routes. */
 export const analyticsContract = defineRouteGroup({
   prefix: '/api/analytics',
   tag: 'Analytics',
   routes: {
+    /** Kept for the deployed SDK versions, see `ingestPublicEvents`. */
     ingestAnalyticsEvents: defineRoute({
       method: 'POST',
       path: '/events',
       summary: 'Ingest SDK events (public browser token, rate limited)',
       schemas: {
-        /** Sent as `text/plain` JSON by `navigator.sendBeacon`. */
-        body: z.looseObject({
-          /** Token from `POST /api/public/token` (`analytics:ingest`). */
-          token: z.optional(z.string()),
-          /** @deprecated Superseded by `token`; still accepted. */
-          clientId: z.optional(z.string()),
-          sessionId: z.string(),
-          /** Flag visitor id, sent with experiment activity. */
-          visitorId: z.optional(z.string().check(z.maxLength(128))),
-          sdkVersion: z.string(),
-          events: z.array(incomingAnalyticsEventSchema),
-        }),
-        response: {
-          200: responseDataSchema(z.object({ accepted: z.number() })),
-        },
+        body: ingestAnalyticsBodySchema,
+        response: { 200: ingestAnalyticsResponseSchema },
       },
     }),
     getAnalyticsOverview: defineRoute({

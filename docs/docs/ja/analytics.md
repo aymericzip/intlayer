@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/analytics/events`）。
+- `studio.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/public/events`）。
 - `auth.clientId`：**公開**プロジェクトキー。SDK が ingest token をリクエストするときにプロジェクトを識別し、**有効化スイッチ**としても機能します。`clientId` を設定するまで、アナリティクスは完全に無効のままです（後述のとおりツリーシェイキングで削除されます）。
 - `auth.clientSecret`：**アナリティクスでは一切使用されず、ブラウザに送られることもありません。** サーバー専用の認証情報です。
 
@@ -191,7 +191,7 @@ export default config;
 - マウント時にアナリティクスクライアントを初期化します。
 - 初回ロード時に`page_view`を記録します。
 - ルートやロケールが変わるたびに`page_view`を記録します。
-- 約20秒間のフラッシュ（送信）ループを開始し、アンマウント時またはタブを閉じた時に残りのイベントを送信します（`navigator.sendBeacon`経由、`fetch(..., { keepalive: true })`にフォールバック）。
+- 約20秒間のフラッシュ（送信）ループを開始し、アンマウント時またはタブを閉じた時に残りのイベントを送信します（`fetch(..., { keepalive: true })`経由、`navigator.sendBeacon`にフォールバック）。
 
 エントリーポイントはフレームワークごとに異なりますが、いずれの場合もIntlayerのセットアップにすでに使用しているものと同じであるため、追加で行うことは何もありません:
 

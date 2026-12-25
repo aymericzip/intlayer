@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: **genel (public)** proje anahtarı. SDK bir ingest token istediğinde projeyi tanımlar ve **etkinleştirme anahtarı** görevi görür: `clientId` yapılandırılana kadar analitik tamamen devre dışı kalır (ve tree-shaking ile atılır, aşağıya bakın).
 - `auth.clientSecret`: **analitik tarafından asla kullanılmaz ve tarayıcıya asla gönderilmez.** Yalnızca sunucuya ait bir kimlik bilgisidir.
 
@@ -191,7 +191,7 @@ Kod değişikliği gerekmez. `@intlayer/analytics` kurulduktan ve `auth.clientId
 - mount edildiğinde (bağlandığında) analiz istemcisini başlatır,
 - ilk yüklemede bir `page_view` kaydeder,
 - her route veya locale değişikliğinde bir `page_view` kaydeder,
-- ~20s boşaltma (flush) döngüsünü başlatır ve unmount / sekme kapatıldığında (tab close) kalan tüm olayları boşaltır (`navigator.sendBeacon` aracılığıyla, `fetch(..., { keepalive: true })` işlevine geri dönerek (fallback)).
+- ~20s boşaltma (flush) döngüsünü başlatır ve unmount / sekme kapatıldığında (tab close) kalan tüm olayları boşaltır (`fetch(..., { keepalive: true })` aracılığıyla, `navigator.sendBeacon` işlevine geri dönerek (fallback)).
 
 Giriş noktası her framework'te farklıdır, ancak her durumda Intlayer'ı zaten kurmak için kullandığınız aynı noktadır, bu yüzden eklenecek ekstra bir şey yoktur:
 

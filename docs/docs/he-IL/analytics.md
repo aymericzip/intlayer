@@ -146,7 +146,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: מפתח הפרויקט ה**ציבורי**. הוא מזהה את הפרויקט כאשר ה-SDK מבקש token לקליטת נתונים, ומשמש כ**מתג הפעלה**: האנליטיקה נשארת מושבתת לחלוטין (ועוברת tree-shaking, ראו להלן) עד ש-`clientId` מוגדר.
 - `auth.clientSecret`: **לעולם אינו בשימוש על ידי האנליטיקה, ולעולם אינו נשלח לדפדפן.** זהו מזהה סודי המיועד לשרת בלבד.
 
@@ -191,7 +191,7 @@ export default config;
 - אתחול לקוח האנליטיקה בעת הטעינה (mount),
 - רישום `page_view` בטעינה הראשונית,
 - רישום `page_view` בכל החלפת route או locale,
-- הפעלת לולאת ה-flush של כ-20 שניות וריקון כל האירועים הנותרים בעת הסרה / סגירת טאב (באמצעות `navigator.sendBeacon`, עם fallback ל-`fetch(..., { keepalive: true })`).
+- הפעלת לולאת ה-flush של כ-20 שניות וריקון כל האירועים הנותרים בעת הסרה / סגירת טאב (באמצעות `fetch(..., { keepalive: true })`, עם fallback ל-`navigator.sendBeacon`).
 
 נקודת הכניסה שונה בין frameworks, אך בכל מקרה זוהי אותה נקודה שבה אתם כבר משתמשים להגדרת Intlayer, כך שאין צורך להוסיף דבר:
 

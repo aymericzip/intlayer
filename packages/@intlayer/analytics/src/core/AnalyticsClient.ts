@@ -80,7 +80,7 @@ export type AnalyticsClient = {
    */
   track: (goal: string, options?: TrackOptions) => void;
   /** Sends the buffered batch now. */
-  flush: (useBeacon?: boolean) => void;
+  flush: (isPageHiding?: boolean) => void;
   /** Starts the flush loop and lifecycle listeners (idempotent). */
   start: () => void;
   /** Stops timers/listeners and flushes any remaining events. */
@@ -135,7 +135,9 @@ export const createAnalyticsClient = (
   const isBotSession = isBotEnvironment();
   const sampledIn = !isBotSession && isSampledIn(sessionId, config.sampleRate);
   const buffer: EventBuffer = createEventBuffer({ max: config.maxBufferSize });
-  const endpoint = `${config.backendURL.replace(/\/$/, '')}/api/analytics/events`;
+  // Not under `/api/analytics`: content blockers refuse `/analytics/event`
+  // on every site, and the browser logs an error for each refused request
+  const endpoint = `${config.backendURL.replace(/\/$/, '')}/api/public/events`;
   const publicToken = createPublicTokenManager({
     backendURL: config.backendURL,
     clientId: config.clientId,
@@ -182,7 +184,7 @@ export const createAnalyticsClient = (
     };
   };
 
-  const flush = (useBeacon = false): void => {
+  const flush = (isPageHiding = false): void => {
     const events = buffer.drain();
 
     if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) return;
@@ -210,7 +212,7 @@ export const createAnalyticsClient = (
           sdkVersion: SDK_VERSION,
           events: chunk,
         },
-        { useBeacon, token, onSettled }
+        { isPageHiding, token, onSettled }
       );
     }
   };
@@ -382,7 +384,7 @@ export const createAnalyticsClient = (
     // time a batch — including one sent during `pagehide` — goes out.
     publicToken.prime();
 
-    flushTimer = setInterval(flush, config.flushInterval);
+    flushTimer = setInterval(() => flush(), config.flushInterval);
     // Some runtimes (Node during SSR) keep the process alive on timers.
     (flushTimer as { unref?: () => void })?.unref?.();
 
