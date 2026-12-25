@@ -8,8 +8,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAuthAPI, readSessionResult } from '../../libs/auth';
 import { useIsAuthFetchEnabled } from '../../providers/DeferredAuthProvider';
 
+const SESSION_REFRESH_INTERVAL = 10 * 60 * 1000;
+
+/** Delay before asking again when the backend did not answer. */
+const FAILED_SESSION_RETRY_INTERVAL = 30 * 1000;
+
 export type UseSessionResult = {
-  /** The current session: `undefined` while loading, `null` if fetched and no session, otherwise the session. */
+  /** The current session: `undefined` while loading or when the backend did not answer, `null` if signed out, otherwise the session. */
   session: SessionAPI | null | undefined;
   /** Refetches the session and returns it (undefined while loading). */
   fetchSession: () => Promise<SessionAPI | null | undefined>;
@@ -31,7 +36,7 @@ export const useSession = (
   const isAuthFetchEnabled = useIsAuthFetchEnabled();
 
   // Keep TanStack generics internal so they don't leak into the d.ts
-  const { data, isFetched, refetch } = useQuery({
+  const { data: session, refetch } = useQuery({
     queryKey: ['session'],
     queryFn: async () => {
       const intlayerAPI = getAuthAPI(config);
@@ -45,7 +50,10 @@ export const useSession = (
     gcTime: 30 * 60 * 1000,
     // Periodically revalidate so the backend's sliding session-refresh
     // (better-auth `updateAge`) keeps the cookie alive for active users.
-    refetchInterval: 10 * 60 * 1000,
+    refetchInterval: ({ state }) =>
+      state.status === 'error'
+        ? FAILED_SESSION_RETRY_INTERVAL
+        : SESSION_REFRESH_INTERVAL,
     refetchIntervalInBackground: false,
     refetchOnMount: true,
     // Refetching on focus/reconnect lets a returning user get a fresh,
@@ -56,8 +64,6 @@ export const useSession = (
     // (content sites); unconditional everywhere else (the CMS dashboard).
     enabled: !sessionProp && isAuthFetchEnabled,
   });
-
-  const session = data ?? (isFetched ? null : undefined);
 
   const setSession = (nextSession: SessionAPI | null) => {
     queryClient.setQueryData(['session'], nextSession);
