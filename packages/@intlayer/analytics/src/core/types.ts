@@ -5,6 +5,7 @@
  */
 
 import type { ExperimentParticipation } from '@intlayer/core/flags';
+import type { LogConfig } from '@intlayer/types/config';
 
 /**
  * The kind of signal an event carries.
@@ -156,4 +157,6 @@ export type AnalyticsClientConfig = {
    * backend counts each visitor once and attributes its goals to its arms.
    */
   getVisitorId?: () => string | undefined;
+  /** Log settings of the project (`log`): mode, prefix, custom functions. */
+  log?: LogConfig;
 };

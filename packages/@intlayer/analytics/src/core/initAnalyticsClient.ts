@@ -1,4 +1,4 @@
-import { analytics, auth, studio } from '@intlayer/config/built';
+import { analytics, auth, log, studio } from '@intlayer/config/built';
 import {
   getBrowserVisitorId,
   getExperimentParticipations,
@@ -39,6 +39,7 @@ export const initAnalyticsClient = (): AnalyticsClient => {
   const client = createAnalyticsClient({
     backendURL: studio?.backendURL ?? '',
     clientId: auth?.clientId,
+    log,
     flushInterval: analytics?.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     maxBufferSize: DEFAULT_MAX_BUFFER_SIZE,
     sampleRate: analytics?.sampleRate ?? DEFAULT_SAMPLE_RATE,

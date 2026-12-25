@@ -133,6 +133,7 @@ export const createAnalyticsClient = (
   const publicToken = createPublicTokenManager({
     backendURL: config.backendURL,
     clientId: config.clientId,
+    log: config.log,
   });
 
   let ambientLocale = '';

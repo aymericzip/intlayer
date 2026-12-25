@@ -104,20 +104,51 @@ describe('createPublicTokenManager', () => {
     expect(manager.getToken()).toBeUndefined();
   });
 
-  it('stays silent when the backend issues no token', async () => {
+  it('logs a refused client id once, with the logger of the config', async () => {
+    const error = vi.fn();
+    const refusedClientId = 'refused_client_id';
     vi.stubGlobal('fetch', mockExchange({ token: null, expiresIn: 0 }));
 
-    const manager = createPublicTokenManager({
+    // A remounted provider creates a new manager
+    for (let mount = 0; mount < 2; mount++) {
+      const manager = createPublicTokenManager({
+        backendURL: BACKEND_URL,
+        clientId: refusedClientId,
+        log: { mode: 'default', prefix: '[app]', error },
+      });
+      manager.prime();
+      await flushMicrotasks();
+      manager.prime();
+      await flushMicrotasks();
+
+      expect(manager.getToken()).toBeUndefined();
+    }
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(
+      '[app]',
+      expect.stringContaining(refusedClientId)
+    );
+  });
+
+  it('logs nothing when the logger of the config is disabled', async () => {
+    const error = vi.fn();
+    vi.stubGlobal('fetch', mockExchange({ token: null, expiresIn: 0 }));
+
+    createPublicTokenManager({
       backendURL: BACKEND_URL,
-      clientId: CLIENT_ID,
-    });
-    manager.prime();
+      clientId: 'silenced_client_id',
+      log: { mode: 'disabled', prefix: '[app]', error },
+    }).prime();
     await flushMicrotasks();
 
-    expect(manager.getToken()).toBeUndefined();
+    expect(error).not.toHaveBeenCalled();
   });
 
   it('swallows a failing exchange', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
 
     const manager = createPublicTokenManager({
@@ -128,6 +159,8 @@ describe('createPublicTokenManager', () => {
     expect(() => manager.prime()).not.toThrow();
     await flushMicrotasks();
     expect(manager.getToken()).toBeUndefined();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it('never exchanges without a public client id', () => {

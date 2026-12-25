@@ -1,8 +1,9 @@
-import { analytics, auth, studio } from '@intlayer/config/built';
+import { analytics, auth, log, studio } from '@intlayer/config/built';
 import {
   getExperimentParticipations,
   getFlagContext,
 } from '@intlayer/core/flags';
+import type { LogConfig } from '@intlayer/types/config';
 import { getRequestLocale } from '../requestStorage';
 import { useLocale } from '../useLocale';
 import type { AnalyticsSettings, IntlayerAnalyticsProps } from './types';
@@ -22,6 +23,7 @@ export type AnalyticsConfiguration = {
   };
   auth?: { clientId?: string };
   studio?: { backendURL?: string };
+  log?: LogConfig;
 };
 
 /**
@@ -32,7 +34,7 @@ export type AnalyticsConfiguration = {
  * @param configuration - Built configuration (default `@intlayer/config/built`).
  */
 export const getAnalyticsSettings = (
-  configuration: AnalyticsConfiguration = { analytics, auth, studio }
+  configuration: AnalyticsConfiguration = { analytics, auth, studio, log }
 ): AnalyticsSettings | undefined => {
   const clientId = configuration.auth?.clientId;
 
@@ -50,6 +52,12 @@ export const getAnalyticsSettings = (
     flushInterval:
       configuration.analytics.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     sampleRate: configuration.analytics.sampleRate ?? DEFAULT_SAMPLE_RATE,
+    ...(configuration.log && {
+      log: {
+        mode: configuration.log.mode,
+        prefix: configuration.log.prefix,
+      },
+    }),
   };
 };
 

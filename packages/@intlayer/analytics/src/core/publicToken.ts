@@ -12,6 +12,9 @@
  * exchanges once per tab rather than once per navigation.
  */
 
+import { getAppLogger } from '@intlayer/config/logger';
+import type { LogConfig } from '@intlayer/types/config';
+
 /** `sessionStorage` key holding the cached token for this tab. */
 const TOKEN_STORAGE_KEY = '__intlayer_public_token__';
 
@@ -20,6 +23,12 @@ const TOKEN_STORAGE_KEY = '__intlayer_public_token__';
  * so a batch is never sent with a token that dies in flight.
  */
 const EXPIRY_MARGIN_MS = 60 * 1000;
+
+/**
+ * Client ids whose refusal was already logged. Shared by every manager: a
+ * provider that remounts creates a new one.
+ */
+const loggedRefusals = new Set<string>();
 
 type CachedToken = {
   token: string;
@@ -60,6 +69,8 @@ export type PublicTokenManagerOptions = {
   backendURL: string;
   /** The project's public key (`auth.clientId`). */
   clientId?: string;
+  /** Log settings of the project (`log`), applied to the refusal message. */
+  log?: LogConfig;
 };
 
 /** Synchronous accessor + background refresher for the ingest token. */
@@ -79,9 +90,10 @@ export type PublicTokenManager = {
 /**
  * Creates the ingest token manager for a project.
  *
- * Every failure path is silent: analytics must never break, slow, or log noise
- * into the host application. Without a token the client falls back to sending
- * its public `clientId`, which the backend still accepts.
+ * Network failures are silent: analytics must never break, slow, or log noise
+ * into the host application. Only a refused `clientId` is logged, once per page
+ * load, since it is a setup mistake. Without a token the client falls back to
+ * sending its public `clientId`.
  *
  * @param options - Backend URL and the public project key.
  * @returns A manager exposing a synchronous {@link PublicTokenManager.getToken}.
@@ -89,11 +101,25 @@ export type PublicTokenManager = {
 export const createPublicTokenManager = ({
   backendURL,
   clientId,
+  log,
 }: PublicTokenManagerOptions): PublicTokenManager => {
   const endpoint = `${backendURL.replace(/\/$/, '')}/api/public/token`;
 
   let cached: CachedToken | null = null;
   let pendingExchange: Promise<void> | null = null;
+
+  const logger = getAppLogger(log && { log });
+
+  /** The backend does not say which of the two causes applies, on purpose. */
+  const logRefusal = (): void => {
+    if (!clientId || loggedRefusals.has(clientId)) return;
+    loggedRefusals.add(clientId);
+
+    logger(
+      `Analytics: the access key "${clientId}" was refused. Either it does not exist (check \`auth.clientId\`), or this page is not on the domain of \`auth.applicationURL\`, as last pushed with \`intlayer config push\`. Its events are not recorded.`,
+      { level: 'error' }
+    );
+  };
 
   const isUsable = (candidate: CachedToken | null): candidate is CachedToken =>
     candidate !== null && candidate.expiresAt - EXPIRY_MARGIN_MS > Date.now();
@@ -133,7 +159,11 @@ export const createPublicTokenManager = ({
       const expiresIn = payload?.data?.expiresIn ?? 0;
 
       // A `null` token means the key is unknown or the origin is not allowed.
-      if (!token || expiresIn <= 0) return;
+      if (!token || expiresIn <= 0) {
+        // An unexpected payload is not a refusal
+        if (token === null) logRefusal();
+        return;
+      }
 
       cached = { token, expiresAt: Date.now() + expiresIn * 1000 };
 

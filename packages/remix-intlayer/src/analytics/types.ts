@@ -1,4 +1,5 @@
 import type { ExperimentParticipation } from '@intlayer/core/flags';
+import type { LogConfig } from '@intlayer/types/config';
 
 /** Settings of the analytics client, read on the server from the config. */
 export type AnalyticsSettings = {
@@ -10,6 +11,8 @@ export type AnalyticsSettings = {
   flushInterval: number;
   /** Fraction of the sessions kept, 0 to 1 (`analytics.sampleRate`). */
   sampleRate: number;
+  /** Log settings (`log`), without its functions: they are not serializable. */
+  log?: Pick<LogConfig, 'mode' | 'prefix'>;
 };
 
 /**

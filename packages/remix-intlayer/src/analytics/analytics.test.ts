@@ -26,6 +26,15 @@ describe('getAnalyticsSettings', () => {
     });
   });
 
+  it('passes the log settings without their functions', () => {
+    expect(
+      getAnalyticsSettings({
+        ...enabledConfiguration,
+        log: { mode: 'disabled', prefix: '[app]', error: () => {} },
+      })?.log
+    ).toEqual({ mode: 'disabled', prefix: '[app]' });
+  });
+
   it('applies the default cadence and sampling', () => {
     expect(
       getAnalyticsSettings({
