@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: Ekstensi VS Code Resmi
 description: Pelajari cara menggunakan ekstensi Intlayer di VS Code untuk meningkatkan alur kerja pengembangan Anda. Navigasi cepat antar konten yang dilokalisasi dan kelola kamus Anda dengan efisien.
@@ -17,6 +17,18 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Menambahkan library i18n yang kompatibel dan perintah ganti nama"
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Terjemahan yang hilang di tab Intlayer dan pencarian berdasarkan teks"
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Peringatan saat versi Intlayer yang terpasang tidak kompatibel dengan ekstensi"
+  - version: 7.3.0
+    date: 2025-11-25
+    changes: "Menambahkan perintah ekstrak konten"
   - version: 6.1.5
     date: 2025-09-30
     changes: "Menambahkan gif demo"
@@ -50,8 +62,15 @@ Tautan ekstensi: [https://marketplace.visualstudio.com/items?itemName=Intlayer.i
 
 ![Isi kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Navigasi Instan** – Melompat dengan cepat ke file konten yang benar saat mengklik kunci `useIntlayer`.
-- **Isi Kamus** – Mengisi kamus dengan konten dari proyek Anda.
+- **Isi Kamus** – Terjemahkan bahasa yang belum ada di file konten dengan AI.
+
+![Berpindah antara komponen dan file kontennya](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
+
+- **Navigasi Instan** – Arahkan kursor ke kunci untuk membaca terjemahannya, lalu klik untuk membuka file kontennya.
+
+![Mengganti nama kunci kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
+
+- **Ganti Nama Kunci** – Tekan `F2` pada kunci kamus untuk mengganti namanya di file kontennya dan di setiap komponen yang menggunakannya.
 
 ![Daftar perintah](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
@@ -59,7 +78,7 @@ Tautan ekstensi: [https://marketplace.visualstudio.com/items?itemName=Intlayer.i
 
 ![Buat file konten](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Generator Deklarasi Konten** – Membuat file konten kamus dalam berbagai format (`.ts`, `.esm`, `.cjs`, `.json`).
+- **Generator Deklarasi Konten** – Membuat file konten kamus dalam berbagai format (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Uji kamus](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
@@ -71,13 +90,41 @@ Tautan ekstensi: [https://marketplace.visualstudio.com/items?itemName=Intlayer.i
 
 ![Tab Intlayer (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **Tab Intlayer (Activity Bar)** – Jelajahi dan cari kamus dari tab samping khusus dengan toolbar dan aksi konteks (Build, Pull, Push, Fill, Refresh, Test, Create File).
+- **Tab Intlayer (Activity Bar)** – Lihat kamus mana yang terjemahannya belum lengkap, isi, dan cari konten Anda berdasarkan kunci atau teks dari tab samping khusus.
+
+![Komponen yang belum diekstrak dan konten yang tidak digunakan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
+
+- **Pemindaian Proyek** – Tampilkan komponen yang teksnya masih di-hardcode, serta kamus yang tidak pernah digunakan kode Anda.
+
+## Library i18n yang kompatibel
+
+Anda tidak perlu menulis ulang kode untuk menggunakan ekstensi ini. Intlayer menyediakan adapter untuk setiap library di bawah: import dan pemanggilan terjemahan Anda tetap sama, dan Intlayer yang menyajikan kontennya.
+
+![Hover dan buka definisi pada kunci react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_compat.webp?raw=true)
+
+Pada pemanggilan ini, Anda mendapatkan teks di akhir baris, pratinjau saat hover, buka definisi, daftar **Active File**, dan deteksi konten yang tidak digunakan.
+
+| Library                                                                                                     | Adapter                   | Pemanggilan yang dipahami ekstensi                                                                    |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/i18next.md)                  | `@intlayer/i18next`       | `i18next.t('key')`, `i18next.getFixedT(lng, 'ns')`                                                    |
+| [react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/react-i18next.md)      | `@intlayer/react-i18next` | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-i18next.md)        | `@intlayer/next-i18next`  | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md)              | `@intlayer/next-intl`     | `useTranslations('ns')`, `await getTranslations('ns')`, `t('key')`                                    |
+| [use-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md)               | `@intlayer/use-intl`      | `useTranslations('ns')`, `createTranslator({ namespace })`, `t('key')`                                |
+| [react-intl (FormatJS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/react-intl.md) | `@intlayer/react-intl`    | `intl.formatMessage({ id })`, `<FormattedMessage id="key" />`                                         |
+| [vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md)                | `@intlayer/vue-i18n`      | `useI18n()`, `t('key')`, `$t('key')`, juga di template                                                |
+| [@nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/nuxtjs-i18n.md)         | `@intlayer/nuxtjs-i18n`   | `useI18n()`, `t('key')`                                                                               |
+| [svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/svelte-i18n.md)          | `@intlayer/svelte-i18n`   | `$_('key')`, `$t('key')`, `$_({ id: 'key' })`                                                         |
+| [ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/ngx-translate.md)      | `@intlayer/ngx-translate` | `translate.instant('key')`, `translate.get('key')`, `{{ 'key' \| translate }}`, `[translate]="'key'"` |
+| [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md)                    | `@intlayer/lingui`        | `useLingui()`, `` t`…` ``, `i18n._('id')`, `<Trans id="key" />`                                       |
+
+Saat Anda membuka proyek yang menggunakan salah satu library ini tanpa Intlayer, ekstensi menawarkan untuk menyiapkan adapter. Pilih **Set up Intlayer** untuk menjalankan `intlayer init`.
 
 ## Penggunaan
 
 ### Navigasi Cepat
 
-1. Buka proyek yang menggunakan **react-intlayer**.
+1. Buka proyek yang menggunakan Intlayer atau [library i18n yang kompatibel](#library-i18n-yang-kompatibel).
 2. Temukan pemanggilan `useIntlayer()`, seperti:
 
    ```tsx
@@ -91,9 +138,15 @@ Tautan ekstensi: [https://marketplace.visualstudio.com/items?itemName=Intlayer.i
 
 Gunakan tab samping untuk menjelajahi dan mengelola kamus:
 
-- Buka ikon Intlayer di Activity Bar.
-- Di **Search**, ketik untuk memfilter kamus dan entri secara real time.
-- Di **Dictionaries**, jelajahi environment, kamus, dan file. Gunakan toolbar untuk Build, Pull, Push, Fill, Refresh, Test, dan Create Dictionary File. Klik kanan untuk aksi konteks (Pull/Push pada kamus, Fill pada file). File editor saat ini akan otomatis terlihat di pohon saat berlaku.
+- Buka ikon Intlayer di Activity Bar. Badge-nya menghitung kamus yang terjemahannya belum lengkap.
+- **Actions** diawali dengan akun Studio Anda: klik untuk masuk, membuka Studio, atau keluar. Di bawahnya terdapat semua perintah Intlayer: konten (Fill, Review, Test, Build, Extract), Studio (Pull, Push), alat, dan penyiapan (penyedia AI, server MCP, agent skills, language server, aturan lint, CI…).
+- **Active File** menampilkan kamus yang digunakan atau dideklarasikan oleh file yang terbuka, beserta teks setiap field. Klik sebuah field untuk membuka deklarasinya. Jika file berisi teks yang di-hardcode, ekstrak dari sana.
+- **Missing Translations** menampilkan kamus yang belum lengkap dan bahasa yang belum ada. Bahasa yang belum ada adalah peringatan, atau error jika termasuk dalam `requiredLocales` Anda.
+- **All Dictionaries** menampilkan semua kamus beserta statusnya. Arahkan kursor ke sebuah baris untuk melihat pratinjau terjemahannya, lalu klik untuk membuka file kontennya. File konten yang terbuka di editor akan terpilih.
+- **Not Extracted** menampilkan komponen yang teksnya masih di-hardcode. Buka bagian ini untuk memindai proyek, lalu ekstrak komponen dari barisnya.
+- **Unused Content** menampilkan kamus yang tidak pernah digunakan kode Anda. Buka bagian ini untuk memindai proyek.
+- Gunakan kaca pembesar di **All Dictionaries** (**Intlayer: Search Dictionaries**) untuk menemukan kamus berdasarkan kunci, atau field berdasarkan teks yang ditampilkan aplikasi Anda.
+- Gunakan tongkat ajaib di sebuah baris untuk mengisi terjemahan yang belum ada. Klik kanan sebuah baris untuk melakukan pull atau push.
 
 ### Mengakses perintah
 
@@ -110,23 +163,25 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **Test Dictionaries**
 - **Create Dictionary File**
 
+### Kompatibilitas versi
+
+Ekstensi ini mengikuti versi mayor Intlayer. Jika proyek Anda menggunakan versi mayor yang lebih lama (misalnya Intlayer v9 dengan ekstensi v10), format file konten, konfigurasi, dan language server-nya berbeda, sehingga ekstensi menampilkan peringatan dengan dua aksi:
+
+- **Run intlayer upgrade** – Menjalankan [perintah `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/upgrade.md) dari versi baru di terminal. Perintah ini meng-upgrade paket, lalu memigrasikan konfigurasi dan file konten.
+- **Migration guide** – Membuka catatan rilis setiap versi mayor yang harus dilewati.
+
+Perintah ini hanya memigrasikan file dari versi mayor sebelumnya. Dari versi yang lebih lama, seperti v6, ikuti panduan migrasi secara berurutan. Ekstensi juga mengarahkan ke panduan tersebut jika upgrade tidak selesai.
+
 ### Memuat Variabel Lingkungan
 
-Intlayer menyarankan untuk menyimpan kunci API AI Anda, serta client ID dan secret Intlayer dalam variabel lingkungan.
+Simpan kunci API AI Anda serta client ID dan secret Intlayer di variabel lingkungan.
 
-Ekstensi dapat memuat variabel lingkungan dari workspace Anda untuk menjalankan perintah Intlayer dengan konteks yang benar.
+Jika `intlayer.config` membaca `process.env`, ekstensi memuat file env pertama yang ditemukan di proyek Anda untuk menjalankan perintah Intlayer.
 
 - **Urutan pemuatan (berdasarkan prioritas)**: `.env.<env>.local` → `.env.<env>` → `.env.local` → `.env`
 - **Non-destruktif**: nilai `process.env` yang sudah ada tidak akan ditimpa.
-- **Lingkup**: file diselesaikan dari direktori dasar yang dikonfigurasi (default ke root workspace).
+- **Lingkup**: file dibaca dari direktori proyek Intlayer. Dalam monorepo, setiap proyek menggunakan file-nya sendiri.
 
 #### Memilih environment aktif
 
-- **Command Palette**: buka palette dan jalankan `Intlayer: Select Environment`, lalu pilih environment (misalnya, `development`, `staging`, `production`). Ekstensi akan mencoba memuat file pertama yang tersedia dalam daftar prioritas di atas dan menampilkan notifikasi seperti “Loaded env from `.env.<env>.local`”.
-- **Settings**: buka `Settings → Extensions → Intlayer`, dan atur:
-  - **Environment**: nama environment yang digunakan untuk menyelesaikan file `.env.<env>*`.
-  - (Opsional) **Env File**: jalur eksplisit ke file `.env`. Jika disediakan, ini akan memiliki prioritas lebih tinggi daripada daftar yang diinferensikan.
-
-#### Monorepos dan direktori kustom
-
-Jika file `.env` Anda berada di luar root workspace, atur **Base Directory** di `Settings → Extensions → Intlayer`. Loader akan mencari file `.env` relatif terhadap direktori tersebut.
+Buka Command Palette dan jalankan `Intlayer: Select Environment`, lalu pilih environment (misalnya `development`, `staging`, `production`). Nilai default-nya adalah `development`.

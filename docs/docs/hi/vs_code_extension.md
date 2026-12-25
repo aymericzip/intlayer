@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: आधिकारिक VS कोड एक्सटेंशन
 description: अपने विकास वर्कफ़्लो को बेहतर बनाने के लिए VS कोड में Intlayer एक्सटेंशन का उपयोग कैसे करें, यह जानें। स्थानीयकृत सामग्री के बीच तेजी से नेविगेट करें और अपनी शब्दकोशों का कुशलतापूर्वक प्रबंधन करें।
@@ -17,6 +17,18 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "संगत i18n लाइब्रेरी और नाम बदलने की कमांड जोड़ी गई"
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Intlayer टैब में लापता अनुवाद और टेक्स्ट से खोज"
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "इंस्टॉल किया गया Intlayer संस्करण एक्सटेंशन के साथ संगत न होने पर चेतावनी"
+  - version: 7.3.0
+    date: 2025-11-25
+    changes: "सामग्री निकालने की कमांड जोड़ी गई"
   - version: 6.1.5
     date: 2025-09-30
     changes: "डेमो GIF जोड़ा"
@@ -50,8 +62,15 @@ author: aymericzip
 
 ![शब्दकोश भरें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **तत्काल नेविगेशन** – `useIntlayer` कुंजी पर क्लिक करने पर सही सामग्री फ़ाइल पर तेजी से जाएं।
-- **शब्दकोश भरें** – अपने प्रोजेक्ट की सामग्री से शब्दकोश भरें।
+- **शब्दकोश भरें** – सामग्री फ़ाइल की लापता भाषाओं का AI से अनुवाद करें।
+
+![कंपोनेंट और उसकी सामग्री फ़ाइल के बीच नेविगेट करना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
+
+- **तत्काल नेविगेशन** – किसी कुंजी के अनुवाद पढ़ने के लिए उस पर होवर करें, और उसकी सामग्री फ़ाइल पर जाने के लिए क्लिक करें।
+
+![शब्दकोश कुंजी का नाम बदलना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
+
+- **कुंजियों का नाम बदलें** – किसी शब्दकोश कुंजी पर `F2` दबाएं, और उसका नाम उसकी सामग्री फ़ाइलों और उसे उपयोग करने वाले सभी कंपोनेंट्स में बदल जाएगा।
 
 ![कमांड सूची](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
@@ -59,7 +78,7 @@ author: aymericzip
 
 ![सामग्री फ़ाइल बनाएँ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **सामग्री घोषणा जनरेटर** – विभिन्न स्वरूपों (`.ts`, `.esm`, `.cjs`, `.json`) में शब्दकोश सामग्री फ़ाइलें बनाएं।
+- **सामग्री घोषणा जनरेटर** – विभिन्न स्वरूपों (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML) में शब्दकोश सामग्री फ़ाइलें बनाएं।
 
 ![शब्दकोशों का परीक्षण करें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
@@ -71,13 +90,41 @@ author: aymericzip
 
 ![Intlayer टैब (गतिविधि बार)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **Intlayer टैब (गतिविधि बार)** – समर्पित साइड टैब से टूलबार और संदर्भ क्रियाओं (बिल्ड, पुल, पुश, फिल, रिफ्रेश, टेस्ट, फ़ाइल बनाएँ) के साथ शब्दकोश ब्राउज़ और खोजें।
+- **Intlayer टैब (गतिविधि बार)** – समर्पित साइड टैब में देखें कि किन शब्दकोशों में अनुवाद लापता हैं, उन्हें भरें, और कुंजी या टेक्स्ट से अपनी सामग्री खोजें।
+
+![न निकाले गए कंपोनेंट्स और अनुपयोगी सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
+
+- **प्रोजेक्ट स्कैन** – उन कंपोनेंट्स की सूची देखें जिनके टेक्स्ट अभी भी हार्ड-कोडेड हैं, और उन शब्दकोशों की जिन्हें आपका कोड कभी उपयोग नहीं करता।
+
+## संगत i18n लाइब्रेरी
+
+एक्सटेंशन का उपयोग करने के लिए आपको अपना कोड दोबारा लिखने की ज़रूरत नहीं है। Intlayer नीचे दी गई हर लाइब्रेरी के लिए एक एडाप्टर देता है: आपके imports और अनुवाद कॉल वैसे ही रहते हैं, और सामग्री Intlayer देता है।
+
+![react-i18next कुंजी पर होवर और परिभाषा पर जाना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_compat.webp?raw=true)
+
+इन कॉल पर आपको लाइन के अंत में टेक्स्ट, होवर प्रीव्यू, परिभाषा पर जाना, **Active File** सूची और अनुपयोगी सामग्री की पहचान मिलती है।
+
+| लाइब्रेरी                                                                                                     | एडाप्टर                    | एक्सटेंशन द्वारा समझी जाने वाली कॉल                                                                        |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/i18next.md)                  | `@intlayer/i18next`       | `i18next.t('key')`, `i18next.getFixedT(lng, 'ns')`                                                    |
+| [react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/react-i18next.md)      | `@intlayer/react-i18next` | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/next-i18next.md)        | `@intlayer/next-i18next`  | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/next-intl.md)              | `@intlayer/next-intl`     | `useTranslations('ns')`, `await getTranslations('ns')`, `t('key')`                                    |
+| [use-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/next-intl.md)               | `@intlayer/use-intl`      | `useTranslations('ns')`, `createTranslator({ namespace })`, `t('key')`                                |
+| [react-intl (FormatJS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/react-intl.md) | `@intlayer/react-intl`    | `intl.formatMessage({ id })`, `<FormattedMessage id="key" />`                                         |
+| [vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/vue-i18n.md)                | `@intlayer/vue-i18n`      | `useI18n()`, `t('key')`, `$t('key')`, टेम्पलेट्स में भी                                                     |
+| [@nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/nuxtjs-i18n.md)         | `@intlayer/nuxtjs-i18n`   | `useI18n()`, `t('key')`                                                                               |
+| [svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/svelte-i18n.md)          | `@intlayer/svelte-i18n`   | `$_('key')`, `$t('key')`, `$_({ id: 'key' })`                                                         |
+| [ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/ngx-translate.md)      | `@intlayer/ngx-translate` | `translate.instant('key')`, `translate.get('key')`, `{{ 'key' \| translate }}`, `[translate]="'key'"` |
+| [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md)                    | `@intlayer/lingui`        | `useLingui()`, `` t`…` ``, `i18n._('id')`, `<Trans id="key" />`                                       |
+
+जब आप ऐसा प्रोजेक्ट खोलते हैं जो Intlayer के बिना इनमें से किसी लाइब्रेरी का उपयोग करता है, तो एक्सटेंशन एडाप्टर सेट अप करने का सुझाव देता है। `intlayer init` चलाने के लिए **Set up Intlayer** चुनें।
 
 ## उपयोग
 
 ### त्वरित नेविगेशन
 
-1. **react-intlayer** का उपयोग करके एक प्रोजेक्ट खोलें।
+1. Intlayer या किसी [संगत i18n लाइब्रेरी](#संगत-i18n-लाइब्रेरी) का उपयोग करने वाला प्रोजेक्ट खोलें।
 2. `useIntlayer()` कॉल खोजें, जैसे:
 
    ```tsx
@@ -91,9 +138,15 @@ author: aymericzip
 
 शब्दकोशों को ब्राउज़ और प्रबंधित करने के लिए साइड टैब का उपयोग करें:
 
-- गतिविधि बार में Intlayer आइकन खोलें।
-- **Search** में, वास्तविक समय में शब्दकोशों और प्रविष्टियों को फ़िल्टर करने के लिए टाइप करें।
-- **Dictionaries** में, पर्यावरण, शब्दकोश, और फ़ाइलों को ब्राउज़ करें। टूलबार का उपयोग करें जैसे Build, Pull, Push, Fill, Refresh, Test, और Create Dictionary File के लिए। संदर्भ क्रियाओं के लिए राइट-क्लिक करें (शब्दकोशों पर Pull/Push, फ़ाइलों पर Fill)। जब लागू हो, तो वर्तमान संपादक फ़ाइल स्वचालित रूप से पेड़ में प्रकट होती है।
+- गतिविधि बार में Intlayer आइकन खोलें। इसका बैज लापता अनुवाद वाले शब्दकोशों की संख्या दिखाता है।
+- **Actions** की शुरुआत आपके Studio खाते से होती है: लॉग इन करने, Studio खोलने या लॉग आउट करने के लिए उस पर क्लिक करें। उसके नीचे सभी Intlayer कमांड हैं: सामग्री (Fill, Review, Test, Build, Extract), Studio (Pull, Push), टूल्स और सेटअप (AI प्रोवाइडर, MCP सर्वर, agent skills, लैंग्वेज सर्वर, lint नियम, CI…)।
+- **Active File** खुली हुई फ़ाइल में उपयोग या घोषित किए गए शब्दकोश, हर फ़ील्ड के टेक्स्ट के साथ दिखाता है। किसी फ़ील्ड की घोषणा खोलने के लिए उस पर क्लिक करें। अगर फ़ाइल में हार्ड-कोडेड टेक्स्ट हैं, तो उन्हें वहीं से निकालें।
+- **Missing Translations** अधूरे शब्दकोश और उनमें लापता भाषाएँ दिखाता है। लापता भाषा एक चेतावनी है, या त्रुटि अगर वह आपके `requiredLocales` में है।
+- **All Dictionaries** सभी शब्दकोश उनकी स्थिति के साथ दिखाता है। अनुवादों का प्रीव्यू देखने के लिए किसी पंक्ति पर होवर करें, और सामग्री फ़ाइल खोलने के लिए क्लिक करें। एडिटर में खुली सामग्री फ़ाइल चुनी हुई दिखती है।
+- **Not Extracted** वे कंपोनेंट्स दिखाता है जिनके टेक्स्ट अभी भी हार्ड-कोडेड हैं। प्रोजेक्ट स्कैन करने के लिए सेक्शन खोलें, फिर किसी कंपोनेंट को उसकी पंक्ति से निकालें।
+- **Unused Content** वे शब्दकोश दिखाता है जिन्हें आपका कोड कभी उपयोग नहीं करता। प्रोजेक्ट स्कैन करने के लिए सेक्शन खोलें।
+- कुंजी से शब्दकोश, या ऐप में दिखने वाले टेक्स्ट से फ़ील्ड खोजने के लिए **All Dictionaries** के मैग्नीफाइंग ग्लास (**Intlayer: Search Dictionaries**) का उपयोग करें।
+- लापता अनुवाद भरने के लिए पंक्ति की जादुई छड़ी का उपयोग करें। पुल या पुश करने के लिए पंक्ति पर राइट-क्लिक करें।
 
 ### कमांड्स तक पहुँच
 
@@ -110,23 +163,25 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **शब्दकोश परीक्षण करें (Test Dictionaries)**
 - **शब्दकोश फ़ाइल बनाएँ (Create Dictionary File)**
 
+### संस्करण संगतता
+
+एक्सटेंशन Intlayer के मेजर संस्करण के अनुसार चलता है। जब आपका प्रोजेक्ट पुराना मेजर संस्करण उपयोग करता है (जैसे v10 एक्सटेंशन के साथ Intlayer v9), तो सामग्री फ़ाइलों का फ़ॉर्मेट, कॉन्फ़िगरेशन और लैंग्वेज सर्वर अलग होते हैं, इसलिए एक्सटेंशन दो विकल्पों के साथ चेतावनी दिखाता है:
+
+- **Run intlayer upgrade** – टर्मिनल में नए संस्करण की [`upgrade` कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/upgrade.md) चलाता है। यह पहले पैकेज अपग्रेड करती है, फिर कॉन्फ़िगरेशन और सामग्री फ़ाइलों को माइग्रेट करती है।
+- **Migration guide** – उन सभी मेजर संस्करणों के रिलीज़ नोट्स खोलता है जिनसे होकर माइग्रेट करना है।
+
+यह कमांड केवल पिछले मेजर संस्करण की फ़ाइलें माइग्रेट करती है। v6 जैसे पुराने संस्करण से, माइग्रेशन गाइड का क्रम से पालन करें। अपग्रेड पूरा न होने पर भी एक्सटेंशन इन गाइड की ओर इशारा करता है।
+
 ### पर्यावरण चर लोड करना
 
-Intlayer सुझाव देता है कि आप अपने AI API कुंजी, साथ ही Intlayer क्लाइंट ID और सीक्रेट को पर्यावरण चर में संग्रहीत करें।
+अपनी AI API कुंजियाँ और Intlayer का क्लाइंट ID और सीक्रेट पर्यावरण चर में रखें।
 
-एक्सटेंशन आपके वर्कस्पेस से पर्यावरण चर लोड कर सकता है ताकि Intlayer कमांड सही संदर्भ के साथ चल सकें।
+जब `intlayer.config`, `process.env` पढ़ता है, तो एक्सटेंशन Intlayer कमांड चलाने के लिए आपके प्रोजेक्ट में मिली पहली env फ़ाइल लोड करता है।
 
 - **लोड क्रम (प्राथमिकता के अनुसार)**: `.env.<env>.local` → `.env.<env>` → `.env.local` → `.env`
 - **गैर-विनाशकारी**: मौजूदा `process.env` मानों को अधिलेखित नहीं किया जाता है।
-- **स्कोप**: फ़ाइलें कॉन्फ़िगर किए गए बेस डायरेक्टरी से हल की जाती हैं (डिफ़ॉल्ट वर्कस्पेस रूट)।
+- **स्कोप**: फ़ाइलें Intlayer प्रोजेक्ट की डायरेक्टरी से पढ़ी जाती हैं। मोनोरिपो में हर प्रोजेक्ट अपनी फ़ाइलों का उपयोग करता है।
 
 #### सक्रिय पर्यावरण का चयन करना
 
-- **कमांड पैलेट**: पैलेट खोलें और `Intlayer: Select Environment` चलाएं, फिर पर्यावरण चुनें (जैसे, `development`, `staging`, `production`)। एक्सटेंशन प्राथमिकता सूची में उपलब्ध पहली फ़ाइल लोड करने का प्रयास करेगा और “Loaded env from `.env.<env>.local`” जैसी सूचना दिखाएगा।
-- **सेटिंग्स**: `Settings → Extensions → Intlayer` पर जाएं, और सेट करें:
-  - **पर्यावरण**: वह पर्यावरण नाम जिसका उपयोग `.env.<env>*` फ़ाइलों को हल करने के लिए किया जाता है।
-  - (वैकल्पिक) **Env फ़ाइल**: `.env` फ़ाइल का स्पष्ट पथ। जब प्रदान किया जाता है, तो यह अनुमानित सूची पर प्राथमिकता लेता है।
-
-#### मोनोरिपोज़ और कस्टम निर्देशिकाएँ
-
-यदि आपकी `.env` फ़ाइलें वर्कस्पेस रूट के बाहर स्थित हैं, तो `Settings → Extensions → Intlayer` में **Base Directory** सेट करें। लोडर उस निर्देशिका के सापेक्ष `.env` फ़ाइलों को खोजेगा।
+कमांड पैलेट खोलें और `Intlayer: Select Environment` चलाएं, फिर पर्यावरण चुनें (जैसे `development`, `staging`, `production`)। डिफ़ॉल्ट `development` है।

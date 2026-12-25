@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: ملحق VS Code الرسمي
 description: تعلّم كيفية استخدام ملحق Intlayer في VS Code لتعزيز سير عمل التطوير الخاص بك. تنقل بسرعة بين المحتوى المحلي وأدر قواميسك بكفاءة.
@@ -17,6 +17,18 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "إضافة مكتبات i18n المتوافقة وأمر إعادة التسمية"
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "عرض الترجمات المفقودة في علامة تبويب Intlayer والبحث حسب النص"
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "تحذير عندما لا يكون إصدار Intlayer المثبت متوافقًا مع الملحق"
+  - version: 7.3.0
+    date: 2025-11-25
+    changes: "إضافة أمر استخراج المحتوى"
   - version: 6.1.5
     date: 2025-09-30
     changes: "إضافة صورة متحركة توضيحية"
@@ -50,8 +62,15 @@ author: aymericzip
 
 ![ملء القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **التنقل الفوري** – القفز بسرعة إلى ملف المحتوى الصحيح عند النقر على مفتاح `useIntlayer`.
-- **ملء القواميس** – ملء القواميس بالمحتوى من مشروعك.
+- **ملء القواميس** – ترجم اللغات المفقودة في ملف المحتوى باستخدام الذكاء الاصطناعي.
+
+![التنقل بين المكوّن وملف المحتوى الخاص به](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
+
+- **التنقل الفوري** – مرّر المؤشر فوق مفتاح لقراءة ترجماته، وانقر عليه للانتقال إلى ملف المحتوى الخاص به.
+
+![إعادة تسمية مفتاح القاموس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
+
+- **إعادة تسمية المفاتيح** – اضغط `F2` على مفتاح قاموس لإعادة تسميته في ملفات المحتوى الخاصة به وفي كل المكونات التي تستخدمه.
 
 ![قائمة الأوامر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
@@ -59,7 +78,7 @@ author: aymericzip
 
 ![إنشاء ملف محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **مولد إعلان المحتوى** – إنشاء ملفات محتوى القاموس بصيغ مختلفة (`.ts`, `.esm`, `.cjs`, `.json`).
+- **مولد إعلان المحتوى** – إنشاء ملفات محتوى القاموس بصيغ مختلفة (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![اختبار القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
@@ -71,13 +90,41 @@ author: aymericzip
 
 ![علامة تبويب Intlayer (شريط النشاط)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **علامة تبويب Intlayer (شريط النشاط)** – تصفح وابحث في القواميس من علامة تبويب جانبية مخصصة مع شريط أدوات وإجراءات سياقية (بناء، سحب، دفع، ملء، تحديث، اختبار، إنشاء ملف).
+- **علامة تبويب Intlayer (شريط النشاط)** – اعرف القواميس التي تنقصها ترجمات، واملأها، وابحث في المحتوى حسب المفتاح أو النص من علامة تبويب جانبية مخصصة.
+
+![المكونات غير المستخرجة والمحتوى غير المستخدم](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
+
+- **فحص المشروع** – اعرض المكونات التي لا تزال نصوصها مكتوبة مباشرة في الكود (hard-coded)، والقواميس التي لا يستخدمها الكود أبدًا.
+
+## مكتبات i18n المتوافقة
+
+لا تحتاج إلى إعادة كتابة الكود لاستخدام الملحق. يوفر Intlayer محوّلًا لكل مكتبة أدناه: تبقى عبارات الاستيراد واستدعاءات الترجمة كما هي، ويتولى Intlayer توفير المحتوى.
+
+![التمرير والانتقال إلى التعريف على مفتاح react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_compat.webp?raw=true)
+
+في هذه الاستدعاءات، تحصل على النصوص في نهاية السطر، والمعاينة عند التمرير، والانتقال إلى التعريف، وقائمة **Active File**، واكتشاف المحتوى غير المستخدم.
+
+| المكتبة                                                                                                     | المحوّل                    | الاستدعاءات التي يفهمها الملحق                                                                         |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/i18next.md)                  | `@intlayer/i18next`       | `i18next.t('key')`, `i18next.getFixedT(lng, 'ns')`                                                    |
+| [react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/react-i18next.md)      | `@intlayer/react-i18next` | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/next-i18next.md)        | `@intlayer/next-i18next`  | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/next-intl.md)              | `@intlayer/next-intl`     | `useTranslations('ns')`, `await getTranslations('ns')`, `t('key')`                                    |
+| [use-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/next-intl.md)               | `@intlayer/use-intl`      | `useTranslations('ns')`, `createTranslator({ namespace })`, `t('key')`                                |
+| [react-intl (FormatJS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/react-intl.md) | `@intlayer/react-intl`    | `intl.formatMessage({ id })`, `<FormattedMessage id="key" />`                                         |
+| [vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/vue-i18n.md)                | `@intlayer/vue-i18n`      | `useI18n()`, `t('key')`, `$t('key')`, وكذلك في القوالب                                                |
+| [@nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/nuxtjs-i18n.md)         | `@intlayer/nuxtjs-i18n`   | `useI18n()`, `t('key')`                                                                               |
+| [svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/svelte-i18n.md)          | `@intlayer/svelte-i18n`   | `$_('key')`, `$t('key')`, `$_({ id: 'key' })`                                                         |
+| [ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/ngx-translate.md)      | `@intlayer/ngx-translate` | `translate.instant('key')`, `translate.get('key')`, `{{ 'key' \| translate }}`, `[translate]="'key'"` |
+| [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md)                    | `@intlayer/lingui`        | `useLingui()`, `` t`…` ``, `i18n._('id')`, `<Trans id="key" />`                                       |
+
+عندما تفتح مشروعًا يستخدم إحدى هذه المكتبات بدون Intlayer، يقترح الملحق إعداد المحوّل. اختر **Set up Intlayer** لتشغيل `intlayer init`.
 
 ## الاستخدام
 
 ### التنقل السريع
 
-1. افتح مشروعًا يستخدم **react-intlayer**.
+1. افتح مشروعًا يستخدم Intlayer أو [مكتبة i18n متوافقة](#مكتبات-i18n-المتوافقة).
 2. حدد موقع استدعاء `useIntlayer()`، مثل:
 
    ```tsx
@@ -91,9 +138,15 @@ author: aymericzip
 
 استخدم علامة التبويب الجانبية لتصفح وإدارة القواميس:
 
-- افتح أيقونة Intlayer في شريط النشاط.
-- في **البحث**، اكتب لتصفية القواميس والإدخالات في الوقت الحقيقي.
-- في **القواميس**، تصفح البيئات والقواميس والملفات. استخدم شريط الأدوات للبناء، السحب، الدفع، الملء، التحديث، الاختبار، وإنشاء ملف قاموس. انقر بزر الماوس الأيمن للحصول على إجراءات سياقية (سحب/دفع على القواميس، ملء على الملفات). يتم الكشف تلقائيًا عن ملف المحرر الحالي في الشجرة عند الاقتضاء.
+- افتح أيقونة Intlayer في شريط النشاط. تعرض شارتها عدد القواميس التي تنقصها ترجمات.
+- يبدأ قسم **Actions** بحسابك في Studio: انقر عليه لتسجيل الدخول أو فتح Studio أو تسجيل الخروج. وتحته تجد كل أوامر Intlayer: المحتوى (Fill وReview وTest وBuild وExtract)، وStudio (Pull وPush)، والأدوات، والإعداد (مزود الذكاء الاصطناعي، خادم MCP، agent skills، خادم اللغة، قواعد lint، CI…).
+- يعرض **Active File** القواميس التي يستخدمها الملف المفتوح أو يعلن عنها، مع نص كل حقل. انقر على حقل لفتح تصريحه. وإذا كان الملف يحتوي على نصوص مكتوبة مباشرة في الكود، فاستخرجها من هناك.
+- يعرض **Missing Translations** القواميس غير المكتملة واللغات التي تنقصها. تظهر اللغة المفقودة كتحذير، أو كخطأ إذا كانت ضمن `requiredLocales`.
+- يعرض **All Dictionaries** كل القواميس مع حالتها. مرّر المؤشر فوق صف لمعاينة ترجماته، وانقر عليه لفتح ملف المحتوى. ويكون ملف المحتوى المفتوح في المحرر محددًا.
+- يعرض **Not Extracted** المكونات التي لا تزال نصوصها مكتوبة مباشرة في الكود. وسّع القسم لفحص المشروع، ثم استخرج المكوّن من صفه.
+- يعرض **Unused Content** القواميس التي لا يستخدمها الكود أبدًا. وسّع القسم لفحص المشروع.
+- استخدم العدسة المكبرة في **All Dictionaries** (**Intlayer: Search Dictionaries**) للعثور على قاموس حسب مفتاحه، أو على حقل حسب النص الذي يعرضه تطبيقك.
+- استخدم العصا السحرية في الصف لملء ترجماته المفقودة. وانقر بزر الفأرة الأيمن على الصف لسحبه (pull) أو دفعه (push).
 
 ### الوصول إلى الأوامر
 
@@ -110,23 +163,25 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **اختبار القواميس**
 - **إنشاء ملف قاموس**
 
+### توافق الإصدارات
+
+يتبع الملحق الإصدار الرئيسي من Intlayer. عندما يستخدم مشروعك إصدارًا رئيسيًا أقدم (مثل Intlayer v9 مع ملحق v10)، يختلف تنسيق ملفات المحتوى والإعدادات وخادم اللغة، لذلك يعرض الملحق تحذيرًا مع إجراءين:
+
+- **Run intlayer upgrade** – يشغّل [أمر `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/upgrade.md) من الإصدار الجديد في الطرفية. يقوم بترقية الحزم، ثم ينقل الإعدادات وملفات المحتوى.
+- **Migration guide** – يفتح ملاحظات الإصدار لكل إصدار رئيسي يجب المرور به.
+
+ينقل الأمر ملفات الإصدار الرئيسي السابق فقط. من إصدار أقدم، مثل v6، اتبع أدلة الترحيل بالترتيب. كما يشير الملحق إليها عندما لا تكتمل الترقية.
+
 ### تحميل متغيرات البيئة
 
-توصي Intlayer بتخزين مفاتيح API الخاصة بالذكاء الاصطناعي، بالإضافة إلى معرف العميل وسرية Intlayer في متغيرات البيئة.
+خزّن مفاتيح API للذكاء الاصطناعي ومعرّف العميل والسر الخاصين بـ Intlayer في متغيرات البيئة.
 
-يمكن للإضافة تحميل متغيرات البيئة من مساحة العمل الخاصة بك لتشغيل أوامر Intlayer بالسياق الصحيح.
+عندما يقرأ `intlayer.config` المتغير `process.env`، يحمّل الملحق أول ملف env يجده في مشروعك لتشغيل أوامر Intlayer.
 
 - **ترتيب التحميل (حسب الأولوية)**: `.env.<env>.local` → `.env.<env>` → `.env.local` → `.env`
 - **غير مدمر**: لا يتم تجاوز قيم `process.env` الموجودة.
-- **النطاق**: يتم حل الملفات من الدليل الأساسي المُكوَّن (افتراضيًا جذر مساحة العمل).
+- **النطاق**: تُقرأ الملفات من مجلد مشروع Intlayer. في monorepo، يستخدم كل مشروع ملفاته الخاصة.
 
 #### اختيار البيئة النشطة
 
-- **لوحة الأوامر**: افتح اللوحة وقم بتشغيل الأمر `Intlayer: Select Environment`، ثم اختر البيئة (مثلًا، `development`، `staging`، `production`). ستحاول الإضافة تحميل أول ملف متاح في قائمة الأولويات أعلاه وستعرض إشعارًا مثل "تم تحميل البيئة من `.env.<env>.local`".
-- **الإعدادات**: اذهب إلى `Settings → Extensions → Intlayer`، وقم بتعيين:
-  - **البيئة**: اسم البيئة المستخدمة لحل ملفات `.env.<env>*`.
-  - (اختياري) **ملف البيئة**: مسار صريح لملف `.env`. عند توفيره، يكون له الأولوية على القائمة المستنتجة.
-
-#### المستودعات الأحادية والمجلدات المخصصة
-
-إذا كانت ملفات `.env` الخاصة بك موجودة خارج جذر مساحة العمل، فقم بتعيين **الدليل الأساسي** في `الإعدادات → الإضافات → Intlayer`. سيبحث المحمل عن ملفات `.env` نسبةً إلى ذلك الدليل.
+افتح لوحة الأوامر وشغّل `Intlayer: Select Environment`، ثم اختر البيئة (مثل `development` أو `staging` أو `production`). القيمة الافتراضية هي `development`.

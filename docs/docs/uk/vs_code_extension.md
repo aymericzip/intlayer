@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: Офіційне розширення VS Code
 description: Дізнайтеся, як використовувати розширення Intlayer у VS Code для покращення робочого процесу розробки. Швидко переходьте між локалізованим контентом і ефективно керуйте своїми словниками.
@@ -17,6 +17,15 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Додано сумісні i18n-бібліотеки та команду перейменування"
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Відсутні переклади у вкладці Intlayer і пошук за текстом"
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Попередження, коли встановлена версія Intlayer несумісна з розширенням"
   - version: 7.3.0
     date: 2025-11-25
     changes: "Додано команду Extract Content"
@@ -53,8 +62,15 @@ author: aymericzip
 
 ![Заповнення словників](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Миттєва навігація** – Швидко переходьте до відповідного файлу вмісту, натиснувши на ключ `useIntlayer`.
-- **Заповнення словників** – Заповнює словники вмістом із вашого проєкту.
+- **Заповнення словників** – Перекладайте за допомогою ШІ мови, яких бракує у файлі вмісту.
+
+![Перехід між компонентом і його файлом вмісту](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
+
+- **Миттєва навігація** – Наведіть курсор на ключ, щоб прочитати його переклади, і натисніть на нього, щоб відкрити файл вмісту.
+
+![Перейменування ключа словника](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
+
+- **Перейменування ключів** – Натисніть `F2` на ключі словника, щоб перейменувати його у файлах вмісту та в усіх компонентах, які його використовують.
 
 ![Список команд](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
@@ -62,7 +78,7 @@ author: aymericzip
 
 ![Створити файл вмісту](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Генератор декларацій вмісту** – Створюйте файли словників вмісту в різних форматах (`.ts`, `.esm`, `.cjs`, `.json`).
+- **Генератор декларацій вмісту** – Створюйте файли словників вмісту в різних форматах (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Тест словників](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
@@ -74,13 +90,41 @@ author: aymericzip
 
 ![Вкладка Intlayer (Панель активності)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **Вкладка Intlayer (Панель активності)** – Оглядайте та шукайте словники у виділеній бічній вкладці з панеллю інструментів і контекстними діями (Build, Pull, Push, Fill, Refresh, Test, Create File).
+- **Вкладка Intlayer (Панель активності)** – Дивіться, у яких словниках бракує перекладів, заповнюйте їх і шукайте вміст за ключем або текстом в окремій бічній вкладці.
+
+![Невитягнуті компоненти та невикористаний вміст](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
+
+- **Аналіз проєкту** – Перелік компонентів, тексти яких досі захардкоджені, і словників, які ваш код ніколи не використовує.
+
+## Сумісні i18n-бібліотеки
+
+Щоб користуватися розширенням, не потрібно переписувати код. Для кожної бібліотеки нижче Intlayer має адаптер: ваші імпорти та виклики перекладу залишаються такими самими, а вміст надає Intlayer.
+
+![Наведення та перехід до визначення для ключа react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_compat.webp?raw=true)
+
+Для цих викликів доступні тексти в кінці рядка, підказки при наведенні, перехід до визначення, список **Active File** і виявлення невикористаного вмісту.
+
+| Бібліотека                                                                                                  | Адаптер                   | Виклики, які розуміє розширення                                                                       |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/i18next.md)                  | `@intlayer/i18next`       | `i18next.t('key')`, `i18next.getFixedT(lng, 'ns')`                                                    |
+| [react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/react-i18next.md)      | `@intlayer/react-i18next` | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/next-i18next.md)        | `@intlayer/next-i18next`  | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/next-intl.md)              | `@intlayer/next-intl`     | `useTranslations('ns')`, `await getTranslations('ns')`, `t('key')`                                    |
+| [use-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/next-intl.md)               | `@intlayer/use-intl`      | `useTranslations('ns')`, `createTranslator({ namespace })`, `t('key')`                                |
+| [react-intl (FormatJS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/react-intl.md) | `@intlayer/react-intl`    | `intl.formatMessage({ id })`, `<FormattedMessage id="key" />`                                         |
+| [vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/vue-i18n.md)                | `@intlayer/vue-i18n`      | `useI18n()`, `t('key')`, `$t('key')`, також у шаблонах                                                |
+| [@nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/nuxtjs-i18n.md)         | `@intlayer/nuxtjs-i18n`   | `useI18n()`, `t('key')`                                                                               |
+| [svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/svelte-i18n.md)          | `@intlayer/svelte-i18n`   | `$_('key')`, `$t('key')`, `$_({ id: 'key' })`                                                         |
+| [ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/ngx-translate.md)      | `@intlayer/ngx-translate` | `translate.instant('key')`, `translate.get('key')`, `{{ 'key' \| translate }}`, `[translate]="'key'"` |
+| [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/lingui.md)                    | `@intlayer/lingui`        | `useLingui()`, `` t`…` ``, `i18n._('id')`, `<Trans id="key" />`                                       |
+
+Коли ви відкриваєте проєкт, що використовує одну з цих бібліотек без Intlayer, розширення пропонує налаштувати адаптер. Виберіть **Set up Intlayer**, щоб запустити `intlayer init`.
 
 ## Використання
 
 ### Швидка навігація
 
-1. Відкрийте проєкт, що використовує **react-intlayer**.
+1. Відкрийте проєкт, що використовує Intlayer або [сумісну i18n-бібліотеку](#сумісні-i18n-бібліотеки).
 2. Знайдіть виклик `useIntlayer()`, наприклад:
 
    ```tsx
@@ -94,9 +138,15 @@ author: aymericzip
 
 Використовуйте бічну вкладку для перегляду та керування словниками:
 
-- Відкрийте значок Intlayer на Панелі активності.
-- У **Search** введіть текст, щоб у реальному часі фільтрувати словники та записи.
-- У **Dictionaries** переглядайте середовища, словники та файли. Використовуйте панель інструментів для Build, Pull, Push, Fill, Refresh, Test та Create Dictionary File. Натисніть правою кнопкою для контекстних дій (Pull/Push для словників, Fill для файлів). Поточний файл у редакторі автоматично відображається в дереві, коли це доречно.
+- Відкрийте іконку Intlayer на панелі активності. Її позначка показує кількість словників із відсутніми перекладами.
+- **Actions** починається з вашого акаунта Studio: натисніть на нього, щоб увійти, відкрити Studio або вийти. Нижче зібрано всі команди Intlayer: вміст (Fill, Review, Test, Build, Extract), Studio (Pull, Push), інструменти та налаштування (провайдер ШІ, MCP-сервер, agent skills, мовний сервер, правила лінтера, CI…).
+- **Active File** показує словники, які відкритий файл використовує або оголошує, з текстом кожного поля. Натисніть на поле, щоб відкрити його оголошення. Якщо файл містить захардкоджені тексти, їх можна витягнути звідси.
+- **Missing Translations** показує неповні словники та мови, яких їм бракує. Відсутня мова позначається попередженням або помилкою, якщо вона входить до ваших `requiredLocales`.
+- **All Dictionaries** показує всі словники та їхній стан. Наведіть курсор на рядок, щоб переглянути переклади, і натисніть на нього, щоб відкрити файл вмісту. Файл вмісту, відкритий у редакторі, виділено.
+- **Not Extracted** показує компоненти, тексти яких досі захардкоджені. Розгорніть розділ, щоб просканувати проєкт, а потім витягніть компонент просто з його рядка.
+- **Unused Content** показує словники, які ваш код ніколи не використовує. Розгорніть розділ, щоб просканувати проєкт.
+- За допомогою лупи в **All Dictionaries** (**Intlayer: Search Dictionaries**) можна знайти словник за ключем або поле за текстом, який показує ваш застосунок.
+- Натисніть на чарівну паличку в рядку, щоб заповнити відсутні переклади. Натисніть на рядок правою кнопкою миші, щоб виконати pull або push.
 
 ### Доступ до команд
 
@@ -113,23 +163,25 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **Тестувати словники**
 - **Створити файл словника**
 
+### Сумісність версій
+
+Розширення відповідає мажорній версії Intlayer. Якщо ваш проєкт використовує старішу мажорну версію (наприклад, Intlayer v9 із розширенням v10), формат файлів вмісту, конфігурація та мовний сервер відрізняються, тому розширення показує попередження з двома діями:
+
+- **Run intlayer upgrade** – Запускає в терміналі [команду `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/upgrade.md) нової версії. Вона оновлює пакети, а потім мігрує конфігурацію та файли вмісту.
+- **Migration guide** – Відкриває нотатки до випуску кожної мажорної версії, через яку потрібно пройти.
+
+Команда мігрує лише файли попередньої мажорної версії. Зі старішої версії, наприклад v6, проходьте посібники з міграції по черзі. Розширення також вказує на них, якщо оновлення не завершилося.
+
 ### Завантаження змінних оточення
 
-Intlayer рекомендує зберігати ваші AI API keys, а також Intlayer client ID і secret у змінних оточення.
+Зберігайте API-ключі ШІ, а також client ID і secret Intlayer у змінних середовища.
 
-Розширення може завантажувати змінні оточення з вашого робочого простору, щоб виконувати команди Intlayer у правильному контексті.
+Коли `intlayer.config` читає `process.env`, розширення завантажує перший env-файл, знайдений у проєкті, щоб виконувати команди Intlayer.
 
 - **Порядок завантаження (за пріоритетом)**: `.env.<env>.local` → `.env.<env>` → `.env.local` → `.env`
 - **Недеструктивно**: існуючі значення `process.env` не перезаписуються.
-- **Область застосування**: файли визначаються з налаштованого базового каталогу (за замовчуванням, корінь робочого простору).
+- **Область застосування**: файли читаються з каталогу проєкту Intlayer. У монорепозиторії кожен проєкт використовує власні файли.
 
 #### Вибір активного середовища
 
-- **Палітра команд**: відкрийте палітру та виконайте `Intlayer: Select Environment`, потім оберіть середовище (наприклад, `development`, `staging`, `production`). Розширення намагатиметься завантажити перший доступний файл зі списку пріоритетів вище та покаже повідомлення на кшталт «Завантажено env з `.env.<env>.local`».
-- **Налаштування**: перейдіть у `Settings → Extensions → Intlayer` та встановіть:
-  - **Environment**: назва середовища, яка використовується для визначення файлів `.env.<env>*`.
-  - (Необов'язково) **Env File**: явний шлях до файлу `.env`. Якщо вказано, він має пріоритет над виведеним вище списком.
-
-#### Монорепозиторії та власні каталоги
-
-Якщо ваші файли `.env` розташовані поза коренем робочого простору, встановіть **Базовий каталог** у `Settings → Extensions → Intlayer`. Завантажувач шукатиме файли `.env` відносно цього каталогу.
+Відкрийте палітру команд і виконайте `Intlayer: Select Environment`, потім оберіть середовище (наприклад, `development`, `staging`, `production`). Типове значення: `development`.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: Extension officielle VS Code
 description: Apprenez à utiliser l'extension Intlayer dans VS Code pour améliorer votre flux de travail de développement. Naviguez rapidement entre les contenus localisés et gérez efficacement vos dictionnaires.
@@ -17,6 +17,18 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Ajout des bibliothèques i18n compatibles et de la commande de renommage"
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Affichage des traductions manquantes dans l'onglet Intlayer et recherche par texte"
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Avertissement lorsque la version d'Intlayer installée n'est pas compatible avec l'extension"
+  - version: 7.3.0
+    date: 2025-11-25
+    changes: "Ajout de la commande d'extraction du contenu"
   - version: 6.1.5
     date: 2025-09-30
     changes: "Ajout d’un gif de démonstration"
@@ -50,8 +62,15 @@ Lien de l'extension : [https://marketplace.visualstudio.com/items?itemName=Intla
 
 ![Remplir les dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Navigation instantanée** – Accédez rapidement au fichier de contenu correct en cliquant sur une clé `useIntlayer`.
-- **Remplir les dictionnaires** – Remplissez les dictionnaires avec le contenu de votre projet.
+- **Remplir les dictionnaires** – Traduisez avec l'IA les langues manquantes d'un fichier de contenu.
+
+![Naviguer entre un composant et son fichier de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
+
+- **Navigation instantanée** – Survolez une clé pour lire ses traductions, et cliquez dessus pour ouvrir son fichier de contenu.
+
+![Renommer une clé de dictionnaire](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
+
+- **Renommer les clés** – Appuyez sur `F2` sur une clé de dictionnaire pour la renommer dans ses fichiers de contenu et dans tous les composants qui l'utilisent.
 
 ![Liste des commandes](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
@@ -59,7 +78,7 @@ Lien de l'extension : [https://marketplace.visualstudio.com/items?itemName=Intla
 
 ![Créer un fichier de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Générateur de déclaration de contenu** – Créez des fichiers de contenu de dictionnaire dans divers formats (`.ts`, `.esm`, `.cjs`, `.json`).
+- **Générateur de déclaration de contenu** – Créez des fichiers de contenu de dictionnaire dans divers formats (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Tester les dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
@@ -71,13 +90,41 @@ Lien de l'extension : [https://marketplace.visualstudio.com/items?itemName=Intla
 
 ![Onglet Intlayer (Barre d'activité)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **Onglet Intlayer (Barre d'activité)** – Parcourez et recherchez les dictionnaires depuis un onglet latéral dédié avec une barre d'outils et des actions contextuelles (Construire, Tirer, Pousser, Remplir, Actualiser, Tester, Créer un fichier).
+- **Onglet Intlayer (Barre d'activité)** – Voyez quels dictionnaires ont des traductions manquantes, remplissez-les et recherchez votre contenu par clé ou par texte depuis un onglet latéral dédié.
+
+![Composants non extraits et contenu inutilisé](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
+
+- **Analyse du projet** – Listez les composants dont les textes sont encore codés en dur, et les dictionnaires que votre code n'utilise jamais.
+
+## Bibliothèques i18n compatibles
+
+Vous n'avez pas à réécrire votre code pour utiliser l'extension. Intlayer propose un adaptateur pour chaque bibliothèque ci-dessous : vos imports et vos appels de traduction restent les mêmes, et Intlayer fournit le contenu.
+
+![Survol et accès à la définition d'une clé react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_compat.webp?raw=true)
+
+Sur ces appels, vous disposez des textes en fin de ligne, des aperçus au survol, de l'accès à la définition, de la liste **Active File** et de la détection du contenu inutilisé.
+
+| Bibliothèque                                                                                                | Adaptateur                | Appels compris par l'extension                                                                        |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/i18next.md)                  | `@intlayer/i18next`       | `i18next.t('key')`, `i18next.getFixedT(lng, 'ns')`                                                    |
+| [react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/react-i18next.md)      | `@intlayer/react-i18next` | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/next-i18next.md)        | `@intlayer/next-i18next`  | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/next-intl.md)              | `@intlayer/next-intl`     | `useTranslations('ns')`, `await getTranslations('ns')`, `t('key')`                                    |
+| [use-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/next-intl.md)               | `@intlayer/use-intl`      | `useTranslations('ns')`, `createTranslator({ namespace })`, `t('key')`                                |
+| [react-intl (FormatJS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/react-intl.md) | `@intlayer/react-intl`    | `intl.formatMessage({ id })`, `<FormattedMessage id="key" />`                                         |
+| [vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/vue-i18n.md)                | `@intlayer/vue-i18n`      | `useI18n()`, `t('key')`, `$t('key')`, aussi dans les templates                                        |
+| [@nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/nuxtjs-i18n.md)         | `@intlayer/nuxtjs-i18n`   | `useI18n()`, `t('key')`                                                                               |
+| [svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/svelte-i18n.md)          | `@intlayer/svelte-i18n`   | `$_('key')`, `$t('key')`, `$_({ id: 'key' })`                                                         |
+| [ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/ngx-translate.md)      | `@intlayer/ngx-translate` | `translate.instant('key')`, `translate.get('key')`, `{{ 'key' \| translate }}`, `[translate]="'key'"` |
+| [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/lingui.md)                    | `@intlayer/lingui`        | `useLingui()`, `` t`…` ``, `i18n._('id')`, `<Trans id="key" />`                                       |
+
+Lorsque vous ouvrez un projet qui utilise l'une de ces bibliothèques sans Intlayer, l'extension propose de configurer l'adaptateur. Choisissez **Set up Intlayer** pour lancer `intlayer init`.
 
 ## Utilisation
 
 ### Navigation rapide
 
-1. Ouvrez un projet utilisant **react-intlayer**.
+1. Ouvrez un projet utilisant Intlayer ou une [bibliothèque i18n compatible](#bibliotheques-i18n-compatibles).
 2. Localisez un appel à `useIntlayer()`, tel que :
 
    ```tsx
@@ -91,9 +138,15 @@ Lien de l'extension : [https://marketplace.visualstudio.com/items?itemName=Intla
 
 Utilisez l'onglet latéral pour parcourir et gérer les dictionnaires :
 
-- Ouvrez l'icône Intlayer dans la Barre d'activité.
-- Dans **Recherche**, tapez pour filtrer les dictionnaires et les entrées en temps réel.
-- Dans **Dictionnaires**, parcourez les environnements, dictionnaires et fichiers. Utilisez la barre d'outils pour Construire, Tirer, Pousser, Remplir, Actualiser, Tester et Créer un fichier de dictionnaire. Cliquez avec le bouton droit pour les actions contextuelles (Tirer/Pousser sur les dictionnaires, Remplir sur les fichiers). Le fichier actuel de l'éditeur se révèle automatiquement dans l'arborescence lorsque c'est applicable.
+- Ouvrez l'icône Intlayer dans la Barre d'activité. Son badge compte les dictionnaires dont des traductions manquent.
+- **Actions** commence par votre compte Studio : cliquez dessus pour vous connecter, ouvrir Studio ou vous déconnecter. En dessous se trouvent toutes les commandes Intlayer : contenu (Fill, Review, Test, Build, Extract), Studio (Pull, Push), outils et configuration (fournisseur d'IA, serveur MCP, agent skills, serveur de langage, règles de lint, CI…).
+- **Active File** liste les dictionnaires utilisés ou déclarés par le fichier ouvert, avec le texte de chaque champ. Cliquez sur un champ pour ouvrir sa déclaration. Si le fichier contient des textes codés en dur, extrayez-les depuis cette section.
+- **Missing Translations** liste les dictionnaires incomplets et les langues qui leur manquent. Une langue manquante est un avertissement, ou une erreur si elle fait partie de vos `requiredLocales`.
+- **All Dictionaries** liste tous les dictionnaires avec leur état. Survolez une ligne pour prévisualiser ses traductions, et cliquez dessus pour ouvrir le fichier de contenu. Le fichier de contenu ouvert dans l'éditeur est sélectionné.
+- **Not Extracted** liste les composants dont les textes sont encore codés en dur. Dépliez la section pour analyser le projet, puis extrayez un composant depuis sa ligne.
+- **Unused Content** liste les dictionnaires que votre code n'utilise jamais. Dépliez la section pour analyser le projet.
+- Utilisez la loupe de **All Dictionaries** (**Intlayer: Search Dictionaries**) pour trouver un dictionnaire par sa clé, ou un champ par le texte affiché dans votre application.
+- Utilisez la baguette d'une ligne pour remplir ses traductions manquantes. Faites un clic droit sur une ligne pour la tirer (pull) ou la pousser (push).
 
 ### Accéder aux commandes
 
@@ -110,23 +163,25 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **Tester les dictionnaires**
 - **Créer un fichier de dictionnaire**
 
+### Compatibilité des versions
+
+L'extension suit la version majeure d'Intlayer. Si votre projet utilise une version majeure plus ancienne (par exemple Intlayer v9 avec l'extension v10), le format des fichiers de contenu, la configuration et le serveur de langage diffèrent. L'extension affiche alors un avertissement avec deux actions :
+
+- **Run intlayer upgrade** – Exécute dans un terminal la [commande `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/upgrade.md) de la nouvelle version. Elle met à jour les packages, puis migre la configuration et les fichiers de contenu.
+- **Migration guide** – Ouvre les notes de version de chaque version majeure à traverser.
+
+La commande migre uniquement les fichiers de la version majeure précédente. Depuis une version plus ancienne, comme la v6, suivez les guides de migration dans l'ordre. L'extension les propose aussi lorsque la mise à jour n'aboutit pas.
+
 ### Chargement des variables d'environnement
 
-Intlayer recommande de stocker vos clés API d'IA, ainsi que l'ID client et le secret Intlayer dans des variables d'environnement.
+Stockez vos clés API d'IA ainsi que l'ID client et le secret Intlayer dans des variables d'environnement.
 
-L'extension peut charger les variables d'environnement depuis votre espace de travail pour exécuter les commandes Intlayer avec le contexte correct.
+Lorsque `intlayer.config` lit `process.env`, l'extension charge le premier fichier d'environnement trouvé dans votre projet pour exécuter les commandes Intlayer.
 
 - **Ordre de chargement (par priorité)** : `.env.<env>.local` → `.env.<env>` → `.env.local` → `.env`
 - **Non destructif** : les valeurs existantes de `process.env` ne sont pas écrasées.
-- **Portée** : les fichiers sont résolus à partir du répertoire de base configuré (par défaut la racine de l'espace de travail).
+- **Portée** : les fichiers sont lus depuis le répertoire du projet Intlayer. Dans un monorepo, chaque projet utilise ses propres fichiers.
 
 #### Sélection de l'environnement actif
 
-- **Palette de commandes** : ouvrez la palette et exécutez `Intlayer : Sélectionner l’environnement`, puis choisissez l’environnement (par exemple, `development`, `staging`, `production`). L’extension tentera de charger le premier fichier disponible dans la liste de priorité ci-dessus et affichera une notification comme « Environnement chargé depuis `.env.<env>.local` ».
-- **Paramètres** : allez dans `Paramètres → Extensions → Intlayer`, et configurez :
-  - **Environnement** : le nom de l’environnement utilisé pour résoudre les fichiers `.env.<env>*`.
-  - (Optionnel) **Fichier Env** : un chemin explicite vers un fichier `.env`. Lorsqu’il est fourni, il prend le pas sur la liste déduite.
-
-#### Monorepos et répertoires personnalisés
-
-Si vos fichiers `.env` se trouvent en dehors de la racine de l’espace de travail, définissez le **Répertoire de base** dans `Paramètres → Extensions → Intlayer`. Le chargeur recherchera les fichiers `.env` relatifs à ce répertoire.
+Ouvrez la Palette de commandes et exécutez `Intlayer: Select Environment`, puis choisissez l'environnement (par exemple `development`, `staging`, `production`). La valeur par défaut est `development`.

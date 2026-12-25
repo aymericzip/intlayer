@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: Tiện ích mở rộng chính thức cho VS Code
 description: Tìm hiểu cách sử dụng tiện ích mở rộng Intlayer trong VS Code để nâng cao quy trình phát triển của bạn. Dễ dàng điều hướng giữa các nội dung được bản địa hóa và quản lý từ điển của bạn một cách hiệu quả.
@@ -17,6 +17,18 @@ slugs:
   - doc
   - vs-code-extension
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Thêm các thư viện i18n tương thích và lệnh đổi tên"
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Hiển thị bản dịch còn thiếu trong tab Intlayer và tìm kiếm theo văn bản"
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Cảnh báo khi phiên bản Intlayer đã cài đặt không tương thích với tiện ích mở rộng"
+  - version: 7.3.0
+    date: 2025-11-25
+    changes: "Thêm lệnh trích xuất nội dung"
   - version: 6.1.5
     date: 2025-09-30
     changes: "Thêm ảnh gif demo"
@@ -50,8 +62,15 @@ Liên kết tiện ích mở rộng: [https://marketplace.visualstudio.com/items
 
 ![Điền từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
-- **Điều hướng tức thì** – Nhảy nhanh đến tệp nội dung chính xác khi nhấp vào khóa `useIntlayer`.
-- **Điền từ điển** – Điền từ điển với nội dung từ dự án của bạn.
+- **Điền từ điển** – Dịch bằng AI các ngôn ngữ còn thiếu của một tệp nội dung.
+
+![Di chuyển giữa một component và tệp nội dung của nó](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_navigation.webp?raw=true)
+
+- **Điều hướng tức thì** – Di chuột lên một khóa để đọc các bản dịch của nó, và nhấp vào khóa để mở tệp nội dung.
+
+![Đổi tên khóa từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_rename_key.webp?raw=true)
+
+- **Đổi tên khóa** – Nhấn `F2` trên một khóa từ điển để đổi tên khóa đó trong các tệp nội dung và trong mọi component sử dụng nó.
 
 ![Liệt kê các lệnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
@@ -59,7 +78,7 @@ Liên kết tiện ích mở rộng: [https://marketplace.visualstudio.com/items
 
 ![Tạo tệp nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
-- **Trình tạo khai báo nội dung** – Tạo các tệp nội dung từ điển ở nhiều định dạng khác nhau (`.ts`, `.esm`, `.cjs`, `.json`).
+- **Trình tạo khai báo nội dung** – Tạo các tệp nội dung từ điển ở nhiều định dạng khác nhau (TypeScript, ESM, CommonJS, JSON, JSONC, JSON5, Markdown, YAML).
 
 ![Kiểm tra từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
@@ -71,13 +90,41 @@ Liên kết tiện ích mở rộng: [https://marketplace.visualstudio.com/items
 
 ![Tab Intlayer (Thanh hoạt động)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-- **Tab Intlayer (Thanh hoạt động)** – Duyệt và tìm kiếm từ điển từ một tab bên chuyên dụng với thanh công cụ và các hành động ngữ cảnh (Xây dựng, Kéo, Đẩy, Điền, Làm mới, Kiểm tra, Tạo tệp).
+- **Tab Intlayer (Thanh hoạt động)** – Xem từ điển nào còn thiếu bản dịch, điền các bản dịch đó và tìm kiếm nội dung theo khóa hoặc theo văn bản từ một tab bên chuyên dụng.
+
+![Component chưa trích xuất và nội dung không sử dụng](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_not_extracted.webp?raw=true)
+
+- **Quét dự án** – Liệt kê các component có văn bản vẫn còn bị hardcode, và các từ điển mà code của bạn không bao giờ sử dụng.
+
+## Các thư viện i18n tương thích
+
+Bạn không cần viết lại code để sử dụng tiện ích mở rộng. Intlayer có adapter cho từng thư viện dưới đây: các import và lời gọi dịch của bạn giữ nguyên, còn Intlayer cung cấp nội dung.
+
+![Di chuột và đi đến định nghĩa trên một khóa react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extension_compat.webp?raw=true)
+
+Với các lời gọi này, bạn có văn bản ở cuối dòng, bản xem trước khi di chuột, đi đến định nghĩa, danh sách **Active File** và tính năng phát hiện nội dung không sử dụng.
+
+| Thư viện                                                                                                    | Adapter                   | Lời gọi mà tiện ích mở rộng hiểu                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/i18next.md)                  | `@intlayer/i18next`       | `i18next.t('key')`, `i18next.getFixedT(lng, 'ns')`                                                    |
+| [react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/react-i18next.md)      | `@intlayer/react-i18next` | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-i18next.md)        | `@intlayer/next-i18next`  | `useTranslation('ns')`, `t('key')`, `<Trans i18nKey="key" />`                                         |
+| [next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md)              | `@intlayer/next-intl`     | `useTranslations('ns')`, `await getTranslations('ns')`, `t('key')`                                    |
+| [use-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/next-intl.md)               | `@intlayer/use-intl`      | `useTranslations('ns')`, `createTranslator({ namespace })`, `t('key')`                                |
+| [react-intl (FormatJS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/react-intl.md) | `@intlayer/react-intl`    | `intl.formatMessage({ id })`, `<FormattedMessage id="key" />`                                         |
+| [vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/vue-i18n.md)                | `@intlayer/vue-i18n`      | `useI18n()`, `t('key')`, `$t('key')`, cả trong template                                               |
+| [@nuxtjs/i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/nuxtjs-i18n.md)         | `@intlayer/nuxtjs-i18n`   | `useI18n()`, `t('key')`                                                                               |
+| [svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/svelte-i18n.md)          | `@intlayer/svelte-i18n`   | `$_('key')`, `$t('key')`, `$_({ id: 'key' })`                                                         |
+| [ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/ngx-translate.md)      | `@intlayer/ngx-translate` | `translate.instant('key')`, `translate.get('key')`, `{{ 'key' \| translate }}`, `[translate]="'key'"` |
+| [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md)                    | `@intlayer/lingui`        | `useLingui()`, `` t`…` ``, `i18n._('id')`, `<Trans id="key" />`                                       |
+
+Khi bạn mở một dự án dùng một trong các thư viện này mà chưa có Intlayer, tiện ích mở rộng sẽ đề xuất thiết lập adapter. Chọn **Set up Intlayer** để chạy `intlayer init`.
 
 ## Sử dụng
 
 ### Điều hướng nhanh
 
-1. Mở một dự án sử dụng **react-intlayer**.
+1. Mở một dự án sử dụng Intlayer hoặc một [thư viện i18n tương thích](#cac-thu-vien-i18n-tuong-thich).
 2. Tìm một lời gọi đến `useIntlayer()`, ví dụ:
 
    ```tsx
@@ -91,9 +138,15 @@ Liên kết tiện ích mở rộng: [https://marketplace.visualstudio.com/items
 
 Sử dụng tab bên để duyệt và quản lý từ điển:
 
-- Mở biểu tượng Intlayer trên Thanh hoạt động.
-- Trong **Tìm kiếm**, nhập để lọc từ điển và các mục nhập theo thời gian thực.
-- Trong **Dictionaries**, duyệt qua các môi trường, từ điển và tệp. Sử dụng thanh công cụ để Xây dựng, Kéo, Đẩy, Điền, Làm mới, Kiểm tra và Tạo tệp từ điển. Nhấp chuột phải để thực hiện các hành động ngữ cảnh (Kéo/Đẩy trên từ điển, Điền trên tệp). Tệp đang mở trong trình soạn thảo sẽ tự động được hiển thị trong cây khi có thể.
+- Mở biểu tượng Intlayer trên Thanh hoạt động. Huy hiệu của biểu tượng cho biết số từ điển còn thiếu bản dịch.
+- **Actions** bắt đầu bằng tài khoản Studio của bạn: nhấp vào đó để đăng nhập, mở Studio hoặc đăng xuất. Bên dưới là mọi lệnh Intlayer: nội dung (Fill, Review, Test, Build, Extract), Studio (Pull, Push), công cụ và thiết lập (nhà cung cấp AI, máy chủ MCP, agent skills, language server, quy tắc lint, CI…).
+- **Active File** liệt kê các từ điển mà tệp đang mở sử dụng hoặc khai báo, kèm văn bản của từng trường. Nhấp vào một trường để mở khai báo của nó. Nếu tệp có văn bản bị hardcode, hãy trích xuất chúng từ đó.
+- **Missing Translations** liệt kê các từ điển chưa hoàn chỉnh và các ngôn ngữ còn thiếu. Ngôn ngữ còn thiếu là một cảnh báo, hoặc là lỗi nếu nằm trong `requiredLocales` của bạn.
+- **All Dictionaries** liệt kê mọi từ điển cùng trạng thái của chúng. Di chuột lên một hàng để xem trước bản dịch, và nhấp vào hàng để mở tệp nội dung. Tệp nội dung đang mở trong trình soạn thảo sẽ được chọn.
+- **Not Extracted** liệt kê các component có văn bản vẫn còn bị hardcode. Mở rộng mục này để quét dự án, sau đó trích xuất component ngay từ hàng của nó.
+- **Unused Content** liệt kê các từ điển mà code của bạn không bao giờ sử dụng. Mở rộng mục này để quét dự án.
+- Dùng kính lúp của **All Dictionaries** (**Intlayer: Search Dictionaries**) để tìm từ điển theo khóa, hoặc tìm trường theo văn bản mà ứng dụng của bạn hiển thị.
+- Dùng đũa thần trên một hàng để điền các bản dịch còn thiếu. Nhấp chuột phải vào một hàng để pull hoặc push.
 
 ### Truy cập các lệnh
 
@@ -110,23 +163,25 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 - **Kiểm tra từ điển**
 - **Tạo tệp từ điển**
 
+### Tương thích phiên bản
+
+Tiện ích mở rộng đi theo phiên bản chính của Intlayer. Khi dự án của bạn dùng một phiên bản chính cũ hơn (ví dụ Intlayer v9 với tiện ích mở rộng v10), định dạng tệp nội dung, cấu hình và language server sẽ khác, vì vậy tiện ích mở rộng hiển thị cảnh báo kèm hai hành động:
+
+- **Run intlayer upgrade** – Chạy [lệnh `upgrade`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/upgrade.md) của phiên bản mới trong terminal. Lệnh này nâng cấp các package, sau đó di chuyển cấu hình và các tệp nội dung.
+- **Migration guide** – Mở ghi chú phát hành của từng phiên bản chính cần đi qua.
+
+Lệnh này chỉ di chuyển các tệp từ phiên bản chính liền trước. Từ một phiên bản cũ hơn, chẳng hạn v6, hãy làm theo các hướng dẫn di chuyển theo thứ tự. Tiện ích mở rộng cũng dẫn đến các hướng dẫn này khi việc nâng cấp không hoàn tất.
+
 ### Tải biến môi trường
 
-Intlayer khuyến nghị lưu các khóa API AI của bạn, cũng như ID và bí mật client Intlayer trong các biến môi trường.
+Lưu các khóa API AI cùng client ID và secret của Intlayer trong biến môi trường.
 
-Phần mở rộng có thể tải các biến môi trường từ workspace của bạn để chạy các lệnh Intlayer với ngữ cảnh chính xác.
+Khi `intlayer.config` đọc `process.env`, tiện ích mở rộng tải tệp env đầu tiên tìm thấy trong dự án để chạy các lệnh Intlayer.
 
 - **Thứ tự tải (theo ưu tiên)**: `.env.<env>.local` → `.env.<env>` → `.env.local` → `.env`
 - **Không phá hủy**: các giá trị `process.env` hiện có sẽ không bị ghi đè.
-- **Phạm vi**: các tệp được giải quyết từ thư mục cơ sở đã cấu hình (mặc định là thư mục gốc của workspace).
+- **Phạm vi**: các tệp được đọc từ thư mục của dự án Intlayer. Trong monorepo, mỗi dự án dùng các tệp riêng của mình.
 
 #### Chọn môi trường đang hoạt động
 
-- **Command Palette**: mở palette và chạy `Intlayer: Select Environment`, sau đó chọn môi trường (ví dụ: `development`, `staging`, `production`). Phần mở rộng sẽ cố gắng tải tệp đầu tiên có sẵn trong danh sách ưu tiên ở trên và hiển thị thông báo như “Loaded env from `.env.<env>.local`”.
-- **Cài đặt**: vào `Settings → Extensions → Intlayer`, và thiết lập:
-  - **Environment**: tên môi trường được sử dụng để giải quyết các tệp `.env.<env>*`.
-  - (Tùy chọn) **Env File**: đường dẫn rõ ràng đến một tệp `.env`. Khi được cung cấp, nó sẽ ưu tiên hơn danh sách suy luận.
-
-#### Monorepos và thư mục tùy chỉnh
-
-Nếu các tệp `.env` của bạn nằm ngoài thư mục gốc của workspace, hãy đặt **Base Directory** trong `Settings → Extensions → Intlayer`. Bộ tải sẽ tìm các tệp `.env` tương đối với thư mục đó.
+Mở Bảng lệnh và chạy `Intlayer: Select Environment`, sau đó chọn môi trường (ví dụ `development`, `staging`, `production`). Giá trị mặc định là `development`.
