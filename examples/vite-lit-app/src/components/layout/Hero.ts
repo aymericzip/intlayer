@@ -8,7 +8,6 @@ import {
 import { html, type TemplateResult } from 'lit';
 import { useIntlayer, useLocale } from 'lit-intlayer';
 import { customElement, property } from 'lit/decorators.js';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import '../ui/CodeBlock';
 import { cn } from '../ui/cn';
 import { arrowRightIcon, arrowUpRightIcon } from '../ui/icons';
@@ -33,13 +32,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: insert(t({',
+    '  title: insert(html(t({',
     ...visibleLocales.map(
       (locale) =>
         `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  })),',
+    '  }))),',
     '}',
   ].join('\n');
 
@@ -114,7 +113,7 @@ export class ShowcaseHero extends ShowcaseElement {
         <h1
           class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
         >
-          ${unsafeHTML(String(hero.title({ framework: FRAMEWORK_NAME })))}
+          ${hero.title({ framework: FRAMEWORK_NAME })}
         </h1>
         <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
           ${hero.description}

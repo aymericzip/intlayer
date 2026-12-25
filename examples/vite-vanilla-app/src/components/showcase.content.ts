@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, html, insert, t } from 'intlayer';
 
 /**
  * Texts of the page shell: header, hero, card chrome and the title and
@@ -120,28 +120,31 @@ const showcaseContent = {
         'he-IL': 'דוגמה של Vite + Vanilla',
         de: 'Vite + Vanilla-Beispiel',
       }),
+      // The inserted framework name is HTML
       title: insert(
-        t({
-          en: 'Every Intlayer feature, in plain {{framework}}',
-          fr: 'Toutes les fonctionnalités d’Intlayer, en {{framework}} sans framework',
-          es: 'Todas las funciones de Intlayer, en {{framework}} sin framework',
-          ru: 'Все возможности Intlayer на чистом {{framework}}',
-          ja: 'Intlayer のすべての機能を、フレームワークなしの {{framework}} で',
-          ko: '프레임워크 없는 {{framework}}로 실행되는 Intlayer의 모든 기능',
-          zh: 'Intlayer 的全部功能，用纯 {{framework}} 实现',
-          ar: 'كل ميزات Intlayer بلغة {{framework}} دون إطار عمل',
-          it: 'Tutte le funzionalità di Intlayer, in {{framework}} senza framework',
-          'en-GB': 'Every Intlayer feature, in plain {{framework}}',
-          pt: 'Todos os recursos do Intlayer, em {{framework}} sem framework',
-          hi: 'Intlayer की हर सुविधा, बिना फ़्रेमवर्क के {{framework}} में',
-          tr: 'Intlayer’ın tüm özellikleri, framework’süz {{framework}} ile',
-          pl: 'Wszystkie funkcje Intlayer w czystym kodzie {{framework}}',
-          id: 'Semua fitur Intlayer, dengan {{framework}} tanpa framework',
-          vi: 'Mọi tính năng của Intlayer, bằng {{framework}} thuần',
-          uk: 'Усі можливості Intlayer на чистому {{framework}}',
-          'he-IL': 'כל היכולות של Intlayer, ב-{{framework}} בלי פריימוורק',
-          de: 'Alle Intlayer-Funktionen, in reinem {{framework}}',
-        })
+        html(
+          t({
+            en: 'Every Intlayer feature, in plain {{framework}}',
+            fr: 'Toutes les fonctionnalités d’Intlayer, en {{framework}} sans framework',
+            es: 'Todas las funciones de Intlayer, en {{framework}} sin framework',
+            ru: 'Все возможности Intlayer на чистом {{framework}}',
+            ja: 'Intlayer のすべての機能を、フレームワークなしの {{framework}} で',
+            ko: '프레임워크 없는 {{framework}}로 실행되는 Intlayer의 모든 기능',
+            zh: 'Intlayer 的全部功能，用纯 {{framework}} 实现',
+            ar: 'كل ميزات Intlayer بلغة {{framework}} دون إطار عمل',
+            it: 'Tutte le funzionalità di Intlayer, in {{framework}} senza framework',
+            'en-GB': 'Every Intlayer feature, in plain {{framework}}',
+            pt: 'Todos os recursos do Intlayer, em {{framework}} sem framework',
+            hi: 'Intlayer की हर सुविधा, बिना फ़्रेमवर्क के {{framework}} में',
+            tr: 'Intlayer’ın tüm özellikleri, framework’süz {{framework}} ile',
+            pl: 'Wszystkie funkcje Intlayer w czystym kodzie {{framework}}',
+            id: 'Semua fitur Intlayer, dengan {{framework}} tanpa framework',
+            vi: 'Mọi tính năng của Intlayer, bằng {{framework}} thuần',
+            uk: 'Усі можливості Intlayer на чистому {{framework}}',
+            'he-IL': 'כל היכולות של Intlayer, ב-{{framework}} בלי פריימוורק',
+            de: 'Alle Intlayer-Funktionen, in reinem {{framework}}',
+          })
+        )
       ),
       description: t({
         en: 'One section per feature: a live demo, its code and its docs.',
