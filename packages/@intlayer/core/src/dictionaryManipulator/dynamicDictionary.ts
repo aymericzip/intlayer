@@ -552,6 +552,8 @@ export const loadingContentPlaceholder: any = /* @__PURE__ */ new Proxy(
 
       if (
         property === 'then' ||
+        // Lit takes a value holding `nodeType` for a DOM node
+        property === 'nodeType' ||
         (typeof property === 'string' && isNodeKey(property)) ||
         (typeof property === 'string' && property.startsWith('_$'))
       ) {

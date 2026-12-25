@@ -495,6 +495,8 @@ describe('loadingContentPlaceholder', () => {
     );
     expect(loadingContentPlaceholder.then).toBeUndefined();
     expect(loadingContentPlaceholder.$t).toBeUndefined();
+    // Lit inserts any value holding `nodeType` as a DOM node
+    expect(loadingContentPlaceholder.nodeType).toBeUndefined();
     expect([...loadingContentPlaceholder.list]).toEqual([]);
   });
 });
