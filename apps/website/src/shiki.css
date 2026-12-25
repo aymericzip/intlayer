@@ -46,6 +46,13 @@ pre.shiki {
   overflow-x: auto;
 }
 
+/* As wide as the longest line, so line backgrounds cover the scrolled part */
+pre.shiki > code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
 code {
   counter-reset: step;
   counter-increment: step 0;
@@ -64,9 +71,7 @@ code {
 code .highlighted,
 code .diff {
   transition: background-color 0.5s;
-  margin: 0 -24px;
-  padding: 0 24px;
-  width: calc(100% + 48px);
+  width: 100%;
   display: inline-block;
 }
 

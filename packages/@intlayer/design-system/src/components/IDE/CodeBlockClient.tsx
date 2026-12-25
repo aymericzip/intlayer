@@ -32,7 +32,7 @@ export const CodeDefault: FC<{ children: ReactNode }> = ({ children }) => (
 
 /** Wrapper styles shared by the pre-highlighted and the runtime Shiki output. */
 export const shikiWrapperClassName =
-  '[&_pre.shiki]:bg-transparent! min-w-0 max-w-full overflow-auto bg-transparent [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden [&_pre.shiki]:max-w-full [&_pre.shiki]:overflow-x-auto [&_pre::-webkit-scrollbar]:hidden [&_pre]:[-ms-overflow-style:none] [&_pre]:scrollbar-none';
+  '[&_pre.shiki]:bg-transparent! min-w-0 max-w-full grow overflow-auto bg-transparent [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden [&_pre.shiki]:max-w-full [&_pre.shiki]:overflow-x-auto [&_pre::-webkit-scrollbar]:hidden [&_pre]:[-ms-overflow-style:none] [&_pre]:scrollbar-none';
 
 /**
  * Renders markup produced by Shiki ahead of time (at build/prerender).
