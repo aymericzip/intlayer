@@ -23,7 +23,10 @@ vi.mock('@services/project.service', () => ({
 vi.mock('@services/sourceSync/sourceSyncQueue', () => ({}));
 vi.mock('@services/translationQueue.service', () => ({}));
 vi.mock('@services/webhook.service', () => ({ triggerAll }));
-vi.mock('@utils/redis/connectRedis', () => ({ isRedisEnabled: () => false }));
+vi.mock('@utils/redis/connectRedis', () => ({
+  isRedisEnabled: () => false,
+  isRedisReady: () => false,
+}));
 vi.mock('@utils/mapper/dictionary', () => ({
   mapDictionaryToAPI: (dictionary: object) => dictionary,
 }));

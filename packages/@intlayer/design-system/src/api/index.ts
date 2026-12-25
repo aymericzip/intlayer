@@ -15,6 +15,7 @@ export * from './hooks/environment';
 export * from './hooks/forge';
 export * from './hooks/github';
 export * from './hooks/gitlab';
+export * from './hooks/instance';
 export * from './hooks/newsletter';
 export * from './hooks/organization';
 export * from './hooks/project';

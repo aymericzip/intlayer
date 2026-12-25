@@ -21,7 +21,10 @@ vi.doMock('@utils/permissions', () => ({
   getSessionRoles: () => [],
   intersectPermissions: () => [],
 }));
-vi.doMock('@utils/redis/connectRedis', () => ({ isRedisEnabled: () => false }));
+vi.doMock('@utils/redis/connectRedis', () => ({
+  isRedisEnabled: () => false,
+  isRedisReady: () => false,
+}));
 vi.doMock('@schemas/session.schema', () => ({ SessionModel: {} }));
 vi.doMock('@controllers/eventListener.controller', () => ({}));
 vi.doMock('@services/accessKeyNotification.service', () =>

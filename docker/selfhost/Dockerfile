@@ -387,12 +387,12 @@ RUN set -eux; \
     touch    /etc/s6-overlay/s6-rc.d/init-mongo/dependencies.d/mongod; \
     mkdir -p /etc/s6-overlay/s6-rc.d/init-minio/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/init-minio/dependencies.d/minio; \
-    # backend depends on a ready replica set, redis, the minio bucket and
-    # mailpit (idle unless MAIL_CATCHER=true)
+    # backend depends on a ready replica set, redis and mailpit (idle unless
+    # MAIL_CATCHER=true). Not on init-minio, which waits for MinIO forever: the
+    # backend runs without storage and Studio reports it
     mkdir -p /etc/s6-overlay/s6-rc.d/backend/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-mongo \
              /etc/s6-overlay/s6-rc.d/backend/dependencies.d/redis \
-             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-minio \
              /etc/s6-overlay/s6-rc.d/backend/dependencies.d/mailpit; \
     # app starts after backend
     mkdir -p /etc/s6-overlay/s6-rc.d/app/dependencies.d; \

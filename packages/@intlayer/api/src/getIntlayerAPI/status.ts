@@ -6,6 +6,11 @@ import type {
   GetDemoSessionResult,
 } from '@intlayer/backend-contract/demo';
 import type {
+  GetInstanceServicesResult,
+  InstanceRoutes,
+  instanceContract,
+} from '@intlayer/backend-contract/instance';
+import type {
   GetSetupStatusResult,
   UserRoutes,
   userContract,
@@ -32,6 +37,12 @@ const demoGroup = {
 const demoEndpoints = {
   getDemoSession: { method: 'GET', path: '/session' },
 } as const satisfies RouteEndpoints<DemoRoutes>;
+const instanceGroup = {
+  prefix: '/api/instance',
+} as const satisfies Pick<typeof instanceContract, 'prefix'>;
+const instanceEndpoints = {
+  getInstanceServices: { method: 'GET', path: '/services' },
+} as const satisfies RouteEndpoints<InstanceRoutes>;
 
 /**
  * Instance/entry status endpoints. These back the decisions made when an
@@ -41,6 +52,9 @@ const demoEndpoints = {
  * - `getDemoSession` — on the hosted cloud, signs the visitor into the shared
  *   read-only demo account (the backend sets the session cookie on the
  *   response).
+ *
+ * `getInstanceServices` tells a signed-in user which optional services
+ * (Redis, S3) a self-hosted instance runs without.
  */
 export const getStatusAPI = (
   authAPIOptions: FetcherOptions = {},
@@ -80,9 +94,29 @@ export const getStatusAPI = (
       }
     );
 
+  /**
+   * Connection state of the optional services of a self-hosted instance. The
+   * route does not exist on the hosted cloud.
+   * @returns The state of `redis` and `s3`.
+   */
+  const getInstanceServices = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<GetInstanceServicesResult>(
+      buildRouteURL(
+        backendURL,
+        instanceGroup,
+        instanceEndpoints.getInstanceServices
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        cache: 'no-store',
+      }
+    );
+
   return {
     getSetupStatus,
     getDemoSession,
+    getInstanceServices,
   };
 };
 

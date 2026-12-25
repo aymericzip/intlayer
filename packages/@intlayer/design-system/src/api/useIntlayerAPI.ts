@@ -27,6 +27,7 @@ import { getOAuthAPI } from '@intlayer/api/oAuth';
 import { getOrganizationAPI } from '@intlayer/api/organization';
 import { getProjectAPI } from '@intlayer/api/project';
 import { getSearchAPI } from '@intlayer/api/search';
+import { getStatusAPI } from '@intlayer/api/status';
 import { getStripeAPI } from '@intlayer/api/stripe';
 import { getTagAPI } from '@intlayer/api/tag';
 import { getTranslateAPI } from '@intlayer/api/translate';
@@ -201,6 +202,13 @@ export const useEditorAPI = (
 ): ReturnType<typeof getEditorAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getEditorAPI(options, resolvedConfig);
+};
+
+export const useStatusAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getStatusAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getStatusAPI(options, resolvedConfig);
 };
 
 export const useNewsletterAPI = (

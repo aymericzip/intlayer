@@ -57,6 +57,7 @@ import { flagRoute, flagRouter } from '@routes/flag.routes';
 import { giteeRoute, giteeRouter } from '@routes/gitee.routes';
 import { githubRoute, githubRouter } from '@routes/github.routes';
 import { gitlabRoute, gitlabRouter } from '@routes/gitlab.routes';
+import { instanceRoute, instanceRouter } from '@routes/instance.routes';
 import { newsletterRoute, newsletterRouter } from '@routes/newsletter.routes';
 import {
   organizationRoute,
@@ -432,7 +433,9 @@ const startServer = async () => {
   await app.register(assetRouter, { prefix: assetRoute });
   await app.register(s3Router, { prefix: s3Route });
 
-  if (!isSelfHosted()) {
+  if (isSelfHosted()) {
+    await app.register(instanceRouter, { prefix: instanceRoute });
+  } else {
     await app.register(searchRouter, { prefix: searchRoute });
     await app.register(stripeRouter, { prefix: stripeRoute });
     await app.register(demoRouter, { prefix: demoRoute });

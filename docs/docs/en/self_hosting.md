@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 8
 title: "Self-Host Intlayer with Docker"
 description: "Run Intlayer on your own infrastructure as a desktop app, an all-in-one Docker container or a Docker Compose stack, with no cloud account."
@@ -119,7 +119,7 @@ Everything runs in one `intlayer/cms-all` container, supervised by [s6-overlay](
 | **minio**   | `9001` (console) | S3-compatible object storage for avatars, screenshots and assets         |
 | **mailpit** | `8025`           | Mail catcher for trials, off unless `MAIL_CATCHER=true`                  |
 
-s6 dependencies enforce the boot order (`mongod` → replica-set init, `minio` → bucket creation, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own.
+s6 dependencies enforce the boot order (`mongod` → replica-set init, then `backend`, then `app`), and services restart on exit, so the first boot recovers on its own.
 
 The browser never reaches MinIO: it loads avatars, screenshots and assets from the API (`BACKEND_URL/s3/…`).
 
@@ -495,6 +495,17 @@ Then put a reverse proxy with TLS in front of the container: `studio.example.org
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`       | Google OAuth login                        |
 | `GITLAB_CLIENT_ID`, `GITLAB_CLIENT_SECRET`       | GitLab OAuth login                        |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Microsoft OAuth login                     |
+
+### Running without Redis or S3
+
+Only MongoDB is required. When Redis or the S3 storage is missing or refuses the connection, the backend still starts, and Studio shows an error message at the top of the dashboard for each of them.
+
+| Missing service | Variables                                                                                    | What stops working                                                                                                                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Redis**       | `REDIS_URL`                                                                                  | Live translations and auto-fill on push are disabled. Database jobs and commits of Studio edits run in the memory of the backend: they are lost if it restarts, so run a single replica. Scan results are no longer cached. |
+| **S3 storage**  | `S3_ENDPOINT`, `S3_PUBLIC_URL`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Project screenshots are not generated, assets and avatars cannot be uploaded, and the images already stored are not displayed.                                                                                              |
+
+Fix the variables, then restart the backend: it connects to Redis at startup only. A hidden message comes back if the service fails in another way.
 
 ### Global mailer
 

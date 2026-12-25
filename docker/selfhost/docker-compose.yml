@@ -83,10 +83,13 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      # Optional: the backend starts without them and Studio reports it
       redis:
         condition: service_healthy
+        required: false
       minio-init:
         condition: service_completed_successfully
+        required: false
     healthcheck:
       test:
         [

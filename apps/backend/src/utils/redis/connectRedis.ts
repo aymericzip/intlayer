@@ -10,6 +10,13 @@ let redisClientInstance: Redis | null = null;
  */
 export const isRedisEnabled = (): boolean => redisClientInstance !== null;
 
+/**
+ * Whether Redis answers right now. Commands sent while the connection is lost
+ * wait for it to come back: check this first when a request awaits them.
+ */
+export const isRedisReady = (): boolean =>
+  redisClientInstance?.status === 'ready';
+
 /** Time allowed for the startup connection before Redis is skipped. */
 const REDIS_CONNECT_TIMEOUT_MS = 5_000;
 

@@ -2,11 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const connectMock = vi.fn();
 const disconnectMock = vi.fn();
+const connection = { status: 'ready' };
 
 vi.mock('ioredis', () => ({
   default: class {
     connect = connectMock;
     disconnect = disconnectMock;
+    get status() {
+      return connection.status;
+    }
     on = vi.fn();
   },
 }));
@@ -51,5 +55,19 @@ describe('connectRedis', () => {
 
     await expect(connectRedis()).resolves.not.toBeNull();
     expect(isRedisEnabled()).toBe(true);
+  });
+
+  it('is not ready while the connection is lost', async () => {
+    vi.stubEnv('REDIS_URL', 'redis://localhost:6379');
+    connectMock.mockResolvedValue(undefined);
+    const { connectRedis, isRedisReady } = await import('./connectRedis');
+
+    expect(isRedisReady()).toBe(false);
+    await connectRedis();
+    expect(isRedisReady()).toBe(true);
+
+    connection.status = 'reconnecting';
+    expect(isRedisReady()).toBe(false);
+    connection.status = 'ready';
   });
 });

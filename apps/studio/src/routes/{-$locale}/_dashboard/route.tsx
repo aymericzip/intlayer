@@ -43,6 +43,7 @@ import {
 } from '#components/Dashboard/DashboardSidebar';
 import { DashboardSkeleton } from '#components/Dashboard/DashboardSkeleton';
 import { DemoBanner } from '#components/Dashboard/DemoBanner';
+import { InstanceStatusBanner } from '#components/Dashboard/InstanceStatusBanner';
 import { NavigationProgressBar } from '#components/Dashboard/NavigationProgressBar';
 import {
   getSettingsSections,
@@ -502,6 +503,7 @@ function DashboardLayout() {
       <div className="flex h-screen max-h-screen flex-col bg-background md:overflow-hidden">
         <NavigationProgressBar />
         <DemoBanner />
+        <InstanceStatusBanner />
         <DashboardNavbar items={navigationItems} />
         <div className="relative flex min-h-0 w-full flex-1">
           <DashboardSidebar

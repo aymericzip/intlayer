@@ -118,6 +118,9 @@
       "siteFeatures": [
         "./dist/types/siteFeatures.d.ts"
       ],
+      "instance": [
+        "./dist/types/instance.d.ts"
+      ],
       "experiment": [
         "./dist/types/experiment.d.ts"
       ],
@@ -270,6 +273,11 @@
       "types": "./dist/types/siteFeatures.d.ts",
       "require": "./dist/cjs/siteFeatures.cjs",
       "import": "./dist/esm/siteFeatures.mjs"
+    },
+    "./instance": {
+      "types": "./dist/types/instance.d.ts",
+      "require": "./dist/cjs/instance.cjs",
+      "import": "./dist/esm/instance.mjs"
     },
     "./experiment": {
       "types": "./dist/types/experiment.d.ts",

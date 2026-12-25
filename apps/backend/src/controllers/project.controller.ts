@@ -7,6 +7,7 @@ import {
   createDemoDictionaries,
   findDictionaries,
 } from '@services/dictionary.service';
+import { getS3State } from '@services/instance.service';
 import { getOrganizationById } from '@services/organization.service';
 import * as projectService from '@services/project.service';
 import {
@@ -840,6 +841,14 @@ export const regenerateProjectScreenshot = async (
       return ErrorHandler.handleGenericErrorResponse(
         reply,
         'PROJECT_APPLICATION_URL_NOT_DEFINED'
+      );
+    }
+
+    // Checked before the capture, which takes several seconds
+    if ((await getS3State()) !== 'connected') {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'STORAGE_UNAVAILABLE'
       );
     }
 
