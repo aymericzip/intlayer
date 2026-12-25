@@ -34,6 +34,14 @@ export const getDarkDocImageSource = (
   return assetPath ? darkImages[`./dark/${assetPath}`] : undefined;
 };
 
+/** Repository URL of the dark variant of a repository image. */
+export const getDarkDocImageRepositorySource = (
+  source: string | undefined
+): string | undefined =>
+  getDocAssetPath(source)
+    ? source?.replace('/docs/assets/', '/docs/assets/dark/')
+    : undefined;
+
 /** Resolves repository images and their available sizes for the article column. */
 export const getDocImageProps = (
   source: string | undefined,

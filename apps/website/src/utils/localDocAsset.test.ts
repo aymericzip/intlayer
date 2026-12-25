@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   LOCAL_DOC_ASSETS_PATH,
+  getDarkDocImageRepositorySource,
   getDarkDocImageSource,
   getDocImageProps,
 } from './localDocAsset';
@@ -88,6 +89,25 @@ describe('getDarkDocImageSource', () => {
     'returns nothing for %s',
     (source) => {
       expect(getDarkDocImageSource(source, darkImages)).toBeUndefined();
+    }
+  );
+});
+
+describe('getDarkDocImageRepositorySource', () => {
+  it('points to the same path in the dark folder', () => {
+    expect(
+      getDarkDocImageRepositorySource(
+        `https://github.com/${repository}/blob/main/docs/assets/mcp.png?raw=true`
+      )
+    ).toBe(
+      `https://github.com/${repository}/blob/main/docs/assets/dark/mcp.png?raw=true`
+    );
+  });
+
+  it.each(['https://example.com/docs/assets/mcp.png', undefined])(
+    'returns nothing for %s',
+    (source) => {
+      expect(getDarkDocImageRepositorySource(source)).toBeUndefined();
     }
   );
 });

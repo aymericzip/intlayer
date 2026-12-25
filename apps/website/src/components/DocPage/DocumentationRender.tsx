@@ -20,6 +20,7 @@ import {
   type ReactNode,
   useContext,
   useMemo,
+  useState,
 } from 'react';
 import { useLocale } from 'react-intlayer';
 import type { FrameworkKey } from '~/components/I18nBenchmark';
@@ -31,7 +32,11 @@ import { BenchmarkComparisonTables } from '~/components/I18nBenchmark/BenchmarkC
 import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import { getNodeText } from '~/utils/getNodeText';
-import { getDarkDocImageSource, getDocImageProps } from '~/utils/localDocAsset';
+import {
+  getDarkDocImageRepositorySource,
+  getDarkDocImageSource,
+  getDocImageProps,
+} from '~/utils/localDocAsset';
 import { splitCommaList } from '~/utils/monthlySeries';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
@@ -416,6 +421,39 @@ const InsideLinkContext = createContext(false);
 /** Below this authored width or height, an image is an icon or a badge. */
 const MINIMUM_ZOOMABLE_SIZE = 200;
 
+type BundledImageProps = ComponentProps<'img'> & {
+  /** Repository URL of the same image. */
+  fallbackSource: string | undefined;
+};
+
+/**
+ * Bundled image, replaced by its repository URL when it fails to load: a tab
+ * opened before a deploy still asks for hashed files which no longer exist.
+ */
+const BundledImage = ({
+  src,
+  srcSet,
+  sizes,
+  fallbackSource,
+  ...props
+}: BundledImageProps) => {
+  const [failedSource, setFailedSource] = useState<string>();
+
+  if (src && failedSource === src) {
+    return <BaseImageRenderer {...props} src={fallbackSource} />;
+  }
+
+  return (
+    <BaseImageRenderer
+      {...props}
+      src={src}
+      srcSet={srcSet}
+      sizes={sizes}
+      onError={() => setFailedSource(src)}
+    />
+  );
+};
+
 /** Lazy images hidden by CSS are not downloaded: only one variant loads. */
 const ThemedImage = ({ src, className, ...props }: ComponentProps<'img'>) => {
   const imageProps = getDocImageProps(src, docImages);
@@ -423,21 +461,28 @@ const ThemedImage = ({ src, className, ...props }: ComponentProps<'img'>) => {
 
   if (!darkSource) {
     return (
-      <BaseImageRenderer {...props} className={className} {...imageProps} />
+      <BundledImage
+        {...props}
+        className={className}
+        {...imageProps}
+        fallbackSource={src}
+      />
     );
   }
 
   return (
     <>
-      <BaseImageRenderer
+      <BundledImage
         {...props}
         className={cn(className, 'dark:hidden')}
         {...imageProps}
+        fallbackSource={src}
       />
-      <BaseImageRenderer
+      <BundledImage
         {...props}
         className={cn(className, 'hidden dark:block')}
         src={darkSource}
+        fallbackSource={getDarkDocImageRepositorySource(src)}
       />
     </>
   );
