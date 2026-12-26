@@ -28,6 +28,9 @@ export type SwitchSelectorColor =
 
 export type SwitchSelectorSize = 'xs' | 'sm' | 'md' | 'lg';
 
+/** Outline of the switch: fully rounded, or a discreet squircle frame. */
+export type SwitchSelectorShape = 'pill' | 'squircle';
+
 export type SwitchSelectorBaseProps<T = boolean> = {
   choices?: SwitchSelectorChoices<T>;
   value?: T;
@@ -47,7 +50,7 @@ export type SwitchSelectorProps<T = boolean> = SwitchSelectorBaseProps<T> &
   VariantProps<typeof choiceVariant>;
 
 export const switchSelectorVariant = cva(
-  'p-0.38 flex h-fit w-fit cursor-pointer flex-row gap-2 rounded-full border-[1.3px]',
+  'flex h-fit w-fit cursor-pointer flex-row gap-2',
   {
     variants: {
       color: {
@@ -57,14 +60,20 @@ export const switchSelectorVariant = cva(
         text: 'border-foreground text-foreground',
         error: 'border-error text-error',
       },
+      shape: {
+        pill: 'p-0.38 rounded-full border-[1.3px]',
+        squircle:
+          'rounded-xl border border-neutral/30 p-0.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
+      },
       disabled: {
         true: 'cursor-not-allowed opacity-50',
         false: '',
       },
     },
-    order: ['color', 'disabled'],
+    order: ['color', 'shape', 'disabled'],
     defaultVariants: {
       color: 'text',
+      shape: 'pill',
       disabled: false,
     },
   }
@@ -80,15 +89,27 @@ export const choiceVariant = cva(
         md: 'p-2 text-sm',
         lg: 'p-4 text-base',
       },
+      shape: {
+        pill: '',
+        squircle: 'flex items-center justify-center gap-2 rounded-lg px-3 py-0',
+      },
     },
+    order: ['size', 'shape'],
+    compoundVariants: [
+      { shape: 'squircle', size: 'xs', className: 'h-6 px-2' },
+      { shape: 'squircle', size: 'sm', className: 'h-7.5' },
+      { shape: 'squircle', size: 'md', className: 'h-9' },
+      { shape: 'squircle', size: 'lg', className: 'h-12 px-4' },
+    ],
     defaultVariants: {
       size: 'md',
+      shape: 'pill',
     },
   }
 );
 
 export const indicatorVariant = cva(
-  'absolute top-0 z-0 h-full w-auto rounded-full transition-all duration-300 ease-in-out motion-reduce:transition-none',
+  'absolute top-0 z-0 h-full w-auto transition-all duration-300 ease-in-out motion-reduce:transition-none',
   {
     variants: {
       color: {
@@ -98,6 +119,15 @@ export const indicatorVariant = cva(
         text: 'bg-foreground data-[indicator=true]:text-background',
         error: 'bg-error data-[indicator=true]:text-white',
       },
+      shape: {
+        pill: 'rounded-full',
+        squircle:
+          'rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl',
+      },
+    },
+    order: ['color', 'shape'],
+    defaultVariants: {
+      shape: 'pill',
     },
   }
 );
@@ -110,6 +140,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
     choices = defaultChoices as SwitchSelectorChoices<T>,
     color = 'text',
     size = 'md',
+    shape = 'pill',
     className,
     itemClassName,
     indicatorClassName,
@@ -139,7 +170,10 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
 
   return (
     <div
-      className={cn(switchSelectorVariant({ color, disabled }), className)}
+      className={cn(
+        switchSelectorVariant({ color, shape, disabled }),
+        className
+      )}
       role="tablist"
       aria-label={props['aria-label']}
       aria-disabled={disabled ? 'true' : undefined}
@@ -163,6 +197,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
               className={cn(
                 choiceVariant({
                   size,
+                  shape,
                 }),
                 disabled && 'cursor-not-allowed',
                 itemClassName
@@ -204,6 +239,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
             className={cn(
               indicatorVariant({
                 color,
+                shape,
               }),
               indicatorClassName
             )}

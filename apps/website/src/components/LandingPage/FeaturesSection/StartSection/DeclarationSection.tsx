@@ -28,8 +28,7 @@ export const DeclarationSection: FC = () => {
           value={mode}
           onChange={setMode}
           size="sm"
-          color="text"
-          itemClassName="text-nowrap"
+          shape="squircle"
         />
         <FrameworkSelector
           frameworks={mode === 'compiler' ? [...EXTRACT_FRAMEWORKS] : undefined}

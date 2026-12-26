@@ -2,6 +2,7 @@ import {
   choiceVariant,
   SwitchSelector,
   type SwitchSelectorChoices,
+  type SwitchSelectorShape,
   type SwitchSelectorSize,
   switchSelectorVariant,
   VerticalSwitchSelector,
@@ -13,6 +14,7 @@ type AdaptiveSwitchSelectorProps<Value extends string> = {
   value: Value;
   onChange: (value: Value) => void;
   size?: SwitchSelectorSize;
+  shape?: SwitchSelectorShape;
 };
 
 /**
@@ -68,6 +70,7 @@ export const AdaptiveSwitchSelector = <Value extends string>({
   value,
   onChange,
   size = 'sm',
+  shape = 'squircle',
 }: AdaptiveSwitchSelectorProps<Value>) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const measuredRef = useRef<HTMLDivElement>(null);
@@ -91,6 +94,7 @@ export const AdaptiveSwitchSelector = <Value extends string>({
         <div
           ref={measuredRef}
           className={switchSelectorVariant({
+            shape,
             className: 'absolute inset-s-0 top-0',
           })}
           // Inline so the variant's `w-fit` cannot cap it to the container.
@@ -98,7 +102,10 @@ export const AdaptiveSwitchSelector = <Value extends string>({
         >
           <div className="flex flex-row">
             {choices.map((choice) => (
-              <span key={choice.value} className={choiceVariant({ size })}>
+              <span
+                key={choice.value}
+                className={choiceVariant({ size, shape })}
+              >
                 {choice.content}
               </span>
             ))}
@@ -108,10 +115,11 @@ export const AdaptiveSwitchSelector = <Value extends string>({
 
       <Selector<Value>
         size={size}
+        shape={shape}
         choices={choices}
         value={value}
         onChange={onChange}
-        className="w-full"
+        className={fitsHorizontally ? 'md:ms-auto' : 'w-full'}
         color="text"
       />
     </div>

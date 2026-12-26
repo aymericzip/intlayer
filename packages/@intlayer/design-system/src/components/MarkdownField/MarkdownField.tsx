@@ -82,7 +82,7 @@ export const MarkdownViewModeSelector: FC<MarkdownViewModeSelectorProps> = ({
       choices={choices}
       value={value}
       onChange={onChange}
-      color="text"
+      shape="squircle"
       size="sm"
       className={className}
     />

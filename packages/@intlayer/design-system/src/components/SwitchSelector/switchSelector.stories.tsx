@@ -99,6 +99,11 @@ A versatile toggle component for elegant multi-option selection interfaces.
       control: { type: 'select' },
       options: ['xs', 'sm', 'md', 'lg'],
     },
+    shape: {
+      description: 'Outline of the switch',
+      control: { type: 'select' },
+      options: ['pill', 'squircle'],
+    },
     className: {
       description: 'Additional CSS classes for custom styling',
       control: 'text',
@@ -262,6 +267,26 @@ export const SizeComparison: Story = {
     // Verify all three size variants are present
     await expect(switches).toHaveLength(3);
   },
+};
+
+/**
+ * ### Squircle Shape
+ *
+ * Discreet frame with squircle corners, for toolbars and framework choices.
+ */
+export const SquircleShape: Story = {
+  render: () => (
+    <SwitchSelector
+      choices={[
+        { content: 'Next.js', value: 'nextjs' },
+        { content: 'Astro', value: 'astro' },
+        { content: 'Svelte', value: 'svelte' },
+      ]}
+      defaultValue="nextjs"
+      shape="squircle"
+      size="sm"
+    />
+  ),
 };
 
 /**

@@ -1,6 +1,5 @@
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { TechLogo, type TechLogoName } from '@intlayer/design-system/tech-logo';
-import { cn } from '@intlayer/design-system/utils';
 import { type Framework, useFramework } from './FrameworkContext';
 
 type FrameworkChoice = {
@@ -42,18 +41,7 @@ export const FrameworkSelector = ({
 
   const choices: FrameworkChoice[] = filtered.map(({ value, logo }) => ({
     value,
-    content: (
-      <TechLogo
-        name={logo}
-        aria-label={logo}
-        className={cn(
-          'size-4',
-          value === 'next' &&
-            (framework === value ? 'text-text-opposite' : 'text-foreground'),
-          framework !== value && 'opacity-60 grayscale-60'
-        )}
-      />
-    ),
+    content: <TechLogo name={logo} aria-label={logo} className="size-4" />,
   }));
 
   return (
@@ -65,7 +53,8 @@ export const FrameworkSelector = ({
         onSelect?.(selectedFramework);
       }}
       size="sm"
-      color="neutral"
+      shape="squircle"
+      itemClassName="max-md:px-2"
     />
   );
 };

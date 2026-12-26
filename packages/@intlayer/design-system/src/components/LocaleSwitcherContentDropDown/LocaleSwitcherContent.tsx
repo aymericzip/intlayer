@@ -223,10 +223,10 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
                 <SwitchSelector
                   defaultValue={seeAllLocales} // Ensure this uses the persisted state
                   onChange={handleSeeAllLocales}
-                  color="text"
+                  shape="squircle"
                   size="sm"
                   className="w-80! max-w-[calc(100vw-4rem)]"
-                  itemClassName="text-balance whitespace-normal"
+                  itemClassName="h-auto min-h-7.5 py-1 text-balance whitespace-normal"
                   choices={[
                     {
                       content: seeAllLocalesSwitch.true.value,

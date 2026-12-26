@@ -911,7 +911,7 @@ const HtmlTextEditor: FC<TextEditorProps> = ({
         choices={toggleContent}
         value={mode}
         onChange={setMode}
-        color="text"
+        shape="squircle"
         size="sm"
         className="ms-auto"
       />

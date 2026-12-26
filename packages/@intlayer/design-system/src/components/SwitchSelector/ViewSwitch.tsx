@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@utils/cn';
 import type { LucideIcon } from 'lucide-react';
 import { SwitchSelector, type SwitchSelectorChoice } from './SwitchSelector';
 
@@ -32,12 +31,8 @@ export const ViewSwitch = <TView extends string>({
 }: ViewSwitchProps<TView>) => (
   <SwitchSelector<TView>
     aria-label={label}
-    className={cn(
-      'h-9 rounded-xl border border-neutral/30 bg-card/50 p-0.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
-      className
-    )}
-    itemClassName="flex h-full items-center justify-center rounded-lg px-3 py-0"
-    indicatorClassName="rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl"
+    className={className}
+    shape="squircle"
     choices={options.map(({ label: viewLabel, Icon, ...choice }) => ({
       ...choice,
       content: <Icon className="size-4" aria-hidden />,

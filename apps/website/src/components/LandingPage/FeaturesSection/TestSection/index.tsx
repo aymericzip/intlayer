@@ -44,7 +44,7 @@ export const TestSection: FC<TestSectionProps> = ({ position }) => {
         <SwitchSelector
           aria-label={commandLabel.value}
           size="sm"
-          color="text"
+          shape="squircle"
           value={command}
           onChange={runCommand}
           choices={CHECK_COMMANDS.map((value) => ({ value, content: value }))}

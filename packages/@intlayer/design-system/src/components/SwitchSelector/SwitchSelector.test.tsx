@@ -29,6 +29,20 @@ describe('SwitchSelector', () => {
     expect(document.activeElement).toBe(onTab);
   });
 
+  test('draws a pill by default and a squircle frame on demand', () => {
+    const { getByRole, rerender } = render(
+      <SwitchSelector choices={CHOICES} />
+    );
+
+    expect(getByRole('tablist').className).toContain('rounded-full');
+
+    rerender(<SwitchSelector choices={CHOICES} shape="squircle" />);
+
+    expect(getByRole('tablist').className).toContain('rounded-xl');
+    expect(getByRole('tablist').className).toContain('border-neutral/30');
+    expect(getByRole('tablist').className).not.toContain('rounded-full');
+  });
+
   test('ignores the arrow keys when disabled', () => {
     const handleChange = mock();
     const { getByRole } = render(

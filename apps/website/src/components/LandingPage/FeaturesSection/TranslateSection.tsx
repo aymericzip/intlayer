@@ -56,7 +56,7 @@ export const TranslateSection: FC<TranslateSectionProps> = ({ position }) => {
         <SwitchSelector
           aria-label={providerLabel.value}
           size="sm"
-          color="text"
+          shape="squircle"
           value={provider}
           onChange={setProvider}
           choices={PROVIDERS.map((value) => {

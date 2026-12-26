@@ -9,7 +9,7 @@ import {
 import { useSwitchSelector } from './useSwitchSelector';
 
 const verticalSwitchSelectorVariant = cva(
-  'flex h-fit w-fit cursor-pointer flex-col gap-2 rounded-2xl border-[1.3px] p-1',
+  'flex h-fit w-fit cursor-pointer flex-col gap-2',
   {
     variants: {
       color: {
@@ -19,14 +19,20 @@ const verticalSwitchSelectorVariant = cva(
         dark: 'border-neutral-800 text-neutral-800',
         text: 'border-text text-foreground',
       },
+      shape: {
+        pill: 'rounded-2xl border-[1.3px] p-1',
+        squircle:
+          'rounded-xl border border-neutral/30 p-0.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
+      },
       disabled: {
         true: 'cursor-not-allowed opacity-50',
         false: '',
       },
     },
-    order: ['color', 'disabled'],
+    order: ['color', 'shape', 'disabled'],
     defaultVariants: {
       color: `${'text'}`,
+      shape: 'pill',
       disabled: false,
     },
   }
@@ -37,19 +43,26 @@ const verticalChoiceVariant = cva(
   {
     variants: {
       size: {
+        xs: 'px-2 py-0.5 text-xs',
         sm: 'px-2 py-1 text-xs',
         md: 'p-2 text-sm',
         lg: 'p-4 text-base',
       },
+      shape: {
+        pill: '',
+        squircle: 'flex items-center justify-center gap-2 rounded-lg',
+      },
     },
+    order: ['size', 'shape'],
     defaultVariants: {
       size: `${'md'}`,
+      shape: 'pill',
     },
   }
 );
 
 const verticalIndicatorVariant = cva(
-  'absolute inset-s-0 z-0 h-auto w-full rounded-xl transition-all duration-300 ease-in-out motion-reduce:transition-none',
+  'absolute inset-s-0 z-0 h-auto w-full transition-all duration-300 ease-in-out motion-reduce:transition-none',
   {
     variants: {
       color: {
@@ -59,6 +72,15 @@ const verticalIndicatorVariant = cva(
         dark: 'bg-neutral-800 data-[indicator=true]:text-white',
         text: 'bg-text data-[indicator=true]:text-foreground-opposite',
       },
+      shape: {
+        pill: 'rounded-xl',
+        squircle:
+          'rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl',
+      },
+    },
+    order: ['color', 'shape'],
+    defaultVariants: {
+      shape: 'pill',
     },
   }
 );
@@ -79,6 +101,7 @@ export const VerticalSwitchSelector = <T,>(
     choices = defaultChoices as SwitchSelectorChoices<T>,
     color = 'text',
     size = 'md',
+    shape = 'pill',
     className,
     itemClassName,
   } = props;
@@ -108,6 +131,7 @@ export const VerticalSwitchSelector = <T,>(
     <div
       className={verticalSwitchSelectorVariant({
         color,
+        shape,
         disabled,
         className,
       })}
@@ -130,6 +154,7 @@ export const VerticalSwitchSelector = <T,>(
               className={cn(
                 verticalChoiceVariant({
                   size,
+                  shape,
                 }),
                 disabled && 'cursor-not-allowed',
                 itemClassName
@@ -157,6 +182,7 @@ export const VerticalSwitchSelector = <T,>(
             className={cn(
               verticalIndicatorVariant({
                 color,
+                shape,
               })
             )}
             style={choiceIndicatorPosition}
