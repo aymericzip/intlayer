@@ -4,6 +4,7 @@ import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Select } from '@intlayer/design-system/select';
+import { cn } from '@intlayer/design-system/utils';
 import { Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -91,7 +92,7 @@ type MembersTableProps<Role extends string> = {
   onRemove: (member: MemberRow<Role>) => void;
   /** Extra information shown under the member name. */
   renderDetails?: (member: MemberRow<Role>) => ReactNode;
-  /** Extra actions shown before the remove button. */
+  /** Extra icon action shown to managers before the remove button. */
   renderActions?: (member: MemberRow<Role>) => ReactNode;
 };
 
@@ -124,7 +125,15 @@ export const MembersTable = <Role extends string>({
     >
       <div className="flex items-center justify-between gap-4 border-b border-neutral/30 px-4 py-2 text-xs font-medium text-neutral">
         <span>{memberColumn}</span>
-        <span className="me-12">{roleColumn}</span>
+        {/* Starts where the role selects do, before the actions */}
+        <span
+          className={cn(
+            canManage && 'w-40',
+            canManage && (renderActions ? 'me-16' : 'me-8')
+          )}
+        >
+          {roleColumn}
+        </span>
       </div>
 
       {isLoading ? (
@@ -193,7 +202,12 @@ export const MembersTable = <Role extends string>({
                       </Badge>
                     )}
 
-                    {renderActions?.(member)}
+                    {/* Kept when empty, so the selects of every row line up */}
+                    {canManage && renderActions && (
+                      <div className="flex w-7 shrink-0 justify-center">
+                        {renderActions(member)}
+                      </div>
+                    )}
 
                     {canManage && (
                       <Button

@@ -109,26 +109,28 @@ export const MembersForm: FC = () => {
                   type="email"
                   label={emailLabel.value}
                   placeholder={emailPlaceholder.value}
+                  // Out of the flow, so an error does not shift the row
+                  layoutClassName="relative sm:[&>[role=alert]]:absolute sm:[&>[role=alert]]:top-full"
                 />
               </div>
-              <div className="mb-2">
+              {/* Same bottom padding as the form item of the email */}
+              <div className="flex items-center gap-2 pb-1">
                 <RoleSelect
                   value={newMemberRole}
                   roleOptions={roleOptions}
                   label={roleColumn.value}
                   onChange={setNewMemberRole}
                 />
+                <FormButton
+                  type="submit"
+                  color="text"
+                  Icon={UserPlus}
+                  isLoading={isInviting}
+                  label={inviteButton.value}
+                >
+                  {inviteButton}
+                </FormButton>
               </div>
-              <FormButton
-                className="mb-2"
-                type="submit"
-                color="text"
-                Icon={UserPlus}
-                isLoading={isInviting}
-                label={inviteButton.value}
-              >
-                {inviteButton}
-              </FormButton>
             </Form>
           </section>
         )}
