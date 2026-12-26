@@ -1,6 +1,6 @@
 {
   "name": "elysia-intlayer",
-  "version": "10.0.0-canary.4",
+  "version": "10.0.0-canary.5",
   "private": false,
   "description": "Manage internationalization i18n in a simple way for Elysia applications.",
   "keywords": [
