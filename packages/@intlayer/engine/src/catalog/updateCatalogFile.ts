@@ -10,6 +10,7 @@ import type { SyncContent } from '@intlayer/types/contentRule';
 import type { DictionaryFormat } from '@intlayer/types/dictionary';
 import type { ResolvedContentPath } from '../contentRules/resolveContentRules';
 import { getPathHash } from '../utils/getPathHash';
+import { omitMissingContent } from '../utils/omitMissingContent';
 import { withFileLock } from '../utils/withFileLock';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 import { getCatalogCodec } from './catalogCodec';
@@ -88,7 +89,7 @@ const assertSupportedContent = (
  */
 export const applyCatalogUpdate = (
   catalog: SyncContent,
-  update: CatalogUpdate,
+  { key, content, shouldOnlyUpdateOwnFields }: CatalogUpdate,
   {
     splitKeys,
     syntax,
@@ -100,50 +101,41 @@ export const applyCatalogUpdate = (
     canQuoteHash: true,
   }
 ): SyncContent => {
-  const namespace = splitKeys === false ? '' : update.key;
+  // `undefined` removes the dictionary, which an untranslated one is not
+  const updatedContent =
+    content === undefined ? undefined : (omitMissingContent(content) ?? {});
+  const namespace = splitKeys === false ? '' : key;
   const namespaces = getCatalogNamespaces(catalog, splitKeys);
   const source = Object.hasOwn(namespaces, namespace)
     ? namespaces[namespace]
     : undefined;
 
   if (source === undefined) {
-    if (update.shouldOnlyUpdateOwnFields || update.content === undefined) {
+    if (shouldOnlyUpdateOwnFields || updatedContent === undefined) {
       return catalog;
     }
 
-    assertSupportedContent(
-      update.key,
-      update.content,
-      undefined,
-      syntax,
-      dialect
-    );
+    assertSupportedContent(key, updatedContent, undefined, syntax, dialect);
 
     return setCatalogNamespace(
       catalog,
       namespace,
-      toMessages(update.content, syntax, dialect),
+      toMessages(updatedContent, syntax, dialect),
       splitKeys,
       isNestedByDefault
     );
   }
 
-  if (update.content === undefined) {
+  if (updatedContent === undefined) {
     return setCatalogNamespace(catalog, namespace, undefined, splitKeys);
   }
 
   const previousContent = toIntlayerContent(source, syntax, hasTextVariables);
-  const nextContent = update.shouldOnlyUpdateOwnFields
-    ? pickOwnFields(update.content, previousContent)
-    : update.content;
+  const nextContent = shouldOnlyUpdateOwnFields
+    ? pickOwnFields(updatedContent, previousContent)
+    : updatedContent;
 
-  assertSupportedContent(
-    update.key,
-    nextContent,
-    previousContent,
-    syntax,
-    dialect
-  );
+  assertSupportedContent(key, nextContent, previousContent, syntax, dialect);
 
   return setCatalogNamespace(
     catalog,

@@ -4,6 +4,8 @@ import type { FastifyReply } from 'fastify';
 
 const getDictionaryById = vi.fn();
 const updateDictionaryById = vi.fn();
+const createDictionary = vi.fn();
+const findDeclaredDictionary = vi.fn();
 const triggerAll = vi.fn();
 
 vi.mock('@logger', () => ({
@@ -15,6 +17,8 @@ vi.mock('@controllers/eventListener.controller', () => ({
 vi.mock('@services/dictionary.service', () => ({
   getDictionaryById,
   updateDictionaryById,
+  createDictionary,
+  findDeclaredDictionary,
   incrementVersion: () => 'v2',
 }));
 vi.mock('@services/project.service', () => ({
@@ -68,6 +72,13 @@ const push = async (dictionaries: object[]) => {
 
 beforeEach(() => {
   triggerAll.mockReset();
+  findDeclaredDictionary.mockReset().mockResolvedValue(null);
+  createDictionary
+    .mockReset()
+    .mockImplementation(async (dictionary: object) => ({
+      id: 'new-id',
+      ...dictionary,
+    }));
   getDictionaryById.mockReset().mockImplementation(async (id: string) => {
     if (id !== 'home-id') throw new GenericError('DICTIONARY_NOT_FOUND');
     return storedDictionary;
@@ -113,5 +124,45 @@ describe('pushDictionaries', () => {
 
     expect(result.error).toMatchObject([{ id: 'deleted-id', key: 'old' }]);
     expect(result.updatedDictionaries).toHaveLength(1);
+  });
+
+  describe('without id, as message files hold none', () => {
+    const declaration = {
+      key: 'home',
+      locale: 'fr',
+      filePath: 'messages/fr.json',
+      localId: 'home::local::messages/fr.json',
+    };
+
+    it('updates the dictionary pushed from the same declaration', async () => {
+      findDeclaredDictionary.mockResolvedValue(storedDictionary);
+
+      const result = await push([
+        { ...declaration, content: { title: 'Accueil' } },
+      ]);
+
+      expect(findDeclaredDictionary).toHaveBeenCalledWith(
+        expect.objectContaining({
+          key: 'home',
+          locale: 'fr',
+          filePath: 'messages/fr.json',
+        }),
+        'project',
+        null
+      );
+      expect(result.updatedDictionaries).toMatchObject([
+        { id: 'home-id', localId: declaration.localId },
+      ]);
+      expect(createDictionary).not.toHaveBeenCalled();
+    });
+
+    it('creates a dictionary that was never pushed', async () => {
+      const result = await push([
+        { ...declaration, content: { title: 'Accueil' } },
+      ]);
+
+      expect(result.newDictionaries).toHaveLength(1);
+      expect(updateDictionaryById).not.toHaveBeenCalled();
+    });
   });
 });

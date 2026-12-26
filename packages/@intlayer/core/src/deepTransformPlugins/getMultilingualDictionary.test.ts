@@ -67,4 +67,17 @@ describe('getMultilingualDictionary', () => {
       doc: { $md: file },
     });
   });
+
+  it('should keep the translations already there', () => {
+    const result = getMultilingualDictionary({
+      key: 'translated',
+      locale: 'en',
+      content: { title: t({ en: 'Title', fr: 'Titre' }), body: 'Body' },
+    } as Dictionary);
+
+    expect(result.content).toEqual({
+      title: t({ en: 'Title', fr: 'Titre' }),
+      body: t({ en: 'Body' }),
+    });
+  });
 });

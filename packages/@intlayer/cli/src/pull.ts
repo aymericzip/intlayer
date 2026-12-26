@@ -1,28 +1,18 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
 import { getAppLogger } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
-import {
-  getProjectRequire,
-  hasDeclarationExtension,
-  parallelize,
-} from '@intlayer/config/utils';
-import { getPerLocaleDictionary } from '@intlayer/core/plugins';
-import {
-  type DictionaryStatus,
-  writeContentDeclaration,
-} from '@intlayer/engine/build';
+import { parallelize } from '@intlayer/config/utils';
+import type { DictionaryStatus } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
-import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { PullLogger, type PullStatus } from './push/pullLog';
 import { checkCMSAuth, getAuthenticatedAPI } from './utils/checkAccess';
 import { selectCmsEnvironment } from './utils/selectCmsEnvironment';
+import { writePulledDictionary } from './writePulledDictionary';
 
 type PullOptions = {
   dictionaries?: string[];
@@ -44,63 +34,6 @@ export type PulledDictionary = Pick<
   DictionariesStatus,
   'dictionaryKey' | 'status' | 'filePath'
 >;
-
-/**
- * Writes the CMS content of a dictionary to the files that declare it: each
- * one in its own format, with its own locale.
- */
-const writePulledDictionary = async (
-  distantDictionary: Dictionary,
-  localDictionaries: Dictionary[] | undefined,
-  configuration: IntlayerConfig,
-  options: PullOptions | undefined
-): Promise<{ status: DictionaryStatus; path: string }> => {
-  const hybridDictionaries = (localDictionaries ?? []).filter(
-    ({ location }) => location === 'hybrid'
-  );
-  const [mainDictionary] = hybridDictionaries;
-
-  if (!mainDictionary) {
-    return await writeContentDeclaration(
-      distantDictionary,
-      configuration,
-      options
-    );
-  }
-
-  const writeTo = ({ filePath, localId, locale }: Dictionary) =>
-    writeContentDeclaration(
-      {
-        // The local properties are kept, with the remote content
-        ...(locale && !distantDictionary.locale
-          ? getPerLocaleDictionary(distantDictionary, locale)
-          : distantDictionary),
-        location: 'hybrid',
-        filePath,
-        localId,
-      },
-      configuration,
-      options
-    );
-
-  if (!mainDictionary.locale) return await writeTo(mainDictionary);
-
-  const isMessageFile = !hasDeclarationExtension(
-    mainDictionary.filePath ?? '',
-    configuration.content?.rules
-  );
-  const results = [
-    // Written with every locale, as one may not have its file yet
-    ...(isMessageFile
-      ? [await writeTo({ ...mainDictionary, locale: undefined })]
-      : []),
-    ...(await Promise.all(
-      hybridDictionaries.filter(({ locale }) => locale).map(writeTo)
-    )),
-  ];
-
-  return results.find(({ status }) => status !== 'up-to-date') ?? results[0]!;
-};
 
 /**
  * Fetch distant dictionaries and write them locally,
@@ -178,64 +111,10 @@ export const pull = async (
       )
     );
 
-    // Load local cached remote dictionaries (if any)
-    const remoteDictionariesPath = join(
-      config.system.mainDir,
-      'remote_dictionaries.cjs'
-    );
-    const requireFunction = config.build?.require ?? getProjectRequire();
-    const remoteDictionariesRecord: Record<string, any> = existsSync(
-      remoteDictionariesPath
-    )
-      ? (requireFunction(remoteDictionariesPath) as any)
-      : {};
-
-    // Determine which keys need fetching by comparing updatedAt with local cache
-    const entries = Object.entries(distantDictionariesUpdateTimeStamp);
-    const keysToFetch = entries
-      .filter(([key, remoteUpdatedAt]) => {
-        if (!remoteUpdatedAt) return true;
-
-        const local = (remoteDictionariesRecord as any)[key];
-        if (!local) return true;
-        const localUpdatedAtRaw = (local as any)?.updatedAt as
-          | number
-          | string
-          | undefined;
-        const localUpdatedAt =
-          typeof localUpdatedAtRaw === 'number'
-            ? localUpdatedAtRaw
-            : localUpdatedAtRaw
-              ? new Date(localUpdatedAtRaw).getTime()
-              : undefined;
-        if (typeof localUpdatedAt !== 'number') return true;
-        return remoteUpdatedAt > localUpdatedAt;
-      })
-      .map(([key]) => key);
-
-    const cachedKeys = entries
-      .filter(([key, remoteUpdatedAt]) => {
-        const local = (remoteDictionariesRecord as any)[key];
-        const localUpdatedAtRaw = (local as any)?.updatedAt as
-          | number
-          | string
-          | undefined;
-        const localUpdatedAt =
-          typeof localUpdatedAtRaw === 'number'
-            ? localUpdatedAtRaw
-            : localUpdatedAtRaw
-              ? new Date(localUpdatedAtRaw).getTime()
-              : undefined;
-        return (
-          typeof localUpdatedAt === 'number' &&
-          typeof remoteUpdatedAt === 'number' &&
-          localUpdatedAt >= remoteUpdatedAt
-        );
-      })
-      .map(([key]) => key);
+    const dictionaryKeys = Object.keys(distantDictionariesUpdateTimeStamp);
 
     // Check if dictionaries list is empty
-    if (entries.length === 0) {
+    if (dictionaryKeys.length === 0) {
       appLogger('No dictionaries to fetch', {
         level: 'error',
       });
@@ -245,16 +124,12 @@ export const pull = async (
     appLogger('Fetching dictionaries:');
 
     // Prepare dictionaries statuses
-    const dictionariesStatuses: DictionariesStatus[] = [
-      ...cachedKeys.map((dictionaryKey) => ({
+    const dictionariesStatuses = dictionaryKeys.map(
+      (dictionaryKey): DictionariesStatus => ({
         dictionaryKey,
-        status: 'imported' as DictionaryStatus,
-      })),
-      ...keysToFetch.map((dictionaryKey) => ({
-        dictionaryKey,
-        status: 'pending' as const,
-      })),
-    ];
+        status: 'pending',
+      })
+    );
 
     // Initialize aggregated logger
     const logger = new PullLogger();
@@ -265,47 +140,35 @@ export const pull = async (
       }))
     );
 
-    const successfullyFetchedDictionaries: Dictionary[] = [];
-
     const processDictionary = async (
       statusObj: DictionariesStatus
     ): Promise<void> => {
-      const isCached =
-        statusObj.status === 'imported' || statusObj.status === 'up-to-date';
-
-      if (!isCached) {
-        statusObj.status = 'fetching';
-        logger.update([
-          { dictionaryKey: statusObj.dictionaryKey, status: 'fetching' },
-        ]);
-      }
+      statusObj.status = 'fetching';
+      logger.update([
+        { dictionaryKey: statusObj.dictionaryKey, status: 'fetching' },
+      ]);
 
       try {
-        let sourceDictionary: Dictionary | undefined;
+        // Several records share a key: one per locale file, one per variant
+        const { data } = await intlayerAPI.dictionary.getDictionariesByKeys([
+          statusObj.dictionaryKey,
+        ]);
+        // The last updated one first, when a declaration was pushed twice
+        const distantDictionaries = (data ?? []).toSorted(
+          (dictionary, otherDictionary) =>
+            new Date(otherDictionary.updatedAt ?? 0).getTime() -
+            new Date(dictionary.updatedAt ?? 0).getTime()
+        ) as Dictionary[];
 
-        if (isCached) {
-          sourceDictionary = remoteDictionariesRecord[
-            statusObj.dictionaryKey
-          ] as Dictionary | undefined;
-        }
-
-        if (!sourceDictionary) {
-          // Fetch the dictionary
-          const getDictionaryResult =
-            await intlayerAPI.dictionary.getDictionary(statusObj.dictionaryKey);
-
-          sourceDictionary = getDictionaryResult.data as Dictionary | undefined;
-        }
-
-        if (!sourceDictionary) {
+        if (distantDictionaries.length === 0) {
           throw new Error(
             `Dictionary ${statusObj.dictionaryKey} not found on remote`
           );
         }
 
         const { status, path } = await writePulledDictionary(
-          sourceDictionary,
-          unmergedDictionariesRecord[statusObj.dictionaryKey],
+          distantDictionaries,
+          unmergedDictionariesRecord[statusObj.dictionaryKey] ?? [],
           config,
           options
         );
@@ -313,8 +176,6 @@ export const pull = async (
         statusObj.status = status;
         statusObj.filePath = path;
         logger.update([{ dictionaryKey: statusObj.dictionaryKey, status }]);
-
-        successfullyFetchedDictionaries.push(sourceDictionary);
       } catch (error) {
         statusObj.status = 'error';
         statusObj.error = error as Error;

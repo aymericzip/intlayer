@@ -686,6 +686,33 @@ const isDictionaryNotFoundError = (error: unknown): error is AppError =>
   error instanceof AppError && error.errorKey === 'DICTIONARY_NOT_FOUND';
 
 /**
+ * Gives the pushed dictionaries without id the one of the dictionary already
+ * pushed from the same declaration, so it is updated instead of duplicated.
+ */
+const resolveDeclaredIds = (
+  dictionaries: LocalDictionary[],
+  projectId: string | Types.ObjectId,
+  environmentId: string | null
+): Promise<LocalDictionary[]> =>
+  Promise.all(
+    dictionaries.map(async (dictionary) => {
+      const { id, filePath } = dictionary;
+
+      if (id !== undefined || !filePath) return dictionary;
+
+      const declaredDictionary = await dictionaryService.findDeclaredDictionary(
+        { ...dictionary, filePath },
+        projectId,
+        environmentId
+      );
+
+      return declaredDictionary
+        ? { ...dictionary, id: String(declaredDictionary.id) as DictionaryId }
+        : dictionary;
+    })
+  );
+
+/**
  * Check each dictionaries, add the new ones and update the existing ones.
  */
 export const pushDictionaries = async (
@@ -726,6 +753,12 @@ export const pushDictionaries = async (
 
   try {
     const { project, user } = requireSession(request, 'project', 'user');
+
+    dictionaryData = await resolveDeclaredIds(
+      dictionaryData,
+      project.id,
+      getNewDictionaryEnvironmentId(request.session)
+    );
 
     const isTranslationsPush = !canWriteDictionaries(request.session);
 

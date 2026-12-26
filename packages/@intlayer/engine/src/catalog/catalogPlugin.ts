@@ -1,7 +1,12 @@
 import { getAppLogger } from '@intlayer/config/logger';
 import { parallelize } from '@intlayer/config/utils';
-import { isQualifiedDictionaryGroup } from '@intlayer/core/dictionaryManipulator';
+import {
+  isQualifiedDictionaryGroup,
+  mergeDictionaries,
+  normalizeDictionaries,
+} from '@intlayer/core/dictionaryManipulator';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from '@intlayer/types/plugin';
 import { getSiblingFilePath } from '../contentRules/contentLocation';
@@ -11,9 +16,20 @@ import { getCatalogFile } from './listCatalogFiles';
 import { type CatalogUpdate, updateCatalogFile } from './updateCatalogFile';
 
 /**
- * Writes back to the message files of the content rules what the other sources
- * of their dictionaries changed (CMS, content declarations). They are read as
- * local content, see `getContentSourceLoaders`.
+ * Merges the local sources of a key. The build gives the CMS copy of a
+ * dictionary precedence over its file: written back, it would revert the edits
+ * of the file that are not pushed yet. `intlayer pull` writes it instead.
+ */
+const mergeLocalSources = (
+  localSources: Dictionary[],
+  configuration: IntlayerConfig
+): Dictionary =>
+  mergeDictionaries(normalizeDictionaries(localSources, configuration));
+
+/**
+ * Writes back to the message files of the content rules what the other local
+ * sources of their dictionaries changed. They are read as local content, see
+ * `getContentSourceLoaders`.
  */
 export const catalogPlugin: Plugin = {
   name: 'content-rules',
@@ -39,28 +55,39 @@ export const catalogPlugin: Plugin = {
         continue;
       }
 
-      for (const source of sources) {
+      const localSources = sources.filter(
+        ({ location }) => location !== 'remote'
+      );
+
+      for (const source of localSources) {
         const { filePath, locale } = source;
 
         if (!filePath || !locale) continue;
 
-        // A file is the merged content as long as no other source shares its
-        // locale
-        const isMerged = sources.some(
-          (otherSource) =>
-            otherSource !== source &&
-            (otherSource.locale === undefined || otherSource.locale === locale)
-        );
         const file = getCatalogFile(filePath, rules, configuration);
 
         if (!file || file.rule.isReadOnly) continue;
 
         const isPlugin = file.rule.plugin !== undefined;
+        // The deprecated plugins also copy the CMS into their files
+        const writtenSources = isPlugin ? sources : localSources;
+        // A file is the merged content as long as no other source shares its
+        // locale
+        const isMerged = writtenSources.some(
+          (otherSource) =>
+            otherSource !== source &&
+            (otherSource.locale === undefined || otherSource.locale === locale)
+        );
 
         if (isMerged) {
           addUpdate(filePath, {
             key,
-            content: getPerLocaleDictionary(mergedDictionary, locale).content,
+            content: getPerLocaleDictionary(
+              writtenSources.length === sources.length
+                ? mergedDictionary
+                : mergeLocalSources(localSources, configuration),
+              locale
+            ).content,
             // The plugins copy what the other sources add into their files
             shouldOnlyUpdateOwnFields: !isPlugin,
           });

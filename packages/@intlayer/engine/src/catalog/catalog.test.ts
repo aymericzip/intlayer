@@ -651,15 +651,59 @@ describe('catalog write-back', () => {
 
     await runAfterBuild(
       createConfiguration([{ format: 'next-intl' }]),
-      { location: 'remote' },
+      { location: 'local' },
       {
         title: translation({ en: 'Hello', fr: 'Salut' }),
-        cmsOnly: translation({ en: 'x', fr: 'y' }),
+        otherOnly: translation({ en: 'x', fr: 'y' }),
       }
     );
 
     expect(await readJSON('messages/en.json')).toEqual({
       hero: { title: 'Hello' },
+    });
+    expect(await readJSON('messages/fr.json')).toEqual({
+      hero: { title: 'Salut' },
+    });
+  });
+
+  it('keeps an edit of the file over its older CMS copy', async () => {
+    await write('messages/en.json', { hero: { title: 'Edited' } });
+
+    await runAfterBuild(
+      createConfiguration([{ format: 'next-intl' }]),
+      {
+        location: 'remote',
+        locale: 'en' as Dictionary['locale'],
+        content: { title: 'Pushed' },
+      },
+      { title: translation({ en: 'Pushed' }) }
+    );
+
+    expect(await readJSON('messages/en.json')).toEqual({
+      hero: { title: 'Edited' },
+    });
+  });
+
+  it('leaves a message out of the locales that do not translate it', async () => {
+    await write('messages/en.json', { hero: { title: 'Hi' } });
+    await write('messages/fr.json', { hero: { title: 'Salut' } });
+    const configuration = createConfiguration([{ format: 'next-intl' }]);
+
+    await writeContentDeclaration(
+      {
+        key: 'hero',
+        filePath: 'messages/en.json',
+        content: {
+          title: translation({ en: 'Hi', fr: 'Salut' }),
+          items: { $plural: { other: translation({ en: 'Many' }) } },
+        },
+      } as unknown as Dictionary,
+      configuration,
+      { unmergedDictionaries: {} }
+    );
+
+    expect(await readJSON('messages/en.json')).toEqual({
+      hero: { title: 'Hi', items: '{count, plural, other {Many}}' },
     });
     expect(await readJSON('messages/fr.json')).toEqual({
       hero: { title: 'Salut' },

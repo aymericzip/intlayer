@@ -57,8 +57,13 @@ export const getMultilingualDictionary = (
     transform: (node: TypedNode, props, transformFn) => {
       const nodeType = NodeTypes.getContentNodeType(node)!;
 
-      // A dictionary key or a file path is not a translatable text
-      if (nodeType === NodeTypes.NESTED || nodeType === NodeTypes.FILE) {
+      // A dictionary key or a file path is not a translatable text, and a
+      // translation (added in the CMS) already tells its locales
+      if (
+        nodeType === NodeTypes.NESTED ||
+        nodeType === NodeTypes.FILE ||
+        nodeType === NodeTypes.TRANSLATION
+      ) {
         return node;
       }
 

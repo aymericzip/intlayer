@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -15,7 +16,7 @@ const { state } = vi.hoisted(() => ({
   state: {
     configuration: undefined as unknown,
     localDictionaries: {} as Record<string, unknown[]>,
-    distantDictionary: undefined as unknown,
+    distantDictionaries: [] as unknown[],
   },
 }));
 
@@ -38,7 +39,7 @@ vi.mock('./utils/checkAccess', () => ({
         // By dictionary id, as the backend answers
         data: { 'dictionary-id': { key: 'hero', updatedAt: Date.now() } },
       }),
-      getDictionary: async () => ({ data: state.distantDictionary }),
+      getDictionariesByKeys: async () => ({ data: state.distantDictionaries }),
     },
   }),
 }));
@@ -82,21 +83,23 @@ beforeEach(() => {
     dictionary: {},
     log: { mode: 'disabled' },
   } as unknown as IntlayerConfig;
-  state.distantDictionary = {
-    key: 'hero',
-    content: {
-      title: {
-        $t: {
-          en: {
-            $insert: 'Hello {{name}}',
-            $fields: ['name'],
+  state.distantDictionaries = [
+    {
+      key: 'hero',
+      content: {
+        title: {
+          $t: {
+            en: {
+              $insert: 'Hello {{name}}',
+              $fields: ['name'],
+            },
+            fr: 'Bonjour',
+            de: 'Hallo',
           },
-          fr: 'Bonjour',
-          de: 'Hallo',
         },
       },
     },
-  };
+  ];
 });
 
 afterEach(() => {
@@ -107,7 +110,7 @@ afterEach(() => {
 describe('pull', () => {
   it('fails the process when a dictionary cannot be fetched', async () => {
     state.localDictionaries = { hero: [createLocal('messages/en.json', 'en')] };
-    state.distantDictionary = undefined;
+    state.distantDictionaries = [];
 
     expect(await pull()).toEqual([
       expect.objectContaining({ dictionaryKey: 'hero', status: 'error' }),
@@ -158,5 +161,111 @@ describe('pull', () => {
       locale: 'fr',
       content: { title: 'Bonjour' },
     });
+  });
+
+  describe('with one record per locale', () => {
+    /** Records `intlayer push` creates from the message files. */
+    const createDistant = (locale: string, content: unknown) => ({
+      id: `${locale}-id`,
+      key: 'hero',
+      locale,
+      filePath: `messages/${locale}.json`,
+      content,
+    });
+
+    beforeEach(() => {
+      write('messages/en.json', { hero: { title: 'Hi', body: 'Text' } });
+      write('messages/fr.json', { hero: { title: 'Salut' } });
+      state.localDictionaries = {
+        hero: [
+          createLocal('messages/en.json', 'en'),
+          createLocal('messages/fr.json', 'fr'),
+        ],
+      };
+    });
+
+    it('gives each file the content of its own record', async () => {
+      state.distantDictionaries = [
+        createDistant('en', { title: 'Hello', body: 'Text' }),
+        createDistant('fr', { title: 'Bonjour' }),
+      ];
+
+      await pull();
+
+      expect(readJSON('messages/en.json')).toEqual({
+        hero: { title: 'Hello', body: 'Text' },
+      });
+      expect(readJSON('messages/fr.json')).toEqual({
+        hero: { title: 'Bonjour' },
+      });
+      expect(existsSync(join(baseDir, 'messages/de.json'))).toBe(false);
+    });
+
+    it('leaves the files whose record is the same untouched', async () => {
+      state.distantDictionaries = [
+        createDistant('en', { title: 'Hi', body: 'Text' }),
+        createDistant('fr', { title: 'Salut' }),
+      ];
+
+      expect(await pull()).toEqual([
+        expect.objectContaining({ status: 'up-to-date' }),
+      ]);
+    });
+
+    it('writes the translations added to the record of another locale', async () => {
+      state.distantDictionaries = [
+        createDistant('en', {
+          title: { $t: { en: 'Hi', fr: 'Ignored', de: 'Hallo' } },
+          body: { $t: { en: 'Text', fr: 'Texte' } },
+        }),
+        createDistant('fr', { title: 'Salut' }),
+      ];
+
+      await pull();
+
+      expect(readJSON('messages/en.json')).toEqual({
+        hero: { title: 'Hi', body: 'Text' },
+      });
+      // Its own record wins
+      expect(readJSON('messages/fr.json')).toEqual({
+        hero: { title: 'Salut', body: 'Texte' },
+      });
+      expect(readJSON('messages/de.json')).toEqual({
+        hero: { title: 'Hallo' },
+      });
+    });
+  });
+
+  it('gives each variant the content of its own record', async () => {
+    const variants = ['a', 'b'];
+    const getPath = (variant: string) => `src/hero.${variant}.content.json`;
+
+    for (const variant of variants) {
+      write(getPath(variant), { key: 'hero', variant, content: { title: '' } });
+    }
+    state.localDictionaries = {
+      hero: variants.map((variant) => ({
+        key: 'hero',
+        variant,
+        location: 'hybrid',
+        filePath: getPath(variant),
+        localId: `hero::local::${getPath(variant)}`,
+      })),
+    };
+    state.distantDictionaries = variants.toReversed().map((variant) => ({
+      id: `${variant}-id`,
+      key: 'hero',
+      variant,
+      content: { title: `Title ${variant}` },
+    }));
+
+    await pull();
+
+    for (const variant of variants) {
+      expect(readJSON(getPath(variant))).toMatchObject({
+        variant,
+        content: { title: `Title ${variant}` },
+      });
+    }
   });
 });

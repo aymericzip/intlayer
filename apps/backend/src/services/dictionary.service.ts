@@ -190,6 +190,36 @@ export const getDictionariesByKeys = async (
   return formattedResults;
 };
 
+/** What identifies a declaration of the codebase that carries no id. */
+export type DictionaryDeclaration = Pick<
+  DictionaryData,
+  'key' | 'locale' | 'variant' | 'item'
+> & { filePath: string };
+
+/**
+ * Finds the dictionary pushed from a declaration of the codebase: the same key
+ * in the same file, for the same locale and variant. Message files (JSON, PO)
+ * cannot hold the id of their dictionaries.
+ *
+ * @returns The last updated one, or `null` when it was never pushed.
+ */
+export const findDeclaredDictionary = async (
+  { key, filePath, locale, variant, item }: DictionaryDeclaration,
+  projectId: string | Types.ObjectId,
+  environmentId: string | null
+): Promise<DictionaryDocument | null> =>
+  // The values come from a client: `$eq` keeps them from being operators.
+  // `null` also matches an unset field
+  await DictionaryModel.findOne({
+    projectIds: projectId,
+    environmentId,
+    key: { $eq: key },
+    filePath: { $eq: filePath },
+    locale: { $eq: locale ?? null },
+    variant: { $eq: variant ?? null },
+    item: { $eq: item ?? null },
+  }).sort({ updatedAt: -1 });
+
 export const getDictionariesByTags = async (
   tags: string[],
   projectId: string | Project['id']
