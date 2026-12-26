@@ -72,8 +72,6 @@ const getHasUnsavedChanges = (
   sibling.localId !== undefined &&
   editedContent?.[sibling.localId as LocalDictionaryId] !== undefined;
 
-const formatPercent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
-
 /** Small amber dot marking a sibling with unsaved edits. */
 const UnsavedDot: FC = () => (
   <span
@@ -228,9 +226,6 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
 
   const renderItemEntry = (entry: ItemEntry, onClick: () => void) => {
     const isActive = selectedItem === entry.item;
-    const completenessTitle = Object.entries(entry.summary.completenessByLocale)
-      .map(([locale, ratio]) => `${locale}: ${formatPercent(ratio)}`)
-      .join(' · ');
 
     return (
       <button
@@ -265,25 +260,6 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
           <Tag color="warning" size="xs" className="shrink-0">
             {content.missingKeys} {entry.missingKeys.join(', ')}
           </Tag>
-        )}
-        {!isCompact && (
-          <span
-            className="flex w-24 shrink-0 items-center gap-2"
-            title={`${content.completenessLabel.value} — ${completenessTitle}`}
-          >
-            <span className="h-1 flex-1 overflow-hidden rounded-full bg-neutral/20">
-              <span
-                className={cn(
-                  'block h-full rounded-full',
-                  entry.completeness >= 1 ? 'bg-success' : 'bg-warning'
-                )}
-                style={{ width: formatPercent(entry.completeness) }}
-              />
-            </span>
-            <span className="w-8 text-end text-xs text-neutral">
-              {formatPercent(entry.completeness)}
-            </span>
-          </span>
         )}
       </button>
     );
@@ -407,7 +383,7 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
       )}
 
       {itemEntries.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <div className="flex w-full max-w-xl flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium text-neutral">
               {content.itemsLabel}

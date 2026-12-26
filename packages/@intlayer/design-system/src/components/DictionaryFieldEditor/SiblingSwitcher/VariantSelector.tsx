@@ -33,9 +33,12 @@ const UnsavedDot: FC = () => (
   />
 );
 
-/** Horizontally scrollable chip row: long variant lists never wrap. */
+/**
+ * Horizontally scrollable chip row: long variant lists never wrap. The padding,
+ * offset by the margin, keeps the ring of the chips from being clipped.
+ */
 const ScrollRow: FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto pb-1">
+  <div className="-m-1.5 flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto p-1.5">
     {children}
   </div>
 );

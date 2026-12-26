@@ -305,7 +305,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
           )}
         >
           <DictionarySiblingSwitcher
-            className="mx-4 mb-3 shrink-0"
+            className="m-4 shrink-0"
             dictionaryKey={dictionary.key}
             siblings={siblings}
             selectedItem={activeSelection.item}
